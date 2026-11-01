@@ -342,3 +342,4 @@ export * from "./solution-entry-contract";
 
 // Domain pricing contract (Detail C)
 export * from "./domain-pricing-contract";
+export { isVercelServicesEnabled, isVercelDeploymentHostname } from "./vercel-entry";

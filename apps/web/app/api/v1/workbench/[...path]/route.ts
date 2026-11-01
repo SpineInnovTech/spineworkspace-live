@@ -1,6 +1,7 @@
 import { selectedTenantHint } from "@/lib/auth/tenant-selection";
 import { NextRequest, NextResponse } from "next/server";
 import { bearerFromRequestHeaders } from "@/lib/session";
+import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 
 function gatewayOrigin(): string {
   return (
@@ -37,7 +38,7 @@ async function forwardToGateway(request: NextRequest, context: RouteContext) {
     body = await request.text();
   }
 
-  const gatewayRes = await fetch(target.toString(), {
+  const gatewayRes = await (await resolveGatewayFetcher(undefined, { tenantSelection: false }))(target.toString(), {
     method: request.method,
     headers,
     body,

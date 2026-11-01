@@ -9,6 +9,7 @@ export NODE_OPTIONS="${NODE_OPTIONS:-} --experimental-sqlite"
 pnpm --filter @spineworkspace/continuity typecheck
 pnpm --filter @spineworkspace/agent-runtime typecheck
 pnpm --filter @spineworkspace/gateway typecheck
+pnpm --filter @spineworkspace/vercel-gateway typecheck
 pnpm --filter @spineworkspace/govern typecheck
 pnpm --filter @spineworkspace/hermes typecheck
 pnpm --filter @spineworkspace/connector typecheck
@@ -31,6 +32,7 @@ for file in "${loader_tests[@]}"; do
   [[ -f "services/loader/$file" ]] || { echo "Missing required Loader boundary suite: $file" >&2; exit 1; }
 done
 pnpm --filter ./services/loader exec vitest run "${loader_tests[@]}"
+pnpm --filter @spineworkspace/vercel-gateway test
 pnpm --filter @spineworkspace/continuity exec vitest run \
   src/memory-authority.integration.test.ts src/session-authority.integration.test.ts \
   src/memory-bridge-scopes.integration.test.ts \
@@ -42,6 +44,7 @@ node --test services/iw-agent-runtime/src/ecosystem/continuity-grounding.test.ts
 gateway_tests=(
   src/identity-principal.test.ts src/request-authority.test.ts src/auth-me-membership.test.ts src/auth-tenant-selection.test.ts
   src/projection-canvas-membership.test.ts src/projection-canvas-scope.test.ts src/spine-canvas-rpc.test.ts
+  src/workspace-http.test.ts
   src/canonical-registration-intent.test.ts src/canonical-registration.test.ts
   src/external-workspace.test.ts src/initial-data.test.ts src/universal-entry.test.ts
   src/universal-entry-gateway.test.ts src/tenant-membership-sync.test.ts
@@ -57,7 +60,7 @@ for file in "${gateway_tests[@]}"; do
   [[ -f "services/gateway/$file" ]] || { echo "Missing required Gateway boundary suite: $file" >&2; exit 1; }
 done
 pnpm --filter @spineworkspace/gateway exec vitest run "${gateway_tests[@]}"
-pnpm --filter @spineworkspace/mcp-connector exec vitest run src/json-admission.test.ts src/knowledge-authority-forwarding.test.ts
+pnpm --filter @spineworkspace/mcp-connector exec vitest run src/json-admission.test.ts src/knowledge-authority-forwarding.test.ts src/store-in-spine-contract.test.ts
 pnpm --filter @spineworkspace/intelligence exec vitest run src/think/private-recall-boundary.test.ts
 [[ -f packages/types/src/neon-auth.test.ts ]] || { echo "Missing required Neon identity boundary suite" >&2; exit 1; }
 [[ -f packages/types/src/tenant-membership.test.ts ]] || { echo "Missing required tenant membership boundary suite" >&2; exit 1; }

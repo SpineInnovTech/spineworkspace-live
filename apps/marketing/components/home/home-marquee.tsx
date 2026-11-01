@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/marketing-link";
 
 const SURFACES = [
   { name: "Fabric", href: "/platform/fabric" },

@@ -39,6 +39,7 @@ import {
   DEFAULT_MODEL_CHAIN,
 } from "./lib/resilience";
 import { proxyContinuityRunRead } from "./continuity-run-proxy";
+import { routeWorkspaceHttp } from "./workspace-http";
 import { neonAuthBaseUrlFromEnv, SQL_PRINCIPAL_MATCH } from "@spineworkspace/types";
 import {
   findTenantPrimaryWorkspaceId,
@@ -163,6 +164,8 @@ export interface Env {
   MCP_CONNECTOR: Fetcher;
   CONNECTOR_SYNC?: Fetcher;
   PIPELINE: Fetcher;
+  /** Only the three private, authenticated memory-review operations. */
+  PIPELINE_MEMORY_REVIEW?: Fetcher;
   INTELLIGENCE: Fetcher;
   KNOWLEDGE: Fetcher;
   /** Bounded Active Context Bundle service; callable only through this Gateway. */
@@ -2009,6 +2012,13 @@ const handler = {
           },
         });
       }
+    }
+
+    // Node/Vercel Web uses these bounded HTTP counterparts of Worker bindings.
+    // They resolve their own verified session authority before any private call.
+    const workspaceHttpResponse = await routeWorkspaceHttp(request, env, ctx);
+    if (workspaceHttpResponse) {
+      return applyCorsHeaders(workspaceHttpResponse, request, allowedOrigins, { credentials: true });
     }
 
     // Health check

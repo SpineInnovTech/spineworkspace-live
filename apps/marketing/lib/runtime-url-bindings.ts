@@ -7,6 +7,7 @@ import {
     compiledUrlBinding,
     type CompiledUrlBindingKey,
 } from "@spineworkspace/config/runtime-url-binding";
+import { isVercelPreview } from "./vercel-preview";
 
 function binding(name: CompiledUrlBindingKey, fallback: string): string {
   return compiledUrlBinding(name, fallback);
@@ -72,6 +73,7 @@ export function subdomainWorkspaceUrl(subdomain: string): string {
 
 /** Preview/test sites keep solution navigation on their own rendered pages. */
 export function solutionWorkspaceUrl(hostLabel: string, apexPath: string): string {
+  if (isVercelPreview()) return `${apexPath}?preview=1`;
   const apex = new URL(SPINE_WORKSPACE_APEX);
   if (apex.hostname === WORKSPACE_DOMAIN) return `${subdomainWorkspaceUrl(hostLabel)}/`;
   const page = new URL(apexPath, apex);

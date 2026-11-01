@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/marketing-link";
 import { usePathname } from "next/navigation";
 import { motion, useScroll, useSpring } from "framer-motion";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
@@ -20,6 +20,7 @@ import { lensSignInUrl } from "@/lib/workspace-lenses";
 import { launchSolutionByHost } from "@/lib/launch-solutions";
 import { cn } from "@/lib/utils";
 import { apexMarketingUrl } from "@/lib/marketing-apex-url";
+import { marketingPathname } from "@/lib/vercel-preview";
 
 function isGroupCurrent(pathname: string, group: NavGroup): boolean {
   if (group.href && group.href.startsWith("http")) return false;
@@ -51,7 +52,7 @@ export type SiteHeaderProps = {
 };
 
 export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderProps = {}) {
-  const pathname = usePathname() ?? "/";
+  const pathname = marketingPathname(usePathname() ?? "/");
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -331,12 +332,12 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
               </>
             ) : (
               <>
-                <Link
+                <a
                   className="text-[14px] font-semibold text-[#082B5E] transition hover:text-[#0055B8] px-3 py-2 rounded-lg"
                   href={`${SITE_LINKS.app}/login`}
                 >
                   Log in
-                </Link>
+                </a>
                 <Link
                   className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] px-4 py-2 text-[14px] font-semibold text-white shadow-[0_4px_14px_rgba(0,111,232,0.25)] hover:from-[#0062CC] hover:to-[#00489E] transition-all"
                   href="/get-started"
@@ -469,13 +470,13 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
                   >
                     Get started
                   </Link>
-                  <Link
+                  <a
                     className="block w-full text-center rounded-xl border border-[#D6E8F8] py-2.5 text-[14px] font-semibold text-[#082B5E]"
                     href={`${SITE_LINKS.app}/login`}
                     onClick={closeMobile}
                   >
                     Log in
-                  </Link>
+                  </a>
                 </div>
               </div>
             )}

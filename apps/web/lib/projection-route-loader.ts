@@ -1,4 +1,5 @@
 import { selectedTenantHint } from "@/lib/auth/tenant-selection";
+import { canvasRequestOrigin } from "@/lib/public-request-origin";
 import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
 import {
   canonicalProductPath,
@@ -144,8 +145,7 @@ function gatewayHeaders(incoming: Headers): Headers {
   }
   // Audience binding: the app origin the browser is on (canvas RPC consumes
   // this; the REST path derives the same value from its Origin header).
-  const requestOrigin =
-    incoming.get("origin") ?? (incoming.get("host") ? `https://${incoming.get("host")}` : null);
+  const requestOrigin = canvasRequestOrigin(incoming);
   if (requestOrigin) forwarded.set("x-request-origin", requestOrigin);
   return forwarded;
 }

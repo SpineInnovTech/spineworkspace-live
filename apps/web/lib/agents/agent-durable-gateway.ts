@@ -6,6 +6,7 @@
  */
 
 import type { AgentParticipationRecord } from "@/components/iw/contracts/agent-work-contract";
+import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 
 const GATEWAY_URL =
   process.env.IW_GATEWAY_URL ||
@@ -60,7 +61,7 @@ export async function registerAgentParticipationInBrain(input: {
   anchors: DurableObjectAnchors;
 }): Promise<{ ok: boolean; status: number; body?: unknown }> {
   try {
-    const res = await fetch(`${GATEWAY_URL}/api/v1/cognitive/brain/participation`, {
+    const res = await (await resolveGatewayFetcher())(`${GATEWAY_URL}/api/v1/cognitive/brain/participation`, {
       method: "POST",
       headers: authHeaders(input),
       body: JSON.stringify({
@@ -89,7 +90,7 @@ export async function registerExecutionInBrain(input: {
   };
 }): Promise<{ ok: boolean; status: number }> {
   try {
-    const res = await fetch(`${GATEWAY_URL}/api/v1/cognitive/brain/execution`, {
+    const res = await (await resolveGatewayFetcher())(`${GATEWAY_URL}/api/v1/cognitive/brain/execution`, {
       method: "POST",
       headers: authHeaders(input),
       body: JSON.stringify(input.execution),
@@ -114,7 +115,7 @@ export async function registerApprovalInBrain(input: {
   };
 }): Promise<{ ok: boolean; status: number; approvalId?: string }> {
   try {
-    const res = await fetch(`${GATEWAY_URL}/api/v1/cognitive/brain/approval`, {
+    const res = await (await resolveGatewayFetcher())(`${GATEWAY_URL}/api/v1/cognitive/brain/approval`, {
       method: "POST",
       headers: authHeaders(input),
       body: JSON.stringify(input.approval),
@@ -134,7 +135,7 @@ export async function fetchTenantBrainState(input: {
   correlationId: string;
 }): Promise<{ ok: boolean; status: number; state?: unknown }> {
   try {
-    const res = await fetch(`${GATEWAY_URL}/api/v1/cognitive/brain/state`, {
+    const res = await (await resolveGatewayFetcher())(`${GATEWAY_URL}/api/v1/cognitive/brain/state`, {
       method: "GET",
       headers: authHeaders(input),
       cache: "no-store",
@@ -154,7 +155,7 @@ export async function fetchAgentParticipationFromBrain(input: {
   participationId: string;
 }): Promise<{ ok: boolean; status: number; record?: unknown }> {
   try {
-    const res = await fetch(
+    const res = await (await resolveGatewayFetcher())(
       `${GATEWAY_URL}/api/v1/cognitive/brain/participation/${encodeURIComponent(input.participationId)}`,
       {
         method: "GET",

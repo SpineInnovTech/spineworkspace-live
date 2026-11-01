@@ -1,4 +1,4 @@
-import { createSelectedTenantFetcher } from "@/lib/server/gateway-transport";
+import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 import { NextRequest, NextResponse } from "next/server";
 import { bearerFromRequestHeaders } from "@/lib/session";
 
@@ -51,7 +51,7 @@ export async function GET(request: NextRequest) {
     if (type) gatewayUrl.searchParams.set("type", type);
     if (search) gatewayUrl.searchParams.set("workspace", search);
 
-    const gatewayRes = await createSelectedTenantFetcher(fetch)(gatewayUrl.toString(), {
+    const gatewayRes = await (await resolveGatewayFetcher())(gatewayUrl.toString(), {
       method: "GET",
       headers: {
         "Content-Type": "application/json",

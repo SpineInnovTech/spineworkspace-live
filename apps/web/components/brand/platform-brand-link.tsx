@@ -14,8 +14,10 @@ export function PlatformBrandLink({
   wordmarkClassName,
   href = "/",
 }: PlatformBrandLinkProps) {
+  // Preview root belongs to Marketing, a separate Next application.
+  const BrandLink = process.env.NEXT_PUBLIC_SPINE_VERCEL_PREVIEW === "1" && href === "/" ? "a" : Link;
   return (
-    <Link
+    <BrandLink
       href={href}
       className={cn("inline-flex shrink-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2", className)}
       aria-label="SpineWorkspace home"
@@ -29,6 +31,6 @@ export function PlatformBrandLink({
       >
         SpineWorkspace
       </span>
-    </Link>
+    </BrandLink>
   );
 }

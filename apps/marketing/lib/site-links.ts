@@ -4,6 +4,7 @@ import {
   SPINE_WORKSPACE_APEX,
   SPINE_WORKSPACE_APP,
 } from "./runtime-url-bindings";
+import { isVercelPreview } from "./vercel-preview";
 
 export const WORKSPACE_ENTRY_PATH = "/workspace/my-work";
 
@@ -34,7 +35,7 @@ export function appAuthUrl(
   }
   const params = new URLSearchParams({ next });
   if (options?.entryDomain) params.set("entry_domain", options.entryDomain);
-  return `${appOrigin}/${target}?${params.toString()}`;
+  return `${isVercelPreview() ? "" : appOrigin}/${target}?${params.toString()}`;
 }
 
 /** Compatibility alias for product sign-in; the auth host serves API/OAuth routes. */
@@ -49,8 +50,8 @@ export const SITE_LINKS = {
   corporate: publicOrigin(SPINE_INNOVLABS_SITE, "corporate"),
   product: publicOrigin(SPINE_WORKSPACE_APEX, "product"),
   auth: authOrigin,
-  app: appOrigin,
-  workspace: `${appOrigin}${WORKSPACE_ENTRY_PATH}`,
+  app: isVercelPreview() ? "" : appOrigin,
+  workspace: `${isVercelPreview() ? "" : appOrigin}${WORKSPACE_ENTRY_PATH}`,
   signup: appAuthUrl("signup"),
   login: appAuthUrl("login"),
   authLogin: appAuthUrl("login"),

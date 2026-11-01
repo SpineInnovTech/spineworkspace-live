@@ -47,7 +47,7 @@ export interface ProjectionCanvasQuery {
   bearerToken: string;
   /** Requested active tenant; the membership resolver must authorize it. */
   requestedTenantId?: string;
-  /** Origin of the calling app (audience binding); empty skips the check. */
+  /** Origin of the calling app (audience binding); required by the boundary. */
   requestOrigin?: string;
   correlationId?: string;
   /** op "projections": sub-path after /api/v1/projections, incl. ?query. */
@@ -322,7 +322,8 @@ function unwrapProfile(envelope: unknown): CanvasProfileShape | null {
   return isRecord(candidate) ? (candidate as CanvasProfileShape) : null;
 }
 
-export class ProjectionCanvas extends WorkerEntrypoint<Env> {
+class ProjectionCanvasService {
+  constructor(private readonly env: Env, private readonly ctx: ExecutionContext) {}
   /**
    * Verify the session and resolve the tenant-scoped read context, mirroring
    * the fetch pipeline: identity → verified membership → workspace scope.
@@ -684,5 +685,21 @@ export class ProjectionCanvas extends WorkerEntrypoint<Env> {
       }
     }
     return primary;
+  }
+}
+
+/** Shared verified read boundary for both Worker RPC and authenticated HTTP. */
+export function queryProjectionCanvas(
+  input: ProjectionCanvasQuery,
+  env: Env,
+  ctx: ExecutionContext
+): Promise<ProjectionCanvasResult> {
+  return new ProjectionCanvasService(env, ctx).query(input);
+}
+
+/** Existing Cloudflare RPC contract remains unchanged. */
+export class ProjectionCanvas extends WorkerEntrypoint<Env> {
+  query(input: ProjectionCanvasQuery): Promise<ProjectionCanvasResult> {
+    return queryProjectionCanvas(input, this.env, this.ctx);
   }
 }
