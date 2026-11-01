@@ -6,6 +6,7 @@
  * Now powered by the 16-table CSM Intelligence data model.
  */
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import {
   HeartPulse,
   RefreshCw,
@@ -81,7 +82,7 @@ export function AccountSuccessDashboard({
   const tasksKnown = hasCollection(["task_item", "task_items", "tasks"]) && tasks.every(item => typeof item.dueDate === "string" && Number.isFinite(Date.parse(item.dueDate)));
   const overdueKnown = hasCollection(["task_item", "task_items", "tasks"]) && tasks.every(item => typeof item.status === "string" && item.status.length > 0);
   const risksKnown = hasCollection(["risk", "risks"]) && risks.every(item => typeof item.riskLevel === "string" && item.riskLevel.length > 0);
-  const renewalsKnown = hasCollection(["account_master", "account_masters", "accounts"]) && accounts.every(item => Number.isFinite(item.daysToRenewal));
+  const renewalsKnown = accounts.length > 0 && hasCollection(["account_master", "account_masters", "accounts"]) && accounts.every(item => Number.isFinite(item.daysToRenewal));
   const href = (view: string) => customerSuccessViewHref(view, search);
 
   if (loading) {
@@ -90,6 +91,17 @@ export function AccountSuccessDashboard({
         <Loader2 className="w-8 h-8 animate-spin text-[var(--iw-success)]" />
       </div>
     );
+  }
+
+  if (!accounts.length && !tasks.length && !engagements.length && !risks.length) {
+    return <section className={`p-4 sm:p-6 ${className ?? ""}`} data-testid="account-success-dashboard">
+      <div className="rounded-xl border border-dashed border-border bg-card p-6 sm:p-8">
+        <h2 className="text-xl font-semibold">Bring your accounts into view</h2>
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">No account data is available in this view yet. Connect a source and confirm your access to see account health, renewals and follow-ups. Missing data is not a zero.</p>
+        <Link href="/workspace/ecosystem" className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground">Set up a connection</Link>
+        <p className="mt-4 text-xs text-muted-foreground">Already connected? Check the connection status or ask your workspace owner to confirm access.</p>
+      </div>
+    </section>;
   }
 
   const healthy = accounts.filter((a) => a.healthScore >= 80);
@@ -201,14 +213,14 @@ export function AccountSuccessDashboard({
       {/* Quick Actions */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1">
         {[
-          { label: "Log Activity", icon: <Plus className="w-3.5 h-3.5" />, path: "touchpoints" },
+          { label: "View activities", icon: <Plus className="w-3.5 h-3.5" />, path: "touchpoints" },
           {
-            label: "Schedule Meeting",
+            label: "View meetings",
             icon: <Calendar className="w-3.5 h-3.5" />,
             path: "meetings",
           },
-          { label: "Create Task", icon: <CheckCircle className="w-3.5 h-3.5" />, path: "tasks" },
-          { label: "Add Account", icon: <Users className="w-3.5 h-3.5" />, path: "accounts" },
+          { label: "View tasks", icon: <CheckCircle className="w-3.5 h-3.5" />, path: "tasks" },
+          { label: "View accounts", icon: <Users className="w-3.5 h-3.5" />, path: "accounts" },
           { label: "View Reports", icon: <Target className="w-3.5 h-3.5" />, path: "analytics" },
         ].map((a) => (
           <button
@@ -240,8 +252,8 @@ export function AccountSuccessDashboard({
         />
         <KPI
           title="Renewals (60d)"
-          value={`${renewingSoon.length}`}
-          subtitle={"Source-backed renewals"}
+          value={renewalsKnown ? `${renewingSoon.length}` : "—"}
+          subtitle={renewalsKnown ? "Renewals in the current scope" : "Renewal data unavailable"}
           icon={<RefreshCw className="w-4 h-4" />}
           color="var(--iw-warning)"
         />
@@ -261,6 +273,7 @@ export function AccountSuccessDashboard({
             Health Distribution
           </h3>
           <div className="h-[180px]">
+            {scoredAccounts.length === 0 ? <p className="py-8 text-sm text-muted-foreground">Account health scores are not available yet.</p> : (
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={healthDistribution}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
@@ -281,6 +294,7 @@ export function AccountSuccessDashboard({
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
+            )}
           </div>
         </div>
 
@@ -334,6 +348,7 @@ export function AccountSuccessDashboard({
             Portfolio Breakdown
           </h3>
           <div className="h-[140px] flex items-center justify-center">
+            {scoredAccounts.length === 0 ? <p className="text-sm text-muted-foreground">Account health scores are not available yet.</p> : (
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -359,8 +374,9 @@ export function AccountSuccessDashboard({
                 />
               </PieChart>
             </ResponsiveContainer>
+            )}
           </div>
-          <div className="flex justify-center gap-4 mt-2">
+          {scoredAccounts.length > 0 && <div className="flex justify-center gap-4 mt-2">
             {pieData.map((p) => (
               <span
                 key={p.name}
@@ -370,7 +386,7 @@ export function AccountSuccessDashboard({
                 {p.name} ({p.value})
               </span>
             ))}
-          </div>
+          </div>}
         </div>
       </div>
 
@@ -440,6 +456,7 @@ export function AccountSuccessDashboard({
               <AlertTriangle className="w-4 h-4 text-[var(--iw-danger)]" />
             </div>
             <div className="space-y-2">
+              {criticalRisks.length === 0 && <p className="text-sm text-muted-foreground">{risksKnown ? "No high-priority risks in the available records." : "Risk information is not available yet."}</p>}
               {risks
                 .filter((r) => r.riskLevel === "Critical" || r.riskLevel === "High")
                 .slice(0, 4)

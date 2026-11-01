@@ -6,6 +6,7 @@
  */
 
 import type { GoalsCanvasSlice } from "@spineworkspace/context-contracts";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { ShieldCheck, Target, Link2 } from "lucide-react";
 import { useGoalsContext } from "@/lib/hooks/use-goals-context";
@@ -36,6 +37,22 @@ export function WorkbenchScopedContextRibbon({
   const top = slice ? primaryEvaluation(slice) : undefined;
   const profile = slice?.operating_profile_ref;
 
+  if (!profile) return <section aria-label="Set up your workspace" data-testid="workbench-scoped-context-ribbon" className={cn("space-y-3", className)}>
+    <h2 className="text-base font-semibold">Get your workspace ready</h2>
+    <ol className="grid gap-3 sm:grid-cols-3">
+      {[
+        { title: "Set your business profile", body: "An owner chooses the business model and goals for your team.", href: "/platform/activation-hub", action: "Review setup" },
+        { title: "Connect your sources", body: "Bring in the account records and measures your team needs.", href: "/workspace/ecosystem", action: "Set up connections" },
+        { title: "Confirm owners and access", body: "Check who can review the work and approve the next step.", href: "/workspace/settings", action: "Review workspace settings" },
+      ].map((step, index) => <li key={step.title} className="rounded-xl border border-border bg-card p-4">
+        <p className="text-xs font-medium text-muted-foreground">Step {index + 1}</p>
+        <h3 className="mt-2 text-sm font-semibold">{step.title}</h3>
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{step.body}</p>
+        <Link href={step.href} className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline">{step.action}</Link>
+      </li>)}
+    </ol>
+  </section>;
+
   const goalLabel =
     top?.goal_title ??
     (profile
@@ -45,14 +62,14 @@ export function WorkbenchScopedContextRibbon({
     top?.explanation ??
     slice?.coverage_explanation ??
     (profile
-      ? `${domainLabel ? `${domainLabel} · ` : ""}Scoped goals from governed Spine context`
+      ? `${domainLabel ? `${domainLabel} · ` : ""}Goals for your team’s current work`
       : "Goals stay unmeasurable until an owner sets product vs services profile.");
 
   const evidenceLabel = top?.missing_requirements?.length
     ? `Missing: ${top.missing_requirements.join(", ")}`
     : slice?.evaluations.length
       ? "Linked sources"
-      : "Connect metric bindings";
+      : "Connect your measures";
 
   const controlLabel =
     top?.result === "achieved"
@@ -86,14 +103,14 @@ export function WorkbenchScopedContextRibbon({
         detail={
           top?.progress != null
             ? `${Math.round(top.progress * 100)}% deterministic progress`
-            : "Freshness and coverage follow authorized bindings — not fabricated."
+            : "Measures appear when the connected source provides them."
         }
       />
       <RibbonCard
         icon={ShieldCheck}
         kicker="Control"
         title={controlLabel}
-        detail="Same scoped context · human approval before execution"
+        detail="Your approval is required before an action runs."
       />
     </section>
   );

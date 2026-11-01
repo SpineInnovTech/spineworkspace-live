@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import type { ResolvedProjectionProfile, ResolvedWorkView } from "@spineworkspace/workbench-config";
@@ -151,7 +151,7 @@ describe("Recovered canonical Workbench modes", () => {
     expect(screen.queryByTestId("domain-view-shell")).toBeNull();
     await userEvent.click(screen.getByText("Memory, skills and context"));
     expect(screen.getByRole("region", { name: "Memory" })).toBeTruthy();
-    expect(screen.getByText("Org memory")).toBeTruthy();
+    expect(screen.getByText("Team history")).toBeTruthy();
     expect(screen.getByText("Work continuity")).toBeTruthy();
   });
   it("renders the registered Customer Success dashboard at full width without the forced paired Canvas", () => {
@@ -406,6 +406,21 @@ describe("Recovered canonical Workbench modes", () => {
     }
     expect(apiFetch.mock.calls.filter(([path]) => path.endsWith("/cancel"))).toHaveLength(1);
     expect(apiFetch.mock.calls.filter(([path]) => path.endsWith("/invoke") || path.endsWith("/approve"))).toHaveLength(0);
+  });
+
+  it("consolidates failed saved-action checks without enabling proposals", async () => {
+    const profile = baseProfile();
+    profile.skills = ["one", "two", "three"].map(id => ({ id, label: id, description: "Skill", capabilityRef: `sales.${id}`, execution: { kind: "descriptor" as const } }));
+    profile.agents = ["four", "five", "six"].map(id => ({ id, label: id, description: "Agent", capabilityRef: `sales.${id}`, execution: { kind: "descriptor" as const } }));
+    apiFetch.mockRejectedValue(new Error("Connection unavailable"));
+    mount(profile);
+    await screen.findByText("Saved actions could not be checked. Retry before proposing an action.");
+    expect(screen.getAllByText("Saved actions could not be checked. Retry before proposing an action.")).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Check again", hidden: true })).toHaveLength(1);
+    for (const button of screen.getAllByRole("button", { name: "Propose execution", hidden: true })) expect(button.hasAttribute("disabled")).toBe(true);
+    const before = apiFetch.mock.calls.length;
+    fireEvent.click(screen.getByRole("button", { name: "Check again", hidden: true }));
+    await waitFor(() => expect(apiFetch.mock.calls.length).toBeGreaterThan(before));
   });
 
 });

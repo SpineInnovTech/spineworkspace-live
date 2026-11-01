@@ -449,17 +449,23 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
       expect(hasGenericSignUp, "Apex SiteHeader must not render generic 'Sign up' link").toBe(false);
     });
 
-    it("renders subdomain SiteHeader with domain-scoped Sign in and Get started CTA", () => {
+    it("offers a waitlist and existing-user login for a coming-soon solution", () => {
       const html = renderToStaticMarkup(
         React.createElement<SiteHeaderProps>(SiteHeader, { variant: "lens", lensHostLabel: "sales" })
       );
+      expect(html).toContain(`href="${SITE_LINKS.app}/login"`);
+      expect(html).toContain('href="#waitlist"');
+      expect(html).toContain("Join the waitlist");
+      expect(html).not.toContain(lensSignUpUrl("sales").replace(/&/g, "&amp;"));
+    });
 
-      expect(html).toContain("ws-bar-signin");
-      // renderToStaticMarkup escapes & to &amp; in href attributes
-      expect(html).toContain(lensSignInUrl("sales").replace(/&/g, "&amp;"));
-      expect(html).toContain(lensSignUpUrl("sales").replace(/&/g, "&amp;"));
-      expect(html).toContain("Get started");
-      expect(html).toContain("Sign in");
+    it("offers design-partner entry and scoped login for Account Success", () => {
+      const html = renderToStaticMarkup(
+        React.createElement<SiteHeaderProps>(SiteHeader, { variant: "lens", lensHostLabel: "account-success" })
+      );
+      expect(html).toContain(lensSignInUrl("account-success").replace(/&/g, "&amp;"));
+      expect(html).toContain('href="#design-partner"');
+      expect(html).toContain("Apply as a design partner");
     });
 
     it("renders product solution discovery, signup entry and returning-user login", () => {

@@ -33,7 +33,9 @@ describe("Canon Guard: brand and frame", () => {
 
   it("enforces subdomain-only entry and locks apex header actions to Explore Solutions", () => {
     expect(headerSource).toContain("lensSignInUrl");
-    expect(headerSource).toContain("lensSignUpUrl");
+    expect(headerSource).toContain("isSolutionActive");
+    expect(headerSource).toContain("#waitlist");
+    expect(headerSource).toContain("#design-partner");
     expect(headerSource).toContain("/solutions");
     expect(headerSource).not.toContain("OPEN_WORKSPACE");
   });
