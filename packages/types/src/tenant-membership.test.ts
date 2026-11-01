@@ -50,4 +50,28 @@ describe("tenant membership association", () => {
       expect(rows).toEqual([{ tenant_id: "authorized-tenant" }]);
     } finally { db.close(); }
   });
+
+  it("scopes the strict principal match to a tenant without accepting a foreign row id", () => {
+    const db = new DatabaseSync(":memory:");
+    try {
+      db.exec(`CREATE TABLE tenant_users (id TEXT, principal_id TEXT, tenant_id TEXT, status TEXT);
+        INSERT INTO tenant_users VALUES
+          ('person', 'someone-else', 'tenant-a', 'active'),
+          ('member-person', 'person', 'tenant-a', 'active'),
+          ('revoked-person', 'person', 'tenant-a', 'revoked'),
+          ('member-other-tenant', 'person', 'tenant-b', 'active');`);
+      expect(db.prepare(`SELECT id FROM tenant_users WHERE ${SQL_TENANT_PRINCIPAL_MATCH} AND status = 'active'`)
+        .all("tenant-a", "person", "person")).toEqual([{ id: "member-person" }]);
+    } finally { db.close(); }
+  });
+
+  it.each([null, ""])("preserves tenant-scoped legacy id rows with no principal binding (%s)", (principalId) => {
+    const db = new DatabaseSync(":memory:");
+    try {
+      db.exec("CREATE TABLE tenant_users (id TEXT, principal_id TEXT, tenant_id TEXT, status TEXT)");
+      db.prepare("INSERT INTO tenant_users VALUES ('person', ?, 'tenant-a', 'active')").run(principalId);
+      expect(db.prepare(`SELECT id FROM tenant_users WHERE ${SQL_TENANT_PRINCIPAL_MATCH} AND status = 'active'`)
+        .all("tenant-a", "person", "person")).toEqual([{ id: "person" }]);
+    } finally { db.close(); }
+  });
 });

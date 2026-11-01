@@ -115,7 +115,7 @@ exit 0
       const calls = readFileSync(log, "utf8").trim().split("\n");
       if (failure === "tests") {
         assert.match(calls.at(-1), /^--filter @spineworkspace\/gateway exec vitest run /);
-        for (const suite of ["request-authority", "auth-me-membership", "auth-tenant-selection", "projection-canvas-membership", "projection-canvas-scope", "spine-canvas-rpc", "universal-entry-gateway"]) {
+        for (const suite of ["identity-principal", "request-authority", "auth-me-membership", "auth-tenant-selection", "projection-canvas-membership", "projection-canvas-scope", "spine-canvas-rpc", "universal-entry", "universal-entry-gateway", "tenant-membership-sync"]) {
           assert.ok(calls.at(-1).split(" ").includes(`src/${suite}.test.ts`), `${suite} must run in the hard gate`);
         }
       } else {

@@ -20,12 +20,15 @@ describe("verified Neon tenant selection claims", () => {
     });
   }
   it.each([{ tenants: ["tenant-a", "tenant-b"] }, { tenants: [{ id: "tenant-a" }, { id: "tenant-b" }] }, { tenants: { "tenant-a": {}, "tenant-b": {} } }])("does not silently select the first of multiple signed tenant memberships (%j)", async ({ tenants }) => {
-    expect(await verify({ tenants })).toMatchObject({ sub: "fixture-person" });
-    expect((await verify({ tenants }))?.tenantId).toBeUndefined();
+    const claims = await verify({ tenants });
+    expect(claims).toMatchObject({ sub: "fixture-person", membershipTenantIds: ["tenant-a", "tenant-b"] });
+    expect(claims?.tenantId).toBeUndefined();
   });
   it("retains an explicit signed selection and a unique membership hint", async () => {
-    expect((await verify({ tenants: ["tenant-a", "tenant-b"], dct: "tenant-b" }))?.tenantId).toBe("tenant-b");
-    expect((await verify({ tenants: ["tenant-a"] }))?.tenantId).toBe("tenant-a");
+    expect(await verify({ tenants: ["tenant-a", "tenant-b"], dct: "tenant-b" })).toMatchObject({ tenantId: "tenant-b", membershipTenantIds: ["tenant-a", "tenant-b"] });
+    expect(await verify({ tenants: ["tenant-a"] })).toMatchObject({ tenantId: "tenant-a", membershipTenantIds: ["tenant-a"] });
+    expect(await verify({ tenant_id: "tenant-a" })).toMatchObject({ tenantId: "tenant-a", membershipTenantIds: ["tenant-a"] });
+    expect(await verify({})).toMatchObject({ membershipTenantIds: [] });
   });
   it("rejects an expired signed credential independently of a saved tenant preference", async () => {
     expect(await verify({ exp: 999, dct: "tenant-a" })).toBeNull();

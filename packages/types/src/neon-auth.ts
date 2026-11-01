@@ -6,6 +6,8 @@
  * Do not hardcode the host.
  */
 
+import { membershipTenantIdsFromClaims } from "./tenant-authority";
+
 export interface NeonAuthClaims {
   sub: string;
   email?: string;
@@ -15,6 +17,8 @@ export interface NeonAuthClaims {
   iat?: number;
   iss?: string;
   tenantId?: string;
+  /** Signed membership hints, never durable access or an active selection. */
+  membershipTenantIds: readonly string[];
 }
 
 interface NeonJwk {
@@ -95,19 +99,12 @@ function decodeJson<T>(segment: string): T {
   return JSON.parse(new TextDecoder().decode(bytesFromBase64Url(segment))) as T;
 }
 
-function tenantFromPayload(payload: Record<string, unknown>): string | undefined {
+function tenantFromPayload(payload: Record<string, unknown>, membershipTenantIds: readonly string[]): string | undefined {
   if (typeof payload.dct === "string" && payload.dct) return payload.dct;
   if (typeof payload.tenant_id === "string" && payload.tenant_id) return payload.tenant_id;
-  const tenants = payload.tenants;
   // Membership lists are not an active selection. Only a unique membership
   // can imply a choice; multiple claims require an explicit verified choice.
-  const ids = Array.isArray(tenants)
-    ? tenants.flatMap((item) => typeof item === "string" ? [item]
-      : item && typeof item === "object" && typeof (item as { id?: unknown }).id === "string" ? [(item as { id: string }).id] : [])
-    : tenants && typeof tenants === "object" ? Object.keys(tenants as Record<string, unknown>) : [];
-  const unique = [...new Set(ids.filter((id) => id.trim().length > 0))];
-  if (unique.length === 1) return unique[0];
-  return undefined;
+  return membershipTenantIds.length === 1 ? membershipTenantIds[0] : undefined;
 }
 
 async function fetchJwks(baseUrl: string, fetchImpl: typeof fetch): Promise<NeonJwk[]> {
@@ -190,6 +187,7 @@ export async function verifyNeonAuthJwt(
   const signingInput = `${parts[0]}.${parts[1]}`;
   const valid = await (header.alg === "EdDSA" ? verifyEd25519(signingInput, parts[2], jwk) : verifyRs256(signingInput, parts[2], jwk)).catch(() => false);
   if (!valid) return null;
+  const membershipTenantIds = membershipTenantIdsFromClaims(payload);
   return {
     sub,
     email: typeof payload.email === "string" ? payload.email : undefined,
@@ -198,6 +196,7 @@ export async function verifyNeonAuthJwt(
     exp,
     iat: typeof payload.iat === "number" ? payload.iat : undefined,
     iss,
-    tenantId: tenantFromPayload(payload),
+    tenantId: tenantFromPayload(payload, membershipTenantIds),
+    membershipTenantIds,
   };
 }

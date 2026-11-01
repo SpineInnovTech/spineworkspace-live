@@ -37,10 +37,11 @@ pnpm --filter @spineworkspace/agent-runtime exec vitest run \
 node --test services/iw-agent-runtime/src/ecosystem/continuity-grounding.test.ts \
   services/iw-agent-runtime/src/ecosystem/supermemory-recall.test.ts
 gateway_tests=(
-  src/request-authority.test.ts src/auth-me-membership.test.ts src/auth-tenant-selection.test.ts
+  src/identity-principal.test.ts src/request-authority.test.ts src/auth-me-membership.test.ts src/auth-tenant-selection.test.ts
   src/projection-canvas-membership.test.ts src/projection-canvas-scope.test.ts src/spine-canvas-rpc.test.ts
   src/canonical-registration-intent.test.ts src/canonical-registration.test.ts
-  src/external-workspace.test.ts src/initial-data.test.ts src/universal-entry-gateway.test.ts
+  src/external-workspace.test.ts src/initial-data.test.ts src/universal-entry.test.ts
+  src/universal-entry-gateway.test.ts src/tenant-membership-sync.test.ts
   src/workbench-pending-plans.integration.test.ts
   src/host-execution.test.ts src/host-execution-claim.test.ts src/agent-runtime-forwarding.test.ts
   src/knowledge-triage-forwarding.test.ts
