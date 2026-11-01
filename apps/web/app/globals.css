@@ -1,4 +1,7 @@
 @import "@spineworkspace/design-system/styles.css";
+/* Use the Tailwind integration: the standalone SDK CSS has unlayered resets
+   that override our responsive layout, spacing and typography utilities. */
+@import "@neondatabase/neon-js/ui/tailwind";
 
 @custom-variant dark (&:is(.dark *));
 

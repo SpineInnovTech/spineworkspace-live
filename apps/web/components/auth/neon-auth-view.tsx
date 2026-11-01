@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { AuthView, AccountView, NeonAuthUIProvider } from "@neondatabase/neon-js/auth/react/ui";
-import "@neondatabase/neon-js/ui/css";
 import { completeSessionNavigation } from "@/lib/auth/complete-session-navigation";
 import { getNeonAuthClient, neonAuthConfigured, neonAuthPublicUrl } from "@/lib/auth/neon-client";
 
@@ -283,7 +282,7 @@ export function NeonAuthSignIn({ next, mode }: { next?: string; mode: "sign-in" 
   if (!neonAuthConfigured() || !client) {
     return <Unavailable title={mode === "sign-up" ? "Sign-up is temporarily unavailable" : "Sign-in is temporarily unavailable"} />;
   }
-  if (mode === "sign-up") return <NeonEmailSignUp client={client} next={next} />;
+  if (mode === "sign-up") return <div data-auth-provider="neon"><NeonEmailSignUp client={client} next={next} /></div>;
   return (
     <div data-auth-provider="neon">
       <NeonAuthUIProvider
@@ -301,7 +300,12 @@ export function NeonAuthSignIn({ next, mode }: { next?: string; mode: "sign-in" 
           router.push(url.pathname + url.search + url.hash);
         }}
       >
-        <AuthView path={mode} />
+        <AuthView path={mode} classNames={{
+          base: "w-full border-0 bg-transparent p-0 shadow-none",
+          header: "hidden",
+          content: "p-0",
+          footer: "hidden",
+        }} />
         <SessionBridge next={next} />
       </NeonAuthUIProvider>
     </div>

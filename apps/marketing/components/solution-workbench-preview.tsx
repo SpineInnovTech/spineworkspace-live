@@ -1,20 +1,21 @@
 import { LayoutDashboard } from "lucide-react";
 import { WorkbenchCaptureGallery } from "@/components/workbench/workbench-capture-gallery";
 import { getDomainDemoCaptures } from "@/lib/demo-capture-manifest";
+import { ACCOUNT_SUCCESS_CAPTURE } from "@/lib/account-success-capture";
 import { solutionDomainBento, type SolutionDomain } from "@/lib/solution-domain-views";
 
 export type { SolutionDomain };
 
 /** Exact-domain captures where reviewed; the real view catalog everywhere. */
-export function SolutionWorkbenchPreview({ domain }: { domain: SolutionDomain }) {
-  const captures = getDomainDemoCaptures(domain).filter((capture) => capture.status === "ready");
+export function SolutionWorkbenchPreview({ domain, comingSoon = false }: { domain: SolutionDomain; comingSoon?: boolean }) {
+  const captures = comingSoon ? [] : domain === "account-success" ? [ACCOUNT_SUCCESS_CAPTURE] : getDomainDemoCaptures(domain).filter((capture) => capture.status === "ready");
   const { tiles, remaining } = solutionDomainBento(domain);
   return (
     <div className="min-w-0 space-y-5 text-[#122d4c]" aria-label="Workbench views for this team">
       {captures.length ? <WorkbenchCaptureGallery captures={captures} /> : null}
       <ul
         className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
-        aria-label="Included workbench views"
+        aria-label={comingSoon ? "Planned workbench views" : "Included workbench views"}
       >
         {tiles.map((tile) => (
           <li

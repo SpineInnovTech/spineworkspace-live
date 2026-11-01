@@ -31,7 +31,7 @@ export function AuthHeroShell({
             "radial-gradient(closest-side, rgba(30,124,232,0.14), transparent)",
         }}
       />
-      <div className="mx-auto flex min-h-screen max-w-6xl flex-col lg:flex-row">
+      <div data-auth-layout className="mx-auto flex min-h-screen max-w-6xl flex-col lg:flex-row">
         {/* Left — product brand block, not marketing */}
         <div className="flex flex-col gap-3 px-5 pt-8 pb-4 sm:px-8 lg:flex-1 lg:justify-center lg:gap-5 lg:px-12 lg:py-10">
           <PlatformBrandLink href="https://spineworkspace.com/" />
@@ -49,6 +49,7 @@ export function AuthHeroShell({
         {/* Right — auth card */}
         <div className="flex w-full items-center justify-center px-5 pt-4 pb-10 sm:px-8 lg:w-[480px] lg:py-10">
           <div
+            data-auth-card
             className="w-full max-w-md rounded-2xl border bg-card/80 p-5 sm:p-6 backdrop-blur-sm"
             style={{
               borderColor: "var(--iw-glass-border, color-mix(in srgb, var(--iw-info) 10%, transparent))",

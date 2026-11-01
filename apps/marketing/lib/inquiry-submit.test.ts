@@ -184,10 +184,15 @@ describe("submitInquiry (never fakes success)", () => {
     expect(init.headers).toEqual({ "Content-Type": "application/json" });
   });
 
-  it("2xx with an unreadable body => still ok, id null", async () => {
+  it("2xx with an unreadable body does not claim acceptance", async () => {
     const fetchImpl = vi.fn().mockResolvedValue(new Response("not-json", { status: 200 }));
     const r = await submitInquiry(contactInput(), { endpoint, fetchImpl });
-    expect(r).toEqual({ ok: true, id: null });
+    expect(r).toEqual({ ok: false, kind: "rejected", message: FORM_COPY.submissionFailure });
+  });
+
+  it.each([{}, null, { success: false }])("2xx without explicit acceptance fails: %j", async (body) => {
+    const fetchImpl = vi.fn().mockResolvedValue(jsonResponse(200, body));
+    expect(await submitInquiry(contactInput(), { endpoint, fetchImpl })).toEqual({ ok: false, kind: "rejected", message: FORM_COPY.submissionFailure });
   });
 
   it("400 => rejected, submission-failure copy, no success", async () => {

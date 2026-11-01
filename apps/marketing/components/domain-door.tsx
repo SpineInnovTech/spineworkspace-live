@@ -12,7 +12,7 @@ import {
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
 import { ClaimNote } from "@/components/product-sections";
-import { SolutionPricingPanel } from "@/components/solution-pricing-panel";
+import { SolutionInterestForm } from "@/components/solution-interest-form";
 import { SolutionWorkbenchPreview } from "@/components/solution-workbench-preview";
 import { BentoCard, BentoGrid } from "@/components/ui/bento-grid";
 import { MagicCard } from "@/components/ui/magic-card";
@@ -24,6 +24,7 @@ import type { LaunchSolutionId } from "@/lib/launch-solutions";
 import { launchSolutionById } from "@/lib/launch-solutions";
 import { lensSignInUrl, lensSignUpUrl } from "@/lib/workspace-lenses";
 import { apexMarketingUrl } from "@/lib/marketing-apex-url";
+import { isSolutionActive } from "@/lib/solution-availability";
 
 type DomainDoorProps = { id: LaunchSolutionId };
 
@@ -107,6 +108,27 @@ export function DomainDoor({ id }: DomainDoorProps) {
   const signInHref = lensSignInUrl(meta.hostLabel);
   const signUpHref = lensSignUpUrl(meta.hostLabel);
 
+  if (!isSolutionActive(id)) return (
+    <ProductFrame headerVariant="lens" lensHostLabel={meta.hostLabel}>
+      <PageHero badge={`${meta.navLabel} · Coming soon`} headline={copy.heading}
+        subhead={`We’re preparing ${meta.navLabel} for SpineWorkspace. Join the waitlist for availability updates.`}
+        primaryCta={{ label: "Join the waitlist", href: "#waitlist" }} />
+      <section id="workbench" aria-labelledby={`${id}-views`} className="scroll-mt-24 bg-[#F4F9FD] px-5 py-12 sm:px-8">
+        <div id="why-domain" className="mx-auto max-w-[1180px]">
+          <h2 id={`${id}-views`} className="mb-6 text-2xl font-semibold text-[#032D60]">Planned workbench views</h2>
+          <SolutionWorkbenchPreview domain={meta.previewDomain} comingSoon />
+          <p className="mt-5 text-sm text-[#526479]">These views describe the intended scope. Availability and supported workflows will be confirmed before launch.</p>
+        </div>
+      </section>
+      <section id="waitlist" className="scroll-mt-24 px-5 py-16 sm:px-8" aria-labelledby={`${id}-waitlist`}>
+        <div className="mx-auto max-w-[1180px]">
+          <h2 id={`${id}-waitlist`} className="mb-8 text-center text-2xl font-semibold text-[#032D60]">Be first to hear about {meta.navLabel}</h2>
+          <SolutionInterestForm solution={meta.navLabel} />
+        </div>
+      </section>
+    </ProductFrame>
+  );
+
   return (
     <ProductFrame headerVariant="lens" lensHostLabel={meta.hostLabel}>
       <PageHero
@@ -115,7 +137,7 @@ export function DomainDoor({ id }: DomainDoorProps) {
           eyebrow: meta.navLabel,
           heading: copy.heading,
           intro: [copy.intro],
-          primary: { label: "Sign up", href: signUpHref },
+          primary: { label: "Apply as a design partner", href: "#design-partner" },
           secondary: { label: "See the workbench", href: "#workbench" },
         }}
       />
@@ -125,7 +147,7 @@ export function DomainDoor({ id }: DomainDoorProps) {
           {[
             ["#workbench", "Workbench"],
             ["#features", "Features"],
-            ["#pricing", "Pricing"],
+            ["#design-partner", "Design partners"],
             [signInHref, "Log in"],
           ].map(([href, label]) => (
             <Link
@@ -246,11 +268,13 @@ export function DomainDoor({ id }: DomainDoorProps) {
         </div>
       </section>
 
-      <SolutionPricingPanel
-        solutionName={meta.navLabel}
-        workflowParam={meta.workflowParam}
-        hostLabel={meta.hostLabel}
-      />
+      <section id="design-partner" className="scroll-mt-24 bg-[#F4F9FD] px-5 py-16 sm:px-8" aria-labelledby="design-partner-heading">
+        <div className="mx-auto max-w-[1180px]">
+          <h2 id="design-partner-heading" className="mb-3 text-center text-2xl font-semibold text-[#032D60]">Shape Account Success with us.</h2>
+          <p className="mx-auto mb-8 max-w-lg text-center text-sm text-[#526479]">Bring one account review and the systems behind it. We’ll agree the workflow and success criteria together.</p>
+          <SolutionInterestForm solution={meta.navLabel} active />
+        </div>
+      </section>
 
       <section
         className="ws-final-cta ws-page-final-cta bg-white py-12 sm:py-16"

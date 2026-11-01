@@ -127,3 +127,24 @@ it("keeps configured TEST marketing form access separate from credentialed app a
   expect(preflight?.status).toBe(204);
   expect(preflight?.headers.get("Access-Control-Allow-Credentials")).toBeNull();
 });
+
+// Solution doors now host design-partner and waitlist forms. Keep their grant
+// exact and public-form-only; do not grant app APIs or credentialed requests.
+it("allows all production marketing doors to submit public forms without credentials", () => {
+  const config = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8");
+  const vars = config.split("[env.production.vars]")[1]?.split(/\n\[/)[0] ?? config.split("[env.prod.vars]")[1].split(/\n\[/)[0];
+  const read = (key: string) => parseAllowedOrigins(vars.match(new RegExp(`^${key} = "([^"\\n]*)"`, "m"))?.[1] || "");
+  const origins = read("PUBLIC_FORM_ORIGINS"), apps = read("ALLOWED_ORIGINS");
+  const hosts = ["account-success", "technical-account-success", "sales", "revops", "marketing", "content", "service", "support", "productengineering", "finance", "humanresources", "legal", "founderops", "businessops", "personal", "ops"];
+  for (const host of hosts) {
+    const origin = `https://${host}.spineworkspace.com`;
+    expect(apps).not.toContain(origin);
+    const response = publicFormPreflight(reqWithOrigin(origin, "OPTIONS"), origins);
+    expect(response?.status).toBe(204);
+    expect(response?.headers.get("Access-Control-Allow-Origin")).toBe(origin);
+    expect(response?.headers.get("Access-Control-Allow-Credentials")).toBeNull();
+    expect(response?.headers.get("Access-Control-Allow-Headers")).toBe("Content-Type");
+    expect(publicFormPreflight(reqWithOrigin(`${origin}.evil.example`, "OPTIONS"), origins)).toBeNull();
+  }
+  expect(origins).toHaveLength(18);
+});

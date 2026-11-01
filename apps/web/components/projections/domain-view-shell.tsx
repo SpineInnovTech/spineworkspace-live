@@ -1315,12 +1315,12 @@ export function DomainViewShell({
                       />
                       {profile.interactionPolicy.twinState === "material_signal"
                         ? "Material signal"
-                        : "Silent"}
+                        : "No new signals"}
                     </span>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    The Twin observes this projection and acts only through these controls, offered
-                    contextually on the work — never a sidebar destination.
+                    Review Twin suggestions here, or open My Twin for a conversation.
+                    Actions require your approval.
                   </p>
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {profile.interactionPolicy.controls.map((control) => (

@@ -67,71 +67,25 @@ test.describe("Marketing Solutions & Domain Doors E2E", () => {
     }
   });
 
-  test("R2: All 13 canonical domain solution doors render complete content, preview & pricing", async ({ page }) => {
-    test.setTimeout(90_000);
-    for (const domain of CANONICAL_DOMAINS) {
-      await page.goto(`/solutions/${domain.slug}?preview=1`);
-      await page.evaluate(() => document.fonts.ready);
-
-      // 1. Hero section
-      const hero = page.locator(".ws-page-hero, [data-testid='page-hero']").first();
-      await expect(hero).toBeVisible();
-      await expect(page.locator("h1")).toBeVisible();
-
-      // Domain-scoped sign-in and sign-up CTAs
-      const ctas = page.locator("a[href*='spineworkspace.com'], a[href*='login'], a[href*='onboarding'], a[href*='signup']");
-      const count = await ctas.count();
-      expect(count).toBeGreaterThan(0);
-
-      // 2. Why Domain & Advantages
-      const whySection = page.locator("#why-domain");
-      await expect(whySection).toBeVisible();
-
-      // 3. Features & Governed Workflows
-      const featuresSection = page.locator("#features");
-      await expect(featuresSection).toBeVisible();
-
-      // 4. Workbench Structure & Preview
-      const workbenchSection = page.locator("#workbench");
-      await expect(workbenchSection).toBeVisible();
-
-      // 5. Pricing Section & 4 Tiers
-      const pricingSection = page.locator("#pricing");
-      await expect(pricingSection).toBeVisible();
-      await expect(pricingSection.getByText("Free", { exact: false }).first()).toBeVisible();
-      await expect(pricingSection.getByText("User Pro", { exact: false }).first()).toBeVisible();
-      await expect(pricingSection.getByText("Team", { exact: false }).first()).toBeVisible();
-      await expect(pricingSection.getByText("Organization", { exact: false }).first()).toBeVisible();
-    }
-  });
-
-  test("R2: Interactive Domain Capacity & Tool Estimator functions dynamically", async ({ page }) => {
+  test("Account Success has a real, labeled dashboard capture and design-partner form", async ({ page }) => {
     await page.goto("/solutions/account-success?preview=1");
-    await page.evaluate(() => document.fonts.ready);
-
-    const pricingSection = page.locator("#pricing");
-    await expect(pricingSection).toBeVisible();
-
-    // The optional estimator expands without obscuring the plan choices.
-    await pricingSection.locator("summary").filter({ hasText: "Estimate your team’s capacity" }).click();
-    await expect(pricingSection.getByRole("heading", { name: "Interactive Capacity & Tool Estimator" })).toBeVisible();
-
-    // Initial Annual price is $199.20 base in the estimate box
-    const estimateBox = pricingSection.getByText("Estimated Monthly Investment").locator("..");
-    await expect(estimateBox).toContainText("$199.20");
-
-    // Toggle Monthly billing
-    const monthlyRadio = pricingSection.getByRole("radio", { name: /Monthly billing/i });
-    await monthlyRadio.click();
-
-    // Monthly base is $249
-    await expect(estimateBox).toContainText("$249");
-
-
-    // Toggle a system chip
-    const systemChips = pricingSection.locator("button").filter({ hasText: /Salesforce|HubSpot|Zendesk|Stripe/i });
-    const firstChip = systemChips.first();
-    await expect(firstChip).toBeVisible();
+    await expect(page.locator("#features")).toContainText("From context to next step");
+    await expect(page.locator("#features h3")).not.toHaveCount(0);
+    await expect(page.getByRole("form", { name: "Account Success design partner application" })).toBeVisible();
+    await expect(page.locator("#pricing")).toHaveCount(0);
+    const image = page.getByRole("tabpanel").getByRole("img");
+    await expect(image).toBeVisible();
+    await expect(page.getByText("Actual dashboard · Illustrative data")).toBeVisible();
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect.poll(() => image.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
+      expect(await image.evaluate((e: HTMLImageElement) => e.currentSrc)).toContain(width === 390 ? "dashboard-current-mobile.png" : "dashboard-current.png");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+    await page.getByRole("button", { name: "Enlarge Account Success dashboard" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
   });
 
   for (const path of ["/", "/product", "/solutions", "/features", "/pricing"]) {
