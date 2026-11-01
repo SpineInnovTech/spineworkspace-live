@@ -13,7 +13,7 @@ import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { crossAuthLink, resolveMarketingAuthEntry } from "@/lib/auth/marketing-entry";
 import { NeonAuthSignIn, type SignupStage } from "@/components/auth/neon-auth-view";
-import { AuthHeroShell } from "@/components/auth/auth-hero-shell";
+import { AuthHeroShell, productHomeHref } from "@/components/auth/auth-hero-shell";
 
 function SignupContent() {
   const searchParams = useSearchParams();
@@ -44,9 +44,9 @@ function SignupContent() {
             </Link>
           </p>
           <p className="lg:hidden">
-            <Link href="https://spineworkspace.com/" className="text-primary hover:underline">
+            <a href={productHomeHref} className="text-primary hover:underline">
               Back to home
-            </Link>
+            </a>
           </p>
         </div>
       </div>

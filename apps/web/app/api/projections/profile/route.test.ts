@@ -6,6 +6,7 @@ import { GET } from "./route";
 const fetchMock = vi.fn();
 
 beforeEach(() => {
+  for (const name of ["VERCEL", "SPINE_VERCEL_SERVICES", "GATEWAY_INTERNAL_URL"]) vi.stubEnv(name, undefined);
   vi.stubEnv("IW_GATEWAY_URL", "https://gateway.test.spineworkspace.com");
   vi.stubGlobal("fetch", fetchMock);
   fetchMock.mockReset();
@@ -42,5 +43,31 @@ describe("GET /api/projections/profile (BFF)", () => {
     const res = await GET(req({ cookie: "DS=session-jwt" }));
     expect(res.status).toBe(403);
     expect(await res.json()).toEqual({ error: "DOMAIN_NOT_PERMITTED" });
+  });
+
+  it("uses the private HTTP canvas with the user's session and actual application origin on Vercel", async () => {
+    vi.stubEnv("VERCEL", "1"); vi.stubEnv("GATEWAY_INTERNAL_URL", "http://gateway.private:8080/base");
+    fetchMock.mockResolvedValue(Response.json({ status: 403, body: { error: "DOMAIN_NOT_PERMITTED" } }, { status: 403 }));
+    const res = await GET(new NextRequest("http://localhost:36859/api/projections/profile?view=dashboard&projection=account-success", {
+      headers: { cookie: "iw_session=actual-user-session", "x-spine-domain": "account-success", host: "[::1]:36859",
+        "x-forwarded-host": "account-success.spineworkspace.com", "x-forwarded-proto": "https" },
+    }));
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: "DOMAIN_NOT_PERMITTED" });
+    const [target, init] = fetchMock.mock.calls[0];
+    expect(String(target)).toBe("http://gateway.private:8080/base/api/v1/workspace/canvas");
+    expect(new Headers(init.headers).get("authorization")).toBe("Bearer actual-user-session");
+    expect(new Headers(init.headers).get("x-request-origin")).toBe("https://account-success.spineworkspace.com");
+    expect(JSON.parse(init.body)).toEqual({ op: "projections", path: "/profile?view=dashboard&projection=account-success" });
+  });
+
+  it("rejects a foreign Origin before requesting a projection from the private service", async () => {
+    vi.stubEnv("VERCEL", "1"); vi.stubEnv("GATEWAY_INTERNAL_URL", "http://gateway.private:8080");
+    const response = await GET(new NextRequest("http://localhost:36859/api/projections/profile", {
+      headers: { cookie: "iw_session=actual-user-session", origin: "https://evil.example",
+        "x-forwarded-host": "app.spineworkspace.com", "x-forwarded-proto": "https" },
+    }));
+    expect(response.status).toBe(403);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

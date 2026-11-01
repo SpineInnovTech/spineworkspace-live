@@ -1,5 +1,5 @@
 import { ComponentPropsWithoutRef, ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/marketing-link";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MagicCard } from "./magic-card";

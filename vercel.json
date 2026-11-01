@@ -2,5 +2,186 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": false
-  }
+  },
+  "services": {
+    "marketing": {
+      "root": "apps/marketing",
+      "framework": "nextjs",
+      "buildCommand": "pnpm exec turbo run build --filter=@spineworkspace/marketing^... && SPINE_VERCEL_SERVICES=1 pnpm build",
+      "devCommand": "pnpm exec turbo run build --filter=@spineworkspace/marketing^... && SPINE_VERCEL_SERVICES=1 pnpm exec next dev --webpack --port $PORT",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "gateway",
+          "format": "url",
+          "env": "GATEWAY_INTERNAL_URL"
+        }
+      ],
+      "rewrites": [
+        {
+          "source": "/_marketing/:path*",
+          "destination": "/:path*"
+        }
+      ]
+    },
+    "web": {
+      "root": "apps/web",
+      "framework": "nextjs",
+      "buildCommand": "pnpm exec turbo run build --filter=@spineworkspace/web^... && SPINE_VERCEL_SERVICES=1 pnpm build",
+      "devCommand": "pnpm exec turbo run build --filter=@spineworkspace/web^... && SPINE_VERCEL_SERVICES=1 pnpm exec next dev --webpack --port $PORT",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "gateway",
+          "format": "url",
+          "env": "GATEWAY_INTERNAL_URL"
+        }
+      ],
+      "rewrites": [
+        {
+          "source": "/_web/:path*",
+          "destination": "/:path*"
+        }
+      ]
+    },
+    "gateway": {
+      "root": "apps/vercel-gateway",
+      "framework": "hono",
+      "entrypoint": "src/index.ts"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/_web/:path*",
+      "destination": {
+        "service": "web"
+      }
+    },
+    {
+      "source": "/_marketing/:path*",
+      "destination": {
+        "service": "marketing"
+      }
+    },
+    {
+      "source": "/api/marketing/:path*",
+      "destination": {
+        "service": "marketing"
+      }
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(app|onboarding|activation|platform|marketplace|connector)\\.spineworkspace\\.com$"
+        }
+      ],
+      "destination": {
+        "service": "web"
+      }
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(www|account-success|technical-account-success|sales|revops|marketing|content|service|support|productengineering|finance|humanresources|legal|founderops|businessops|personal|ops)\\.)?spineworkspace\\.com$"
+        }
+      ],
+      "destination": {
+        "service": "marketing"
+      }
+    },
+    {
+      "source": "/workspace/:path*",
+      "destination": {
+        "service": "web"
+      }
+    },
+    {
+      "source": "/login",
+      "destination": {
+        "service": "web"
+      }
+    },
+    {
+      "source": "/signup",
+      "destination": {
+        "service": "web"
+      }
+    },
+    {
+      "source": "/sign-in",
+      "destination": {
+        "service": "web"
+      }
+    },
+    {
+      "source": "/sign-up",
+      "destination": {
+        "service": "web"
+      }
+    },
+    {
+      "source": "/logout",
+      "destination": {
+        "service": "web"
+      }
+    },
+    {
+      "source": "/auth/:path*",
+      "destination": {
+        "service": "web"
+      }
+    },
+    {
+      "source": "/onboarding/:path*",
+      "destination": {
+        "service": "web"
+      }
+    },
+    {
+      "source": "/api/:path*",
+      "destination": {
+        "service": "web"
+      }
+    },
+    {
+      "source": "/:asset(spineworkspace-.*|icon-.*|placeholder.*|favicon\\.jpg|apple-icon\\.png)",
+      "destination": {
+        "service": "web"
+      }
+    },
+    {
+      "source": "/marketplace/index.json",
+      "destination": {
+        "service": "web"
+      }
+    },
+    {
+      "source": "/platform/:path*",
+      "destination": {
+        "service": "web"
+      }
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": {
+        "service": "web"
+      }
+    },
+    {
+      "source": "/_workbench/:path*",
+      "destination": {
+        "service": "web"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "marketing"
+      }
+    }
+  ]
 }

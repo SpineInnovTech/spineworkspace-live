@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { ArrowUpRight, Check, Link2, PanelsTopLeft } from "lucide-react";
 import { PlatformBrandLink } from "@/components/brand/platform-brand-link";
 
+export const productHomeHref = process.env.NEXT_PUBLIC_SPINE_VERCEL_PREVIEW === "1" ? "/" : "https://spineworkspace.com/";
+
 /** One responsive visual language for account creation, sign-in and recovery. */
 export function AuthHeroShell({
   caption,
@@ -22,7 +24,7 @@ export function AuthHeroShell({
       >
         <aside className="relative flex flex-col overflow-hidden px-6 pt-7 pb-3 sm:px-10 lg:w-1/2 lg:bg-[#082C52] lg:px-14 lg:py-10 lg:text-white xl:px-20">
           <PlatformBrandLink
-            href="https://spineworkspace.com/"
+            href={productHomeHref}
             className="relative z-10 self-start lg:[&_svg_rect]:block"
             wordmarkClassName="text-base lg:text-white"
           />
@@ -84,7 +86,7 @@ export function AuthHeroShell({
         </aside>
         <div className="flex min-w-0 flex-1 flex-col px-5 pt-5 pb-8 sm:px-10 lg:px-12 lg:py-10">
           <a
-            href="https://spineworkspace.com/"
+            href={productHomeHref}
             className="hidden min-h-11 items-center gap-1.5 self-end text-sm text-muted-foreground hover:text-foreground lg:inline-flex"
           >
             Back to home

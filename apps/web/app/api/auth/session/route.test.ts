@@ -111,6 +111,43 @@ describe("platform session after workspace resolution", () => {
     expect(await decodeOnboardingState(response.cookies.get("iw_onboarding")?.value)).toMatchObject({profileReady:false,completed:false,tenantId:"tenant-new"});
   });
 
+  it.each([false, true])("accepts a public same-origin Vercel request after internal URL rewriting (renewal=%s)", async (renewal) => {
+    vi.stubEnv("VERCEL", "1");
+    const userId = JSON.parse(Buffer.from(credential.split(".")[1], "base64url").toString()).sub;
+    dependencies.destination.mockResolvedValue({ returnTo: "/workspace/my-work", tenantId: "tenant-a", needsWorkProfile: false, workProfile: { role: "cs-manager" } });
+    const response = await POST(new NextRequest("http://[::1]:51234/api/auth/session", {
+      method: "POST",
+      headers: { "content-type": "application/json", host: "[::1]:51234", "x-forwarded-host": "app.spineworkspace.com", "x-forwarded-proto": "https", origin: "https://app.spineworkspace.com", "sec-fetch-site": "same-origin" },
+      body: JSON.stringify({ credential, returnTo: "/workspace/my-work", ...(renewal ? { intent: "renewal", expectedUserId: userId, requestedTenantId: "tenant-a" } : {}) }),
+    }));
+    expect(response.status).toBe(200);
+    expect(dependencies.verify).toHaveBeenCalled();
+    expect(response.headers.get("set-cookie")).toContain("Secure");
+    expect(response.headers.get("set-cookie")).not.toContain("Domain=");
+    if (renewal) expect(dependencies.destination).toHaveBeenCalledWith(expect.any(String), "/workspace/my-work", "tenant-a", { allowProvisioning: false });
+  });
+
+  it.each([
+    { origin: "https://evil.example" },
+    { origin: "null" },
+    { "sec-fetch-site": "cross-site" },
+    { "x-forwarded-host": "app.spineworkspace.com,evil.example" },
+    { "x-forwarded-host": "evil.example", origin: "https://evil.example" },
+    { "x-forwarded-proto": "http" },
+    { "x-forwarded-proto": "https,http" },
+  ])("rejects unsafe public forwarding or CSRF before verification: %j", async (override) => {
+    vi.stubEnv("VERCEL", "1");
+    const response = await POST(new NextRequest("http://[::1]:51234/api/auth/session", {
+      method: "POST",
+      headers: { "content-type": "application/json", host: "[::1]:51234", "x-forwarded-host": "app.spineworkspace.com", "x-forwarded-proto": "https", origin: "https://app.spineworkspace.com", "x-request-origin": "https://app.spineworkspace.com", ...override },
+      body: JSON.stringify({ credential }),
+    }));
+    expect(response.status).toBe(403);
+    expect(dependencies.verify).not.toHaveBeenCalled();
+    expect(dependencies.destination).not.toHaveBeenCalled();
+    expect(response.headers.get("set-cookie")).toBeNull();
+  });
+
   it("rejects cross-origin and simple-form session writes before credential verification", async () => {
     for (const headers of [
       { "content-type": "application/json", origin: "https://foreign.example" },

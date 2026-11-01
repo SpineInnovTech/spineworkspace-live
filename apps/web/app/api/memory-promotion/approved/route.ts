@@ -9,6 +9,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { resolveCapabilityActor } from "@/lib/capability/actor";
 
 import { fetchPipelineReview } from "@/lib/server/pipeline-review-transport";
+import { bearerFromRequestHeaders } from "@/lib/session";
+import { canvasRequestOrigin } from "@/lib/public-request-origin";
 
 export async function GET(request: NextRequest) {
   const actor = await resolveCapabilityActor(request);
@@ -23,7 +25,12 @@ export async function GET(request: NextRequest) {
   if (limit) query.set("limit", limit);
 
   try {
-    const response = await fetchPipelineReview("approved", actor.tenantId, { query });
+    const publicOrigin = canvasRequestOrigin(request.headers, request.url);
+    if (!publicOrigin) return NextResponse.json({ error: "origin_rejected" }, { status: 403 });
+    const response = await fetchPipelineReview("approved", actor.tenantId, { query,
+      bearer: bearerFromRequestHeaders(request.headers),
+      requestOrigin: publicOrigin,
+    });
     const data = await response.json();
     return NextResponse.json(data, { status: response.status });
   } catch (error) {

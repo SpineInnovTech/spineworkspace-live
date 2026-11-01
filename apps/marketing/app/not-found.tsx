@@ -1,5 +1,5 @@
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/marketing-link";
 
 import { ProductFrame } from "@/components/product-frame";
 import { DotPattern } from "@/components/ui/dot-pattern";

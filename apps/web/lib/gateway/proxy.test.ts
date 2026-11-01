@@ -1,10 +1,11 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { GatewayError, getAuthToken, resolveGatewayOrigin } from "./proxy";
+import { GatewayError, gatewayFetch, getAuthToken, resolveGatewayOrigin } from "./proxy";
 
 const originalClerkKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
 afterEach(() => {
+  vi.unstubAllEnvs(); vi.unstubAllGlobals();
   if (originalClerkKey === undefined) delete process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
   else process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = originalClerkKey;
 });
@@ -53,5 +54,22 @@ describe("server Gateway authority", () => {
     delete process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
     await expect(getAuthToken()).rejects.toMatchObject<Partial<GatewayError>>({ status: 503 });
+  });
+
+  it("uses the runtime private service for existing shared-proxy consumers", async () => {
+    vi.stubEnv("VERCEL", "1"); vi.stubEnv("GATEWAY_INTERNAL_URL", "http://gateway.private:8080/service");
+    vi.stubEnv("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "");
+    const network = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => Response.json({ data: [] }));
+    vi.stubGlobal("fetch", network);
+    await gatewayFetch("/api/v1/spine/accounts", { headers: { Authorization: "Bearer actual-user-session" }, query: { limit: 5 } });
+    expect(String(network.mock.calls[0][0])).toBe("http://gateway.private:8080/service/api/v1/spine/accounts?limit=5");
+    expect(new Headers(network.mock.calls[0][1]?.headers).get("authorization")).toBe("Bearer actual-user-session");
+  });
+
+  it("never falls back to the module's public URL when Vercel lacks its service binding", async () => {
+    vi.stubEnv("VERCEL", "1"); vi.stubEnv("GATEWAY_INTERNAL_URL", undefined);
+    const network = vi.fn(); vi.stubGlobal("fetch", network);
+    await expect(gatewayFetch("/api/v1/spine/accounts")).rejects.toMatchObject({ status: 503 });
+    expect(network).not.toHaveBeenCalled();
   });
 });

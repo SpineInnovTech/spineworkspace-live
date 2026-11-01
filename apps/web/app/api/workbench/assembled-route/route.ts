@@ -12,6 +12,7 @@ import {
 } from "@spineworkspace/context-contracts";
 import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 import { bearerFromRequestHeaders } from "@/lib/session";
+import { canvasRequestOrigin } from "@/lib/public-request-origin";
 
 function requirementsFor(routeId: string): RouteDataRequirements {
   if (routeId === "account-360" || routeId === "account360") return ACCOUNT_360_REQUIREMENTS;
@@ -53,6 +54,8 @@ function dimensionString(value: unknown): string | undefined {
  * Tool APIs are not called from here.
  */
 export async function GET(request: Request) {
+  const publicOrigin = canvasRequestOrigin(request.headers, request.url);
+  if (!publicOrigin) return NextResponse.json({ error: "origin_rejected" }, { status: 403 });
   const url = new URL(request.url);
   const routeId = url.searchParams.get("route")?.trim() || "my-work";
   const gateway = await resolveGatewayFetcher();
@@ -69,6 +72,7 @@ export async function GET(request: Request) {
       const cookie = request.headers.get("cookie");
       if (authorization) headers.set("authorization", authorization);
       if (cookie) headers.set("cookie", cookie);
+      headers.set("x-request-origin", publicOrigin);
       return gateway(target, { method: "GET", headers });
     },
   };

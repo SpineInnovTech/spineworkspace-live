@@ -1,4 +1,4 @@
-import { createSelectedTenantFetcher } from "@/lib/server/gateway-transport";
+import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 /**
  * Server-Side Cryptographic Receipt Verification Route
  *
@@ -56,7 +56,7 @@ async function resolveAuthoritativeReceiptRecord(
     "https://gateway.spineworkspace.com";
 
   try {
-    const res = await createSelectedTenantFetcher(fetch)(
+    const res = await (await resolveGatewayFetcher())(
       `${gateway.replace(/\/$/, "")}/api/v1/workbench/action-audit/${encodeURIComponent(targetId)}`,
       {
         method: "GET",

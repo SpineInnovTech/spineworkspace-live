@@ -18,7 +18,9 @@
 // CORS-blocked and the form shows the honest fallback by design. See
 // docs/evidence/2026-10-22/marketing-content-master-batch-5-forms.md.
 const CONTACT_PATH = "/api/v1/public/contact";
+const vercelServices = process.env.SPINE_VERCEL_SERVICES === "1" || process.env.VERCEL === "1";
 function resolveContactFormAction() {
+  if (vercelServices) return "/api/marketing/contact";
   const explicit = process.env.NEXT_PUBLIC_CONTACT_FORM_ACTION;
   if (explicit && explicit.trim()) return explicit.trim();
   const gatewayBase = process.env.GATEWAY_URL || process.env.NEXT_PUBLIC_GATEWAY_URL;
@@ -29,10 +31,12 @@ function resolveContactFormAction() {
 }
 
 const nextConfig = {
+  ...(vercelServices ? { assetPrefix: "/_marketing" } : {}),
   images: {
     unoptimized: true,
   },
   env: {
+    NEXT_PUBLIC_SPINE_VERCEL_PREVIEW: vercelServices && process.env.VERCEL_ENV !== "production" ? "1" : "0",
     NEXT_PUBLIC_CONTACT_FORM_ACTION: resolveContactFormAction(),
     SPINE_INNOVTECH_CANONICAL_LIVE: process.env.SPINE_INNOVTECH_CANONICAL_LIVE ?? "true",
   },
@@ -41,6 +45,9 @@ const nextConfig = {
       ".js": [".ts", ".tsx", ".js"],
     };
     return config;
+  },
+  async rewrites() {
+    return vercelServices ? [{ source: "/_marketing/:path*", destination: "/:path*" }] : [];
   },
 };
 

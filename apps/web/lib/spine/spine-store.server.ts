@@ -1,4 +1,5 @@
 import "server-only";
+import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 
 /**
  * SpineStore — provider-agnostic platform contract for the canonical Spine.
@@ -28,7 +29,7 @@ async function gatewayFetch<T>(path: string, options: RequestInit = {}): Promise
     headers["Authorization"] = `Bearer ${authHeader}`;
   }
 
-  const response = await fetch(url, {
+  const response = await (await resolveGatewayFetcher())(url, {
     ...options,
     headers,
     // Force fresh data for marketplace reads

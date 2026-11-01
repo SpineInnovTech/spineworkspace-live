@@ -1,5 +1,5 @@
 import { estateProjectionIdForLabel, resolveSolutionEntry, safeWorkspacePath } from "@spineworkspace/workbench-config";
-import { appAuthUrl } from "./site-links";
+import { appAuthUrl, SITE_LINKS } from "./site-links";
 export { appAuthUrl, oneAccessAuthUrl } from "./site-links";
 
 import {
@@ -216,7 +216,7 @@ export function lensPostAuthNextPath(hostLabel: string): string {
 
 /** Post-auth entry: same tenant, lens selected in the app shell (host is non-authoritative hint). */
 export function lensAuthReturnUrl(hostLabel: string): string {
-  return `${SPINE_WORKSPACE_APP}${lensPostAuthNextPath(hostLabel)}`;
+  return `${SITE_LINKS.app}${lensPostAuthNextPath(hostLabel)}`;
 }
 
 export function lensSignInUrl(hostLabel: string, requestedNext?: string | null): string {

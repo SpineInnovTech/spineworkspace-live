@@ -1,4 +1,5 @@
-import { createSelectedTenantFetcher } from "@/lib/server/gateway-transport";
+import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
+import { canvasRequestOrigin } from "@/lib/public-request-origin";
 import type { ActiveContextBundle, MemoryItem } from "@spineworkspace/context-contracts";
 import { bearerFromRequestHeaders } from "@/lib/session";
 import { GATEWAY_URL, GatewayError } from "@/lib/gateway/proxy";
@@ -9,6 +10,15 @@ export type AiBoundedContextResult =
   | { status: "available"; bundle: ActiveContextBundle; summary: string }
   | { status: "unauthenticated" }
   | { status: "unavailable"; code: string };
+
+function contextHeaders(incoming: Headers, bearer: string): Headers {
+  const headers = new Headers({ Authorization: bearer, "Content-Type": "application/json" });
+  const origin = canvasRequestOrigin(incoming);
+  if (origin) headers.set("x-request-origin", origin);
+  const cookie = incoming.get("cookie");
+  if (cookie) headers.set("cookie", cookie);
+  return headers;
+}
 
 function summarizeBundle(bundle: ActiveContextBundle): string {
   const entity = bundle.selection?.entityId
@@ -40,12 +50,9 @@ export async function fetchAiBoundedContext(
 
   const url = new URL("/api/v1/context:fetch", GATEWAY_URL);
   try {
-    const response = await createSelectedTenantFetcher(fetch)(url, {
+    const response = await (await resolveGatewayFetcher())(url, {
       method: "POST",
-      headers: {
-        Authorization: bearer,
-        "Content-Type": "application/json",
-      },
+      headers: contextHeaders(incoming, bearer),
       cache: "no-store",
       body: JSON.stringify({
         requestedScopes: ["knowledge", "evidence", "capabilities", "memory"],
@@ -143,12 +150,9 @@ export async function fetchTwinOrientContext(
   }
 
   try {
-    const response = await createSelectedTenantFetcher(fetch)(url, {
+    const response = await (await resolveGatewayFetcher())(url, {
       method: "POST",
-      headers: {
-        Authorization: bearer,
-        "Content-Type": "application/json",
-      },
+      headers: contextHeaders(incoming, bearer),
       cache: "no-store",
       body: JSON.stringify(body),
     });

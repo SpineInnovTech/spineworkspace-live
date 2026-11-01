@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/marketing-link";
 import { ArrowRight, ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
 import { WorkbenchCapturePreview, type CaptureFrame } from "./workbench-capture-preview";
 import { BorderBeam } from "@/components/ui/border-beam";

@@ -6,6 +6,35 @@ import { loadMyWorkProjection, loadProjectionRoute } from "./projection-route-lo
 import { type AuthenticatedProjectionContext } from "../../../services/gateway/src/projections";
 
 describe("scoped Workbench transport", () => {
+  it.each(["team", "organization"] as const)("loads verified %s work through the Vercel HTTP canvas", async (scope) => {
+    vi.stubEnv("VERCEL", "1"); vi.stubEnv("GATEWAY_INTERNAL_URL", "http://gateway.private:8080/service");
+    const actor = authority("scope-fixture");
+    const profile = configuredProfile(actor);
+    const network = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      expect(String(input)).toBe("http://gateway.private:8080/service/api/v1/workspace/canvas");
+      expect(new Headers(init?.headers).get("authorization")).toBe("Bearer real-user-session");
+      expect(new Headers(init?.headers).get("x-request-origin")).toBe("http://localhost:3000");
+      expect(JSON.parse(String(init?.body))).toMatchObject({ op: "canvas", canvas: {
+        projectionId: "support", viewPath: "tickets", scope: { scope, teamId: "team-a" },
+      } });
+      return Response.json({ status: 200, body: {
+        profile, payload: composedPayload(actor, profile), activeContextState: "not_requested",
+        activeScope: scope, activeTeamId: "team-a", scopeAccess: { teamIds: ["team-a"], organization: true },
+      } });
+    });
+    vi.stubGlobal("fetch", network);
+    try {
+      const result = await loadProjectionRoute({ viewPath: "tickets", projectionId: "support",
+        gatewayOrigin: "https://gateway.spineworkspace.com", scope: { scope, teamId: "team-a" },
+        requestHeaders: new Headers({ authorization: "Bearer real-user-session", host: "[::1]:36859",
+          "x-forwarded-host": "localhost:3000", "x-forwarded-proto": "http" }),
+      });
+      expect(result.status).toBe("ready");
+      expect(result).toMatchObject({ activeScope: scope });
+      expect(network).toHaveBeenCalledOnce();
+    } finally { vi.unstubAllEnvs(); vi.unstubAllGlobals(); }
+  });
+
   it("passes the credential-bound selected organization into the direct Canvas query", async () => {
     vi.stubEnv("IW_ONBOARDING_SECRET", "fixture-signing-secret-not-live");
     try {
