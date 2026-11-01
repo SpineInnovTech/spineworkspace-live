@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-01 — Validate MCP gateway resource identities before release
+
+- Tighten Chunk PR 730's production preflight: validate KV/Vectorize response identities and fetch AI Search by exact instance ID. Reject malformed Worker inventory.
+- Proof: 56 focused Node tests, three independently parsed config assertions, and read-only checks of the configured live resources passed. Full CircleCI gate and protected publication remain pending.
+- Preserve auth, deployment approval, rollback, markers and success-only release tags. [Evidence and rollback plan](evidence/2026-11-01/mcp-gateway-preflight-followup.md).
+- Trace: SPINE-VERIFY → SPINE-OPS.
+
 ## 2026-11-01 — Reconcile superseded Neon Auth PR 705
 
 - Record PR 705's history against current dev while preserving the later Neon SDK signup/OTP, tenant-membership and MCP grant work. Keep the original session-cookie documentation correction.

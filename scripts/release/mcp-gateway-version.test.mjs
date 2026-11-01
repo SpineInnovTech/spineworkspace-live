@@ -282,3 +282,54 @@ test("MCP gateway production config has no AI_SEARCH binding (no instances provi
     "AI_SEARCH binding present in production but no AutoRAG instances exist (total_count=0 confirmed)"
   );
 });
+
+test("assertMcpGatewayProductionResources uses the exact AI Search instance ID endpoint", async () => {
+  const cfg = mcpConfig({ kv_namespaces: [], services: [], vectorize: [],
+    ai_search: [{ binding: "AI_SEARCH", instance_name: "existing-instance" }] });
+  const calls = [];
+  await assertMcpGatewayProductionResources(cfg, ACCOUNT, async (method, path) => {
+    calls.push([method, path]);
+    assert.equal(path, `/accounts/${ACCOUNT}/ai-search/instances/existing-instance`);
+    return { id: "existing-instance" };
+  });
+  assert.deepEqual(calls, [["GET", `/accounts/${ACCOUNT}/ai-search/instances/existing-instance`]]);
+});
+
+for (const [kind, overrides, field, identity, pathSuffix] of [
+  ["KV", { kv_namespaces: [{ binding: "MCP_CACHE", id: MCP_CACHE_KV_ID }] }, "id", MCP_CACHE_KV_ID,
+    `/storage/kv/namespaces/${MCP_CACHE_KV_ID}`],
+  ["Vectorize", { vectorize: [{ binding: "VECTORIZE_INDEX", index_name: VECTORIZE_INDEX }] }, "name", VECTORIZE_INDEX,
+    `/vectorize/v2/indexes/${VECTORIZE_INDEX}`],
+  ["AI_SEARCH", { ai_search: [{ binding: "AI_SEARCH", instance_name: "existing-instance" }] }, "id", "existing-instance",
+    "/ai-search/instances/existing-instance"],
+]) {
+  const cfg = mcpConfig({ kv_namespaces: [], services: [], vectorize: [], ai_search: [], ...overrides });
+  for (const [label, result] of [["null", null], ["missing identity", {}], ["wrong identity", { [field]: "wrong-resource" }], ["list instead of resource", [{ [field]: identity }]]]) {
+    test(`assertMcpGatewayProductionResources rejects ${kind} ${label}`, async () => {
+      await assert.rejects(
+        () => assertMcpGatewayProductionResources(cfg, ACCOUNT, async (method, path) => {
+          assert.equal(method, "GET");
+          assert.equal(path, `/accounts/${ACCOUNT}${pathSuffix}`);
+          return result;
+        }),
+        new RegExp(`${kind}.*missing or mismatched`),
+      );
+    });
+  }
+  test(`assertMcpGatewayProductionResources rejects ${kind} API errors`, async () => {
+    await assert.rejects(
+      () => assertMcpGatewayProductionResources(cfg, ACCOUNT, async () => { throw new Error("HTTP 403"); }),
+      /not found: HTTP 403/,
+    );
+  });
+}
+
+for (const [label, scripts] of [["null", null], ["object", {}], ["missing identity", [null, {}]]]) {
+  test(`assertMcpGatewayProductionResources rejects Workers ${label} response`, async () => {
+    const cfg = mcpConfig({ kv_namespaces: [], vectorize: [], ai_search: [] });
+    await assert.rejects(
+      () => assertMcpGatewayProductionResources(cfg, ACCOUNT, async () => scripts),
+      /invalid response|missing Worker/,
+    );
+  });
+}

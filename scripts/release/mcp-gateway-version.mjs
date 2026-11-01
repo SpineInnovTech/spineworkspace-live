@@ -1,6 +1,5 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { experimental_readRawConfig } from "wrangler";
 import { cloudflareClient } from "./frontend-routes.mjs";
 
 const binding = (version, name) => version?.resources?.bindings?.find(item => item.name === name);
@@ -56,59 +55,58 @@ export function assertMcpGatewayDomain(domains, mcpConfig) {
 }
 
 /**
- * Verify that all production resources referenced in the MCP gateway config
- * actually exist before any Worker mutation. Checks are bounded (one list call
- * for services, one call per KV/Vectorize/AI-Search resource), read-only, and
- * fail-closed on any API error. Never logs binding values.
+ * Verify each configured resource before a production mutation. Resource
+ * lookups validate the returned identity, not just the HTTP status. The
+ * per-instance AI Search GET avoids paginated list results.
  */
 export async function assertMcpGatewayProductionResources(mcpConfig, accountId, request) {
   const prod = mcpConfig?.env?.production;
   if (!prod) throw new Error("MCP gateway production environment not found in config");
 
-  // KV namespaces: verify each referenced namespace ID exists.
   for (const kv of prod.kv_namespaces ?? []) {
-    await request("GET", `/accounts/${accountId}/storage/kv/namespaces/${kv.id}`)
+    const namespace = await request("GET", `/accounts/${accountId}/storage/kv/namespaces/${encodeURIComponent(kv.id)}`)
       .catch(err => {
         throw new Error(`MCP gateway production KV namespace for binding ${kv.binding} (${kv.id}) not found: ${err.message}`);
       });
+    if (!kv.id || namespace?.id !== kv.id)
+      throw new Error(`MCP gateway production KV binding ${kv.binding} returned a missing or mismatched namespace`);
   }
 
-  // Service bindings: list Worker scripts once and verify all referenced services exist.
   if ((prod.services ?? []).length > 0) {
     const scripts = await request("GET", `/accounts/${accountId}/workers/scripts`)
       .catch(err => {
         throw new Error(`Cannot list production Workers for MCP gateway preflight: ${err.message}`);
       });
-    const scriptNames = new Set((scripts ?? []).map(s => s.id));
+    if (!Array.isArray(scripts))
+      throw new Error("Cannot list production Workers for MCP gateway preflight: invalid response");
+    const scriptNames = new Set(scripts.map(s => s?.id).filter(id => typeof id === "string" && id));
     for (const svc of prod.services) {
-      if (!scriptNames.has(svc.service))
+      if (!svc.service || !scriptNames.has(svc.service))
         throw new Error(`MCP gateway production service binding ${svc.binding} targets missing Worker: ${svc.service}`);
     }
   }
 
-  // Vectorize indexes: verify each referenced index exists.
   for (const vec of prod.vectorize ?? []) {
-    await request("GET", `/accounts/${accountId}/vectorize/v2/indexes/${vec.index_name}`)
+    const index = await request("GET", `/accounts/${accountId}/vectorize/v2/indexes/${encodeURIComponent(vec.index_name)}`)
       .catch(err => {
         throw new Error(`MCP gateway production Vectorize index for binding ${vec.binding} (${vec.index_name}) not found: ${err.message}`);
       });
+    if (!vec.index_name || index?.name !== vec.index_name)
+      throw new Error(`MCP gateway production Vectorize binding ${vec.binding} returned a missing or mismatched index`);
   }
 
-  // AI Search instances: verify each referenced instance exists.
-  if ((prod.ai_search ?? []).length > 0) {
-    const instances = await request("GET", `/accounts/${accountId}/ai-search/instances`)
+  for (const ai of prod.ai_search ?? []) {
+    const instance = await request("GET", `/accounts/${accountId}/ai-search/instances/${encodeURIComponent(ai.instance_name)}`)
       .catch(err => {
-        throw new Error(`Cannot list AI Search instances for MCP gateway preflight: ${err.message}`);
+        throw new Error(`MCP gateway production AI_SEARCH binding ${ai.binding} (${ai.instance_name}) not found: ${err.message}`);
       });
-    const instanceNames = new Set((instances ?? []).map(i => i.name ?? i.instance_name).filter(Boolean));
-    for (const ai of prod.ai_search) {
-      if (!instanceNames.has(ai.instance_name))
-        throw new Error(`MCP gateway production AI_SEARCH binding ${ai.binding} targets missing instance: ${ai.instance_name}`);
-    }
+    if (!ai.instance_name || instance?.id !== ai.instance_name)
+      throw new Error(`MCP gateway production AI_SEARCH binding ${ai.binding} targets missing or mismatched instance: ${ai.instance_name}`);
   }
 }
 
 async function main() {
+  const { experimental_readRawConfig } = await import("wrangler");
   const action = process.argv[2];
   const mcpConfig = experimental_readRawConfig({ config: "apps/mcp-servers/wrangler.toml" }).rawConfig;
   const gatewayConfig = experimental_readRawConfig({ config: "services/gateway/wrangler.toml" }).rawConfig;
