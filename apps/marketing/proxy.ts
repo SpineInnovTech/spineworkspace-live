@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 
 import { estateProjectionLabels, isVercelDeploymentHostname, isVercelServicesEnabled, resolveSolutionEntry, safeWorkspacePath } from "@spineworkspace/workbench-config";
 import { appAuthUrl } from "./lib/site-links";
-import { marketingPublicRequestOrigin } from "./lib/public-request-origin";
+import { DEV_PREVIEW_HOST, marketingPublicRequestOrigin } from "./lib/public-request-origin";
 import { isVercelPreview } from "./lib/vercel-preview";
 
 import { launchSolutionApexRedirect, launchSolutionByApexPath } from "./lib/launch-solutions";
@@ -66,7 +66,7 @@ export function proxy(request: NextRequest) {
     bareHost === "127.0.0.1" ||
     bareHost === "::1" ||
     bareHost === "[::1]";
-  const isDeploymentPreview = isVercelDeploymentHostname(hostname, process.env);
+  const isDeploymentPreview = isVercelDeploymentHostname(hostname, process.env) || bareHost === DEV_PREVIEW_HOST;
   const parts = isLoopback ? [] : bareHost.split(".");
   const subdomain = parts.length >= 3 ? parts[0] : "";
 
