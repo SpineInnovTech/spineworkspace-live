@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { AuthView, AccountView, NeonAuthUIProvider } from "@neondatabase/neon-js/auth/react/ui";
 import { completeSessionNavigation } from "@/lib/auth/complete-session-navigation";
+import { withSessionMutation } from "@/lib/auth/session-mutation";
 import { getNeonAuthClient, neonAuthConfigured, neonAuthPublicUrl } from "@/lib/auth/neon-client";
 import { Eye, EyeOff, MailCheck } from "lucide-react";
 
@@ -30,12 +31,12 @@ async function establishWorkspaceSession(next?: string, requestedTenantId?: stri
   const jwtBody = (await jwtResponse.json().catch(() => null)) as { token?: string } | null;
   const token = jwtBody?.token;
   if (!token || token.split(".").length !== 3) throw new Error("identity_token_unavailable");
-  const response = await fetch("/api/auth/session", {
+  const response = await withSessionMutation(() => fetch("/api/auth/session", {
     method: "POST",
     credentials: "same-origin",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ credential: token, returnTo: next, ...(requestedTenantId ? { requestedTenantId } : {}) }),
-  });
+  }));
   const body = (await response.json().catch(() => null)) as { returnTo?: string; error?: string; tenants?: TenantChoice[] } | null;
   if (response.status === 409 && body?.error === "tenant_selection_required" && Array.isArray(body.tenants)) {
     const tenants = body.tenants.filter((tenant) => tenant && typeof tenant.id === "string" && typeof tenant.name === "string");

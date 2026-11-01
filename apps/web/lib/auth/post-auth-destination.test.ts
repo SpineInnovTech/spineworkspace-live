@@ -109,6 +109,15 @@ describe("verified identity to workspace entry", () => {
     expect(gateway.fetch.mock.calls.every(([url]) => new URL(url).pathname === "/api/v1/auth/me")).toBe(true);
   });
 
+  it("refuses to provision during renewal if the verified user no longer has membership", async () => {
+    gateway.fetch.mockResolvedValue(Response.json({ user: { id: "verified-person" }, tenant_id: null }));
+    await expect(resolvePostAuthDestination("Bearer verified-session", "/workspace/my-work", "prior-tenant", { allowProvisioning: false }))
+      .rejects.toMatchObject({ status: 403, code: "workspace_membership_required" });
+    expect(gateway.fetch).toHaveBeenCalledOnce();
+    expect(new URL(gateway.fetch.mock.calls[0][0]).pathname).toBe("/api/v1/auth/me");
+    expect(gateway.fetch.mock.calls[0][1].headers["x-tenant-id"]).toBe("prior-tenant");
+  });
+
   it("does not report workspace entry when provisioning fails", async () => {
     gateway.fetch.mockResolvedValueOnce(Response.json({ user: { id: randomUUID() }, tenant_id: null }));
     gateway.fetch.mockResolvedValueOnce(Response.json({ error: "store_unavailable" }, { status: 503 }));

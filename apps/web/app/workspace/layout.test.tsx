@@ -8,6 +8,7 @@ vi.mock("@/lib/server/workspace-identity", () => ({ readWorkspaceIdentity: bound
 vi.mock("@/components/providers/department-provider", () => ({ DepartmentProvider: ({ children, departmentSlug }: { children: React.ReactNode; departmentSlug: string }) => <div data-testid="department" data-department={departmentSlug}>{children}</div> }));
 vi.mock("@/components/shell/ia-app-shell", () => ({ IAAppShell: ({ children }: { children: React.ReactNode }) => children }));
 vi.mock("@/components/onboarding/workspace-initial-data", () => ({ WorkspaceInitialData: () => null }));
+vi.mock("@/components/auth/workspace-session-renewal", () => ({ WorkspaceSessionRenewal: ({ userId, tenantId }: { userId: string; tenantId: string }) => <span data-testid="renewal" data-user={userId} data-tenant={tenantId} /> }));
 import WorkspaceLayout from "./layout";
 import { encodeOnboardingState } from "@/lib/onboarding/server-state";
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
@@ -24,6 +25,8 @@ describe("workspace membership and role gate", () => {
     render(await WorkspaceLayout({ children: content }));
     expect(screen.getByText("Protected work")).toBeTruthy();
     expect(screen.getByTestId("department").getAttribute("data-department")).toBe("sales");
+    expect(screen.getByTestId("renewal").getAttribute("data-user")).toBe(actor.userId);
+    expect(screen.getByTestId("renewal").getAttribute("data-tenant")).toBe(actor.tenantId);
     boundary.incoming.delete("x-iw-projection-hint");
   });
   it("redirects anonymous entry to sign-in", async () => {
@@ -35,6 +38,7 @@ describe("workspace membership and role gate", () => {
     render(await WorkspaceLayout({ children: content }));
     expect(screen.getByRole("alert")).toBeTruthy();
     expect(screen.queryByText("Protected work")).toBeNull();
+    expect(screen.queryByTestId("renewal")).toBeNull();
   });
   it("requires a tenant selection and never supplies a fallback", async () => {
     boundary.read.mockResolvedValue({ status: 200, user: { ...actor, tenantId: null, needsTenantSelection: true } });

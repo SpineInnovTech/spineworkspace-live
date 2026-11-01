@@ -194,10 +194,11 @@ function fixture() {
     const txn = loginUrl.searchParams.get("txn")!;
     const login = await request(loginUrl.pathname + loginUrl.search);
     expect(login.status).toBe(200);
+    const loginNonce = (await login.text()).match(/name="login_nonce" value="([^"]+)"/)![1];
     const posted = await request("/oauth/login", {
       method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded", origin: AUTH },
-      body: new URLSearchParams({ txn, email: "person@example.test", password: "fixture-password" }),
+      headers: { "content-type": "application/x-www-form-urlencoded", origin: AUTH, cookie: login.headers.get("set-cookie")!.split(";")[0] },
+      body: new URLSearchParams({ txn, login_nonce: loginNonce, email: "person@example.test", password: "fixture-password" }),
     });
     expect(posted.status, await posted.clone().text()).toBe(302);
     const cookie = posted.headers.get("Set-Cookie")!.split(";")[0];
@@ -335,10 +336,12 @@ describe("MCP client authorization-code binding through real HTTP handlers", () 
       code_challenge: await challengeFor(VERIFIER), code_challenge_method: "S256",
     });
     const txn = new URL(response.headers.get("Location")!).searchParams.get("txn")!;
+    const login = await f.request(`/oauth/login?txn=${txn}`);
+    const loginNonce = (await login.text()).match(/name="login_nonce" value="([^"]+)"/)![1];
     const denied = await f.request("/oauth/login", {
       method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded", origin: AUTH },
-      body: new URLSearchParams({ txn, email: "person@example.test", password: "fixture-password" }),
+      headers: { "content-type": "application/x-www-form-urlencoded", origin: AUTH, cookie: login.headers.get("set-cookie")!.split(";")[0] },
+      body: new URLSearchParams({ txn, login_nonce: loginNonce, email: "person@example.test", password: "fixture-password" }),
     });
     expect(denied.status).toBe(403);
     expect(await denied.text()).toContain("onboarding");

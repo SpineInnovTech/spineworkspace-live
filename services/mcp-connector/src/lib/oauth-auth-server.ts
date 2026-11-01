@@ -22,6 +22,7 @@ import {
 } from "./oauth-clients";
 import { resolveAccessMembership } from "./access-membership";
 import { issueRefreshToken, consumeRefreshToken } from "./oauth-refresh";
+import { renderOAuthLogin, type OAuthLoginView } from "./oauth-login-view";
 
 type OAuthStore = {
   get(key: string): Promise<string | null>;
@@ -62,13 +63,6 @@ function resourceForRequest(url: URL, env: OAuthAuthServerEnv): string {
   return `https://${host}`;
 }
 
-// Neon Auth verifies the human identity. D1 membership selects a workspace.
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (ch) => (
-    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch] ?? ch
-  ));
-}
-
 function webAppUrl(env: OAuthAuthServerEnv, path = ""): string | null {
   if (!env.WEB_APP_URL) return null;
   try {
@@ -84,20 +78,6 @@ function webAppUrl(env: OAuthAuthServerEnv, path = ""): string | null {
 function onboardingGuidance(env: OAuthAuthServerEnv): string {
   const appUrl = webAppUrl(env);
   return `No active workspace membership. Sign in${appUrl ? ` at ${appUrl}` : " to the workbench"} and complete onboarding, then restart this host connection.`;
-}
-
-function renderNeonLoginHtml(txnId: string, env: OAuthAuthServerEnv, error = ""): string {
-  const message = error ? '<p role="alert">' + escapeHtml(error) + '</p>' : "";
-  const signup = webAppUrl(env, "/signup");
-  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Sign in</title></head><body>' +
-    '<h1>Sign in to SpineWorkspace</h1>' + message +
-    '<form method="POST" action="/oauth/login">' +
-    '<input type="hidden" name="txn" value="' + escapeHtml(txnId) + '">' +
-    '<label>Email <input name="email" type="email" autocomplete="username" required></label>' +
-    '<label>Password <input name="password" type="password" autocomplete="current-password" required></label>' +
-    '<button type="submit">Sign in</button></form>' +
-    `<p>New here? ${signup ? `<a href="${escapeHtml(signup)}">Create and verify an account</a>` : "Create and verify an account in the workbench"}, then restart this connection.</p>` +
-    '</body></html>';
 }
 
 function jwtFromUnknown(value: unknown): string | null {
@@ -139,7 +119,8 @@ function setCookieHeader(response: Response): string {
 async function requestNeonSessionJwt(input: {
   baseUrl: string;
   email: string;
-  password: string;
+  password?: string;
+  otp?: string;
   origin: string;
   fetchImpl?: typeof fetch;
 }): Promise<{ jwt: string } | { error: "sign_in_failed" | "identity_not_configured" }> {
@@ -153,10 +134,21 @@ async function requestNeonSessionJwt(input: {
   };
   let response: Response;
   try {
-    response = await fetchImpl(`${baseUrl}/sign-in/email`, {
+    if (input.otp) {
+      // Better Auth's sign-in OTP endpoint may create an unknown account. Its
+      // check endpoint requires both a valid code and an existing user before
+      // we may consume the code. Never substitute check failure with sign-up.
+      const checked = await fetchImpl(`${baseUrl}/email-otp/check-verification-otp`, {
+        method: "POST", headers, signal: AbortSignal.timeout(10000),
+        body: JSON.stringify({ email: input.email, type: "sign-in", otp: input.otp }),
+      });
+      if (!checked.ok || (await checked.json().catch(() => null) as { success?: unknown } | null)?.success !== true)
+        return { error: "sign_in_failed" };
+    }
+    response = await fetchImpl(`${baseUrl}/sign-in/${input.otp ? "email-otp" : "email"}`, {
       method: "POST",
-      headers,
-      body: JSON.stringify({ email: input.email, password: input.password }),
+      headers, signal: AbortSignal.timeout(10000),
+      body: JSON.stringify({ email: input.email, ...(input.otp ? { otp: input.otp } : { password: input.password }) }),
     });
   } catch {
     return { error: "sign_in_failed" };
@@ -177,6 +169,7 @@ async function requestNeonSessionJwt(input: {
     tokenResponse = await fetchImpl(`${baseUrl}/token`, {
       method: "GET",
       headers: { accept: "application/json", cookie, origin: input.origin },
+      signal: AbortSignal.timeout(10000),
     });
   } catch {
     return { error: "sign_in_failed" };
@@ -297,6 +290,10 @@ export function renderAuthorizeConsentHtml(params: {
 // an opaque server-minted nonce bound to the transaction record.
 
 const COOKIE_SESSION = "iw_neon_oauth_sess";
+const COOKIE_LOGIN = "iw_neon_oauth_login";
+const CODE_COOLDOWN_SECONDS = 30;
+const MAX_CODE_SENDS = 3;
+const MAX_CODE_ATTEMPTS = 5;
 const TXN_TTL_SECONDS = 600; // 10 min — long enough for a human SSO hop
 const SESSION_TTL_SECONDS = 900; // 15 min — only needs to survive consent
 
@@ -388,6 +385,8 @@ interface OAuthTxn {
   oidc_nonce?: string;
   pkce_verifier?: string;
   created_at: number;
+  login_nonce?: string;
+  email_code?: { email: string; last_sent_at: number; sends: number; attempts: number };
 }
 
 interface OAuthBrowserSession {
@@ -585,40 +584,97 @@ async function openVerifiedBrowserSession(
 
 export async function handleOAuthLogin(request: Request, env: OAuthAuthServerEnv): Promise<Response> {
   const url = new URL(request.url);
-  const txns = await txnStore(env);
-  const txnId = await txnIdFromLogin(request);
-  const txn = txns ? await txns.get(txnId) : null;
-  if (!txn || !txns) {
-    return new Response("Authorization session expired — restart the flow.", { status: 400 });
+  if (request.method === "POST") {
+    if (request.headers.get("Origin") !== url.origin) return new Response("Invalid request origin", { status: 403 });
+    if (request.headers.get("content-type")?.split(";", 1)[0] !== "application/x-www-form-urlencoded")
+      return new Response("Invalid form", { status: 415 });
+    if ((await request.clone().text()).length > 4096) return new Response("Form is too large", { status: 413 });
   }
+  const txns = await txnStore(env);
+  let txnId: string;
+  try { txnId = await txnIdFromLogin(request); }
+  catch { return new Response("Invalid form", { status: 400 }); }
+  const txn = txns ? await txns.get(txnId) : null;
+  const page = (view: Partial<OAuthLoginView> = {}, status = 200, extra: Record<string, string> = {}) => new Response(renderOAuthLogin({
+    txnId, signupUrl: webAppUrl(env, "/signup"), loginNonce: txn?.login_nonce,
+    email: txn?.email_code?.email, ...view,
+  }), { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "same-origin", ...extra } });
+  if (!txn || !txns) return page({ expired: true }, 400);
   const baseUrl = neonAuthBaseUrlFromEnv(env);
-  if (!baseUrl) return new Response("Neon Auth is not configured", { status: 500 });
+  if (!baseUrl) return page({ error: "Sign-in is unavailable right now. Try again later." }, 503);
+  const now = Math.floor(Date.now() / 1000);
+  const remaining = () => Math.max(0, (txn.email_code?.last_sent_at ?? 0) + CODE_COOLDOWN_SECONDS - Math.floor(Date.now() / 1000));
   if (request.method !== "POST") {
-    return new Response(renderNeonLoginHtml(txn.txn_id, env), {
-      status: 200,
-      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+    if (!txn.login_nonce) { txn.login_nonce = randId("login"); await txns.put(txn); }
+    const binding = await sealCookie(env, `${txn.txn_id}:${txn.login_nonce}`);
+    if (!binding) return page({ error: "Sign-in is unavailable right now. Try again later." }, 503);
+    const requested = url.searchParams.get("method");
+    const method = requested === "password" ? "password" : requested === "email" ? "email" : txn.email_code ? "code" : "email";
+    return page({ method, retryAfter: remaining() }, 200, {
+      "Set-Cookie": cookieHeader(COOKIE_LOGIN, binding, Math.max(0, txn.created_at + TXN_TTL_SECONDS - now), url.protocol === "https:"),
     });
   }
-  if (request.headers.get("Origin") !== url.origin) return new Response("Invalid request origin", { status: 403 });
   const form = await request.formData();
-  const email = form.get("email")?.toString().trim() || "";
-  const password = form.get("password")?.toString() || "";
-  if (!email || !password) return new Response("Email and password are required.", { status: 400 });
-  const signedIn = await requestNeonSessionJwt({
-    baseUrl,
-    email,
-    password,
-    origin: issuerForRequest(url, env),
-  });
-  if ("error" in signedIn) return new Response(renderNeonLoginHtml(txn.txn_id, env, "Sign-in failed. Verify your email in the app, then retry."), { status: 401, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+  const browser = await openCookie(env, readCookie(request, COOKIE_LOGIN));
+  if (!txn.login_nonce || browser !== `${txn.txn_id}:${txn.login_nonce}`
+    || !await timingSafeEq(form.get("login_nonce")?.toString() || "", txn.login_nonce))
+    return page({ error: "This sign-in page is no longer active. Reload it and try again." }, 403);
+  const action = form.get("action")?.toString() || "password";
+  if (!["password", "send-code", "verify-code"].includes(action)) return page({ error: "Choose a sign-in method and try again." }, 400);
+  if (action === "send-code") {
+    const email = (form.get("email")?.toString() || txn.email_code?.email || "").trim().toLowerCase();
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      return page({ email, method: "email", error: "Enter a valid email address." }, 400);
+    const previous = txn.email_code;
+    if ((previous?.sends ?? 0) >= MAX_CODE_SENDS)
+      return page({ method: "code", error: "No more codes can be sent from this sign-in link. Return to your AI app and start the connection again." }, 429);
+    // This KV cooldown is additional friction; Neon owns code generation,
+    // expiry, atomic consumption and provider-level attempt/rate enforcement.
+    const store = oauthStore(env)!;
+    const rateKey = `oauth_email_code:${await hashClientSecret(email)}`;
+    const lastSent = Number(await store.get(rateKey) || 0);
+    const retryAfter = Math.max(remaining(), lastSent + CODE_COOLDOWN_SECONDS - now);
+    if (retryAfter > 0) return page({ method: previous?.email === email ? "code" : "email", email,
+      error: "Please wait before requesting another code.", retryAfter }, 429, { "Retry-After": String(retryAfter) });
+    txn.email_code = { email, last_sent_at: now, sends: (previous?.sends ?? 0) + 1, attempts: previous?.attempts ?? 0 };
+    await txns.put(txn); await store.put(rateKey, String(now), { expirationTtl: TXN_TTL_SECONDS });
+    try {
+      const sent = await fetch(`${baseUrl}/email-otp/send-verification-otp`, {
+        method: "POST", headers: { "content-type": "application/json", origin: issuerForRequest(url, env) },
+        body: JSON.stringify({ email, type: "sign-in" }), signal: AbortSignal.timeout(10000),
+      });
+      if (sent.status === 429) return page({ method: "code", error: "Please wait before requesting another code.", retryAfter: CODE_COOLDOWN_SECONDS }, 429, { "Retry-After": String(CODE_COOLDOWN_SECONDS) });
+      if (!sent.ok && sent.status !== 400) throw new Error("provider_unavailable");
+    } catch { return page({ method: "code", error: "Email-code sign-in is unavailable right now. Use your password or try again later.", retryAfter: remaining() }, 503); }
+    return page({ method: "code", notice: "If this email has an account, a sign-in code is on its way. Check your spam folder too.", retryAfter: remaining() });
+  }
+  let email: string;
+  let signedIn: Awaited<ReturnType<typeof requestNeonSessionJwt>>;
+  if (action === "verify-code") {
+    const state = txn.email_code;
+    const code = form.get("code")?.toString().replace(/ /g, "") || "";
+    if (!state || !/^[0-9]{6}$/.test(code)) return page({ method: state ? "code" : "email", error: "Enter the six-digit code from your email.", retryAfter: remaining() }, 400);
+    if (state.attempts >= MAX_CODE_ATTEMPTS) return page({ method: "code", error: "Too many code attempts. Return to your AI app and start the connection again.", retryAfter: remaining() }, 429);
+    state.attempts += 1; await txns.put(txn);
+    email = state.email;
+    signedIn = await requestNeonSessionJwt({ baseUrl, email, otp: code, origin: issuerForRequest(url, env) });
+  } else {
+    email = form.get("email")?.toString().trim().toLowerCase() || "";
+    const password = form.get("password")?.toString() || "";
+    if (!email || !password) return page({ method: "password", email, error: "Enter your email and password." }, 400);
+    signedIn = await requestNeonSessionJwt({ baseUrl, email, password, origin: issuerForRequest(url, env) });
+  }
+  const method = action === "verify-code" ? "code" : "password";
+  const failed = () => page({ method, email, retryAfter: remaining(), error: method === "code"
+    ? "That sign-in code could not be verified. Try again or request another code."
+    : "Sign-in failed. Verify your email in the app, then retry." }, 401);
+  if ("error" in signedIn) return failed();
   const claims = await verifyNeonAuthJwt(signedIn.jwt, baseUrl);
-  if (!claims) return new Response("Invalid or expired Neon Auth session.", { status: 401 });
+  if (!claims || (action === "verify-code" && claims.email?.trim().toLowerCase() !== email)) return failed();
   const membership = await activeNeonMembership(env, claims.sub, claims.tenantId);
-  if (!membership) return new Response(onboardingGuidance(env), { status: 403 });
+  if (!membership) return page({ method, email, error: onboardingGuidance(env), retryAfter: remaining() }, 403);
   return openVerifiedBrowserSession(env, url, txn.txn_id, {
-    sub: membership.user_id,
-    email: claims.email,
-    tenantId: membership.tenant_id,
+    sub: membership.user_id, email: claims.email, tenantId: membership.tenant_id,
   });
 }
 

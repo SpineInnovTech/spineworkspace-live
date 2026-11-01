@@ -118,7 +118,7 @@ describe("Neon Auth sign-in", () => {
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "test@example.com" } });
     fireEvent.click(screen.getByRole("button", { name: "Send sign-in code" }));
     const code = await screen.findByLabelText("Sign-in code") as HTMLInputElement;
-    expect(document.activeElement).toBe(code);
+    await waitFor(() => expect(document.activeElement).toBe(code));
     expect(authMock.sendVerificationOtp).toHaveBeenCalledWith({ email: "test@example.com", type: "sign-in" });
     expect(request).not.toHaveBeenCalled();
     fireEvent.paste(code, { clipboardData: { getData: () => "123 456" } });
@@ -166,7 +166,7 @@ describe("Neon Auth sign-in", () => {
     fireEvent.click(screen.getByRole("button", { name: "Send sign-in code" }));
     const error = await screen.findByRole("alert");
     expect(error.textContent).toBe("Email-code sign-in is unavailable right now. Use your password or try again later.");
-    expect(document.activeElement).toBe(error);
+    await waitFor(() => expect(document.activeElement).toBe(error));
     expect(screen.queryByLabelText("Sign-in code")).toBeNull();
     expect(request).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Use password instead" }));
