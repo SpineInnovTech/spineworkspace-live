@@ -60,7 +60,7 @@ for file in "${gateway_tests[@]}"; do
   [[ -f "services/gateway/$file" ]] || { echo "Missing required Gateway boundary suite: $file" >&2; exit 1; }
 done
 pnpm --filter @spineworkspace/gateway exec vitest run "${gateway_tests[@]}"
-pnpm --filter @spineworkspace/mcp-connector exec vitest run src/json-admission.test.ts src/knowledge-authority-forwarding.test.ts
+pnpm --filter @spineworkspace/mcp-connector exec vitest run src/json-admission.test.ts src/knowledge-authority-forwarding.test.ts src/store-in-spine-contract.test.ts
 pnpm --filter @spineworkspace/intelligence exec vitest run src/think/private-recall-boundary.test.ts
 [[ -f packages/types/src/neon-auth.test.ts ]] || { echo "Missing required Neon identity boundary suite" >&2; exit 1; }
 [[ -f packages/types/src/tenant-membership.test.ts ]] || { echo "Missing required tenant membership boundary suite" >&2; exit 1; }
