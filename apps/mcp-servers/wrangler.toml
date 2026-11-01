@@ -147,19 +147,20 @@ binding = "AI"
 binding = "VECTORIZE_INDEX"
 index_name = "spineworkspace-knowledge"
 
-[[env.production.ai_search]]
-binding = "AI_SEARCH"
-instance_name = "spineworkspace-knowledge"
+# AI_SEARCH removed: no ai_search instances exist in this account (total_count=0).
+# AI_SEARCH is optional in ToolBindings; live version never had this binding.
+# Restore only when an AutoRAG instance is provisioned and verified.
 
 [[env.production.kv_namespaces]]
 binding = "MCP_CACHE"
-id = "a225534d087f4ccba42590e270a1f936"
+# Verified live namespace: spineworkspace-cache (16c5d...) — replaces deleted a225...
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 
 [[env.production.services]]
 binding = "SPINE"
-# Spine prod worker renamed spineworkspace-live-prod → spineworkspace-spine-prod
-# (matches services/spine [env.prod] and the Gateway SPINE binding).
-service = "spineworkspace-spine-prod"
+# spineworkspace-spine is the live prod spine worker (confirmed in Cloudflare inventory).
+# spineworkspace-spine-prod does not exist; stale comment removed.
+service = "spineworkspace-spine"
 
 [[env.production.services]]
 binding = "CONNECTOR"

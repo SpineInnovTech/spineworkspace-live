@@ -1,6 +1,5 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { experimental_readRawConfig } from "wrangler";
 import { cloudflareClient } from "./frontend-routes.mjs";
 
 const binding = (version, name) => version?.resources?.bindings?.find(item => item.name === name);
@@ -55,21 +54,75 @@ export function assertMcpGatewayDomain(domains, mcpConfig) {
     throw new Error("MCP gateway custom domain is absent or has an unexpected production owner/flags; first deployment needs separate review");
 }
 
+/**
+ * Verify each configured resource before a production mutation. Resource
+ * lookups validate the returned identity, not just the HTTP status. The
+ * per-instance AI Search GET avoids paginated list results.
+ */
+export async function assertMcpGatewayProductionResources(mcpConfig, accountId, request) {
+  const prod = mcpConfig?.env?.production;
+  if (!prod) throw new Error("MCP gateway production environment not found in config");
+
+  for (const kv of prod.kv_namespaces ?? []) {
+    const namespace = await request("GET", `/accounts/${accountId}/storage/kv/namespaces/${encodeURIComponent(kv.id)}`)
+      .catch(err => {
+        throw new Error(`MCP gateway production KV namespace for binding ${kv.binding} (${kv.id}) not found: ${err.message}`);
+      });
+    if (!kv.id || namespace?.id !== kv.id)
+      throw new Error(`MCP gateway production KV binding ${kv.binding} returned a missing or mismatched namespace`);
+  }
+
+  if ((prod.services ?? []).length > 0) {
+    const scripts = await request("GET", `/accounts/${accountId}/workers/scripts`)
+      .catch(err => {
+        throw new Error(`Cannot list production Workers for MCP gateway preflight: ${err.message}`);
+      });
+    if (!Array.isArray(scripts))
+      throw new Error("Cannot list production Workers for MCP gateway preflight: invalid response");
+    const scriptNames = new Set(scripts.map(s => s?.id).filter(id => typeof id === "string" && id));
+    for (const svc of prod.services) {
+      if (!svc.service || !scriptNames.has(svc.service))
+        throw new Error(`MCP gateway production service binding ${svc.binding} targets missing Worker: ${svc.service}`);
+    }
+  }
+
+  for (const vec of prod.vectorize ?? []) {
+    const index = await request("GET", `/accounts/${accountId}/vectorize/v2/indexes/${encodeURIComponent(vec.index_name)}`)
+      .catch(err => {
+        throw new Error(`MCP gateway production Vectorize index for binding ${vec.binding} (${vec.index_name}) not found: ${err.message}`);
+      });
+    if (!vec.index_name || index?.name !== vec.index_name)
+      throw new Error(`MCP gateway production Vectorize binding ${vec.binding} returned a missing or mismatched index`);
+  }
+
+  for (const ai of prod.ai_search ?? []) {
+    const instance = await request("GET", `/accounts/${accountId}/ai-search/instances/${encodeURIComponent(ai.instance_name)}`)
+      .catch(err => {
+        throw new Error(`MCP gateway production AI_SEARCH binding ${ai.binding} (${ai.instance_name}) not found: ${err.message}`);
+      });
+    if (!ai.instance_name || instance?.id !== ai.instance_name)
+      throw new Error(`MCP gateway production AI_SEARCH binding ${ai.binding} targets missing or mismatched instance: ${ai.instance_name}`);
+  }
+}
+
 async function main() {
+  const { experimental_readRawConfig } = await import("wrangler");
   const action = process.argv[2];
   const mcpConfig = experimental_readRawConfig({ config: "apps/mcp-servers/wrangler.toml" }).rawConfig;
   const gatewayConfig = experimental_readRawConfig({ config: "services/gateway/wrangler.toml" }).rawConfig;
   assertMcpGatewaySourceBindings(mcpConfig, gatewayConfig);
   const request = cloudflareClient();
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
   const domains = await request("GET",
-    `/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/workers/domains?zone_name=spineworkspace.com`);
+    `/accounts/${accountId}/workers/domains?zone_name=spineworkspace.com`);
   assertMcpGatewayDomain(domains, mcpConfig);
+  await assertMcpGatewayProductionResources(mcpConfig, accountId, request);
   if (action === "preflight") return;
   const versionId = action;
   if (!/^[a-f0-9-]{36}$/.test(versionId || ""))
     throw new Error("Expected preflight or an active MCP gateway version ID");
   const version = await request("GET",
-    `/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/workers/scripts/spineworkspace-mcp-gateway/versions/${versionId}`);
+    `/accounts/${accountId}/workers/scripts/spineworkspace-mcp-gateway/versions/${versionId}`);
   assertMcpGatewayBindings(version, mcpConfig, gatewayConfig);
 }
 
