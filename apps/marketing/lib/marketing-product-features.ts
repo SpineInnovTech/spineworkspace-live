@@ -23,7 +23,7 @@ export const PRODUCT_OVERVIEW_SECTIONS = {
     },
     {
       title: "Solutions",
-      body: "Start with Account Success or Technical Account Success on dedicated subdomain doors, or evaluate other responsibilities.",
+      body: "Explore each domain through its dedicated door, with the Workbench and Twin shaped by your role and permitted context.",
       href: "/solutions",
     },
   ],

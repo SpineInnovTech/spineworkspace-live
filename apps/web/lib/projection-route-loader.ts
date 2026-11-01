@@ -1,3 +1,4 @@
+import { selectedTenantHint } from "@/lib/auth/tenant-selection";
 import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
 import {
   canonicalProductPath,
@@ -444,6 +445,7 @@ async function loadProjectionRouteCanvas(
     result = await canvas.query({
       op: "canvas",
       bearerToken: bearer,
+      requestedTenantId: await selectedTenantHint(headers, bearer) ?? undefined,
       requestOrigin: headers.get("x-request-origin") ?? undefined,
       correlationId: headers.get("x-correlation-id") ?? undefined,
       canvas: {

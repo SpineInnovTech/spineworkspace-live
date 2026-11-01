@@ -147,10 +147,10 @@ function DomainLanding({ landing, surface }: { landing: DomainLandingDefinition;
           <h2 className="text-sm font-medium text-muted-foreground mb-6">How it works</h2>
           <div className="space-y-6">
             {[
-              { n: "1", title: "Connect", desc: "Your existing tools keep their connections. Credentials stay where they are." },
-              { n: "2", title: "Discover", desc: "The data spine discovers what you already have — MCPs, plugins, repos, cloud accounts." },
-              { n: "3", title: "Context", desc: "Business Context is assembled from your connected environment." },
-              { n: "4", title: "Work", desc: "Twin proposes. You decide. Execution is verified. Context continues." },
+              { n: "1", title: "Connect", desc: "Use supported connections under your authorization. Existing host connections can be reused where the host permits it." },
+              { n: "2", title: "Discover", desc: "Explore the capabilities a connected host makes available. Discovery does not grant permission to use them." },
+              { n: "3", title: "Context", desc: "Supported sources provide business context with source and access information." },
+              { n: "4", title: "Work", desc: "Review Twin proposals before consequential actions. Supported execution routes require independent outcome verification." },
             ].map((s) => (
               <div key={s.n} className="flex items-start gap-4">
                 <span className="text-xs font-mono text-primary font-semibold w-4 shrink-0 pt-0.5">{s.n}</span>
@@ -171,7 +171,7 @@ function DomainLanding({ landing, surface }: { landing: DomainLandingDefinition;
             Ready to get started with {landing.title}?
           </h2>
           <p className="mt-2 text-sm text-muted-foreground max-w-xl">
-            Connect your existing tools. Credentials stay with the environments that already own them.
+            Start with supported connections and authorized context. The integrated workflow is being verified in controlled beta.
           </p>
           <Link
             href={entryAuthHref("signup", surface.slug)}
@@ -188,7 +188,7 @@ function DomainLanding({ landing, surface }: { landing: DomainLandingDefinition;
         <div className="max-w-5xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <SpineLogo variant="on-light" className="size-5 text-foreground" />
-            <span className="text-xs text-muted-foreground">© 2026 Spine InnovLabs</span>
+            <span className="text-xs text-muted-foreground">© 2026 Spine InnovTech Private Limited. All rights reserved.</span>
           </div>
           <span className="text-xs text-muted-foreground">Context you own. AI you rent. Approval in between.</span>
         </div>

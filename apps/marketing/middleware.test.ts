@@ -7,7 +7,7 @@ import {
   launchSolutionApexRedirect,
 } from "./lib/launch-solutions";
 import { PRODUCT_ROUTES } from "./lib/product-paths";
-import { LENS_HOST_LABELS, lensSignInUrl, lensSignUpUrl } from "./lib/workspace-lenses";
+import { LENS_HOST_LABELS, lensPostAuthNextPath, lensSignInUrl, lensSignUpUrl } from "./lib/workspace-lenses";
 
 const LAUNCH_APEX_PATHS = new Set<string>(LAUNCH_SOLUTIONS.map((s) => s.apexPath));
 const APEX_SERVED_ROUTES = PRODUCT_ROUTES.filter((path) => !LAUNCH_APEX_PATHS.has(path));
@@ -99,7 +99,43 @@ describe("marketing middleware — refined content-master route estate", () => {
     expect(signup.headers.get("location")).toBe("https://app.spineworkspace.com/signup?next=%2Fworkspace%2Fmy-work");
   });
 
+  it("retains registered solution intent through apex login and signup shortcuts", () => {
+    for (const solution of LAUNCH_SOLUTIONS) {
+      for (const hint of ["solution", "entry_domain", "domain", "workflow"]) {
+        for (const [path, target] of [["/login", "login"], ["/signup", "signup"], ["/auth/login", "login"], ["/auth/sign-up", "signup"]] as const) {
+          const response = middleware(requestFor("spineworkspace.com", `${path}?${hint}=${solution.id}`));
+          expect(response.headers.get("location"), `${path} ${hint}=${solution.id}`).toBe(
+            target === "login" ? lensSignInUrl(solution.hostLabel) : lensSignUpUrl(solution.hostLabel),
+          );
+        }
+      }
+    }
+  });
+
+  it("keeps safe explicit destinations and drops unregistered apex entry hints", () => {
+    const next = "/workspace/work/sales/dashboard?filter=assigned";
+    const response = middleware(requestFor("spineworkspace.com", `/login?${new URLSearchParams({ next, entry_domain: "finance" })}`));
+    const target = new URL(response.headers.get("location")!);
+    expect(target.searchParams.get("next")).toBe(next);
+    expect(target.searchParams.get("entry_domain")).toBe("finance");
+    for (const hint of ["forged", "https://evil.invalid", "book-of-records"]) {
+      const response = middleware(requestFor("spineworkspace.com", `/auth/signup?${new URLSearchParams({ entry_domain: hint, next: "//evil.invalid/workspace" })}`));
+      const target = new URL(response.headers.get("location")!);
+      expect(target.origin).toBe("https://app.spineworkspace.com");
+      expect(target.searchParams.get("entry_domain")).toBeNull();
+      expect(target.searchParams.get("next")).toBe("/workspace/my-work");
+    }
+  });
+
   for (const host of LENS_HOST_LABELS) {
+    it(`${host} keeps the domain through legacy auth shortcuts`, () => {
+      for (const [path, action] of [["/auth", "login"], ["/auth/", "login"], ["/auth/login", "login"], ["/auth/sign-in", "login"], ["/auth/signup", "signup"], ["/auth/sign-up/", "signup"]] as const) {
+        const response = middleware(requestFor(`${host}.spineworkspace.com`, `${path}?entry_domain=forged`));
+        expect(response.status).toBe(302);
+        expect(response.headers.get("location")).toBe(action === "login" ? lensSignInUrl(host) : lensSignUpUrl(host));
+      }
+    });
+
     it(`${host} preserves a workspace destination through both auth doors`, () => {
       const next = "/workspace/my-work?filter=assigned";
       for (const action of ["login", "signup"] as const) {
@@ -112,14 +148,24 @@ describe("marketing middleware — refined content-master route estate", () => {
       }
     });
 
-    it(`${host} forwards bare and nested workspace links without returning to marketing`, () => {
-      for (const path of ["/workspace", "/workspace/my-work"]) {
-        const response = middleware(requestFor(`${host}.spineworkspace.com`, `${path}?filter=assigned`));
+    it(`${host} sends existing sessions to the registered domain entry`, () => {
+      for (const path of ["/workspace", "/workspace/", "/workspace/my-work", "/workspace/my-work/"]) {
+        const response = middleware(requestFor(`${host}.spineworkspace.com`, `${path}?filter=assigned&projection=forged#today`));
         const target = new URL(response.headers.get("location")!);
         expect(target.origin).toBe("https://app.spineworkspace.com");
-        expect(target.pathname).toBe(path);
+        expect(target.pathname).toBe(lensPostAuthNextPath(host));
+        expect(target.searchParams.get("projection")).toBeNull();
         expect(target.searchParams.get("filter")).toBe("assigned");
         expect(target.searchParams.get("entry_domain")).toBe(host);
+        expect(target.hash).toBe("#today");
+      }
+      for (const path of ["/workspace/work/sales/dashboard", "/workspace/personal/notes"]) {
+        const response = middleware(requestFor(`${host}.spineworkspace.com`, `${path}?filter=assigned#today`));
+        const target = new URL(response.headers.get("location")!);
+        expect(target.pathname).toBe(path);
+        expect(target.searchParams.get("projection")).toBeNull();
+        expect(target.searchParams.get("filter")).toBe("assigned");
+        expect(target.hash).toBe("#today");
       }
     });
   }
@@ -129,6 +175,19 @@ describe("marketing middleware — refined content-master route estate", () => {
       const response = middleware(requestFor("sales.spineworkspace.com", `/${action}?${new URLSearchParams({next})}`));
       expect(response.headers.get("location")).toBe(action === "login" ? lensSignInUrl("sales") : lensSignUpUrl("sales"));
     }
+  });
+
+  it.each([
+    ["finance", "/workspace/work/finance/dashboard"],
+    ["founder", "/workspace/work/founderops/company-overview"],
+    ["personal", "/workspace/personal/notes"],
+  ])("preserves an explicit %s projection over the solution host", (projection, path) => {
+    const response = middleware(requestFor("sales.spineworkspace.com", `/workspace/my-work?projection=${projection}&filter=assigned#today`));
+    const target = new URL(response.headers.get("location")!);
+    expect(target.pathname).toBe(path);
+    expect(target.searchParams.get("filter")).toBe("assigned");
+    expect(target.searchParams.get("projection")).toBeNull();
+    expect(target.hash).toBe("#today");
   });
 
   it("serves lens doors on work subdomains", async () => {

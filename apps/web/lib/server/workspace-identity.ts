@@ -55,7 +55,7 @@ export async function readWorkspaceIdentity(incoming: Headers): Promise<{ status
   if (!origin) return { status: 503, user: null };
   try {
     const response = await (await resolveGatewayFetcher())(`${origin}/api/v1/auth/me`, {
-      headers: { authorization: bearer }, cache: "no-store", signal: AbortSignal.timeout(8000),
+      headers: { authorization: bearer, ...(incoming.get("cookie") ? { cookie: incoming.get("cookie")! } : {}) }, cache: "no-store", signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) return { status: response.status === 401 || response.status === 403 ? response.status : 503, user: null };
     const body = record(await response.json());

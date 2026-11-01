@@ -1,3 +1,4 @@
+import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 /**
  * Gateway helpers for canonical Work writes (Pipeline POST) and legacy spine PATCH.
  */
@@ -19,7 +20,7 @@ export async function fetchSpineTenantId(
   authorization: string | null
 ): Promise<{ tenantId: string; status: number }> {
   const url = `${origin}/api/v1/spine/work?limit=1`;
-  const res = await fetch(url, {
+  const res = await (await resolveGatewayFetcher())(url, {
     method: "GET",
     cache: "no-store",
     headers: {
@@ -50,7 +51,7 @@ export async function fetchSpineWorkRow(
   authorization: string | null
 ): Promise<{ row: Record<string, unknown> | null; tenantId: string; status: number }> {
   const url = `${origin}/api/v1/spine/work?limit=100`;
-  const res = await fetch(url, {
+  const res = await (await resolveGatewayFetcher())(url, {
     method: "GET",
     cache: "no-store",
     headers: {
@@ -77,7 +78,7 @@ export async function postCanonicalWorkToPipeline(
   work: CanonicalWorkPayload
 ): Promise<Response> {
   const url = `${origin}/api/v1/pipeline/v1/spine/work`;
-  return fetch(url, {
+  return (await resolveGatewayFetcher())(url, {
     method: "POST",
     cache: "no-store",
     headers: {
@@ -97,7 +98,7 @@ export async function patchSpineWorkLegacy(
   spineStatus: string
 ): Promise<Response> {
   const url = `${origin}/api/v1/spine/work/${encodeURIComponent(workId)}`;
-  return fetch(url, {
+  return (await resolveGatewayFetcher())(url, {
     method: "PATCH",
     cache: "no-store",
     headers: {

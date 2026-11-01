@@ -99,17 +99,14 @@ function tenantFromPayload(payload: Record<string, unknown>): string | undefined
   if (typeof payload.dct === "string" && payload.dct) return payload.dct;
   if (typeof payload.tenant_id === "string" && payload.tenant_id) return payload.tenant_id;
   const tenants = payload.tenants;
-  if (Array.isArray(tenants)) {
-    const first = tenants.find((item) => typeof item === "string" || (item && typeof item === "object"));
-    if (typeof first === "string") return first;
-    if (first && typeof first === "object" && typeof (first as { id?: unknown }).id === "string") {
-      return (first as { id: string }).id;
-    }
-  }
-  if (tenants && typeof tenants === "object") {
-    const key = Object.keys(tenants as Record<string, unknown>)[0];
-    if (key) return key;
-  }
+  // Membership lists are not an active selection. Only a unique membership
+  // can imply a choice; multiple claims require an explicit verified choice.
+  const ids = Array.isArray(tenants)
+    ? tenants.flatMap((item) => typeof item === "string" ? [item]
+      : item && typeof item === "object" && typeof (item as { id?: unknown }).id === "string" ? [(item as { id: string }).id] : [])
+    : tenants && typeof tenants === "object" ? Object.keys(tenants as Record<string, unknown>) : [];
+  const unique = [...new Set(ids.filter((id) => id.trim().length > 0))];
+  if (unique.length === 1) return unique[0];
   return undefined;
 }
 

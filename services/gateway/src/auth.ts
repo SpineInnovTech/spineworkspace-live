@@ -345,7 +345,7 @@ async function handleMe(request: Request, env: Env): Promise<Response> {
   );
   if (productIdentity) {
     const principal = await resolveIdentityPrincipal(token, env);
-    if (principal) return meResponseFromDescope(principal, env);
+    if (principal) return meResponseFromDescope(principal, env, request.headers.get("x-tenant-id")?.trim());
     if (neonAuthBaseUrlFromEnv(env)) return json({ error: "Invalid token" }, 401);
   }
 
@@ -414,6 +414,7 @@ export function buildMeResponse(input: {
   tenantId: string | null;
   needsTenantSelection?: boolean;
   membershipMetadata?: unknown;
+  tenants?: Array<{ id: string; name: string }>;
 }): Record<string, unknown> {
   let meta = input.membershipMetadata;
   if (typeof meta === "string") {
@@ -437,6 +438,7 @@ export function buildMeResponse(input: {
     tenant_id: input.tenantId,
     profile: { tenant_id: input.tenantId },
     needsTenantSelection: Boolean(input.needsTenantSelection),
+    ...(input.needsTenantSelection ? { tenants: input.tenants ?? [] } : {}),
     work_profile: workProfile,
     needs_work_profile: Boolean(input.tenantId && !workProfile),
     allowed_domains: input.tenantId ? roleGrantFor(input.user.role, input.membershipMetadata ?? null).departments : [],
@@ -461,24 +463,14 @@ export function buildMeResponse(input: {
 
 async function meResponseFromDescope(
   principal: VerifiedPrincipal,
-  env: Env
+  env: Env,
+  requestedTenantId?: string
 ): Promise<Response> {
   const tenantsDb = getTenantsDb(env);
   let tenantId = principal.tenantId || "";
   let role = principal.roles[0] || "member";
   let email = principal.email || "";
   let name = principal.name || "";
-
-  if (principal.needsTenantSelection) {
-    return json(
-      buildMeResponse({
-        user: { id: principal.userId, email, name, role },
-        tenant: null,
-        tenantId: null,
-        needsTenantSelection: true,
-      })
-    );
-  }
 
   if (tenantsDb) {
     const membershipQuery = `SELECT tu.id, tu.email, tu.name, tu.role, tu.tenant_id, tu.metadata,
@@ -493,6 +485,14 @@ async function meResponseFromDescope(
         .all<Record<string, unknown>>()
     ).results ?? [];
     let memberships = await loadMemberships();
+
+    // A browser choice never creates membership or overrides its stored role.
+    if (requestedTenantId) {
+      if (!memberships.some((row) => row.tenant_id === requestedTenantId)) {
+        return json({ error: "tenant_selection_rejected" }, 403);
+      }
+      tenantId = requestedTenantId;
+    }
 
     if (tenantId && !memberships.some((row) => row.tenant_id === tenantId)) {
       // Public /auth/me runs before the Gateway's authenticated-request sync.
@@ -533,6 +533,8 @@ async function meResponseFromDescope(
             tenant: null,
             tenantId: null,
             needsTenantSelection: true,
+            tenants: memberships.flatMap((row) => typeof row.tenant_id === "string" && row.tenant_id
+              ? [{ id: row.tenant_id, name: typeof row.tenant_name === "string" && row.tenant_name ? row.tenant_name : "Organization" }] : []),
           })
         );
       }

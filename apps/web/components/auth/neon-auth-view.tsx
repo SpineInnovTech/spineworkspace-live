@@ -4,11 +4,17 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { AuthView, AccountView, NeonAuthUIProvider } from "@neondatabase/neon-js/auth/react/ui";
 import "@neondatabase/neon-js/ui/css";
+import { completeSessionNavigation } from "@/lib/auth/complete-session-navigation";
 import { getNeonAuthClient, neonAuthConfigured, neonAuthPublicUrl } from "@/lib/auth/neon-client";
 
 type NeonAuthClient = NonNullable<ReturnType<typeof getNeonAuthClient>>;
 
-async function establishWorkspaceSession(next?: string): Promise<string> {
+type TenantChoice = { id: string; name: string };
+class TenantSelectionRequired extends Error {
+  constructor(readonly tenants: TenantChoice[]) { super("tenant_selection_required"); }
+}
+
+async function establishWorkspaceSession(next?: string, requestedTenantId?: string): Promise<string> {
   // The SDK's cached session token can be opaque. The JWT plugin returns the
   // signed credential that the platform session exchange verifies.
   const authUrl = neonAuthPublicUrl();
@@ -26,11 +32,25 @@ async function establishWorkspaceSession(next?: string): Promise<string> {
     method: "POST",
     credentials: "same-origin",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ credential: token, returnTo: next }),
+    body: JSON.stringify({ credential: token, returnTo: next, ...(requestedTenantId ? { requestedTenantId } : {}) }),
   });
+  const body = (await response.json().catch(() => null)) as { returnTo?: string; error?: string; tenants?: TenantChoice[] } | null;
+  if (response.status === 409 && body?.error === "tenant_selection_required" && Array.isArray(body.tenants)) {
+    const tenants = body.tenants.filter((tenant) => tenant && typeof tenant.id === "string" && typeof tenant.name === "string");
+    if (tenants.length) throw new TenantSelectionRequired(tenants);
+  }
   if (!response.ok) throw new Error("workspace_session_unavailable");
-  const body = (await response.json().catch(() => null)) as { returnTo?: string } | null;
   return body?.returnTo || next || "/workspace";
+}
+
+function TenantSelection({ tenants, pending, onSelect }: { tenants: TenantChoice[]; pending: boolean; onSelect: (id: string) => void }) {
+  return <section aria-label="Choose organization" className="mt-4 space-y-3">
+    <h2 className="font-semibold">Choose your organization</h2>
+    <p className="text-sm text-muted-foreground">Continue in an organization you belong to.</p>
+    {tenants.map((tenant) => <button key={tenant.id} type="button" disabled={pending}
+      className="block w-full rounded-md border border-border px-3 py-2 text-left text-sm disabled:opacity-60"
+      onClick={() => onSelect(tenant.id)}>{tenant.name}</button>)}
+  </section>;
 }
 
 function Unavailable({ title, message = "The identity provider is not configured for this environment. No workspace session has been created." }: { title: string; message?: string }) {
@@ -49,41 +69,56 @@ function BoundSessionBridge({
   client: NeonAuthClient;
   next?: string;
 }) {
-  const router = useRouter();
   const session = client.auth.useSession() as {
     data?: { user?: { id?: string } | null } | null;
   };
   const userId = session?.data?.user?.id;
-  const started = useRef(false);
+  const started = useRef<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
+  const [tenants, setTenants] = useState<TenantChoice[]>([]);
+  const [selecting, setSelecting] = useState(false);
 
   useEffect(() => {
-    if (!userId || started.current) return;
-    started.current = true;
+    if (!userId || started.current === userId) return;
+    started.current = userId;
     setFailed(false);
+    setTenants([]);
     void (async () => {
       try {
-        router.replace(await establishWorkspaceSession(next));
-      } catch {
-        started.current = false;
-        setFailed(true);
+        completeSessionNavigation(await establishWorkspaceSession(next));
+      } catch (error) {
+        if (error instanceof TenantSelectionRequired) setTenants(error.tenants);
+        else { started.current = null; setFailed(true); }
       }
     })();
-  }, [client, next, retry, router, userId]);
+  }, [client, next, retry, userId]);
 
-  return failed ? (
+  async function selectTenant(id: string) {
+    if (selecting) return;
+    setSelecting(true); setFailed(false);
+    try { completeSessionNavigation(await establishWorkspaceSession(next, id)); }
+    catch (error) {
+      if (error instanceof TenantSelectionRequired) setTenants(error.tenants);
+      else setFailed(true);
+    } finally { setSelecting(false); }
+  }
+
+  return <>
+    {tenants.length ? <TenantSelection tenants={tenants} pending={selecting} onSelect={(id) => void selectTenant(id)} /> : null}
+    {failed ? (
     <div role="alert" className="mt-4 rounded-lg border border-destructive/20 bg-destructive/10 p-4 text-sm">
       Signed in, but the workspace session could not be established.{" "}
       <button
         type="button"
         className="font-medium underline"
-        onClick={() => { setFailed(false); setRetry((value) => value + 1); }}
+        onClick={() => { setFailed(false); started.current = null; setRetry((value) => value + 1); }}
       >
         Try again
       </button>
     </div>
-  ) : null;
+  ) : null}
+  </>;
 }
 
 function NeonEmailSignUp({ client, next, initialEmail = "" }: {
@@ -91,7 +126,6 @@ function NeonEmailSignUp({ client, next, initialEmail = "" }: {
   next?: string;
   initialEmail?: string;
 }) {
-  const router = useRouter();
   const [stage, setStage] = useState<"details" | "verify" | "workspace">(initialEmail ? "verify" : "details");
   const [name, setName] = useState("");
   const [email, setEmail] = useState(initialEmail);
@@ -100,9 +134,14 @@ function NeonEmailSignUp({ client, next, initialEmail = "" }: {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [tenants, setTenants] = useState<TenantChoice[]>([]);
 
-  async function openWorkspace() {
-    router.replace(await establishWorkspaceSession(next));
+  async function openWorkspace(requestedTenantId?: string) {
+    try { completeSessionNavigation(await establishWorkspaceSession(next, requestedTenantId)); }
+    catch (failure) {
+      if (failure instanceof TenantSelectionRequired) setTenants(failure.tenants);
+      else throw failure;
+    }
   }
 
   async function signUp(event: FormEvent<HTMLFormElement>) {
@@ -218,7 +257,11 @@ function NeonEmailSignUp({ client, next, initialEmail = "" }: {
           </button>
         </form>
       ) : null}
-      {stage === "workspace" ? (
+      {stage === "workspace" && tenants.length ? <TenantSelection tenants={tenants} pending={pending} onSelect={(id) => {
+        setPending(true); setError(null);
+        void openWorkspace(id).catch(() => setError("That organization is unavailable. Try again or choose another organization.")).finally(() => setPending(false));
+      }} /> : null}
+      {stage === "workspace" && !tenants.length ? (
         <button type="button" disabled={pending} className="w-full rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60"
           onClick={() => { setPending(true); setError(null); void openWorkspace().catch(() => setError("Your workspace is unavailable. Try again.")).finally(() => setPending(false)); }}>
           {pending ? "Opening workspace…" : "Open workspace"}

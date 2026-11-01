@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-01 — Complete marketing and tenant-aware Neon Workbench entry
+
+- Preserve domain intent through marketing, legacy auth shortcuts and returning-user entry, using registered Founder/Personal destinations and safe explicit return precedence. Remove outdated two-domain-only copy while retaining connection, permission and verification limits.
+- Resolve identity-only Neon Canvas sessions through active durable membership. Add verified organization selection with a signed principal/credential-bound preference, propagate it through REST/RPC/BFF reads, recheck membership and role, clear prior client state on session change, and reject legacy principal collisions and unsigned tenant fallbacks.
+- Make the new Web, Gateway/Canvas and Neon-token boundary suites explicit hard gates, including required-file checks. Proof: Marketing 253/253; combined auth/transport 198/198; Canvas 31/31 (15 authority tests overlap); hard-gate contracts 22/22; affected syntax/patch checks pass. Full repository typecheck/build, full-index integration, exact candidate CI, publication and live acceptance remain pending. [Combined source evidence and rollout boundary](evidence/2026-11-01/marketing-workbench-entry-repair.md). Path: SPINE-AUTH → SPINE-UI → SPINE-CAP → SPINE-VERIFY → SPINE-OPS.
+
 ## 2026-10-31 — Validate MCP auth bindings in the protected CircleCI release
 
 - Register the public MCP gateway as a distinct release target after MCP connector and before Gateway/Web/Marketing. Validate source Neon issuer and D1 membership bindings before publication, verify active Worker bindings after deployment, and guard the existing public MCP custom-domain owner.

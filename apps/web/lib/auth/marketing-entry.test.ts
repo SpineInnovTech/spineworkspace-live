@@ -63,24 +63,49 @@ describe("marketing domain auth entry", () => {
   });
 
   it("keeps an explicit workspace projection and its domain through both auth links", () => {
-    for (const [next, domain] of [
-      ["/workspace/my-work?projection=finance", "finance"],
-      ["/workspace/work/legal/dashboard?filter=mine", "legal"],
+    for (const [next, domain, expectedNext] of [
+      ["/workspace/my-work?projection=finance", "finance", "/workspace/work/finance/dashboard"],
+      ["/workspace/my-work/?projection=finance&entry_domain=sales&filter=assigned#today", "finance", "/workspace/work/finance/dashboard?filter=assigned#today"],
+      ["/workspace/work/legal/dashboard?filter=mine", "legal", "/workspace/work/legal/dashboard?filter=mine"],
     ]) {
       const entry = resolveMarketingAuthEntry(new URLSearchParams({next, entry_domain:"sales"}));
-      expect(entry).toEqual({next, entryDomain: domain});
+      expect(entry).toEqual({next: expectedNext, entryDomain: domain});
       const crossLink = new URL(crossAuthLink("signup", entry), "https://app.spineworkspace.com");
       expect(resolveMarketingAuthEntry(crossLink.searchParams)).toEqual(entry);
     }
   });
 
   it.each([
-    ["/workspace?entry_domain=sales", "sales"],
-    ["/workspace/my-work?entry_domain=finance&filter=assigned", "finance"],
-    ["/workspace/work/legal/dashboard?filter=mine", "legal"],
-  ])("recovers the domain after the workspace guard encodes %s inside next", (next, entryDomain) => {
+    ["/workspace?entry_domain=sales", "sales", "/workspace/work/sales/dashboard"],
+    ["/workspace/?entry_domain=sales", "sales", "/workspace/work/sales/dashboard"],
+    ["/workspace/my-work?entry_domain=finance&filter=assigned", "finance", "/workspace/work/finance/dashboard?filter=assigned"],
+    ["/workspace/my-work/?entry_domain=finance&filter=assigned", "finance", "/workspace/work/finance/dashboard?filter=assigned"],
+    ["/workspace/work/legal/dashboard?filter=mine", "legal", "/workspace/work/legal/dashboard?filter=mine"],
+  ])("recovers a renderable domain after the guard encodes %s inside next", (next, entryDomain, expectedNext) => {
     const entry = resolveMarketingAuthEntry(new URLSearchParams({next}));
-    expect(entry).toEqual({next,entryDomain});
+    expect(entry).toEqual({next: expectedNext,entryDomain});
     expect(resolveMarketingAuthEntry(new URL(crossAuthLink("signup", entry), "https://app.spineworkspace.com").searchParams)).toEqual(entry);
+  });
+
+  it("opens the registered solution view while retaining filters and anchors", () => {
+    const entry = resolveMarketingAuthEntry(new URLSearchParams({
+      next: "/workspace?filter=assigned#today", solution: "finance",
+    }));
+    expect(entry).toEqual({
+      next: "/workspace/work/finance/dashboard?filter=assigned#today",
+      entryDomain: "finance",
+    });
+  });
+
+  it.each([
+    ["founderops", "/workspace/work/founderops/company-overview"],
+    ["founder", "/workspace/work/founder/company-overview"],
+    ["personal", "/workspace/personal/notes"],
+  ])("uses the registered %s entry instead of a generic dashboard", (solution, path) => {
+    for (const next of ["/workspace", "/workspace/", "/workspace/my-work", "/workspace/my-work/"]) {
+      expect(resolveMarketingAuthEntry(new URLSearchParams({
+        solution, next: `${next}?filter=assigned#today`,
+      })).next).toBe(`${path}?filter=assigned#today`);
+    }
   });
 });

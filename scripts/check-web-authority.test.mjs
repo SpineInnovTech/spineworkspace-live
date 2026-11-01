@@ -45,6 +45,9 @@ exit 0
       assert.equal(calls.length, stage === "typecheck" ? 1 : 2);
       if (stage === "tests") {
         assert.match(calls[1], /^--filter @spineworkspace\/web exec vitest run /);
+        for (const suite of ["lib/auth/tenant-selection.test.ts", "lib/auth/post-auth-tenant-selection.test.ts", "lib/auth/complete-session-navigation.test.ts", "lib/server/gateway-transport.test.ts", "lib/projection-route-loader.test.ts", "app/api/auth/me/route.test.ts", "app/api/workbench/mcp-pool/tenant-selection.test.ts"]) {
+          assert.ok(calls[1].split(" ").includes(suite), `${suite} must run in the hard gate`);
+        }
       }
     } finally {
       rmSync(directory, { recursive: true, force: true });

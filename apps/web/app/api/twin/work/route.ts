@@ -1,3 +1,4 @@
+import { createSelectedTenantFetcher } from "@/lib/server/gateway-transport";
 /**
  * Twin Work Runtime Persistence API Route
  *
@@ -312,7 +313,7 @@ export async function GET(request: NextRequest) {
     }
     if (workId) queryParams.set("work_id", workId);
 
-    const res = await fetch(`${origin}/api/v1/spine/work?${queryParams.toString()}`, {
+    const res = await createSelectedTenantFetcher(fetch)(`${origin}/api/v1/spine/work?${queryParams.toString()}`, {
       method: "GET",
       cache: "no-store",
       headers: {

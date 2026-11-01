@@ -3,7 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolvePostAuthDestination, resolvePostAuthReturnTo, safeReturnTo } from "@/lib/auth/post-auth-destination";
 import { resolveMarketingAuthEntry } from "@/lib/auth/marketing-entry";
 import { onboardingEntryDomain } from "@/lib/onboarding/entry-context";
-import { WORKSPACE_LENS_DOORS, lensSignInUrl, lensSignUpUrl } from "../../../marketing/lib/workspace-lenses";
+import { WORKSPACE_LENS_DOORS, lensPostAuthNextPath, lensSignInUrl, lensSignUpUrl } from "../../../marketing/lib/workspace-lenses";
+
+const GENERIC_RETURNS = ["/workspace", "/workspace/", "/workspace/my-work", "/workspace/my-work/"]
+  .flatMap((path) => [path, `${path}?filter=assigned#today`]);
 
 const gateway = vi.hoisted(() => ({ fetch: vi.fn() }));
 vi.mock("@/lib/server/gateway-transport", async (original) => ({
@@ -35,7 +38,7 @@ describe("verified identity to workspace entry", () => {
       user: { id: "verified-principal" }, tenant_id: "verified-tenant", needs_work_profile: true,
     }));
     for (const authUrl of [lensSignInUrl, lensSignUpUrl]) {
-      for (const requested of ["/workspace", "/workspace/my-work?filter=assigned#today"]) {
+      for (const requested of GENERIC_RETURNS) {
         const link = new URL(authUrl(solution.hostLabel, requested));
         const entry = resolveMarketingAuthEntry(link.searchParams);
         // This is the only value the login/signup UI passes into session exchange.
@@ -45,11 +48,36 @@ describe("verified identity to workspace entry", () => {
         expect(onboardingEntryDomain({}, new Headers(), next)).toBe(solution.projectionId);
         const preserved = new URL(next!, "https://app.spineworkspace.com");
         const original = new URL(requested, "https://app.spineworkspace.com");
-        expect(preserved.pathname).toBe(original.pathname);
+        expect(preserved.pathname).toBe(lensPostAuthNextPath(solution.hostLabel));
+        expect(preserved.searchParams.has("projection")).toBe(false);
+        expect(preserved.searchParams.has("entry_domain")).toBe(false);
         expect(preserved.searchParams.get("filter")).toBe(original.searchParams.get("filter"));
         expect(preserved.hash).toBe(original.hash);
       }
     }
+  });
+
+  it.each(WORKSPACE_LENS_DOORS)("retains $hostLabel for returning users with a different saved profile", async (solution) => {
+    gateway.fetch.mockImplementation(async () => Response.json({
+      user: { id: "verified-principal" }, tenant_id: "verified-tenant", needs_work_profile: false,
+      work_profile: { role: "founder", projectionId: "founderops" },
+    }));
+    for (const authUrl of [lensSignInUrl, lensSignUpUrl]) {
+      for (const requested of GENERIC_RETURNS) {
+        const entry = resolveMarketingAuthEntry(new URL(authUrl(solution.hostLabel, requested)).searchParams);
+        const result = await resolvePostAuthDestination("Bearer verified-session", entry.next);
+        const destination = new URL(result.returnTo, "https://app.spineworkspace.com");
+        expect(result.needsWorkProfile).toBe(false);
+        expect(result.workProfile).toEqual({ role: "founder", projectionId: "founderops" });
+        expect(destination.pathname).toBe(lensPostAuthNextPath(solution.hostLabel));
+        expect(destination.searchParams.has("projection")).toBe(false);
+        expect(destination.searchParams.has("entry_domain")).toBe(false);
+        const original = new URL(requested, "https://app.spineworkspace.com");
+        expect(destination.searchParams.get("filter")).toBe(original.searchParams.get("filter"));
+        expect(destination.hash).toBe(original.hash);
+      }
+    }
+    expect(gateway.fetch.mock.calls.every(([url]) => new URL(url).pathname === "/api/v1/auth/me")).toBe(true);
   });
 
   it("provisions a new identity and reads its membership back before returning the requested view", async () => {

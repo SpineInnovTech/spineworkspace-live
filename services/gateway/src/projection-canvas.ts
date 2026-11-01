@@ -4,7 +4,7 @@
  * The workbench's Cloudflare binding calls `query()` over the service binding
  * (WorkerEntrypoint RPC), not REST. The descriptor it passes is a query: which
  * projection surface, which view, which selection. Session verification,
- * membership sync, authority resolution, and policy enforcement all happen
+ * active membership resolution, authority resolution, and policy enforcement happen
  * inside this boundary before any SQL runs — the same resolution chain the
  * REST pipeline runs, exposed as a typed RPC instead of an HTTP hop.
  *
@@ -23,13 +23,12 @@ import {
   routeContextFetchRequest,
 } from "./context-fetch";
 import { findTenantPrimaryWorkspaceId } from "./external-workspace";
-import { resolveIdentityPrincipal } from "./identity-principal";
+import { resolveRequestAuthority, type AuthorityResult } from "./request-authority";
 import {
   resolveAuthenticatedProjectionContext,
   routeProjectionRequest,
   type AuthenticatedProjectionContext,
 } from "./projections";
-import { ensureVerifiedTenantMembership } from "./tenant-membership-sync";
 import { contextEmptyStateResponse, resolveWorkbenchState } from "./universal-entry";
 import { projectionAuthorityPorts } from "./index";
 
@@ -44,8 +43,10 @@ const CANVAS_INTERNAL_ORIGIN = "https://projection-canvas.internal";
  */
 export interface ProjectionCanvasQuery {
   op: "projections" | "context" | "canvas";
-  /** Descope session JWT — verified inside this boundary; never trusted. */
+  /** Neon Auth session JWT — verified inside this boundary; never trusted. */
   bearerToken: string;
+  /** Requested active tenant; the membership resolver must authorize it. */
+  requestedTenantId?: string;
   /** Origin of the calling app (audience binding); empty skips the check. */
   requestOrigin?: string;
   correlationId?: string;
@@ -327,29 +328,36 @@ export class ProjectionCanvas extends WorkerEntrypoint<Env> {
    * the fetch pipeline: identity → verified membership → workspace scope.
    * Fail-closed at every step.
    */
-  private async resolveCanvasSession(bearerToken: string): Promise<CanvasSession | null> {
+  private async resolveCanvasSession(bearerToken: string, requestedTenantId?: string): Promise<CanvasSession | null> {
     const env = this.env;
-    const principal = await resolveIdentityPrincipal(bearerToken, env).catch(() => null);
-    if (!principal?.tenantId || principal.needsTenantSelection) return null;
-
-    const sync = await ensureVerifiedTenantMembership(env, {
-      tenantId: principal.tenantId,
-      principalId: principal.userId,
-      email: principal.email,
-      roles: principal.roles,
-    });
-    if (!sync.ok) return null;
+    // Neon identifies the person; active membership supplies the tenant and
+    // role. A tenant claim is not required and this read never creates a grant.
+    let authority: AuthorityResult;
+    try {
+      authority = await resolveRequestAuthority(
+        new Request(`${CANVAS_INTERNAL_ORIGIN}/session`, {
+          headers: {
+            authorization: `Bearer ${bearerToken}`,
+            ...(requestedTenantId ? { "x-tenant-id": requestedTenantId } : {}),
+          },
+        }),
+        env
+      );
+    } catch {
+      return null;
+    }
+    if (!authority.ok || !authority.tenantId) return null;
 
     const workspaceId = env.DB
-      ? await findTenantPrimaryWorkspaceId(env.DB, principal.tenantId).catch(() => null)
+      ? await findTenantPrimaryWorkspaceId(env.DB, authority.tenantId).catch(() => null)
       : null;
     if (!workspaceId) return null;
 
     return {
-      tenantId: principal.tenantId,
-      principalId: principal.userId,
+      tenantId: authority.tenantId,
+      principalId: authority.userId,
       workspaceId,
-      role: sync.skipped ? "member" : sync.role,
+      role: authority.role,
     };
   }
 
@@ -365,7 +373,7 @@ export class ProjectionCanvas extends WorkerEntrypoint<Env> {
     }
     const env = this.env;
     const tStart = Date.now();
-    const session = await this.resolveCanvasSession(input.bearerToken);
+    const session = await this.resolveCanvasSession(input.bearerToken, input.requestedTenantId);
     if (!session) {
       return result(403, { error: "CANVAS_SESSION_DENIED" });
     }

@@ -1,3 +1,4 @@
+import { createSelectedTenantFetcher } from "@/lib/server/gateway-transport";
 /**
  * Tenant spine provisioning — session-scoped only.
  *
@@ -24,7 +25,7 @@ export async function POST(request: NextRequest) {
 
   const next = workspaceEntryPath(request.nextUrl.searchParams.get("next"));
 
-  const response = await fetch(`${gatewayOrigin()}/api/v1/onboarding/workspace`, {
+  const response = await createSelectedTenantFetcher(fetch)(`${gatewayOrigin()}/api/v1/onboarding/workspace`, {
     method: "POST",
     headers: {
       Authorization: bearer,

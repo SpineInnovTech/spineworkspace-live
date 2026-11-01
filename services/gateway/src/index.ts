@@ -2590,7 +2590,13 @@ const handler = {
         // No tenant-specific branch. A D1 LIMIT 1 row is not a default.
         const isHostPrincipal = !user.email && descopePrincipal.roles?.includes("host");
         if (isHostPrincipal) resolvedHostAdapter = descopePrincipal.hostAdapter;
-        if (descopePrincipal.needsTenantSelection) {
+        if (headerTenantId) {
+          // Application-session tenant choice is a hint. Recheck active durable
+          // membership on every request; delegated MCP tokens never enter this branch.
+          const authority = await resolveRequestAuthority(request, env);
+          if (!authority.ok) return authorityDenialResponse(authority, corsOrigin);
+          profile = { tenant_id: authority.tenantId, org_id: null, team_id: null, role: authority.role };
+        } else if (descopePrincipal.needsTenantSelection) {
           profile = {
             tenant_id: null,
             org_id: null,

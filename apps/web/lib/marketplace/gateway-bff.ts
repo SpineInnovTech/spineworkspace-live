@@ -1,3 +1,4 @@
+import { createSelectedTenantFetcher } from "@/lib/server/gateway-transport";
 /**
  * Authenticated Gateway calls for marketplace / plugin BFF routes.
  * Tenant and actor come from the session — never from the request body.
@@ -66,7 +67,7 @@ export async function ensureGatewayTenant(bearer: string): Promise<{
   status?: number;
   error?: string;
 }> {
-  const response = await fetch(`${gatewayOrigin()}/api/v1/onboarding/workspace`, {
+  const response = await createSelectedTenantFetcher(fetch)(`${gatewayOrigin()}/api/v1/onboarding/workspace`, {
     method: "POST",
     headers: {
       Authorization: bearer,
@@ -106,7 +107,7 @@ export async function gatewayFetchJson<T>(
     "x-tenant-id": tenantId,
     ...(init.headers as Record<string, string> | undefined),
   };
-  const response = await fetch(`${gatewayOrigin()}${path}`, {
+  const response = await createSelectedTenantFetcher(fetch)(`${gatewayOrigin()}${path}`, {
     ...init,
     headers,
     signal: init.signal ?? AbortSignal.timeout(12_000),
