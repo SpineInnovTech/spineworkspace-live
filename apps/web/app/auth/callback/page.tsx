@@ -1,5 +1,7 @@
 "use client";
 
+import { withSessionMutation } from "@/lib/auth/session-mutation";
+
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Card } from "@/components/ui/card";
@@ -36,14 +38,14 @@ function AuthCallbackContent() {
     }
 
     const next = pickReturnFromSearchParams(searchParams);
-    fetch("/api/auth/session", {
+    withSessionMutation(() => fetch("/api/auth/session", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         credential: token,
         returnTo: safeReturnTo(next),
       }),
-    })
+    }))
       .then(async (res) => {
         const data = (await res.json().catch(() => null)) as { returnTo?: string } | null;
         if (!res.ok) {

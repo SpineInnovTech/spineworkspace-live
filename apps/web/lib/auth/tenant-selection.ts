@@ -67,9 +67,15 @@ export async function selectedTenantHint(incoming: Pick<Headers, "get">, bearer:
 
 /** Renewal only: caller has already verified the new identity credential. */
 export async function selectedTenantForVerifiedPrincipal(incoming: Pick<Headers, "get">, verifiedPrincipalId: string): Promise<string | null> {
+  const state = await signedTenantSelection(incoming);
+  return state?.principalId === verifiedPrincipalId ? state.tenantId : null;
+}
+
+/** Signed continuity preference only; neither the signature nor these fields grant membership. */
+export async function signedTenantSelection(incoming: Pick<Headers, "get">): Promise<Pick<TenantSelection, "principalId" | "tenantId"> | null> {
   try {
     const state = await decodeSelection(readCookieValue(incoming.get("cookie"), TENANT_SELECTION_COOKIE));
-    return state?.principalId === verifiedPrincipalId ? state.tenantId : null;
+    return state ? { principalId: state.principalId, tenantId: state.tenantId } : null;
   } catch { return null; }
 }
 

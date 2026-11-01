@@ -1,12 +1,15 @@
 /**
  * Authentication utilities for SpineWorkspace.
  *
- * Canonical model: Descope is the sole identity authority. The browser holds
+ * Canonical model: Neon Auth is the product identity authority. The browser holds
  * only an identity credential (session JWT); the httpOnly `iw_session` cookie
  * is set exclusively by the server-side /api/auth/session exchange, and the
  * Gateway resolves principal + tenant from that credential. The browser never
  * authors tenantId, userId, role, or organization values.
  */
+
+import { stopSessionRenewals } from "@/lib/auth/workspace-session-renewal";
+import { withSessionMutation } from "@/lib/auth/session-mutation";
 
 const STORAGE_KEY_TOKEN = "iw_api_token";
 const STORAGE_KEY_TENANT = "iw_tenant_id";
@@ -59,11 +62,11 @@ export async function establishSession(
   returnTo?: string
 ): Promise<{ returnTo: string } | null> {
   try {
-    const res = await fetch("/api/auth/session", {
+    const res = await withSessionMutation(() => fetch("/api/auth/session", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ credential, returnTo }),
-    });
+    }));
     if (!res.ok) return null;
     const data = (await res.json().catch(() => null)) as { returnTo?: string } | null;
     return { returnTo: data?.returnTo || returnTo || "/workspace" };
@@ -101,16 +104,17 @@ export function clearSession(): void {
     localStorage.removeItem(STORAGE_KEY_TOKEN);
     localStorage.removeItem(STORAGE_KEY_TENANT);
     localStorage.removeItem(STORAGE_KEY_USER);
-    void fetch("/api/auth/session", { method: "DELETE" }).catch(() => {});
+    void stopSessionRenewals().then(() => withSessionMutation(() => fetch("/api/auth/session", { method: "DELETE" }))).catch(() => {});
   }
 }
 
 /** Clear the server session before discarding local identity or leaving Workbench. */
 export async function endSession(): Promise<void> {
-  const response = await fetch("/api/auth/session", {
+  await stopSessionRenewals();
+  const response = await withSessionMutation(() => fetch("/api/auth/session", {
     method: "DELETE",
     credentials: "same-origin",
-  });
+  }));
   if (!response.ok) throw new Error("Session logout failed");
 
   if (typeof window !== "undefined") {

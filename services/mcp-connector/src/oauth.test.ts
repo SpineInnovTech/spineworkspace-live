@@ -821,6 +821,12 @@ describe("G-18 browser-bound consent flow", () => {
   afterAll(() => fetchSpy.mockRestore());
   beforeEach(() => { kv._m.clear(); memberActive = true; });
 
+  async function loginBinding(txnId: string) {
+    const response = await app.request(`https://auth.test.spineworkspace.com/oauth/login?txn=${txnId}`, {}, env());
+    const html = await response.text();
+    return { cookie: response.headers.get("Set-Cookie")!.split(";")[0], nonce: html.match(/name="login_nonce" value="([^"]+)"/)![1] };
+  }
+
   async function startAuthorize() {
     return app.request(
       `https://auth.test.spineworkspace.com/oauth/authorize?client_id=test-consent-client&redirect_uri=${encodeURIComponent("https://client.example.com/callback")}&state=cstate1&scope=mcp%3Aresources`,
@@ -939,8 +945,8 @@ describe("G-18 browser-bound consent flow", () => {
     });
     const login = await app.request("https://auth.test.spineworkspace.com/oauth/login", {
       method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded", origin: "https://auth.test.spineworkspace.com" },
-      body: new URLSearchParams({ txn: txnId, email: "human@spineworkspace.dev", password: "fixture-password" }),
+      headers: { "content-type": "application/x-www-form-urlencoded", origin: "https://auth.test.spineworkspace.com", cookie: (await loginBinding(txnId)).cookie },
+      body: new URLSearchParams({ txn: txnId, login_nonce: (await loginBinding(txnId)).nonce, email: "human@spineworkspace.dev", password: "fixture-password" }),
     }, env());
     expect(login.status).toBe(401);
     expect(await login.text()).toContain("Verify your email");
@@ -963,8 +969,8 @@ describe("G-18 browser-bound consent flow", () => {
     });
     const login = await app.request("https://auth.test.spineworkspace.com/oauth/login", {
       method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded", origin: "https://auth.test.spineworkspace.com" },
-      body: new URLSearchParams({ txn: txnId, email: "human@spineworkspace.dev", password: "fixture-password" }),
+      headers: { "content-type": "application/x-www-form-urlencoded", origin: "https://auth.test.spineworkspace.com", cookie: (await loginBinding(txnId)).cookie },
+      body: new URLSearchParams({ txn: txnId, login_nonce: (await loginBinding(txnId)).nonce, email: "human@spineworkspace.dev", password: "fixture-password" }),
     }, env());
     expect(login.status).toBe(302);
     expect(login.headers.get("Set-Cookie")).toContain("iw_neon_oauth_sess=");
@@ -975,8 +981,8 @@ describe("G-18 browser-bound consent flow", () => {
     const txnId = (authz.headers.get("Location") || "").split("txn=")[1];
     const login = await app.request("https://auth.test.spineworkspace.com/oauth/login", {
       method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded", origin: "https://auth.test.spineworkspace.com" },
-      body: new URLSearchParams({ txn: txnId, email: "human@spineworkspace.dev", password: "fixture-password" }),
+      headers: { "content-type": "application/x-www-form-urlencoded", origin: "https://auth.test.spineworkspace.com", cookie: (await loginBinding(txnId)).cookie },
+      body: new URLSearchParams({ txn: txnId, login_nonce: (await loginBinding(txnId)).nonce, email: "human@spineworkspace.dev", password: "fixture-password" }),
     }, env());
     expect(login.status).toBe(302);
     const cookie = (login.headers.get("Set-Cookie") || "").split(";")[0];
@@ -1005,8 +1011,8 @@ describe("G-18 browser-bound consent flow", () => {
       {
         method: "POST",
         redirect: "manual",
-        headers: { "content-type": "application/x-www-form-urlencoded", origin: "https://auth.test.spineworkspace.com" },
-        body: new URLSearchParams({ txn: txnId, email: "human@spineworkspace.dev", password: "fixture-password" }),
+        headers: { "content-type": "application/x-www-form-urlencoded", origin: "https://auth.test.spineworkspace.com", cookie: (await loginBinding(txnId)).cookie },
+        body: new URLSearchParams({ txn: txnId, login_nonce: (await loginBinding(txnId)).nonce, email: "human@spineworkspace.dev", password: "fixture-password" }),
       },
       env()
     );
