@@ -60,23 +60,25 @@ const expectedDomain = (route, restored) => restored ? route.before : {
 // The account-level domains PUT cannot transfer an existing domain (HTTP 409).
 // Use the same Worker-scoped changeset/records API as Wrangler. It replaces the
 // Worker's domain set, so retain every unrelated production domain, in all zones.
-async function writeOwnerRoutes(snapshot, owner, request, restored) {
+async function writeOwnerRoutes(snapshot, owner, request, restored, blocked = new Set()) {
   const current = await request("GET", domainsPath);
   const routes = new Map(snapshot.routes.map(route => [route.hostname, route]));
   for (const domain of current) {
-    if (routes.has(domain.hostname) && (!OWNERS.has(domain.service) || domain.environment !== "production"))
-      throw new Error(`Route changed outside release: ${domain.hostname}`);
+    if (routes.has(domain.hostname) && (!OWNERS.has(domain.service) || domain.environment !== "production")) {
+      if (!restored) throw new Error(`Route changed outside release: ${domain.hostname}`);
+      blocked.add(domain.hostname);
+    }
   }
   const origins = new Map();
   for (const domain of current.filter(domain => domain.service === owner && domain.environment === "production")) {
     const route = routes.get(domain.hostname);
     const expected = route && expectedDomain(route, restored);
     // A failed takeover must not make the old owner delete the still-live host.
-    if (!route || (expected && expected.service !== owner)) origins.set(domain.hostname, domain);
+    if (blocked.has(domain.hostname) || !route || (expected && expected.service !== owner)) origins.set(domain.hostname, domain);
   }
   for (const route of snapshot.routes) {
     const expected = expectedDomain(route, restored);
-    if (expected?.service === owner) origins.set(route.hostname, { ...expected, zone_id: snapshot.zone });
+    if (!blocked.has(route.hostname) && expected?.service === owner) origins.set(route.hostname, { ...expected, zone_id: snapshot.zone });
   }
   const records = [...origins.values()].map(({ hostname, zone_id, enabled, previews_enabled }) => {
     if (!zone_id || typeof enabled !== "boolean" || typeof previews_enabled !== "boolean")
@@ -88,7 +90,7 @@ async function writeOwnerRoutes(snapshot, owner, request, restored) {
   if (!["added", "updated", "removed", "conflicting"].every(key => Array.isArray(changes?.[key]))
     || changes.conflicting.length) throw new Error(`Unresolved domain changeset: ${owner}`);
   const changed = [...changes.added, ...changes.removed, ...changes.updated.filter(domain => domain.modified)];
-  if (changed.some(domain => !routes.has(domain.hostname)))
+  if (changed.some(domain => !routes.has(domain.hostname) || blocked.has(domain.hostname)))
     throw new Error(`Domain changeset exceeds release snapshot: ${owner}`);
   if (!changed.length) return;
   await request("PUT", `${workerPath}/records`, {
@@ -158,15 +160,17 @@ export async function applyRoutes(snapshot, request) {
 export async function restoreRoutes(snapshot, request) {
   validateSnapshot(snapshot);
   const failures = [];
+  const blocked = new Set();
   // Restore Web's transferred hosts before pruning newly created Marketing hosts.
   const owners = [...new Set(snapshot.routes.flatMap(route => [route.before?.service, route.after]).filter(Boolean))].sort().reverse();
   for (const owner of owners) {
     try {
-      await writeOwnerRoutes(snapshot, owner, request, true);
+      await writeOwnerRoutes(snapshot, owner, request, true, blocked);
     } catch (error) {
       failures.push(`${owner}: ${error.message}`);
     }
   }
+  if (blocked.size) failures.push(`Route changed outside release: ${[...blocked].join(", ")}`);
   if (failures.length) throw new Error(`Route restoration incomplete: ${failures.join('; ')}`);
   await verifyRoutes(snapshot, request, true);
 }

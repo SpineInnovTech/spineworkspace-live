@@ -3,7 +3,7 @@
 ## 2026-11-01 — Use the Worker-scoped API for solution-domain transfers
 
 - Replace account-level hostname attachment with Cloudflare's reviewed changeset and Worker-scoped domain publication API. Preserve unrelated domains, reject DNS conflicts, and use the same transfer operation for rollback.
-- Proof: 125 focused tests passed; the actual apply path passed a live read-only preview for 15 transfers and one RevOps addition, with no removals or DNS conflicts. [Evidence](evidence/2026-11-01/frontend-domain-transfer.md).
+- Proof: 126 focused tests passed; the actual apply path passed a live read-only preview for 15 transfers and one RevOps addition, with no removals or DNS conflicts. [Evidence](evidence/2026-11-01/frontend-domain-transfer.md).
 - Pipeline 386 passed Web's live sign-in check, then rolled back on HTTP 409 during domain transfer. Final CI and the corrected production release remain pending.
 - Trace: SPINE-OPS → SPINE-VERIFY → SPINE-UI.
 

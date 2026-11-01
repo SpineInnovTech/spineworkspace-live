@@ -127,6 +127,19 @@ test("bulk transfer and rollback preserve unrelated domains in other zones", asy
   assert.deepEqual((await api.request("GET", "/domains")).find(d => d.hostname === unrelated.hostname), unrelated);
 });
 
+test("a foreign owner is preserved while other rollback work completes", async () => {
+  const api = fakeApi();
+  const snapshot = await snapshotRoutes(configs, ["marketing"], api.request);
+  await applyRoutes(snapshot, api.request);
+  const current = await api.request("GET", "/domains");
+  const drifted = fakeApi(current.map(d => d.hostname === "sales.spineworkspace.com" ? { ...d, service: "foreign" } : d));
+  await assert.rejects(restoreRoutes(snapshot, drifted.request), /outside release/);
+  const restored = await drifted.request("GET", "/domains");
+  assert.equal(restored.find(d => d.hostname === "sales.spineworkspace.com").service, "foreign");
+  assert.equal(restored.some(d => d.hostname === "revops.spineworkspace.com"), false);
+  assert.deepEqual(restored.find(d => d.hostname === "app.spineworkspace.com"), before[0]);
+});
+
 test("DNS conflicts and changes outside the snapshot block bulk publication", async () => {
   for (const extra of [{ conflicting: [{ hostname: "revops.spineworkspace.com" }] }, { removed: [{ hostname: "outside.example.net" }] }]) {
     const api = fakeApi();
