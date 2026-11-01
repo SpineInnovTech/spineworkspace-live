@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-11-01 — Build Marketing before Web during production releases
+
+- Record frontend build order separately from activation order. The shared release executor builds and dry-runs Marketing before Web, with existing backend dependencies and coordinated activation retained.
+- Proof: release plan assertions and execution of the actual shell build loop verify Marketing → Web. The full focused release suite has 173 passing tests.
+- The previous production validation was canceled before publication when the founder corrected the build order. The corrected candidate still requires CI, promotion and a new protected release. [Evidence](evidence/2026-11-01/github-production-release.md).
+- Trace: SPINE-OPS → SPINE-VERIFY → SPINE-UI.
+
+## 2026-11-01 — Allow protected production releases through GitHub Actions
+
+- Reuse the current Worker production executor from a manual GitHub workflow, with exact candidate authorization, validation before the protected main-only publication job, release serialization, deployment markers and retained rollback evidence. Validation creates no production deployment record.
+- Preserve the existing build/binding checks, paired frontend activation, reverse rollback and success-only tags. Application code and production resource bindings are unchanged.
+- Proof: 171 focused release/policy tests, shell syntax and deployment policy passed. CI promotion, actual publication and authenticated acceptance remain pending. [Evidence and rollout](evidence/2026-11-01/github-production-release.md).
+- Trace: SPINE-OPS → SPINE-VERIFY → SPINE-UI.
+
 ## 2026-11-01 — Align Chunk with the browser's CircleCI organization
 
 - Set both Chunk organization UUID fields to `8d2e8708-515d-473c-9303-98cb5a14087b`, matching the observed browser organization and deploy registry; align the GitHub owner.
