@@ -2,7 +2,7 @@
 
 ## 2026-11-01 — Allow protected production releases through GitHub Actions
 
-- Reuse the current Worker production executor from a manual GitHub workflow, with exact candidate authorization, protected main-only environment, release serialization, deployment markers and retained rollback evidence.
+- Reuse the current Worker production executor from a manual GitHub workflow, with exact candidate authorization, validation before the protected main-only publication job, release serialization, deployment markers and retained rollback evidence. Validation creates no production deployment record.
 - Preserve the existing build/binding checks, paired frontend activation, reverse rollback and success-only tags. Application code and production resource bindings are unchanged.
 - Proof: 171 focused release/policy tests, shell syntax and deployment policy passed. CI promotion, actual publication and authenticated acceptance remain pending. [Evidence and rollout](evidence/2026-11-01/github-production-release.md).
 - Trace: SPINE-OPS → SPINE-VERIFY → SPINE-UI.

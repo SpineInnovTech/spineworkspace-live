@@ -44,7 +44,12 @@ validation checkpoint. Dispatch acceptance does not establish runner availabilit
 PR 733 review identified that a single protected job requested approval before
 validation. The in-flight promotion was corrected to separate validation and
 publication, with `publish.needs: validate` and independent evidence artifacts.
-The 171 focused tests passed again after this correction.
+Validation uses repository-level credentials without an environment deployment;
+only publication references the protected production environment. This prevents
+a successful dry-run from appearing as a successful production deployment. If
+credentials exist only in the production environment, repository validation
+credentials must be configured before this fallback can run. No secrets were
+copied or reconfigured. The 171 focused tests passed again after this correction.
 
 ## Rollout, rollback and handoff
 

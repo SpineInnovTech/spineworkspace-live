@@ -40,7 +40,7 @@ jobs:
     name: Validate production candidate
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    environment: production
+    # Validation uses repository credentials and must not create a production deployment.
     permissions:
       contents: read
     services:

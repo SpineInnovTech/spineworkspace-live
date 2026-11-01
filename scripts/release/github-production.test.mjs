@@ -60,7 +60,7 @@ test("workflow exposes only manual protected serialized releases with retained f
   assert.equal(workflow.jobs.publish.environment, "production");
   assert.equal(workflow.concurrency.group, "spine-production");
   assert.equal(workflow.concurrency["cancel-in-progress"], false);
-  assert.equal(workflow.jobs.validate.environment, "production");
+  assert.equal(workflow.jobs.validate.environment, undefined);
   assert.equal(workflow.jobs.validate.env.RELEASE_VALIDATE_ONLY, "true");
   assert.equal(workflow.jobs.publish.env.RELEASE_VALIDATE_ONLY, "false");
   assert.equal(workflow.jobs.publish.needs, "validate");
