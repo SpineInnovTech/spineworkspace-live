@@ -53,6 +53,49 @@ export function cloudflareClient(env = process.env, fetchImpl = fetch) {
   };
 }
 const domainsPath = `/accounts/${ACCOUNT}/workers/domains`;
+const expectedDomain = (route, restored) => restored ? route.before : {
+  hostname: route.hostname, service: route.after, enabled: true, previews_enabled: false,
+};
+
+// The account-level domains PUT cannot transfer an existing domain (HTTP 409).
+// Use the same Worker-scoped changeset/records API as Wrangler. It replaces the
+// Worker's domain set, so retain every unrelated production domain, in all zones.
+async function writeOwnerRoutes(snapshot, owner, request, restored) {
+  const current = await request("GET", domainsPath);
+  const routes = new Map(snapshot.routes.map(route => [route.hostname, route]));
+  for (const domain of current) {
+    if (routes.has(domain.hostname) && (!OWNERS.has(domain.service) || domain.environment !== "production"))
+      throw new Error(`Route changed outside release: ${domain.hostname}`);
+  }
+  const origins = new Map();
+  for (const domain of current.filter(domain => domain.service === owner && domain.environment === "production")) {
+    const route = routes.get(domain.hostname);
+    const expected = route && expectedDomain(route, restored);
+    // A failed takeover must not make the old owner delete the still-live host.
+    if (!route || (expected && expected.service !== owner)) origins.set(domain.hostname, domain);
+  }
+  for (const route of snapshot.routes) {
+    const expected = expectedDomain(route, restored);
+    if (expected?.service === owner) origins.set(route.hostname, { ...expected, zone_id: snapshot.zone });
+  }
+  const records = [...origins.values()].map(({ hostname, zone_id, enabled, previews_enabled }) => {
+    if (!zone_id || typeof enabled !== "boolean" || typeof previews_enabled !== "boolean")
+      throw new Error(`Incomplete domain flags: ${hostname}`);
+    return { hostname, zone_id, enabled, previews_enabled };
+  });
+  const workerPath = `/accounts/${ACCOUNT}/workers/scripts/${owner}/domains`;
+  const changes = await request("POST", `${workerPath}/changeset?replace_state=true`, records);
+  if (!["added", "updated", "removed", "conflicting"].every(key => Array.isArray(changes?.[key]))
+    || changes.conflicting.length) throw new Error(`Unresolved domain changeset: ${owner}`);
+  const changed = [...changes.added, ...changes.removed, ...changes.updated.filter(domain => domain.modified)];
+  if (changed.some(domain => !routes.has(domain.hostname)))
+    throw new Error(`Domain changeset exceeds release snapshot: ${owner}`);
+  if (!changed.length) return;
+  await request("PUT", `${workerPath}/records`, {
+    override_scope: true, override_existing_origin: true, override_existing_dns_record: false,
+    origins: records,
+  });
+}
 export function validateSnapshot(snapshot, target) {
   if (snapshot?.schema !== "spineworkspace/frontend-routes/v1" || snapshot.account !== ACCOUNT
     || typeof snapshot.zone !== "string" || !snapshot.zone
@@ -107,33 +150,21 @@ export async function applyRoutes(snapshot, request) {
   validateSnapshot(snapshot);
   // Refuse concurrent ownership/flag changes before the first route mutation.
   await verifyRoutes(snapshot, request, true);
-  for (const route of snapshot.routes) {
-    if (route.before?.service === route.after && route.before.enabled && !route.before.previews_enabled) continue;
-    await request("PUT", domainsPath, {
-      hostname: route.hostname, service: route.after, environment: "production",
-      zone_id: snapshot.zone, enabled: true, previews_enabled: false,
-    });
-  }
+  const owners = new Set(snapshot.routes.filter(route => route.before?.service !== route.after
+    || !route.before.enabled || route.before.previews_enabled).map(route => route.after));
+  for (const owner of owners) await writeOwnerRoutes(snapshot, owner, request, false);
   await verifyRoutes(snapshot, request);
 }
 export async function restoreRoutes(snapshot, request) {
   validateSnapshot(snapshot);
-  const current = await request("GET", `${domainsPath}?zone_name=spineworkspace.com`);
   const failures = [];
-  for (const route of [...snapshot.routes].reverse()) {
+  // Restore Web's transferred hosts before pruning newly created Marketing hosts.
+  const owners = [...new Set(snapshot.routes.flatMap(route => [route.before?.service, route.after]).filter(Boolean))].sort().reverse();
+  for (const owner of owners) {
     try {
-      const actual = current.find(domain => domain.hostname === route.hostname);
-      if (actual && !OWNERS.has(actual.service)) throw new Error(`Route changed outside release: ${route.hostname}`);
-      if (route.before) {
-        const { hostname, service, zone_id, enabled, previews_enabled } = route.before;
-        await request("PUT", domainsPath, { hostname, service, zone_id,
-          ...(typeof enabled === "boolean" ? { enabled } : {}),
-          ...(typeof previews_enabled === "boolean" ? { previews_enabled } : {}) });
-      } else if (actual) {
-        await request("DELETE", `${domainsPath}/${actual.id}`);
-      }
+      await writeOwnerRoutes(snapshot, owner, request, true);
     } catch (error) {
-      failures.push(`${route.hostname}: ${error.message}`);
+      failures.push(`${owner}: ${error.message}`);
     }
   }
   if (failures.length) throw new Error(`Route restoration incomplete: ${failures.join('; ')}`);
