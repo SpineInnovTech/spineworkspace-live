@@ -42,7 +42,7 @@ describe("Neon Auth MCP request context", () => {
   beforeEach(async () => {
     clearNeonAuthJwksCache();
     keyPair = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]) as CryptoKeyPair;
-    jwk = await crypto.subtle.exportKey("jwk", keyPair.publicKey);
+    jwk = await crypto.subtle.exportKey("jwk", keyPair.publicKey) as JsonWebKey;
     vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
       expect(String(input)).toBe(`${baseUrl}/.well-known/jwks.json`);
       return new Response(JSON.stringify({ keys: [{ ...jwk, kid: "test-key", alg: "EdDSA" }] }));
