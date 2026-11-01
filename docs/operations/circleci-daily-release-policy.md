@@ -1,5 +1,15 @@
 # On-demand production releases (CircleCI)
 
+**GitHub fallback, 2026-11-01:** The founder authorized newly enabled GitHub Actions
+when CircleCI sign-in blocks publication. `release-production.yml` runs the same
+production executor through the protected main-only `production` environment.
+Supply the exact main SHA, candidate evidence, explicit target list and production
+confirmation; dry-run defaults to true. All builds, live resource checks, saved
+rollback versions/routes, paired frontend activation, receipts and success-only
+tags remain required. GitHub deployment markers replace CircleCI markers on that
+runner. Never start publishers on both providers concurrently: their concurrency
+controls are independent. Legacy Pages workflows are not the Worker release path.
+
 Founder decision, 2026-10-28: replace the midnight-only publisher with an on-demand release. This document supersedes its former daily schedule policy. Source configuration does not establish live activation.
 
 The founder subsequently directed the remaining repairs to be completed as one
@@ -27,6 +37,9 @@ existing promotion train only after the integrated candidate is ready.
 CircleCI API CONNECT requests currently receive HTTP 403 from this execution environment. The vault credential resolves, but this transport failure prevents inspection of job logs, dispatch and schedule settings here. It is not evidence of an expired token or of a disabled live schedule. GitHub commit statuses remain observable.
 
 ## Frontend release and recovery
+
+Build and dry-run Marketing before Web (founder correction, 2026-11-01).
+The release plan records this build order separately from activation order.
 
 Build and dry-run both production artifacts first. Capture active Worker versions and custom-domain ownership before mutation. Upload both versions without changing routes; activate compatible code, then explicitly transfer the declared solution domains to Marketing. RevOps is created only if its DNS is free of conflicting records. Verify every canonical domain and alias after the handoff.
 
