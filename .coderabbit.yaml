@@ -1,5 +1,4 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
-version: "2"
 language: "en-US"
 tone_instructions: "Concise, precise, and highly constructive. Focus on architectural conformance, security, type safety, and real defects. Do not generate nitpicks or stylistic noise."
 

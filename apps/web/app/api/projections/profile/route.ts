@@ -1,3 +1,4 @@
+import { selectedTenantHint } from "@/lib/auth/tenant-selection";
 /**
  * Projection profile BFF — GET /api/projections/profile
  *
@@ -49,6 +50,8 @@ export async function GET(request: NextRequest) {
   target.search = request.nextUrl.search;
 
   const headers = new Headers({ authorization: bearer, accept: "application/json" });
+  const selectedTenant = await selectedTenantHint(request.headers, bearer);
+  if (selectedTenant) headers.set("x-tenant-id", selectedTenant);
   const correlation = request.headers.get("x-correlation-id");
   if (correlation) headers.set("x-correlation-id", correlation);
   const requestedDomain = request.headers.get(DOMAIN_REQUEST_HEADER);

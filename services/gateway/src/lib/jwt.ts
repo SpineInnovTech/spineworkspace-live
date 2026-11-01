@@ -1,9 +1,6 @@
 /**
- * Secure JWT Helper using Web Crypto APIs.
- * Product sessions are Neon Auth EdDSA JWTs. Gateway-issued tokens stay RS256/HS256.
+ * Secure JWT Helper using Web Crypto APIs (RS256 & HS256 fallback)
  */
-
-import { normalizeNeonAuthBaseUrl, verifyNeonAuthJwt } from "@spineworkspace/types";
 
 export interface JWTPayload {
   iss: string;
@@ -174,8 +171,6 @@ export interface VerifyJWTOptions {
   /** Trusted Descope project (env DESCOPE_PROJECT_ID). Descope-issued tokens
    *  from any other project — or when unset — are rejected. */
   descopeProjectId?: string;
-  /** Product session issuer. JWKS is `${NEON_AUTH_BASE_URL}/.well-known/jwks.json`. */
-  neonAuthBaseUrl?: string;
 }
 
 /**
@@ -221,28 +216,6 @@ export function descopeIssuerProjectId(iss: string): string {
   }
 }
 
-const descopeJwksCache = new Map<string, { at: number; keys: JsonWebKey[] }>();
-const DESCOPE_JWKS_TTL_MS = 10 * 60 * 1000;
-
-/** Fetch the configured project's JWKS (cached per isolate) and pick the key by kid. */
-async function descopeJwkForKid(projectId: string, kid?: string): Promise<JsonWebKey | null> {
-  let entry = descopeJwksCache.get(projectId);
-  if (!entry || Date.now() - entry.at > DESCOPE_JWKS_TTL_MS) {
-    try {
-      const res = await fetch(`https://api.descope.com/${encodeURIComponent(projectId)}/.well-known/jwks.json`);
-      if (!res.ok) return null;
-      const jwks = (await res.json()) as { keys?: JsonWebKey[] };
-      entry = { at: Date.now(), keys: jwks.keys || [] };
-      descopeJwksCache.set(projectId, entry);
-    } catch {
-      return null;
-    }
-  }
-  const keys = entry.keys;
-  if (kid) return keys.find((k) => (k as { kid?: string }).kid === kid) || null;
-  return keys.length === 1 ? keys[0] : null;
-}
-
 /**
  * Verify a JWT token signature and return the verified payload if valid
  */
@@ -252,7 +225,7 @@ export async function verifyJWT(
   expectedAudience: string = "https://mcp.spineworkspace.com",
   publicJwkOverride?: JsonWebKey,
   hs256SecretInput?: string | { get(): Promise<string> },
-  options: VerifyJWTOptions = {}
+  _options: VerifyJWTOptions = {}
 ): Promise<{ valid: boolean; payload?: JWTPayload; error?: string }> {
   try {
     const parts = token.split(".");
@@ -264,26 +237,6 @@ export async function verifyJWT(
     const header = JSON.parse(base64UrlDecode(headerB64));
     const payload = JSON.parse(base64UrlDecode(payloadB64)) as JWTPayload;
 
-    if (header.alg === "EdDSA") {
-      const baseUrl = normalizeNeonAuthBaseUrl(options.neonAuthBaseUrl);
-      if (!baseUrl) return { valid: false, error: "Neon Auth issuer is not configured" };
-      const claims = await verifyNeonAuthJwt(token, baseUrl);
-      if (!claims) return { valid: false, error: "Invalid Neon Auth session" };
-      return {
-        valid: true,
-        payload: {
-          ...payload,
-          iss: claims.iss || baseUrl,
-          sub: claims.sub,
-          email: claims.email,
-          name: claims.name,
-          tenant_id: claims.tenantId || payload.tenant_id || "",
-          role: claims.role && claims.role !== "authenticated" ? claims.role : payload.role || "",
-          exp: claims.exp || payload.exp,
-        },
-      };
-    }
-
     // Verify standard claims
     const now = Math.floor(Date.now() / 1000);
     if (payload.exp && now > payload.exp) {
@@ -292,8 +245,11 @@ export async function verifyJWT(
     if (payload.nbf && now < payload.nbf) {
       return { valid: false, error: "Token not active yet" };
     }
-    // Accept Descope issuer (https://api.descope.com/v1/apps/...) or SpineWorkspace issuer
-    if (payload.iss && payload.iss !== expectedIssuer && !payload.iss.includes("spineworkspace") && !payload.iss.includes("descope")) {
+    // Product login is Neon Auth. Descope issuers are rejected before any JWKS fetch.
+    if (payload.iss && (payload.iss.includes("descope.com") || descopeIssuerProjectId(payload.iss))) {
+      return { valid: false, error: "Descope sessions are not accepted" };
+    }
+    if (payload.iss && payload.iss !== expectedIssuer && !payload.iss.includes("spineworkspace")) {
       return { valid: false, error: `Invalid issuer: ${payload.iss}` };
     }
     // Descope session tokens set `aud` to the project id (the OIDC client id).
@@ -335,30 +291,7 @@ export async function verifyJWT(
       return { valid: true, payload };
     }
 
-    // RS256 verification
-    // Fetch Descope's public key when issuer is Descope
-    let verificationKey = publicJwkOverride || PUBLIC_JWK;
-    if (payload.iss && payload.iss.includes("descope")) {
-      if (normalizeNeonAuthBaseUrl(options.neonAuthBaseUrl)) {
-        return { valid: false, error: "Descope is not the product identity provider" };
-      }
-      // Descope-issued tokens are trusted ONLY for the deployment's configured
-      // project (env DESCOPE_PROJECT_ID). Previously the JWKS project was taken
-      // from the token's own `iss`, so a JWT minted by ANY Descope project
-      // (including an attacker's, or the retired P3HJ… project) verified here.
-      const trustedProject = (options.descopeProjectId || "").trim();
-      if (!trustedProject) {
-        return { valid: false, error: "Descope-issued token but no trusted DESCOPE_PROJECT_ID configured" };
-      }
-      if (descopeIssuerProjectId(payload.iss) !== trustedProject) {
-        return { valid: false, error: "Descope issuer is not the configured project" };
-      }
-      const jwk = await descopeJwkForKid(trustedProject, header.kid);
-      if (!jwk) {
-        return { valid: false, error: "Descope signing key not found for configured project" };
-      }
-      verificationKey = jwk;
-    }
+    const verificationKey = publicJwkOverride || PUBLIC_JWK;
 
     const cryptoKey = await crypto.subtle.importKey(
       "jwk",

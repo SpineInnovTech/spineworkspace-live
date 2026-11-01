@@ -6,8 +6,6 @@
  * signature. `x-tenant-id` may confirm that tenant. It never selects one.
  */
 
-import { normalizeNeonAuthBaseUrl, verifyNeonAuthJwt } from "../../../packages/types/src/neon-auth";
-
 export const STORE_ASSERTION_AUDIENCE = "spineworkspace-store";
 export const STORE_ASSERTION_HEADER = "x-store-assertion";
 
@@ -19,8 +17,6 @@ export interface StoreAuthEnv {
   DESCOPE_PROJECT_ID?: string;
   /** Expected aud for Descope-issued RS256 tokens. Defaults to the project id. */
   DESCOPE_AUDIENCE?: string;
-  /** Product session issuer. JWKS is this URL plus /.well-known/jwks.json. */
-  NEON_AUTH_BASE_URL?: string;
 }
 
 export type StoreAuthFailure = {
@@ -249,19 +245,7 @@ export async function verifyBearerToken(
     }
     const bound = hs256Binding(payload, env);
     if (bound) return bound;
-  } else if (alg === "EdDSA") {
-    const baseUrl = normalizeNeonAuthBaseUrl(env.NEON_AUTH_BASE_URL);
-    if (!baseUrl) {
-      return { ok: false, status: 401, code: "UNAUTHENTICATED", error: "Unauthorized" };
-    }
-    const claims = await verifyNeonAuthJwt(token, baseUrl);
-    if (!claims) {
-      return { ok: false, status: 401, code: "UNAUTHENTICATED", error: "Unauthorized" };
-    }
   } else if (alg === "RS256") {
-    if (normalizeNeonAuthBaseUrl(env.NEON_AUTH_BASE_URL)) {
-      return { ok: false, status: 401, code: "UNAUTHENTICATED", error: "Unauthorized" };
-    }
     const projectId = env.DESCOPE_PROJECT_ID?.trim() || "";
     const issuer = claimString(payload, ["iss"]);
     if (!projectId || descopeIssuerProjectId(issuer) !== projectId) {

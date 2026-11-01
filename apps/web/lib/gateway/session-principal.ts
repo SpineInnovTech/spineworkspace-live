@@ -1,3 +1,4 @@
+import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 const GATEWAY_URL =
   process.env.IW_GATEWAY_URL ||
   process.env.GATEWAY_URL ||
@@ -14,7 +15,7 @@ export async function resolveSessionPrincipal(
   correlationId: string
 ): Promise<SessionPrincipal | null> {
   try {
-    const res = await fetch(`${GATEWAY_URL}/api/v1/auth/me`, {
+    const res = await (await resolveGatewayFetcher())(`${GATEWAY_URL}/api/v1/auth/me`, {
       headers: {
         Authorization: bearer.startsWith("Bearer ") ? bearer : `Bearer ${bearer}`,
         "Content-Type": "application/json",

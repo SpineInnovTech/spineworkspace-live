@@ -37,18 +37,12 @@ export function appAuthUrl(
   return `${appOrigin}/${target}?${params.toString()}`;
 }
 
-/**
- * Direct One Access auth link on auth.spineworkspace.com
- * with post-auth return parameter pointing to the workspace app.
- */
+/** Compatibility alias for product sign-in; the auth host serves API/OAuth routes. */
 export function oneAccessAuthUrl(
   target: "login" | "signup",
   options?: { returnTo?: string; entryDomain?: string | null },
 ): string {
-  const next = options?.returnTo ?? WORKSPACE_ENTRY_PATH;
-  const params = new URLSearchParams({ next, return: next });
-  if (options?.entryDomain) params.set("entry_domain", options.entryDomain);
-  return `${authOrigin}/${target}?${params.toString()}`;
+  return appAuthUrl(target, { next: options?.returnTo, entryDomain: options?.entryDomain });
 }
 
 export const SITE_LINKS = {
@@ -59,8 +53,8 @@ export const SITE_LINKS = {
   workspace: `${appOrigin}${WORKSPACE_ENTRY_PATH}`,
   signup: appAuthUrl("signup"),
   login: appAuthUrl("login"),
-  authLogin: `${authOrigin}/login`,
-  authSignup: `${authOrigin}/signup`,
+  authLogin: appAuthUrl("login"),
+  authSignup: appAuthUrl("signup"),
   documentation: "https://docs.spineworkspace.com/",
 } as const;
 

@@ -80,7 +80,7 @@ export const MARKETING_HOME = {
   workflows: {
     title: "Start with a workflow",
     subtitle:
-      "Account Success and Technical Account Success are our initial focus. Other responsibilities are discussed during evaluation.",
+      "Choose the domain that matches your work. Each uses the same governed workspace, with context and actions scoped to your permissions and supported connections.",
   },
 
   closing: {

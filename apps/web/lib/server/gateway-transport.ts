@@ -1,3 +1,5 @@
+import { currentTenantHint, selectedTenantHint } from "@/lib/auth/tenant-selection";
+
 /**
  * Gateway access for OpenNext / RSC server code on Cloudflare Workers.
  *
@@ -43,7 +45,7 @@ export function createGatewayBindingFetcher(gateway: Fetcher): GatewayFetcher {
   return (input, init) => {
     const source = requestUrl(input);
     const target = new URL(`${source.pathname}${source.search}`, GATEWAY_BINDING_ORIGIN);
-    return gateway.fetch(new Request(target, init));
+    return gateway.fetch(new Request(input instanceof Request ? new Request(target, input) : target, init));
   };
 }
 
@@ -81,6 +83,8 @@ export interface ProjectionCanvasBinding {
   query(input: {
     op: "projections" | "context" | "canvas";
     bearerToken: string;
+    /** Requested tenant only; Gateway verifies active membership for the bearer. */
+    requestedTenantId?: string;
     requestOrigin?: string;
     correlationId?: string;
     path?: string;
@@ -154,6 +158,7 @@ export function createProjectionCanvasFetcher(
             op: "projections",
             bearerToken: bearerFromInit(init),
             requestOrigin,
+            requestedTenantId: headers.get("x-tenant-id") ?? undefined,
             correlationId,
             path: `${source.pathname.slice("/api/v1/projections".length)}${source.search}`,
           })
@@ -165,6 +170,7 @@ export function createProjectionCanvasFetcher(
             op: "context",
             bearerToken: bearerFromInit(init),
             requestOrigin,
+            requestedTenantId: headers.get("x-tenant-id") ?? undefined,
             correlationId,
             body: init?.body ? JSON.parse(String(init.body)) : undefined,
           })
@@ -178,26 +184,42 @@ export function createProjectionCanvasFetcher(
   };
 }
 
-async function readGatewayBindingFromCloudflareContext(): Promise<Fetcher | null> {
-  const env = await readCloudflareEnv();
-  return (env as { GATEWAY?: Fetcher } | null)?.GATEWAY ?? null;
-}
-
 /** @deprecated No-op; kept for test compatibility. */
 export function resetGatewayBindingProbeForTests(): void {}
+
+/** Bind browser preference to the exact session; every Gateway path rechecks membership. */
+export function createSelectedTenantFetcher(fetcher: GatewayFetcher): GatewayFetcher {
+  return async (input, init) => {
+    const requestHeaders = new Headers(input instanceof Request ? input.headers : undefined);
+    new Headers(init?.headers).forEach((value, key) => requestHeaders.set(key, value));
+    const bearer = requestHeaders.get("authorization");
+    if (bearer && !requestHeaders.has("x-tenant-id")) {
+      const selected = requestHeaders.has("cookie")
+        ? await selectedTenantHint(requestHeaders, bearer) : await currentTenantHint(bearer);
+      if (selected) {
+        requestHeaders.set("x-tenant-id", selected);
+        return fetcher(input, { ...init, headers: requestHeaders });
+      }
+    }
+    return fetcher(input, init);
+  };
+}
 
 /**
  * Default server-side gateway fetch: the canvas RPC binding for reads when
  * bound (Workers deploy), the GATEWAY service binding otherwise, public fetch
  * for local dev.
  */
-export async function resolveGatewayFetcher(explicit?: GatewayFetcher): Promise<GatewayFetcher> {
-  if (explicit) return explicit;
-  const [canvas, gateway] = await Promise.all([
-    resolveProjectionCanvasBinding(),
-    readGatewayBindingFromCloudflareContext(),
-  ]);
+export async function resolveGatewayFetcher(
+  explicit?: GatewayFetcher,
+  options: { tenantSelection?: boolean } = {}
+): Promise<GatewayFetcher> {
+  const withSelection = (fetcher: GatewayFetcher) => options.tenantSelection === false ? fetcher : createSelectedTenantFetcher(fetcher);
+  if (explicit) return withSelection(explicit);
+  // Resolve one environment snapshot for both bindings in this request.
+  const env = await readCloudflareEnv() as { PROJECTION_CANVAS?: ProjectionCanvasBinding; GATEWAY?: Fetcher } | null;
+  const canvas = env?.PROJECTION_CANVAS;
+  const gateway = env?.GATEWAY;
   const fallback: GatewayFetcher = gateway ? createGatewayBindingFetcher(gateway) : createGatewayNetworkFetcher(fetch);
-  if (canvas) return createProjectionCanvasFetcher(canvas, fallback);
-  return fallback;
+  return withSelection(canvas ? createProjectionCanvasFetcher(canvas, fallback) : fallback);
 }

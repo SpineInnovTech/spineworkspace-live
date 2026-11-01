@@ -127,6 +127,9 @@ function BindingRow({
   } : null, inputOpen || phase === "approving", preparedPlan !== null);
   useEffect(() => {
     if (resumed.state !== "ready") {
+      // A failed cancel refreshes the saved action. Keep the review and the
+      // disabled "Review pending action" control until that read settles.
+      if (resumed.state === "loading" && cancellationError) return;
       setInputOpen(false);
       setPreparedPlan(null);
       setPlanId(null);
@@ -138,9 +141,10 @@ function BindingRow({
     setPreparedPlan(plan ?? null);
     setPlanId(plan?.id ?? null);
     setClosure(null);
-    setPhase(plan ? (plan.status === "pending_approval" ? "proposed" : "acknowledged") : "idle");
+    const unconfirmedPending = Boolean(cancellationError) && plan?.status === "pending_approval";
+    setPhase(unconfirmedPending ? "error" : plan ? (plan.status === "pending_approval" ? "proposed" : "acknowledged") : "idle");
     setLiveMessage(plan ? (plan.status === "pending_approval" ? "Saved action ready for review." : "This action was submitted. Verification is still pending.") : resumed.truncated ? "More saved actions need review. Refresh or contact your workspace administrator before proposing another action." : "");
-  }, [resumed.state, resumed.plans, resumed.truncated]);
+  }, [cancellationError, resumed.state, resumed.plans, resumed.truncated]);
   function acceptPreparedPlan(plan: WorkbenchPlanDetails) {
     setInputOpen(false);
     setPreparedPlan(plan);

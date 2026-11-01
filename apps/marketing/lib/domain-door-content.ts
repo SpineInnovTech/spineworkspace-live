@@ -160,7 +160,7 @@ export const DOMAIN_DOOR_CONTENT: Record<LaunchSolutionId, DomainDoorContent> = 
       },
     ],
     availabilityNote:
-      "Our initial workflow focus is Account Success and Technical Account Success. Contact us to assess the supported scope for your Sales use case.",
+      "Sales context and actions depend on your permissions and supported connections. Consequential actions require approval, and outcomes must be verified.",
     finalEyebrow: "SALES · WORKFLOW EVALUATION",
     finalHeading: "Discuss a Sales workflow with us.",
     evaluateCta: "Request a Sales evaluation",
@@ -198,7 +198,7 @@ export const DOMAIN_DOOR_CONTENT: Record<LaunchSolutionId, DomainDoorContent> = 
       },
     ],
     availabilityNote:
-      "Our initial workflow focus is Account Success and Technical Account Success. Finance workflows require a separate assessment of supported capabilities, controls and evidence.",
+      "Finance context and actions depend on your permissions and supported connections. Financial controls, approval and outcome verification still apply.",
     finalEyebrow: "FINANCE · WORKFLOW EVALUATION",
     finalHeading: "Discuss a Finance workflow with us.",
     evaluateCta: "Request a Finance evaluation",
@@ -595,7 +595,7 @@ export const DOMAIN_DOOR_CONTENT: Record<LaunchSolutionId, DomainDoorContent> = 
       },
     ],
     availabilityNote:
-      "Our initial workflow focus is Account Success and Technical Account Success. Contact us to assess the fit for a particular Operations workflow.",
+      "Operations context and actions depend on your permissions and supported connections. Consequential actions require approval, and outcomes must be verified.",
     finalEyebrow: "OPERATIONS · WORKFLOW EVALUATION",
     finalHeading: "Discuss an Operations workflow with us.",
     evaluateCta: "Request an Operations evaluation",

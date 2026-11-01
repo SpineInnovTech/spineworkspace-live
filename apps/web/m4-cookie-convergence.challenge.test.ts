@@ -36,23 +36,9 @@ import {
 } from "@/lib/onboarding/server-state";
 import { proxy } from "@/proxy";
 
-// Mock descope and gateway for route tests
+// Mock gateway for route tests
 const dependencies = vi.hoisted(() => ({
-  validate: vi.fn(),
   gatewayFetch: vi.fn(),
-}));
-
-vi.mock("@/lib/auth/neon-session", () => ({
-  verifyProductSessionJwt: async (token: string) => {
-    try {
-      await dependencies.validate(token);
-    } catch {
-      return null;
-    }
-    const part = token.split(".")[1];
-    const claims = JSON.parse(Buffer.from(part, "base64url").toString()) as { sub?: string; exp?: number };
-    return { userId: claims.sub ?? null, expiresAt: typeof claims.exp === "number" ? claims.exp : null };
-  },
 }));
 
 vi.mock("@/lib/server/gateway-transport", async (original) => ({
@@ -118,15 +104,13 @@ describe("Milestone 4 Empirical Challenge: Returning Users with Work Profiles", 
 
   beforeEach(() => {
     process.env = { ...originalEnv };
-    dependencies.validate.mockReset();
     dependencies.gatewayFetch.mockReset();
-    vi.stubEnv("NEXT_PUBLIC_DESCOPE_PROJECT_ID", "m4-challenge-project");
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.test.spineworkspace.com/neondb/auth");
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("IW_ONBOARDING_SECRET", "fixture-production-signing-key-with-no-authority");
     vi.stubEnv("IW_GATEWAY_URL", "https://gateway.test.spineworkspace.com");
 
     credential = `fixture.${Buffer.from(JSON.stringify({ sub: randomUUID(), exp: Math.floor(Date.now() / 1000) + 3600 })).toString("base64url")}.fixture`;
-    dependencies.validate.mockResolvedValue({ token: { jwt: credential } });
   });
 
   afterEach(() => {

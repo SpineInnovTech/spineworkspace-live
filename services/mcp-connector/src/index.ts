@@ -139,8 +139,6 @@ async function authenticateContinuityActor(c: any): Promise<ContinuityBridgeActo
       OAUTH_PUBLIC_JWK: (c.env as any).OAUTH_PUBLIC_JWK,
       GATEWAY_CONNECTOR_AUTH_SECRET: c.env.GATEWAY_CONNECTOR_AUTH_SECRET,
       OAUTH_HS256_SECRET: (c.env as any).OAUTH_HS256_SECRET,
-      DESCOPE_PROJECT_ID: c.env.DESCOPE_PROJECT_ID,
-      NEON_AUTH_BASE_URL: c.env.NEON_AUTH_BASE_URL,
       DB: c.env.DB,
     },
     c.req.header("x-tenant-id") || null,
@@ -299,7 +297,7 @@ app.get("/oauth/authorize", async (c) => {
     );
   }
   // G-18: the browser-bound flow — unauthenticated callers are redirected
-  // through Descope OIDC before consent renders; no form carries identity.
+  // through Neon Auth before consent renders; form fields never select identity.
   return handleOAuthAuthorize(c.req.raw, c.env);
 });
 
@@ -1467,3 +1465,4 @@ app.onError((err, c) => {
 });
 
 export default app;
+

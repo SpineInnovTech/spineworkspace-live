@@ -17,6 +17,24 @@ export function uploadedFrontendVersion(result, tag, sha) {
   return matches[0].id;
 }
 
+/** Refuse activation when the uploaded version cannot serve product authentication. */
+export function assertFrontendVersionBindings(target, version) {
+  const required = target === "web" ? [
+    ["GATEWAY", "service"],
+    ["PROJECTION_CANVAS", "service"],
+    ["IW_ONBOARDING_SECRET", "secret_text"],
+    ["NEON_AUTH_URL", "plain_text"],
+    ["NEXT_PUBLIC_NEON_AUTH_URL", "plain_text"],
+  ] : [
+    ["WEB_APP_URL", "plain_text"],
+  ];
+  const bindings = version?.resources?.bindings;
+  for (const [name, type] of required) {
+    if (!bindings?.some(binding => binding.name === name && binding.type === type))
+      throw new Error(`Uploaded ${target} version missing required ${name} binding`);
+  }
+}
+
 async function main() {
   const [action, target, tag, sha] = process.argv.slice(2);
   if (action === "message") {
@@ -33,7 +51,9 @@ async function main() {
   } else if (action === "uploaded") {
     if (!/^[a-zA-Z0-9-]{1,63}$/.test(tag || "") || !/^[a-f0-9]{40}$/.test(sha || ""))
       throw new Error("Expected an immutable release identity");
-    console.log(uploadedFrontendVersion(await request("GET", `${path}/versions`), tag, sha));
+    const versionId = uploadedFrontendVersion(await request("GET", `${path}/versions`), tag, sha);
+    assertFrontendVersionBindings(target, await request("GET", `${path}/versions/${versionId}`));
+    console.log(versionId);
   } else throw new Error("Expected message|preflight|uploaded");
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href)

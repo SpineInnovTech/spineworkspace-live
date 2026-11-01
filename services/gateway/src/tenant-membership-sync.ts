@@ -115,6 +115,19 @@ export async function ensureVerifiedTenantMembership(
         .bind(principalId, email, now, byPrincipal.id, tenantId, principalId)
         .run();
     } else {
+      // The strict predicate must not turn a legacy row-id collision into a
+      // new grant. Preserve the explicit mismatch denial before any INSERT.
+      const collision = await env.DB.prepare(
+        `SELECT principal_id FROM tenant_users
+          WHERE tenant_id = ? AND id = ? AND principal_id IS NOT NULL
+            AND principal_id <> '' AND principal_id <> ?`
+      )
+        .bind(tenantId, principalId, principalId)
+        .first<{ principal_id?: string }>();
+      if (collision?.principal_id) {
+        return { ok: false, code: "MEMBERSHIP_PRINCIPAL_MISMATCH", message: "membership_principal_mismatch" };
+      }
+
       const byEmail = await env.DB.prepare(
         `SELECT id FROM tenant_users WHERE tenant_id = ? AND lower(email) = lower(?)`
       )

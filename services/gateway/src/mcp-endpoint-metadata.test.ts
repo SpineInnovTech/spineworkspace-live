@@ -219,22 +219,19 @@ describe("Canonical MCP discovery and deployment isolation", () => {
     expect(env.MCP_CONNECTOR.fetch).not.toHaveBeenCalled();
   });
 
-  it("preserves configured-project Descope RS256 verification but rejects native HMAC impersonation", async () => {
+  it("rejects Descope sessions on the MCP transport without fetching Descope JWKS", async () => {
     const project = "routing-trusted-project";
     const env = { ...deployment(true), DESCOPE_PROJECT_ID: project, OAUTH_PUBLIC_JWK: publicKey, OAUTH_HS256_SECRET: "synthetic-routing-hmac-secret" };
-    const jwks = vi.fn(async (url: string) => {
-      expect(url).toBe(`https://api.descope.com/${project}/.well-known/jwks.json`);
-      return Response.json({ keys: [{ ...JSON.parse(publicKey), kid: "iw-oauth-key-1" }] });
-    });
+    const jwks = vi.fn(async () => Response.json({ keys: [] }));
     vi.stubGlobal("fetch", jwks);
     const claims = { iss: `https://api.descope.com/v1/apps/${project}`, aud: project, sub: "descope-user", tenant_id: "descope-tenant", role: "Member", scope: "continuity:read", exp: Math.floor(Date.now() / 1000) + 60 };
     for (const rs256 of [true, false]) {
       const token = await signJWT(claims, rs256 ? privateKey : undefined, env.OAUTH_HS256_SECRET);
       const response = await gateway.fetch(new Request("https://gateway.test.spineworkspace.com/mcp", { headers: { Authorization: `Bearer ${token}` } }), env, context);
-      expect(response.status).toBe(rs256 ? 200 : 401);
+      expect(response.status).toBe(401);
     }
-    expect(jwks).toHaveBeenCalledOnce();
-    expect(env.MCP_CONNECTOR.fetch).toHaveBeenCalledOnce();
+    expect(jwks).not.toHaveBeenCalled();
+    expect(env.MCP_CONNECTOR.fetch).not.toHaveBeenCalled();
   });
 
   it("routes every published marketplace discovery URL to the real authorization server handler", async () => {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { experimental_readRawConfig } from "wrangler";
-import { solutionDoors, assertDomainAuth } from "./frontend-smoke-contract.mjs";
+import { solutionDoors, assertDomainAuth, assertDomainRedirect, assertNeonAuthSurface } from "./frontend-smoke-contract.mjs";
 const config = experimental_readRawConfig({ config: "apps/marketing/wrangler.jsonc" }).rawConfig.env.prod;
 test("smoke covers all configured canonical and additional doors", () => {
   assert.equal(solutionDoors(config).length, 16);
@@ -29,3 +29,21 @@ for (const environment of ["test", "prod"]) {
     }
   });
 }
+
+test("production solution login fails if a legacy page renders or auth loses its domain", () => {
+  const app = "https://app.spineworkspace.com";
+  const { host, entry } = solutionDoors(config).find(door => door.host === "account-success");
+  const expected = `${app}/login?next=%2Fworkspace%2Fwork%2Faccount-success%2Fdashboard&entry_domain=account-success`;
+  assert.doesNotThrow(() => assertDomainRedirect(302, expected, app, "login", host, entry));
+  assert.throws(() => assertDomainRedirect(200, null, app, "login", host, entry), /must redirect/);
+  assert.throws(() => assertDomainRedirect(301, expected, app, "login", host, entry), /must redirect/);
+  assert.throws(() => assertDomainRedirect(302, "https://descope.example/login", app, "login", host, entry), /lost its authentication context/);
+  assert.throws(() => assertDomainRedirect(302, `${app}/login`, app, "login", host, entry), /lost its authentication context/);
+});
+
+test("web login requires one Neon surface and rejects Descope widgets", () => {
+  assert.doesNotThrow(() => assertNeonAuthSurface(1, 0));
+  for (const [neon, descope] of [[0, 0], [2, 0], [1, 1]]) {
+    assert.throws(() => assertNeonAuthSurface(neon, descope), /exclusive Neon Auth surface/);
+  }
+});

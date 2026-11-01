@@ -13,7 +13,13 @@ workers_dev = true
 [env.development]
 name = "spine-mcp-gateway-dev"
 workers_dev = true
-vars = { ENVIRONMENT = "development", AI_GATEWAY_ID = "iw-cognition", DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt", JWKS_URL = "https://api.descope.com/P3KImUawqbaEhUX8Ihoep2ojGTNt/.well-known/jwks.json,https://api.stack-auth.com/api/v1/projects/82fc8797-c2a3-4994-9341-07f8caf18cf2/.well-known/jwks.json" }
+vars = { ENVIRONMENT = "development", AI_GATEWAY_ID = "iw-cognition", DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt", JWKS_URL = "https://api.descope.com/P3KImUawqbaEhUX8Ihoep2ojGTNt/.well-known/jwks.json,https://api.stack-auth.com/api/v1/projects/82fc8797-c2a3-4994-9341-07f8caf18cf2/.well-known/jwks.json", NEON_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth" }
+
+# Same active tenant membership projection as Gateway development/test.
+[[env.development.d1_databases]]
+binding = "DB"
+database_name = "spineworkspace-spine-test"
+database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
 
 [env.development.ai]
 binding = "AI"
@@ -49,7 +55,12 @@ service = "govern-test"
 [env.staging]
 name = "spine-mcp-gateway-staging"
 workers_dev = true
-vars = { ENVIRONMENT = "staging", AI_GATEWAY_ID = "iw-cognition", DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt", JWKS_URL = "https://api.descope.com/P3KImUawqbaEhUX8Ihoep2ojGTNt/.well-known/jwks.json,https://api.stack-auth.com/api/v1/projects/82fc8797-c2a3-4994-9341-07f8caf18cf2/.well-known/jwks.json", TENANT_OVERRIDES = "{\"U3JTnantN8p3F9RWrVP55mp53Alh\":\"iw-customer-zero\",\"founder@spineworkspace.com\":\"iw-customer-zero\"}", INFISICAL_PROJECT_ID = "6b21acb7-79c9-48bf-82e7-bf1a4dc9c031", INFISICAL_ENV = "prod" }
+vars = { ENVIRONMENT = "staging", AI_GATEWAY_ID = "iw-cognition", DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt", JWKS_URL = "https://api.descope.com/P3KImUawqbaEhUX8Ihoep2ojGTNt/.well-known/jwks.json,https://api.stack-auth.com/api/v1/projects/82fc8797-c2a3-4994-9341-07f8caf18cf2/.well-known/jwks.json", TENANT_OVERRIDES = "{\"U3JTnantN8p3F9RWrVP55mp53Alh\":\"iw-customer-zero\",\"founder@spineworkspace.com\":\"iw-customer-zero\"}", INFISICAL_PROJECT_ID = "6b21acb7-79c9-48bf-82e7-bf1a4dc9c031", INFISICAL_ENV = "prod", NEON_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth" }
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "spineworkspace-spine-test"
+database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
 
 [[env.staging.kv_namespaces]]
 binding = "MCP_CACHE"
@@ -122,7 +133,12 @@ workers_dev = true
 routes = [{ pattern = "mcp-gateway.spineworkspace.com", custom_domain = true }]
 # Machine principals (Descope inbound-app M2M) carry no tenant claim — map the
 # app's sub to the Customer Zero tenant so reads resolve to real data.
-vars = { ENVIRONMENT = "production", AI_GATEWAY_ID = "iw-cognition", DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt", JWKS_URL = "https://api.descope.com/P3KImUawqbaEhUX8Ihoep2ojGTNt/.well-known/jwks.json,https://api.stack-auth.com/api/v1/projects/82fc8797-c2a3-4994-9341-07f8caf18cf2/.well-known/jwks.json", TENANT_OVERRIDES = "{\"TPA3JV609rRUhWYrJMEXxyWkWFPMm8\":\"iw-customer-zero\"}" }
+vars = { ENVIRONMENT = "production", AI_GATEWAY_ID = "iw-cognition", DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt", JWKS_URL = "https://api.descope.com/P3KImUawqbaEhUX8Ihoep2ojGTNt/.well-known/jwks.json,https://api.stack-auth.com/api/v1/projects/82fc8797-c2a3-4994-9341-07f8caf18cf2/.well-known/jwks.json", TENANT_OVERRIDES = "{\"TPA3JV609rRUhWYrJMEXxyWkWFPMm8\":\"iw-customer-zero\"}", NEON_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth" }
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "spineworkspace-spine-cache"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
 [env.production.ai]
 binding = "AI"
@@ -131,19 +147,20 @@ binding = "AI"
 binding = "VECTORIZE_INDEX"
 index_name = "spineworkspace-knowledge"
 
-[[env.production.ai_search]]
-binding = "AI_SEARCH"
-instance_name = "spineworkspace-knowledge"
+# AI_SEARCH removed: no ai_search instances exist in this account (total_count=0).
+# AI_SEARCH is optional in ToolBindings; live version never had this binding.
+# Restore only when an AutoRAG instance is provisioned and verified.
 
 [[env.production.kv_namespaces]]
 binding = "MCP_CACHE"
-id = "a225534d087f4ccba42590e270a1f936"
+# Verified live namespace: spineworkspace-cache (16c5d...) — replaces deleted a225...
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 
 [[env.production.services]]
 binding = "SPINE"
-# Spine prod worker renamed spineworkspace-live-prod → spineworkspace-spine-prod
-# (matches services/spine [env.prod] and the Gateway SPINE binding).
-service = "spineworkspace-spine-prod"
+# spineworkspace-spine is the live prod spine worker (confirmed in Cloudflare inventory).
+# spineworkspace-spine-prod does not exist; stale comment removed.
+service = "spineworkspace-spine"
 
 [[env.production.services]]
 binding = "CONNECTOR"
@@ -176,3 +193,4 @@ service = "spineworkspace-signals"
 [[env.production.services]]
 binding = "WORKFLOW"
 service = "spineworkspace-workflow"
+

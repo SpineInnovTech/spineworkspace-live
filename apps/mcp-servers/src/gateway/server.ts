@@ -28,7 +28,13 @@ import { handleUpstreamProxy } from "../proxy/upstream";
 export interface SpineGatewayEnv {
   // Auth (optional — not required for health/initialize)
   AUTH_SECRET?: string; // HMAC secret for service-signed HS256 JWTs
-  JWKS_URL?: string; // JWKS endpoint for user JWTs (Stack/Neon Auth, Descope)
+  JWKS_URL?: string; // JWKS endpoints for legacy user JWTs (Stack, Descope)
+  NEON_AUTH_URL?: string; // Managed Neon Auth issuer (EdDSA/RS256)
+  NEON_AUTH_BASE_URL?: string;
+  DB?: D1Database; // Gateway's active tenant membership projection
+  DESCOPE_PROJECT_ID?: string; // Legacy host access-key exchange
+  DESCOPE_BASE_URL?: string;
+  TENANT_OVERRIDES?: string; // Legacy host principal mappings
   OAUTH_CLIENT_ID?: string;
   OAUTH_CLIENT_SECRET?: string;
 
@@ -124,6 +130,13 @@ export async function handleMCPRequest(
       return await handleDiscovery(request, env, context);
     }
 
+    // Neon Auth proves the person and D1 proves their tenant membership.
+    // Neither grants permission to invoke tools or proxy an upstream server.
+    // Add a separately verified capability grant before enabling those routes.
+    if (context.authProvider === "neon-auth") {
+      return httpError(403, "capability_grant_required", "Capability grant required");
+    }
+
     // Legacy routes (backward compatibility during migration)
     if (pathname.startsWith("/mcp/connector/")) {
       return await handleConnectorRoute(request, env, context);
@@ -204,6 +217,10 @@ async function handleMCPProtocol(request: Request, env: SpineGatewayEnv): Promis
     context = await resolveRequestContext(request, env);
   } catch {
     return authError();
+  }
+
+  if (context.authProvider === "neon-auth" && method !== "tools/list") {
+    return rpcError(id, -32003, "Capability grant required", 403);
   }
 
   switch (method) {
@@ -489,3 +506,4 @@ function jsonResponse(data: unknown, status = 200): Response {
     },
   });
 }
+

@@ -1,10 +1,18 @@
 "use client";
 
 /**
- * Login page — Neon Auth is the product identity issuer.
+ * Login page — Neon Auth is the identity authority.
+ *
+ * Every subdomain (sales, finance, account-success, etc.) uses this same
+ * login page. The entry domain context is preserved via the ?entry_domain=
+ * and ?next= parameters.
  *
  * Flow:
- *   email and password -> /api/auth/neon/sign-in -> iw_session -> Workspace
+ *   Neon Auth configured -> verified credential -> /api/auth/session -> Workspace
+ *   Identity unavailable -> explain the configuration error; never bypass auth
+ *
+ * The browser never supplies tenant identity. Tenant/workspace/role are
+ * resolved server-side from the verified credential.
  */
 
 import { Suspense } from "react";
@@ -12,7 +20,7 @@ import { useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { crossAuthLink, resolveMarketingAuthEntry } from "@/lib/auth/marketing-entry";
-import { NeonSignIn } from "@/components/auth/neon-sign-in";
+import { NeonAuthSignIn } from "@/components/auth/neon-auth-view";
 import { AuthHeroShell } from "@/components/auth/auth-hero-shell";
 
 /* ─── Domain label map ──────────────────────────────────────────── */
@@ -68,12 +76,7 @@ function LoginContent() {
         <h1 className="text-xl font-semibold text-foreground">
           Sign in to your workspace
         </h1>
-
-        <div className="space-y-4">
-          <NeonSignIn next={resolvedNext} />
-        </div>
-
-        {/* Footer links */}
+        <NeonAuthSignIn next={resolvedNext} mode="sign-in" />
         <div className="text-xs text-muted-foreground space-y-1.5">
           <p>
             Don&apos;t have an account?{" "}

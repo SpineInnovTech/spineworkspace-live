@@ -21,7 +21,7 @@ import type { Env } from "./index";
 import { mapDescopePrincipal, type VerifiedPrincipal } from "./descope-auth";
 import { resolveIdentityProjectIdForRuntime } from "./effective-config-boot";
 import { resolveIdentityPrincipal } from "./identity-principal";
-import { tenantMembershipRowId } from "@spineworkspace/types";
+import { neonAuthBaseUrlFromEnv, tenantMembershipRowId } from "@spineworkspace/types";
 import { profileFromMembershipRows } from "./tenant-membership-profile";
 import { canonicalDomainIds, WORK_ROLE_OPTIONS, workProfileFromMetadata, workProfileHomePath, workRoleOption } from "@spineworkspace/workbench-config";
 import { roleGrantFor } from "./domain-grants";
@@ -338,14 +338,15 @@ async function handleMe(request: Request, env: Env): Promise<Response> {
 
   const token = authHeader.slice(7);
 
-  // When Descope is configured (gateway-test / prod), accept Descope sessions
-  // first so post-auth routing (apps/web resolvePostAuthReturnTo) works.
-  const descopeConfigured = Boolean(env.DESCOPE_PROJECT_ID || env.AUTH_PROVIDER_PROJECT_ID);
-  if (descopeConfigured) {
+  // Product sessions resolve through Neon Auth. When that issuer is
+  // configured, a token it does not verify fails closed.
+  const productIdentity = Boolean(
+    neonAuthBaseUrlFromEnv(env) || env.DESCOPE_PROJECT_ID || env.AUTH_PROVIDER_PROJECT_ID,
+  );
+  if (productIdentity) {
     const principal = await resolveIdentityPrincipal(token, env);
-    if (principal) {
-      return meResponseFromDescope(principal, env);
-    }
+    if (principal) return meResponseFromDescope(principal, env, request.headers.get("x-tenant-id")?.trim());
+    if (neonAuthBaseUrlFromEnv(env)) return json({ error: "Invalid token" }, 401);
   }
 
   const result = await verifyJWT(
@@ -413,6 +414,7 @@ export function buildMeResponse(input: {
   tenantId: string | null;
   needsTenantSelection?: boolean;
   membershipMetadata?: unknown;
+  tenants?: Array<{ id: string; name: string }>;
 }): Record<string, unknown> {
   let meta = input.membershipMetadata;
   if (typeof meta === "string") {
@@ -436,6 +438,7 @@ export function buildMeResponse(input: {
     tenant_id: input.tenantId,
     profile: { tenant_id: input.tenantId },
     needsTenantSelection: Boolean(input.needsTenantSelection),
+    ...(input.needsTenantSelection ? { tenants: input.tenants ?? [] } : {}),
     work_profile: workProfile,
     needs_work_profile: Boolean(input.tenantId && !workProfile),
     allowed_domains: input.tenantId ? roleGrantFor(input.user.role, input.membershipMetadata ?? null).departments : [],
@@ -460,24 +463,14 @@ export function buildMeResponse(input: {
 
 async function meResponseFromDescope(
   principal: VerifiedPrincipal,
-  env: Env
+  env: Env,
+  requestedTenantId?: string
 ): Promise<Response> {
   const tenantsDb = getTenantsDb(env);
   let tenantId = principal.tenantId || "";
   let role = principal.roles[0] || "member";
   let email = principal.email || "";
   let name = principal.name || "";
-
-  if (principal.needsTenantSelection) {
-    return json(
-      buildMeResponse({
-        user: { id: principal.userId, email, name, role },
-        tenant: null,
-        tenantId: null,
-        needsTenantSelection: true,
-      })
-    );
-  }
 
   if (tenantsDb) {
     const membershipQuery = `SELECT tu.id, tu.email, tu.name, tu.role, tu.tenant_id, tu.metadata,
@@ -492,6 +485,14 @@ async function meResponseFromDescope(
         .all<Record<string, unknown>>()
     ).results ?? [];
     let memberships = await loadMemberships();
+
+    // A browser choice never creates membership or overrides its stored role.
+    if (requestedTenantId) {
+      if (!memberships.some((row) => row.tenant_id === requestedTenantId)) {
+        return json({ error: "tenant_selection_rejected" }, 403);
+      }
+      tenantId = requestedTenantId;
+    }
 
     if (tenantId && !memberships.some((row) => row.tenant_id === tenantId)) {
       // Public /auth/me runs before the Gateway's authenticated-request sync.
@@ -525,13 +526,18 @@ async function meResponseFromDescope(
       : memberships.find((row) => row.tenant_id === storeProfile.tenant_id);
 
     if (!tenantId) {
-      if (storeProfile.needsTenantSelection) {
+      // Unresolved verified IdP memberships are not a new empty identity.
+      // Only durable active rows become selectable choices; an empty list keeps
+      // this state fail-closed instead of triggering another workspace provision.
+      if (storeProfile.needsTenantSelection || (memberships.length === 0 && principal.needsTenantSelection)) {
         return json(
           buildMeResponse({
             user: { id: principal.userId, email, name, role },
             tenant: null,
             tenantId: null,
             needsTenantSelection: true,
+            tenants: memberships.flatMap((row) => typeof row.tenant_id === "string" && row.tenant_id
+              ? [{ id: row.tenant_id, name: typeof row.tenant_name === "string" && row.tenant_name ? row.tenant_name : "Organization" }] : []),
           })
         );
       }
@@ -595,13 +601,13 @@ async function handleUpdate(request: Request, env: Env): Promise<Response> {
   if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Invalid JSON object" }, 400);
   const patch = body as Record<string, unknown>;
   if (Object.hasOwn(patch, "work_profile")) {
-    return updateWorkProfile(token, patch, env);
+    return updateWorkProfile(token, patch, env, request.headers.get("x-tenant-id")?.trim() || undefined);
   }
   return json({ error: "work_profile_required" }, 400);
 }
 
 /** A work role narrows presentation; it cannot mutate membership or privileges. */
-async function updateWorkProfile(token: string, patch: Record<string, unknown>, env: Env): Promise<Response> {
+async function updateWorkProfile(token: string, patch: Record<string, unknown>, env: Env, requestedTenantId?: string): Promise<Response> {
   if (Object.keys(patch).some((key) => key !== "work_profile")) return json({ error: "work_profile_fields_invalid" }, 400);
   const requested = patch.work_profile;
   const option = requested && typeof requested === "object" && !Array.isArray(requested)
@@ -617,17 +623,24 @@ async function updateWorkProfile(token: string, patch: Record<string, unknown>, 
   if (!db) return json({ error: "workspace_store_unavailable" }, 503);
   let principalId: string | undefined;
   let selectedTenantId: string | null = null;
+  const neonAuthConfigured = Boolean(neonAuthBaseUrlFromEnv(env));
   const principal = await resolveIdentityPrincipal(token, env);
   if (principal) {
-    if (principal.needsTenantSelection) return json({ error: "tenant_selection_required" }, 409);
+    if (principal.needsTenantSelection && !requestedTenantId) return json({ error: "tenant_selection_required" }, 409);
     principalId = principal.userId;
-    selectedTenantId = principal.tenantId ?? null;
+    // The requested organization remains a candidate until the active durable
+    // membership query below verifies it and supplies that membership's role.
+    selectedTenantId = requestedTenantId || principal.tenantId || null;
+  } else if (neonAuthConfigured) {
+    return json({ error: "authentication_required" }, 401);
   } else {
     const verified = await verifyJWT(token, authIssuer(env), authAudience(env), undefined, env.OAUTH_HS256_SECRET,
       { descopeProjectId: resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID });
     if (!verified.valid || !verified.payload) return json({ error: "authentication_required" }, 401);
     principalId = typeof verified.payload.sub === "string" ? verified.payload.sub : undefined;
     selectedTenantId = typeof verified.payload.tenant_id === "string" ? verified.payload.tenant_id : null;
+    // A Gateway-issued/delegated credential stays pinned to its token tenant.
+    if (requestedTenantId && requestedTenantId !== selectedTenantId) return json({ error: "tenant_selection_rejected" }, 403);
   }
   if (!principalId) return json({ error: "authentication_required" }, 401);
   let rows = (await db.prepare(`SELECT id, tenant_id, role, metadata FROM tenant_users

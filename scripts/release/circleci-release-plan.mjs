@@ -23,6 +23,7 @@ export const BACKEND_SERVICES = [
   "workflow",
   "mcp-pool",
   "context-fetch",
+  "mcp-gateway",
   "gateway",
 ];
 export const SERVICES = [...BACKEND_SERVICES, "marketing", "web"];
@@ -39,6 +40,9 @@ export const FOUNDATIONAL_FABRIC_SERVICES = new Set([
 export const INTERNAL_SERVICES = new Set(["conformance"]);
 
 export function releaseTarget(target) {
+  if (target === "mcp-gateway") {
+    return { type: "backend", config: "apps/mcp-servers/wrangler.toml" };
+  }
   if (BACKEND_SERVICES.includes(target)) {
     return { type: "backend", config: `services/${target}/wrangler.toml` };
   }
@@ -71,26 +75,39 @@ export function validateReleaseTargetConfigs(configs, environment) {
       errors.push(`${target}: unsupported release target`);
       continue;
     }
-    const lane = config?.env?.[environment];
+    // The existing public MCP gateway uses env.production/env.staging,
+    // distinct from the internal mcp-pool and the services/* env.prod family.
+    const laneKey = target === "mcp-gateway"
+      ? environment === "prod" ? "production" : "staging"
+      : environment;
+    const lane = config?.env?.[laneKey];
     if (!record(lane)) {
-      errors.push(`${target}: missing explicit env.${environment}`);
+      errors.push(`${target}: missing explicit env.${laneKey}`);
       continue;
     }
     if (!text(lane.name))
-      errors.push(`${target}: missing explicit env.${environment}.name`);
-    else if (environment === "test" && !lane.name.endsWith("-test"))
-      errors.push(`${target}: TEST Worker must end in -test`);
+      errors.push(`${target}: missing explicit env.${laneKey}.name`);
+    else if (environment === "test" && !lane.name.endsWith(target === "mcp-gateway" ? "-staging" : "-test"))
+      errors.push(`${target}: TEST Worker must end in ${target === "mcp-gateway" ? "-staging" : "-test"}`);
     else if (environment === "prod" && lane.name.endsWith("-test"))
       errors.push(`${target}: production Worker cannot be a TEST Worker`);
     else if (environment === "prod" && /-(dev|staging)$/.test(lane.name))
       errors.push(`${target}: production Worker cannot be a development Worker`);
     if (!text(Object.hasOwn(lane, "main") ? lane.main : config.main))
       errors.push(`${target}: missing Worker entry point`);
-    const other = config?.env?.[environment === "test" ? "prod" : "test"];
+    const other = config?.env?.[target === "mcp-gateway"
+      ? environment === "test" ? "production" : "staging"
+      : environment === "test" ? "prod" : "test"];
     if (text(lane.name) && lane.name === other?.name)
       errors.push(`${target}: TEST and production share a Worker identity`);
-    if (environment === "prod" && text(lane.name) && lane.name === config?.env?.dev?.name)
+    if (environment === "prod" && text(lane.name) && lane.name === config?.env?.[target === "mcp-gateway" ? "development" : "dev"]?.name)
       errors.push(`${target}: dev and production share a Worker identity`);
+    if (target === "mcp-gateway" && environment === "prod") {
+      if (!text(lane.vars?.NEON_AUTH_URL)) errors.push("mcp-gateway: missing production Neon Auth issuer");
+      const db = lane.d1_databases?.find(binding => binding.binding === "DB");
+      if (!/^[a-f0-9-]{36}$/.test(db?.database_id ?? ""))
+        errors.push("mcp-gateway: missing production D1 membership binding");
+    }
     if (target === "gateway") {
       const hyperdrive = lane.hyperdrive?.find(binding => binding.binding === "HYPERDRIVE");
       if (!/^[0-9a-f]{32}$/.test(hyperdrive?.id ?? "") ||
@@ -161,6 +178,10 @@ export function selectTargets(changedPaths) {
     }
     if (name.startsWith("apps/marketing/")) {
       targets.add("marketing");
+      continue;
+    }
+    if (name.startsWith("apps/mcp-servers/")) {
+      targets.add("mcp-gateway");
       continue;
     }
     const match = name.match(/^services\/([^/]+)\//);

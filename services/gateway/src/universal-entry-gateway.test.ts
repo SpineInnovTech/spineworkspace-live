@@ -603,7 +603,7 @@ describe.skipIf(!DatabaseSync)("semantic host facade authority", () => {
       expect(forwarded).toHaveBeenCalledTimes(2);
     } finally { raw.close(); }
   });
-  it("preserves internal scope only for an authenticated bound host", async () => {
+  it.each([false, true])("preserves the authenticated host boundary with explicit tenant selection %s", async (selectTenant) => {
     const raw = sqliteDb();
     try {
       const e = env(raw);
@@ -611,13 +611,26 @@ describe.skipIf(!DatabaseSync)("semantic host facade authority", () => {
       const { tenant_id: tenantId } = await provisioned.json() as { tenant_id: string };
       identity.resolve.mockResolvedValue({ userId: "host-user", roles: ["host"], hostAdapter: "devin", tenantId, membershipTenantIds: [tenantId] });
       e.DESCOPE_PROJECT_ID = "test-project"; e.GATEWAY_CONNECTOR_AUTH_SECRET = "test-gateway-secret";
-      e.MCP_CONNECTOR = { fetch: async (_url: string, init: RequestInit) => Response.json({ headers: Object.fromEntries(new Headers(init.headers)) }) };
-      const response = await gateway.fetch(call("/api/v1/handoff/tools/call", "host-key", "POST", { name: "fetch_secret_refs", arguments: {} }), e, ctx);
+      const forwarded = vi.fn(async (_url: string, init: RequestInit) => Response.json({ headers: Object.fromEntries(new Headers(init.headers)) }));
+      e.MCP_CONNECTOR = { fetch: forwarded };
+      const selection: Record<string, string> = selectTenant ? { "x-tenant-id": tenantId } : {};
+      const response = await gateway.fetch(call("/api/v1/handoff/tools/call", "host-key", "POST", { name: "fetch_secret_refs", arguments: {} }, selection), e, ctx);
       expect(response.status).toBe(200);
       const body = await response.json() as { headers: Record<string,string> };
       expect(body.headers["x-oauth-scope"].split(" ")).toContain("internal");
       expect(body.headers["x-host-adapter"]).toBe("devin");
       expect(body.headers["x-user-role"]).toBe("host");
+      expect(body.headers["x-tenant-id"]).toBe(tenantId);
+      const actor = await gateway.fetch(call("/api/v1/workbench/actor", "host-key", "GET", undefined, selection), e, ctx);
+      expect(actor.status).toBe(403);
+      expect(await actor.json()).toMatchObject({ error: "human_session_required" });
+
+      expect((await gateway.fetch(call("/api/v1/handoff/tools/call", "host-key", "POST", { name: "fetch_secret_refs" }, { "x-tenant-id": "foreign-tenant" }), e, ctx)).status).toBe(403);
+      raw.prepare("UPDATE tenant_users SET status = 'revoked' WHERE principal_id = ?").run("host-user");
+      expect((await gateway.fetch(call("/api/v1/handoff/tools/call", "host-key", "POST", { name: "fetch_secret_refs" }, selection), e, ctx)).status).toBe(403);
+      identity.resolve.mockResolvedValue(null);
+      expect((await gateway.fetch(call("/api/v1/workbench/actor", "unverified", "GET", undefined, selection), e, ctx)).status).toBe(401);
+      expect(forwarded).toHaveBeenCalledOnce();
     } finally { raw.close(); }
   });
   it("retires legacy host ingestion without forwarding to Loader", async () => {

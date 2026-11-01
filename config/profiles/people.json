@@ -54,7 +54,6 @@
     ],
     "mcp_surface": {
       "eligible": [
-        "descope",
         "gmail",
         "google-calendar",
         "iw-spine"
@@ -62,6 +61,10 @@
       "ineligible": [
         {
           "integration_id": "clerk",
+          "state": "disabled"
+        },
+        {
+          "integration_id": "descope",
           "state": "disabled"
         },
         {

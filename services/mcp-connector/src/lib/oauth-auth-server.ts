@@ -9,9 +9,8 @@
  * and the verified session selects the workspace.
  */
 
+import { neonAuthBaseUrlFromEnv, normalizeNeonAuthBaseUrl, verifyNeonAuthJwt } from "@spineworkspace/types";
 import { signJWT, PUBLIC_JWK } from "../../../gateway/src/lib/jwt";
-import { provisionExternalWorkspace } from "../../../gateway/src/external-workspace";
-import { normalizeNeonAuthBaseUrl, productAuthOrigin, requestNeonSessionJwt, verifyNeonAuthJwt } from "@spineworkspace/types";
 import { MCP_OAUTH_SCOPES } from "./oauth-constants";
 import {
   getClient,
@@ -30,12 +29,6 @@ type OAuthStore = {
   delete(key: string): Promise<void>;
 };
 
-export interface DescopePrincipal {
-  userId: string;
-  email?: string;
-  tenants?: readonly (string | { id?: string })[];
-}
-
 export type OAuthAuthServerEnv = {
   OAUTH_ISSUER?: string;
   OAUTH_RESOURCE?: string;
@@ -45,9 +38,9 @@ export type OAuthAuthServerEnv = {
   MCP_IDEMPOTENCY?: OAuthStore;
   DB?: D1Database;
   MCP_EXTERNAL_OAUTH_ENABLED?: string;
-  DESCOPE_PROJECT_ID?: string;
-  /** Product sign-in issuer. JWKS is this URL plus /.well-known/jwks.json. */
+  NEON_AUTH_URL?: string;
   NEON_AUTH_BASE_URL?: string;
+  WEB_APP_URL?: string;
 };
 
 function publicOAuthEnabled(env: OAuthAuthServerEnv): boolean {
@@ -69,80 +62,140 @@ function resourceForRequest(url: URL, env: OAuthAuthServerEnv): string {
   return `https://${host}`;
 }
 
-async function verifyNeonProductSession(
-  token: string,
-  baseUrl: string
-): Promise<{ sub: string; email?: string; tenantId?: string } | null> {
-  const claims = await verifyNeonAuthJwt(token, baseUrl);
-  if (!claims) return null;
-  return { sub: claims.sub, email: claims.email, tenantId: claims.tenantId };
-}
-
+// Neon Auth verifies the human identity. D1 membership selects a workspace.
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (ch) => (
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch] ?? ch
   ));
 }
 
-function renderNeonLoginHtml(txnId: string): string {
-  const txn = escapeHtml(txnId);
-  return `<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="utf-8"><title>Sign in</title></head>
-<body>
-  <h1>Sign in to SpineWorkspace</h1>
-  <form method="POST" action="/oauth/login">
-    <input type="hidden" name="txn" value="${txn}">
-    <label>Email <input name="email" type="email" autocomplete="username" required></label>
-    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
-    <button type="submit" name="mode" value="sign-in">Sign in</button>
-    <button type="submit" name="mode" value="sign-up">Create account</button>
-  </form>
-</body>
-</html>`;
-}
-
-async function resolvePrincipalTenantFromDb(
-  db: D1Database,
-  principalId: string
-): Promise<string | undefined> {
-  if (!principalId) return undefined;
+function webAppUrl(env: OAuthAuthServerEnv, path = ""): string | null {
+  if (!env.WEB_APP_URL) return null;
   try {
-    const rows =
-      (
-        await db
-          .prepare(
-            `SELECT DISTINCT tenant_id FROM tenant_users
-             WHERE (principal_id = ? OR (id = ? AND COALESCE(principal_id, '') = ''))
-               AND status = 'active'`
-          )
-          .bind(principalId, principalId)
-          .all<{ tenant_id?: string }>()
-      ).results ?? [];
-    const tenantIds = rows.map((r) => r.tenant_id).filter((t): t is string => Boolean(t));
-    return tenantIds.length === 1 ? tenantIds[0] : undefined;
+    const url = new URL(env.WEB_APP_URL);
+    const local = url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname);
+    if ((url.protocol !== "https:" && !local) || url.username || url.password) return null;
+    return `${url.origin}${path}`;
   } catch {
-    return undefined;
+    return null;
   }
 }
 
-async function resolveOrCreatePrincipalTenantFromDb(
-  db: D1Database,
-  principal: { sub: string; email?: string }
-): Promise<string | undefined> {
-  if (!principal.sub) return undefined;
-  try {
-    const existing = await resolvePrincipalTenantFromDb(db, principal.sub);
-    if (existing) return existing;
-    const provisioned = await provisionExternalWorkspace(db, {
-      userId: principal.sub,
-      email: principal.email || "",
-    });
-    return provisioned?.tenantId;
-  } catch (err) {
-    console.error("[oauth-auth-server] failed to resolve or create principal tenant:", err);
-    return undefined;
+function onboardingGuidance(env: OAuthAuthServerEnv): string {
+  const appUrl = webAppUrl(env);
+  return `No active workspace membership. Sign in${appUrl ? ` at ${appUrl}` : " to the workbench"} and complete onboarding, then restart this host connection.`;
+}
+
+function renderNeonLoginHtml(txnId: string, env: OAuthAuthServerEnv, error = ""): string {
+  const message = error ? '<p role="alert">' + escapeHtml(error) + '</p>' : "";
+  const signup = webAppUrl(env, "/signup");
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Sign in</title></head><body>' +
+    '<h1>Sign in to SpineWorkspace</h1>' + message +
+    '<form method="POST" action="/oauth/login">' +
+    '<input type="hidden" name="txn" value="' + escapeHtml(txnId) + '">' +
+    '<label>Email <input name="email" type="email" autocomplete="username" required></label>' +
+    '<label>Password <input name="password" type="password" autocomplete="current-password" required></label>' +
+    '<button type="submit">Sign in</button></form>' +
+    `<p>New here? ${signup ? `<a href="${escapeHtml(signup)}">Create and verify an account</a>` : "Create and verify an account in the workbench"}, then restart this connection.</p>` +
+    '</body></html>';
+}
+
+function jwtFromUnknown(value: unknown): string | null {
+  return typeof value === "string" && value.split(".").length === 3 ? value : null;
+}
+
+function readPath(body: unknown, path: string[]): unknown {
+  let current = body;
+  for (const key of path) {
+    if (!current || typeof current !== "object") return undefined;
+    current = (current as Record<string, unknown>)[key];
   }
+  return current;
+}
+
+function readNeonAccessToken(body: unknown, headers?: Headers): string | null {
+  const headerToken = headers?.get("set-auth-jwt")?.trim();
+  const fromHeader = jwtFromUnknown(headerToken);
+  if (fromHeader) return fromHeader;
+  return (
+    jwtFromUnknown(readPath(body, ["session", "access_token"])) ||
+    jwtFromUnknown(readPath(body, ["data", "session", "access_token"])) ||
+    jwtFromUnknown(readPath(body, ["token"])) ||
+    jwtFromUnknown(readPath(body, ["data", "token"]))
+  );
+}
+
+function setCookieHeader(response: Response): string {
+  const withList = response.headers as Headers & { getSetCookie?: () => string[] };
+  const listed = typeof withList.getSetCookie === "function" ? withList.getSetCookie() : [];
+  const single = response.headers.get("set-cookie");
+  const raw = listed.length > 0 ? listed : single ? [single] : [];
+  return raw
+    .map((cookie) => cookie.split(";")[0]?.trim() ?? "")
+    .filter((part) => part.length > 0)
+    .join("; ");
+}
+
+async function requestNeonSessionJwt(input: {
+  baseUrl: string;
+  email: string;
+  password: string;
+  origin: string;
+  fetchImpl?: typeof fetch;
+}): Promise<{ jwt: string } | { error: "sign_in_failed" | "identity_not_configured" }> {
+  const baseUrl = normalizeNeonAuthBaseUrl(input.baseUrl);
+  if (!baseUrl) return { error: "identity_not_configured" };
+  const fetchImpl = input.fetchImpl ?? fetch;
+  const headers: Record<string, string> = {
+    "content-type": "application/json",
+    accept: "application/json",
+    origin: input.origin,
+  };
+  let response: Response;
+  try {
+    response = await fetchImpl(`${baseUrl}/sign-in/email`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ email: input.email, password: input.password }),
+    });
+  } catch {
+    return { error: "sign_in_failed" };
+  }
+  if (!response.ok) return { error: "sign_in_failed" };
+  const body = await response.json().catch(() => null) as {
+    user?: { emailVerified?: boolean };
+    data?: { user?: { emailVerified?: boolean } };
+  } | null;
+  const user = body?.user ?? body?.data?.user;
+  if (!user || user.emailVerified !== true) return { error: "sign_in_failed" };
+  const direct = readNeonAccessToken(body, response.headers);
+  if (direct) return { jwt: direct };
+  const cookie = setCookieHeader(response);
+  if (!cookie) return { error: "sign_in_failed" };
+  let tokenResponse: Response;
+  try {
+    tokenResponse = await fetchImpl(`${baseUrl}/token`, {
+      method: "GET",
+      headers: { accept: "application/json", cookie, origin: input.origin },
+    });
+  } catch {
+    return { error: "sign_in_failed" };
+  }
+  if (!tokenResponse.ok) return { error: "sign_in_failed" };
+  const tokenBody = await tokenResponse.json().catch(() => null);
+  const jwt = readNeonAccessToken(tokenBody, tokenResponse.headers);
+  return jwt ? { jwt } : { error: "sign_in_failed" };
+}
+
+
+// A verified Neon subject identifies the person; active D1 membership grants the workspace.
+// The JWT tenant claim is only a selector and never grants a tenant by itself.
+async function activeNeonMembership(
+  env: OAuthAuthServerEnv,
+  subject: string,
+  requestedTenant?: string
+) {
+  return resolveAccessMembership(env.DB, { subject, requestedTenant });
 }
 
 export function authorizationServerMetadata(url: URL, env: OAuthAuthServerEnv) {
@@ -238,11 +291,11 @@ export function renderAuthorizeConsentHtml(params: {
 }
 
 // ── G-18: browser-bound consent session ──────────────────────────────────────
-// Consent authority comes from a verified Descope session established via OIDC
+// Consent authority comes from a verified Neon Auth session established by sign-in
 // (PKCE + state + nonce), never from form fields. The consent POST carries only
 // an opaque server-minted nonce bound to the transaction record.
 
-const COOKIE_SESSION = "iw_oauth_sess";
+const COOKIE_SESSION = "iw_neon_oauth_sess";
 const TXN_TTL_SECONDS = 600; // 10 min — long enough for a human SSO hop
 const SESSION_TTL_SECONDS = 900; // 15 min — only needs to survive consent
 
@@ -327,7 +380,7 @@ interface OAuthTxn {
   scope: string;
   client_state: string | null;
   consent_nonce: string;
-  // MCP client → this authorization server; separate from the Descope verifier.
+  // MCP client → this authorization server; separate from Neon identity verification.
   code_challenge?: string;
   code_challenge_method?: "S256";
   oidc_state?: string;
@@ -430,7 +483,7 @@ async function consumeAuthorizationCode(db: D1Database, code: string, record: Au
   return consumed.meta.changes === 1;
 }
 
-// ── OIDC login handlers ──────────────────────────────────────────────────────
+// ── Neon login and consent handlers ──────────────────────────────────────────
 
 export async function handleOAuthAuthorize(request: Request, env: OAuthAuthServerEnv): Promise<Response> {
   const url = new URL(request.url);
@@ -477,6 +530,10 @@ export async function handleOAuthAuthorize(request: Request, env: OAuthAuthServe
   if (!session) {
     return Response.redirect(`${issuerForRequest(url, env)}/oauth/login?txn=${txn.txn_id}`, 302);
   }
+
+  // A consent cookie can outlive membership revocation; check D1 on each view.
+  const membership = await activeNeonMembership(env, session.sub, session.tenant_id);
+  if (!membership) return new Response("Workspace membership is no longer active. Sign in to the app and complete workspace onboarding.", { status: 403 });
 
   return new Response(
     renderAuthorizeConsentHtml({
@@ -533,36 +590,34 @@ export async function handleOAuthLogin(request: Request, env: OAuthAuthServerEnv
   if (!txn || !txns) {
     return new Response("Authorization session expired — restart the flow.", { status: 400 });
   }
-  const baseUrl = normalizeNeonAuthBaseUrl(env.NEON_AUTH_BASE_URL);
+  const baseUrl = neonAuthBaseUrlFromEnv(env);
   if (!baseUrl) return new Response("Neon Auth is not configured", { status: 500 });
   if (request.method !== "POST") {
-    return new Response(renderNeonLoginHtml(txn.txn_id), {
+    return new Response(renderNeonLoginHtml(txn.txn_id, env), {
       status: 200,
       headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
     });
   }
+  if (request.headers.get("Origin") !== url.origin) return new Response("Invalid request origin", { status: 403 });
   const form = await request.formData();
   const email = form.get("email")?.toString().trim() || "";
   const password = form.get("password")?.toString() || "";
-  const mode = form.get("mode")?.toString() === "sign-up" ? "sign-up" : "sign-in";
   if (!email || !password) return new Response("Email and password are required.", { status: 400 });
   const signedIn = await requestNeonSessionJwt({
     baseUrl,
     email,
     password,
-    mode,
-    origin: productAuthOrigin(issuerForRequest(url, env)),
+    origin: issuerForRequest(url, env),
   });
-  if ("error" in signedIn) return new Response("Sign-in failed", { status: 401 });
-  const principal = await verifyNeonProductSession(signedIn.jwt, baseUrl);
-  if (principal && !principal.tenantId && env.DB) {
-    principal.tenantId = await resolveOrCreatePrincipalTenantFromDb(env.DB, principal);
-  }
-  if (!principal?.tenantId) return new Response("Could not verify your signed-in workspace.", { status: 401 });
+  if ("error" in signedIn) return new Response(renderNeonLoginHtml(txn.txn_id, env, "Sign-in failed. Verify your email in the app, then retry."), { status: 401, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+  const claims = await verifyNeonAuthJwt(signedIn.jwt, baseUrl);
+  if (!claims) return new Response("Invalid or expired Neon Auth session.", { status: 401 });
+  const membership = await activeNeonMembership(env, claims.sub, claims.tenantId);
+  if (!membership) return new Response(onboardingGuidance(env), { status: 403 });
   return openVerifiedBrowserSession(env, url, txn.txn_id, {
-    sub: principal.sub,
-    email: principal.email,
-    tenantId: principal.tenantId,
+    sub: membership.user_id,
+    email: claims.email,
+    tenantId: membership.tenant_id,
   });
 }
 
@@ -571,7 +626,7 @@ export async function handleOAuthCallback(request: Request, env: OAuthAuthServer
   const code = url.searchParams.get("code");
   const oidcState = url.searchParams.get("state");
   if (!code || !oidcState) return new Response("Missing code or state", { status: 400 });
-  if (normalizeNeonAuthBaseUrl(env.NEON_AUTH_BASE_URL)) {
+  if (neonAuthBaseUrlFromEnv(env)) {
     return new Response("Sign in with Neon Auth at /oauth/login.", { status: 410 });
   }
   return new Response("Sign in with Neon Auth at /oauth/login.", { status: 410 });
@@ -598,8 +653,8 @@ export async function handleAuthorizeConfirm(
   // Consent authority derives from TWO server-side records, never form data:
   //   1. the transaction record (client_id, redirect_uri, scope, client state —
   //      bound at /oauth/authorize render time), and
-  //   2. the verified browser session (sub, tenant — established by the OIDC
-  //      callback) OR a bearer Descope session token for non-browser clients.
+  //   2. the verified browser session (sub, tenant) OR a verified Neon Auth
+  //      bearer token for non-browser clients.
   const txnId = formData.get("txn")?.toString() || "";
   const consentNonce = formData.get("consent_nonce")?.toString() || "";
   const txns = await txnStore(env);
@@ -632,39 +687,41 @@ export async function handleAuthorizeConfirm(
   let tenant_id = client.tenant_id;
   let userSub: string | undefined;
   if (publicOAuthEnabled(env)) {
-    // Primary: verified browser session cookie set by /oauth/callback.
+    // Primary: verified browser session cookie set by /oauth/login.
     // Fallback: Authorization Bearer session token for non-browser consent.
     const session = await getBrowserSession(env, request);
     if (session) {
-      userSub = session.sub;
+      const membership = await activeNeonMembership(env, session.sub, session.tenant_id);
+      if (!membership) return new Response("Workspace membership is no longer active.", { status: 403 });
+      userSub = membership.user_id;
       try {
-        tenant_id = validateUserTenantAccess(client, session.tenant_id);
+        tenant_id = validateUserTenantAccess(client, membership.tenant_id);
       } catch (err) {
         const message = err instanceof Error ? err.message : "Tenant validation failed";
         return new Response(message, { status: 403 });
       }
     } else {
       const sessionToken = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-      const neonBase = normalizeNeonAuthBaseUrl(env.NEON_AUTH_BASE_URL);
-      if (!sessionToken || !neonBase) {
+      const neonAuthUrl = neonAuthBaseUrlFromEnv(env);
+      if (!sessionToken || !neonAuthUrl) {
         return new Response(
           "Public OAuth requires an authenticated session. Sign in and retry the authorization flow.",
           { status: 401 }
         );
       }
-      const principal = await verifyNeonProductSession(sessionToken, neonBase);
-      if (principal && !principal.tenantId && env.DB) {
-        principal.tenantId = await resolveOrCreatePrincipalTenantFromDb(env.DB, principal);
-      }
-      if (!principal?.tenantId) {
+      const neonClaims = await verifyNeonAuthJwt(sessionToken, neonAuthUrl);
+      const membership = neonClaims
+        ? await activeNeonMembership(env, neonClaims.sub, neonClaims.tenantId || client.tenant_id)
+        : null;
+      if (!membership) {
         return new Response(
-          "Invalid or expired session — consent requires a signed-in workspace member.",
-          { status: 401 }
+          onboardingGuidance(env),
+          { status: neonClaims ? 403 : 401 }
         );
       }
-      userSub = principal.sub;
+      userSub = membership.user_id;
       try {
-        tenant_id = validateUserTenantAccess(client, principal.tenantId);
+        tenant_id = validateUserTenantAccess(client, membership.tenant_id);
       } catch (err) {
         const message = err instanceof Error ? err.message : "Tenant validation failed";
         return new Response(message, { status: 403 });
@@ -817,6 +874,9 @@ export async function handleTokenExchange(
         return jsonError(400, "invalid_grant", "Invalid code verifier");
       }
     }
+    // Revocation after consent must prevent the authorization code from minting a token.
+    const membership = await activeNeonMembership(env, cached.user_sub, cached.tenant_id);
+    if (!membership) return jsonError(400, "invalid_grant", "Workspace membership is no longer active");
     const currentScope = intersectAuthorizationScopes(cached.scope, client.allowed_scopes);
     if (!currentScope) return jsonError(400, "invalid_grant", "The consented scopes are no longer permitted");
     try {
@@ -1028,3 +1088,4 @@ function jsonError(status: number, error: string, error_description: string) {
     headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
   });
 }
+

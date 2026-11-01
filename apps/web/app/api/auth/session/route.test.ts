@@ -2,19 +2,11 @@ import { randomUUID } from "node:crypto";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const dependencies = vi.hoisted(() => ({ validate: vi.fn(), destination: vi.fn() }));
-vi.mock("@/lib/auth/neon-session", () => ({
-  verifyProductSessionJwt: async (token: string) => {
-    try {
-      await dependencies.validate(token);
-    } catch {
-      return null;
-    }
-    const part = token.split(".")[1];
-    const claims = JSON.parse(Buffer.from(part, "base64url").toString()) as { sub?: string; exp?: number };
-    return { userId: claims.sub ?? null, expiresAt: typeof claims.exp === "number" ? claims.exp : null };
-  },
-}));
+const dependencies = vi.hoisted(() => ({ verify: vi.fn(), destination: vi.fn() }));
+vi.mock("@spineworkspace/types", async (original) => {
+  const actual = await original<typeof import("@spineworkspace/types")>();
+  return { ...actual, verifyNeonAuthJwt: dependencies.verify };
+});
 vi.mock("@/lib/auth/post-auth-destination", async (original) => ({
   ...await original<typeof import("@/lib/auth/post-auth-destination")>(),
   resolvePostAuthReturnTo: dependencies.destination,
@@ -22,20 +14,24 @@ vi.mock("@/lib/auth/post-auth-destination", async (original) => ({
 }));
 
 import { decodeOnboardingState, encodeOnboardingState } from "@/lib/onboarding/server-state";
+import { encodeTenantSelection, selectedTenantHint, TENANT_SELECTION_COOKIE } from "@/lib/auth/tenant-selection";
 import { WorkspaceEntryError } from "@/lib/auth/post-auth-destination";
 import { DELETE, GET, POST } from "./route";
 
 describe("platform session after workspace resolution", () => {
   let credential: string;
   beforeEach(() => {
-    dependencies.validate.mockReset();
+    dependencies.verify.mockReset();
     dependencies.destination.mockReset();
-    vi.stubEnv("NEON_AUTH_BASE_URL", "https://auth.fixture.example/auth");
+    vi.stubEnv("NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("IW_ONBOARDING_SECRET", "fixture-session-signing-key-with-no-authority");
     // Fixture at the SDK verification boundary, never a live credential.
     credential = `fixture.${Buffer.from(JSON.stringify({ sub: randomUUID(), exp: Math.floor(Date.now()/1000)+600 })).toString("base64url")}.fixture`;
-    dependencies.validate.mockResolvedValue({ token: { jwt: credential } });
+    dependencies.verify.mockImplementation(async (token: string) => {
+      const payload = JSON.parse(Buffer.from(token.split(".")[1] || "", "base64url").toString("utf8")) as { sub?: string; exp?: number };
+      return { sub: payload.sub, exp: payload.exp };
+    });
   });
   afterEach(() => vi.unstubAllEnvs());
 
@@ -115,8 +111,91 @@ describe("platform session after workspace resolution", () => {
     expect(await decodeOnboardingState(response.cookies.get("iw_onboarding")?.value)).toMatchObject({profileReady:false,completed:false,tenantId:"tenant-new"});
   });
 
+  it("rejects cross-origin and simple-form session writes before credential verification", async () => {
+    for (const headers of [
+      { "content-type": "application/json", origin: "https://foreign.example" },
+      { "content-type": "application/json", "sec-fetch-site": "cross-site" },
+      { "content-type": "text/plain" },
+    ]) {
+      dependencies.verify.mockClear();
+      const response = await POST(new NextRequest("https://app.example.test/api/auth/session", { method: "POST", headers, body: JSON.stringify({ credential }) }));
+      expect([403, 415]).toContain(response.status);
+      expect(dependencies.verify).not.toHaveBeenCalled();
+      expect(response.headers.get("set-cookie")).toBeNull();
+    }
+  });
+
+  it("returns verified organization choices without setting session cookies", async () => {
+    dependencies.destination.mockRejectedValue(new WorkspaceEntryError("tenant_selection_required", 409, [{ id: "tenant-b", name: "Organization B" }]));
+    const response = await POST(request());
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: "tenant_selection_required", tenants: [{ id: "tenant-b", name: "Organization B" }] });
+    expect(response.headers.get("set-cookie")).toBeNull();
+  });
+
+  it("forwards an explicit choice for membership verification and binds only the verified result", async () => {
+    dependencies.destination.mockResolvedValue({ returnTo: "/workspace/my-work", needsWorkProfile: false, tenantId: "tenant-b", workProfile: { role: "founder" } });
+    const response = await POST(new NextRequest("https://app.example.test/api/auth/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ credential, returnTo: "/workspace/my-work", requestedTenantId: "tenant-b" }) }));
+    expect(dependencies.destination).toHaveBeenCalledWith(`Bearer ${credential}`, "/workspace/my-work", "tenant-b");
+    const selection = response.cookies.get(TENANT_SELECTION_COOKIE);
+    expect(selection).toMatchObject({ httpOnly: true, secure: true, sameSite: "lax", path: "/" });
+    expect(await selectedTenantHint(new Headers({ cookie: `${TENANT_SELECTION_COOKIE}=${selection?.value}` }), `Bearer ${credential}`)).toBe("tenant-b");
+  });
+
+  it("reissues selection after same-principal renewal and does not reuse it for another account", async () => {
+    const principalId = JSON.parse(Buffer.from(credential.split(".")[1], "base64url").toString()).sub;
+    const oldCookie = await encodeTenantSelection({ principalId, tenantId: "tenant-b", bearer: "old.session.token" });
+    dependencies.destination.mockResolvedValue({ returnTo: "/workspace/my-work", needsWorkProfile: false, tenantId: "tenant-b", workProfile: { role: "founder" } });
+    const renewed = request(); renewed.headers.set("cookie", `${TENANT_SELECTION_COOKIE}=${oldCookie}`);
+    const response = await POST(renewed);
+    expect(dependencies.destination).toHaveBeenLastCalledWith(`Bearer ${credential}`, "/workspace/my-work", "tenant-b");
+    expect(await selectedTenantHint(new Headers({ cookie: `${TENANT_SELECTION_COOKIE}=${response.cookies.get(TENANT_SELECTION_COOKIE)?.value}` }), `Bearer ${credential}`)).toBe("tenant-b");
+    dependencies.verify.mockResolvedValue({ sub: "different-principal", exp: Math.floor(Date.now()/1000)+600 });
+    const switched = request(); switched.headers.set("cookie", `${TENANT_SELECTION_COOKIE}=${oldCookie}`);
+    await POST(switched);
+    expect(dependencies.destination).toHaveBeenLastCalledWith(`Bearer ${credential}`, "/workspace/my-work", undefined);
+  });
+
+  it("discards a revoked inferred preference and reads remaining memberships without that hint", async () => {
+    const principalId = JSON.parse(Buffer.from(credential.split(".")[1], "base64url").toString()).sub;
+    const old = await encodeTenantSelection({ principalId, tenantId: "revoked-tenant", bearer: credential });
+    const req = request(); req.headers.set("cookie", `${TENANT_SELECTION_COOKIE}=${old}`);
+    dependencies.destination.mockRejectedValueOnce(new WorkspaceEntryError("workspace_identity_rejected", 403));
+    dependencies.destination.mockRejectedValueOnce(new WorkspaceEntryError("tenant_selection_required", 409, [{ id: "tenant-other", name: "Other organization" }]));
+    const response = await POST(req);
+    expect(response.status).toBe(409);
+    expect(dependencies.destination.mock.calls).toEqual([
+      [`Bearer ${credential}`, "/workspace/my-work", "revoked-tenant"],
+      [`Bearer ${credential}`, "/workspace/my-work"],
+    ]);
+    expect(response.headers.get("set-cookie")).toBeNull();
+  });
+
+  it("does not silently retry an explicit unauthorized organization choice", async () => {
+    dependencies.destination.mockRejectedValue(new WorkspaceEntryError("workspace_identity_rejected", 403));
+    const response = await POST(new NextRequest("https://app.example.test/api/auth/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ credential, requestedTenantId: "not-a-membership" }) }));
+    expect(response.status).toBe(403);
+    expect(dependencies.destination).toHaveBeenCalledOnce();
+    expect(response.headers.get("set-cookie")).toBeNull();
+  });
+
+  it.each([null, [], "invalid", { requestedTenantId: "bad\r\nvalue" }, { requestedTenantId: "bad\u0000value" }, { requestedTenantId: "bad\u001fvalue" }, { requestedTenantId: "bad\u007fvalue" }, { requestedTenantId: "t".repeat(201) }, { requestedTenantId: "  " }, { requestedTenantId: 12 }, { returnTo: 12 }])("rejects invalid body/selection before credential verification (%j)", async (body) => {
+    const response = await POST(new NextRequest("https://app.example.test/api/auth/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }));
+    expect(response.status).toBe(400);
+    expect(dependencies.verify).not.toHaveBeenCalled();
+    expect(response.headers.get("set-cookie")).toBeNull();
+  });
+
+  it("does not set session or preference cookies for an expired credential", async () => {
+    dependencies.verify.mockResolvedValue({ sub: "person", exp: Math.floor(Date.now()/1000)-1 });
+    const response = await POST(request());
+    expect(response.status).toBe(401);
+    expect(dependencies.destination).not.toHaveBeenCalled();
+    expect(response.headers.get("set-cookie")).toBeNull();
+  });
+
   it("rejects a credential that the SDK does not validate", async () => {
-    dependencies.validate.mockRejectedValue(new Error("invalid fixture"));
+    dependencies.verify.mockResolvedValue(null);
     const response = await POST(request());
     expect(response.status).toBe(401);
     expect(dependencies.destination).not.toHaveBeenCalled();
@@ -133,7 +212,7 @@ describe("platform session logout", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ ok: true });
     expect(response.cookies.getAll().map((cookie) => cookie.name).sort()).toEqual(
-      ["iw_session", "DS", "DSR", "iw_onboarding"].sort()
+      ["iw_session", "DS", "DSR", "iw_onboarding", TENANT_SELECTION_COOKIE].sort()
     );
     for (const cookie of response.cookies.getAll()) {
       expect(cookie.value).toBe("");
@@ -151,6 +230,7 @@ describe("platform session logout", () => {
       ["DS", "fixture-sdk-session"],
       ["DSR", "fixture-refresh"],
       ["iw_onboarding", "fixture-progress"],
+      [TENANT_SELECTION_COOKIE, "fixture-selection"],
     ]);
     for (const cookie of (await DELETE()).cookies.getAll()) {
       if (cookie.maxAge === 0 && cookie.path === "/" && !cookie.domain) jar.delete(cookie.name);
@@ -165,7 +245,7 @@ describe("platform session logout", () => {
   it("clears the same cookies over local HTTP development", async () => {
     vi.stubEnv("NODE_ENV", "development");
     const response = await DELETE();
-    expect(response.cookies.getAll()).toHaveLength(4);
+    expect(response.cookies.getAll()).toHaveLength(5);
     for (const cookie of response.cookies.getAll()) expect(cookie.secure).toBe(false);
   });
 });

@@ -8,8 +8,10 @@ import { safeReturnTo as contractSafeReturnTo } from "@spineworkspace/contracts"
 import { workspaceEntryPath } from "@/lib/auth/session-identity";
 import { configuredGatewayOrigin, resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 
+export interface TenantChoice { id: string; name: string }
+
 export class WorkspaceEntryError extends Error {
-  constructor(public readonly code: string, public readonly status: number) {
+  constructor(public readonly code: string, public readonly status: number, public readonly tenants?: TenantChoice[]) {
     super(code);
     this.name = "WorkspaceEntryError";
   }
@@ -21,6 +23,7 @@ interface GatewayIdentity {
   profile?: { tenant_id?: string | null };
   tenant?: { id?: string } | null;
   needsTenantSelection?: boolean;
+  tenants?: TenantChoice[];
   needs_work_profile?: boolean;
   work_profile?: { role?: string; projectionId?: string } | null;
 }
@@ -43,7 +46,8 @@ export interface PostAuthDestinationResult {
 
 export async function resolvePostAuthDestination(
   bearer: string,
-  requested?: string | null
+  requested?: string | null,
+  requestedTenantId?: string
 ): Promise<PostAuthDestinationResult> {
   const next = workspaceEntryPath(safeReturnTo(requested));
   const destination = (identity: GatewayIdentity) => identity.needs_work_profile || !identity.work_profile
@@ -51,10 +55,10 @@ export async function resolvePostAuthDestination(
   try {
     const origin = configuredGatewayOrigin();
     if (!origin) throw new WorkspaceEntryError("workspace_unavailable", 503);
-    const fetcher = await resolveGatewayFetcher();
+    const fetcher = await resolveGatewayFetcher(undefined, { tenantSelection: false });
     const readIdentity = async (): Promise<GatewayIdentity> => {
       const response = await fetcher(`${origin}/api/v1/auth/me`, {
-        headers: { Authorization: bearer },
+        headers: { Authorization: bearer, ...(requestedTenantId ? { "x-tenant-id": requestedTenantId } : {}) },
         cache: "no-store",
         signal: AbortSignal.timeout(8000),
       });
@@ -67,7 +71,10 @@ export async function resolvePostAuthDestination(
         throw new WorkspaceEntryError("workspace_identity_unresolved", 503);
       }
       if (identity.needsTenantSelection) {
-        throw new WorkspaceEntryError("tenant_selection_required", 409);
+        const tenants = Array.isArray(identity.tenants) ? identity.tenants.filter((tenant) =>
+          tenant && typeof tenant.id === "string" && tenant.id.trim() && typeof tenant.name === "string"
+        ).map(({ id, name }) => ({ id, name })) : [];
+        throw new WorkspaceEntryError("tenant_selection_required", 409, tenants);
       }
       return identity;
     };

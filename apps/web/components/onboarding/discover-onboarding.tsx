@@ -106,7 +106,7 @@ export function DiscoverOnboarding({
   const [selectedDomain, setSelectedDomain] = useState<string | null>(null);
   const [availableDomains, setAvailableDomains] = useState<string[]>([]);
   const explicitDomain =
-    initialEntryDomain || domainFromWorkspaceEntryPath(nextPath) || queryDomain || selectedDomain;
+    domainFromWorkspaceEntryPath(nextPath) || initialEntryDomain || queryDomain || selectedDomain;
   const [phase, setPhase] = useState<"finding" | "choosing" | "preparing" | "opening" | "error">(
     "finding"
   );

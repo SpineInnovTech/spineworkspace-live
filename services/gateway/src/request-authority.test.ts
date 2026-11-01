@@ -57,11 +57,7 @@ function fakeDb(rows: Member[], opts: { throwOnQuery?: boolean } = {}) {
 }
 
 function env(db: unknown): ResolveAuthorityEnv {
-  return {
-    DESCOPE_PROJECT_ID: "P-test",
-    DESCOPE_MANAGEMENT_KEY: "mk-test-0123456789",
-    DB: db as never,
-  };
+  return { DB: db as never };
 }
 
 function req(headers: Record<string, string> = {}): Request {

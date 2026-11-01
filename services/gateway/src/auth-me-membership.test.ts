@@ -71,7 +71,7 @@ describe("public auth/me selected-tenant first login", () => {
 
   it("syncs an invited first login before returning the membership that session exchange reads", async () => {
     const response = await get("/api/v1/auth/me?tenant_id=browser-forgery", {
-      "x-tenant-id": "browser-forgery", "x-user-role": "owner",
+      "x-user-role": "owner",
     });
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({
@@ -86,6 +86,12 @@ describe("public auth/me selected-tenant first login", () => {
     expect(await entry.json()).toMatchObject({
       decision: "resume", active_tenant: tenantId, active_workspace: `workspace-${tenantId}`,
     });
+  });
+
+  it("rejects a requested tenant outside active membership without creating or relinking a row", async () => {
+    const response = await get("/api/v1/auth/me", { "x-tenant-id": "browser-forgery", "x-user-role": "owner" });
+    expect(response.status).toBe(403);
+    expect(raw.prepare("SELECT * FROM tenant_users").all()).toEqual([]);
   });
 
   it("leaves an existing active membership's role and profile unchanged", async () => {
@@ -157,7 +163,7 @@ describe("public auth/me selected-tenant first login", () => {
     identity.resolve.mockResolvedValue({
       userId: principalId, email, tenantId: "", membershipTenantIds: [], roles: ["member"], needsTenantSelection: false,
     });
-    const response = await get("/api/v1/auth/me?tenant_id=browser-forgery", { "x-tenant-id": "browser-forgery" });
+    const response = await get("/api/v1/auth/me?tenant_id=browser-forgery");
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({
       user: { id: principalId }, tenant_id: null, needsTenantSelection: false, allowed_domains: [],
@@ -172,7 +178,7 @@ describe("public auth/me selected-tenant first login", () => {
     });
     const response = await get();
     expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({ tenant_id: null, needsTenantSelection: true, allowed_domains: [] });
+    expect(await response.json()).toMatchObject({ tenant_id: null, needsTenantSelection: true, tenants: [], allowed_domains: [] });
     expect(raw.prepare("SELECT count(*) AS n FROM tenant_users").get()).toEqual({ n: 0 });
   });
 

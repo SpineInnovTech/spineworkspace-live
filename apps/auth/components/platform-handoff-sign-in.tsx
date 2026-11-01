@@ -1,44 +1,31 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useCallback, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { Descope, getSessionToken } from "@descope/react-sdk";
 import { pickReturnFromSearchParams } from "@spineworkspace/contracts";
+import { webAppOrigin } from "../lib/web-app-origin";
 
 interface PlatformHandoffSignInProps {
+  flowId?: string;
   title: string;
   subtitle?: string;
 }
 
-function HandoffInner({ title, subtitle }: PlatformHandoffSignInProps) {
+function HandoffInner({ flowId, title, subtitle }: PlatformHandoffSignInProps) {
   const params = useSearchParams();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
   const returnPath = pickReturnFromSearchParams(params) ?? "/workspace/my-work";
 
-  async function onSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    setPending(true);
-    setError(null);
-    try {
-      const response = await fetch("/api/auth/neon/sign-in", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email, password, returnPath }),
-      });
-      const data = (await response.json().catch(() => null)) as { redirectTo?: string } | null;
-      if (!response.ok || !data?.redirectTo) {
-        setError("Sign-in failed. Check your email and password.");
-        setPending(false);
-        return;
-      }
-      window.location.href = data.redirectTo;
-    } catch {
-      setError("Could not reach the sign-in service.");
-      setPending(false);
-    }
-  }
+  const handoff = useCallback(
+    (token: string) => {
+      const app = webAppOrigin();
+      const next = encodeURIComponent(returnPath);
+      const fragment = `token=${encodeURIComponent(token)}`;
+      window.location.href = `${app}/auth/callback?next=${next}#${fragment}`;
+    },
+    [returnPath],
+  );
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 py-10">
@@ -47,26 +34,26 @@ function HandoffInner({ title, subtitle }: PlatformHandoffSignInProps) {
         {subtitle ? <p className="text-sm text-muted-foreground">{subtitle}</p> : null}
       </div>
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
-      <form className="flex flex-col gap-3" onSubmit={(event) => void onSubmit(event)}>
-        <label className="text-sm">
-          Email
-          <input className="mt-1 w-full rounded-md border px-3 py-2" type="email" required autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} />
-        </label>
-        <label className="text-sm">
-          Password
-          <input className="mt-1 w-full rounded-md border px-3 py-2" type="password" required autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
-        </label>
-        <button type="submit" disabled={pending} className="rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground disabled:opacity-60">
-          {pending ? "Signing in…" : "Sign in"}
-        </button>
-      </form>
+      <Descope
+        flowId={flowId ?? "sign-up-or-in"}
+        theme="light"
+        onSuccess={() => {
+          const token = getSessionToken();
+          if (!token) {
+            setError("Sign-in succeeded but no session token was issued.");
+            return;
+          }
+          handoff(token);
+        }}
+        onError={() => setError("Sign-in failed. Please try again.")}
+      />
     </div>
   );
 }
 
 export function PlatformHandoffSignIn(props: PlatformHandoffSignInProps) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<p className="p-10 text-sm text-muted-foreground">Loading…</p>}>
       <HandoffInner {...props} />
     </Suspense>
   );

@@ -177,6 +177,21 @@ describe.skipIf(!DatabaseSync)("ensureVerifiedTenantMembership", () => {
     raw.close();
   });
 
+  it("rejects a legacy row id bound to another principal without provisioning a second membership", async () => {
+    const { raw, db } = sqliteDb();
+    raw.prepare(`INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, created_at, updated_at)
+      VALUES ('person', 'tenant-a', 'foreign-principal', 'foreign@example.test', 'Foreign', 'admin', ?, ?)`).run(
+      "2026-11-01T00:00:00.000Z", "2026-11-01T00:00:00.000Z");
+    const before = raw.prepare("SELECT * FROM tenant_users WHERE tenant_id = 'tenant-a'").all();
+
+    const result = await ensureVerifiedTenantMembership({ DB: db }, {
+      tenantId: "tenant-a", principalId: "person", email: "person@example.test", roles: ["owner"],
+    });
+    expect(result).toMatchObject({ ok: false, code: "MEMBERSHIP_PRINCIPAL_MISMATCH" });
+    expect(raw.prepare("SELECT * FROM tenant_users WHERE tenant_id = 'tenant-a'").all()).toEqual(before);
+    raw.close();
+  });
+
   it("preserves a work-profile update that lands while the session refresh is in flight", async () => {
     const { raw, db } = sqliteDb();
     await ensureVerifiedTenantMembership({ DB: db }, {

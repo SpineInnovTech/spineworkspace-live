@@ -1,7 +1,10 @@
 "use client";
 
 /**
- * Signup page — Neon Auth creates the workspace account.
+ * Signup page — Neon Auth is the identity authority.
+ *
+ * Marketing returns retain their authorized projection hint; no onboarding
+ * wizard or unconfigured-identity preview can bypass the session gate.
  */
 
 import { Suspense } from "react";
@@ -9,7 +12,7 @@ import { useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { crossAuthLink, resolveMarketingAuthEntry } from "@/lib/auth/marketing-entry";
-import { NeonSignIn } from "@/components/auth/neon-sign-in";
+import { NeonAuthSignIn } from "@/components/auth/neon-auth-view";
 import { AuthHeroShell } from "@/components/auth/auth-hero-shell";
 
 function SignupContent() {
@@ -29,7 +32,7 @@ function SignupContent() {
         </div>
 
         <div className="space-y-4">
-          <NeonSignIn next={next} mode="sign-up" />
+          <NeonAuthSignIn next={next} mode="sign-up" />
         </div>
 
         <div className="text-center text-xs text-muted-foreground space-y-2">

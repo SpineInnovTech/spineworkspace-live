@@ -11,8 +11,14 @@ import { IAAppShell } from "./ia-app-shell";
 const state = vi.hoisted(() => ({
   user: { name: "Alex Morgan", email: "alex@example.test", membershipRole: "member", accessibleDomains: [] },
   status: "authenticated",
-  replace: vi.fn(), refresh: vi.fn(), clearIdentity: vi.fn(), refreshIdentity: vi.fn(),   navigateToSignIn: vi.fn(),
+  replace: vi.fn(), refresh: vi.fn(), clearIdentity: vi.fn(), refreshIdentity: vi.fn(), navigateToSignIn: vi.fn(),
+  sdkLogout: vi.fn(),
 }));
+vi.mock("@/lib/auth/neon-client", () => ({
+  neonAuthConfigured: () => Boolean(process.env.NEXT_PUBLIC_NEON_AUTH_URL),
+  getNeonAuthClient: () => ({ auth: { signOut: () => state.sdkLogout() } }),
+}));
+// jsdom cannot load another document; keep that browser boundary explicit.
 vi.mock("@/lib/auth/navigate-to-sign-in", () => ({ navigateToSignIn: state.navigateToSignIn }));
 vi.mock("next/navigation", () => ({
   usePathname: () => "/workspace/home",
@@ -36,6 +42,8 @@ vi.mock("./teleport-switcher", () => ({ TeleportSwitcher: () => null }));
 
 beforeEach(() => {
   state.status = "authenticated";
+  vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "");
+  state.sdkLogout.mockReset().mockResolvedValue({ ok: true });
   vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: false, addListener: vi.fn(), removeListener: vi.fn() })));
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
 });
@@ -102,8 +110,8 @@ describe("Workbench account menu", () => {
   });
 
   it("waits for server logout before clearing identity and requesting a full sign-in navigation", async () => {
-    const resolvers: Array<(response: { ok: boolean }) => void> = [];
-    vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => { resolvers.push(resolve); })));
+    let finishLogout!: (response: { ok: boolean }) => void;
+    vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => { finishLogout = resolve; })));
     window.localStorage.setItem("iw_api_token", "legacy-token");
     window.localStorage.setItem("iw_auth_token", "legacy-token");
     window.localStorage.setItem("iw_tenant_id", "legacy-tenant");
@@ -116,15 +124,14 @@ describe("Workbench account menu", () => {
     expect(state.navigateToSignIn).not.toHaveBeenCalled();
     expect(state.clearIdentity).not.toHaveBeenCalled();
     expect(window.localStorage.getItem("iw_api_token")).toBe("legacy-token");
-    resolvers[0]({ ok: true });
-    await waitFor(() => expect(resolvers.length).toBe(2));
-    resolvers[1]({ ok: true });
+    finishLogout({ ok: true });
     await waitFor(() => expect(state.navigateToSignIn).toHaveBeenCalledOnce());
     expect(state.clearIdentity).toHaveBeenCalledTimes(1);
     expect(state.clearIdentity.mock.invocationCallOrder[0]).toBeLessThan(state.navigateToSignIn.mock.invocationCallOrder[0]);
     expect(state.replace).not.toHaveBeenCalled();
     expect(state.refresh).not.toHaveBeenCalled();
-    expect(fetch).toHaveBeenCalledWith("/api/auth/neon/sign-out", { method: "POST", credentials: "same-origin" });
+    // Preview renders without an SDK provider and never invokes the SDK hook.
+    expect(state.sdkLogout).not.toHaveBeenCalled();
     expect(window.localStorage.getItem("iw_api_token")).toBeNull();
     expect(window.localStorage.getItem("iw_auth_token")).toBeNull();
     expect(window.localStorage.getItem("iw_tenant_id")).toBeNull();
@@ -132,7 +139,7 @@ describe("Workbench account menu", () => {
   });
 
   it("keeps identity and a retryable error visible if logout fails", async () => {
-    vi.stubEnv("NEXT_PUBLIC_DESCOPE_PROJECT_ID", "test-project");
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 503 }));
     window.localStorage.setItem("iw_api_token", "legacy-token");
     const menu = await openSidebarAccount();
@@ -142,32 +149,34 @@ describe("Workbench account menu", () => {
     expect(state.replace).not.toHaveBeenCalled();
     expect(state.navigateToSignIn).not.toHaveBeenCalled();
     expect(state.clearIdentity).not.toHaveBeenCalled();
+    expect(state.sdkLogout).not.toHaveBeenCalled();
     expect(window.localStorage.getItem("iw_api_token")).toBe("legacy-token");
   });
 
-  it("waits for issuer sign-out after server logout and before clearing identity", async () => {
-    const resolvers: Array<(response: { ok: boolean }) => void> = [];
-    vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => { resolvers.push(resolve); })));
+  it("waits for remembered-session logout after server logout and before clearing identity", async () => {
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
+    let finishServerLogout!: (response: { ok: boolean }) => void;
+    vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => { finishServerLogout = resolve; })));
+    let finishSdkLogout!: (response: { ok: boolean }) => void;
+    state.sdkLogout.mockImplementation(() => new Promise((resolve) => { finishSdkLogout = resolve; }));
     const menu = await openSidebarAccount();
     fireEvent.click(within(menu).getByRole("menuitem", { name: "Log Out" }));
     expect(await screen.findByText("Logging out…")).toBeTruthy();
-    await waitFor(() => expect(resolvers.length).toBe(1));
-    resolvers[0]({ ok: true });
-    await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/auth/neon/sign-out", { method: "POST", credentials: "same-origin" }));
+    expect(state.sdkLogout).not.toHaveBeenCalled();
+    finishServerLogout({ ok: true });
+    await waitFor(() => expect(state.sdkLogout).toHaveBeenCalledOnce());
+    expect(state.sdkLogout.mock.invocationCallOrder[0]).toBeGreaterThan(vi.mocked(fetch).mock.invocationCallOrder[0]);
     expect(screen.getByText("Logging out…")).toBeTruthy();
     expect(state.clearIdentity).not.toHaveBeenCalled();
     expect(state.navigateToSignIn).not.toHaveBeenCalled();
-    await waitFor(() => expect(resolvers.length).toBe(2));
-    resolvers[1]({ ok: true });
+    finishSdkLogout({ ok: true });
     await waitFor(() => expect(state.navigateToSignIn).toHaveBeenCalledOnce());
     expect(state.clearIdentity).toHaveBeenCalledOnce();
   });
 
-  it("keeps issuer sign-out failure retryable without navigating", async () => {
-    vi.stubGlobal("fetch", vi.fn()
-      .mockResolvedValueOnce({ ok: true })
-      .mockRejectedValueOnce(new Error("Identity logout unavailable"))
-      .mockResolvedValue({ ok: true }));
+  it("keeps remembered-session logout failure retryable without navigating", async () => {
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
+    state.sdkLogout.mockRejectedValueOnce(new Error("Identity logout unavailable"));
     const menu = await openSidebarAccount();
     fireEvent.click(within(menu).getByRole("menuitem", { name: "Log Out" }));
     expect(await screen.findByRole("alert")).toHaveProperty("textContent", "Couldn't log out. Try again.");
@@ -175,13 +184,12 @@ describe("Workbench account menu", () => {
     expect(state.navigateToSignIn).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("menuitem", { name: "Log Out" }));
     await waitFor(() => expect(state.navigateToSignIn).toHaveBeenCalledOnce());
-    expect(fetch).toHaveBeenCalledTimes(4);
+    expect(state.sdkLogout).toHaveBeenCalledTimes(2);
   });
 
-  it("treats an unsuccessful issuer sign-out as a logout failure", async () => {
-    vi.stubGlobal("fetch", vi.fn()
-      .mockResolvedValueOnce({ ok: true })
-      .mockResolvedValueOnce({ ok: false, status: 503 }));
+  it("treats an unsuccessful SDK response as a logout failure", async () => {
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
+    state.sdkLogout.mockResolvedValue({ ok: false });
     const menu = await openSidebarAccount();
     fireEvent.click(within(menu).getByRole("menuitem", { name: "Log Out" }));
     expect(await screen.findByRole("alert")).toHaveProperty("textContent", "Couldn't log out. Try again.");

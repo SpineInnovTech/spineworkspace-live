@@ -98,6 +98,15 @@ export default {
           });
         }
 
+        // A Neon session and active tenant membership do not authorize a tool
+        // call. REST compatibility must obey the same invocation boundary as MCP.
+        if (principal.authProvider === "neon-auth") {
+          return new Response(JSON.stringify({ error: "capability_grant_required" }), {
+            status: 403,
+            headers: { "Content-Type": "application/json", ...CORS_HEADERS },
+          });
+        }
+
         const route = apiRouteToTool(request.method, pathname);
         if (!route) {
           return new Response(JSON.stringify({ error: "not_found", path: pathname }), {
@@ -180,3 +189,4 @@ export default {
     }
   },
 };
+

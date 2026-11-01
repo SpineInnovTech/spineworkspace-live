@@ -34,6 +34,10 @@ export async function discoverCapabilities(
   context: SpineRequestContext,
   env: SpineGatewayEnv
 ): Promise<MCPTool[]> {
+  // Tenant membership permits a scoped identity check. Invocation of tools,
+  // including host-discovered tools, requires a separate capability grant.
+  if (context.authProvider === "neon-auth") return [];
+
   const tools: MCPTool[] = [];
 
   // ─── spinetools + fabric surface (context is the primary tool) ───
@@ -580,3 +584,4 @@ function getGovernanceCapabilities(): MCPTool[] {
     },
   ];
 }
+

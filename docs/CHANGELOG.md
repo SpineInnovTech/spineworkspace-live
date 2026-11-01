@@ -1,11 +1,75 @@
 # Changelog
 
-## 2026-10-29 — Replace product sign-in with Neon Auth
+## 2026-11-01 — Reconcile superseded Neon Auth PR 705
 
-- Verify product session JWTs with the issuer in `NEON_AUTH_BASE_URL` and its JWKS, and sign in through that issuer's email endpoints.
-- Keep the `iw_session` cookie. Workspace login, the auth-host OAuth login step, and bearer session checks use the same verifier.
-- Sign-in sends only the four trusted product origins, and a configured Neon issuer does not fetch Descope JWKS for product sessions.
-- Proof: gateway Neon session 11/11 including the Descope project-binding suite, MCP OAuth 67/67, web session and sign-in 38/38, store token authority 8/8. [Session evidence](evidence/2026-10-29/neon-auth-session-cutover.md). No publication. Path: SPINE-AUTH.
+- Record PR 705's history against current dev while preserving the later Neon SDK signup/OTP, tenant-membership and MCP grant work. Keep the original session-cookie documentation correction.
+- Proof: all 58 affected paths compared at exact revisions; executable source unchanged. This is source reconciliation, not new runtime or live acceptance.
+- The final CI gate, preflight follow-up and protected production release remain pending. [Reconciliation evidence](evidence/2026-11-01/pr-705-reconciliation.md).
+- Trace: SPINE-AUTH → SPINE-CAP → SPINE-VERIFY → SPINE-OPS.
+
+## 2026-11-01 — Complete marketing and tenant-aware Neon Workbench entry
+
+- Preserve domain intent through marketing, legacy auth shortcuts and returning-user entry, using registered Founder/Personal destinations and safe explicit return precedence. Remove outdated two-domain-only copy while retaining connection, permission and verification limits.
+- Resolve identity-only Neon Canvas sessions through active durable membership. Add verified organization selection with a signed principal/credential-bound preference, propagate it through REST/RPC/BFF reads, recheck membership and role, clear prior client state on session change, and retain host identity and token tenant boundaries. Selected organization onboarding now saves and reads back its authorized work profile; unresolved organization ambiguity cannot accidentally start provisioning.
+- Make the Web, Gateway/Canvas, onboarding and shared membership boundary suites explicit hard gates, including required-file and failure-propagation checks. Correct the remaining Sales-entry assertion, preserve session-input validation without a control-character regex, and repair the auxiliary review configuration while retaining its other settings.
+- Follow-up proof: complete Marketing command 463/463 across 20 suites; integrated auth/session/transport/onboarding/shared SQL 126/126 across 13 suites; hard-gate contracts 24/24. Earlier source proof and overlapping counts are retained in the [combined evidence](evidence/2026-11-01/marketing-workbench-entry-repair.md). The first PR 728 CircleCI candidate failed; job diagnostics were unavailable during local diagnosis. Full project checks, full-index integration, the revised exact-head gate, publication and live acceptance remain pending. Path: SPINE-AUTH → SPINE-UI → SPINE-CAP → SPINE-VERIFY → SPINE-OPS.
+- Preserve the signed Neon membership list when multiple organizations are claimed so unresolved identity cannot be mistaken for a new user. Tighten tenant-scoped principal lookup for Work ownership, retaining an explicit collision denial in membership synchronization. A locally signed token and actual SQLite exercise the regressions; the Gateway and shared membership suites are required by the runtime boundary gate. [Final local batch evidence](evidence/2026-11-01/marketing-workbench-entry-repair.md). The exact full-checkout Gateway/Web required suites, their typechecks and Marketing/Web builds passed; the full workspace gate, single final CircleCI candidate and authenticated live journey remain pending. Path: SPINE-AUTH → SPINE-WORK → SPINE-SEC.
+- Correct the shared Neon JWK test fixture's TypeScript narrowing after the local runtime gate reached Hermes and reproduced TS2322. CircleCI job #361 subsequently confirmed the same Hermes typecheck error at that exact fixture line. With full frozen dependencies, runtime typechecks and suites passed after the fix; the last storage proof needs CircleCI's owned PostgreSQL sidecar. A full local build stopped at sandbox-denied Google Fonts DNS. The next exact-head CI gate is required. [Evidence](evidence/2026-11-01/marketing-workbench-entry-repair.md). Path: SPINE-AUTH → SPINE-OPS.
+- Guard the paired Web/Marketing release against the live route split: solution login/signup must redirect to canonical Neon entry and the app login must expose Neon without Descope UI. Retire the unused Web text landing and the legacy Clerk profile webhook, then verify production route ownership and authenticated return after publication. Local Web/Marketing builds, typechecks and focused gates passed; the prior CircleCI failure and live acceptance remain pending. [Evidence](evidence/2026-11-01/marketing-workbench-entry-repair.md). Path: SPINE-UI → SPINE-AUTH → SPINE-OPS.
+
+## 2026-10-31 — Validate MCP auth bindings in the protected CircleCI release
+
+- Register the public MCP gateway as a distinct release target after MCP connector and before Gateway/Web/Marketing. Validate source Neon issuer and D1 membership bindings before publication, verify active Worker bindings after deployment, and guard the existing public MCP custom-domain owner.
+- Record one CircleCI production-batch plan/RUNNING/FAILED/SUCCESS marker around the approved publisher. A failed rollback keeps the attempted target marked live; successful publication writes the exact Git tag and release receipt before SUCCESS.
+- Proof: local release-plan suite 71/71 with Wrangler 4.76.0 and 20 target configs; shell/Node syntax and focused command checks passed. Boundary: read-only Cloudflare baseline was inspected; candidate activation, deployment-time rechecks, CircleCI gate, publication and rollback are not yet verified. Evidence: [release source record](docs/evidence/2026-10-31/circleci-production-auth-release.md). Path: SPINE-AUTH → SPINE-CAP → SPINE-OPS.
+
+## 2026-10-31 — Bind MCP consent to Neon identity without granting tools
+
+- Authenticate email-verified people through Neon Auth for host consent and require active, subject-linked D1 membership. A signed tenant hint only narrows the membership lookup.
+- Keep direct Neon identity tokens out of the MCP resource and continuity tool verifier; separately scoped OAuth grants and the existing trusted channels remain authoritative. Render onboarding links from the target workbench binding.
+- Proof: isolated MCP Connector suite 399/399 and strict affected-source TypeScript check. [Evidence and rollout boundary](evidence/2026-10-31/neon-mcp-consent-boundary.md). Fresh CI, deployment, and live host outcome remain pending. Path: SPINE-AUTH → SPINE-CAP → SPINE-VERIFY.
+
+## 2026-10-31 — Gate Neon sessions at MCP discovery
+
+- Verify managed Neon JWT identity against active D1 tenant membership, and expose only empty scoped discovery until a separate capability grant is verified. Deny Neon tool, resource, REST, upstream, direct connector and vault invocation without that grant; preserve legacy host paths.
+- Proof: focused MCP gateway suite 16/16 and targeted resolver TypeScript check passed. The original PR head passed CircleCI; the evidence follow-up needs its own gate. [Source evidence and release/rollback boundary](evidence/2026-10-31/mcp-gateway-neon-auth-boundary.md). No production deployment or live capability grant. Path: SPINE-AUTH → SPINE-CAP → SPINE-OPS.
+
+## 2026-10-31 — Retire inactive Descope Web connection surfaces
+
+- Web stops injecting its unused Descope identity configuration and removes the unused Next.js SDK. The legacy Descope connection and callback endpoints now return HTTP 410 instead of a success response that never persisted a connection. The Gateway host access-key and outbound provider-token paths remain separate.
+- Proof: two focused legacy-route tests passed in an isolated NextResponse setup; JSONC/package checks, TypeScript transpile and pnpm-lock YAML parse passed. [Source evidence](evidence/2026-10-31/retire-descope-web-bindings.md). Full Web build and live connection execution are not verified; no production publication. Path: SPINE-AUTH → SPINE-CAP → SPINE-OPS.
+
+## 2026-10-31 — Complete Neon Auth email signup and recovery
+
+- The Web sign-up flow now collects email/password details, verifies the managed Neon OTP, exchanges the signed token for a workspace session, and preserves the validated workbench destination. Password recovery and an unverified account's return have routes; reset links retain the requested destination without forwarding a single-use token to login.
+- Proof: real managed Neon test account completed signup, OTP, current-user readback, sign-out and sign-in; focused UI suite 10/10; isolated TypeScript check passed. [Source evidence](evidence/2026-10-31/neon-auth-email-otp-signup.md). The deployed application still rejected a valid Neon JWT at the session exchange. No production publication or live workbench acceptance. Path: SPINE-AUTH → SPINE-UI → SPINE-OPS.
+
+## 2026-10-30 — Prove MCP consent with a Neon Auth session
+
+- The public OAuth consent tests now present a Neon Auth JWT and a mock JWKS. A bearer that does not verify still fails closed.
+- Proof: `pnpm --filter @spineworkspace/mcp-connector test` — 389/389. No production publish. Path: SPINE-AUTH.
+
+## 2026-10-30 — Use Neon Auth for product sign-in
+
+- The web app signs in through the Neon Auth client. The gateway and the MCP bearer consent check verify that issuer's JWKS. A missing Neon Auth URL fails closed. Descope is not a fallback for product sessions.
+- The public issuer is Neon Auth on project SpineWorkspace (`long-lake-80169625`), branch main (`br-shiny-cake-aw351ziq`). Trusted redirect domains are auth, app, apex, and www on spineworkspace.com.
+- Proof: gateway Neon JWT tests 3/3; web sign-in, session, account menu, and proxy tests pass. No production publish. Path: SPINE-AUTH.
+
+## 2026-10-30 — Keep the production login smoke on a Next 16.4 Worker
+
+- Publish web and marketing with `@opennextjs/cloudflare` 1.20.14 so Next.js 16.4.1 can load `preview-props.json` from the inlined manifest instead of throwing inside the Worker.
+- Record the login document status and final URL when the public entry check fails. HTTP 200 on the requested origin still passes; a Worker error or another origin still fails.
+- Proof: `node --test scripts/circleci/frontend-entry.test.mjs scripts/circleci/opennext-preview-props.test.mjs`. [Evidence](docs/evidence/2026-10-30/login-smoke-opennext-preview-props.md). No production publish. Path: SPINE-UI → SPINE-OPS.
+
+## 2026-10-29 — Keep an unconfirmed Workbench cancel on the pending review
+
+- When cancellation is not confirmed, keep the saved review and the disabled "Review pending action" control through the refresh that re-reads the pending plan.
+- Proof: `pnpm --filter @spineworkspace/web exec vitest run components/projections/work-region-slots.test.tsx` — 31/31 pass. No production approval, publication, or merge to main. Path: SPINE-UI → SPINE-WORK.
+
+## 2026-10-29 — Resolve cloudflare-adapters during agent-runtime typecheck
+
+- Export `@spineworkspace/cloudflare-adapters` from its TypeScript source so `services/iw-agent-runtime` can typecheck without a generated `dist` folder. The production validator stopped on that missing module.
+- Proof: `pnpm --filter @spineworkspace/agent-runtime exec tsc --noEmit` exit 0 with adapters `dist` absent. [Typecheck evidence](evidence/2026-10-29/runtime-adapters-typecheck.md). Full runtime-boundary script, promotion, and publication were not run. Path: SPINE-TWIN → SPINE-OPS.
 
 ## 2026-10-29 — Repair step 113 unit suites
 
@@ -13,6 +77,11 @@
 - Align the sqlite D1 test binder, vault count, host-manifest surface, and connector display name with the contracts those suites assert.
 - Proof: web 13 files, connectors 8/8, discovery 1/1, conformance 24/24, context-fetch 2/2, intelligence 8/8, mcp-connector spine-mcp-server 5/5. [Unit evidence](evidence/2026-10-29/step-113-unit-tests.md). CI, promotion, schema upgrades, and publication remain pending. Path: SPINE-UI → SPINE-TWIN → SPINE-OPS.
 
+## 2026-10-28 — Keep production publication from dying on the release tag
+
+- Push the production tag with one GitHub authorization header. CircleCI's checkout header stays in git config; adding a second header makes GitHub reject the tag and cancels publication before any Worker mutation.
+- Keep automatic rollback moving when one Worker version cannot be read, including the saved frontend route snapshot.
+- Proof: release tag and prerequisite tests below. [Evidence](evidence/2026-10-28/golive-circleci-defects.md). Descope stays; `auth.spineworkspace.com` still has to be added to that project's trusted domains. No publication. Path: SPINE-OPS.
 
 ## 2026-10-28 — Unblock the go-live gate and close two acceptance defects
 
