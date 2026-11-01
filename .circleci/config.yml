@@ -572,7 +572,13 @@ jobs:
             fail() { echo "ERROR: $*" >&2; exit 1; }
             [ "${CIRCLE_BRANCH:-}" = "v0/vercel-preview-ignore" ] || fail "Vercel dev deploys run only from v0/vercel-preview-ignore (got: ${CIRCLE_BRANCH:-<none>})"
             [ -z "${CIRCLE_PR_USERNAME:-}" ] && [ -z "${CIRCLE_PR_REPONAME:-}" ] || fail "fork pull requests cannot deploy"
-            [ "${CIRCLE_PROJECT_USERNAME:-}" = "SpineInnovTech" ] && [ "${CIRCLE_PROJECT_REPONAME:-}" = "spineworkspace-live" ] || fail "unexpected project: ${CIRCLE_PROJECT_USERNAME:-}/${CIRCLE_PROJECT_REPONAME:-}"
+            # GitHub App projects report the CircleCI project name, not the repo name.
+            case "${CIRCLE_PROJECT_USERNAME:-}/${CIRCLE_PROJECT_REPONAME:-}" in
+              "SpineInnovTech/spineworkspace-live"|"Spine InnovTech/Spineworkspace") ;;
+              *) fail "unexpected project: ${CIRCLE_PROJECT_USERNAME:-}/${CIRCLE_PROJECT_REPONAME:-}" ;;
+            esac
+            repo_url="${CIRCLE_REPOSITORY_URL:-$(git remote get-url origin 2>/dev/null)}"
+            printf '%s' "$repo_url" | grep -Eq 'github\.com[:/]SpineInnovTech/spineworkspace-live(\.git)?$' || fail "unexpected repository: ${repo_url:-<none>}"
             git merge-base --is-ancestor 90061f58f65504a3563aff258bdc238c67001852 HEAD || fail "candidate lacks the fail-closed preview write guard (90061f5)"
             echo "Trusted source: ${CIRCLE_SHA1}"
       - run:
