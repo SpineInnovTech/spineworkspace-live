@@ -16,10 +16,29 @@ function fakeApi(initial = before, dns = []) {
     if (method === "GET") {
       if (path.startsWith("/zones?")) return [{ id: "zone" }];
       if (path.includes("/dns_records")) return dns;
-      return structuredClone(domains);
+      return structuredClone(path.includes("zone_name=") ? domains.filter(d => d.hostname.endsWith("spineworkspace.com")) : domains);
+    }
+    const owner = path.match(/\/scripts\/([^/]+)\/domains\//)?.[1];
+    if (method === "POST" && path.includes("/changeset")) {
+      return {
+        added: body.filter(origin => !domains.some(d => d.hostname === origin.hostname)),
+        updated: body.filter(origin => domains.some(d => d.hostname === origin.hostname)).map(origin => {
+          const old = domains.find(d => d.hostname === origin.hostname);
+          return { ...origin, modified: old.service !== owner || old.enabled !== origin.enabled || old.previews_enabled !== origin.previews_enabled };
+        }),
+        removed: domains.filter(d => d.service === owner && !body.some(origin => origin.hostname === d.hostname)),
+        conflicting: [],
+      };
     }
     writes.push({ method, path, body });
-    if (method === "PUT") {
+    if (method === "PUT" && path.endsWith("/records")) {
+      assert.equal(body.override_existing_origin, true);
+      assert.equal(body.override_existing_dns_record, false);
+      domains = domains.filter(d => d.service !== owner && !body.origins.some(origin => origin.hostname === d.hostname));
+      domains.push(...body.origins.map(origin => ({ ...domain(origin.hostname, owner), ...origin })));
+    } else if (method === "PUT") {
+      if (domains.some(d => d.hostname === body.hostname && d.service !== body.service))
+        throw new Error("Cloudflare route operation failed (HTTP 409)");
       domains = domains.filter(d => d.hostname !== body.hostname);
       domains.push({ ...domain(body.hostname, body.service), ...body });
     } else if (method === "DELETE") domains = domains.filter(d => !path.endsWith(`/${d.id}`));
@@ -48,7 +67,9 @@ test("moves only solution routes after code activation and can restore the compl
   const api = fakeApi();
   const snapshot = await snapshotRoutes(configs, ["web", "marketing"], api.request);
   await applyRoutes(snapshot, api.request);
-  assert.deepEqual(api.writes.map(w => w.body.hostname).sort(), ["revops.spineworkspace.com", "sales.spineworkspace.com"]);
+  assert.equal(api.writes.length, 1);
+  assert.match(api.writes[0].path, /scripts\/spineworkspace-marketing\/domains\/records$/);
+  assert.deepEqual(api.writes[0].body.origins.map(origin => origin.hostname).sort(), ["revops.spineworkspace.com", "sales.spineworkspace.com", "spineworkspace.com"]);
   await verifyRoutes(snapshot, api.request);
   await restoreRoutes(snapshot, api.request);
   await verifyRoutes(snapshot, api.request, true);
@@ -62,12 +83,13 @@ test("route activation refuses drift before its first write", async () => {
 test("restores reassigned routes, removes newly created routes and preserves unrelated routes", async () => {
   const api = fakeApi();
   const snapshot = await snapshotRoutes(configs, ["marketing"], api.request);
-  for (const route of snapshot.routes) await api.request("PUT", "/domains", domain(route.hostname, route.after));
+  await applyRoutes(snapshot, api.request);
   await verifyRoutes(snapshot, api.request);
   await restoreRoutes(snapshot, api.request);
   await verifyRoutes(snapshot, api.request, true);
-  assert.ok(api.writes.some(w => w.method === "DELETE" && w.path.endsWith("/revops.spineworkspace.com")));
-  assert.equal(api.writes.some(w => w.body?.hostname === "app.spineworkspace.com"), false);
+  const current = await api.request("GET", "/domains");
+  assert.equal(current.some(d => d.hostname === "revops.spineworkspace.com"), false);
+  assert.deepEqual(current.find(d => d.hostname === "app.spineworkspace.com"), before[0]);
 });
 test("fails verification on one wrong domain and refuses to overwrite an unrelated concurrent owner", async () => {
   const snapshot = await snapshotRoutes(configs, ["marketing"], fakeApi().request);
@@ -76,19 +98,59 @@ test("fails verification on one wrong domain and refuses to overwrite an unrelat
   await assert.rejects(restoreRoutes(snapshot, api.request), /outside release/);
 });
 
-test("one failed restoration does not suppress other hostname recovery", async () => {
-  const snapshot = await snapshotRoutes(configs, ["marketing"], fakeApi().request);
+test("one failed owner restoration does not drop its hosts or suppress other recovery", async () => {
   const api = fakeApi();
+  const snapshot = await snapshotRoutes(configs, ["marketing"], api.request);
+  await applyRoutes(snapshot, api.request);
   const attempts = [];
   const request = async (method, path, body) => {
     if (method === "PUT") {
-      attempts.push(body.hostname);
-      if (body.hostname === "spineworkspace.com") throw new Error("temporary failure");
+      attempts.push(path);
+      if (path.includes("/scripts/spineworkspace-web/")) throw new Error("temporary failure");
     }
     return api.request(method, path, body);
   };
   await assert.rejects(restoreRoutes(snapshot, request), /restoration incomplete/);
-  assert.ok(attempts.includes("sales.spineworkspace.com"));
+  assert.ok(attempts.some(path => path.includes("/scripts/spineworkspace-marketing/")));
+  const current = await api.request("GET", "/domains");
+  assert.equal(current.find(d => d.hostname === "sales.spineworkspace.com").service, marketing);
+  assert.equal(current.some(d => d.hostname === "revops.spineworkspace.com"), false);
+});
+
+test("bulk transfer and rollback preserve unrelated domains in other zones", async () => {
+  const unrelated = { ...domain("outside.example.net", marketing), zone_id: "other-zone" };
+  const api = fakeApi([...before, unrelated]);
+  const snapshot = await snapshotRoutes(configs, ["marketing"], api.request);
+  await applyRoutes(snapshot, api.request);
+  assert.deepEqual((await api.request("GET", "/domains")).find(d => d.hostname === unrelated.hostname), unrelated);
+  await restoreRoutes(snapshot, api.request);
+  assert.deepEqual((await api.request("GET", "/domains")).find(d => d.hostname === unrelated.hostname), unrelated);
+});
+
+test("a foreign owner is preserved while other rollback work completes", async () => {
+  const api = fakeApi();
+  const snapshot = await snapshotRoutes(configs, ["marketing"], api.request);
+  await applyRoutes(snapshot, api.request);
+  const current = await api.request("GET", "/domains");
+  const drifted = fakeApi(current.map(d => d.hostname === "sales.spineworkspace.com" ? { ...d, service: "foreign" } : d));
+  await assert.rejects(restoreRoutes(snapshot, drifted.request), /outside release/);
+  const restored = await drifted.request("GET", "/domains");
+  assert.equal(restored.find(d => d.hostname === "sales.spineworkspace.com").service, "foreign");
+  assert.equal(restored.some(d => d.hostname === "revops.spineworkspace.com"), false);
+  assert.deepEqual(restored.find(d => d.hostname === "app.spineworkspace.com"), before[0]);
+});
+
+test("DNS conflicts and changes outside the snapshot block bulk publication", async () => {
+  for (const extra of [{ conflicting: [{ hostname: "revops.spineworkspace.com" }] }, { removed: [{ hostname: "outside.example.net" }] }]) {
+    const api = fakeApi();
+    const snapshot = await snapshotRoutes(configs, ["marketing"], api.request);
+    const request = async (method, path, body) => {
+      const response = await api.request(method, path, body);
+      return method === "POST" ? { ...response, ...extra } : response;
+    };
+    await assert.rejects(applyRoutes(snapshot, request), /changeset/);
+    assert.equal(api.writes.length, 0);
+  }
 });
 
 test("routing flags are part of deployment verification", async () => {
