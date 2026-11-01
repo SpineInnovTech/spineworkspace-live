@@ -227,7 +227,7 @@ jobs:
             pnpm run check:governed-url-literals
             pnpm run test:infrastructure-config-fabric
             pnpm run check:infrastructure-config-fabric
-            node --test --test-reporter=junit --test-reporter-destination=/tmp/circleci-test-results/release-plan.xml scripts/release/circleci-release-plan.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/push-release-tag.test.mjs scripts/release/initial-data-bindings.test.mjs scripts/release/test-onboarding-schema.test.mjs scripts/detect-deploy-targets.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/opennext-preview-props.test.mjs
+            node --test --test-reporter=junit --test-reporter-destination=/tmp/circleci-test-results/release-plan.xml scripts/release/circleci-release-plan.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/push-release-tag.test.mjs scripts/release/initial-data-bindings.test.mjs scripts/release/test-onboarding-schema.test.mjs scripts/detect-deploy-targets.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/frontend-smoke-contract.test.mjs scripts/circleci/opennext-preview-props.test.mjs
       - run:
           name: Typecheck (non-blocking signal)
           no_output_timeout: 25m

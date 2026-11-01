@@ -1,3 +1,4 @@
+import { selectedTenantHint } from "@/lib/auth/tenant-selection";
 /**
  * MCP Pool read evidence — proxies Gateway workbench/mcp-pool (session bearer).
  */
@@ -88,16 +89,15 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "authentication_required" }, { status: 401 });
   }
 
-  const cookieScope = extractOnboardingCookieScope(cookieHeader);
-  const tenantId =
-    request.headers.get("x-tenant-id") ||
-    cookieScope.tenantId ||
-    "tenant-acme";
-  const organizationId =
-    request.headers.get("x-organization-id") ||
-    request.headers.get("x-org-id") ||
-    cookieScope.organizationId ||
-    "org-acme";
+  // Fixture scope exists only in local QA. Production uses a credential-bound
+  // preference and the Gateway independently verifies current membership.
+  const cookieScope = isLocalQa ? extractOnboardingCookieScope(cookieHeader) : {};
+  const tenantId = isLocalQa
+    ? request.headers.get("x-tenant-id") || cookieScope.tenantId || "tenant-acme"
+    : bearer ? await selectedTenantHint(request.headers, bearer) : null;
+  const organizationId = isLocalQa
+    ? request.headers.get("x-organization-id") || request.headers.get("x-org-id") || cookieScope.organizationId || "org-acme"
+    : null;
 
   const explicitGatewayUrl =
     process.env.IW_GATEWAY_URL ||
@@ -106,15 +106,15 @@ export async function GET(request: NextRequest) {
   const gatewayUrl = explicitGatewayUrl || "https://gateway.spineworkspace.com";
 
   if (!explicitGatewayUrl && isLocalQa) {
-    return NextResponse.json(buildLocalQaEvidence(tenantId, organizationId), { status: 200 });
+    return NextResponse.json(buildLocalQaEvidence(tenantId || "tenant-acme", organizationId || "org-acme"), { status: 200 });
   }
 
   try {
     const upstreamHeaders: Record<string, string> = {
       "Content-Type": "application/json",
       "x-correlation-id": request.headers.get("x-correlation-id") || getCorrelationId(),
-      "x-tenant-id": tenantId,
-      "x-organization-id": organizationId,
+      ...(tenantId ? { "x-tenant-id": tenantId } : {}),
+      ...(isLocalQa && organizationId ? { "x-organization-id": organizationId } : {}),
     };
     if (bearer) {
       upstreamHeaders.Authorization = bearer;
@@ -126,13 +126,13 @@ export async function GET(request: NextRequest) {
       cache: "no-store",
     });
     if (!response.ok && isLocalQa) {
-      return NextResponse.json(buildLocalQaEvidence(tenantId, organizationId), { status: 200 });
+      return NextResponse.json(buildLocalQaEvidence(tenantId || "tenant-acme", organizationId || "org-acme"), { status: 200 });
     }
     const data = await response.json();
-    return NextResponse.json(data, { status: response.status });
+    return NextResponse.json(data, { status: response.status, headers: { "cache-control": "private, no-store" } });
   } catch (error) {
     if (isLocalQa) {
-      return NextResponse.json(buildLocalQaEvidence(tenantId, organizationId), { status: 200 });
+      return NextResponse.json(buildLocalQaEvidence(tenantId || "tenant-acme", organizationId || "org-acme"), { status: 200 });
     }
     console.error("[Workbench MCP Pool Proxy] Error:", error);
     return NextResponse.json({ error: "workbench_mcp_pool_unavailable" }, { status: 502 });

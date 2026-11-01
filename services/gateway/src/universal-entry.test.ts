@@ -272,6 +272,29 @@ describe.skipIf(!DatabaseSync)("Manual Work before any connector", () => {
     expect(raw.prepare("SELECT count(*) AS n FROM spine_entities").get()).toEqual({ n: 0 });
   });
 
+  it("cannot assign Work to a foreign principal through a colliding membership id", async () => {
+    const { raw, db } = d1();
+    seedNewWorkspace(raw);
+    const requestedOwner = "requested-owner";
+    raw.prepare(`INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role)
+      VALUES (?, ?, 'foreign-principal', 'foreign@example.test', 'Foreign', 'member')`)
+      .run(requestedOwner, NEW.tenantId);
+
+    const rejected = await routeManualWorkRequest(req("POST", { title: "Assigned work", owner_id: requestedOwner }), db, owner);
+    expect(rejected.status).toBe(400);
+    expect(await rejected.json()).toEqual({ error: "OWNER_NOT_A_MEMBER" });
+    expect(raw.prepare("SELECT count(*) AS n FROM spine_entities WHERE entity_type = 'work'").get()).toEqual({ n: 0 });
+    expect(raw.prepare("SELECT count(*) AS n FROM entity_spine").get()).toEqual({ n: 0 });
+
+    raw.prepare(`INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role)
+      VALUES ('member-requested-owner', ?, ?, 'requested@example.test', 'Requested', 'member')`)
+      .run(NEW.tenantId, requestedOwner);
+    const created = await routeManualWorkRequest(req("POST", { title: "Assigned work", owner_id: requestedOwner }), db, owner);
+    expect(created.status).toBe(201);
+    expect((await created.json()) as { work: { owner_id: string } }).toMatchObject({ work: { owner_id: requestedOwner } });
+    expect(raw.prepare("SELECT owner_user_id FROM entity_spine").get()).toEqual({ owner_user_id: requestedOwner });
+  });
+
   it("members only see their own Work; tenants never see each other's", async () => {
     const { raw, db } = d1();
     seedNewWorkspace(raw);

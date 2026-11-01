@@ -195,6 +195,9 @@ const BY_ID = new Map<LaunchSolutionId, LaunchSolution>();
 for (const s of LAUNCH_SOLUTIONS) {
   BY_HOST.set(s.hostLabel, s);
   BY_APEX.set(s.apexPath, s);
+  // Public aliases need their declared door even when a similarly named
+  // operational projection (for example Product) has a separate identity.
+  for (const alias of s.aliases ?? []) BY_APEX.set(`/solutions/${alias}`, s);
   BY_ID.set(s.id, s);
 }
 

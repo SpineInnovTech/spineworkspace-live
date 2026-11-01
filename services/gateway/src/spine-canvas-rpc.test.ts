@@ -1,16 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@descope/node-sdk", () => ({
-  default: () => ({
-    validateSession: async () => ({
-      token: {
-        sub: "principal-from-session",
-        email: "owner@example.com",
-        roles: ["owner"],
-        tenants: { "tenant-from-principal": { roles: ["owner"] } },
-        dct: "tenant-from-principal",
-      },
-    }),
+vi.mock("./identity-principal", () => ({
+  resolveIdentityPrincipal: async () => ({
+    userId: "principal-from-session",
+    email: "owner@example.com",
+    roles: [],
+    tenantId: "",
+    membershipTenantIds: [],
+    needsTenantSelection: false,
+    surface: "spineworkspace-web",
   }),
 }));
 
@@ -19,8 +17,9 @@ import type { Env } from "./index";
 import { ProjectionCanvas } from "./projection-canvas";
 
 /**
- * Fixture IdP only. The canvas boundary still resolves membership, audience,
- * and the tenant Spine read. This is not a live Descope or TEST deployment.
+ * Fixture verified Neon identity only, without a tenant claim. The canvas
+ * boundary still resolves durable membership, audience, and the tenant Spine
+ * read. This is not a live identity or deployment test.
  */
 const TENANT = "tenant-from-principal";
 const PRINCIPAL = "principal-from-session";
@@ -154,8 +153,7 @@ describe("op:canvas returns the ingested tenant Spine row", () => {
       DB: edgeStore(),
       ENVIRONMENT: "test",
       PROJECTION_INLINE_RESOLVERS: "true",
-      DESCOPE_PROJECT_ID: "fixture-project",
-      DESCOPE_MANAGEMENT_KEY: "fixture-management-key",
+      NEON_AUTH_URL: "https://fixture.neonauth.example/auth",
     } as unknown as Env;
     const canvas = new ProjectionCanvas({} as never, env);
     const result = await canvas.query({

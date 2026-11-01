@@ -1,3 +1,4 @@
+import { selectedTenantHint } from "@/lib/auth/tenant-selection";
 import { NextRequest, NextResponse } from "next/server";
 import { bearerFromRequestHeaders } from "@/lib/session";
 
@@ -26,7 +27,7 @@ async function forwardToGateway(request: NextRequest, context: RouteContext) {
     "Content-Type": request.headers.get("content-type") ?? "application/json",
     ...(authorization ? { Authorization: authorization } : {}),
   };
-  const tenant = request.headers.get("x-tenant-id");
+  const tenant = authorization ? await selectedTenantHint(request.headers, authorization) : null;
   if (tenant) headers["x-tenant-id"] = tenant;
   const correlationId = request.headers.get("x-correlation-id");
   if (correlationId) headers["x-correlation-id"] = correlationId;

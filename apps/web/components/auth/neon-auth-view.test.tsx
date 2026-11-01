@@ -15,6 +15,8 @@ const authMock = vi.hoisted(() => ({
   sendVerificationOtp: vi.fn(),
 }));
 
+vi.mock("@/lib/auth/complete-session-navigation", () => ({ completeSessionNavigation: authMock.replace }));
+
 vi.mock("next/navigation", () => {
   const router = { replace: authMock.replace, push: authMock.push };
   return { useRouter: () => router };
@@ -63,12 +65,14 @@ describe("Neon Auth sign-in", () => {
     render(<NeonAuthSignIn mode="sign-in" />);
     expect(screen.getByRole("alert").textContent).toContain("Sign-in is temporarily unavailable");
     expect(screen.queryByText("Neon auth sign-in")).toBeNull();
+    expect(document.querySelector('[data-auth-provider="neon"]')).toBeNull();
   });
 
   it("renders the Neon Auth sign-in view when the public URL is set", () => {
     vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
     render(<NeonAuthSignIn next="/workspace" mode="sign-in" />);
     expect(screen.getByText("Neon auth sign-in")).toBeTruthy();
+    expect(document.querySelectorAll('[data-auth-provider="neon"]')).toHaveLength(1);
   });
 
   it("keeps the requested workbench destination through email verification", () => {
@@ -193,4 +197,38 @@ describe("Neon Auth sign-in", () => {
     expect(request).toHaveBeenCalledOnce();
     expect(authMock.replace).not.toHaveBeenCalled();
   });
+  it("offers only returned organizations and preserves the selected solution through session exchange", async () => {
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
+    authMock.session = { data: { user: { id: "person-1" }, session: { token: "opaque" } } };
+    const next = "/workspace/work/finance/dashboard?filter=mine#today";
+    const request = vi.fn()
+      .mockResolvedValueOnce(Response.json({ token: "header.payload.signature" }))
+      .mockResolvedValueOnce(Response.json({ error: "tenant_selection_required", tenants: [{ id: "tenant-a", name: "Organization A" }, { id: "tenant-b", name: "Organization B" }] }, { status: 409 }))
+      .mockResolvedValueOnce(Response.json({ token: "header.payload.renewed" }))
+      .mockResolvedValueOnce(Response.json({ returnTo: next }));
+    vi.stubGlobal("fetch", request);
+    render(<NeonAuthSignIn next={next} mode="sign-in" />);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Organization B" })).toBeTruthy());
+    expect(authMock.replace).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Organization B" }));
+    await waitFor(() => expect(authMock.replace).toHaveBeenCalledWith(next));
+    expect(JSON.parse(request.mock.calls[3][1].body)).toEqual({ credential: "header.payload.renewed", returnTo: next, requestedTenantId: "tenant-b" });
+  });
+
+  it("keeps the user on the chooser when the selected membership is refused", async () => {
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
+    authMock.session = { data: { user: { id: "person-1" }, session: { token: "opaque" } } };
+    const request = vi.fn()
+      .mockResolvedValueOnce(Response.json({ token: "header.payload.signature" }))
+      .mockResolvedValueOnce(Response.json({ error: "tenant_selection_required", tenants: [{ id: "tenant-a", name: "Organization A" }] }, { status: 409 }))
+      .mockResolvedValueOnce(Response.json({ token: "header.payload.renewed" }))
+      .mockResolvedValueOnce(Response.json({ error: "workspace_identity_rejected" }, { status: 403 }));
+    vi.stubGlobal("fetch", request);
+    render(<NeonAuthSignIn mode="sign-in" />);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Organization A" })).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: "Organization A" }));
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("workspace session could not be established"));
+    expect(authMock.replace).not.toHaveBeenCalled();
+  });
+
 });

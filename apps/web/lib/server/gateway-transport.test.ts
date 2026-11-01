@@ -1,7 +1,11 @@
+import { encodeTenantSelection, TENANT_SELECTION_COOKIE } from "@/lib/auth/tenant-selection";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   createGatewayBindingFetcher,
+  createProjectionCanvasFetcher,
+  createSelectedTenantFetcher,
+  type ProjectionCanvasBinding,
   GATEWAY_BINDING_ORIGIN,
   resetGatewayBindingProbeForTests,
   resolveGatewayFetcher,
@@ -107,6 +111,42 @@ describe("gateway-transport", () => {
     expect(bindingFetch).toHaveBeenCalledOnce();
     expect((bindingFetch.mock.calls[0][0] as Request).url).toBe(`${GATEWAY_BINDING_ORIGIN}/api/v1/projections/profile`);
     expect(network).not.toHaveBeenCalled();
+  });
+
+  it("carries a credential-bound choice to REST and both projection/context RPC calls", async () => {
+    vi.stubEnv("IW_ONBOARDING_SECRET", "fixture-signing-secret-not-live");
+    const bearer = "Bearer header.payload.signature";
+    const cookie = await encodeTenantSelection({ principalId: "person", tenantId: "tenant-b", bearer });
+    const headers = { authorization: bearer, cookie: `${TENANT_SELECTION_COOKIE}=${cookie}` };
+    const rest = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => Response.json({ tenant: new Headers(init?.headers).get("x-tenant-id") }));
+    const query = vi.fn(async (_input: Parameters<ProjectionCanvasBinding["query"]>[0]) => ({ status: 200, body: {} }));
+    const selected = createSelectedTenantFetcher(createProjectionCanvasFetcher({ query }, rest));
+    const read = await selected("https://gateway.example.test/api/v1/spine/work", { headers });
+    expect(await read.json()).toEqual({ tenant: "tenant-b" });
+    await selected("https://gateway.example.test/api/v1/projections/profile", { headers });
+    await selected("https://gateway.example.test/api/v1/context:fetch", { method: "POST", headers, body: "{}" });
+    expect(query.mock.calls).toHaveLength(2);
+    for (const [input] of query.mock.calls) expect(input).toMatchObject({ bearerToken: "header.payload.signature", requestedTenantId: "tenant-b" });
+  });
+
+  it("does not apply another credential's preference or override an explicit checked choice", async () => {
+    vi.stubEnv("IW_ONBOARDING_SECRET", "fixture-signing-secret-not-live");
+    const cookie = await encodeTenantSelection({ principalId: "person", tenantId: "tenant-b", bearer: "old.token.signature" });
+    const rest = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => Response.json({ tenant: new Headers(init?.headers).get("x-tenant-id") }));
+    const selected = createSelectedTenantFetcher(rest);
+    const response = await selected("https://gateway.example.test/api/v1/auth/me", { headers: { authorization: "Bearer new.token.signature", cookie: `${TENANT_SELECTION_COOKIE}=${cookie}` } });
+    expect(await response.json()).toEqual({ tenant: null });
+    const explicit = await selected("https://gateway.example.test/api/v1/auth/me", { headers: { authorization: "Bearer old.token.signature", cookie: `${TENANT_SELECTION_COOKIE}=${cookie}`, "x-tenant-id": "tenant-a" } });
+    expect(await explicit.json()).toEqual({ tenant: "tenant-a" });
+  });
+
+  it("allows session exchange to deliberately read choices without reapplying a stale preference", async () => {
+    vi.stubEnv("IW_ONBOARDING_SECRET", "fixture-signing-secret-not-live");
+    const cookie = await encodeTenantSelection({ principalId: "person", tenantId: "revoked-tenant", bearer: "session.token.signature" });
+    const rest = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => Response.json({ tenant: new Headers(init?.headers).get("x-tenant-id") }));
+    const fetcher = await resolveGatewayFetcher(rest, { tenantSelection: false });
+    const response = await fetcher("https://gateway.example.test/api/v1/auth/me", { headers: { authorization: "Bearer session.token.signature", cookie: `${TENANT_SELECTION_COOKIE}=${cookie}` } });
+    expect(await response.json()).toEqual({ tenant: null });
   });
 
 });

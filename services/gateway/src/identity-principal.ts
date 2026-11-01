@@ -23,13 +23,15 @@ export async function resolveIdentityPrincipal(
   if (!baseUrl) return null;
   const claims = await verifyNeonAuthJwt(bearerToken, baseUrl);
   if (!claims) return null;
+  // A selected claim cannot add a membership absent from the verified list.
+  if (claims.tenantId && !claims.membershipTenantIds.includes(claims.tenantId)) return null;
   return mapDescopePrincipal(
     {
       userId: claims.sub,
       email: claims.email || "",
       name: claims.name || "",
       roles: claims.role && claims.role !== "authenticated" ? [claims.role] : [],
-      tenants: claims.tenantId ? [claims.tenantId] : [],
+      tenants: claims.membershipTenantIds,
       selectedTenantId: claims.tenantId,
     },
     { surface: "spineworkspace-web" },

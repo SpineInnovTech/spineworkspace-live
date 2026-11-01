@@ -1,3 +1,4 @@
+import { selectedTenantHint } from "@/lib/auth/tenant-selection";
 /**
  * Capability-actor resolution for BFF capability routes.
  *
@@ -51,7 +52,7 @@ export async function resolveCapabilityActor(
   const gateway = process.env.IW_GATEWAY_URL || process.env.GATEWAY_URL ||
     "https://gateway-prod.connect-a1b.workers.dev";
   try {
-    const incomingTenant = request.headers.get("x-tenant-id");
+    const incomingTenant = await selectedTenantHint(request.headers, authorization);
     const response = await fetch(`${gateway.replace(/\/$/, "")}/api/v1/workbench/actor`, {
       headers: {
         authorization,

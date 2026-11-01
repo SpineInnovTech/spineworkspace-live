@@ -1,3 +1,4 @@
+import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 import type { CanonicalSignalPayload } from "./spine-signal-canonical";
 
 
@@ -7,7 +8,7 @@ export async function fetchSpineSignalRow(
   authorization: string | null
 ): Promise<{ row: Record<string, unknown> | null; tenantId: string; status: number }> {
   const url = `${origin}/api/v1/spine/signals?limit=100`;
-  const res = await fetch(url, {
+  const res = await (await resolveGatewayFetcher())(url, {
     method: "GET",
     cache: "no-store",
     headers: {
@@ -34,7 +35,7 @@ export async function postCanonicalSignalToPipeline(
   signal: CanonicalSignalPayload
 ): Promise<Response> {
   const url = `${origin}/api/v1/pipeline/v1/spine/signal/canonical`;
-  return fetch(url, {
+  return (await resolveGatewayFetcher())(url, {
     method: "POST",
     cache: "no-store",
     headers: {

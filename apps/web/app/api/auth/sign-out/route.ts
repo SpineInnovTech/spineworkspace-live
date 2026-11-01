@@ -1,3 +1,4 @@
+import { TENANT_SELECTION_COOKIE } from "@/lib/auth/tenant-selection";
 import { NextRequest, NextResponse } from "next/server";
 import { PLATFORM_SESSION_COOKIE } from "@/lib/session";
 
@@ -13,6 +14,7 @@ export async function GET(request: NextRequest) {
     "DSR",
     "iw_session",
     "iw_onboarding",
+    TENANT_SELECTION_COOKIE,
   ]) {
     response.cookies.set(name, "", {
       httpOnly: true,

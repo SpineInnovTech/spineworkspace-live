@@ -1,3 +1,4 @@
+import { createSelectedTenantFetcher } from "@/lib/server/gateway-transport";
 import type { ActiveContextBundle, MemoryItem } from "@spineworkspace/context-contracts";
 import { bearerFromRequestHeaders } from "@/lib/session";
 import { GATEWAY_URL, GatewayError } from "@/lib/gateway/proxy";
@@ -39,7 +40,7 @@ export async function fetchAiBoundedContext(
 
   const url = new URL("/api/v1/context:fetch", GATEWAY_URL);
   try {
-    const response = await fetch(url, {
+    const response = await createSelectedTenantFetcher(fetch)(url, {
       method: "POST",
       headers: {
         Authorization: bearer,
@@ -142,7 +143,7 @@ export async function fetchTwinOrientContext(
   }
 
   try {
-    const response = await fetch(url, {
+    const response = await createSelectedTenantFetcher(fetch)(url, {
       method: "POST",
       headers: {
         Authorization: bearer,

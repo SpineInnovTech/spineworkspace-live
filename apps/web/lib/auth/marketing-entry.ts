@@ -65,12 +65,15 @@ export function resolveMarketingAuthEntry(params: URLSearchParams): MarketingAut
     ? `/workspace/work/${canonicalDomain}/${defaultView}`
     : "/workspace/my-work";
   let next = requested ?? fallback;
-  if (requested && canonicalDomain && !pathDomain) {
+  if (requested && canonicalDomain) {
     const destination = new URL(requested, "https://workspace-entry.invalid");
-    if (["/workspace", "/workspace/my-work"].includes(destination.pathname)) {
-      // Session exchange carries only `next`; keep the solution inside it so
-      // new-user onboarding can recover it without trusting client authority.
-      destination.searchParams.set("entry_domain", canonicalDomain);
+    if (["/workspace", "/workspace/my-work"].includes(destination.pathname.replace(/\/+$/, ""))) {
+      // Returning users skip onboarding. Use the registered entry view rather
+      // than a generic dashboard that some projections do not implement.
+      // This remains a request: the projection loader authorizes the view.
+      destination.pathname = fallback;
+      destination.searchParams.delete("projection");
+      destination.searchParams.delete("entry_domain");
       next = destination.pathname + destination.search + destination.hash;
     }
   }
@@ -91,9 +94,10 @@ export function domainFromWorkspaceEntryPath(requested?: string | null): string 
   const safe = safeWorkspacePath(requested);
   if (!safe) return null;
   const url = new URL(safe, "https://workspace-entry.invalid");
-  const segment = url.pathname.startsWith("/workspace/work/") ? url.pathname.split("/")[3]
-    : url.pathname.startsWith("/workspace/personal/") ? "personal"
-    : ["/workspace", "/workspace/my-work"].includes(url.pathname)
+  const pathname = url.pathname.replace(/\/+$/, "");
+  const segment = pathname.startsWith("/workspace/work/") ? pathname.split("/")[3]
+    : pathname === "/workspace/personal" || pathname.startsWith("/workspace/personal/") ? "personal"
+    : ["/workspace", "/workspace/my-work"].includes(pathname)
       ? url.searchParams.get("projection") ?? url.searchParams.get("entry_domain") : null;
   return segment ? resolveSolutionEntry(segment)?.operationalProjection ?? null : null;
 }

@@ -314,9 +314,11 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
 
         expect(res.status, `${urlStr} must 302 redirect`).toBe(302);
         const location = res.headers.get("location");
-        expect(location).toBe(u.searchParams.get("return") === "/workspace"
-          ? "https://app.spineworkspace.com/login?next=%2Fworkspace"
-          : "https://app.spineworkspace.com/login?next=%2Fworkspace%2Fmy-work");
+        expect(location).toBe(u.searchParams.get("workflow") === "sales"
+          ? lensSignInUrl("sales")
+          : u.searchParams.get("return") === "/workspace"
+            ? "https://app.spineworkspace.com/login?next=%2Fworkspace"
+            : "https://app.spineworkspace.com/login?next=%2Fworkspace%2Fmy-work");
       }
     });
 

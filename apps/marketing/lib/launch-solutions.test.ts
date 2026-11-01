@@ -4,10 +4,18 @@ import {
   LAUNCH_SOLUTIONS,
   launchSolutionApexRedirect,
   launchSolutionByHost,
+  launchSolutionByApexPath,
   launchSolutionNavChildren,
 } from "./launch-solutions";
 
 describe("launch solutions — subdomain DomainDoors", () => {
+  it("keeps every advertised public solution alias on its canonical door", () => {
+    for (const solution of LAUNCH_SOLUTIONS) {
+      for (const alias of solution.aliases ?? []) {
+        expect(launchSolutionByApexPath(`/solutions/${alias}`)?.id, alias).toBe(solution.id);
+      }
+    }
+  });
   it("maps Operations to the businessops host", () => {
     expect(launchSolutionByHost("businessops")?.id).toBe("operations");
     expect(launchSolutionByHost("operations")).toBeNull();

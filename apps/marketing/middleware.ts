@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { estateProjectionLabels, safeWorkspacePath } from "@spineworkspace/workbench-config";
+import { estateProjectionLabels, resolveSolutionEntry, safeWorkspacePath } from "@spineworkspace/workbench-config";
 import { appAuthUrl } from "./lib/site-links";
 
-import { launchSolutionApexRedirect } from "./lib/launch-solutions";
+import { launchSolutionApexRedirect, launchSolutionByApexPath } from "./lib/launch-solutions";
 import { companyRedirectFor, isApexProductPath, retiredRouteRedirect } from "./lib/product-paths";
 import { subdomainWorkspaceUrl } from "./lib/runtime-url-bindings";
 import {
@@ -12,11 +12,22 @@ import {
   LENS_HOST_LABELS,
   lensSignInUrl,
   lensSignUpUrl,
+  lensPostAuthNextPath,
   SPINE_WORKSPACE_APP,
 } from "./lib/workspace-lenses";
 
 /** Work-domain labels beyond public lens doors — not served by this app. */
 const WORK_PROJECTION_HOST_LABELS = new Set(estateProjectionLabels());
+
+/** Public shortcuts share one auth destination on apex and solution doors. */
+function authAction(pathname: string): "login" | "signup" | null {
+  const path = pathname.replace(/\/$/, "");
+  if (path === "/login" || path.startsWith("/login/")
+    || ["/auth", "/auth/login", "/auth/sign-in"].includes(path)) return "login";
+  if (path === "/signup" || path.startsWith("/signup/")
+    || ["/auth/signup", "/auth/sign-up"].includes(path)) return "signup";
+  return null;
+}
 
 export function middleware(request: NextRequest) {
   const url = request.nextUrl.clone();
@@ -24,6 +35,7 @@ export function middleware(request: NextRequest) {
   const requestedNext = safeWorkspacePath(
     url.searchParams.get("next") ?? url.searchParams.get("returnTo") ?? url.searchParams.get("return"),
   );
+  const action = authAction(url.pathname);
 
   if (
     url.pathname.startsWith("/_next") ||
@@ -62,18 +74,17 @@ export function middleware(request: NextRequest) {
   }
 
   if (isApex) {
-    if (url.pathname === "/login" || url.pathname.startsWith("/login/")) {
-      return NextResponse.redirect(appAuthUrl("login", { next: requestedNext ?? undefined }), 302);
-    }
-    if (url.pathname === "/signup" || url.pathname.startsWith("/signup/")) {
-      return NextResponse.redirect(appAuthUrl("signup", { next: requestedNext ?? undefined }), 302);
+    if (action) {
+      const hint = url.searchParams.get("solution") ?? url.searchParams.get("entry_domain")
+        ?? url.searchParams.get("domain") ?? url.searchParams.get("workflow");
+      const solution = hint ? launchSolutionByApexPath(`/solutions/${hint}`) : null;
+      const destination = solution
+        ? action === "login" ? lensSignInUrl(solution.hostLabel, requestedNext) : lensSignUpUrl(solution.hostLabel, requestedNext)
+        : appAuthUrl(action, { next: requestedNext ?? undefined });
+      return NextResponse.redirect(destination, 302);
     }
     if (url.pathname === "/auth" || url.pathname.startsWith("/auth/")) {
-      const suffix = url.pathname.slice("/auth".length);
-      const dest = !suffix || suffix === "/" || suffix === "/login" ? "/login"
-        : suffix === "/signup" || suffix === "/sign-up" ? "/signup"
-        : url.pathname;
-      return NextResponse.redirect(new URL(dest + url.search, SPINE_WORKSPACE_APP), 302);
+      return NextResponse.redirect(new URL(url.pathname + url.search, SPINE_WORKSPACE_APP), 302);
     }
     if (url.pathname === "/app" || url.pathname.startsWith("/app/")) {
       const dest = url.pathname.replace(/^\/app/, "") || "/";
@@ -107,14 +118,21 @@ export function middleware(request: NextRequest) {
   }
 
   if (LENS_HOST_LABELS.has(subdomain)) {
-    if (url.pathname === "/login" || url.pathname.startsWith("/login/")) {
+    if (action === "login") {
       return NextResponse.redirect(lensSignInUrl(subdomain, requestedNext), 302);
     }
-    if (url.pathname === "/signup" || url.pathname.startsWith("/signup/")) {
+    if (action === "signup") {
       return NextResponse.redirect(lensSignUpUrl(subdomain, requestedNext), 302);
     }
     if (url.pathname === "/workspace" || url.pathname.startsWith("/workspace/")) {
-      const destination = new URL(url.pathname + url.search, SPINE_WORKSPACE_APP);
+      const destination = new URL(url.pathname + url.search + url.hash, SPINE_WORKSPACE_APP);
+      if (["/workspace", "/workspace/my-work"].includes(url.pathname.replace(/\/$/, ""))) {
+        // Already-signed-in users skip auth handoff. Use the same registered
+        // entry path as its CTA (including Founder Overview and Personal notes).
+        const requestedProjection = resolveSolutionEntry(url.searchParams.get("projection"))?.operationalProjection;
+        destination.pathname = lensPostAuthNextPath(requestedProjection ?? subdomain);
+        destination.searchParams.delete("projection");
+      }
       destination.searchParams.set("entry_domain", subdomain);
       return NextResponse.redirect(destination, 302);
     }

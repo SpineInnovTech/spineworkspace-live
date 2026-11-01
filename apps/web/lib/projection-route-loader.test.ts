@@ -1,3 +1,4 @@
+import { encodeTenantSelection, TENANT_SELECTION_COOKIE } from "@/lib/auth/tenant-selection";
 import { describe, expect, it, vi } from "vitest";
 
 import { decideContextActions } from "@/components/context-actions/context-action-slot";
@@ -5,6 +6,20 @@ import { loadMyWorkProjection, loadProjectionRoute } from "./projection-route-lo
 import { type AuthenticatedProjectionContext } from "../../../services/gateway/src/projections";
 
 describe("scoped Workbench transport", () => {
+  it("passes the credential-bound selected organization into the direct Canvas query", async () => {
+    vi.stubEnv("IW_ONBOARDING_SECRET", "fixture-signing-secret-not-live");
+    try {
+      const bearer = "Bearer header.payload.signature";
+      const cookie = await encodeTenantSelection({ principalId: "principal-tenant-b", tenantId: "tenant-b", bearer });
+      const actor = authority("tenant-b");
+      const profile = configuredProfile(actor);
+      const query = vi.fn(async () => ({ status: 200, body: { profile, payload: composedPayload(actor, profile), activeContextState: "not_requested" } }));
+      await loadProjectionRoute({ viewPath: "tickets", projectionId: "support", gatewayOrigin: "https://gateway.spineworkspace.com",
+        requestHeaders: new Headers({ authorization: bearer, cookie: `${TENANT_SELECTION_COOKIE}=${cookie}` }), canvas: { query } });
+      expect(query).toHaveBeenCalledWith(expect.objectContaining({ op: "canvas", bearerToken: "header.payload.signature", requestedTenantId: "tenant-b" }));
+    } finally { vi.unstubAllEnvs(); }
+  });
+
   it.each(["personal", "wrong-team", "missing-access"] as const)("rejects %s echoes under a requested Team destination", async (mismatch) => {
     const actor = authority("scope-fixture");
     const profile = configuredProfile(actor);
