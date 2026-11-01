@@ -31,7 +31,7 @@ function authAction(pathname: string): "login" | "signup" | null {
   return null;
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
   if (isVercelServicesEnabled(process.env)) {
     const publicOrigin = marketingPublicRequestOrigin(request.headers, process.env, request.url);
@@ -178,3 +178,6 @@ export function middleware(request: NextRequest) {
 export const config = {
   matcher: ["/((?!_next|api|favicon|icon|og\\.png|rss\\.xml|sitemap).*)"],
 };
+
+/** Existing route tests call this name. Next.js invokes `proxy` on the Node runtime. */
+export const middleware = proxy;

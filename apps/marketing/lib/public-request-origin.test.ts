@@ -19,7 +19,7 @@ describe("Marketing host ownership behind Vercel Services", () => {
     vi.stubEnv("NEXT_PUBLIC_SPINE_VERCEL_PREVIEW", "0");
     const host = `${label}.spineworkspace.com`;
     requestHeaders.value = headersFor(host);
-    const { middleware } = await import("../middleware");
+    const { middleware } = await import("../proxy");
     const { default: Home, generateMetadata } = await import("../app/page");
     const request = (path: string) => new NextRequest(`http://localhost:33845${path}`, { headers: requestHeaders.value });
     expect(marketingRequestHost(requestHeaders.value)).toBe(host);

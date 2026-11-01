@@ -61,7 +61,7 @@ describe("Vercel frontend route ownership", () => {
   it("renders solution paths on an exact deployment host without a production redirect", async () => {
     vi.stubEnv("VERCEL", "1");
     vi.stubEnv("VERCEL_URL", "spine-review.vercel.app");
-    const { middleware } = await import("../middleware");
+    const { middleware } = await import("../proxy");
     const response = middleware(new NextRequest("https://spine-review.vercel.app/solutions/account-success?preview=1", {
       headers: { host: "spine-review.vercel.app" },
     }));

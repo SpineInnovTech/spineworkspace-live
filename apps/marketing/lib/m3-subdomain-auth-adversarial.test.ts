@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 
-import { middleware } from "../middleware";
+import { middleware } from "../proxy";
 import {
   domainDoorContent,
 } from "./domain-door-content";
@@ -39,8 +39,8 @@ describe("Milestone 3 Empirical Adversarial Probes — Subdomain Routing & Subdo
    * 1. GOVERNED URL LITERALS & SECURITY PROBE
    * ========================================================================== */
   describe("1. Governed URL Literals & Source Invariants", () => {
-    it("verifies apps/marketing/middleware.ts contains NO hardcoded spineworkspace.com domain literals", () => {
-      const middlewarePath = path.resolve(__dirname, "../middleware.ts");
+    it("verifies apps/marketing/proxy.ts contains NO hardcoded spineworkspace.com domain literals", () => {
+      const middlewarePath = path.resolve(__dirname, "../proxy.ts");
       const content = readFileSync(middlewarePath, "utf8");
       const lines = content.split("\n");
 
