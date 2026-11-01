@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-01 — Align Chunk with the browser's CircleCI organization
+
+- Set both Chunk organization UUID fields to `8d2e8708-515d-473c-9303-98cb5a14087b`, matching the observed browser organization and deploy registry; align the GitHub owner.
+- Remove the automatic selection of an old, unverified organization-scoped snapshot without deleting the remote resource.
+- Proof: six JSON identity/routing assertions passed. Remote sidecar launch and the updated candidate's final CI gate remain pending. [Evidence](evidence/2026-11-01/circleci-organization-alignment.md).
+- Trace: SPINE-OPS → SPINE-VERIFY.
+
 ## 2026-11-01 — Validate MCP gateway resource identities before release
 
 - Tighten Chunk PR 730's production preflight: validate KV/Vectorize response identities and fetch AI Search by exact instance ID. Reject malformed Worker inventory.
