@@ -439,6 +439,7 @@ describe("Milestone 2 Empirical Challenge: Zero Auto-Promote Invariant", () => {
       await Promise.all([client.connect(clientTransport), server.connect(serverTransport)]);
 
       try {
+        await client.listTools();
         for (let i = 0; i < TEST_PROVIDERS.length; i++) {
           const provider = TEST_PROVIDERS[i];
           const response: any = await client.callTool({
