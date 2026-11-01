@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-01 — Reconcile superseded Neon Auth PR 705
+
+- Record PR 705's history against current dev while preserving the later Neon SDK signup/OTP, tenant-membership and MCP grant work. Keep the original session-cookie documentation correction.
+- Proof: all 58 affected paths compared at exact revisions; executable source unchanged. This is source reconciliation, not new runtime or live acceptance.
+- The final CI gate, preflight follow-up and protected production release remain pending. [Reconciliation evidence](evidence/2026-11-01/pr-705-reconciliation.md).
+- Trace: SPINE-AUTH → SPINE-CAP → SPINE-VERIFY → SPINE-OPS.
+
 ## 2026-11-01 — Complete marketing and tenant-aware Neon Workbench entry
 
 - Preserve domain intent through marketing, legacy auth shortcuts and returning-user entry, using registered Founder/Personal destinations and safe explicit return precedence. Remove outdated two-domain-only copy while retaining connection, permission and verification limits.
