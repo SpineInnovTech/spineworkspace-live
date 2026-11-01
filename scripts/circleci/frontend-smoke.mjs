@@ -51,6 +51,7 @@ try {
         await visit(url);
         await page.locator("#workbench").waitFor();
         if (!isSolutionActive(host)) {
+          if (!(await page.title()).includes("Coming soon")) throw new Error(`Coming-soon door ${host} has stale launch metadata`);
           await page.getByText(/Coming soon/, { exact: false }).first().waitFor();
           await page.getByRole("form", { name: /waitlist$/ }).waitFor();
           if (await page.locator("#pricing, #features").count()) throw new Error(`Coming-soon door ${host} advertises an active release`);

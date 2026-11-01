@@ -48,3 +48,11 @@ These are source/local proofs. A fresh, isolated production signup was accepted 
 Promote this batch through dev → staging → main after the final source CI gate, then use the existing protected production release for **gateway, web, marketing**, preserving Marketing-before-Web builds, coordinated activation and saved rollback versions/routes. This batch needs no domain ownership transfer or schema migration. Verify both frontend versions, all sixteen availability states, gateway form preflights and app auth layout after publication. Record release and authenticated outcomes on the promotion PR; source integration alone is not deployment completion.
 
 Trace: SPINE-UI → SPINE-CTX → SPINE-VERIFY → SPINE-OPS.
+
+## Search metadata follow-up before publication
+
+The integrated functional batch passed CircleCI gate 439 and reached main in PR 744. Final review found that the Coming soon pages still exposed the earlier capability descriptions in search metadata, including Legal’s immutable-audit-trail claim. Production pipeline 398 was canceled before approval/publication. No new production version was activated.
+
+All fifteen pending solutions now have Coming soon titles and waitlist descriptions; generic Get started metadata describes Account Success or a waitlist. Actual-host browser checks assert both title and description, and release smoke rejects stale launch titles. Account Success metadata is preserved. This is copy plus verification only; auth, Workbench behavior, gateway policy and capture inputs are unchanged.
+
+Proof: Marketing’s 467 unit tests and typecheck passed; all 16 actual-host browser checks passed, including the new metadata assertions; five release-entry contracts passed. A new final source CI and protected publication are required for this corrected candidate. The fresh signup still awaits the user’s verification code.
