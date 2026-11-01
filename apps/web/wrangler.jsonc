@@ -16,6 +16,9 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "spineworkspace-web-local",
   "main": ".open-next/worker.js",
+  // next-themes serializes its bootstrap function into browser HTML. Preserving
+  // names injects a Worker-only __name helper into that standalone script.
+  "keep_names": false,
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {

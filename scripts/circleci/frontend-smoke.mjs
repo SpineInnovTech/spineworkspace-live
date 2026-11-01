@@ -55,7 +55,7 @@ try {
         console.log(JSON.stringify({ target, environment, domain: host, status: "rendered_entry_verified", authenticated_journey: false }));
       }
     }
-    if (errors.length) throw new Error(`Frontend has ${errors.length} browser exceptions`);
+    if (errors.length) throw new Error(`Frontend has ${errors.length} browser exceptions: ${errors.join("; ")}`);
     console.log(JSON.stringify({ target, environment, status: "rendered_entry_verified", authenticated_journey: false }));
   }
 } finally {
