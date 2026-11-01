@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState, useEffect, useRef } from "react";
-import Link from "next/link";
+import Link from "@/components/marketing-link";
 import { ResponsiveWorkbenchScreenshot } from "./responsive-workbench-screenshot";
 import { WorkbenchShellRecording } from "./workbench-shell-recording";
 import { WorkbenchCanvasShowcase } from "./workbench-canvas-showcase";

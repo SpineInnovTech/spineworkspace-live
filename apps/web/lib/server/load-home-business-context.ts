@@ -9,6 +9,7 @@ import {
   type BusinessContextPayload,
 } from "@/lib/spine/fetch-business-context";
 import { bearerFromRequestHeaders } from "@/lib/session";
+import { canvasRequestOrigin } from "@/lib/public-request-origin";
 import { getCorrelationId } from "@/lib/trace";
 import {
   configuredGatewayOrigin,
@@ -40,6 +41,8 @@ function gatewayHeaders(incoming: Headers): Headers {
   if (!forwarded.has("x-correlation-id")) {
     forwarded.set("x-correlation-id", getCorrelationId());
   }
+  const requestOrigin = canvasRequestOrigin(incoming);
+  if (requestOrigin) forwarded.set("x-request-origin", requestOrigin);
   return forwarded;
 }
 

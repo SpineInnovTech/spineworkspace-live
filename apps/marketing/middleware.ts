@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { estateProjectionLabels, resolveSolutionEntry, safeWorkspacePath } from "@spineworkspace/workbench-config";
+import { estateProjectionLabels, isVercelDeploymentHostname, isVercelServicesEnabled, resolveSolutionEntry, safeWorkspacePath } from "@spineworkspace/workbench-config";
 import { appAuthUrl } from "./lib/site-links";
+import { marketingPublicRequestOrigin } from "./lib/public-request-origin";
+import { isVercelPreview } from "./lib/vercel-preview";
 
 import { launchSolutionApexRedirect, launchSolutionByApexPath } from "./lib/launch-solutions";
 import { companyRedirectFor, isApexProductPath, retiredRouteRedirect } from "./lib/product-paths";
@@ -31,7 +33,15 @@ function authAction(pathname: string): "login" | "signup" | null {
 
 export function middleware(request: NextRequest) {
   const url = request.nextUrl.clone();
-  const hostname = request.headers.get("host") || url.hostname;
+  if (isVercelServicesEnabled(process.env)) {
+    const publicOrigin = marketingPublicRequestOrigin(request.headers, process.env, request.url);
+    if (!publicOrigin) return new NextResponse(null, { status: 404 });
+    const publicUrl = new URL(publicOrigin);
+    url.host = publicUrl.host;
+    url.port = publicUrl.port;
+    url.protocol = publicUrl.protocol;
+  }
+  const hostname = isVercelServicesEnabled(process.env) ? url.host : request.headers.get("host") || url.hostname;
   const requestedNext = safeWorkspacePath(
     url.searchParams.get("next") ?? url.searchParams.get("returnTo") ?? url.searchParams.get("return"),
   );
@@ -56,10 +66,11 @@ export function middleware(request: NextRequest) {
     bareHost === "127.0.0.1" ||
     bareHost === "::1" ||
     bareHost === "[::1]";
+  const isDeploymentPreview = isVercelDeploymentHostname(hostname, process.env);
   const parts = isLoopback ? [] : bareHost.split(".");
   const subdomain = parts.length >= 3 ? parts[0] : "";
 
-  const isApex = isLoopback || !subdomain || subdomain === "www";
+  const isApex = isLoopback || isDeploymentPreview || !subdomain || subdomain === "www";
 
   // Parent marketing is a separate deploy — not this app.
   if (
@@ -81,7 +92,7 @@ export function middleware(request: NextRequest) {
       const destination = solution
         ? action === "login" ? lensSignInUrl(solution.hostLabel, requestedNext) : lensSignUpUrl(solution.hostLabel, requestedNext)
         : appAuthUrl(action, { next: requestedNext ?? undefined });
-      return NextResponse.redirect(destination, 302);
+      return NextResponse.redirect(new URL(destination, SPINE_WORKSPACE_APP), 302);
     }
     if (url.pathname === "/auth" || url.pathname.startsWith("/auth/")) {
       return NextResponse.redirect(new URL(url.pathname + url.search, SPINE_WORKSPACE_APP), 302);
@@ -97,11 +108,12 @@ export function middleware(request: NextRequest) {
     // Retired product-site routes move permanently to their closest new route.
     const retired = retiredRouteRedirect(url.pathname);
     if (retired) {
-      return NextResponse.redirect(new URL(retired + url.search, url), 308);
+      const destination = isVercelPreview() && /^\/platform(?:\/|$)/.test(retired) ? `/_marketing${retired}` : retired;
+      return NextResponse.redirect(new URL(destination + url.search, url), 308);
     }
     // Launch solution detail pages live on subdomain DomainDoors (Content Master).
     // Bypass redirect when previewing locally or via ?preview=1.
-    const isLocalOrPreview = isLoopback || url.searchParams.get("preview") === "1";
+    const isLocalOrPreview = isLoopback || isDeploymentPreview || isVercelPreview() || url.searchParams.get("preview") === "1";
     if (!isLocalOrPreview) {
       const launchDoor = launchSolutionApexRedirect(url.pathname);
       if (launchDoor) {
@@ -119,10 +131,10 @@ export function middleware(request: NextRequest) {
 
   if (LENS_HOST_LABELS.has(subdomain)) {
     if (action === "login") {
-      return NextResponse.redirect(lensSignInUrl(subdomain, requestedNext), 302);
+      return NextResponse.redirect(new URL(lensSignInUrl(subdomain, requestedNext), SPINE_WORKSPACE_APP), 302);
     }
     if (action === "signup") {
-      return NextResponse.redirect(lensSignUpUrl(subdomain, requestedNext), 302);
+      return NextResponse.redirect(new URL(lensSignUpUrl(subdomain, requestedNext), SPINE_WORKSPACE_APP), 302);
     }
     if (url.pathname === "/workspace" || url.pathname.startsWith("/workspace/")) {
       const destination = new URL(url.pathname + url.search + url.hash, SPINE_WORKSPACE_APP);

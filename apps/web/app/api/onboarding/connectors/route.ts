@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { ONBOARDING_COOKIE, decodeOnboardingState } from "@/lib/onboarding/server-state";
 import { traceHeaders } from "@/lib/trace";
+import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 
 export const runtime = "nodejs";
 
@@ -35,7 +36,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const res = await fetch(`${gatewayOrigin()}/api/v1/connectors/catalog`, {
+    const res = await (await resolveGatewayFetcher())(`${gatewayOrigin()}/api/v1/connectors/catalog`, {
       method: "GET",
       headers: {
         "content-type": "application/json",
@@ -74,7 +75,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const res = await fetch(`${gatewayOrigin()}/api/v1/workspace/connectors/nango-session`, {
+    const res = await (await resolveGatewayFetcher())(`${gatewayOrigin()}/api/v1/workspace/connectors/nango-session`, {
       method: "POST",
       headers: {
         "content-type": "application/json",

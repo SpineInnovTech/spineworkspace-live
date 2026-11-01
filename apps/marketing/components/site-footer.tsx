@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/marketing-link";
 import { ArrowUpRight, ChevronDown, Mail } from "lucide-react";
 
 import { BrandMark } from "@/components/brand-mark";

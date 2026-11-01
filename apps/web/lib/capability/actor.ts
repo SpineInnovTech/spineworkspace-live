@@ -10,6 +10,7 @@ import type { NextRequest } from "next/server";
 import { normalizeGovernanceRole, capabilityPermissionsForRole } from "@spineworkspace/capability";
 
 import { bearerFromRequestHeaders } from "@/lib/session";
+import { configuredGatewayOrigin, resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 
 export interface CapabilityActor {
   actorId: string;
@@ -49,11 +50,13 @@ export async function resolveCapabilityActor(
 ): Promise<CapabilityActor | null> {
   const authorization = bearerFromRequestHeaders(request.headers);
   if (!authorization) return null;
-  const gateway = process.env.IW_GATEWAY_URL || process.env.GATEWAY_URL ||
-    "https://gateway-prod.connect-a1b.workers.dev";
+  const gateway = configuredGatewayOrigin(process.env.IW_GATEWAY_URL || process.env.GATEWAY_URL ||
+    "https://gateway-prod.connect-a1b.workers.dev");
+  if (!gateway) return null;
   try {
     const incomingTenant = await selectedTenantHint(request.headers, authorization);
-    const response = await fetch(`${gateway.replace(/\/$/, "")}/api/v1/workbench/actor`, {
+    const fetcher = await resolveGatewayFetcher(undefined, { tenantSelection: false });
+    const response = await fetcher(`${gateway}/api/v1/workbench/actor`, {
       headers: {
         authorization,
         ...(incomingTenant ? { "x-tenant-id": incomingTenant } : {}),

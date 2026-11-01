@@ -2,7 +2,7 @@
 
 import { useId, useMemo, useState } from "react";
 import { ArrowRight, Check, ChevronDown, Shield, Zap } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/marketing-link";
 import {
   calculateWorkspaceEstimate,
 } from "@spineworkspace/workbench-config";
@@ -169,7 +169,7 @@ export function SolutionPricingPanel({
             </div>
             <div className="pt-4">
               <Button variant="outline" className="w-full rounded-xl border-[#D6E8F8] text-[#082B5E] hover:bg-[#EBF7FF]" asChild>
-                <Link href={signUpHref}>Start free</Link>
+                <a href={signUpHref}>Start free</a>
               </Button>
             </div>
           </MagicCard>
@@ -210,7 +210,7 @@ export function SolutionPricingPanel({
             </div>
             <div className="pt-4">
               <Button variant="outline" className="w-full rounded-xl border-[#D6E8F8] text-[#082B5E] hover:bg-[#EBF7FF]" asChild>
-                <Link href={signUpHref}>Start User Pro</Link>
+                <a href={signUpHref}>Start User Pro</a>
               </Button>
             </div>
           </MagicCard>
@@ -257,9 +257,9 @@ export function SolutionPricingPanel({
             </div>
             <div className="pt-4">
               <Button className="w-full rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] text-white shadow-sm hover:from-[#0062CC] hover:to-[#00489E]" asChild>
-                <Link href={signUpHref}>
+                <a href={signUpHref}>
                   Start Team <ArrowRight size={16} aria-hidden="true" className="ml-1" />
-                </Link>
+                </a>
               </Button>
             </div>
           </MagicCard>
@@ -569,15 +569,15 @@ export function SolutionPricingPanel({
 
               <div className="mt-8 space-y-3">
                 <Button className="w-full rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] text-white shadow-sm hover:from-[#0062CC] hover:to-[#00489E]" asChild>
-                  <Link href={signUpHref}>
+                  <a href={signUpHref}>
                     Start Team <ArrowRight size={16} aria-hidden="true" className="ml-1.5" />
-                  </Link>
+                  </a>
                 </Button>
                 <div className="flex justify-between items-center text-xs text-[#526479]">
                   <span>Already have an account?</span>
-                  <Link href={signInHref} className="text-[#0055B8] underline font-medium hover:text-[#0055B8]">
+                  <a href={signInHref} className="text-[#0055B8] underline font-medium hover:text-[#0055B8]">
                     Sign in
-                  </Link>
+                  </a>
                 </div>
               </div>
             </div>

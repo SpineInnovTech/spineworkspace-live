@@ -444,8 +444,30 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
     annotations: GOVERNED_WRITE,
     outputSchema: {
       type: "object",
-      properties: { status: { type: "string" }, result: { type: "object" } },
-      additionalProperties: false,
+      oneOf: [
+        {
+          properties: {
+            status: { const: "observation_queued" },
+            trace_id: { type: "string" },
+            provider: { type: "string" },
+            host: { type: ["string", "null"] },
+            governance_state: { const: "pending_review" },
+            canonical: { const: false },
+            message: { type: "string" },
+          },
+          required: ["status", "trace_id", "provider", "host", "governance_state", "canonical", "message"],
+          additionalProperties: false,
+        },
+        {
+          properties: {
+            id: { type: "string" },
+            status: { const: "pending_review" },
+            created_at: { type: "string" },
+          },
+          required: ["id", "status", "created_at"],
+          additionalProperties: false,
+        },
+      ],
     },
   }),
   // ── Business Context tools (Phase 11) ──────────────────────────────────

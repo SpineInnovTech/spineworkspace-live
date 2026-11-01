@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/marketing-link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { BorderBeam } from "@/components/ui/border-beam";
 

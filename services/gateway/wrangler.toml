@@ -141,6 +141,11 @@ binding = "PIPELINE"
 service = "spineworkspace-pipeline"
 
 [[services]]
+binding = "PIPELINE_MEMORY_REVIEW"
+service = "spineworkspace-pipeline"
+entrypoint = "MemoryReviewService"
+
+[[services]]
 binding = "AGENT_RUNTIME"
 service = "spineworkspace-agent-runtime"
 
@@ -421,6 +426,11 @@ binding = "AI"
 [[env.test.services]]
 binding = "PIPELINE"
 service = "pipeline-test"
+
+[[env.test.services]]
+binding = "PIPELINE_MEMORY_REVIEW"
+service = "pipeline-test"
+entrypoint = "MemoryReviewService"
 
 [[env.test.services]]
 binding = "AGENT_RUNTIME"
@@ -710,6 +720,11 @@ id = "41b0649f6f274b589bccc9d2e6690637"
 [[env.prod.services]]
 binding = "PIPELINE"
 service = "spineworkspace-pipeline"
+
+[[env.prod.services]]
+binding = "PIPELINE_MEMORY_REVIEW"
+service = "spineworkspace-pipeline"
+entrypoint = "MemoryReviewService"
 
 [[env.prod.services]]
 binding = "INTELLIGENCE"
