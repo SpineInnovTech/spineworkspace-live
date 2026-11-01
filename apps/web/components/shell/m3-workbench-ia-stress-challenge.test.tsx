@@ -366,7 +366,7 @@ describe("Empirical Challenger: 2. IA Sidebar Collapsible Tree & Canonical Workb
 
     expect(screen.getByRole("link", { name: "Technical Account Success" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Human Resources" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Technology" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Product & Engineering" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Founder" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Legal" })).toBeTruthy();
   });
@@ -426,9 +426,9 @@ describe("Empirical Challenger: 2. IA Sidebar Collapsible Tree & Canonical Workb
     expect(domainLinks[3]).toBe("Content");
     expect(domainLinks[4]).toBe("Customer Success");
     expect(domainLinks[5]).toBe("Technical Account Success");
-    expect(domainLinks[6]).toBe("Projects");
+    expect(domainLinks[6]).toBe("Services");
     expect(domainLinks[7]).toBe("Support");
-    expect(domainLinks[8]).toBe("Technology");
+    expect(domainLinks[8]).toBe("Product & Engineering");
     expect(domainLinks[9]).toBe("Finance");
     expect(domainLinks[10]).toBe("Human Resources");
     expect(domainLinks[11]).toBe("Legal");

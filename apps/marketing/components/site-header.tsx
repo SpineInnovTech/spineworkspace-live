@@ -15,7 +15,8 @@ import {
 } from "@/lib/site-structure";
 import { SITE_LINKS } from "@/lib/site-links";
 import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
-import { lensSignInUrl, lensSignUpUrl } from "@/lib/workspace-lenses";
+import { isSolutionActive } from "@/lib/solution-availability";
+import { lensSignInUrl } from "@/lib/workspace-lenses";
 import { launchSolutionByHost } from "@/lib/launch-solutions";
 import { cn } from "@/lib/utils";
 import { apexMarketingUrl } from "@/lib/marketing-apex-url";
@@ -69,8 +70,9 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
   const isLens = variant === "lens";
   const lensSolution = lensHostLabel ? launchSolutionByHost(lensHostLabel) : null;
   const domainLabel = lensSolution?.navLabel ?? "Domain";
-  const lensSignIn = lensHostLabel ? lensSignInUrl(lensHostLabel) : "/solutions";
-  const lensSignUp = lensHostLabel ? lensSignUpUrl(lensHostLabel) : "/solutions";
+  const comingSoon = Boolean(lensSolution && !isSolutionActive(lensSolution.id));
+  const lensSignIn = comingSoon ? `${SITE_LINKS.app}/login` : lensHostLabel ? lensSignInUrl(lensHostLabel) : "/solutions";
+  const lensSignUp = comingSoon ? "#waitlist" : "#design-partner";
 
   const clearTimers = useCallback(() => {
     if (openTimerRef.current) clearTimeout(openTimerRef.current);
@@ -158,9 +160,9 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
               </a>
               <a
                 className="text-[14px] font-medium text-[#4E607A] transition hover:text-[#0055B8]"
-                href="#features"
+                href={comingSoon ? "#workbench" : "#features"}
               >
-                Features
+                {comingSoon ? "Planned views" : "Features"}
               </a>
               <a
                 className="text-[14px] font-medium text-[#4E607A] transition hover:text-[#0055B8]"
@@ -170,9 +172,9 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
               </a>
               <a
                 className="text-[14px] font-medium text-[#4E607A] transition hover:text-[#0055B8]"
-                href="#pricing"
+                href={lensSignUp}
               >
-                Pricing
+                {comingSoon ? "Waitlist" : "Design partners"}
               </a>
             </nav>
           ) : (
@@ -323,7 +325,7 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
                   className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] px-4 py-2 text-[14px] font-semibold text-white shadow-[0_4px_14px_rgba(0,111,232,0.25)] hover:from-[#0062CC] hover:to-[#00489E] transition-all"
                   href={lensSignUp}
                 >
-                  Get started
+                  {comingSoon ? "Join the waitlist" : "Apply as a design partner"}
                   <ArrowRight size={14} aria-hidden="true" />
                 </a>
               </>
@@ -382,10 +384,10 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
                 </a>
                 <a
                   className="block text-[15px] font-medium text-[#082B5E] py-1.5"
-                  href="#features"
+                  href={comingSoon ? "#workbench" : "#features"}
                   onClick={closeMobile}
                 >
-                  Features
+                  {comingSoon ? "Planned views" : "Features"}
                 </a>
                 <a
                   className="block text-[15px] font-medium text-[#082B5E] py-1.5"
@@ -396,10 +398,10 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
                 </a>
                 <a
                   className="block text-[15px] font-medium text-[#082B5E] py-1.5"
-                  href="#pricing"
+                  href={lensSignUp}
                   onClick={closeMobile}
                 >
-                  Pricing
+                  {comingSoon ? "Waitlist" : "Design partners"}
                 </a>
                 <div className="pt-4 border-t border-[#D6E8F8] space-y-3">
                   <a
@@ -407,7 +409,7 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
                     href={lensSignUp}
                     onClick={closeMobile}
                   >
-                    Start {domainLabel} Workspace
+                    {comingSoon ? "Join the waitlist" : "Apply as a design partner"}
                   </a>
                   <a
                     className="ws-bar-signin block w-full text-center rounded-xl border border-[#D6E8F8] py-2.5 text-[14px] font-semibold text-[#082B5E]"

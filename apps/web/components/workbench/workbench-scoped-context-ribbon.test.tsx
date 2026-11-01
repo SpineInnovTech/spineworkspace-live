@@ -10,6 +10,15 @@ vi.mock("@/lib/hooks/use-goals-context", () => ({
 describe("WorkbenchScopedContextRibbon", () => {
   afterEach(() => cleanup());
 
+  it("prioritizes three setup steps when business context has no profile", () => {
+    render(<WorkbenchScopedContextRibbon domainLabel="Account Success" />);
+    expect(screen.getByRole("region", { name: "Set up your workspace" })).toBeTruthy();
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.getByRole("link", { name: "Set up connections" }).getAttribute("href")).toBe("/workspace/ecosystem");
+    expect(screen.queryByText("Evidence")).toBeNull();
+    expect(screen.queryByText("Same scoped context")).toBeNull();
+  });
+
   it("renders GOAL EVIDENCE CONTROL cards from goalsContext slice", () => {
     render(
       <WorkbenchScopedContextRibbon

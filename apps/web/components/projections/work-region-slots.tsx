@@ -6,7 +6,7 @@
  */
 
 import dynamic from "next/dynamic";
-import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   canonicalWorkbenchMode,
@@ -61,6 +61,33 @@ import { cn } from "@/lib/utils";
 import { CapabilityInputReview } from "./capability-input-review";
 import { usePendingCapabilityPlans, type PendingCapabilityPlan } from "@/lib/workbench/use-pending-capability-plans";
 
+const SavedActionStatus = createContext<{
+  failures: Record<string, () => void>;
+  report: (id: string, retry: (() => void) | null) => void;
+} | null>(null);
+
+function SavedActionStatusProvider({ children }: { children: ReactNode }) {
+  const [failures, setFailures] = useState<Record<string, () => void>>({});
+  const report = useCallback((id: string, retry: (() => void) | null) => {
+    setFailures(current => {
+      if (current[id] === retry || (!retry && !current[id])) return current;
+      const next = { ...current };
+      if (retry) next[id] = retry; else delete next[id];
+      return next;
+    });
+  }, []);
+  return <SavedActionStatus.Provider value={{ failures, report }}>{children}</SavedActionStatus.Provider>;
+}
+
+function SavedActionBanner() {
+  const status = useContext(SavedActionStatus);
+  if (!status || !Object.keys(status.failures).length) return null;
+  return <div role="status" className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/30 px-6 py-3 text-sm">
+    <p>Saved actions could not be checked. Retry before proposing an action.</p>
+    <button type="button" className="min-h-11 font-medium underline" onClick={() => Object.values(status.failures).forEach(retry => retry())}>Check again</button>
+  </div>;
+}
+
 function projectionPayloadMatches(
   expected: ResolvedProjectionProfile,
   view: ResolvedWorkView,
@@ -110,6 +137,9 @@ function BindingRow({
   expectedEntityId?: string;
 }) {
   const router = useRouter();
+  const actionStatus = useContext(SavedActionStatus);
+  const reportActionStatus = actionStatus?.report;
+  const rowId = useId();
   const capabilityId = capabilityIdForBinding(binding);
   const [phase, setPhase] = useState<
     "idle" | "submitting" | "proposed" | "approving" | "acknowledged" | "reconciled" | "error"
@@ -126,6 +156,10 @@ function BindingRow({
     ...authority, capabilityId, viewId: expectedViewId, entityId: expectedEntityId,
   } : null, inputOpen || phase === "approving", preparedPlan !== null);
   useEffect(() => {
+    reportActionStatus?.(rowId, resumed.state === "error" && capabilityId ? resumed.refresh : null);
+    return () => reportActionStatus?.(rowId, null);
+  }, [reportActionStatus, rowId, resumed.state, resumed.refresh, capabilityId]);
+  useEffect(() => {
     if (resumed.state !== "ready") {
       // A failed cancel refreshes the saved action. Keep the review and the
       // disabled "Review pending action" control until that read settles.
@@ -134,7 +168,7 @@ function BindingRow({
       setPreparedPlan(null);
       setPlanId(null);
       setPhase("idle");
-      setLiveMessage(resumed.state === "error" ? "Saved actions could not be checked. Retry before proposing an action." : "Checking saved actions…");
+      setLiveMessage(resumed.state === "error" ? "" : "Checking saved actions…");
       return;
     }
     const plan = resumed.plans[0];
@@ -255,7 +289,7 @@ function BindingRow({
           <span className="rounded bg-muted px-2 py-0.5 font-mono">{binding.trigger}</span>
         ) : null}
         <span className="rounded bg-muted px-2 py-0.5 font-mono">
-          {binding.execution?.kind === "executable_binding" ? "Executable" : "Descriptor"}
+          {capabilityId ? "Requires approval" : "Not available"}
         </span>
         {capabilityId ? (
           <>
@@ -285,7 +319,6 @@ function BindingRow({
             {resumed.state === "ready" && planId && phase === "proposed" &&
               (!preparedPlan || !("canApprove" in preparedPlan) || (preparedPlan.canCancel ?? preparedPlan.canApprove)) &&
               <button type="button" className="min-h-9 rounded-md border border-border px-3 text-xs normal-case" onClick={() => void cancelExecution()}>Cancel pending action</button>}
-            {resumed.state === "error" && <button type="button" className="min-h-9 rounded-md border border-border px-3 text-xs normal-case" onClick={resumed.refresh}>Retry saved actions</button>}
             {resumed.state === "ready" && planId && phase === "proposed" &&
              (!preparedPlan || !("canApprove" in preparedPlan) || preparedPlan.canApprove) ? (
               <button
@@ -340,9 +373,9 @@ function BindingSlot({
 function TwinOodaSlot({ profile }: { profile: ResolvedProjectionProfile }) {
   const { controls, twinState } = profile.interactionPolicy;
   return (
-    <section aria-label="Twin OODA" className="space-y-4 px-6 py-8 sm:px-8">
+    <section aria-label="Twin controls" className="space-y-4 px-6 py-8 sm:px-8">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="text-lg font-semibold tracking-tight text-pretty">Twin — OODA</h2>
+        <h2 className="text-lg font-semibold tracking-tight text-pretty">Twin controls</h2>
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
           <span
             className={cn(
@@ -353,12 +386,11 @@ function TwinOodaSlot({ profile }: { profile: ResolvedProjectionProfile }) {
             )}
             aria-hidden="true"
           />
-          {twinState === "material_signal" ? "Material signal" : "Silent"}
+          {twinState === "material_signal" ? "Needs attention" : "No new signals"}
         </span>
       </div>
       <p className="max-w-2xl text-sm text-muted-foreground text-pretty">
-        The Twin observes this Work projection and acts only through these controls. It is
-        contextual — never a sidebar destination.
+        Review suggestions here or open My Twin for a conversation. Actions still require your approval.
       </p>
       <ul className="flex flex-wrap gap-2">
         {controls.map((control) => (
@@ -448,12 +480,12 @@ function MemorySlot({
   const { activeEntityId, activeWorkId } = profile.dimensions;
   const contextLabel =
     activeContextState === "available"
-      ? "Active context assembled"
+      ? "Work context ready"
       : activeContextState === "unavailable"
-        ? "Active context unavailable"
+        ? "Work context unavailable"
         : activeContextState === "malformed"
-          ? "Active context malformed"
-          : "Active context not requested";
+          ? "Work context could not be read"
+          : "Work context not loaded";
 
   function PreviewList({
     title,
@@ -495,30 +527,26 @@ function MemorySlot({
       <div>
         <h2 className="text-lg font-semibold tracking-tight text-pretty">Memory</h2>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground text-pretty">
-          Continuity for this Work host — org memory is governed Business Context; user memory stays
-          in the personal boundary and never silently becomes org truth. Canvas and the agentic
-          workbench read the same projection state.
+          Review the decisions and context saved for this work. Your private notes stay personal unless you choose to share them.
         </p>
       </div>
       <ul className="divide-y divide-border border-y border-border">
         <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
           <div className="min-w-0 flex-1 space-y-3">
             <div>
-              <p className="text-sm font-medium text-foreground">Org memory</p>
+              <p className="text-sm font-medium text-foreground">Team history</p>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground text-pretty">
-                Staging → triage → governance → publish into org_memory. Platform Memory &
-                Continuity is the governed read surface; internal plane at
-                orgmemory.spineworkspace.com.
+                Shared decisions and learnings are reviewed before they become part of your team’s history.
               </p>
             </div>
             <PreviewList
               title="In this Work context"
               items={[...orgItems, ...composeItems.filter((item) => item.plane === "compose")]}
-              empty="No org-memory excerpts in the current compose — open Memory & Continuity for the full governed browser."
+              empty="No shared history is attached to this work yet."
             />
             {learnings.length > 0 ? (
               <p className="text-xs text-muted-foreground">
-                {learnings.length} knowledge learning{learnings.length === 1 ? "" : "s"} in compose
+                {learnings.length} saved learning{learnings.length === 1 ? "" : "s"} for this work
               </p>
             ) : null}
           </div>
@@ -534,16 +562,15 @@ function MemorySlot({
         <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
           <div className="min-w-0 flex-1 space-y-3">
             <div>
-              <p className="text-sm font-medium text-foreground">User memory</p>
+              <p className="text-sm font-medium text-foreground">Personal history</p>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground text-pretty">
-                Personal continuity for the signed-in operator — notes, knowledge, and private
-                context under Personal / personal.spineworkspace.com.
+                Your notes, knowledge and private working context.
               </p>
             </div>
             <PreviewList
               title="Personal continuity"
               items={userItems}
-              empty="No personal memory excerpts in active context — open notes or knowledge in the Personal boundary."
+              empty="No personal history is available here yet. Open your notes or knowledge to get started."
             />
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -563,9 +590,8 @@ function MemorySlot({
             <div>
               <p className="text-sm font-medium text-foreground">Work continuity</p>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground text-pretty">
-                Projection <span className="font-mono">{projectionId || "work"}</span> carries
-                active entity, Work, and Twin context so Skills · Agents · Workflows · Twin OODA
-                sweep the same governed state — one clean work surface, not tab juggling.
+                Your saved actions, workflows and Twin suggestions use the current account
+                and work context. Review the supporting history before taking the next step.
               </p>
             </div>
             <dl className="grid gap-2 text-xs sm:grid-cols-2">
@@ -820,7 +846,9 @@ export function WorkRegionSlots({
       isGatewayConfigured
       activeContext={activeContext}
     >
+      <SavedActionStatusProvider>
       <div data-testid="work-region-slots" className="flex h-full min-h-0 min-w-0 flex-col">
+        <SavedActionBanner />
         {showModeBar && (
           <BlueprintModeBar
             activeMode={mode}
@@ -983,6 +1011,7 @@ export function WorkRegionSlots({
           {profile.interactionPolicy.controls.length ? <TwinOodaSlot profile={profile} /> : null}
         </details>
       </div>
+      </SavedActionStatusProvider>
     </ProjectionDataProvider>
   );
 }

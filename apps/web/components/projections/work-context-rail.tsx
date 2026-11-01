@@ -150,7 +150,7 @@ export function WorkContextRail({
               <Briefcase className="size-3.5" />
               Business area
             </dt>
-            <dd className="font-semibold text-foreground">{businessArea}</dd>
+            <dd className="font-semibold text-foreground">{String(businessArea).replace(/_/g, " ").toLowerCase().replace(/\b\w/g, letter => letter.toUpperCase())}</dd>
           </div>
           <div className="flex items-center justify-between gap-2">
             <dt className="flex items-center gap-1.5 text-muted-foreground">
@@ -171,13 +171,13 @@ export function WorkContextRail({
           >
             Evidence
           </h2>
-          <button
+          {timeline.length > 0 && <button
             type="button"
             onClick={() => setEvidenceModalOpen(true)}
             className="text-xs font-medium text-[#0176D3] hover:underline dark:text-blue-300"
           >
             View all →
-          </button>
+          </button>}
         </div>
 
         <ul className="space-y-2">
@@ -257,7 +257,7 @@ export function WorkContextRail({
         >
           <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-muted-foreground">
             <Sparkles aria-hidden="true" className="size-4" />
-            <span>Twin prepared</span>
+            <span>Twin suggestions</span>
           </div>
           <p className="mt-2 text-xs font-medium text-foreground">No pending proposals</p>
           <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
@@ -273,7 +273,7 @@ export function WorkContextRail({
           Verified outcome
         </p>
         <p className="mt-1.5 text-xs text-muted-foreground">
-          No verified outcome yet. This will be updated after the decision is completed.
+          No verified outcome yet. Results appear after an approved action runs and its outcome is confirmed.
         </p>
       </section>
 

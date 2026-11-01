@@ -27,7 +27,7 @@ function SignupContent() {
         <div className="space-y-1">
           <h1 className="text-xl font-semibold text-foreground">Create your workspace account</h1>
           <p className="text-xs text-muted-foreground">
-            Use your preferred sign-in method to continue.
+            Create an account with your email to continue.
           </p>
         </div>
 

@@ -4,6 +4,7 @@ import { ProductFrame } from "@/components/product-frame";
 import { PageHero } from "@/components/page-hero";
 import { MagicCard } from "@/components/ui/magic-card";
 import { ClaimNote } from "@/components/product-sections";
+import { isSolutionActive } from "@/lib/solution-availability";
 import { LAUNCH_SOLUTIONS, launchSolutionHref } from "@/lib/launch-solutions";
 
 const GROUPS = [
@@ -29,7 +30,7 @@ export function SolutionsOverviewPage() {
       <PageHero
         badge="Solutions"
         headline="Your team. Your Workbench."
-        subhead="Choose your domain. Explore the view. Make it your workspace."
+        subhead="Account Success is open for design partners. Explore what’s planned for other teams."
       />
       <section className="px-5 pb-20 sm:px-8" aria-label="Choose a domain">
         <div className="mx-auto grid max-w-[1180px] items-start gap-5 lg:grid-cols-3">
@@ -54,7 +55,7 @@ export function SolutionsOverviewPage() {
                       href={launchSolutionHref(solution)}
                       className="group flex min-h-16 items-center justify-between gap-3 py-3 text-sm font-medium text-[#52677f] transition hover:text-[#006fe8]"
                     >
-                      <span>{solution.navLabel}</span>
+                      <span>{solution.navLabel}<span className="mt-1 block text-xs font-normal">{isSolutionActive(solution.id) ? "Available for design partners" : "Coming soon"}</span></span>
                       <ArrowRight
                         size={15}
                         className="shrink-0 text-[#9baabd] transition group-hover:translate-x-1 group-hover:text-[#006fe8]"

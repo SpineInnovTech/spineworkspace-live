@@ -226,13 +226,13 @@ export async function submitInquiry(
   let id: string | null = null;
   try {
     const data = (await response.json()) as { success?: boolean; id?: string } | null;
-    if (data && data.success === false) {
+    if (!data || data.success !== true) {
       return { ok: false, kind: "rejected", message: FORM_COPY.submissionFailure };
     }
     id = data && typeof data.id === "string" ? data.id : null;
   } catch {
-    // 2xx with an unreadable body: still accepted, no id to show.
-    id = null;
+    // A proxy page or unreadable response is not the service’s acceptance.
+    return { ok: false, kind: "rejected", message: FORM_COPY.submissionFailure };
   }
   return { ok: true, id };
 }
