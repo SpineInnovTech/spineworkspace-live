@@ -11,7 +11,7 @@
 
 import { neonAuthBaseUrlFromEnv, normalizeNeonAuthBaseUrl, verifyNeonAuthJwt } from "@spineworkspace/types";
 import { signJWT, PUBLIC_JWK } from "../../../gateway/src/lib/jwt";
-import { MCP_OAUTH_SCOPES } from "./oauth-constants";
+import { MCP_OAUTH_SCOPES, resolveRequestedMcpResource } from "./oauth-constants";
 import {
   getClient,
   hashClientSecret,
@@ -211,6 +211,7 @@ export function authorizationServerMetadata(url: URL, env: OAuthAuthServerEnv) {
     code_challenge_methods_supported: ["S256"],
     grant_types_supported: ["authorization_code", "client_credentials", "refresh_token"],
     token_endpoint_auth_methods_supported: ["client_secret_post", "client_secret_basic", "none"],
+    authorization_response_iss_parameter_supported: true,
     spineworkspace_availability: publicOAuthEnabled(env) ? "enabled" : "private_alpha",
   };
 }
@@ -221,6 +222,7 @@ export function protectedResourceMetadata(url: URL, env: OAuthAuthServerEnv) {
   return {
     resource,
     authorization_servers: [issuer],
+    bearer_methods_supported: ["header"],
     scopes_supported: [...MCP_OAUTH_SCOPES],
     spineworkspace_availability: publicOAuthEnabled(env) ? "enabled" : "private_alpha",
   };
@@ -381,6 +383,7 @@ interface OAuthTxn {
   scope: string;
   client_state: string | null;
   consent_nonce: string;
+  resource?: string;
   // MCP client → this authorization server; separate from Neon identity verification.
   code_challenge?: string;
   code_challenge_method?: "S256";
@@ -502,6 +505,11 @@ export async function handleOAuthAuthorize(request: Request, env: OAuthAuthServe
     const client_id = url.searchParams.get("client_id") || "";
     const redirect_uri = url.searchParams.get("redirect_uri") || "";
     const scope = url.searchParams.get("scope") ?? "mcp:tools mcp:resources";
+    const resource = resolveRequestedMcpResource(
+      resourceForRequest(url, env),
+      url.searchParams.get("resource")
+    );
+    if (!resource) return jsonError(400, "invalid_target", "resource is not this MCP server");
     if (!env.DB) return new Response("OAuth client registry is unavailable", { status: 503 });
     const client = await getClient(env.DB, client_id);
     if (!client) return new Response("Unknown client_id", { status: 400 });
@@ -519,6 +527,7 @@ export async function handleOAuthAuthorize(request: Request, env: OAuthAuthServe
       redirect_uri,
       scope: authorizedScope,
       client_state: url.searchParams.get("state"),
+      resource,
       code_challenge,
       code_challenge_method: code_challenge ? "S256" : undefined,
       consent_nonce: randId("cn"),
@@ -751,7 +760,7 @@ export async function handleAuthorizeConfirm(
         client_id: clientId,
         redirect_uri,
         issuer: issuerForRequest(new URL(request.url), env),
-        resource: resourceForRequest(new URL(request.url), env),
+        resource: txn.resource || resourceForRequest(new URL(request.url), env),
         code_challenge: txn.code_challenge,
         code_challenge_method: txn.code_challenge_method,
         tenant_id,
@@ -765,6 +774,7 @@ export async function handleAuthorizeConfirm(
 
   const redirectUrl = new URL(redirect_uri);
   redirectUrl.searchParams.set("code", code);
+  redirectUrl.searchParams.set("iss", issuerForRequest(new URL(request.url), env));
   if (state) redirectUrl.searchParams.set("state", state);
 
   return Response.redirect(redirectUrl.toString(), 302);
@@ -776,7 +786,8 @@ export async function handleTokenExchange(
 ): Promise<Response> {
   const url = new URL(request.url);
   const issuer = issuerForRequest(url, env);
-  const audience = resourceForRequest(url, env);
+  const configuredResource = resourceForRequest(url, env);
+  let audience = configuredResource;
 
   let body: Record<string, string> = {};
   const contentType = request.headers.get("Content-Type") || "";
@@ -790,6 +801,11 @@ export async function handleTokenExchange(
   }
 
   const grant_type = body.grant_type;
+  const requestedResource = resolveRequestedMcpResource(configuredResource, body.resource);
+  if (body.resource && !requestedResource) {
+    return jsonError(400, "invalid_target", "resource is not this MCP server");
+  }
+  if (requestedResource) audience = requestedResource;
   let tenant_id = "";
   let userSub: string | undefined;
   let scope = "";
@@ -857,7 +873,9 @@ export async function handleTokenExchange(
     try { cached = cachedRaw ? JSON.parse(cachedRaw) : null; } catch { /* Reject invalid stored codes. */ }
     if (!cached || typeof cached !== "object" ||
         cached.client_id !== clientId || !body.redirect_uri || cached.redirect_uri !== body.redirect_uri ||
-        !isRedirectUriAllowed(client, body.redirect_uri) || cached.issuer !== issuer || cached.resource !== audience ||
+        !isRedirectUriAllowed(client, body.redirect_uri) || cached.issuer !== issuer ||
+        !resolveRequestedMcpResource(configuredResource, cached.resource) ||
+        (body.resource ? cached.resource !== requestedResource : cached.resource !== configuredResource) ||
         typeof cached.expires_at !== "number" || !Number.isFinite(cached.expires_at) || cached.expires_at <= Date.now() ||
         typeof cached.tenant_id !== "string" || !cached.tenant_id || typeof cached.scope !== "string" ||
         typeof cached.user_sub !== "string" || !cached.user_sub ||
@@ -893,6 +911,7 @@ export async function handleTokenExchange(
     tenant_id = cached.tenant_id;
     scope = currentScope;
     userSub = cached.user_sub;
+    audience = cached.resource;
   } else if (grant_type === "client_credentials") {
     // Machine credentials are only valid for an explicitly provisioned
     // confidential client. Tenant and granted scopes are server-owned; a
