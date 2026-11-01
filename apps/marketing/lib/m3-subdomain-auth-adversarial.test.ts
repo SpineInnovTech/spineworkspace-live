@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
@@ -18,6 +18,15 @@ import {
   WORKSPACE_LENS_DOORS,
 } from "./workspace-lenses";
 import { LAUNCH_SOLUTIONS } from "./launch-solutions";
+
+const requestHeaders = vi.hoisted(() => ({ value: new Headers() }));
+vi.mock("next/headers", () => ({ headers: async () => requestHeaders.value }));
+vi.mock("next/font/google", () => ({ Inter: () => ({ variable: "--font-marketing" }) }));
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.resetModules();
+});
 
 function requestFor(hostname: string, pathname = "/", search = "") {
   return new NextRequest(`https://${hostname}${pathname}${search}`, {
@@ -260,14 +269,39 @@ describe("Milestone 3 Empirical Adversarial Probes — Subdomain Routing & Subdo
    * 5. DYNAMIC METADATA GENERATION STRESS (apps/marketing/app/page.tsx)
    * ========================================================================== */
   describe("5. Dynamic Subdomain Metadata Generation Logic", () => {
-    it("verifies generateMetadata export exists and inspects host header in apps/marketing/app/page.tsx", () => {
-      const pagePath = path.resolve(__dirname, "../app/page.tsx");
-      const content = readFileSync(pagePath, "utf8");
+    it.each([
+      { mode: "Cloudflare", label: "account-success", forwarded: false },
+      { mode: "Cloudflare", label: "sales", forwarded: false },
+      { mode: "Vercel Services", label: "account-success", forwarded: true },
+      { mode: "Vercel Services", label: "sales", forwarded: true },
+    ] as const)("renders matching $label content and metadata on $mode", async ({ label, forwarded }) => {
+      vi.stubEnv("VERCEL", forwarded ? "1" : "");
+      vi.stubEnv("SPINE_VERCEL_SERVICES", forwarded ? "1" : "");
+      vi.stubEnv("NEXT_PUBLIC_SPINE_VERCEL_PREVIEW", "0");
+      const host = `${label}.spineworkspace.com`;
+      requestHeaders.value = new Headers({
+        host: forwarded ? "[::1]:33845" : host,
+        "x-forwarded-host": forwarded ? host : "untrusted.example",
+        "x-forwarded-proto": "https",
+      });
 
-      expect(content).toContain("export async function generateMetadata(): Promise<Metadata>");
-      expect(content).toContain('(await headers()).get("host")');
-      expect(content).toContain("alternates: { canonical:");
-      expect(content).toContain("openGraph:");
+      const { default: Home, generateMetadata } = await import("../app/page");
+      const { DomainDoor } = await import("../components/domain-door");
+      const page = await Home();
+      expect(page.type).toBe(DomainDoor);
+      expect(page.props).toMatchObject({ id: label });
+
+      const { hero } = domainDoorContent(label);
+      expect(await generateMetadata()).toMatchObject({
+        title: hero.title,
+        description: hero.description,
+        alternates: { canonical: `https://${host}/` },
+        openGraph: {
+          title: hero.title,
+          description: hero.description,
+          url: `https://${host}/`,
+        },
+      });
     });
 
     for (const sol of LAUNCH_SOLUTIONS) {

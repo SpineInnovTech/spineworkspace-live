@@ -1,6 +1,6 @@
 # Vercel services with retained Cloudflare backends
 
-Status: implementation, source review, combined local integration and final native builds passed. On 2026-11-01, the user confirmed hybrid hosting, the three service names and roots, public routing, caller bindings and exclusions, and instructed execution to continue. Deployment and live verification remain pending. No Vercel deployment, DNS change or Cloudflare publication is established by this work.
+Status: accepted configuration retained for future Vercel use. On 2026-11-01, the user confirmed the service names, public routing, bindings and exclusions, then explicitly chose “Release on Cloudflare now” after Vercel returned a billing-related HTTP 402. Immediate publication therefore stays on Cloudflare; Vercel activation is deferred. Local integration and native builds passed, but CI 415 failed a stale Marketing source assertion; its repair now passes the full local Marketing suite (502 tests across 23 files) and typecheck, with new CI still pending. No production publication is established by this document.
 
 ## Service ownership and callers
 
@@ -57,9 +57,11 @@ Run `vercel dev --local` from the repository root with the chosen environment. T
 
 Local fixtures establish routing and rendering only. Calls to real Cloudflare services remain real backend requests requiring normal authorization. See [configuration evidence](../evidence/2026-11-01/vercel-services-configuration.md) for completed checks and the local integration result.
 
-## Activation prerequisites
+## Immediate release and future Vercel activation
 
-`git.deploymentEnabled` is `false`; a push does not enable automatic Vercel deployment. The user confirmed the three names/roots, complete host/path rules, both bindings, the manually configured Cloudflare origin and the excluded services on 2026-11-01. That confirmation is complete; environment configuration and deployment remain pending. Publish the authenticated Cloudflare adapters and their `PIPELINE_MEMORY_REVIEW` binding before activating dependent frontend callers, then verify the real environment.
+The authorized immediate Cloudflare release targets eight existing services: `spine`, `pipeline`, `continuity`, `mcp-connector`, `context-fetch`, `gateway`, `web` and `marketing`. The eight-target plan matches all 24 existing domain owners; no DNS transfer or route ownership change is required. It requires the locally repaired candidate to pass the new CI gates, the bounded Spine/schema prerequisites below, protected publication and live verification. Vercel billing, private Vercel bindings and Vercel environment setup do not block this Cloudflare path.
+
+The accepted Vercel topology remains in source for later use. `git.deploymentEnabled` is `false`; a push does not enable automatic Vercel deployment. Any later Vercel activation still needs the platform billing issue resolved, environment configuration and hosted verification. Its authenticated Cloudflare adapters and `PIPELINE_MEMORY_REVIEW` binding must be available before dependent Vercel callers are activated.
 
 The earlier production onboarding blockers are not repaired by frontend hosting: the last check found the active Spine worker missing the organization-profile route and the canonical database missing the goals/profile tables. Their bounded backend/schema release and live acceptance remain prerequisites; details are retained in the evidence document. Real ChatGPT app data appearing durably in the workspace remains a separate acceptance test.
 
