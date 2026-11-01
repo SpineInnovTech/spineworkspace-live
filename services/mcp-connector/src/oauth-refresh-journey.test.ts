@@ -6,7 +6,7 @@ import { issueRefreshToken, consumeRefreshToken } from "./lib/oauth-refresh";
 
 const databases: DatabaseSync[] = [];
 afterEach(() => databases.splice(0).forEach((db) => db.close()));
-function fixture() {
+function fixture(grantScope = "continuity:read continuity:write") {
   const sql = new DatabaseSync(":memory:");
   databases.push(sql);
   sql.exec("PRAGMA foreign_keys=ON");
@@ -15,6 +15,7 @@ function fixture() {
     INSERT INTO oauth_clients(client_id,client_secret_hash,client_name,redirect_uris,allowed_scopes,tenant_id,grant_types,is_active) VALUES('test-client','','Test','["https://client.example.test/callback"]','["continuity:read","continuity:write"]','tenant-a','["authorization_code"]',1);
     INSERT INTO tenant_users(id,principal_id,tenant_id,email,name,role,status) VALUES('membership-a','user-a','tenant-a','a@example.test','A','member','active');
     INSERT INTO workspaces(id,tenant_id,name,created_at) VALUES('workspace-a','tenant-a','Work','2026-01-01');`);
+  sql.prepare("UPDATE oauth_clients SET allowed_scopes=? WHERE client_id='test-client'").run(JSON.stringify(grantScope.split(" ")));
   const db = {
     prepare(query: string) {
       let values: unknown[] = [];
@@ -80,7 +81,7 @@ function fixture() {
         expires_at: Date.now() + 600_000,
         tenant_id: "tenant-a",
         user_sub: "user-a",
-        scope: "continuity:read continuity:write",
+        scope: grantScope,
       })
     );
     const response = await exchange({
@@ -93,7 +94,7 @@ function fixture() {
     expect(response.status).toBe(200);
     return (await response.json()) as { access_token: string; refresh_token: string };
   };
-  const invoke = (token: string) =>
+  const invoke = (token: string, sourcePlane = "host", toolName = "store_in_spine") =>
     app.request(
       "https://mcp.spineworkspace.com/",
       {
@@ -104,12 +105,12 @@ function fixture() {
           id: "probe",
           method: "tools/call",
           params: {
-            name: "store_in_spine",
+            name: toolName,
             arguments: {
               content_type: "context",
               title: "Observed account",
               body: "Source observation",
-              source_plane: "host",
+              source_plane: sourcePlane,
               provider: "hubspot",
               provider_object_id: "crm-1",
               observation: { name: "Fixture" },
@@ -123,6 +124,25 @@ function fixture() {
     exchange({ grant_type: "refresh_token", client_id: client, refresh_token: token });
   return { sql, db, env, issue, invoke, refresh };
 }
+it("retains observation-only consent through refresh and rejects broader MCP writes", async () => {
+  const f = fixture("continuity:read continuity:observe");
+  const first = await f.issue();
+  const refreshed = await f.refresh(first.refresh_token);
+  expect(refreshed.status).toBe(200);
+  const next = await refreshed.json() as { access_token: string };
+  expect(JSON.parse(Buffer.from(next.access_token.split(".")[1], "base64url").toString()).scope).toBe("continuity:read continuity:observe");
+  const received = await f.invoke(next.access_token);
+  expect(received.status).toBe(200);
+  expect((await received.json() as any).result.isError).not.toBe(true);
+  for (const [plane, tool] of [["agent", "store_in_spine"], ["host", "prepare_action"], ["host", "approve_action"]]) {
+    const denied = await f.invoke(next.access_token, plane, tool);
+    const body = await denied.json() as any;
+    expect(denied.status >= 400 || body.result?.isError === true).toBe(true);
+  }
+  expect(f.env.PIPELINE_QUEUE.send).toHaveBeenCalledOnce();
+  f.sql.exec("UPDATE tenant_users SET status='revoked'");
+  expect((await f.invoke(next.access_token)).status).toBe(401);
+});
 it("preserves consent identity across code exchange, rotation and actual MCP delivery", async () => {
   const f = fixture();
   const first = await f.issue();

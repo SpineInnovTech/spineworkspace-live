@@ -7,6 +7,7 @@ export const MCP_OAUTH_SCOPES = [
   "memory:read",
   "memory:write",
   "continuity:read",
+  "continuity:observe",
   "continuity:think",
   "continuity:write",
   "continuity:approve",

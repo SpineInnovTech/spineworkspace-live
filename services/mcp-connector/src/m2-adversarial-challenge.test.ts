@@ -170,7 +170,7 @@ describe("Milestone 2 Adversarial Stress Testing — Tool Distribution & Scopes"
 
     it("hasContinuityBridgeToolScope denies all 5 internal tools under ChatGPT public scopes", () => {
       const publicScopes = scopesForDistributionProfile("chatgpt").join(" ");
-      expect(publicScopes).toBe("continuity:read continuity:think continuity:write continuity:approve");
+      expect(publicScopes).toBe("continuity:read continuity:observe continuity:think continuity:write continuity:approve");
 
       for (const internalTool of INTERNAL_TOOLS) {
         const allowed = hasContinuityBridgeToolScope(internalTool, publicScopes);

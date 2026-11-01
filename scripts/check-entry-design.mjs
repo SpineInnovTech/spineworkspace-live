@@ -53,6 +53,13 @@ await context.route("**/api/**", async (route) => {
   const request = route.request(),
     url = new URL(request.url());
   calls.push({ path: url.pathname, method: request.method() });
+  if (url.pathname === "/api/memory-promotion/pending") return route.fulfill({ json: { data: [{
+    id: "host-observation:fixture", topic: "Fixture source record", category: "host_observation",
+    content: JSON.stringify({ body: "This is a browser fixture, not live ingestion.", observation: { state: "closed", title: "Fixture source record" } }),
+    confidence: null, created_at: "2026-11-01T12:00:00Z", requested_by: "Fixture member",
+    metadata: JSON.stringify({ source_type: "host_observation", provider: "github", source_id: "example/repo#7",
+      reported_host: "chatgpt", observed_at: "2026-11-01T12:00:00Z", evidence_refs: ["https://github.com/example/repo/pull/7"] }),
+  }] } });
   if (url.pathname === "/api/auth/session") {
     assert.equal(request.postDataJSON().returnTo, next);
     return route.fulfill({
@@ -104,7 +111,7 @@ await context.route("**/api/**", async (route) => {
       },
     });
   if (url.pathname === "/api/onboarding/hydrate") {
-    assert.equal(url.searchParams.get("next"), next);
+    assert.ok([next, "/workspace/approvals"].includes(url.searchParams.get("next")));
     return route.fulfill({
       json: {
         providers: connected
@@ -270,6 +277,17 @@ try {
   await page.getByRole("link", { name: "Forgot your password?" }).click();
   await page.waitForURL((url) => url.pathname === "/auth/forgot-password");
   assert.equal(new URL(page.url()).searchParams.get("next"), next);
+  await page.goto(origin + "/workspace/approvals", { waitUntil: "domcontentloaded" });
+  await page.getByText("Received source record · Pending review").waitFor();
+  await page.getByText("Record fields", { exact: true }).click();
+  assert.equal(await page.getByRole("link", { name: "https://github.com/example/repo/pull/7" }).getAttribute("href"), "https://github.com/example/repo/pull/7");
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: width === 1440 ? 1000 : 844 });
+    await audit("received-record-" + width, '[aria-label="Received source record"]');
+    await capture("received-record-" + width);
+  }
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.getByText("Received source record · Pending review").waitFor();
   assert.deepEqual(errors, [], "Browser exceptions");
   await writeFile(
     output + "/proof.json",

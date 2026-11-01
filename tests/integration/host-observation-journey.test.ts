@@ -2,7 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { compileTestOnboardingSchema } from "../../scripts/release/test-onboarding-schema.mjs";
 import { compileTestDataSchema } from "../../scripts/release/test-data-schema.mjs";
 import { afterEach, expect, it, vi } from "vitest";
-const identity = vi.hoisted(() => ({ host: "chatgpt" as string | undefined }));
+const identity = vi.hoisted(() => ({ host: "chatgpt" as string | undefined, scope: "continuity:read continuity:write" }));
 vi.mock("../../services/gateway/src/lib/jwt", () => ({
   verifyJWT: async () => ({
     valid: true,
@@ -10,7 +10,7 @@ vi.mock("../../services/gateway/src/lib/jwt", () => ({
       tenant_id: "tenant-a",
       sub: "actor-a",
       role: "member",
-      scope: "continuity:read continuity:write",
+      scope: identity.scope,
       host_adapter: identity.host,
     },
   }),
@@ -28,6 +28,7 @@ const databases: DatabaseSync[] = [];
 afterEach(() => {
   databases.splice(0).forEach((db) => db.close());
   identity.host = "chatgpt";
+  identity.scope = "continuity:read continuity:write";
 });
 function fixture() {
   const sql = new DatabaseSync(":memory:");
@@ -181,7 +182,8 @@ function fixture() {
     approved,
   };
 }
-it("advertises host observations and delivers CRM evidence into durable review before approved context readback", async () => {
+it.each(["continuity:read continuity:write", "continuity:read continuity:observe"])("delivers CRM evidence into durable review before approved context readback with %s", async (scope) => {
+  identity.scope = scope;
   const f = fixture();
   const catalog = (await (await f.call("tools/list")).json()) as Catalog;
   expect(
