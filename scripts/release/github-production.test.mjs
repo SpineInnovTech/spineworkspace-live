@@ -57,10 +57,15 @@ test("workflow exposes only manual protected serialized releases with retained f
   assert.deepEqual(Object.keys(workflow.on), ["workflow_dispatch"]);
   assert.equal(workflow.on.workflow_dispatch.inputs.dry_run.default, true);
   assert.equal(workflow.on.workflow_dispatch.inputs.confirm_production.default, false);
-  assert.equal(workflow.jobs.release.environment, "production");
+  assert.equal(workflow.jobs.publish.environment, "production");
   assert.equal(workflow.concurrency.group, "spine-production");
   assert.equal(workflow.concurrency["cancel-in-progress"], false);
-  const steps = workflow.jobs.release.steps;
+  assert.equal(workflow.jobs.validate.environment, "production");
+  assert.equal(workflow.jobs.validate.env.RELEASE_VALIDATE_ONLY, "true");
+  assert.equal(workflow.jobs.publish.env.RELEASE_VALIDATE_ONLY, "false");
+  assert.equal(workflow.jobs.publish.needs, "validate");
+  assert.equal(workflow.jobs.publish.if, "${{ !inputs.dry_run }}");
+  const steps = workflow.jobs.publish.steps;
   assert.ok(steps.some(step => step.run === "bash scripts/release/circleci-production.sh"));
   assert.ok(steps.some(step => step.uses === "actions/upload-artifact@v4" && step.if === "always()"));
 });

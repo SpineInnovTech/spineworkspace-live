@@ -20,7 +20,9 @@ validation checkpoint. Dispatch acceptance does not establish runner availabilit
 
 - Add a manual-only workflow using the existing protected `production` environment
   (observed branch policy: main only), fixed production concurrency and explicit
-  SHA, target, evidence and confirmation inputs. Dry-run is the default.
+  SHA, target, evidence and confirmation inputs. Dry-run is the default. A validation-only predecessor must
+  finish before the protected publishing job can begin; publication repeats
+  preflight on the same immutable SHA. Both jobs retain their own artifacts.
 - Reuse the complete production executor: build and live preflight before any
   mutation, saved versions/routes, coordinated Web/Marketing activation, reverse
   rollback, live smoke checks, receipts and success-only immutable release tags.
@@ -36,6 +38,13 @@ validation checkpoint. Dispatch acceptance does not establish runner availabilit
   immutable SHA checks, marker failures, existing rollback behavior and binding checks.
 - Shell syntax, deployment policy and `git diff --check` passed.
 - Product runtime and authenticated acceptance are not established by these tests.
+
+## Review reconciliation
+
+PR 733 review identified that a single protected job requested approval before
+validation. The in-flight promotion was corrected to separate validation and
+publication, with `publish.needs: validate` and independent evidence artifacts.
+The 171 focused tests passed again after this correction.
 
 ## Rollout, rollback and handoff
 
