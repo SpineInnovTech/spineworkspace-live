@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CircleCI-only build/production executor. No webhook/push calls this script.
+# Shared manual CI build/production executor. No webhook/push calls this script.
 set -Eeuo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -14,7 +14,15 @@ mkdir -p "$REPORT_DIR"
 
 fail() { echo "RELEASE BLOCKED: $*" >&2; exit 1; }
 
-[[ "${CIRCLE_BRANCH:-}" == main ]] || fail "Production requires protected main branch"
+if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
+  node scripts/release/github-production.mjs guard "$(git rev-parse HEAD)"
+  RELEASE_BRANCH="${GITHUB_REF_NAME}"
+  RELEASE_WORKFLOW_ID="gh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+else
+  RELEASE_BRANCH="${CIRCLE_BRANCH:-}"
+  RELEASE_WORKFLOW_ID="${CIRCLE_WORKFLOW_ID:-}"
+fi
+[[ "$RELEASE_BRANCH" == main ]] || fail "Production requires protected main branch"
 [[ "${CI:-}" == true ]] || fail "Production execution requires CI"
 [[ -n "${CLOUDFLARE_API_TOKEN:-}" ]] || fail "Missing restricted production Cloudflare authorization"
 [[ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ]] || fail "Missing production Cloudflare account ID"
@@ -106,6 +114,10 @@ active_version() {
 # A separate deploy name avoids the generic one-component validation marker.
 PRODUCTION_MARKER_NAME="spineworkspace-production-batch"
 plan_production_marker() {
+  if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
+    node scripts/release/github-production.mjs plan "$SHA"
+    return
+  fi
   circleci run release plan "$PRODUCTION_MARKER_NAME" \
     --environment-name=prod --namespace=spineworkspace \
     --component-name=production-batch --target-version="$SHA"
@@ -113,6 +125,10 @@ plan_production_marker() {
 update_production_marker() {
   local status="$1"
   shift
+  if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
+    node scripts/release/github-production.mjs update "$status"
+    return
+  fi
   circleci run release update "$PRODUCTION_MARKER_NAME" --status="$status" "$@"
 }
 
@@ -150,7 +166,7 @@ if [[ "${#TARGETS[@]}" -eq 0 ]]; then
   exit 0
 fi
 
-echo "CircleCI release $MODE: ${TARGETS[*]} at immutable SHA $SHA"
+echo "CI release $MODE: ${TARGETS[*]} at immutable SHA $SHA"
 FRONTENDS=()
 for service in "${TARGETS[@]}"; do
   if [[ "$service" == web || "$service" == marketing ]]; then FRONTENDS+=("$service"); fi
@@ -163,7 +179,7 @@ if [[ "${#FRONTENDS[@]}" -gt 0 ]]; then
 fi
 pnpm run test:deployment-policy
 pnpm run check:deployment-policy
-node --test scripts/release/circleci-release-plan.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/gateway-version.test.mjs scripts/release/mcp-gateway-version.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/opennext-preview-props.test.mjs scripts/release/push-release-tag.test.mjs
+node --test scripts/release/circleci-release-plan.test.mjs scripts/release/github-production.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/gateway-version.test.mjs scripts/release/mcp-gateway-version.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/opennext-preview-props.test.mjs scripts/release/push-release-tag.test.mjs
 pnpm run check:architecture
 node --test scripts/check-governed-wiring-bindings.test.mjs
 pnpm run check:governed-wiring-bindings
@@ -289,7 +305,7 @@ MARKER_PLANNED=true
 update_production_marker RUNNING
 
 # Upload both artifacts without touching live versions or custom-domain owners.
-FRONTEND_TAG="${SHA:0:12}-${CIRCLE_WORKFLOW_ID:?CircleCI workflow identity required}"
+FRONTEND_TAG="${SHA:0:12}-${RELEASE_WORKFLOW_ID:?CI workflow identity required}"
 FRONTEND_MESSAGE="$(node scripts/release/frontend-version.mjs message "$SHA")"
 for service in "${FRONTENDS[@]}"; do
   pnpm --filter "@spineworkspace/$service" exec opennextjs-cloudflare upload --env prod \
@@ -396,7 +412,12 @@ const receipt = {
     gatewayHealth: "PASS",
   },
   rollbackReference: rollbackManifest,
-  circleci: {
+  github: process.env.GITHUB_ACTIONS === "true" ? {
+    runId: process.env.GITHUB_RUN_ID,
+    runAttempt: process.env.GITHUB_RUN_ATTEMPT,
+    runUrl: `https://github.com/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`,
+  } : null,
+  circleci: process.env.GITHUB_ACTIONS === "true" ? null : {
     buildNum,
     workflowId,
     pipelineId,

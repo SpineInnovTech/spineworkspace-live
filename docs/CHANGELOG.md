@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-01 — Allow protected production releases through GitHub Actions
+
+- Reuse the current Worker production executor from a manual GitHub workflow, with exact candidate authorization, protected main-only environment, release serialization, deployment markers and retained rollback evidence.
+- Preserve the existing build/binding checks, paired frontend activation, reverse rollback and success-only tags. Application code and production resource bindings are unchanged.
+- Proof: 171 focused release/policy tests, shell syntax and deployment policy passed. CI promotion, actual publication and authenticated acceptance remain pending. [Evidence and rollout](evidence/2026-11-01/github-production-release.md).
+- Trace: SPINE-OPS → SPINE-VERIFY → SPINE-UI.
+
 ## 2026-11-01 — Align Chunk with the browser's CircleCI organization
 
 - Set both Chunk organization UUID fields to `8d2e8708-515d-473c-9303-98cb5a14087b`, matching the observed browser organization and deploy registry; align the GitHub owner.
