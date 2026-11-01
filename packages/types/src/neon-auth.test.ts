@@ -7,7 +7,7 @@ describe("verified Neon tenant selection claims", () => {
   let publicKey: JsonWebKey;
   beforeAll(async () => {
     keys = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]) as CryptoKeyPair;
-    publicKey = await crypto.subtle.exportKey("jwk", keys.publicKey);
+    publicKey = await crypto.subtle.exportKey("jwk", keys.publicKey) as JsonWebKey;
   });
   afterEach(clearNeonAuthJwksCache);
   async function verify(extra: Record<string, unknown>) {
