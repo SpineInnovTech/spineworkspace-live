@@ -86,4 +86,39 @@ describe("private Vercel Gateway transport", () => {
       vi.useRealTimers();
     }
   });
+  it("blocks local preview mutations before contacting the live gateway", async () => {
+    const upstream = vi.fn<typeof fetch>().mockResolvedValue(new Response("ok"));
+    const app = createGatewayBridge({
+      origin: () => "https://gateway.spineworkspace.com",
+      previewReadOnly: () => true,
+      fetch: upstream,
+    });
+    for (const [method, path] of [
+      ["POST", "/api/v1/onboarding/workspace"],
+      ["PUT", "/api/v1/spine/entities/1"],
+      ["PATCH", "/api/v1/workspace/canvas"],
+      ["DELETE", "/api/v1/spine/entities/1"],
+      ["POST", "/api/v1/govern/execute"],
+      ["POST", "/api/v1/auth/unsafe-operation"],
+    ]) {
+      const response = await app.request(path, { method });
+      expect(response.status).toBe(403);
+      expect(await response.json()).toEqual({ error: "PREVIEW_WRITE_DISABLED" });
+    }
+    expect(upstream).not.toHaveBeenCalled();
+    expect((await app.request("/api/v1/spine/entities?limit=1")).status).toBe(200);
+    expect(upstream).toHaveBeenCalledTimes(1);
+  });
+
+  it("preserves existing production forwarding when the preview guard is disabled", async () => {
+    const upstream = vi.fn<typeof fetch>().mockResolvedValue(new Response("ok"));
+    const app = createGatewayBridge({
+      origin: () => "https://gateway.spineworkspace.com",
+      previewReadOnly: () => false,
+      fetch: upstream,
+    });
+    expect((await app.request("/api/v1/workspace/canvas", { method: "POST" })).status).toBe(200);
+    expect(upstream).toHaveBeenCalledTimes(1);
+  });
+
 });
