@@ -1,4 +1,45 @@
 ---
-title: "connect-your-tools"
-description: "Connect your existing business tools once and SpineWorkspace starts building unified business context."
+title: "Connect your tools"
+description: "Link an AI host or use a configured managed connection. SpineWorkspace does not store provider tokens."
 ---
+
+SpineWorkspace does not connect business tools by creating its own OAuth apps. A connection is a reference to a credential that stays with its owner.
+
+## Two connection kinds
+
+**Host-delegated.** Connect the tool in an AI host you already use, such as ChatGPT, Claude, Cursor, or Devin. The host owns the credential. Linking the host lets SpineWorkspace see what that host reports. Linking does not copy the host's tokens, and it does not automatically delegate every host capability.
+
+**Managed.** When no eligible host route exists, a managed provider such as Pipedream or Composio can own the credential. This path is available only when that provider is already configured. If it is not, SpineWorkspace returns activation required and does not invent a consent URL.
+
+A Spine-maintained adapter is not offered as a Connect action. It is used only when a capability explicitly authorizes that fallback.
+
+## What you do
+
+1. Open Connected Ecosystem, workspace setup, Host Environments, or the MCP Pool.
+2. Link a host. The same host-link drawer is used in each of those places. Add SpineWorkspace's MCP endpoint in the host. The host starts its own authorization.
+3. If the tool is still missing, request a managed connection. If no consent path is configured, connect the tool in the host first.
+
+## Eligibility
+
+Seeing a tool is not the same as being allowed to use it.
+
+- **Discovered** means the estate observed the tool. It is not eligible.
+- **Needs authorization** means the owner still has to consent.
+- **Connected** means the owner reports a healthy binding.
+- **Eligible** means that binding is healthy, authorized, and policy allows resolution.
+- **Limited** means the binding is degraded or expired.
+- **Revoked** means the SpineWorkspace projection was withdrawn. The credential itself is revoked by the owner, not by deleting a token SpineWorkspace never held.
+
+Expired, revoked, degraded, and discovered-only records are not eligible. If authorization is denied, SpineWorkspace does not try another transport.
+
+## Three separate facts
+
+A healthy connection does not mean records have arrived, and it does not mean a write is allowed.
+
+- **Connection exists** when the owner reports a binding.
+- **Records available** only after data has arrived and been verified.
+- **Write permitted** only after a specific action is authorized and passes governance. Writes stay approval-gated.
+
+## Expiry and revocation
+
+An expired or revoked binding cannot be reused. Re-authorization happens with the owner: the host, or the managed provider. SpineWorkspace updates the projection from the next report. It does not keep a provider access token to refresh on its own.
