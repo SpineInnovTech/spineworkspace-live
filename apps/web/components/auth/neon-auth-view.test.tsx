@@ -65,12 +65,14 @@ describe("Neon Auth sign-in", () => {
     render(<NeonAuthSignIn mode="sign-in" />);
     expect(screen.getByRole("alert").textContent).toContain("Sign-in is temporarily unavailable");
     expect(screen.queryByText("Neon auth sign-in")).toBeNull();
+    expect(document.querySelector('[data-auth-provider="neon"]')).toBeNull();
   });
 
   it("renders the Neon Auth sign-in view when the public URL is set", () => {
     vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
     render(<NeonAuthSignIn next="/workspace" mode="sign-in" />);
     expect(screen.getByText("Neon auth sign-in")).toBeTruthy();
+    expect(document.querySelectorAll('[data-auth-provider="neon"]')).toHaveLength(1);
   });
 
   it("keeps the requested workbench destination through email verification", () => {

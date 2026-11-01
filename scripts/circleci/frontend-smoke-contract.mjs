@@ -26,3 +26,16 @@ export function assertDomainAuth(href, app, action, host, entry) {
     || destination.searchParams.get("next") !== expectedNext)
     throw new Error(`Solution ${host} lost its authentication context`);
 }
+
+/** A solution host must hand auth to the canonical app; a legacy login page is a release failure. */
+export function assertDomainRedirect(status, location, app, action, host, entry) {
+  if (status !== 302 || !location)
+    throw new Error(`Solution ${host} /${action} must redirect to canonical app auth`);
+  assertDomainAuth(location, app, action, host, entry);
+}
+
+/** The app login must render its configured Neon surface, with no legacy Descope widget. */
+export function assertNeonAuthSurface(neonMarkers, descopeWidgets) {
+  if (neonMarkers !== 1 || descopeWidgets !== 0)
+    throw new Error("Web login did not render the exclusive Neon Auth surface");
+}

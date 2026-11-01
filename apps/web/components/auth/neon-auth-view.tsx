@@ -285,24 +285,26 @@ export function NeonAuthSignIn({ next, mode }: { next?: string; mode: "sign-in" 
   }
   if (mode === "sign-up") return <NeonEmailSignUp client={client} next={next} />;
   return (
-    <NeonAuthUIProvider
-      authClient={client.auth}
-      emailVerification={{ otp: true }}
-      navigate={(href) => {
-        const url = new URL(href, window.location.origin);
-        if (url.origin !== window.location.origin) return;
-        // The UI refetches the Neon session and then asks to navigate on
-        // success. Wait for SessionBridge to establish the platform cookie.
-        if (!url.pathname.startsWith("/auth/")) return;
-        if (next) url.searchParams.set("next", next);
-        if (url.pathname === "/auth/sign-up") url.pathname = "/signup";
-        if (url.pathname === "/auth/sign-in") url.pathname = "/login";
-        router.push(url.pathname + url.search + url.hash);
-      }}
-    >
-      <AuthView path={mode} />
-      <SessionBridge next={next} />
-    </NeonAuthUIProvider>
+    <div data-auth-provider="neon">
+      <NeonAuthUIProvider
+        authClient={client.auth}
+        emailVerification={{ otp: true }}
+        navigate={(href) => {
+          const url = new URL(href, window.location.origin);
+          if (url.origin !== window.location.origin) return;
+          // The UI refetches the Neon session and then asks to navigate on
+          // success. Wait for SessionBridge to establish the platform cookie.
+          if (!url.pathname.startsWith("/auth/")) return;
+          if (next) url.searchParams.set("next", next);
+          if (url.pathname === "/auth/sign-up") url.pathname = "/signup";
+          if (url.pathname === "/auth/sign-in") url.pathname = "/login";
+          router.push(url.pathname + url.search + url.hash);
+        }}
+      >
+        <AuthView path={mode} />
+        <SessionBridge next={next} />
+      </NeonAuthUIProvider>
+    </div>
   );
 }
 

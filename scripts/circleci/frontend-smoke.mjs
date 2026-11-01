@@ -1,6 +1,6 @@
 import { chromium } from "@playwright/test";
 import { experimental_readRawConfig } from "wrangler";
-import { solutionDoors, assertDomainAuth } from "./frontend-smoke-contract.mjs";
+import { solutionDoors, assertDomainAuth, assertDomainRedirect, assertNeonAuthSurface } from "./frontend-smoke-contract.mjs";
 import { publicEntryFailure } from "./frontend-entry.mjs";
 
 const target = process.argv[2];
@@ -27,6 +27,11 @@ try {
       if (await page.getByRole("heading", { name: "Sign-in is temporarily unavailable", exact: true }).count())
         throw new Error("Identity is unavailable");
       await page.getByRole("heading", { name: "Sign in to your workspace", exact: true }).waitFor({ timeout: 15000 });
+      await page.locator('[data-auth-provider="neon"]').waitFor({ state: "attached", timeout: 15000 });
+      assertNeonAuthSurface(
+        await page.locator('[data-auth-provider="neon"]').count(),
+        await page.locator('descope-wc, script[src*="descope" i], iframe[src*="descope" i], [data-auth-provider="descope"]').count(),
+      );
     } else {
       await visit(apex);
       if (environment === "prod") await visit("https://www.spineworkspace.com");
@@ -40,6 +45,12 @@ try {
           const link = page.locator(`a[href^="${app}/${action}?"]`).first();
           await link.waitFor({ timeout: 15000 });
           assertDomainAuth(await link.getAttribute("href"), app, action, host, entry);
+          if (environment === "prod") {
+            const redirect = await page.request.get(`https://${pattern}/${action}`, {
+              maxRedirects: 0, timeout: 30000,
+            });
+            assertDomainRedirect(redirect.status(), redirect.headers().location, app, action, host, entry);
+          }
         }
         console.log(JSON.stringify({ target, environment, domain: host, status: "rendered_entry_verified", authenticated_journey: false }));
       }
