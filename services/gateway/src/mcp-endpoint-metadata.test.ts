@@ -60,6 +60,7 @@ describe("Canonical MCP discovery and deployment isolation", () => {
       const body = await response.json() as any;
       expect(body.resource).toBe(env.OAUTH_RESOURCE);
       expect(body.authorization_servers).toEqual([env.OAUTH_ISSUER]);
+      expect(body.scopes_supported).toContain("continuity:observe");
       const metadata = await gateway.fetch(new Request(`${body.authorization_servers[0]}/.well-known/oauth-authorization-server`), env, context);
       expect(metadata.status).toBe(200);
       expect(await metadata.json()).toMatchObject({ issuer: env.OAUTH_ISSUER, authorization_endpoint: `${env.OAUTH_ISSUER}/oauth/authorize`, token_endpoint: `${env.OAUTH_ISSUER}/oauth/token`, registration_endpoint: `${env.OAUTH_ISSUER}/oauth/register` });

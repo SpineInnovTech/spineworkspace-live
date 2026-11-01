@@ -219,6 +219,8 @@ export interface OrgMemoryGroundingPersistUpdate {
 }
 
 export interface ContinuityAssemblerHooks {
+  /** Private read capabilities may assess grounding without mutating it. */
+  readOnly?: boolean;
   /** When Supermemory is configured, mirror stale grounding as historical/episodic metadata. */
   mirrorGroundingToSupermemory?: (
     updates: OrgMemoryGroundingPersistUpdate[],
@@ -483,7 +485,7 @@ export async function assembleContinuity(
   if (scopes.includes("personal") && q.userId) {
     const rows = await db
       .prepare(
-        `SELECT id, title as topic, category, content, NULL as confidence, updated_at, created_at, NULL as lineage_ref
+        `SELECT id, COALESCE(title, topic) as topic, category, content, NULL as confidence, updated_at, created_at, NULL as lineage_ref
            FROM personal_memory
           WHERE tenant_id = ? AND user_id = ?
           ORDER BY updated_at DESC
@@ -494,8 +496,8 @@ export async function assembleContinuity(
     result.personal = (rows.results || []).map(mapOrgRow);
   }
 
-  await persistOrgMemoryGroundingUpdates(db, q.tenantId, groundingPersistUpdates);
-  if (hooks?.mirrorGroundingToSupermemory && groundingPersistUpdates.length > 0) {
+  if (!hooks?.readOnly) await persistOrgMemoryGroundingUpdates(db, q.tenantId, groundingPersistUpdates);
+  if (!hooks?.readOnly && hooks?.mirrorGroundingToSupermemory && groundingPersistUpdates.length > 0) {
     await hooks.mirrorGroundingToSupermemory(groundingPersistUpdates, q.tenantId);
   }
 

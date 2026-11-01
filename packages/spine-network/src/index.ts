@@ -152,8 +152,11 @@ const TOOL_DEFINITIONS: Tool[] = [
   {
     name: "get_permitted_memory",
     description:
-      "Get permitted memory only; staging and private reasoning never cross this boundary.",
-    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+      "Read approved organizational memory or the authenticated participant's personal memory. Scope labels remain distinct; pending review and other participants' working memory are excluded.",
+    inputSchema: { type: "object", properties: {
+      scope: { type: "string", enum: ["org", "personal", "all"], description: "Defaults to both permitted scopes. Personal always means the authenticated participant." },
+      category: { type: "string", maxLength: 120 },
+    }, additionalProperties: false },
   },
   {
     name: "get_relevant_knowledge",

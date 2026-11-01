@@ -1,4 +1,12 @@
-# Status: Implemented (Edge BFF) — Static Assets deepening
+# Status: Legacy Edge BFF scaffold — not the current product deployment
+
+**2026-11-01 ownership correction:** `apps/web` is the current OpenNext delivery unit, configured as `spineworkspace-web`. Its application routes use the Gateway service binding. `services/workbench` is not a required separate Worker in that path and is absent from the current protected release target registry. Do not deploy this scaffold as a second product host or treat the historical activation checklist below as a release requirement.
+
+See [current runtime ownership](../../docs/operations/current-runtime-ownership.md), [Web Worker configuration](../../apps/web/wrangler.jsonc), and the [assembled-route implementation](../../apps/web/app/api/workbench/assembled-route/route.ts). Existing code and tests remain reference material; no runtime retirement or deletion is performed by this documentation update.
+
+## Historical implementation plan
+
+The following records the earlier separate-Worker plan, not current deployment ownership.
 
 ## Purpose
 

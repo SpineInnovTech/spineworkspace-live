@@ -1,9 +1,11 @@
 "use client";
 
+import { MemoryScopeGuide } from "./memory-scope-guide";
+
 // Recent Work Workbench — recently viewed and worked-on entities with resume
 // entry points. Organized by recency and context.
 //
-// Read path: MCP pool `memory.read` (scope=user, category=recent_entity) —
+// Read path: session BFF → Gateway `get_permitted_memory` (scope=user, category=recent_entity) —
 // the governed personal-memory plane. Malformed entries are skipped, never
 // cast. A denied read surfaces as "Access denied", not a fake empty list.
 
@@ -112,6 +114,7 @@ export function RecentWorkWorkbench({ destination: _destination }: { destination
       selected={null}
     >
       <div className="space-y-4">
+        <MemoryScopeGuide current="personal" />
         <div className="flex items-center gap-1 overflow-x-auto">
           {FILTERS.map((f) => (
             <button

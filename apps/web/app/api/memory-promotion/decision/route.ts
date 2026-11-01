@@ -11,7 +11,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { resolveCapabilityActor } from "@/lib/capability/actor";
 
-const PIPELINE_URL = () => process.env.PIPELINE_URL || "https://pipeline.test.spineworkspace.com";
+import { fetchPipelineReview } from "@/lib/server/pipeline-review-transport";
 
 export async function POST(request: NextRequest) {
   const actor = await resolveCapabilityActor(request);
@@ -20,11 +20,6 @@ export async function POST(request: NextRequest) {
       { error: "Authentication required to review promotions" },
       { status: 401 }
     );
-  }
-
-  const secret = process.env.PIPELINE_SERVICE_SECRET;
-  if (!secret) {
-    return NextResponse.json({ error: "PIPELINE_SERVICE_SECRET not configured" }, { status: 503 });
   }
 
   const reviewerId = actor.actorId;
@@ -44,19 +39,13 @@ export async function POST(request: NextRequest) {
       reason?: string;
     };
 
-    const response = await fetch(`${PIPELINE_URL()}/v1/memory/promotion/decision`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${secret}`,
-        "x-tenant-id": tenantId,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
+    const response = await fetchPipelineReview("decision", tenantId, {
+      body: {
         memory_id: body.memory_id,
         decision: body.decision,
         reviewer_id: reviewerId,
         ...(body.reason ? { reason: body.reason } : {}),
-      }),
+      },
     });
     const data = await response.json();
     return NextResponse.json(data, { status: response.status });

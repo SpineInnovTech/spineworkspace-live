@@ -310,7 +310,7 @@ describe("MCP Connector - Session Memory Capture", () => {
       {
         ...env,
         GATEWAY_CONNECTOR_AUTH_SECRET: "test-gateway-secret",
-        CONTINUITY: { fetch: continuityFetch },
+        CONTINUITY: { fetch: continuityFetch }, CONTINUITY_MEMORY: { fetch: continuityFetch },
       } as any
     );
 

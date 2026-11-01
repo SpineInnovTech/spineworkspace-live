@@ -28,6 +28,34 @@ export const BACKEND_SERVICES = [
 ];
 export const SERVICES = [...BACKEND_SERVICES, "marketing", "web"];
 
+// A binding to a newly introduced named entrypoint cannot be uploaded until
+// its provider is live. These edges order the explicitly reviewed batch only;
+// they never silently add another production target to a partial release.
+export const RELEASE_DEPENDENCIES = Object.freeze({
+  "mcp-connector": ["continuity"],
+  "context-fetch": ["pipeline"],
+  web: ["pipeline", "gateway"],
+  marketing: ["web"],
+});
+
+export function releaseDeploymentTargets(targets) {
+  const selected = new Set(targets);
+  if (selected.size !== targets.length || targets.some(target => !SERVICES.includes(target)))
+    throw new Error("Expected distinct registered release targets");
+  const ordered = [], visiting = new Set(), visited = new Set();
+  const visit = target => {
+    if (!selected.has(target) || visited.has(target)) return;
+    if (visiting.has(target)) throw new Error("Release dependency cycle");
+    visiting.add(target);
+    for (const dependency of RELEASE_DEPENDENCIES[target] || []) visit(dependency);
+    visiting.delete(target);
+    visited.add(target);
+    ordered.push(target);
+  };
+  for (const target of [...BACKEND_SERVICES, "web", "marketing"]) visit(target);
+  return ordered;
+}
+
 // Foundational changes still rebuild consumers, but now include the changed
 // authority itself. Independently deployed Workers cannot map only to consumers.
 export const FOUNDATIONAL_FABRIC_SERVICES = new Set([
@@ -216,8 +244,7 @@ export function explicitReleaseTargets(value) {
   if (new Set(targets).size !== targets.length) throw new Error("Duplicate release target");
   if (targets.includes("web") !== targets.includes("marketing"))
     throw new Error("Web and Marketing require a coordinated release");
-  // Backend dependencies first; Web must be ready before Marketing hands it entry.
-  return [...BACKEND_SERVICES, "web", "marketing"].filter(s => targets.includes(s));
+  return releaseDeploymentTargets(targets);
 }
 
 export function releaseBuildTargets(targets) {

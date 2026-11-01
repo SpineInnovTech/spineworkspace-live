@@ -99,10 +99,19 @@ weakened to permit general writes for an observation-only actor.
 ## Access and release state
 
 The cloud browser runtime failed activation because its session credential was not
-provisioned. A new user-authorized ChatGPT browser profile is awaiting sign-in.
-The fresh Spine email signup is also awaiting user verification. No live host
-ingestion, human approval, canonical import or returning-session success is claimed.
-The onboarding-only CI job 452 validates the earlier tree; the changes described
-here require another integrated candidate gate before protected publication.
+provisioned. The user subsequently authorized and completed a saved ChatGPT browser
+profile. Browser inspection confirms GitHub is installed and the custom MCP plugin
+form is available; Spine has not yet been added. This does not prove GitHub access
+or a source read. The fresh Spine signup completed email verification and session
+creation on the existing production build on November 1. No live host ingestion,
+human approval or canonical import is claimed.
+
+CI 452 passed for the earlier onboarding tree. CI 454 caught a real discovery
+mismatch: Gateway's published scope list omitted the new observation permission.
+The follow-up repair aligns Gateway discovery with the MCP implementation. The
+same repair adds the missing private Web-to-Pipeline transport and protected
+creation of the absent production receive/review tables. See
+[production review path](./production-review-path.md). These changes require a
+new integrated candidate gate before protected publication.
 
 Trace: SPINE-CTX → SPINE-UI → SPINE-VERIFY → SPINE-OPS.

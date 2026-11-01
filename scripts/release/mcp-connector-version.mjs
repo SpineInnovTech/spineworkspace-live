@@ -12,7 +12,7 @@ function normalizedIssuer(value) {
   return url.toString().replace(/\/+$/, "");
 }
 
-/** Check the production source issuer and membership store before publication. */
+/** Check the production issuer, membership store and private memory reader. */
 export function assertMcpConnectorSourceBindings(connectorConfig, gatewayConfig) {
   const connector = connectorConfig?.env?.prod;
   const gateway = gatewayConfig?.env?.prod;
@@ -23,12 +23,15 @@ export function assertMcpConnectorSourceBindings(connectorConfig, gatewayConfig)
   if (!issuer || !gatewayIssuer || normalizedIssuer(issuer) !== normalizedIssuer(gatewayIssuer)
     || !db || !gatewayDb || db !== gatewayDb)
     throw new Error("MCP connector source Neon issuer or D1 membership store is inconsistent with Gateway");
-  return { issuer, db };
+  const memory = connector.services?.find(item => item.binding === "CONTINUITY_MEMORY");
+  if (memory?.service !== "spineworkspace-continuity" || memory.entrypoint !== "MemoryReadService")
+    throw new Error("MCP connector source CONTINUITY_MEMORY must select the production MemoryReadService entrypoint");
+  return { issuer, db, memoryService: memory.service, memoryEntrypoint: memory.entrypoint };
 }
 
 /** A healthy endpoint alone cannot prove the deployed Worker has these bindings. */
 export function assertMcpConnectorBindings(version, connectorConfig, gatewayConfig) {
-  const { issuer, db } = assertMcpConnectorSourceBindings(connectorConfig, gatewayConfig);
+  const { issuer, db, memoryService, memoryEntrypoint } = assertMcpConnectorSourceBindings(connectorConfig, gatewayConfig);
   const bindings = version?.resources?.bindings ?? [];
   const auth = bindings.find(item => item.name === "NEON_AUTH_URL");
   if (auth?.type !== "plain_text" || auth.text !== issuer)
@@ -36,6 +39,9 @@ export function assertMcpConnectorBindings(version, connectorConfig, gatewayConf
   const membership = bindings.find(item => item.name === "DB");
   if (membership?.type !== "d1" || (membership.database_id ?? membership.id) !== db)
     throw new Error("Active MCP connector version missing or mismatching DB membership binding");
+  const memory = bindings.find(item => item.name === "CONTINUITY_MEMORY");
+  if (memory?.type !== "service" || memory.service !== memoryService || memory.entrypoint !== memoryEntrypoint)
+    throw new Error("Active MCP connector version missing or mismatching private CONTINUITY_MEMORY binding");
 }
 
 async function main() {

@@ -1,5 +1,7 @@
 "use client";
 
+import { MemoryScopeGuide } from "@/components/workbenches/memory-scope-guide";
+
 // Agent Activation Drawer — surfaces domain-specific agents (Twin, Triage, Co-worker) for the Work section.
 // Agents are invisible backstage specialists that continuously evaluate signals from Flow A/B/C.
 // Twin is the sole user-facing orchestrator executing the OODA loop.
@@ -270,6 +272,8 @@ export function AgentActivationDrawer({
           </div>
         </div>
       </div>
+
+      <MemoryScopeGuide current="agent" />
 
       {/* Fleet Picker Tabs */}
       <div className="flex flex-col gap-2">

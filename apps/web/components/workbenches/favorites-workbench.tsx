@@ -1,9 +1,11 @@
 "use client";
 
+import { MemoryScopeGuide } from "./memory-scope-guide";
+
 // Favorites Workbench — pinned and favorite entities in a grid layout.
 // Cross-layer favorites: accounts, deals, reports, contacts, and documents.
 //
-// Read path: MCP pool `memory.read` (scope=user, category=favorite) — the
+// Read path: session BFF → Gateway `get_permitted_memory` (scope=user, category=favorite) — the
 // governed personal-memory plane. Malformed entries are skipped, never cast.
 // A denied read surfaces as "Access denied", not a fake empty grid.
 
@@ -124,6 +126,7 @@ export function FavoritesWorkbench({ destination: _destination }: { destination:
       selected={null}
     >
       <div className="space-y-4">
+        <MemoryScopeGuide current="personal" />
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2.5 py-1.5 flex-1 max-w-md">
             <Search className="h-3.5 w-3.5 text-muted-foreground" />

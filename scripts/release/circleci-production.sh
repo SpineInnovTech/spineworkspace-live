@@ -168,6 +168,9 @@ if [[ "${#TARGETS[@]}" -eq 0 ]]; then
 fi
 
 echo "CI release $MODE: ${TARGETS[*]} at immutable SHA $SHA"
+if [[ " ${TARGETS[*]} " == *" pipeline "* ]]; then
+  node scripts/release/production-memory-schema.mjs preflight "$REPORT_DIR/memory-schema-preflight.json"
+fi
 FRONTENDS=()
 for service in "${TARGETS[@]}"; do
   if [[ "$service" == web || "$service" == marketing ]]; then FRONTENDS+=("$service"); fi
@@ -180,7 +183,7 @@ if [[ "${#FRONTENDS[@]}" -gt 0 ]]; then
 fi
 pnpm run test:deployment-policy
 pnpm run check:deployment-policy
-node --test scripts/release/circleci-release-plan.test.mjs scripts/release/github-production.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/gateway-version.test.mjs scripts/release/mcp-gateway-version.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/opennext-preview-props.test.mjs scripts/circleci/frontend-theme.test.mjs scripts/release/push-release-tag.test.mjs
+node --test scripts/release/circleci-release-plan.test.mjs scripts/release/github-production.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/production-memory-schema.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/gateway-version.test.mjs scripts/release/mcp-gateway-version.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/opennext-preview-props.test.mjs scripts/circleci/frontend-theme.test.mjs scripts/release/push-release-tag.test.mjs
 pnpm run check:architecture
 node --test scripts/check-governed-wiring-bindings.test.mjs
 pnpm run check:governed-wiring-bindings
@@ -305,16 +308,29 @@ plan_production_marker
 MARKER_PLANNED=true
 update_production_marker RUNNING
 
-# Upload both artifacts without touching live versions or custom-domain owners.
+# Additive schema creation is part of protected publication, after validation
+# and approval. Rollback preserves these tables and any subsequently received data.
+if [[ " ${TARGETS[*]} " == *" pipeline "* ]]; then
+  RELEASE_SCHEMA_PUBLISH=true node scripts/release/production-memory-schema.mjs apply "$REPORT_DIR/memory-schema-applied.json"
+fi
+
+# Upload frontends lazily, after their selected backend providers are live.
+# Both frontend versions must still pass their identity/binding checks before
+# either frontend is activated or custom-domain ownership can change.
 FRONTEND_TAG="${SHA:0:12}-${RELEASE_WORKFLOW_ID:?CI workflow identity required}"
 FRONTEND_MESSAGE="$(node scripts/release/frontend-version.mjs message "$SHA")"
-for service in "${FRONTENDS[@]}"; do
-  pnpm --filter "@spineworkspace/$service" exec opennextjs-cloudflare upload --env prod \
-    --tag "$FRONTEND_TAG" --message "$FRONTEND_MESSAGE"
-  FRONTEND_VERSION["$service"]="$(node scripts/release/frontend-version.mjs uploaded "$service" "$FRONTEND_TAG" "$SHA")"
-done
+FRONTENDS_UPLOADED=false
 
 for service in "${TARGETS[@]}"; do
+  if [[ ( "$service" == web || "$service" == marketing ) && "$FRONTENDS_UPLOADED" != true ]]; then
+    for frontend in "${FRONTENDS[@]}"; do
+      [[ "$(active_version "$frontend")" == "${PREVIOUS_VERSION[$frontend]}" ]] || fail "Concurrent frontend version change"
+      pnpm --filter "@spineworkspace/$frontend" exec opennextjs-cloudflare upload --env prod \
+        --tag "$FRONTEND_TAG" --message "$FRONTEND_MESSAGE"
+      FRONTEND_VERSION["$frontend"]="$(node scripts/release/frontend-version.mjs uploaded "$frontend" "$FRONTEND_TAG" "$SHA")"
+    done
+    FRONTENDS_UPLOADED=true
+  fi
   echo "DEPLOY $service"
   if [[ "$service" == web || "$service" == marketing ]]; then
     [[ "$(active_version "$service")" == "${PREVIOUS_VERSION[$service]}" ]] || fail "Concurrent frontend version change"
