@@ -13,6 +13,7 @@ import {
   resolveRequestedDomain,
 } from "@spineworkspace/workbench-config";
 import { ONBOARDING_COOKIE, decodeOnboardingState } from "./lib/onboarding/server-state";
+import { publicRequestOrigin } from "./lib/public-request-origin";
 
 /**
  * Entry proxy — hostname becomes a landing hint, never authority.
@@ -62,6 +63,12 @@ export async function proxy(request: NextRequest) {
     target.search = "";
     return NextResponse.rewrite(target);
   }
+
+  // Vercel Services may replace the request URL with an internal listener.
+  // Redirect only to the validated public host, never to that listener or a
+  // malformed forwarded authority. Host hints still cannot grant access.
+  const publicOrigin = publicRequestOrigin(request.headers, request.url);
+  if (!publicOrigin) return NextResponse.json({ error: "origin_rejected" }, { status: 403 });
 
   // Canon IA §7: annotate only — never redirect, rewrite, or block.
   // Projection subdomains carry their hint as request headers; the
@@ -117,8 +124,7 @@ export async function proxy(request: NextRequest) {
           request.headers.get("authorization")
       );
       if (identityConfigured && !hasSession) {
-        const url = request.nextUrl.clone();
-        url.pathname = "/login";
+        const url = new URL("/login", publicOrigin);
         url.search = `?next=${encodeURIComponent(pathname + search)}`;
         return tag(NextResponse.redirect(url));
       }
@@ -132,8 +138,7 @@ export async function proxy(request: NextRequest) {
         const onboardingCookie = request.cookies.get(ONBOARDING_COOKIE)?.value;
         const onboardingState = await decodeOnboardingState(onboardingCookie);
         if (!onboardingState || (!onboardingState.profileReady && !onboardingState.completed)) {
-          const url = request.nextUrl.clone();
-          url.pathname = "/onboarding";
+          const url = new URL("/onboarding", publicOrigin);
           url.search = `?next=${encodeURIComponent(pathname + search)}`;
           return tag(NextResponse.redirect(url));
         }

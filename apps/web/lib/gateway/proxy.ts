@@ -10,6 +10,7 @@
  * directly for data — it goes through these BFF routes which forward
  * the user's session token.
  */
+import { configuredGatewayOrigin, resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 
 export function resolveGatewayOrigin(env: Record<string, string | undefined>): string | null {
   const urlStr = env.SPINEWORKSPACE_GATEWAY_URL;
@@ -107,7 +108,9 @@ export async function gatewayFetch<T = unknown>(
     headers?: Record<string, string>;
   } = {}
 ): Promise<T> {
-  const url = new URL(`${GATEWAY_URL}${path}`);
+  const origin = configuredGatewayOrigin(GATEWAY_URL);
+  if (!origin) throw new GatewayError("Gateway is not configured", 503, path);
+  const url = new URL(`${origin}${path}`);
 
   if (options.query) {
     for (const [key, value] of Object.entries(options.query)) {
@@ -129,7 +132,7 @@ export async function gatewayFetch<T = unknown>(
     }
   } catch { /* noop */ }
 
-  const response = await fetch(url.toString(), {
+  const response = await (await resolveGatewayFetcher())(url.toString(), {
     method: options.method || "GET",
     headers,
     body: options.body ? JSON.stringify(options.body) : undefined,

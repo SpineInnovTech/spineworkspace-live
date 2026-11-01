@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/marketing-link";
 import { ArrowRight, BriefcaseBusiness, HeartHandshake, Layers } from "lucide-react";
 import { ProductFrame } from "@/components/product-frame";
 import { PageHero } from "@/components/page-hero";

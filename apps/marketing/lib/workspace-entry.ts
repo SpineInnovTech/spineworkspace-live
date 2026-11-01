@@ -98,7 +98,7 @@ export function collectAuthEntryLinks(): { label: string; href: string }[] {
 }
 
 export function assertAuthEntryHref(href: string): void {
-  const url = new URL(href);
+  const url = new URL(href, SPINE_WORKSPACE_APP);
   if (url.origin !== new URL(SPINE_WORKSPACE_APP).origin) {
     throw new Error(`expected app origin, got ${url.origin}`);
   }

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/marketing-link";
 import {
   ArrowRight,
   Check,
@@ -295,9 +295,9 @@ export function DomainDoor({ id }: DomainDoorProps) {
                 className="h-11 rounded-xl bg-[#006FE8] px-6 text-sm font-semibold text-white hover:bg-[#0055B8]"
                 asChild
               >
-                <Link href={signUpHref}>
+                <a href={signUpHref}>
                   Create your workspace <ArrowRight className="ml-2 size-4" aria-hidden="true" />
-                </Link>
+                </a>
               </Button>
               <Button
                 size="lg"

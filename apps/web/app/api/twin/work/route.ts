@@ -1,4 +1,4 @@
-import { createSelectedTenantFetcher } from "@/lib/server/gateway-transport";
+import { configuredGatewayOrigin, resolveGatewayFetcher, usesPrivateGatewayTransport } from "@/lib/server/gateway-transport";
 /**
  * Twin Work Runtime Persistence API Route
  *
@@ -313,7 +313,7 @@ export async function GET(request: NextRequest) {
     }
     if (workId) queryParams.set("work_id", workId);
 
-    const res = await createSelectedTenantFetcher(fetch)(`${origin}/api/v1/spine/work?${queryParams.toString()}`, {
+    const res = await (await resolveGatewayFetcher())(`${origin}/api/v1/spine/work?${queryParams.toString()}`, {
       method: "GET",
       cache: "no-store",
       headers: {
@@ -404,7 +404,7 @@ export async function GET(request: NextRequest) {
       );
     }
   } catch (err: unknown) {
-    if (process.env.IW_GATEWAY_URL || process.env.GATEWAY_URL) {
+    if (configuredGatewayOrigin() || usesPrivateGatewayTransport()) {
       return NextResponse.json(
         {
           error: "canonical_storage_read_failed",

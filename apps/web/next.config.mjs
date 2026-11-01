@@ -1,5 +1,10 @@
 /** @type {import('next').NextConfig} */
+const vercelServices = process.env.SPINE_VERCEL_SERVICES === "1" || process.env.VERCEL === "1";
 const nextConfig = {
+  ...(vercelServices ? { assetPrefix: "/_web" } : {}),
+  env: {
+    NEXT_PUBLIC_SPINE_VERCEL_PREVIEW: vercelServices && process.env.VERCEL_ENV !== "production" ? "1" : "0",
+  },
   // Self-contained server for function-compute standalone deploys (zip: server.js at root).
   // Additive: does not affect Vercel/other deploy targets.
   output: "standalone",
@@ -176,6 +181,7 @@ const nextConfig = {
   },
   async rewrites() {
     return [
+      ...(vercelServices ? [{ source: "/_web/:path*", destination: "/:path*" }] : []),
       {
         source: "/_workbench/assembled-route",
         destination: "/api/workbench/assembled-route",

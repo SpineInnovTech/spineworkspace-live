@@ -3,6 +3,16 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
 
 describe("cross-site entry links", () => {
+  it("keeps preview auth and solution navigation on the same deployment", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SPINE_VERCEL_PREVIEW", "1");
+    const { SITE_LINKS, appAuthUrl } = await import("./site-links");
+    const { launchSolutionHref, launchSolutionById } = await import("./launch-solutions");
+    expect(SITE_LINKS.app).toBe("");
+    expect(SITE_LINKS.workspace).toBe("/workspace/my-work");
+    expect(appAuthUrl("signup", { next: "/workspace/work/account-success/dashboard", entryDomain: "account-success" })).toBe("/signup?next=%2Fworkspace%2Fwork%2Faccount-success%2Fdashboard&entry_domain=account-success");
+    expect(launchSolutionHref(launchSolutionById("account-success"))).toBe("/solutions/account-success?preview=1");
+    expect(() => appAuthUrl("signup", { next: "//attacker.example/workspace" })).toThrow();
+  });
   it("uses the compiled corporate binding rather than a second hardcoded company host", async () => {
     vi.stubEnv("SPINE_INNOVLABS_SITE", "https://company.example.test/");
     const { COMPANY_SITE } = await import("./product-paths");

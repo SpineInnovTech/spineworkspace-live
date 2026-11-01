@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { traceHeaders } from "@/lib/trace";
+import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 
 export const runtime = "nodejs";
 
@@ -50,7 +51,7 @@ export async function POST(request: NextRequest) {
         }-${Date.now().toString(36)}`;
 
   try {
-    const res = await fetch(`${gatewayOrigin()}/api/v1/tenants`, {
+    const res = await (await resolveGatewayFetcher())(`${gatewayOrigin()}/api/v1/tenants`, {
       method: "POST",
       headers: {
         "content-type": "application/json",

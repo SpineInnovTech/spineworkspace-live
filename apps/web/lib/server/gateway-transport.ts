@@ -1,10 +1,9 @@
 import { currentTenantHint, selectedTenantHint } from "@/lib/auth/tenant-selection";
+import { DOMAIN_REQUEST_HEADER } from "@spineworkspace/workbench-config";
 
 /**
- * Gateway access for OpenNext / RSC server code on Cloudflare Workers.
- *
- * Prefer the GATEWAY service binding (same pattern as services/workbench) over
- * public HTTPS to gateway.*. Falls back to loopback/public fetch for local dev.
+ * Server-only Gateway access for Cloudflare bindings and Vercel Services.
+ * Vercel's private URL is resolved per request, never in build configuration.
  */
 
 /** Hostname used only for binding subrequests — not resolved on the public internet. */
@@ -12,7 +11,25 @@ export const GATEWAY_BINDING_ORIGIN = "https://gateway.internal";
 
 export type GatewayFetcher = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
+export function usesPrivateGatewayTransport(): boolean {
+  return process.env.VERCEL === "1" || process.env.SPINE_VERCEL_SERVICES === "1" ||
+    process.env.GATEWAY_INTERNAL_URL !== undefined;
+}
+
+/** Runtime binding supplied by Vercel; retain its prefix, reject ambiguous query/fragment bases. */
+function privateGatewayBase(): URL | null {
+  if (process.env.NEXT_PHASE === "phase-production-build") return null;
+  try {
+    const url = new URL(process.env.GATEWAY_INTERNAL_URL ?? "");
+    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || url.search || url.hash) return null;
+    return url;
+  } catch { return null; }
+}
+
 export function configuredGatewayOrigin(explicit?: string): string | null {
+  // A missing private binding must never select a public production fallback,
+  // including explicit legacy targets supplied by individual route handlers.
+  if (usesPrivateGatewayTransport()) return privateGatewayBase()?.origin ?? null;
   const configured =
     explicit ??
     process.env.IW_GATEWAY_URL ??
@@ -53,6 +70,18 @@ export function createGatewayBindingFetcher(gateway: Fetcher): GatewayFetcher {
 function createGatewayNetworkFetcher(network: GatewayFetcher): GatewayFetcher {
   return async (input, init) => {
     const source = requestUrl(input);
+    if (usesPrivateGatewayTransport()) {
+      const base = privateGatewayBase();
+      if (!base) return Response.json({ error: "gateway_unavailable" }, {
+        status: 503, headers: { "cache-control": "no-store" },
+      });
+      const target = new URL(base);
+      target.pathname = `${base.pathname.replace(/\/$/, "")}${source.pathname}`;
+      target.search = source.search;
+      const forwarded = input instanceof Request ? new Request(target, input) : target;
+      // A service redirect is not authority to send the user's credential elsewhere.
+      return network(forwarded, { ...init, redirect: "manual" });
+    }
     // Explicit public/loopback targets belong to the caller; do not replace them.
     if (source.origin !== GATEWAY_BINDING_ORIGIN) return network(input, init);
     const origin = configuredGatewayOrigin();
@@ -99,6 +128,7 @@ export interface ProjectionCanvasBinding {
 }
 
 async function readCloudflareEnv(): Promise<Record<string, unknown> | null> {
+  if (usesPrivateGatewayTransport()) return null;
   const existing = (globalThis as Record<symbol, { env?: Record<string, unknown> }>)[
     Symbol.for("__cloudflare-context__")
   ];
@@ -123,8 +153,43 @@ async function readCloudflareEnv(): Promise<Record<string, unknown> | null> {
  * query per view load) instead of going through the Request-shaped fetcher.
  */
 export async function resolveProjectionCanvasBinding(): Promise<ProjectionCanvasBinding | null> {
+  if (usesPrivateGatewayTransport()) return createProjectionCanvasHttpBinding(createGatewayNetworkFetcher(fetch));
   const env = await readCloudflareEnv();
   return (env as { PROJECTION_CANVAS?: ProjectionCanvasBinding } | null)?.PROJECTION_CANVAS ?? null;
+}
+
+/** Same governed query contract over authenticated HTTP when RPC is unavailable. */
+export function createProjectionCanvasHttpBinding(fetcher: GatewayFetcher): ProjectionCanvasBinding {
+  return {
+    async query(input) {
+      const bearer = input.bearerToken.replace(/^Bearer\s+/i, "").trim();
+      if (!bearer) return { status: 401, body: { error: "authentication_required" } };
+      try {
+        const response = await fetcher(`${GATEWAY_BINDING_ORIGIN}/api/v1/workspace/canvas`, {
+          method: "POST",
+          headers: {
+            authorization: `Bearer ${bearer}`,
+            "content-type": "application/json",
+            ...(input.requestedTenantId ? { "x-tenant-id": input.requestedTenantId } : {}),
+            ...(input.requestOrigin ? { "x-request-origin": input.requestOrigin } : {}),
+            ...(input.correlationId ? { "x-correlation-id": input.correlationId } : {}),
+          },
+          body: JSON.stringify({ op: input.op, path: input.path, body: input.body, canvas: input.canvas }),
+          cache: "no-store",
+          signal: AbortSignal.timeout(12000),
+        });
+        const body: unknown = await response.json();
+        if (!response.ok) return { status: response.status, body:
+          body && typeof body === "object" && "status" in body && body.status === response.status && "body" in body ? body.body : body };
+        if (!body || typeof body !== "object" || !("status" in body) || !("body" in body) ||
+          typeof body.status !== "number" || !Number.isInteger(body.status) || body.status < 200 || body.status > 599)
+          return { status: 502, body: { error: "invalid_canvas_response" } };
+        return { status: body.status, body: body.body };
+      } catch {
+        return { status: 503, body: { error: "canvas_unavailable" } };
+      }
+    },
+  };
 }
 
 function canvasResultResponse(result: ProjectionCanvasQueryResult): Response {
@@ -133,9 +198,6 @@ function canvasResultResponse(result: ProjectionCanvasQueryResult): Response {
     headers: { "content-type": "application/json", "cache-control": "no-store" },
   });
 }
-
-const bearerFromInit = (init?: RequestInit): string =>
-  (new Headers(init?.headers ?? {}).get("authorization") ?? "").replace(/^Bearer\s+/i, "");
 
 /**
  * GatewayFetcher that answers projection/context reads through the canvas RPC
@@ -148,19 +210,28 @@ export function createProjectionCanvasFetcher(
 ): GatewayFetcher {
   return async (input, init) => {
     const source = requestUrl(input);
-    const headers = new Headers(init?.headers ?? {});
-    const requestOrigin = headers.get("x-request-origin") ?? undefined;
+    const headers = new Headers(input instanceof Request ? input.headers : undefined);
+    new Headers(init?.headers).forEach((value, key) => headers.set(key, value));
+    const bearerToken = (headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+    const requestOrigin = headers.get("origin") ?? headers.get("x-request-origin") ?? undefined;
     const correlationId = headers.get("x-correlation-id") ?? undefined;
     try {
       if (source.pathname.startsWith("/api/v1/projections/")) {
+        // The RPC/HTTP canvas vocabulary carries the projection request in its
+        // path. Preserve the trusted middleware hint without changing explicit
+        // query precedence; Gateway still decides whether the domain is allowed.
+        const path = new URL(source);
+        const domain = headers.get(DOMAIN_REQUEST_HEADER);
+        if (domain && !path.searchParams.has("projection") && !path.searchParams.has("domain"))
+          path.searchParams.set("domain", domain);
         return canvasResultResponse(
           await canvas.query({
             op: "projections",
-            bearerToken: bearerFromInit(init),
+            bearerToken,
             requestOrigin,
             requestedTenantId: headers.get("x-tenant-id") ?? undefined,
             correlationId,
-            path: `${source.pathname.slice("/api/v1/projections".length)}${source.search}`,
+            path: `${path.pathname.slice("/api/v1/projections".length)}${path.search}`,
           })
         );
       }
@@ -168,11 +239,11 @@ export function createProjectionCanvasFetcher(
         return canvasResultResponse(
           await canvas.query({
             op: "context",
-            bearerToken: bearerFromInit(init),
+            bearerToken,
             requestOrigin,
             requestedTenantId: headers.get("x-tenant-id") ?? undefined,
             correlationId,
-            body: init?.body ? JSON.parse(String(init.body)) : undefined,
+            body: init?.body ? JSON.parse(String(init.body)) : input instanceof Request ? await input.clone().json() : undefined,
           })
         );
       }
@@ -221,5 +292,6 @@ export async function resolveGatewayFetcher(
   const canvas = env?.PROJECTION_CANVAS;
   const gateway = env?.GATEWAY;
   const fallback: GatewayFetcher = gateway ? createGatewayBindingFetcher(gateway) : createGatewayNetworkFetcher(fetch);
-  return withSelection(canvas ? createProjectionCanvasFetcher(canvas, fallback) : fallback);
+  const query = canvas ?? (usesPrivateGatewayTransport() ? createProjectionCanvasHttpBinding(fallback) : null);
+  return withSelection(query ? createProjectionCanvasFetcher(query, fallback) : fallback);
 }

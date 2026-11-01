@@ -12,6 +12,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { resolveCapabilityActor } from "@/lib/capability/actor";
 
 import { fetchPipelineReview } from "@/lib/server/pipeline-review-transport";
+import { bearerFromRequestHeaders } from "@/lib/session";
+import { canvasRequestOrigin } from "@/lib/public-request-origin";
 
 export async function POST(request: NextRequest) {
   const actor = await resolveCapabilityActor(request);
@@ -33,6 +35,8 @@ export async function POST(request: NextRequest) {
   const tenantId = actor.tenantId;
 
   try {
+    const publicOrigin = canvasRequestOrigin(request.headers, request.url);
+    if (!publicOrigin) return NextResponse.json({ error: "origin_rejected" }, { status: 403 });
     const body = (await request.json().catch(() => ({}))) as {
       memory_id?: string;
       decision?: string;
@@ -40,6 +44,8 @@ export async function POST(request: NextRequest) {
     };
 
     const response = await fetchPipelineReview("decision", tenantId, {
+      bearer: bearerFromRequestHeaders(request.headers),
+      requestOrigin: publicOrigin,
       body: {
         memory_id: body.memory_id,
         decision: body.decision,

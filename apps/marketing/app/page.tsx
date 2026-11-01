@@ -10,9 +10,10 @@ import { domainDoorContent } from "@/lib/domain-door-content";
 import { launchSolutionByHost } from "@/lib/launch-solutions";
 import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 import { getLensFromHost } from "@/lib/workspace-lenses";
+import { marketingRequestHost } from "@/lib/public-request-origin";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const host = (await headers()).get("host") ?? "";
+  const host = marketingRequestHost(await headers());
   const lens = getLensFromHost(host);
   const launch = lens ? launchSolutionByHost(lens.hostLabel) : null;
 
@@ -61,7 +62,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const host = (await headers()).get("host") ?? "";
+  const host = marketingRequestHost(await headers());
   const lens = getLensFromHost(host);
   const launch = lens ? launchSolutionByHost(lens.hostLabel) : null;
 

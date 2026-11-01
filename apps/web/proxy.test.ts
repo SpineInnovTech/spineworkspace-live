@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DOMAIN_MAP } from "@spineworkspace/workbench-config";
 
@@ -21,6 +21,17 @@ function requestFor(hostname: string) {
 }
 
 describe("SpineWorkspace edge topology", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  it("admits only this Vercel deployment host and still guards workspace entry", async () => {
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("VERCEL_URL", "spine-review.vercel.app");
+    const login = await proxy(new NextRequest("https://spine-review.vercel.app/login", { headers: { host: "spine-review.vercel.app" } }));
+    expect(login.headers.get("x-middleware-rewrite")).toBeNull();
+    const workspace = await proxy(new NextRequest("https://spine-review.vercel.app/workspace/my-work", { headers: { host: "spine-review.vercel.app" } }));
+    expect(workspace.headers.get("location")).toContain("https://spine-review.vercel.app/login?next=");
+    const foreign = await proxy(requestFor("other.vercel.app"));
+    expect(foreign.headers.get("x-middleware-rewrite")).toBe("https://other.vercel.app/404-workspace");
+  });
   it("overwrites a browser-supplied request path with the actual URL", async () => {
     const validOnboarding = await encodeOnboardingState({
       completed: true,
@@ -31,7 +42,7 @@ describe("SpineWorkspace edge topology", () => {
     const response = await proxy(new NextRequest("https://app.spineworkspace.com/workspace/settings?section=membership", {
       headers: {
         host: "app.spineworkspace.com",
-        cookie: `DS=fixture; iw_onboarding=${validOnboarding}`,
+        cookie: `iw_session=fixture; iw_onboarding=${validOnboarding}`,
         "x-iw-request-path": "/admin",
       },
     }));
@@ -296,4 +307,39 @@ it("lets a verified profile enter while organization setup remains pending",asyn
   const progress=await encodeOnboardingState({tenantId:"org",principalId:"principal",profileReady:true,completed:false,steps:{organization:{completed:false,skipped:false}},profile:{role:"sales-rep"}});
   const response=await proxy(new NextRequest("https://app.spineworkspace.com/workspace/work/sales/dashboard",{headers:{host:"app.spineworkspace.com",cookie:`iw_session=fixture; iw_onboarding=${progress}`}}));
   expect(response.headers.get("x-middleware-next")).toBe("1");expect(response.headers.get("location")).toBeNull();
+});
+
+describe("Vercel Services public redirects", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  it.each([false, true])("keeps the public origin and requested path for an internally rewritten request (session=%s)", async (hasSession) => {
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("NODE_ENV", "production");
+    const response = await proxy(new NextRequest("http://[::1]:51234/workspace/my-work?view=accounts", {
+      headers: { host: "[::1]:51234", "x-forwarded-host": "app.spineworkspace.com", "x-forwarded-proto": "https", ...(hasSession ? { cookie: "iw_session=fixture" } : {}) },
+    }));
+    const target = new URL(response.headers.get("location")!);
+    expect(target.origin).toBe("https://app.spineworkspace.com");
+    expect(target.pathname).toBe(hasSession ? "/onboarding" : "/login");
+    expect(target.searchParams.get("next")).toBe("/workspace/my-work?view=accounts");
+  });
+
+  it("preserves HTTP loopback only for the local Vercel development origin", async () => {
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://identity.example.test/auth");
+    const response = await proxy(new NextRequest("http://[::1]:51234/workspace/my-work", {
+      headers: { host: "[::1]:51234", "x-forwarded-host": "localhost:3000", "x-forwarded-proto": "http" },
+    }));
+    expect(response.headers.get("location")).toBe("http://localhost:3000/login?next=%2Fworkspace%2Fmy-work");
+  });
+
+  it.each(["http", "https,http", "javascript"])("never redirects using unsafe forwarded scheme %s", async (proto) => {
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("NODE_ENV", "production");
+    const response = await proxy(new NextRequest("http://[::1]:51234/workspace/my-work", {
+      headers: { host: "[::1]:51234", "x-forwarded-host": "app.spineworkspace.com", "x-forwarded-proto": proto },
+    }));
+    expect(response.status).toBe(403);
+    expect(response.headers.get("location")).toBeNull();
+  });
 });

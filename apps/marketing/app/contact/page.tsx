@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/marketing-link";
 
 import { InquiryForm } from "@/components/inquiry-form";
 import { PageHero } from "@/components/page-hero";

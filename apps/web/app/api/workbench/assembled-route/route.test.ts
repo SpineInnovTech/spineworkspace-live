@@ -31,7 +31,26 @@ beforeEach(async () => {
     return Response.json({ data: [{ canonical_id: "fixture-connector", name: "Gmail", entity_type: "connector", status: "connected" }] });
   });
 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); });
+
+it("carries the public Vercel routing origin into the profile and Fabric calls", async () => {
+  vi.stubEnv("SPINE_VERCEL_SERVICES", "1");
+  const response = await GET(new Request("http://localhost:36859/api/workbench/assembled-route?route=platform", {
+    headers: { cookie: "iw_session=fixture-session", host: "[::1]:36859", "x-forwarded-host": "localhost:3000", "x-forwarded-proto": "http" },
+  }));
+  expect(response.status).toBe(200);
+  expect(gateway).toHaveBeenCalled();
+  for (const [, init] of gateway.mock.calls) expect(new Headers(init.headers).get("x-request-origin")).toBe("http://localhost:3000");
+});
+
+it("does not load an assembled route with an explicit cross-origin audience", async () => {
+  vi.stubEnv("SPINE_VERCEL_SERVICES", "1");
+  const response = await GET(new Request("http://localhost:36859/api/workbench/assembled-route", {
+    headers: { cookie: "iw_session=fixture-session", origin: "https://evil.example", "x-forwarded-host": "localhost:3000", "x-forwarded-proto": "http" },
+  }));
+  expect(response.status).toBe(403);
+  expect(gateway).not.toHaveBeenCalled();
+});
 
 describe("assembled-route Gateway transport", () => {
   it.each(["DS", "iw_session"])("promotes the %s session cookie for profile and Fabric reads", async (cookieName) => {

@@ -16,6 +16,7 @@ import { workProfileFromMetadata } from "@spineworkspace/workbench-config";
 import { verifiedOnboardingProgress } from "@/lib/onboarding/verified-progress";
 import { neonAuthBaseUrlFromEnv, verifyNeonAuthJwt } from "@spineworkspace/types";
 import { NextRequest, NextResponse } from "next/server";
+import { publicRequestOrigin } from "@/lib/public-request-origin";
 import { PLATFORM_SESSION_COOKIE, readCookieValue } from "@/lib/session";
 import { ONBOARDING_COOKIE, OnboardingConfigurationError, assertOnboardingConfigured, encodeOnboardingState, onboardingCookieOptions } from "@/lib/onboarding/server-state";
 import { resolvePostAuthDestination, WorkspaceEntryError } from "@/lib/auth/post-auth-destination";
@@ -50,7 +51,8 @@ async function validateCredential(
 export async function POST(request: NextRequest) {
   // A platform session cannot be set by a cross-origin HTML form (login CSRF).
   const origin = request.headers.get("origin");
-  if ((origin && origin !== request.nextUrl.origin) || request.headers.get("sec-fetch-site") === "cross-site") {
+  const expectedOrigin = publicRequestOrigin(request.headers, request.url);
+  if (!expectedOrigin || (origin && origin !== expectedOrigin) || request.headers.get("sec-fetch-site") === "cross-site") {
     return NextResponse.json({ error: "origin_rejected" }, { status: 403 });
   }
   if (request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase() !== "application/json") {
