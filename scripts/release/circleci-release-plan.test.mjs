@@ -8,6 +8,8 @@ import { fileURLToPath } from "node:url";
 import {
   SERVICES,
   explicitReleaseTargets,
+  releaseDeploymentTargets,
+  RELEASE_DEPENDENCIES,
   releaseBuildTargets,
   requireCommitSha,
   selectTargets,
@@ -363,6 +365,107 @@ test("on-demand targets are bounded, explicit and coordinate frontend ownership"
   }
 });
 
+test("named entrypoint providers precede their selected consumers without widening the batch", () => {
+  const expected = ["pipeline", "continuity", "mcp-connector", "context-fetch", "gateway", "web", "marketing"];
+  for (const input of [expected, [...expected].reverse(), ["web", "mcp-connector", "marketing", "gateway", "context-fetch", "continuity", "pipeline"]])
+    assert.deepEqual(explicitReleaseTargets(input.join(",")), expected);
+  const all = releaseDeploymentTargets(SERVICES);
+  for (const [consumer, providers] of Object.entries(RELEASE_DEPENDENCIES))
+    for (const provider of providers) assert.ok(all.indexOf(provider) < all.indexOf(consumer));
+  assert.deepEqual(explicitReleaseTargets("mcp-connector"), ["mcp-connector"]);
+  assert.deepEqual(explicitReleaseTargets("web,marketing"), ["web", "marketing"]);
+  assert.deepEqual(releaseBuildTargets(expected).slice(-2), ["marketing", "web"]);
+});
+
+test("actual publication loop uploads frontends after providers and reverses completed mutations on failure", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "release-dependency-order-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const source = await readFile(join(root, "scripts/release/circleci-production.sh"), "utf8");
+  const start = source.indexOf('FRONTEND_TAG="');
+  const end = source.indexOf('\ndeclare -A DEPLOYED_VERSION=()', start);
+  const rollback = source.slice(source.indexOf("rollback_published() {"), source.indexOf("trap 'rollback_published"));
+  assert.ok(start >= 0 && end > start && rollback.includes("rollback_service"));
+  const order = explicitReleaseTargets("web,marketing,gateway,mcp-connector,context-fetch,continuity,pipeline");
+  for (const scenario of ["success", "marketing-upload-fails", "marketing-activation-fails"]) {
+    const report = join(directory, scenario);
+    await mkdir(report);
+    await writeFile(join(report, "frontend-routes.json"), "{}");
+    const calls = join(report, "calls.txt");
+    const shell = [
+      'set -Eeuo pipefail',
+      `TARGETS=(${order.join(" ")})`,
+      'FRONTENDS=(web marketing)',
+      'declare -A PREVIOUS_VERSION=() FRONTEND_VERSION=()',
+      'for service in "${TARGETS[@]}"; do PREVIOUS_VERSION[$service]="previous-$service"; done',
+      'PUBLISHED=()',
+      'MARKER_PLANNED=true',
+      'TAG_PERSISTED=false',
+      'SHA=1234567890abcdef1234567890abcdef12345678',
+      'RELEASE_WORKFLOW_ID=fixture-workflow',
+      'TAG=fixture-release',
+      'record() { printf "%s\\n" "$*" >> "$RELEASE_CALLS"; }',
+      'fail() { record "blocked $*"; return 8; }',
+      'active_version() { printf "previous-%s" "$1"; }',
+      'verify_live() { record "verify $1"; }',
+      'rollback_service() { record "rollback $1 $2"; }',
+      'update_production_marker() { record "marker $*"; }',
+      'node() {',
+      '  record "node $*"',
+      '  if [[ "$1" == scripts/release/frontend-version.mjs && "$2" == message ]]; then echo production-candidate-fixture; fi',
+      '  if [[ "$1" == scripts/release/frontend-version.mjs && "$2" == uploaded ]]; then echo "candidate-$3"; fi',
+      '  return 0',
+      '}',
+      'pnpm() {',
+      '  record "pnpm $*"',
+      '  if [[ "$*" == *"opennextjs-cloudflare upload"* && "$*" == *"@spineworkspace/marketing"* && "$SCENARIO" == marketing-upload-fails ]]; then return 17; fi',
+      '  if [[ "$*" == *"versions deploy candidate-marketing@100%"* && "$SCENARIO" == marketing-activation-fails ]]; then return 18; fi',
+      '  return 0',
+      '}',
+      rollback,
+      "trap 'rollback_published $?' EXIT",
+      source.slice(start, end),
+      'record "published ${PUBLISHED[*]}"',
+    ].join("\n");
+    const result = spawnSync("/bin/bash", ["-c", shell], {
+      cwd: root, encoding: "utf8", env: { PATH: "/usr/bin:/bin", REPORT_DIR: report, RELEASE_CALLS: calls, SCENARIO: scenario },
+    });
+    assert.equal(result.status, scenario === "success" ? 0 : scenario === "marketing-upload-fails" ? 17 : 18, result.stderr);
+    const events = (await readFile(calls, "utf8")).trim().split("\n");
+    const at = fragment => events.findIndex(line => line.includes(fragment));
+    const pipeline = at("--service pipeline --confirm-production");
+    const continuity = at("--service continuity --confirm-production");
+    const connector = at("--service mcp-connector --confirm-production");
+    const gateway = at("--service gateway --confirm-production");
+    const uploadWeb = at("@spineworkspace/web exec opennextjs-cloudflare upload");
+    const uploadMarketing = at("@spineworkspace/marketing exec opennextjs-cloudflare upload");
+    assert.ok(pipeline >= 0 && continuity > pipeline && connector > continuity && gateway > connector);
+    assert.ok(uploadWeb > gateway && uploadMarketing > uploadWeb);
+    const activationWeb = at("versions deploy candidate-web@100%");
+    const activationMarketing = at("versions deploy candidate-marketing@100%");
+    if (scenario === "marketing-upload-fails") {
+      assert.equal(activationWeb, -1);
+      assert.equal(activationMarketing, -1);
+    } else {
+      assert.ok(at("frontend-version.mjs uploaded web") > uploadWeb);
+      assert.ok(at("frontend-version.mjs uploaded marketing") > uploadMarketing);
+      assert.ok(activationWeb > at("frontend-version.mjs uploaded marketing"));
+      assert.ok(activationMarketing > activationWeb);
+    }
+    if (scenario === "success") {
+      assert.ok(at("frontend-routes.mjs apply") > activationMarketing);
+      assert.equal(events.at(-1), `published ${order.join(" ")}`);
+      assert.equal(events.filter(line => line.startsWith("rollback ")).length, 0);
+    } else {
+      const published = scenario === "marketing-upload-fails" ? order.slice(0, -2) : order;
+      assert.deepEqual(events.filter(line => line.startsWith("rollback ")),
+        [...published].reverse().map(service => `rollback ${service} previous-${service}`));
+      assert.ok(at("frontend-routes.mjs restore") > at(`rollback ${published[0]} `));
+      assert.equal(at("frontend-routes.mjs apply"), -1);
+      assert.equal(events.at(-1), "marker FAILED");
+    }
+  }
+});
+
 test("a frontend name cannot disguise an unsupported backend source directory", () => {
   for (const target of ["web", "marketing"]) {
     assert.throws(
@@ -442,7 +545,7 @@ test("MCP gateway preflight rejects missing or conflicting custom-domain ownersh
   assert.throws(() => assertMcpGatewayDomain([owner], wrongRoute), /does not match/);
 });
 
-test("MCP connector source and active version require Gateway's exact Neon issuer and D1 store", () => {
+test("MCP connector source and active version require exact identity stores and private memory entrypoint", () => {
   const configs = readReleaseTargetConfigs(["mcp-connector", "gateway"], root);
   const connector = configs["mcp-connector"], gateway = configs.gateway;
   const issuer = connector.env.prod.vars.NEON_AUTH_URL;
@@ -450,6 +553,7 @@ test("MCP connector source and active version require Gateway's exact Neon issue
   const version = { resources: { bindings: [
     { name: "NEON_AUTH_URL", type: "plain_text", text: issuer },
     { name: "DB", type: "d1", database_id: db },
+    { name: "CONTINUITY_MEMORY", type: "service", service: "spineworkspace-continuity", entrypoint: "MemoryReadService" },
   ] } };
   assert.doesNotThrow(() => assertMcpConnectorSourceBindings(connector, gateway));
   assert.doesNotThrow(() => assertMcpConnectorBindings(version, connector, gateway));
@@ -463,6 +567,18 @@ test("MCP connector source and active version require Gateway's exact Neon issue
     { resources: { bindings: version.resources.bindings.slice(1) } }, connector, gateway), /NEON_AUTH_URL/);
   assert.throws(() => assertMcpConnectorBindings(
     { resources: { bindings: [version.resources.bindings[0], { name: "DB", type: "d1", database_id: "wrong" }] } }, connector, gateway), /DB membership/);
+  for (const override of [null, {service:"continuity-test"}, {entrypoint:undefined}, {entrypoint:"default"}]) {
+    const wrongMemory = structuredClone(connector);
+    wrongMemory.env.prod.services = wrongMemory.env.prod.services.flatMap(item => item.binding !== "CONTINUITY_MEMORY"
+      ? [item] : override === null ? [] : [{...item,...override}]);
+    assert.throws(() => assertMcpConnectorSourceBindings(wrongMemory, gateway), /CONTINUITY_MEMORY/);
+    const wrongVersion = { resources: { bindings: version.resources.bindings.flatMap(item => item.name !== "CONTINUITY_MEMORY"
+      ? [item] : override === null ? [] : [{...item,...override}]) } };
+    assert.throws(() => assertMcpConnectorBindings(wrongVersion, connector, gateway), /CONTINUITY_MEMORY/);
+  }
+  const wrongType = structuredClone(version);
+  wrongType.resources.bindings[2].type = "plain_text";
+  assert.throws(() => assertMcpConnectorBindings(wrongType, connector, gateway), /CONTINUITY_MEMORY/);
 });
 
 test("frontend builds run Marketing then Web while activation retains its dependency order", () => {
@@ -650,9 +766,9 @@ test("batch marker runs after validation and before publication; success follows
   };
   assert.ok(at('if [[ "${RELEASE_VALIDATE_ONLY:-false}" == true ]]') < at('plan_production_marker\nMARKER_PLANNED=true'));
   assert.ok(at('push_release_tag --dry-run') < at('plan_production_marker\nMARKER_PLANNED=true'));
-  assert.ok(at('plan_production_marker\nMARKER_PLANNED=true') < at('update_production_marker RUNNING\n\n# Upload'));
-  assert.ok(at('update_production_marker RUNNING\n\n# Upload') < at('FRONTEND_TAG="'));
-  assert.ok(at('update_production_marker RUNNING\n\n# Upload') < at('echo "DEPLOY $service"'));
+  assert.ok(at('plan_production_marker\nMARKER_PLANNED=true') < at('update_production_marker RUNNING\n'));
+  assert.ok(at('update_production_marker RUNNING\n') < at('FRONTEND_TAG="'));
+  assert.ok(at('update_production_marker RUNNING\n') < at('echo "DEPLOY $service"'));
   assert.ok(at('fs.writeFileSync(process.argv[11]') < at('push_release_tag origin'));
   assert.ok(at('push_release_tag origin') < at('TAG_PERSISTED=true')
     && at('TAG_PERSISTED=true') < at('update_production_marker SUCCESS\necho "SUCCESS'));

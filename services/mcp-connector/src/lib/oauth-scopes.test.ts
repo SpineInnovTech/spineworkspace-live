@@ -53,6 +53,10 @@ const ALL_BRIDGE_TOOLS = [
 const PUBLIC_PROFILES = ["chatgpt", "claude", "gemini", "perplexity"] as const;
 
 describe("Continuity Bridge distribution profiles", () => {
+  it("limits observation consent to source submission without general writes, approval or execution", () => {
+    expect(ALL_BRIDGE_TOOLS.filter(tool => hasContinuityBridgeToolScope(tool, "continuity:observe"))).toEqual(["store_in_spine"]);
+    expect(hasContinuityBridgeToolScope("store_in_spine", "mcp:tools continuity:read")).toBe(false);
+  });
   it("publishes exactly the 29 ratified semantic Spine tools (ADR-2026-09-27-02)", () => {
     expect(PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS).toHaveLength(29);
     expect(PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS.map((tool) => tool.name)).toEqual(

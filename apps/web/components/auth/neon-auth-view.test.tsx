@@ -11,6 +11,7 @@ const authMock = vi.hoisted(() => ({
   navigate: null as null | ((href: string) => void),
   viewPaths: null as null | Record<string, string>,
   signUpEmail: vi.fn(),
+  signInEmailOtp: vi.fn(),
   verifyEmail: vi.fn(),
   sendVerificationOtp: vi.fn(),
 }));
@@ -35,6 +36,7 @@ vi.mock("@/lib/auth/neon-client", () => {
     useSession: () => authMock.session,
     signOut: vi.fn(),
     signUp: { email: authMock.signUpEmail },
+    signIn: { emailOtp: authMock.signInEmailOtp },
     emailOtp: { verifyEmail: authMock.verifyEmail, sendVerificationOtp: authMock.sendVerificationOtp },
   } };
   return {
@@ -52,13 +54,40 @@ afterEach(() => {
   authMock.navigate = null;
   authMock.viewPaths = null;
   authMock.signUpEmail.mockReset();
+  authMock.signInEmailOtp.mockReset();
   authMock.verifyEmail.mockReset();
   authMock.sendVerificationOtp.mockReset();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+  vi.useRealTimers();
 });
 
 describe("Neon Auth sign-in", () => {
+  it("supports password visibility without changing the password or submitting", () => {
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
+    render(<NeonAuthSignIn mode="sign-up" />);
+    const password = screen.getByLabelText("Password") as HTMLInputElement;
+    fireEvent.change(password, { target: { value: "private-test-password" } });
+    fireEvent.click(screen.getByRole("button", { name: "Show password" }));
+    expect(password.type).toBe("text");
+    expect(password.value).toBe("private-test-password");
+    fireEvent.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(password.type).toBe("password");
+    expect(authMock.signUpEmail).not.toHaveBeenCalled();
+  });
+  it("focuses code entry, accepts a pasted code and prevents repeated resend requests", async () => {
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
+    authMock.sendVerificationOtp.mockResolvedValue({ data: {}, error: null });
+    render(<NeonAuthVerifyEmail email="test@example.com" />);
+    const input = screen.getByLabelText("Verification code") as HTMLInputElement;
+    expect(document.activeElement).toBe(input);
+    fireEvent.paste(input, { clipboardData: { getData: () => "123 456" } });
+    expect(input.value).toBe("123456");
+    fireEvent.click(screen.getByRole("button", { name: "Send a new code" }));
+    await screen.findByText("A new verification code was sent.");
+    expect((screen.getByRole("button", { name: /Send a new code in/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect(authMock.sendVerificationOtp).toHaveBeenCalledOnce();
+  });
   it("fails closed when the Neon Auth URL is missing", () => {
     vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "");
     render(<NeonAuthSignIn mode="sign-in" />);
@@ -72,6 +101,137 @@ describe("Neon Auth sign-in", () => {
     render(<NeonAuthSignIn next="/workspace" mode="sign-in" />);
     expect(screen.getByText("Neon auth sign-in")).toBeTruthy();
     expect(document.querySelectorAll('[data-auth-provider="neon"]')).toHaveLength(1);
+  });
+
+  it("signs in by email code, then exchanges the signed credential for the requested workspace", async () => {
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
+    authMock.sendVerificationOtp.mockResolvedValue({ data: { success: true }, error: null });
+    authMock.signInEmailOtp.mockResolvedValue({ data: { user: { id: "person-1" }, token: "opaque" }, error: null });
+    const next = "/workspace/work/account-success/dashboard";
+    const request = vi.fn()
+      .mockResolvedValueOnce(Response.json({ token: "header.payload.signature" }))
+      .mockResolvedValueOnce(Response.json({ returnTo: next }));
+    vi.stubGlobal("fetch", request);
+    render(<NeonAuthSignIn mode="sign-in" next={next} />);
+    fireEvent.click(screen.getByRole("button", { name: "Sign in with an email code" }));
+    expect(screen.queryByText("Neon auth sign-in")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "test@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send sign-in code" }));
+    const code = await screen.findByLabelText("Sign-in code") as HTMLInputElement;
+    expect(document.activeElement).toBe(code);
+    expect(authMock.sendVerificationOtp).toHaveBeenCalledWith({ email: "test@example.com", type: "sign-in" });
+    expect(request).not.toHaveBeenCalled();
+    fireEvent.paste(code, { clipboardData: { getData: () => "123 456" } });
+    expect(code.value).toBe("123456");
+    expect((screen.getByRole("button", { name: /Send a new code in/ }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Verify code and sign in" }));
+    await waitFor(() => expect(authMock.replace).toHaveBeenCalledWith(next));
+    expect(authMock.signInEmailOtp).toHaveBeenCalledWith({ email: "test@example.com", otp: "123456" });
+    expect(request).toHaveBeenNthCalledWith(1, "https://auth.example.test/neondb/auth/token", expect.objectContaining({ credentials: "include" }));
+    expect(JSON.parse(request.mock.calls[1][1].body)).toEqual({ credential: "header.payload.signature", returnTo: next });
+    expect(authMock.signUpEmail).not.toHaveBeenCalled();
+    expect(authMock.verifyEmail).not.toHaveBeenCalled();
+  });
+
+  it("binds the code to the submitted email and clears it when choosing another address", async () => {
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
+    let completeSend!: (value: unknown) => void;
+    authMock.sendVerificationOtp.mockImplementationOnce(() => new Promise(resolve => { completeSend = resolve; }));
+    render(<NeonAuthSignIn mode="sign-in" />);
+    fireEvent.click(screen.getByRole("button", { name: "Sign in with an email code" }));
+    const email = screen.getByLabelText("Email") as HTMLInputElement;
+    fireEvent.change(email, { target: { value: "original@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send sign-in code" }));
+    expect(email.disabled).toBe(true);
+    fireEvent.change(email, { target: { value: "changed@example.com" } });
+    await act(async () => completeSend({ data: { success: true }, error: null }));
+    expect(screen.getByText("Enter the code sent to original@example.com.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Sign-in code"), { target: { value: "123456" } });
+    fireEvent.click(screen.getByRole("button", { name: "Use another email" }));
+    expect(screen.queryByLabelText("Sign-in code")).toBeNull();
+    expect((screen.getByLabelText("Email") as HTMLInputElement).value).toBe("original@example.com");
+    expect((screen.getByRole("button", { name: /Send a sign-in code in/ }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Use password instead" }));
+    expect(screen.getByText("Neon auth sign-in")).toBeTruthy();
+    expect(authMock.signInEmailOtp).not.toHaveBeenCalled();
+  });
+
+  it("hides provider account details and keeps password sign-in available when sending is unsupported", async () => {
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
+    authMock.sendVerificationOtp.mockResolvedValue({ error: { message: "No account exists for private@example.com" } });
+    const request = vi.fn(); vi.stubGlobal("fetch", request);
+    render(<NeonAuthSignIn mode="sign-in" />);
+    fireEvent.click(screen.getByRole("button", { name: "Sign in with an email code" }));
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "private@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send sign-in code" }));
+    const error = await screen.findByRole("alert");
+    expect(error.textContent).toBe("Email-code sign-in is unavailable right now. Use your password or try again later.");
+    expect(document.activeElement).toBe(error);
+    expect(screen.queryByLabelText("Sign-in code")).toBeNull();
+    expect(request).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Use password instead" }));
+    expect(screen.getByText("Neon auth sign-in")).toBeTruthy();
+  });
+
+  it("never creates a workspace session for a rejected sign-in code", async () => {
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
+    authMock.sendVerificationOtp.mockResolvedValue({ data: { success: true }, error: null });
+    authMock.signInEmailOtp.mockResolvedValue({ error: { message: "Expired OTP for account person-1" } });
+    const request = vi.fn(); vi.stubGlobal("fetch", request);
+    render(<NeonAuthSignIn mode="sign-in" />);
+    fireEvent.click(screen.getByRole("button", { name: "Sign in with an email code" }));
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "test@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send sign-in code" }));
+    fireEvent.change(await screen.findByLabelText("Sign-in code"), { target: { value: "123456" } });
+    fireEvent.click(screen.getByRole("button", { name: "Verify code and sign in" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("That sign-in code could not be verified. Check the code or request a new one.");
+    expect(request).not.toHaveBeenCalled();
+    expect(authMock.replace).not.toHaveBeenCalled();
+  });
+
+  it("keeps verified sign-in separate from a failed workspace exchange and retries without reusing the code", async () => {
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
+    authMock.sendVerificationOtp.mockResolvedValue({ data: { success: true }, error: null });
+    authMock.signInEmailOtp.mockResolvedValue({ data: { user: { id: "person-1" } }, error: null });
+    const request = vi.fn()
+      .mockResolvedValueOnce(Response.json({ token: null }))
+      .mockResolvedValueOnce(Response.json({ token: "header.payload.signature" }))
+      .mockResolvedValueOnce(Response.json({ returnTo: "/workspace" }));
+    vi.stubGlobal("fetch", request);
+    render(<NeonAuthSignIn mode="sign-in" next="/workspace" />);
+    fireEvent.click(screen.getByRole("button", { name: "Sign in with an email code" }));
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "test@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send sign-in code" }));
+    fireEvent.change(await screen.findByLabelText("Sign-in code"), { target: { value: "123456" } });
+    fireEvent.click(screen.getByRole("button", { name: "Verify code and sign in" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("Signed in, but your workspace is unavailable");
+    expect(authMock.replace).not.toHaveBeenCalled();
+    expect(screen.queryByLabelText("Sign-in code")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Open workspace" }));
+    await waitFor(() => expect(authMock.replace).toHaveBeenCalledWith("/workspace"));
+    expect(authMock.signInEmailOtp).toHaveBeenCalledOnce();
+  });
+
+  it("retains membership selection after email-code authentication", async () => {
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
+    authMock.sendVerificationOtp.mockResolvedValue({ data: { success: true }, error: null });
+    authMock.signInEmailOtp.mockResolvedValue({ data: { user: { id: "person-1" } }, error: null });
+    const request = vi.fn()
+      .mockResolvedValueOnce(Response.json({ token: "header.payload.signature" }))
+      .mockResolvedValueOnce(Response.json({ error: "tenant_selection_required", tenants: [{ id: "tenant-a", name: "Organization A" }] }, { status: 409 }))
+      .mockResolvedValueOnce(Response.json({ token: "header.payload.renewed" }))
+      .mockResolvedValueOnce(Response.json({ returnTo: "/workspace/work/sales/dashboard" }));
+    vi.stubGlobal("fetch", request);
+    render(<NeonAuthSignIn mode="sign-in" next="/workspace/work/sales/dashboard" />);
+    fireEvent.click(screen.getByRole("button", { name: "Sign in with an email code" }));
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "test@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send sign-in code" }));
+    fireEvent.change(await screen.findByLabelText("Sign-in code"), { target: { value: "123456" } });
+    fireEvent.click(screen.getByRole("button", { name: "Verify code and sign in" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Organization A" }));
+    await waitFor(() => expect(authMock.replace).toHaveBeenCalledWith("/workspace/work/sales/dashboard"));
+    expect(JSON.parse(request.mock.calls[3][1].body).requestedTenantId).toBe("tenant-a");
+    expect(authMock.signInEmailOtp).toHaveBeenCalledOnce();
   });
 
   it("keeps the requested workbench destination through email verification", () => {

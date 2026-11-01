@@ -41,6 +41,11 @@ try {
       const signin = new URL(await page.getByRole("link", { name: "Sign in", exact: true }).getAttribute("href"), app);
       if (signin.searchParams.get("entry_domain") || signin.searchParams.get("next") !== "/workspace/my-work")
         throw new Error("Generic signup unexpectedly selected a solution");
+      const setup = "/workspace/setup?next=%2Fworkspace%2Fwork%2Faccount-success%2Fdashboard";
+      await visit(`${app}${setup}`);
+      const guarded = new URL(page.url());
+      if (guarded.pathname !== "/login" || guarded.searchParams.get("next") !== setup)
+        throw new Error("Guided setup did not preserve its authenticated entry boundary");
     } else {
       await visit(apex);
       if (environment === "prod") await visit("https://www.spineworkspace.com");
@@ -51,6 +56,7 @@ try {
         await visit(url);
         await page.locator("#workbench").waitFor();
         if (!isSolutionActive(host)) {
+          if (!(await page.title()).includes("Coming soon")) throw new Error(`Coming-soon door ${host} has stale launch metadata`);
           await page.getByText(/Coming soon/, { exact: false }).first().waitFor();
           await page.getByRole("form", { name: /waitlist$/ }).waitFor();
           if (await page.locator("#pricing, #features").count()) throw new Error(`Coming-soon door ${host} advertises an active release`);

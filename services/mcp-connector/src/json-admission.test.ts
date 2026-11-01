@@ -158,7 +158,7 @@ describe("authenticated semantic tool HTTP admission", () => {
   function environment() {
     const downstream = vi.fn(async () => Response.json({ scopes: { org: [], team: [], role: [], personal: [] } }));
     const env = {
-      GATEWAY_CONNECTOR_AUTH_SECRET: "fixture-private-assertion", CONTINUITY: { fetch: downstream },
+      GATEWAY_CONNECTOR_AUTH_SECRET: "fixture-private-assertion", CONTINUITY: { fetch: downstream }, CONTINUITY_MEMORY: { fetch: downstream },
       DB: { prepare: (sql: string) => ({ bind: () => ({ all: async () => ({ results: sql.includes("tenant_users")
         ? [{ user_id: "user-server", tenant_id: "tenant-server", role: "member" }] : [{ id: "workspace-server" }] }) }) }) },
     };
@@ -200,7 +200,7 @@ describe("authenticated MCP body boundaries", () => {
     const downstream = vi.fn(async () => Response.json({ success: true }));
     const env = {
       GATEWAY_CONNECTOR_AUTH_SECRET: "fixture-private-assertion", MCP_CONNECTOR_API_KEY: "fixture-memory-key",
-      CONTINUITY: { fetch: downstream }, KNOWLEDGE: { fetch: downstream },
+      CONTINUITY: { fetch: downstream }, CONTINUITY_MEMORY: { fetch: downstream }, KNOWLEDGE: { fetch: downstream },
       DB: { prepare: (sql: string) => ({ bind: () => ({ run: write, all: async () => ({ results: sql.includes("tenant_users")
         ? [{ user_id: "user-server", tenant_id: "tenant-server", role: "member" }] : [{ id: "workspace-server" }] }) }) }) },
     };

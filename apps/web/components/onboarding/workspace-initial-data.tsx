@@ -5,6 +5,7 @@ import { refreshWorkProjectionSurface } from "@/lib/workbench/governed-capabilit
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 interface Status {
   providers?: Array<{
+    provider?: string;
     state: string;
     jobId?: string;
     lastCreamyAt?: string;
@@ -57,11 +58,18 @@ function readStatus(value: unknown): Status | null {
     return null;
   return value as Status;
 }
+interface InitialDataProps { scope: string; presentation?: "banner" | "setup"; nextPath?: string }
+/** The setup page owns its monitor; don't mount a second admission/poll loop in its layout. */
+export function WorkspaceInitialData(props: InitialDataProps) {
+  const path = usePathname();
+  if (path === "/workspace/setup" && props.presentation !== "setup") return null;
+  return <InitialDataMonitor {...props} />;
+}
 /** Runs for first entry and returning users. Server admission owns deduplication. */
-export function WorkspaceInitialData({ scope }: { scope: string }) {
+function InitialDataMonitor({ scope, presentation = "banner", nextPath }: InitialDataProps) {
   const path = usePathname();
   const query = useSearchParams()?.toString() ?? "";
-  const destination = `${path || "/workspace/my-work"}${query ? `?${query}` : ""}`;
+  const destination = nextPath ?? `${path || "/workspace/my-work"}${query ? `?${query}` : ""}`;
   const router = useRouter();
   const refreshed = useRef<string | null>(null);
   const [status, setStatus] = useState<Status | null>(null);
@@ -110,6 +118,7 @@ export function WorkspaceInitialData({ scope }: { scope: string }) {
             ]),
           ]);
           if (
+            presentation === "banner" &&
             next.projection?.status === "ready" &&
             (next.projection.records || 0) > 0 &&
             refreshed.current !== key
@@ -153,7 +162,7 @@ export function WorkspaceInitialData({ scope }: { scope: string }) {
       controller.abort();
       if (timer) clearTimeout(timer);
     };
-  }, [scope, path, destination, router, attempt]);
+  }, [scope, path, destination, router, attempt, presentation]);
   const providers = status?.providers || [];
   const hasData = status?.projection?.status === "ready" && (status.projection.records || 0) > 0;
   const full =
@@ -172,7 +181,7 @@ export function WorkspaceInitialData({ scope }: { scope: string }) {
       "not_configured",
     ].includes(provider.state)
   );
-  if (hasData && full && !unavailable && !admissionFailed && !accessError && !needsAttention)
+  if (presentation === "banner" && hasData && full && !unavailable && !admissionFailed && !accessError && !needsAttention)
     return null;
   const hostPending = providers.some((provider) => provider.state === "awaiting_host_data");
   const projectionUnavailable =
@@ -205,6 +214,27 @@ export function WorkspaceInitialData({ scope }: { scope: string }) {
                       : exhausted
                         ? "Your data is taking longer than expected"
                         : "Preparing your first data";
+  const setupHref = `/workspace/setup?${new URLSearchParams({ next: destination })}`;
+  if (presentation === "setup") return <section id="setup-data" aria-labelledby="setup-data-title" className="space-y-4 rounded-2xl border bg-card p-5 sm:p-7">
+    <p className="text-xs font-medium text-muted-foreground">Step 3</p>
+    <h2 id="setup-data-title" className="text-lg font-semibold">Check your first data</h2>
+    <p className="text-sm text-muted-foreground">We check the records available in your selected view. A connected tool alone does not mean account data has arrived.</p>
+    <p role="status" className="rounded-lg bg-muted/40 p-4 text-sm">{label}</p>
+    <p className="text-sm">Records available: <strong>{status?.projection?.status === "ready" ? status.projection.records : "—"}</strong></p>
+    {!hasData && <p className="text-sm text-muted-foreground">Dashboard metrics need their corresponding source fields. Records received from your AI host first appear for review and are separate from this view’s record count.</p>}
+    <div className="rounded-lg border p-4 text-sm">
+      <h3 className="font-medium">Bring in a real source record</h3>
+      <p className="mt-2 text-muted-foreground">In ChatGPT, select a connected app and ask it to read one record and share the record, its source link and the time it was read with SpineWorkspace for review. ChatGPT needs permission to send source records; connecting it alone does not import every app.</p>
+      <p className="mt-2 text-muted-foreground">A separately authorized data connection can also load records in the background. Each path keeps its own connection permissions.</p>
+      <Link href="/workspace/approvals" className="mt-2 inline-flex min-h-11 items-center font-medium text-primary underline">Review received records</Link>
+    </div>
+    <div className="flex flex-wrap gap-3">
+      <button type="button" onClick={() => setAttempt(value => value + 1)} className="inline-flex min-h-11 items-center rounded-lg border px-4 text-sm font-medium">Check again</button>
+      {accessError || status?.projection?.status === "forbidden"
+        ? <Link href={`/login?${new URLSearchParams({ next: setupHref })}`} className="inline-flex min-h-11 items-center text-sm font-medium text-primary">Sign in again</Link>
+        : <Link href={destination} className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground">{hasData ? "Open your workbench" : "Open workbench while setup continues"}</Link>}
+    </div>
+  </section>;
   return (
     <div
       role="status"
@@ -230,10 +260,10 @@ export function WorkspaceInitialData({ scope }: { scope: string }) {
           </Link>
         )}
         <Link
-          href="/workspace/ecosystem"
+          href={setupHref}
           className="inline-flex min-h-11 items-center font-medium text-foreground hover:underline"
         >
-          Connections
+          Finish setup
         </Link>
       </div>
     </div>

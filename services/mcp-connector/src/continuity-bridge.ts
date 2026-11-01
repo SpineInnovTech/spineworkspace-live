@@ -263,7 +263,11 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
   defineTool({
     name: "get_permitted_memory",
     description:
-      "Get permitted memory only; staging and private reasoning never cross this boundary.",
+      "Read approved organizational memory or the authenticated participant's personal memory. Scope labels remain distinct; pending review and other participants' working memory are excluded.",
+    properties: {
+      scope: { type: "string", enum: ["org", "personal", "all"], description: "Defaults to both permitted scopes. Personal always means the authenticated participant." },
+      category: { type: "string", maxLength: 120 },
+    },
     annotations: READ_ONLY,
     outputSchema: {
       type: "object",
@@ -402,7 +406,7 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
   defineTool({
     name: "store_in_spine",
     description:
-      "Submit an observation, decision, commitment, or learning to governed Spine promotion.",
+      "Submit source records for review with continuity:observe and source_plane=host, including provider, provider_object_id, observed_at and evidence_refs. Ordinary memory proposals require continuity:write. A queued receipt is not canonical business data or provider authorization.",
     properties: {
       content_type: {
         type: "string",
@@ -1451,30 +1455,25 @@ function transientActiveContext(
 
 async function loadMemoryAssembly(
   env: ContinuityBridgeEnv,
-  actor: ContinuityBridgeActor
+  actor: ContinuityBridgeActor,
+  scope: "org" | "personal" | "all" = "all"
 ): Promise<MemoryAssembly | null> {
-  if (!env.CONTINUITY) return null;
+  if (!env.CONTINUITY_MEMORY) return null;
 
   const query = new URLSearchParams({
     user_id: actor.user_id,
-    role: primaryRole(actor),
+    scopes: scope === "all" ? "org,personal" : scope,
     limit: "25",
   });
 
-  // F-V16: propagate the Gateway shared assertion so Continuity's
-  // fail-closed middleware recognises this as a trusted internal call.
-  // The cf-worker header is set automatically by the service binding;
-  // x-iw-gateway-auth must be supplied explicitly.
+  // This named binding is a read-only capability unavailable through public
+  // HTTP. Actor identity has already been verified by the MCP/Gateway boundary.
   const headers: Record<string, string> = {
     "x-tenant-id": actor.tenant_id,
     "x-user-id": actor.user_id,
     "x-user-role": primaryRole(actor),
   };
-  if (env.GATEWAY_CONNECTOR_AUTH_SECRET) {
-    headers["x-iw-gateway-auth"] = env.GATEWAY_CONNECTOR_AUTH_SECRET;
-  }
-
-  const response = await env.CONTINUITY.fetch(
+  const response = await env.CONTINUITY_MEMORY.fetch(
     new Request(`http://internal/v1/continuity/assemble?${query.toString()}`, {
       headers,
     })
@@ -1502,6 +1501,7 @@ async function continuityEntityRead(
     "x-user-role": primaryRole(actor),
   };
   if (env.GATEWAY_CONNECTOR_AUTH_SECRET) {
+    headers["cf-worker"] = "spineworkspace-mcp-connector";
     headers["x-iw-gateway-auth"] = env.GATEWAY_CONNECTOR_AUTH_SECRET;
   }
   const response = await env.CONTINUITY.fetch(
@@ -1511,11 +1511,13 @@ async function continuityEntityRead(
   return (await response.json()) as Record<string, unknown>;
 }
 
-function memoryFacts(assembly: MemoryAssembly | null): ContinuityFact[] {
+function memoryFacts(assembly: MemoryAssembly | null): Array<ContinuityFact & { memoryScope: string; category?: string }> {
   if (!assembly?.scopes) return [];
   return Object.entries(assembly.scopes).flatMap(([scope, memories]) =>
     (memories || []).map((memory) => ({
       id: memory.id,
+      memoryScope: scope,
+      category: memory.category,
       summary: memory.content || memory.topic || "Continuity memory",
       state: "OBSERVED" as const,
       evidenceRefs: [
@@ -2134,16 +2136,26 @@ export async function dispatchBridgeTool(
       return { active_context: active, continuity: await loadMemoryAssembly(env, actor) };
     }
     case "get_commitments":
-    case "get_decisions":
-    case "get_permitted_memory": {
+    case "get_decisions": {
       const facts = memoryFacts(await loadMemoryAssembly(env, actor));
-      if (name === "get_permitted_memory") return { memory: facts };
       const category = name === "get_commitments" ? "commitment" : "decision";
       return {
         [category === "commitment" ? "commitments" : "decisions"]: facts.filter((fact) =>
           fact.evidenceRefs[0]?.label?.toLowerCase().includes(category)
         ),
       };
+    }
+    case "get_permitted_memory": {
+      const input = z.object({
+        scope: z.enum(["org", "personal", "all"]).default("all"),
+        category: z.string().max(120).optional(),
+      }).strict().parse(rawArgs);
+      const assembly = await loadMemoryAssembly(env, actor, input.scope);
+      if (!assembly?.scopes) throw new Error("Memory read unavailable; no empty result is implied");
+      const facts = memoryFacts(assembly).filter(fact =>
+        (input.scope === "all" ? ["org", "personal"].includes(fact.memoryScope) : fact.memoryScope === input.scope) &&
+        (!input.category || fact.category === input.category));
+      return { memory: facts };
     }
     case "get_relevant_knowledge": {
       const input = KnowledgeSchema.parse(rawArgs);
@@ -2651,6 +2663,10 @@ export async function dispatchBridgeTool(
       // Approval publishes organization memory; provider execution authority
       // remains a separate verified connection and governance decision.
       const isHostObservation = input.source_plane === "host";
+      const scopes = new Set(actor.scope?.split(/\s+/).filter(Boolean));
+      if (scopes.has("continuity:observe") && !scopes.has("continuity:write") && !isHostObservation) {
+        throw new Error("Observation permission only accepts source_plane=host records for review; ordinary memory proposals require continuity:write");
+      }
 
       if (isHostObservation) {
         if (!env.PIPELINE_QUEUE) {

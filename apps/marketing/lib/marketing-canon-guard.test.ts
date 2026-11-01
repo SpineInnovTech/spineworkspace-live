@@ -81,8 +81,9 @@ describe("Canon Guard: homepage is a scan, not an essay", () => {
 
   it("uses reviewed application captures instead of invented product panels", () => {
     const previewSource = readFileSync(new URL("../components/home/home-hero-preview.tsx", import.meta.url), "utf8");
-    expect(previewSource).toContain("getFeaturedDemoCaptures()");
+    expect(previewSource).toContain("LAUNCH_WORKBENCH_CAPTURES");
     expect(previewSource).toContain("WorkbenchCaptureGallery");
+    expect(previewSource).toContain("Sample data is shown throughout.");
     expect(previewSource).not.toContain("Illustrative view");
   });
 });

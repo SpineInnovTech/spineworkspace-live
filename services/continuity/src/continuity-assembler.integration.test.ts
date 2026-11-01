@@ -55,7 +55,7 @@ function setupDb() {
       access_scope TEXT, related_departments TEXT, lineage_ref TEXT, approved_content_hash TEXT
     );
     CREATE TABLE personal_memory (
-      id TEXT PRIMARY KEY, tenant_id TEXT, user_id TEXT, title TEXT, category TEXT,
+      id TEXT PRIMARY KEY, tenant_id TEXT, user_id TEXT, title TEXT, topic TEXT, category TEXT,
       content TEXT, updated_at TEXT, created_at TEXT
     );
   `);

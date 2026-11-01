@@ -66,28 +66,28 @@ function LoginContent() {
 
   return (
     <AuthHeroShell
+      variant="login"
       caption={
         domainLabel
           ? `Sign in to continue to ${domainLabel}.`
-          : "Sign in to continue to your workspace."
+          : "Welcome back"
       }
     >
-      <div className="space-y-5">
-        <h1 className="text-xl font-semibold text-foreground">
-          Sign in to your workspace
-        </h1>
+      <div className="space-y-7">
+        <div className="space-y-3"><h1 className="text-[28px] font-semibold leading-tight tracking-tight text-foreground sm:text-3xl">Sign in to your workspace</h1>
+        <p className="text-sm leading-6 text-muted-foreground">Pick up where you left off with your work and connected tools.</p></div>
         <NeonAuthSignIn next={resolvedNext} mode="sign-in" />
-        <div className="text-xs text-muted-foreground space-y-1.5">
+        <div className="border-t pt-6 text-center text-sm text-muted-foreground space-y-1.5">
           <p>
             Don&apos;t have an account?{" "}
             <Link
               href={crossAuthLink("signup", entry)}
-              className="text-primary hover:underline"
+              className="inline-flex min-h-11 items-center font-medium text-primary hover:underline"
             >
               Sign up
             </Link>
           </p>
-          <p>
+          <p className="lg:hidden">
             <Link href="https://spineworkspace.com/" className="text-primary hover:underline">
               Back to home
             </Link>

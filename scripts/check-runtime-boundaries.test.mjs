@@ -26,7 +26,7 @@ exit 0
       );
       // Fail at the requested real command without executing runtime code.
       // Any swallowed failure reaches this sentinel and fails differently.
-      writeFileSync(join(directory, "node"), "#!/bin/sh\nexit 97\n", { mode: 0o700 });
+      writeFileSync(join(directory, "node"), "#!/bin/sh\ncase \"$*\" in '--test scripts/release/memory-review-binding.test.mjs'|'--test scripts/release/continuity-memory-binding.test.mjs') exit 0 ;; esac\nexit 97\n", { mode: 0o700 });
       const result = spawnSync("/bin/bash", [gate], {
         env: { PATH: directory + ":/usr/bin:/bin", GATE_TEST_LOG: log, GATE_TEST_SERVICE: service, GATE_TEST_STEP: step },
         encoding: "utf8",
@@ -54,7 +54,7 @@ printf '%s\\n' "$*" >> "$GATE_TEST_LOG"
 case "$*" in '--filter ./services/loader exec vitest run '*) exit 23 ;; esac
 exit 0
 `, { mode: 0o700 });
-      writeFileSync(join(directory, "node"), "#!/bin/sh\nexit 97\n", { mode: 0o700 });
+      writeFileSync(join(directory, "node"), "#!/bin/sh\ncase \"$*\" in '--test scripts/release/memory-review-binding.test.mjs'|'--test scripts/release/continuity-memory-binding.test.mjs') exit 0 ;; esac\nexit 97\n", { mode: 0o700 });
       let script = gate;
       if (failure === "missing-suite") {
         mkdirSync(join(directory, "scripts"));

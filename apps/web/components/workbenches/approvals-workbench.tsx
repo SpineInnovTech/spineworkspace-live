@@ -64,6 +64,7 @@ interface ApprovalItem {
   executionPlanId?: string;
   governanceDecisionId?: string;
   approvalExpiresAt?: number;
+  sourceRecord?: { provider: string; id: string; host: string | null; observedAt: string | null; fields: string | null };
 }
 
 // ─── Live data ────────────────────────────────────────────────────────────────
@@ -116,7 +117,9 @@ function stringList(value: unknown): string[] {
 
 function toApprovalItem(row: OrgMemoryCandidate): ApprovalItem {
   const meta = parseMetadata(row.metadata);
-  const evidence = [...stringList(meta.evidence), ...stringList(meta.signals)];
+  const evidence = [...new Set([...stringList(meta.evidence), ...stringList(meta.signals), ...stringList(meta.evidence_refs)])];
+  const hostRecord = row.category === "host_observation" && meta.source_type === "host_observation";
+  const content = hostRecord ? parseMetadata(row.content) : {};
   const risk =
     typeof meta.risk === "string" && ["low", "medium", "high", "critical"].includes(meta.risk)
       ? (meta.risk as ApprovalRisk)
@@ -126,15 +129,15 @@ function toApprovalItem(row: OrgMemoryCandidate): ApprovalItem {
     category: "memory",
     status: "pending",
     title: row.topic || "Untitled memory candidate",
-    subtitle: `Organizational memory promotion · ${row.category || "uncategorized"}`,
+    subtitle: hostRecord ? "Received source record · Pending review" : `Organizational memory promotion · ${row.category || "uncategorized"}`,
     proposedBy: row.requested_by || "Unknown requester",
     proposedByRole: row.request_source || NOT_AVAILABLE,
     proposedAt: relativeTime(row.requested_at || row.created_at),
     expiresIn: null,
     entity: `Memory · ${row.category || "Organizational"}`,
     entityType: "memory",
-    what: row.content || NOT_AVAILABLE,
-    why: row.request_reason || NOT_AVAILABLE,
+    what: hostRecord && typeof content.body === "string" ? content.body : row.content || NOT_AVAILABLE,
+    why: hostRecord ? "Review the source and contents before sharing this record as workspace knowledge. Receiving it does not update business records." : row.request_reason || NOT_AVAILABLE,
     evidence,
     ifApproved: [
       "Promoted to organizational memory (governance_state: approved)",
@@ -148,7 +151,21 @@ function toApprovalItem(row: OrgMemoryCandidate): ApprovalItem {
     confidence: row.confidence == null ? null : Math.round(row.confidence * 100),
     linkedEntities: [],
     twinReasoning: typeof meta.rationale === "string" ? meta.rationale : null,
+    ...(hostRecord ? { sourceRecord: {
+      provider: typeof meta.provider === "string" ? meta.provider : NOT_AVAILABLE,
+      id: typeof meta.source_id === "string" ? meta.source_id : NOT_AVAILABLE,
+      host: typeof meta.host === "string" ? meta.host : typeof meta.reported_host === "string" ? `${meta.reported_host} (reported)` : null,
+      observedAt: typeof meta.observed_at === "string" ? meta.observed_at : null,
+      fields: content.observation && typeof content.observation === "object" ? JSON.stringify(content.observation, null, 2) : null,
+    } } : {}),
   };
+}
+
+function sourceLink(value: string): string | null {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : null;
+  } catch { return null; }
 }
 
 function record(value: unknown): Record<string, unknown> | null {
@@ -274,7 +291,7 @@ function ApprovalCard({
           <h3 className="mt-1.5 text-sm font-semibold leading-snug text-foreground">
             {item.title}
           </h3>
-          <p className="mt-0.5 text-xs text-muted-foreground">{item.subtitle}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{item.sourceRecord ? `Received source record · ${item.status === "pending" ? "Pending review" : statusMeta.label}` : item.subtitle}</p>
           <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
             <span>
               Proposed by <span className="font-medium text-foreground">{item.proposedBy}</span>
@@ -305,6 +322,16 @@ function ApprovalCard({
       {selected && (
         <div className="border-t border-border px-5 pb-5">
           <div className="mt-4 grid gap-3">
+            {item.sourceRecord && <section aria-label="Received source record" className="min-w-0 rounded-lg border p-3.5">
+              <h4 className="text-sm font-semibold">Source reported by the host</h4>
+              <dl className="mt-2 grid gap-2 text-sm">
+                <div><dt className="text-xs text-muted-foreground">App</dt><dd className="break-words">{item.sourceRecord.provider}</dd></div>
+                <div><dt className="text-xs text-muted-foreground">Record</dt><dd className="break-all">{item.sourceRecord.id}</dd></div>
+                {item.sourceRecord.host && <div><dt className="text-xs text-muted-foreground">Host</dt><dd>{item.sourceRecord.host}</dd></div>}
+                {item.sourceRecord.observedAt && <div><dt className="text-xs text-muted-foreground">Read at</dt><dd>{item.sourceRecord.observedAt}</dd></div>}
+              </dl>
+              {item.sourceRecord.fields && <details className="mt-3"><summary className="cursor-pointer text-sm font-medium">Record fields</summary><pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-all rounded bg-muted/40 p-3 text-xs">{item.sourceRecord.fields}</pre></details>}
+            </section>}
             {/* What */}
             <div className="rounded-lg bg-muted/40 p-3.5">
               <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
@@ -331,7 +358,7 @@ function ApprovalCard({
                   {item.evidence.map((ev, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm text-foreground/90">
                       <TrendingUp className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-primary/70" />
-                      {ev}
+                      {sourceLink(ev) ? <a href={sourceLink(ev)!} target="_blank" rel="noopener noreferrer" className="break-all underline">{ev}</a> : <span className="break-words">{ev}</span>}
                     </li>
                   ))}
                 </ul>

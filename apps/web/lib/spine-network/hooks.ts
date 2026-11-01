@@ -111,10 +111,6 @@ export function useSpineSearch(
  * Hook to read memory for user/team/org scope
  */
 /**
- * Browser reads go through the session BFF (`/api/workbench/memory-read`) —
- * direct MCP /tool/ execution is disabled in the browser by design.
- */
-/**
  * Browser tool calls go through the session BFF (`/api/workbench/tool/<name>`)
  * — direct MCP /tool/ execution is disabled in the browser by design.
  */

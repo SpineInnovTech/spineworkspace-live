@@ -244,7 +244,7 @@ describe("Continuity business context", () => {
     );
   });
 
-  it("persists stale groundingState onto org_memory when withholding rows (G50)", async () => {
+  it.each([false, true])("withholds stale grounding and persists only outside read-only capabilities (readOnly=%s)", async readOnly => {
     const formedRef = {
       objectiveId: "obj-a",
       goalId: "goal-a",
@@ -292,7 +292,8 @@ describe("Continuity business context", () => {
       }),
     };
 
-    await assembleContinuity(db as unknown as D1Database, {
+    const mirror = vi.fn(async () => {});
+    const result = await assembleContinuity(db as unknown as D1Database, {
       tenantId: "tenant-123",
       scopes: ["org"],
       groundingContext: {
@@ -303,8 +304,14 @@ describe("Continuity business context", () => {
         chainComplete: true,
         freshness: "live",
       },
-    });
+    }, { readOnly, mirrorGroundingToSupermemory: mirror });
 
+    expect(result.scopes.org).toEqual([]);
+    if (readOnly) {
+      expect(updates).toHaveLength(0);
+      expect(mirror).not.toHaveBeenCalled();
+      return;
+    }
     expect(updates).toHaveLength(1);
     expect(updates[0].sql).toContain("UPDATE org_memory");
     const persisted = JSON.parse(String(updates[0].binds[0])) as {

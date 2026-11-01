@@ -205,11 +205,11 @@ export function ConnectedEcosystemView() {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3 p-8">
         <GitBranch className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
-        <p className="text-sm font-medium">No resolved estate yet</p>
+        <p className="text-sm font-medium">Connect your first source</p>
         <p className="max-w-md text-center text-xs text-muted-foreground">
-          Run discovery and the external-account resolver, then persist the ecosystem graph into
-          Spine to populate this surface.
+          Set up a connection, approve the access you want to share, and check that your first records have arrived.
         </p>
+        <Button asChild><Link href="/workspace/setup#setup-connection">Start guided setup</Link></Button>
       </div>
     )
   }

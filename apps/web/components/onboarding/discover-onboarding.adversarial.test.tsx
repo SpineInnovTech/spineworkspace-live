@@ -71,7 +71,7 @@ it.each([{ profileReady: false }, { profileReady: true, profile: { department: "
     expect(navigation.replace).not.toHaveBeenCalled();
   }
 );
-it.each(["https://evil.test", "//evil.test", "/workspace/work/founderops/company-overview"])(
+it.each(["https://evil.test", "//evil.test"])(
   "bounds an incompatible destination %s",
   async (next) => {
     vi.stubGlobal(
@@ -89,6 +89,12 @@ it.each(["https://evil.test", "//evil.test", "/workspace/work/founderops/company
     );
   }
 );
+it("denies an unauthorized requested work domain instead of silently replacing it with an entry hint", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ ...choices, workProfile: sales })));
+  render(<DiscoverOnboarding entryDomain="sales" nextPath="/workspace/work/founderops/company-overview" />);
+  await screen.findByRole("alert");
+  expect(navigation.replace).not.toHaveBeenCalled();
+});
 it("ignores a forged destination in profile-save output", async () => {
   vi.stubGlobal(
     "fetch",

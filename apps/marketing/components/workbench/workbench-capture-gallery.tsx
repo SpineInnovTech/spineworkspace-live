@@ -59,6 +59,10 @@ export function WorkbenchCaptureGallery({ captures }: { captures: readonly DemoC
           <Expand size={15} aria-hidden /> Full view
         </button>
       </div>
+      <div className="border-b border-[#e4ebf3] bg-[#f8fbff] px-4 py-3 sm:px-5" aria-live="polite">
+        <p className="text-xs font-semibold text-[#0055b8]">{capture.label}</p>
+        <p className="mt-1 text-sm leading-relaxed text-[#526479]">{capture.caption}</p>
+      </div>
       {!mobile ? (
         <p className="flex items-center justify-center gap-2 bg-[#f5f8fc] px-4 py-2 text-xs text-[#526479] md:hidden">
           <MoveHorizontal size={14} aria-hidden /> Scroll sideways to explore the view
@@ -92,17 +96,16 @@ export function WorkbenchCaptureGallery({ captures }: { captures: readonly DemoC
           />
         </picture>
       </div>
-      <div className="border-t border-[#e4ebf3] px-4 py-3 text-xs text-[#526479] sm:px-5">
-        <p className="font-semibold text-[#032D60]">{capture.label}</p>
-        <p className="mt-1">{capture.caption}</p>
-      </div>
       <dialog
         ref={dialog}
         aria-label={`${capture.title} full view`}
         className="m-auto max-h-[95dvh] w-[96vw] max-w-[1600px] rounded-xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-slate-950/60"
       >
         <div className="sticky top-0 flex items-center justify-between gap-4 border-b bg-white px-5 py-2">
-          <p className="text-sm font-semibold text-[#122d4c]">{capture.title}</p>
+          <div>
+            <p className="text-sm font-semibold text-[#122d4c]">{capture.title}</p>
+            <p className="mt-1 text-xs text-[#526479]">{capture.label}</p>
+          </div>
           <button
             type="button"
             autoFocus

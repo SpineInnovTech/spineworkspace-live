@@ -80,13 +80,14 @@ export function FeatureBento() {
             <div className="mt-4 overflow-hidden rounded-xl border border-[#e1e8f1]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/workbench/sales/pipeline.webp"
+                src="/images/workbench/account-success/workspace-setup.png"
                 width={1440}
-                height={900}
-                alt="Sales pipeline in the Workbench"
+                height={1000}
+                alt="Actual Account Success workspace setup with a sample organization"
                 className="h-auto w-full"
                 loading="lazy"
               />
+              <p className="border-t bg-white px-3 py-2 text-xs text-[#526479]">Actual application · Sample workspace</p>
             </div>
           </BentoCard>
           <BentoCard

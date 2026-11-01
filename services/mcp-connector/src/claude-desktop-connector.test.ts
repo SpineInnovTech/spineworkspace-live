@@ -298,7 +298,7 @@ describe("Claude Desktop Host 2 Governed Context Flow & Execution", () => {
     };
 
     return {
-      CONTINUITY: { fetch: continuityFetch },
+      CONTINUITY: { fetch: continuityFetch }, CONTINUITY_MEMORY: { fetch: continuityFetch },
       DB: mockDb,
       PIPELINE_QUEUE: { send: queueSend },
       queueSend,

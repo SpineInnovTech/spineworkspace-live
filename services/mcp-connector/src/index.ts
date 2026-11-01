@@ -57,6 +57,7 @@ type Bindings = OAuthAuthServerEnv & {
   KNOWLEDGE_SERVICE_URL?: string; // Day 2: Knowledge service for embedding
   KNOWLEDGE: Fetcher; // Service binding to spineworkspace-knowledge
   CONTINUITY?: Fetcher; // Service binding to spineworkspace-continuity
+  CONTINUITY_MEMORY?: Fetcher; // Named read-only Continuity entrypoint
   PIPELINE?: Fetcher; // Service binding to spineworkspace-pipeline
   PIPELINE_QUEUE?: Queue; // Queue producer binding
   ENVIRONMENT: string;
@@ -378,12 +379,15 @@ app.post("/oauth/register", async (c) => {
     // for `none`. Existing nonempty hashes remain confidential.
     const clientSecretHash = clientSecret ? hashArray.map((b) => b.toString(16).padStart(2, "0")).join("") : "";
 
-    // Public registration never trusts caller-chosen authority: scopes are a
-    // fixed read set and grant_types are pinned to authorization_code —
-    // client_credentials must be provisioned server-side, never self-registered
-    // under a tenant.
+    // Registration does not grant a token. Default clients remain read-only.
+    // A client may request the narrow observation permission; a verified member
+    // must still explicitly consent before code exchange can grant it. General
+    // writes, execution, approval and machine grants are never self-registered.
     const PUBLIC_REGISTER_SCOPES = ["mcp:tools", "mcp:resources", "continuity:read"];
-    const scopes = PUBLIC_REGISTER_SCOPES;
+    const requested = typeof body.scope === "string" ? body.scope.split(/\s+/) : [];
+    const scopes = requested.includes("continuity:observe")
+      ? [...PUBLIC_REGISTER_SCOPES, "continuity:observe"]
+      : PUBLIC_REGISTER_SCOPES;
 
     // Store in D1 oauth_clients table (matching existing schema)
     const db = c.env.DB as D1Database;

@@ -54,7 +54,7 @@ function seedDb(db: DatabaseSync) {
       approved_content_hash TEXT
     );
     CREATE TABLE personal_memory (
-      id TEXT PRIMARY KEY, tenant_id TEXT, user_id TEXT, title TEXT, category TEXT,
+      id TEXT PRIMARY KEY, tenant_id TEXT, user_id TEXT, title TEXT, topic TEXT, category TEXT,
       content TEXT, updated_at TEXT, created_at TEXT
     );
     INSERT INTO tenant_spine_config VALUES
@@ -66,7 +66,7 @@ function seedDb(db: DatabaseSync) {
       ('role-t1','t1','Sales role','decision','restricted role context',0.9,'2026-01-01','2026-01-01','approved','role','["SALES"]',NULL,NULL),
       ('team-t1','t1','Team context','decision','restricted team context',0.9,'2026-01-01','2026-01-01','approved','team','["SALES"]',NULL,NULL),
       ('org-t2','t2','Other tenant','account_context','another tenant context',0.9,'2026-01-01','2026-01-01','approved','org','[]',NULL,NULL);
-    INSERT INTO personal_memory VALUES
+    INSERT INTO personal_memory(id,tenant_id,user_id,title,category,content,updated_at,created_at) VALUES
       ('personal-u1','t1','u1','Own note','preference','u1 private context','2026-01-01','2026-01-01'),
       ('personal-u2','t1','u2','Other user note','preference','u2 private context','2026-01-01','2026-01-01'),
       ('personal-t2-u1','t2','u1','Other tenant note','preference','t2 u1 private context','2026-01-01','2026-01-01');
