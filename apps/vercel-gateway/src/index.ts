@@ -28,6 +28,7 @@ export function createGatewayBridge(options: {
   origin?: () => string | undefined;
   development?: () => boolean;
   fetch?: typeof fetch;
+  previewReadOnly?: () => boolean;
 } = {}) {
   const app = new Hono();
   app.all("/api/*", async (c) => {
@@ -41,6 +42,16 @@ export function createGatewayBridge(options: {
     }
 
     const incoming = new URL(c.req.url);
+    const localPreview = process.env.V0_LOCAL_PREVIEW_READ_ONLY === "1";
+    const verifiedLocal = process.env.NODE_ENV === "development" &&
+      !process.env.VERCEL && !process.env.VERCEL_ENV;
+    if (localPreview && !verifiedLocal && !options.previewReadOnly) {
+      return c.json({ error: "preview_environment_unverified" }, 503);
+    }
+    const readOnly = (options.previewReadOnly ?? (() => localPreview && verifiedLocal))();
+    if (readOnly && !["GET", "HEAD", "OPTIONS"].includes(c.req.method)) {
+      return c.json({ error: "PREVIEW_WRITE_DISABLED" }, 403);
+    }
     // Assign components instead of resolving a user-controlled path as a URL:
     // a leading // must never change the configured upstream authority.
     const target = new URL(origin);
