@@ -21,6 +21,7 @@ tests=(
   'app/api/auth/session/route.test.ts'
   'app/api/auth/me/route.test.ts'
   'app/api/workbench/mcp-pool/tenant-selection.test.ts'
+  'app/api/onboarding/start-workspace/tenant-selection.test.ts'
   'app/api/onboarding/state/route.test.ts'
   'app/api/onboarding/complete-membership/route.test.ts'
   'components/onboarding/workspace-initial-data.test.tsx'

@@ -22,8 +22,7 @@
  * re-stamped by the Gateway after verification.
  */
 
-// Legacy rows may use id as the principal only when no principal_id is bound.
-const SQL_VERIFIED_PRINCIPAL_MATCH = "(principal_id = ? OR (id = ? AND COALESCE(principal_id, '') = ''))";
+import { SQL_PRINCIPAL_MATCH } from "@spineworkspace/types";
 
 import { resolveIdentityPrincipal, type IdentitySessionEnv } from "./identity-principal";
 import { profileFromMembershipRows } from "./tenant-membership-profile";
@@ -114,7 +113,7 @@ export async function resolveRequestAuthority(
     const memberships = await db
       .prepare(
         `SELECT COALESCE(principal_id, id) AS id, tenant_id, role FROM tenant_users
-          WHERE ${SQL_VERIFIED_PRINCIPAL_MATCH} AND status = 'active'`
+          WHERE ${SQL_PRINCIPAL_MATCH} AND status = 'active'`
       )
       .bind(principal.userId, principal.userId)
       .all<{ tenant_id: string | null; role?: string | null; id?: string }>();

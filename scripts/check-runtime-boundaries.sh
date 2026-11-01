@@ -56,5 +56,6 @@ pnpm --filter @spineworkspace/gateway exec vitest run "${gateway_tests[@]}"
 pnpm --filter @spineworkspace/mcp-connector exec vitest run src/json-admission.test.ts src/knowledge-authority-forwarding.test.ts
 pnpm --filter @spineworkspace/intelligence exec vitest run src/think/private-recall-boundary.test.ts
 [[ -f packages/types/src/neon-auth.test.ts ]] || { echo "Missing required Neon identity boundary suite" >&2; exit 1; }
-pnpm --filter @spineworkspace/types exec vitest run src/neon-auth.test.ts
+[[ -f packages/types/src/tenant-membership.test.ts ]] || { echo "Missing required tenant membership boundary suite" >&2; exit 1; }
+pnpm --filter @spineworkspace/types exec vitest run src/neon-auth.test.ts src/tenant-membership.test.ts
 node scripts/verification/check-storage.mjs

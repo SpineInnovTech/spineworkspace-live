@@ -24,9 +24,10 @@ export const SQL_TENANT_PRINCIPAL_MATCH = "tenant_id = ? AND (principal_id = ? O
 
 /**
  * SQL predicate: this principal across tenants.
+ * A membership row id is a legacy principal only when no explicit binding exists.
  * Bind: principalId, principalId
  */
-export const SQL_PRINCIPAL_MATCH = "(principal_id = ? OR id = ?)";
+export const SQL_PRINCIPAL_MATCH = "(principal_id = ? OR (id = ? AND COALESCE(principal_id, '') = ''))";
 
 export function membershipPrincipalId(row: {
   id?: string | null;

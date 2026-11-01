@@ -115,12 +115,58 @@ exit 0
       const calls = readFileSync(log, "utf8").trim().split("\n");
       if (failure === "tests") {
         assert.match(calls.at(-1), /^--filter @spineworkspace\/gateway exec vitest run /);
-        for (const suite of ["request-authority", "auth-me-membership", "auth-tenant-selection", "projection-canvas-membership", "projection-canvas-scope", "spine-canvas-rpc"]) {
+        for (const suite of ["request-authority", "auth-me-membership", "auth-tenant-selection", "projection-canvas-membership", "projection-canvas-scope", "spine-canvas-rpc", "universal-entry-gateway"]) {
           assert.ok(calls.at(-1).split(" ").includes(`src/${suite}.test.ts`), `${suite} must run in the hard gate`);
         }
       } else {
         assert.match(result.stderr, /Missing required Gateway boundary suite: src\/projection-canvas-membership.test.ts/);
         assert.ok(!calls.some((call) => call.startsWith("--filter @spineworkspace/gateway exec vitest run")));
+      }
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+}
+
+for (const failure of ["tests", "missing-suite"]) {
+  test(`shared tenant membership ${failure} stops the actual runtime boundary gate`, () => {
+    const directory = mkdtempSync(join(tmpdir(), "spine-types-membership-gate-"));
+    try {
+      const bin = join(directory, "bin");
+      const log = join(directory, "calls.log");
+      const script = join(directory, "scripts/check-runtime-boundaries.sh");
+      mkdirSync(bin);
+      mkdirSync(join(directory, "scripts"));
+      copyFileSync(gate, script);
+      writeFileSync(join(bin, "pnpm"), `#!/bin/sh
+printf '%s\\n' "$*" >> "$GATE_TEST_LOG"
+case "$*" in '--filter @spineworkspace/types exec vitest run '*) exit 31 ;; esac
+exit 0
+`, { mode: 0o700 });
+      writeFileSync(join(bin, "node"), "#!/bin/sh\nexit 0\n", { mode: 0o700 });
+      const source = readFileSync(gate, "utf8");
+      const required = ["packages/types/src/neon-auth.test.ts"];
+      if (failure === "tests") required.push("packages/types/src/tenant-membership.test.ts");
+      for (const [array, service] of [["loader_tests", "loader"], ["gateway_tests", "gateway"]]) {
+        const paths = source.match(new RegExp(`${array}=\\(([\\s\\S]*?)\\n\\)`))?.[1].match(/src\/[\w./-]+\.test\.ts/g) ?? [];
+        required.push(...paths.map((path) => `services/${service}/${path}`));
+      }
+      for (const relative of required) {
+        const fullPath = join(directory, relative);
+        mkdirSync(join(fullPath, ".."), { recursive: true });
+        writeFileSync(fullPath, "// Presence fixture only: no runtime tests execute.\n");
+      }
+      const result = spawnSync("/bin/bash", [script], {
+        env: { PATH: bin + ":/usr/bin:/bin", GATE_TEST_LOG: log },
+        encoding: "utf8",
+      });
+      assert.equal(result.status, failure === "tests" ? 31 : 1, result.stderr);
+      const calls = readFileSync(log, "utf8").trim().split("\n");
+      if (failure === "tests") {
+        assert.equal(calls.at(-1), "--filter @spineworkspace/types exec vitest run src/neon-auth.test.ts src/tenant-membership.test.ts");
+      } else {
+        assert.match(result.stderr, /Missing required tenant membership boundary suite/);
+        assert.ok(!calls.some((call) => call.startsWith("--filter @spineworkspace/types exec vitest run")));
       }
     } finally {
       rmSync(directory, { recursive: true, force: true });

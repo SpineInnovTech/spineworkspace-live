@@ -179,7 +179,7 @@ describe("platform session after workspace resolution", () => {
     expect(response.headers.get("set-cookie")).toBeNull();
   });
 
-  it.each([null, [], "invalid", { requestedTenantId: "bad\r\nvalue" }, { requestedTenantId: 12 }, { returnTo: 12 }])("rejects invalid body/selection before credential verification (%j)", async (body) => {
+  it.each([null, [], "invalid", { requestedTenantId: "bad\r\nvalue" }, { requestedTenantId: "bad\u0000value" }, { requestedTenantId: "bad\u001fvalue" }, { requestedTenantId: "bad\u007fvalue" }, { requestedTenantId: "t".repeat(201) }, { requestedTenantId: "  " }, { requestedTenantId: 12 }, { returnTo: 12 }])("rejects invalid body/selection before credential verification (%j)", async (body) => {
     const response = await POST(new NextRequest("https://app.example.test/api/auth/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }));
     expect(response.status).toBe(400);
     expect(dependencies.verify).not.toHaveBeenCalled();

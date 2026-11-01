@@ -526,7 +526,10 @@ async function meResponseFromDescope(
       : memberships.find((row) => row.tenant_id === storeProfile.tenant_id);
 
     if (!tenantId) {
-      if (storeProfile.needsTenantSelection) {
+      // Unresolved verified IdP memberships are not a new empty identity.
+      // Only durable active rows become selectable choices; an empty list keeps
+      // this state fail-closed instead of triggering another workspace provision.
+      if (storeProfile.needsTenantSelection || (memberships.length === 0 && principal.needsTenantSelection)) {
         return json(
           buildMeResponse({
             user: { id: principal.userId, email, name, role },
@@ -598,13 +601,13 @@ async function handleUpdate(request: Request, env: Env): Promise<Response> {
   if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Invalid JSON object" }, 400);
   const patch = body as Record<string, unknown>;
   if (Object.hasOwn(patch, "work_profile")) {
-    return updateWorkProfile(token, patch, env);
+    return updateWorkProfile(token, patch, env, request.headers.get("x-tenant-id")?.trim() || undefined);
   }
   return json({ error: "work_profile_required" }, 400);
 }
 
 /** A work role narrows presentation; it cannot mutate membership or privileges. */
-async function updateWorkProfile(token: string, patch: Record<string, unknown>, env: Env): Promise<Response> {
+async function updateWorkProfile(token: string, patch: Record<string, unknown>, env: Env, requestedTenantId?: string): Promise<Response> {
   if (Object.keys(patch).some((key) => key !== "work_profile")) return json({ error: "work_profile_fields_invalid" }, 400);
   const requested = patch.work_profile;
   const option = requested && typeof requested === "object" && !Array.isArray(requested)
@@ -623,9 +626,11 @@ async function updateWorkProfile(token: string, patch: Record<string, unknown>, 
   const neonAuthConfigured = Boolean(neonAuthBaseUrlFromEnv(env));
   const principal = await resolveIdentityPrincipal(token, env);
   if (principal) {
-    if (principal.needsTenantSelection) return json({ error: "tenant_selection_required" }, 409);
+    if (principal.needsTenantSelection && !requestedTenantId) return json({ error: "tenant_selection_required" }, 409);
     principalId = principal.userId;
-    selectedTenantId = principal.tenantId ?? null;
+    // The requested organization remains a candidate until the active durable
+    // membership query below verifies it and supplies that membership's role.
+    selectedTenantId = requestedTenantId || principal.tenantId || null;
   } else if (neonAuthConfigured) {
     return json({ error: "authentication_required" }, 401);
   } else {
@@ -634,6 +639,8 @@ async function updateWorkProfile(token: string, patch: Record<string, unknown>, 
     if (!verified.valid || !verified.payload) return json({ error: "authentication_required" }, 401);
     principalId = typeof verified.payload.sub === "string" ? verified.payload.sub : undefined;
     selectedTenantId = typeof verified.payload.tenant_id === "string" ? verified.payload.tenant_id : null;
+    // A Gateway-issued/delegated credential stays pinned to its token tenant.
+    if (requestedTenantId && requestedTenantId !== selectedTenantId) return json({ error: "tenant_selection_rejected" }, 403);
   }
   if (!principalId) return json({ error: "authentication_required" }, 401);
   let rows = (await db.prepare(`SELECT id, tenant_id, role, metadata FROM tenant_users

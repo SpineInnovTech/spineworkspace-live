@@ -2595,7 +2595,7 @@ const handler = {
           // membership on every request; delegated MCP tokens never enter this branch.
           const authority = await resolveRequestAuthority(request, env);
           if (!authority.ok) return authorityDenialResponse(authority, corsOrigin);
-          profile = { tenant_id: authority.tenantId, org_id: null, team_id: null, role: authority.role };
+          profile = { tenant_id: authority.tenantId, org_id: null, team_id: null, role: isHostPrincipal ? "host" : authority.role };
         } else if (descopePrincipal.needsTenantSelection) {
           profile = {
             tenant_id: null,

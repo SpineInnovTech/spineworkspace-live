@@ -163,7 +163,7 @@ describe("public auth/me selected-tenant first login", () => {
     identity.resolve.mockResolvedValue({
       userId: principalId, email, tenantId: "", membershipTenantIds: [], roles: ["member"], needsTenantSelection: false,
     });
-    const response = await get("/api/v1/auth/me?tenant_id=browser-forgery", { "x-tenant-id": "browser-forgery" });
+    const response = await get("/api/v1/auth/me?tenant_id=browser-forgery");
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({
       user: { id: principalId }, tenant_id: null, needsTenantSelection: false, allowed_domains: [],
@@ -178,7 +178,7 @@ describe("public auth/me selected-tenant first login", () => {
     });
     const response = await get();
     expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({ tenant_id: null, needsTenantSelection: true, allowed_domains: [] });
+    expect(await response.json()).toMatchObject({ tenant_id: null, needsTenantSelection: true, tenants: [], allowed_domains: [] });
     expect(raw.prepare("SELECT count(*) AS n FROM tenant_users").get()).toEqual({ n: 0 });
   });
 

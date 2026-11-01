@@ -65,7 +65,15 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "invalid_request" }, { status: 400 });
   }
 
-  if (body.requestedTenantId !== undefined && (typeof body.requestedTenantId !== "string" || !body.requestedTenantId.trim() || !/^[^\u0000-\u001f\u007f]{1,200}$/.test(body.requestedTenantId))) {
+  if (body.requestedTenantId !== undefined && (
+    typeof body.requestedTenantId !== "string"
+    || !body.requestedTenantId.trim()
+    || body.requestedTenantId.length > 200
+    || [...body.requestedTenantId].some((character) => {
+      const code = character.charCodeAt(0);
+      return code < 32 || code === 127;
+    })
+  )) {
     return NextResponse.json({ error: "invalid_tenant_selection" }, { status: 400 });
   }
   if (body.returnTo !== undefined && typeof body.returnTo !== "string") {
