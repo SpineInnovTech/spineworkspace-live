@@ -1678,6 +1678,7 @@ const handler = {
             "memory:read",
             "memory:write",
             "continuity:read",
+            "continuity:observe",
             "continuity:think",
             "continuity:write",
             "continuity:approve",
@@ -1756,6 +1757,7 @@ const handler = {
             "memory:read",
             "memory:write",
             "continuity:read",
+            "continuity:observe",
             "continuity:think",
             "continuity:write",
             "continuity:approve",
@@ -1868,7 +1870,7 @@ const handler = {
         Response.json({
           resource: mcpOAuth.resource,
           authorization_servers: [mcpOAuth.issuer],
-          scopes_supported: ["continuity:read", "continuity:think", "continuity:write", "continuity:approve"],
+          scopes_supported: ["continuity:read", "continuity:observe", "continuity:think", "continuity:write", "continuity:approve"],
         }),
         request,
         allowedOrigins

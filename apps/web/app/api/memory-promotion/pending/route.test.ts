@@ -21,8 +21,20 @@ async function onboardingCookie(tenantId = "tenant_test", role = "Manager") {
 describe("Memory promotion pending BFF", () => {
   beforeEach(() => installActorGatewayDouble(vi.fn()));
   afterEach(() => {
+    delete (globalThis as Record<symbol, unknown>)[Symbol.for("__cloudflare-context__")];
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+  });
+
+  it("reads the deployed Pipeline binding using Gateway-resolved membership", async () => {
+    const bound = vi.fn(async (_request: Request) => Response.json({ data: [{ id: "source-7" }] }));
+    (globalThis as Record<symbol, unknown>)[Symbol.for("__cloudflare-context__")] = { env: { PIPELINE: { fetch: bound } } };
+    const response = await GET(new Request("https://app.spineworkspace.com/api/memory-promotion/pending", {
+      headers: { cookie: await onboardingCookie(), "x-tenant-id": "forged-tenant" },
+    }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ data: [{ id: "source-7" }] });
+    expect(bound.mock.calls[0][0].headers.get("x-tenant-id")).toBe("tenant_test");
   });
 
   it("returns 401 when no session is present", async () => {

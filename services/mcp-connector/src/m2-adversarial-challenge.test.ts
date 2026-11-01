@@ -122,7 +122,7 @@ function makeMockContinuityEnv() {
   };
 
   return {
-    CONTINUITY: { fetch: continuityFetch },
+    CONTINUITY: { fetch: continuityFetch }, CONTINUITY_MEMORY: { fetch: continuityFetch },
     DB: mockDb,
     PIPELINE_QUEUE: { send: queueSend },
     queueSend,

@@ -39,7 +39,7 @@ describe("Continuity Bridge business context", () => {
     const result = (await dispatchBridgeTool(
       "get_my_continuity",
       {},
-      { CONTINUITY: { fetch: continuityFetch } } as any,
+      { CONTINUITY: { fetch: continuityFetch }, CONTINUITY_MEMORY: { fetch: continuityFetch } } as any,
       {
         tenant_id: "tenant-123",
         user_id: "user-456",
@@ -80,7 +80,7 @@ describe("Continuity Bridge business context", () => {
     );
 
     const result = await resolveWorkbenchContinuity(
-      { CONTINUITY: { fetch: continuityFetch } } as any,
+      { CONTINUITY: { fetch: continuityFetch }, CONTINUITY_MEMORY: { fetch: continuityFetch } } as any,
       {
         tenant_id: "tenant-123",
         user_id: "user-456",
@@ -155,7 +155,7 @@ describe("Continuity Bridge business context", () => {
     const result = (await dispatchBridgeTool(
       tool,
       args,
-      { DB: db, CONTINUITY: { fetch: continuityFetch } } as any,
+      { DB: db, CONTINUITY: { fetch: continuityFetch }, CONTINUITY_MEMORY: { fetch: continuityFetch } } as any,
       {
         tenant_id: "tenant-123",
         user_id: "user-456",
@@ -706,7 +706,7 @@ describe("get_context_continuity scoped baseline (G49)", () => {
     const result = (await dispatchBridgeTool(
       "get_context_continuity",
       {},
-      { DB: db, CONTINUITY: continuity } as any,
+      { DB: db, CONTINUITY: continuity, CONTINUITY_MEMORY: continuity } as any,
       actor,
       log as any
     )) as any;
@@ -737,7 +737,7 @@ describe("get_context_continuity scoped baseline (G49)", () => {
     const result = (await dispatchBridgeTool(
       "get_context_continuity",
       {},
-      { DB: db, CONTINUITY: continuity } as any,
+      { DB: db, CONTINUITY: continuity, CONTINUITY_MEMORY: continuity } as any,
       actor,
       log as any
     )) as any;
@@ -761,7 +761,7 @@ describe("get_context_continuity scoped baseline (G49)", () => {
     const result = (await dispatchBridgeTool(
       "get_context_continuity",
       { since: "2026-10-01T00:00:00.000Z" },
-      { DB: db, CONTINUITY: continuity } as any,
+      { DB: db, CONTINUITY: continuity, CONTINUITY_MEMORY: continuity } as any,
       actor,
       log as any
     )) as any;
@@ -786,7 +786,7 @@ describe("get_context_continuity scoped baseline (G49)", () => {
       const result = (await dispatchBridgeTool(
         "spine_context",
         {},
-        { CONTINUITY: { fetch: continuityFetch } } as any,
+        { CONTINUITY: { fetch: continuityFetch }, CONTINUITY_MEMORY: { fetch: continuityFetch } } as any,
         actor,
         log as any
       )) as any;
@@ -798,7 +798,7 @@ describe("get_context_continuity scoped baseline (G49)", () => {
 
     it("dispatches compatibility aliases cleanly", async () => {
       const env = {
-        CONTINUITY: {
+        CONTINUITY_MEMORY: {
           fetch: vi.fn(async () =>
             Response.json({
               role: "MEMBER",

@@ -19,6 +19,7 @@ test("uploaded frontend versions carry the auth and route bindings before activa
   const bindings = [
     {name:"GATEWAY",type:"service"},
     {name:"PROJECTION_CANVAS",type:"service"},
+    {name:"PIPELINE",type:"service",service:"spineworkspace-pipeline",entrypoint:"MemoryReviewService"},
     {name:"IW_ONBOARDING_SECRET",type:"secret_text"},
     {name:"NEON_AUTH_URL",type:"plain_text"},
     {name:"NEXT_PUBLIC_NEON_AUTH_URL",type:"plain_text"},
@@ -29,6 +30,9 @@ test("uploaded frontend versions carry the auth and route bindings before activa
     assert.throws(() => assertFrontendVersionBindings("web", {resources:{bindings:without}}), new RegExp(binding.name));
   }
   assert.throws(() => assertFrontendVersionBindings("web", {resources:{bindings:[...bindings.slice(0,-1),{name:"NEXT_PUBLIC_NEON_AUTH_URL",type:"secret_text"}]}}), /NEXT_PUBLIC_NEON_AUTH_URL/);
+  for (const override of [{entrypoint:undefined}, {entrypoint:"default"}, {service:"pipeline-test"}]) {
+    assert.throws(() => assertFrontendVersionBindings("web", {resources:{bindings:bindings.map(binding => binding.name === "PIPELINE" ? {...binding,...override} : binding)}}), /private MemoryReviewService/);
+  }
   assert.doesNotThrow(() => assertFrontendVersionBindings("marketing", {resources:{bindings:[{name:"WEB_APP_URL",type:"plain_text"}]}}));
   assert.throws(() => assertFrontendVersionBindings("marketing", {resources:{bindings:[]}}), /WEB_APP_URL/);
 });

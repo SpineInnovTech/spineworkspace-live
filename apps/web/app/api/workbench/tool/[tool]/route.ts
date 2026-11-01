@@ -12,6 +12,7 @@ import { getCorrelationId } from "@/lib/trace";
 import { resolveCapabilityActor } from "@/lib/capability/actor";
 import { fetchAuthoritativeInboxItems } from "@/lib/capability/authority-store";
 import { parseInboxAction } from "@/lib/inbox-action";
+import { readScopedMemory } from "@/lib/server/scoped-memory-read";
 
 export const dynamic = "force-dynamic";
 
@@ -110,6 +111,9 @@ export async function POST(
   };
 
   const correlationId = request.headers.get("x-correlation-id") || getCorrelationId();
+  if (tool === "memory.read") {
+    return readScopedMemory(payload, actor, bearer, correlationId);
+  }
   const mcpPoolUrl = getMcpPoolUrl();
 
   let outgoingBearer = bearer;
@@ -128,10 +132,6 @@ export async function POST(
 
   // 1. Attempt MCP JSON-RPC 2.0 tools/call against the MCP server root
   const toolRpcMap: Record<string, { rpcName: string; rpcArgs: Record<string, unknown> }> = {
-    "memory.read": {
-      rpcName: "get_permitted_memory",
-      rpcArgs: payload,
-    },
     "memory.propose": {
       rpcName: "store_in_spine",
       rpcArgs: {
@@ -230,38 +230,6 @@ export async function POST(
             }));
 
             return inboxResponse(signalItems, true);
-          }
-
-          if (tool === "memory.read") {
-            if (parsed && typeof parsed === "object") {
-              if (Array.isArray(parsed.memory)) {
-                return NextResponse.json(
-                  {
-                    memory: {
-                      scope: String(payload.scope || "org"),
-                      scopeId: String(payload.scopeId || "org_default"),
-                      entries: parsed.memory,
-                    },
-                  },
-                  { status: 200 }
-                );
-              }
-              if (parsed.memory && typeof parsed.memory === "object") {
-                return NextResponse.json({ memory: parsed.memory }, { status: 200 });
-              }
-              if (Array.isArray(parsed.items)) {
-                return NextResponse.json(
-                  {
-                    memory: {
-                      scope: String(payload.scope || "org"),
-                      scopeId: String(payload.scopeId || "org_default"),
-                      entries: parsed.items,
-                    },
-                  },
-                  { status: 200 }
-                );
-              }
-            }
           }
 
           if (tool === "memory.propose") {

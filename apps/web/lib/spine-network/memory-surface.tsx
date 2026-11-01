@@ -4,8 +4,8 @@
  * Memory-surface hook — the shared read binding for workbench surfaces that
  * render personal or organizational memory entries.
  *
- * Reads go through the MCP pool `memory.read` tool (the governed memory
- * plane). Denials (401/403) are distinguished from outages via the HTTP
+ * Reads go through the session BFF and Gateway's scoped semantic memory
+ * facade. Denials (401/403) are distinguished from outages via the HTTP
  * status carried by `SpineNetworkError`, so a surface never renders a
  * permission failure as a fake empty list.
  *

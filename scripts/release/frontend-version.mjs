@@ -21,6 +21,7 @@ export function uploadedFrontendVersion(result, tag, sha) {
 export function assertFrontendVersionBindings(target, version) {
   const required = target === "web" ? [
     ["GATEWAY", "service"],
+    ["PIPELINE", "service"],
     ["PROJECTION_CANVAS", "service"],
     ["IW_ONBOARDING_SECRET", "secret_text"],
     ["NEON_AUTH_URL", "plain_text"],
@@ -33,6 +34,9 @@ export function assertFrontendVersionBindings(target, version) {
     if (!bindings?.some(binding => binding.name === name && binding.type === type))
       throw new Error(`Uploaded ${target} version missing required ${name} binding`);
   }
+  if (target === "web" && !bindings.some(binding => binding.name === "PIPELINE"
+    && binding.service === "spineworkspace-pipeline" && binding.entrypoint === "MemoryReviewService"))
+    throw new Error("Uploaded Web PIPELINE binding must target the private MemoryReviewService entrypoint");
 }
 
 async function main() {

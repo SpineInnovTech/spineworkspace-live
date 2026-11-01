@@ -57,6 +57,7 @@ type Bindings = OAuthAuthServerEnv & {
   KNOWLEDGE_SERVICE_URL?: string; // Day 2: Knowledge service for embedding
   KNOWLEDGE: Fetcher; // Service binding to spineworkspace-knowledge
   CONTINUITY?: Fetcher; // Service binding to spineworkspace-continuity
+  CONTINUITY_MEMORY?: Fetcher; // Named read-only Continuity entrypoint
   PIPELINE?: Fetcher; // Service binding to spineworkspace-pipeline
   PIPELINE_QUEUE?: Queue; // Queue producer binding
   ENVIRONMENT: string;

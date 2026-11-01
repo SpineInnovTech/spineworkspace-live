@@ -1,9 +1,11 @@
 "use client";
 
+import { MemoryScopeGuide } from "./memory-scope-guide";
+
 // Knowledge Workbench — organizational knowledge base with semantic search,
 // playbooks, best practices, and source traceability.
 //
-// Read path: MCP pool `memory.read` (scope=org, category=knowledge) — the
+// Read path: session BFF → Gateway `get_permitted_memory` (scope=org, category=knowledge) — the
 // governed organizational-memory plane. Malformed entries are skipped, never
 // cast. A denied read surfaces as "Access denied", not a fake empty list.
 
@@ -139,6 +141,7 @@ export function KnowledgeWorkbench({ destination: _destination }: { destination:
       selected={null}
     >
       <div className="space-y-4">
+        <MemoryScopeGuide current="organization" />
         {/* Search */}
         <div className="flex items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2.5 py-1.5 max-w-lg">
           <Search className="h-3.5 w-3.5 text-muted-foreground" />
