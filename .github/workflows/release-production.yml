@@ -1,0 +1,103 @@
+name: Release Production Workers
+run-name: Production ${{ inputs.dry_run && 'validation' || 'release' }} at ${{ inputs.candidate_sha }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_sha:
+        description: "Exact reviewed main commit (40 characters)"
+        required: true
+        type: string
+      candidate_evidence:
+        description: "Candidate PR and successful CI evidence"
+        required: true
+        type: string
+      services:
+        description: "Explicit registered targets; Web and Marketing stay paired"
+        required: true
+        default: "mcp-connector,mcp-gateway,gateway,web,marketing"
+        type: string
+      dry_run:
+        description: "Validate and build only"
+        required: true
+        default: true
+        type: boolean
+      confirm_production:
+        description: "I authorize this production candidate and target list"
+        required: true
+        default: false
+        type: boolean
+
+concurrency:
+  group: spine-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: ${{ inputs.dry_run && 'Validate' || 'Release' }} production candidate
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: production
+    permissions:
+      contents: write
+      deployments: write
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 10s
+          --health-timeout 5s --health-retries 5
+    env:
+      RELEASE_EXPECTED_SHA: ${{ inputs.candidate_sha }}
+      RELEASE_CANDIDATE_EVIDENCE: ${{ inputs.candidate_evidence }}
+      RELEASE_SERVICES: ${{ inputs.services }}
+      RELEASE_MODE: release
+      RELEASE_VALIDATE_ONLY: ${{ inputs.dry_run }}
+      CONFIRM_PRODUCTION: ${{ inputs.confirm_production }}
+      CIRCLE_RELEASE_REPORT_DIR: /tmp/spine-production-release
+      SPINE_LOCAL_STORAGE_TEST_OWNED: "true"
+      SPINE_STORAGE_TEST_PORT: "5432"
+      TURBO_TELEMETRY_DISABLED: "1"
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
+      - name: Verify manual authorization and immutable candidate
+        run: node scripts/release/github-production.mjs guard "$(git rev-parse HEAD)"
+      - name: Verify production credentials are available
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo '::error::Production CLOUDFLARE_API_TOKEN is missing'; exit 1; }
+          test "$CLOUDFLARE_ACCOUNT_ID" = 3b815e3cd31a7ce892c2c65ea8873387 || { echo '::error::Production CLOUDFLARE_ACCOUNT_ID is missing or incorrect'; exit 1; }
+      - uses: pnpm/action-setup@v4
+      - name: Install pinned dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install verification browser
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Validate all targets, capture rollback state, then publish if authorized
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bash scripts/release/circleci-production.sh
+      - name: Preserve release and rollback evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: /tmp/spine-production-release
+          if-no-files-found: warn

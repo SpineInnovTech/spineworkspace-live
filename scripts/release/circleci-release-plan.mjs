@@ -227,9 +227,11 @@ function main() {
   if (!output) throw new Error("--output requires a file path");
   const mode = process.env.RELEASE_MODE;
   const sha = requireCommitSha(git("rev-parse", "HEAD"));
-  const branch = process.env.CIRCLE_BRANCH || git("branch", "--show-current");
+  const branch = process.env.GITHUB_ACTIONS === "true" ? process.env.GITHUB_REF_NAME : process.env.CIRCLE_BRANCH || git("branch", "--show-current");
   if (branch !== "main")
     throw new Error(`Production release requires main; got ${branch}`);
+  if (process.env.GITHUB_ACTIONS === "true" && sha !== requireCommitSha(process.env.GITHUB_SHA))
+    throw new Error("GitHub Actions SHA differs from checked-out HEAD");
   if (
     process.env.CIRCLE_SHA1 &&
     sha !== requireCommitSha(process.env.CIRCLE_SHA1)

@@ -9,7 +9,7 @@ const PUBLISH_PATTERNS = [
   /\bvercel\b[^\n]*\b(?:deploy|promote|--prod)\b/i,
   /\bnetlify\b[^\n]*\bdeploy\b/i,
   /\bfirebase\b[^\n]*\bdeploy\b/i,
-  /\b(?:release:deploy|deploy-platform\.sh|deploy-production\.sh|cloudflare-deploy[^\s]*\.sh)\b/i,
+  /\b(?:release:deploy|deploy-platform\.sh|deploy-production\.sh|circleci-production\.sh|cloudflare-deploy[^\s]*\.sh)\b/i,
   /\baws\s+ecs\s+update-service\b/i,
   /\bdocker\s+push\b/i,
   /uses:\s*(?:cloudflare\/pages-action|actions\/deploy-pages|peaceiris\/actions-gh-pages|amondnet\/vercel-action|FirebaseExtended\/action-hosting-deploy)@/i,
