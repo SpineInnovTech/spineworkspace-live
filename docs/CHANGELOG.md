@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-01 — Guide new users from account creation to their first data
+
+- Design a consistent responsive signup, login and verification journey; add accessible field sizes, password visibility, code paste/focus and resend guidance.
+- Land new accounts on resumable workspace setup: verified business profile, host-owned connection and first-data checks, with an explicit Workbench exit. Returning users retain their direct entry.
+- Keep profile save/readback, connection status and projected records separate; preserve permission errors and unavailable data.
+- Proof: 917 Web tests, TypeScript, 11 browser accessibility/layout checkpoints and ten release contracts passed. [Six-aspect review and evidence](evidence/2026-11-01/guided-onboarding-entry-design.md). Final source CI, protected publication and live authenticated acceptance remain separate.
+- Trace: SPINE-UI → SPINE-CTX → SPINE-VERIFY → SPINE-OPS.
+
 ## 2026-11-01 — Match solution search metadata to launch availability
 
 - Replace stale titles and capability descriptions on all fifteen Coming soon solutions with waitlist metadata. Align generic Get started’s search description and verify titles in release smoke.

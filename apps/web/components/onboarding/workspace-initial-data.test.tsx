@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ router: { refresh: vi.fn() }, refresh: vi.fn(), query: "" }));
+const mocks = vi.hoisted(() => ({ router: { refresh: vi.fn() }, refresh: vi.fn(), query: "", path: "/workspace/work/sales/dashboard" }));
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/workspace/work/sales/dashboard",
+  usePathname: () => mocks.path,
   useRouter: () => mocks.router,
   useSearchParams: () => new URLSearchParams(mocks.query),
 }));
@@ -24,6 +24,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   startFailed = false;
   mocks.query = "";
+  mocks.path = "/workspace/work/sales/dashboard";
   state = { providers: [{ state: "syncing" }], projection: { status: "ready", records: 0 } };
   fetcher.mockImplementation(async (_url, init) =>
     init.method === "POST"
@@ -68,6 +69,31 @@ it("keeps the Workbench usable while waiting and refreshes only when projected r
   });
   expect(mocks.refresh).toHaveBeenCalledTimes(2);
   expect(screen.queryByRole("status")).toBeNull();
+});
+it("provides a resumable setup link with the original work view", async () => {
+  render(<WorkspaceInitialData scope="a" />);
+  await drain();
+  const href = new URL(screen.getByRole("link", { name: "Finish setup" }).getAttribute("href")!, "https://app.test");
+  expect(href.pathname).toBe("/workspace/setup");
+  expect(href.searchParams.get("next")).toBe(mocks.path);
+});
+it("mounts only the setup page's data monitor and keeps a successful empty sync incomplete", async () => {
+  mocks.path = "/workspace/setup";
+  state = { providers: [{ state: "healthy", lastFullSyncAt: "done" }], projection: { status: "ready", records: 0 } };
+  render(<><WorkspaceInitialData scope="a" /><WorkspaceInitialData scope="a" presentation="setup" nextPath="/workspace/work/sales/pipeline" /></>);
+  await drain();
+  expect(fetcher.mock.calls.filter(([, init]) => init.method === "POST")).toHaveLength(1);
+  expect(screen.getByText("No records in this view yet")).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Open workbench while setup continues" }).getAttribute("href")).toBe("/workspace/work/sales/pipeline");
+  expect(screen.queryByRole("link", { name: "Open your workbench" })).toBeNull();
+});
+it("shows first-data readiness only after actual projected records arrive", async () => {
+  render(<WorkspaceInitialData scope="a" presentation="setup" nextPath="/workspace/work/sales/pipeline" />);
+  await drain();
+  state = { providers: [{ state: "healthy", lastFullSyncAt: "done" }], projection: { status: "ready", records: 2 } };
+  await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
+  expect(screen.getByRole("link", { name: "Open your workbench" }).getAttribute("href")).toBe("/workspace/work/sales/pipeline");
+  expect(mocks.refresh).not.toHaveBeenCalled();
 });
 it("preserves a failed admission when status reads succeed and allows retry", async () => {
   startFailed = true;

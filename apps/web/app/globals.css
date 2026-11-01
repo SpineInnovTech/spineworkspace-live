@@ -225,3 +225,28 @@
     transform: none !important;
   }
 }
+
+/* Keep the provider's real forms consistent with the entry screens. */
+@layer utilities {
+  .auth-entry-surface,
+  .workspace-setup-surface {
+    --primary: #0067b8;
+  }
+  .dark .auth-entry-surface,
+  .dark .workspace-setup-surface {
+    --primary: #80c7ff;
+    --primary-foreground: #082c52;
+  }
+  .auth-entry-surface [data-auth-provider] input[type="email"],
+  .auth-entry-surface [data-auth-provider] input[type="password"],
+  .auth-entry-surface [data-auth-provider] input[type="text"] {
+    min-height: 3rem;
+    font-size: 1rem;
+    border-radius: 0.625rem;
+  }
+  .auth-entry-surface [data-auth-provider] button[type="submit"] {
+    min-height: 3rem;
+    border-radius: 0.625rem;
+    font-weight: 600;
+  }
+}

@@ -67,7 +67,7 @@ describe("Recovered Customer Success dashboard", () => {
     state.data = { accounts: [], summary: { totalEntities: 24, readinessScore: 90 } };
     render(<AccountSuccessDashboard />);
     expect(screen.getByText("Bring your accounts into view")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Set up a connection" }).getAttribute("href")).toBe("/workspace/ecosystem");
+    expect(screen.getByRole("link", { name: "Set up a connection" }).getAttribute("href")).toBe("/workspace/setup#setup-connection");
     expect(screen.queryByText("Health Distribution")).toBeNull();
     expect(screen.queryByText("Renewals (60d)")).toBeNull();
     expect(screen.queryByRole("button", { name: /Log Activity|Create Task|Add Account/ })).toBeNull();

@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { AuthView, AccountView, NeonAuthUIProvider } from "@neondatabase/neon-js/auth/react/ui";
 import { completeSessionNavigation } from "@/lib/auth/complete-session-navigation";
 import { getNeonAuthClient, neonAuthConfigured, neonAuthPublicUrl } from "@/lib/auth/neon-client";
+import { Eye, EyeOff, MailCheck } from "lucide-react";
+
+export type SignupStage = "details" | "verify" | "workspace";
 
 type NeonAuthClient = NonNullable<ReturnType<typeof getNeonAuthClient>>;
 
@@ -120,12 +123,13 @@ function BoundSessionBridge({
   </>;
 }
 
-function NeonEmailSignUp({ client, next, initialEmail = "" }: {
+function NeonEmailSignUp({ client, next, initialEmail = "", onStageChange }: {
   client: NeonAuthClient;
   next?: string;
   initialEmail?: string;
+  onStageChange?: (stage: SignupStage) => void;
 }) {
-  const [stage, setStage] = useState<"details" | "verify" | "workspace">(initialEmail ? "verify" : "details");
+  const [stage, setStage] = useState<SignupStage>(initialEmail ? "verify" : "details");
   const [name, setName] = useState("");
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
@@ -134,6 +138,17 @@ function NeonEmailSignUp({ client, next, initialEmail = "" }: {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [tenants, setTenants] = useState<TenantChoice[]>([]);
+  const [showPassword, setShowPassword] = useState(false);
+  const [resendSeconds, setResendSeconds] = useState(0);
+  const codeInput = useRef<HTMLInputElement>(null);
+  const errorMessage = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { onStageChange?.(stage); if (stage === "verify") codeInput.current?.focus(); }, [stage, onStageChange]);
+  useEffect(() => { if (error) errorMessage.current?.focus(); }, [error]);
+  useEffect(() => {
+    if (!resendSeconds) return;
+    const timer = setTimeout(() => setResendSeconds(seconds => seconds - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendSeconds]);
 
   async function openWorkspace(requestedTenantId?: string) {
     try { completeSessionNavigation(await establishWorkspaceSession(next, requestedTenantId)); }
@@ -168,6 +183,7 @@ function NeonEmailSignUp({ client, next, initialEmail = "" }: {
         await openWorkspace();
       } else {
         setStage("verify");
+        setResendSeconds(30);
         setNotice("We sent a verification code to your email.");
       }
     } catch {
@@ -182,6 +198,7 @@ function NeonEmailSignUp({ client, next, initialEmail = "" }: {
   async function verify(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
+    if (!/^\d{6}$/.test(code.trim())) { setError("Enter the six-digit code from your email."); return; }
     setPending(true);
     setError(null);
     setNotice(null);
@@ -203,7 +220,7 @@ function NeonEmailSignUp({ client, next, initialEmail = "" }: {
   }
 
   async function resendCode() {
-    if (pending) return;
+    if (pending || resendSeconds > 0) return;
     setPending(true);
     setError(null);
     setNotice(null);
@@ -214,6 +231,7 @@ function NeonEmailSignUp({ client, next, initialEmail = "" }: {
       });
       if (result.error) throw new Error("resend_rejected");
       setNotice("A new verification code was sent.");
+      setResendSeconds(30);
     } catch {
       setError("Could not send a new code yet. Try again shortly.");
     } finally {
@@ -221,38 +239,43 @@ function NeonEmailSignUp({ client, next, initialEmail = "" }: {
     }
   }
 
-  const fieldClass = "mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm";
+  const fieldClass = "mt-2 min-h-12 w-full rounded-lg border border-border bg-background px-3 py-3 text-base outline-none transition-shadow focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 disabled:opacity-60";
+  const primaryClass = "min-h-12 w-full rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60";
   return (
     <div className="space-y-4">
-      {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+      {error ? <p ref={errorMessage} tabIndex={-1} role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">{error}</p> : null}
       {notice ? <p role="status" className="text-sm text-muted-foreground">{notice}</p> : null}
       {stage === "details" ? (
-        <form className="space-y-4" onSubmit={(event) => void signUp(event)}>
-          <label className="block text-sm">Name
-            <input className={fieldClass} autoComplete="name" required value={name} onChange={(event) => setName(event.target.value)} />
+        <form className="space-y-5" aria-busy={pending} onSubmit={(event) => void signUp(event)}>
+          <label className="block text-sm font-medium">Name
+            <input className={fieldClass} autoComplete="name" required disabled={pending} maxLength={120} value={name} onChange={(event) => setName(event.target.value)} />
           </label>
-          <label className="block text-sm">Email
+          <label className="block text-sm font-medium">Email
             <input className={fieldClass} type="email" autoComplete="email" required disabled={pending} value={email} onChange={(event) => setEmail(event.target.value)} />
           </label>
-          <label className="block text-sm">Password
-            <input className={fieldClass} type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} />
-          </label>
-          <button type="submit" disabled={pending} className="w-full rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60">
+          <div><label htmlFor="signup-password" className="block text-sm font-medium">Password</label>
+            <div className="relative"><input id="signup-password" className={`${fieldClass} pr-12`} type={showPassword ? "text" : "password"} aria-describedby="signup-password-help" autoComplete="new-password" minLength={8} required disabled={pending} value={password} onChange={(event) => setPassword(event.target.value)} />
+              <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)} className="absolute right-0 bottom-0 flex size-12 items-center justify-center rounded-lg text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{showPassword ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}</button>
+            </div><p id="signup-password-help" className="mt-2 text-xs leading-5 text-muted-foreground">Use at least 8 characters. A longer, unique password is best.</p>
+          </div>
+          <button type="submit" disabled={pending} className={primaryClass}>
             {pending ? "Creating account…" : "Create account"}
           </button>
         </form>
       ) : null}
       {stage === "verify" ? (
-        <form className="space-y-4" onSubmit={(event) => void verify(event)}>
-          <p className="text-sm text-muted-foreground">Enter the six-digit code sent to {email}.</p>
-          <label className="block text-sm">Verification code
-            <input className={fieldClass} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={(event) => setCode(event.target.value)} />
+        <form className="space-y-5" aria-busy={pending} onSubmit={(event) => void verify(event)}>
+          <div className="flex items-start gap-3 rounded-xl bg-primary/5 p-4"><MailCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" /><p className="break-words text-sm leading-6 text-muted-foreground">Enter the six-digit code sent to {email}.</p></div>
+          <label className="block text-sm font-medium">Verification code
+            <input ref={codeInput} className={`${fieldClass} text-center text-xl tracking-[0.4em]`} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required disabled={pending} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+              onPaste={event => { const digits = event.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6); if (digits) { event.preventDefault(); setCode(digits); } }} />
           </label>
-          <button type="submit" disabled={pending} className="w-full rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60">
+          <button type="submit" disabled={pending} className={primaryClass}>
             {pending ? "Verifying…" : "Verify email and continue"}
           </button>
-          <button type="button" disabled={pending} className="text-sm text-primary underline disabled:opacity-60" onClick={() => void resendCode()}>
-            Send a new code
+          <p className="text-xs leading-5 text-muted-foreground">Can't find it? Check your spam folder, or request a new code below.</p>
+          <button type="button" disabled={pending || resendSeconds > 0} className="min-h-11 text-sm font-medium text-primary underline underline-offset-4 disabled:opacity-60" onClick={() => void resendCode()}>
+            {resendSeconds > 0 ? `Send a new code in ${resendSeconds}s` : "Send a new code"}
           </button>
         </form>
       ) : null}
@@ -276,13 +299,13 @@ function SessionBridge({ next }: { next?: string }) {
   return <BoundSessionBridge client={client} next={next} />;
 }
 
-export function NeonAuthSignIn({ next, mode }: { next?: string; mode: "sign-in" | "sign-up" }) {
+export function NeonAuthSignIn({ next, mode, onStageChange }: { next?: string; mode: "sign-in" | "sign-up"; onStageChange?: (stage: SignupStage) => void }) {
   const router = useRouter();
   const client = getNeonAuthClient();
   if (!neonAuthConfigured() || !client) {
     return <Unavailable title={mode === "sign-up" ? "Sign-up is temporarily unavailable" : "Sign-in is temporarily unavailable"} />;
   }
-  if (mode === "sign-up") return <div data-auth-provider="neon"><NeonEmailSignUp client={client} next={next} /></div>;
+  if (mode === "sign-up") return <div data-auth-provider="neon"><NeonEmailSignUp client={client} next={next} onStageChange={onStageChange} /></div>;
   return (
     <div data-auth-provider="neon">
       <NeonAuthUIProvider
@@ -300,7 +323,7 @@ export function NeonAuthSignIn({ next, mode }: { next?: string; mode: "sign-in" 
           router.push(url.pathname + url.search + url.hash);
         }}
       >
-        <AuthView path={mode} classNames={{
+        <AuthView path={mode} localization={{ SIGN_IN_ACTION: "Sign in" }} classNames={{
           base: "w-full border-0 bg-transparent p-0 shadow-none",
           header: "hidden",
           content: "p-0",

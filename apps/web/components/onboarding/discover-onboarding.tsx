@@ -29,6 +29,7 @@ interface RoleResponse {
 export interface DiscoverOnboardingProps {
   nextPath?: string | null;
   entryDomain?: string | null;
+  startSetup?: boolean;
 }
 
 const BASE_ROLE_BY_PROJECTION: Record<string, WorkRole> = {
@@ -98,6 +99,7 @@ class EntryError extends Error {}
 export function DiscoverOnboarding({
   nextPath,
   entryDomain: initialEntryDomain,
+  startSetup = false,
 }: DiscoverOnboardingProps) {
   const router = useRouter();
   const search = useSearchParams();
@@ -235,9 +237,12 @@ export function DiscoverOnboarding({
         )
           throw new EntryError("We couldn't verify workspace access. Try again or sign in again.");
         if (!active()) return;
-        setDestination(next);
+        const destination = startSetup && !next.startsWith("/workspace/setup")
+          ? `/workspace/setup?${new URLSearchParams({ next })}`
+          : next;
+        setDestination(destination);
         setPhase("opening");
-        router.replace(next);
+        router.replace(destination);
       } catch (failure) {
         if (!active()) return;
         setError(
@@ -248,7 +253,7 @@ export function DiscoverOnboarding({
         setPhase("error");
       }
     },
-    [explicitDomain, nextPath, router, signInHref]
+    [explicitDomain, nextPath, router, signInHref, startSetup]
   );
 
   useEffect(() => {

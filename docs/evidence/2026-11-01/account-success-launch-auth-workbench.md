@@ -36,8 +36,8 @@ Base source: `60fff384e1cf2d109bcdd3b79b4a2270869e7f88`, plus this reviewed batc
 | --- | --- |
 | `scripts/capture-account-success-demo.mjs` | `eff387a7eb153c5eb4b8c4a6f9879dae3eb9c8830a65d55b2efef45e8ad19de1` |
 | `tests/visual/fixtures/account-success-demo.ts` | `1b6c497fe7189f1f3f0bd6c10b84dfe295bbb4158263862c613fc4e1a8712f20` |
-| `apps/web/components/domain-views/account-success/dashboard.tsx` | `deb26b17b5d87d24c758ccac8aa772fc1f18873353f8e280e9148c566cdb98fe` |
-| `apps/web/app/globals.css` | `81cbd18b32c95d0f6552d7c480bac28b9f391079706e495fae69e31b6ba34336` |
+| `apps/web/components/domain-views/account-success/dashboard.tsx` | `02e36d8eb0bc2034a767ab653d57142302ec771cf6e234acb30d8b913ab33eaf` |
+| `apps/web/app/globals.css` | `1c9161ab5743ddb7b75825cfb63f05cc62a2f36963915c410345ccd855b6a4a3` |
 | `apps/marketing/public/images/workbench/account-success/dashboard-current.png` | `d5aa4074b61c6edbbef397c07566cde0c79ac2f1a4823e1a48e9ed4be76e00a2` |
 | `apps/marketing/public/images/workbench/account-success/dashboard-current-mobile.png` | `5a7110e9815b3398fd3d8b95750bab499a33c92fa55ee5b5f27bd6dad5399e1a` |
 
@@ -56,3 +56,7 @@ The integrated functional batch passed CircleCI gate 439 and reached main in PR 
 All fifteen pending solutions now have Coming soon titles and waitlist descriptions; generic Get started metadata describes Account Success or a waitlist. Actual-host browser checks assert both title and description, and release smoke rejects stale launch titles. Account Success metadata is preserved. This is copy plus verification only; auth, Workbench behavior, gateway policy and capture inputs are unchanged.
 
 Proof: Marketing’s 467 unit tests and typecheck passed; all 16 actual-host browser checks passed, including the new metadata assertions; five release-entry contracts passed. A new final source CI and protected publication are required for this corrected candidate. The fresh signup still awaits the user’s verification code.
+
+## Guided onboarding and entry design follow-up
+
+The founder identified the missing setup journey and requested designed signup/login/onboarding screens plus six delivery perspectives. The candidate now includes [guided onboarding and entry design](guided-onboarding-entry-design.md). The captures were regenerated and remained byte-identical; the input hashes above reflect the updated dashboard link and auth-scoped CSS. CI 450 passed the preceding metadata tree; final CI and production publication must cover this additional batch.
