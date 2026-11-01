@@ -57,7 +57,8 @@ const CONTINUITY_BRIDGE_SCOPE_MAP: Record<string, string[]> = {
   prepare_action: ["continuity:write"],
   get_action_plan: ["continuity:read", "mcp:resources"],
   approve_action: ["continuity:approve"],
-  store_in_spine: ["continuity:write"],
+  // Observe only admits the host-observation branch; dispatch enforces that boundary.
+  store_in_spine: ["continuity:write", "continuity:observe"],
   project_context: ["context:share"],
   relay_state: ["context:share"],
   handoff_agent: ["context:share"],
@@ -149,7 +150,7 @@ const BRIDGE_DISTRIBUTION_PROFILES: Record<
 > = {
   chatgpt: {
     allowed: RATIFIED_PUBLIC_SEMANTIC_TOOLS,
-    publicScopes: ["continuity:read", "continuity:think", "continuity:write", "continuity:approve"],
+    publicScopes: ["continuity:read", "continuity:observe", "continuity:think", "continuity:write", "continuity:approve"],
   },
   claude: {
     allowed: [
@@ -163,7 +164,7 @@ const BRIDGE_DISTRIBUTION_PROFILES: Record<
       "approve_action",
       "store_in_spine",
     ],
-    publicScopes: ["continuity:read", "continuity:think", "continuity:write", "continuity:approve"],
+    publicScopes: ["continuity:read", "continuity:observe", "continuity:think", "continuity:write", "continuity:approve"],
   },
   gemini: {
     allowed: [
@@ -177,7 +178,7 @@ const BRIDGE_DISTRIBUTION_PROFILES: Record<
       "approve_action",
       "store_in_spine",
     ],
-    publicScopes: ["continuity:read", "continuity:think", "continuity:write", "continuity:approve"],
+    publicScopes: ["continuity:read", "continuity:observe", "continuity:think", "continuity:write", "continuity:approve"],
   },
   perplexity: {
     allowed: [
@@ -191,7 +192,7 @@ const BRIDGE_DISTRIBUTION_PROFILES: Record<
       "approve_action",
       "store_in_spine",
     ],
-    publicScopes: ["continuity:read", "continuity:think", "continuity:write", "continuity:approve"],
+    publicScopes: ["continuity:read", "continuity:observe", "continuity:think", "continuity:write", "continuity:approve"],
   },
 };
 

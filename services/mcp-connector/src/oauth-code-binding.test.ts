@@ -144,7 +144,7 @@ function fixture() {
   };
   const request = (path: string, init?: RequestInit) =>
     app.request(AUTH + path, init, env as never);
-  const register = async (method = "none") => {
+  const register = async (method = "none", requestedScope = "internal continuity:write") => {
     const response = await request("/oauth/register", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -152,7 +152,7 @@ function fixture() {
         client_name: "Synthetic ChatGPT MCP client",
         redirect_uris: [REDIRECT],
         token_endpoint_auth_method: method,
-        scope: "internal continuity:write",
+        scope: requestedScope,
         grant_types: ["client_credentials"],
       }),
     });
@@ -180,13 +180,14 @@ function fixture() {
     clientId: string,
     verifier: string | null = VERIFIER,
     beforeConfirm?: () => void,
-    expectedStatus = 302
+    expectedStatus = 302,
+    requestedScope = "continuity:read"
   ) => {
     const response = await authorize(
       clientId,
       verifier === null
         ? {}
-        : { code_challenge: await challengeFor(verifier), code_challenge_method: "S256" }
+        : { code_challenge: await challengeFor(verifier), code_challenge_method: "S256", scope: requestedScope }
     );
     expect(response.status, await response.clone().text()).toBe(302);
     const loginUrl = new URL(response.headers.get("Location")!);
@@ -206,6 +207,10 @@ function fixture() {
     });
     expect(consent.status).toBe(200);
     const html = await consent.text();
+    if (requestedScope.includes("continuity:observe")) {
+      expect(html).toContain("Receive source records for review");
+      expect(html).toContain("does not connect other apps, run actions, approve records, or change business records");
+    }
     const confirmBody = new URLSearchParams({
       txn: html.match(/name="txn" value="([^"]+)"/)![1],
       consent_nonce: html.match(/name="consent_nonce" value="([^"]+)"/)![1],
@@ -271,6 +276,28 @@ function fixture() {
 }
 
 describe("MCP client authorization-code binding through real HTTP handlers", () => {
+  it("grants requested observation permission only after verified member consent", async () => {
+    const f = fixture();
+    const client = await f.register("none", "continuity:observe continuity:write continuity:approve internal");
+    expect(client.scope).toBe("mcp:tools mcp:resources continuity:read continuity:observe");
+    expect(f.counts()).toEqual({ refresh: 0, claims: 0 });
+    const code = await f.completeConsent(client.client_id, VERIFIER, undefined, 302, "continuity:read continuity:observe");
+    const response = await f.exchange(client.client_id, code);
+    expect(response.status).toBe(200);
+    const token = await response.json() as { access_token: string };
+    const claims = JSON.parse(Buffer.from(token.access_token.split(".")[1], "base64url").toString());
+    expect(claims.scope).toBe("continuity:read continuity:observe");
+    expect(claims.sub).toBe("fixture-person");
+  });
+
+  it("does not add observation permission when the authorization request only consents to reads", async () => {
+    const f = fixture();
+    const client = await f.register("none", "continuity:observe");
+    const code = await f.completeConsent(client.client_id);
+    const response = await f.exchange(client.client_id, code);
+    const token = await response.json() as { access_token: string };
+    expect(JSON.parse(Buffer.from(token.access_token.split(".")[1], "base64url").toString()).scope).toBe("continuity:read");
+  });
   it("registers public clients without secrets, retains read-only scopes and advertises S256", async () => {
     const f = fixture();
     const client = await f.register();

@@ -126,6 +126,11 @@ binding = "CONTINUITY"
 service = "spineworkspace-continuity"
 
 [[services]]
+binding = "CONTINUITY_MEMORY"
+service = "spineworkspace-continuity"
+entrypoint = "MemoryReadService"
+
+[[services]]
 binding = "PIPELINE"
 service = "spineworkspace-pipeline"
 
@@ -238,6 +243,11 @@ service = "knowledge-test"
 [[env.test.services]]
 binding = "CONTINUITY"
 service = "continuity-test"
+
+[[env.test.services]]
+binding = "CONTINUITY_MEMORY"
+service = "continuity-test"
+entrypoint = "MemoryReadService"
 
 [[env.test.services]]
 binding = "PIPELINE"
@@ -353,6 +363,11 @@ service = "spineworkspace-knowledge"
 [[env.prod.services]]
 binding = "CONTINUITY"
 service = "spineworkspace-continuity"
+
+[[env.prod.services]]
+binding = "CONTINUITY_MEMORY"
+service = "spineworkspace-continuity"
+entrypoint = "MemoryReadService"
 
 [[env.prod.services]]
 binding = "PIPELINE"

@@ -1,9 +1,11 @@
 "use client";
 
+import { MemoryScopeGuide } from "./memory-scope-guide";
+
 // Personal Activity Workbench — personal operational timeline.
 // Work history, AI activity, decisions, context switches, and workspace interactions.
 //
-// Read path: MCP pool `memory.read` (scope=user, category=personal_activity) —
+// Read path: session BFF → Gateway `get_permitted_memory` (scope=user, category=personal_activity) —
 // the governed personal-memory plane. Malformed entries are skipped, never
 // cast. A denied read surfaces as "Access denied", not a fake empty timeline.
 
@@ -124,6 +126,7 @@ export function PersonalActivityWorkbench({ destination: _destination }: { desti
       selected={null}
     >
       <div className="space-y-4">
+        <MemoryScopeGuide current="personal" />
         <div className="flex items-center gap-1 overflow-x-auto">
           {FILTERS.map((f) => (
             <button

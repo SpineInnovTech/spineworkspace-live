@@ -45,6 +45,22 @@ function mockFetch(response: Response) {
 }
 
 describe("ApprovalsWorkbench", () => {
+  it("shows a received host record, original fields and safe evidence links without calling it verified", async () => {
+    const source = "https://github.com/example/repo/pull/7";
+    mockFetch(Response.json({ data: [{ ...candidate, category: "host_observation", topic: "A real-source-shaped record",
+      confidence: null, content: JSON.stringify({ body: "The pull request is closed.", observation: { state: "closed", title: "Source title" } }),
+      metadata: JSON.stringify({ source_type: "host_observation", provider: "github", source_id: "example/repo#7",
+        reported_host: "chatgpt", observed_at: "2026-11-01T12:00:00Z", evidence_refs: [source, "javascript:alert(1)"] }) }] }));
+    render(<ApprovalsWorkbench destination={destination} />);
+    expect(await screen.findByText("Received source record · Pending review")).toBeTruthy();
+    expect(screen.getByText("The pull request is closed.")).toBeTruthy();
+    expect(screen.getByText("chatgpt (reported)")).toBeTruthy();
+    expect(screen.getByText("example/repo#7")).toBeTruthy();
+    expect(screen.getByText(/"state": "closed"/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: source }).getAttribute("href")).toBe(source);
+    expect(screen.queryByRole("link", { name: "javascript:alert(1)" })).toBeNull();
+    expect(screen.queryByText(/Verified source/)).toBeNull();
+  });
   it("renders live staged memory-promotion candidates from the pending read", async () => {
     mockFetch(new Response(JSON.stringify({ data: [candidate] }), { status: 200 }));
 

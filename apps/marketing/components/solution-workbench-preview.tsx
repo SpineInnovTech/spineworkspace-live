@@ -1,14 +1,14 @@
 import { LayoutDashboard } from "lucide-react";
 import { WorkbenchCaptureGallery } from "@/components/workbench/workbench-capture-gallery";
 import { getDomainDemoCaptures } from "@/lib/demo-capture-manifest";
-import { ACCOUNT_SUCCESS_CAPTURE } from "@/lib/account-success-capture";
+import { LAUNCH_WORKBENCH_CAPTURES } from "@/lib/launch-workbench-captures";
 import { solutionDomainBento, type SolutionDomain } from "@/lib/solution-domain-views";
 
 export type { SolutionDomain };
 
 /** Exact-domain captures where reviewed; the real view catalog everywhere. */
 export function SolutionWorkbenchPreview({ domain, comingSoon = false }: { domain: SolutionDomain; comingSoon?: boolean }) {
-  const captures = comingSoon ? [] : domain === "account-success" ? [ACCOUNT_SUCCESS_CAPTURE] : getDomainDemoCaptures(domain).filter((capture) => capture.status === "ready");
+  const captures = comingSoon ? [] : domain === "account-success" ? LAUNCH_WORKBENCH_CAPTURES : getDomainDemoCaptures(domain).filter((capture) => capture.status === "ready");
   const { tiles, remaining } = solutionDomainBento(domain);
   return (
     <div className="min-w-0 space-y-5 text-[#122d4c]" aria-label="Workbench views for this team">

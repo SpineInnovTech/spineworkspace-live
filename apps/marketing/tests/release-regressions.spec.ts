@@ -28,6 +28,8 @@ for (const domain of LAUNCH_SOLUTIONS) {
     await expect(page.locator("#pricing")).toHaveCount(0);
     await expect(page.getByText(/99\.9%|SAML SSO|SCIM/)).toHaveCount(0);
     if (!active) {
+      await expect(page).toHaveTitle(/Coming soon/);
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /coming soon.*join the waitlist/);
       await expect(page.getByText(`${domain.navLabel} · Coming soon`, { exact: true })).toBeVisible();
       await expect(page.getByRole("form", { name: `${domain.navLabel} waitlist` })).toBeVisible();
       await expect(page.locator("#features")).toHaveCount(0);

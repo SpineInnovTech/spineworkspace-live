@@ -1,4 +1,6 @@
-# Cloudflare operations guide (SpineWorkspace)
+> **Superseded deployment instructions, 2026-11-01:** Protected, on-demand CircleCI releases are the current publication path, with the founder-authorized GitHub Actions fallback described in the [release policy](./circleci-daily-release-policy.md). The separate TEST Worker fleet is retired. `apps/web` has an explicit production OpenNext Worker configuration. Do not use the historical Workers Builds cutover below to disable CircleCI, recreate TEST Workers, or establish another frontend host. See [current runtime ownership](./current-runtime-ownership.md).
+
+# Historical Cloudflare operations guide (SpineWorkspace)
 
 Trace: SPINE-OPS
 

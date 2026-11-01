@@ -39,7 +39,7 @@ describe("Continuity Bridge business context", () => {
     const result = (await dispatchBridgeTool(
       "get_my_continuity",
       {},
-      { CONTINUITY: { fetch: continuityFetch } } as any,
+      { CONTINUITY: { fetch: continuityFetch }, CONTINUITY_MEMORY: { fetch: continuityFetch } } as any,
       {
         tenant_id: "tenant-123",
         user_id: "user-456",
@@ -80,7 +80,7 @@ describe("Continuity Bridge business context", () => {
     );
 
     const result = await resolveWorkbenchContinuity(
-      { CONTINUITY: { fetch: continuityFetch } } as any,
+      { CONTINUITY: { fetch: continuityFetch }, CONTINUITY_MEMORY: { fetch: continuityFetch } } as any,
       {
         tenant_id: "tenant-123",
         user_id: "user-456",
@@ -155,7 +155,7 @@ describe("Continuity Bridge business context", () => {
     const result = (await dispatchBridgeTool(
       tool,
       args,
-      { DB: db, CONTINUITY: { fetch: continuityFetch } } as any,
+      { DB: db, CONTINUITY: { fetch: continuityFetch }, CONTINUITY_MEMORY: { fetch: continuityFetch } } as any,
       {
         tenant_id: "tenant-123",
         user_id: "user-456",
@@ -205,7 +205,7 @@ describe("store_in_spine host-observation branch", () => {
     observation: { stage: "Closed Won", amount: 48000 },
   };
 
-  it("enqueues provider-backed host observations to Loader → Normalizer → Spine", async () => {
+  it("enqueues host observations for durable review without canonical entity writes", async () => {
     const queueSend = vi.fn(async (_envelope: unknown): Promise<void> => {});
     proposeMemoryMock.mockReset();
 
@@ -241,6 +241,22 @@ describe("store_in_spine host-observation branch", () => {
     expect(envelope.metadata.trace_id).toBe(result.trace_id);
 
     // The memory-proposal path must not run for host observations.
+    expect(proposeMemoryMock).not.toHaveBeenCalled();
+  });
+
+  it("accepts an observation-only grant and rejects ordinary memory proposals before writing", async () => {
+    const send = vi.fn();
+    proposeMemoryMock.mockReset();
+    const observationActor = { ...actor, scope: "continuity:observe" };
+    await expect(dispatchBridgeTool("store_in_spine", hostObservationArgs,
+      { PIPELINE_QUEUE: { send } } as any, observationActor, log as any))
+      .resolves.toMatchObject({ status: "observation_queued", canonical: false });
+    for (const source_plane of [undefined, "agent", "twin"]) {
+      await expect(dispatchBridgeTool("store_in_spine", { ...hostObservationArgs, source_plane },
+        { PIPELINE_QUEUE: { send } } as any, observationActor, log as any))
+        .rejects.toThrow("Observation permission only accepts");
+    }
+    expect(send).toHaveBeenCalledOnce();
     expect(proposeMemoryMock).not.toHaveBeenCalled();
   });
 
@@ -690,7 +706,7 @@ describe("get_context_continuity scoped baseline (G49)", () => {
     const result = (await dispatchBridgeTool(
       "get_context_continuity",
       {},
-      { DB: db, CONTINUITY: continuity } as any,
+      { DB: db, CONTINUITY: continuity, CONTINUITY_MEMORY: continuity } as any,
       actor,
       log as any
     )) as any;
@@ -721,7 +737,7 @@ describe("get_context_continuity scoped baseline (G49)", () => {
     const result = (await dispatchBridgeTool(
       "get_context_continuity",
       {},
-      { DB: db, CONTINUITY: continuity } as any,
+      { DB: db, CONTINUITY: continuity, CONTINUITY_MEMORY: continuity } as any,
       actor,
       log as any
     )) as any;
@@ -745,7 +761,7 @@ describe("get_context_continuity scoped baseline (G49)", () => {
     const result = (await dispatchBridgeTool(
       "get_context_continuity",
       { since: "2026-10-01T00:00:00.000Z" },
-      { DB: db, CONTINUITY: continuity } as any,
+      { DB: db, CONTINUITY: continuity, CONTINUITY_MEMORY: continuity } as any,
       actor,
       log as any
     )) as any;
@@ -770,7 +786,7 @@ describe("get_context_continuity scoped baseline (G49)", () => {
       const result = (await dispatchBridgeTool(
         "spine_context",
         {},
-        { CONTINUITY: { fetch: continuityFetch } } as any,
+        { CONTINUITY: { fetch: continuityFetch }, CONTINUITY_MEMORY: { fetch: continuityFetch } } as any,
         actor,
         log as any
       )) as any;
@@ -782,7 +798,7 @@ describe("get_context_continuity scoped baseline (G49)", () => {
 
     it("dispatches compatibility aliases cleanly", async () => {
       const env = {
-        CONTINUITY: {
+        CONTINUITY_MEMORY: {
           fetch: vi.fn(async () =>
             Response.json({
               role: "MEMBER",

@@ -112,7 +112,7 @@ export function ActivationHubSurface({ variant = "ecosystem" }: ActivationHubSur
             <Link href="/platform/connector-marketplace">Connected Ecosystem</Link>
           </Button>
           <Button variant="ghost" asChild size="sm">
-            <Link href="/onboarding">Optional guided setup</Link>
+            <Link href="/workspace/setup">Guided workspace setup</Link>
           </Button>
         </div>
       ) : null}

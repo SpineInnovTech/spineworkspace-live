@@ -1,4 +1,6 @@
-# Status: Planned — apps/web → Workbench Static Assets
+# Historical plan — apps/web → Workbench Static Assets
+
+**Superseded delivery plan, 2026-11-01:** OpenNext is now configured directly in `apps/web`, whose production Worker is `spineworkspace-web`. Do not execute this old plan to create a second Workbench Worker. The current Web configuration and protected release registry govern delivery; this file records the earlier adapter evaluation only. See the [current runtime ownership map](../../docs/operations/current-runtime-ownership.md) and [Web Worker configuration](../../apps/web/wrangler.jsonc).
 
 ## Purpose
 

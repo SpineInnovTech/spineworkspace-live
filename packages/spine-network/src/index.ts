@@ -152,8 +152,11 @@ const TOOL_DEFINITIONS: Tool[] = [
   {
     name: "get_permitted_memory",
     description:
-      "Get permitted memory only; staging and private reasoning never cross this boundary.",
-    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+      "Read approved organizational memory or the authenticated participant's personal memory. Scope labels remain distinct; pending review and other participants' working memory are excluded.",
+    inputSchema: { type: "object", properties: {
+      scope: { type: "string", enum: ["org", "personal", "all"], description: "Defaults to both permitted scopes. Personal always means the authenticated participant." },
+      category: { type: "string", maxLength: 120 },
+    }, additionalProperties: false },
   },
   {
     name: "get_relevant_knowledge",
@@ -238,7 +241,7 @@ const TOOL_DEFINITIONS: Tool[] = [
   {
     name: "store_in_spine",
     description:
-      "Submit an observation, decision, commitment, or learning to governed Spine promotion.",
+      "Submit source records for review with continuity:observe and source_plane=host, including provider, provider_object_id, observed_at and evidence_refs. Ordinary memory proposals require continuity:write. A queued receipt is not canonical business data or provider authorization.",
     inputSchema: {
       type: "object",
       properties: {

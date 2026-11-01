@@ -17,6 +17,8 @@ pnpm --filter @spineworkspace/knowledge typecheck
 pnpm --filter @spineworkspace/cloudflare-adapters build
 pnpm --filter @spineworkspace/intelligence typecheck
 pnpm --filter @spineworkspace/pipeline typecheck
+node --test scripts/release/memory-review-binding.test.mjs
+node --test scripts/release/continuity-memory-binding.test.mjs
 pnpm --filter @spineworkspace/spine typecheck
 pnpm --filter @spineworkspace/knowledge test
 loader_tests=(
@@ -31,6 +33,7 @@ done
 pnpm --filter ./services/loader exec vitest run "${loader_tests[@]}"
 pnpm --filter @spineworkspace/continuity exec vitest run \
   src/memory-authority.integration.test.ts src/session-authority.integration.test.ts \
+  src/memory-bridge-scopes.integration.test.ts \
   src/supermemory-recall.test.ts
 pnpm --filter @spineworkspace/agent-runtime exec vitest run \
   src/continuity-boundary.test.ts src/ecosystem/supermemory-lifecycle.test.ts

@@ -41,8 +41,8 @@ export function WorkbenchScopedContextRibbon({
     <h2 className="text-base font-semibold">Get your workspace ready</h2>
     <ol className="grid gap-3 sm:grid-cols-3">
       {[
-        { title: "Set your business profile", body: "An owner chooses the business model and goals for your team.", href: "/platform/activation-hub", action: "Review setup" },
-        { title: "Connect your sources", body: "Bring in the account records and measures your team needs.", href: "/workspace/ecosystem", action: "Set up connections" },
+        { title: "Set your business profile", body: "An owner chooses the business model and goals for your team.", href: "/workspace/setup", action: "Review setup" },
+        { title: "Connect your sources", body: "Bring in the account records and measures your team needs.", href: "/workspace/setup#setup-connection", action: "Set up connections" },
         { title: "Confirm owners and access", body: "Check who can review the work and approve the next step.", href: "/workspace/settings", action: "Review workspace settings" },
       ].map((step, index) => <li key={step.title} className="rounded-xl border border-border bg-card p-4">
         <p className="text-xs font-medium text-muted-foreground">Step {index + 1}</p>

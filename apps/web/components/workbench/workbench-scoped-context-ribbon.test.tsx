@@ -14,7 +14,7 @@ describe("WorkbenchScopedContextRibbon", () => {
     render(<WorkbenchScopedContextRibbon domainLabel="Account Success" />);
     expect(screen.getByRole("region", { name: "Set up your workspace" })).toBeTruthy();
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
-    expect(screen.getByRole("link", { name: "Set up connections" }).getAttribute("href")).toBe("/workspace/ecosystem");
+    expect(screen.getByRole("link", { name: "Set up connections" }).getAttribute("href")).toBe("/workspace/setup#setup-connection");
     expect(screen.queryByText("Evidence")).toBeNull();
     expect(screen.queryByText("Same scoped context")).toBeNull();
   });

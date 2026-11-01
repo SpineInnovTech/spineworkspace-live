@@ -8,7 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { resolveCapabilityActor } from "@/lib/capability/actor";
 
-const PIPELINE_URL = () => process.env.PIPELINE_URL || "https://pipeline.test.spineworkspace.com";
+import { fetchPipelineReview } from "@/lib/server/pipeline-review-transport";
 
 export async function GET(request: NextRequest) {
   const actor = await resolveCapabilityActor(request);
@@ -16,28 +16,14 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Authentication required" }, { status: 401 });
   }
 
-  const secret = process.env.PIPELINE_SERVICE_SECRET;
-  if (!secret) {
-    return NextResponse.json({ error: "PIPELINE_SERVICE_SECRET not configured" }, { status: 503 });
-  }
-
   const entityId = request.nextUrl.searchParams.get("entity_id");
   const limit = request.nextUrl.searchParams.get("limit");
   const query = new URLSearchParams();
   if (entityId) query.set("entity_id", entityId);
   if (limit) query.set("limit", limit);
-  const suffix = query.toString() ? `?${query}` : "";
 
   try {
-    const response = await fetch(`${PIPELINE_URL()}/v1/memory/promotion/approved${suffix}`, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${secret}`,
-        "x-tenant-id": actor.tenantId,
-        "Content-Type": "application/json",
-      },
-      cache: "no-store",
-    });
+    const response = await fetchPipelineReview("approved", actor.tenantId, { query });
     const data = await response.json();
     return NextResponse.json(data, { status: response.status });
   } catch (error) {

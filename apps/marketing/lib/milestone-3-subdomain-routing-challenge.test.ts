@@ -204,12 +204,12 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
       const cases = [
         {
           host: "personal.spineworkspace.com",
-          expectedTitle: "Personal — SpineWorkspace",
+          expectedTitle: "Personal — Coming soon — SpineWorkspace",
           expectedCanonical: "https://personal.spineworkspace.com/",
         },
         {
           host: "ops.spineworkspace.com",
-          expectedTitle: "Ops — SpineWorkspace",
+          expectedTitle: "Ops — Coming soon — SpineWorkspace",
           expectedCanonical: "https://ops.spineworkspace.com/",
         },
       ];

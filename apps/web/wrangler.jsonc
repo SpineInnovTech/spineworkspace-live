@@ -76,6 +76,7 @@
           "binding": "GATEWAY",
           "service": "gateway-test"
         },
+        { "binding": "PIPELINE", "service": "pipeline-test", "entrypoint": "MemoryReviewService" },
         {
           "binding": "PROJECTION_CANVAS",
           "service": "gateway-test",
@@ -111,6 +112,7 @@
           "binding": "GATEWAY",
           "service": "spineworkspace-gateway"
         },
+        { "binding": "PIPELINE", "service": "spineworkspace-pipeline", "entrypoint": "MemoryReviewService" },
         {
           "binding": "PROJECTION_CANVAS",
           "service": "spineworkspace-gateway",

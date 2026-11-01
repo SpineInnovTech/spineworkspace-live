@@ -5,6 +5,7 @@ import { POST } from "./route";
 const authority = vi.hoisted(() => ({ resolveActor: vi.fn(), readInbox: vi.fn() }));
 vi.mock("@/lib/capability/actor", () => ({ resolveCapabilityActor: authority.resolveActor }));
 vi.mock("@/lib/capability/authority-store", () => ({ fetchAuthoritativeInboxItems: authority.readInbox }));
+vi.mock("@/lib/server/gateway-transport", () => ({ GATEWAY_BINDING_ORIGIN: "https://gateway.internal", resolveGatewayFetcher: async () => fetch }));
 
 describe("Session-BFF Tool Proxy (/api/workbench/tool/[tool])", () => {
   beforeEach(() => {
@@ -102,40 +103,28 @@ describe("Session-BFF Tool Proxy (/api/workbench/tool/[tool])", () => {
     expect(sentBody.params.name).toBe("get_signals");
   });
 
-  it("falls back to REST /tool/[tool] if JSON-RPC call returns non-ok", async () => {
-    const fetchMock = vi
-      .fn()
-      // First call (JSON-RPC) returns 404
-      .mockResolvedValueOnce(new Response("Not Found", { status: 404 }))
-      // Second call (REST /tool/memory.read) returns mock memory
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            memory: {
-              scope: "org",
-              scopeId: "org_1",
-              entries: [{ id: "m1", key: "k1", value: "v1" }],
-            },
-          }),
-          { status: 200, headers: { "Content-Type": "application/json" } }
-        )
-      );
+  it("reads one memory scope through the existing Gateway without a fallback or minted broad token", async () => {
+    vi.stubEnv("OAUTH_HS256_SECRET", "must-not-be-used-for-memory");
+    const fetchMock = vi.fn(async () => Response.json({ memory: [{
+      id: "shared-1", memoryScope: "org", category: "knowledge", occurredAt: "2026-11-01",
+      summary: JSON.stringify({ title: "Approved playbook", summary: "Reviewed steps", category: "playbook" }),
+    }] }));
     vi.stubGlobal("fetch", fetchMock);
-
     const req = new NextRequest("http://localhost:3000/api/workbench/tool/memory.read", {
-      method: "POST",
-      headers: {
-        Authorization: "Bearer test-session-bearer",
-      },
-      body: JSON.stringify({ scope: "org" }),
+      method: "POST", headers: { Authorization: "Bearer actual-session" },
+      body: JSON.stringify({ scope: "org", category: "knowledge" }),
     });
-
-    const res = await POST(req, { params: Promise.resolve({ tool: "memory.read" }) });
-    expect(res.status).toBe(200);
-    const json = await res.json();
-    expect(json.memory.entries).toHaveLength(1);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(fetchMock.mock.calls[1][0]).toContain("/tool/memory.read");
+    const response = await POST(req, { params: Promise.resolve({ tool: "memory.read" }) });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ memory: { scope: "org", scopeId: "customer-zero", entries: [
+      { id: "shared-1", value: { title: "Approved playbook" }, source: "continuity:org" },
+    ] } });
+    expect(fetchMock).toHaveBeenCalledOnce();
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://gateway.internal/api/v1/spine-network/tools/get_permitted_memory");
+    expect(new Headers(init.headers).get("authorization")).toBe("Bearer actual-session");
+    expect(new Headers(init.headers).get("x-tenant-id")).toBe("customer-zero");
+    expect(JSON.parse(String(init.body))).toEqual({ arguments: { scope: "org", category: "knowledge" } });
   });
 
   it("passes through 401/403 authorization failures from MCP directly", async () => {
