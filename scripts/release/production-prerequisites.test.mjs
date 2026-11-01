@@ -45,6 +45,19 @@ test("production runtime variables preserve independently read live values", () 
     "16c5d1dcbfc2460882d8b8f72ee8abc9");
 });
 
+test("MCP gateway production preserves verified live resource IDs after release repair", () => {
+  const configs = readReleaseTargetConfigs(["mcp-gateway"], root);
+  const prod = configs["mcp-gateway"].env.production;
+  const kv = prod.kv_namespaces.find(b => b.binding === "MCP_CACHE");
+  assert.equal(kv?.id, "16c5d1dcbfc2460882d8b8f72ee8abc9",
+    "MCP_CACHE must reference spineworkspace-cache (a225... was deleted before release)");
+  const spine = prod.services.find(b => b.binding === "SPINE");
+  assert.equal(spine?.service, "spineworkspace-spine",
+    "SPINE must target spineworkspace-spine (spineworkspace-spine-prod does not exist)");
+  assert.ok(!prod.ai_search?.length,
+    "AI_SEARCH must be absent from production (no AutoRAG instances provisioned)");
+});
+
 test("Spine production preserves the verified canonical database used by Govern", () => {
   const configs = readReleaseTargetConfigs(["spine", "govern"], root);
   const database = configs.spine.env.prod.d1_databases.find(b => b.binding === "DB");

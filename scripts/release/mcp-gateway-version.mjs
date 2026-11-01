@@ -55,21 +55,76 @@ export function assertMcpGatewayDomain(domains, mcpConfig) {
     throw new Error("MCP gateway custom domain is absent or has an unexpected production owner/flags; first deployment needs separate review");
 }
 
+/**
+ * Verify that all production resources referenced in the MCP gateway config
+ * actually exist before any Worker mutation. Checks are bounded (one list call
+ * for services, one call per KV/Vectorize/AI-Search resource), read-only, and
+ * fail-closed on any API error. Never logs binding values.
+ */
+export async function assertMcpGatewayProductionResources(mcpConfig, accountId, request) {
+  const prod = mcpConfig?.env?.production;
+  if (!prod) throw new Error("MCP gateway production environment not found in config");
+
+  // KV namespaces: verify each referenced namespace ID exists.
+  for (const kv of prod.kv_namespaces ?? []) {
+    await request("GET", `/accounts/${accountId}/storage/kv/namespaces/${kv.id}`)
+      .catch(err => {
+        throw new Error(`MCP gateway production KV namespace for binding ${kv.binding} (${kv.id}) not found: ${err.message}`);
+      });
+  }
+
+  // Service bindings: list Worker scripts once and verify all referenced services exist.
+  if ((prod.services ?? []).length > 0) {
+    const scripts = await request("GET", `/accounts/${accountId}/workers/scripts`)
+      .catch(err => {
+        throw new Error(`Cannot list production Workers for MCP gateway preflight: ${err.message}`);
+      });
+    const scriptNames = new Set((scripts ?? []).map(s => s.id));
+    for (const svc of prod.services) {
+      if (!scriptNames.has(svc.service))
+        throw new Error(`MCP gateway production service binding ${svc.binding} targets missing Worker: ${svc.service}`);
+    }
+  }
+
+  // Vectorize indexes: verify each referenced index exists.
+  for (const vec of prod.vectorize ?? []) {
+    await request("GET", `/accounts/${accountId}/vectorize/v2/indexes/${vec.index_name}`)
+      .catch(err => {
+        throw new Error(`MCP gateway production Vectorize index for binding ${vec.binding} (${vec.index_name}) not found: ${err.message}`);
+      });
+  }
+
+  // AI Search instances: verify each referenced instance exists.
+  if ((prod.ai_search ?? []).length > 0) {
+    const instances = await request("GET", `/accounts/${accountId}/ai-search/instances`)
+      .catch(err => {
+        throw new Error(`Cannot list AI Search instances for MCP gateway preflight: ${err.message}`);
+      });
+    const instanceNames = new Set((instances ?? []).map(i => i.name ?? i.instance_name).filter(Boolean));
+    for (const ai of prod.ai_search) {
+      if (!instanceNames.has(ai.instance_name))
+        throw new Error(`MCP gateway production AI_SEARCH binding ${ai.binding} targets missing instance: ${ai.instance_name}`);
+    }
+  }
+}
+
 async function main() {
   const action = process.argv[2];
   const mcpConfig = experimental_readRawConfig({ config: "apps/mcp-servers/wrangler.toml" }).rawConfig;
   const gatewayConfig = experimental_readRawConfig({ config: "services/gateway/wrangler.toml" }).rawConfig;
   assertMcpGatewaySourceBindings(mcpConfig, gatewayConfig);
   const request = cloudflareClient();
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
   const domains = await request("GET",
-    `/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/workers/domains?zone_name=spineworkspace.com`);
+    `/accounts/${accountId}/workers/domains?zone_name=spineworkspace.com`);
   assertMcpGatewayDomain(domains, mcpConfig);
+  await assertMcpGatewayProductionResources(mcpConfig, accountId, request);
   if (action === "preflight") return;
   const versionId = action;
   if (!/^[a-f0-9-]{36}$/.test(versionId || ""))
     throw new Error("Expected preflight or an active MCP gateway version ID");
   const version = await request("GET",
-    `/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/workers/scripts/spineworkspace-mcp-gateway/versions/${versionId}`);
+    `/accounts/${accountId}/workers/scripts/spineworkspace-mcp-gateway/versions/${versionId}`);
   assertMcpGatewayBindings(version, mcpConfig, gatewayConfig);
 }
 
