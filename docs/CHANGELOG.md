@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-01 — Admit consented host source records for workspace review
+
+- Add observation-only OAuth consent to the existing MCP source-submission tool, keeping general writes, action execution and approval separate. Default and existing clients retain their permissions.
+- Show received source fields and evidence links in Approvals, and distinguish those records from dashboard data during setup. Document the two data paths and the actual ChatGPT-to-workspace acceptance procedure.
+- Proof: 404 MCP, 22 packaged-client and seven durable-ingress tests; 864 required Web tests; 13 browser fixture checkpoints; Web/MCP typechecks; architecture, deployment policy and evidence checks. [Evidence and live acceptance procedure](evidence/2026-11-01/connected-host-customer-zero.md).
+- Boundary: this is local evidence. Final integrated CI, protected publication and real authenticated host delivery remain pending.
+- Trace: SPINE-CTX → SPINE-UI → SPINE-VERIFY → SPINE-OPS.
+
 ## 2026-11-01 — Guide new users from account creation to their first data
 
 - Design a consistent responsive signup, login and verification journey; add accessible field sizes, password visibility, code paste/focus and resend guidance.

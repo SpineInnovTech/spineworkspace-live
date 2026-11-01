@@ -205,7 +205,7 @@ describe("store_in_spine host-observation branch", () => {
     observation: { stage: "Closed Won", amount: 48000 },
   };
 
-  it("enqueues provider-backed host observations to Loader → Normalizer → Spine", async () => {
+  it("enqueues host observations for durable review without canonical entity writes", async () => {
     const queueSend = vi.fn(async (_envelope: unknown): Promise<void> => {});
     proposeMemoryMock.mockReset();
 
@@ -241,6 +241,22 @@ describe("store_in_spine host-observation branch", () => {
     expect(envelope.metadata.trace_id).toBe(result.trace_id);
 
     // The memory-proposal path must not run for host observations.
+    expect(proposeMemoryMock).not.toHaveBeenCalled();
+  });
+
+  it("accepts an observation-only grant and rejects ordinary memory proposals before writing", async () => {
+    const send = vi.fn();
+    proposeMemoryMock.mockReset();
+    const observationActor = { ...actor, scope: "continuity:observe" };
+    await expect(dispatchBridgeTool("store_in_spine", hostObservationArgs,
+      { PIPELINE_QUEUE: { send } } as any, observationActor, log as any))
+      .resolves.toMatchObject({ status: "observation_queued", canonical: false });
+    for (const source_plane of [undefined, "agent", "twin"]) {
+      await expect(dispatchBridgeTool("store_in_spine", { ...hostObservationArgs, source_plane },
+        { PIPELINE_QUEUE: { send } } as any, observationActor, log as any))
+        .rejects.toThrow("Observation permission only accepts");
+    }
+    expect(send).toHaveBeenCalledOnce();
     expect(proposeMemoryMock).not.toHaveBeenCalled();
   });
 

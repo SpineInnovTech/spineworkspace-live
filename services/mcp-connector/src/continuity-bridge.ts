@@ -402,7 +402,7 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
   defineTool({
     name: "store_in_spine",
     description:
-      "Submit an observation, decision, commitment, or learning to governed Spine promotion.",
+      "Submit source records for review with continuity:observe and source_plane=host, including provider, provider_object_id, observed_at and evidence_refs. Ordinary memory proposals require continuity:write. A queued receipt is not canonical business data or provider authorization.",
     properties: {
       content_type: {
         type: "string",
@@ -2651,6 +2651,10 @@ export async function dispatchBridgeTool(
       // Approval publishes organization memory; provider execution authority
       // remains a separate verified connection and governance decision.
       const isHostObservation = input.source_plane === "host";
+      const scopes = new Set(actor.scope?.split(/\s+/).filter(Boolean));
+      if (scopes.has("continuity:observe") && !scopes.has("continuity:write") && !isHostObservation) {
+        throw new Error("Observation permission only accepts source_plane=host records for review; ordinary memory proposals require continuity:write");
+      }
 
       if (isHostObservation) {
         if (!env.PIPELINE_QUEUE) {

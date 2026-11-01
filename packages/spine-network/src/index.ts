@@ -238,7 +238,7 @@ const TOOL_DEFINITIONS: Tool[] = [
   {
     name: "store_in_spine",
     description:
-      "Submit an observation, decision, commitment, or learning to governed Spine promotion.",
+      "Submit source records for review with continuity:observe and source_plane=host, including provider, provider_object_id, observed_at and evidence_refs. Ordinary memory proposals require continuity:write. A queued receipt is not canonical business data or provider authorization.",
     inputSchema: {
       type: "object",
       properties: {

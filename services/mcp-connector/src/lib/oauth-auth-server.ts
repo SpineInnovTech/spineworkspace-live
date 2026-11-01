@@ -283,6 +283,7 @@ export function renderAuthorizeConsentHtml(params: {
         </div>
       </div>
       <div class="scopes">Scopes: ${scope || MCP_OAUTH_SCOPES.join(" ")}</div>
+      ${scope.split(/\s+/).includes("continuity:observe") ? '<div class="info"><strong>Receive source records for review</strong><p>This client can send records it reads from your connected apps into this workspace. Records remain pending review. This permission does not connect other apps, run actions, approve records, or change business records.</p></div>' : ""}
       <button type="submit">Authorize</button>
     </form>
   </div>

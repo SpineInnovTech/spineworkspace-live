@@ -221,7 +221,13 @@ function InitialDataMonitor({ scope, presentation = "banner", nextPath }: Initia
     <p className="text-sm text-muted-foreground">We check the records available in your selected view. A connected tool alone does not mean account data has arrived.</p>
     <p role="status" className="rounded-lg bg-muted/40 p-4 text-sm">{label}</p>
     <p className="text-sm">Records available: <strong>{status?.projection?.status === "ready" ? status.projection.records : "—"}</strong></p>
-    {!hasData && <p className="text-sm text-muted-foreground">If your connection is verified but this view is still empty, confirm that your connected tool has access to the relevant account records and has shared them with SpineWorkspace. Dashboard metrics also need their corresponding source fields.</p>}
+    {!hasData && <p className="text-sm text-muted-foreground">Dashboard metrics need their corresponding source fields. Records received from your AI host first appear for review and are separate from this view’s record count.</p>}
+    <div className="rounded-lg border p-4 text-sm">
+      <h3 className="font-medium">Bring in a real source record</h3>
+      <p className="mt-2 text-muted-foreground">In ChatGPT, select a connected app and ask it to read one record and share the record, its source link and the time it was read with SpineWorkspace for review. ChatGPT needs permission to send source records; connecting it alone does not import every app.</p>
+      <p className="mt-2 text-muted-foreground">A separately authorized data connection can also load records in the background. Each path keeps its own connection permissions.</p>
+      <Link href="/workspace/approvals" className="mt-2 inline-flex min-h-11 items-center font-medium text-primary underline">Review received records</Link>
+    </div>
     <div className="flex flex-wrap gap-3">
       <button type="button" onClick={() => setAttempt(value => value + 1)} className="inline-flex min-h-11 items-center rounded-lg border px-4 text-sm font-medium">Check again</button>
       {accessError || status?.projection?.status === "forbidden"

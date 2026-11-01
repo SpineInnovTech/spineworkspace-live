@@ -86,6 +86,8 @@ it("mounts only the setup page's data monitor and keeps a successful empty sync 
   expect(screen.getByText("No records in this view yet")).toBeTruthy();
   expect(screen.getByRole("link", { name: "Open workbench while setup continues" }).getAttribute("href")).toBe("/workspace/work/sales/pipeline");
   expect(screen.queryByRole("link", { name: "Open your workbench" })).toBeNull();
+  expect(screen.getByRole("link", { name: "Review received records" }).getAttribute("href")).toBe("/workspace/approvals");
+  expect(screen.getByText(/Records received from your AI host first appear for review/)).toBeTruthy();
 });
 it("shows first-data readiness only after actual projected records arrive", async () => {
   render(<WorkspaceInitialData scope="a" presentation="setup" nextPath="/workspace/work/sales/pipeline" />);
