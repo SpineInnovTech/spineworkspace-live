@@ -12,8 +12,8 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/lib/server/workspace-identity", () => ({ readWorkspaceIdentity: state.identity }));
 vi.mock("@/components/onboarding/discover-onboarding", () => ({
-  DiscoverOnboarding: ({ entryDomain, nextPath }: { entryDomain: string; nextPath: string }) => (
-    <p data-testid="automatic-entry" data-next={nextPath}>
+  DiscoverOnboarding: ({ entryDomain, nextPath, startSetup }: { entryDomain: string; nextPath: string; startSetup: boolean }) => (
+    <p data-testid="automatic-entry" data-next={nextPath} data-setup={String(startSetup)}>
       {entryDomain}
     </p>
   ),
@@ -59,6 +59,7 @@ it("resumes the saved solution without repeating preference questions", async ()
   const next = "/workspace/work/sales/pipeline";
   render(await Page(props({ next })));
   expect(screen.getByTestId("automatic-entry").getAttribute("data-next")).toBe(next);
+  expect(screen.getByTestId("automatic-entry").getAttribute("data-setup")).toBe("false");
 });
 it("retains setup when the requested solution differs from the saved profile", async () => {
   state.identity.mockResolvedValue({
@@ -104,4 +105,5 @@ it("resumes automatic setup when a missing profile has an old ready link", async
     })
   );
   expect(screen.getByTestId("automatic-entry").getAttribute("data-next")).toBe(next);
+  expect(screen.getByTestId("automatic-entry").getAttribute("data-setup")).toBe("true");
 });

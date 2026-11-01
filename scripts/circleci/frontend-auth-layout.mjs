@@ -10,10 +10,14 @@ export async function verifyAuthLayout(page) {
       const bounds = card.getBoundingClientRect();
       return { direction: getComputedStyle(layout).flexDirection, padding: parseFloat(getComputedStyle(card).paddingLeft),
         headingSize: parseFloat(getComputedStyle(heading).fontSize), left: bounds.left, right: bounds.right,
-        width: innerWidth, overflow: document.documentElement.scrollWidth > innerWidth };
+        width: innerWidth, overflow: document.documentElement.scrollWidth > innerWidth,
+        fields: [...card.querySelectorAll('input[type="email"], input[type="password"]')].map(input => ({
+          height: input.getBoundingClientRect().height, font: parseFloat(getComputedStyle(input).fontSize),
+        })) };
     });
     if (metrics.direction !== (width >= 1024 ? "row" : "column") || metrics.padding < 20 || metrics.headingSize < 20
-      || metrics.left < 0 || metrics.right > metrics.width || metrics.overflow)
+      || metrics.left < 0 || metrics.right > metrics.width || metrics.overflow
+      || metrics.fields.some(field => field.height < 44 || field.font < 16))
       throw new Error(`Auth layout is broken at ${width}px: ${JSON.stringify(metrics)}`);
   }
 }

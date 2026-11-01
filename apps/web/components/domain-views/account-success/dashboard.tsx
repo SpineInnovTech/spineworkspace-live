@@ -98,7 +98,7 @@ export function AccountSuccessDashboard({
       <div className="rounded-xl border border-dashed border-border bg-card p-6 sm:p-8">
         <h2 className="text-xl font-semibold">Bring your accounts into view</h2>
         <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">No account data is available in this view yet. Connect a source and confirm your access to see account health, renewals and follow-ups. Missing data is not a zero.</p>
-        <Link href="/workspace/ecosystem" className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground">Set up a connection</Link>
+        <Link href="/workspace/setup#setup-connection" className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground">Set up a connection</Link>
         <p className="mt-4 text-xs text-muted-foreground">Already connected? Check the connection status or ask your workspace owner to confirm access.</p>
       </div>
     </section>;

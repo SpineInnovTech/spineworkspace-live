@@ -59,6 +59,31 @@ afterEach(() => {
 });
 
 describe("Neon Auth sign-in", () => {
+  it("supports password visibility without changing the password or submitting", () => {
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
+    render(<NeonAuthSignIn mode="sign-up" />);
+    const password = screen.getByLabelText("Password") as HTMLInputElement;
+    fireEvent.change(password, { target: { value: "private-test-password" } });
+    fireEvent.click(screen.getByRole("button", { name: "Show password" }));
+    expect(password.type).toBe("text");
+    expect(password.value).toBe("private-test-password");
+    fireEvent.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(password.type).toBe("password");
+    expect(authMock.signUpEmail).not.toHaveBeenCalled();
+  });
+  it("focuses code entry, accepts a pasted code and prevents repeated resend requests", async () => {
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
+    authMock.sendVerificationOtp.mockResolvedValue({ data: {}, error: null });
+    render(<NeonAuthVerifyEmail email="test@example.com" />);
+    const input = screen.getByLabelText("Verification code") as HTMLInputElement;
+    expect(document.activeElement).toBe(input);
+    fireEvent.paste(input, { clipboardData: { getData: () => "123 456" } });
+    expect(input.value).toBe("123456");
+    fireEvent.click(screen.getByRole("button", { name: "Send a new code" }));
+    await screen.findByText("A new verification code was sent.");
+    expect((screen.getByRole("button", { name: /Send a new code in/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect(authMock.sendVerificationOtp).toHaveBeenCalledOnce();
+  });
   it("fails closed when the Neon Auth URL is missing", () => {
     vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "");
     render(<NeonAuthSignIn mode="sign-in" />);

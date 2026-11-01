@@ -56,7 +56,8 @@ export default async function OnboardingStepPage({
         </a>
       </main>
     );
-  // Every old setup URL resumes the same automatic entry. The client refreshes
-  // verified progress before navigation, so a missing cookie cannot loop here.
-  return <DiscoverOnboarding nextPath={next} entryDomain={entryDomain} />;
+  // Identity/profile admission stays automatic. New users then see real setup;
+  // a saved personal profile alone does not mean sources or data are ready.
+  return <DiscoverOnboarding nextPath={next} entryDomain={entryDomain}
+    startSetup={identity.user.needsWorkProfile || !identity.user.workProfile} />;
 }

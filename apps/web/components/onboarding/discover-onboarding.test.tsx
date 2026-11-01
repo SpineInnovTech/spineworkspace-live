@@ -36,6 +36,12 @@ function fixture(existing: unknown = null) {
   return fetcher;
 }
 describe("automatic workbench entry", () => {
+  it("opens guided setup for a new account while preserving its selected work view", async () => {
+    fixture();
+    const next = "/workspace/work/sales/pipeline?owner=me#today";
+    render(<DiscoverOnboarding entryDomain="sales" nextPath={next} startSetup />);
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith(`/workspace/setup?${new URLSearchParams({ next })}`));
+  });
   it.each([
     ["cs-manager", "account-success"], ["tam", "technical-account-success"],
     ["sales-rep", "sales"], ["revops", "revops"], ["marketing", "marketing"],
