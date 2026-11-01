@@ -132,11 +132,17 @@ function isTestEnv(): boolean {
 // marketplace integration and point at the Neon Auth database, which has no
 // spine/platform schemas. Spine data must come from SPINE_DATABASE_URL there.
 // On Cloudflare (production), DATABASE_URL is the spine database secret.
+// NEON_CZ_TEST_DATABASE_URL is a test database and must never serve production.
+function isProductionDeployment(): boolean {
+  const environment = process.env.ENVIRONMENT?.trim().toLowerCase();
+  return process.env.VERCEL_ENV === "production" || environment === "production" || environment === "prod";
+}
+
 export function resolveNeonConnectionString(): string | null {
   const allowGenericDatabaseUrl = !process.env.VERCEL;
   const candidates = [
     process.env.SPINE_DATABASE_URL,
-    process.env.NEON_CZ_TEST_DATABASE_URL,
+    isProductionDeployment() ? undefined : process.env.NEON_CZ_TEST_DATABASE_URL,
     allowGenericDatabaseUrl ? process.env.DATABASE_URL : undefined,
     allowGenericDatabaseUrl ? process.env.DATABASE_URL_UNPOOLED : undefined,
   ];
