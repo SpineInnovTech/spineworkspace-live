@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-01 — Focus the launch on Account Success and repair auth/empty Workbench states
+
+- Apply the founder’s Account Success-only launch decision: one active design-partner page with an explicitly illustrative capture of the real dashboard, fifteen Coming soon pages with functioning waitlist forms, and clear entry choices. Remove solution pricing/SLA/SSO claims.
+- Repair the Neon CSS cascade and responsive login/signup layout. Make empty Workbench views guide setup, consolidate action-check failures, preserve unavailable measures, correct navigation labels/counts and remove internal identifiers.
+- Proof: Web 863, Marketing 467, Workbench config 200, public-form policy 16, browser 32 checks passed; frontend typechecks and architecture/deployment policy passed. [Evidence and capture provenance](evidence/2026-11-01/account-success-launch-auth-workbench.md).
+- Boundary: source CI, protected publication and post-release verification remain pending. A fresh signup reached email verification; authenticated acceptance awaits the user’s code.
+- Trace: SPINE-UI → SPINE-CTX → SPINE-VERIFY → SPINE-OPS.
+
 ## 2026-11-01 — Use the Worker-scoped API for solution-domain transfers
 
 - Replace account-level hostname attachment with Cloudflare's reviewed changeset and Worker-scoped domain publication API. Preserve unrelated domains, reject DNS conflicts, and use the same transfer operation for rollback.

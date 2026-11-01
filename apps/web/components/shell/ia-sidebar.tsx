@@ -856,6 +856,19 @@ function BlueprintSidebarContent({
     accessibleDomains
   );
 
+  const visibleDomainViews = (activeDomainMenu?.myWork ?? []).filter((view) => {
+    const href = domainWorkRoute(activeDomainMenu!.domainId, view.id);
+    const lowerLabel = view.label.toLowerCase();
+    const conflictsWithOrgDomain = orgDomains.some(
+      (d) => d.href === href || d.label.toLowerCase() === lowerLabel
+    );
+    const conflictsWithWorkItem = workItems.some(
+      (w) => w.id !== "all-work" && w.id !== "inbox" && !w.planned &&
+        (w.href === href || w.label.toLowerCase() === lowerLabel)
+    );
+    return !conflictsWithOrgDomain && !conflictsWithWorkItem;
+  });
+
   const domainWorkViewsExpanded =
     domainWorkToggle ?? (isDomainWorkRoute && !isTeamSubroute && !isOrgSubroute);
   const teamViewsExpanded = teamToggle ?? isTeamSubroute;
@@ -1207,7 +1220,7 @@ function BlueprintSidebarContent({
                   <div className="pt-1.5 mt-1 border-t border-white/10" data-testid="domain-work-views-tree">
                     <div className="flex items-center justify-between px-2.5 py-1 text-white/80 hover:text-white">
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-white/75 truncate">
-                        Domain Views ({activeDomainMenu.myWork.length})
+                        Domain Views ({visibleDomainViews.length})
                       </span>
                       <button
                         type="button"
@@ -1222,22 +1235,7 @@ function BlueprintSidebarContent({
                     </div>
                     {domainWorkViewsExpanded && (
                       <div className="pl-2 space-y-0.5 mt-0.5">
-                        {activeDomainMenu.myWork
-                          .filter((view) => {
-                            const href = domainWorkRoute(activeDomainMenu.domainId, view.id);
-                            const lowerLabel = view.label.toLowerCase();
-                            const conflictsWithOrgDomain = orgDomains.some(
-                              (d) => d.href === href || d.label.toLowerCase() === lowerLabel
-                            );
-                            const conflictsWithWorkItem = workItems.some(
-                              (w) =>
-                                w.id !== "all-work" &&
-                                w.id !== "inbox" &&
-                                !w.planned &&
-                                (w.href === href || w.label.toLowerCase() === lowerLabel)
-                            );
-                            return !conflictsWithOrgDomain && !conflictsWithWorkItem;
-                          })
+                        {visibleDomainViews
                           .map((view) => {
                             const href = domainWorkRoute(activeDomainMenu.domainId, view.id);
                             const isViewActive =

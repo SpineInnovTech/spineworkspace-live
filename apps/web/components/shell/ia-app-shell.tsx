@@ -27,7 +27,9 @@ import { cn } from "@/lib/utils";
 import { TeleportSwitcher } from "./teleport-switcher";
 import { OpenTeleportContext } from "./teleport-context";
 import { openAIWorkbench } from "@/lib/twin-handoff";
-import { COMMON_NAV_ITEMS, WORKBENCH_SHELL } from "@spineworkspace/workbench-config";
+import { COMMON_NAV_ITEMS, WORKBENCH_SHELL, resolveOperationalProjection } from "@spineworkspace/workbench-config";
+import { getProjectionOrNull } from "@/lib/projection-registry/registry";
+import { resolveProjectionLabel, workspaceViewHref } from "./teleport-navigation";
 import { HostConnectionIndicator } from "@/components/platform/host-connection-indicator";
 
 interface IAAppShellProps {
@@ -36,7 +38,7 @@ interface IAAppShellProps {
 }
 
 function domainLabel(slug: string): string {
-  return slug.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
+  return getProjectionOrNull(slug)?.name ?? slug.replace(/_/g, "-").split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase()).join(" ");
 }
 
 /**
@@ -49,8 +51,10 @@ function WorkspaceSelector() {
   const { user } = useAuthenticatedUser();
   const { department, profile } = useDepartment();
   const router = useRouter();
-  const domains = user?.accessibleDomains ?? [];
-  const current = profile?.projectionId ?? department?.slug ?? null;
+  const canonical = (raw: string) => resolveOperationalProjection(raw) ?? resolveProjectionLabel(raw);
+  const domains = [...new Set((user?.accessibleDomains ?? []).flatMap(raw => { const id = canonical(raw); return id ? [id] : []; }))];
+  const rawCurrent = profile?.projectionId ?? department?.slug;
+  const current = rawCurrent ? canonical(rawCurrent) : null;
 
   if (domains.length <= 1) {
     return (
@@ -75,7 +79,8 @@ function WorkspaceSelector() {
         value={current && domains.includes(current) ? current : ""}
         onChange={(event) => {
           const domain = event.target.value;
-          if (domain && domain !== current) router.push(`/workspace/work/${domain}/dashboard`);
+          const href = domain ? workspaceViewHref(domain) : null;
+          if (href && domain !== current) router.push(href);
         }}
       >
         {current && !domains.includes(current) ? (
@@ -95,12 +100,11 @@ function WorkspaceSelector() {
 /**
  * Bottom status strip (blueprint "optional status bar"). Shows only governed
  * state that actually exists — context freshness from the canvas summary,
- * the resolved projection, the session tenant — never fabricated sync state.
+ * without exposing internal workspace identifiers or fabricating sync state.
  */
 function WorkbenchStatusBar() {
   const navSummary = useWorkbenchNavSummary();
-  const { profile } = useDepartment();
-  const { user, status } = useAuthenticatedUser();
+  const { status } = useAuthenticatedUser();
   const parts: { label: string; live?: boolean }[] = [];
   if (navSummary?.asOf) {
     const composed = new Date(navSummary.asOf);
@@ -111,9 +115,9 @@ function WorkbenchStatusBar() {
       live: true,
     });
   }
-  if (profile?.projectionId) parts.push({ label: `Projection: ${profile.projectionId}` });
+
   if (status === "unavailable") parts.push({ label: "Identity lookup unavailable" });
-  else if (user?.tenantId) parts.push({ label: `Tenant: ${user.tenantId.slice(0, 18)}…` });
+
   if (parts.length === 0) return null;
   return (
     <footer

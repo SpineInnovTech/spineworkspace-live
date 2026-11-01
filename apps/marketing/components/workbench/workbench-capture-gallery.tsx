@@ -86,11 +86,15 @@ export function WorkbenchCaptureGallery({ captures }: { captures: readonly DemoC
             src={capture.desktop.src}
             width={capture.desktop.width}
             height={capture.desktop.height}
-            alt={`${capture.title} in SpineWorkspace`}
+            alt={capture.alt}
             className={`block h-auto w-full ${mobile ? "" : "min-w-[800px]"}`}
             loading="eager"
           />
         </picture>
+      </div>
+      <div className="border-t border-[#e4ebf3] px-4 py-3 text-xs text-[#526479] sm:px-5">
+        <p className="font-semibold text-[#032D60]">{capture.label}</p>
+        <p className="mt-1">{capture.caption}</p>
       </div>
       <dialog
         ref={dialog}
@@ -115,7 +119,7 @@ export function WorkbenchCaptureGallery({ captures }: { captures: readonly DemoC
             src={capture.desktop.src}
             width={capture.desktop.width}
             height={capture.desktop.height}
-            alt={`${capture.title} in SpineWorkspace`}
+            alt={capture.alt}
             className="h-auto w-full min-w-[1000px]"
             loading="lazy"
           />

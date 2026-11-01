@@ -58,7 +58,7 @@ describe("Recovered Customer Success dashboard", () => {
     expect(screen.getAllByText("$120K").length).toBeGreaterThan(0);
     expect(document.body.textContent).not.toMatch(/undefined|NaN| pts/);
     expect(screen.queryByTestId("projection-record-list")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /Log Activity/ }));
+    fireEvent.click(screen.getByRole("button", { name: /View activities/ }));
     expect(state.push).toHaveBeenCalledWith(
       "/workspace/work/account-success/engagement-log?scope=team&team=t1&entity=a1&workId=w1"
     );
@@ -66,8 +66,22 @@ describe("Recovered Customer Success dashboard", () => {
   it("does not turn unrelated record counts into business KPI values or invent accounts", () => {
     state.data = { accounts: [], summary: { totalEntities: 24, readinessScore: 90 } };
     render(<AccountSuccessDashboard />);
-    expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("Bring your accounts into view")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Set up a connection" }).getAttribute("href")).toBe("/workspace/ecosystem");
+    expect(screen.queryByText("Health Distribution")).toBeNull();
+    expect(screen.queryByText("Renewals (60d)")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Log Activity|Create Task|Add Account/ })).toBeNull();
     expect(screen.queryByText("$24")).toBeNull();
     expect(screen.queryByText(/Acme|Globex/)).toBeNull();
   });
+  it("shows unavailable renewal and health data without zero-valued charts", () => {
+    state.data = { accounts: [{ id: "a1", name: "Partial account" }] };
+    render(<AccountSuccessDashboard />);
+    const renewal = screen.getByText("Renewals (60d)").closest("div");
+    expect(renewal?.parentElement?.textContent).toContain("—");
+    expect(screen.getByText("Renewal data unavailable")).toBeTruthy();
+    expect(screen.getAllByText("Account health scores are not available yet.")).toHaveLength(2);
+    expect(screen.getByText("Risk information is not available yet.")).toBeTruthy();
+  });
+
 });

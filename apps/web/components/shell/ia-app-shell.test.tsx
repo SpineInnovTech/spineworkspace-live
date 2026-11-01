@@ -1,13 +1,18 @@
 // @vitest-environment jsdom
 
 import type { ReactNode } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { IAAppShell } from "./ia-app-shell";
 
-const route = vi.hoisted(() => ({ pathname: "/workspace/home" }));
+const route = vi.hoisted(() => ({ pathname: "/workspace/home", push: vi.fn(), domains: [] as string[] }));
 
-vi.mock("next/navigation", () => ({ usePathname: () => route.pathname, useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
+vi.mock("@/lib/hooks/use-authenticated-user", async (original) => ({
+  ...await original<typeof import("@/lib/hooks/use-authenticated-user")>(),
+  AuthenticatedUserProvider: ({ children }: { children: ReactNode }) => children,
+  useAuthenticatedUser: () => ({ user: { name: "Sample User", accessibleDomains: route.domains }, status: "ready", refreshIdentity: vi.fn(), clearIdentity: vi.fn() }),
+}));
+vi.mock("next/navigation", () => ({ usePathname: () => route.pathname, useRouter: () => ({ push: route.push, replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/components/providers/department-provider", () => ({
   useDepartment: () => ({ department: null, profile: null }),
 }));
@@ -16,7 +21,7 @@ vi.mock("@/lib/twin-context", () => ({ TwinProvider: ({ children }: { children: 
 vi.mock("./teleport-switcher", () => ({ TeleportSwitcher: () => null }));
 vi.mock("@/lib/twin-handoff", () => ({ openAIWorkbench: vi.fn() }));
 
-afterEach(() => { cleanup(); route.pathname = "/workspace/home"; });
+afterEach(() => { cleanup(); route.pathname = "/workspace/home"; route.domains = []; route.push.mockClear(); });
 
 describe("option-1 workspace shell", () => {
   it("prioritizes the work canvas without fabricated health claims", () => {
@@ -48,6 +53,28 @@ describe("option-1 workspace shell", () => {
     const toggle = screen.getByTestId("mobile-nav-toggle");
     expect(toggle.getAttribute("aria-label")).toBe("Open navigation");
     expect(toggle.className).toContain("size-9");
+  });
+
+  it("deduplicates domain aliases and uses the registered default view", () => {
+    route.domains = ["founder", "Founder", "founderops", "operations", "businessops", "bizops", "ops", "personal"];
+    render(<IAAppShell><h1>Current work</h1></IAAppShell>);
+    const selector = screen.getByRole("combobox", { name: "Switch workspace domain" });
+    const values = within(selector).getAllByRole("option").map(option => option.getAttribute("value")).filter(Boolean);
+    expect(values).toEqual(["founderops", "operations", "ops", "personal"]);
+    fireEvent.change(selector, { target: { value: "founderops" } });
+    expect(route.push).toHaveBeenCalledWith("/workspace/work/founderops/company-overview");
+    fireEvent.change(selector, { target: { value: "personal" } });
+    expect(route.push).toHaveBeenCalledWith("/workspace/personal/notes");
+  });
+
+  it("keeps the closed mobile copy hidden from assistive navigation", () => {
+    render(<IAAppShell><h1>Current work</h1></IAAppShell>);
+    expect(screen.queryByRole("navigation", { name: "Workspace mobile" })).toBeNull();
+    const mobile = document.querySelector('nav[aria-label="Workspace mobile"]')!;
+    expect(mobile.parentElement?.hasAttribute("inert")).toBe(true);
+    fireEvent.click(screen.getByTestId("mobile-nav-toggle"));
+    expect(mobile.parentElement?.hasAttribute("inert")).toBe(false);
+    expect(screen.getByRole("navigation", { name: "Workspace mobile" })).toBeTruthy();
   });
 
   it("uses product branding without presenting the workspace as illustrative", () => {

@@ -30,7 +30,6 @@ vi.mock("@neondatabase/neon-js/auth/react/ui", () => ({
   AuthView: ({ path }: { path?: string }) => <div>Neon auth {path}</div>,
   AccountView: () => <div>Account</div>,
 }));
-vi.mock("@neondatabase/neon-js/ui/css", () => ({}));
 vi.mock("@/lib/auth/neon-client", () => {
   const client = { auth: {
     useSession: () => authMock.session,

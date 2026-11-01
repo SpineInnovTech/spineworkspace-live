@@ -60,6 +60,8 @@ describe("WorkContextRail — Truthful Context and Proposal Rendering", () => {
 
     // Section 4: Twin prepared proposal
     expect(screen.getByText("No pending proposals")).toBeDefined();
+    expect(screen.queryByRole("button", { name: "View all →" })).toBeNull();
+    expect(screen.queryByText("Twin prepared")).toBeNull();
     expect(screen.getByText("The Twin will suggest actions when operational signals require attention.")).toBeDefined();
   });
 

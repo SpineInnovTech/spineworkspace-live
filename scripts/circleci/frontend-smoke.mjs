@@ -2,6 +2,8 @@ import { chromium } from "@playwright/test";
 import { experimental_readRawConfig } from "wrangler";
 import { solutionDoors, assertDomainAuth, assertDomainRedirect, assertNeonAuthSurface } from "./frontend-smoke-contract.mjs";
 import { publicEntryFailure } from "./frontend-entry.mjs";
+import { verifyAuthLayout } from "./frontend-auth-layout.mjs";
+import { isSolutionActive } from "../../apps/marketing/lib/solution-availability.ts";
 
 const target = process.argv[2];
 const environment = process.argv[3] || "test";
@@ -32,6 +34,13 @@ try {
         await page.locator('[data-auth-provider="neon"]').count(),
         await page.locator('descope-wc, script[src*="descope" i], iframe[src*="descope" i], [data-auth-provider="descope"]').count(),
       );
+      await verifyAuthLayout(page);
+      await visit(`${app}/signup`);
+      await page.getByRole("button", { name: "Create account", exact: true }).waitFor();
+      await verifyAuthLayout(page);
+      const signin = new URL(await page.getByRole("link", { name: "Sign in", exact: true }).getAttribute("href"), app);
+      if (signin.searchParams.get("entry_domain") || signin.searchParams.get("next") !== "/workspace/my-work")
+        throw new Error("Generic signup unexpectedly selected a solution");
     } else {
       await visit(apex);
       if (environment === "prod") await visit("https://www.spineworkspace.com");
@@ -41,6 +50,13 @@ try {
           : `${apex}/solutions/${entry.publicSolutionSlug}?preview=1`;
         await visit(url);
         await page.locator("#workbench").waitFor();
+        if (!isSolutionActive(host)) {
+          await page.getByText(/Coming soon/, { exact: false }).first().waitFor();
+          await page.getByRole("form", { name: /waitlist$/ }).waitFor();
+          if (await page.locator("#pricing, #features").count()) throw new Error(`Coming-soon door ${host} advertises an active release`);
+          console.log(JSON.stringify({ target, environment, domain: host, status: "coming_soon_entry_verified", authenticated_journey: false }));
+          continue;
+        }
         for (const action of ["login", "signup"]) {
           const link = page.locator(`a[href^="${app}/${action}?"]`).first();
           await link.waitFor({ timeout: 15000 });

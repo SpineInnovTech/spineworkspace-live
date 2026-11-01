@@ -622,7 +622,7 @@ ALLOWED_ORIGINS = "https://app.spineworkspace.com,https://app.spineworkspace.com
 # get credential-less CORS on the two PUBLIC form routes and nothing else; they
 # are intentionally NOT in ALLOWED_ORIGINS. Never add localhost here. Empty this
 # value to roll back the public-form CORS grant.
-PUBLIC_FORM_ORIGINS = "https://spineworkspace.com,https://www.spineworkspace.com"
+PUBLIC_FORM_ORIGINS = "https://spineworkspace.com,https://www.spineworkspace.com,https://account-success.spineworkspace.com,https://technical-account-success.spineworkspace.com,https://sales.spineworkspace.com,https://revops.spineworkspace.com,https://marketing.spineworkspace.com,https://content.spineworkspace.com,https://service.spineworkspace.com,https://support.spineworkspace.com,https://productengineering.spineworkspace.com,https://finance.spineworkspace.com,https://humanresources.spineworkspace.com,https://legal.spineworkspace.com,https://founderops.spineworkspace.com,https://businessops.spineworkspace.com,https://personal.spineworkspace.com,https://ops.spineworkspace.com"
 
 # Product identity is Neon Auth. The Descope project ID remains for legacy
 # host access-key and native MCP token verification until those paths migrate.
