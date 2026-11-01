@@ -201,9 +201,8 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     visualSlug: "account-success",
   },
   "/solutions/technical-account-success": {
-    title: "Technical Account Success — SpineWorkspace",
-    description:
-      "Evaluate context connecting incidents, dependencies and engineering work to customer commitments and outcomes.",
+    title: "Technical Account Success — Coming soon — SpineWorkspace",
+    description: "Technical Account Success is coming soon to SpineWorkspace. Explore the planned views and join the waitlist for availability updates.",
     eyebrow: "TECHNICAL ACCOUNT SUCCESS",
     heading: "Connect technical reality to the customer outcome.",
     intro: [
@@ -218,8 +217,8 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     visualSlug: "technical-account-success",
   },
   "/solutions/personal": {
-    title: "Personal — SpineWorkspace",
-    description: "Keep private notes, knowledge and ideas together in your Personal workbench.",
+    title: "Personal — Coming soon — SpineWorkspace",
+    description: "Personal is coming soon to SpineWorkspace. Explore the planned views and join the waitlist for availability updates.",
     eyebrow: "PERSONAL",
     heading: "A workspace for your own thinking and follow-through.",
     intro: ["Capture notes, organize knowledge and develop ideas. Share deliberately when work is ready for others."],
@@ -228,8 +227,8 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     visualSlug: "solutions",
   },
   "/solutions/ops": {
-    title: "Ops — SpineWorkspace",
-    description: "Review incidents, acknowledge ownership and track mitigation in the Ops workbench.",
+    title: "Ops — Coming soon — SpineWorkspace",
+    description: "Ops is coming soon to SpineWorkspace. Explore the planned views and join the waitlist for availability updates.",
     eyebrow: "OPS",
     heading: "Keep the incident and its next step in view.",
     intro: ["Bring severity, ownership and mitigation history into one incident review. Missing evidence stays visible."],
@@ -238,9 +237,8 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     visualSlug: "solutions",
   },
   "/solutions/sales": {
-    title: "Sales Workflow Evaluation — SpineWorkspace",
-    description:
-      "Discuss a Sales workflow that needs stakeholder history, customer commitments and delivery context for the next account decision.",
+    title: "Sales — Coming soon — SpineWorkspace",
+    description: "Sales is coming soon to SpineWorkspace. Explore the planned views and join the waitlist for availability updates.",
     eyebrow: "EXPLORE A WORKFLOW · SALES",
     heading: "Bring the business context into the next account conversation.",
     intro: [
@@ -252,9 +250,8 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     visualSlug: "solutions",
   },
   "/solutions/finance": {
-    title: "Finance Workflow Evaluation — SpineWorkspace",
-    description:
-      "Discuss how permitted financial, contractual and account evidence could support an appropriately authorized review.",
+    title: "Finance — Coming soon — SpineWorkspace",
+    description: "Finance is coming soon to SpineWorkspace. Explore the planned views and join the waitlist for availability updates.",
     eyebrow: "EXPLORE A WORKFLOW · FINANCE",
     heading: "Review the business context behind a financial decision.",
     intro: [
@@ -266,9 +263,8 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     visualSlug: "solutions",
   },
   "/solutions/revops": {
-    title: "RevOps Workflow Evaluation — SpineWorkspace",
-    description:
-      "Evaluate unified revenue operations, funnel velocity, and quota attainment governed by real customer and contract events.",
+    title: "RevOps — Coming soon — SpineWorkspace",
+    description: "RevOps is coming soon to SpineWorkspace. Explore the planned views and join the waitlist for availability updates.",
     eyebrow: "EXPLORE A WORKFLOW · REVOPS",
     heading: "Bring operational truth and evidence to the revenue forecast.",
     intro: [
@@ -280,9 +276,8 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     visualSlug: "solutions",
   },
   "/solutions/marketing": {
-    title: "Marketing Workflow Evaluation — SpineWorkspace",
-    description:
-      "Connect campaign execution, audience signals, and attribution to verified pipeline outcomes and customer commitments.",
+    title: "Marketing — Coming soon — SpineWorkspace",
+    description: "Marketing is coming soon to SpineWorkspace. Explore the planned views and join the waitlist for availability updates.",
     eyebrow: "EXPLORE A WORKFLOW · MARKETING",
     heading: "Connect campaign investments to verified customer outcomes.",
     intro: [
@@ -294,9 +289,8 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     visualSlug: "solutions",
   },
   "/solutions/content": {
-    title: "Content Operations Evaluation — SpineWorkspace",
-    description:
-      "Align editorial planning, brand assets, and content pipelines directly with marketing campaigns and customer narratives.",
+    title: "Content — Coming soon — SpineWorkspace",
+    description: "Content is coming soon to SpineWorkspace. Explore the planned views and join the waitlist for availability updates.",
     eyebrow: "EXPLORE A WORKFLOW · CONTENT",
     heading: "Keep content pipelines and editorial strategy connected to the business.",
     intro: [
@@ -308,9 +302,8 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     visualSlug: "solutions",
   },
   "/solutions/service": {
-    title: "Services Delivery Evaluation — SpineWorkspace",
-    description:
-      "Govern client deliverables, milestone acceptance, and team capacity beside the commercial commitments they fulfill.",
+    title: "Services — Coming soon — SpineWorkspace",
+    description: "Services is coming soon to SpineWorkspace. Explore the planned views and join the waitlist for availability updates.",
     eyebrow: "EXPLORE A WORKFLOW · SERVICES",
     heading: "Deliver client commitments with verified milestone evidence.",
     intro: [
@@ -322,9 +315,8 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     visualSlug: "solutions",
   },
   "/solutions/support": {
-    title: "Customer Support Evaluation — SpineWorkspace",
-    description:
-      "Resolve tickets and escalations with full account context, SLA tracking, and customer history beside the issue.",
+    title: "Support — Coming soon — SpineWorkspace",
+    description: "Support is coming soon to SpineWorkspace. Explore the planned views and join the waitlist for availability updates.",
     eyebrow: "EXPLORE A WORKFLOW · SUPPORT",
     heading: "Resolve customer issues with complete account context.",
     intro: [
@@ -336,9 +328,8 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     visualSlug: "solutions",
   },
   "/solutions/productengineering": {
-    title: "Product & Engineering Evaluation — SpineWorkspace",
-    description:
-      "Connect roadmap initiatives, sprint backlogs, and defect triage to customer commitments and revenue impact.",
+    title: "Product & Engineering — Coming soon — SpineWorkspace",
+    description: "Product & Engineering is coming soon to SpineWorkspace. Explore the planned views and join the waitlist for availability updates.",
     eyebrow: "EXPLORE A WORKFLOW · PRODUCT & ENGINEERING",
     heading: "Align software delivery and incident triage to customer outcomes.",
     intro: [
@@ -350,9 +341,8 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     visualSlug: "solutions",
   },
   "/solutions/humanresources": {
-    title: "Human Resources Evaluation — SpineWorkspace",
-    description:
-      "Coordinate employee onboarding, talent reviews, and organization planning with strict personal privacy boundaries.",
+    title: "Human Resources — Coming soon — SpineWorkspace",
+    description: "Human Resources is coming soon to SpineWorkspace. Explore the planned views and join the waitlist for availability updates.",
     eyebrow: "EXPLORE A WORKFLOW · HUMAN RESOURCES",
     heading: "Coordinate people operations while protecting privacy boundaries.",
     intro: [
@@ -364,9 +354,8 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     visualSlug: "solutions",
   },
   "/solutions/legal": {
-    title: "Legal & Compliance Evaluation — SpineWorkspace",
-    description:
-      "Review contracts, manage redlines, and track regulatory obligations with immutable audit trails and human sign-off.",
+    title: "Legal — Coming soon — SpineWorkspace",
+    description: "Legal is coming soon to SpineWorkspace. Explore the planned views and join the waitlist for availability updates.",
     eyebrow: "EXPLORE A WORKFLOW · LEGAL",
     heading: "Govern contracts and compliance with verified audit lineage.",
     intro: [
@@ -378,9 +367,8 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     visualSlug: "solutions",
   },
   "/solutions/founderops": {
-    title: "Founder & Operations Evaluation — SpineWorkspace",
-    description:
-      "Track company-wide objectives, runway, board reporting, and cross-department decisions in one governed operational surface.",
+    title: "Founder & Operations — Coming soon — SpineWorkspace",
+    description: "Founder & Operations is coming soon to SpineWorkspace. Explore the planned views and join the waitlist for availability updates.",
     eyebrow: "EXPLORE A WORKFLOW · FOUNDER & OPERATIONS",
     heading: "Drive strategic execution from real cross-department truth.",
     intro: [
@@ -392,9 +380,8 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     visualSlug: "solutions",
   },
   "/solutions/operations": {
-    title: "Operations Workflow Evaluation — SpineWorkspace",
-    description:
-      "Discuss a workflow that needs ownership, decisions, dependencies and outcome evidence preserved through team handoffs.",
+    title: "Business Operations — Coming soon — SpineWorkspace",
+    description: "Business Operations is coming soon to SpineWorkspace. Explore the planned views and join the waitlist for availability updates.",
     eyebrow: "EXPLORE A WORKFLOW · OPERATIONS",
     heading: "Keep ownership and context together through the handoff.",
     intro: [
@@ -535,7 +522,7 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
   },
   "/get-started": {
     title: "Create your workspace — SpineWorkspace",
-    description: "Choose your domain, sign up and connect your existing host to start working.",
+    description: "Start with Account Success, or join the waitlist for another team.",
     eyebrow: "GET STARTED",
     heading: "Your team. Your workspace.",
     intro: ["Choose where you work. We'll carry it through signup."],

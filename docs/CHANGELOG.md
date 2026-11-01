@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-01 — Match solution search metadata to launch availability
+
+- Replace stale titles and capability descriptions on all fifteen Coming soon solutions with waitlist metadata. Align generic Get started’s search description and verify titles in release smoke.
+- Proof: Marketing 467 tests and typecheck, 16 actual-host browser checks and five release-entry contracts passed. [Evidence](evidence/2026-11-01/account-success-launch-auth-workbench.md).
+- Pipeline 398 was canceled before production approval/publication; corrected source CI and protected release remain pending. Auth and Workbench behavior are unchanged from the CI-verified functional batch.
+- Trace: SPINE-UI → SPINE-VERIFY → SPINE-OPS.
+
 ## 2026-11-01 — Focus the launch on Account Success and repair auth/empty Workbench states
 
 - Apply the founder’s Account Success-only launch decision: one active design-partner page with an explicitly illustrative capture of the real dashboard, fifteen Coming soon pages with functioning waitlist forms, and clear entry choices. Remove solution pricing/SLA/SSO claims.
