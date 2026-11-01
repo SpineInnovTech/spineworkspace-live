@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-11-01 — Align Chunk with the browser's CircleCI organization
+
+- Set both Chunk organization UUID fields to `8d2e8708-515d-473c-9303-98cb5a14087b`, matching the observed browser organization and deploy registry; align the GitHub owner.
+- Remove the automatic selection of an old, unverified organization-scoped snapshot without deleting the remote resource.
+- Proof: six JSON identity/routing assertions passed. Remote sidecar launch and the updated candidate's final CI gate remain pending. [Evidence](evidence/2026-11-01/circleci-organization-alignment.md).
+- Trace: SPINE-OPS → SPINE-VERIFY.
+
+## 2026-11-01 — Validate MCP gateway resource identities before release
+
+- Tighten Chunk PR 730's production preflight: validate KV/Vectorize response identities and fetch AI Search by exact instance ID. Reject malformed Worker inventory.
+- Proof: 56 focused Node tests, three independently parsed config assertions, and read-only checks of the configured live resources passed. Full CircleCI gate and protected publication remain pending.
+- Preserve auth, deployment approval, rollback, markers and success-only release tags. [Evidence and rollback plan](evidence/2026-11-01/mcp-gateway-preflight-followup.md).
+- Trace: SPINE-VERIFY → SPINE-OPS.
+
+## 2026-11-01 — Reconcile superseded Neon Auth PR 705
+
+- Record PR 705's history against current dev while preserving the later Neon SDK signup/OTP, tenant-membership and MCP grant work. Keep the original session-cookie documentation correction.
+- Proof: all 58 affected paths compared at exact revisions; executable source unchanged. This is source reconciliation, not new runtime or live acceptance.
+- The final CI gate, preflight follow-up and protected production release remain pending. [Reconciliation evidence](evidence/2026-11-01/pr-705-reconciliation.md).
+- Trace: SPINE-AUTH → SPINE-CAP → SPINE-VERIFY → SPINE-OPS.
+
 ## 2026-11-01 — Complete marketing and tenant-aware Neon Workbench entry
 
 - Preserve domain intent through marketing, legacy auth shortcuts and returning-user entry, using registered Founder/Personal destinations and safe explicit return precedence. Remove outdated two-domain-only copy while retaining connection, permission and verification limits.

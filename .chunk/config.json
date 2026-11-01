@@ -1,6 +1,6 @@
 {
-  "orgId": "56de6307-ac6e-4364-af3e-95d1f0eaab00",
-  "orgID": "56de6307-ac6e-4364-af3e-95d1f0eaab00",
+  "orgId": "8d2e8708-515d-473c-9303-98cb5a14087b",
+  "orgID": "8d2e8708-515d-473c-9303-98cb5a14087b",
   "namespace": "spineworkspace",
   "environment": {
     "stack": "typescript",
@@ -36,10 +36,7 @@
     }
   ],
   "vcs": {
-    "org": "SpineInnovLabs",
+    "org": "SpineInnovTech",
     "repo": "spineworkspace-live"
-  },
-  "validation": {
-    "sidecarImage": "4c3db1bc-3a1f-44b3-9da0-9b1a56dd4c63"
   }
 }
