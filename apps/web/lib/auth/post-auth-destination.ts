@@ -47,7 +47,8 @@ export interface PostAuthDestinationResult {
 export async function resolvePostAuthDestination(
   bearer: string,
   requested?: string | null,
-  requestedTenantId?: string
+  requestedTenantId?: string,
+  options: { allowProvisioning?: boolean } = {}
 ): Promise<PostAuthDestinationResult> {
   const next = workspaceEntryPath(safeReturnTo(requested));
   const destination = (identity: GatewayIdentity) => identity.needs_work_profile || !identity.work_profile
@@ -86,6 +87,12 @@ export async function resolvePostAuthDestination(
         tenantId: tenantFromIdentity(identity),
         workProfile: identity.work_profile ?? null,
       };
+    }
+
+    // Background renewal only preserves an existing membership. It must never
+    // create a replacement organization after access is removed.
+    if (options.allowProvisioning === false) {
+      throw new WorkspaceEntryError("workspace_membership_required", 403);
     }
 
     // Identity was verified but has no membership. Gateway owns the creation

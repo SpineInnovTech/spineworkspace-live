@@ -51,3 +51,14 @@ export function bearerFromRequestHeaders(incoming: Headers): string | null {
 export function hasSessionCredential(incoming: Headers): boolean {
   return bearerFromRequestHeaders(incoming) !== null;
 }
+
+/** Advisory timing only. This never verifies identity or grants access. */
+export function sessionExpiryFromHeaders(incoming: Headers): number | null {
+  try {
+    const bearer = bearerFromRequestHeaders(incoming);
+    const payload = bearer?.replace(/^Bearer\s+/i, "").split(".")[1];
+    if (!payload) return null;
+    const claims = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/"))) as { exp?: unknown };
+    return typeof claims.exp === "number" && Number.isSafeInteger(claims.exp) && claims.exp > 0 ? claims.exp : null;
+  } catch { return null; }
+}

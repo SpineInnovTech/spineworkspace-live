@@ -194,6 +194,95 @@ describe("platform session after workspace resolution", () => {
     expect(response.headers.get("set-cookie")).toBeNull();
   });
 
+  function renewalRequest(extra: Record<string, unknown> = {}) {
+    const expectedUserId = JSON.parse(Buffer.from(credential.split(".")[1], "base64url").toString()).sub;
+    return new NextRequest("https://app.example.test/api/auth/session", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ credential, intent: "renewal", expectedUserId, requestedTenantId: "tenant-selected", returnTo: "/workspace/my-work", ...extra }) });
+  }
+
+  it("renews only the same verified principal and selected membership without extending the JWT lifetime", async () => {
+    dependencies.destination.mockResolvedValue({ returnTo: "/workspace/my-work", needsWorkProfile: false, tenantId: "tenant-selected", workProfile: { role: "founder", projectionId: "founderops" } });
+    const response = await POST(renewalRequest());
+    expect(response.status).toBe(200);
+    expect(dependencies.destination).toHaveBeenCalledWith(`Bearer ${credential}`, "/workspace/my-work", "tenant-selected", { allowProvisioning: false });
+    const body = await response.json();
+    expect(body).toMatchObject({ authenticated: true, tenantId: "tenant-selected" });
+    expect(body.expiresAt).toBe(JSON.parse(Buffer.from(credential.split(".")[1], "base64url").toString()).exp);
+    for (const cookie of response.cookies.getAll()) {
+      expect(cookie.maxAge).toBeGreaterThan(0);
+      expect(cookie.maxAge).toBeLessThanOrEqual(body.expiresAt - Math.floor(Date.now() / 1000));
+    }
+    expect(await selectedTenantHint(new Headers({ cookie: `${TENANT_SELECTION_COOKIE}=${response.cookies.get(TENANT_SELECTION_COOKIE)?.value}` }), `Bearer ${credential}`)).toBe("tenant-selected");
+  });
+
+  it("refuses background account changes before membership lookup", async () => {
+    const response = await POST(renewalRequest({ expectedUserId: "different-person" }));
+    expect(response.status).toBe(401); expect(response.headers.get("set-cookie")).toBeNull();
+    expect(dependencies.destination).not.toHaveBeenCalled();
+  });
+
+  it("does not let a stale tab overwrite another tab's signed workspace selection", async () => {
+    const principalId = JSON.parse(Buffer.from(credential.split(".")[1], "base64url").toString()).sub;
+    const current = await encodeTenantSelection({ principalId, tenantId: "tenant-current", bearer: "other.tab.credential" });
+    const req = renewalRequest();
+    req.headers.set("cookie", `${TENANT_SELECTION_COOKIE}=${current}`);
+    const response = await POST(req);
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: "renewal_selection_changed" });
+    expect(response.headers.get("set-cookie")).toBeNull();
+    expect(dependencies.destination).not.toHaveBeenCalled();
+  });
+
+  it("renews when the signed current selection agrees with the mounted workspace", async () => {
+    const principalId = JSON.parse(Buffer.from(credential.split(".")[1], "base64url").toString()).sub;
+    const current = await encodeTenantSelection({ principalId, tenantId: "tenant-selected", bearer: "earlier.session.credential" });
+    const req = renewalRequest();
+    req.headers.set("cookie", `${TENANT_SELECTION_COOKIE}=${current}`);
+    dependencies.destination.mockResolvedValue({ returnTo: "/workspace/my-work", tenantId: "tenant-selected" });
+    const response = await POST(req);
+    expect(response.status).toBe(200);
+    expect(dependencies.destination).toHaveBeenCalledWith(`Bearer ${credential}`, "/workspace/my-work", "tenant-selected", { allowProvisioning: false });
+  });
+
+  it("does not overwrite a newer account sign-in with an earlier token response", async () => {
+    const current = await encodeTenantSelection({ principalId: "newer-person", tenantId: "tenant-selected", bearer: "newer.person.credential" });
+    const req = renewalRequest();
+    req.headers.set("cookie", `${TENANT_SELECTION_COOKIE}=${current}`);
+    const response = await POST(req);
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: "renewal_selection_changed" });
+    expect(response.headers.get("set-cookie")).toBeNull();
+    expect(dependencies.destination).not.toHaveBeenCalled();
+  });
+
+  it("does not replace a revoked selected tenant during renewal", async () => {
+    dependencies.destination.mockRejectedValue(new WorkspaceEntryError("workspace_identity_rejected", 403));
+    const refused = await POST(renewalRequest());
+    expect(refused.status).toBe(403); expect(refused.headers.get("set-cookie")).toBeNull();
+    expect(dependencies.destination).toHaveBeenCalledOnce();
+    dependencies.destination.mockResolvedValue({ returnTo: "/workspace/my-work", tenantId: "different-tenant" });
+    const changed = await POST(renewalRequest());
+    expect(changed.status).toBe(403); expect(changed.headers.get("set-cookie")).toBeNull();
+  });
+
+  it.each([{ expectedUserId: undefined }, { requestedTenantId: undefined }, { expectedUserId: "" }, { intent: "unknown" }])("rejects incomplete renewal constraints before token verification: %j", async extra => {
+    expect((await POST(renewalRequest(extra))).status).toBe(400);
+    expect(dependencies.verify).not.toHaveBeenCalled();
+  });
+
+  it("refuses a JWT that expires while the verified membership read is in flight", async () => {
+    const start = Date.now(); vi.useFakeTimers(); vi.setSystemTime(start);
+    try {
+      dependencies.verify.mockResolvedValue({ sub: "person", exp: Math.floor(start / 1000) + 5 });
+      dependencies.destination.mockImplementation(async () => {
+        vi.setSystemTime(start + 6000);
+        return { returnTo: "/workspace/my-work", tenantId: "tenant-selected" };
+      });
+      const response = await POST(renewalRequest({ expectedUserId: "person" }));
+      expect(response.status).toBe(401); expect(response.headers.get("set-cookie")).toBeNull();
+    } finally { vi.useRealTimers(); }
+  });
+
   it("rejects a credential that the SDK does not validate", async () => {
     dependencies.verify.mockResolvedValue(null);
     const response = await POST(request());

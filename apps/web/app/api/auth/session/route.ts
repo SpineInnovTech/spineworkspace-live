@@ -11,7 +11,7 @@
  *   GET    → { authenticated: boolean } (presence check, not validation)
  */
 
-import { encodeTenantSelection, selectedTenantForVerifiedPrincipal, TENANT_SELECTION_COOKIE } from "@/lib/auth/tenant-selection";
+import { encodeTenantSelection, signedTenantSelection, TENANT_SELECTION_COOKIE } from "@/lib/auth/tenant-selection";
 import { workProfileFromMetadata } from "@spineworkspace/workbench-config";
 import { verifiedOnboardingProgress } from "@/lib/onboarding/verified-progress";
 import { neonAuthBaseUrlFromEnv, verifyNeonAuthJwt } from "@spineworkspace/types";
@@ -29,6 +29,8 @@ interface SessionCredentialBody {
   credential?: string;
   returnTo?: string;
   requestedTenantId?: string;
+  intent?: "renewal";
+  expectedUserId?: string;
 }
 
 async function validateCredential(
@@ -79,6 +81,14 @@ export async function POST(request: NextRequest) {
   if (body.returnTo !== undefined && typeof body.returnTo !== "string") {
     return NextResponse.json({ error: "invalid_request" }, { status: 400 });
   }
+  if (body.intent !== undefined && body.intent !== "renewal") {
+    return NextResponse.json({ error: "invalid_request" }, { status: 400 });
+  }
+  const renewal = body.intent === "renewal";
+  if (renewal && (typeof body.expectedUserId !== "string" || !body.expectedUserId.trim()
+    || body.expectedUserId.length > 200 || !body.requestedTenantId)) {
+    return NextResponse.json({ error: "invalid_renewal" }, { status: 400 });
+  }
   const credential = body.credential;
   if (!credential || typeof credential !== "string" || credential.split(".").length !== 3) {
     return NextResponse.json({ error: "missing_credential" }, { status: 400 });
@@ -88,9 +98,22 @@ export async function POST(request: NextRequest) {
   if (!validated) {
     return NextResponse.json({ error: "credential_rejected" }, { status: 401 });
   }
+  // These are restrictive continuity hints, never grants. The new credential
+  // is verified above and Gateway independently checks selected membership.
+  if (renewal && (validated.userId !== body.expectedUserId || validated.expiresAt === null)) {
+    return NextResponse.json({ error: "renewal_identity_changed" }, { status: 401 });
+  }
 
-  const requestedTenantId = body.requestedTenantId?.trim() ||
-    (validated.userId ? await selectedTenantForVerifiedPrincipal(request.headers, validated.userId) : null) || undefined;
+  const currentSelection = await signedTenantSelection(request.headers);
+  const selectedTenantId = currentSelection?.principalId === validated.userId ? currentSelection?.tenantId : null;
+  // A stale tab must not restore its old workspace after another tab selects a
+  // different one. The signed browser preference constrains background renewal;
+  // an intentional sign-in remains free to request another verified membership.
+  if (renewal && currentSelection && (currentSelection.principalId !== validated.userId
+    || currentSelection.tenantId !== body.requestedTenantId?.trim())) {
+    return NextResponse.json({ error: "renewal_selection_changed" }, { status: 409 });
+  }
+  const requestedTenantId = body.requestedTenantId?.trim() || selectedTenantId || undefined;
 
   const nowSeconds = Math.floor(Date.now() / 1000);
   if (validated.expiresAt !== null && validated.expiresAt <= nowSeconds) {
@@ -106,7 +129,9 @@ export async function POST(request: NextRequest) {
     // Fail before the provisioner can create an organization we cannot enter.
     assertOnboardingConfigured();
     try {
-      rawDest = await resolvePostAuthDestination(bearer, body.returnTo, requestedTenantId);
+      rawDest = renewal
+        ? await resolvePostAuthDestination(bearer, body.returnTo, requestedTenantId, { allowProvisioning: false })
+        : await resolvePostAuthDestination(bearer, body.returnTo, requestedTenantId);
     } catch (error) {
       // A saved preference may outlive its membership. Only an inferred old
       // choice is discarded; an explicit rejected choice remains denied.
@@ -125,6 +150,9 @@ export async function POST(request: NextRequest) {
   const destResult = typeof rawDest === "string"
     ? { returnTo: rawDest, needsWorkProfile: false, tenantId: null, workProfile: null }
     : (rawDest as { returnTo: string; needsWorkProfile: boolean; tenantId: string | null; workProfile: { role?: string; projectionId?: string; [key: string]: unknown } | null });
+  if (renewal && destResult.tenantId !== requestedTenantId) {
+    return NextResponse.json({ error: "renewal_membership_changed" }, { status: 403 });
+  }
 
   let onboardingCookieValue: string;
   let selectionCookieValue: string;
@@ -147,19 +175,24 @@ export async function POST(request: NextRequest) {
     authenticated: true,
     userId: validated.userId,
     returnTo: destResult.returnTo,
+    ...(renewal ? { expiresAt: validated.expiresAt, tenantId: destResult.tenantId } : {}),
   });
+  const cookieAge = validated.expiresAt
+    ? Math.min(validated.expiresAt - Math.floor(Date.now() / 1000), MAX_COOKIE_AGE_SECONDS)
+    : maxAge;
+  if (cookieAge <= 0) return NextResponse.json({ error: "credential_rejected" }, { status: 401 });
   response.cookies.set(PLATFORM_SESSION_COOKIE, credential, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge,
+    maxAge: cookieAge,
   });
 
   // Replace progress on every sign-in, including a new identity on a browser
   // that still carries another organization's old completion cookie.
-  response.cookies.set(ONBOARDING_COOKIE, onboardingCookieValue, onboardingCookieOptions(maxAge));
-  response.cookies.set(TENANT_SELECTION_COOKIE, selectionCookieValue, onboardingCookieOptions(selectionCookieValue ? maxAge : 0));
+  response.cookies.set(ONBOARDING_COOKIE, onboardingCookieValue, onboardingCookieOptions(cookieAge));
+  response.cookies.set(TENANT_SELECTION_COOKIE, selectionCookieValue, onboardingCookieOptions(selectionCookieValue ? cookieAge : 0));
 
   return response;
 }

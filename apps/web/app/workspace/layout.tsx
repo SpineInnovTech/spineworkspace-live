@@ -8,6 +8,8 @@ import { PROJECTION_HINT_HEADER, WORKSPACE_PATH_HEADER } from "@/lib/entry-conte
 import type { DepartmentSlug } from "@/lib/department-context";
 import { readWorkspaceIdentity } from "@/lib/server/workspace-identity";
 import { workspaceEntryPath } from "@/lib/auth/session-identity";
+import { sessionExpiryFromHeaders } from "@/lib/session";
+import { WorkspaceSessionRenewal } from "@/components/auth/workspace-session-renewal";
 
 export const metadata = {
   title: { template: "%s | SpineWorkspace", default: "Workspace | SpineWorkspace" },
@@ -36,7 +38,10 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
 
   return (
     <DepartmentProvider departmentSlug={departmentSlug}>
-      <IAAppShell><WorkspaceInitialData scope={`${user.tenantId}:${user.userId}:${departmentSlug}`} />{children}</IAAppShell>
+      <IAAppShell>
+        <WorkspaceSessionRenewal userId={user.userId} tenantId={user.tenantId} expiresAt={sessionExpiryFromHeaders(new Headers(headersList))} />
+        <WorkspaceInitialData scope={`${user.tenantId}:${user.userId}:${departmentSlug}`} />{children}
+      </IAAppShell>
     </DepartmentProvider>
   );
 }
