@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-01 — Keep the Web theme bootstrap executable after Worker bundling
+
+- Disable Wrangler function-name preservation for Web so next-themes does not serialize a Worker-only helper into the browser script. Report concrete browser exceptions in release smoke failures.
+- Reproduce the production error with the installed dependency and verify that the corrected bundle applies the system theme. Keep the regression in source and production gates. [Evidence and rollback](evidence/2026-11-01/frontend-theme-bundle.md).
+- Pipeline 381 rolled back before Marketing activation or route cutover. Corrected candidate CI and publication remain pending.
+- Trace: SPINE-UI → SPINE-VERIFY → SPINE-OPS.
+
 ## 2026-11-01 — Build Marketing before Web during production releases
 
 - Record frontend build order separately from activation order. The shared release executor builds and dry-runs Marketing before Web, with existing backend dependencies and coordinated activation retained.
