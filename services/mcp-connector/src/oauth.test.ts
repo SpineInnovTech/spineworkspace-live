@@ -111,6 +111,32 @@ describe("MCP Connector - OAuth Resource Server", () => {
     expect(body.scopes_supported).toContain("mcp:tools");
   });
 
+  it("advertises the /mcp endpoint as its own protected resource", async () => {
+    const res = await app.request(
+      "https://mcp.spineworkspace.com/.well-known/oauth-protected-resource/mcp",
+      { method: "GET" },
+      createOAuthEnv()
+    );
+
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { resource: string; authorization_servers: string[] };
+    expect(body.resource).toBe("https://mcp.spineworkspace.com/mcp");
+    expect(body.authorization_servers[0]).toBe("https://auth.spineworkspace.com");
+  });
+
+  it("points an unauthenticated /mcp call at the path-scoped resource metadata", async () => {
+    const res = await app.request(
+      "https://mcp.spineworkspace.com/mcp",
+      { method: "POST", headers: { "content-type": "application/json" }, body: "{}" },
+      createOAuthEnv()
+    );
+
+    expect(res.status).toBe(401);
+    expect(res.headers.get("WWW-Authenticate")).toContain(
+      'resource_metadata="https://mcp.spineworkspace.com/.well-known/oauth-protected-resource/mcp"'
+    );
+  });
+
   it("returns authorization server metadata", async () => {
     const res = await app.request(
       "https://auth.spineworkspace.com/.well-known/oauth-authorization-server",

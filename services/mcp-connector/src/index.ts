@@ -41,6 +41,8 @@ import { oauthResourceMiddleware } from "./lib/oauth-middleware";
 import { chatgptConnectorDescriptor } from "./chatgpt-connector";
 import { claudeDesktopConnectorDescriptor } from "./claude-desktop-connector";
 import {
+  mcpEndpointProtectedResourceMetadataUrl,
+  mcpEndpointResource,
   resolveOAuthIssuer,
   resolveOAuthResource,
   wwwAuthenticateChallenge,
@@ -258,6 +260,14 @@ app.use("/invoke", async (c, next) => {
 app.get("/.well-known/oauth-protected-resource", (c) => {
   const url = new URL(c.req.url);
   return c.json(protectedResourceMetadata(url, c.env), 200, {
+    "Access-Control-Allow-Origin": "*",
+  });
+});
+
+app.get("/.well-known/oauth-protected-resource/mcp", (c) => {
+  const url = new URL(c.req.url);
+  const metadata = protectedResourceMetadata(url, c.env);
+  return c.json({ ...metadata, resource: mcpEndpointResource(metadata.resource) }, 200, {
     "Access-Control-Allow-Origin": "*",
   });
 });
@@ -1404,7 +1414,10 @@ async function handleMcpEndpoint(c: any): Promise<Response> {
         "WWW-Authenticate": wwwAuthenticateChallenge(
           resource,
           hasToken ? "invalid_token" : undefined,
-          hasToken ? "Missing or invalid Authorization header" : undefined
+          hasToken ? "Missing or invalid Authorization header" : undefined,
+          new URL(c.req.url).pathname === "/mcp"
+            ? mcpEndpointProtectedResourceMetadataUrl(resource)
+            : undefined
         ),
       }
     );
