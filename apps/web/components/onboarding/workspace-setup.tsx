@@ -7,6 +7,7 @@ import { workProfileFromMetadata } from "@spineworkspace/workbench-config";
 import { ConnectHostDrawer } from "@/components/platform/connect-host-drawer";
 import { useConnectedEcosystem } from "@/lib/platform/connected-ecosystem-client";
 import { WorkspaceInitialData } from "./workspace-initial-data";
+import { ConnectorMarketplace } from "./connector-marketplace";
 import { resolveDomainLabel } from "./discover-onboarding";
 
 type Category = "product" | "services";
@@ -386,6 +387,7 @@ export function WorkspaceSetup({
                 ? "A connection is verified. Check your first data in the next step before relying on dashboard metrics."
                 : "No verified connection has been reported yet."}
         </p>
+        <ConnectorMarketplace returnTo="/workspace/setup#setup-connection" />
         <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
           <Link
             href="/workspace/ecosystem"

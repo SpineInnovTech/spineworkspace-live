@@ -27,13 +27,11 @@ import {
   registerExecutionInBrain,
 } from "@/lib/agents/agent-durable-gateway";
 import { stageAgentMemoryCandidate } from "@/lib/agents/agent-memory-candidate-stage";
-import {
-  deriveAgentRunOutcome,
-  verifyWorkIdForTenant,
-} from "@/lib/agents/agent-staging-authority";
+import { deriveAgentRunOutcome, verifyWorkIdForTenant } from "@/lib/agents/agent-staging-authority";
 import { resolveDomainWorkAgentBinding } from "@/lib/agents/domain-work-agent-binding";
 import { resolveSessionPrincipal } from "@/lib/gateway/session-principal";
 import { createCanonicalWorkRecord } from "@/lib/spine/create-canonical-work-record";
+import { fetchBusinessContext } from "@/lib/spine/fetch-business-context";
 import { bearerFromRequestHeaders } from "@/lib/session";
 import { getCorrelationId } from "@/lib/trace";
 import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
@@ -46,25 +44,14 @@ const GATEWAY_URL =
   process.env.NEXT_PUBLIC_IW_API_URL ||
   "https://gateway.spineworkspace.com";
 
-async function loadBusinessContext(request: NextRequest, domain?: string) {
-  const qs = domain ? `?domain=${encodeURIComponent(domain)}` : "";
-  const origin = new URL(request.url).origin;
+async function loadBusinessContext(bearer: string, domain?: string) {
   try {
-    const res = await (await resolveGatewayFetcher())(`${origin}/api/spine/business-context${qs}`, {
-      headers: {
-        Authorization: request.headers.get("authorization") ?? "",
-        cookie: request.headers.get("cookie") ?? "",
-      },
-      cache: "no-store",
-    });
-    if (!res.ok) return continuityFromBusinessContextPayload(null);
-    const body = await res.json();
-    return continuityFromBusinessContextPayload(body);
+    const result = await fetchBusinessContext({ authorization: bearer, domain });
+    return continuityFromBusinessContextPayload(result.status === "ok" ? result.body : null);
   } catch {
     return continuityFromBusinessContextPayload(null);
   }
 }
-
 
 export async function POST(request: NextRequest) {
   const bearer = bearerFromRequestHeaders(request.headers);
@@ -80,8 +67,11 @@ export async function POST(request: NextRequest) {
       })
     | null;
 
-  if (!body?.agentId || !body.prompt?.trim()) {
+  if (typeof body?.agentId !== "string" || typeof body.prompt !== "string" || !body.prompt.trim()) {
     return NextResponse.json({ error: "agentId and prompt required" }, { status: 400 });
+  }
+  if (body.dryRun !== undefined && typeof body.dryRun !== "boolean") {
+    return NextResponse.json({ error: "dryRun must be a boolean" }, { status: 400 });
   }
 
   const validation = validateAgentExecutionRequest(body);
@@ -95,12 +85,17 @@ export async function POST(request: NextRequest) {
   const domain = body.domainId ?? body.domain;
   const viewId = body.viewId ?? "dashboard";
 
-  const continuity = await loadBusinessContext(request, domain);
+  const principal = await resolveSessionPrincipal(bearer, correlationId);
+  if (!principal) {
+    return NextResponse.json({ error: "principal_unresolved" }, { status: 401 });
+  }
+
+  const continuity = await loadBusinessContext(bearer, domain);
   const activation = evaluateAgentActivationState(agent, continuity);
 
   const availability = {
-    available: activation.isActivated && agent.status === "active",
-    reasons: activation.isActivated ? [] : activation.reasons,
+    available: activation.isActivated,
+    reasons: activation.reasons,
   };
 
   if (!availability.available && !body.dryRun) {
@@ -114,14 +109,6 @@ export async function POST(request: NextRequest) {
   }
 
   const start = Date.now();
-
-  let principal: Awaited<ReturnType<typeof resolveSessionPrincipal>> = null;
-  if (!body.dryRun) {
-    principal = await resolveSessionPrincipal(bearer, correlationId);
-    if (!principal) {
-      return NextResponse.json({ error: "principal_unresolved" }, { status: 401 });
-    }
-  }
 
   let workId = body.workId ?? null;
   let workCreateError: string | null = null;
@@ -187,7 +174,9 @@ export async function POST(request: NextRequest) {
 
   if (!body.dryRun && workId && (runtime.twinFacing || agent.category === "domain-twin")) {
     try {
-      const proposeRes = await (await resolveGatewayFetcher())(`${GATEWAY_URL}/api/v1/twin/propose`, {
+      const proposeRes = await (
+        await resolveGatewayFetcher()
+      )(`${GATEWAY_URL}/api/v1/twin/propose`, {
         method: "POST",
         headers: {
           Authorization: bearer,
@@ -231,7 +220,9 @@ export async function POST(request: NextRequest) {
         };
 
         if (proposeBody.proposal.prepare_body && proposal.requiresApproval) {
-          const prepRes = await (await resolveGatewayFetcher())(`${GATEWAY_URL}/api/v1/handoff/prepare`, {
+          const prepRes = await (
+            await resolveGatewayFetcher()
+          )(`${GATEWAY_URL}/api/v1/handoff/prepare`, {
             method: "POST",
             headers: {
               Authorization: bearer,
@@ -295,14 +286,17 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const actorId = principal?.userId ?? body.tenantId;
+  const actorId = principal.userId;
 
   const participation: AgentParticipationRecord = {
     actorId,
     agentCatalogId: body.agentId,
     runtimeActorId: runtime.runtimeActorId,
     workId,
-    contextVersion: continuity.source === "persisted" ? `ctx_${continuity.totalMemories}_${continuity.signalsAvailable}` : null,
+    contextVersion:
+      continuity.source === "persisted"
+        ? `ctx_${continuity.totalMemories}_${continuity.signalsAvailable}`
+        : null,
     capabilityId,
     approvalId,
     executionId: null,
@@ -315,11 +309,7 @@ export async function POST(request: NextRequest) {
 
   let durableRegistration: { ok: boolean; status: number; body?: unknown } | null = null;
   if (!body.dryRun && principal && workId) {
-    const anchors = buildDurableObjectAnchors(
-      principal.tenantId,
-      principal.userId,
-      correlationId
-    );
+    const anchors = buildDurableObjectAnchors(principal.tenantId, principal.userId, correlationId);
     participation.durableObjects = anchors;
 
     durableRegistration = await registerAgentParticipationInBrain({
@@ -444,8 +434,7 @@ export async function POST(request: NextRequest) {
         ];
       } else {
         memoryStageError = staged.error;
-        runOutcomeStatus =
-          runOutcome === "succeeded" ? "partial" : runOutcome;
+        runOutcomeStatus = runOutcome === "succeeded" ? "partial" : runOutcome;
       }
     }
   }

@@ -18,6 +18,7 @@ import type {
 } from "@spineworkspace/model-gateway";
 import { ToolRuntimeAdapter } from "@spineworkspace/model-gateway";
 import type { RouteProfile } from "@spineworkspace/types";
+import type { AgentContinuitySnapshot } from "@/lib/agents/agent-continuity-snapshot";
 
 // Register default built-in connectors into the global Omni Router instance.
 // This registration is the adapter BOOTSTRAP — it happens here (the one place
@@ -1230,22 +1231,30 @@ export function getAgentsForDomain(domain: string): {
  */
 export function evaluateAgentActivationState(
   agent: AgentDefinition,
-  snapshot: { totalMemories: number; signalsAvailable?: number; creamyComplete?: boolean }
+  snapshot: AgentContinuitySnapshot
 ): {
   isActivated: boolean;
   reasons: string[];
   badgeText: string;
 } {
   const reasons: string[] = [];
-  const memories = snapshot.totalMemories ?? 0;
-  const signals = snapshot.signalsAvailable ?? 0;
+  const memories = snapshot.totalMemories;
+  const signals = snapshot.signalsAvailable;
 
+  if (agent.status !== "active") {
+    reasons.push(`${agent.name} is ${agent.status}.`);
+  }
+  if (snapshot.source !== "persisted") {
+    reasons.push("Business Context is unavailable. Refresh readiness after context is restored.");
+  } else if (snapshot.degraded) {
+    reasons.push("Business Context is partial. Restore context before live dispatch.");
+  }
   if (agent.continuityRequirement.requireCreamy && !snapshot.creamyComplete) {
-    reasons.push("Creamy first-sync has not finished yet.");
+    reasons.push("Initial context assembly has not finished yet.");
   }
   if (memories < agent.continuityRequirement.minMemories) {
     reasons.push(
-      `Continuity forming: ${memories}/${agent.continuityRequirement.minMemories} memories assembled.`
+      `Context forming: ${memories}/${agent.continuityRequirement.minMemories} context records assembled.`
     );
   }
   if (signals < agent.continuityRequirement.minSignals) {
@@ -1253,9 +1262,16 @@ export function evaluateAgentActivationState(
   }
 
   const isActivated = reasons.length === 0;
-  const badgeText = isActivated
-    ? "🟢 Activated"
-    : `🟡 Forming (${memories}/${agent.continuityRequirement.minMemories} mem)`;
+  const badgeText =
+    agent.status !== "active"
+      ? agent.status.charAt(0).toUpperCase() + agent.status.slice(1)
+      : snapshot.source !== "persisted"
+        ? "Context unavailable"
+        : snapshot.degraded
+          ? "Partial context"
+          : isActivated
+            ? "Ready to propose"
+            : "Context forming";
 
   return {
     isActivated,
