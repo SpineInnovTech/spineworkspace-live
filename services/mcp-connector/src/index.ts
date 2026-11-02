@@ -839,7 +839,7 @@ app.post("/v1/continuity-bridge/tools/:toolName", async (c) => {
     return c.json({ error: "unknown_public_tool" }, 404);
   }
 
-  if (!isAlias && !hasContinuityBridgeToolScope(toolName, actor.scope)) {
+  if (!hasContinuityBridgeToolScope(toolName, actor.scope)) {
     return c.json({ error: "insufficient_scope" }, 403);
   }
 

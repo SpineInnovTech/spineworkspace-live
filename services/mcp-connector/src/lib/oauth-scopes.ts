@@ -79,6 +79,58 @@ const CONTINUITY_BRIDGE_SCOPE_MAP: Record<string, string[]> = {
   fetch_secret_refs: ["internal"],
 };
 
+const ALIAS_TENANT_READ = ["continuity:read", "mcp:resources", "tenant:read"];
+const ALIAS_MEMORY_READ = ["continuity:read", "mcp:resources", "memory:read"];
+const ALIAS_THINK = ["continuity:think"];
+const ALIAS_WRITE = ["continuity:write"];
+
+/**
+ * Legacy alias tools forward into canonical Bridge capabilities, so each alias
+ * carries the scope of the capability it reaches. Aliases are never a scope
+ * bypass. `govern_decide` and `a2a_delegate` are gated in
+ * hasContinuityBridgeToolScope with the same rules as approve_action and
+ * delegate_action.
+ */
+const BRIDGE_ALIAS_SCOPE_MAP: Record<string, string[]> = {
+  spine_context: ALIAS_TENANT_READ,
+  iw_proposal_list: ALIAS_TENANT_READ,
+  iw_signal_list: ALIAS_TENANT_READ,
+  iw_spine_entity_get: ALIAS_TENANT_READ,
+  iw_spine_entity_list: ALIAS_TENANT_READ,
+  iw_spine_entity_search: ALIAS_TENANT_READ,
+  iw_twin_brief: ALIAS_TENANT_READ,
+  govern_list_approvals: ALIAS_TENANT_READ,
+  agents_list: ALIAS_TENANT_READ,
+  spine_connector_list: ALIAS_TENANT_READ,
+  fabric_health: ALIAS_TENANT_READ,
+  ai_list_models: ALIAS_TENANT_READ,
+  iw_kb_search: ALIAS_MEMORY_READ,
+  iw_kb_list_recent: ALIAS_MEMORY_READ,
+  iw_kb_get: ALIAS_MEMORY_READ,
+  iw_memory_read: ALIAS_MEMORY_READ,
+  iw_org_memory_search: ALIAS_MEMORY_READ,
+  iw_semantic_search: ALIAS_MEMORY_READ,
+  fabric_vector_query: ALIAS_MEMORY_READ,
+  iw_twin_chat: ALIAS_THINK,
+  ai_chat: ALIAS_THINK,
+  fabric_chat: ALIAS_THINK,
+  fabric_embed: ALIAS_THINK,
+  iw_kb_write: ALIAS_WRITE,
+  iw_memory_write: ALIAS_WRITE,
+  iw_workflow_trigger: ALIAS_WRITE,
+  spine_connector_call: ALIAS_WRITE,
+};
+
+const UNSCOPED_BRIDGE_ALIAS_READS = new Set(
+  Object.entries(BRIDGE_ALIAS_SCOPE_MAP)
+    .filter(([, scopes]) => scopes === ALIAS_TENANT_READ || scopes === ALIAS_MEMORY_READ)
+    .map(([name]) => name)
+);
+
+function ownScopes(map: Record<string, string[]>, toolName: string): string[] | undefined {
+  return Object.prototype.hasOwnProperty.call(map, toolName) ? map[toolName] : undefined;
+}
+
 const UNSCOPED_BRIDGE_READ_TOOLS = new Set([
   "get_my_continuity",
   "get_active_context",
@@ -264,17 +316,18 @@ export function hasContinuityBridgeToolScope(
   tokenScopes: string | undefined
 ): boolean {
   if (!tokenScopes || tokenScopes.trim() === "") {
-    return UNSCOPED_BRIDGE_READ_TOOLS.has(toolName);
+    return UNSCOPED_BRIDGE_READ_TOOLS.has(toolName) || UNSCOPED_BRIDGE_ALIAS_READS.has(toolName);
   }
 
   const scopes = new Set(tokenScopes.split(" ").filter(Boolean));
-  if (toolName === "approve_action") {
+  if (toolName === "approve_action" || toolName === "govern_decide") {
     return scopes.has("continuity:approve");
   }
-  if (toolName === "delegate_action") {
+  if (toolName === "delegate_action" || toolName === "a2a_delegate") {
     return scopes.has("continuity:write") && scopes.has("context:share");
   }
-  const requiredScopes = CONTINUITY_BRIDGE_SCOPE_MAP[toolName];
+  const requiredScopes =
+    ownScopes(CONTINUITY_BRIDGE_SCOPE_MAP, toolName) ?? ownScopes(BRIDGE_ALIAS_SCOPE_MAP, toolName);
   if (!requiredScopes) return false;
 
   return requiredScopes.some((scope) => scopes.has(scope));
