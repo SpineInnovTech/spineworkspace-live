@@ -406,7 +406,7 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
   defineTool({
     name: "store_in_spine",
     description:
-      "Submit source records for review with continuity:observe and source_plane=host, including provider, provider_object_id, observed_at and evidence_refs. Ordinary memory proposals require continuity:write. A queued receipt is not canonical business data or provider authorization.",
+      "Submit consented source records for workspace review. Gmail records require source_plane=host, host=grok, provider=gmail, provider_object_id as the Gmail message id, observed_at, and observation.consent=true plus thread_id, subject and participants. Do not send tokens or mailbox credentials. A queued receipt is not canonical business data.",
     properties: {
       content_type: {
         type: "string",
