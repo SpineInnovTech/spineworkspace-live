@@ -9,6 +9,7 @@ import {
   toHostReportConnector,
   type VercelConnectProbe,
 } from "./vercel-connect-bridge";
+import { scopesFor } from "./connect-marketplace";
 
 export class VercelConnectAuthError extends Error {}
 
@@ -38,7 +39,9 @@ export async function syncVercelConnectConnections(
   if (bindings.length === 0) return { connectors: [], reported: false };
 
   const subject = connectSubjectFor(principal);
-  const connectors = await Promise.all(bindings.map((binding) => probeBinding(binding, subject)));
+  const connectors = await Promise.all(
+    bindings.map((binding) => probeBinding(binding, subject, scopesFor(binding.provider)))
+  );
   const now = new Date().toISOString();
 
   try {

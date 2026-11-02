@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { safeReturnPath } from "@/lib/connectors/connect-marketplace";
 import {
   connectCallbackOrigin,
   requireConnectPrincipal,
@@ -9,9 +10,10 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** Provider authorization returns here; re-sync so Spine sees the new grant immediately. */
-export async function GET() {
+export async function GET(request: NextRequest) {
   const origin = await connectCallbackOrigin();
-  const destination = new URL("/platform/vercel-setup#vercel-connect", origin);
+  const returnPath = safeReturnPath(request.nextUrl.searchParams.get("return"), "/platform/vercel-setup");
+  const destination = new URL(returnPath, origin);
   try {
     const principal = await requireConnectPrincipal();
     const result = await syncVercelConnectConnections(principal);

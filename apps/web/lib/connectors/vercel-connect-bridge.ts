@@ -101,10 +101,11 @@ export function classifyConnectError(error: unknown): VercelConnectStatus {
 
 export async function probeBinding(
   binding: VercelConnectBinding,
-  subject: ConnectUserTokenSubject
+  subject: ConnectUserTokenSubject,
+  scopes?: string[]
 ): Promise<VercelConnectProbe> {
   try {
-    await getToken(binding.uid, { subject });
+    await getToken(binding.uid, scopes ? { subject, scopes } : { subject });
     return { ...binding, status: "connected" };
   } catch (error) {
     return { ...binding, status: classifyConnectError(error) };
