@@ -139,6 +139,10 @@ for (const [script] of staticGates) {
   run("static-gates", script, "pnpm", ["run", script]);
 }
 
+// Stage 3b — contract parity guardrail (local == production contracts)
+run("contract-parity", "api-service-contract-parity", "node", ["scripts/local-verify/parity-check.mjs"]);
+run("contract-parity", "contract-inventory", "node", ["scripts/local-verify/contract-inventory.mjs"], { blocking: false });
+
 if (!fast) {
   // Stage 4 — typecheck + build of mandatory V1 components
   const filters = MANDATORY_V1.flatMap((name) => ["--filter", name]);

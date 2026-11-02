@@ -46,6 +46,7 @@ SERVICES=(
   "loader:8791:services/loader"
   "tenants:8811:services/tenants"
   "schema-ai:8812:services/schema-ai"
+  "context-fetch:8813:services/context-fetch"
 )
 
 # Pipeline needs DATABASE_URL neutralized locally: the secrets-store binding

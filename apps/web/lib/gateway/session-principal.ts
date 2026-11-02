@@ -1,9 +1,9 @@
+import { defaultGatewayOrigin } from "@/lib/gateway/default-origin";
 import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 const GATEWAY_URL =
   process.env.IW_GATEWAY_URL ||
   process.env.GATEWAY_URL ||
-  process.env.NEXT_PUBLIC_IW_API_URL ||
-  "https://gateway.spineworkspace.com";
+  process.env.NEXT_PUBLIC_IW_API_URL || defaultGatewayOrigin();
 
 export type SessionPrincipal = {
   tenantId: string;

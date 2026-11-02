@@ -9,6 +9,7 @@ import { SPINE_NETWORK_RATIFIED_TOOLS } from "@spineworkspace/contracts";
 import { bearerFromRequestHeaders } from "@/lib/session";
 import { getCorrelationId } from "@/lib/trace";
 import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
+import { defaultGatewayOrigin } from "@/lib/gateway/default-origin";
 
 export const dynamic = "force-dynamic";
 
@@ -103,7 +104,7 @@ export async function GET(request: NextRequest) {
     process.env.IW_GATEWAY_URL ||
     process.env.GATEWAY_URL ||
     process.env.NEXT_PUBLIC_IW_API_URL;
-  const gatewayUrl = explicitGatewayUrl || "https://gateway.spineworkspace.com";
+  const gatewayUrl = explicitGatewayUrl || defaultGatewayOrigin();
 
   if (!explicitGatewayUrl && isLocalQa) {
     return NextResponse.json(buildLocalQaEvidence(tenantId || "tenant-acme", organizationId || "org-acme"), { status: 200 });

@@ -8,13 +8,13 @@ import type { NextRequest } from "next/server";
 import { resolveCapabilityActor } from "@/lib/capability/actor";
 import { selectedTenantHint } from "@/lib/auth/tenant-selection";
 import { bearerFromRequestHeaders } from "@/lib/session";
+import { defaultGatewayOrigin } from "@/lib/gateway/default-origin";
 
 export function gatewayOrigin(): string {
   return (
     process.env.IW_GATEWAY_URL ||
     process.env.GATEWAY_URL ||
-    process.env.NEXT_PUBLIC_IW_API_URL ||
-    "https://gateway.spineworkspace.com"
+    process.env.NEXT_PUBLIC_IW_API_URL || defaultGatewayOrigin()
   ).replace(/\/$/, "");
 }
 

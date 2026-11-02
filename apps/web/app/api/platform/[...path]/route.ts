@@ -9,13 +9,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { bearerFromRequestHeaders } from "@/lib/session";
 import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
+import { defaultGatewayOrigin } from "@/lib/gateway/default-origin";
 
 const GATEWAY_URL =
   process.env.IW_GATEWAY_URL ||
   process.env.GATEWAY_URL ||
   process.env.NEXT_PUBLIC_IW_API_URL ||
-  process.env.NEXT_PUBLIC_GATEWAY_URL ||
-  "https://gateway.spineworkspace.com";
+  process.env.NEXT_PUBLIC_GATEWAY_URL || defaultGatewayOrigin();
 
 function gatewayUrl(request: NextRequest, path: string[] | undefined): string {
   const url = new URL("/" + (path || []).join("/"), GATEWAY_URL);

@@ -6,6 +6,7 @@
  */
 
 import { traceHeaders } from "./trace";
+import { defaultGatewayOrigin } from "@/lib/gateway/default-origin";
 import type { TwinProposal } from "@/lib/platform/spine-types";
 
 export interface SpineEntity {
@@ -63,15 +64,7 @@ export class GatewayClient {
   private baseUrl: string;
 
   constructor() {
-    this.baseUrl =
-      process.env.NEXT_PUBLIC_GATEWAY_URL ||
-      (typeof window !== "undefined"
-        ? window.location.origin.includes("spineworkspace.com")
-          ? "https://gateway.spineworkspace.com"
-          : window.location.origin.includes("test.spineworkspace.com")
-            ? "https://gateway.test.spineworkspace.com"
-            : "http://localhost:8786"
-        : "https://gateway.test.spineworkspace.com");
+    this.baseUrl = process.env.NEXT_PUBLIC_GATEWAY_URL || defaultGatewayOrigin();
   }
 
   private async request<T>(path: string, options: RequestInit = {}): Promise<T> {

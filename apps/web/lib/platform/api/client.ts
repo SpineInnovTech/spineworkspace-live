@@ -1,8 +1,10 @@
 /**
  * SpineWorkspace platform API Client
  * Single entry point for all platform API calls
- * Gateway: https://gateway.spineworkspace.com/api/v1
+ * Gateway: environment-resolved origin + /api/v1
  */
+
+import { defaultGatewayOrigin } from "@/lib/gateway/default-origin";
 
 export interface PlatformConfig {
   baseUrl?: string;
@@ -18,7 +20,7 @@ export class PlatformClient {
 
   constructor(config: PlatformConfig) {
     this.config = config;
-    this.baseUrl = config.baseUrl || "https://gateway.spineworkspace.com/api/v1";
+    this.baseUrl = config.baseUrl || `${defaultGatewayOrigin()}/api/v1`;
   }
 
   private getHeaders(): Record<string, string> {
@@ -252,11 +254,11 @@ export class PlatformClient {
   // === Health ===
 
   async getHealth() {
-    return fetch(`https://gateway.spineworkspace.com/health`).then((r) => r.json());
+    return fetch(`${defaultGatewayOrigin()}/health`).then((r) => r.json());
   }
 
   async getReadiness() {
-    return fetch(`https://gateway.spineworkspace.com/health/ready`).then((r) => r.json());
+    return fetch(`${defaultGatewayOrigin()}/health/ready`).then((r) => r.json());
   }
 }
 
