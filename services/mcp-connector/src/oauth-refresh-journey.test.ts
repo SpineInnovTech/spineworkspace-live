@@ -208,9 +208,14 @@ it("permits only one consumer of a refresh credential under concurrent rotation"
   expect(results.filter(Boolean)).toHaveLength(1);
 });
 
-it.each(["", "continuity:read"])(
+// A scope-less OAuth token is rejected at authentication (401); a read-only
+// grant authenticates but is forbidden from writing (403).
+it.each([
+  ["", 401],
+  ["continuity:read", 403],
+] as const)(
   "blocks REST observation writes with delegated scope '%s'",
-  async (scope) => {
+  async (scope, expectedStatus) => {
     const f = fixture();
     const first = await f.issue();
     f.sql
@@ -229,7 +234,7 @@ it.each(["", "continuity:read"])(
       },
       f.env as never
     );
-    expect(response.status).toBe(403);
+    expect(response.status).toBe(expectedStatus);
     expect(f.env.PIPELINE_QUEUE.send).not.toHaveBeenCalled();
   }
 );

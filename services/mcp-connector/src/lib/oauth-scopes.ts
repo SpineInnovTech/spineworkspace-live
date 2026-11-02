@@ -5,32 +5,45 @@
  * If a token has limited scopes, it cannot invoke tools outside those scopes.
  */
 
-/** Mapping of tool name prefixes to required scopes. */
+/**
+ * Legacy MCP tool → operation scopes. `mcp:tools` / `mcp:resources` are
+ * transport scopes granted to every public registrant; they never satisfy an
+ * operation permission on their own.
+ */
 const TOOL_SCOPE_MAP: Record<string, string[]> = {
-  "kb.write_session_summary": ["mcp:tools", "tenant:write", "memory:write"],
-  "kb.write_article": ["mcp:tools", "tenant:write", "memory:write"],
-  "kb.get_artifact": ["mcp:tools", "mcp:resources", "tenant:read"],
-  "kb.list_recent": ["mcp:tools", "mcp:resources", "tenant:read"],
-  "kb.search": ["mcp:tools", "mcp:resources", "tenant:read"],
-  "kb.topic_upsert": ["mcp:tools", "tenant:write"],
-  "kb.topic_list": ["mcp:tools", "mcp:resources", "tenant:read"],
+  "kb.write_session_summary": ["tenant:write", "memory:write"],
+  "kb.write_article": ["tenant:write", "memory:write"],
+  "kb.get_artifact": ["tenant:read"],
+  "kb.list_recent": ["tenant:read"],
+  "kb.search": ["tenant:read"],
+  "kb.topic_upsert": ["tenant:write"],
+  "kb.topic_list": ["tenant:read"],
 
-  "memory.write_conversational": ["mcp:tools", "memory:write"],
-  "memory.read_conversational": ["mcp:tools", "mcp:resources", "memory:read"],
-  "memory.search_org": ["mcp:tools", "mcp:resources", "memory:read"],
-  "memory.propose": ["mcp:tools", "memory:write"],
+  "memory.write_conversational": ["memory:write"],
+  "memory.read_conversational": ["memory:read"],
+  "memory.search_org": ["memory:read"],
+  "memory.propose": ["memory:write"],
 
-  "spine.entity.get": ["mcp:tools", "mcp:resources", "tenant:read"],
-  "spine.entity.list": ["mcp:tools", "mcp:resources", "tenant:read"],
-  "spine.entity.search": ["mcp:tools", "mcp:resources", "tenant:read"],
+  "spine.entity.get": ["tenant:read"],
+  "spine.entity.list": ["tenant:read"],
+  "spine.entity.search": ["tenant:read"],
 
-  "signal.list": ["mcp:tools", "mcp:resources", "tenant:read"],
-  "proposal.list": ["mcp:tools", "mcp:resources", "tenant:read"],
-  "proposal.approve": ["mcp:tools", "tenant:write"],
-  "proposal.reject": ["mcp:tools", "tenant:write"],
+  "signal.list": ["tenant:read"],
+  "proposal.list": ["tenant:read"],
+  "proposal.approve": ["tenant:write"],
+  "proposal.reject": ["tenant:write"],
 
-  "search.semantic": ["mcp:tools", "mcp:resources", "tenant:read", "memory:read"],
+  "search.semantic": ["tenant:read", "memory:read"],
 };
+
+const LEGACY_READ_SCOPES = new Set(["tenant:read", "memory:read"]);
+
+/** Legacy tools whose every accepted scope is a read scope. */
+const LEGACY_READ_TOOLS = new Set(
+  Object.entries(TOOL_SCOPE_MAP)
+    .filter(([, scopes]) => scopes.every((scope) => LEGACY_READ_SCOPES.has(scope)))
+    .map(([name]) => name)
+);
 
 /**
  * IW-Spine-Network MCP deliberately does not treat `mcp:tools` as a blanket
@@ -277,36 +290,34 @@ export function scopesForDistributionProfile(
 }
 
 /**
- * Check if the given token scopes allow access to a specific tool.
+ * Check if the given token scopes allow access to a legacy MCP tool.
  *
- * Rules:
- * - If tokenScopes is empty or undefined, access is granted (legacy API key / service binding).
- * - If tokenScopes contains "mcp:tools", all tools are allowed (superscope).
- * - Otherwise, the token must have at least one scope from the tool's required scopes.
+ * Rules (fail closed):
+ * - Unknown or inherited tool names are denied.
+ * - Empty scopes reach this check only from secret-authenticated principals
+ *   (verifyAuth rejects scope-less OAuth), and grant read tools only.
+ * - The server-assigned `internal` scope (trusted Gateway host/internal
+ *   actors) satisfies any mapped legacy tool.
+ * - Otherwise the token must hold one of the tool's operation scopes;
+ *   `mcp:tools` is not a superscope.
  */
 export function hasToolScope(toolName: string, tokenScopes: string | undefined): boolean {
-  if (!tokenScopes || tokenScopes.trim() === "") return true;
+  const requiredScopes = ownScopes(TOOL_SCOPE_MAP, toolName);
+  if (!requiredScopes) return false;
 
-  const scopes = new Set(tokenScopes.split(" ").filter(Boolean));
-  if (scopes.has("mcp:tools")) return true;
+  if (!tokenScopes || tokenScopes.trim() === "") return LEGACY_READ_TOOLS.has(toolName);
 
-  const requiredScopes = TOOL_SCOPE_MAP[toolName];
-  if (!requiredScopes) {
-    return scopes.has("mcp:tools");
-  }
+  const scopes = new Set(tokenScopes.split(/\s+/).filter(Boolean));
+  if (scopes.has("internal")) return true;
 
   return requiredScopes.some((s) => scopes.has(s));
 }
 
-/**
- * Filter a list of tool definitions down to those accessible with the given scopes.
- * Useful for tools/list responses scoped to the client's access.
- */
+/** Filter legacy tool definitions to those accessible with the given scopes. */
 export function filterToolsByScope<T extends { name: string }>(
   tools: T[],
   tokenScopes: string | undefined
 ): T[] {
-  if (!tokenScopes || tokenScopes.trim() === "") return tools;
   return tools.filter((t) => hasToolScope(t.name, tokenScopes));
 }
 
