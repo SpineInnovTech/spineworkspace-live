@@ -77,6 +77,7 @@ import { SectionLedger } from "@/components/shell/section-ledger";
 import { PLATFORM_SURFACE_BY_ID } from "@spineworkspace/workbench-config";
 import { getControlPlaneUrl } from "@/lib/platform/control-plane-origin";
 import { ConnectedEcosystemView } from "@/components/iw/views/connected-ecosystem-view";
+import { ProviderAuthorizationPanel } from "@/components/connections/provider-authorization-panel";
 import { CapabilityManagerPanel } from "@/components/platform/capability-manager-panel";
 import { ContextAssemblyDashboard } from "@/components/platform/context-assembly-dashboard";
 import { McpPoolPanel } from "@/components/platform/mcp-pool-panel";
@@ -273,6 +274,7 @@ export default function PlatformDynamicPage() {
     return (
       <div className="p-6">
         <PlatformSectionHeader {...config} />
+        <ProviderAuthorizationPanel />
         <ConnectedEcosystemView />
       </div>
     );

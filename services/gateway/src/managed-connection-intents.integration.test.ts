@@ -1,0 +1,177 @@
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import { URL as NodeURL } from "node:url";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { clearNeonAuthJwksCache } from "@spineworkspace/types";
+import { MANAGED_CONNECTION_INTENT_PATH as BASE } from "@spineworkspace/contracts";
+import gateway from "./index";
+import { signJWT } from "./lib/jwt";
+
+const ISSUER = "https://managed-connections-auth.example.test/neondb/auth";
+const databases: DatabaseSync[] = [];
+afterEach(() => {
+  for (const db of databases.splice(0)) db.close();
+  clearNeonAuthJwksCache();
+  vi.unstubAllGlobals();
+});
+
+function encode(value: Uint8Array | string): string {
+  return Buffer.from(value).toString("base64url");
+}
+
+async function fixture() {
+  const raw = new DatabaseSync(":memory:");
+  databases.push(raw);
+  raw.exec(`
+    CREATE TABLE tenant_users (id TEXT PRIMARY KEY, principal_id TEXT, tenant_id TEXT, role TEXT, status TEXT, email TEXT);
+    CREATE TABLE workspaces (id TEXT PRIMARY KEY, tenant_id TEXT, type TEXT, created_at TEXT);
+    INSERT INTO tenant_users VALUES ('member-a','person-a','tenant-a','member','active','alice@a.example'),
+      ('member-b','person-b','tenant-a','member','active','alice@b.example'),
+      ('member-c','person-c','tenant-b','member','active','c@example.test'),
+      ('member-h','person-h','tenant-a','host','active','h@example.test');
+    INSERT INTO workspaces VALUES ('workspace-a','tenant-a','production','2026-01-01'),
+      ('workspace-b','tenant-b','production','2026-01-01');
+  `);
+  raw.exec(readFileSync(new NodeURL("../../../sql-migrations/d1/031_managed_connection_intents.sql", import.meta.url), "utf8"));
+  const db = {
+    prepare(sql: string) {
+      return { bind(...args: Array<string | number | null>) {
+        return {
+          async first() { return raw.prepare(sql).get(...args) ?? null; },
+          async all() { return { results: raw.prepare(sql).all(...args) }; },
+        };
+      } };
+    },
+  };
+  const keys = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]) as CryptoKeyPair;
+  const jwk = { ...await crypto.subtle.exportKey("jwk", keys.publicKey), kid: "managed-test", alg: "EdDSA", use: "sig" };
+  const jwks = new Map<string, unknown>([[`${ISSUER}/.well-known/jwks.json`, { keys: [jwk] }]]);
+  vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+    if (!jwks.has(url)) throw new Error("Unexpected network request");
+    return Response.json(jwks.get(url));
+  }));
+  async function token(subject = "person-a") {
+    const header = encode(JSON.stringify({ alg: "EdDSA", typ: "JWT", kid: "managed-test" }));
+    const payload = encode(JSON.stringify({ iss: ISSUER, sub: subject, email: `${subject}@example.test`, exp: Math.floor(Date.now() / 1000) + 600 }));
+    const signature = await crypto.subtle.sign({ name: "Ed25519" }, keys.privateKey, new TextEncoder().encode(`${header}.${payload}`));
+    return `${header}.${payload}.${encode(new Uint8Array(signature))}`;
+  }
+  const env = {
+    ENVIRONMENT: "test", NEON_AUTH_URL: ISSUER, DB: db,
+    CF_ACCESS_TEAM_DOMAIN: "spine-test.cloudflareaccess.com",
+    RATE_LIMITS: { get: async () => "0", put: async () => undefined },
+    ALLOWED_ORIGINS: "https://app.example.test",
+  };
+  async function send(path: string, bearer: string | null, options: { method?: string; body?: unknown; tenant?: string; headers?: Record<string, string>; environmentOverrides?: Record<string, unknown> } = {}) {
+    const request = new Request(`https://gateway.example.test${BASE}${path}`, {
+      method: options.method ?? "GET",
+      headers: {
+        "content-type": "application/json", "x-tenant-id": options.tenant ?? "tenant-a",
+        ...(bearer ? { authorization: `Bearer ${bearer}` } : {}), ...options.headers,
+      },
+      ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
+    });
+    return gateway.fetch(request, { ...env, ...options.environmentOverrides } as never, { waitUntil: vi.fn(), passThroughOnException: vi.fn() } as never);
+  }
+  async function cloudflareTokens() {
+    const pair = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", hash: "SHA-256", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]) }, true, ["sign", "verify"]) as CryptoKeyPair;
+    jwks.set("https://spine-test.cloudflareaccess.com/cdn-cgi/access/certs", {
+      keys: [{ ...await crypto.subtle.exportKey("jwk", pair.publicKey), kid: "cf-test", alg: "RS256" }],
+    });
+    return Promise.all(["alice@a.example", "alice@b.example"].map(async email => {
+      const header = encode(JSON.stringify({ kid: "cf-test", alg: "RS256" }));
+      const payload = encode(JSON.stringify({ email, sub: email, exp: Math.floor(Date.now() / 1000) + 600 }));
+      const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", pair.privateKey, new TextEncoder().encode(`${header}.${payload}`));
+      return `${header}.${payload}.${encode(new Uint8Array(signature))}`;
+    }));
+  }
+  return { raw, token, send, cloudflareTokens };
+}
+
+describe("managed connection intent HTTP authority", () => {
+  it("uses verified Neon membership and workspace instead of spoofed identity headers", async () => {
+    const f = await fixture();
+    const bearer = await f.token();
+    const spoofed = await f.send("", bearer, {
+      method: "POST", body: { providerKey: "notion", environment: "production" },
+      headers: { "x-user-id": "person-c" },
+    });
+    expect(spoofed.status).toBe(403);
+    const response = await f.send("", bearer, {
+      method: "POST", body: { providerKey: "notion", environment: "production" },
+      headers: { "x-workspace-id": "workspace-b", "x-actor-id": "person-c", "x-actor-roles": "owner" },
+    });
+    expect(response.status, await response.clone().text()).toBe(201);
+    expect(await response.json()).toMatchObject({ intent: { tenantId: "tenant-a", workspaceId: "workspace-a", ownerActorId: "person-a" } });
+  });
+
+  it("carries the authorized request body through Gateway flow creation and consumption", async () => {
+    const f = await fixture(), bearer = await f.token();
+    const created = await f.send("", bearer, { method: "POST", body: { providerKey: "notion", environment: "production" } });
+    const { intent } = await created.json() as { intent: { id: string } };
+    const started = await f.send(`/${intent.id}/flows`, bearer, { method: "POST", body: {} });
+    expect(started.status).toBe(201);
+    const { flow } = await started.json() as { flow: { id: string; nonce: string } };
+    const consumed = await f.send(`/${intent.id}/flows/${flow.id}/consume`, bearer, { method: "POST", body: { nonce: flow.nonce } });
+    expect(consumed.status).toBe(200);
+  });
+
+  it("does not use colliding Cloudflare email-derived principals as personal connection owners", async () => {
+    const f = await fixture();
+    for (const assertion of await f.cloudflareTokens()) {
+      const response = await f.send("", null, { method: "POST", body: { providerKey: "notion", environment: "production" },
+        headers: { "cf-access-jwt-assertion": assertion } });
+      expect(response.status).toBe(401);
+      expect(await response.json()).toEqual({ error: "product_session_required" });
+    }
+    expect(f.raw.prepare("SELECT COUNT(*) AS n FROM managed_connection_intents").get()).toEqual({ n: 0 });
+  });
+
+  it.each(["full", "context:read"])("keeps legacy/native %s credentials outside this product-session-only API", async scope => {
+    const f = await fixture(), secret = "local-fixture-secret-".repeat(3);
+    const bearer = await signJWT({ iss: "https://auth.spineworkspace.com", aud: "https://app.spineworkspace.com", sub: "person-a",
+      email: "alice@a.example", scope, exp: Math.floor(Date.now() / 1000) + 600 }, undefined, secret);
+    const response = await f.send("", bearer, { method: "POST", body: { providerKey: "notion", environment: "production" },
+      environmentOverrides: { NEON_AUTH_URL: undefined, OAUTH_HS256_SECRET: secret } });
+    expect(response.status).toBe(401);
+    expect(await response.json()).toEqual({ error: "product_session_required" });
+    expect(f.raw.prepare("SELECT COUNT(*) AS n FROM managed_connection_intents").get()).toEqual({ n: 0 });
+  });
+
+  it("returns no other user's intent even with active membership in the same tenant", async () => {
+    const f = await fixture();
+    const created = await f.send("", await f.token(), { method: "POST", body: { providerKey: "notion", environment: "production" } });
+    expect(created.status).toBe(201);
+    const { intent } = await created.json() as { intent: { id: string } };
+    const other = await f.token("person-b");
+    expect(await (await f.send("?environment=production", other)).json()).toEqual({ intents: [] });
+    expect((await f.send(`/${intent.id}/disable`, other, { method: "POST", body: {} })).status).toBe(404);
+  });
+
+  it("keeps missing or invalid sessions and host principals outside the intent store", async () => {
+    const f = await fixture();
+    for (const bearer of [null, "invalid-session"]) {
+      expect((await f.send("?environment=production", bearer)).status).toBe(401);
+    }
+    expect((await f.send("?environment=production", await f.token("person-h"))).status).toBe(403);
+    expect(f.raw.prepare("SELECT COUNT(*) AS n FROM managed_connection_intents").get()).toEqual({ n: 0 });
+  });
+
+  it("denies a foreign requested tenant and a revoked member without provisioning", async () => {
+    const f = await fixture(), bearer = await f.token();
+    expect((await f.send("?environment=production", bearer, { tenant: "tenant-b" })).status).toBe(403);
+    f.raw.prepare("UPDATE tenant_users SET status='revoked' WHERE principal_id='person-a'").run();
+    expect((await f.send("?environment=production", bearer)).status).toBe(403);
+    expect(f.raw.prepare("SELECT COUNT(*) AS n FROM managed_connection_intents").get()).toEqual({ n: 0 });
+    expect(f.raw.prepare("SELECT status FROM tenant_users WHERE principal_id='person-a'").get()).toEqual({ status: "revoked" });
+  });
+
+  it("requires a resolved workspace before creating an intent", async () => {
+    const f = await fixture();
+    f.raw.prepare("DELETE FROM workspaces WHERE tenant_id='tenant-a'").run();
+    const response = await f.send("", await f.token(), { method: "POST", body: { providerKey: "notion", environment: "production" } });
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ code: "WORKSPACE_UNRESOLVED" });
+    expect(f.raw.prepare("SELECT COUNT(*) AS n FROM managed_connection_intents").get()).toEqual({ n: 0 });
+  });
+});

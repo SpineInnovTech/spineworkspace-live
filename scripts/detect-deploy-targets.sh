@@ -63,7 +63,9 @@ touches_gateway() {
   case "$1" in
     services/gateway/*|services/admin/*|services/billing/*|services/tenants/*)
       return 0 ;;
-    packages/adk/*|packages/capability/*|packages/connector-contracts/*|packages/connector-utils/*|packages/connectors/*|packages/context-contracts/*|packages/projection-engine/*|packages/sdk/*|packages/types/*|packages/workbench-config/*)
+    packages/adk/*|packages/capability/*|packages/connector-contracts/*|packages/connector-utils/*|packages/connectors/*|packages/context-contracts/*|packages/contracts/*|packages/projection-engine/*|packages/sdk/*|packages/types/*|packages/workbench-config/*)
+      return 0 ;;
+    sql-migrations/d1/031_managed_connection_intents.sql)
       return 0 ;;
     sql-migrations/*[Gg]ateway*)
       return 0 ;;

@@ -64,8 +64,8 @@ export async function resolveCapabilityActor(
       cache: "no-store",
     });
     // A refused session has no tenant. Do not invent one from the bearer,
-    // a client header, or Customer Zero. Marketplace signup provisions only
-    // after this lookup returns null.
+    // a client header, or Customer Zero. A null actor never authorizes
+    // provisioning; callers must verify an explicit missing-workspace state.
     if (!response.ok) return null;
     const actor = (await response.json()) as {
       actor_id?: unknown;

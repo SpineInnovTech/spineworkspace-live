@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { bearer, verifyWork } = vi.hoisted(() => ({
+const { bearer, verifyWork, loadContext } = vi.hoisted(() => ({
   bearer: vi.fn(),
   verifyWork: vi.fn(async () => ({ ok: true, tenantId: "tnt_test" })),
+  loadContext: vi.fn(),
 }));
 
 vi.mock("@/lib/session", () => ({ bearerFromRequestHeaders: bearer }));
 vi.mock("@/lib/trace", () => ({ getCorrelationId: () => "corr-agent-test" }));
+vi.mock("@/lib/spine/fetch-business-context", () => ({ fetchBusinessContext: loadContext }));
 vi.mock("@/lib/spine/create-canonical-work-record", () => ({
   createCanonicalWorkRecord: vi.fn(async () => ({
     ok: true,
@@ -48,6 +50,15 @@ vi.mock("@/lib/agents/agent-durable-gateway", () => ({
 import { POST } from "./route";
 import { createCanonicalWorkRecord } from "@/lib/spine/create-canonical-work-record";
 import { registerAgentParticipationInBrain } from "@/lib/agents/agent-durable-gateway";
+import { resolveSessionPrincipal } from "@/lib/gateway/session-principal";
+import type { BusinessContextPayload } from "@/lib/spine/fetch-business-context";
+
+const readyContext: BusinessContextPayload = {
+  businessContext: { goals: [{ id: "goal-1" }], signals: [], evidence: [], work: [], kpis: [] },
+  counts: { goals: 1, signals: 0, evidence: 0, work: 0, kpis: 0 },
+  source: "spine", degraded: false, domain: null, note: "Live authorized context",
+  read_planes: { goals: "edge", evidence: "edge", work: "canonical", signals: "canonical", kpis: "canonical" },
+};
 
 const fetchMock = vi.fn();
 vi.stubGlobal("fetch", fetchMock);
@@ -64,9 +75,18 @@ function post(body: Record<string, unknown>) {
 
 describe("POST /api/agents/execute", () => {
   beforeEach(() => {
+    vi.clearAllMocks();
     bearer.mockReturnValue("Bearer tok");
     fetchMock.mockReset();
-    verifyWork.mockClear();
+    fetchMock.mockResolvedValue(new Response("{}", { status: 404 }));
+    loadContext.mockResolvedValue({
+      status: "ok",
+      body: readyContext,
+    });
+    vi.mocked(resolveSessionPrincipal).mockResolvedValue({
+      tenantId: "tnt_test",
+      userId: "usr_test",
+    });
   });
 
   it("requires authentication", async () => {
@@ -76,15 +96,6 @@ describe("POST /api/agents/execute", () => {
   });
 
   it("returns dry_run without claiming live execution", async () => {
-    fetchMock.mockImplementation(async (url: string) => {
-      if (String(url).includes("/api/spine/business-context")) {
-        return new Response(JSON.stringify({ goals: [{}], signals: [], degraded: false }), {
-          status: 200,
-        });
-      }
-      return new Response("{}", { status: 404 });
-    });
-
     const res = await post({
       agentId: "triage-bot",
       prompt: "Classify signal",
@@ -109,19 +120,64 @@ describe("POST /api/agents/execute", () => {
     expect(res.status).toBe(403);
   });
 
+  it("verifies the session before loading context even for a dry run", async () => {
+    vi.mocked(resolveSessionPrincipal).mockResolvedValueOnce(null);
+    const res = await post({ agentId: "triage-bot", prompt: "Classify", dryRun: true });
+    expect(res.status).toBe(401);
+    expect(loadContext).not.toHaveBeenCalled();
+    expect(createCanonicalWorkRecord).not.toHaveBeenCalled();
+    expect(registerAgentParticipationInBrain).not.toHaveBeenCalled();
+  });
+
+  it("uses the verified actor instead of a client-supplied tenant id in previews", async () => {
+    const res = await post({
+      agentId: "triage-bot",
+      prompt: "Classify",
+      dryRun: true,
+      tenantId: "foreign-tenant",
+    });
+    expect(res.status).toBe(200);
+    expect((await res.json()).participation.actorId).toBe("usr_test");
+    expect(loadContext).toHaveBeenCalledWith({ authorization: "Bearer tok", domain: undefined });
+    expect(createCanonicalWorkRecord).not.toHaveBeenCalled();
+    expect(registerAgentParticipationInBrain).not.toHaveBeenCalled();
+  });
+
+  it.each([null, { ...readyContext, degraded: true }, { goals: "invalid" }])(
+    "blocks live dispatch before creating Work when context is unusable: %j",
+    async (context) => {
+      loadContext.mockResolvedValueOnce({ status: "ok", body: context });
+      const res = await post({ agentId: "triage-bot", prompt: "Classify", dryRun: false });
+      expect(res.status).toBe(409);
+      const body = await res.json();
+      expect(body.availability.available).toBe(false);
+      expect(body.availability.reasons.length).toBeGreaterThan(0);
+      expect(createCanonicalWorkRecord).not.toHaveBeenCalled();
+      expect(registerAgentParticipationInBrain).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each([["bizops", "Operations"], ["account-success", "CustomerSuccess"], ["salesops", "Sales"]])(
+    "loads the real context envelope for Work domain %s before authorized dispatch", async (domainId, expected) => {
+      const res = await post({ agentId: "triage-bot", prompt: "Classify", dryRun: false, domainId, workId: "work-owned" });
+      expect(res.status).toBe(200);
+      expect(loadContext).toHaveBeenCalledWith({ authorization: "Bearer tok", domain: expected });
+      expect(verifyWork).toHaveBeenCalledWith({ bearer: "Bearer tok", tenantId: "tnt_test", workId: "work-owned" });
+      expect(registerAgentParticipationInBrain).toHaveBeenCalled();
+    }
+  );
+
+  it("rejects non-boolean dryRun input rather than silently bypassing live gates", async () => {
+    const res = await post({ agentId: "triage-bot", prompt: "Classify", dryRun: "false" });
+    expect(res.status).toBe(400);
+    expect(loadContext).not.toHaveBeenCalled();
+  });
+
   it("requires canonical work when live dispatch cannot create work_id", async () => {
     vi.mocked(createCanonicalWorkRecord).mockResolvedValueOnce({
       ok: false,
       error: "pipeline_work_create_failed",
       status: 502,
-    });
-    fetchMock.mockImplementation(async (url: string) => {
-      if (String(url).includes("/api/spine/business-context")) {
-        return new Response(JSON.stringify({ goals: [{}], signals: [], degraded: false }), {
-          status: 200,
-        });
-      }
-      return new Response("{}", { status: 404 });
     });
 
     const res = await post({
@@ -139,14 +195,6 @@ describe("POST /api/agents/execute", () => {
 
   it("authorizes work before TenantBrain registration", async () => {
     verifyWork.mockResolvedValueOnce({ ok: false, error: "foreign_work_rejected", status: 403 });
-    fetchMock.mockImplementation(async (url: string) => {
-      if (String(url).includes("/api/spine/business-context")) {
-        return new Response(JSON.stringify({ goals: [{}], signals: [], degraded: false }), {
-          status: 200,
-        });
-      }
-      return new Response("{}", { status: 404 });
-    });
 
     const res = await post({
       agentId: "triage-bot",

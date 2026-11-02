@@ -2,10 +2,23 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NextRequest } from "next/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
 
 afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
 
 describe("Vercel frontend route ownership", () => {
+  it("sends preview marketplace entry to Web while retaining whole-host ownership and the private Gateway", () => {
+    const config = JSON.parse(readFileSync(new URL("../../../vercel.json", import.meta.url), "utf8"));
+    const routes = config.rewrites as Array<{ source: string; has?: Array<{ type: string; value: string }>; destination: { service: string } }>;
+    const marketplaceIndex = routes.findIndex((route) => route.source === "/marketplace");
+    expect(marketplaceIndex).toBeGreaterThan(-1);
+    expect(routes[marketplaceIndex].destination.service).toBe("web");
+    expect(marketplaceIndex).toBeGreaterThan(routes.findLastIndex((route) => route.has?.some((condition) => condition.type === "host")));
+    expect(marketplaceIndex).toBeLessThan(routes.findIndex((route) => route.source === "/(.*)"));
+    expect(routes.find((route) => route.source === "/marketplace/index.json")?.destination.service).toBe("web");
+    expect(routes.some((route) => route.destination.service === "gateway")).toBe(false);
+  });
+
   it("keeps each build's Next assets separate and contact calls on the local route", async () => {
     vi.stubEnv("SPINE_VERCEL_SERVICES", "1");
     vi.stubEnv("VERCEL_ENV", "preview");

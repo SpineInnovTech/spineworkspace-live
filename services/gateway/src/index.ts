@@ -138,6 +138,7 @@ import {
 import { persistManualWorkCanonical } from "./canonical-registration";
 import { scheduleCanonicalTenantRegistration } from "./canonical-registration-intent";
 import { handleContinuityStatus } from "./continuity-status";
+import { isManagedConnectionIntentPath, routeManagedConnectionIntents } from "./managed-connection-intents";
 import {
   injectTraceContextToHeaders,
   resolveMultiTenantTraceContext,
@@ -2532,6 +2533,9 @@ const handler = {
     // Set inside the Descope branch when a host access key resolves — carries
     // the minted adapter identity for the trusted forwarding channel.
     let resolvedHostAdapter: string | undefined;
+    // New personal provider-intent routes require the product's verified Neon
+    // identity. Legacy CF Access/native identities are not interchangeable.
+    let verifiedProductUserId: string | null = null;
     let verifiedToolScope: string | undefined;
 
     const assertion = request.headers.get("Cf-Access-Jwt-Assertion");
@@ -2597,6 +2601,7 @@ const handler = {
         }
 
         user = { id: descopePrincipal.userId, email: descopePrincipal.email || "" };
+        verifiedProductUserId = descopePrincipal.userId;
 
         // Sign-in: authenticated principal → verified membership → that tenant.
         // No tenant-specific branch. A D1 LIMIT 1 row is not a default.
@@ -3191,6 +3196,25 @@ const handler = {
           },
         }
       );
+    }
+
+    if (isManagedConnectionIntentPath(url.pathname)) {
+      if (!verifiedProductUserId || verifiedProductUserId !== user.id) {
+        return withAllowlistedCors(Response.json({ error: "product_session_required" }, {
+          status: 401, headers: { "cache-control": "private, no-store" },
+        }), request, allowedOrigins);
+      }
+      if ((profile?.role || "").toLowerCase() === "host") {
+        return withAllowlistedCors(Response.json({ error: "human_session_required" }, { status: 403 }), request, allowedOrigins);
+      }
+      const managedWorkspaceId = await resolveWorkspaceScope();
+      if (!managedWorkspaceId) return workspaceUnresolvedResponse();
+      return withAllowlistedCors(await routeManagedConnectionIntents(enrichedRequest, env.DB, {
+        actorType: "human",
+        actorId: user.id,
+        tenantId,
+        workspaceId: managedWorkspaceId,
+      }), request, allowedOrigins);
     }
 
     // Continuity status (bare collection path; the continuity service only

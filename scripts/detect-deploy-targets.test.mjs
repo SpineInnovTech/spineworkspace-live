@@ -28,3 +28,7 @@ test("shared changes include Loader while preserving the Gateway boundary", () =
   assert.ok(targets.includes("loader"));
   assert.ok(!targets.includes("gateway"));
 });
+test("personal managed-connection schema and shared contracts select Gateway", () => {
+  assert.deepEqual(detect(["sql-migrations/d1/031_managed_connection_intents.sql"]), ["gateway"]);
+  assert.ok(detect(["packages/contracts/src/managed-connections.ts"]).includes("gateway"));
+});

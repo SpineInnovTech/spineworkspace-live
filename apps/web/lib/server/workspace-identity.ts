@@ -1,5 +1,6 @@
 import { WORK_ROLE_OPTIONS, workProfileFromMetadata, workRoleOption, type WorkProfile, type WorkRole } from "@spineworkspace/workbench-config";
 import { bearerFromRequestHeaders } from "@/lib/session";
+import { resolveCapabilityActor } from "@/lib/capability/actor";
 import { configuredGatewayOrigin, resolveGatewayFetcher } from "./gateway-transport";
 
 export interface WorkspaceIdentity {
@@ -65,10 +66,21 @@ export async function readWorkspaceIdentity(incoming: Headers): Promise<{ status
     const tenant = record(body.tenant);
     const tenantId = stringValue(body.tenant_id);
     const membershipRole = stringValue(actor.role);
-    const workspaceId =
+    let workspaceId =
       stringValue(body.workspace_id) ||
       stringValue(body.workspaceId) ||
       null;
+    if (tenantId && !workspaceId) {
+      // Gateway /auth/me currently reports durable membership without its
+      // workspace ID. Resolve that scope through the existing verified actor
+      // endpoint; absence is not permission to infer or create a workspace.
+      const scopedActor = await resolveCapabilityActor(new Request(`${origin}/api/v1/auth/me`, { headers: incoming }));
+      if (!scopedActor) return { status: 503, user: null };
+      if (scopedActor.actorId !== userId || scopedActor.tenantId !== tenantId) {
+        return { status: 403, user: null };
+      }
+      workspaceId = scopedActor.workspaceId;
+    }
     const workProfile = workProfileFromMetadata({ work_profile: body.work_profile });
     return { status: 200, user: {
       userId, email: stringValue(actor.email), name: stringValue(actor.name), tenantId, tenantName: stringValue(tenant.name),

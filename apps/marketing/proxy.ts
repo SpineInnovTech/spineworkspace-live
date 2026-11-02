@@ -85,6 +85,11 @@ export function proxy(request: NextRequest) {
   }
 
   if (isApex) {
+    if ((bareHost === "spineworkspace.com" || bareHost === "www.spineworkspace.com")
+      && url.pathname === "/marketplace") {
+      // Customer entry belongs to Web, where the destination verifies membership.
+      return NextResponse.redirect(new URL("/marketplace", SPINE_WORKSPACE_APP), 302);
+    }
     if (action) {
       const hint = url.searchParams.get("solution") ?? url.searchParams.get("entry_domain")
         ?? url.searchParams.get("domain") ?? url.searchParams.get("workflow");
