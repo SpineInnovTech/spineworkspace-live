@@ -6,8 +6,12 @@
  * ADR:
  *
  *   Identity → Organization → Role/Work Profile → Discover Estate → Connect
- *   Missing Systems → Configure → Activate → Initial Hydration (Business Spine + Personal
- *   Spine + Memory) → Workspace Ready → Workbench
+ *   Missing Systems → Resolve Access → Spine Schema Application → Configure
+ *   (configuration fabric) → Activate (agents + Twin) → Initial Hydration
+ *   (Business Spine + Personal Spine + Memory) → Workspace Ready → Workbench
+ *
+ * Spine Schema Application was inserted by
+ * docs/canonical/adr/ADR-2026-11-02-01-onboarding-schema-and-activation-stages.md.
  *
  * `wiringPhase` marks when a step gains its real backend wiring (see
  * .opencode/plans/onboarding-canon-rebuild.md). Workspace Ready is the onboarding
@@ -21,6 +25,7 @@ export type OnboardingStepId =
   | "discover"
   | "connect"
   | "resolve"
+  | "schema"
   | "configure"
   | "activate"
   | "hydration"
@@ -89,6 +94,15 @@ export const ONBOARDING_STEPS: readonly OnboardingStepMeta[] = [
     description: "Confirm which accounts, permissions, and governed capabilities are available.",
     skippable: true,
     wiringPhase: 3,
+  },
+  {
+    id: "schema",
+    label: "Spine Schema",
+    title: "Apply your Spine schema",
+    description:
+      "Register the business entities your role and connected sources contribute, then validate them.",
+    skippable: true,
+    wiringPhase: 4,
   },
   {
     id: "configure",

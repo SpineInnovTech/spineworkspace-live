@@ -29,6 +29,7 @@ const SEGMENT_FOR_STEP: Record<OnboardingStepId, OnboardingRouteSegment> = {
   discover: "discover",
   connect: "connect",
   resolve: "review",
+  schema: "review",
   configure: "review",
   activate: "ready",
   hydration: "ready",

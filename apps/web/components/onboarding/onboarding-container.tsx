@@ -32,6 +32,7 @@ import { ConnectStep } from "./connect-step";
 import { DiscoverStep } from "./discover-step";
 import { ConfigureStep, type ConfigurePreferences } from "./configure-step";
 import { ActivateStep } from "./activate-step";
+import { SchemaStep } from "./schema-step";
 import { HydrationStep } from "./hydration-step";
 import type { Department, Industry, Role } from "@/lib/data/types";
 
@@ -464,6 +465,24 @@ export function OnboardingContainer({
             explicit in the onboarding record.
           </div>
         </div>
+      )}
+      {step === "schema" && (
+        <SchemaStep
+          onError={setStepError}
+          onComplete={(schema) => {
+            setStepError(null);
+            dispatch({ type: "complete", step });
+            void persistState({
+              overrides: { [step]: { completed: true, skipped: false } },
+              profile: {
+                schemaEntityTypes: schema.entityTypes,
+                schemaDomains: schema.domains,
+                schemaRegistered: false,
+              },
+            });
+            dispatch({ type: "next" });
+          }}
+        />
       )}
       {step === "configure" && (
         <div className="space-y-8">
