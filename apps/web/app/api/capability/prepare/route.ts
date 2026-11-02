@@ -35,6 +35,7 @@ import {
   saveExecutionPlan,
   saveGovernanceDecision,
   fetchAuthoritativeConnection,
+  resolveNeonConnectionString,
 } from "@/lib/capability/authority-store";
 
 function governUrl(): string | null {
@@ -176,6 +177,16 @@ export async function POST(request: NextRequest) {
         body.preferred_provider || defaultProvider,
         body.connection_id
       );
+
+      if (!authConn && !resolveNeonConnectionString()) {
+        return NextResponse.json(
+          {
+            error: "spine_store_unavailable",
+            detail: "No spine database is configured for this deployment; connections cannot be resolved.",
+          },
+          { status: 503 }
+        );
+      }
 
       if (!authConn) {
         return NextResponse.json(

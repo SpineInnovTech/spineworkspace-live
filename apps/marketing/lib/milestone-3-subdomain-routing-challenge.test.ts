@@ -26,7 +26,7 @@ vi.mock("next/headers", () => ({
   })),
 }));
 
-import { middleware } from "../middleware";
+import { middleware } from "../proxy";
 import { generateMetadata } from "../app/page";
 import {
   CANONICAL_LAUNCH_SOLUTIONS,

@@ -19,7 +19,7 @@ describe("Marketing host ownership behind Vercel Services", () => {
     vi.stubEnv("NEXT_PUBLIC_SPINE_VERCEL_PREVIEW", "0");
     const host = `${label}.spineworkspace.com`;
     requestHeaders.value = headersFor(host);
-    const { middleware } = await import("../middleware");
+    const { middleware } = await import("../proxy");
     const { default: Home, generateMetadata } = await import("../app/page");
     const request = (path: string) => new NextRequest(`http://localhost:33845${path}`, { headers: requestHeaders.value });
     expect(marketingRequestHost(requestHeaders.value)).toBe(host);
@@ -33,6 +33,20 @@ describe("Marketing host ownership behind Vercel Services", () => {
     const login = new URL(middleware(request("/login")).headers.get("location")!);
     expect(login.origin).toBe("https://app.spineworkspace.com");
     expect(login.searchParams.get("entry_domain")).toBe(label);
+  });
+
+  it("serves the dev environment host as the apex experience", async () => {
+    vi.stubEnv("SPINE_VERCEL_SERVICES", "1");
+    vi.stubEnv("NEXT_PUBLIC_SPINE_VERCEL_PREVIEW", "0");
+    requestHeaders.value = headersFor("dev.spineworkspace.com");
+    const { middleware } = await import("../proxy");
+    const response = middleware(new NextRequest("http://localhost:33845/", { headers: requestHeaders.value }));
+    expect(marketingRequestHost(requestHeaders.value)).toBe("dev.spineworkspace.com");
+    expect(response.status).not.toBe(404);
+    expect(response.headers.get("location")).toBeNull();
+    for (const host of ["dev.spineworkspace.com.attacker.example", "xdev.spineworkspace.com"]) {
+      expect(marketingPublicRequestOrigin(headersFor(host), { SPINE_VERCEL_SERVICES: "1", NODE_ENV: "production" })).toBeNull();
+    }
   });
 
   it("never accepts an arbitrary or ambiguous forwarded host", () => {
