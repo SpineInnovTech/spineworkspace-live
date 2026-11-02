@@ -22,7 +22,17 @@ type ConnectUserTokenSubject = Extract<ConnectTokenSubject, { type: "user" }>;
 export const VERCEL_CONNECT_HOST = "vercel";
 export const VERCEL_CONNECT_ISSUER = "spineworkspace";
 
-const CONNECTOR_UID_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/;
+// Connect UIDs are `service/name` (e.g. `linear/spine-support-desk`).
+const CONNECTOR_UID_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}(?:\/[a-zA-Z0-9][a-zA-Z0-9._-]{0,63})?$/;
+
+/**
+ * Project-level connectors every Spine user can authorize with their own
+ * account. Each grant is keyed by the user's tenant-qualified subject, so one
+ * connector serves all users without sharing credentials.
+ */
+export const DEFAULT_CONNECTOR_BINDINGS: readonly VercelConnectBinding[] = [
+  { uid: "linear/spine-support-desk", provider: "linear" },
+];
 
 export interface VercelConnectBinding {
   uid: string;
@@ -60,8 +70,21 @@ export function parseConnectorBindings(raw: string | undefined): VercelConnectBi
   return bindings;
 }
 
+/** Built-in catalog plus any extra `VERCEL_CONNECT_CONNECTORS` entries; env entries win on duplicate UIDs. */
+export function mergeConnectorBindings(
+  defaults: readonly VercelConnectBinding[],
+  extra: VercelConnectBinding[]
+): VercelConnectBinding[] {
+  const byUid = new Map<string, VercelConnectBinding>();
+  for (const binding of [...defaults, ...extra]) byUid.set(binding.uid, binding);
+  return [...byUid.values()];
+}
+
 export function configuredConnectorBindings(): VercelConnectBinding[] {
-  return parseConnectorBindings(process.env.VERCEL_CONNECT_CONNECTORS);
+  return mergeConnectorBindings(
+    DEFAULT_CONNECTOR_BINDINGS,
+    parseConnectorBindings(process.env.VERCEL_CONNECT_CONNECTORS)
+  );
 }
 
 /** Tenant-qualified so one Spine user id can never resolve another tenant's grant. */

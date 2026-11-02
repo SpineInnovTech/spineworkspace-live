@@ -55,8 +55,8 @@ export function VercelConnectPanel() {
             Vercel Connect connections
           </h2>
           <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
-            Checks each connector in VERCEL_CONNECT_CONNECTORS for your account and reports the result to Spine. Tokens
-            stay in Vercel Connect.
+            Shared connectors any signed-in user can link to their own account. Sync checks your grants and reports
+            them to Spine; tokens stay in Vercel Connect.
           </p>
         </div>
         <button
@@ -76,7 +76,7 @@ export function VercelConnectPanel() {
           <p className="text-sm text-destructive">Checked, but the gateway rejected the report: {result.reportError}</p>
         )}
         {result && !result.error && connectors.length === 0 && (
-          <p className="text-sm text-muted-foreground">No connectors configured. Set VERCEL_CONNECT_CONNECTORS.</p>
+          <p className="text-sm text-muted-foreground">No connectors are available yet.</p>
         )}
         {connectors.length > 0 && (
           <ul className="flex flex-col divide-y divide-border rounded-md border border-border">
@@ -92,7 +92,8 @@ export function VercelConnectPanel() {
                     onClick={() => authorize(c.uid)}
                     className="rounded-md bg-primary px-2.5 py-1 text-xs text-primary-foreground"
                   >
-                    Authorize
+                    {c.status === "expired" ? "Reconnect" : "Connect"}
+                    <span className="sr-only"> {c.provider}</span>
                   </button>
                 ) : (
                   <span className="text-xs text-muted-foreground">{STATUS_LABEL[c.status] ?? c.status}</span>

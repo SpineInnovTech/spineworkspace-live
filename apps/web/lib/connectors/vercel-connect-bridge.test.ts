@@ -8,6 +8,8 @@ import { MANAGED_REF_PATTERN, containsCredentialShape } from "@spineworkspace/ty
 import {
   classifyConnectError,
   connectSubjectFor,
+  DEFAULT_CONNECTOR_BINDINGS,
+  mergeConnectorBindings,
   parseConnectorBindings,
   toHostReportConnector,
 } from "./vercel-connect-bridge";
@@ -23,6 +25,30 @@ describe("parseConnectorBindings", () => {
   it("drops malformed and duplicate entries", () => {
     expect(parseConnectorBindings("bad uid=linear,ok=,=x,dup=a,dup=b")).toEqual([{ uid: "dup", provider: "a" }]);
     expect(parseConnectorBindings(undefined)).toEqual([]);
+  });
+
+  it("accepts service/name connector UIDs", () => {
+    expect(parseConnectorBindings("linear/spine-support-desk=linear,a/b/c=x")).toEqual([
+      { uid: "linear/spine-support-desk", provider: "linear" },
+    ]);
+  });
+});
+
+describe("mergeConnectorBindings", () => {
+  it("includes the shared catalog and lets env entries override by UID", () => {
+    expect(DEFAULT_CONNECTOR_BINDINGS).toContainEqual({ uid: "linear/spine-support-desk", provider: "linear" });
+    expect(
+      mergeConnectorBindings(
+        [{ uid: "linear/spine-support-desk", provider: "linear" }],
+        [
+          { uid: "linear/spine-support-desk", provider: "linear" },
+          { uid: "pipedrive/spine-crm", provider: "pipedrive" },
+        ]
+      )
+    ).toEqual([
+      { uid: "linear/spine-support-desk", provider: "linear" },
+      { uid: "pipedrive/spine-crm", provider: "pipedrive" },
+    ]);
   });
 });
 
