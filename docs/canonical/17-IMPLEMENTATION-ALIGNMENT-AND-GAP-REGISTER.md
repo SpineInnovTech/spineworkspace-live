@@ -708,7 +708,7 @@ for non-browser consent (same verifier, not a form field).
 Also fixed: `descopeJwks` cache is now keyed per project — a shared
 cache previously let one project's keys poison another's verification.
 
-Live-verified on `auth.test`: authorize → `/oauth/login?txn=���` →
+Live-verified on `auth.test`: authorize → `/oauth/login?txn=�����` →
 `api.descope.com/oauth2/v1/<pid>/authorize` with PKCE params. 27/27 oauth
 tests cover the callback→session→consent→code→replay chain.
 
@@ -1375,7 +1375,7 @@ GitHub Actions hard gates on `main` and PR #779.
 
 ---
 
-## G-26 · Release lanes inverted; PR base policy drift — **OPEN**
+## G-26 · Release lanes inverted; PR base policy drift — **RESOLVED (2026-11-03)**
 
 **Observed:** `main@696a650a` is 6 commits ahead of `dev@994c073d` and 11 ahead of
 `staging@9517f76c`; both are strict ancestors of `main`. Merged PRs #761–#775 targeted `dev`;
@@ -1388,9 +1388,13 @@ GitHub Actions hard gates on `main` and PR #779.
 the go-live checklist's release-identity gate cannot name a single candidate while the lanes
 disagree.
 
-**Action:** decide (founder) whether `main`-first is intentional for the V1 window. If not,
-fast-forward `dev` and `staging` to `main` (zero conflicts) and restore `--base dev`. If so,
-amend `AGENTS.md` so the next agent does not "repair" it. Either way, record the decision.
+**Resolved:** founder chose `main`-first for the V1 window (Track A of the YC-proof
+implementation plan, 2026-11-03). Formalized in
+[ADR-2026-11-03-02](adr/ADR-2026-11-03-02-main-first-release-lane-for-v1.md); `AGENTS.md`
+amended with a dated correction so this does not get "repaired" by a future agent. No
+fast-forward required — `dev`/`staging` stay strict ancestors and may be caught up
+opportunistically. Revisit at V1 GA or when a second active integrator needs `dev` as a real
+staging area.
 
 ---
 

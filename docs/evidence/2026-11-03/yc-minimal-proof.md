@@ -53,7 +53,7 @@ Ordered; each blocks the next.
 
 | #  | Precondition                                                                                                                                                                      | Source gap                 | Owner         |
 | -- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- | ------------- |
-| P1 | Name the demo SHA. Decide lane policy (G-26) only far enough to say which branch the SHA comes from; the fast-forward is optional for the proof.                                 | G-26, gate 1               | Founder       |
+| P1 | ~~Name the demo SHA. Decide lane policy (G-26)~~ **Done 2026-11-03:** `main`-first blessed (ADR-2026-11-03-02); SHA = `main` HEAD, re-pin at run time; domain = Sales. See receipts header. | G-26, gate 1               | Founder — done |
 | P2 | Apply `0012_workspace_activations` to production D1 and read it back. Without it J2 fails.                                                                                       | #778 precondition 2, LG-05 | Ops           |
 | P3 | Register explicit scopes for every production OAuth client that will be used in J3 (at minimum the demo host). Without it J3 returns `invalid_scope`.                             | #778 precondition 1        | Ops           |
 | P4 | Deploy gateway + connector from the demo SHA through CI (CircleCI hold), so live scope set = source and gate 13 is meaningful. Record version IDs and rollback versions.          | #778 precondition 3, gate 13 | Ops         |

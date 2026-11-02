@@ -9,7 +9,7 @@
 
 | Track | Scope | Who can do it | Exit criterion |
 | --- | --- | --- | --- |
-| **A — Decide** | P1: name the demo SHA and the lane it comes from. G-26: say whether `main`-first is intentional for the V1 window. Choose the demo domain. | Founder | One line each in the receipts file, signed with a date. |
+| **A — Decide** — **DONE 2026-11-03** | P1: name the demo SHA and the lane it comes from. G-26: say whether `main`-first is intentional for the V1 window. Choose the demo domain. | Founder | Recorded in the receipts file header: SHA = `main` HEAD (`696a650a`, re-pin at run time), lane = main-first blessed (ADR-2026-11-03-02, G-26 resolved), domain = **Sales** (random draw, Account Success and BizOps excluded by founder). |
 | **B — Close out PR #778 and align release identity** | P2 apply `0012` to prod D1 → P3 register OAuth client scopes → P4 deploy gateway + connector from the demo SHA through CI (record version IDs + rollback) → P5 point Vercel prod at the same SHA and re-read it. | Ops (needs Cloudflare, CircleCI, Vercel access) | Gate 1 PASS and gate 13 reachable in `go-live-checklist.md`; each step has SHA, UTC time and receipt. |
 | **C — Rehearsal environment and journey** | P8 dev Neon branch as the non-prod `SPINE_DATABASE_URL`/Hyperdrive target; P6 one provider credential; P7 two tenants. Then J1–J6 in rehearsal, then in production. | Ops + whoever drives the demo | Two full J1–J6 passes on the same SHA with matching outcomes, receipts for all twelve rows. |
 | **D — Repo hygiene (done from source, no live access)** | G-27 CI filter; G-29 rename; G-28 ADR (Proposed); stale write-lock; handoff refresh; receipts/runbook scaffolding; register corrections. | Any agent | PR #780 green on CircleCI gate + GH hard gates; unit-test job produces a real pass/fail count. |
@@ -36,14 +36,44 @@ Tracks A, B and C are sequential (A → B → C). Track D runs alongside and is 
 | Lane fast-forward (`dev`/`staging` → `main`) | Remote mutation on shared lanes; waits for Track A's decision. |
 | Typecheck/lint graduation to hard gates | Needs the debt baseline the revived test job will produce first. |
 
-## Correction logged 2026-11-03 (this session, after Track D merged)
+## Track A — resolved 2026-11-03
 
-P8's runbook assumed the v0-connected Neon integration (`Store_NEON_PROJECT_ID`) was the production Business Context Spine project and could be branched directly. Checked via `GetOrRequestIntegration`: its live schema is `neon_auth.*` + one `ai_context` table — a separate auth-only database. The real target is the raw `SPINE_DATABASE_URL` env var, whose host does not match the production host recorded in release.md on 2026-11-01. Neither host has been re-verified. This blocks P8 until the founder picks an access path (asked via AskUserQuestions this session, answer to be recorded here and in the receipts file). Full detail in the receipts file's P8 section.
+Founder answered all three: domain = Sales (random draw excluding Account Success and BizOps),
+lane policy = `main`-first blessed for V1 (ADR-2026-11-03-02, G-26 resolved), and on P8 access,
+"try all three paths." That third answer drove a second investigation pass, below.
+
+## P8 access — investigated 2026-11-03, two of three paths closed
+
+The original runbook assumed the v0-connected Neon integration (`Store_NEON_PROJECT_ID`) was
+the Business Context Spine and could be branched directly. Wrong — checked via
+`GetOrRequestIntegration`: its schema is `neon_auth.*` + one `ai_context` table, a separate
+auth-only database. Asked the founder how to get access to the right one; told to try
+everything. Result:
+
+- **Infisical credential path: closed.** All 112 secret names in `iw-providers`/`prod` were
+  listed (names only, never values). No Neon API key exists anywhere in it — only connection
+  strings and IDs. Branch creation needs a control-plane API key; a connection string cannot
+  do it. Nothing to authorize here.
+- **`NEON_CZ_TEST_DATABASE_URL` (found while listing, not one of the original three options):
+  does not help.** Its host is identical to `SPINE_DATABASE_URL`'s — same database, not a
+  separate branch, despite the "TEST" name. Confirms the 2026-11-02 no-isolation finding with
+  hostnames rather than resolving it.
+- **Connect the real project as an integration: open, and now has a concrete next step.**
+  `neon_create_branch`/`neon_list_branches` are already callable from this chat, scoped to the
+  connected auth-only project. They would work immediately against the Business Context Spine
+  once it is connected instead — no Infisical credential needs touching. Next action: connect
+  the project named by Infisical's `NEON_DATA_SPINE_PROJECT_ID` (value not printed here).
+
+Full detail, including the exact schemas returned, is in the receipts file's P8 section.
 
 ## Order of operations from here
 
-1. Founder completes Track A (three lines).
-2. Ops runs Track B in order P2 → P3 → P4 → P5, writing receipts as each lands.
-3. Ops creates the P8 Neon branch and the two tenants; records P6.
-4. Driver rehearses J1–J6 against P8, fixes only blockers, then repeats on production.
-5. Release marker and handoff manifest; retarget PR #780 per the lane decision.
+1. ~~Founder completes Track A.~~ Done.
+2. Founder (or whoever holds Neon org access) connects the Business Context Spine project to
+   this chat so `neon_create_branch` can target it — or creates the branch manually (Neon
+   console) and hands back a connection string. Either unblocks P8.
+3. Ops runs Track B in order P2 → P3 → P4 → P5, writing receipts as each lands.
+4. Once P8's branch exists, create the P7 tenants through the product's own signup; record P6.
+5. Driver rehearses J1–J6 against P8, fixes only blockers, then repeats on production.
+6. Release marker and handoff manifest; retarget PR #780 per the lane decision (main-first, so
+   this likely just means: merge to `main` directly).

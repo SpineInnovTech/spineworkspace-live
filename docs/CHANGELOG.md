@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-03 — Resolve Track A (SHA, lane, domain) and investigate P8 rehearsal-database access
+
+- Founder resolved all three Track A items from the YC-proof implementation plan: lane policy is `main`-first for the V1 window (`ADR-2026-11-03-02-main-first-release-lane-for-v1.md`, Accepted; G-26 moved OPEN → RESOLVED; `AGENTS.md` carries a dated founder-correction note so the drift is not "repaired" by a future agent); demo domain is **Sales**, chosen by `crypto.randomInt` over the 11 of 13 canonical domains (`packages/workbench-config/src/domain-shell-ia.ts`) remaining after the founder excluded Account Success and BizOps; demo SHA is `main` HEAD, re-pinned at rehearsal/demo time rather than fixed now.
+- Investigated all three P8 rehearsal-database access paths the founder authorized ("try all"). Listed all 112 Infisical secret names (`iw-providers`/prod, names only, no values printed) — no Neon control-plane API key exists anywhere in it, so direct API-based branch creation is not possible with any credential available. Fetched and schema-checked `NEON_CZ_TEST_DATABASE_URL` (one value, in-process, never printed): its host is identical to `SPINE_DATABASE_URL`'s (`ep-floral-mode-awdkcrir`) — confirms the 2026-11-02 no-isolation finding with hostnames rather than resolving it. Tool search confirmed `neon_create_branch`/`neon_list_branches` are already callable from this chat but scoped to the connected auth-only project, not the Business Context Spine — connecting the right project (Infisical's `NEON_DATA_SPINE_PROJECT_ID`) is the one remaining concrete action that unblocks P8 without touching any Infisical credential.
+- Receipts (`docs/evidence/2026-11-03/yc-proof-receipts.md`) and the implementation plan updated with the full findings; P1 is DONE, P8 remains BLOCKED on one founder/Ops action (connect the project, or create the branch manually).
+- Boundary: no Neon branch created, no Vercel env var changed, no secret value printed or written to disk; only secret *names* were listed. `dev`/`staging` were not fast-forwarded (not required by the blessed policy).
+- Trace: SPINE-OPS → SPINE-VERIFY.
+
 ## 2026-11-03 — Record the gap analysis against main 696a650a
 
 - Re-survey the implementation alignment register against the current tree: lanes inverted (`main` ahead of `dev` and `staging`), PR #778 merged with its four deploy preconditions open, the GitHub Actions unit-test step aborting on a missing package filter, stale continuity surfaces, and unchanged status for G-02 / G-05 / G-10. Add register entries G-26–G-29 and status deltas for G-07, G-10, G-13, G-14, G-21 and Q-1.
