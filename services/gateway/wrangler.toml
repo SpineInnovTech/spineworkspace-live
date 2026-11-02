@@ -57,11 +57,6 @@ head_sampling_rate = 0.1
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 # secret_name = "OAUTH_HS256_SECRET"
 # HMAC key for edge-signed JWTs — env-bound, never a source literal.
-# [[env.test.secrets_store_secrets]]
-# binding = "OAUTH_HS256_SECRET"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "OAUTH_HS256_SECRET"
-# HMAC key for edge-signed JWTs — env-bound, never a source literal.
 # [[secrets_store_secrets]]
 # binding = "OAUTH_HS256_SECRET"
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
@@ -116,7 +111,7 @@ AI_GATEWAY_ACCOUNT_ID = "3b815e3cd31a7ce892c2c65ea8873387"
 # (dev) AI Gateway — was spineworkspace-ai-dev (non-existent); corrected to real gateway
 LOG_LEVEL = "debug"
 ENABLE_SIGNALS = "true"
-# Same compiled EffectiveConfig boot as env.test and env.prod. Unset authority stays legacy in code (G-26 fleet default is a separate activation).
+# Same compiled EffectiveConfig boot as env.prod. Unset authority stays legacy in code (G-26 fleet default is a separate activation).
 EFFECTIVE_CONFIG_AUTHORITY = "compiled"
 EFFECTIVE_CONFIG_USE_EMBEDDED = "true"
 ALLOWED_ORIGINS = "http://localhost:3099,http://localhost:5173,http://localhost:8786,https://app.spineworkspace.com,https://app.spineworkspace.com,https://preview.spineworkspace.com"
@@ -331,273 +326,6 @@ inspector_port = 9246
 port = 8786
 
 # ═══════════════════════════════════════════════
-# TEST ENVIRONMENT
-# Deploy: wrangler deploy --env=test
-# ═══════════════════════════════════════════════
-
-# Accepted wrangler warnings on env.test (decision 2026-10-09, until go-live):
-# ADMIN, BFF, BILLING, TENANTS, FOLDER_WATCHER, MCP_POOL and MARKETPLACE_INSTALLATION
-# are bound at the top level (dev) but intentionally NOT on env.test: their TEST
-# workers do not exist and will not be provisioned before go-live, and TEST must
-# never bind a prod worker. PROJECTION_AUTHORITY / PROJECTION_AUDIENCE are served
-# in-process on TEST (PROJECTION_INLINE_RESOLVERS). TEST gateway deploys therefore
-# run `pnpm run release:deploy -- --environment test --service gateway
-# --allow-wrangler-warnings`, only when the warning set is exactly these 9.
-# Any new warning is a real gap: fix it, do not widen this list.
-[env.test]
-name = "gateway-test"
-workers_dev = true
-routes = [
-  { pattern = "gateway.test.spineworkspace.com", custom_domain = true },
-  { pattern = "auth.test.spineworkspace.com", custom_domain = true },
-]
-
-[env.test.vars]
-CANONICAL_REGISTRATION_TARGET = "hyperdrive:833d7d40b45b4c529fd98e43cadbe4fa:platform.tenants:v1"
-OAUTH_ISSUER = "https://auth.test.spineworkspace.com"
-OAUTH_RESOURCE = "https://mcp.test.spineworkspace.com"
-AUTH_ISSUER = "https://auth.test.spineworkspace.com"
-AUTH_AUDIENCE = "https://app.test.spineworkspace.com"
-ENVIRONMENT = "test"
-TENANT_HEADER = "x-tenant-id"
-AI_GATEWAY_ID = "iw-cognition"
-AI_GATEWAY_ACCOUNT_ID = "3b815e3cd31a7ce892c2c65ea8873387"
-LOG_LEVEL = "info"
-ENABLE_SIGNALS = "true"
-# TEST lane: co-hosted AuthorityResolver/AudienceResolver on this worker (no external PA worker).
-# Inline entrypoints when ctx.exports loopback is unavailable; same process as gateway-test.
-PROJECTION_INLINE_RESOLVERS = "true"
-# Test-lane web shell (worker spineworkspace-web-test) origins are appended explicitly — TEST ONLY.
-ALLOWED_ORIGINS = "https://app.spineworkspace.com,https://app.spineworkspace.com,https://preview.spineworkspace.com,https://gateway.spineworkspace.com,http://localhost:3099,http://localhost:5173,http://localhost:8786,https://account-success.test.spineworkspace.com,https://technical-account-success.test.spineworkspace.com,https://businessops.test.spineworkspace.com,https://finance.test.spineworkspace.com,https://sales.test.spineworkspace.com,https://marketing.test.spineworkspace.com,https://content.test.spineworkspace.com,https://service.test.spineworkspace.com,https://productengineering.test.spineworkspace.com,https://personal.test.spineworkspace.com,https://humanresources.test.spineworkspace.com,https://legal.test.spineworkspace.com,https://support.test.spineworkspace.com,https://founderops.test.spineworkspace.com,https://ops.test.spineworkspace.com,https://onboarding.test.spineworkspace.com,https://activation.test.spineworkspace.com,https://platform.test.spineworkspace.com,https://marketplace.test.spineworkspace.com,https://connector.test.spineworkspace.com,https://app.test.spineworkspace.com"
-# TEST marketing may submit public forms, without credentialed API access.
-# marketing.test is a workbench domain; marketing-site.test is the product site.
-PUBLIC_FORM_ORIGINS = "http://localhost:3000,https://marketing-site.test.spineworkspace.com"
-# TEST lane identity is Descope project P3KIm (2026-10-06). Dev and prod stay on P3HJ until prod cutover.
-# Public Neon Auth issuer for project SpineWorkspace (long-lake-80169625),
-# branch main (br-shiny-cake-aw351ziq). JWKS is this URL plus /.well-known/jwks.json.
-# Trusted redirect domains: auth, app, apex, and www on spineworkspace.com.
-NEON_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth"
-DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
-EFFECTIVE_CONFIG_AUTHORITY = "compiled"
-EFFECTIVE_CONFIG_USE_EMBEDDED = "true"
-TWIN_SERVICE_PRINCIPAL_ID = "svc:twin-orchestrator"
-
-# --- Descope (session validation) ---
-# TEST-scoped Secrets Store entry — the shared DESCOPE_MANAGEMENT_KEY entry is
-# bound by env.prod and carries the prod key, so TEST binds its own lane secret
-# (comment in store: "TEST lane only").
-# [[env.test.secrets_store_secrets]]
-# binding = "DESCOPE_MANAGEMENT_KEY"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "DESCOPE_MANAGEMENT_KEY_TEST"
-
-# Private assertion shared with mcp-connector — authenticates the
-# gateway-forwarded actor headers (host tools facade, continuity bridge).
-# [[env.test.secrets_store_secrets]]
-# binding = "GATEWAY_CONNECTOR_AUTH_SECRET"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "GATEWAY_CONNECTOR_AUTH_SECRET"
-
-# Signs context-fetch requests (same Secrets Store name as prod — one operator vault).
-# [[env.test.secrets_store_secrets]]
-# binding = "CONTEXT_FETCH_ASSERTION_SECRET"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "CONTEXT_FETCH_ASSERTION_SECRET"
-
-# Governed capability chain on TEST (E2E-01 fix 1). Existing Secrets Store
-# entries, same names other services use — no new secrets, no value changes.
-# NANGO_SECRET_KEY: user-confirmed non-prod Nango environment (2026-10-09);
-# signs Nango-backed plans (resolvePlanSigningSecret) and enables provider
-# runtime resolution. SERVICE_SECRET: Govern → Hermes governed dispatch
-# (canDispatchViaGovernedChain). dev/prod gateway bindings intentionally unchanged.
-# [[env.test.secrets_store_secrets]]
-# binding = "NANGO_SECRET_KEY"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "NANGO_SECRET_KEY"
-
-# [[env.test.secrets_store_secrets]]
-# binding = "SERVICE_SECRET"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "SERVICE_SECRET"
-
-# AI binding
-[env.test.ai]
-binding = "AI"
-
-[[env.test.services]]
-binding = "PIPELINE"
-service = "pipeline-test"
-
-[[env.test.services]]
-binding = "PIPELINE_MEMORY_REVIEW"
-service = "pipeline-test"
-entrypoint = "MemoryReviewService"
-
-[[env.test.services]]
-binding = "AGENT_RUNTIME"
-service = "iw-agent-runtime-test"
-
-[[env.test.services]]
-binding = "INTELLIGENCE"
-service = "intelligence-test"
-
-[[env.test.services]]
-binding = "CONNECTOR"
-service = "connector-test"
-
-[[env.test.services]]
-binding = "MCP_CONNECTOR"
-service = "mcp-connector-test"
-
-# CONNECTOR_SYNC: target restored live (connector-sync-test present in the
-# deployed inventory, 2026-10-08) — binding re-enabled to clear the wrangler
-# env.test warning that blocked the TEST gateway deploy.
-[[env.test.services]]
-binding = "CONNECTOR_SYNC"
-service = "connector-sync-test"
-
-[[env.test.services]]
-binding = "KNOWLEDGE"
-service = "knowledge-test"
-
-# SPINE → spineworkspace-spine-test (services/spine [env.test]): the canonical
-# KPI/Signal/Work readers over the Neon TEST plane. Replaces the legacy
-# integratewise-spine-test worker, which has no /api/v1/spine/kpis|signals|work.
-[[env.test.services]]
-binding = "SPINE"
-service = "spineworkspace-spine-test"
-
-# Missing live worker (2026-10-05) — restore when workflow-test is provisioned
-# [[env.test.services]]
-# binding = "BFF"
-# service = "workflow-test"
-
-[[env.test.services]]
-binding = "WEBHOOK_INGRESS"
-service = "webhook-ingress-test"
-
-
-[[env.test.services]]
-binding = "HUB_CONTROLLER"
-service = "hub-controller-api-test"
-
-# Missing live worker (2026-10-05) — spineworkspace-admin-staging / integratewise-admin-staging absent
-# Do not bind prod spineworkspace-admin (breaks test isolation). Restore when staging exists.
-# [[env.test.services]]
-# binding = "ADMIN"
-# service = "spineworkspace-admin-staging"
-
-# Missing live worker (2026-10-05) — *-billing-staging absent; do not bind prod billing
-# [[env.test.services]]
-# binding = "BILLING"
-# service = "spineworkspace-billing-staging"
-
-# Missing live worker (2026-10-05) — *-tenants-staging / spineworkspace-tenants-test absent
-# [[env.test.services]]
-# binding = "TENANTS"
-# service = "spineworkspace-tenants-staging"
-
-# Missing live worker (2026-10-05) — folder-watcher-test absent (only folder-watcher-prod live)
-# [[env.test.services]]
-# binding = "FOLDER_WATCHER"
-# service = "folder-watcher-test"
-
-# Missing live worker (2026-10-05) — spineworkspace/integratewise mcp-pool-test absent (prod only)
-# [[env.test.services]]
-# binding = "MCP_POOL"
-# service = "spineworkspace-mcp-pool-test"
-
-# Missing live worker (2026-10-05) — marketplace-installation-test absent (prod only)
-# [[env.test.services]]
-# binding = "MARKETPLACE_INSTALLATION"
-# service = "spineworkspace-marketplace-installation-test"
-
-# TEST inventory reconciled 2026-10-27; bindings must match named targets.
-[[env.test.services]]
-binding = "INTEGRATION_MANAGEMENT_MCP"
-service = "spineworkspace-integration-management-mcp-test"
-[[env.test.services]]
-binding = "HERMES"
-service = "spineworkspace-hermes-test"
-
-# GOVERN → govern-test (services/govern [env.test]; live, D1 spineworkspace-spine-test).
-# Never bind prod spineworkspace-govern here. The governed Govern → Hermes chain
-# stays inert on TEST until SERVICE_SECRET is bound (canDispatchViaGovernedChain).
-[[env.test.services]]
-binding = "GOVERN"
-service = "govern-test"
-
-# [[env.test.services]] removed — target slated for deletion
-[[env.test.services]]
-binding = "CONTINUITY"
-service = "continuity-test"
-
-# [[env.test.services]] removed — target slated for deletion
-# [[env.test.services]] removed — target slated for deletion
-[[env.test.services]]
-binding = "SIGNALS"
-service = "spineworkspace-signals-test"
-
-# [[env.test.services]] removed — target slated for deletion
-[[env.test.services]]
-binding = "TWIN_ORCHESTRATOR"
-service = "twin-orchestrator-test"
-
-# [[env.test.services]] removed — target slated for deletion
-# [[env.test.services]] removed — target slated for deletion
-# [[env.test.services]] removed — target slated for deletion
-# [[env.test.services]] removed — target slated for deletion
-# CONTEXT_FETCH → context-fetch-test (isolated test worker; see
-# services/context-fetch/wrangler.toml [env.test]). Must NOT target the prod
-# worker spineworkspace-context-fetch.
-[[env.test.services]]
-binding = "CONTEXT_FETCH"
-service = "context-fetch-test"
-
-# PROJECTION_AUTHORITY / PROJECTION_AUDIENCE: co-hosted on gateway-test via
-# enable_ctx_exports + PROJECTION_INLINE_RESOLVERS (no self-service binding;
-# gateway-test#* fails at runtime without registry write).
-
-# [[env.test.services]] PROJECTION_AUDIENCE removed — use loopback/inline resolvers above.
-
-[[env.test.kv_namespaces]]
-binding = "RATE_LIMITS"
-id = "bf51e71dc0b845b9979fd66635a5ed0e"
-
-[[env.test.kv_namespaces]]
-binding = "SESSIONS"
-id = "e238944846654019a549a954cf736911"
-
-[[env.test.kv_namespaces]]
-binding = "CONNECTOR_STATUS"
-id = "ef7c584a2a354e94b840a8e1b72b58be"
-
-[[env.test.kv_namespaces]]
-binding = "SIGNAL_CACHE"
-id = "df0dab8b742e43a4bc802cff97144ed8"
-
-[[env.test.kv_namespaces]]
-binding = "METRICS"
-id = "a7a042b7d5524b7594f0c27af51229a5"
-
-[[env.test.kv_namespaces]]
-binding = "OAUTH_STATE_KV"
-id = "b38db77644964ef185e445cf60a6fc26"
-
-[[env.test.d1_databases]]
-binding = "DB"
-database_name = "spineworkspace-spine-test"
-database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
-
-# ─── Hyperdrive — pooled TCP to the Neon TEST branch ───
-# Config: spineworkspace-neon-test → cz-test branch of iw-evolutional-memory.
-# Isolated from the prod canonical pool (env.prod binds spineworkspace-neon)
-# per storage doctrine: test and prod never share canonical pools.
-[[env.test.hyperdrive]]
-binding = "HYPERDRIVE"
-id = "833d7d40b45b4c529fd98e43cadbe4fa"
-
-# ═══════════════════════════════════════════════
 # PROD ENVIRONMENT
 # Deploy: wrangler deploy --env=prod
 # ═══════════════════════════════════════════════
@@ -651,9 +379,8 @@ TWIN_SERVICE_PRINCIPAL_ID = "svc:twin-orchestrator"
 binding = "AI"
 
 # ─── Hyperdrive — pooled TCP to the Neon Business Context Spine ───
-# Canonical write/read authority for prod (spineworkspace-neon). env.test binds
-# a separate isolated pool (spineworkspace-neon-test → cz-test branch) — test
-# and prod never share canonical pools.
+# Canonical write/read authority for prod (spineworkspace-neon). The separate
+# TEST fleet was retired (founder directive 2026-10-28); local dev uses the mesh.
 [[env.prod.hyperdrive]]
 binding = "HYPERDRIVE"
 id = "41b0649f6f274b589bccc9d2e6690637"
