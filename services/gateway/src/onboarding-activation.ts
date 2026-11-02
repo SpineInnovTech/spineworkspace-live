@@ -13,6 +13,8 @@
  * make it automatic.
  */
 
+import { authorizeActivationAgents } from "@spineworkspace/workbench-config";
+
 export const GOVERNANCE_POSTURES = ["standard", "strict", "adaptive"] as const;
 export const PROJECTION_DEPTHS = ["summary", "standard", "deep"] as const;
 export const WORKING_MEMORY_RETENTION_DAYS = [1, 7, 30] as const;
@@ -162,12 +164,23 @@ async function readLatest(
 export interface OnboardingActivationDeps {
   db?: D1Database;
   resolveWorkspaceId: (tenantId: string) => Promise<string>;
+  /** Work role from the verified membership record, never from the request. */
+  loadWorkRole: (tenantId: string, actorId: string) => Promise<string | null>;
   now?: () => string;
 }
 
 export interface OnboardingActivationScope {
   tenantId: string | null;
   actorId: string;
+  /** Verified tenant membership role (owner/admin/member…). */
+  membershipRole: string | null;
+}
+
+/** Only workspace authorities may change which agents run and how memory is governed. */
+export const ACTIVATION_WRITE_ROLES = ["owner", "admin"] as const;
+
+export function canWriteActivation(membershipRole: string | null): boolean {
+  return oneOf(ACTIVATION_WRITE_ROLES, membershipRole);
 }
 
 function respond(body: unknown, status: number, corsOrigin: string): Response {
@@ -203,11 +216,26 @@ export async function handleOnboardingActivation(
       return respond({ record: toRecord(latest) }, 200, corsOrigin);
     }
 
+    if (!canWriteActivation(scope.membershipRole)) {
+      return respond({ error: "activation_forbidden" }, 403, corsOrigin);
+    }
+
     const body = (await request.json().catch(() => null)) as { config?: unknown } | null;
     const validation = validateActivationConfig(body?.config);
     if (!validation.ok) {
       return respond({ error: "activation_invalid", issues: validation.issues }, 422, corsOrigin);
     }
+
+    const workRole = await deps.loadWorkRole(scope.tenantId, scope.actorId);
+    const decision = authorizeActivationAgents(workRole, validation.config.agents);
+    if (!decision.ok) {
+      return respond(
+        { error: "agents_not_authorized_for_role", unauthorized: decision.unauthorized },
+        403,
+        corsOrigin
+      );
+    }
+    validation.config.agents = decision.agents;
 
     const contentHash = await hashActivationConfig(validation.config);
     const latest = await readLatest(deps.db, scope.tenantId, workspaceId);

@@ -279,6 +279,14 @@ export {
 export type { DomainWorkbench, InternalSurface, CommonPlatformHost } from "./domain-workbenches";
 export { WORK_ROLE_OPTIONS, ORG_SPINE_DOMAINS, orgSpineNav, workRoleOption, workProfileFromMetadata, workProfileHomePath, workProfileEntryPath, safeWorkspacePath } from "./work-profile";
 export type { WorkProfile, WorkRole } from "./work-profile";
+export {
+  CORE_AGENT_IDS,
+  DOMAIN_AGENT_DOMAINS,
+  ROLE_TO_DOMAIN_MAP,
+  authorizedAgentIdsForWorkRole,
+  authorizeActivationAgents,
+} from "./agent-activation-policy";
+export type { AgentActivationDecision } from "./agent-activation-policy";
 
 /** Governed template action → capability mappings (G16). */
 export {

@@ -2891,12 +2891,24 @@ const handler = {
       const db = env.DB;
       return handleOnboardingActivation(
         request,
-        { tenantId: profileTenantId, actorId: user.id },
+        { tenantId: profileTenantId, actorId: user.id, membershipRole: profile?.role ?? null },
         {
           db,
           resolveWorkspaceId: async (tenantId) => {
             if (!db) throw new Error("workspace_store_unavailable");
             return ensurePrimaryWorkspace(db, tenantId, new Date().toISOString());
+          },
+          loadWorkRole: async (tenantId, actorId) => {
+            if (!db) return null;
+            const row = await db
+              .prepare(
+                `SELECT metadata FROM tenant_users
+                  WHERE tenant_id = ? AND ${SQL_PRINCIPAL_MATCH} AND status = 'active'
+                  LIMIT 1`
+              )
+              .bind(tenantId, actorId, actorId)
+              .first<{ metadata: string | null }>();
+            return workProfileFromMetadata(row?.metadata ?? null)?.role ?? null;
           },
         },
         corsOrigin

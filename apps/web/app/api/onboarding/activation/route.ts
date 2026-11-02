@@ -10,7 +10,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { resolveAgentsForRole } from "@/lib/agents/role-agent-resolver";
+import { CORE_AGENT_IDS } from "@spineworkspace/workbench-config";
 import { gatewayFetchJson, requireMarketplaceBffAuth } from "@/lib/marketplace/gateway-bff";
 
 export const runtime = "nodejs";
@@ -69,25 +69,16 @@ export async function POST(request: NextRequest) {
   }
 
   const body = (await request.json().catch(() => null)) as ActivationRequest | null;
-  const fleet = resolveAgentsForRole(body?.role ?? null);
-  const allowed = new Set(fleet.map((agent) => agent.id));
-  const core = fleet.filter((agent) => agent.category === "core").map((agent) => agent.id);
-
+  // The Gateway authorizes agents against the verified work profile and adds
+  // core agents; a role sent from the browser carries no authority here.
   const requested = Array.isArray(body?.agents)
     ? body.agents.filter((id): id is string => typeof id === "string")
     : [];
-  const unauthorized = requested.filter((id) => !allowed.has(id));
-  if (unauthorized.length > 0) {
-    return NextResponse.json(
-      { ok: false, error: "agents_not_authorized_for_role", unauthorized },
-      { status: 403 }
-    );
-  }
 
   const config = {
     governancePosture: body?.governancePosture,
     projectionDepth: body?.projectionDepth,
-    agents: [...new Set([...core, ...requested])],
+    agents: [...new Set([...CORE_AGENT_IDS, ...requested])],
     memory: {
       personalMemory: body?.memory?.personalMemory,
       workingMemoryRetentionDays: body?.memory?.workingMemoryRetentionDays,
@@ -102,6 +93,7 @@ export async function POST(request: NextRequest) {
     idempotent?: boolean;
     record?: ActivationRecord;
     issues?: string[];
+    unauthorized?: string[];
   }>(auth.bearer, auth.tenantId, "/api/v1/onboarding/activation", {
     method: "POST",
     body: JSON.stringify({ config }),
@@ -109,7 +101,12 @@ export async function POST(request: NextRequest) {
 
   if (!result.ok || !result.data?.record) {
     return NextResponse.json(
-      { ok: false, error: result.error ?? "activation_not_saved", issues: result.data?.issues },
+      {
+        ok: false,
+        error: result.error ?? "activation_not_saved",
+        issues: result.data?.issues,
+        unauthorized: result.data?.unauthorized,
+      },
       { status: result.ok ? 502 : result.status }
     );
   }
