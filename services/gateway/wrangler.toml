@@ -4,7 +4,8 @@ name = "spineworkspace-gateway"
 account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2026-07-14"
-compatibility_flags = ["nodejs_compat", "enable_ctx_exports"]
+# enable_ctx_exports removed: default since 2025-11-17, specifying it is now an error.
+compatibility_flags = ["nodejs_compat"]
 
 # No custom-domain route at top level; this is not an isolated dev identity.
 # gateway.spineworkspace.com is owned exclusively by [env.prod].
