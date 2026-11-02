@@ -107,7 +107,7 @@ if (existsSync(envFile)) {
 for (const name of Object.keys(process.env)) {
   if (/^[A-Z][A-Z0-9_]*$/.test(name)) envNames.add(name);
 }
-const REQUIRED_ENV = ["NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL"];
+const REQUIRED_ENV = ["NEXT_PUBLIC_NEON_AUTH_URL", "DATABASE_URL"];
 const missingEnv = REQUIRED_ENV.filter((name) => !envNames.has(name));
 results.push({
   stage: "env",
