@@ -1,0 +1,121 @@
+{
+  "version": "2026-11-02",
+  "note": "Source ownership, preview runtime, and production runtime are separate. This file records the deployed mapping. It does not move public hosts.",
+  "previewServices": ["web", "marketing", "gateway"],
+  "excludedFromPreview": [
+    "apps/auth",
+    "apps/one-access",
+    "apps/one-access-console",
+    "apps/platform-console",
+    "apps/connector",
+    "apps/activation",
+    "apps/docs",
+    "apps/portfolio",
+    "apps/desktop",
+    "apps/mobile",
+    "apps/mcp-servers"
+  ],
+  "hosts": [
+    {
+      "hostname": "spineworkspace.com",
+      "declaredOwner": "apps/marketing",
+      "previewRuntime": "apps/marketing",
+      "productionRuntime": "spineworkspace-marketing",
+      "backend": "none",
+      "releaseLane": "production",
+      "authBoundary": "public",
+      "implementationStatus": "live",
+      "publicEndpoint": true
+    },
+    {
+      "hostname": "app.spineworkspace.com",
+      "declaredOwner": "apps/web",
+      "previewRuntime": "apps/web",
+      "productionRuntime": "spineworkspace-web",
+      "backend": "services/gateway",
+      "releaseLane": "production",
+      "authBoundary": "neon-auth-session",
+      "implementationStatus": "live",
+      "publicEndpoint": true
+    },
+    {
+      "hostname": "platform.spineworkspace.com",
+      "declaredOwner": "apps/platform",
+      "previewRuntime": "apps/web",
+      "productionRuntime": "spineworkspace-web",
+      "backend": "services/gateway",
+      "releaseLane": "production",
+      "authBoundary": "neon-auth-session",
+      "implementationStatus": "embedded",
+      "publicEndpoint": true
+    },
+    {
+      "hostname": "admin.spineworkspace.com",
+      "declaredOwner": "apps/platform",
+      "previewRuntime": "unmapped",
+      "productionRuntime": "unmapped",
+      "backend": "none",
+      "releaseLane": "excluded",
+      "authBoundary": "admin",
+      "implementationStatus": "unconnected",
+      "publicEndpoint": false
+    },
+    {
+      "hostname": "connector.spineworkspace.com",
+      "declaredOwner": "services/connector",
+      "previewRuntime": "apps/web",
+      "productionRuntime": "spineworkspace-web",
+      "backend": "services/connector",
+      "releaseLane": "production",
+      "authBoundary": "neon-auth-session",
+      "implementationStatus": "embedded",
+      "publicEndpoint": true
+    },
+    {
+      "hostname": "marketplace.spineworkspace.com",
+      "declaredOwner": "services/marketplace-installation",
+      "previewRuntime": "apps/web",
+      "productionRuntime": "spineworkspace-web",
+      "backend": "services/marketplace-installation",
+      "releaseLane": "production",
+      "authBoundary": "neon-auth-session",
+      "implementationStatus": "unconnected",
+      "publicEndpoint": true
+    },
+    {
+      "hostname": "mcp.spineworkspace.com",
+      "declaredOwner": "services/mcp-connector",
+      "previewRuntime": "none",
+      "productionRuntime": "spineworkspace-mcp-connector",
+      "backend": "services/mcp-connector",
+      "releaseLane": "production",
+      "authBoundary": "oauth",
+      "implementationStatus": "live",
+      "publicEndpoint": true,
+      "publicPath": "/mcp"
+    },
+    {
+      "hostname": "mcp-gateway.spineworkspace.com",
+      "declaredOwner": "apps/mcp-servers",
+      "previewRuntime": "none",
+      "productionRuntime": "spineworkspace-mcp-gateway",
+      "backend": "apps/mcp-servers",
+      "releaseLane": "production",
+      "authBoundary": "separate-worker",
+      "implementationStatus": "live",
+      "publicEndpoint": true,
+      "note": "Not an alias for mcp.spineworkspace.com."
+    },
+    {
+      "hostname": "auth.spineworkspace.com",
+      "declaredOwner": "apps/auth",
+      "previewRuntime": "apps/web",
+      "productionRuntime": "services/gateway",
+      "backend": "services/gateway",
+      "releaseLane": "production",
+      "authBoundary": "oauth-issuer",
+      "implementationStatus": "embedded",
+      "publicEndpoint": true
+    }
+  ]
+}
