@@ -1,4 +1,4 @@
-import { isVercelDeploymentHostname, isVercelServicesEnabled } from "@spineworkspace/workbench-config";
+import { forwardedProtocol, isSandboxPreviewHostname, isVercelDeploymentHostname, isVercelServicesEnabled } from "@spineworkspace/workbench-config";
 import { LENS_HOST_LABELS } from "./workspace-lenses";
 
 /** Vercel-hosted dev environment; serves the apex experience like a deployment preview. */
@@ -17,9 +17,10 @@ export function marketingPublicRequestOrigin(
   if (!isVercelServicesEnabled(env)) return direct?.origin ?? null;
   const forwardedHost = headers.get("x-forwarded-host");
   const host = forwardedHost ?? headers.get("host") ?? direct?.host;
+  const allowChain = forwardedHost !== null && isSandboxPreviewHostname(forwardedHost, env);
   const protocol = forwardedHost !== null
-    ? headers.get("x-forwarded-proto")
-    : direct?.protocol.slice(0, -1) ?? headers.get("x-forwarded-proto") ?? "https";
+    ? forwardedProtocol(headers.get("x-forwarded-proto"), { allowChain })
+    : direct?.protocol.slice(0, -1) ?? forwardedProtocol(headers.get("x-forwarded-proto")) ?? "https";
   if (!host || !["http", "https"].includes(protocol ?? "")) return null;
   let origin: URL;
   try { origin = new URL(`${protocol}://${host}`); } catch { return null; }
