@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Bot, Check, Globe } from "lucide-react";
+import { Bot, Globe } from "lucide-react";
 
 import { ConnectHostDrawer } from "@/components/platform/connect-host-drawer";
 import { traceHeaders } from "@/lib/trace";
@@ -33,7 +33,7 @@ interface HostDiscoveryResult {
 }
 
 interface ConnectStepProps {
-  onComplete: (connectedIds: string[], selectedIds: string[]) => void;
+  onComplete: () => void;
   onError: (message: string | null) => void;
 }
 
@@ -179,15 +179,14 @@ export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
           disabled={activating}
           className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {activating ? "Checking managed activation…" : "Use a managed connection"}
+          {activating ? "Checking managed activation…" : "Check managed availability"}
         </button>
       </div>
 
       {hostLinkOpened ? (
         <p className="flex items-center gap-2 text-sm text-foreground">
-          <Check className="size-4 text-primary" aria-hidden="true" />
-          Add the MCP endpoint in your host. A tool becomes eligible only after that host reports a
-          verified binding.
+          Add the MCP endpoint in your host and finish authorization there. Reported connections
+          are checked for permission when you use them.
         </p>
       ) : null}
 
@@ -200,7 +199,7 @@ export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
       <div className="flex justify-end">
         <button
           type="button"
-          onClick={() => onComplete([], [])}
+          onClick={() => onComplete()}
           className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground hover:shadow"
         >
           Continue

@@ -712,7 +712,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
             return (
               <Link
                 key={facet.id}
-                href={`/workspace/twin?tab=${facet.id}`}
+                href={`/workspace/twin?tab=${facet.id}&projection=${encodeURIComponent(domain)}`}
                 className={`flex min-h-10 items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   isSelected
                     ? "bg-[#EBF7FF] text-[#005BB5] border-[#006FE8] shadow-sm dark:bg-[#032D60] dark:text-[#EBF7FF] dark:border-[#006FE8]"

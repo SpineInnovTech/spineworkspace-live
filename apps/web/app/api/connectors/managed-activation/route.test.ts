@@ -4,35 +4,26 @@ import { POST } from "./route";
 import { resolveManagedActivation } from "@/lib/platform/managed-activation";
 
 describe("managed activation", () => {
-  it("reuses an eligible managed binding and does not invent a consent URL", () => {
-    const result = resolveManagedActivation({
-      provider: "Slack",
-      eligibleBindingRef: "managed:pipedream:slack",
-      consentUrl: "https://evil.example/oauth",
-    });
-    expect(result).toEqual({
-      state: "reuse",
-      provider: "slack",
-      connectionRef: "managed:pipedream:slack",
-    });
+  it("reports this screen's activation limit without granting reuse", () => {
+    const result = resolveManagedActivation({ provider: " Slack " });
+    expect(result).toMatchObject({ state: "activation_required", provider: "slack" });
+    expect(result).not.toHaveProperty("connectionRef");
     expect(result).not.toHaveProperty("authorization_url");
   });
 
-  it("returns activation_required when no consent path is configured", () => {
-    const result = resolveManagedActivation({
-      provider: "hubspot",
-      consentUrl: "https://evil.example/oauth",
-    });
-    expect(result.state).toBe("activation_required");
-    expect(JSON.stringify(result)).not.toContain("evil.example");
-    expect(result).not.toHaveProperty("authorization_url");
+  it.each([null, [], 42, "invalid"])("treats non-object input %j as an unspecified provider", async (input) => {
+    const response = await POST(new NextRequest("https://app.spineworkspace.com/api/connectors/managed-activation", {
+      method: "POST", body: JSON.stringify(input),
+    }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ state: "activation_required", provider: "unspecified" });
   });
 
   it("POST ignores a client-supplied consent URL", async () => {
     const response = await POST(
       new NextRequest("https://app.spineworkspace.com/api/connectors/managed-activation", {
         method: "POST",
-        body: JSON.stringify({ provider: "slack", consentUrl: "https://evil.example/oauth" }),
+        body: JSON.stringify({ provider: "slack", consentUrl: "https://evil.example/oauth", eligibleBindingRef: "managed:fake:slack" }),
       }),
     );
     expect(response.status).toBe(200);
@@ -40,5 +31,6 @@ describe("managed activation", () => {
     expect(body.state).toBe("activation_required");
     expect(JSON.stringify(body)).not.toContain("evil.example");
     expect(body.authorization_url).toBeUndefined();
+    expect(body.connectionRef).toBeUndefined();
   });
 });

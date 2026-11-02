@@ -51,7 +51,7 @@ function stateTone(state?: string): Tone {
 }
 
 function cardTone(status: ConnectionCard['status']): Tone {
-  if (status === 'Eligible' || status === 'Connected') return 'positive'
+  if (status === 'Connected') return 'positive'
   if (status === 'Limited' || status === 'Needs authorization') return 'warning'
   if (status === 'Revoked') return 'negative'
   return 'neutral'
@@ -84,23 +84,22 @@ function ConnectionCardList({ cards, onLinkHost }: { cards: ConnectionCard[]; on
             <CardDescription>
               Owned by <span translate="no">{item.ownerDisplayName}</span>
               <span aria-hidden="true"> · </span>
-              {item.ownership === 'native' ? 'native adapter' : `${item.ownership}-delegated`}
+              {item.ownership === 'native' ? 'native adapter' : item.ownership === 'unknown' ? 'ownership not reported' : `${item.ownership}-delegated`}
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-3 py-4 md:grid-cols-3">
             <div>
               <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Connection</p>
-              <p className="text-sm">{item.eligibility === 'eligible_bound' ? 'Eligible binding' : 'Not eligible'}</p>
-              <p className="text-xs text-muted-foreground" translate="no">{item.connectionRef}</p>
+              <p className="text-sm">Access checked for each request</p>
             </div>
             <div>
               <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Records</p>
-              <p className="text-sm">{item.recordsAvailable ? 'Verified records arrived' : 'No verified records'}</p>
-              <p className="text-xs text-muted-foreground">{item.scopeSummary}</p>
+              <p className="text-sm">Not verified by connection status</p>
+              <p className="text-xs text-muted-foreground">{item.reportedAccess}</p>
             </div>
             <div>
               <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Write</p>
-              <p className="text-sm">Not permitted</p>
+              <p className="text-sm">Approval required</p>
               <p className="text-xs text-muted-foreground">Writes stay approval-gated</p>
             </div>
             {item.nextAction === 'link_host' ? (
@@ -363,7 +362,7 @@ export function ConnectedEcosystemView() {
         <div>
           <h2 className="text-sm font-semibold text-foreground">Connections</h2>
           <p className="text-xs text-muted-foreground">
-            Host-delegated or managed. A discovered route is not eligible.
+            Host and managed connections. Access is checked for each request.
           </p>
         </div>
         <Button type="button" size="sm" onClick={() => setHostLinkOpen(true)}>Link a host</Button>
@@ -481,8 +480,8 @@ export function ConnectedEcosystemView() {
 
       <p className="text-xs text-muted-foreground">
         <CheckCircle2 className="mr-1 inline h-3 w-3" aria-hidden="true" />
-        A connection, verified records, and write permission are separate. Expired or revoked
-        bindings are not eligible until the owner reports a new healthy binding.
+        Connection health, received records, and permission are checked separately. Expired or
+        revoked connections must be renewed by their owner before they can be used.
       </p>
       <ConnectHostDrawer open={hostLinkOpen} onOpenChange={setHostLinkOpen} />
     </>

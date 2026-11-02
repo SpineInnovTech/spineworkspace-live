@@ -8,6 +8,7 @@ import {
   FACET_LABELS,
 } from "@/components/projections/twin-projection-surface";
 import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
+import { getTwinFacetLink } from "./twin-facet-link";
 import {
   ALL_60_DOMAIN_SPECIALIST_AGENTS,
   resolveSpecialistAgentsForDomain,
@@ -208,7 +209,7 @@ describe("Milestone M4 — 17-Facet Domain-Mapped My Twin Suite", () => {
       expect(nav).toBeDefined();
 
       for (const facet of CANONICAL_17_FACETS) {
-        const link = nav.querySelector(`a[href="/workspace/twin?tab=${facet}"]`);
+        const link = getTwinFacetLink(nav, facet, "sales");
         expect(link).not.toBeNull();
       }
     });
@@ -217,7 +218,7 @@ describe("Milestone M4 — 17-Facet Domain-Mapped My Twin Suite", () => {
       render(<TwinProjectionSurface result={mockReadyResult} tab="workflows" />);
 
       const nav = screen.getByLabelText("My Twin Facet Navigation");
-      const activeLink = nav.querySelector('a[href="/workspace/twin?tab=workflows"]');
+      const activeLink = getTwinFacetLink(nav, "workflows", "sales");
 
       expect(activeLink).not.toBeNull();
       expect(activeLink?.getAttribute("aria-current")).toBe("page");

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { traceHeaders } from "@/lib/trace";
 import { onboardingStepMeta } from "@/lib/onboarding/steps";
-import type { CatalogConnector, CatalogResponse } from "./connect-step";
+import type { CatalogConnector, CatalogResponse } from "./connector-catalog-types";
 
 /**
  * Discover — read-only review of what the connected reality contains.

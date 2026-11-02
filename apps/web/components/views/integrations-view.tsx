@@ -53,7 +53,7 @@ export function IntegrationsView() {
         <CardContent className="flex flex-wrap gap-3">
           <Button type="button" onClick={() => setOpen(true)}>Link a host</Button>
           <Button type="button" variant="outline" onClick={() => void requestManagedActivation()}>
-            Use a managed connection
+            Check managed availability
           </Button>
         </CardContent>
       </Card>

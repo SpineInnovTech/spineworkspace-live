@@ -1,12 +1,13 @@
 {
   "version": "2026-11-02",
-  "note": "Source ownership, preview runtime, and production runtime are separate. This file records the deployed mapping. It does not move public hosts.",
+  "note": "Source ownership, configured preview runtime, and configured production runtime are separate. This file declares routing ownership; it does not establish deployment status or move public hosts. Verify active versions and routes against release evidence.",
   "previewServices": ["web", "marketing", "gateway"],
   "excludedFromPreview": [
     "apps/auth",
     "apps/one-access",
     "apps/one-access-console",
     "apps/platform-console",
+    "apps/platform",
     "apps/connector",
     "apps/activation",
     "apps/docs",
@@ -24,7 +25,7 @@
       "backend": "none",
       "releaseLane": "production",
       "authBoundary": "public",
-      "implementationStatus": "live",
+      "implementationStatus": "implemented",
       "publicEndpoint": true
     },
     {
@@ -35,7 +36,7 @@
       "backend": "services/gateway",
       "releaseLane": "production",
       "authBoundary": "neon-auth-session",
-      "implementationStatus": "live",
+      "implementationStatus": "implemented",
       "publicEndpoint": true
     },
     {
@@ -90,7 +91,7 @@
       "backend": "services/mcp-connector",
       "releaseLane": "production",
       "authBoundary": "oauth",
-      "implementationStatus": "live",
+      "implementationStatus": "implemented",
       "publicEndpoint": true,
       "publicPath": "/mcp"
     },
@@ -102,15 +103,15 @@
       "backend": "apps/mcp-servers",
       "releaseLane": "production",
       "authBoundary": "separate-worker",
-      "implementationStatus": "live",
+      "implementationStatus": "implemented",
       "publicEndpoint": true,
       "note": "Not an alias for mcp.spineworkspace.com."
     },
     {
       "hostname": "auth.spineworkspace.com",
       "declaredOwner": "apps/auth",
-      "previewRuntime": "apps/web",
-      "productionRuntime": "services/gateway",
+      "previewRuntime": "none",
+      "productionRuntime": "spineworkspace-gateway",
       "backend": "services/gateway",
       "releaseLane": "production",
       "authBoundary": "oauth-issuer",

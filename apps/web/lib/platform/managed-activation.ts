@@ -1,33 +1,19 @@
 /**
- * Managed activation is available only when a provider consent path is already
- * configured on the server. The browser cannot supply that URL.
+ * This screen has no managed-provider activation integration. It reports that
+ * limit without inventing a consent URL or treating a reference as authority.
+ * Existing managed capabilities remain resolved by the governed runtime.
  */
-const CONFIGURED_MANAGED_CONSENT_URLS: readonly string[] = [];
+export type ManagedActivationResult = {
+  state: "activation_required";
+  provider: string;
+  detail: string;
+};
 
-export type ManagedActivationResult =
-  | { state: "reuse"; provider: string; connectionRef: string }
-  | { state: "activation_required"; provider: string; detail: string };
-
-export function resolveManagedActivation(input: {
-  provider?: string;
-  eligibleBindingRef?: string | null;
-  consentUrl?: string | null;
-}): ManagedActivationResult {
-  const provider = (input.provider ?? "").trim().toLowerCase() || "unspecified";
-  if (input.eligibleBindingRef?.startsWith("managed:")) {
-    return { state: "reuse", provider, connectionRef: input.eligibleBindingRef };
-  }
-  if (input.consentUrl && CONFIGURED_MANAGED_CONSENT_URLS.includes(input.consentUrl)) {
-    return {
-      state: "activation_required",
-      provider,
-      detail: "A managed provider is configured, but this product slice does not open a consent URL.",
-    };
-  }
+export function resolveManagedActivation(input: { provider?: string }): ManagedActivationResult {
   return {
     state: "activation_required",
-    provider,
+    provider: (input.provider ?? "").trim().toLowerCase() || "unspecified",
     detail:
-      "No managed provider consent path is configured. Connect the application in a supported AI host, such as ChatGPT, and link that host. SpineWorkspace will not create a connection URL.",
+      "No managed provider consent flow is configured for this screen. Connect the application in your AI host and link that host. Existing managed connections are checked when you use a capability.",
   };
 }

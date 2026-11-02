@@ -84,7 +84,7 @@ test("ordinary pushes validate every promotion lane; requested releases are sepa
   const config = parse(readFileSync(join(root, ".circleci/config.yml"), "utf8"));
   const evaluate = (condition, params, trigger) => {
     const value = v => typeof v === "string" && v.startsWith("<< pipeline.parameters.")
-      ? params[v.slice("<< pipeline.parameters.".length, -3).trim()]
+      ? (params[v.slice("<< pipeline.parameters.".length, -3).trim()] ?? config.parameters[v.slice("<< pipeline.parameters.".length, -3).trim()].default)
       : v === "<< pipeline.trigger.type >>" ? trigger : v;
     if (condition.and) return condition.and.every(c => evaluate(c, params, trigger));
     if (condition.not) return !evaluate(condition.not, params, trigger);

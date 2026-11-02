@@ -1,7 +1,7 @@
 /**
  * Canonical control-plane sections. These are the routes the platform shell
- * already links to. Each bound source is a real platform API. Unbound sections
- * stay empty rather than rendering the Customer Zero fixture projection.
+ * already links to. Sources distinguish verified workspace discovery from the
+ * reference MCP catalog. Sections without authoritative evidence stay unbound.
  */
 
 export const PLATFORM_SECTIONS = [
@@ -21,7 +21,7 @@ export const PLATFORM_SECTIONS = [
 
 export type PlatformSectionId = (typeof PLATFORM_SECTIONS)[number];
 
-export type PlatformSectionSource = "connections" | "discovery" | "mcp-pool" | "unbound";
+export type PlatformSectionSource = "discovery" | "mcp-catalog" | "unbound";
 
 export type PlatformSectionCopy = {
   id: PlatformSectionId;
@@ -34,19 +34,19 @@ const SECTIONS: Record<PlatformSectionId, PlatformSectionCopy> = {
   "integration-manager": {
     id: "integration-manager",
     title: "Integration Manager",
-    description: "Shared connections for this tenant. One connection per provider.",
-    source: "connections",
+    description: "Verified connection status and permissions are not available in this view yet.",
+    source: "unbound",
   },
   "connector-marketplace": {
     id: "connector-marketplace",
     title: "Connector Marketplace",
-    description: "Connections this tenant has already granted. No catalog is substituted.",
-    source: "connections",
+    description: "Connection discovery and permissions are not available in this view yet.",
+    source: "unbound",
   },
   "activation-hub": {
     id: "activation-hub",
     title: "Activation Hub",
-    description: "Workspace discovery from the Gateway. This page does not invent navigation.",
+    description: "Workspace navigation for your signed-in account.",
     source: "discovery",
   },
   "capability-manager": {
@@ -58,8 +58,9 @@ const SECTIONS: Record<PlatformSectionId, PlatformSectionCopy> = {
   "mcp-pool": {
     id: "mcp-pool",
     title: "MCP Pool",
-    description: "MCP pool manifest for this operator session.",
-    source: "mcp-pool",
+    description:
+      "Reference catalog of MCP servers. Connection status and permissions are not verified here.",
+    source: "mcp-catalog",
   },
   "ai-models": {
     id: "ai-models",
@@ -105,8 +106,10 @@ const SECTIONS: Record<PlatformSectionId, PlatformSectionCopy> = {
   },
 };
 
-export function resolvePlatformSection(slug: string | undefined | null): PlatformSectionCopy | null {
+export function resolvePlatformSection(
+  slug: string | undefined | null
+): PlatformSectionCopy | null {
   const key = (slug ?? "").trim().toLowerCase();
-  if (key in SECTIONS) return SECTIONS[key as PlatformSectionId];
+  if (Object.hasOwn(SECTIONS, key)) return SECTIONS[key as PlatformSectionId];
   return null;
 }

@@ -987,6 +987,7 @@ workflows:
         - equal: ["", << pipeline.parameters.deploy_component >>]
         - equal: [ci, << pipeline.parameters.release_mode >>]
         - equal: [true, << pipeline.parameters.deploy_vercel_dev >>]
+        - equal: [false, << pipeline.parameters.vercel_dev_assign_domain >>]
         - not:
             equal: [schedule, << pipeline.trigger.type >>]
     jobs:
@@ -994,11 +995,18 @@ workflows:
           filters:
             branches:
               only: v0/vercel-preview-ignore
+      - gate:
+          name: vercel-dev-required-gates
+          requires:
+            - vercel-dev-validate
+          filters:
+            branches:
+              only: v0/vercel-preview-ignore
       - deploy-vercel-dev:
           context: spineworkspace-vercel-dev
           serial-group: << pipeline.project.slug >>/vercel/dev
           requires:
-            - vercel-dev-validate
+            - vercel-dev-required-gates
           filters:
             branches:
               only: v0/vercel-preview-ignore
@@ -1020,12 +1028,19 @@ workflows:
           filters:
             branches:
               only: v0/vercel-preview-ignore
+      - gate:
+          name: vercel-dev-required-gates-for-domain
+          requires:
+            - vercel-dev-validate-for-domain
+          filters:
+            branches:
+              only: v0/vercel-preview-ignore
       - deploy-vercel-dev:
           name: deploy-vercel-dev-for-domain
           context: spineworkspace-vercel-dev
           serial-group: << pipeline.project.slug >>/vercel/dev
           requires:
-            - vercel-dev-validate-for-domain
+            - vercel-dev-required-gates-for-domain
           filters:
             branches:
               only: v0/vercel-preview-ignore

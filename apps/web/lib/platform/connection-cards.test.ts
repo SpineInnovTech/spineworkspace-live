@@ -15,7 +15,7 @@ function response(overrides: Partial<ConnectedEcosystemResponse> = {}): Connecte
 }
 
 describe("projectConnectionCards", () => {
-  it("projects a verified host binding without account keys or write permission", () => {
+  it("reports host connection health without granting eligibility or revealing account keys", () => {
     const cards = projectConnectionCards(
       response({
         estate: {
@@ -52,7 +52,7 @@ describe("projectConnectionCards", () => {
             {
               id: "binding-should-not-leak",
               provider: "slack",
-              principalId: "principal-1",
+              principalId: "usr:unresolved",
               externalAccountId: "T123SECRET",
               authType: "oauth",
               credentialOwner: "chatgpt",
@@ -70,10 +70,7 @@ describe("projectConnectionCards", () => {
       provider: "slack",
       ownership: "host",
       ownerDisplayName: "chatgpt",
-      connectionRef: "managed:chatgpt:slack",
-      status: "Eligible",
-      eligibility: "eligible_bound",
-      recordsAvailable: false,
+      status: "Connected",
       writePermitted: false,
       nextAction: "none",
     });
@@ -120,8 +117,8 @@ describe("projectConnectionCards", () => {
     );
 
     expect(card.status).toBe("Discovered");
-    expect(card.eligibility).toBe("discovered_only");
-    expect(card.recordsAvailable).toBe(false);
+    expect(card).not.toHaveProperty("eligibility");
+    expect(card).not.toHaveProperty("recordsAvailable");
     expect(card.nextAction).toBe("link_host");
   });
 
@@ -144,7 +141,7 @@ describe("projectConnectionCards", () => {
             {
               id: "binding-1",
               provider: "hubspot",
-              principalId: "principal-1",
+              principalId: "usr:unresolved",
               authType: "oauth",
               credentialOwner: "pipedream",
               status,
@@ -157,10 +154,10 @@ describe("projectConnectionCards", () => {
     );
 
     expect(card.status).toBe(customerStatus);
-    expect(card.eligibility).toBe("discovered_only");
+    expect(card).not.toHaveProperty("eligibility");
     expect(card.ownership).toBe("managed");
     expect(card.nextAction).toBe("activation_required");
-    expect(card.connectionRef).toBe("managed:pipedream:hubspot");
+    expect(card).not.toHaveProperty("connectionRef");
   });
 
   it("does not offer a native adapter as a customer connect action", () => {
@@ -177,7 +174,7 @@ describe("projectConnectionCards", () => {
             {
               id: "native-1",
               provider: "iw",
-              principalId: "principal-1",
+              principalId: "usr:unresolved",
               authType: "native",
               credentialOwner: "spine",
               status: "verified",
@@ -193,7 +190,7 @@ describe("projectConnectionCards", () => {
     expect(card.nextAction).toBe("none");
   });
 
-  it("reports records only when verified evidence has arrived", () => {
+  it("does not turn verified route evidence into business record or permission claims", () => {
     const [card] = projectConnectionCards(
       response({
         estate: {
@@ -217,7 +214,7 @@ describe("projectConnectionCards", () => {
                       accessSurface: "messages",
                       serverId: "server-3",
                       routeStatus: "verified",
-                      classification: "VERIFIED",
+                      classification: "UNKNOWN_ACCOUNT",
                       evidenceCount: 4,
                     },
                   ],
@@ -229,7 +226,7 @@ describe("projectConnectionCards", () => {
             {
               id: "binding-2",
               provider: "slack",
-              principalId: "principal-1",
+              principalId: "usr:unresolved",
               authType: "oauth",
               credentialOwner: "chatgpt",
               status: "verified",
@@ -241,7 +238,16 @@ describe("projectConnectionCards", () => {
       }),
     );
 
-    expect(card.recordsAvailable).toBe(true);
+    expect(card.status).toBe("Connected");
+    expect(card).not.toHaveProperty("recordsAvailable");
+    expect(card).not.toHaveProperty("eligibility");
     expect(card.writePermitted).toBe(false);
+  });
+  it("keeps unreported ownership unknown instead of claiming a managed provider", () => {
+    const [card] = projectConnectionCards(response({
+      integrations: [{ provider: "slack", activatedCapabilityIds: ["messages.read"], health: "active" }],
+    }));
+    expect(card).toMatchObject({ ownership: "unknown", ownerDisplayName: "Owner not reported", nextAction: "none" });
+    expect(card).not.toHaveProperty("connectionRef");
   });
 });

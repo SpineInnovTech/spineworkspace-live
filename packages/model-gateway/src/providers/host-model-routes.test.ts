@@ -61,6 +61,26 @@ describe("host-model-routes", () => {
     expect(deriveHostModelRoutes({ hosts: [] })).toEqual([]);
   });
 
+  it.each(["hosts", "estate", "root"])("skips malformed %s entries without losing valid models", (shape) => {
+    const entries = {
+      missing: null,
+      list: [],
+      numeric: { id: 12, models: [{ model_id: "gpt-4o" }] },
+      empty: { id: " ", models: [{ model_id: "gpt-4o" }] },
+      cursor: {
+        id: "cursor",
+        host_family: "cursor",
+        models: [null, [], { model_id: 12 }, { model_id: " " }, { model_id: "gpt-4o" }],
+      },
+    };
+    const report = shape === "root" ? entries : { [shape]: entries };
+
+    expect(deriveHostModelRoutes(report, sampleCatalog)).toMatchObject([
+      { route_id: "host:cursor:gpt-4o", provider_id: "openai", status: "discovered" },
+    ]);
+    expect(deriveHostModelRoutes({ hosts: Object.values(entries) }, sampleCatalog)).toHaveLength(1);
+  });
+
   it("derives discovered route for host-reported model without execution adapter", () => {
     const hostEstate = {
       hosts: [
@@ -131,7 +151,7 @@ describe("host-model-routes", () => {
     expect(r.execution_binding_id).toBeUndefined();
   });
 
-  it("marks Cursor subscription models without inventing a provider", () => {
+  it("retains Cursor model provenance without inventing a subscription", () => {
     const routes = deriveHostModelRoutes(
       {
         hosts: [
@@ -146,13 +166,14 @@ describe("host-model-routes", () => {
     );
 
     expect(routes).toHaveLength(1);
-    expect(routes[0].metadata?.subscription_plan).toBe("cursor");
-    expect(routes[0].metadata?.subscription_source).toBe("host_subscription");
+    expect(routes[0].metadata).not.toHaveProperty("subscription_plan");
+    expect(routes[0].metadata).not.toHaveProperty("subscription_source");
+    expect(routes[0].host_family).toBe("cursor");
     expect(routes[0].canonical_model_id).toBe("openai/gpt-4o");
     expect(routes[0].status).toBe("discovered");
   });
 
-  it("prefers Google metadata for Antigravity subscription models", () => {
+  it("prefers Google metadata for reported Antigravity models without inferring a plan", () => {
     const routes = deriveHostModelRoutes(
       {
         hosts: [
@@ -167,7 +188,9 @@ describe("host-model-routes", () => {
     );
 
     expect(routes).toHaveLength(1);
-    expect(routes[0].metadata?.subscription_plan).toBe("antigravity");
+    expect(routes[0].metadata).not.toHaveProperty("subscription_plan");
+    expect(routes[0].metadata).not.toHaveProperty("subscription_source");
+    expect(routes[0].host_family).toBe("antigravity");
     expect(routes[0].canonical_model_id).toBe("google/gemini-2.5-pro");
     expect(routes[0].metadata?.source).toBe("models.dev");
     expect(routes[0].status).toBe("discovered");

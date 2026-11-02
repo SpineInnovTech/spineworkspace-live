@@ -32,15 +32,19 @@ describe("ConnectStep", () => {
       }),
     );
 
-    render(<ConnectStep onComplete={() => {}} onError={() => {}} />);
+    const onComplete = vi.fn();
+    render(<ConnectStep onComplete={onComplete} onError={() => {}} />);
 
     fireEvent.click(await screen.findByRole("button", { name: "Link a host" }));
     expect(screen.getByText("Host link drawer")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Use a managed connection" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check managed availability" }));
     expect((await screen.findByRole("status")).textContent).toContain(
       "No managed provider consent path is configured.",
     );
+    expect(onComplete).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(onComplete).toHaveBeenCalledWith();
     expect(open).not.toHaveBeenCalled();
     expect(document.body.textContent).not.toContain("connect.nango.dev");
   });

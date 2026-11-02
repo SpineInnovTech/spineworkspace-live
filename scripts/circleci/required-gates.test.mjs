@@ -35,3 +35,61 @@ for (const name of [
     }
   });
 }
+
+function workflowEnabled(name, supplied, trigger = "api") {
+  const parameters = Object.fromEntries(Object.entries(config.parameters).map(([key, value]) => [key, value.default]));
+  Object.assign(parameters, supplied);
+  const value = input => typeof input === "string" && input.startsWith("<< pipeline.parameters.")
+    ? parameters[input.slice("<< pipeline.parameters.".length, -3).trim()]
+    : input === "<< pipeline.trigger.type >>" ? trigger : input;
+  const evaluate = condition => {
+    if (condition.and) return condition.and.every(evaluate);
+    if (condition.not) return !evaluate(condition.not);
+    if (condition.equal) return value(condition.equal[0]) === value(condition.equal[1]);
+    throw new Error("Unknown CircleCI condition");
+  };
+  return evaluate(config.workflows[name].when);
+}
+
+test("manual Vercel requests choose exactly one Preview deployment workflow", () => {
+  const workflows = ["deploy-vercel-dev", "assign-vercel-dev-domain"];
+  for (const trigger of ["webhook", "api", "schedule"]) {
+    assert.equal(workflowEnabled("ci", {}, trigger), true);
+    assert.deepEqual(workflows.filter(name => workflowEnabled(name, {}, trigger)), []);
+  }
+  for (const assign of [false, true]) {
+    const parameters = { deploy_vercel_dev: true, vercel_dev_assign_domain: assign };
+    assert.equal(workflowEnabled("ci", parameters), false);
+    assert.deepEqual(workflows.filter(name => workflowEnabled(name, parameters)), [workflows[assign ? 1 : 0]]);
+    assert.deepEqual(workflows.filter(name => workflowEnabled(name, parameters, "schedule")), []);
+    for (const release_mode of ["release", "hotfix", "rollback"]) {
+      assert.deepEqual(workflows.filter(name => workflowEnabled(name, { ...parameters, release_mode })), []);
+    }
+  }
+});
+
+for (const workflow of ["deploy-vercel-dev", "assign-vercel-dev-domain"]) {
+  test(`${workflow} cannot publish before the exact candidate passes the complete existing gate`, () => {
+    const jobs = config.workflows[workflow].jobs;
+    const guard = jobs.find(job => job["vercel-dev-validate"])["vercel-dev-validate"];
+    const gate = jobs.find(job => job.gate)?.gate;
+    const publish = jobs.find(job => job["deploy-vercel-dev"])["deploy-vercel-dev"];
+    assert.ok(gate, "reuse the full gate job, not a partial list of validation commands");
+    assert.deepEqual(gate.requires, [guard.name ?? "vercel-dev-validate"]);
+    assert.deepEqual(publish.requires, [gate.name]);
+    assert.equal(gate.context, undefined, "validation must not receive publication credentials");
+    assert.equal(config.jobs.gate.steps[0], "checkout");
+    assert.equal(config.jobs["deploy-vercel-dev"].steps[0], "checkout");
+    for (const job of [guard, gate, publish]) {
+      assert.equal(job.filters.branches.only, "v0/vercel-preview-ignore");
+    }
+    assert.equal(publish.context, "spineworkspace-vercel-dev");
+    if (workflow === "assign-vercel-dev-domain") {
+      const approval = jobs.find(job => job["approve-vercel-dev-domain"])["approve-vercel-dev-domain"];
+      const alias = jobs.find(job => job["assign-vercel-dev-domain"])["assign-vercel-dev-domain"];
+      assert.equal(approval.type, "approval");
+      assert.deepEqual(approval.requires, [publish.name]);
+      assert.deepEqual(alias.requires, ["approve-vercel-dev-domain"]);
+    }
+  });
+}

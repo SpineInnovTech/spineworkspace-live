@@ -9,6 +9,7 @@ import {
 } from "@/components/projections/twin-projection-surface";
 import { IASidebar } from "@/components/shell/ia-sidebar";
 import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
+import { getTwinFacetLink } from "./twin-facet-link";
 
 // Mock next/navigation
 const navState = {
@@ -188,7 +189,7 @@ describe("Milestone M5 — Verification Polish Suite", () => {
     it("maps legacy tab 'active-work' to 'workflows' facet and marks it active in nav bar", () => {
       render(<TwinProjectionSurface result={mockReadyResult} tab="active-work" />);
       const navBar = screen.getByLabelText("My Twin Facet Navigation");
-      const workflowsPill = navBar.querySelector('a[href="/workspace/twin?tab=workflows"]');
+      const workflowsPill = getTwinFacetLink(navBar, "workflows", "sales");
 
       expect(workflowsPill).not.toBeNull();
       expect(workflowsPill?.getAttribute("aria-current")).toBe("page");
@@ -199,7 +200,7 @@ describe("Milestone M5 — Verification Polish Suite", () => {
     it("maps legacy tab 'agent-fleet' to 'agents' facet and marks it active in nav bar", () => {
       render(<TwinProjectionSurface result={mockReadyResult} tab="agent-fleet" />);
       const navBar = screen.getByLabelText("My Twin Facet Navigation");
-      const agentsPill = navBar.querySelector('a[href="/workspace/twin?tab=agents"]');
+      const agentsPill = getTwinFacetLink(navBar, "agents", "sales");
 
       expect(agentsPill).not.toBeNull();
       expect(agentsPill?.getAttribute("aria-current")).toBe("page");
@@ -209,7 +210,7 @@ describe("Milestone M5 — Verification Polish Suite", () => {
     it("maps legacy tab 'capabilities-mcp' to 'mcp' facet and marks it active in nav bar", () => {
       render(<TwinProjectionSurface result={mockReadyResult} tab="capabilities-mcp" />);
       const navBar = screen.getByLabelText("My Twin Facet Navigation");
-      const mcpPill = navBar.querySelector('a[href="/workspace/twin?tab=mcp"]');
+      const mcpPill = getTwinFacetLink(navBar, "mcp", "sales");
 
       expect(mcpPill).not.toBeNull();
       expect(mcpPill?.getAttribute("aria-current")).toBe("page");
@@ -219,7 +220,7 @@ describe("Milestone M5 — Verification Polish Suite", () => {
     it("maps legacy tab 'memory-continuity' to 'continuity' facet and marks it active in nav bar", () => {
       render(<TwinProjectionSurface result={mockReadyResult} tab="memory-continuity" />);
       const navBar = screen.getByLabelText("My Twin Facet Navigation");
-      const continuityPill = navBar.querySelector('a[href="/workspace/twin?tab=continuity"]');
+      const continuityPill = getTwinFacetLink(navBar, "continuity", "sales");
 
       expect(continuityPill).not.toBeNull();
       expect(continuityPill?.getAttribute("aria-current")).toBe("page");
@@ -229,7 +230,7 @@ describe("Milestone M5 — Verification Polish Suite", () => {
     it("maps legacy tab 'host-estate' to 'knowledge' facet and marks it active in nav bar", () => {
       render(<TwinProjectionSurface result={mockReadyResult} tab="host-estate" />);
       const navBar = screen.getByLabelText("My Twin Facet Navigation");
-      const knowledgePill = navBar.querySelector('a[href="/workspace/twin?tab=knowledge"]');
+      const knowledgePill = getTwinFacetLink(navBar, "knowledge", "sales");
 
       expect(knowledgePill).not.toBeNull();
       expect(knowledgePill?.getAttribute("aria-current")).toBe("page");
@@ -240,7 +241,7 @@ describe("Milestone M5 — Verification Polish Suite", () => {
       for (const facet of CANONICAL_17_FACETS) {
         const { unmount } = render(<TwinProjectionSurface result={mockReadyResult} tab={facet} />);
         const navBar = screen.getByLabelText("My Twin Facet Navigation");
-        const pill = navBar.querySelector(`a[href="/workspace/twin?tab=${facet}"]`);
+        const pill = getTwinFacetLink(navBar, facet, "sales");
 
         expect(pill?.getAttribute("aria-current")).toBe("page");
         unmount();

@@ -7,7 +7,9 @@ import { resolveManagedActivation } from "@/lib/platform/managed-activation";
  * honest result is activation_required.
  */
 export async function POST(request: NextRequest) {
-  const body = (await request.json().catch(() => ({}))) as { provider?: unknown };
-  const provider = typeof body.provider === "string" ? body.provider : undefined;
+  const body: unknown = await request.json().catch(() => null);
+  const provider = body && typeof body === "object" && "provider" in body && typeof body.provider === "string"
+    ? body.provider
+    : undefined;
   return NextResponse.json(resolveManagedActivation({ provider }));
 }
