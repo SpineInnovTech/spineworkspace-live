@@ -97,7 +97,7 @@ export function LegalWorkbench() {
     return (
       <div className="mx-auto w-full max-w-[var(--wb-max-width)] space-y-5 py-1 sm:space-y-6">
         <button type="button" onClick={() => setSelectedId(null)} className="inline-flex min-h-9 items-center gap-2 rounded-lg px-1 text-sm font-medium text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />All contracts</button>
-        <header className="flex flex-col gap-4 rounded-2xl border border-border bg-white border-[var(--iw-border)]/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5 lg:flex-row lg:items-start lg:justify-between">
+        <header className="flex flex-col gap-4 rounded-2xl border border-border bg-white border-[#E8E8E9]/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="font-iw-serif text-2xl leading-tight text-foreground sm:text-3xl">{selected.contract_name}</h1>
@@ -116,7 +116,7 @@ export function LegalWorkbench() {
           </div>
         </header>
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.38fr)] lg:gap-6">
-          <section className="rounded-2xl border border-border bg-white border-[var(--iw-border)]/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5">
+          <section className="rounded-2xl border border-border bg-white border-[#E8E8E9]/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5">
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Review trail</p>
             <div className="mt-3 space-y-2.5">
               {notes.length === 0 && <p className="text-sm text-muted-foreground">No review entries yet.</p>}
@@ -136,7 +136,7 @@ export function LegalWorkbench() {
             {action && <p className="mt-3 text-xs leading-5 text-muted-foreground">Next: {action.description}</p>}
           </section>
           <div className="space-y-5">
-            <section className="rounded-2xl border border-border bg-white border-[var(--iw-border)]/75 p-4 sm:p-5">
+            <section className="rounded-2xl border border-border bg-white border-[#E8E8E9]/75 p-4 sm:p-5">
               <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Terms</p>
               <dl className="mt-3 space-y-2.5 text-sm">
                 <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Value</dt><dd className="font-semibold tabular-nums text-foreground">{formatMoney(selected.total_value)}</dd></div>
@@ -166,7 +166,7 @@ export function LegalWorkbench() {
           <span className="rounded-full border border-border bg-background/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">{filtered.length} shown</span>
         </div>
       </header>
-      <section className="overflow-hidden rounded-2xl border border-border bg-white border-[var(--iw-border)]/70 shadow-[var(--wb-shadow-card)]">
+      <section className="overflow-hidden rounded-2xl border border-border bg-white border-[#E8E8E9]/70 shadow-[var(--wb-shadow-card)]">
         <div className="grid grid-cols-2 divide-x divide-y divide-border sm:grid-cols-4 sm:divide-y-0">
           {metrics.map(({ label, value, icon: Icon }) => (
             <div key={label} className="flex items-center gap-3 px-4 py-4 sm:px-5">
@@ -177,7 +177,7 @@ export function LegalWorkbench() {
           ))}
         </div>
       </section>
-      <section className="overflow-hidden rounded-2xl border border-border bg-white border-[var(--iw-border)]/75 shadow-[var(--wb-shadow-card)]">
+      <section className="overflow-hidden rounded-2xl border border-border bg-white border-[#E8E8E9]/75 shadow-[var(--wb-shadow-card)]">
         <div className="flex flex-col gap-3 border-b border-border px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative w-full lg:max-w-sm">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />

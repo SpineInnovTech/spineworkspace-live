@@ -91,8 +91,8 @@ export function ActivityFeedWorkbench({ destination: _destination }: { destinati
               className={cn(
                 "whitespace-nowrap rounded-md px-3 py-1.5 text-xs transition-colors",
                 filter === f.key
-                  ? "bg-[var(--iw-navy)] font-semibold text-white shadow-xs"
-                  : "text-muted-foreground hover:bg-[var(--iw-bg-primary)] hover:text-foreground"
+                  ? "bg-[#032D60] font-semibold text-white shadow-xs"
+                  : "text-muted-foreground hover:bg-[#F3F6F9] hover:text-foreground"
               )}
             >
               {f.label}
@@ -108,7 +108,7 @@ export function ActivityFeedWorkbench({ destination: _destination }: { destinati
             return (
               <div
                 key={entry.id}
-                className="flex items-start gap-3 rounded-xl border border-[var(--iw-border)] bg-white p-3.5 hover:bg-[var(--iw-bg-primary)] transition-colors shadow-2xs"
+                className="flex items-start gap-3 rounded-xl border border-[#E8E8E9] bg-white p-3.5 hover:bg-[#F3F6F9] transition-colors shadow-2xs"
               >
                 <div className="flex flex-col items-center gap-1">
                   <div className="flex h-7 w-7 items-center justify-center rounded-full bg-muted text-[11px] font-bold">

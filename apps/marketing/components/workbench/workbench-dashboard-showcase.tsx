@@ -114,7 +114,7 @@ const bentoPillars = [
 ] as const;
 
 const choiceStyle =
-  "min-h-10 rounded-lg px-3 py-1.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--iw-primary)]";
+  "min-h-10 rounded-lg px-3 py-1.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006FE8]";
 
 // Distinct desktop crop coordinates so each frame highlights the specific UI region without slicing any cards or buttons
 const previewFrames: Record<
@@ -182,7 +182,7 @@ export function WorkbenchDashboardShowcase() {
   return (
     <div className="mt-8 scroll-mt-24" id="workbench-dashboards">
       {/* Top Storyboard Bar */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--iw-border-accent)] bg-white p-3.5 shadow-2xs sm:px-5">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#CBE5FA] bg-white p-3.5 shadow-2xs sm:px-5">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Dashboard view selection">
           {dashboardViews.map(({ id, step, label }) => (
             <button
@@ -192,13 +192,13 @@ export function WorkbenchDashboardShowcase() {
               onClick={() => setActive(id)}
               className={`${choiceStyle} inline-flex items-center gap-2 transition-all ${
                 active === id
-                  ? "bg-[var(--iw-primary)] text-white shadow-xs"
-                  : "border border-[var(--iw-border-accent)] bg-[var(--iw-ice)] text-[var(--iw-text-primary)] hover:bg-[var(--iw-ice)]"
+                  ? "bg-[#006FE8] text-white shadow-xs"
+                  : "border border-[#CBE5FA] bg-[#F0F8FF] text-[#082B5E] hover:bg-[#EBF7FF]"
               }`}
             >
               <span
                 className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
-                  active === id ? "bg-white/20 text-white" : "bg-white text-[var(--iw-primary)]"
+                  active === id ? "bg-white/20 text-white" : "bg-white text-[#006FE8]"
                 }`}
               >
                 {step}
@@ -208,14 +208,14 @@ export function WorkbenchDashboardShowcase() {
           ))}
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="mr-1 rounded-full border border-[var(--iw-border-accent)] bg-[var(--iw-ice)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--iw-primary)]">
+          <span className="mr-1 rounded-full border border-[#BBDDF8] bg-[#F0F8FF] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#006FE8]">
             Frame {view.step} / 05
           </span>
           <button
             type="button"
             onClick={() => stepDashboardView(-1)}
             aria-label="Previous dashboard frame"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--iw-border-accent)] bg-white text-[var(--iw-text-primary)] transition-colors hover:bg-[var(--iw-ice)] hover:text-[var(--iw-primary)]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#CBE5FA] bg-white text-[#082B5E] transition-colors hover:bg-[#EBF7FF] hover:text-[#006FE8]"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden />
           </button>
@@ -223,7 +223,7 @@ export function WorkbenchDashboardShowcase() {
             type="button"
             onClick={() => stepDashboardView(1)}
             aria-label="Next dashboard frame"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--iw-border-accent)] bg-white text-[var(--iw-text-primary)] transition-colors hover:bg-[var(--iw-ice)] hover:text-[var(--iw-primary)]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#CBE5FA] bg-white text-[#082B5E] transition-colors hover:bg-[#EBF7FF] hover:text-[#006FE8]"
           >
             <ChevronRight className="h-4 w-4" aria-hidden />
           </button>
@@ -233,11 +233,11 @@ export function WorkbenchDashboardShowcase() {
       {/* BENTO GRID LAYOUT FOR DASHBOARD SHOWCASE */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* BENTO CELL 1: Focused Interactive Capture Window (8 cols, spans 2 rows on lg) */}
-        <figure className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--iw-border-accent)] bg-white shadow-[0_16px_48px_rgba(0,111,232,0.07)] lg:col-span-8 lg:row-span-2">
-          <BorderBeam size={260} duration={14} colorFrom="var(--iw-primary)" colorTo="#38BDF8" />
+        <figure className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#CBE5FA] bg-white shadow-[0_16px_48px_rgba(0,111,232,0.07)] lg:col-span-8 lg:row-span-2">
+          <BorderBeam size={260} duration={14} colorFrom="#006FE8" colorTo="#38BDF8" />
 
           {/* Window Header */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--iw-border-accent)] bg-[var(--iw-ice)] px-4 py-2.5 text-xs sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D6E8F8] bg-[#F0F8FF] px-4 py-2.5 text-xs sm:px-5">
             <div className="flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F56]" />
               <span className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]" />
@@ -247,13 +247,13 @@ export function WorkbenchDashboardShowcase() {
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="rounded-full border border-[var(--iw-border-accent)] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[var(--iw-primary)]">
+              <span className="rounded-full border border-[#BBDDF8] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#006FE8]">
                 {view.focusBadge}
               </span>
               <button
                 type="button"
                 onClick={openCapture}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--iw-border-accent)] bg-white px-2.5 py-1 text-xs font-semibold text-[var(--iw-primary)] transition-colors hover:bg-[var(--iw-ice)]"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#CBE5FA] bg-white px-2.5 py-1 text-xs font-semibold text-[#006FE8] transition-colors hover:bg-[#EBF7FF]"
               >
                 <Maximize2 className="h-3.5 w-3.5" aria-hidden />
                 Enlarge dashboard
@@ -266,9 +266,9 @@ export function WorkbenchDashboardShowcase() {
             type="button"
             onClick={openCapture}
             aria-label={`Enlarge ${view.label} dashboard capture`}
-            className="flex flex-1 cursor-zoom-in items-center justify-center bg-[var(--iw-ice)] p-2 text-left focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[var(--iw-primary)] sm:p-3"
+            className="flex flex-1 cursor-zoom-in items-center justify-center bg-[#F0F8FF] p-2 text-left focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#006FE8] sm:p-3"
           >
-            <div className="w-full overflow-hidden rounded-xl border border-[var(--iw-border-accent)] bg-white shadow-2xs">
+            <div className="w-full overflow-hidden rounded-xl border border-[#D6E8F8] bg-white shadow-2xs">
               <WorkbenchCapturePreview
                 src={imagePath}
                 alt={imageAlt}
@@ -280,12 +280,12 @@ export function WorkbenchDashboardShowcase() {
           </button>
 
           {/* Window Footer */}
-          <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--iw-border-accent)] bg-white px-4 py-2.5 text-xs text-[var(--iw-text-secondary)] sm:px-5">
+          <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-[#D6E8F8] bg-white px-4 py-2.5 text-xs text-[#4E607A] sm:px-5">
             <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-3.5 w-3.5 text-[var(--iw-primary)]" aria-hidden />
-              <strong className="font-semibold text-[var(--iw-text-primary)]">{view.label}:</strong> Focused preview cropped to the active control area.
+              <CheckCircle2 className="h-3.5 w-3.5 text-[#006FE8]" aria-hidden />
+              <strong className="font-semibold text-[#082B5E]">{view.label}:</strong> Focused preview cropped to the active control area.
             </span>
-            <span className="font-mono text-[11px] text-[var(--iw-primary)]">
+            <span className="font-mono text-[11px] text-[#006FE8]">
               Click image for full 1600px shell
             </span>
           </figcaption>
@@ -293,53 +293,53 @@ export function WorkbenchDashboardShowcase() {
 
         {/* BENTO CELL 2: Active Storyboard Narrative & What Changes (4 cols) */}
         <MagicCard
-          className="flex flex-col justify-between rounded-2xl border border-[var(--iw-border-accent)] bg-white shadow-xs lg:col-span-4"
+          className="flex flex-col justify-between rounded-2xl border border-[#CBE5FA] bg-white shadow-xs lg:col-span-4"
           innerClassName="flex h-full flex-col justify-between p-4 sm:p-5"
           gradientColor="rgba(0, 111, 232, 0.08)"
         >
           <div aria-live="polite" aria-atomic="true">
             <div className="flex items-center justify-between gap-2">
-              <span className="rounded-lg bg-[var(--iw-ice)] px-2.5 py-1 font-mono text-xs font-bold text-[var(--iw-primary)]">
+              <span className="rounded-lg bg-[#EBF7FF] px-2.5 py-1 font-mono text-xs font-bold text-[#006FE8]">
                 Storyboard {view.step} / 05
               </span>
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--iw-primary)]">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#006FE8]">
                 {view.label}
               </span>
             </div>
 
-            <h3 className="mt-3 text-lg font-bold leading-snug text-[var(--iw-text-primary)] sm:text-xl">
+            <h3 className="mt-3 text-lg font-bold leading-snug text-[#082B5E] sm:text-xl">
               {view.title}
             </h3>
-            <p className="mt-2 text-xs leading-5 text-[var(--iw-text-secondary)] sm:text-sm sm:leading-6">{view.detail}</p>
+            <p className="mt-2 text-xs leading-5 text-[#4E607A] sm:text-sm sm:leading-6">{view.detail}</p>
 
-            <div className="mt-3.5 rounded-xl border border-[var(--iw-border-accent)] bg-[var(--iw-ice)] p-3">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--iw-primary)]">
+            <div className="mt-3.5 rounded-xl border border-[#D6E8F8] bg-[#F0F8FF] p-3">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#006FE8]">
                 What you see in this frame
               </p>
-              <p className="mt-1 text-xs leading-5 text-[var(--iw-text-primary)]">{view.whatChanges}</p>
+              <p className="mt-1 text-xs leading-5 text-[#082B5E]">{view.whatChanges}</p>
             </div>
           </div>
 
-          <div className="mt-3.5 flex items-start gap-2 border-t border-[var(--iw-ice)] pt-3 text-xs text-[#355579]">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--iw-success)]" aria-hidden />
+          <div className="mt-3.5 flex items-start gap-2 border-t border-[#E6F2FC] pt-3 text-xs text-[#355579]">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#208050]" aria-hidden />
             <span>{view.governanceNote}</span>
           </div>
         </MagicCard>
 
         {/* BENTO CELL 3: Interactive 5-Step Storyboard Quick Switcher (4 cols) */}
         <MagicCard
-          className="flex flex-col justify-between rounded-2xl border border-[var(--iw-border-accent)] bg-white shadow-xs lg:col-span-4"
+          className="flex flex-col justify-between rounded-2xl border border-[#CBE5FA] bg-white shadow-xs lg:col-span-4"
           innerClassName="flex h-full flex-col justify-between p-4 sm:p-5"
           gradientColor="rgba(0, 111, 232, 0.08)"
         >
           <div>
             <div className="flex items-center justify-between">
-              <p className="text-xs font-bold uppercase tracking-wider text-[var(--iw-primary)]">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#006FE8]">
                 Interactive Storyboard Steps
               </p>
-              <PlusCircle className="h-4 w-4 text-[var(--iw-primary)]" aria-hidden />
+              <PlusCircle className="h-4 w-4 text-[#006FE8]" aria-hidden />
             </div>
-            <p className="mt-1 text-xs text-[var(--iw-text-secondary)]">
+            <p className="mt-1 text-xs text-[#4E607A]">
               Step through each operational action inside the dashboard:
             </p>
             <div className="mt-2.5 space-y-1.5">
@@ -352,14 +352,14 @@ export function WorkbenchDashboardShowcase() {
                     onClick={() => setActive(item.id)}
                     className={`flex w-full items-center justify-between rounded-xl px-3 py-1.5 text-left text-xs font-semibold transition-all ${
                       isCurrent
-                        ? "bg-[var(--iw-primary)] text-white shadow-2xs"
-                        : "border border-[var(--iw-ice)] bg-[var(--iw-ice)]/70 text-[var(--iw-text-primary)] hover:border-[var(--iw-border-accent)] hover:bg-[var(--iw-ice)]"
+                        ? "bg-[#006FE8] text-white shadow-2xs"
+                        : "border border-[#E6F2FC] bg-[#F0F8FF]/70 text-[#082B5E] hover:border-[#CBE5FA] hover:bg-[#EBF7FF]"
                     }`}
                   >
                     <span className="flex items-center gap-2">
                       <span
                         className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
-                          isCurrent ? "bg-white/20 text-white" : "bg-white text-[var(--iw-primary)]"
+                          isCurrent ? "bg-white/20 text-white" : "bg-white text-[#006FE8]"
                         }`}
                       >
                         {item.step}
@@ -368,7 +368,7 @@ export function WorkbenchDashboardShowcase() {
                     </span>
                     <span
                       className={`text-[10px] ${
-                        isCurrent ? "text-white/90" : "text-[var(--iw-text-muted)]"
+                        isCurrent ? "text-white/90" : "text-[#577592]"
                       }`}
                     >
                       {isCurrent ? "Viewing" : "Inspect →"}
@@ -389,28 +389,28 @@ export function WorkbenchDashboardShowcase() {
               as="div"
               className={`rounded-2xl border transition-all lg:col-span-3 ${
                 isSelected
-                  ? "border-[var(--iw-primary)] bg-[var(--iw-ice)] shadow-sm"
-                  : "border-[var(--iw-border-accent)] bg-white hover:border-[var(--iw-primary)]"
+                  ? "border-[#006FE8] bg-[#F0F8FF] shadow-sm"
+                  : "border-[#CBE5FA] bg-white hover:border-[#006FE8]"
               }`}
               innerClassName="flex h-full flex-col justify-between p-4 sm:p-5"
               gradientColor="rgba(0, 111, 232, 0.08)"
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--iw-ice)] text-[var(--iw-primary)]">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EBF7FF] text-[#006FE8]">
                     <Icon className="h-4 w-4" aria-hidden />
                   </span>
-                  <span className="font-mono text-xs font-bold text-[var(--iw-primary)]">
+                  <span className="font-mono text-xs font-bold text-[#006FE8]">
                     Frame {code}
                   </span>
                 </div>
-                <h4 className="mt-3 text-sm font-bold text-[var(--iw-text-primary)]">{title}</h4>
-                <p className="mt-1.5 text-xs leading-5 text-[var(--iw-text-secondary)]">{summary}</p>
+                <h4 className="mt-3 text-sm font-bold text-[#082B5E]">{title}</h4>
+                <p className="mt-1.5 text-xs leading-5 text-[#4E607A]">{summary}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setActive(targetId)}
-                className="mt-3 inline-flex items-center gap-1 text-left text-xs font-semibold text-[var(--iw-primary)] hover:underline"
+                className="mt-3 inline-flex items-center gap-1 text-left text-xs font-semibold text-[#006FE8] hover:underline"
               >
                 {isSelected ? "Active in viewport" : "Focus this view →"}
               </button>
@@ -419,8 +419,8 @@ export function WorkbenchDashboardShowcase() {
         })}
       </div>
 
-      <details className="mt-4 text-xs leading-6 text-[var(--iw-text-muted)]">
-        <summary className="w-fit cursor-pointer rounded-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--iw-primary)]">
+      <details className="mt-4 text-xs leading-6 text-[#596F89]">
+        <summary className="w-fit cursor-pointer rounded-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006FE8]">
           About this capture
         </summary>
         <p className="mt-2 max-w-3xl">
@@ -438,11 +438,11 @@ export function WorkbenchDashboardShowcase() {
           onClick={(event) => {
             if (event.target === event.currentTarget) dialogRef.current?.close();
           }}
-          className="fixed inset-0 z-50 m-0 h-dvh max-h-none w-screen max-w-none bg-[var(--iw-navy)]/85 p-2 backdrop-blur-sm sm:p-5"
+          className="fixed inset-0 z-50 m-0 h-dvh max-h-none w-screen max-w-none bg-[#082B5E]/85 p-2 backdrop-blur-sm sm:p-5"
         >
           <div className="mx-auto flex h-full max-w-[1700px] flex-col overflow-hidden rounded-xl bg-white">
             <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#D9E8F4] px-3 py-2 sm:px-5">
-              <h3 id={titleId} className="text-sm font-semibold text-[var(--iw-text-primary)]">
+              <h3 id={titleId} className="text-sm font-semibold text-[#082B5E]">
                 Live Workbench Views · {view.label}
               </h3>
               <div className="flex items-center gap-2">
@@ -450,7 +450,7 @@ export function WorkbenchDashboardShowcase() {
                   type="button"
                   aria-pressed={actualSize}
                   onClick={() => setActualSize((size) => !size)}
-                  className={`${choiceStyle} border border-[var(--iw-border-accent)] text-[#005CBF]`}
+                  className={`${choiceStyle} border border-[#CCE3F5] text-[#005CBF]`}
                 >
                   {actualSize ? "Fit to screen" : "Actual size"}
                 </button>
@@ -458,7 +458,7 @@ export function WorkbenchDashboardShowcase() {
                   type="button"
                   onClick={() => dialogRef.current?.close()}
                   aria-label="Close enlarged dashboard view"
-                  className={`${choiceStyle} inline-flex min-w-11 items-center justify-center text-[var(--iw-text-secondary)] hover:bg-[#EBF5FF]`}
+                  className={`${choiceStyle} inline-flex min-w-11 items-center justify-center text-[#315775] hover:bg-[#EBF5FF]`}
                 >
                   <X className="h-5 w-5" aria-hidden />
                 </button>
@@ -470,7 +470,7 @@ export function WorkbenchDashboardShowcase() {
               aria-label="Scrollable dashboard capture"
               className={`${
                 actualSize ? "" : mediaStyles.fitRegion
-              } min-h-0 flex-1 overflow-auto bg-[var(--iw-ice)] p-2 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[var(--iw-primary)]`}
+              } min-h-0 flex-1 overflow-auto bg-[#F0F8FF] p-2 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#006FE8]`}
             >
               <img
                 src={imagePath}
@@ -482,7 +482,7 @@ export function WorkbenchDashboardShowcase() {
                 }
               />
             </div>
-            <p className="shrink-0 border-t border-[#D9E8F4] px-3 py-2 text-xs leading-5 text-[var(--iw-text-muted)]">
+            <p className="shrink-0 border-t border-[#D9E8F4] px-3 py-2 text-xs leading-5 text-[#596F89]">
               {isNativeShell
                 ? "Native shell composition with QA fixture records."
                 : "QA fixture capture."}{" "}

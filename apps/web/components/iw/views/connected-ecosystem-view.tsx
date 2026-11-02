@@ -294,7 +294,7 @@ export function ConnectedEcosystemView() {
         description="Hosts, provider identities, auth bindings, and connection routes discovered through existing connections — persisted in Spine. Credentials stay with their owners."
         actions={
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" asChild className="border-[var(--iw-border-accent)] bg-[var(--iw-primary-soft)] text-[var(--iw-primary)] hover:bg-[var(--iw-primary-soft)]">
+            <Button variant="outline" size="sm" asChild className="border-[#BAE0FF] bg-[#F0F7FF] text-[#0176D3] hover:bg-[#EAF4FF]">
               <Link href="/workspace/host-environments">
                 <Sparkles className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
                 Host Environments (HCE)

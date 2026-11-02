@@ -33,13 +33,13 @@ export function RuntimePage() {
     <ProductFrame>
       <PageHero hero={hero} work={<ReviewVisual />} />
 
-      <section className="ws-home-section relative border-t border-[var(--iw-border-accent)] bg-white py-16 sm:py-20" aria-labelledby="runtime-evaluate">
+      <section className="ws-home-section relative border-t border-[#D6E8F8] bg-white py-16 sm:py-20" aria-labelledby="runtime-evaluate">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
           <div className="ws-section-intro mb-8 max-w-3xl">
-            <h2 id="runtime-evaluate" className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--iw-text-primary)]">
+            <h2 id="runtime-evaluate" className="text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
               Evaluate the request
             </h2>
-            <p className="ws-prose mt-3 text-base sm:text-lg leading-relaxed text-[var(--iw-text-secondary)]">
+            <p className="ws-prose mt-3 text-base sm:text-lg leading-relaxed text-[#3A506B]">
               The requested operation needs a defined target, scope and basis for permission.
             </p>
           </div>
@@ -47,39 +47,39 @@ export function RuntimePage() {
             {DECISIONS.map((row) => (
               <MagicCard
                 as="article"
-                className="ws-boundary-card h-full rounded-2xl border border-[var(--iw-border-accent)] bg-white shadow-xs"
+                className="ws-boundary-card h-full rounded-2xl border border-[#CBE5FA] bg-white shadow-xs"
                 innerClassName="gap-3 p-6 text-left"
                 role="listitem"
                 key={row.decision}
               >
-                <span className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--iw-primary)]">DECISION</span>
-                <h3 className="m-0 text-lg font-semibold text-[var(--iw-text-primary)]">{row.decision}</h3>
-                <p className="m-0 text-sm leading-relaxed text-[var(--iw-text-secondary)]">{row.meaning}</p>
+                <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#006FE8]">DECISION</span>
+                <h3 className="m-0 text-lg font-semibold text-[#082B5E]">{row.decision}</h3>
+                <p className="m-0 text-sm leading-relaxed text-[#4E607A]">{row.meaning}</p>
               </MagicCard>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="ws-home-section ws-home-section-soft relative border-t border-[var(--iw-border-accent)] bg-[var(--iw-ice)] py-16 sm:py-20" aria-labelledby="runtime-after">
+      <section className="ws-home-section ws-home-section-soft relative border-t border-[#D6E8F8] bg-[#F0F8FF] py-16 sm:py-20" aria-labelledby="runtime-after">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
           <div className="ws-section-intro mb-10 max-w-3xl">
-            <h2 id="runtime-after" className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--iw-text-primary)]">
+            <h2 id="runtime-after" className="text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
               After the decision
             </h2>
           </div>
           <div className="ws-card-grid grid gap-6 sm:grid-cols-3">
-            <MagicCard as="article" className="ws-content-card h-full rounded-2xl border border-[var(--iw-border-accent)] bg-white shadow-xs" innerClassName="gap-3 p-6 text-left">
-              <h3 id="runtime-review" className="m-0 text-lg font-semibold text-[var(--iw-text-primary)]">Make review meaningful</h3>
-              <p className="m-0 text-sm leading-relaxed text-[var(--iw-text-secondary)]">{lead("A reviewer needs to understand the intended operation, affected records, rationale and uncertainty. Approval applies to the reviewed scope.")}</p>
+            <MagicCard as="article" className="ws-content-card h-full rounded-2xl border border-[#CBE5FA] bg-white shadow-xs" innerClassName="gap-3 p-6 text-left">
+              <h3 id="runtime-review" className="m-0 text-lg font-semibold text-[#082B5E]">Make review meaningful</h3>
+              <p className="m-0 text-sm leading-relaxed text-[#4E607A]">{lead("A reviewer needs to understand the intended operation, affected records, rationale and uncertainty. Approval applies to the reviewed scope.")}</p>
             </MagicCard>
-            <MagicCard as="article" className="ws-content-card h-full rounded-2xl border border-[var(--iw-border-accent)] bg-white shadow-xs" innerClassName="gap-3 p-6 text-left">
-              <h3 id="runtime-execute" className="m-0 text-lg font-semibold text-[var(--iw-text-primary)]">Execute through the permitted capability</h3>
-              <p className="m-0 text-sm leading-relaxed text-[var(--iw-text-secondary)]">The source or host connection retains its own access controls.</p>
+            <MagicCard as="article" className="ws-content-card h-full rounded-2xl border border-[#CBE5FA] bg-white shadow-xs" innerClassName="gap-3 p-6 text-left">
+              <h3 id="runtime-execute" className="m-0 text-lg font-semibold text-[#082B5E]">Execute through the permitted capability</h3>
+              <p className="m-0 text-sm leading-relaxed text-[#4E607A]">The source or host connection retains its own access controls.</p>
             </MagicCard>
-            <MagicCard as="article" className="ws-content-card h-full rounded-2xl border border-[var(--iw-border-accent)] bg-white shadow-xs" innerClassName="gap-3 p-6 text-left">
-              <h3 id="runtime-outcome" className="m-0 text-lg font-semibold text-[var(--iw-text-primary)]">Separate request status from outcome</h3>
-              <p className="m-0 text-sm leading-relaxed text-[var(--iw-text-secondary)]">Requested, approved, attempted and verified describe different stages.</p>
+            <MagicCard as="article" className="ws-content-card h-full rounded-2xl border border-[#CBE5FA] bg-white shadow-xs" innerClassName="gap-3 p-6 text-left">
+              <h3 id="runtime-outcome" className="m-0 text-lg font-semibold text-[#082B5E]">Separate request status from outcome</h3>
+              <p className="m-0 text-sm leading-relaxed text-[#4E607A]">Requested, approved, attempted and verified describe different stages.</p>
             </MagicCard>
           </div>
         </div>

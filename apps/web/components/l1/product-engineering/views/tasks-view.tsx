@@ -72,7 +72,7 @@ export function TasksView() {
   const doneTasks = tasks?.filter((t: any) => t.status === "done") || []
 
   const TaskCard = ({ task }: { task: any }) => (
-    <Card className="bg-white border-[var(--iw-border)] hover:bg-muted/50 transition-colors">
+    <Card className="bg-white border-[#E8E8E9] hover:bg-muted/50 transition-colors">
       <CardContent className="p-4">
         <div className="flex items-start gap-3">
           <Checkbox

@@ -13,10 +13,7 @@ vi.mock("next/navigation", () => ({
 
 // Mock next/font/google
 vi.mock("next/font/google", () => ({
-  Atkinson_Hyperlegible: () => ({ variable: "--font-body" }),
-  Inter: () => ({ variable: "--font-inter" }),
-  Fraunces: () => ({ variable: "--font-heading" }),
-  IBM_Plex_Mono: () => ({ variable: "--font-code" }),
+  Inter: () => ({ variable: "--font-marketing" }),
 }));
 
 // Mock next/headers

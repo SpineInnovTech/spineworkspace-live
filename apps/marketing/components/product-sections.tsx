@@ -32,20 +32,20 @@ export function PageFinalCta({
 }) {
   return (
     <section
-      className="ws-final-cta ws-page-final-cta relative overflow-hidden border-t border-[var(--iw-border-accent)] bg-[var(--iw-ice)] py-16 lg:py-20"
+      className="ws-final-cta ws-page-final-cta relative overflow-hidden border-t border-[#D6E8F8] bg-[#EBF7FF] py-16 lg:py-20"
       aria-labelledby={titleId}
     >
       <div className="relative z-10 mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
-        <div className="relative grid items-center gap-8 overflow-hidden rounded-[24px] border border-[var(--iw-border-accent)] bg-white p-8 shadow-[0_20px_55px_rgba(0,111,232,0.08)] sm:p-10 lg:grid-cols-[1.4fr_.6fr]">
-          <BorderBeam size={220} duration={13} colorFrom="var(--iw-primary)" colorTo="#38BDF8" />
+        <div className="relative grid items-center gap-8 overflow-hidden rounded-[24px] border border-[#CBE5FA] bg-white p-8 shadow-[0_20px_55px_rgba(0,111,232,0.08)] sm:p-10 lg:grid-cols-[1.4fr_.6fr]">
+          <BorderBeam size={220} duration={13} colorFrom="#006FE8" colorTo="#38BDF8" />
           <div>
             <h2
               id={titleId}
-              className="text-2xl sm:text-3xl font-semibold leading-tight tracking-tight text-[var(--iw-text-primary)]"
+              className="text-2xl sm:text-3xl font-semibold leading-tight tracking-tight text-[#082B5E]"
             >
               {title}
             </h2>
-            {lead ? <p className="mt-3 text-base leading-relaxed text-[var(--iw-text-secondary)]">{lead}</p> : null}
+            {lead ? <p className="mt-3 text-base leading-relaxed text-[#4E607A]">{lead}</p> : null}
           </div>
           <div className="ws-cta-row flex flex-col items-start gap-3 sm:flex-row lg:flex-col lg:items-stretch">
             {actions.map((action) => (
@@ -69,7 +69,7 @@ export function PageFinalCta({
 export function ClaimNote() {
   return (
     <section
-      className="ws-trust border-t border-[var(--iw-border-accent)] bg-[var(--iw-ice)] py-6 text-center text-xs text-[var(--iw-text-muted)]"
+      className="ws-trust border-t border-[#D6E8F8] bg-[#F8FBFF] py-6 text-center text-xs text-[#526479]"
       aria-label="Workspace access"
     >
       <div className="mx-auto max-w-[1180px] px-5 sm:px-8">

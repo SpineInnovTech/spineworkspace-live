@@ -45,28 +45,28 @@ export default async function GetStartedPage({
               <MagicCard key={item.id} innerClassName="p-0">
                 <a
                   href={isSolutionActive(item.id) ? lensSignUpUrl(item.hostLabel) : `${launchSolutionHref(item)}#waitlist`}
-                  className="flex min-h-24 items-center justify-between gap-3 p-5 text-sm font-semibold text-[var(--iw-navy)] focus-visible:outline-2 focus-visible:outline-blue-600"
+                  className="flex min-h-24 items-center justify-between gap-3 p-5 text-sm font-semibold text-[#122d4c] focus-visible:outline-2 focus-visible:outline-blue-600"
                 >
-                  <span>{item.navLabel}<span className="mt-1 block text-xs font-normal text-[var(--iw-text-muted)]">{isSolutionActive(item.id) ? "Available for design partners" : "Coming soon"}</span></span>
-                  <ArrowRight size={17} className="shrink-0 text-[var(--iw-primary)]" aria-hidden />
+                  <span>{item.navLabel}<span className="mt-1 block text-xs font-normal text-[#526479]">{isSolutionActive(item.id) ? "Available for design partners" : "Coming soon"}</span></span>
+                  <ArrowRight size={17} className="shrink-0 text-[#006fe8]" aria-hidden />
                 </a>
               </MagicCard>
             ))}
           </div>
-          <p className="mt-8 text-center text-sm text-[var(--iw-text-muted)]">
+          <p className="mt-8 text-center text-sm text-[#526479]">
             Already have an account?{" "}
             <a
               href={`${SITE_LINKS.app}/login`}
-              className="inline-flex min-h-11 items-center font-semibold text-[var(--iw-primary-hover)] underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center font-semibold text-[#0055b8] underline-offset-4 hover:underline"
             >
               Log in
             </a>
           </p>
-          <p className="mt-2 text-center text-sm text-[var(--iw-text-muted)]">
+          <p className="mt-2 text-center text-sm text-[#526479]">
             Need help choosing?{" "}
             <a
               href="/contact?topic=evaluation"
-              className="inline-flex min-h-11 items-center font-semibold text-[var(--iw-primary-hover)] underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center font-semibold text-[#0055b8] underline-offset-4 hover:underline"
             >
               Talk to us
             </a>

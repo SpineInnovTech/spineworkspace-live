@@ -80,7 +80,7 @@ export function TechnicalAccountWorkbench() {
     return (
       <div className="mx-auto w-full max-w-[var(--wb-max-width)] space-y-5 py-1 sm:space-y-6">
         <button type="button" onClick={() => setSelectedId(null)} className="inline-flex min-h-9 items-center gap-2 rounded-lg px-1 text-sm font-medium text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />All accounts</button>
-        <header className="flex flex-col gap-4 rounded-2xl border border-border bg-white border-[var(--iw-border)]/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5 lg:flex-row lg:items-start lg:justify-between">
+        <header className="flex flex-col gap-4 rounded-2xl border border-border bg-white border-[#E8E8E9]/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Building2 className="h-6 w-6" /></span>
             <div className="min-w-0">
@@ -103,7 +103,7 @@ export function TechnicalAccountWorkbench() {
           </div>
         </header>
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.38fr)] lg:gap-6">
-          <section className="rounded-2xl border border-border bg-white border-[var(--iw-border)]/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5">
+          <section className="rounded-2xl border border-border bg-white border-[#E8E8E9]/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5">
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Technical log</p>
             <div className="mt-3 space-y-2.5">
               {notes.length === 0 && <p className="text-sm text-muted-foreground">No technical entries yet.</p>}
@@ -122,7 +122,7 @@ export function TechnicalAccountWorkbench() {
             </div>
           </section>
           <div className="space-y-5">
-            <section className="rounded-2xl border border-border bg-white border-[var(--iw-border)]/75 p-4 sm:p-5">
+            <section className="rounded-2xl border border-border bg-white border-[#E8E8E9]/75 p-4 sm:p-5">
               <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Posture</p>
               <dl className="mt-3 space-y-2.5 text-sm">
                 <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Open risks</dt><dd className="font-semibold tabular-nums text-foreground">{selected.open_risks ?? 0}</dd></div>
@@ -152,29 +152,29 @@ export function TechnicalAccountWorkbench() {
           <span className="rounded-full border border-border bg-background/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">{filtered.length} shown</span>
         </div>
       </header>
-      <section className="overflow-hidden rounded-xl border border-[var(--iw-border)] bg-white shadow-2xs">
-        <div className="grid grid-cols-2 divide-x divide-y divide-[var(--iw-border)] sm:grid-cols-4 sm:divide-y-0">
+      <section className="overflow-hidden rounded-xl border border-[#E8E8E9] bg-white shadow-2xs">
+        <div className="grid grid-cols-2 divide-x divide-y divide-[#E8E8E9] sm:grid-cols-4 sm:divide-y-0">
           {metrics.map(({ label, value, icon: Icon }) => (
             <div key={label} className="flex items-center gap-3 px-4 py-3.5 sm:px-5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--iw-primary-soft)] text-[var(--iw-primary)]"><Icon className="h-4 w-4" /></span>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EAF4FF] text-[#0176D3]"><Icon className="h-4 w-4" /></span>
               <div><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{label}</p>
-              <p className="mt-0.5 font-iw-mono text-xl font-bold tabular-nums text-[var(--iw-text-primary)]">{value}</p></div>
+              <p className="mt-0.5 font-iw-mono text-xl font-bold tabular-nums text-[#032D60]">{value}</p></div>
             </div>
           ))}
         </div>
       </section>
-      <section className="overflow-hidden rounded-xl border border-[var(--iw-border)] bg-white shadow-2xs">
-        <div className="flex flex-col gap-3 border-b border-[var(--iw-border)] px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
+      <section className="overflow-hidden rounded-xl border border-[#E8E8E9] bg-white shadow-2xs">
+        <div className="flex flex-col gap-3 border-b border-[#E8E8E9] px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative w-full lg:max-w-sm">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search accounts…" aria-label="Search accounts"
               type="search" autoComplete="off"
-              className="h-9 w-full rounded-md border border-[var(--iw-border)] bg-[var(--iw-bg-primary)] py-1.5 pl-9 pr-3 text-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--iw-primary)]" />
+              className="h-9 w-full rounded-md border border-[#E8E8E9] bg-[#F3F6F9] py-1.5 pl-9 pr-3 text-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0176D3]" />
           </div>
           <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-0.5 lg:justify-end">
             {FILTERS.map((item) => (
               <button key={item.id} type="button" onClick={() => setFilter(item.id)}
-                className={`shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold ${filter === item.id ? "bg-[var(--iw-navy)] text-white shadow-xs" : "text-muted-foreground hover:bg-[var(--iw-bg-primary)] hover:text-foreground"}`}>{item.label}</button>
+                className={`shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold ${filter === item.id ? "bg-[#032D60] text-white shadow-xs" : "text-muted-foreground hover:bg-[#F3F6F9] hover:text-foreground"}`}>{item.label}</button>
             ))}
           </div>
         </div>

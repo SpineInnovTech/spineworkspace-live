@@ -280,7 +280,7 @@ export function HubTodayView() {
         )}
 
         {/* Next Steps — contextual, derived from actual state */}
-        <div className="rounded-xl p-6 border border-border bg-white border-[var(--iw-border)]">
+        <div className="rounded-xl p-6 border border-border bg-white border-[#E8E8E9]">
           <div className="flex items-center gap-2 mb-6">
             <TrendingUp className="w-6 h-6 text-[var(--brand-primary-light)]" />
             <h2 className="text-xl font-bold text-white">

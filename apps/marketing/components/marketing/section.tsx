@@ -12,15 +12,15 @@ type SectionProps = {
 export function Section({ children, className = "", id, variant = "white" }: SectionProps) {
   const bg =
     variant === "muted" || variant === "soft"
-      ? "bg-[var(--iw-ice)]"
+      ? "bg-[#F0F8FF]"
       : variant === "dark"
-      ? "bg-[var(--iw-navy)] text-white"
+      ? "bg-[#082B5E] text-white"
       : "bg-white";
 
   return (
     <section
       id={id}
-      className={`relative -mt-px overflow-hidden border-t border-[var(--iw-border-accent)] py-20 md:py-24 ${bg} ${className}`}
+      className={`relative -mt-px overflow-hidden border-t border-[#D6E8F8] py-20 md:py-24 ${bg} ${className}`}
     >
       <div className="relative z-10 mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">{children}</div>
     </section>
@@ -43,15 +43,15 @@ export function SectionHeader({
   return (
     <BlurFade inView className={`mb-14 ${alignClass}`}>
       {label && (
-        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--iw-border-accent)] bg-[#EAF5FC] px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--iw-primary-hover)]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--iw-primary)]" />
+        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#CCE3F5] bg-[#EAF5FC] px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#0055B8]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#006FE8]" />
           {label}
         </div>
       )}
-      <h2 className="text-[length:min(28px,var(--marketing-heading-size))] font-semibold leading-[1.15] tracking-[-0.03em] text-[var(--iw-text-primary)] sm:text-[length:min(34px,var(--marketing-heading-size))]">
+      <h2 className="text-[length:min(28px,var(--marketing-heading-size))] font-semibold leading-[1.15] tracking-[-0.03em] text-[#032D60] sm:text-[length:min(34px,var(--marketing-heading-size))]">
         {headline}
       </h2>
-      {body && <p className="mt-4 text-[16px] leading-[1.65] text-[var(--iw-text-secondary)]">{body}</p>}
+      {body && <p className="mt-4 text-[16px] leading-[1.65] text-[#4E607A]">{body}</p>}
     </BlurFade>
   );
 }

@@ -61,13 +61,13 @@ export function RiskRegisterView() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search..."
-              className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-white border-[var(--iw-border)] focus:outline-none focus:ring-1 focus:ring-primary/30 w-44"
+              className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-white border-[#E8E8E9] focus:outline-none focus:ring-1 focus:ring-primary/30 w-44"
             />
           </div>
           <select
             value={levelFilter}
             onChange={(e) => setLevelFilter(e.target.value)}
-            className="text-xs rounded-lg border border-border bg-white border-[var(--iw-border)] px-2.5 py-1.5 focus:outline-none"
+            className="text-xs rounded-lg border border-border bg-white border-[#E8E8E9] px-2.5 py-1.5 focus:outline-none"
           >
             <option value="all">All Levels</option>
             <option value="Critical">Critical</option>
@@ -85,7 +85,7 @@ export function RiskRegisterView() {
           return (
             <div
               key={level}
-              className="flex items-center gap-2 px-3 py-2 rounded-xl border bg-white border-[var(--iw-border)]"
+              className="flex items-center gap-2 px-3 py-2 rounded-xl border bg-white border-[#E8E8E9]"
               style={{ borderColor: `${riskColor(level)}40` }}
             >
               <div className="w-3 h-3 rounded-full" style={{ background: riskColor(level) }} />
@@ -103,7 +103,7 @@ export function RiskRegisterView() {
         {filtered.map((r) => (
           <div
             key={r.riskId}
-            className="rounded-xl border bg-white border-[var(--iw-border)] p-4 space-y-3"
+            className="rounded-xl border bg-white border-[#E8E8E9] p-4 space-y-3"
             style={{ borderColor: `${riskColor(r.riskLevel)}30` }}
           >
             <div className="flex items-start justify-between gap-3">

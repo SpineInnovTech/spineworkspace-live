@@ -13,7 +13,7 @@ export function ProductFrame({
   lensHostLabel?: string;
 }) {
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[var(--iw-text-primary)] overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-white text-[#082B5E] overflow-x-clip">
       <a className="skip-link" href="#content">
         Skip to content
       </a>

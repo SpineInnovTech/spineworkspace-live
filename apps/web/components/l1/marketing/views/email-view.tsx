@@ -53,7 +53,7 @@ export function MarketingEmailView() {
                 <div className="text-sm font-medium text-muted-foreground">{m.label}</div>
                 <div className="mt-2 flex items-baseline gap-2">
                   <div className="text-3xl font-bold tracking-tight">{m.value}</div>
-                  <span className={`text-sm font-medium ${m.trendUp ? "text-[var(--iw-spine)]" : "text-red-700"}`}>
+                  <span className={`text-sm font-medium ${m.trendUp ? "text-[#1BA784]" : "text-red-700"}`}>
                     {m.trend}
                   </span>
                 </div>
@@ -131,14 +131,14 @@ export function MarketingEmailView() {
                 <div>
                   <div className="flex justify-between text-sm mb-1">
                     <span className="text-muted-foreground">Domain Reputation</span>
-                    <span className="font-medium text-[var(--iw-spine)]">Excellent (98/100)</span>
+                    <span className="font-medium text-[#1BA784]">Excellent (98/100)</span>
                   </div>
                   <Progress value={98} className="h-2 [&>div]:bg-success" />
                 </div>
                 <div>
                   <div className="flex justify-between text-sm mb-1">
                     <span className="text-muted-foreground">Spam Complaint Rate</span>
-                    <span className="font-medium text-[var(--iw-spine)]">0.02%</span>
+                    <span className="font-medium text-[#1BA784]">0.02%</span>
                   </div>
                   <Progress value={2} className="h-2 [&>div]:bg-success" />
                 </div>

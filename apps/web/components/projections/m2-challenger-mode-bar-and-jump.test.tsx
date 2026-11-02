@@ -312,7 +312,7 @@ describe("Milestone 2 Challenger 2: Empirical Stress Test of Top 8-Mode Bar, Fin
         const activeTab = screen.getByTestId(`mode-tab-${mode}`);
         expect(activeTab.getAttribute("aria-selected")).toBe("true");
         expect(activeTab.getAttribute("tabIndex")).toBe("0");
-        expect(activeTab.className).toContain("bg-[var(--iw-primary-soft)]");
+        expect(activeTab.className).toContain("bg-[#EBF7FF]");
         expect(activeTab.className).toContain("text-[#005A9E]");
 
         // All other 7 tabs must be aria-selected="false" and tabIndex="-1"
@@ -579,14 +579,14 @@ describe("Milestone 2 Challenger 2: Empirical Stress Test of Top 8-Mode Bar, Fin
         expect(heading).toBeTruthy();
         expect(heading.className).toContain("text-2xl");
         expect(heading.className).toContain("font-bold");
-        expect(heading.className).toContain("text-[var(--iw-text-primary)]");
+        expect(heading.className).toContain("text-[#032D60]");
 
         // Verify Same scoped context badge
         const badge = screen.getByText("Same scoped context");
         expect(badge).toBeTruthy();
         expect(badge.className).toContain("rounded-full");
-        expect(badge.className).toContain("border-[var(--iw-border-accent)]");
-        expect(badge.className).toContain("bg-[var(--iw-primary-soft)]");
+        expect(badge.className).toContain("border-[#CBE5FA]");
+        expect(badge.className).toContain("bg-[#EBF7FF]");
         expect(badge.className).toContain("text-[#005A9E]");
 
         unmount();

@@ -207,7 +207,7 @@ export const TELEPORT_DOMAINS: TeleportDomain[] = [
     host: "productengineering.spineworkspace.com",
     icon: Code,
     category: "product_eng",
-    color: "var(--iw-text-muted)",
+    color: "#64748b",
     description: "DORA Metrics, Roadmap, Features, Sprints & Deployments",
     primaryTwin: "Product Engineering Twin",
     views: [
@@ -288,7 +288,7 @@ export const TELEPORT_DOMAINS: TeleportDomain[] = [
     host: "ops.spineworkspace.com",
     icon: Cpu,
     category: "governance",
-    color: "var(--iw-text-secondary)",
+    color: "#475569",
     description: "Compute Ingestion, Egress & Rightsizing",
     primaryTwin: "Cloud Ops Twin",
     views: [

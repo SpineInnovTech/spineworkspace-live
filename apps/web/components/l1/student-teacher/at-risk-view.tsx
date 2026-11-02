@@ -110,7 +110,7 @@ export function StudentTeacherAtRiskView() {
             return (
               <div
                 key={s.student_id || s.id}
-                className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
+                className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-start gap-3">

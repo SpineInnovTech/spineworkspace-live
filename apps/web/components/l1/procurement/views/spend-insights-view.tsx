@@ -111,10 +111,10 @@ export function SpendInsightsView() {
                 <p className="text-2xl font-bold">{formatCurrency(summary?.mrr || 0)}</p>
               </div>
               <div className="p-2 bg-green-100 rounded-lg dark:bg-green-900/30">
-                <DollarSign className="h-5 w-5 text-[var(--iw-spine)] dark:text-green-400" />
+                <DollarSign className="h-5 w-5 text-[#1BA784] dark:text-green-400" />
               </div>
             </div>
-            <div className="flex items-center gap-1 mt-2 text-sm text-[var(--iw-spine)]">
+            <div className="flex items-center gap-1 mt-2 text-sm text-[#1BA784]">
               <ArrowUpRight className="h-4 w-4" />
               <span>Monthly Recurring Revenue</span>
             </div>
@@ -167,7 +167,7 @@ export function SpendInsightsView() {
                 <AlertTriangle className="h-5 w-5 text-warning dark:text-yellow-400" />
               </div>
             </div>
-            <div className="flex items-center gap-1 mt-2 text-sm text-[var(--iw-spine)]">
+            <div className="flex items-center gap-1 mt-2 text-sm text-[#1BA784]">
               <ArrowDownRight className="h-4 w-4" />
               <span>Healthy</span>
             </div>
@@ -214,7 +214,7 @@ export function SpendInsightsView() {
               className="flex items-start gap-4 p-4 border rounded-lg hover:bg-muted/50 transition-colors"
             >
               <div className="p-2 bg-muted rounded-lg">
-                {insight.type === "spend" && <DollarSign className="h-5 w-5 text-[var(--iw-spine)]" />}
+                {insight.type === "spend" && <DollarSign className="h-5 w-5 text-[#1BA784]" />}
                 {insight.type === "forecast" && <TrendingUp className="h-5 w-5 text-primary" />}
                 {insight.type === "anomaly" && <AlertTriangle className="h-5 w-5 text-red-700" />}
                 {insight.type === "usage" && <BarChart3 className="h-5 w-5 text-purple-500" />}

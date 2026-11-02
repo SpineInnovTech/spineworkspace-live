@@ -50,10 +50,10 @@ export function SecurityPage() {
     <ProductFrame>
       <PageHero hero={hero} />
 
-      <section className="ws-home-section relative border-t border-[var(--iw-border-accent)] bg-white py-16 sm:py-20" aria-labelledby="security-controls">
+      <section className="ws-home-section relative border-t border-[#D6E8F8] bg-white py-16 sm:py-20" aria-labelledby="security-controls">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
           <div className="ws-section-intro mb-10 max-w-3xl">
-            <h2 id="security-controls" className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--iw-text-primary)]">
+            <h2 id="security-controls" className="text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
               Boundaries that shape the work
             </h2>
           </div>
@@ -61,52 +61,52 @@ export function SecurityPage() {
             {CONTROLS.map((control) => (
               <MagicCard
                 as="article"
-                className="ws-content-card h-full rounded-2xl border border-[var(--iw-border-accent)] bg-white shadow-xs"
+                className="ws-content-card h-full rounded-2xl border border-[#CBE5FA] bg-white shadow-xs"
                 innerClassName="gap-3 p-6 text-left"
                 key={control.title}
               >
-                <h3 className="m-0 text-lg font-semibold text-[var(--iw-text-primary)]">{control.title}</h3>
-                <p className="m-0 text-sm leading-relaxed text-[var(--iw-text-secondary)]">{control.body}</p>
+                <h3 className="m-0 text-lg font-semibold text-[#082B5E]">{control.title}</h3>
+                <p className="m-0 text-sm leading-relaxed text-[#4E607A]">{control.body}</p>
               </MagicCard>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="ws-home-section ws-home-section-soft relative border-t border-[var(--iw-border-accent)] bg-[var(--iw-ice)] py-16 sm:py-20" aria-labelledby="security-evaluate">
+      <section className="ws-home-section ws-home-section-soft relative border-t border-[#D6E8F8] bg-[#F0F8FF] py-16 sm:py-20" aria-labelledby="security-evaluate">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
           <div className="ws-section-intro mb-6 max-w-3xl">
-            <h2 id="security-evaluate" className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--iw-text-primary)]">
+            <h2 id="security-evaluate" className="text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
               Evaluate the details that apply to you
             </h2>
           </div>
-          <p className="ws-prose max-w-3xl text-base sm:text-lg leading-relaxed text-[var(--iw-text-secondary)]">
+          <p className="ws-prose max-w-3xl text-base sm:text-lg leading-relaxed text-[#3A506B]">
             Contact us to review deployment scope, source and model access, supported controls and
             available evidence.
           </p>
           <div className="ws-cta-row mt-8 flex flex-wrap items-center gap-4">
-            <Link className="ws-btn ws-btn-primary inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[var(--iw-primary)] px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--iw-primary-hover)]" href="/contact?topic=security">
+            <Link className="ws-btn ws-btn-primary inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#006FE8] px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0055B8]" href="/contact?topic=security">
               Start a security evaluation <ArrowRight size={16} />
             </Link>
           </div>
         </div>
       </section>
 
-      <section className="ws-home-section relative border-t border-[var(--iw-border-accent)] bg-white py-16 sm:py-20" aria-labelledby="security-report">
+      <section className="ws-home-section relative border-t border-[#D6E8F8] bg-white py-16 sm:py-20" aria-labelledby="security-report">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
           <div className="ws-section-intro mb-6 max-w-3xl">
-            <h2 id="security-report" className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--iw-text-primary)]">
+            <h2 id="security-report" className="text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
               Reporting a concern
             </h2>
           </div>
-          <p className="ws-prose max-w-3xl text-base sm:text-lg leading-relaxed text-[var(--iw-text-secondary)]">
+          <p className="ws-prose max-w-3xl text-base sm:text-lg leading-relaxed text-[#3A506B]">
             For a potential security issue, select <strong>Security report</strong> in the contact
             form and provide a high-level summary and a way to reach you. Keep credentials, customer
             records and exploit payloads out of the initial message so appropriate follow-up can be
             arranged.
           </p>
           <div className="ws-cta-row mt-8 flex flex-wrap items-center gap-4">
-            <Link className="ws-btn ws-btn-secondary inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-[var(--iw-border-accent)] bg-white px-6 text-sm font-semibold text-[var(--iw-text-primary)] shadow-2xs transition hover:bg-[var(--iw-ice)]" href="/contact?topic=security-report">
+            <Link className="ws-btn ws-btn-secondary inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-[#CBE5FA] bg-white px-6 text-sm font-semibold text-[#082B5E] shadow-2xs transition hover:bg-[#EBF7FF]" href="/contact?topic=security-report">
               Report a concern <ArrowRight size={16} />
             </Link>
           </div>

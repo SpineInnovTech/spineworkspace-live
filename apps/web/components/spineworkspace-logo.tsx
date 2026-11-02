@@ -9,7 +9,7 @@ export function SpineWorkspaceLogo({ className = "h-8 w-8" }: { className?: stri
       className={className}
     >
       {/* Outer hub circle */}
-      <circle cx="20" cy="20" r="16" fill="#F4F4F6" stroke="var(--iw-border)" strokeWidth="1.5" />
+      <circle cx="20" cy="20" r="16" fill="#F4F4F6" stroke="#E2E8F0" strokeWidth="1.5" />
 
       {/* Left strand (solid spine) */}
       <path d="M14 26C14 22 14 18 14 14" stroke="var(--iw-primary)" strokeWidth="2.4" strokeLinecap="round" />
@@ -67,7 +67,7 @@ export function SpineWorkspaceLogoHorizontal({ className = "" }: { className?: s
     >
       {/* Logomark group */}
       <g transform="translate(2,2)">
-        <circle cx="20" cy="20" r="16" fill="#F4F4F6" stroke="var(--iw-border)" strokeWidth="1.5" />
+        <circle cx="20" cy="20" r="16" fill="#F4F4F6" stroke="#E2E8F0" strokeWidth="1.5" />
         <path
           d="M14 26C14 22 14 18 14 14"
           stroke="var(--iw-primary)"

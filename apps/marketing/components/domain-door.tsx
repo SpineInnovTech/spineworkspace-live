@@ -113,16 +113,16 @@ export function DomainDoor({ id }: DomainDoorProps) {
       <PageHero badge={`${meta.navLabel} · Coming soon`} headline={copy.heading}
         subhead={`We’re preparing ${meta.navLabel} for SpineWorkspace. Join the waitlist for availability updates.`}
         primaryCta={{ label: "Join the waitlist", href: "#waitlist" }} />
-      <section id="workbench" aria-labelledby={`${id}-views`} className="scroll-mt-24 bg-[var(--iw-ice)] px-5 py-12 sm:px-8">
+      <section id="workbench" aria-labelledby={`${id}-views`} className="scroll-mt-24 bg-[#F4F9FD] px-5 py-12 sm:px-8">
         <div id="why-domain" className="mx-auto max-w-[1180px]">
-          <h2 id={`${id}-views`} className="mb-6 text-2xl font-semibold text-[var(--iw-text-primary)]">Planned workbench views</h2>
+          <h2 id={`${id}-views`} className="mb-6 text-2xl font-semibold text-[#032D60]">Planned workbench views</h2>
           <SolutionWorkbenchPreview domain={meta.previewDomain} comingSoon />
-          <p className="mt-5 text-sm text-[var(--iw-text-muted)]">These views describe the intended scope. Availability and supported workflows will be confirmed before launch.</p>
+          <p className="mt-5 text-sm text-[#526479]">These views describe the intended scope. Availability and supported workflows will be confirmed before launch.</p>
         </div>
       </section>
       <section id="waitlist" className="scroll-mt-24 px-5 py-16 sm:px-8" aria-labelledby={`${id}-waitlist`}>
         <div className="mx-auto max-w-[1180px]">
-          <h2 id={`${id}-waitlist`} className="mb-8 text-center text-2xl font-semibold text-[var(--iw-text-primary)]">Be first to hear about {meta.navLabel}</h2>
+          <h2 id={`${id}-waitlist`} className="mb-8 text-center text-2xl font-semibold text-[#032D60]">Be first to hear about {meta.navLabel}</h2>
           <SolutionInterestForm solution={meta.navLabel} />
         </div>
       </section>
@@ -142,7 +142,7 @@ export function DomainDoor({ id }: DomainDoorProps) {
         }}
       />
 
-      <nav aria-label="Solution sections" className="border-b border-[var(--iw-border-accent)] bg-white">
+      <nav aria-label="Solution sections" className="border-b border-[#D6E8F8] bg-white">
         <div className="mx-auto flex max-w-[1280px] flex-wrap justify-center gap-x-6 px-5 sm:px-8 lg:px-12">
           {[
             ["#workbench", "Workbench"],
@@ -153,7 +153,7 @@ export function DomainDoor({ id }: DomainDoorProps) {
             <Link
               key={label}
               href={href}
-              className="inline-flex min-h-11 items-center text-sm font-medium text-[var(--iw-primary-hover)] underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center text-sm font-medium text-[#0055B8] underline-offset-4 hover:underline"
             >
               {label}
             </Link>
@@ -163,7 +163,7 @@ export function DomainDoor({ id }: DomainDoorProps) {
 
       <section
         id="workbench"
-        className="ws-home-section scroll-mt-24 bg-[var(--iw-ice)] py-10 sm:py-14"
+        className="ws-home-section scroll-mt-24 bg-[#F4F9FD] py-10 sm:py-14"
         aria-labelledby={`${id}-preview`}
       >
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
@@ -173,12 +173,12 @@ export function DomainDoor({ id }: DomainDoorProps) {
           >
             <h2
               id={`${id}-preview`}
-              className="text-2xl font-semibold tracking-tight text-[var(--iw-text-primary)] sm:text-3xl"
+              className="text-2xl font-semibold tracking-tight text-[#032D60] sm:text-3xl"
             >
               Your work, in view.
             </h2>
             <ul
-              className="flex flex-wrap gap-2 text-xs font-medium text-[var(--iw-text-secondary)]"
+              className="flex flex-wrap gap-2 text-xs font-medium text-[#3A506B]"
               aria-label="Workspace principles"
             >
               {[
@@ -188,19 +188,19 @@ export function DomainDoor({ id }: DomainDoorProps) {
               ].map(({ label, Icon }) => (
                 <li
                   key={label}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--iw-border-accent)] bg-white px-3 py-2"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#D6E8F8] bg-white px-3 py-2"
                 >
-                  <Icon className="size-3.5 text-[var(--iw-primary)]" aria-hidden="true" />
+                  <Icon className="size-3.5 text-[#006FE8]" aria-hidden="true" />
                   {label}
                 </li>
               ))}
             </ul>
           </div>
-          <div className="ws-solution-preview-wrap relative overflow-hidden rounded-2xl border border-[var(--iw-border-accent)] bg-white p-3 shadow-[0_18px_60px_-20px_rgba(0,111,232,0.2)] sm:p-5">
-            <BorderBeam size={280} duration={16} colorFrom="var(--iw-primary)" colorTo="#38BDF8" />
+          <div className="ws-solution-preview-wrap relative overflow-hidden rounded-2xl border border-[#CBE5FA] bg-white p-3 shadow-[0_18px_60px_-20px_rgba(0,111,232,0.2)] sm:p-5">
+            <BorderBeam size={280} duration={16} colorFrom="#006FE8" colorTo="#38BDF8" />
             <SolutionWorkbenchPreview domain={meta.previewDomain} />
           </div>
-          <p className="mt-3 text-center text-xs text-[var(--iw-text-muted)]">
+          <p className="mt-3 text-center text-xs text-[#526479]">
             Views follow your role, permissions and work context.
           </p>
         </div>
@@ -214,7 +214,7 @@ export function DomainDoor({ id }: DomainDoorProps) {
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
           <h2
             id={`${id}-workflow`}
-            className="mb-7 text-2xl font-semibold tracking-tight text-[var(--iw-text-primary)] sm:text-3xl"
+            className="mb-7 text-2xl font-semibold tracking-tight text-[#032D60] sm:text-3xl"
           >
             From context to next step.
           </h2>
@@ -230,7 +230,7 @@ export function DomainDoor({ id }: DomainDoorProps) {
                   className={index === 0 || index === 3 ? "lg:col-span-2" : ""}
                   background={
                     <Icon
-                      className="absolute -right-5 -bottom-5 size-36 text-[var(--iw-primary)]/[0.06]"
+                      className="absolute -right-5 -bottom-5 size-36 text-[#006FE8]/[0.06]"
                       strokeWidth={1}
                       aria-hidden="true"
                     />
@@ -241,20 +241,20 @@ export function DomainDoor({ id }: DomainDoorProps) {
           </BentoGrid>
 
           {content.establish?.length || content.availabilityNote ? (
-            <details className="group mt-6 rounded-xl border border-[var(--iw-border-accent)] bg-[var(--iw-ice)] px-5">
-              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium text-[var(--iw-text-primary)] [&::-webkit-details-marker]:hidden">
+            <details className="group mt-6 rounded-xl border border-[#D6E8F8] bg-[#F8FBFF] px-5">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium text-[#032D60] [&::-webkit-details-marker]:hidden">
                 Workspace capabilities
                 <ChevronDown
                   className="size-4 shrink-0 transition-transform group-open:rotate-180"
                   aria-hidden="true"
                 />
               </summary>
-              <div className="space-y-4 pb-5 text-sm leading-relaxed text-[var(--iw-text-muted)]">
+              <div className="space-y-4 pb-5 text-sm leading-relaxed text-[#526479]">
                 {content.establish?.length ? (
                   <ul className="grid gap-3 sm:grid-cols-2">
                     {content.establish.map((item) => (
                       <li key={item} className="flex items-start gap-2">
-                        <Check className="mt-1 size-4 shrink-0 text-[var(--iw-primary)]" aria-hidden="true" />
+                        <Check className="mt-1 size-4 shrink-0 text-[#006FE8]" aria-hidden="true" />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -268,10 +268,10 @@ export function DomainDoor({ id }: DomainDoorProps) {
         </div>
       </section>
 
-      <section id="design-partner" className="scroll-mt-24 bg-[var(--iw-ice)] px-5 py-16 sm:px-8" aria-labelledby="design-partner-heading">
+      <section id="design-partner" className="scroll-mt-24 bg-[#F4F9FD] px-5 py-16 sm:px-8" aria-labelledby="design-partner-heading">
         <div className="mx-auto max-w-[1180px]">
-          <h2 id="design-partner-heading" className="mb-3 text-center text-2xl font-semibold text-[var(--iw-text-primary)]">Shape Account Success with us.</h2>
-          <p className="mx-auto mb-8 max-w-lg text-center text-sm text-[var(--iw-text-muted)]">Bring one account review and the systems behind it. We’ll agree the workflow and success criteria together.</p>
+          <h2 id="design-partner-heading" className="mb-3 text-center text-2xl font-semibold text-[#032D60]">Shape Account Success with us.</h2>
+          <p className="mx-auto mb-8 max-w-lg text-center text-sm text-[#526479]">Bring one account review and the systems behind it. We’ll agree the workflow and success criteria together.</p>
           <SolutionInterestForm solution={meta.navLabel} active />
         </div>
       </section>
@@ -282,17 +282,17 @@ export function DomainDoor({ id }: DomainDoorProps) {
       >
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
           <MagicCard innerClassName="items-center gap-6 p-7 text-center sm:p-10">
-            <BorderBeam size={260} duration={14} colorFrom="var(--iw-primary)" colorTo="#38BDF8" />
+            <BorderBeam size={260} duration={14} colorFrom="#006FE8" colorTo="#38BDF8" />
             <h2
               id={`${id}-final`}
-              className="text-2xl font-semibold tracking-tight text-[var(--iw-text-primary)] sm:text-3xl"
+              className="text-2xl font-semibold tracking-tight text-[#032D60] sm:text-3xl"
             >
               Start with one decision.
             </h2>
             <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row">
               <Button
                 size="lg"
-                className="h-11 rounded-xl bg-[var(--iw-primary)] px-6 text-sm font-semibold text-white hover:bg-[var(--iw-primary-hover)]"
+                className="h-11 rounded-xl bg-[#006FE8] px-6 text-sm font-semibold text-white hover:bg-[#0055B8]"
                 asChild
               >
                 <a href={signUpHref}>
@@ -302,14 +302,14 @@ export function DomainDoor({ id }: DomainDoorProps) {
               <Button
                 size="lg"
                 variant="outline"
-                className="h-11 rounded-xl border-[var(--iw-border-accent)] px-6 text-sm text-[var(--iw-text-primary)]"
+                className="h-11 rounded-xl border-[#C5D8EC] px-6 text-sm text-[#032D60]"
                 asChild
               >
                 <Link href={evaluateHref}>Talk to us</Link>
               </Button>
             </div>
             <a
-              className="inline-flex min-h-11 items-center text-sm font-medium text-[var(--iw-primary-hover)] underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center text-sm font-medium text-[#0055B8] underline-offset-4 hover:underline"
               href={signInHref}
             >
               Sign in to {meta.navLabel}

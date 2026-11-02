@@ -12,10 +12,6 @@
       "types": "./src/index.ts"
     },
     "./styles.css": "./src/foundation/tokens.css",
-    "./fonts": {
-      "import": "./src/foundation/fonts.ts",
-      "types": "./src/foundation/fonts.ts"
-    },
     "./components/*": {
       "import": "./src/components/*.tsx",
       "types": "./src/components/*.tsx"

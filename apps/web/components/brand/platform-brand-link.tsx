@@ -22,7 +22,7 @@ export function PlatformBrandLink({
       className={cn("inline-flex shrink-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2", className)}
       aria-label="SpineWorkspace home"
     >
-      <SpineLogo className="h-8 w-8 shrink-0 text-[var(--iw-text-primary)] dark:text-foreground" variant="on-light" />
+      <SpineLogo className="h-8 w-8 shrink-0 text-[#032D60] dark:text-foreground" variant="on-light" />
       <span
         className={cn(
           "text-sm font-semibold tracking-tight text-foreground",

@@ -20,18 +20,18 @@ type Props = { lens: WorkspaceLens; fontClassName?: string };
 
 export function LensAuthDoor({ lens, fontClassName }: Props) {
   return (
-    <div className={`ws-site ws-door min-h-screen bg-gradient-to-b from-[var(--iw-ice)] via-[var(--iw-ice)] to-white text-[var(--iw-text-primary)] flex flex-col justify-between ${fontClassName ?? ""}`}>
+    <div className={`ws-site ws-door min-h-screen bg-gradient-to-b from-[#EBF7FF] via-[#F4FAFF] to-white text-[#032D60] flex flex-col justify-between ${fontClassName ?? ""}`}>
       <a className="ws-skip sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-white focus:p-3 focus:shadow-md" href="#content">
         Skip to content
       </a>
 
-      <header className="ws-door-header border-b border-[var(--iw-border-accent)] bg-white/80 backdrop-blur-md sticky top-0 z-40">
+      <header className="ws-door-header border-b border-[#D6E8F8] bg-white/80 backdrop-blur-md sticky top-0 z-40">
         <div className="mx-auto flex max-w-[1280px] items-center justify-between px-5 sm:px-8 lg:px-12 py-4">
-          <a className="ws-logo flex items-center gap-2.5 font-bold text-[var(--iw-text-primary)]" href={SPINE_WORKSPACE_APEX} aria-label={`${MARKETING_POSITIONING.brand} home`}>
+          <a className="ws-logo flex items-center gap-2.5 font-bold text-[#032D60]" href={SPINE_WORKSPACE_APEX} aria-label={`${MARKETING_POSITIONING.brand} home`}>
             <BrandMark />
             <span translate="no">{MARKETING_POSITIONING.brand}</span>
           </a>
-          <span className="ws-lens-badge inline-flex items-center gap-1.5 rounded-full border border-[var(--iw-border-accent)] bg-[var(--iw-ice)] px-3 py-1 text-[12px] font-bold uppercase tracking-wider text-[var(--iw-primary)]">
+          <span className="ws-lens-badge inline-flex items-center gap-1.5 rounded-full border border-[#CBE5FA] bg-[#F0F8FF] px-3 py-1 text-[12px] font-bold uppercase tracking-wider text-[#006FE8]">
             {lens.title}
           </span>
         </div>
@@ -44,21 +44,21 @@ export function LensAuthDoor({ lens, fontClassName }: Props) {
           cx={1}
           cy={1}
           cr={1.1}
-          className="fill-[var(--iw-primary)]/15 [mask-image:radial-gradient(640px_circle_at_center,white,transparent)] pointer-events-none absolute inset-0"
+          className="fill-[#006FE8]/15 [mask-image:radial-gradient(640px_circle_at_center,white,transparent)] pointer-events-none absolute inset-0"
         />
 
         <section className="ws-door-copy relative z-10 text-left" aria-labelledby="door-title">
-          <h1 id="door-title" className="ws-page-title text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--iw-text-primary)] leading-tight">
+          <h1 id="door-title" className="ws-page-title text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#032D60] leading-tight">
             {lens.title}
           </h1>
-          <p className="ws-page-lead mt-5 text-[16px] sm:text-[18px] leading-relaxed text-[var(--iw-text-secondary)]">
+          <p className="ws-page-lead mt-5 text-[16px] sm:text-[18px] leading-relaxed text-[#3A506B]">
             Sign in or create the workspace seat for this work. You will see only the context,
             evidence, and next work this responsibility is allowed to see.
           </p>
           <div className="ws-cta-row mt-8 flex flex-wrap items-center gap-3">
             <Button
               size="lg"
-              className="h-11 rounded-xl bg-gradient-to-b from-[var(--iw-primary)] to-[var(--iw-primary-hover)] px-6 text-[14px] font-semibold text-white shadow-[0_6px_18px_-3px_rgba(0,111,232,0.35)] hover:from-[var(--iw-primary-hover)] hover:to-[var(--iw-primary-hover)] transition-all"
+              className="h-11 rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] px-6 text-[14px] font-semibold text-white shadow-[0_6px_18px_-3px_rgba(0,111,232,0.35)] hover:from-[#0062CC] hover:to-[#00489E] transition-all"
               asChild
             >
               <a className="ws-btn ws-btn-primary inline-flex items-center gap-2" href={lensSignInUrl(lens.hostLabel)}>
@@ -68,7 +68,7 @@ export function LensAuthDoor({ lens, fontClassName }: Props) {
             <Button
               size="lg"
               variant="outline"
-              className="h-11 rounded-xl border border-[var(--iw-border-accent)] bg-white px-6 text-[14px] font-semibold text-[var(--iw-text-primary)] shadow-2xs hover:border-[var(--iw-primary)] hover:bg-[#F3F8FE] transition-all"
+              className="h-11 rounded-xl border border-[#C5D8EC] bg-white px-6 text-[14px] font-semibold text-[#032D60] shadow-2xs hover:border-[#006FE8] hover:bg-[#F3F8FE] transition-all"
               asChild
             >
               <a className="ws-btn ws-btn-secondary" href={lensSignUpUrl(lens.hostLabel)}>
@@ -77,20 +77,20 @@ export function LensAuthDoor({ lens, fontClassName }: Props) {
             </Button>
           </div>
           <div className="mt-4">
-            <a className="ws-forgot text-[13px] font-medium text-[var(--iw-text-muted)] hover:text-[var(--iw-primary)] transition-colors" href={lensSignInUrl(lens.hostLabel)}>
+            <a className="ws-forgot text-[13px] font-medium text-[#526479] hover:text-[#006FE8] transition-colors" href={lensSignInUrl(lens.hostLabel)}>
               Forgot access
             </a>
           </div>
         </section>
 
-        <section className="ws-door-visual relative z-10 rounded-2xl border border-[var(--iw-border-accent)] bg-white p-5 sm:p-7 shadow-[0_20px_60px_-15px_rgba(0,111,232,0.12)] overflow-hidden" aria-label={`${lens.title} lens context`}>
-          <BorderBeam size={260} duration={14} colorFrom="var(--iw-primary)" colorTo="#38BDF8" />
+        <section className="ws-door-visual relative z-10 rounded-2xl border border-[#CBE5FA] bg-white p-5 sm:p-7 shadow-[0_20px_60px_-15px_rgba(0,111,232,0.12)] overflow-hidden" aria-label={`${lens.title} lens context`}>
+          <BorderBeam size={260} duration={14} colorFrom="#006FE8" colorTo="#38BDF8" />
           <PageHeroVisual slug={lens.hostLabel} />
-          <blockquote className="ws-work-line mt-5 border-l-2 border-[var(--iw-primary)] pl-4 text-[14px] sm:text-[15px] italic text-[var(--iw-text-secondary)]">
+          <blockquote className="ws-work-line mt-5 border-l-2 border-[#006FE8] pl-4 text-[14px] sm:text-[15px] italic text-[#3A506B]">
             {lens.workLine}
           </blockquote>
-          <p className="ws-proof-line mt-5 flex items-center gap-2 text-[13px] font-medium text-[var(--iw-text-primary)]">
-            <ShieldCheck className="text-[var(--iw-primary)]" size={17} /> Nothing consequential runs until you accept it.
+          <p className="ws-proof-line mt-5 flex items-center gap-2 text-[13px] font-medium text-[#032D60]">
+            <ShieldCheck className="text-[#006FE8]" size={17} /> Nothing consequential runs until you accept it.
           </p>
         </section>
       </main>
@@ -99,12 +99,12 @@ export function LensAuthDoor({ lens, fontClassName }: Props) {
         <ClaimNote />
       </div>
 
-      <footer className="ws-door-footer border-t border-[var(--iw-border)] bg-white py-8">
-        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12 flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-[var(--iw-text-muted)]">
+      <footer className="ws-door-footer border-t border-[#D9E4EF] bg-white py-8">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12 flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-[#526479]">
           <p>{MARKETING_POSITIONING.tagline}</p>
           <p>
             {MARKETING_POSITIONING.brand} is built by{" "}
-            <a className="text-[var(--iw-primary)] font-medium hover:underline" href={referralUrl(COMPANY_SITE, "spineworkspace")} rel="noopener noreferrer">
+            <a className="text-[#006FE8] font-medium hover:underline" href={referralUrl(COMPANY_SITE, "spineworkspace")} rel="noopener noreferrer">
               {MARKETING_POSITIONING.companyName}
             </a>.
           </p>

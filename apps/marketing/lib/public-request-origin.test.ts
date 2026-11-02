@@ -5,12 +5,7 @@ import { domainDoorContent } from "./domain-door-content";
 
 const requestHeaders = vi.hoisted(() => ({ value: new Headers() }));
 vi.mock("next/headers", () => ({ headers: async () => requestHeaders.value }));
-vi.mock("next/font/google", () => ({
-  Atkinson_Hyperlegible: () => ({ variable: "--font-body" }),
-  Inter: () => ({ variable: "--font-inter" }),
-  Fraunces: () => ({ variable: "--font-heading" }),
-  IBM_Plex_Mono: () => ({ variable: "--font-code" }),
-}));
+vi.mock("next/font/google", () => ({ Inter: () => ({ variable: "--font-marketing" }) }));
 
 afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
 

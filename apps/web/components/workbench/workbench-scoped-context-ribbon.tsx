@@ -128,16 +128,16 @@ function RibbonCard({
   detail: string;
 }) {
   return (
-    <div className="snap-start rounded-xl border border-[var(--iw-border)] bg-card px-4 py-3 shadow-xs dark:border-border">
+    <div className="snap-start rounded-xl border border-[#E8E8E9] bg-card px-4 py-3 shadow-xs dark:border-border">
       <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
         {kicker}
       </p>
       <div className="mt-1.5 flex items-start gap-2">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[var(--iw-primary-soft)] text-[var(--iw-primary)] dark:bg-primary/15 dark:text-primary">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#EAF4FF] text-[#0176D3] dark:bg-primary/15 dark:text-primary">
           <Icon className="size-3.5" aria-hidden />
         </span>
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-[var(--iw-text-primary)] dark:text-foreground">{title}</p>
+          <p className="text-sm font-semibold text-[#032D60] dark:text-foreground">{title}</p>
           <p className="mt-0.5 text-xs leading-relaxed text-[#425466] dark:text-muted-foreground">
             {detail}
           </p>

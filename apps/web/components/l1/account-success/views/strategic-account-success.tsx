@@ -197,7 +197,7 @@ function BigStat({
   color: string;
 }) {
   return (
-    <div className="p-5 border rounded-lg bg-white border-[var(--iw-border)]">
+    <div className="p-5 border rounded-lg bg-white border-[#E8E8E9]">
       <div className={`mb-2 ${color}`}>{icon}</div>
       <p className="text-2xl font-bold">{value}</p>
       <p className="text-xs text-muted-foreground">{label}</p>

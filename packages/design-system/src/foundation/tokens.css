@@ -1,28 +1,24 @@
 /* SpineWorkspace Design Language v2 — Foundation tokens
    Based on verified design image (2026-09-26).
-   Single source of truth for every surface: marketing, entry (login/signup/
-   onboarding), workbench, platform and operator consoles. Light-first, full
-   dark mode. Canonical namespace: --iw-*. shadcn-compatible aliases and the
-   Tailwind theme map are included so every app's utilities (bg-background,
-   text-muted-foreground, font-sans, rounded-lg, ...) resolve to the same
-   values. Apps import this file and define no palette, radius or font of
-   their own. Fonts are loaded once by ./fonts.ts. */
-
-/* Declare the layer order before Tailwind registers its layers so ds-base
-   sits below theme/base/components/utilities (same precedence as the reserved
-   `base` layer, but legal under non-Tailwind consumers too). */
-@layer ds-base, theme, base, components, utilities;
+   Enterprise-standard semantic system. Light-first, full dark mode.
+   Canonical namespace: --iw-*. shadcn-compatible aliases included so
+   Tailwind utilities (bg-background, text-muted-foreground, ...) resolve. */
 
 @import "tailwindcss";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
+/* ds-base sits below the framework layers — same precedence as the
+   reserved `base` layer, but legal under Tailwind v3 consumers (which
+   reject `@layer base` without `@tailwind base`). */
+@layer ds-base, theme, base, components, utilities;
+
 :root {
   color-scheme: light;
 
   /* ===== Surfaces ===== */
-  --iw-bg-primary: #F3F6F9;        /* Canvas surface — rgb(243 246 249) */
+  --iw-bg-primary: #F3F6F9;        /* Canvas surface — rgb(243 246 249) from marketing design system */
   --iw-bg-secondary: #F8F8FA;      /* Subtle contrast / secondary surface */
   --iw-bg-card: #FFFFFF;            /* Card and panel surfaces */
   --iw-bg-elevated: #FFFFFF;        /* Popovers, dropdowns */
@@ -42,51 +38,43 @@
   --iw-navy: #032D60;               /* Brand navy — rgb(3 45 96) */
   --iw-spine: #1BA784;              /* Brand Spine emerald — rgb(27 167 132) */
 
-  /* ===== Navy chrome (rails, dark sections, shell) ===== */
-  --iw-navy-foreground: #FFFFFF;
-  --iw-navy-muted: rgba(255, 255, 255, 0.72);
-  --iw-navy-hover: rgba(255, 255, 255, 0.10);
-  --iw-navy-sunken: rgba(255, 255, 255, 0.05);
-  --iw-chrome: #071422;             /* Workspace shell chrome */
-  --iw-chrome-foreground: #94A3B8;
-
-  /* ===== Hero / glass surfaces ===== */
+  /* ===== Hero / glass surfaces (marketing design system) ===== */
   --iw-bg-hero: linear-gradient(160deg, #EAF4FF 0%, #F7FBFF 55%, #FFFFFF 100%);
   --iw-glass: rgba(255, 255, 255, 0.72);
   --iw-glass-border: rgba(1, 118, 211, 0.10);
   --iw-ice: #EAF4FF;                 /* Ice-blue tint fills */
   --iw-shadow-hero: 0 8px 30px rgba(1, 118, 211, 0.10), 0 2px 8px rgba(3, 45, 96, 0.06);
   --iw-shadow-card-hover: 0 12px 40px rgba(1, 118, 211, 0.14), 0 2px 8px rgba(3, 45, 96, 0.08);
-  --iw-radius-hero: 0.75rem;
+  --iw-radius-hero: 0.75rem;         /* 12px card radius matching marketing */
   --iw-radius-card: 0.75rem;
 
   /* ===== Brand / primary action ===== */
-  --iw-primary: #0176D3;            /* Primary brand blue — rgb(1 118 211) */
+  --iw-primary: #0176D3;            /* Primary brand blue — rgb(1 118 211) from marketing */
   --iw-primary-hover: #0B5CAB;      /* Darker primary blue for hover — rgb(11 92 171) */
   --iw-primary-soft: #EAF4FF;       /* Light blue tint — active pill, highlight boxes */
   --iw-primary-foreground: #FFFFFF; /* Text on primary backgrounds */
 
   /* ===== Status badges (exact from design image) ===== */
   /* "Needs review" — amber fill + dark amber text */
-  --iw-warning: #F97316;
-  --iw-warning-fill: #FEF3C7;
-  --iw-warning-text: #92400E;
+  --iw-warning: #F97316;            /* Warning icon, alert accent */
+  --iw-warning-fill: #FEF3C7;       /* Badge background */
+  --iw-warning-text: #92400E;       /* Badge text */
   --iw-warning-soft: rgba(249, 115, 22, 0.1);
 
   /* "In progress" — blue fill + dark blue text */
-  --iw-info: #2563EB;
-  --iw-info-fill: #DBEAFE;
-  --iw-info-text: #1E40AF;
+  --iw-info: #2563EB;               /* Info accent */
+  --iw-info-fill: #DBEAFE;          /* Badge background */
+  --iw-info-text: #1E40AF;          /* Badge text */
   --iw-info-soft: rgba(30, 124, 232, 0.08);
 
   /* "Not started" — gray fill + dark gray text */
-  --iw-neutral-fill: #F3F4F6;
-  --iw-neutral-text: #374151;
+  --iw-neutral-fill: #F3F4F6;      /* Badge background */
+  --iw-neutral-text: #374151;       /* Badge text */
 
   /* Success / verified — teal/green */
-  --iw-success: #0D9488;
-  --iw-success-fill: #CCFBF1;
-  --iw-success-text: #115E59;
+  --iw-success: #0D9488;            /* Teal — success, on-target metrics */
+  --iw-success-fill: #CCFBF1;       /* Badge background */
+  --iw-success-text: #115E59;       /* Badge text */
   --iw-success-soft: rgba(13, 148, 136, 0.1);
 
   /* Danger / blocked */
@@ -120,17 +108,13 @@
   /* ===== Focus ===== */
   --iw-ring: #1E7CE8;
 
-  /* ===== Typography =====
-     Families are loaded once by next/font (./fonts.ts) and exposed on <html>
-     as --font-body / --font-inter / --font-heading / --font-code. The stacks
-     read those variables first, then the installed family name, then system. */
+  /* ===== Typography ===== */
   --iw-font-sans:
-    var(--font-body, "Atkinson Hyperlegible"), var(--font-inter, Inter), ui-sans-serif,
-    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    "Atkinson Hyperlegible", Inter, ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
   /* Display serif — view titles, projection headers, headline numerals */
-  --iw-font-display: var(--font-heading, Fraunces), Georgia, "Times New Roman", serif;
-  --iw-font-mono:
-    var(--font-code, "IBM Plex Mono"), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --iw-font-display: Fraunces, Georgia, "Times New Roman", serif;
+  --iw-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   /* ===== Radius (from design image) ===== */
   --iw-radius: 8px;                 /* Cards, containers */
@@ -178,7 +162,7 @@
   --accent: var(--iw-primary-soft);
   --accent-foreground: var(--iw-primary);
   --destructive: var(--iw-danger);
-  --destructive-foreground: var(--iw-text-inverse);
+  --destructive-foreground: var(--iw-danger-text);
   --success: var(--iw-success);
   --warning: var(--iw-warning);
   --info: var(--iw-info);
@@ -186,28 +170,6 @@
   --input: var(--iw-border);
   --ring: var(--iw-ring);
   --radius: var(--iw-radius);
-
-  --chart-1: var(--iw-primary);
-  --chart-2: var(--iw-spine);
-  --chart-3: var(--iw-info);
-  --chart-4: var(--iw-warning);
-  --chart-5: var(--iw-danger);
-
-  /* Sidebar — navy rail, white active pill (founder spec) */
-  --sidebar: var(--iw-navy);
-  --sidebar-foreground: var(--iw-navy-muted);
-  --sidebar-primary: var(--iw-primary);
-  --sidebar-primary-foreground: var(--iw-primary-foreground);
-  --sidebar-accent: var(--iw-navy-hover);
-  --sidebar-accent-foreground: var(--iw-navy-foreground);
-  --sidebar-border: var(--iw-navy-hover);
-  --sidebar-ring: var(--iw-ring);
-  --sidebar-muted: var(--iw-navy-sunken);
-
-  /* Workspace shell chrome */
-  --chrome: var(--iw-chrome);
-  --chrome-foreground: var(--iw-chrome-foreground);
-  --canvas: var(--iw-bg-primary);
 }
 
 .dark {
@@ -229,10 +191,6 @@
   --iw-text-muted: #9AA3B2;
   --iw-text-inverse: #0F1115;
 
-  --iw-ice: rgba(59, 130, 246, 0.12);
-  --iw-glass: rgba(22, 26, 34, 0.72);
-  --iw-glass-border: rgba(59, 130, 246, 0.18);
-
   --iw-primary: #3B82F6;
   --iw-primary-hover: #60A5FA;
   --iw-primary-soft: rgba(59, 130, 246, 0.12);
@@ -244,7 +202,6 @@
   --iw-info: #60A5FA;
   --iw-info-fill: rgba(96, 165, 250, 0.15);
   --iw-info-text: #93C5FD;
-  --iw-info-soft: rgba(96, 165, 250, 0.12);
   --iw-neutral-fill: rgba(255, 255, 255, 0.06);
   --iw-neutral-text: #9CA3AF;
   --iw-success: #2DD4BF;
@@ -256,20 +213,14 @@
   --iw-success-fg: #5EEAD4;
   --iw-warning-fg: #FDBA74;
   --iw-danger-fg: #FCA5A5;
+  --iw-info: #60A5FA;
+  --iw-info-soft: rgba(96, 165, 250, 0.12);
 
   --iw-ring: #3B82F6;
 
   --iw-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --iw-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.4);
   --iw-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.4);
-
-  /* Sidebar flattens onto the card surface in dark mode */
-  --sidebar: var(--iw-bg-card);
-  --sidebar-foreground: var(--iw-text-secondary);
-  --sidebar-accent: var(--iw-primary-soft);
-  --sidebar-accent-foreground: var(--iw-info-text);
-  --sidebar-border: var(--iw-border);
-  --sidebar-muted: var(--iw-bg-sunken);
 }
 
 @theme inline {
@@ -295,51 +246,24 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-navy: var(--iw-navy);
-  --color-navy-foreground: var(--iw-navy-foreground);
-  --color-spine: var(--iw-spine);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-muted: var(--sidebar-muted);
-  --color-chrome: var(--chrome);
-  --color-chrome-foreground: var(--chrome-foreground);
-  --color-canvas: var(--canvas);
   --font-sans: var(--iw-font-sans);
   --font-display: var(--iw-font-display);
-  --font-serif: var(--iw-font-display);
   --font-mono: var(--iw-font-mono);
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 4px);
   --radius-xl: calc(var(--radius) + 8px);
-  --radius-2xl: calc(var(--radius) + 12px);
-  --radius-3xl: calc(var(--radius) + 16px);
 }
 
 @layer ds-base {
   * {
     border-color: var(--border);
   }
-  html {
-    background: var(--iw-bg-primary);
-  }
   body {
     background: var(--iw-bg-primary);
     color: var(--iw-text-primary);
     font-family: var(--iw-font-sans);
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
   }
   ::selection {
     background: color-mix(in srgb, var(--iw-primary) 25%, transparent);

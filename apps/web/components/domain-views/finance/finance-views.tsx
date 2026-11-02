@@ -71,7 +71,7 @@ export function FinanceRevenueView() {
       </div>
 
       {chartData.length > 0 ? (
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-5">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
           <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
             Revenue Trend
           </h3>
@@ -111,14 +111,14 @@ export function FinanceRevenueView() {
           </div>
         </div>
       ) : (
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-12 text-center text-sm text-muted-foreground">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-12 text-center text-sm text-muted-foreground">
           No revenue data yet. Connect your finance tools to populate.
         </div>
       )}
 
       {/* Revenue Breakdown */}
       {revenue.length > 0 && (
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl overflow-hidden">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl overflow-hidden">
           <div
             className="grid grid-cols-[2fr_1fr_1fr] gap-3 px-4 py-2.5 border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider"
             style={{ fontWeight: 600 }}
@@ -203,7 +203,7 @@ export function FinanceExpensesView() {
       </div>
 
       {chartData.length > 0 ? (
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-5">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
           <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
             Expense Breakdown
           </h3>
@@ -231,14 +231,14 @@ export function FinanceExpensesView() {
           </div>
         </div>
       ) : (
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-12 text-center text-sm text-muted-foreground">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-12 text-center text-sm text-muted-foreground">
           No expense data yet. Connect your finance tools to populate.
         </div>
       )}
 
       {/* Category Table */}
       {expenses.length > 0 && (
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl overflow-hidden">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl overflow-hidden">
           <div
             className="grid grid-cols-[2fr_1fr_1fr] gap-3 px-4 py-2.5 border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider"
             style={{ fontWeight: 600 }}
@@ -348,7 +348,7 @@ export function FinanceInvoicesView() {
         </div>
       </div>
       <div className="flex-1 overflow-y-auto p-6">
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl overflow-hidden">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl overflow-hidden">
           <div
             className="grid grid-cols-[1fr_2fr_1fr_1fr_1fr_1fr] gap-3 px-4 py-2.5 border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider"
             style={{ fontWeight: 600 }}
@@ -444,7 +444,7 @@ export function FinanceReportsView() {
           {reports.map((r: any) => (
             <div
               key={r.report_id || r.id}
-              className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-4 hover:shadow-md transition cursor-pointer"
+              className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4 hover:shadow-md transition cursor-pointer"
             >
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-2">
@@ -465,7 +465,7 @@ export function FinanceReportsView() {
           ))}
         </div>
       ) : (
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-12 text-center text-sm text-muted-foreground">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-12 text-center text-sm text-muted-foreground">
           No financial reports available yet. Connect your finance tools to populate.
         </div>
       )}
@@ -520,7 +520,7 @@ export function FinanceForecastingView() {
       </div>
 
       {chartData.length > 0 ? (
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-5">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
           <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
             Forecast vs Actual
           </h3>
@@ -575,7 +575,7 @@ export function FinanceForecastingView() {
           </div>
         </div>
       ) : (
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-12 text-center text-sm text-muted-foreground">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-12 text-center text-sm text-muted-foreground">
           No forecast data yet. Connect your finance tools to populate.
         </div>
       )}
@@ -632,7 +632,7 @@ export function FinanceBudgetView() {
       </div>
 
       {budgets.length > 0 ? (
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl overflow-hidden">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl overflow-hidden">
           <div
             className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr] gap-3 px-4 py-2.5 border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider"
             style={{ fontWeight: 600 }}
@@ -692,7 +692,7 @@ export function FinanceBudgetView() {
           })}
         </div>
       ) : (
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-12 text-center text-sm text-muted-foreground">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-12 text-center text-sm text-muted-foreground">
           No budget data yet. Connect your finance tools to populate.
         </div>
       )}
@@ -713,7 +713,7 @@ function MetricCard({
   sub?: string;
 }) {
   return (
-    <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-4">
+    <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4">
       <p className="text-xs text-muted-foreground mb-1">{label}</p>
       <p className="text-xl" style={{ fontWeight: 700, color }}>
         {value}

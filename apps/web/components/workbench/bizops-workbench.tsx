@@ -4,7 +4,7 @@
  * BizOps Workbench — Business Operations, Strategy & Process surface.
  *
  * Implements the Spine InnovLabs marketing design system tokens
- * (var(--iw-primary), var(--iw-navy), var(--iw-spine), var(--iw-border), rounded-xl) and UI Bakery-style
+ * (#0176D3, #032D60, #1BA784, #E8E8E9, rounded-xl) and UI Bakery-style
  * editable table, status pills, inline editing, and operational reviews.
  *
  * ZERO-FIXTURE CANON:

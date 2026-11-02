@@ -27,7 +27,7 @@ export function GridPattern({
     <svg
       aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute inset-0 h-full w-full fill-[var(--iw-primary)]/[0.03] stroke-[var(--iw-primary)]/[0.08] [mask-image:radial-gradient(ellipse_at_top,white_35%,transparent_82%)]",
+        "pointer-events-none absolute inset-0 h-full w-full fill-[#006FE8]/[0.03] stroke-[#006FE8]/[0.08] [mask-image:radial-gradient(ellipse_at_top,white_35%,transparent_82%)]",
         className
       )}
       {...props}
@@ -59,7 +59,7 @@ export function GridPattern({
               height={height - 1}
               x={sqX * width + 1}
               y={sqY * height + 1}
-              className="fill-[var(--iw-primary)]/[0.06]"
+              className="fill-[#006FE8]/[0.06]"
             />
           ))}
         </svg>

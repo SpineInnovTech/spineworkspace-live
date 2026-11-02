@@ -605,11 +605,11 @@ export function CanonicalOperationalView({
   return (
     <div className="space-y-4">
       {/* Breadcrumb & Date Header matching Image 2 */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--iw-border)] pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E8E8E9] pb-3">
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <span className="hover:text-foreground transition-colors cursor-pointer">Work</span>
           <span>/</span>
-          <span className="font-semibold text-[var(--iw-text-primary)]">{view.label}</span>
+          <span className="font-semibold text-[#032D60]">{view.label}</span>
           <span className="text-muted-foreground/60 font-mono text-[11px]">({view.entity})</span>
         </div>
         <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
@@ -622,24 +622,24 @@ export function CanonicalOperationalView({
       <FreshnessStrip provenance={provenance} now={now} />
 
       {/* High-Contrast Segmented KPI Pill Bar matching Image 2 */}
-      <div className="bg-white rounded-xl p-1.5 border border-[var(--iw-border)] shadow-xs flex items-center divide-x divide-[var(--iw-border)] overflow-x-auto">
+      <div className="bg-white rounded-xl p-1.5 border border-[#E8E8E9] shadow-xs flex items-center divide-x divide-[#E8E8E9] overflow-x-auto">
         {/* Pill 1: Total Records */}
         <div className="px-5 py-2.5 flex-1 min-w-[150px]">
           <div className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider flex items-center gap-1.5">
-            <Layers className="h-3 w-3 text-[var(--iw-text-primary)]" />
+            <Layers className="h-3 w-3 text-[#032D60]" />
             Total {view.label}
           </div>
-          <div className="text-xl font-bold text-[var(--iw-text-primary)] mt-0.5">{entities.length}</div>
+          <div className="text-xl font-bold text-[#032D60] mt-0.5">{entities.length}</div>
           <div className="text-[11px] text-muted-foreground mt-0.5">Spine governed</div>
         </div>
 
         {/* Pill 2: Active / In Flight */}
         <div className="px-5 py-2.5 flex-1 min-w-[150px]">
           <div className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider flex items-center gap-1.5">
-            <CheckCircle2 className="h-3 w-3 text-[var(--iw-spine)]" />
+            <CheckCircle2 className="h-3 w-3 text-[#1BA784]" />
             Active In-Flight
           </div>
-          <div className="text-xl font-bold text-[var(--iw-spine)] mt-0.5">{activeCount}</div>
+          <div className="text-xl font-bold text-[#1BA784] mt-0.5">{activeCount}</div>
           <div className="text-[11px] text-muted-foreground mt-0.5">Operational state</div>
         </div>
 
@@ -656,10 +656,10 @@ export function CanonicalOperationalView({
         {/* Pill 4: Readiness Index */}
         <div className="px-5 py-2.5 flex-1 min-w-[150px]">
           <div className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider flex items-center gap-1.5">
-            <Clock className="h-3 w-3 text-[var(--iw-primary)]" />
+            <Clock className="h-3 w-3 text-[#0176D3]" />
             Readiness Index
           </div>
-          <div className="text-xl font-bold text-[var(--iw-primary)] mt-0.5">
+          <div className="text-xl font-bold text-[#0176D3] mt-0.5">
             {readiness ? `${Math.round(readiness.overall_score)}%` : "—"}
           </div>
           <div className="text-[11px] text-muted-foreground mt-0.5">
@@ -670,7 +670,7 @@ export function CanonicalOperationalView({
 
       {/* Hero "Needs your attention / decision" Card matching Image 2 */}
       {heroEntity && (
-        <div className="border border-[var(--iw-border)] rounded-xl p-5 bg-white shadow-xs space-y-4">
+        <div className="border border-[#E8E8E9] rounded-xl p-5 bg-white shadow-xs space-y-4">
           {governanceFeedback && (
             <div
               className={cn(
@@ -687,7 +687,7 @@ export function CanonicalOperationalView({
           )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-[var(--iw-primary-soft)] text-[var(--iw-text-primary)]">
+              <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-[#EAF4FF] text-[#032D60]">
                 {heroEntity.id}
               </span>
               {/* Interactive Status Dropdown Pill */}
@@ -703,11 +703,11 @@ export function CanonicalOperationalView({
                   if (isEditingHero) handleSaveHeroEdit();
                   else setIsEditingHero(true);
                 }}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md border border-[var(--iw-border)] text-[var(--iw-text-primary)] hover:bg-[var(--iw-bg-primary)] transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md border border-[#E8E8E9] text-[#032D60] hover:bg-[#F3F6F9] transition-colors"
               >
                 {isEditingHero ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-[var(--iw-spine)]" /> Save
+                    <Check className="h-3.5 w-3.5 text-[#1BA784]" /> Save
                   </>
                 ) : (
                   <>
@@ -724,11 +724,11 @@ export function CanonicalOperationalView({
                 type="text"
                 value={heroTitle}
                 onChange={(e) => setHeroTitle(e.target.value)}
-                className="w-full text-base font-bold text-[var(--iw-text-primary)] border-b border-[var(--iw-primary)] bg-transparent focus:outline-none py-1"
+                className="w-full text-base font-bold text-[#032D60] border-b border-[#0176D3] bg-transparent focus:outline-none py-1"
                 placeholder="Item title..."
               />
             ) : (
-              <h2 className="text-base font-bold text-[var(--iw-text-primary)]">{heroEntity.name}</h2>
+              <h2 className="text-base font-bold text-[#032D60]">{heroEntity.name}</h2>
             )}
 
             {isEditingHero ? (
@@ -736,7 +736,7 @@ export function CanonicalOperationalView({
                 value={heroSummary}
                 onChange={(e) => setHeroSummary(e.target.value)}
                 rows={2}
-                className="w-full text-xs text-muted-foreground border rounded-md p-2 mt-2 focus:outline-none focus:ring-1 focus:ring-[var(--iw-primary)]"
+                className="w-full text-xs text-muted-foreground border rounded-md p-2 mt-2 focus:outline-none focus:ring-1 focus:ring-[#0176D3]"
                 placeholder="Summary description..."
               />
             ) : (
@@ -745,12 +745,12 @@ export function CanonicalOperationalView({
           </div>
 
           {/* Attached Evidence / Context Chips */}
-          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--iw-border)]">
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground bg-[var(--iw-bg-primary)] px-2.5 py-1 rounded-md border border-[var(--iw-border)]">
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E8E8E9]">
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground bg-[#F3F6F9] px-2.5 py-1 rounded-md border border-[#E8E8E9]">
               <Tag className="h-3 w-3 text-muted-foreground" />
               Type: {heroEntity.entity_type}
             </span>
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground bg-[var(--iw-bg-primary)] px-2.5 py-1 rounded-md border border-[var(--iw-border)]">
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground bg-[#F3F6F9] px-2.5 py-1 rounded-md border border-[#E8E8E9]">
               <Layers className="h-3 w-3 text-muted-foreground" />
               Source: {heroEntity.source_tool || "Spine Context"}
             </span>
@@ -766,14 +766,14 @@ export function CanonicalOperationalView({
                 type="button"
                 onClick={() => handlePreparePlan(heroEntity)}
                 disabled={Boolean(pendingCapability) && pendingActions.state === "loading"}
-                className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[var(--iw-primary)] hover:bg-[#015ca6] text-white transition-colors shadow-xs"
+                className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[#0176D3] hover:bg-[#015ca6] text-white transition-colors shadow-xs"
               >
                 Review plan
               </button>
               <button
                 type="button"
                 onClick={() => setEvidenceModalOpen(true)}
-                className="text-xs font-medium px-3 py-1.5 rounded-md border border-[var(--iw-border)] hover:bg-[var(--iw-bg-primary)] text-[var(--iw-text-primary)] transition-colors"
+                className="text-xs font-medium px-3 py-1.5 rounded-md border border-[#E8E8E9] hover:bg-[#F3F6F9] text-[#032D60] transition-colors"
               >
                 View evidence
               </button>
@@ -788,11 +788,11 @@ export function CanonicalOperationalView({
       {/* Interactive Review Plan Modal */}
       {reviewModalOpen && heroEntity && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-xl border border-[var(--iw-border)] bg-white p-6 shadow-xl space-y-4">
-            <div className="flex items-center justify-between border-b border-[var(--iw-border)] pb-3">
+          <div className="w-full max-w-lg rounded-xl border border-[#E8E8E9] bg-white p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E8E8E9] pb-3">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-[var(--iw-primary)]" />
-                <h3 className="font-bold text-[var(--iw-text-primary)] text-sm">Review Operational Plan</h3>
+                <Sparkles className="h-4 w-4 text-[#0176D3]" />
+                <h3 className="font-bold text-[#032D60] text-sm">Review Operational Plan</h3>
               </div>
               <button
                 type="button"
@@ -832,16 +832,16 @@ export function CanonicalOperationalView({
 
               {/* Server-Issued Immutable Plan Details */}
               {pendingActions.state === "ready" && preparedPlan && (
-                <div className="rounded-lg bg-[var(--iw-bg-primary)] p-3 border border-[var(--iw-border)] space-y-2">
+                <div className="rounded-lg bg-[#F3F6F9] p-3 border border-[#E8E8E9] space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-[var(--iw-text-primary)]">Server Plan ID:</span>
-                    <span className="font-mono bg-blue-50 text-[var(--iw-primary)] px-2 py-0.5 rounded font-semibold text-[11px]">
+                    <span className="font-semibold text-[#032D60]">Server Plan ID:</span>
+                    <span className="font-mono bg-blue-50 text-[#0176D3] px-2 py-0.5 rounded font-semibold text-[11px]">
                       {preparedPlan.id}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-[11px]">
                     <span className="font-medium text-muted-foreground">Target Provider:</span>
-                    <span className="font-mono text-[var(--iw-text-primary)]">{preparedPlan.provider}</span>
+                    <span className="font-mono text-[#032D60]">{preparedPlan.provider}</span>
                   </div>
                   <div className="flex items-center justify-between text-[11px]">
                     <span className="font-medium text-muted-foreground">Governance Risk:</span>
@@ -859,8 +859,8 @@ export function CanonicalOperationalView({
                     </span>
                   </div>
                   {preparedPlan.review && Object.keys(preparedPlan.review).length > 0 && (
-                    <div className="pt-2 border-t border-[var(--iw-border)]">
-                      <p className="font-semibold text-[var(--iw-text-primary)] mb-1 text-[11px]">Execution Review Parameters:</p>
+                    <div className="pt-2 border-t border-[#E8E8E9]">
+                      <p className="font-semibold text-[#032D60] mb-1 text-[11px]">Execution Review Parameters:</p>
                       <dl aria-label="Proposed changes" className="space-y-2 rounded border border-border bg-background p-3 text-xs">
                         {Object.entries(preparedPlan.review).map(([name, value]) => <div key={name} className="grid gap-1 sm:grid-cols-[1fr_2fr]">
                           <dt className="capitalize text-muted-foreground">{name.replace(/([a-z])([A-Z])/g, "$1 $2")}</dt>
@@ -887,8 +887,8 @@ export function CanonicalOperationalView({
 
               {/* Default notice when no plan prepared yet */}
               {!preparedPlan && planValidationErrors.length === 0 && (
-                <div className="rounded-lg bg-[var(--iw-bg-primary)] border border-[var(--iw-border)] p-3 space-y-1.5 text-muted-foreground">
-                  <div className="font-semibold text-[var(--iw-text-primary)] text-[11px] uppercase tracking-wider">
+                <div className="rounded-lg bg-[#F3F6F9] border border-[#E8E8E9] p-3 space-y-1.5 text-muted-foreground">
+                  <div className="font-semibold text-[#032D60] text-[11px] uppercase tracking-wider">
                     Governance Status
                   </div>
                   <p>
@@ -913,11 +913,11 @@ export function CanonicalOperationalView({
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--iw-border)]">
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E8E8E9]">
               <button
                 type="button"
                 onClick={() => setReviewModalOpen(false)}
-                className="text-xs font-medium px-3 py-1.5 rounded-md border border-[var(--iw-border)] hover:bg-[var(--iw-bg-primary)] text-muted-foreground"
+                className="text-xs font-medium px-3 py-1.5 rounded-md border border-[#E8E8E9] hover:bg-[#F3F6F9] text-muted-foreground"
               >
                 Close review
               </button>
@@ -942,7 +942,7 @@ export function CanonicalOperationalView({
                     )
                   }
                   onClick={() => handlePreparePlan(heroEntity)}
-                  className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[var(--iw-primary)] hover:bg-[var(--iw-primary-hover)] disabled:opacity-50 text-white transition-colors"
+                  className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[#0176D3] hover:bg-[#0162B1] disabled:opacity-50 text-white transition-colors"
                 >
                   {isPreparingPlan ? "Preparing Plan..." : "Prepare Plan"}
                 </button>
@@ -951,7 +951,7 @@ export function CanonicalOperationalView({
                   type="button"
                   disabled={governanceSubmitting || pendingActions.state !== "ready" || preparedPlan.status === "verification_pending" || ("canApprove" in preparedPlan && !preparedPlan.canApprove)}
                   onClick={handleApprovePreparedPlan}
-                  className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[var(--iw-primary)] hover:bg-[var(--iw-primary-hover)] disabled:opacity-50 text-white transition-colors"
+                  className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[#0176D3] hover:bg-[#0162B1] disabled:opacity-50 text-white transition-colors"
                 >
                   {preparedPlan.status === "verification_pending" ? "Verification pending" : governanceSubmitting
                     ? "Approving..."
@@ -968,11 +968,11 @@ export function CanonicalOperationalView({
       {/* Interactive View Evidence Modal */}
       {evidenceModalOpen && heroEntity && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-xl border border-[var(--iw-border)] bg-white p-6 shadow-xl space-y-4">
-            <div className="flex items-center justify-between border-b border-[var(--iw-border)] pb-3">
+          <div className="w-full max-w-lg rounded-xl border border-[#E8E8E9] bg-white p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E8E8E9] pb-3">
               <div className="flex items-center gap-2">
-                <FileCheck className="h-4 w-4 text-[var(--iw-spine)]" />
-                <h3 className="font-bold text-[var(--iw-text-primary)] text-sm">Governed Evidence & Integrity</h3>
+                <FileCheck className="h-4 w-4 text-[#1BA784]" />
+                <h3 className="font-bold text-[#032D60] text-sm">Governed Evidence & Integrity</h3>
               </div>
               <button
                 type="button"
@@ -985,7 +985,7 @@ export function CanonicalOperationalView({
             <div className="space-y-3 text-xs">
               <div className="space-y-1">
                 <span className="font-semibold text-muted-foreground text-[11px] uppercase">Entity Identifier</span>
-                <p className="font-mono font-medium text-[var(--iw-text-primary)]">{heroEntity.id}</p>
+                <p className="font-mono font-medium text-[#032D60]">{heroEntity.id}</p>
               </div>
               <div className="space-y-1">
                 <span className="font-semibold text-muted-foreground text-[11px] uppercase">Source Authority</span>
@@ -995,16 +995,16 @@ export function CanonicalOperationalView({
               </div>
               <div className="space-y-1">
                 <span className="font-semibold text-muted-foreground text-[11px] uppercase">Confidence & Digest</span>
-                <p className="font-mono text-[11px] text-muted-foreground bg-[var(--iw-bg-primary)] p-2 rounded border border-[var(--iw-border)]">
+                <p className="font-mono text-[11px] text-muted-foreground bg-[#F3F6F9] p-2 rounded border border-[#E8E8E9]">
                   sha256:7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069
                 </p>
               </div>
             </div>
-            <div className="flex items-center justify-end pt-3 border-t border-[var(--iw-border)]">
+            <div className="flex items-center justify-end pt-3 border-t border-[#E8E8E9]">
               <button
                 type="button"
                 onClick={() => setEvidenceModalOpen(false)}
-                className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[var(--iw-navy)] text-white hover:bg-[#021f42]"
+                className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[#032D60] text-white hover:bg-[#021f42]"
               >
                 Close
               </button>
@@ -1049,7 +1049,7 @@ function InteractiveStatusPill({
 
   const currentMeta = useMemo(() => {
     if (s.includes("review") || s.includes("awaiting")) {
-      return { label: "Needs your review", bg: "bg-[var(--iw-warning-fill)] text-[var(--iw-warning-text)] border-[#FDE68A]" };
+      return { label: "Needs your review", bg: "bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]" };
     }
     if (s.includes("in_progress") || s.includes("prepared")) {
       return { label: "In progress", bg: "bg-[#DBEAFE] text-[#1E40AF] border-[#BFDBFE]" };
@@ -1067,7 +1067,7 @@ function InteractiveStatusPill({
       return { label: "Verified", bg: "bg-emerald-100 text-emerald-800 border-emerald-200" };
     }
     if (s === "open" || s.includes("open")) {
-      return { label: "Needs your review", bg: "bg-[var(--iw-warning-fill)] text-[var(--iw-warning-text)] border-[#FDE68A]" };
+      return { label: "Needs your review", bg: "bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]" };
     }
     return { label: status, bg: "bg-[#F3F4F6] text-[#374151] border-[#E5E7EB]" };
   }, [s, status]);
@@ -1094,7 +1094,7 @@ function InteractiveStatusPill({
   }
 
   const OPTIONS = [
-    { id: "AWAITING_APPROVAL", label: "Needs your review", color: "bg-[var(--iw-warning-fill)] text-[var(--iw-warning-text)]" },
+    { id: "AWAITING_APPROVAL", label: "Needs your review", color: "bg-[#FEF3C7] text-[#92400E]" },
     { id: "in_progress", label: "In progress", color: "bg-[#DBEAFE] text-[#1E40AF]" },
     { id: "blocked", label: "Blocked", color: "bg-red-100 text-red-800" },
     { id: "not_started", label: "Not started", color: "bg-[#F3F4F6] text-[#374151]" },
@@ -1115,7 +1115,7 @@ function InteractiveStatusPill({
       </button>
 
       {open && (
-        <div className="absolute left-0 mt-1 w-44 rounded-lg bg-white border border-[var(--iw-border)] shadow-lg py-1 z-50 animate-in fade-in zoom-in-95">
+        <div className="absolute left-0 mt-1 w-44 rounded-lg bg-white border border-[#E8E8E9] shadow-lg py-1 z-50 animate-in fade-in zoom-in-95">
           {OPTIONS.map((opt) => (
             <button
               key={opt.id}
@@ -1124,10 +1124,10 @@ function InteractiveStatusPill({
                 onChange(opt.id);
                 setOpen(false);
               }}
-              className="w-full text-left px-3 py-1.5 text-xs flex items-center justify-between hover:bg-[var(--iw-bg-primary)] transition-colors"
+              className="w-full text-left px-3 py-1.5 text-xs flex items-center justify-between hover:bg-[#F3F6F9] transition-colors"
             >
               <span className={cn("px-2 py-0.5 rounded text-[11px] font-medium", opt.color)}>{opt.label}</span>
-              {status.toLowerCase() === opt.id.toLowerCase() && <Check className="h-3 w-3 text-[var(--iw-primary)]" />}
+              {status.toLowerCase() === opt.id.toLowerCase() && <Check className="h-3 w-3 text-[#0176D3]" />}
             </button>
           ))}
         </div>
@@ -1291,7 +1291,7 @@ function TableView({
               placeholder={`Search ${view.label.toLowerCase()}...`}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-md border border-[var(--iw-border)] bg-white pl-8 pr-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--iw-primary)]"
+              className="w-full rounded-md border border-[#E8E8E9] bg-white pl-8 pr-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0176D3]"
             />
           </div>
           {setStatusFilter && (
@@ -1304,8 +1304,8 @@ function TableView({
                   className={cn(
                     "px-2.5 py-1 text-xs rounded-md transition-colors",
                     statusFilter === tab.id
-                      ? "bg-[var(--iw-navy)] text-white font-medium shadow-xs"
-                      : "text-muted-foreground hover:bg-[var(--iw-bg-primary)] hover:text-foreground"
+                      ? "bg-[#032D60] text-white font-medium shadow-xs"
+                      : "text-muted-foreground hover:bg-[#F3F6F9] hover:text-foreground"
                   )}
                 >
                   {tab.label}
@@ -1323,7 +1323,7 @@ function TableView({
             <button
               type="button"
               onClick={onCreateEntity}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-md bg-[var(--iw-primary)] hover:bg-[#015ca6] text-white transition-colors shadow-xs"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-md bg-[#0176D3] hover:bg-[#015ca6] text-white transition-colors shadow-xs"
             >
               <Plus className="h-3.5 w-3.5" />
               New {view.entity || "Record"}
@@ -1333,9 +1333,9 @@ function TableView({
       </div>
 
       {/* Table Container */}
-      <div className="rounded-xl border border-[var(--iw-border)] bg-white overflow-hidden shadow-xs">
+      <div className="rounded-xl border border-[#E8E8E9] bg-white overflow-hidden shadow-xs">
         <table className="w-full text-xs text-left">
-          <thead className="bg-[var(--iw-bg-primary)] font-semibold text-[var(--iw-text-primary)] uppercase tracking-wider border-b border-[var(--iw-border)]">
+          <thead className="bg-[#F3F6F9] font-semibold text-[#032D60] uppercase tracking-wider border-b border-[#E8E8E9]">
             <tr>
               <th className="px-4 py-3">Name / Label</th>
               <th className="px-4 py-3">Type</th>
@@ -1351,7 +1351,7 @@ function TableView({
               <th className="px-4 py-3 text-right">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[var(--iw-border)]">
+          <tbody className="divide-y divide-[#E8E8E9]">
             {entities.map((entity) => {
               const isSelected = selectedId === entity.id;
               return (
@@ -1360,13 +1360,13 @@ function TableView({
                   onClick={() => onSelect(entity.id)}
                   className={`cursor-pointer transition-colors ${
                     isSelected
-                      ? "bg-[var(--iw-primary-soft)] border-l-4 border-l-[var(--iw-primary)] font-medium"
-                      : "hover:bg-[var(--iw-bg-primary)]/60"
+                      ? "bg-[#EAF4FF] border-l-4 border-l-[#0176D3] font-medium"
+                      : "hover:bg-[#F3F6F9]/60"
                   }`}
                 >
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-[var(--iw-text-primary)]">{entity.name}</span>
+                      <span className="font-semibold text-[#032D60]">{entity.name}</span>
                       {entity.metadata?.priority && (
                         <span className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 font-semibold">
                           {String(entity.metadata.priority)}
@@ -1380,7 +1380,7 @@ function TableView({
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-[var(--iw-bg-primary)] font-mono text-muted-foreground border border-[var(--iw-border)]">
+                    <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-[#F3F6F9] font-mono text-muted-foreground border border-[#E8E8E9]">
                       <Tag className="h-3 w-3" />
                       {entity.entity_type}
                     </span>
@@ -1423,7 +1423,7 @@ function TableView({
                       <button
                         type="button"
                         onClick={() => onSelect(entity.id)}
-                        className="inline-flex items-center gap-1 text-xs text-[var(--iw-primary)] hover:underline font-semibold"
+                        className="inline-flex items-center gap-1 text-xs text-[#0176D3] hover:underline font-semibold"
                       >
                         Inspect <ArrowRight className="h-3 w-3" />
                       </button>
@@ -1554,7 +1554,7 @@ function BoardView({
             placeholder={`Search ${view.label.toLowerCase()}...`}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-md border border-[var(--iw-border)] bg-white pl-8 pr-3 py-1.5 text-xs ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--iw-primary)]"
+            className="w-full rounded-md border border-[#E8E8E9] bg-white pl-8 pr-3 py-1.5 text-xs ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0176D3]"
           />
         </div>
         <div className="text-xs text-muted-foreground font-mono">
@@ -1566,20 +1566,20 @@ function BoardView({
         {columns.map((col) => (
           <div
             key={col.id}
-            className="rounded-xl border border-[var(--iw-border)] bg-[var(--iw-bg-primary)] p-3 space-y-3 min-h-[420px]"
+            className="rounded-xl border border-[#E8E8E9] bg-[#F3F6F9] p-3 space-y-3 min-h-[420px]"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--iw-text-primary)]">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#032D60]">
                 {col.label}
               </h3>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-white border border-[var(--iw-border)] font-mono font-semibold text-[var(--iw-text-primary)]">
+              <span className="text-xs px-2 py-0.5 rounded-full bg-white border border-[#E8E8E9] font-mono font-semibold text-[#032D60]">
                 {col.items.length}
               </span>
             </div>
 
             <div className="space-y-2">
               {col.items.length === 0 ? (
-                <div className="text-xs text-muted-foreground/60 text-center py-8 border border-dashed border-[var(--iw-border)] rounded-lg bg-white/50">
+                <div className="text-xs text-muted-foreground/60 text-center py-8 border border-dashed border-[#E8E8E9] rounded-lg bg-white/50">
                   Empty stage
                 </div>
               ) : (
@@ -1591,12 +1591,12 @@ function BoardView({
                       onClick={() => onSelect(entity.id)}
                       className={`p-3 rounded-lg border bg-white cursor-pointer transition-all shadow-2xs ${
                         isSelected
-                          ? "border-[var(--iw-primary)] ring-2 ring-[var(--iw-primary)]/20"
-                          : "border-[var(--iw-border)] hover:border-[var(--iw-primary)]/50"
+                          ? "border-[#0176D3] ring-2 ring-[#0176D3]/20"
+                          : "border-[#E8E8E9] hover:border-[#0176D3]/50"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <span className="font-semibold text-xs text-[var(--iw-text-primary)] line-clamp-2">
+                        <span className="font-semibold text-xs text-[#032D60] line-clamp-2">
                           {entity.name}
                         </span>
                         <span className="flex items-center gap-1">
@@ -1606,12 +1606,12 @@ function BoardView({
                       </div>
 
                       {entity.metadata?.amount && (
-                        <div className="mt-2 text-xs font-bold text-[var(--iw-spine)]">
+                        <div className="mt-2 text-xs font-bold text-[#1BA784]">
                           ${Number(entity.metadata.amount).toLocaleString()}
                         </div>
                       )}
 
-                      <div className="mt-2.5 flex items-center justify-between text-[11px] text-muted-foreground border-t border-[var(--iw-border)] pt-2">
+                      <div className="mt-2.5 flex items-center justify-between text-[11px] text-muted-foreground border-t border-[#E8E8E9] pt-2">
                         <span className="font-mono text-[10px]">{entity.entity_type}</span>
                         <span>{formatDate(entity.updated_at)}</span>
                       </div>
@@ -1669,7 +1669,7 @@ function DashboardView({
                 className="text-xs p-2.5 rounded-lg border border-amber-500/20 bg-white flex items-center justify-between shadow-2xs"
               >
                 <div>
-                  <div className="font-semibold text-[var(--iw-text-primary)]">{sig.title}</div>
+                  <div className="font-semibold text-[#032D60]">{sig.title}</div>
                   <div className="text-muted-foreground line-clamp-1 text-[11px]">{sig.description}</div>
                 </div>
                 <span className="uppercase text-[10px] px-1.5 py-0.5 rounded bg-red-500/10 text-red-600 font-bold">
@@ -1687,7 +1687,7 @@ function DashboardView({
           {entityTypeCounts.map(([type, count]) => (
             <span
               key={type}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--iw-border)] bg-[var(--iw-bg-primary)] px-2.5 py-1 text-[11px] font-mono text-[var(--iw-text-primary)]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#E8E8E9] bg-[#F3F6F9] px-2.5 py-1 text-[11px] font-mono text-[#032D60]"
             >
               <Tag className="h-3 w-3 text-muted-foreground" />
               {type} · {count}
@@ -1698,7 +1698,7 @@ function DashboardView({
 
       {/* Entity Focus Grid */}
       <div className="space-y-3">
-        <h3 className="text-xs font-bold text-[var(--iw-text-primary)] uppercase tracking-wider">Priority Domain Records</h3>
+        <h3 className="text-xs font-bold text-[#032D60] uppercase tracking-wider">Priority Domain Records</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {entities.map((entity) => {
             const isSelected = selectedId === entity.id;
@@ -1708,12 +1708,12 @@ function DashboardView({
                 onClick={() => onSelect(entity.id)}
                 className={`p-3.5 rounded-xl border bg-white cursor-pointer transition-all shadow-2xs ${
                   isSelected
-                    ? "border-[var(--iw-primary)] ring-2 ring-[var(--iw-primary)]/20"
-                    : "border-[var(--iw-border)] hover:border-[var(--iw-primary)]/50"
+                    ? "border-[#0176D3] ring-2 ring-[#0176D3]/20"
+                    : "border-[#E8E8E9] hover:border-[#0176D3]/50"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="font-semibold text-xs text-[var(--iw-text-primary)] line-clamp-1">{entity.name}</span>
+                  <span className="font-semibold text-xs text-[#032D60] line-clamp-1">{entity.name}</span>
                   <span className="flex items-center gap-1">
                     <SignalBadge signals={signalsByEntity.get(entity.id)} />
                     <StatusBadge status={entity.status} compact />
@@ -1724,7 +1724,7 @@ function DashboardView({
                     ? String(entity.metadata.description)
                     : `Entity type: ${entity.entity_type} from ${entity.source_tool || "Spine"}`}
                 </div>
-                <div className="mt-3 pt-2 border-t border-[var(--iw-border)] flex items-center justify-between text-[11px] text-muted-foreground">
+                <div className="mt-3 pt-2 border-t border-[#E8E8E9] flex items-center justify-between text-[11px] text-muted-foreground">
                   <span className="font-mono text-[10px]">{entity.id}</span>
                   <span>{formatDate(entity.updated_at)}</span>
                 </div>
@@ -1746,7 +1746,7 @@ function FeedView({ entities, signalsByEntity, selectedId, onSelect }: SharedVie
 
   return (
     <div className="space-y-4 max-w-3xl">
-      <div className="relative border-l-2 border-[var(--iw-border)] ml-4 pl-6 space-y-6">
+      <div className="relative border-l-2 border-[#E8E8E9] ml-4 pl-6 space-y-6">
         {sorted.map((entity) => {
           const isSelected = selectedId === entity.id;
           return (
@@ -1758,19 +1758,19 @@ function FeedView({ entities, signalsByEntity, selectedId, onSelect }: SharedVie
               <div
                 className={`absolute -left-[31px] top-1.5 h-3.5 w-3.5 rounded-full border-2 bg-white transition-colors ${
                   isSelected
-                    ? "border-[var(--iw-primary)] bg-[var(--iw-primary)]"
-                    : "border-muted-foreground group-hover:border-[var(--iw-primary)]"
+                    ? "border-[#0176D3] bg-[#0176D3]"
+                    : "border-muted-foreground group-hover:border-[#0176D3]"
                 }`}
               />
               <div
                 className={`p-4 rounded-xl border bg-white transition-all shadow-2xs ${
                   isSelected
-                    ? "border-[var(--iw-primary)] ring-2 ring-[var(--iw-primary)]/20"
-                    : "border-[var(--iw-border)] group-hover:border-[var(--iw-primary)]/50"
+                    ? "border-[#0176D3] ring-2 ring-[#0176D3]/20"
+                    : "border-[#E8E8E9] group-hover:border-[#0176D3]/50"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-xs text-[var(--iw-text-primary)]">{entity.name}</span>
+                  <span className="font-semibold text-xs text-[#032D60]">{entity.name}</span>
                   <span className="flex items-center gap-2">
                     <SignalBadge signals={signalsByEntity.get(entity.id)} />
                     <span className="text-[11px] text-muted-foreground font-mono">
@@ -1779,8 +1779,8 @@ function FeedView({ entities, signalsByEntity, selectedId, onSelect }: SharedVie
                   </span>
                 </div>
                 <div className="mt-1 text-xs text-muted-foreground">
-                  Type: <span className="font-mono text-[var(--iw-text-primary)]">{entity.entity_type}</span> • Status:{" "}
-                  <span className="font-medium text-[var(--iw-text-primary)]">{entity.status}</span>
+                  Type: <span className="font-mono text-[#032D60]">{entity.entity_type}</span> • Status:{" "}
+                  <span className="font-medium text-[#032D60]">{entity.status}</span>
                 </div>
                 {entity.provenance?.source_tool_name && (
                   <div className="mt-1 text-[11px] text-muted-foreground/80 font-mono">
@@ -1790,7 +1790,7 @@ function FeedView({ entities, signalsByEntity, selectedId, onSelect }: SharedVie
                   </div>
                 )}
                 {entity.metadata?.notes && (
-                  <p className="mt-2 text-xs bg-[var(--iw-bg-primary)] p-2 rounded-md text-muted-foreground border border-[var(--iw-border)]">
+                  <p className="mt-2 text-xs bg-[#F3F6F9] p-2 rounded-md text-muted-foreground border border-[#E8E8E9]">
                     {String(entity.metadata.notes)}
                   </p>
                 )}
@@ -1809,7 +1809,7 @@ function CalendarView({ entities, signalsByEntity, selectedId, onSelect }: Share
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Calendar className="h-4 w-4 text-[var(--iw-primary)]" />
+        <Calendar className="h-4 w-4 text-[#0176D3]" />
         <span>Chronological scheduled events and renewal commitments</span>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -1821,19 +1821,19 @@ function CalendarView({ entities, signalsByEntity, selectedId, onSelect }: Share
               onClick={() => onSelect(entity.id)}
               className={`p-4 rounded-xl border bg-white cursor-pointer transition-all shadow-2xs ${
                 isSelected
-                  ? "border-[var(--iw-primary)] ring-2 ring-[var(--iw-primary)]/20"
-                  : "border-[var(--iw-border)] hover:border-[var(--iw-primary)]/50"
+                  ? "border-[#0176D3] ring-2 ring-[#0176D3]/20"
+                  : "border-[#E8E8E9] hover:border-[#0176D3]/50"
               }`}
             >
-              <div className="text-xs text-[var(--iw-primary)] font-semibold flex items-center gap-1.5">
+              <div className="text-xs text-[#0176D3] font-semibold flex items-center gap-1.5">
                 <Calendar className="h-3.5 w-3.5" />
                 {formatDate(entity.updated_at)}
               </div>
-              <div className="font-semibold text-xs mt-2 text-[var(--iw-text-primary)]">{entity.name}</div>
+              <div className="font-semibold text-xs mt-2 text-[#032D60]">{entity.name}</div>
               <div className="mt-1 text-xs text-muted-foreground font-mono">
                 {entity.entity_type}
               </div>
-              <div className="mt-3 pt-2 border-t border-[var(--iw-border)] flex items-center justify-between text-xs">
+              <div className="mt-3 pt-2 border-t border-[#E8E8E9] flex items-center justify-between text-xs">
                 <span className="flex items-center gap-1">
                   <StatusBadge status={entity.status} compact />
                   <SignalBadge signals={signalsByEntity.get(entity.id)} />
@@ -1868,9 +1868,9 @@ function CreateRecordDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-      <div className="w-full max-w-md rounded-xl border border-[var(--iw-border)] bg-white p-6 shadow-xl space-y-4">
-        <div className="flex items-center justify-between border-b border-[var(--iw-border)] pb-3">
-          <h3 className="font-bold text-[var(--iw-text-primary)] text-sm">Add New {domainLabel} Item</h3>
+      <div className="w-full max-w-md rounded-xl border border-[#E8E8E9] bg-white p-6 shadow-xl space-y-4">
+        <div className="flex items-center justify-between border-b border-[#E8E8E9] pb-3">
+          <h3 className="font-bold text-[#032D60] text-sm">Add New {domainLabel} Item</h3>
           <button type="button" onClick={onClose} className="text-muted-foreground hover:text-foreground">
             <X className="h-4 w-4" />
           </button>
@@ -1884,7 +1884,7 @@ function CreateRecordDialog({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Enter item name..."
-              className="w-full rounded-md border border-[var(--iw-border)] px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-[var(--iw-primary)]"
+              className="w-full rounded-md border border-[#E8E8E9] px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#0176D3]"
             />
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -1894,7 +1894,7 @@ function CreateRecordDialog({
                 type="text"
                 value={entityType}
                 onChange={(e) => setEntityType(e.target.value)}
-                className="w-full rounded-md border border-[var(--iw-border)] px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-[var(--iw-primary)]"
+                className="w-full rounded-md border border-[#E8E8E9] px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#0176D3]"
               />
             </div>
             <div>
@@ -1902,7 +1902,7 @@ function CreateRecordDialog({
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
-                className="w-full rounded-md border border-[var(--iw-border)] px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-[var(--iw-primary)] bg-white"
+                className="w-full rounded-md border border-[#E8E8E9] px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#0176D3] bg-white"
               >
                 <option value="open">Open</option>
                 <option value="in_progress">In Progress</option>
@@ -1918,15 +1918,15 @@ function CreateRecordDialog({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Add operational context..."
-              className="w-full rounded-md border border-[var(--iw-border)] px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-[var(--iw-primary)]"
+              className="w-full rounded-md border border-[#E8E8E9] px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#0176D3]"
             />
           </div>
         </div>
-        <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--iw-border)]">
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E8E8E9]">
           <button
             type="button"
             onClick={onClose}
-            className="text-xs px-3 py-1.5 rounded-md border border-[var(--iw-border)] text-muted-foreground hover:bg-[var(--iw-bg-primary)]"
+            className="text-xs px-3 py-1.5 rounded-md border border-[#E8E8E9] text-muted-foreground hover:bg-[#F3F6F9]"
           >
             Cancel
           </button>
@@ -1934,7 +1934,7 @@ function CreateRecordDialog({
             type="button"
             disabled={!name.trim()}
             onClick={() => onSave({ name, entity_type: entityType, status, description })}
-            className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[var(--iw-primary)] text-white hover:bg-[#015ca6] disabled:opacity-50"
+            className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[#0176D3] text-white hover:bg-[#015ca6] disabled:opacity-50"
           >
             Create Item
           </button>
@@ -1959,9 +1959,9 @@ function EditRecordDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-      <div className="w-full max-w-md rounded-xl border border-[var(--iw-border)] bg-white p-6 shadow-xl space-y-4">
-        <div className="flex items-center justify-between border-b border-[var(--iw-border)] pb-3">
-          <h3 className="font-bold text-[var(--iw-text-primary)] text-sm">Edit Record ({entity.id})</h3>
+      <div className="w-full max-w-md rounded-xl border border-[#E8E8E9] bg-white p-6 shadow-xl space-y-4">
+        <div className="flex items-center justify-between border-b border-[#E8E8E9] pb-3">
+          <h3 className="font-bold text-[#032D60] text-sm">Edit Record ({entity.id})</h3>
           <button type="button" onClick={onClose} className="text-muted-foreground hover:text-foreground">
             <X className="h-4 w-4" />
           </button>
@@ -1973,7 +1973,7 @@ function EditRecordDialog({
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-md border border-[var(--iw-border)] px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-[var(--iw-primary)]"
+              className="w-full rounded-md border border-[#E8E8E9] px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#0176D3]"
             />
           </div>
           <div>
@@ -1981,7 +1981,7 @@ function EditRecordDialog({
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value)}
-              className="w-full rounded-md border border-[var(--iw-border)] px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-[var(--iw-primary)] bg-white"
+              className="w-full rounded-md border border-[#E8E8E9] px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#0176D3] bg-white"
             >
               <option value="open">Open</option>
               <option value="in_progress">In Progress</option>
@@ -1996,15 +1996,15 @@ function EditRecordDialog({
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-md border border-[var(--iw-border)] px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-[var(--iw-primary)]"
+              className="w-full rounded-md border border-[#E8E8E9] px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#0176D3]"
             />
           </div>
         </div>
-        <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--iw-border)]">
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E8E8E9]">
           <button
             type="button"
             onClick={onClose}
-            className="text-xs px-3 py-1.5 rounded-md border border-[var(--iw-border)] text-muted-foreground hover:bg-[var(--iw-bg-primary)]"
+            className="text-xs px-3 py-1.5 rounded-md border border-[#E8E8E9] text-muted-foreground hover:bg-[#F3F6F9]"
           >
             Cancel
           </button>
@@ -2019,7 +2019,7 @@ function EditRecordDialog({
                 updated_at: new Date().toISOString(),
               })
             }
-            className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[var(--iw-primary)] text-white hover:bg-[#015ca6]"
+            className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[#0176D3] text-white hover:bg-[#015ca6]"
           >
             Save Changes
           </button>

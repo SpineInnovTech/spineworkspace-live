@@ -46,7 +46,7 @@ export function PageHero({
         <div className="ws-page-hero-copy mx-auto max-w-[1000px] text-center">
           {eyebrow && (
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#dbe5ef] bg-white px-3.5 py-1.5 text-xs font-medium text-[#53657c]">
-              <span className="size-1.5 rounded-full bg-[var(--iw-primary)]" />
+              <span className="size-1.5 rounded-full bg-[#006fe8]" />
               <AnimatedShinyText>{eyebrow}</AnimatedShinyText>
             </div>
           )}
@@ -62,7 +62,7 @@ export function PageHero({
             {primary && (
               <Link
                 href={primary.href}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--iw-primary)] px-5 text-sm font-semibold text-white shadow-[0_4px_12px_#006fe825] transition hover:bg-[var(--iw-primary-hover)]"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#006fe8] px-5 text-sm font-semibold text-white shadow-[0_4px_12px_#006fe825] transition hover:bg-[#0055b8]"
               >
                 {primary.label}
                 <ArrowRight size={16} aria-hidden />
@@ -81,7 +81,7 @@ export function PageHero({
         </div>
         {art && (
           <div className={`mt-12 ${heroGlassClass}`}>
-            <BorderBeam size={180} duration={14} colorFrom="var(--iw-primary)" colorTo="#a3caff" />
+            <BorderBeam size={180} duration={14} colorFrom="#006fe8" colorTo="#a3caff" />
             {art}
           </div>
         )}

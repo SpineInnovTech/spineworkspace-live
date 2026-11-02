@@ -279,7 +279,7 @@ export function BizOpsDashboard() {
             icon: Database,
           },
         ].map(({ label, value, sub, positive, color, icon: Icon }) => (
-          <div key={label} className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-3">
+          <div key={label} className="bg-white border-[#E8E8E9] border border-border rounded-lg p-3">
             <div className="flex items-center justify-between mb-1">
               <span className="text-[10px] text-muted-foreground uppercase tracking-wide">
                 {label}
@@ -309,7 +309,7 @@ export function BizOpsDashboard() {
       {/* Charts row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Revenue trend */}
-        <div className="lg:col-span-2 bg-white border-[var(--iw-border)] border border-border rounded-lg p-4">
+        <div className="lg:col-span-2 bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-semibold">Revenue & Pipeline Trend</h3>
             <div className="flex gap-3 text-xs text-muted-foreground">
@@ -376,7 +376,7 @@ export function BizOpsDashboard() {
         </div>
 
         {/* Deals by stage */}
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-4">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <h3 className="text-sm font-semibold mb-4">Pipeline by Stage</h3>
           {dealsByStage.length > 0 ? (
             <>
@@ -436,7 +436,7 @@ export function BizOpsDashboard() {
       {/* AI Signals + At-risk clients + Pending Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* AI Signals */}
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-4">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-semibold flex items-center gap-2">
               <Zap className="w-4 h-4 text-[var(--iw-pink)]" /> AI Business Signals
@@ -483,7 +483,7 @@ export function BizOpsDashboard() {
         </div>
 
         {/* At-risk clients */}
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-4">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-semibold flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-[var(--iw-warning)]" /> Client Health
@@ -561,7 +561,7 @@ export function BizOpsDashboard() {
             <button
               key={id}
               onClick={() => router.replace(`/workspace/work/${id}`)}
-              className="flex flex-col items-center gap-2 p-3 bg-white border-[var(--iw-border)] border border-border rounded-lg hover:shadow-sm hover:border-primary/30 transition-all group"
+              className="flex flex-col items-center gap-2 p-3 bg-white border-[#E8E8E9] border border-border rounded-lg hover:shadow-sm hover:border-primary/30 transition-all group"
             >
               <div
                 className="w-9 h-9 rounded-lg flex items-center justify-center"

@@ -39,7 +39,7 @@ export function EntityKanban({
         {stages.map((stage) => {
           const stageEntities = entities.filter((e) => getStage(e) === stage.id);
           return (
-            <div key={stage.id} className="bg-white border-[var(--iw-border)]/50 border rounded-xl p-3 flex flex-col gap-2">
+            <div key={stage.id} className="bg-white border-[#E8E8E9]/50 border rounded-xl p-3 flex flex-col gap-2">
               <div className="flex items-center justify-between pb-2 border-b">
                 <span className="text-xs font-semibold uppercase tracking-wider">
                   {stage.label}

@@ -5,6 +5,7 @@ import { DomainDoor } from "@/components/domain-door";
 import { LensAuthDoor } from "@/components/lens-auth-door";
 import { ProductFrame } from "@/components/product-frame";
 import { ProductHome } from "@/components/product-home";
+import { marketingFontClassName } from "./fonts";
 import { domainDoorContent } from "@/lib/domain-door-content";
 import { launchSolutionByHost } from "@/lib/launch-solutions";
 import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
@@ -70,7 +71,7 @@ export default async function Home() {
   }
 
   if (lens) {
-    return <LensAuthDoor lens={lens} fontClassName="font-sans" />;
+    return <LensAuthDoor lens={lens} fontClassName={marketingFontClassName} />;
   }
 
   return (

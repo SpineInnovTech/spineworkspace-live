@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  transpilePackages: ["@spineworkspace/one-access-ui", "@spineworkspace/design-system"],
+  transpilePackages: ["@spineworkspace/one-access-ui"],
   async headers() {
     return [
       {

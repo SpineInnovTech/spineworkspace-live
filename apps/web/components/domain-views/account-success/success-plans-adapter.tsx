@@ -144,7 +144,7 @@ export function SuccessPlansAdapter(props: SuccessPlansAdapterProps) {
                 const progress = planProgress(entity);
                 const account = metadataText(entity, "account_name", "accountName");
                 return (
-                  <article key={entity.id} className="rounded-lg border bg-white border-[var(--iw-border)] p-3">
+                  <article key={entity.id} className="rounded-lg border bg-white border-[#E8E8E9] p-3">
                     <button
                       type="button"
                       aria-label={`Select ${entity.name}`}

@@ -2,7 +2,6 @@
 const nextConfig = {
   reactStrictMode: true,
   transpilePackages: [
-    "@spineworkspace/design-system",
     "@spineworkspace/contracts",
     "@spineworkspace/spine-schema",
     "@spineworkspace/kernel",

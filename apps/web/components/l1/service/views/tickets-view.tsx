@@ -36,7 +36,7 @@ const tierConfig = [
     name: "Recurring",
     icon: TrendingUp,
     color: "bg-success",
-    lightColor: "bg-green-50 text-[var(--iw-spine)] border-green-200",
+    lightColor: "bg-green-50 text-[#1BA784] border-green-200",
   },
   {
     id: 3,

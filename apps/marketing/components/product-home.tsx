@@ -16,7 +16,7 @@ export function ProductHome() {
         headline={
           <>
             <span className="block">Humans govern the business.</span>
-            <span className="block text-[var(--iw-primary)]">AI helps the work.</span>
+            <span className="block text-[#006fe8]">AI helps the work.</span>
           </>
         }
         subhead="Your tools keep the record. Your Twin prepares the next step. You decide."

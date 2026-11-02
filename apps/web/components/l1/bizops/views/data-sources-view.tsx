@@ -99,7 +99,7 @@ export function DataSourcesView() {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case "completed":
-        return <CheckCircle2 className="h-4 w-4 text-[var(--iw-spine)]" />
+        return <CheckCircle2 className="h-4 w-4 text-[#1BA784]" />
       case "failed":
         return <XCircle className="h-4 w-4 text-red-700" />
       case "running":
@@ -139,7 +139,7 @@ export function DataSourcesView() {
           const isSyncing = syncing === key
 
           return (
-            <Card key={key} className="bg-white border-[var(--iw-border)]">
+            <Card key={key} className="bg-white border-[#E8E8E9]">
               <CardContent className="p-4">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
@@ -213,7 +213,7 @@ export function DataSourcesView() {
       </div>
 
       {/* Sync History */}
-      <Card className="bg-white border-[var(--iw-border)]">
+      <Card className="bg-white border-[#E8E8E9]">
         <CardHeader>
           <CardTitle className="text-lg font-semibold">Sync History</CardTitle>
         </CardHeader>

@@ -119,7 +119,7 @@ export function WhatsNewView() {
               {knowledgeItems.map((item: any, i: number) => (
                 <div
                   key={item.id || i}
-                  className="rounded-lg p-3 border border-border bg-white border-[var(--iw-border)] hover:border-iw-slate-mid/40 transition-colors"
+                  className="rounded-lg p-3 border border-border bg-white border-[#E8E8E9] hover:border-iw-slate-mid/40 transition-colors"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -163,7 +163,7 @@ export function WhatsNewView() {
                     }`}
                   />
 
-                  <div className="rounded-xl border border-border bg-white border-[var(--iw-border)] p-4">
+                  <div className="rounded-xl border border-border bg-white border-[#E8E8E9] p-4">
                     {/* Version header */}
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center gap-2">

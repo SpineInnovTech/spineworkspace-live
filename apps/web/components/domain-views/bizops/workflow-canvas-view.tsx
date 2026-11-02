@@ -412,7 +412,7 @@ export function WorkflowCanvas() {
   return (
     <div className="h-full flex flex-col overflow-hidden">
       {/* Toolbar */}
-      <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-white border-[var(--iw-border)] flex-shrink-0">
+      <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-white border-[#E8E8E9] flex-shrink-0">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
             <GitBranch className="w-4 h-4 text-primary" />
@@ -496,7 +496,7 @@ export function WorkflowCanvas() {
       <div className="flex-1 flex overflow-hidden">
         {/* Node Palette */}
         {showNodePanel && (
-          <div className="w-[220px] border-r border-border bg-white border-[var(--iw-border)] overflow-y-auto flex-shrink-0">
+          <div className="w-[220px] border-r border-border bg-white border-[#E8E8E9] overflow-y-auto flex-shrink-0">
             <div className="p-3">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs" style={{ fontWeight: 600 }}>
@@ -590,7 +590,7 @@ export function WorkflowCanvas() {
           {!showNodePanel && (
             <button
               onClick={() => setShowNodePanel(true)}
-              className="absolute top-3 left-3 z-10 p-2 rounded-md bg-white border-[var(--iw-border)] border border-border shadow-sm hover:bg-secondary transition-colors"
+              className="absolute top-3 left-3 z-10 p-2 rounded-md bg-white border-[#E8E8E9] border border-border shadow-sm hover:bg-secondary transition-colors"
             >
               <Plus className="w-4 h-4 text-muted-foreground" />
             </button>
@@ -787,7 +787,7 @@ export function WorkflowCanvas() {
                   {/* Input Port (left) */}
                   {node.type !== "trigger" && node.type !== "webhook" && (
                     <div
-                      className="absolute -left-[7px] top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full border-2 bg-white border-[var(--iw-border)] cursor-crosshair hover:bg-primary hover:border-primary transition-colors z-20"
+                      className="absolute -left-[7px] top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full border-2 bg-white border-[#E8E8E9] cursor-crosshair hover:bg-primary hover:border-primary transition-colors z-20"
                       style={{ borderColor: connectingFrom ? "var(--primary)" : "var(--border)" }}
                       onClick={(e) => {
                         if (connectingFrom) {
@@ -800,7 +800,7 @@ export function WorkflowCanvas() {
                   {/* Output Port(s) (right) */}
                   {node.type !== "end" && !isCondition && (
                     <div
-                      className="absolute -right-[7px] top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full border-2 bg-white border-[var(--iw-border)] cursor-crosshair hover:bg-primary hover:border-primary transition-colors z-20"
+                      className="absolute -right-[7px] top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full border-2 bg-white border-[#E8E8E9] cursor-crosshair hover:bg-primary hover:border-primary transition-colors z-20"
                       style={{ borderColor: "var(--border)" }}
                       onClick={(e) => handlePortClick(e, node.id, "output")}
                     />
@@ -810,7 +810,7 @@ export function WorkflowCanvas() {
                   {isCondition && (
                     <>
                       <div
-                        className="absolute -right-[7px] top-1/3 -translate-y-1/2 w-3.5 h-3.5 rounded-full border-2 bg-white border-[var(--iw-border)] cursor-crosshair hover:bg-[var(--iw-success)] hover:border-[var(--iw-success)] transition-colors z-20"
+                        className="absolute -right-[7px] top-1/3 -translate-y-1/2 w-3.5 h-3.5 rounded-full border-2 bg-white border-[#E8E8E9] cursor-crosshair hover:bg-[var(--iw-success)] hover:border-[var(--iw-success)] transition-colors z-20"
                         style={{ borderColor: "var(--iw-success)" }}
                         onClick={(e) => handlePortClick(e, node.id, "true")}
                         title="True"
@@ -823,7 +823,7 @@ export function WorkflowCanvas() {
                         </span>
                       </div>
                       <div
-                        className="absolute -right-[7px] top-2/3 -translate-y-1/2 w-3.5 h-3.5 rounded-full border-2 bg-white border-[var(--iw-border)] cursor-crosshair hover:bg-[var(--iw-danger)] hover:border-[var(--iw-danger)] transition-colors z-20"
+                        className="absolute -right-[7px] top-2/3 -translate-y-1/2 w-3.5 h-3.5 rounded-full border-2 bg-white border-[#E8E8E9] cursor-crosshair hover:bg-[var(--iw-danger)] hover:border-[var(--iw-danger)] transition-colors z-20"
                         style={{ borderColor: "var(--iw-danger)" }}
                         onClick={(e) => handlePortClick(e, node.id, "false")}
                         title="False"
@@ -843,7 +843,7 @@ export function WorkflowCanvas() {
           </div>
 
           {/* Mini-map */}
-          <div className="absolute bottom-3 right-3 w-[140px] h-[90px] rounded-md bg-white border-[var(--iw-border)]/80 border border-border backdrop-blur-sm overflow-hidden">
+          <div className="absolute bottom-3 right-3 w-[140px] h-[90px] rounded-md bg-white border-[#E8E8E9]/80 border border-border backdrop-blur-sm overflow-hidden">
             <svg width="140" height="90" viewBox="0 0 2000 1000">
               {nodes.map((n) => {
                 const template = nodeTemplates.find((t) => t.type === n.type);
@@ -883,7 +883,7 @@ export function WorkflowCanvas() {
 
         {/* Config Panel (Right Side) */}
         {showConfigPanel && selectedNodeData && selectedTemplate && (
-          <div className="w-[280px] border-l border-border bg-white border-[var(--iw-border)] overflow-y-auto flex-shrink-0">
+          <div className="w-[280px] border-l border-border bg-white border-[#E8E8E9] overflow-y-auto flex-shrink-0">
             <div className="p-3 border-b border-border flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div

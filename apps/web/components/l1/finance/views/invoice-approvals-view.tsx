@@ -4,7 +4,7 @@
  * Finance & Billing — Invoice-approvals View
  *
  * Governed operational surface matching Spine InnovLabs marketing design system tokens
- * (var(--iw-primary), var(--iw-navy), var(--iw-spine)) and UI Bakery-style editable table & decision workflows.
+ * (#0176D3, #032D60, #1BA784) and UI Bakery-style editable table & decision workflows.
  */
 
 import { EditableDomainView } from "@/components/l1/shared/editable-domain-view";

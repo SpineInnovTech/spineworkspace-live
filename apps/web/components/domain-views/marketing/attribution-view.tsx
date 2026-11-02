@@ -44,7 +44,7 @@ export function AttributionView() {
             <button
               key={m}
               onClick={() => setModel(m)}
-              className={`px-3 py-1.5 rounded text-xs transition ${model === m ? "bg-white border-[var(--iw-border)] shadow-sm" : "text-muted-foreground"}`}
+              className={`px-3 py-1.5 rounded text-xs transition ${model === m ? "bg-white border-[#E8E8E9] shadow-sm" : "text-muted-foreground"}`}
               style={{ fontWeight: model === m ? 500 : 400 }}
             >
               {m === "first" ? "First Touch" : m === "last" ? "Last Touch" : "Multi-Touch"}
@@ -85,7 +85,7 @@ export function AttributionView() {
                   : "—",
           },
         ].map(({ icon: Icon, color, label, value }) => (
-          <div key={label} className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-3">
+          <div key={label} className="bg-white border-[#E8E8E9] border border-border rounded-lg p-3">
             <div className="flex items-center gap-2 mb-1">
               <Icon className="w-4 h-4" style={{ color }} />
               <span className="text-[10px] text-muted-foreground">{label}</span>
@@ -99,7 +99,7 @@ export function AttributionView() {
 
       {attributionData.length > 0 ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-4">
+          <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
             <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
               Channel Attribution (
               {model === "first" ? "First Touch" : model === "last" ? "Last Touch" : "Multi-Touch"})
@@ -136,7 +136,7 @@ export function AttributionView() {
           </div>
 
           {channelROI.length > 0 ? (
-            <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-4">
+            <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
               <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
                 Campaign ROI by Channel
               </h3>
@@ -174,20 +174,20 @@ export function AttributionView() {
               </div>
             </div>
           ) : (
-            <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-4 flex items-center justify-center text-sm text-muted-foreground">
+            <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4 flex items-center justify-center text-sm text-muted-foreground">
               No channel ROI data available
             </div>
           )}
         </div>
       ) : (
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-12 text-center text-sm text-muted-foreground">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-12 text-center text-sm text-muted-foreground">
           No attribution data yet. Connect your marketing tools to populate.
         </div>
       )}
 
       {/* Conversion Funnel */}
       {funnelStages.length > 0 ? (
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-4">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
             Conversion Funnel
           </h3>

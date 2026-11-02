@@ -1,7 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { designSystemFontClassName } from "@spineworkspace/one-access-ui/fonts";
+import { Geist, Geist_Mono } from "next/font/google";
 import { Providers } from "../components/providers";
 import "./globals.css";
+
+const geistSans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+});
 
 export const metadata: Metadata = {
   title: "One Access — Central Auth Portal",
@@ -10,12 +16,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0F1115",
+  themeColor: "#101311",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`dark bg-background ${designSystemFontClassName}`}>
+    <html lang="en" className={`dark bg-background ${geistSans.variable} ${geistMono.variable}`}>
       <body className="font-sans">
         <Providers>{children}</Providers>
       </body>

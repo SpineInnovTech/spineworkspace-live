@@ -222,9 +222,9 @@ describe("Milestone M4 — 17-Facet Domain-Mapped My Twin Suite", () => {
 
       expect(activeLink).not.toBeNull();
       expect(activeLink?.getAttribute("aria-current")).toBe("page");
-      // Check ice-blue classes: border-[var(--iw-primary)] and bg-[var(--iw-primary-soft)]
-      expect(activeLink?.className).toContain("border-[var(--iw-primary)]");
-      expect(activeLink?.className).toContain("bg-[var(--iw-primary-soft)]");
+      // Check ice-blue classes: border-[#006FE8] and bg-[#EBF7FF]
+      expect(activeLink?.className).toContain("border-[#006FE8]");
+      expect(activeLink?.className).toContain("bg-[#EBF7FF]");
     });
   });
 

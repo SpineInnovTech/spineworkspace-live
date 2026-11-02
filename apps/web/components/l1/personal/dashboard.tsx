@@ -116,7 +116,7 @@ export function PersonalDashboard({ domain: _domain = "PERSONAL" }: { domain?: s
             </p>
           </div>
           {totalConnected > 0 && (
-            <div className="flex items-center gap-2 bg-white border-[var(--iw-border)]/50 backdrop-blur px-3 py-1.5 rounded-lg">
+            <div className="flex items-center gap-2 bg-white border-[#E8E8E9]/50 backdrop-blur px-3 py-1.5 rounded-lg">
               <Flame className="w-4 h-4 text-iw-gold-light" />
               <span className="text-sm" style={{ fontWeight: 600 }}>
                 {totalConnected} connected
@@ -156,7 +156,7 @@ export function PersonalDashboard({ domain: _domain = "PERSONAL" }: { domain?: s
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Today's Tasks */}
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-4">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <div className="flex items-center justify-between mb-3">
             <h3>Today's Tasks</h3>
             <button className="text-xs text-primary flex items-center gap-1 hover:underline">
@@ -201,7 +201,7 @@ export function PersonalDashboard({ domain: _domain = "PERSONAL" }: { domain?: s
         </div>
 
         {/* Schedule */}
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-4">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <div className="flex items-center justify-between mb-3">
             <h3>Schedule</h3>
             <span className="text-xs text-muted-foreground">{todayStr}</span>
@@ -247,7 +247,7 @@ export function PersonalDashboard({ domain: _domain = "PERSONAL" }: { domain?: s
       </div>
 
       {/* Getting Started / Activity */}
-      <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-4">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
         <h3 className="mb-3">{hasData ? "Recent Activity" : "Get Started"}</h3>
         <div className="space-y-2">
           {hasData ? (
@@ -311,7 +311,7 @@ function QuickStat({
   color: string;
 }) {
   return (
-    <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-3 hover:shadow-sm transition-shadow">
+    <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-3 hover:shadow-sm transition-shadow">
       <div className="flex items-center gap-2 mb-1">
         <div
           className="w-6 h-6 rounded-md flex items-center justify-center"

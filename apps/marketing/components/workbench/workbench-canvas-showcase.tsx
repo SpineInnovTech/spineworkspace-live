@@ -24,7 +24,7 @@ const sidebarSections = [
   { id: "administration", label: "Administration", detail: "The native Organization and Controls subsections for the QA administrator profile. Access in the application depends on the signed-in user’s permissions." },
 ] as const;
 
-const choiceStyle = "min-h-11 rounded-lg px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--iw-primary)]";
+const choiceStyle = "min-h-11 rounded-lg px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006FE8]";
 
 const desktopFrames: Record<(typeof views)[number]["id"], CaptureFrame> = {
   document: [0, 0, 1600, 1085],
@@ -108,13 +108,13 @@ export function WorkbenchCanvasShowcase() {
 
   return (
     <div className="mt-8 scroll-mt-24" id="workbench-canvas">
-      <div className="overflow-hidden rounded-2xl border border-[var(--iw-border-accent)] bg-white shadow-[0_14px_40px_rgba(0,111,232,0.06)]">
-        <div className="border-b border-[var(--iw-border-accent)] bg-[var(--iw-ice)] p-4 sm:p-5">
+      <div className="overflow-hidden rounded-2xl border border-[#CBE5FA] bg-white shadow-[0_14px_40px_rgba(0,111,232,0.06)]">
+        <div className="border-b border-[#D6E8F8] bg-[#F0F8FF] p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-2" role="group" aria-label="Workbench view selection">
               {views.map(({ id, step, label }) => (
-                <button key={id} type="button" aria-pressed={active === id} onClick={() => setActive(id)} className={`${choiceStyle} inline-flex items-center gap-2 transition-all ${active === id ? "bg-[var(--iw-primary)] text-white shadow-xs" : "border border-[var(--iw-border-accent)] bg-white text-[var(--iw-text-secondary)] hover:bg-[var(--iw-ice)]"}`}>
-                  <span className={`rounded px-1.5 py-0.5 font-mono text-[11px] font-bold ${active === id ? "bg-white/20 text-white" : "bg-[var(--iw-ice)] text-[var(--iw-primary)]"}`}>
+                <button key={id} type="button" aria-pressed={active === id} onClick={() => setActive(id)} className={`${choiceStyle} inline-flex items-center gap-2 transition-all ${active === id ? "bg-[#006FE8] text-white shadow-xs" : "border border-[#CBE5FA] bg-white text-[#315775] hover:bg-[#EBF7FF]"}`}>
+                  <span className={`rounded px-1.5 py-0.5 font-mono text-[11px] font-bold ${active === id ? "bg-white/20 text-white" : "bg-[#EBF7FF] text-[#006FE8]"}`}>
                     {step}
                   </span>
                   {label}
@@ -122,14 +122,14 @@ export function WorkbenchCanvasShowcase() {
               ))}
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="mr-1 rounded-full border border-[var(--iw-border-accent)] bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--iw-primary)]">
+              <span className="mr-1 rounded-full border border-[#BBDDF8] bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-[#006FE8]">
                 Frame {view.step} / 06
               </span>
               <button
                 type="button"
                 onClick={() => stepCanvasView(-1)}
                 aria-label="Previous Canvas frame"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--iw-border-accent)] bg-white text-[var(--iw-text-primary)] transition-colors hover:bg-[var(--iw-ice)] hover:text-[var(--iw-primary)]"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#CBE5FA] bg-white text-[#082B5E] transition-colors hover:bg-[#EBF7FF] hover:text-[#006FE8]"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden />
               </button>
@@ -137,18 +137,18 @@ export function WorkbenchCanvasShowcase() {
                 type="button"
                 onClick={() => stepCanvasView(1)}
                 aria-label="Next Canvas frame"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--iw-border-accent)] bg-white text-[var(--iw-text-primary)] transition-colors hover:bg-[var(--iw-ice)] hover:text-[var(--iw-primary)]"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#CBE5FA] bg-white text-[#082B5E] transition-colors hover:bg-[#EBF7FF] hover:text-[#006FE8]"
               >
                 <ChevronRight className="h-4 w-4" aria-hidden />
               </button>
             </div>
           </div>
           {active === "sidebar" && (
-            <div className="mt-4 border-t border-[var(--iw-border-accent)] pt-4">
-              <p className="mb-2 text-xs font-semibold text-[var(--iw-text-secondary)]">Explore a sidebar section</p>
+            <div className="mt-4 border-t border-[#D6E8F8] pt-4">
+              <p className="mb-2 text-xs font-semibold text-[#4E607A]">Explore a sidebar section</p>
               <div className="flex flex-wrap gap-2" role="group" aria-label="Sidebar section selection">
                 {sidebarSections.map(({ id, label }) => (
-                  <button key={id} type="button" aria-pressed={sidebar === id} onClick={() => setSidebar(id)} className={`${choiceStyle} border ${sidebar === id ? "border-[var(--iw-primary)] bg-[var(--iw-ice)] text-[var(--iw-primary)]" : "border-[var(--iw-border-accent)] bg-white text-[var(--iw-text-secondary)] hover:bg-[var(--iw-ice)]"}`}>
+                  <button key={id} type="button" aria-pressed={sidebar === id} onClick={() => setSidebar(id)} className={`${choiceStyle} border ${sidebar === id ? "border-[#006FE8] bg-[#EBF7FF] text-[#006FE8]" : "border-[#CBE5FA] bg-white text-[#315775] hover:bg-[#EBF7FF]"}`}>
                     {label}
                   </button>
                 ))}
@@ -157,45 +157,45 @@ export function WorkbenchCanvasShowcase() {
           )}
         </div>
         <figure>
-          <figcaption className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--iw-border-accent)] bg-white px-5 py-4">
+          <figcaption className="flex flex-wrap items-start justify-between gap-4 border-b border-[#D6E8F8] bg-white px-5 py-4">
             <div className="min-w-0 flex-1 basis-64" aria-live="polite" aria-atomic="true">
-              <div className="mb-1 flex items-center gap-2 text-xs font-semibold text-[var(--iw-primary)]">
-                <span className="rounded bg-[var(--iw-ice)] px-2 py-0.5 font-mono">Storyboard {view.step}</span>
+              <div className="mb-1 flex items-center gap-2 text-xs font-semibold text-[#006FE8]">
+                <span className="rounded bg-[#EBF7FF] px-2 py-0.5 font-mono">Storyboard {view.step}</span>
                 <span>{view.label}</span>
               </div>
-              <h3 className="text-[length:var(--marketing-card-size)] font-semibold leading-snug text-[var(--iw-text-primary)]">{view.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-[var(--iw-text-secondary)]">{view.detail}</p>
-              {active === "sidebar" && <p className="mt-2 text-sm leading-6 text-[var(--iw-text-secondary)]"><strong>{sidebarSection.label}:</strong> {sidebarSection.detail}</p>}
+              <h3 className="text-[length:var(--marketing-card-size)] font-semibold leading-snug text-[#082B5E]">{view.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-[#4E607A]">{view.detail}</p>
+              {active === "sidebar" && <p className="mt-2 text-sm leading-6 text-[#315775]"><strong>{sidebarSection.label}:</strong> {sidebarSection.detail}</p>}
             </div>
-            <button type="button" onClick={() => { setActualSize(false); setExpanded(true); }} className={`${choiceStyle} inline-flex items-center gap-2 border border-[var(--iw-border-accent)] bg-[var(--iw-ice)] text-[var(--iw-primary)] hover:bg-[var(--iw-ice)]`}>
+            <button type="button" onClick={() => { setActualSize(false); setExpanded(true); }} className={`${choiceStyle} inline-flex items-center gap-2 border border-[#CBE5FA] bg-[#F0F8FF] text-[#006FE8] hover:bg-[#EBF7FF]`}>
               <Maximize2 className="h-4 w-4" aria-hidden />Enlarge view
             </button>
           </figcaption>
-          <button type="button" onClick={() => { setActualSize(false); setExpanded(true); }} aria-label={`Enlarge ${imageLabel} application capture`} className="block w-full cursor-zoom-in bg-[var(--iw-ice)] p-2 text-left focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[var(--iw-primary)] sm:p-3">
-            <div className="overflow-hidden rounded-xl border border-[var(--iw-border-accent)] bg-white shadow-2xs">
+          <button type="button" onClick={() => { setActualSize(false); setExpanded(true); }} aria-label={`Enlarge ${imageLabel} application capture`} className="block w-full cursor-zoom-in bg-[#F0F8FF] p-2 text-left focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#006FE8] sm:p-3">
+            <div className="overflow-hidden rounded-xl border border-[#D6E8F8] bg-white shadow-2xs">
               <WorkbenchCapturePreview src={imagePath} alt={`Captured SpineWorkspace frontend: ${imageLabel}. Enlarge to inspect the complete application shell and QA account menu.`} height={imageHeight} desktop={active === "sidebar" ? sidebarDesktopFrames[sidebar] : desktopFrames[active]} mobile={active === "sidebar" ? sidebarFrames[sidebar] : mobileFrames[active]} eager />
             </div>
           </button>
         </figure>
       </div>
-      <details className="mt-4 text-xs leading-6 text-[var(--iw-text-muted)]">
-        <summary className="w-fit cursor-pointer rounded-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--iw-primary)]">About these captures</summary>
+      <details className="mt-4 text-xs leading-6 text-[#596F89]">
+        <summary className="w-fit cursor-pointer rounded-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006FE8]">About these captures</summary>
         <p className="mt-2 max-w-3xl">Native application components composed locally with existing QA fixture records. Populated Canvas captures use the component’s record input; the routed page does not yet supply them. Canvas composition edits are local to the view; saved layouts are not demonstrated. Sync and host badges do not verify connections or completed actions.</p>
       </details>
       {expanded && (
-        <dialog ref={dialogRef} onClose={() => setExpanded(false)} aria-labelledby={titleId} onClick={event => { if (event.target === event.currentTarget) dialogRef.current?.close(); }} className="fixed inset-0 z-50 m-0 h-dvh max-h-none w-screen max-w-none bg-[var(--iw-navy)]/85 p-2 backdrop-blur-sm sm:p-5">
+        <dialog ref={dialogRef} onClose={() => setExpanded(false)} aria-labelledby={titleId} onClick={event => { if (event.target === event.currentTarget) dialogRef.current?.close(); }} className="fixed inset-0 z-50 m-0 h-dvh max-h-none w-screen max-w-none bg-[#082B5E]/85 p-2 backdrop-blur-sm sm:p-5">
           <div className="mx-auto flex h-full max-w-[1700px] flex-col overflow-hidden rounded-xl bg-white">
             <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#D9E8F4] px-3 py-2 sm:px-5">
-              <h3 id={titleId} className="text-sm font-semibold text-[var(--iw-text-primary)]">Live Workbench Views · {imageLabel}</h3>
+              <h3 id={titleId} className="text-sm font-semibold text-[#082B5E]">Live Workbench Views · {imageLabel}</h3>
               <div className="flex items-center gap-2">
-                <button type="button" aria-pressed={actualSize} onClick={() => setActualSize(size => !size)} className={`${choiceStyle} border border-[var(--iw-border-accent)] text-[#005CBF]`}>{actualSize ? "Fit to screen" : "Actual size"}</button>
-                <button type="button" onClick={() => dialogRef.current?.close()} aria-label="Close enlarged application view" className={`${choiceStyle} inline-flex min-w-11 items-center justify-center text-[var(--iw-text-secondary)] hover:bg-[#EBF5FF]`}><X className="h-5 w-5" aria-hidden /></button>
+                <button type="button" aria-pressed={actualSize} onClick={() => setActualSize(size => !size)} className={`${choiceStyle} border border-[#CCE3F5] text-[#005CBF]`}>{actualSize ? "Fit to screen" : "Actual size"}</button>
+                <button type="button" onClick={() => dialogRef.current?.close()} aria-label="Close enlarged application view" className={`${choiceStyle} inline-flex min-w-11 items-center justify-center text-[#315775] hover:bg-[#EBF5FF]`}><X className="h-5 w-5" aria-hidden /></button>
               </div>
             </div>
-            <div tabIndex={0} role="region" aria-label="Scrollable application capture" className={`${actualSize ? "" : mediaStyles.fitRegion} min-h-0 flex-1 overflow-auto bg-[var(--iw-ice)] p-2 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[var(--iw-primary)]`}>
+            <div tabIndex={0} role="region" aria-label="Scrollable application capture" className={`${actualSize ? "" : mediaStyles.fitRegion} min-h-0 flex-1 overflow-auto bg-[#F0F8FF] p-2 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#006FE8]`}>
               <img src={imagePath} alt={`Full ${imageLabel} capture from the application components with QA fixture data.`} width={1600} height={imageHeight} className={actualSize ? "h-auto w-[1600px] max-w-none" : mediaStyles.fitImage} />
             </div>
-            <p className="shrink-0 border-t border-[#D9E8F4] px-3 py-2 text-xs leading-5 text-[var(--iw-text-muted)]">QA fixture capture. Choose Actual size and scroll to read the full sidebar and view.</p>
+            <p className="shrink-0 border-t border-[#D9E8F4] px-3 py-2 text-xs leading-5 text-[#596F89]">QA fixture capture. Choose Actual size and scroll to read the full sidebar and view.</p>
           </div>
         </dialog>
       )}

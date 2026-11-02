@@ -85,7 +85,7 @@ export function PipelineView() {
       </div>
 
       {view === "funnel" ? (
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-5">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
           <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
             Conversion Funnel
           </h3>
@@ -127,7 +127,7 @@ export function PipelineView() {
           </div>
         </div>
       ) : (
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl overflow-hidden">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl overflow-hidden">
           <div
             className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr] gap-3 px-4 py-2.5 border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider"
             style={{ fontWeight: 600 }}
@@ -245,7 +245,7 @@ export function ForecastView() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Forecast Waterfall */}
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-5">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
           <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
             Forecast Breakdown
           </h3>
@@ -286,7 +286,7 @@ export function ForecastView() {
         </div>
 
         {/* Monthly Trend */}
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-5">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
           <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
             Monthly Trend
           </h3>
@@ -376,7 +376,7 @@ export function QuotaView() {
         />
       </div>
 
-      <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl overflow-hidden">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-xl overflow-hidden">
         <div
           className="grid grid-cols-[2fr_1fr_1fr_1fr_2fr] gap-3 px-4 py-2.5 border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider"
           style={{ fontWeight: 600 }}
@@ -503,7 +503,7 @@ export function AnalyticsView() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Stage Velocity */}
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-5">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
           <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
             Stage Velocity (Avg Days)
           </h3>
@@ -537,7 +537,7 @@ export function AnalyticsView() {
         </div>
 
         {/* Quarterly Revenue */}
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-5">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
           <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
             Quarterly Revenue ($K)
           </h3>
@@ -602,7 +602,7 @@ export function CohortView() {
         Revenue retention by customer cohort over time
       </p>
 
-      <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-5 overflow-x-auto">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5 overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-[10px] text-muted-foreground uppercase tracking-wider">
@@ -677,7 +677,7 @@ export function TeamView() {
         Team Performance
       </h2>
 
-      <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl overflow-hidden">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-xl overflow-hidden">
         <div
           className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr_1fr] gap-2 px-4 py-2.5 border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider"
           style={{ fontWeight: 600 }}
@@ -719,7 +719,7 @@ export function TeamView() {
       </div>
 
       {/* Activity Chart */}
-      <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-5">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
         <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
           Weekly Activity Volume
         </h3>
@@ -783,7 +783,7 @@ export function MetricsView() {
       ) : (
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {items.map((item) => (
-            <div key={item.id} className="rounded-xl border border-[var(--iw-border)] border-border bg-white p-4">
+            <div key={item.id} className="rounded-xl border border-[#E8E8E9] border-border bg-white p-4">
               <p className="mb-1 text-xs text-muted-foreground">{item.label}</p>
               <p className="text-xl" style={{ fontWeight: 700 }}>
                 {item.value || "—"}
@@ -808,7 +808,7 @@ function MetricCard({
   sub?: string;
 }) {
   return (
-    <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-4">
+    <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4">
       <p className="text-xs text-muted-foreground mb-1">{label}</p>
       <p className="text-xl" style={{ fontWeight: 700, color }}>
         {value}

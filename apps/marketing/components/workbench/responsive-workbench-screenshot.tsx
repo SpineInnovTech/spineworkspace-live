@@ -38,7 +38,7 @@ export function ResponsiveWorkbenchScreenshot({
     return (
       <div
         className={`${mediaStyles.phone} relative mx-auto max-w-[390px] overflow-hidden rounded-[2.5rem] border-[8px] border-[#1A2E46] shadow-2xl ${
-          onClick ? "cursor-pointer transition-transform hover:scale-[1.01] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--iw-primary)]" : ""
+          onClick ? "cursor-pointer transition-transform hover:scale-[1.01] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#006FE8]" : ""
         } ${className}`}
         onClick={onClick}
         {...interactionProps}
@@ -71,7 +71,7 @@ export function ResponsiveWorkbenchScreenshot({
   return (
     <div
       className={`relative mx-auto flex w-full max-w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-[#D5E5F5] bg-white shadow-sm ${
-        onClick ? "cursor-pointer transition-transform hover:scale-[1.005] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--iw-primary)]" : ""
+        onClick ? "cursor-pointer transition-transform hover:scale-[1.005] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#006FE8]" : ""
       } ${className}`}
       onClick={onClick}
       {...interactionProps}

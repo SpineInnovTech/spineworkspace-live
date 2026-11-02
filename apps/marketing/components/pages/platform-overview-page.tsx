@@ -66,7 +66,7 @@ export function PlatformOverviewPage() {
         art={
           <div className="grid items-center gap-4 p-6 sm:p-10 md:grid-cols-[1fr_1.4fr]">
             <div className="text-left">
-              <span className="text-xs font-medium text-[var(--iw-primary)]">
+              <span className="text-xs font-medium text-[#006fe8]">
                 From your tools to the next step
               </span>
               <h2 className="mt-3 text-2xl font-semibold tracking-tight text-[#21374f]">
@@ -100,13 +100,13 @@ export function PlatformOverviewPage() {
                 href={href}
                 cta={`Explore ${name}`}
                 Icon={Icon}
-                className="!border-[var(--iw-border)] !shadow-none"
+                className="!border-[#e0e8f1] !shadow-none"
               />
             ))}
           </BentoGrid>
           <Link
             href="/security"
-            className="mt-7 inline-flex min-h-11 items-center gap-2 text-sm text-[var(--iw-primary)]"
+            className="mt-7 inline-flex min-h-11 items-center gap-2 text-sm text-[#006fe8]"
           >
             <ShieldCheck size={16} />
             Explore security and access

@@ -65,7 +65,7 @@ export function SettingsView() {
 
         {/* Profile Tab */}
         <TabsContent value="profile" className="space-y-6">
-          <Card className="bg-white border-[var(--iw-border)]">
+          <Card className="bg-white border-[#E8E8E9]">
             <CardHeader>
               <CardTitle>Personal Information</CardTitle>
               <CardDescription>Your identity and preferences</CardDescription>
@@ -94,7 +94,7 @@ export function SettingsView() {
             </CardContent>
           </Card>
 
-          <Card className="bg-white border-[var(--iw-border)]">
+          <Card className="bg-white border-[#E8E8E9]">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Sparkles className="h-5 w-5 text-primary" />
@@ -114,7 +114,7 @@ export function SettingsView() {
             </CardContent>
           </Card>
 
-          <Card className="bg-white border-[var(--iw-border)]">
+          <Card className="bg-white border-[#E8E8E9]">
             <CardHeader>
               <CardTitle>Default View</CardTitle>
               <CardDescription>Set your default view mode when logging in</CardDescription>
@@ -152,7 +152,7 @@ export function SettingsView() {
 
         {/* Integrations Tab (Sources) */}
         <TabsContent value="integrations" className="space-y-6">
-          <Card className="bg-white border-[var(--iw-border)]">
+          <Card className="bg-white border-[#E8E8E9]">
             <CardHeader>
               <CardTitle>Data Sources</CardTitle>
               <CardDescription>
@@ -192,7 +192,7 @@ export function SettingsView() {
         </TabsContent>
 
         <TabsContent value="destinations" className="space-y-6">
-          <Card className="bg-white border-[var(--iw-border)]">
+          <Card className="bg-white border-[#E8E8E9]">
             <CardHeader>
               <CardTitle>Authorized Destinations</CardTitle>
               <CardDescription>
@@ -234,7 +234,7 @@ export function SettingsView() {
             </CardContent>
           </Card>
 
-          <Card className="bg-white border-[var(--iw-border)]">
+          <Card className="bg-white border-[#E8E8E9]">
             <CardHeader>
               <CardTitle>Render Schedule</CardTitle>
               <CardDescription>How often AI can auto-render to destinations</CardDescription>
@@ -286,7 +286,7 @@ export function SettingsView() {
         </TabsContent>
 
         <TabsContent value="model" className="space-y-6">
-          <Card className="bg-white border-[var(--iw-border)]">
+          <Card className="bg-white border-[#E8E8E9]">
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div>
@@ -339,7 +339,7 @@ export function SettingsView() {
             </CardContent>
           </Card>
 
-          <Card className="bg-white border-[var(--iw-border)]">
+          <Card className="bg-white border-[#E8E8E9]">
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div>
@@ -378,7 +378,7 @@ export function SettingsView() {
         </TabsContent>
 
         <TabsContent value="governance" className="space-y-6">
-          <Card className="bg-white border-[var(--iw-border)]">
+          <Card className="bg-white border-[#E8E8E9]">
             <CardHeader>
               <CardTitle>Approval Queue</CardTitle>
               <CardDescription>
@@ -454,7 +454,7 @@ export function SettingsView() {
             </CardContent>
           </Card>
 
-          <Card className="bg-white border-[var(--iw-border)]">
+          <Card className="bg-white border-[#E8E8E9]">
             <CardHeader>
               <CardTitle>Audit Logs</CardTitle>
               <CardDescription>History of AI agent runs and render outputs</CardDescription>
@@ -510,7 +510,7 @@ export function SettingsView() {
             </CardContent>
           </Card>
 
-          <Card className="bg-white border-[var(--iw-border)]">
+          <Card className="bg-white border-[#E8E8E9]">
             <CardHeader>
               <CardTitle>PII Redaction Settings</CardTitle>
               <CardDescription>Control how sensitive data is handled</CardDescription>

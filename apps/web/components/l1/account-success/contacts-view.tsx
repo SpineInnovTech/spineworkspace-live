@@ -131,7 +131,7 @@ export function ContactsView() {
             <div
               key={contact.id}
               onClick={() => setSelectedContact(contact)}
-              className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer group"
+              className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer group"
             >
               <div className="flex items-start gap-3 mb-3">
                 <div
@@ -250,8 +250,8 @@ function ContactDetailDrawer({ contact, onClose }: { contact: CSMContact; onClos
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative w-full max-w-md bg-white border-[var(--iw-border)] border-l border-border h-full overflow-y-auto animate-in slide-in-from-right">
-        <div className="sticky top-0 bg-white border-[var(--iw-border)] border-b border-border px-6 py-4 z-10">
+      <div className="relative w-full max-w-md bg-white border-[#E8E8E9] border-l border-border h-full overflow-y-auto animate-in slide-in-from-right">
+        <div className="sticky top-0 bg-white border-[#E8E8E9] border-b border-border px-6 py-4 z-10">
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-3">
               <div

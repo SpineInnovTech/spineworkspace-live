@@ -172,21 +172,21 @@ export function HostEnvironmentsView() {
   return (
     <div className="space-y-6 p-6">
       {/* Top Banner / Header */}
-      <div className="rounded-xl border border-[var(--iw-border-accent)] bg-gradient-to-r from-[var(--iw-primary-soft)] via-[var(--iw-primary-soft)] to-white p-6 shadow-xs">
+      <div className="rounded-xl border border-[#D0E4FA] bg-gradient-to-r from-[#F0F7FF] via-[#EAF4FF] to-white p-6 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="flex size-7 items-center justify-center rounded-lg bg-[var(--iw-primary)] text-white">
+              <span className="flex size-7 items-center justify-center rounded-lg bg-[#0176D3] text-white">
                 <Sparkles className="size-4" />
               </span>
-              <h1 className="text-xl font-bold tracking-tight text-[var(--iw-text-primary)]">
+              <h1 className="text-xl font-bold tracking-tight text-[#032D60]">
                 Host-Connected Environments (HCE)
               </h1>
-              <span className="rounded-full border border-[var(--iw-success-fill)] bg-[var(--iw-success-fill)] px-2.5 py-0.5 text-xs font-semibold text-[var(--iw-success)]">
+              <span className="rounded-full border border-[#CEEAD6] bg-[#E6F4EA] px-2.5 py-0.5 text-xs font-semibold text-[#04844B]">
                 One Access Governed
               </span>
             </div>
-            <p className="mt-1 text-sm text-[var(--iw-text-muted)]">
+            <p className="mt-1 text-sm text-[#5C6F84]">
               Connected hosts, discovered tools and authorization status from your workspace.
             </p>
           </div>
@@ -196,7 +196,7 @@ export function HostEnvironmentsView() {
               variant="outline"
               size="sm"
               onClick={() => setConnectDrawerOpen(true)}
-              className="border-[var(--iw-primary)] bg-[var(--iw-primary-soft)] text-[var(--iw-primary)] hover:bg-[#E0EFFF] font-medium"
+              className="border-[#0176D3] bg-[#F0F7FF] text-[#0176D3] hover:bg-[#E0EFFF] font-medium"
             >
               <Globe className="mr-1.5 size-3.5" />
               Connect AI Host
@@ -205,7 +205,7 @@ export function HostEnvironmentsView() {
               variant="outline"
               size="sm"
               onClick={() => ecosystem.refetch()}
-              className="border-[var(--iw-border-accent)] bg-white text-[var(--iw-text-primary)] hover:bg-[var(--iw-primary-soft)]"
+              className="border-[#D0E4FA] bg-white text-[#032D60] hover:bg-[#F0F7FF]"
             >
               <RefreshCw className="mr-1.5 size-3.5" />
               Refresh Estate
@@ -214,7 +214,7 @@ export function HostEnvironmentsView() {
               size="sm"
               onClick={() => void handleRunCanary()}
               disabled={testing}
-              className="bg-[var(--iw-primary)] text-white hover:bg-[var(--iw-primary)]/90"
+              className="bg-[#0176D3] text-white hover:bg-[#0176D3]/90"
             >
               {testing ? (
                 <>
@@ -233,50 +233,50 @@ export function HostEnvironmentsView() {
 
         {/* 4 Stat Cards */}
         <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="rounded-lg border border-[var(--iw-border-accent)] bg-white p-4 shadow-2xs">
+          <div className="rounded-lg border border-[#D0E4FA] bg-white p-4 shadow-2xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[var(--iw-text-muted)]">Reported Hosts</span>
-              <Globe className="size-4 text-[var(--iw-primary)]" />
+              <span className="text-xs font-semibold text-[#5C6F84]">Reported Hosts</span>
+              <Globe className="size-4 text-[#0176D3]" />
             </div>
-            <div className="mt-2 text-2xl font-bold text-[var(--iw-text-primary)]">{observationAvailable ? hostNames.length : "—"}</div>
-            <div className="mt-0.5 text-[11px] text-[var(--iw-text-muted)]">
+            <div className="mt-2 text-2xl font-bold text-[#032D60]">{observationAvailable ? hostNames.length : "—"}</div>
+            <div className="mt-0.5 text-[11px] text-[#5C6F84]">
               {hostNames.join(", ")}
             </div>
           </div>
 
-          <div className="rounded-lg border border-[var(--iw-border-accent)] bg-white p-4 shadow-2xs">
+          <div className="rounded-lg border border-[#D0E4FA] bg-white p-4 shadow-2xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[var(--iw-text-muted)]">Discovered Assets</span>
-              <Boxes className="size-4 text-[var(--iw-primary)]" />
+              <span className="text-xs font-semibold text-[#5C6F84]">Discovered Assets</span>
+              <Boxes className="size-4 text-[#0176D3]" />
             </div>
-            <div className="mt-2 text-2xl font-bold text-[var(--iw-text-primary)]">{observationAvailable ? resources.length : "—"}</div>
-            <div className="mt-0.5 text-[11px] text-[var(--iw-text-muted)]">
+            <div className="mt-2 text-2xl font-bold text-[#032D60]">{observationAvailable ? resources.length : "—"}</div>
+            <div className="mt-0.5 text-[11px] text-[#5C6F84]">
               MCP servers, skills, tools, and bound routes
             </div>
           </div>
 
-          <div className="rounded-lg border border-[var(--iw-border-accent)] bg-white p-4 shadow-2xs">
+          <div className="rounded-lg border border-[#D0E4FA] bg-white p-4 shadow-2xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[var(--iw-text-muted)]">Authority Bindings</span>
-              <Shield className="size-4 text-[var(--iw-success)]" />
+              <span className="text-xs font-semibold text-[#5C6F84]">Authority Bindings</span>
+              <Shield className="size-4 text-[#04844B]" />
             </div>
-            <div className="mt-2 text-2xl font-bold text-[var(--iw-success)]">
+            <div className="mt-2 text-2xl font-bold text-[#04844B]">
               {observationAvailable ? estate?.bindings.filter((binding) => binding.status === "verified").length : "—"} Verified
             </div>
-            <div className="mt-0.5 text-[11px] text-[var(--iw-text-muted)]">
+            <div className="mt-0.5 text-[11px] text-[#5C6F84]">
               Authorization reported by connected sources
             </div>
           </div>
 
-          <div className="rounded-lg border border-[var(--iw-border-accent)] bg-white p-4 shadow-2xs">
+          <div className="rounded-lg border border-[#D0E4FA] bg-white p-4 shadow-2xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[var(--iw-text-muted)]">Execution Proof</span>
-              <Zap className="size-4 text-[var(--iw-primary)]" />
+              <span className="text-xs font-semibold text-[#5C6F84]">Execution Proof</span>
+              <Zap className="size-4 text-[#0176D3]" />
             </div>
-            <div className="mt-2 text-2xl font-bold text-[var(--iw-text-primary)]">
+            <div className="mt-2 text-2xl font-bold text-[#032D60]">
               {verifiedProofs.length ? "Verified" : proofHistory.length ? "Pending verification" : "Not checked"}
             </div>
-            <div className="mt-0.5 text-[11px] text-[var(--iw-text-muted)]">
+            <div className="mt-0.5 text-[11px] text-[#5C6F84]">
               {verifiedProofs.length ? `${verifiedProofs.length} verified receipts` : "Platform connectivity check"}
             </div>
           </div>
@@ -316,7 +316,7 @@ export function HostEnvironmentsView() {
               variant={selectedClassification === "all" ? "default" : "outline"}
               size="sm"
               onClick={() => setSelectedClassification("all")}
-              className={selectedClassification === "all" ? "bg-[var(--iw-primary)] text-white" : "border-[var(--iw-border-accent)]"}
+              className={selectedClassification === "all" ? "bg-[#0176D3] text-white" : "border-[#D0E4FA]"}
             >
               All Assets ({resources.length})
             </Button>
@@ -324,7 +324,7 @@ export function HostEnvironmentsView() {
               variant={selectedClassification === "host-exposed" ? "default" : "outline"}
               size="sm"
               onClick={() => setSelectedClassification("host-exposed")}
-              className={selectedClassification === "host-exposed" ? "bg-[var(--iw-primary)] text-white" : "border-[var(--iw-border-accent)]"}
+              className={selectedClassification === "host-exposed" ? "bg-[#0176D3] text-white" : "border-[#D0E4FA]"}
             >
               Host-Exposed ({resources.filter((r) => r.classification === "host-exposed").length})
             </Button>
@@ -332,7 +332,7 @@ export function HostEnvironmentsView() {
               variant={selectedClassification === "separately_bound" ? "default" : "outline"}
               size="sm"
               onClick={() => setSelectedClassification("separately_bound")}
-              className={selectedClassification === "separately_bound" ? "bg-[var(--iw-primary)] text-white" : "border-[var(--iw-border-accent)]"}
+              className={selectedClassification === "separately_bound" ? "bg-[#0176D3] text-white" : "border-[#D0E4FA]"}
             >
               Separately Bound ({resources.filter((r) => r.classification === "separately_bound").length})
             </Button>
@@ -340,7 +340,7 @@ export function HostEnvironmentsView() {
               variant={selectedClassification === "unavailable" ? "default" : "outline"}
               size="sm"
               onClick={() => setSelectedClassification("unavailable")}
-              className={selectedClassification === "unavailable" ? "bg-[var(--iw-primary)] text-white" : "border-[var(--iw-border-accent)]"}
+              className={selectedClassification === "unavailable" ? "bg-[#0176D3] text-white" : "border-[#D0E4FA]"}
             >
               Unavailable ({resources.filter((r) => r.classification === "unavailable").length})
             </Button>
@@ -348,12 +348,12 @@ export function HostEnvironmentsView() {
 
           {/* Search Input */}
           <div className="relative w-full sm:w-64">
-            <Search className="absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-[var(--iw-text-muted)]" />
+            <Search className="absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-[#5C6F84]" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search assets or hosts…"
-              className="pl-8 text-xs border-[var(--iw-border-accent)]"
+              className="pl-8 text-xs border-[#D0E4FA]"
             />
           </div>
         </div>
@@ -361,11 +361,11 @@ export function HostEnvironmentsView() {
         {/* Resources Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredResources.map((item) => (
-            <Card key={item.id} className="border-[var(--iw-border-accent)] bg-white transition-all hover:border-[var(--iw-border-accent)] hover:shadow-xs">
+            <Card key={item.id} className="border-[#D0E4FA] bg-white transition-all hover:border-[#BAE0FF] hover:shadow-xs">
               <CardHeader className="pb-2">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="flex size-6 items-center justify-center rounded-md bg-[var(--iw-primary-soft)] text-[var(--iw-primary)]">
+                    <span className="flex size-6 items-center justify-center rounded-md bg-[#F0F7FF] text-[#0176D3]">
                       {item.type === "mcp_server" ? (
                         <Database className="size-3.5" />
                       ) : item.type === "connector" ? (
@@ -374,7 +374,7 @@ export function HostEnvironmentsView() {
                         <Cpu className="size-3.5" />
                       )}
                     </span>
-                    <CardTitle className="text-sm font-semibold text-[var(--iw-text-primary)]">
+                    <CardTitle className="text-sm font-semibold text-[#032D60]">
                       {item.name}
                     </CardTitle>
                   </div>
@@ -383,9 +383,9 @@ export function HostEnvironmentsView() {
                     className={cn(
                       "rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide",
                       item.classification === "host-exposed"
-                        ? "bg-[var(--iw-success-fill)] text-[var(--iw-success)] border border-[var(--iw-success-fill)]"
+                        ? "bg-[#E6F4EA] text-[#04844B] border border-[#CEEAD6]"
                         : item.classification === "separately_bound"
-                        ? "bg-[var(--iw-primary-soft)] text-[var(--iw-primary)] border border-[var(--iw-border-accent)]"
+                        ? "bg-[#F0F7FF] text-[#0176D3] border border-[#BAE0FF]"
                         : "bg-muted text-muted-foreground border border-border"
                     )}
                   >
@@ -396,13 +396,13 @@ export function HostEnvironmentsView() {
                       : "Unavailable"}
                   </span>
                 </div>
-                <CardDescription className="mt-1 text-xs text-[var(--iw-text-muted)]">
+                <CardDescription className="mt-1 text-xs text-[#5C6F84]">
                   {item.description}
                 </CardDescription>
               </CardHeader>
-              <CardContent className="pt-2 border-t border-[var(--iw-primary-soft)]">
-                <div className="flex items-center justify-between text-xs text-[var(--iw-text-muted)]">
-                  <span>Host: <strong className="text-[var(--iw-text-primary)]">{item.host}</strong></span>
+              <CardContent className="pt-2 border-t border-[#F0F7FF]">
+                <div className="flex items-center justify-between text-xs text-[#5C6F84]">
+                  <span>Host: <strong className="text-[#032D60]">{item.host}</strong></span>
                   <span className="capitalize">{item.type.replace("_", " ")}</span>
                 </div>
               </CardContent>
@@ -411,7 +411,7 @@ export function HostEnvironmentsView() {
         </div>
 
         {filteredResources.length === 0 && (
-          <div className="rounded-xl border border-dashed border-[var(--iw-border-accent)] p-8 text-center text-sm text-[var(--iw-text-muted)]">
+          <div className="rounded-xl border border-dashed border-[#D0E4FA] p-8 text-center text-sm text-[#5C6F84]">
             {ecosystem.loading ? "Loading host resources…" : !observationAvailable ? "Host discovery is unavailable." : resources.length ? "No resources match these filters." : "No host resources reported yet."}
           </div>
         )}

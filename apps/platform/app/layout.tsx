@@ -1,6 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { designSystemFontClassName } from "@spineworkspace/design-system/fonts";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+
+const geistSans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+});
 
 export const metadata: Metadata = {
   title: "SpineWorkspace Platform",
@@ -9,15 +15,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F3F6F9" },
-    { media: "(prefers-color-scheme: dark)", color: "#0F1115" },
-  ],
+  themeColor: "#f9fafb",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`bg-background ${designSystemFontClassName}`}>
+    <html lang="en" className={`bg-background ${geistSans.variable} ${geistMono.variable}`}>
       <head>
         <link rel="preconnect" href="https://cdn.jsdelivr.net" />
       </head>

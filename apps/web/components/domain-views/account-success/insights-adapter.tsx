@@ -116,7 +116,7 @@ export function InsightsAdapter(props: InsightsAdapterProps) {
             ...(metadataList(entity, "evidence", "evidence_refs", "source_refs") ?? []),
           ].filter((value): value is string => typeof value === "string" && value.length > 0);
           return (
-            <li key={entity.id} className="rounded-lg border bg-white border-[var(--iw-border)] p-3">
+            <li key={entity.id} className="rounded-lg border bg-white border-[#E8E8E9] p-3">
               <div className="flex items-start justify-between gap-2">
                 <button
                   type="button"

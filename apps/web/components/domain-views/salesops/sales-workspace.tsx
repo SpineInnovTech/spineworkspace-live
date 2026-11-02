@@ -44,7 +44,7 @@ export function DepartmentWorkspace({
 
   return (
     <div className="h-full flex flex-col bg-background">
-      <div className="flex-shrink-0 border-b border-border bg-white border-[var(--iw-border)]/50 backdrop-blur px-6 py-3 flex items-center justify-between">
+      <div className="flex-shrink-0 border-b border-border bg-white border-[#E8E8E9]/50 backdrop-blur px-6 py-3 flex items-center justify-between">
         <div>
           <h1 className="text-xl">{config.label}</h1>
           <p className="text-xs text-muted-foreground mt-0.5">{config.description}</p>

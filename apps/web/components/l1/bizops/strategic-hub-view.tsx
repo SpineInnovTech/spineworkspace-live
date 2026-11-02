@@ -92,7 +92,7 @@ export function StrategicHubView() {
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all capitalize ${activeTab === tab ? "bg-white border-[var(--iw-border)] shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+            className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all capitalize ${activeTab === tab ? "bg-white border-[#E8E8E9] shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}
           >
             {tab === "roi" ? "ROI Map" : tab}
           </button>
@@ -107,7 +107,7 @@ export function StrategicHubView() {
             </div>
           ) : goals.length > 0 ? (
             goals.map((goal) => (
-              <div key={goal.id} className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-4">
+              <div key={goal.id} className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
                 <div className="flex items-start justify-between gap-4 mb-3">
                   <div className="flex items-start gap-3">
                     {statusIcon(goal.status)}
@@ -156,7 +156,7 @@ export function StrategicHubView() {
               </div>
             ))
           ) : (
-            <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-8 text-center">
+            <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-8 text-center">
               <Target className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
               <p className="text-sm text-muted-foreground">
                 No goals yet. Add your first strategic goal.
@@ -171,7 +171,7 @@ export function StrategicHubView() {
           {values.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {values.map((v) => (
-                <div key={v.id} className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-5">
+                <div key={v.id} className="bg-white border-[#E8E8E9] border border-border rounded-lg p-5">
                   {v.icon && <div className="text-3xl mb-3">{v.icon}</div>}
                   <h3 className="font-semibold mb-1">{v.title}</h3>
                   <p className="text-sm text-muted-foreground">{v.description}</p>
@@ -179,7 +179,7 @@ export function StrategicHubView() {
               ))}
             </div>
           ) : (
-            <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-8 text-center">
+            <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-8 text-center">
               <Heart className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
               <h3 className="text-sm font-semibold mb-1">No company values defined</h3>
               <p className="text-sm text-muted-foreground max-w-md mx-auto">
@@ -196,7 +196,7 @@ export function StrategicHubView() {
           {strategyItems.length > 0 ? (
             <div className="space-y-4">
               {strategyItems.map((item) => (
-                <div key={item.id} className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-4">
+                <div key={item.id} className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
                   <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
                     {item.category || item.label}
                   </p>
@@ -205,7 +205,7 @@ export function StrategicHubView() {
               ))}
             </div>
           ) : (
-            <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-8 text-center">
+            <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-8 text-center">
               <Compass className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
               <h3 className="text-sm font-semibold mb-1">No strategy defined</h3>
               <p className="text-sm text-muted-foreground max-w-md mx-auto">
@@ -221,7 +221,7 @@ export function StrategicHubView() {
         <div className="space-y-3">
           {roiItems.length > 0 ? (
             roiItems.map((item) => (
-              <div key={item.initiative} className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-4">
+              <div key={item.initiative} className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
                 <div className="flex items-center justify-between mb-2">
                   <p className="font-semibold text-sm">{item.initiative}</p>
                   <span
@@ -261,7 +261,7 @@ export function StrategicHubView() {
               </div>
             ))
           ) : (
-            <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-8 text-center">
+            <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-8 text-center">
               <TrendingUp className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
               <p className="text-sm text-muted-foreground">
                 No ROI mappings yet. Add initiatives to track return on investment.

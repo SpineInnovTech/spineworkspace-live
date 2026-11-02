@@ -136,7 +136,7 @@ export function EngagementLogAdapter(props: EngagementLogAdapterProps) {
           const next = metadataDate(entity, "next_engagement_date", "nextEngagementDate");
           return (
             <li key={entity.id}>
-              <article className="rounded-lg border bg-white border-[var(--iw-border)] p-4">
+              <article className="rounded-lg border bg-white border-[#E8E8E9] p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <button

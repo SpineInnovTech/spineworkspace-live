@@ -6,7 +6,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const nextConfig = {
   typescript: { ignoreBuildErrors: true },
   transpilePackages: [
-    "@spineworkspace/design-system",
     "@spineworkspace/ui",
     "@spineworkspace/sdk",
     "@spineworkspace/types",

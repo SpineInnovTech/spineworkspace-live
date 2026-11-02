@@ -20,14 +20,14 @@ export function ContextVisual() {
       <div className="flex flex-col gap-7">
         <div
           ref={source}
-          className="relative z-10 flex size-12 items-center justify-center rounded-2xl border border-[var(--iw-border)] bg-white text-[#7189a3] shadow-sm"
+          className="relative z-10 flex size-12 items-center justify-center rounded-2xl border border-[#dce6f1] bg-white text-[#7189a3] shadow-sm"
         >
           <FileText size={21} aria-hidden />
           <span className="sr-only">Records</span>
         </div>
         <div
           ref={support}
-          className="relative z-10 flex size-12 items-center justify-center rounded-2xl border border-[var(--iw-border)] bg-white text-[#7189a3] shadow-sm"
+          className="relative z-10 flex size-12 items-center justify-center rounded-2xl border border-[#dce6f1] bg-white text-[#7189a3] shadow-sm"
         >
           <MessageSquare size={21} aria-hidden />
           <span className="sr-only">Conversations</span>
@@ -35,14 +35,14 @@ export function ContextVisual() {
       </div>
       <div
         ref={core}
-        className="relative z-10 flex size-20 items-center justify-center rounded-[23px] border border-[#d4e2f8] bg-white text-[var(--iw-primary)] shadow-[0_0_0_8px_#f0f5ff,0_8px_30px_#006fe810]"
+        className="relative z-10 flex size-20 items-center justify-center rounded-[23px] border border-[#d4e2f8] bg-white text-[#006fe8] shadow-[0_0_0_8px_#f0f5ff,0_8px_30px_#006fe810]"
       >
         <Network size={31} aria-hidden />
         <span className="sr-only">Shared context</span>
       </div>
       <div
         ref={twin}
-        className="relative z-10 flex size-14 items-center justify-center rounded-2xl border border-[var(--iw-border)] bg-white text-[#7e75cd] shadow-sm"
+        className="relative z-10 flex size-14 items-center justify-center rounded-2xl border border-[#dce6f1] bg-white text-[#7e75cd] shadow-sm"
       >
         <Sparkles size={24} aria-hidden />
         <span className="sr-only">Twin</span>
@@ -53,7 +53,7 @@ export function ContextVisual() {
         toRef={core}
         curvature={-18}
         gradientStartColor="#8bbaff"
-        gradientStopColor="var(--iw-primary)"
+        gradientStopColor="#006fe8"
       />
       <AnimatedBeam
         containerRef={container}
@@ -61,13 +61,13 @@ export function ContextVisual() {
         toRef={core}
         curvature={18}
         gradientStartColor="#8bbaff"
-        gradientStopColor="var(--iw-primary)"
+        gradientStopColor="#006fe8"
       />
       <AnimatedBeam
         containerRef={container}
         fromRef={core}
         toRef={twin}
-        gradientStartColor="var(--iw-primary)"
+        gradientStartColor="#006fe8"
         gradientStopColor="#b2a4e6"
       />
     </div>
@@ -80,15 +80,15 @@ export function ReviewVisual() {
       className="mx-auto flex h-48 max-w-sm items-center justify-center gap-5 px-4"
       aria-label="Twin prepares, you review"
     >
-      <div className="flex flex-col items-center gap-3 text-xs font-medium text-[var(--iw-text-muted)]">
-        <span className="flex size-16 items-center justify-center rounded-2xl border border-[var(--iw-border)] bg-white text-[var(--iw-primary)]">
+      <div className="flex flex-col items-center gap-3 text-xs font-medium text-[#526479]">
+        <span className="flex size-16 items-center justify-center rounded-2xl border border-[#dce6f1] bg-white text-[#006fe8]">
           <Sparkles size={26} aria-hidden />
         </span>
         Twin prepares
       </div>
       <span className="h-px w-10 bg-[#bfd5f3]" aria-hidden />
-      <div className="flex flex-col items-center gap-3 text-xs font-medium text-[var(--iw-text-muted)]">
-        <span className="flex size-16 items-center justify-center rounded-2xl border border-[var(--iw-border)] bg-white text-[var(--iw-primary)]">
+      <div className="flex flex-col items-center gap-3 text-xs font-medium text-[#526479]">
+        <span className="flex size-16 items-center justify-center rounded-2xl border border-[#dce6f1] bg-white text-[#006fe8]">
           <ShieldCheck size={26} aria-hidden />
         </span>
         You review

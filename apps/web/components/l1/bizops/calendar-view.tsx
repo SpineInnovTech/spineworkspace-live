@@ -137,7 +137,7 @@ export function CalendarView() {
       </div>
 
       {/* Week Strip */}
-      <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-4">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
         <div className="flex items-center justify-between mb-4">
           <button
             className="p-1.5 rounded-md hover:bg-secondary transition-colors"
@@ -225,7 +225,7 @@ export function CalendarView() {
                 return (
                   <div
                     key={evt.id}
-                    className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-4 hover:shadow-sm transition-all"
+                    className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4 hover:shadow-sm transition-all"
                   >
                     <div className="flex items-start gap-3">
                       <div
@@ -277,7 +277,7 @@ export function CalendarView() {
                 );
               })
             ) : (
-              <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-8 text-center text-sm text-muted-foreground">
+              <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-8 text-center text-sm text-muted-foreground">
                 No events scheduled for this day
               </div>
             )}
@@ -290,7 +290,7 @@ export function CalendarView() {
             Upcoming Events
           </div>
           {upcomingEvents.length === 0 ? (
-            <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-8 text-center text-sm text-muted-foreground">
+            <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-8 text-center text-sm text-muted-foreground">
               No upcoming events
             </div>
           ) : (
@@ -300,7 +300,7 @@ export function CalendarView() {
                 return (
                   <div
                     key={evt.id}
-                    className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-3 hover:shadow-sm transition-all cursor-pointer"
+                    className="bg-white border-[#E8E8E9] border border-border rounded-lg p-3 hover:shadow-sm transition-all cursor-pointer"
                     onClick={() => setSelectedDate(evt.date)}
                   >
                     <div className="flex items-center gap-2 mb-1">

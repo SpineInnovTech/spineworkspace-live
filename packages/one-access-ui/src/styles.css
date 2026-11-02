@@ -79,7 +79,7 @@
 body {
   background: var(--oa-background);
   color: var(--oa-foreground);
-  font-family: var(--iw-font-sans);
+  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
   -webkit-font-smoothing: antialiased;
 }
 

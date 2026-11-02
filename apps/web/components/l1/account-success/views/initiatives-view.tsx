@@ -69,13 +69,13 @@ export function InitiativesView() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search..."
-              className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-white border-[var(--iw-border)] focus:outline-none focus:ring-1 focus:ring-primary/30 w-44"
+              className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-white border-[#E8E8E9] focus:outline-none focus:ring-1 focus:ring-primary/30 w-44"
             />
           </div>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="text-xs rounded-lg border border-border bg-white border-[var(--iw-border)] px-2.5 py-1.5 focus:outline-none"
+            className="text-xs rounded-lg border border-border bg-white border-[#E8E8E9] px-2.5 py-1.5 focus:outline-none"
           >
             <option value="all">All Status</option>
             <option value="On Track">On Track</option>
@@ -88,7 +88,7 @@ export function InitiativesView() {
 
       {/* Financial Summary */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="rounded-xl border border-border bg-white border-[var(--iw-border)] p-3">
+        <div className="rounded-xl border border-border bg-white border-[#E8E8E9] p-3">
           <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
             Total Investment
           </p>
@@ -96,7 +96,7 @@ export function InitiativesView() {
             {formatCurrency(totalInvestment)}
           </p>
         </div>
-        <div className="rounded-xl border border-border bg-white border-[var(--iw-border)] p-3">
+        <div className="rounded-xl border border-border bg-white border-[#E8E8E9] p-3">
           <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
             Expected Annual Benefit
           </p>
@@ -104,7 +104,7 @@ export function InitiativesView() {
             {formatCurrency(totalExpectedBenefit)}
           </p>
         </div>
-        <div className="rounded-xl border border-border bg-white border-[var(--iw-border)] p-3">
+        <div className="rounded-xl border border-border bg-white border-[#E8E8E9] p-3">
           <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
             Realized Value
           </p>
@@ -112,7 +112,7 @@ export function InitiativesView() {
             {formatCurrency(totalRealized)}
           </p>
         </div>
-        <div className="rounded-xl border border-border bg-white border-[var(--iw-border)] p-3">
+        <div className="rounded-xl border border-border bg-white border-[#E8E8E9] p-3">
           <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Avg Payback</p>
           <p className="text-xl mt-1 text-foreground" style={{ fontWeight: 700 }}>
             {initiativesData.length > 0
@@ -141,7 +141,7 @@ export function InitiativesView() {
           {filtered.map((ini) => (
           <div
             key={ini.initiativeId}
-            className="rounded-xl border border-border bg-white border-[var(--iw-border)] p-4 space-y-3"
+            className="rounded-xl border border-border bg-white border-[#E8E8E9] p-4 space-y-3"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3 min-w-0">

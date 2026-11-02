@@ -415,7 +415,7 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
           placeholder="Search all documents..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-9 bg-white border-[var(--iw-border)]"
+          className="pl-9 bg-white border-[#E8E8E9]"
         />
       </div>
 
@@ -430,7 +430,7 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
                 "flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium transition-colors border whitespace-nowrap",
                 activeCategory === cat.id
                   ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-white border-[var(--iw-border)] text-foreground border-border hover:bg-muted",
+                  : "bg-white border-[#E8E8E9] text-foreground border-border hover:bg-muted",
               )}
             >
               <Icon className="h-3.5 w-3.5" />

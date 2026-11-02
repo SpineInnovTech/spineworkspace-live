@@ -106,7 +106,7 @@ export function BusinessContextAdapter(props: BusinessContextAdapterProps) {
           );
           const updated = metadataDate(entity, "last_updated", "lastUpdated");
           return (
-            <li key={entity.id} className="rounded-xl border bg-white border-[var(--iw-border)] overflow-hidden">
+            <li key={entity.id} className="rounded-xl border bg-white border-[#E8E8E9] overflow-hidden">
               <div className="flex items-center justify-between gap-3 p-4">
                 <div className="min-w-0">
                   <button

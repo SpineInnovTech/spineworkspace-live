@@ -66,7 +66,7 @@ export function ProductRoadmapView() {
           {filtered.map((item: any) => (
             <div
               key={item.roadmap_item_id || item.id}
-              className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
+              className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
             >
               <div className="flex items-start justify-between mb-2">
                 <div>
@@ -167,7 +167,7 @@ export function ProductFeaturesView() {
             return (
               <div
                 key={f.feature_id || f.id}
-                className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
+                className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
               >
                 <div className="flex items-start justify-between mb-2">
                   <div>
@@ -273,7 +273,7 @@ export function ProductBugsView() {
         </div>
       </div>
       <div className="flex-1 overflow-y-auto p-6">
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl overflow-hidden">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl overflow-hidden">
           <div
             className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr] gap-3 px-4 py-2.5 border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider"
             style={{ fontWeight: 600 }}
@@ -377,7 +377,7 @@ export function ProductSprintsView() {
       </div>
 
       {chartData.length > 0 ? (
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-5">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
           <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
             Velocity Trend
           </h3>
@@ -428,7 +428,7 @@ export function ProductSprintsView() {
           </div>
         </div>
       ) : (
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-12 text-center text-sm text-muted-foreground">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-12 text-center text-sm text-muted-foreground">
           No sprint data yet. Connect your product tools to populate.
         </div>
       )}
@@ -475,7 +475,7 @@ export function ProductTasksView() {
         </div>
       </div>
       <div className="flex-1 overflow-y-auto p-6">
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl overflow-hidden">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl overflow-hidden">
           <div
             className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr] gap-3 px-4 py-2.5 border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider"
             style={{ fontWeight: 600 }}
@@ -552,7 +552,7 @@ export function ProductReleasesView() {
           {releases.map((r: any) => (
             <div
               key={r.release_id || r.id}
-              className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
+              className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
             >
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-2">
@@ -679,7 +679,7 @@ export function ProductAnalyticsView() {
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {summaryCards.map((card) => (
-          <div key={card.label} className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-4">
+          <div key={card.label} className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4">
             <div className="flex items-center gap-2 mb-2">
               <card.icon className="w-4 h-4" style={{ color: card.color }} />
               <p className="text-xs text-muted-foreground">{card.label}</p>
@@ -693,7 +693,7 @@ export function ProductAnalyticsView() {
       </div>
 
       {trendData.length > 0 && (
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-4">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4">
           <h3 className="text-sm mb-3" style={{ fontWeight: 600 }}>
             Velocity Trend
           </h3>
@@ -720,7 +720,7 @@ export function ProductAnalyticsView() {
       )}
 
       {/* Derived performance insights */}
-      <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-4">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4">
         <h3 className="text-sm mb-3" style={{ fontWeight: 600 }}>
           Performance Summary
         </h3>
@@ -881,7 +881,7 @@ export function ProductFeedbackView() {
           return (
             <div
               key={item.id || item.feedback_id}
-              className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-4 hover:shadow-md transition-all"
+              className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4 hover:shadow-md transition-all"
             >
               <div className="flex items-start gap-3">
                 <div className="mt-1">{ratingIcon(rating)}</div>
@@ -946,7 +946,7 @@ function MetricCard({
   sub?: string;
 }) {
   return (
-    <div className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-4">
+    <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4">
       <p className="text-xs text-muted-foreground mb-1">{label}</p>
       <p className="text-xl" style={{ fontWeight: 700, color }}>
         {value}

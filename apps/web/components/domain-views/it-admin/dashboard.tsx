@@ -91,7 +91,7 @@ export function ITAdminDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Active Users Trend */}
-        <div className="lg:col-span-2 bg-white border-[var(--iw-border)] border border-border rounded-lg p-4">
+        <div className="lg:col-span-2 bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <h3 className="mb-4">Daily Active Users</h3>
           <div className="h-[220px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -129,7 +129,7 @@ export function ITAdminDashboard() {
         </div>
 
         {/* App Status */}
-        <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-4">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <h3 className="mb-4">Connected Apps Status</h3>
           <div className="space-y-3">
             {appStatus.map((stat: any) => (
@@ -154,7 +154,7 @@ export function ITAdminDashboard() {
       </div>
 
       {/* API Uptime by Region */}
-      <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-4">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
         <h3 className="mb-4">API Uptime by Region</h3>
         <div className="h-[220px]">
           <ResponsiveContainer width="100%" height="100%">
@@ -200,7 +200,7 @@ function KPI({
   color: string;
 }) {
   return (
-    <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-4">
+    <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
       <div className="flex items-start justify-between">
         <div>
           <p className="text-xs text-muted-foreground mb-1">{title}</p>
