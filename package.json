@@ -104,7 +104,10 @@
     "audit:component-value": "node scripts/audit-component-value.mjs",
     "test:component-value": "node --test scripts/audit-component-value.test.mjs",
     "ci:release-gate": "node scripts/vercel-ci/release-gate.mjs",
-    "test:vercel-ci": "node --test scripts/vercel-ci/config.test.mjs"
+    "test:vercel-ci": "node --test scripts/vercel-ci/config.test.mjs",
+    "local:verify": "node scripts/local-verify/local-verify.mjs",
+    "local:verify:fast": "node scripts/local-verify/local-verify.mjs --fast",
+    "local:inventory": "node scripts/local-verify/inventory.mjs > docs/local-verification/component-inventory.json"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",
