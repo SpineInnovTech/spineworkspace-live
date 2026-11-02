@@ -1,7 +1,7 @@
 # Canonical Documentation Root
 
-This directory is the single authoritative documentation tree for SpineWorkspace and
-SpineWorkspace. It exists to enforce one rule:
+This directory governs the architecture documentation for **SpineWorkspace**, the product of
+**Spine InnovTech Private Limited**. It exists to enforce one rule:
 
 > **CANON is where SpineWorkspace is going. ALIGNMENT is where the repository actually stands.
 > A document describing the second may never redefine the first.**
@@ -49,11 +49,13 @@ When two sources conflict, the higher entry wins:
 - Alignment documents carry a commit SHA and a date in their header. An alignment document
   without one is void.
 
-## Target structure
+## Original target structure (historical scaffold, not a live inventory)
 
-The Founder Canon (Appendix B) prescribes this set. Slots not yet written are **deliberately
-absent rather than stubbed** — an empty canonical document is worse than a missing one, because it
-reads as decided.
+The Founder Canon (Appendix B) prescribed the following initial slots. This is a **historical
+scaffold**, not a current inventory or an approval register. Subsequent numbered documents
+through at least `39-` exist; their titles or numbering do **not** grant independent authority
+to redefine `00`. Each must declare its class and be governed by an accepted ADR if it changes
+an architectural decision. Missing slots should not be created as empty canonical stubs.
 
 ```text
 docs/canonical/
@@ -89,8 +91,12 @@ docs/canonical/
 ### Numbering note
 
 An earlier draft of this tree used a 00–25 scheme with alignment split across `23-` and `24-`.
-That numbering came from a **superseded** documentation suite, not the Founder Canon. The set above
-is the canonical one: 00–18, with alignment and the gap register as a **single** document at `17-`.
+That numbering came from a **superseded** documentation suite, not the Founder Canon. The
+original 00–18 scaffold and its `17-` alignment register remain a useful lineage map; documents
+`19-` onward are evaluated by **class, governing ADR, lifecycle status and evidence**, not by
+a higher number or a `final`/`frozen` filename. See the dated maintenance evidence under
+`docs/evidence/` for proposed register updates; the Coda Canonical Document Register remains
+the lifecycle control surface until a governance decision changes it.
 
 ## Known migration debt
 
@@ -102,5 +108,6 @@ their own change:
   `apps/web/public/docs/adr/001-007`. New ADRs in this tree use date-namespaced IDs
   (`ADR-2026-08-31-NN`) so they cannot collide with either. Merging the two legacy sequences into
   this tree is unfinished work.
-- **Three documentation roots remain.** `docs/` (5 files), `apps/docs/` (1,921),
-  `apps/web/public/docs/` (661). Consolidating them is tracked as `G-08`.
+- **Three documentation roots remain under consolidation.** The original survey recorded
+  `docs/` (5 files), `apps/docs/` (1,921) and `apps/web/public/docs/` (661); those are **historical
+  snapshot counts**, not the present-day inventory. Consolidation is tracked as `G-08`.
