@@ -5,6 +5,6 @@ export * from "./cross-host-continuity";
 export * from "./agent-harness";
 export * from "./multimodal-context";
 export * from "./canvas-document";
-export * from "./twin-workbench";
+export * from "./ai-workbench";
 export * from "./agent-work";
 export * from "./role-twin-pairing";

@@ -1,28 +1,35 @@
-# SpineWorkspace Cross-Agent Continuity Handoff
+# Latest handoff
 
-> **Canonical Contract:** [`docs/canon/DEVELOPMENT-AGENT-CONTINUITY.md`](../canon/DEVELOPMENT-AGENT-CONTINUITY.md)
-> **Read Command:** `pnpm continuity:read` · **Write Command:** `pnpm continuity:handoff`
+- **Written:** 2026-11-03 by v0 (PR #780, branch `v0/gap-analysis-2026-11-03`)
+- **Describes:** `main@696a650a` (PR #778 merge). Lanes: `dev@994c073d` (6 behind `main`), `staging@9517f76c` (11 behind). Both are strict ancestors of `main`.
+- **Previous handoff:** 2026-10-26 (antigravity, `26889a02`). ~20 PRs and one Vercel production promotion (`9517f76c`) happened between the two with no handoff written.
 
-## 1. Session Provenance
+## Where things stand
 
-- **Last Active Host:** `antigravity`
-- **Timestamp (UTC):** `2026-10-26T17:34:34.880Z`
-- **Branch:** `main`
-- **HEAD Commit SHA:** `26889a0209f22d886a418bb78862869d77590c4d`
-- **Supermemory Container Tag:** `spineworkspace`
+1. **Gap analysis and YC proof definition are in `docs/evidence/2026-11-03/`** — `gap-analysis.md` (register/release survey), `yc-minimal-proof.md` (consolidated with the `v0/local-green@0b3f2ff` runtime ledger, IDs `LG-xx`), `yc-proof-receipts.md` (empty rows for P1–P8, J1–J6). Plan: `docs/operations/yc-proof-implementation-plan.md`.
+2. **Nothing after login has been observed working on any SHA this week.** All green signals are pre-runtime (build, parity, boundaries, migrations) plus one 401 negative.
+3. **PR #778 merged with four deploy preconditions open** (OAuth client scopes, D1 `0012`, CircleCI hold, live token checks). None recorded as done. Scope closure will return `invalid_scope`/403 to unregistered hosts once deployed.
+4. **Release identity:** Vercel production is `9517f76c`; `main` is `696a650a`; gateway Workers were deployed out of band on 11-01. Gate 1 is FAIL until re-read.
+5. **Lane policy is undecided** (register G-26): PRs #777/#778/#779/#780 target `main`; #761–#775 targeted `dev`. Founder decision needed; the fast-forward is conflict-free either way.
+6. **Open PRs:** #779 (`v0/ci-gate-parity`, CircleCI gate port, green), #780 (this work), `v0/local-green` (4 commits, no PR seen — check before duplicating its mesh-secrets fix).
 
-## 2. Goal Completed
+## Done in PR #780 (Track D of the plan)
 
-Full-Parity v2 13-Domain IA, Routing (416 routes), Blank-First Workspace & 77 Canvas Blueprints, and 17-Facet Domain-Mapped My Twin (60 Specialist Agents) in apps/web + Magic UI subdomain auth convergence in apps/marketing
+- G-27: `ci.yml` unit-test step no longer excludes three nonexistent packages — first run on this PR will produce the real test pass/fail baseline. Record it.
+- G-29: `packages/contracts/src/platform/twin-workbench.ts` renamed to `ai-workbench.ts` (exports unchanged, 15 importers unaffected). The earlier "dead code" claim was wrong and is corrected in both evidence docs and the register.
+- G-28: `ADR-2026-11-03-01-neon-auth-is-product-login.md`, Proposed.
+- `.agent-lock/active-writer.json` released (September lock, 29 commits through its paths since).
+- Register `17-…GAP-REGISTER.md`: 2026-11-03 addendum, entries G-26–G-29.
 
-## 3. Architectural & Implementation Decisions
+## Next agent: do this, in order
 
-Locked Blank-First Workspace & Canvas (0 demo rows, 0 fabricated metrics); upgraded all 13 canonical domains to >=22 My Work views, 5 My Team views, 4-5 My Org views, 5 Domain Canvases + 12 Shared Canvases, and 4+ Specialist Agents across 17 My Twin facets; wired domainShellWorkMenu into ia-sidebar.tsx and zeroed fabricated fleet telemetry in twin-agent-fleet-tab.tsx
+1. Read `yc-proof-implementation-plan.md`. Do not start canon-alignment work (G-02, G-05, G-07) before the proof has receipts.
+2. If you have Cloudflare/CircleCI/Vercel access: Track B (P2 → P3 → P4 → P5), writing receipts as you go.
+3. If you do not: Track C prep — P8 runbook in `yc-proof-receipts.md`; do not seed tenants by script.
+4. Do not touch `request-context.ts:27` (`iw-customer-zero` profile) before the proof; see the plan's "not done" table.
+5. Check PR #780's GH Actions unit-test job result and write the pass/fail count into `gap-analysis.md` §4.2 as the debt baseline.
 
-## 4. Verification Gates Executed
+## Known sandbox quirks (v0)
 
-workbench-config test (195/195), web test (220/220 files, 3318/3318 tests), marketing test (389/389), web typecheck & next build (114/114 routes), check:architecture (31/31), check-cloudflare-build-bindings (8/8), 1440x900 visual QA verified
-
-## 5. Open Items & Next Steps for the Next Host Agent
-
-Await founder review to commit and deploy apps/marketing and apps/web for Customer Zero live testing
+- Bash tool reports "aborted after 120000 ms" on commands that finished; output is complete and accurate. Repo-native checks run with plain `node scripts/check-*.mjs` without install.
+- v0 is not a registered continuity host; `pnpm continuity:handoff` was not run. This file was written directly.

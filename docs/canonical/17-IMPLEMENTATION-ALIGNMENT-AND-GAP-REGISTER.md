@@ -708,7 +708,7 @@ for non-browser consent (same verifier, not a form field).
 Also fixed: `descopeJwks` cache is now keyed per project — a shared
 cache previously let one project's keys poison another's verification.
 
-Live-verified on `auth.test`: authorize → `/oauth/login?txn=…` →
+Live-verified on `auth.test`: authorize → `/oauth/login?txn=���` →
 `api.descope.com/oauth2/v1/<pid>/authorize` with PKCE params. 27/27 oauth
 tests cover the callback→session→consent→code→replay chain.
 
@@ -1433,17 +1433,22 @@ keys / MCP consent), and a dated deprecation notice or deletion for `clerk-auth.
 
 ---
 
-## G-29 · Superseded "Twin Workbench" contract still barrel-exported — **OPEN (LOW)**
+## G-29 · Contract file named for the superseded "Twin Workbench" model — **PARTIALLY CLOSED (LOW)**
 
-**Code:** `packages/contracts/src/platform/twin-workbench.ts` (3.9 KB) is re-exported by
-`packages/contracts/src/platform/index.ts:8`. No other importer. 36 source files under `apps`,
-`packages`, `services` still match `Cognitive Twin|IQ Hub|DigitalTwin|Twin Workbench`; most are
-legacy view identifiers (`iq-hub-view.tsx`, `services/knowledge/src/iq-hub.ts`).
+**Code (corrected 2026-11-03, same day):** `packages/contracts/src/platform/twin-workbench.ts`
+was re-exported by `packages/contracts/src/platform/index.ts:8`. The first write-up called it
+dead code; that was wrong — its exports (`TwinGoal`, `TwinPlanStep`, `WorkbenchSurface`,
+`AuthorizedWorkbenchContext`, …) are imported by 15 files in `apps/web` through the barrel. The
+gap was the *file name* encoding the superseded model, not unused code. 36 source files under
+`apps`, `packages`, `services` still match `Cognitive Twin|IQ Hub|DigitalTwin|Twin Workbench`;
+most are legacy view identifiers (`iq-hub-view.tsx`, `services/knowledge/src/iq-hub.ts`).
 
 **Canon:** ADR-2026-08-31-01 (AI Workbench supersedes Twin Workbench); glossary §18 bans the
-retired terms in new text. Same shape as G-04: dead code encoding a superseded model, reachable
-by autocomplete through a barrel export.
+retired terms in new text.
 
-**Action:** delete `twin-workbench.ts` and its barrel line (verify zero importers first), or stamp
-it Deprecated with the replacement named. Treat the remaining 35 files as a vocabulary audit, not
-a refactor.
+**Done (PR #780):** file renamed to `ai-workbench.ts`, barrel updated, header comment updated.
+No identifier changed; no importer touched.
+
+**Remaining:** the 35 other files are a vocabulary audit, not a refactor. Exported identifiers
+prefixed `Twin*` are acceptable — "Spine Twin" is current vocabulary; only "Twin Workbench" is
+retired.

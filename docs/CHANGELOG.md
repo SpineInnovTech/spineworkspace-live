@@ -5,7 +5,8 @@
 - Re-survey the implementation alignment register against the current tree: lanes inverted (`main` ahead of `dev` and `staging`), PR #778 merged with its four deploy preconditions open, the GitHub Actions unit-test step aborting on a missing package filter, stale continuity surfaces, and unchanged status for G-02 / G-05 / G-10. Add register entries G-26–G-29 and status deltas for G-07, G-10, G-13, G-14, G-21 and Q-1.
 - Consolidate with the runtime-gate ledger from `v0/local-green@0b3f2ff` (IDs re-labelled `LG-01…LG-13`) and define the minimal YC proof: one tenant, one domain, one SHA, six journey steps with receipts, eight preconditions (the #778 close-out, one provider credential, two tenants, an isolated rehearsal database), and an explicit deferral list. [Document](evidence/2026-11-03/yc-minimal-proof.md).
 - Proof: `node scripts/check-architecture-boundaries.mjs --strict`, `check-deployment-policy.mjs` and `check-developer-entry-points-alignment.mjs` all exit 0 on `696a650a`; branch, PR and workflow-run facts read live with `git`/`gh`. [Evidence, commands and boundary](evidence/2026-11-03/gap-analysis.md).
-- Boundary: documentation only. No deployment, migration, rotation or rollback; typecheck/lint/test suites not run; G-08, G-09, G-20, G-24, G-25 not re-audited.
+- Add `docs/operations/yc-proof-implementation-plan.md` (Tracks A–D) and `docs/evidence/2026-11-03/yc-proof-receipts.md` (empty P1–P8 / J1–J6 rows, P8 rehearsal-database runbook). Execute Track D: `ci.yml` unit-test step no longer excludes three packages that do not exist (G-27); `packages/contracts/src/platform/twin-workbench.ts` renamed to `ai-workbench.ts` with exports unchanged (G-29 — corrected from "dead code" to "misnamed, 15 live importers"); `ADR-2026-11-03-01-neon-auth-is-product-login.md` Proposed (G-28); stale 2026-09-18 write-lock released; `LATEST-HANDOFF.md` rewritten for `696a650a`.
+- Boundary: no deployment, migration, rotation or rollback; `request-context.ts` `iw-customer-zero` profile branch deliberately left in place until the proof; typecheck/lint/test suites not run locally — the revived CI job supplies the baseline; G-08, G-09, G-20, G-24, G-25 not re-audited.
 - Trace: SPINE-DOC → SPINE-VERIFY → SPINE-OPS.
 
 ## 2026-11-02 — Configure task-graph Vercel CI validation
@@ -479,7 +480,7 @@ architecture decisions
   Trace: SPINE-UI, SPINE-TWIN, SPINE-GOV.
   Evidence: `docs/evidence/2026-10-27/workbench-ux-takeover.md`.
 
-- **[SPINE-AUTH · SPINE-UI · SPINE-PROJ · SPINE-DOC]** Production external Workbench go-live evidence pack — Account Success as first **projection** (2026-10-24).
+- **[SPINE-AUTH · SPINE-UI · SPINE-PROJ · SPINE-DOC]** Production external Workbench go-live evidence pack ��� Account Success as first **projection** (2026-10-24).
   Scope lock Gate A (prod fresh signup → `projection=account-success`) and Gate B (TEST-lane DEMO seed only);
   live probes for prod gateway/login; operator runbooks for TEST `dry-run-demo-tenant.ts` / Descope OTP wrapper;
   new `scripts/uat/prod-gate-a-projection-smoke.ts` (`--confirm-prod` + `UAT_BEARER`) for prod API certification.
@@ -3714,7 +3715,7 @@ architecture decisions
   ConnectStep now accept either field so Path A OAuth opens Nango Connect UI
   without a silent token mismatch.
 
-  Proof: pnpm --filter ./apps/web exec vitest run app/api/onboarding/connectors/route.test.ts — 3/3 pass
+  Proof: pnpm --filter ./apps/web exec vitest run app/api/onboarding/connectors/route.test.ts ��� 3/3 pass
   Boundary: live D1 CRM/support/comm still operator OAuth; no deployment
   Trace: SPINE-UI · SPINE-ECO · SPINE-CAP
   Evidence: docs/evidence/2026-10-03/mcp-d1-connections-snapshot.json

@@ -1,5 +1,8 @@
 /**
- * Twin Workbench Contract — First-Class AI Operating Surface (L3)
+ * AI Workbench Contract — First-Class AI Operating Surface (L3)
+ *
+ * File renamed from twin-workbench.ts on 2026-11-03 (ADR-2026-08-31-01: AI Workbench
+ * supersedes the earlier name). Exported identifiers are unchanged.
  *
  * Defines the operational workspace where Spine Twin operates as an active AI counterpart
  * and primary orchestrator rather than a chat sidebar.
