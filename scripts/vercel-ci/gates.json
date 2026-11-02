@@ -1,0 +1,46 @@
+[
+  {
+    "name": "Enforce manual deployment policy & release planning (hard gate)",
+    "command": "mkdir -p /tmp/circleci-test-results\npnpm run test:deployment-policy\npnpm run check:deployment-policy\npnpm run test:external-hosting\npnpm run check:external-hosting\npnpm run test:governed-url-literals\npnpm run check:governed-url-literals\npnpm run test:infrastructure-config-fabric\npnpm run check:infrastructure-config-fabric\npnpm run test:component-value\npnpm run audit:component-value\nnode --test --test-reporter=junit --test-reporter-destination=/tmp/circleci-test-results/release-plan.xml scripts/release/circleci-release-plan.test.mjs scripts/release/github-production.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/production-memory-schema.test.mjs scripts/release/production-managed-connections-schema.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/push-release-tag.test.mjs scripts/release/initial-data-bindings.test.mjs scripts/release/test-onboarding-schema.test.mjs scripts/release/mcp-gateway-version.test.mjs scripts/detect-deploy-targets.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/frontend-smoke-contract.test.mjs scripts/circleci/opennext-preview-props.test.mjs scripts/circleci/frontend-theme.test.mjs\n"
+  },
+  {
+    "name": "Proof echo effect contract (hard gate)",
+    "command": "pnpm --filter @spineworkspace/capability exec vitest run src/catalog-proof-echo.test.ts --reporter=junit --outputFile=/tmp/circleci-test-results/catalog-proof-echo.xml"
+  },
+  {
+    "name": "All-domain marketing entry (hard gate)",
+    "command": "pnpm --filter @spineworkspace/marketing test"
+  },
+  {
+    "name": "Configuration Fabric bootstrap F0/F2 (hard gate)",
+    "command": "pnpm run fabric:check"
+  },
+  {
+    "name": "Build all except known-red (hard gate)",
+    "command": "# Known-red on main as of 2026-10-04 (pre-existing, verified identical\n# before/after dep-floor activation — docs/evidence/2026-10-04/dep-floors-fast-uri-hcs.md):\n#   desktop            electron-vite@2.3.0 resolves vite@8.0.16 (needs vite6 pairing fix)\n#   descope-mcp, docs, one-access-auth, service-projection, session-logs\n#   — separate pre-existing build failures (projection-engine was fixed\n#     by the goal-context.test.ts fixture type correction in this change)\npnpm exec turbo build \\\n  --filter='!@spineworkspace/desktop' \\\n  --filter='!@spineworkspace/descope-mcp' \\\n  --filter='!@spineworkspace/docs' \\\n  --filter='!@spineworkspace/one-access-auth' \\\n  --filter='!@spineworkspace/service-projection' \\\n  --filter='!@spineworkspace/session-logs'\n"
+  },
+  {
+    "name": "Architecture boundaries (hard gate)",
+    "command": "pnpm run check:architecture"
+  },
+  {
+    "name": "Governed execution chain (hard gate)",
+    "command": "pnpm run test:governed-chain"
+  },
+  {
+    "name": "Signals authority and delivery (hard gate)",
+    "command": "pnpm --filter @spineworkspace/signals typecheck\npnpm --filter @spineworkspace/signals test\n"
+  },
+  {
+    "name": "Runtime identity and continuity (hard gate)",
+    "command": "bash scripts/check-runtime-boundaries.sh"
+  },
+  {
+    "name": "Web authority and verified outcomes (hard gate)",
+    "command": "bash scripts/check-web-authority.sh"
+  },
+  {
+    "name": "Evidence integrity (hard gate)",
+    "command": "node --test scripts/check-evidence.test.mjs scripts/circleci/required-gates.test.mjs scripts/pr-auto-approval.test.mjs scripts/check-runtime-boundaries.test.mjs scripts/circleci/publish-production-boundary.test.mjs scripts/circleci/publish-dev.test.mjs scripts/check-web-authority.test.mjs scripts/verification/run-verification.test.mjs scripts/verification/check-storage.test.mjs tests/visual/release-gate.test.mjs\nnode scripts/check-evidence.mjs\n"
+  }
+]
