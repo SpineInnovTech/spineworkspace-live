@@ -5,10 +5,10 @@
  *   Host > Managed > IW-native > Unresolved
  *
  * And the critical authorization rule:
- *   Host authorization failure is TERMINAL — no fallthrough to managed/native.
+ *   Every authorization failure is TERMINAL — no fallthrough to another provider.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { ExecutionBindingAuthority } from "./binding-authority";
 import type {
   ActorContext,
@@ -255,29 +255,31 @@ describe("CapabilityResolver", () => {
   });
 
   describe("authorization", () => {
-    it("host authorization failure is terminal — does NOT fall through to managed", async () => {
-      const hostDiscovery = makeDiscovery("host", "salesforce");
-      const managedDiscovery = makeDiscovery("managed", "pipedream");
-      const nativeDiscovery = makeDiscovery("iw-native", "hubspot");
+    for (const source of ["host", "spine-canonical", "managed", "iw-native", "spine-cache"] as const) {
+      it(`${source} denial stops before discovering or authorizing another provider`, async () => {
+        const denied = makeDiscovery(source, "denied-provider");
+        const fallbackSource = source === "host" || source === "spine-canonical" ? "managed"
+          : source === "managed" ? "iw-native" : "spine-cache";
+        const fallback = makeProvider(fallbackSource, [makeDiscovery(fallbackSource, "other-provider")]);
+        const discoverFallback = vi.spyOn(fallback, "discover");
+        const check = vi.fn(denyForSource(source).check);
+        const input = makeInput();
 
-      const result = await resolveCapability(
-        {
-          providers: [
-            makeProvider("host", [hostDiscovery]),
-            makeProvider("managed", [managedDiscovery]),
-            makeProvider("iw-native", [nativeDiscovery]),
-          ],
-          authorizationChecker: denyForSource("host"),
-        },
-        makeInput()
-      );
+        const result = await resolveCapability({
+          providers: [makeProvider(source, [denied]), fallback],
+          authorizationChecker: { check },
+        }, input);
 
-      expect(result).toMatchObject({
-        resolved: false,
-        reason: "authorization_denied",
-        source: "host",
+        expect(result).toMatchObject({
+          resolved: false,
+          reason: "authorization_denied",
+          source,
+          terminalState: "unavailable",
+        });
+        expect(check).toHaveBeenCalledExactlyOnceWith(input.actor, denied, input);
+        expect(discoverFallback).not.toHaveBeenCalled();
       });
-    });
+    }
 
     it("same CapabilityIntent produces transport-independent governance contract", async () => {
       const hostDiscovery = makeDiscovery("host", "salesforce");
@@ -322,26 +324,21 @@ describe("CapabilityResolver", () => {
       );
     });
 
-    it("managed authorization failure falls through to iw-native", async () => {
-      const managedDiscovery = makeDiscovery("managed", "pipedream");
-      const nativeDiscovery = makeDiscovery("iw-native", "hubspot");
+    it("a missing managed route still falls through to an authorized native route", async () => {
+      const managed = emptyProvider("managed");
+      const discoverManaged = vi.spyOn(managed, "discover");
+      const native = makeDiscovery("iw-native", "hubspot");
+      const check = vi.fn(PERMISSIVE_AUTH.check);
+      const input = makeInput();
 
-      const result = await resolveCapability(
-        {
-          providers: [
-            emptyProvider("host"),
-            makeProvider("managed", [managedDiscovery]),
-            makeProvider("iw-native", [nativeDiscovery]),
-          ],
-          authorizationChecker: denyForSource("managed"),
-        },
-        makeInput()
-      );
+      const result = await resolveCapability({
+        providers: [managed, makeProvider("iw-native", [native])],
+        authorizationChecker: { check },
+      }, input);
 
-      if (!("resolved" in result) || !result.resolved) {
-        throw new Error("Expected iw-native fallback after managed denial");
-      }
-      expect(result.source).toBe("iw-native");
+      expect(result).toMatchObject({ source: "iw-native", provider: "hubspot" });
+      expect(discoverManaged).toHaveBeenCalledExactlyOnceWith(input);
+      expect(check).toHaveBeenCalledExactlyOnceWith(input.actor, native, input);
     });
   });
 });
