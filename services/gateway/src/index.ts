@@ -39,6 +39,7 @@ import {
   DEFAULT_MODEL_CHAIN,
 } from "./lib/resilience";
 import { proxyContinuityRunRead } from "./continuity-run-proxy";
+import { handleOnboardingSchema } from "./onboarding-schema";
 import { routeWorkspaceHttp } from "./workspace-http";
 import { neonAuthBaseUrlFromEnv, SQL_PRINCIPAL_MATCH } from "@spineworkspace/types";
 import {
@@ -263,6 +264,8 @@ export interface Env {
   INTEGRATION_MANAGEMENT_MCP?: Fetcher;
   PROVIDER_MANAGEMENT_MCP?: Fetcher;
   SCHEMA_AI?: Fetcher;
+  /** Shared secret for schema-ai /schema/versions/* (must match schema-ai's value). */
+  SCHEMA_AI_INTERNAL_TOKEN?: string;
   TASK_MANAGEMENT?: Fetcher;
   OAUTH_PRIVATE_KEY?: string | { get(): Promise<string> };
   OAUTH_HS256_SECRET?: string | { get(): Promise<string> };
@@ -2864,6 +2867,23 @@ const handler = {
         status: 403,
         headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
       });
+    }
+
+    if (url.pathname === "/api/v1/onboarding/schema") {
+      const db = env.DB;
+      return handleOnboardingSchema(
+        request,
+        { tenantId: profileTenantId, actorId: user.id },
+        {
+          schemaAi: env.SCHEMA_AI,
+          internalToken: env.SCHEMA_AI_INTERNAL_TOKEN,
+          resolveWorkspaceId: async (tenantId) => {
+            if (!db) throw new Error("workspace_store_unavailable");
+            return ensurePrimaryWorkspace(db, tenantId, new Date().toISOString());
+          },
+        },
+        corsOrigin
+      );
     }
 
     if (url.pathname === "/api/v1/onboarding/workspace" && request.method === "POST") {

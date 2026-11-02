@@ -469,15 +469,17 @@ export function OnboardingContainer({
       {step === "schema" && (
         <SchemaStep
           onError={setStepError}
-          onComplete={(schema) => {
+          onComplete={(record) => {
             setStepError(null);
             dispatch({ type: "complete", step });
             void persistState({
               overrides: { [step]: { completed: true, skipped: false } },
               profile: {
-                schemaEntityTypes: schema.entityTypes,
-                schemaDomains: schema.domains,
-                schemaRegistered: false,
+                schemaId: record.schemaId,
+                schemaVersion: record.version,
+                schemaStatus: record.status,
+                schemaEntityTypes: record.schema.entityTypes,
+                schemaDomains: record.schema.domains,
               },
             });
             dispatch({ type: "next" });

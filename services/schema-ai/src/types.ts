@@ -12,7 +12,9 @@ export interface Env {
   SCHEMA_DB: D1Database;
   AI: Ai;
   ENVIRONMENT: string;
-}
+  /** Shared secret the Gateway sends on /schema/versions/*; unset means those routes deny. */
+  SCHEMA_AI_INTERNAL_TOKEN?: string;
+  }
 
 // ─── Tenant Context ────────────────────────────────────────────
 

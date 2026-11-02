@@ -1,21 +1,15 @@
 /**
- * Onboarding Schema API — creates tenant schema based on discovered hosts.
+ * Onboarding Spine schema application (ADR-2026-11-02-01).
  *
- * POST /api/onboarding/schema
+ *   POST /api/onboarding/schema → derive from discovered sources, then apply via Gateway
+ *   GET  /api/onboarding/schema → current validated schema for the session's workspace
  *
- * Called during onboarding completion to register the tenant's schema
- * based on what hosts were discovered. This determines what data flows
- * into the tenant's Spine tables.
- *
- * The schema is derived from:
- *   - Discovered hosts (what tools are connected)
- *   - External accounts (what providers are available)
- *   - Capabilities (what operations are possible)
- *
- * Schema creation is best-effort — failure doesn't block onboarding.
+ * The schema is persisted, validated and versioned by schema-ai behind the
+ * Gateway. Failure is surfaced, never reported as success.
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { gatewayFetchJson, requireMarketplaceBffAuth } from "@/lib/marketplace/gateway-bff";
 
 export const runtime = "nodejs";
 
@@ -91,72 +85,84 @@ function deriveDomains(entityTypes: string[]): string[] {
     domains.add("account-success");
   }
   if (entityTypes.includes("work_item") || entityTypes.includes("task")) {
-    domains.add("bizops");
+    domains.add("businessops");
   }
   if (entityTypes.includes("document")) {
-    domains.add("knowledge-management");
-  }
-  if (entityTypes.includes("signal") || entityTypes.includes("proposal")) {
-    domains.add("operations");
+    domains.add("content");
   }
   if (entityTypes.includes("commit") || entityTypes.includes("pull_request")) {
-    domains.add("product-engineering");
+    domains.add("productengineering");
   }
 
-  // Always include these
+  // Keys match the role subdomains (<key>.spineworkspace.com).
   domains.add("personal");
-  domains.add("operations");
+  domains.add("ops");
 
   return [...domains].sort();
 }
 
+interface AppliedSchemaRecord {
+  schemaId: string;
+  version: number;
+  status: "validated";
+  contentHash: string;
+  schema: { entityTypes: string[]; domains: string[]; capabilities: string[] };
+  validation: { valid: boolean; issues: string[] };
+  createdAt: string;
+}
+
+function asStringArray(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
+}
+
+export async function GET(request: NextRequest) {
+  const auth = await requireMarketplaceBffAuth(request);
+  if (!auth.ok || !auth.bearer) {
+    return NextResponse.json({ ok: false, error: auth.error }, { status: auth.status ?? 401 });
+  }
+  const result = await gatewayFetchJson<{ record: AppliedSchemaRecord }>(
+    auth.bearer,
+    auth.tenantId,
+    "/api/v1/onboarding/schema",
+    { method: "GET", cache: "no-store" }
+  );
+  if (!result.ok || !result.data?.record) {
+    return NextResponse.json({ ok: false, error: result.error }, { status: result.status });
+  }
+  return NextResponse.json({ ok: true, record: result.data.record });
+}
+
 export async function POST(request: NextRequest) {
-  try {
-    const body = (await request.json()) as SchemaRequest;
+  const auth = await requireMarketplaceBffAuth(request);
+  if (!auth.ok || !auth.bearer) {
+    return NextResponse.json({ ok: false, error: auth.error }, { status: auth.status ?? 401 });
+  }
 
-    // Derive schema from discovered environment
-    const entityTypes = deriveEntityTypes(body.hosts, body.capabilities);
-    const domains = deriveDomains(entityTypes);
+  const body = (await request.json().catch(() => null)) as Partial<SchemaRequest> | null;
+  const hosts = Array.isArray(body?.hosts) ? body.hosts : [];
+  const capabilities = asStringArray(body?.capabilities);
+  const entityTypes = deriveEntityTypes(hosts, capabilities);
+  const domains = deriveDomains(entityTypes);
 
-    // Build the tenant schema configuration
-    const tenantSchema = {
-      version: 1,
-      derivedAt: new Date().toISOString(),
-      hosts: body.hosts.map((h) => ({
-        id: h.id,
-        kind: h.kind,
-        capabilities: h.mcpServers > 0 ? ["mcp"] : [],
-      })),
-      externalAccounts: body.externalAccounts.map((a) => ({
-        provider: a.provider,
-        account: a.account,
-        bindingHosts: a.hosts,
-      })),
-      entityTypes,
-      domains,
-      capabilities: body.capabilities,
-    };
+  // Tenant and workspace are resolved by the Gateway from the session, never from this body.
+  const result = await gatewayFetchJson<{
+    idempotent?: boolean;
+    record?: AppliedSchemaRecord;
+    validation?: { valid: boolean; issues: string[] };
+  }>(auth.bearer, auth.tenantId, "/api/v1/onboarding/schema", {
+    method: "POST",
+    body: JSON.stringify({ schema: { entityTypes, domains, capabilities } }),
+  });
 
-    // In production, this would call the schema-ai service:
-    //   POST schema-ai/schema/register { tenantId, entityTypes, domains }
-    //   POST schema-ai/schema/adapt { tenantId, context }
-    //
-    // For now, return the derived schema. The actual registration happens
-    // when the Loader processes the first data from connected hosts.
-
-    return NextResponse.json({
-      ok: true,
-      schema: tenantSchema,
-      message: `Schema derived for ${body.hosts.length} hosts, ${entityTypes.length} entity types, ${domains.length} domains`,
-    });
-  } catch (error) {
+  if (!result.ok || !result.data?.record) {
     return NextResponse.json(
-      {
-        ok: false,
-        error: "Schema derivation failed",
-        message: error instanceof Error ? error.message : "Unknown error",
-      },
-      { status: 500 }
+      { ok: false, error: result.error ?? "schema_not_applied", proposed: { entityTypes, domains, capabilities } },
+      { status: result.ok ? 502 : result.status }
     );
   }
+  return NextResponse.json({
+    ok: true,
+    idempotent: result.data.idempotent === true,
+    record: result.data.record,
+  });
 }
