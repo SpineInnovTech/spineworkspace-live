@@ -1,14 +1,14 @@
-# Continuity Service — CouchDB Memory Layer
+# Continuity Service — D1 Memory Layer
 
 **Role**: Ephemeral conversational memory (sessions, events, checkpoints)  
-**Technology**: CouchDB (external) + Cloudflare Worker (service wrapper)  
+**Technology**: Cloudflare D1 (`env.DB`) + Cloudflare Worker
 **Canon Rule**: Nothing written here is canonical truth until promoted.
 
 ## Architecture Position
 
 ```
 Raw AI cognition / User sessions
-→ CouchDB (THIS SERVICE) — ephemeral continuity buffer
+→ D1 (THIS SERVICE) — ephemeral continuity buffer
 → Triage + Classification (Knowledge Service)
 → Promotion / Governance
 → Postgres (canonical entity truth + knowledge canon)
@@ -51,8 +51,7 @@ Raw AI cognition / User sessions
 
 ## Tenant Isolation
 
-- One CouchDB database per tenant: `session_memory_{tenantId}`
-- Lazy-created on first write
+- Rows are scoped by `tenant_id` inside the D1 database bound as `env.DB`
 - Strict separation — no cross-tenant queries
 
 ## Triage Integration
@@ -63,7 +62,7 @@ When a session closes or reaches `MAX_EVENTS_PER_SESSION`:
 2. Message sent to `TASKS_QUEUE`
 3. Knowledge service (or Triage Bot) picks it up
 4. Human approves → `promote_to_knowledge` → sent to Knowledge ingest
-5. Human rejects → `retain_ephemeral` or `archive` → stays in CouchDB until TTL
+5. Human rejects → `retain_ephemeral` or `archive` → stays in D1 until TTL
 
 ## Deployment
 
@@ -77,7 +76,6 @@ longer exists). The D1 binding is declared in `wrangler.toml`
 wrangler deploy
 ```
 
-> **Note (2026-09-08):** The prose above still describes the original CouchDB
-> memory layer for historical context. The running service persists through
-> `env.DB` (D1). See ADR-2026-08-31-02 (three continuity scopes) and
-> ADR-2026-09-08-02 (AI-continuity grounding + store) for the current model.
+CouchDB is not a dependency of this service. Do not set `COUCHDB_*` secrets.
+The earlier `src/couchdb.ts` client is gone. See ADR-2026-08-31-02 (three
+continuity scopes) and ADR-2026-09-08-02 (AI-continuity grounding + store).

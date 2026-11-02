@@ -198,7 +198,7 @@
 - Cron: TTL cleanup — Delete expired sessions
 
 **Queue Consumers:** TASKS_QUEUE (async triage promotion)
-**Real logic?** YES - Full CouchDB implementation with Mango queries, view queries, TTL management, checkpoint creation, session lifecycle (active → closed → triage), and async triage promotion via queue.
+**Real logic?** YES - D1 session store with TTL cleanup, checkpoint creation, session lifecycle (active → closed → triage), and async triage promotion via queue. There is no `src/couchdb.ts`.
 **TODO/FIXME/HACK:** None found
 
 ---
@@ -690,7 +690,7 @@
 2. **Data Ingestion:** Connector, Connector-Sync, Loader, Webhook-Ingress, MCP-Connector, Store
 3. **Data Processing:** Normalizer (8-stage pipeline), Pipeline (consolidated normalizer+spine), Spine-V2 (SSOT router)
 4. **Intelligence:** Think, Act, Govern, Agents, Intelligence (consolidated), Hermes
-5. **Knowledge:** Knowledge, Continuity (CouchDB memory)
+5. **Knowledge:** Knowledge, Continuity (D1 session memory)
 6. **Workspace Runtime:** Workflow (BFF), L2 (Cognitive Layer)
 7. **Infrastructure:** Admin, Tenants, Billing
 
@@ -698,8 +698,7 @@
 
 - **Supabase PostgreSQL:** Primary truth database (most services)
 - **Neon PostgreSQL:** Admin, Tenants, Knowledge, Govern (via @neondatabase/serverless)
-- **CouchDB:** Continuity (session memory)
-- **D1 (Cloudflare):** Edge cache across most services
+- **D1 (Cloudflare):** Continuity session memory, plus edge cache across most services
 - **KV (Cloudflare):** Caching, rate limiting, idempotency, status tracking
 - **R2 (Cloudflare):** File storage (Store, Spine-V2)
 
