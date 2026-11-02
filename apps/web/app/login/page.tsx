@@ -104,8 +104,9 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-background">
-          <Loader2 className="w-5 h-5 animate-spin text-primary" />
+        <div role="status" aria-live="polite" className="flex min-h-svh items-center justify-center gap-3 bg-background text-muted-foreground">
+          <Loader2 aria-hidden="true" className="size-5 animate-spin text-primary motion-reduce:animate-none" />
+          <span className="text-sm">Loading sign-in…</span>
         </div>
       }
     >

@@ -59,3 +59,37 @@ then promote and publish through the existing protected release process.
 Provider onboarding is separate: configure additional server registrations
 and verify each user grant before exposing a Connect action. Do not convert
 catalog entries into authorization or execution evidence.
+
+
+## Login and shared auth design follow-up
+
+The user requested login fixes and alignment with apps/web's structure and
+design patterns. Changes stay inside apps/web: the existing shared auth shell,
+app-owned form controls, login loading state and auth-scoped CSS. They do not
+create a parallel login implementation or change the provider's password form.
+
+- AuthHeroShell now uses the app's background/sidebar theme tokens and shared
+  Card/Button primitives instead of an independent palette and desktop-only
+  transparent card. The mobile/desktop layout remains shared by login, signup
+  and recovery. Small viewport height units avoid relying on the mobile browser
+  chrome height, without imposing a fixed-height form.
+- Remove only auth-entry-surface's hard-coded primary-color overrides. Preserve
+  workspace-setup-surface styles and auth-specific provider field sizing.
+- App-owned signup, verification, email-code and organization-selection controls
+  use apps/web/components/ui Input and Button. Preserve labels, pending state,
+  password visibility, one-time-code paste/focus, resend cooldown and handlers.
+- Login suspense announces loading; its decorative spinner respects reduced
+  motion. An identity-unavailable message is a subsection heading, not a second
+  page-level heading.
+- Five new layout/entry regressions cover shared Card/theme usage, login title,
+  safe return destination, signup cross-link and announced loading. Existing
+  auth behavior suites still cover verification, organization choice, errors
+  and session establishment. Combined affected UI/auth tests: 141 pass across
+  16 files. Auth changed-file ESLint and Web typecheck pass.
+
+Boundary: no auth protocol, provider config, session cookie, redirect policy,
+credentials or production resource changed. This is not a sitewide visual audit.
+Visual desktop/mobile and dark-mode review remain Pending: the earlier preview
+creation failed with the GitHub-account connection error documented in PR #773.
+No screenshot or hosted acceptance is claimed. Verify /login signed out on the
+latest READY preview; use an authorized test identity for marketplace checks.

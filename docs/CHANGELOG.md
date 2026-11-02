@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-02 — Align login with the shared Web design
+
+- Use apps/web theme tokens and shared Card, Button and Input components across the existing login/signup/recovery shell and app-owned auth controls. Remove the auth-only primary palette override without changing workspace setup styles.
+- Announce sign-in loading, respect reduced motion and retain auth handlers, verification, tenant choice and safe return paths.
+- Proof: 141 combined affected UI/auth tests, Web typecheck and auth changed-file lint. [Evidence and boundaries](evidence/2026-11-02/connector-discovery-ui.md#login-and-shared-auth-design-follow-up).
+- Boundary: no authentication protocol or provider configuration change; hosted visual review and deployment remain pending.
+- Trace: SPINE-UI → SPINE-AUTH.
+
 ## 2026-11-02 — Make customer integrations discoverable
 
 - Add a visible Connect apps sidebar shortcut, searchable 63-app discovery catalog, category filters and a personal My connections view. Keep discovery links accessible from Integration Manager empty/error states.
