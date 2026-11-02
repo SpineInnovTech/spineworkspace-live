@@ -420,6 +420,9 @@ importers:
       '@spineworkspace/workbench-config':
         specifier: workspace:*
         version: link:../../packages/workbench-config
+      '@vercel/speed-insights':
+        specifier: ^2.0.0
+        version: 2.0.0(next@16.4.1(@babel/core@7.29.0)(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@24.12.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -1109,6 +1112,9 @@ importers:
       '@vercel/oidc':
         specifier: 4.0.5
         version: 4.0.5
+      '@vercel/speed-insights':
+        specifier: ^2.0.0
+        version: 2.0.0(next@16.4.1(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.15)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(react@19.2.0)
       ai:
         specifier: 5.0.115
         version: 5.0.115(zod@3.25.76)
@@ -5544,10 +5550,6 @@ packages:
     resolution: {integrity: sha512-qB/gTO6Yjjryl5lhCCKJWoBrd7Y3snPFH3ab9c2ze+JXsmGj6T9yoq0SFPiMgLU2PZ0TTcjoD4jcozrPXfhhYA==}
     engines: {node: '>= 16.0.0'}
 
-  '@descope/node-sdk@2.8.0':
-    resolution: {integrity: sha512-+FM75wTRU0ND6EZJJ4f+d0Fi6OiU/+N/PWiQ5bMr1UrL1xOmNxyPWGrN65Cens22dfEb3//uh7Lo4ZBSM67BnA==}
-    engines: {node: '>= 16.0.0'}
-
   '@descope/outbound-applications-widget@0.7.2':
     resolution: {integrity: sha512-CPVQTySWNaLfEZKtuUrZ2SKb4dPyhWoFCmodnCS4Nae/NqaRC6ZcP1mpsRCkGYvYSON8ruewFkssP7J8Q831sA==}
 
@@ -9757,10 +9759,12 @@ packages:
   '@smithy/core@3.34.1':
     resolution: {integrity: sha512-dLcOUxz8YCv1RZUMKq6GbyUf95pLbrqh34bPvpCZ1+CByFF31BEAFewZjsGCnVsZTKdThNENfGyAgk2TJqVwSw==}
     engines: {node: '>=18.0.0'}
+    deprecated: Deprecated due to a bug in custom logger data redaction. See https://github.com/aws/aws-sdk-js-v3/issues/8393.
 
   '@smithy/core@3.35.1':
     resolution: {integrity: sha512-i4YPS4B6ts7bjn7UwLnGjiZdprOvHvgGobFZsYK3GIY3E5hIqtj0rReU69BcTpGp+fvtraSNXeG1l+jtJvF55w==}
     engines: {node: '>=18.0.0'}
+    deprecated: Deprecated due to a bug in custom logger data redaction. See https://github.com/aws/aws-sdk-js-v3/issues/8393.
 
   '@smithy/credential-provider-imds@4.5.2':
     resolution: {integrity: sha512-A9uSdn72ozbRUSit0eib0TW7nXuNPlaeM0zcGkJ+nE6tFcSDbnmtwoxbTCFBukVQcszDAyvsd7+rTduPTXpygg==}
@@ -10892,6 +10896,32 @@ packages:
   '@vercel/oidc@4.0.5':
     resolution: {integrity: sha512-E+duTxv0W8r3qNCGUYxTLt0V0BlLUlrEqxYOu2OoFubIbxwGjwm4wofache+YgU6Sr0MwoAA/vsSrrNrrWjimw==}
     engines: {node: '>= 20'}
+
+  '@vercel/speed-insights@2.0.0':
+    resolution: {integrity: sha512-jwkNcrTeafWxjmWq4AHBaptSqZiJkYU5adLC9QBSqeim0GcqDMgN5Ievh8OG1rJ6W3A4l1oiP7qr9CWxGuzu3w==}
+    peerDependencies:
+      '@sveltejs/kit': ^1 || ^2
+      next: 16.4.1
+      nuxt: '>= 3'
+      react: ^18 || ^19 || ^19.0.0-rc
+      svelte: '>= 4'
+      vue: ^3
+      vue-router: ^4
+    peerDependenciesMeta:
+      '@sveltejs/kit':
+        optional: true
+      next:
+        optional: true
+      nuxt:
+        optional: true
+      react:
+        optional: true
+      svelte:
+        optional: true
+      vue:
+        optional: true
+      vue-router:
+        optional: true
 
   '@vitest/expect@3.2.7':
     resolution: {integrity: sha512-E8eBXaKibuvH2pSZErOjdVb5vF4PbKYcrnluBTYxEk1l/VhhwZg1kZQsdtjq+CsF5CFydf2Rdkz7jDHKSisi3w==}
@@ -21184,7 +21214,7 @@ snapshots:
       '@better-auth/core': 1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(@opentelemetry/api@1.9.0)(better-call@1.4.0(zod@3.25.76))(jose@6.2.5)(kysely@0.29.7)(nanostores@1.5.5)
       '@better-auth/utils': 0.4.2
 
-  '@better-auth/oauth-provider@1.7.6(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(@opentelemetry/api@1.9.0)(better-call@1.4.0(zod@3.25.76))(jose@6.2.5)(kysely@0.29.7)(nanostores@1.5.5))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-auth@1.7.6(@opentelemetry/api@1.9.0)(next@16.4.1(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.15)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(pg@8.23.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vitest@3.2.7(@types/debug@4.1.12)(@types/node@22.19.15)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1)))(better-call@1.4.0(zod@3.25.76))':
+  '@better-auth/oauth-provider@1.7.6(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(@opentelemetry/api@1.9.0)(better-call@1.4.0(zod@3.25.76))(jose@6.2.5)(kysely@0.29.7)(nanostores@1.5.5))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-auth@1.7.6(@opentelemetry/api@1.9.0)(next@16.4.1(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.15)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(pg@8.23.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vitest@3.2.7(@types/debug@4.1.12)(@types/node@22.19.15)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1)))(better-call@1.4.0(zod@4.5.4))':
     dependencies:
       '@better-auth/core': 1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(@opentelemetry/api@1.9.0)(better-call@1.4.0(zod@3.25.76))(jose@6.2.5)(kysely@0.29.7)(nanostores@1.5.5)
       '@better-auth/utils': 0.4.2
@@ -21499,22 +21529,6 @@ snapshots:
       - react
       - react-redux
 
-  '@descope/access-key-management-widget@0.10.5(react@19.2.0)':
-    dependencies:
-      '@descope/sdk-component-drivers': 0.17.0
-      '@descope/sdk-helpers': 0.10.0
-      '@descope/sdk-mixins': 0.27.0(@reduxjs/toolkit@2.12.0(react@19.2.0))(immer@10.2.0)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
-      '@descope/web-js-sdk': 1.53.2
-      '@reduxjs/toolkit': 2.12.0(react@19.2.0)
-      immer: 10.2.0
-      redux: 5.0.1
-      redux-thunk: 3.1.0(redux@5.0.1)
-      reselect: 5.1.1
-      tslib: 2.8.1
-    transitivePeerDependencies:
-      - react
-      - react-redux
-
   '@descope/applications-portal-widget@0.9.5(react@18.3.1)':
     dependencies:
       '@descope/sdk-component-drivers': 0.17.0
@@ -21531,22 +21545,6 @@ snapshots:
       - react
       - react-redux
 
-  '@descope/applications-portal-widget@0.9.5(react@19.2.0)':
-    dependencies:
-      '@descope/sdk-component-drivers': 0.17.0
-      '@descope/sdk-helpers': 0.10.0
-      '@descope/sdk-mixins': 0.27.0(@reduxjs/toolkit@2.12.0(react@19.2.0))(immer@10.2.0)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
-      '@descope/web-js-sdk': 1.53.2
-      '@reduxjs/toolkit': 2.12.0(react@19.2.0)
-      immer: 10.2.0
-      redux: 5.0.1
-      redux-thunk: 3.1.0(redux@5.0.1)
-      reselect: 5.1.1
-      tslib: 2.8.1
-    transitivePeerDependencies:
-      - react
-      - react-redux
-
   '@descope/audit-management-widget@0.9.5(react@18.3.1)':
     dependencies:
       '@descope/sdk-component-drivers': 0.17.0
@@ -21554,22 +21552,6 @@ snapshots:
       '@descope/sdk-mixins': 0.27.0(@reduxjs/toolkit@2.12.0(react@18.3.1))(immer@10.2.0)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
       '@descope/web-js-sdk': 1.53.2
       '@reduxjs/toolkit': 2.12.0(react@18.3.1)
-      immer: 10.2.0
-      redux: 5.0.1
-      redux-thunk: 3.1.0(redux@5.0.1)
-      reselect: 5.1.1
-      tslib: 2.8.1
-    transitivePeerDependencies:
-      - react
-      - react-redux
-
-  '@descope/audit-management-widget@0.9.5(react@19.2.0)':
-    dependencies:
-      '@descope/sdk-component-drivers': 0.17.0
-      '@descope/sdk-helpers': 0.10.0
-      '@descope/sdk-mixins': 0.27.0(@reduxjs/toolkit@2.12.0(react@19.2.0))(immer@10.2.0)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
-      '@descope/web-js-sdk': 1.53.2
-      '@reduxjs/toolkit': 2.12.0(react@19.2.0)
       immer: 10.2.0
       redux: 5.0.1
       redux-thunk: 3.1.0(redux@5.0.1)
@@ -21624,15 +21606,6 @@ snapshots:
     transitivePeerDependencies:
       - encoding
 
-  '@descope/node-sdk@2.8.0':
-    dependencies:
-      '@descope/core-js-sdk': 2.73.0
-      cross-fetch: 4.0.0
-      jose: 5.2.2
-      tslib: 2.8.1
-    transitivePeerDependencies:
-      - encoding
-
   '@descope/outbound-applications-widget@0.7.2(react@18.3.1)':
     dependencies:
       '@descope/sdk-component-drivers': 0.17.0
@@ -21641,23 +21614,6 @@ snapshots:
       '@descope/web-component': 4.4.2(@reduxjs/toolkit@2.12.0(react@18.3.1))(immer@10.2.0)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
       '@descope/web-js-sdk': 1.53.2
       '@reduxjs/toolkit': 2.12.0(react@18.3.1)
-      immer: 10.2.0
-      redux: 5.0.1
-      redux-thunk: 3.1.0(redux@5.0.1)
-      reselect: 5.1.1
-      tslib: 2.8.1
-    transitivePeerDependencies:
-      - react
-      - react-redux
-
-  '@descope/outbound-applications-widget@0.7.2(react@19.2.0)':
-    dependencies:
-      '@descope/sdk-component-drivers': 0.17.0
-      '@descope/sdk-helpers': 0.10.0
-      '@descope/sdk-mixins': 0.27.0(@reduxjs/toolkit@2.12.0(react@19.2.0))(immer@10.2.0)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
-      '@descope/web-component': 4.4.2(@reduxjs/toolkit@2.12.0(react@19.2.0))(immer@10.2.0)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
-      '@descope/web-js-sdk': 1.53.2
-      '@reduxjs/toolkit': 2.12.0(react@19.2.0)
       immer: 10.2.0
       redux: 5.0.1
       redux-thunk: 3.1.0(redux@5.0.1)
@@ -21692,31 +21648,6 @@ snapshots:
       - redux
       - redux-thunk
 
-  '@descope/react-sdk@3.3.6(@reduxjs/toolkit@2.12.0(react@19.2.0))(@types/react@18.3.28)(immer@11.1.18)(preact@10.28.4)(react@19.2.0)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)':
-    dependencies:
-      '@descope/access-key-management-widget': 0.10.5(react@19.2.0)
-      '@descope/applications-portal-widget': 0.9.5(react@19.2.0)
-      '@descope/audit-management-widget': 0.9.5(react@19.2.0)
-      '@descope/core-js-sdk': 2.73.0
-      '@descope/outbound-applications-widget': 0.7.2(react@19.2.0)
-      '@descope/role-management-widget': 0.10.5(react@19.2.0)
-      '@descope/sdk-helpers': 0.10.0
-      '@descope/tenant-profile-widget': 0.10.2(react@19.2.0)
-      '@descope/user-management-widget': 0.20.2(react@19.2.0)
-      '@descope/user-profile-widget': 0.19.2(react@19.2.0)
-      '@descope/web-component': 4.4.2(@reduxjs/toolkit@2.12.0(react@19.2.0))(immer@11.1.18)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
-      '@descope/web-js-sdk': 1.53.2
-      '@types/react': 18.3.28
-      react: 19.2.0
-    optionalDependencies:
-      preact: 10.28.4
-    transitivePeerDependencies:
-      - '@reduxjs/toolkit'
-      - immer
-      - react-redux
-      - redux
-      - redux-thunk
-
   '@descope/role-management-widget@0.10.5(react@18.3.1)':
     dependencies:
       '@descope/sdk-component-drivers': 0.17.0
@@ -21724,22 +21655,6 @@ snapshots:
       '@descope/sdk-mixins': 0.27.0(@reduxjs/toolkit@2.12.0(react@18.3.1))(immer@10.2.0)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
       '@descope/web-js-sdk': 1.53.2
       '@reduxjs/toolkit': 2.12.0(react@18.3.1)
-      immer: 10.2.0
-      redux: 5.0.1
-      redux-thunk: 3.1.0(redux@5.0.1)
-      reselect: 5.1.1
-      tslib: 2.8.1
-    transitivePeerDependencies:
-      - react
-      - react-redux
-
-  '@descope/role-management-widget@0.10.5(react@19.2.0)':
-    dependencies:
-      '@descope/sdk-component-drivers': 0.17.0
-      '@descope/sdk-helpers': 0.10.0
-      '@descope/sdk-mixins': 0.27.0(@reduxjs/toolkit@2.12.0(react@19.2.0))(immer@10.2.0)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
-      '@descope/web-js-sdk': 1.53.2
-      '@reduxjs/toolkit': 2.12.0(react@19.2.0)
       immer: 10.2.0
       redux: 5.0.1
       redux-thunk: 3.1.0(redux@5.0.1)
@@ -21768,26 +21683,6 @@ snapshots:
       redux-thunk: 3.1.0(redux@5.0.1)
       tslib: 2.8.1
 
-  '@descope/sdk-mixins@0.27.0(@reduxjs/toolkit@2.12.0(react@19.2.0))(immer@10.2.0)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)':
-    dependencies:
-      '@descope/sdk-component-drivers': 0.17.0
-      '@descope/sdk-helpers': 0.10.0
-      '@reduxjs/toolkit': 2.12.0(react@19.2.0)
-      immer: 10.2.0
-      redux: 5.0.1
-      redux-thunk: 3.1.0(redux@5.0.1)
-      tslib: 2.8.1
-
-  '@descope/sdk-mixins@0.27.0(@reduxjs/toolkit@2.12.0(react@19.2.0))(immer@11.1.18)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)':
-    dependencies:
-      '@descope/sdk-component-drivers': 0.17.0
-      '@descope/sdk-helpers': 0.10.0
-      '@reduxjs/toolkit': 2.12.0(react@19.2.0)
-      immer: 11.1.18
-      redux: 5.0.1
-      redux-thunk: 3.1.0(redux@5.0.1)
-      tslib: 2.8.1
-
   '@descope/tenant-profile-widget@0.10.2(react@18.3.1)':
     dependencies:
       '@descope/sdk-component-drivers': 0.17.0
@@ -21796,25 +21691,6 @@ snapshots:
       '@descope/web-component': 4.4.2(@reduxjs/toolkit@2.12.0(react@18.3.1))(immer@10.2.0)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
       '@descope/web-js-sdk': 1.53.2
       '@reduxjs/toolkit': 2.12.0(react@18.3.1)
-      immer: 10.2.0
-      redux: 5.0.1
-      redux-thunk: 3.1.0(redux@5.0.1)
-      reselect: 5.1.1
-      tslib: 2.8.1
-    optionalDependencies:
-      '@descope/core-js-sdk': 2.73.0
-    transitivePeerDependencies:
-      - react
-      - react-redux
-
-  '@descope/tenant-profile-widget@0.10.2(react@19.2.0)':
-    dependencies:
-      '@descope/sdk-component-drivers': 0.17.0
-      '@descope/sdk-helpers': 0.10.0
-      '@descope/sdk-mixins': 0.27.0(@reduxjs/toolkit@2.12.0(react@19.2.0))(immer@10.2.0)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
-      '@descope/web-component': 4.4.2(@reduxjs/toolkit@2.12.0(react@19.2.0))(immer@10.2.0)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
-      '@descope/web-js-sdk': 1.53.2
-      '@reduxjs/toolkit': 2.12.0(react@19.2.0)
       immer: 10.2.0
       redux: 5.0.1
       redux-thunk: 3.1.0(redux@5.0.1)
@@ -21844,24 +21720,6 @@ snapshots:
       - react
       - react-redux
 
-  '@descope/user-management-widget@0.20.2(react@19.2.0)':
-    dependencies:
-      '@descope/sdk-component-drivers': 0.17.0
-      '@descope/sdk-helpers': 0.10.0
-      '@descope/sdk-mixins': 0.27.0(@reduxjs/toolkit@2.12.0(react@19.2.0))(immer@10.2.0)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
-      '@descope/web-component': 4.4.2(@reduxjs/toolkit@2.12.0(react@19.2.0))(immer@10.2.0)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
-      '@descope/web-js-sdk': 1.53.2
-      '@reduxjs/toolkit': 2.12.0(react@19.2.0)
-      immer: 10.2.0
-      libphonenumber-js: 1.11.17
-      redux: 5.0.1
-      redux-thunk: 3.1.0(redux@5.0.1)
-      reselect: 5.1.1
-      tslib: 2.8.1
-    transitivePeerDependencies:
-      - react
-      - react-redux
-
   '@descope/user-profile-widget@0.19.2(react@18.3.1)':
     dependencies:
       '@descope/sdk-component-drivers': 0.17.0
@@ -21881,58 +21739,11 @@ snapshots:
       - react
       - react-redux
 
-  '@descope/user-profile-widget@0.19.2(react@19.2.0)':
-    dependencies:
-      '@descope/sdk-component-drivers': 0.17.0
-      '@descope/sdk-helpers': 0.10.0
-      '@descope/sdk-mixins': 0.27.0(@reduxjs/toolkit@2.12.0(react@19.2.0))(immer@10.2.0)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
-      '@descope/web-component': 4.4.2(@reduxjs/toolkit@2.12.0(react@19.2.0))(immer@10.2.0)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
-      '@descope/web-js-sdk': 1.53.2
-      '@reduxjs/toolkit': 2.12.0(react@19.2.0)
-      immer: 10.2.0
-      redux: 5.0.1
-      redux-thunk: 3.1.0(redux@5.0.1)
-      reselect: 5.1.1
-      tslib: 2.8.1
-    optionalDependencies:
-      '@descope/core-js-sdk': 2.73.0
-    transitivePeerDependencies:
-      - react
-      - react-redux
-
   '@descope/web-component@4.4.2(@reduxjs/toolkit@2.12.0(react@18.3.1))(immer@10.2.0)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)':
     dependencies:
       '@descope/escape-markdown': 0.1.6
       '@descope/sdk-helpers': 0.10.0
       '@descope/sdk-mixins': 0.27.0(@reduxjs/toolkit@2.12.0(react@18.3.1))(immer@10.2.0)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
-      '@descope/web-js-sdk': 1.53.2
-      '@fingerprintjs/fingerprintjs-pro': 3.11.6
-      tslib: 2.8.1
-    transitivePeerDependencies:
-      - '@reduxjs/toolkit'
-      - immer
-      - redux
-      - redux-thunk
-
-  '@descope/web-component@4.4.2(@reduxjs/toolkit@2.12.0(react@19.2.0))(immer@10.2.0)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)':
-    dependencies:
-      '@descope/escape-markdown': 0.1.6
-      '@descope/sdk-helpers': 0.10.0
-      '@descope/sdk-mixins': 0.27.0(@reduxjs/toolkit@2.12.0(react@19.2.0))(immer@10.2.0)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
-      '@descope/web-js-sdk': 1.53.2
-      '@fingerprintjs/fingerprintjs-pro': 3.11.6
-      tslib: 2.8.1
-    transitivePeerDependencies:
-      - '@reduxjs/toolkit'
-      - immer
-      - redux
-      - redux-thunk
-
-  '@descope/web-component@4.4.2(@reduxjs/toolkit@2.12.0(react@19.2.0))(immer@11.1.18)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)':
-    dependencies:
-      '@descope/escape-markdown': 0.1.6
-      '@descope/sdk-helpers': 0.10.0
-      '@descope/sdk-mixins': 0.27.0(@reduxjs/toolkit@2.12.0(react@19.2.0))(immer@11.1.18)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
       '@descope/web-js-sdk': 1.53.2
       '@fingerprintjs/fingerprintjs-pro': 3.11.6
       tslib: 2.8.1
@@ -23314,7 +23125,7 @@ snapshots:
   '@neondatabase/auth@0.7.0-beta(7d9df708192990f7d1916772d9698b7b)':
     dependencies:
       '@better-auth/core': 1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(@opentelemetry/api@1.9.0)(better-call@1.4.0(zod@3.25.76))(jose@6.2.5)(kysely@0.29.7)(nanostores@1.5.5)
-      '@better-auth/oauth-provider': 1.7.6(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(@opentelemetry/api@1.9.0)(better-call@1.4.0(zod@3.25.76))(jose@6.2.5)(kysely@0.29.7)(nanostores@1.5.5))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-auth@1.7.6(@opentelemetry/api@1.9.0)(next@16.4.1(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.15)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(pg@8.23.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vitest@3.2.7(@types/debug@4.1.12)(@types/node@22.19.15)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1)))(better-call@1.4.0(zod@3.25.76))
+      '@better-auth/oauth-provider': 1.7.6(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(@opentelemetry/api@1.9.0)(better-call@1.4.0(zod@3.25.76))(jose@6.2.5)(kysely@0.29.7)(nanostores@1.5.5))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-auth@1.7.6(@opentelemetry/api@1.9.0)(next@16.4.1(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.15)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(pg@8.23.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vitest@3.2.7(@types/debug@4.1.12)(@types/node@22.19.15)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1)))(better-call@1.4.0(zod@4.5.4))
       '@better-auth/utils': 0.4.2
       '@better-fetch/fetch': 1.3.2
       '@neondatabase/auth-ui': 0.4.0-beta(dd6a7c3539e6a8a323be8e0b4cd7772c)
@@ -27104,17 +26915,6 @@ snapshots:
     optionalDependencies:
       react: 18.3.1
 
-  '@reduxjs/toolkit@2.12.0(react@19.2.0)':
-    dependencies:
-      '@standard-schema/spec': 1.1.0
-      '@standard-schema/utils': 0.3.0
-      immer: 11.1.18
-      redux: 5.0.1
-      redux-thunk: 3.1.0(redux@5.0.1)
-      reselect: 5.2.0
-    optionalDependencies:
-      react: 19.2.0
-
   '@remix-run/route-pattern@0.22.1': {}
 
   '@rolldown/binding-android-arm64@1.0.3':
@@ -28734,10 +28534,6 @@ snapshots:
       '@urql/core': 5.2.0
       wonka: 6.3.5
 
-  '@vercel/oidc@3.0.5': {}
-
-  '@vercel/oidc@3.2.0': {}
-
   '@vercel/cli-config@0.3.5':
     dependencies:
       xdg-app-paths: 5.5.1
@@ -28755,11 +28551,25 @@ snapshots:
       ai: 5.0.115(zod@3.25.76)
       better-auth: 1.7.6(@opentelemetry/api@1.9.0)(next@16.4.1(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.15)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(pg@8.23.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vitest@3.2.7(@types/debug@4.1.12)(@types/node@22.19.15)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1))
 
+  '@vercel/oidc@3.0.5': {}
+
+  '@vercel/oidc@3.2.0': {}
+
   '@vercel/oidc@4.0.5':
     dependencies:
       '@vercel/cli-config': 0.3.5
       '@vercel/cli-exec': 1.0.1
       jose: 5.10.0
+
+  '@vercel/speed-insights@2.0.0(next@16.4.1(@babel/core@7.29.0)(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@24.12.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    optionalDependencies:
+      next: 16.4.1(@babel/core@7.29.0)(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@24.12.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      react: 19.2.6
+
+  '@vercel/speed-insights@2.0.0(next@16.4.1(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.15)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(react@19.2.0)':
+    optionalDependencies:
+      next: 16.4.1(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.15)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      react: 19.2.0
 
   '@vitest/expect@3.2.7':
     dependencies:
@@ -31333,7 +31143,7 @@ snapshots:
       '@typescript-eslint/parser': 8.64.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3)
       eslint: 9.39.4(jiti@2.7.0)
       eslint-import-resolver-node: 0.3.10
-      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0)(eslint@9.39.4(jiti@2.7.0))
+      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.64.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0)))(eslint@9.39.4(jiti@2.7.0))
       eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.64.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.4(jiti@2.7.0))
       eslint-plugin-jsx-a11y: 6.10.2(eslint@9.39.4(jiti@2.7.0))
       eslint-plugin-react: 7.37.5(eslint@9.39.4(jiti@2.7.0))
@@ -31377,6 +31187,21 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.64.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0)))(eslint@9.39.4(jiti@2.7.0)):
+    dependencies:
+      '@nolyfill/is-core-module': 1.0.39
+      debug: 4.4.3
+      eslint: 9.39.4(jiti@2.7.0)
+      get-tsconfig: 4.13.7
+      is-bun-module: 2.0.0
+      stable-hash: 0.0.5
+      tinyglobby: 0.2.17
+      unrs-resolver: 1.12.2
+    optionalDependencies:
+      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.64.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.4(jiti@2.7.0))
+    transitivePeerDependencies:
+      - supports-color
+
   eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0)(eslint@10.8.0(jiti@1.21.7)):
     dependencies:
       '@nolyfill/is-core-module': 1.0.39
@@ -31392,21 +31217,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0)(eslint@9.39.4(jiti@2.7.0)):
-    dependencies:
-      '@nolyfill/is-core-module': 1.0.39
-      debug: 4.4.3
-      eslint: 9.39.4(jiti@2.7.0)
-      get-tsconfig: 4.13.7
-      is-bun-module: 2.0.0
-      stable-hash: 0.0.5
-      tinyglobby: 0.2.17
-      unrs-resolver: 1.12.2
-    optionalDependencies:
-      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.64.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.4(jiti@2.7.0))
-    transitivePeerDependencies:
-      - supports-color
-
   eslint-module-utils@2.14.0(@typescript-eslint/parser@8.61.0(eslint@10.8.0(jiti@1.21.7))(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1)(eslint@10.8.0(jiti@1.21.7)):
     dependencies:
       debug: 3.2.7
@@ -31418,14 +31228,14 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-module-utils@2.14.0(@typescript-eslint/parser@8.64.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.4(jiti@2.7.0)):
+  eslint-module-utils@2.14.0(@typescript-eslint/parser@8.64.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.64.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0)))(eslint@9.39.4(jiti@2.7.0)))(eslint@9.39.4(jiti@2.7.0)):
     dependencies:
       debug: 3.2.7
     optionalDependencies:
       '@typescript-eslint/parser': 8.64.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3)
       eslint: 9.39.4(jiti@2.7.0)
       eslint-import-resolver-node: 0.3.10
-      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0)(eslint@9.39.4(jiti@2.7.0))
+      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.64.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0)))(eslint@9.39.4(jiti@2.7.0))
     transitivePeerDependencies:
       - supports-color
 
@@ -31469,7 +31279,7 @@ snapshots:
       doctrine: 2.1.0
       eslint: 9.39.4(jiti@2.7.0)
       eslint-import-resolver-node: 0.3.10
-      eslint-module-utils: 2.14.0(@typescript-eslint/parser@8.64.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.4(jiti@2.7.0))
+      eslint-module-utils: 2.14.0(@typescript-eslint/parser@8.64.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.64.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0)))(eslint@9.39.4(jiti@2.7.0)))(eslint@9.39.4(jiti@2.7.0))
       hasown: 2.0.4
       is-core-module: 2.16.2
       is-glob: 4.0.3
@@ -35318,6 +35128,8 @@ snapshots:
       strip-ansi: 7.2.0
 
   os-browserify@0.3.0: {}
+
+  os-paths@4.4.0: {}
 
   own-keys@1.0.1:
     dependencies:
@@ -39817,12 +39629,6 @@ snapshots:
       simple-plist: 1.3.1
       uuid: 7.0.3
 
-  xlsx@https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz: {}
-
-  xml-name-validator@5.0.0: {}
-
-  xml-naming@0.1.0: {}
-
   xdg-app-paths@5.5.1:
     dependencies:
       os-paths: 4.4.0
@@ -39831,6 +39637,12 @@ snapshots:
   xdg-portable@7.3.0:
     dependencies:
       os-paths: 4.4.0
+
+  xlsx@https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz: {}
+
+  xml-name-validator@5.0.0: {}
+
+  xml-naming@0.1.0: {}
 
   xml2js@0.6.0:
     dependencies:
@@ -39948,6 +39760,8 @@ snapshots:
 
   zod@3.25.76: {}
 
+  zod@4.1.11: {}
+
   zod@4.1.12: {}
 
   zod@4.3.6: {}
@@ -39957,7 +39771,3 @@ snapshots:
   zod@4.6.6: {}
 
   zwitch@2.0.4: {}
-
-  os-paths@4.4.0: {}
-
-  zod@4.1.11: {}
