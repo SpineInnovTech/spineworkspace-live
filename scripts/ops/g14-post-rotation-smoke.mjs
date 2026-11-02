@@ -2,7 +2,7 @@
 /**
  * G-14 post-rotation smoke — HTTP probes only; no secrets in output.
  *
- *   GATEWAY_URL=https://gateway.test.spineworkspace.com \
+ *   GATEWAY_URL=<gateway origin, e.g. http://localhost:8786> \
  *   UAT_BEARER=<session jwt> \
  *   node scripts/ops/g14-post-rotation-smoke.mjs
  *
@@ -10,7 +10,11 @@
  *   MCP_SPINE_URL=https://mcp.spineworkspace.com/mcp
  */
 
-const gatewayUrl = process.env.GATEWAY_URL || "https://gateway.test.spineworkspace.com";
+const gatewayUrl = process.env.GATEWAY_URL;
+if (!gatewayUrl) {
+  console.error("GATEWAY_URL is required (the TEST fleet was removed; there is no default target).");
+  process.exit(2);
+}
 const bearer = process.env.UAT_BEARER;
 const mcpUrl = process.env.MCP_SPINE_URL;
 

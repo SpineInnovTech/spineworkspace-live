@@ -50,6 +50,7 @@ Legend — **Impl** code exists · **Wired** UI→BFF→Gateway→Service→DB c
 | G-11 | P1 | Admin persistence/audit and entitlement enforcement not verified; no billing-provider test | OPEN |
 | G-12 | P1 | Browser journey (desktop + mobile, error/empty/unauthorized states) not run | OPEN |
 | G-13 | P0 (env) | Verification sandbox restarted twice during this session, wiping `/tmp` mesh state, uncommitted edits and background tasks; shell calls stall after completing | **BLOCKER for runtime gates** |
+| G-14 | P1 (release freeze) | Stale TEST-fleet config: `env.test` blocks in `services/gateway/wrangler.toml` and `apps/web/wrangler.jsonc` (`*.test.spineworkspace.com` routes, issuer/audience, origins; `gateway-test` bindings), plus `scripts/gateway/deployment-guard.mjs`, `scripts/cloudflare-workers-build.sh`, `config/deployments/cloudflare-workers-builds.json`, `config/deployments/cloudflare-test.yaml`, `apps/web` `build:cf:test`/`deploy:cf:test`. `env.prod` blocks are correct. Removal touches CI/CD and is deferred to release freeze; CI must not run `--env test` deploys. Script defaults that targeted `gateway.test` now fail closed and require an explicit gateway URL. | OPEN (deferred) |
 
 ## 3. Decision
 
