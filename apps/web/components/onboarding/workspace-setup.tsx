@@ -176,7 +176,7 @@ export function WorkspaceSetup({
   const verified = observed && estate?.bindings.some((binding) => binding.status === "verified");
   return (
     <div
-      className="mx-auto w-full max-w-4xl space-y-6 p-5 sm:p-8"
+      className="workspace-setup-surface mx-auto w-full max-w-4xl space-y-6 p-5 sm:p-8"
       data-testid="workspace-setup"
     >
       <header className="space-y-3">

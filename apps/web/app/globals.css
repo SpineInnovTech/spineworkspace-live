@@ -64,11 +64,6 @@
   --sidebar-ring: var(--iw-ring);
   --sidebar-muted: rgba(255, 255, 255, 0.05);
 
-  /* Workspace shell chrome (mirrors components/shell/ia-app-shell.tsx) */
-  --chrome: #071422;
-  --chrome-foreground: #94a3b8;
-  --canvas: #F4F8FA;
-  --topbar-border: #d5dbe3;
 }
 
 /* Dark mode — references design system dark tokens */
@@ -106,10 +101,6 @@
   --sidebar-border: var(--iw-border);
   --sidebar-ring: var(--iw-ring);
   --sidebar-muted: var(--iw-bg-sunken);
-  --chrome: #071422;
-  --chrome-foreground: #94a3b8;
-  --canvas: var(--iw-bg-primary);
-  --topbar-border: var(--iw-border);
 }
 
 @theme inline {
@@ -152,10 +143,6 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-muted: var(--sidebar-muted);
-  --color-chrome: var(--chrome);
-  --color-chrome-foreground: var(--chrome-foreground);
-  --color-canvas: var(--canvas);
-  --color-topbar-border: var(--topbar-border);
 }
 
 @layer base {
@@ -242,6 +229,15 @@
 
 /* Keep the provider's real forms consistent with the entry screens. */
 @layer utilities {
+  .auth-entry-surface,
+  .workspace-setup-surface {
+    --primary: #0067b8;
+  }
+  .dark .auth-entry-surface,
+  .dark .workspace-setup-surface {
+    --primary: #80c7ff;
+    --primary-foreground: #082c52;
+  }
   .auth-entry-surface [data-auth-provider] input[type="email"],
   .auth-entry-surface [data-auth-provider] input[type="password"],
   .auth-entry-surface [data-auth-provider] input[type="text"] {
