@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AccountSuccessDashboard } from "./account-success/dashboard";
 import { FinanceDashboard } from "./finance/dashboard";
@@ -53,16 +53,31 @@ describe("Existing rich dashboards use supplied facts", () => {
   it("does not turn absent collections or missing renewal fields into zero work", () => {
     state.data = { accounts: [{ id: "account-only", name: "Authorized account" }] };
     render(<AccountSuccessDashboard />);
-    for (const label of ["Engagement data unavailable", "Task data unavailable", "Risk data unavailable", "Renewal data unavailable"]) expect(screen.getByText(label, { exact: false })).toBeTruthy();
+    for (const label of ["Engagement data unavailable", "Task data unavailable", "Risk data unavailable"]) expect(screen.getByText(label, { exact: false })).toBeTruthy();
+    const renewalMessages = screen.getAllByText("Renewal data unavailable", { exact: false });
+    expect(renewalMessages).toHaveLength(2); // Both 30-day summary and 60-day KPI remain unknown.
+    for (const message of renewalMessages) expect(within(message.parentElement!).getByText("—")).toBeTruthy();
     expect(screen.queryByText(/No engagements/)).toBeNull();
     expect(screen.queryByText(/0 overdue/)).toBeNull();
   });
-  it("shows zero work for explicitly supplied empty collections", () => {
+  it("guides setup when every supplied collection is empty instead of showing measured zero work", () => {
     state.data = { accounts: [], engagements: [], tasks: [], risks: [] };
+    render(<AccountSuccessDashboard />);
+    expect(screen.getByRole("heading", { name: "Bring your accounts into view" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Set up a connection" }).getAttribute("href")).toBe("/workspace/setup#setup-connection");
+    expect(screen.queryByText(/No engagements/)).toBeNull();
+    expect(screen.queryByText(/0 overdue/)).toBeNull();
+    expect(screen.queryByText("Renewals (60d)")).toBeNull();
+  });
+  it("preserves source-backed zero work when accounts are present and activity collections are empty", () => {
+    state.data = { accounts: [{ id: "account-only", name: "Authorized account", daysToRenewal: 90 }], engagements: [], tasks: [], risks: [] };
     render(<AccountSuccessDashboard />);
     expect(screen.getByText(/No engagements/)).toBeTruthy();
     expect(screen.getByText(/0 overdue/)).toBeTruthy();
     expect(screen.queryByText(/Renewal data unavailable/)).toBeNull();
+    const renewalMessages = screen.getAllByText("Renewals in the current scope", { exact: false });
+    expect(renewalMessages).toHaveLength(2);
+    for (const message of renewalMessages) expect(within(message.parentElement!).getByText("0")).toBeTruthy();
   });
   it.each([
     [FinanceDashboard, "ARR Growth vs Target (Millions)"],

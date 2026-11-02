@@ -170,9 +170,8 @@ export function Sidebar() {
         <p className="text-xs text-[var(--iw-text-muted)] mt-1">Founder Governance Seat</p>
       </div>
 
-      {/* Navigation */}
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-        {NAV_SECTIONS.map((section) => (
+        {NAV_SECTIONS.filter((section) => section.items.some((item) => LIVE_ROUTES.has(item.href))).map((section) => (
           <div key={section.label} className="space-y-1">
             <button
               onClick={() => toggleSection(section.label)}
@@ -183,11 +182,8 @@ export function Sidebar() {
             </button>
             {expandedSections.has(section.label) && (
               <div className="space-y-0.5">
-                {section.items.map((item) => {
-                  const isLive = LIVE_ROUTES.has(item.href);
+                {section.items.filter((item) => LIVE_ROUTES.has(item.href)).map((item) => {
                   const isActive = pathname === item.href;
-
-                  if (isLive) {
                     return (
                       <Link
                         key={item.href}
@@ -205,20 +201,6 @@ export function Sidebar() {
                         <span className="w-1.5 h-1.5 rounded-full bg-[var(--iw-success)]" title="Live" />
                       </Link>
                     );
-                  }
-
-                  return (
-                    <div
-                      key={item.href}
-                      className="px-4 py-2 text-sm text-[var(--iw-text-muted)] opacity-50 flex items-center justify-between cursor-default"
-                      title="Preserved in navigation roadmap"
-                    >
-                      <span className="flex items-center gap-2">
-                        <span>{item.icon}</span>
-                        <span>{item.label}</span>
-                      </span>
-                    </div>
-                  );
                 })}
               </div>
             )}

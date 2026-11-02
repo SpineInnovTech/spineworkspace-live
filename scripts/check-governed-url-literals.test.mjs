@@ -15,8 +15,8 @@ test("passes when strict files omit spineworkspace URLs", async () => {
     "utf8"
   );
   await writeFile(
-    path.join(root, "apps/marketing/middleware.ts"),
-    'export function middleware() { return; }\n',
+    path.join(root, "apps/marketing/proxy.ts"),
+    'export function proxy() { return; }\n',
     "utf8"
   );
 
@@ -24,7 +24,7 @@ test("passes when strict files omit spineworkspace URLs", async () => {
   assert.deepEqual(violations, []);
 });
 
-test("fails when middleware embeds a product URL", async () => {
+test("fails when proxy embeds a product URL", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "url-literals-"));
   await mkdir(path.join(root, "apps/marketing/lib"), { recursive: true });
   await writeFile(
@@ -33,11 +33,15 @@ test("fails when middleware embeds a product URL", async () => {
     "utf8"
   );
   await writeFile(
-    path.join(root, "apps/marketing/middleware.ts"),
+    path.join(root, "apps/marketing/proxy.ts"),
     'const u = "https://auth.spineworkspace.com";\n',
     "utf8"
   );
 
   const violations = await checkGovernedUrlLiterals(root);
-  assert.ok(violations.some((v) => v.includes("middleware.ts")));
+  assert.ok(violations.some((v) => v.includes("proxy.ts")));
+});
+
+test("checks the actual Marketing entry files in the repository", async () => {
+  assert.deepEqual(await checkGovernedUrlLiterals(), []);
 });

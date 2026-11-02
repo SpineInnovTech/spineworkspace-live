@@ -18,9 +18,17 @@ export interface HostReportedModel {
 }
 
 export interface HostEstateEntry {
-  id: string; // e.g. "openai-chatgpt", "claude-desktop", "claude-code", "gemini", "opencode"
+  id: string; // e.g. "openai-chatgpt", "claude-desktop", "cursor", "antigravity"
   kind?: string;
-  host_family?: "chatgpt" | "claude" | "gemini" | "perplexity" | "opencode" | string;
+  host_family?:
+    | "chatgpt"
+    | "claude"
+    | "gemini"
+    | "perplexity"
+    | "opencode"
+    | "cursor"
+    | "antigravity"
+    | string;
   models?: HostReportedModel[];
   status?: string;
   auth?: string;
@@ -64,6 +72,10 @@ function findCatalogModel(
     gemini: "google",
     perplexity: "perplexity",
     opencode: "openrouter",
+    // Cursor is an aggregator; global catalog matching below resolves the
+    // reported model to its actual provider without inventing a provider.
+    // Antigravity is Google-backed, so prefer Google's catalog when possible.
+    antigravity: "google",
   };
 
   const prioritizedProvider = hostFamily ? familyToProvider[hostFamily] : undefined;
@@ -126,14 +138,15 @@ export function deriveHostModelRoutes(
     hosts.push(...Object.values(raw.hosts));
   } else if (raw.estate && typeof raw.estate === "object") {
     for (const [id, e] of Object.entries(raw.estate)) {
-      hosts.push({ ...e, id: e.id || id });
+      if (!e || typeof e !== "object" || Array.isArray(e)) continue;
+      hosts.push({ ...e, id: e.id === undefined ? id : e.id });
     }
   } else if (!raw.hosts && !raw.estate && !raw.summary) {
     // Treat raw as a map of { [hostId]: entry }
     for (const [id, val] of Object.entries(raw as Record<string, unknown>)) {
       if (val && typeof val === "object" && !Array.isArray(val)) {
         const entry = val as HostEstateEntry;
-        hosts.push({ ...entry, id: entry.id || id });
+        hosts.push({ ...entry, id: entry.id === undefined ? id : entry.id });
       }
     }
   }
@@ -143,10 +156,11 @@ export function deriveHostModelRoutes(
   const ctx = options.context ?? {};
 
   for (const host of hosts) {
+    if (!host || typeof host !== "object" || Array.isArray(host)) continue;
     const hostId = host.id;
-    if (!hostId) continue;
+    if (typeof hostId !== "string" || !hostId.trim()) continue;
 
-    const hostFamily = host.host_family;
+    const hostFamily = typeof host.host_family === "string" ? host.host_family : undefined;
     const reportedModels = Array.isArray(host.models) ? host.models : [];
 
     // A boolean adapter hint is not scoped consent or an execution binding.
@@ -154,6 +168,7 @@ export function deriveHostModelRoutes(
     const status: ModelRouteStatus = "discovered";
 
     for (const rep of reportedModels) {
+      if (!rep || typeof rep !== "object" || Array.isArray(rep)) continue;
       const modelId = rep.model_id;
       if (!modelId || typeof modelId !== "string" || !modelId.trim()) continue;
 
@@ -209,13 +224,18 @@ export function deriveHostModelRoutes(
           : "fast";
       }
 
+      // Host identity and catalog matches do not establish a subscription,
+      // quota, or permission to invoke a provider API.
       routes.push({
         route_id: `host:${hostId}:${trimmedModelId}`,
         model_id: trimmedModelId,
         canonical_model_id:
           catalogMatch?.model.canonical_model_id || `${hostFamily || hostId}/${trimmedModelId}`,
         display_name: displayName,
-        provider_id: hostFamily || hostId,
+        provider_id:
+          catalogMatch && (hostFamily === "cursor" || hostFamily === "antigravity")
+            ? catalogMatch.providerId
+            : hostFamily || hostId,
         driver_type: "custom",
         source_kind: "host",
         source_id: hostId,

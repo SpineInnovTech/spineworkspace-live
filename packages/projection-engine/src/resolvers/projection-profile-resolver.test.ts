@@ -205,7 +205,7 @@ describe("Workbench host resolution", () => {
       ["connector.spineworkspace.com", "services/connector"],
       ["marketplace.spineworkspace.com", "services/marketplace-installation"],
       ["platform.spineworkspace.com", "apps/platform"],
-      ["mcp.spineworkspace.com", "services/mcp-pool"],
+      ["mcp.spineworkspace.com", "services/mcp-connector"],
       ["admin.spineworkspace.com", "apps/platform"],
     ]);
 

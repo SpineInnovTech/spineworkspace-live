@@ -27,6 +27,8 @@ export interface TenantModelGatewayEnv {
   CF_ACCOUNT_ID?: string;
   AI_GATEWAY_ID?: string;
   AI_GATEWAY_ACCOUNT_ID?: string;
+  /** Inference endpoint; distinct from the Spine product API gateway origin. */
+  CLOUDFLARE_AI_GATEWAY_URL?: string;
   AI_SEARCH?: unknown;
   [key: string]: unknown;
 }
@@ -103,10 +105,18 @@ export function createTenantModelGateway(options: TenantModelGatewayOptions): Mo
   };
 
   const generatorFor = async (route: ModelRoute) => {
-    const credential = options.resolveCredential
+    const resolvedCredential = options.resolveCredential
       ? await options.resolveCredential(route)
       : options.credentialsByProvider?.[route.connection_id!];
-    if (!credential?.apiKey?.trim()) throw new Error("Activation required: connected model credentials are unavailable");
+    if (!resolvedCredential?.apiKey?.trim()) throw new Error("Activation required: connected model credentials are unavailable");
+
+    // Only admitted platform routes may use the deployment's inference endpoint.
+    // Preserve endpoints supplied by the scoped credential or trusted inventory.
+    // CLOUDFLARE_GATEWAY_URL belongs to the Spine product API transport.
+    const credential = route.execution_mode === "platform_gateway" &&
+      !resolvedCredential.baseUrl && !route.base_url && options.env.CLOUDFLARE_AI_GATEWAY_URL
+      ? { ...resolvedCredential, baseUrl: options.env.CLOUDFLARE_AI_GATEWAY_URL }
+      : resolvedCredential;
     return new UniversalAISDKGenerator({ route, credential });
   };
 

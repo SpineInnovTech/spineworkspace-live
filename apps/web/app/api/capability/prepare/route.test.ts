@@ -1,8 +1,10 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
+import type { NextRequest } from "next/server";
 
 import { installActorGatewayDouble } from "@/lib/capability/test-actor-gateway";
 
 import { encodeOnboardingState } from "@/lib/onboarding/server-state";
+import * as authorityStore from "@/lib/capability/authority-store";
 
 process.env.GOVERN_SERVICE_SECRET = "svc-secret-test";
 process.env.GOVERN_URL = "https://govern.test";
@@ -126,6 +128,7 @@ describe("Capability Prepare BFF", () => {
   });
 
   it("surfaces a Member role denial through Govern when no execute permission", async () => {
+    const connections = vi.spyOn(authorityStore, "fetchAuthoritativeConnection");
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(
         JSON.stringify({
@@ -155,6 +158,49 @@ describe("Capability Prepare BFF", () => {
     expect(headers["x-actor-roles"]).toBe("Member");
     expect(headers["x-actor-permissions"]).toBe("work:read,work:write,twin:ask");
     expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({
+      success: false,
+      result: { state: "failed", reasonCodes: ["actor_missing_permission"] },
+    });
+    expect(connections).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { status: 401, data: { error: "unauthorized" } },
+    { status: 403, data: { error: "forbidden" } },
+    { status: 409, data: { success: false, result: { state: "failed", error: { code: "authorization_denied", message: "insufficient_connection_scopes" } } } },
+    { status: 201, data: { success: true, execution_plan: { id: "blocked-plan", toolCapabilityId: "different.provider@1" }, governance_decision: { decision: "blocked", reasonCodes: ["actor_missing_permission"] } } },
+    { status: 201, data: { success: true, execution_plan: { id: "denied-plan", toolCapabilityId: "different.provider@1" }, governance_decision: { decision: "denied", reasonCodes: ["capability_blocked_by_policy"] } } },
+  ])("preserves a Govern refusal ($status) without connection lookup or local plan writes", async ({ status, data }) => {
+    const connections = vi.spyOn(authorityStore, "fetchAuthoritativeConnection");
+    const plans = vi.spyOn(authorityStore, "saveExecutionPlan");
+    const decisions = vi.spyOn(authorityStore, "saveGovernanceDecision");
+    installActorGatewayDouble(vi.fn().mockResolvedValue(Response.json(data, { status })));
+    const response = await POST(new Request("https://app.spineworkspace.com/api/capability/prepare", {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie: await onboardingCookie("Owner") },
+      body: JSON.stringify({ capability_id: "crm.task.create", preferred_provider: "github", expected_effects: [{ description: "Create a task" }] }),
+    }) as NextRequest);
+    expect(response.status).toBe(status);
+    expect(await response.json()).toEqual(data);
+    expect(connections).not.toHaveBeenCalled();
+    expect(plans).not.toHaveBeenCalled();
+    expect(decisions).not.toHaveBeenCalled();
+  });
+
+  it.each([503, 409])("still checks the local store after an unavailable Govern route ($status)", async status => {
+    for (const name of ["SPINE_DATABASE_URL", "NEON_CZ_TEST_DATABASE_URL", "DATABASE_URL", "DATABASE_URL_UNPOOLED"]) vi.stubEnv(name, "");
+    const connections = vi.spyOn(authorityStore, "fetchAuthoritativeConnection").mockResolvedValue(null);
+    installActorGatewayDouble(vi.fn().mockResolvedValue(Response.json({
+      success: false, result: { state: "failed", error: { code: "no_capability_found" } },
+    }, { status })));
+    const response = await POST(new Request("https://app.spineworkspace.com/api/capability/prepare", {
+      method: "POST", headers: { "content-type": "application/json", cookie: await onboardingCookie("Owner") },
+      body: JSON.stringify({ capability_id: "crm.task.create", expected_effects: [{ description: "Create a task" }] }),
+    }) as NextRequest);
+    expect(connections).toHaveBeenCalledExactlyOnceWith("tenant_test", "github", undefined);
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({ error: "spine_store_unavailable" });
   });
   it.each(["", "   ", "not-a-url", "file:///tmp/govern"])("requires an explicit valid Govern endpoint before sending service credentials: %s", async (endpoint) => {
     vi.stubEnv("NODE_ENV", "development");

@@ -50,6 +50,7 @@ import {
   Terminal,
   ChevronRight,
   ChevronDown,
+  X,
   Shield as ShieldIcon,
 } from "lucide-react";
 import type { WorkspaceDiscoveryProjection } from "@spineworkspace/projection-contracts";
@@ -230,7 +231,6 @@ const navigationGroups: NavGroup[] = [
         route: "/platform/governance",
         mode: "operate",
         kernel: "GOVERNANCE",
-        badge: 5,
       },
       {
         id: "observability",
@@ -265,7 +265,8 @@ export function Sidebar({ discovery, isOpen, onClose }: SidebarProps) {
   if (!discovery) {
     return (
       <aside
-        className={`fixed top-0 left-0 z-40 h-dvh flex-col border-r border-border bg-neutral-950 transition-width duration-200 md:relative ${isOpen ? "w-72" : "w-0 overflow-hidden"}`}
+        id="platform-navigation"
+        className={`fixed top-0 left-0 z-40 h-dvh w-72 shrink-0 flex-col border-r border-border bg-neutral-950 md:relative ${isOpen ? "flex" : "hidden md:flex"}`}
         aria-label="Primary navigation"
       >
         <div className="flex h-14 items-center gap-2 border-b border-neutral-800 px-4">
@@ -273,9 +274,17 @@ export function Sidebar({ discovery, isOpen, onClose }: SidebarProps) {
             <ShieldIcon className="size-4.5 text-white" />
           </div>
           <span className="text-sm font-semibold tracking-tight text-white">SpineWorkspace</span>
+          <button
+            type="button"
+            onClick={onClose}
+            className="ml-auto p-2 text-white md:hidden"
+            aria-label="Close menu"
+          >
+            <X className="size-4" />
+          </button>
         </div>
         <div className="flex-1 flex items-center justify-center p-4">
-          <p className="text-neutral-500 text-sm">Loading navigation…</p>
+          <p className="text-neutral-400 text-sm">Workspace navigation is unavailable.</p>
         </div>
       </aside>
     );
@@ -283,7 +292,8 @@ export function Sidebar({ discovery, isOpen, onClose }: SidebarProps) {
 
   return (
     <aside
-      className={`fixed top-0 left-0 z-40 h-dvh flex-col border-r border-neutral-800 bg-neutral-950 transition-width duration-200 md:relative ${isOpen ? "w-72" : "w-0 overflow-hidden"}`}
+      id="platform-navigation"
+      className={`fixed top-0 left-0 z-40 h-dvh w-72 shrink-0 flex-col border-r border-neutral-800 bg-neutral-950 md:relative ${isOpen ? "flex" : "hidden md:flex"}`}
       aria-label="Primary navigation"
     >
       {/* Brand */}
@@ -292,6 +302,14 @@ export function Sidebar({ discovery, isOpen, onClose }: SidebarProps) {
           <ShieldIcon className="size-4.5 text-white" />
         </div>
         <span className="text-sm font-semibold tracking-tight text-white">SpineWorkspace</span>
+        <button
+          type="button"
+          onClick={onClose}
+          className="ml-auto p-2 text-white md:hidden"
+          aria-label="Close menu"
+        >
+          <X className="size-4" />
+        </button>
       </div>
 
       {/* Workspace badge */}

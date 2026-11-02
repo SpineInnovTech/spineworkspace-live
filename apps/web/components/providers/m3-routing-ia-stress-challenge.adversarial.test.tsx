@@ -286,11 +286,11 @@ describe("Adversarial: ia-sidebar accessibleDomains & Workbook Ordering", () => 
 
     // Aliases mapped:
     // tas -> Technical Account Success
-    // product-engineering -> Technology
+    // product-engineering -> Product & Engineering
     // hr / people -> Human Resources
     // founder-ops -> Founder
     expect(linkTexts).toContain("Technical Account Success");
-    expect(linkTexts).toContain("Technology");
+    expect(linkTexts).toContain("Product & Engineering");
     expect(linkTexts).toContain("Human Resources");
     expect(linkTexts).toContain("Founder");
 
@@ -349,9 +349,9 @@ describe("Adversarial: ia-sidebar accessibleDomains & Workbook Ordering", () => 
     // 4. Content
     // 5. Customer Success (account-success)
     // 6. Technical Account Success (technical-account-success)
-    // 7. Projects (service)
+    // 7. Services (service)
     // 8. Support
-    // 9. Technology (productengineering)
+    // 9. Product & Engineering (productengineering)
     // 10. Finance
     // 11. Human Resources (humanresources)
     // 12. Legal
@@ -363,9 +363,9 @@ describe("Adversarial: ia-sidebar accessibleDomains & Workbook Ordering", () => 
       "Content",
       "Customer Success",
       "Technical Account Success",
-      "Projects",
+      "Services",
       "Support",
-      "Technology",
+      "Product & Engineering",
       "Finance",
       "Human Resources",
       "Legal",

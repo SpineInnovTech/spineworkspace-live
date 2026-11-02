@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TwinProjectionSurface } from "./twin-projection-surface";
 import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
@@ -26,9 +26,14 @@ describe("verified Twin domain context", () => {
     } as Extract<ProjectionRouteResult, { status: "ready" }>;
     render(<TwinProjectionSurface result={result} tab={tab} />);
     expect(screen.getByTestId("child").textContent).toBe("tam:technical-account-success");
-    for (const link of screen.getAllByRole("link")) {
+    const facetLinks = within(screen.getByRole("navigation", { name: "My Twin Facet Navigation" })).getAllByRole("link");
+    expect(facetLinks).toHaveLength(17);
+    for (const link of facetLinks) {
       const href = link.getAttribute("href")!;
-      expect(new URL(href, "https://app.test").searchParams.get("projection")).toBe("technical-account-success");
+      const destination = new URL(href, "https://app.test");
+      expect(destination.pathname).toBe("/workspace/twin");
+      expect(destination.searchParams.get("tab")).toBeTruthy();
+      expect(destination.searchParams.get("projection")).toBe("technical-account-success");
     }
   });
 });

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { URL as NodeURL } from "node:url";
 import { beforeAll, afterEach, describe, expect, it, vi } from "vitest";
 import app from "./index";
+import { verifyAuth } from "./handlers/tools";
 
 const AUTH = "https://auth.test.spineworkspace.com";
 const RESOURCE = "https://mcp.test.spineworkspace.com";
@@ -181,13 +182,15 @@ function fixture() {
     verifier: string | null = VERIFIER,
     beforeConfirm?: () => void,
     expectedStatus = 302,
-    requestedScope = "continuity:read"
+    requestedScope = "continuity:read",
+    resource?: string
   ) => {
     const response = await authorize(
       clientId,
-      verifier === null
-        ? {}
-        : { code_challenge: await challengeFor(verifier), code_challenge_method: "S256", scope: requestedScope }
+      {
+        ...(resource ? { resource } : {}),
+        ...(verifier === null ? {} : { code_challenge: await challengeFor(verifier), code_challenge_method: "S256", scope: requestedScope }),
+      }
     );
     expect(response.status, await response.clone().text()).toBe(302);
     const loginUrl = new URL(response.headers.get("Location")!);
@@ -230,6 +233,7 @@ function fixture() {
     const redirect = new URL(confirm.headers.get("Location")!);
     expect(redirect.origin + redirect.pathname).toBe(REDIRECT);
     expect(redirect.searchParams.get("state")).toBe("fixture-client-state");
+    expect(redirect.searchParams.get("iss")).toBe(AUTH);
     return redirect.searchParams.get("code")!;
   };
   const exchange = (
@@ -277,6 +281,59 @@ function fixture() {
 }
 
 describe("MCP client authorization-code binding through real HTTP handlers", () => {
+  it.each([RESOURCE, `${RESOURCE}/mcp`, `${RESOURCE}/mcp/`])(
+    "accepts the exact resource %s through consent, exchange, verification, and refresh",
+    async (resource) => {
+      const f = fixture();
+      const client = await f.register("none", "continuity:read continuity:observe");
+      const scope = "continuity:read continuity:observe";
+      const code = await f.completeConsent(client.client_id, VERIFIER, undefined, 302, scope, resource);
+      const canonicalResource = resource.replace(/\/$/, "");
+      expect(JSON.parse(f.store.get(`oauth_code:${code}`)!).resource).toBe(canonicalResource);
+      const issued = await f.exchange(client.client_id, code, { resource });
+      expect(issued.status).toBe(200);
+      const initial = await issued.json() as { access_token: string; refresh_token: string };
+      const claims = JSON.parse(Buffer.from(initial.access_token.split(".")[1], "base64url").toString());
+      expect(claims).toMatchObject({ aud: canonicalResource, sub: "fixture-person", tenant_id: "fixture-tenant", scope });
+      const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
+      const auth = await verifyAuth(
+        `Bearer ${initial.access_token}`, null, false, log as never,
+        { ...f.env, OAUTH_PUBLIC_JWK: JSON.stringify(publicJwk) }, null, null
+      );
+      expect(auth).toMatchObject({ user_id: "fixture-person", tenant_id: "fixture-tenant", scope });
+      const refreshed = await f.request("/oauth/token", {
+        method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ grant_type: "refresh_token", client_id: client.client_id, refresh_token: initial.refresh_token, resource }),
+      });
+      expect(refreshed.status).toBe(200);
+      const renewed = await refreshed.json() as { access_token: string };
+      const renewedClaims = JSON.parse(Buffer.from(renewed.access_token.split(".")[1], "base64url").toString());
+      expect(renewedClaims).toMatchObject({ aud: canonicalResource, sub: claims.sub, tenant_id: claims.tenant_id, scope });
+      expect(f.counts()).toEqual({ refresh: 2, claims: 1 });
+      expect((await f.exchange(client.client_id, code, { resource })).status).toBe(400);
+    },
+  );
+
+  it("rejects foreign resources and a different allowed alias without consuming the bound code", async () => {
+    const f = fixture();
+    const client = await f.register();
+    const pkce = { code_challenge: await challengeFor(VERIFIER), code_challenge_method: "S256" };
+    for (const resource of [`${RESOURCE}/mcp/other`, `${RESOURCE}.evil.example/mcp`, "https://unrelated.example/mcp"]) {
+      const denied = await f.authorize(client.client_id, { ...pkce, resource });
+      expect(denied.status).toBe(400);
+      expect(await denied.json()).toMatchObject({ error: "invalid_target" });
+    }
+    const resource = `${RESOURCE}/mcp`;
+    const code = await f.completeConsent(client.client_id, VERIFIER, undefined, 302, "continuity:read", resource);
+    const foreign = await f.exchange(client.client_id, code, { resource: "https://unrelated.example/mcp" });
+    expect(foreign.status).toBe(400);
+    expect(await foreign.json()).toMatchObject({ error: "invalid_target" });
+    const wrongAlias = await f.exchange(client.client_id, code, { resource: RESOURCE });
+    expect(wrongAlias.status).toBe(400);
+    expect(await wrongAlias.json()).toMatchObject({ error: "invalid_grant" });
+    expect(f.counts()).toEqual({ refresh: 0, claims: 0 });
+    expect((await f.exchange(client.client_id, code, { resource })).status).toBe(200);
+  });
   it("grants requested observation permission only after verified member consent", async () => {
     const f = fixture();
     const client = await f.register("none", "continuity:observe continuity:write continuity:approve internal");

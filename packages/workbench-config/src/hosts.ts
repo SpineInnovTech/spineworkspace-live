@@ -28,8 +28,8 @@ export const SHARED_HOSTS = [
   },
   {
     hostname: "mcp.spineworkspace.com",
-    surface: "mcp_pool",
-    owner: "services/mcp-pool",
+    surface: "mcp_connector",
+    owner: "services/mcp-connector",
   },
   {
     hostname: "admin.spineworkspace.com",

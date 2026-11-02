@@ -1,6 +1,9 @@
 import { isVercelDeploymentHostname, isVercelServicesEnabled } from "@spineworkspace/workbench-config";
 import { LENS_HOST_LABELS } from "./workspace-lenses";
 
+/** Vercel-hosted dev environment; serves the apex experience like a deployment preview. */
+export const DEV_PREVIEW_HOST = "dev.spineworkspace.com";
+
 type HeaderReader = Pick<Headers, "get">;
 type Environment = Record<string, string | undefined>;
 
@@ -24,7 +27,7 @@ export function marketingPublicRequestOrigin(
     || origin.pathname !== "/" || origin.search || origin.hash) return null;
   const canonical = origin.hostname === "spineworkspace.com" || origin.hostname === "www.spineworkspace.com"
     || [...LENS_HOST_LABELS].some(label => origin.hostname === `${label}.spineworkspace.com`);
-  const preview = isVercelDeploymentHostname(origin.hostname, env);
+  const preview = isVercelDeploymentHostname(origin.hostname, env) || origin.hostname === DEV_PREVIEW_HOST;
   const local = ["development", "test"].includes(env.NODE_ENV ?? "")
     && ["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname);
   return (origin.protocol === "https:" && !origin.port && (canonical || preview)) || local ? origin.origin : null;

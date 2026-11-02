@@ -426,16 +426,11 @@ export function OnboardingContainer({
       {step === "connect" && (
         <ConnectStep
           onError={setStepError}
-          onComplete={(connected, selected) => {
-            setConnectedIds(connected);
+          onComplete={() => {
             setStepError(null);
             dispatch({ type: "complete", step });
             void persistState({
               overrides: { [step]: { completed: true, skipped: false } },
-              profile: {
-                connectedConnectors: connected.join(","),
-                selectedConnectors: selected.join(","),
-              },
             });
             dispatch({ type: "next" });
           }}

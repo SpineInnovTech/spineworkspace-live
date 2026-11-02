@@ -14,6 +14,26 @@ const route: ModelRoute = {
   discovered_via: "host_report", observed_at: new Date().toISOString(),
 };
 const options = { tenantId: "t", principalId: "u", env: { OPENAI_API_KEY: "platform-key" } };
+const platformRoute: ModelRoute = {
+  ...route,
+  source_kind: "platform_managed",
+  execution_mode: "platform_gateway",
+  policy_id: "policy-a",
+  binding_policy_revision: "1",
+};
+const platformOptions = {
+  ...options,
+  availableRoutes: [platformRoute],
+  platformRouteAuthorization: {
+    tenantId: "t",
+    principalId: "u",
+    policyId: "policy-a",
+    policyRevision: "1",
+    allowedRouteIds: [platformRoute.route_id],
+    allowedIntents: ["reasoning"],
+    expiresAt: new Date(Date.now() + 60_000).toISOString(),
+  },
+};
 async function consume(gateway: ReturnType<typeof createTenantModelGateway>) {
   const chunks = []; for await (const chunk of gateway.stream!({ prompt: "hello" })) chunks.push(chunk); return chunks;
 }
@@ -33,6 +53,54 @@ describe("tenant gateway execution boundary", () => {
     expect(resolveCredential).toHaveBeenCalledWith(route);
     expect(constructor).toHaveBeenCalledWith({ route, credential: { apiKey: "host-connection-key" } });
   });
+  it("fills the admitted platform gateway endpoint from deployment configuration", async () => {
+    const gateway = createTenantModelGateway({
+      ...platformOptions,
+      env: {
+        CLOUDFLARE_GATEWAY_URL: "https://gateway.spineworkspace.com",
+        CLOUDFLARE_AI_GATEWAY_URL: "https://gateway.example/v1/account/gateway/compat",
+      },
+      resolveCredential: vi.fn().mockResolvedValue({ apiKey: "scoped-gateway-key" }),
+    });
+    await gateway.generate({ prompt: "hello" });
+    expect(constructor).toHaveBeenCalledWith({
+      route: platformRoute,
+      credential: { apiKey: "scoped-gateway-key", baseUrl: "https://gateway.example/v1/account/gateway/compat" },
+    });
+    await consume(gateway);
+    expect(constructor).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(["credential", "route"])("preserves an explicit %s endpoint over the deployment default", async (source) => {
+    const explicitEndpoint = "https://scoped.example/v1";
+    const admittedRoute = source === "route" ? { ...platformRoute, base_url: explicitEndpoint } : platformRoute;
+    const credential = source === "credential"
+      ? { apiKey: "scoped-key", baseUrl: explicitEndpoint }
+      : { apiKey: "scoped-key" };
+    const gateway = createTenantModelGateway({
+      ...platformOptions,
+      availableRoutes: [admittedRoute],
+      env: { CLOUDFLARE_AI_GATEWAY_URL: "https://default.example/v1" },
+      resolveCredential: () => credential,
+    });
+
+    await gateway.generate({ prompt: "hello" });
+    expect(constructor).toHaveBeenCalledWith({ route: admittedRoute, credential });
+  });
+
+  it("does not apply platform inference defaults to tenant provider routes", async () => {
+    const credential = { apiKey: "tenant-key" };
+    const gateway = createTenantModelGateway({
+      ...options,
+      availableRoutes: [route],
+      env: { CLOUDFLARE_AI_GATEWAY_URL: "https://default.example/v1" },
+      resolveCredential: () => credential,
+    });
+
+    await gateway.generate({ prompt: "hello" });
+    expect(constructor).toHaveBeenCalledWith({ route, credential });
+  });
+
   it("does not use another connection or provider-level credentials", async () => {
     const gateway = createTenantModelGateway({ ...options, availableRoutes: [route], credentialsByProvider: { provider: { apiKey: "wrong" }, other: { apiKey: "wrong" } } });
     await expect(gateway.generate({ prompt: "hello" })).rejects.toThrow(/credentials/);

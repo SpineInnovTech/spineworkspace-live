@@ -35,6 +35,7 @@ import {
   saveExecutionPlan,
   saveGovernanceDecision,
   fetchAuthoritativeConnection,
+  resolveNeonConnectionString,
 } from "@/lib/capability/authority-store";
 
 function governUrl(): string | null {
@@ -133,6 +134,18 @@ export async function POST(request: NextRequest) {
       error: "Govern returned non-JSON",
     }))) as Record<string, unknown>;
 
+    const result = governData?.result as Record<string, unknown> | undefined;
+    const error = result?.error as Record<string, unknown> | undefined;
+    const decision = governData?.governance_decision as Record<string, unknown> | undefined;
+    // An authority refusal is final. Trying the local fabric after it could
+    // select another provider, or hide the refusal behind a storage error.
+    if (response.status === 401 || response.status === 403
+      || error?.code === "authorization_denied"
+      || (Array.isArray(result?.reasonCodes) && result.reasonCodes.includes("actor_missing_permission"))
+      || decision?.decision === "denied" || decision?.decision === "blocked") {
+      return NextResponse.json(governData, { status: response.status });
+    }
+
     const remotePlan = governData?.execution_plan as Record<string, unknown> | undefined;
     const providerMismatch =
       body.preferred_provider === "github" &&
@@ -176,6 +189,16 @@ export async function POST(request: NextRequest) {
         body.preferred_provider || defaultProvider,
         body.connection_id
       );
+
+      if (!authConn && !resolveNeonConnectionString()) {
+        return NextResponse.json(
+          {
+            error: "spine_store_unavailable",
+            detail: "No spine database is configured for this deployment; connections cannot be resolved.",
+          },
+          { status: 503 }
+        );
+      }
 
       if (!authConn) {
         return NextResponse.json(

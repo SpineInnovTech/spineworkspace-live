@@ -26,7 +26,7 @@ import {
 } from "./product-paths";
 import { LENS_HOST_LABELS } from "./workspace-lenses";
 import { NextRequest } from "next/server";
-import { middleware } from "../middleware";
+import { middleware } from "../proxy";
 
 /**
  * Milestone 1 Empirical Stress Test & Challenger Verification Suite
