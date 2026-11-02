@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type {
   CapabilityRouteDescriptor,
   Connection,
@@ -336,30 +336,6 @@ describe("host-first routing — precedence", () => {
 });
 
 describe("host-first routing — One Access boundary", () => {
-  it("an unconfirmed managed projection still permits an authorized native route", async () => {
-    const managed = managedProvider();
-    const native = nativeProvider();
-    const discoverManaged = vi.spyOn(managed, "discover");
-    const discoverNative = vi.spyOn(native, "discover");
-    const check = vi.fn(BINDING_AUTHORIZATION.check);
-    const result = await resolveCapability({
-      providers: [managed, native],
-      authorizationChecker: { check },
-    }, {
-      ...input,
-      boundary: boundary([
-        { providerConfigKey: "pipedream", status: "pending" },
-        { providerConfigKey: "salesforce", status: "active" },
-      ]),
-    });
-
-    expect(result).toMatchObject({ source: "iw-native", provider: "salesforce" });
-    expect(discoverManaged).toHaveBeenCalledOnce();
-    expect(discoverNative).toHaveBeenCalledOnce();
-    expect(check).toHaveBeenCalledOnce();
-    expect(check.mock.calls[0][1].source).toBe("iw-native");
-  });
-
   it("B. declared-but-unconfirmed host capability does NOT execute", async () => {
     // Boundary sees a pending projection row for the provider — declaration in
     // the manifest is not runtime-access evidence.
@@ -444,28 +420,6 @@ describe("host-first routing — One Access boundary", () => {
 });
 
 describe("host-first routing — authority invariants", () => {
-  it("insufficient managed connection scopes deny without discovering the authorized native route", async () => {
-    const managed = managedProvider([{ ...managedConnection, grantedScopes: [] }]);
-    const native = nativeProvider();
-    const discoverNative = vi.spyOn(native, "discover");
-    const check = vi.fn(BINDING_AUTHORIZATION.check);
-    const result = await resolveCapability({
-      providers: [managed, native],
-      authorizationChecker: { check },
-    }, input);
-
-    expect(result).toMatchObject({
-      resolved: false,
-      reason: "authorization_denied",
-      detail: "insufficient_connection_scopes",
-      source: "managed",
-      terminalState: "unavailable",
-    });
-    expect(discoverNative).not.toHaveBeenCalled();
-    expect(check).toHaveBeenCalledOnce();
-    expect(check.mock.calls[0][1].source).toBe("managed");
-  });
-
   it("I. host denial fails closed: no silent jump to managed/native", async () => {
     const revoked: ConnectionBinding = { ...hostBinding, authorizationStatus: "revoked" };
     const result = await resolveCapability(

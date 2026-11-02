@@ -35,7 +35,7 @@ Static references are **not runtime proof**. Conversely, static non-use is **not
 
 ## Preserve-first governance
 
-1. Maintain an explicit top-level baseline in `config/governance/component-value-inventory.json`. As of 2026-11-01, it records **15 apps + 44 services + 60 packages = 119 components**, including the deferred private `apps/vercel-gateway`. Registration preserves source; it does not add a Cloudflare release target. These counts cover primary directories, not every code file.
+1. Maintain an explicit top-level baseline in `config/governance/component-value-inventory.json`. As of 2026-10-11, it records **14 apps + 44 services + 60 packages = 118 components**. These counts cover primary directories, not every code file.
 2. Run `pnpm run audit:component-value`: inspect presence, package dependencies, declared Cloudflare Workers Builds mappings, possible entrypoints and references in the service catalog / wiring backlog. Emit read-only JSON and Markdown under `.tmp/component-value-audit/`.
 3. **Zero unmatched components is not the same as 100% runtime wiring.** The report's `runtimeVerified` and `businessOutcomeVerified` remain false until separately established in authoritative test evidence.
 4. Triage unconnected candidates against `docs/canon/SERVICE_AND_CAPABILITY_CATALOG.md` and `docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`. For each, record purpose, owner, missing graph edge, authority boundary, activation condition, test, and user or platform outcome in the wiring backlog.
@@ -56,4 +56,4 @@ Static references are **not runtime proof**. Conversely, static non-use is **not
 
 Knip remains valuable as a **discovery tool**. Its 2026-09-17 report of 1,444 candidate findings is historical; not a deletion list or current verdict. A fresh `pnpm run check:dead-code` is report-oriented input to classification; no automatic change is authorized. The scheduled autofix workflow is retired as a source mutation path, not deleted from history.
 
-This doctrine records intent and a static inventory. **It does not certify that 119 components are already connected or that the repo has zero unused lines.** The next closure is to transform static references into measured runtime evidence across every relevant capability.
+This doctrine records intent and a static inventory. **It does not certify that 118 components are already connected or that the repo has zero unused lines.** The next closure is to transform static references into measured runtime evidence across every relevant capability.

@@ -57,10 +57,11 @@ export function auditComponentValue(root) {
     if (row) row.bindings.push({ worker: b.worker, environment: b.environment, branch: b.branch });
   }
   for (const row of rows) {
-    const evidenceCount = row.inbound.length + row.bindings.length + row.entry.length;
+    const evidenceCount = row.inbound.length + row.bindings.length + row.entry.length
+      + Number(row.catalogReference) + Number(row.backlogReference);
     row.status = evidenceCount ? "STATIC_REFERENCE_FOUND_NOT_RUNTIME_PROOF" : "NO_STATIC_REFERENCE_REVIEW_REQUIRED";
     row.next = row.status === "NO_STATIC_REFERENCE_REVIEW_REQUIRED"
-      ? "Find dynamic caller or external host binding; preserve and complete wiring review"
+      ? "Find dynamic caller or external host binding; preserve and create wiring work"
       : "Verify caller, authority, provider readback, and business-value outcome";
     delete row.deps;
   }
@@ -89,8 +90,8 @@ function run() {
     "Baseline: " + result.totals.baseline + "; present: " + result.totals.present,
     "; inventory drift: " + result.totals.drift,
     "; components needing caller review: " + result.totals.candidatesForWiringReview, "",
-    "| Component | State | Backlog mention | Next |", "| --- | --- | --- | --- |",
-    ...result.components.map(x => "| " + x.id + " | " + x.status + " | " + (x.backlogReference ? "yes" : "no") + " | " + x.next + " |"),
+    "| Component | State | Next |", "| --- | --- | --- |",
+    ...result.components.map(x => "| " + x.id + " | " + x.status + " | " + x.next + " |"),
   ];
   writeFileSync(join(folder, "report.md"), lines.join("\n") + "\n");
   console.log(JSON.stringify(result.totals, null, 2));

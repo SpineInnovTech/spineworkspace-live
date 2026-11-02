@@ -1,7 +1,7 @@
 {
   "schema": "spineworkspace/component-value-inventory/v1",
   "doctrine": "Preserve-first: do not delete source because static tooling reports it as unused. Trace to canonical capability, runtime caller, tenant authority and a verified outcome; otherwise create explicit wiring work.",
-  "baseline_date": "2026-11-01",
+  "baseline_date": "2026-10-11",
   "proof_status": "Inventory only; not evidence that a component is runtime-connected",
   "groups": {
     "apps": [
@@ -18,7 +18,6 @@
       "platform-console",
       "platform",
       "portfolio",
-      "vercel-gateway",
       "web"
     ],
     "services": [

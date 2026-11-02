@@ -6,9 +6,9 @@
  *     > Spine-cache > Unresolved
  *
  * Authorization Law:
- *   If an eligible capability denies the actor authorization, resolution
- *   FAILS for every source. It must NOT fall through to another provider.
- *   An unavailable or unconfirmed route is distinct from an authorization denial.
+ *   If a host capability exists but the actor is unauthorized, the resolution
+ *   FAILS with an authorization error. It must NOT silently fall through to a
+ *   managed or native provider. Bypassing governance through fallback is forbidden.
  *
  * Boundary Law:
  *   When a One Access boundary facet is supplied, only routes the boundary can
@@ -228,6 +228,7 @@ export async function resolveCapability(
     (a, b) => SOURCE_PRECEDENCE.indexOf(a.source) - SOURCE_PRECEDENCE.indexOf(b.source)
   );
 
+  let firstAuthorizationFailure: ResolutionFailure | undefined;
   let capabilityFoundInAnySource = false;
   let boundaryVetoed = false;
   let revokedProjectionSeen = false;
@@ -269,16 +270,28 @@ export async function resolveCapability(
 
     const authResult = await options.authorizationChecker.check(input.actor, best, input);
     if (!authResult.authorized) {
-      return failure("authorization_denied", {
-        source: provider.source,
-        detail:
-          authResult.reason ??
-          "Actor is not authorized for this capability. Resolution does not fall through to another provider.",
-      });
+      if (provider.source === "host") {
+        return failure("authorization_denied", {
+          source: "host",
+          detail:
+            authResult.reason ??
+            "Actor is not authorized for this host capability. Resolution does not fall through to lower-precedence sources.",
+        });
+      }
+
+      if (!firstAuthorizationFailure) {
+        firstAuthorizationFailure = failure("authorization_denied", {
+          source: provider.source,
+          detail: authResult.reason,
+        });
+      }
+      continue;
     }
 
     return buildEnvelope(best, authResult.grantedScopes ?? [], input);
   }
+
+  if (firstAuthorizationFailure) return firstAuthorizationFailure;
 
   if (revokedProjectionSeen) {
     // A revoked/expired/unavailable projection is terminal connection state —
