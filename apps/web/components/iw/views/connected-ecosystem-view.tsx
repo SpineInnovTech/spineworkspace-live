@@ -22,6 +22,8 @@ import {
   StatRow,
   StatusBadge} from '@/components/iw/primitives'
 import { useConnectedEcosystem } from '@/lib/platform/connected-ecosystem-client'
+import { projectConnectionCards, type ConnectionCard } from '@/lib/platform/connection-cards'
+import { ConnectHostDrawer } from '@/components/platform/connect-host-drawer'
 import { EcosystemActivationBench } from '@/components/platform/ecosystem-activation-bench'
 import type { ConnectedEcosystemEstate } from '@spineworkspace/contracts'
 
@@ -46,6 +48,74 @@ function stateTone(state?: string): Tone {
   if (state?.includes('EXPIRED') || state?.includes('CONFLICTING')) return 'negative'
   if (state?.includes('UNRESOLVED') || state?.includes('UNKNOWN')) return 'warning'
   return 'neutral'
+}
+
+function cardTone(status: ConnectionCard['status']): Tone {
+  if (status === 'Eligible' || status === 'Connected') return 'positive'
+  if (status === 'Limited' || status === 'Needs authorization') return 'warning'
+  if (status === 'Revoked') return 'negative'
+  return 'neutral'
+}
+
+function ConnectionCardList({ cards, onLinkHost }: { cards: ConnectionCard[]; onLinkHost: () => void }) {
+  if (cards.length === 0) {
+    return (
+      <Card>
+        <CardContent className="flex flex-col items-start gap-3 py-6">
+          <p className="text-sm font-medium">No connections reported</p>
+          <p className="max-w-xl text-sm text-muted-foreground">
+            Link the AI host that already has the tool. A discovered route is not a connection, and a
+            connection is not permission to read records or write.
+          </p>
+        </CardContent>
+      </Card>
+    )
+  }
+
+  return (
+    <div className="space-y-3">
+      {cards.map((item) => (
+        <Card key={`${item.ownership}:${item.provider}`}>
+          <CardHeader className="border-b">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <CardTitle className="text-base" translate="no">{item.provider}</CardTitle>
+              <StatusBadge tone={cardTone(item.status)}>{item.status}</StatusBadge>
+            </div>
+            <CardDescription>
+              Owned by <span translate="no">{item.ownerDisplayName}</span>
+              <span aria-hidden="true"> · </span>
+              {item.ownership === 'native' ? 'native adapter' : `${item.ownership}-delegated`}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-3 py-4 md:grid-cols-3">
+            <div>
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Connection</p>
+              <p className="text-sm">{item.eligibility === 'eligible_bound' ? 'Eligible binding' : 'Not eligible'}</p>
+              <p className="text-xs text-muted-foreground" translate="no">{item.connectionRef}</p>
+            </div>
+            <div>
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Records</p>
+              <p className="text-sm">{item.recordsAvailable ? 'Verified records arrived' : 'No verified records'}</p>
+              <p className="text-xs text-muted-foreground">{item.scopeSummary}</p>
+            </div>
+            <div>
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Write</p>
+              <p className="text-sm">Not permitted</p>
+              <p className="text-xs text-muted-foreground">Writes stay approval-gated</p>
+            </div>
+            {item.nextAction === 'link_host' ? (
+              <Button type="button" variant="outline" size="sm" onClick={onLinkHost}>Link a host</Button>
+            ) : null}
+            {item.nextAction === 'activation_required' ? (
+              <p className="text-xs text-muted-foreground md:col-span-3">
+                Managed activation is required. SpineWorkspace will not create a consent URL.
+              </p>
+            ) : null}
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  )
 }
 
 function formatDateTime(value: string): string {
@@ -126,6 +196,8 @@ function ProviderCard({ provider }: { provider: EcosystemEstateProvider }) {
 export function ConnectedEcosystemView() {
   const ecosystem = useConnectedEcosystem()
   const [filter, setFilter] = useState('')
+  const [hostLinkOpen, setHostLinkOpen] = useState(false)
+  const connectionCards = useMemo(() => projectConnectionCards(ecosystem.data), [ecosystem.data])
 
   const estate = ecosystem.data?.estate
   const work = ecosystem.data?.activeWorkContext
@@ -205,11 +277,13 @@ export function ConnectedEcosystemView() {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3 p-8">
         <GitBranch className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
-        <p className="text-sm font-medium">Connect your first source</p>
-        <p className="max-w-md text-center text-xs text-muted-foreground">
-          Set up a connection, approve the access you want to share, and check that your first records have arrived.
+        <p className="text-sm font-medium">No host or managed connection reported</p>
+        <p className="max-w-md text-center text-sm text-muted-foreground">
+          Link the AI host that already has your tools. SpineWorkspace does not start its own tool
+          connection, and a linked host is not the same as records arriving.
         </p>
-        <Button asChild><Link href="/workspace/setup#setup-connection">Start guided setup</Link></Button>
+        <Button type="button" onClick={() => setHostLinkOpen(true)}>Link a host</Button>
+        <ConnectHostDrawer open={hostLinkOpen} onOpenChange={setHostLinkOpen} />
       </div>
     )
   }
@@ -284,6 +358,17 @@ export function ConnectedEcosystemView() {
       ) : null}
 
       <EcosystemActivationBench workContext={work} />
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-sm font-semibold text-foreground">Connections</h2>
+          <p className="text-xs text-muted-foreground">
+            Host-delegated or managed. A discovered route is not eligible.
+          </p>
+        </div>
+        <Button type="button" size="sm" onClick={() => setHostLinkOpen(true)}>Link a host</Button>
+      </div>
+      <ConnectionCardList cards={connectionCards} onLinkHost={() => setHostLinkOpen(true)} />
 
       <StatRow>
         <Stat
@@ -396,9 +481,10 @@ export function ConnectedEcosystemView() {
 
       <p className="text-xs text-muted-foreground">
         <CheckCircle2 className="mr-1 inline h-3 w-3" aria-hidden="true" />
-        Observed routes are evidence, not authorization. Expired grants reattach to the same
-        principal on re-auth — nothing is deleted or deduplicated.
+        A connection, verified records, and write permission are separate. Expired or revoked
+        bindings are not eligible until the owner reports a new healthy binding.
       </p>
+      <ConnectHostDrawer open={hostLinkOpen} onOpenChange={setHostLinkOpen} />
     </>
   )
 }

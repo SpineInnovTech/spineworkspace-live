@@ -5,7 +5,7 @@
  *   GET  /api/v1/integrations                      — list tenant's connected integrations
  *   GET  /api/v1/integrations/callback              — Nango OAuth callback (public, redirects to app)
  *   GET  /api/v1/integrations/:provider             — get connection status for a provider
- *   POST /api/v1/integrations/:provider/authorize   — start OAuth flow via Nango
+ *   POST /api/v1/integrations/:provider/authorize   — retired; Spine does not own tool OAuth
  *   DELETE /api/v1/integrations/:provider            — disconnect an integration
  *   POST /api/v1/integrations/host-report           — host/managed connector projection ingest
  *   POST /api/v1/integrations/mcp/servers           — register a tenant MCP server
@@ -179,6 +179,23 @@ export async function routeIntegrationRequest(
   const provider = match[1];
   const isAuthorize = Boolean(match[2]);
 
+  // Customer authorize is retired even when a legacy broker secret is present.
+  // Host report, listing, status, and projection revocation stay on their own paths.
+  if (isAuthorize && request.method === "POST") {
+    if (!hasPermission(permissions, "connector:create")) {
+      return json({ error: "Forbidden", message: "Missing permission: connector:create" }, 403);
+    }
+    return json(
+      {
+        error: "own_connections_retired",
+        provider,
+        detail:
+          "SpineWorkspace does not create its own tool connections. Connect the tool in your AI host (for example ChatGPT) and link the host to SpineWorkspace, or use a managed connection.",
+      },
+      410
+    );
+  }
+
   const nangoSecret = await readSecret(env.NANGO_SECRET_KEY);
   if (!nangoSecret) {
     return json(
@@ -192,13 +209,6 @@ export async function routeIntegrationRequest(
   }
 
   const nango = createNangoClient(nangoSecret);
-
-  if (isAuthorize && request.method === "POST") {
-    if (!hasPermission(permissions, "connector:create")) {
-      return json({ error: "Forbidden", message: "Missing permission: connector:create" }, 403);
-    }
-    return handleAuthorize(env, nango, auth, provider, request);
-  }
 
   if (request.method === "GET") {
     if (!hasPermission(permissions, "connector:read")) {
@@ -663,6 +673,7 @@ async function handleListIntegrations(env: Env, auth: AuthContext): Promise<Resp
   return json({ integrations });
 }
 
+// Retained with the legacy broker client. The customer route returns 410 before this can run.
 async function handleAuthorize(
   env: Env,
   nango: ReturnType<typeof createNangoClient>,

@@ -36,6 +36,7 @@ export function resolveOAuthResource(hostname: string, configured?: string): str
 export function isPublicOAuthPath(path: string): boolean {
   return (
     path === "/.well-known/oauth-protected-resource" ||
+    path === "/.well-known/oauth-protected-resource/mcp" ||
     path === "/.well-known/oauth-authorization-server" ||
     path === "/.well-known/openid-configuration" ||
     path === "/.well-known/jwks.json" ||
@@ -71,12 +72,43 @@ export function protectedResourceMetadataUrl(resource: string): string {
   return `${resource.replace(/\/$/, "")}/.well-known/oauth-protected-resource`;
 }
 
+/** Canonical resource ChatGPT and other path-scoped clients request for this server. */
+export function mcpEndpointResource(resource: string): string {
+  return `${resource.replace(/\/$/, "")}/mcp`;
+}
+
+/**
+ * RFC 9728 path insertion. A client configured with
+ * https://host/mcp discovers metadata at
+ * https://host/.well-known/oauth-protected-resource/mcp, not under /mcp.
+ */
+export function mcpEndpointProtectedResourceMetadataUrl(resource: string): string {
+  return `${resource.replace(/\/$/, "")}/.well-known/oauth-protected-resource/mcp`;
+}
+
+export function acceptedMcpResources(resource: string): string[] {
+  const origin = resource.replace(/\/$/, "");
+  return [origin, mcpEndpointResource(origin)];
+}
+
+/** Absent resource keeps the origin audience. An unknown resource is rejected. */
+export function resolveRequestedMcpResource(
+  configured: string,
+  requested: string | null | undefined
+): string | null {
+  const origin = configured.replace(/\/$/, "");
+  if (!requested?.trim()) return origin;
+  const normalized = requested.trim().replace(/\/$/, "");
+  return acceptedMcpResources(origin).includes(normalized) ? normalized : null;
+}
+
 export function wwwAuthenticateChallenge(
   resource: string,
   error?: string,
-  errorDescription?: string
+  errorDescription?: string,
+  metadataUrl?: string
 ): string {
-  const metadata = protectedResourceMetadataUrl(resource);
+  const metadata = metadataUrl || protectedResourceMetadataUrl(resource);
   if (error) {
     return `Bearer error="${error}", error_description="${errorDescription || error}", resource_metadata="${metadata}"`;
   }

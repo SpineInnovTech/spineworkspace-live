@@ -8,6 +8,7 @@ import type { StructuredLog as Log } from "./logging";
 import {
   isProtectedMcpPath,
   isPublicOAuthPath,
+  mcpEndpointProtectedResourceMetadataUrl,
   resolveOAuthResource,
   wwwAuthenticateChallenge,
 } from "./oauth-constants";
@@ -86,7 +87,10 @@ export async function oauthResourceMiddleware(
     const challenge = wwwAuthenticateChallenge(
       resource,
       hasToken ? "invalid_token" : undefined,
-      hasToken ? "Missing or invalid Authorization header" : undefined
+      hasToken ? "Missing or invalid Authorization header" : undefined,
+      path === "/mcp" || path.startsWith("/mcp/")
+        ? mcpEndpointProtectedResourceMetadataUrl(resource)
+        : undefined
     );
 
     return c.json(
