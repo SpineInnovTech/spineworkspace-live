@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-03 — Record the gap analysis against main 696a650a
+
+- Re-survey the implementation alignment register against the current tree: lanes inverted (`main` ahead of `dev` and `staging`), PR #778 merged with its four deploy preconditions open, the GitHub Actions unit-test step aborting on a missing package filter, stale continuity surfaces, and unchanged status for G-02 / G-05 / G-10. Add register entries G-26–G-29 and status deltas for G-07, G-10, G-13, G-14, G-21 and Q-1.
+- Proof: `node scripts/check-architecture-boundaries.mjs --strict`, `check-deployment-policy.mjs` and `check-developer-entry-points-alignment.mjs` all exit 0 on `696a650a`; branch, PR and workflow-run facts read live with `git`/`gh`. [Evidence, commands and boundary](evidence/2026-11-03/gap-analysis.md).
+- Boundary: documentation only. No deployment, migration, rotation or rollback; typecheck/lint/test suites not run; G-08, G-09, G-20, G-24, G-25 not re-audited.
+- Trace: SPINE-DOC → SPINE-VERIFY → SPINE-OPS.
+
 ## 2026-11-02 — Configure task-graph Vercel CI validation
 
 - Pin the supported Turbo release, select package lint/typecheck/test scripts, and preserve all eleven existing hard release gates in a noncached, parity-checked root task with disposable PostgreSQL. Keep protected publishing and CircleCI requirements unchanged.
