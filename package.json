@@ -105,6 +105,9 @@
     "test:component-value": "node --test scripts/audit-component-value.test.mjs",
     "ci:release-gate": "node scripts/vercel-ci/release-gate.mjs",
     "test:vercel-ci": "node --test scripts/vercel-ci/config.test.mjs",
+    "sandbox:up": "bash scripts/sandbox-bootstrap.sh",
+    "sandbox:status": "bash scripts/local-dev-mesh.sh status",
+    "sandbox:down": "bash scripts/local-dev-mesh.sh down",
     "local:verify": "node scripts/local-verify/local-verify.mjs",
     "local:verify:fast": "node scripts/local-verify/local-verify.mjs --fast",
     "local:inventory": "node scripts/local-verify/inventory.mjs > docs/local-verification/component-inventory.json"
