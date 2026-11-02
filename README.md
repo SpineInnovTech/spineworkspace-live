@@ -1,8 +1,9 @@
 # SpineWorkspace
 
-> **SpineWorkspace is the infrastructure platform that makes SpineWorkspace possible. SpineWorkspace is the workspace where humans and AI work on the same business context, with separate continuity, governed execution, and one continuous work loop.**
+> **Spine InnovTech is the company. SpineWorkspace is the product: the workspace where humans and AI work on the same business context, with separate continuity, governed execution, and one continuous work loop.**
 
 **Company:** Spine InnovTech Private Limited (display: Spine InnovTech)
+
 **Company / platform domain:** `spineworkspace.com`  
 **Product:** SpineWorkspace  
 **Product domain:** `spineworkspace.com`
@@ -364,7 +365,7 @@ The current canonical source is:
 Prerequisites: Node.js 20+, pnpm 9+ and the environment/secrets required by the selected application or service.
 
 ```bash
-git clone https://github.com/SpineInnovLabs/spineworkspace-live.git
+git clone https://github.com/SpineInnovTech/spineworkspace-live.git
 cd spineworkspace-live
 pnpm install
 cp .env.example .env.local
@@ -393,7 +394,7 @@ Post-auth onboarding collects **account context (Personal | Organization) → or
 
 | Surface | Role |
 | --- | --- |
-| `mcp.spineworkspace.com/mcp` | Spine Network MCP — the single public tool surface (29 live tools) |
+| `mcp.spineworkspace.com/mcp` | Spine Network MCP — the single public tool surface ([tool registry](config/capabilities/mcp-global.json)) |
 | `spineworkspace.com` | Product + marketing apex |
 | `founderops.spineworkspace.com` | Workbench TEST deployment |
 
@@ -402,7 +403,7 @@ Secrets flow through Infisical `${VAR}` references only; Cloudflare service bind
 
 ## Architectural invariants
 
-1. **SpineWorkspace is the company and infrastructure platform; SpineWorkspace is the product.**
+1. **Spine InnovTech is the company. SpineWorkspace is the product and infrastructure platform.**
 2. **Business Context is the semantic foundation of SpineWorkspace.**
 3. **The Business Context Spine is the substrate through which work receives business meaning and continuity.**
 4. **Human Workbench and AI Workbench are projections over the same business reality.**
