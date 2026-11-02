@@ -1,7 +1,7 @@
 {
-  "runId": "2026-11-02T15-19-01-004Z-6ef576cb",
-  "sourceSha": "6ef576cb0246f05a66a268ac89c125add30ffb3b",
-  "generatedAt": "2026-11-02T15:28:49.832Z",
+  "runId": "2026-11-02T15-42-48-644Z-86314e38",
+  "sourceSha": "86314e381d6072b77421eb4928f58daf91218654",
+  "generatedAt": "2026-11-02T15:50:46.603Z",
   "mode": "full",
   "toolchain": {
     "node": "24.16.0",
@@ -9,9 +9,9 @@
     "nodeParity": "minimum-only"
   },
   "totals": {
-    "pass": 13,
+    "pass": 14,
     "failed": 0,
-    "warnings": 1
+    "warnings": 0
   },
   "results": [
     {
@@ -56,7 +56,7 @@
       "blocking": true,
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 638,
+      "durationMs": 605,
       "tail": [
         "> spineworkspace@1.0.0 check:deployment-policy /vercel/share/v0-project",
         "> node scripts/check-deployment-policy.mjs",
@@ -70,7 +70,7 @@
       "blocking": true,
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 624,
+      "durationMs": 723,
       "tail": [
         "> spineworkspace@1.0.0 check:external-hosting /vercel/share/v0-project",
         "> node scripts/check-external-hosting-bindings.mjs",
@@ -84,7 +84,7 @@
       "blocking": true,
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 574,
+      "durationMs": 622,
       "tail": [
         "> spineworkspace@1.0.0 check:governed-url-literals /vercel/share/v0-project",
         "> node scripts/check-governed-url-literals.mjs",
@@ -98,7 +98,7 @@
       "blocking": true,
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 707,
+      "durationMs": 878,
       "tail": [
         "> spineworkspace@1.0.0 check:infrastructure-config-fabric /vercel/share/v0-project",
         "> node scripts/check-infrastructure-config-fabric.mjs",
@@ -112,9 +112,9 @@
       "blocking": true,
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 8974,
+      "durationMs": 11216,
       "tail": [
-        "(node:5106) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.",
+        "(node:20125) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.",
         "(Use `node --trace-deprecation ...` to show where the warning was created)"
       ]
     },
@@ -125,7 +125,7 @@
       "blocking": true,
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 4997,
+      "durationMs": 6126,
       "tail": [
         "✅ Rule R24: Orchestration avoids provider-named identity/secret resolvers",
         "✅ Rule R27: spinenetworkMCP parameterized contract & zero bare mcp-gateway.spineworkspace.com runner",
@@ -144,16 +144,16 @@
       "blocking": true,
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 176126,
+      "durationMs": 150353,
       "tail": [
-        "This information is used to shape the Turborepo roadmap and prioritize features.",
-        "You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:",
-        "https://turborepo.dev/docs/telemetry",
-        " WARNING  no output files found for task @spineworkspace/capability#build. Please check your `outputs` key in `turbo.json`",
-        " WARNING  no output files found for task @spineworkspace/context#build. Please check your `outputs` key in `turbo.json`",
-        " WARNING  no output files found for task @spineworkspace/intelligence-contracts#build. Please check your `outputs` key in `turbo.json`",
-        " WARNING  no output files found for task @spineworkspace/types#build. Please check your `outputs` key in `turbo.json`",
-        " WARNING  no output files found for task @spineworkspace/workbenches#build. Please check your `outputs` key in `turbo.json`"
+        "@spineworkspace/gateway:typecheck: ",
+        "@spineworkspace/web:typecheck: ",
+        "@spineworkspace/web:typecheck: > @spineworkspace/web@0.1.0 typecheck /vercel/share/v0-project/apps/web",
+        "@spineworkspace/web:typecheck: > tsc --noEmit",
+        "@spineworkspace/web:typecheck: ",
+        " Tasks:    39 successful, 39 total",
+        "Cached:    37 cached, 39 total",
+        "  Time:    2m29.541s "
       ]
     },
     {
@@ -163,11 +163,16 @@
       "blocking": true,
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 163408,
+      "durationMs": 114498,
       "tail": [
-        " WARNING  no output files found for task @spineworkspace/service-capability#build. Please check your `outputs` key in `turbo.json`",
-        " WARNING  no output files found for task @spineworkspace/service-context#build. Please check your `outputs` key in `turbo.json`",
-        " WARNING  no output files found for task @spineworkspace/service-projection#build. Please check your `outputs` key in `turbo.json`"
+        "@spineworkspace/web:build: ƒ Proxy (Middleware)",
+        "@spineworkspace/web:build: ",
+        "@spineworkspace/web:build: ○  (Static)   prerendered as static content",
+        "@spineworkspace/web:build: ƒ  (Dynamic)  server-rendered on demand",
+        "@spineworkspace/web:build: ",
+        " Tasks:    20 successful, 20 total",
+        "Cached:    19 cached, 20 total",
+        "  Time:    1m51.954s "
       ]
     },
     {
@@ -175,13 +180,18 @@
       "name": "test mandatory V1",
       "command": "pnpm exec turbo test --continue --filter @spineworkspace/web --filter @spineworkspace/gateway --filter @spineworkspace/mcp-connector --filter @spineworkspace/tenants --filter @spineworkspace/schema-ai --filter @spineworkspace/govern --filter @spineworkspace/twin-orchestrator --filter @spineworkspace/billing --filter spineworkspace-admin-service --filter @spineworkspace/service-projection --filter @spineworkspace/workbench-edge --filter @spineworkspace/intelligence --filter @spineworkspace/pipeline --filter @spineworkspace/knowledge --filter @spineworkspace/service-context --filter @spineworkspace/continuity --filter @spineworkspace/core-engine --filter @spineworkspace/service-capability --filter @spineworkspace/signals --filter @spineworkspace/memory --filter @spineworkspace/config-fabric --filter @spineworkspace/workbench-config --filter @spineworkspace/capability",
       "blocking": false,
-      "status": "fail",
-      "exitCode": 1,
-      "durationMs": 232121,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 192316,
       "tail": [
-        "@spineworkspace/web#test:  WARNING  command finished with error, but continuing...",
-        "@spineworkspace/web#test:  ERROR  command (/vercel/share/v0-project/apps/web) /usr/local/bin/pnpm run test exited (1)",
-        " ERROR  run failed: command  exited (1)"
+        "@spineworkspace/web:test:  Test Files  290 passed (290)",
+        "@spineworkspace/web:test:       Tests  4493 passed (4493)",
+        "@spineworkspace/web:test:    Start at  15:47:36",
+        "@spineworkspace/web:test:    Duration  189.35s (transform 35.21s, setup 4.37s, collect 148.77s, tests 232.47s, environment 77.72s, prepare 35.53s)",
+        "@spineworkspace/web:test: ",
+        " Tasks:    34 successful, 34 total",
+        "Cached:    32 cached, 34 total",
+        "  Time:    3m11.538s "
       ]
     }
   ]

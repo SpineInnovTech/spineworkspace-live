@@ -1,0 +1,198 @@
+{
+  "runId": "2026-11-02T15-42-48-644Z-86314e38",
+  "sourceSha": "86314e381d6072b77421eb4928f58daf91218654",
+  "generatedAt": "2026-11-02T15:50:46.603Z",
+  "mode": "full",
+  "toolchain": {
+    "node": "24.16.0",
+    "ciNode": "22.x",
+    "nodeParity": "minimum-only"
+  },
+  "totals": {
+    "pass": 14,
+    "failed": 0,
+    "warnings": 0
+  },
+  "results": [
+    {
+      "stage": "toolchain",
+      "name": "node-version",
+      "blocking": true,
+      "status": "pass",
+      "detail": "node 24.16.0 (CI uses 22.x)"
+    },
+    {
+      "stage": "toolchain",
+      "name": "pnpm-version",
+      "blocking": true,
+      "status": "pass",
+      "detail": "pnpm 10.4.1 vs packageManager 10.4.1"
+    },
+    {
+      "stage": "install",
+      "name": "node_modules",
+      "blocking": true,
+      "status": "pass",
+      "detail": "present"
+    },
+    {
+      "stage": "env",
+      "name": "env-file",
+      "blocking": false,
+      "status": "pass",
+      "detail": ".env.development.local present"
+    },
+    {
+      "stage": "env",
+      "name": "required-variable-names",
+      "blocking": false,
+      "status": "pass",
+      "detail": "1 required names present"
+    },
+    {
+      "stage": "static-gates",
+      "name": "check:deployment-policy",
+      "command": "pnpm run check:deployment-policy",
+      "blocking": true,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 605,
+      "tail": [
+        "> spineworkspace@1.0.0 check:deployment-policy /vercel/share/v0-project",
+        "> node scripts/check-deployment-policy.mjs",
+        "Deployment policy passed: no publishing workflow runs on push."
+      ]
+    },
+    {
+      "stage": "static-gates",
+      "name": "check:external-hosting",
+      "command": "pnpm run check:external-hosting",
+      "blocking": true,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 723,
+      "tail": [
+        "> spineworkspace@1.0.0 check:external-hosting /vercel/share/v0-project",
+        "> node scripts/check-external-hosting-bindings.mjs",
+        "External hosting binding policy passed: no Netlify/Vercel deploy hooks in repo."
+      ]
+    },
+    {
+      "stage": "static-gates",
+      "name": "check:governed-url-literals",
+      "command": "pnpm run check:governed-url-literals",
+      "blocking": true,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 622,
+      "tail": [
+        "> spineworkspace@1.0.0 check:governed-url-literals /vercel/share/v0-project",
+        "> node scripts/check-governed-url-literals.mjs",
+        "check-governed-url-literals — OK"
+      ]
+    },
+    {
+      "stage": "static-gates",
+      "name": "check:infrastructure-config-fabric",
+      "command": "pnpm run check:infrastructure-config-fabric",
+      "blocking": true,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 878,
+      "tail": [
+        "> spineworkspace@1.0.0 check:infrastructure-config-fabric /vercel/share/v0-project",
+        "> node scripts/check-infrastructure-config-fabric.mjs",
+        "check-infrastructure-config-fabric — OK"
+      ]
+    },
+    {
+      "stage": "static-gates",
+      "name": "fabric:check",
+      "command": "pnpm run fabric:check",
+      "blocking": true,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 11216,
+      "tail": [
+        "(node:20125) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.",
+        "(Use `node --trace-deprecation ...` to show where the warning was created)"
+      ]
+    },
+    {
+      "stage": "static-gates",
+      "name": "check:architecture",
+      "command": "pnpm run check:architecture",
+      "blocking": true,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 6126,
+      "tail": [
+        "✅ Rule R24: Orchestration avoids provider-named identity/secret resolvers",
+        "✅ Rule R27: spinenetworkMCP parameterized contract & zero bare mcp-gateway.spineworkspace.com runner",
+        "✅ Rule R28: MCP Pool convergence (29 ratified semantic tools) & dynamic tenant binding (ADR-2026-10-08-02)",
+        "✅ Rule R29: 13-Domain Product Site nav, domain-contextual pricing & domain-driven onboarding (zero role-picker)",
+        "✅ Rule R30: 13-Domain Workbench single ia-app-shell & native domain view bindings",
+        "✅ Rule R31: Cross-Host Development Agent Continuity Plane & first-class host adapter registrations",
+        "════════════════════════════════════════════════════════════",
+        "✅ All architecture boundaries pass."
+      ]
+    },
+    {
+      "stage": "build",
+      "name": "typecheck mandatory V1",
+      "command": "pnpm exec turbo typecheck --filter @spineworkspace/web --filter @spineworkspace/gateway --filter @spineworkspace/mcp-connector --filter @spineworkspace/tenants --filter @spineworkspace/schema-ai --filter @spineworkspace/govern --filter @spineworkspace/twin-orchestrator --filter @spineworkspace/billing --filter spineworkspace-admin-service --filter @spineworkspace/service-projection --filter @spineworkspace/workbench-edge --filter @spineworkspace/intelligence --filter @spineworkspace/pipeline --filter @spineworkspace/knowledge --filter @spineworkspace/service-context --filter @spineworkspace/continuity --filter @spineworkspace/core-engine --filter @spineworkspace/service-capability --filter @spineworkspace/signals --filter @spineworkspace/memory --filter @spineworkspace/config-fabric --filter @spineworkspace/workbench-config --filter @spineworkspace/capability",
+      "blocking": true,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 150353,
+      "tail": [
+        "@spineworkspace/gateway:typecheck: ",
+        "@spineworkspace/web:typecheck: ",
+        "@spineworkspace/web:typecheck: > @spineworkspace/web@0.1.0 typecheck /vercel/share/v0-project/apps/web",
+        "@spineworkspace/web:typecheck: > tsc --noEmit",
+        "@spineworkspace/web:typecheck: ",
+        " Tasks:    39 successful, 39 total",
+        "Cached:    37 cached, 39 total",
+        "  Time:    2m29.541s "
+      ]
+    },
+    {
+      "stage": "build",
+      "name": "build mandatory V1",
+      "command": "pnpm exec turbo build --filter @spineworkspace/web --filter @spineworkspace/gateway --filter @spineworkspace/mcp-connector --filter @spineworkspace/tenants --filter @spineworkspace/schema-ai --filter @spineworkspace/govern --filter @spineworkspace/twin-orchestrator --filter @spineworkspace/billing --filter spineworkspace-admin-service --filter @spineworkspace/service-projection --filter @spineworkspace/workbench-edge --filter @spineworkspace/intelligence --filter @spineworkspace/pipeline --filter @spineworkspace/knowledge --filter @spineworkspace/service-context --filter @spineworkspace/continuity --filter @spineworkspace/core-engine --filter @spineworkspace/service-capability --filter @spineworkspace/signals --filter @spineworkspace/memory --filter @spineworkspace/config-fabric --filter @spineworkspace/workbench-config --filter @spineworkspace/capability",
+      "blocking": true,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 114498,
+      "tail": [
+        "@spineworkspace/web:build: ƒ Proxy (Middleware)",
+        "@spineworkspace/web:build: ",
+        "@spineworkspace/web:build: ○  (Static)   prerendered as static content",
+        "@spineworkspace/web:build: ƒ  (Dynamic)  server-rendered on demand",
+        "@spineworkspace/web:build: ",
+        " Tasks:    20 successful, 20 total",
+        "Cached:    19 cached, 20 total",
+        "  Time:    1m51.954s "
+      ]
+    },
+    {
+      "stage": "test",
+      "name": "test mandatory V1",
+      "command": "pnpm exec turbo test --continue --filter @spineworkspace/web --filter @spineworkspace/gateway --filter @spineworkspace/mcp-connector --filter @spineworkspace/tenants --filter @spineworkspace/schema-ai --filter @spineworkspace/govern --filter @spineworkspace/twin-orchestrator --filter @spineworkspace/billing --filter spineworkspace-admin-service --filter @spineworkspace/service-projection --filter @spineworkspace/workbench-edge --filter @spineworkspace/intelligence --filter @spineworkspace/pipeline --filter @spineworkspace/knowledge --filter @spineworkspace/service-context --filter @spineworkspace/continuity --filter @spineworkspace/core-engine --filter @spineworkspace/service-capability --filter @spineworkspace/signals --filter @spineworkspace/memory --filter @spineworkspace/config-fabric --filter @spineworkspace/workbench-config --filter @spineworkspace/capability",
+      "blocking": false,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 192316,
+      "tail": [
+        "@spineworkspace/web:test:  Test Files  290 passed (290)",
+        "@spineworkspace/web:test:       Tests  4493 passed (4493)",
+        "@spineworkspace/web:test:    Start at  15:47:36",
+        "@spineworkspace/web:test:    Duration  189.35s (transform 35.21s, setup 4.37s, collect 148.77s, tests 232.47s, environment 77.72s, prepare 35.53s)",
+        "@spineworkspace/web:test: ",
+        " Tasks:    34 successful, 34 total",
+        "Cached:    32 cached, 34 total",
+        "  Time:    3m11.538s "
+      ]
+    }
+  ]
+}
