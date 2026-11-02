@@ -27,6 +27,7 @@ export interface TenantModelGatewayEnv {
   CF_ACCOUNT_ID?: string;
   AI_GATEWAY_ID?: string;
   AI_GATEWAY_ACCOUNT_ID?: string;
+  CLOUDFLARE_GATEWAY_URL?: string;
   AI_SEARCH?: unknown;
   [key: string]: unknown;
 }
@@ -103,10 +104,18 @@ export function createTenantModelGateway(options: TenantModelGatewayOptions): Mo
   };
 
   const generatorFor = async (route: ModelRoute) => {
-    const credential = options.resolveCredential
+    const resolvedCredential = options.resolveCredential
       ? await options.resolveCredential(route)
       : options.credentialsByProvider?.[route.connection_id!];
-    if (!credential?.apiKey?.trim()) throw new Error("Activation required: connected model credentials are unavailable");
+    if (!resolvedCredential?.apiKey?.trim()) throw new Error("Activation required: connected model credentials are unavailable");
+
+    // Platform routes keep their endpoint in the deployment environment rather
+    // than in tenant-controlled route data. Preserve an explicitly supplied
+    // credential endpoint, and only fill the missing endpoint for admitted
+    // platform routes.
+    const credential = route.execution_mode === "platform_gateway" && !resolvedCredential.baseUrl
+      ? { ...resolvedCredential, baseUrl: options.env.CLOUDFLARE_GATEWAY_URL }
+      : resolvedCredential;
     return new UniversalAISDKGenerator({ route, credential });
   };
 
