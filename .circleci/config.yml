@@ -309,7 +309,7 @@ jobs:
       - run:
           name: Evidence integrity (hard gate)
           command: |
-            node --test scripts/check-evidence.test.mjs scripts/circleci/required-gates.test.mjs scripts/check-runtime-boundaries.test.mjs scripts/circleci/publish-production-boundary.test.mjs scripts/circleci/publish-dev.test.mjs scripts/check-web-authority.test.mjs scripts/verification/run-verification.test.mjs scripts/verification/check-storage.test.mjs tests/visual/release-gate.test.mjs
+            node --test scripts/check-evidence.test.mjs scripts/circleci/required-gates.test.mjs scripts/pr-auto-approval.test.mjs scripts/check-runtime-boundaries.test.mjs scripts/circleci/publish-production-boundary.test.mjs scripts/circleci/publish-dev.test.mjs scripts/check-web-authority.test.mjs scripts/verification/run-verification.test.mjs scripts/verification/check-storage.test.mjs tests/visual/release-gate.test.mjs
             node scripts/check-evidence.mjs
       - run:
           name: Collect CI gate evidence

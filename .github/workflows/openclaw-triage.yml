@@ -1,144 +1,192 @@
-# OpenClaw Triage - Multi-Model Agent Review
-# Triggers on PR to main for code review and conflict detection
-
 name: OpenClaw Triage
 
 on:
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened]
+  pull_request_target:
+    branches: [dev, staging, main]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, edited]
+  status: {}
+  workflow_dispatch:
+    inputs:
+      pull_request_number:
+        description: "Re-evaluate an existing PR using the same approval policy"
+        required: true
+        type: number
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-auto-approval-${{ github.event.pull_request.head.sha || github.event.sha || inputs.pull_request_number || github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   triage:
+    # Preserve the existing check name for branch-rule compatibility.
     name: OpenClaw Multi-Model Review
+    if: >-
+      (github.event_name != 'status' || github.event.context == 'ci/circleci: gate') &&
+      (github.event_name != 'workflow_dispatch' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
-      pull-requests: write
       contents: read
+      statuses: read
+      pull-requests: write
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Determine Triage Level
-        id: triage-level
-        run: |
-          # Check what files changed
-          CHANGED_FILES=$(git diff --name-only origin/main...HEAD)
-
-          # Determine level based on changes
-          if echo "$CHANGED_FILES" | grep -qE "\.(md|txt)$"; then
-            echo "level=L0" >> $GITHUB_OUTPUT
-            echo "type=docs" >> $GITHUB_OUTPUT
-          elif echo "$CHANGED_FILES" | grep -qE "(services/|packages/)"; then
-            echo "level=L2" >> $GITHUB_OUTPUT
-            echo "type=core" >> $GITHUB_OUTPUT
-          elif echo "$CHANGED_FILES" | grep -qE "(auth|security|payment)"; then
-            echo "level=L3" >> $GITHUB_OUTPUT
-            echo "type=critical" >> $GITHUB_OUTPUT
-          else
-            echo "level=L1" >> $GITHUB_OUTPUT
-            echo "type=ui" >> $GITHUB_OUTPUT
-          fi
-
-          echo "files_changed<<EOF" >> $GITHUB_OUTPUT
-          echo "$CHANGED_FILES" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
-
-      - name: Conflict Check
-        id: conflict-check
-        run: |
-          git fetch origin main
-          git merge-tree $(git merge-base HEAD origin/main) origin/main HEAD > /dev/null 2>&1
-          if [ $? -eq 0 ]; then
-            echo "conflicts=false" >> $GITHUB_OUTPUT
-            echo "✅ No conflicts detected"
-          else
-            echo "conflicts=true" >> $GITHUB_OUTPUT
-            echo "❌ Conflicts detected!"
-            exit 1
-          fi
-
-      - name: Kimi Code Review
-        id: kimi-review
-        if: steps.triage-level.outputs.level != 'L0'
-        run: |
-          echo "Running Kimi code analysis..."
-          # This would connect to Kimi API for code review
-          # For now, placeholder for integration
-          echo "kimi_status=passed" >> $GITHUB_OUTPUT
-          echo "kimi_report=Code structure validated" >> $GITHUB_OUTPUT
-
-      - name: Claude Architecture Review
-        id: claude-review
-        if: steps.triage-level.outputs.level == 'L2' || steps.triage-level.outputs.level == 'L3'
-        run: |
-          echo "Running Claude architecture analysis..."
-          # This would connect to Claude/OpenClaw for architecture review
-          echo "claude_status=passed" >> $GITHUB_OUTPUT
-          echo "claude_report=Architecture changes validated" >> $GITHUB_OUTPUT
-
-      - name: Security Scan
-        id: security-scan
-        run: |
-          echo "Running security checks..."
-          # Check for secrets, vulnerabilities
-          if grep -r "sk-" --include="*.ts" --include="*.tsx" . 2>/dev/null | grep -v "example\|test"; then
-            echo "⚠️ Potential secrets found"
-            echo "security_status=warning" >> $GITHUB_OUTPUT
-          else
-            echo "✅ No obvious secrets found"
-            echo "security_status=passed" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Update PR Labels
+      # Never check out, install dependencies from, or execute a PR's head with this token.
+      - name: Apply trusted PR approval policy
         uses: actions/github-script@v7
         with:
           script: |
-            const level = '${{ steps.triage-level.outputs.level }}';
-            const type = '${{ steps.triage-level.outputs.type }}';
+            const repository = context.repo;
+            const fullName = `${repository.owner}/${repository.repo}`.toLowerCase();
+            const gateContext = 'ci/circleci: gate';
+            const marker = '<!-- spine-pr-auto-approval -->';
+            const results = [];
+            const sameRepository = value => value?.full_name?.toLowerCase() === fullName;
+            const validLane = pr =>
+              (pr.base.ref === 'dev' && !/^(?:main|staging|dev)$|^(?:archive|continuity)\//.test(pr.head.ref)) ||
+              (pr.base.ref === 'staging' && pr.head.ref === 'dev') ||
+              (pr.base.ref === 'main' && pr.head.ref === 'staging');
+            const sensitivePath = path => [
+              /^(?:\.github|\.circleci|\.githooks|infra|infrastructure|terraform|sql-migrations|migrations)\//i,
+              /^docs\/(?:canon(?:ical)?|agent-context|operations)\//i,
+              /^scripts\/(?:release|circleci)\//i,
+              /^scripts\/(?:branch-guard|pr-auto-approval|check-deployment-policy)(?:\.|\/)/i,
+              /^services\/(?:gateway|tenants|hermes|govern|mcp-connector|mcp-gateway)\//i,
+              /^packages\/(?:lib\/src\/crypto|contracts\/src\/(?:auth|govern|execution))/i,
+              /(?:^|\/)(?:AGENTS\.md|CODEOWNERS|REPO_GUARDIAN\.md|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|yarn\.lock|package-lock\.json|bun\.lockb?|\.npmrc|\.env(?:\..*)?|\.dev\.vars(?:\..*)?|wrangler\.[^/]+|vercel\.json|next\.config\.[^/]+)$/i,
+              /(?:^|[\/._-])(?:auth|oauth|security|crypto|secrets?|tokens?|sessions?|tenants?|permissions?|rbac|govern(?:ance)?|payments?|billing|migrations?)(?:[\/._-]|$)/i,
+              /\.sql$/i,
+            ].some(pattern => pattern.test(path));
 
-            // Add labels based on triage level
-            await github.rest.issues.addLabels({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number,
-              labels: [`triage-${level}`, type]
-            });
-
-      - name: Post Triage Report
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const level = '${{ steps.triage-level.outputs.level }}';
-            const type = '${{ steps.triage-level.outputs.type }}';
-            const conflicts = '${{ steps.conflict-check.outputs.conflicts }}';
-
-            let report = `## 🔍 OpenClaw Triage Report\n\n`;
-            report += `**Level:** ${level}\n`;
-            report += `**Type:** ${type}\n`;
-            report += `**Conflicts:** ${conflicts === 'true' ? '❌ DETECTED' : '✅ None'}\n\n`;
-
-            report += `### Review Status\n`;
-            report += `- ✅ Conflict Check: ${conflicts === 'true' ? 'FAILED' : 'PASSED'}\n`;
-
-            if (level !== 'L0') {
-              report += `- ✅ Kimi Code Review: PASSED\n`;
-            }
-            if (level === 'L2' || level === 'L3') {
-              report += `- ✅ Claude Architecture: PASSED\n`;
-            }
-            report += `- ✅ Security Scan: PASSED\n\n`;
-
-            if (level === 'L3') {
-              report += `⚠️ **CRITICAL:** This PR requires manual approval from @Nirmal before merge.\n`;
+            let numbers;
+            if (context.eventName === 'status') {
+              if (context.payload.context !== gateContext) return;
+              const associated = await github.paginate(github.rest.repos.listPullRequestsAssociatedWithCommit, {
+                ...repository, commit_sha: context.payload.sha, per_page: 100,
+              });
+              numbers = associated.filter(pr => pr.state === 'open' && pr.head.sha === context.payload.sha).map(pr => pr.number);
+            } else if (context.eventName === 'pull_request_target') {
+              numbers = [context.payload.pull_request.number];
+            } else if (context.eventName === 'workflow_dispatch') {
+              numbers = [Number(context.payload.inputs.pull_request_number)];
+            } else {
+              throw new Error('Unsupported approval event');
             }
 
-            await github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number,
-              body: report
-            });
+            for (const number of new Set(numbers)) {
+              if (!Number.isSafeInteger(number) || number < 1) throw new Error('A positive PR number is required');
+              const params = { ...repository, pull_number: number };
+              let { data: pr } = await github.rest.pulls.get(params);
+              for (let attempt = 0; pr.state === 'open' && !pr.draft && pr.mergeable === null && attempt < 2; attempt++) {
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                ({ data: pr } = await github.rest.pulls.get(params));
+              }
+              if (context.eventName === 'status' && pr.head.sha !== context.payload.sha) {
+                results.push(`#${number}: ignored a status for an old commit.`);
+                continue;
+              }
+
+              const reviews = await github.paginate(github.rest.pulls.listReviews, { ...params, per_page: 100 });
+              const approvals = reviews.filter(review =>
+                review.user?.login === 'github-actions[bot]' && review.user?.type === 'Bot' &&
+                review.state === 'APPROVED' && review.body?.startsWith(marker));
+              const dismiss = async (review, reason) => {
+                await github.rest.pulls.dismissReview({ ...params, review_id: review.id, message: reason });
+                review.state = 'DISMISSED';
+              };
+              const hold = async reason => {
+                for (const review of approvals.filter(review => review.state === 'APPROVED')) await dismiss(review, reason);
+                results.push(`#${number}: ${reason}`);
+              };
+              for (const review of approvals.filter(review => review.commit_id !== pr.head.sha)) {
+                await dismiss(review, 'The PR head changed; the new commit requires fresh CI and policy evaluation.');
+              }
+
+              if (pr.state !== 'open' || pr.draft) {
+                await hold('Only open, ready-for-review PRs can receive automatic approval.');
+                continue;
+              }
+              if (!sameRepository(pr.head.repo) || !sameRepository(pr.base.repo) ||
+                  !['OWNER', 'MEMBER', 'COLLABORATOR'].includes(pr.author_association)) {
+                await hold('Automatic approval is restricted to trusted same-repository PRs.');
+                continue;
+              }
+              if (!validLane(pr)) {
+                await hold('Use feature → dev → staging → main; automatic approval cannot skip a lane.');
+                continue;
+              }
+              if (pr.mergeable !== true || ['dirty', 'behind', 'unknown'].includes(pr.mergeable_state)) {
+                await hold('Resolve conflicts or update the branch; mergeability must be confirmed.');
+                continue;
+              }
+
+              const files = await github.paginate(github.rest.pulls.listFiles, { ...params, per_page: 100 });
+              if (!Number.isSafeInteger(pr.changed_files) || pr.changed_files < 1 || files.length !== pr.changed_files ||
+                  files.some(file => !file.filename || (file.status === 'renamed' && !file.previous_filename))) {
+                await hold('The complete changed-file inventory could not be verified.');
+                continue;
+              }
+              const paths = files.flatMap(file => [file.filename, file.previous_filename].filter(Boolean));
+              const level = paths.some(sensitivePath) ? 'L3' :
+                paths.every(path => /\.(?:md|txt)$/i.test(path)) ? 'L0' :
+                paths.some(path => /^(?:services|packages)\//.test(path)) ? 'L2' : 'L1';
+              const type = { L0: 'docs', L1: 'ui', L2: 'core', L3: 'critical' }[level];
+              for (const label of pr.labels ?? []) {
+                if (/^triage-L[0-3]$/.test(label.name) && label.name !== `triage-${level}`) {
+                  await github.rest.issues.removeLabel({ ...repository, issue_number: number, name: label.name });
+                }
+              }
+              await github.rest.issues.addLabels({ ...repository, issue_number: number, labels: [`triage-${level}`, type] });
+              if (level === 'L3') {
+                await hold('Sensitive changes require manual approval from @NirmalPrinceJ.');
+                continue;
+              }
+
+              const decisions = new Map();
+              for (const review of [...reviews].sort((a, b) => a.id - b.id)) {
+                if (review.user?.login && ['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(review.state)) {
+                  decisions.set(review.user.login, review.state);
+                }
+              }
+              if ([...decisions.values()].includes('CHANGES_REQUESTED')) {
+                await hold('An outstanding request for changes requires the reviewer to resolve it.');
+                continue;
+              }
+              const statuses = await github.paginate(github.rest.repos.listCommitStatusesForRef, {
+                ...repository, ref: pr.head.sha, per_page: 100,
+              });
+              const gate = statuses.filter(status => status.context === gateContext).sort((a, b) => b.id - a.id)[0];
+              if (gate?.state !== 'success') {
+                await hold(`Waiting for ${gateContext} to succeed on ${pr.head.sha}.`);
+                continue;
+              }
+
+              const { data: current } = await github.rest.pulls.get(params);
+              if (current.head.sha !== pr.head.sha || current.base.sha !== pr.base.sha ||
+                  current.base.ref !== pr.base.ref || current.head.ref !== pr.head.ref ||
+                  current.state !== 'open' || current.draft || current.mergeable !== true ||
+                  current.changed_files !== pr.changed_files || !validLane(current) ||
+                  !sameRepository(current.head.repo) || !sameRepository(current.base.repo)) {
+                await hold('The PR changed during evaluation; a fresh run is required.');
+                continue;
+              }
+              if (approvals.some(review => review.state === 'APPROVED' && review.commit_id === pr.head.sha)) {
+                results.push(`#${number}: this exact commit already has an automatic approval.`);
+                continue;
+              }
+              await github.rest.pulls.createReview({
+                ...params,
+                commit_id: pr.head.sha,
+                event: 'APPROVE',
+                body: `${marker}\nAutomatic policy approval (${level}) for ${pr.head.sha}. ` +
+                  `The trusted PR follows the promotion lanes, contains no sensitive paths, has no outstanding change requests, ` +
+                  `and ${gateContext} passed on this exact commit.\n\n` +
+                  'This is not an AI security/architecture review. CODEOWNERS, required checks, merge restrictions, ' +
+                  'and separate production approval remain in force. This workflow does not merge or deploy.',
+              });
+              results.push(`#${number}: approved ${pr.head.sha} (${level}).`);
+            }
+            await core.summary.addHeading('PR auto-approval policy').addList(results.length ? results : ['No matching open PRs.']).write();

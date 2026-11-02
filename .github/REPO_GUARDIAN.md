@@ -24,12 +24,49 @@ The AI Guardian acts as the first line of defense for code quality, architecture
 
 ### On PRs (via OpenClaw Triage)
 
-| Triage Level | What Changed                   | Guardian Action                                              |
-| ------------ | ------------------------------ | ------------------------------------------------------------ |
-| L0           | Docs only                      | Auto-approve if no conflicts                                 |
-| L1           | UI changes                     | Review for forbidden terms, brand compliance, orphan cleanup |
-| L2           | API/service changes            | Full architecture review, type check, test verification      |
-| L3           | Gateway/Auth/Crypto/Migrations | Block until @NirmalPrinceJ manually approves                 |
+| Triage Level | What Changed | Guardian Action |
+| ------------ | ------------ | --------------- |
+| L0 | Non-policy documentation only | Automatic policy approval after the current commit passes CI |
+| L1 | Non-sensitive UI changes | Automatic policy approval after the current commit passes CI |
+| L2 | Non-sensitive API/package changes | Automatic policy approval after the current commit passes CI |
+| L3 | Auth, tenant isolation, governed execution, secrets, migrations, dependencies, infrastructure, CI or policy | Keep manual approval by @NirmalPrinceJ |
+
+### Automatic PR approval — 2026-11-02
+
+At the founder's request, `openclaw-triage.yml` submits a real `APPROVE`
+review for eligible L0–L2 PRs, bound to their exact head SHA. This is an
+explicit policy decision, not a simulated model/security/architecture review.
+The former placeholder model reports are not evidence.
+
+- Only open, non-draft PRs from trusted same-repository owners, members or
+  collaborators qualify. Forks and untrusted contributors do not.
+- Preserve feature → dev → staging → main. No automatic review skips a lane.
+- Require confirmed mergeability, a complete paginated changed-file inventory,
+  no outstanding change requests, and the latest `ci/circleci: gate` status
+  to be successful on the exact head. Preview/deployment validation is not
+  a substitute for the source gate. This does not claim that non-blocking
+  checks inside that gate passed.
+- Sensitive files take precedence over documentation, including deleted files
+  and both paths of a rename. Changes to this automation itself stay manual.
+- Re-evaluate on PR changes and CircleCI gate updates. Withdraw only this
+  workflow's own approvals when stale or ineligible; never dismiss human
+  reviews. Re-runs do not add duplicate approvals for the same SHA.
+- Run only trusted workflow code through GitHub's API. Do not check out or
+  execute a PR head with the write token; do not add provider credentials.
+- Keep CODEOWNERS, required checks, merge restrictions and the protected
+  production approval unchanged. Automatic review does not automatically
+  merge or publish, and cannot satisfy a specifically required human review.
+
+**Activation:** Promote the workflow through the existing source lanes to the
+default branch; status-triggered runs use that branch. In GitHub repository
+Settings → Actions → General → Workflow permissions, enable **Allow GitHub
+Actions to create and approve pull requests**, keeping the default token
+permissions read-only. The workflow requests only its own PR-write permission.
+This setting must be allowed by the organization. Verify a subsequent eligible
+PR receives the SHA-bound review; local tests are not proof of live activation.
+Manual re-evaluation is available from the default branch using the PR number
+and applies the same restrictions. To roll back, disable the workflow or the
+approval setting; do not weaken source or publication gates.
 
 ### Deployment Guard
 
