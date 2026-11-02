@@ -1,7 +1,10 @@
-# Pre-commit: format check only (fast, catches obvious issues)
+# Pre-commit checks stay on the files and packages in the commit.
 # Install: npx lefthook install
 pre-commit:
   commands:
     format:
       glob: "*.{ts,tsx,js,jsx,json,md,css,mjs}"
       run: pnpm exec prettier --check {staged_files}
+    package-checks:
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs}"
+      run: node scripts/pre-commit-changed-packages.mjs {staged_files}
