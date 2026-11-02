@@ -628,6 +628,34 @@ jobs:
             rm -rf .vercel/project.json
             echo "Target: team=${VERCEL_ORG_ID} project=${VERCEL_PROJECT_ID} environment=preview"
       - run:
+          name: Token preflight (syntax, identity, project access)
+          command: |
+            set -euo pipefail
+            fail() { echo "ERROR: $*" >&2; exit 1; }
+            # Reports only lengths, character classes and HTTP status codes; never the token.
+            case "$VERCEL_TOKEN" in
+              Bearer*|bearer*) fail "VERCEL_TOKEN starts with 'Bearer'; store the raw token only" ;;
+              VERCEL_TOKEN=*) fail "VERCEL_TOKEN includes the 'VERCEL_TOKEN=' prefix; store the raw token only" ;;
+            esac
+            if printf '%s' "$VERCEL_TOKEN" | grep -q '[^A-Za-z0-9_-]'; then
+              bad=""
+              printf '%s' "$VERCEL_TOKEN" | grep -q '[[:space:]]' && bad="$bad whitespace"
+              printf '%s' "$VERCEL_TOKEN" | grep -q ':' && bad="$bad colon"
+              printf '%s' "$VERCEL_TOKEN" | grep -q "[\"']" && bad="$bad quote"
+              printf '%s' "$VERCEL_TOKEN" | grep -q '=' && bad="$bad equals"
+              fail "VERCEL_TOKEN (length ${#VERCEL_TOKEN}) has characters a Vercel token never contains:${bad:- other}"
+            fi
+            [ "${#VERCEL_TOKEN}" -ge 20 ] || fail "VERCEL_TOKEN is too short (length ${#VERCEL_TOKEN}) to be a Vercel access token"
+            probe() {
+              curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${VERCEL_TOKEN}" "$1" || echo 000
+            }
+            user_status="$(probe "https://api.vercel.com/v2/user")"
+            echo "Identity check: HTTP ${user_status}"
+            [ "$user_status" = "200" ] || fail "Vercel rejected the token's identity (HTTP ${user_status}); regenerate it"
+            project_status="$(probe "https://api.vercel.com/v9/projects/${VERCEL_PROJECT_ID}?teamId=${VERCEL_ORG_ID}")"
+            echo "Project access check: HTTP ${project_status}"
+            [ "$project_status" = "200" ] || fail "token is valid but cannot access the project in the SpineInnovTech team (HTTP ${project_status}); scope it to that team"
+      - run:
           name: Deploy Preview (remote multi-service build)
           no_output_timeout: 30m
           command: |
