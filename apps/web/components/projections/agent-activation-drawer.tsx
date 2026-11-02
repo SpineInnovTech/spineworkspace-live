@@ -8,27 +8,37 @@ import { MemoryScopeGuide } from "@/components/workbenches/memory-scope-guide";
 // Part of the self-organizing workspace: agents contribute to context assembly, not just consume it.
 
 import type { RouteProfile } from "@spineworkspace/types";
-import { useEffect, useState } from "react";
+import { useId, useState } from "react";
+import { usePathname } from "next/navigation";
+import useSWR from "swr";
+import { ConnectorMarketplace } from "@/components/onboarding/connector-marketplace";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Sparkles,
   Bot,
   Play,
   CheckCircle2,
   AlertTriangle,
-  RotateCw, 
-  Database, 
-  Shield,  
+  RotateCw,
+  Database,
+  Shield,
   Check,
   Workflow,
-  Zap} from "lucide-react";
+  Zap,
+} from "lucide-react";
 import {
   getAgentsForDomain,
-  getAgentById,
   evaluateAgentActivationState,
   executeAgentTask,
   type AgentDefinition,
-  type AgentExecutionResult} from "@/lib/agents/agent-registry";
-import { fetchAgentContinuitySnapshot, type AgentContinuitySnapshot } from "@/lib/agents/agent-continuity-snapshot";
+  type AgentExecutionResult,
+} from "@/lib/agents/agent-registry";
+import {
+  continuityFromBusinessContextPayload,
+  fetchAgentContinuitySnapshot,
+} from "@/lib/agents/agent-continuity-snapshot";
 import { isAgentPermittedForWorkSurface } from "@/lib/agents/domain-work-agent-binding";
 import { ROUTE_PROFILES } from "@/lib/agents/agent-runtime-inventory";
 import { openAIWorkbench } from "@/lib/twin-handoff";
@@ -61,13 +71,14 @@ export function AgentActivationDrawer({
     ...specializedSubagents,
   ].filter((agent) => isAgentPermittedForWorkSurface(domain, viewId, agent.id));
 
+  const formId = useId();
+  const pathname = usePathname();
+  const [showConnections, setShowConnections] = useState(false);
   const [selectedAgentId, setSelectedAgentId] = useState<string>(
     primaryDomainTwin ? primaryDomainTwin.id : "spine-twin"
   );
   const [prompt, setPrompt] = useState<string>("");
-  const [selectedEntityId, setSelectedEntityId] = useState<string>(
-    focusedEntityId || "focused_entity_default"
-  );
+  const [selectedEntityId, setSelectedEntityId] = useState<string>(focusedEntityId ?? "");
   const [autonomyLevel, setAutonomyLevel] = useState<"silent" | "supervised" | "autonomous">(
     "supervised"
   );
@@ -77,19 +88,14 @@ export function AgentActivationDrawer({
   const [executionResult, setExecutionResult] = useState<AgentExecutionResult | null>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [continuitySnapshot, setContinuitySnapshot] = useState<AgentContinuitySnapshot>({
-    totalMemories: 0,
-    signalsAvailable: 0,
-    creamyComplete: false,
-    degraded: true,
-    source: "unavailable" as const,
-  });
-
-  const currentAgent = getAgentById(selectedAgentId) || primaryDomainTwin || availableAgents[0];
-
-  useEffect(() => {
-    void fetchAgentContinuitySnapshot(domain).then((snapshot) => setContinuitySnapshot(snapshot));
-  }, [domain]);
+  const { data, isLoading, isValidating, mutate } = useSWR(
+    ["agent-continuity", domain],
+    () => fetchAgentContinuitySnapshot(domain),
+    { revalidateOnFocus: true, refreshInterval: 30_000, shouldRetryOnError: false }
+  );
+  const continuitySnapshot = data ?? continuityFromBusinessContextPayload(null);
+  const currentAgent =
+    availableAgents.find((agent) => agent.id === selectedAgentId) ?? availableAgents[0];
 
   const activationState = currentAgent
     ? evaluateAgentActivationState(currentAgent, continuitySnapshot)
@@ -97,9 +103,16 @@ export function AgentActivationDrawer({
 
   const handleExecute = async () => {
     if (!currentAgent || !prompt.trim()) return;
+    if (!dryRun && (isLoading || !activationState.isActivated)) {
+      setActionError(
+        activationState.reasons.join(" ") || "Agent readiness is still being checked."
+      );
+      return;
+    }
 
     setIsExecuting(true);
     setActionNotice(null);
+    setActionError(null);
     setExecutionResult(null);
 
     try {
@@ -110,7 +123,7 @@ export function AgentActivationDrawer({
         domainId: domain,
         viewId,
         prompt,
-        entityId: selectedEntityId,
+        entityId: selectedEntityId.trim() || undefined,
         entityType: focusedEntityType || domain,
         autonomyLevel,
         routeProfileOverride: selectedProfile,
@@ -124,8 +137,12 @@ export function AgentActivationDrawer({
         memoryStageError?: string;
         participation?: { workId?: string | null; durableObjects?: { participationId?: string } };
       };
-      if (!availability.available && !dryRun) {
-        setActionError(availability.reasons.join(" "));
+      if (
+        result.status === "blocked" ||
+        result.status === "failed" ||
+        (!availability.available && !dryRun)
+      ) {
+        setActionError(availability.reasons.join(" ") || "Agent task did not complete.");
       } else if (output?.workCreateError && !dryRun) {
         setActionError(`Canonical Work required: ${output.workCreateError}`);
       } else if (output?.durableRegistration && !output.durableRegistration.ok && !dryRun) {
@@ -153,13 +170,16 @@ export function AgentActivationDrawer({
     setActionNotice(null);
     setActionError(null);
     const proposal = executionResult?.proposal;
-    const prepareBody = (proposal?.recommendedAction.payload as { prepareBody?: Record<string, unknown> })
-      ?.prepareBody;
+    const prepareBody = (
+      proposal?.recommendedAction.payload as { prepareBody?: Record<string, unknown> }
+    )?.prepareBody;
 
     if (actionType === "ask_twin") {
       openAIWorkbench({ domain, viewId, entityId: selectedEntityId, proposalId: proposal?.id });
       onContextAction?.(actionType, proposal);
-      setActionNotice("Twin workbench opened with current Work context (interpretation until verified).");
+      setActionNotice(
+        "Twin workbench opened with current Work context (interpretation until verified)."
+      );
       return;
     }
 
@@ -234,7 +254,9 @@ export function AgentActivationDrawer({
         return;
       }
       onContextAction?.(actionType, proposal);
-      setActionNotice("Assignment recorded against proposal id (awaiting approval before execution).");
+      setActionNotice(
+        "Assignment recorded against proposal id (awaiting approval before execution)."
+      );
     }
   };
 
@@ -250,9 +272,11 @@ export function AgentActivationDrawer({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-semibold text-foreground">{domainTitle} Agent Fleet</h3>
-                <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-500">
-                  {activationState.badgeText}
-                </span>
+                <Badge
+                  variant={activationState.isActivated && !isLoading ? "default" : "secondary"}
+                >
+                  {isLoading ? "Checking readiness" : activationState.badgeText}
+                </Badge>
               </div>
               <p className="text-xs text-muted-foreground">
                 Active context bound to {domain}. Golden rule: AI proposes, human approves.
@@ -261,10 +285,12 @@ export function AgentActivationDrawer({
           </div>
           <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
             <span className="flex items-center gap-1 rounded bg-secondary/80 px-2 py-1">
-              <Database className="size-3 text-primary" /> {continuitySnapshot.totalMemories} context rows
+              <Database className="size-3 text-primary" /> {continuitySnapshot.totalMemories}{" "}
+              context rows
             </span>
             <span className="flex items-center gap-1 rounded bg-secondary/80 px-2 py-1">
-              <Zap className="size-3 text-amber-500" /> {continuitySnapshot.signalsAvailable} signals
+              <Zap className="size-3 text-amber-500" /> {continuitySnapshot.signalsAvailable}{" "}
+              signals
             </span>
             <span className="flex items-center gap-1 rounded bg-secondary/80 px-2 py-1">
               <Shield className="size-3 text-emerald-500" /> Zero-Trust
@@ -274,6 +300,59 @@ export function AgentActivationDrawer({
       </div>
 
       <MemoryScopeGuide current="agent" />
+
+      <Alert role="status" aria-live="polite" id={`${formId}-readiness`}>
+        <Shield aria-hidden="true" />
+        <AlertTitle>Dispatch readiness</AlertTitle>
+        <AlertDescription>
+          <div className="flex flex-col gap-3">
+            {isLoading ? (
+              <p>Checking authorized Business Context…</p>
+            ) : activationState.reasons.length ? (
+              <ul className="flex list-disc flex-col gap-1 pl-4">
+                {activationState.reasons.map((reason) => (
+                  <li key={reason}>{reason}</li>
+                ))}
+              </ul>
+            ) : (
+              <p>
+                Context requirements are met for proposal preparation, not proof of live execution.
+              </p>
+            )}
+            <p>
+              A dry run creates no Work or proposal. Provider access is checked for each action;
+              consequential actions still require human approval.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isValidating}
+                onClick={() => void mutate()}
+              >
+                <RotateCw data-icon="inline-start" aria-hidden="true" />
+                Refresh readiness
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-expanded={showConnections}
+                aria-controls={`${formId}-connections`}
+                onClick={() => setShowConnections((shown) => !shown)}
+              >
+                Connections for this user
+              </Button>
+            </div>
+          </div>
+        </AlertDescription>
+      </Alert>
+      {showConnections && (
+        <div id={`${formId}-connections`}>
+          <ConnectorMarketplace returnTo={pathname ?? "/marketplace"} />
+        </div>
+      )}
 
       {/* Fleet Picker Tabs */}
       <div className="flex flex-col gap-2">
@@ -287,10 +366,14 @@ export function AgentActivationDrawer({
               <button
                 key={agent.id}
                 type="button"
+                aria-pressed={isSelected}
                 onClick={() => {
                   setSelectedAgentId(agent.id);
+                  setSelectedProfile(agent.routeProfile);
+                  setAutonomyLevel(agent.autonomyLevel);
                   setExecutionResult(null);
                   setActionNotice(null);
+                  setActionError(null);
                 }}
                 className={`flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition ${
                   isSelected
@@ -390,10 +473,14 @@ export function AgentActivationDrawer({
 
         {/* Prompt Input */}
         <div className="flex flex-col gap-1.5">
-          <label className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+          <label
+            htmlFor={`${formId}-prompt`}
+            className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground"
+          >
             Instruction / Query Prompt
           </label>
           <textarea
+            id={`${formId}-prompt`}
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             placeholder={`Instruct ${currentAgent.name}. Describe the work for the Twin to propose.`}
@@ -405,10 +492,14 @@ export function AgentActivationDrawer({
         {/* Config Options Strip */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="flex flex-col gap-1">
-            <label className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+            <label
+              htmlFor={`${formId}-entity`}
+              className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground"
+            >
               Target Entity Ref
             </label>
             <input
+              id={`${formId}-entity`}
               type="text"
               value={selectedEntityId}
               onChange={(e) => setSelectedEntityId(e.target.value)}
@@ -417,10 +508,14 @@ export function AgentActivationDrawer({
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+            <label
+              htmlFor={`${formId}-routing`}
+              className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground"
+            >
               Model Routing
             </label>
             <select
+              id={`${formId}-routing`}
               value={selectedProfile}
               onChange={(e) => setSelectedProfile(e.target.value as RouteProfile)}
               className="rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
@@ -434,12 +529,16 @@ export function AgentActivationDrawer({
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+            <label
+              htmlFor={`${formId}-autonomy`}
+              className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground"
+            >
               Autonomy Level
             </label>
             <select
+              id={`${formId}-autonomy`}
               value={autonomyLevel}
-              onChange={(e) => setAutonomyLevel(e.target.value as any)}
+              onChange={(e) => setAutonomyLevel(e.target.value as typeof autonomyLevel)}
               className="rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
             >
               <option value="supervised">Supervised (Human signs off)</option>
@@ -451,24 +550,29 @@ export function AgentActivationDrawer({
 
         {/* Submit Button */}
         <div className="flex items-center justify-end gap-3 pt-2">
-          <button
+          <Button
             type="button"
-            disabled={isExecuting || !prompt.trim()}
+            disabled={
+              isExecuting ||
+              !prompt.trim() ||
+              (!dryRun && (isLoading || !activationState.isActivated))
+            }
+            aria-describedby={`${formId}-readiness`}
+            aria-busy={isExecuting}
             onClick={handleExecute}
-            className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 shadow-sm"
           >
             {isExecuting ? (
               <>
-                <RotateCw className="size-3.5 animate-spin" />
-                Executing OODA Loop...
+                <RotateCw data-icon="inline-start" className="animate-spin" aria-hidden="true" />
+                {dryRun ? "Checking preview…" : "Preparing proposal…"}
               </>
             ) : (
               <>
-                <Play className="size-3.5 fill-current" />
-                Run {currentAgent.name}
+                <Play data-icon="inline-start" aria-hidden="true" />
+                {dryRun ? "Preview" : "Run"} {currentAgent.name}
               </>
             )}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -523,7 +627,10 @@ export function AgentActivationDrawer({
                       </span>
                     ) : null}
                     {partId ? (
-                      <span className="rounded bg-secondary px-2 py-0.5" title="TenantBrain participation">
+                      <span
+                        className="rounded bg-secondary px-2 py-0.5"
+                        title="TenantBrain participation"
+                      >
                         do: {partId.slice(0, 12)}…
                       </span>
                     ) : null}

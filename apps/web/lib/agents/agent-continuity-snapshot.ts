@@ -11,42 +11,48 @@ export interface AgentContinuitySnapshot {
   detail?: string;
 }
 
-export function continuityFromBusinessContextPayload(body: {
-  degraded?: boolean;
-  goals?: unknown[];
-  evidence?: unknown[];
-  signals?: unknown[];
-  work?: unknown[];
-  kpis?: unknown[];
-} | null): AgentContinuitySnapshot {
-  if (!body) {
+export function continuityFromBusinessContextPayload(body: unknown): AgentContinuitySnapshot {
+  const context =
+    body && typeof body === "object" && !Array.isArray(body)
+      ? (body as Record<string, unknown>)
+      : null;
+  const collections = ["goals", "evidence", "signals", "work", "kpis"] as const;
+  const valid =
+    context &&
+    collections.some((key) => Array.isArray(context[key])) &&
+    collections.every((key) => context[key] === undefined || Array.isArray(context[key])) &&
+    (context.degraded === undefined || typeof context.degraded === "boolean");
+
+  if (!valid || !context) {
     return {
       totalMemories: 0,
       signalsAvailable: 0,
       creamyComplete: false,
       degraded: true,
       source: "unavailable",
-      detail: "Business Context unavailable — agent activation limited to read-only proposals.",
+      detail: "Business Context unavailable — only a dry run is available; no live dispatch.",
     };
   }
 
-  const goals = body.goals?.length ?? 0;
-  const evidence = body.evidence?.length ?? 0;
-  const work = body.work?.length ?? 0;
-  const totalMemories = goals + evidence + work;
-  const signalsAvailable = body.signals?.length ?? 0;
+  const count = (value: unknown) => (Array.isArray(value) ? value.length : 0);
+  const totalMemories = count(context.goals) + count(context.evidence) + count(context.work);
+  const signalsAvailable = count(context.signals);
 
   return {
     totalMemories,
     signalsAvailable,
-    creamyComplete: !body.degraded && totalMemories > 0,
-    degraded: Boolean(body.degraded),
+    creamyComplete: !context.degraded && totalMemories > 0,
+    degraded: Boolean(context.degraded),
     source: "persisted",
-    detail: body.degraded ? "Partial Business Context — gaps must be disclosed in proposals." : undefined,
+    detail: context.degraded
+      ? "Partial Business Context — gaps must be disclosed in proposals."
+      : undefined,
   };
 }
 
-export async function fetchAgentContinuitySnapshot(domain?: string): Promise<AgentContinuitySnapshot> {
+export async function fetchAgentContinuitySnapshot(
+  domain?: string
+): Promise<AgentContinuitySnapshot> {
   try {
     const qs = domain ? `?domain=${encodeURIComponent(domain)}` : "";
     const res = await fetch(`/api/spine/business-context${qs}`, { cache: "no-store" });

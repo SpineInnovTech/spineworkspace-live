@@ -37,8 +37,7 @@ export function DomainWorkSidebarView({
 }) {
   const [region, setRegion] = React.useState<WorkRegion>("view");
   const spineProjectionId =
-    DEPARTMENT_SPINE_PROJECTION[departmentId] ??
-    DEPARTMENT_SPINE_PROJECTION["customer-success"];
+    DEPARTMENT_SPINE_PROJECTION[departmentId] ?? DEPARTMENT_SPINE_PROJECTION["customer-success"];
   const spineViewId = resolveSpineManifestViewId(domainId, viewId, spineProjectionId);
   const manifestView = getProjectionOrNull(spineProjectionId)?.views.find(
     (v) => v.id === spineViewId || v.path === spineViewId || v.id === viewId || v.path === viewId
@@ -109,6 +108,7 @@ export function DomainWorkSidebarView({
         )}
         <div className="mx-6 mb-6 mt-8 border-t pt-6">
           <AgentActivationDrawer
+            key={`${domainId}:${viewId}`}
             domain={domainId}
             domainTitle={label}
             viewId={viewId}
