@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Database } from "lucide-react";
+import { ConnectionModel } from "@/components/platform/vercel-setup/connection-model";
 import { HostList } from "@/components/platform/vercel-setup/host-list";
 import { SetupStepSection } from "@/components/platform/vercel-setup/setup-step";
 import { SetupStatusLabel, countActions } from "@/components/platform/vercel-setup/setup-status";
@@ -101,6 +102,8 @@ export default function VercelSetupPage() {
           </SetupStepSection>
         </li>
       </ol>
+
+      <ConnectionModel />
     </div>
   );
 }
