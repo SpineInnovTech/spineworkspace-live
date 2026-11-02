@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -15,7 +16,7 @@ const PLATFORM_COPY: Record<string, PlatformSectionCopy> = {
   "connector-marketplace": {
     title: "Connector Marketplace",
     description:
-      "Connected ecosystem evidence — discovered, authorized, and executable states are not synthesized in the browser.",
+      "Find your apps, authorize your own accounts, and manage your connections.",
   },
   "activation-hub": {
     title: "Activation Hub",
@@ -91,6 +92,21 @@ function PlatformSectionHeader({ title, description }: PlatformSectionCopy) {
       <h1 className="text-xl font-semibold">{title}</h1>
       <p className="text-sm text-muted-foreground">{description}</p>
     </header>
+  );
+}
+
+function ConnectAppsCallout() {
+  return (
+    <div className="mx-6 mb-6 mt-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border p-4">
+      <div>
+        <h2 className="font-medium">Bring your apps into view</h2>
+        <p className="text-sm text-muted-foreground">Browse the catalog or manage your personal provider authorizations.</p>
+      </div>
+      <div className="flex flex-wrap gap-3">
+        <Button asChild><Link href="/platform/connector-marketplace">Connect apps</Link></Button>
+        <Button asChild variant="outline"><Link href="/platform/connector-marketplace?view=mine">My connections</Link></Button>
+      </div>
+    </div>
   );
 }
 
@@ -267,14 +283,22 @@ export default function PlatformDynamicPage() {
   const surface = PLATFORM_SURFACE_BY_ID[sectionKey];
 
   if (sectionKey === "integration-manager" && (connectorsError || connectorsLoading)) {
-    return <ConnectorLookupState title={config.title} error={connectorsError} onRetry={mutateConnectors} />;
+    return (
+      <>
+        <ConnectAppsCallout />
+        <ConnectorLookupState title={config.title} error={connectorsError} onRetry={mutateConnectors} />
+      </>
+    );
   }
 
   if (sectionKey === "connector-marketplace") {
     return (
       <div className="p-6">
         <PlatformSectionHeader {...config} />
-        <ProviderAuthorizationPanel />
+        <nav aria-label="Integration views" className="mb-6 flex flex-wrap gap-4 text-sm">
+          <Link href="/platform/integration-manager" className="underline underline-offset-4">Integration Manager</Link>
+        </nav>
+        <ProviderAuthorizationPanel browseCatalog />
         <ConnectedEcosystemView />
       </div>
     );
@@ -379,47 +403,50 @@ export default function PlatformDynamicPage() {
   }
 
   return (
-    <SectionLedger
-      title={config.title}
-      summary={config.description}
-      freshness={freshness}
-      query={searchQuery}
-      onQuery={setSearchQuery}
-      onRefresh={() => {
-        if (sectionKey === "memory-continuity") {
-          setContinuityRefresh((value) => value + 1);
-          return;
+    <>
+      {sectionKey === "integration-manager" && <ConnectAppsCallout />}
+      <SectionLedger
+        title={config.title}
+        summary={config.description}
+        freshness={freshness}
+        query={searchQuery}
+        onQuery={setSearchQuery}
+        onRefresh={() => {
+          if (sectionKey === "memory-continuity") {
+            setContinuityRefresh((value) => value + 1);
+            return;
+          }
+          void mutateConnectors();
+          toast({
+            title: "Refreshed",
+            description: "Asked the gateway for the current connection list.",
+          });
+        }}
+        rows={filteredItems.map((item) => ({
+          id: item.id,
+          title: item.title,
+          description: item.description,
+          status: usingLiveConnectors || sectionKey === "memory-continuity" ? item.status : "Catalog",
+          meta: usingLiveConnectors || sectionKey === "memory-continuity" ? item.meta : undefined,
+        }))}
+        notice={notice}
+        onInspect={(row) => {
+          setNotice(`Inspection requested for ${row.title}.`);
+          const item = filteredItems.find((candidate) => candidate.id === row.id);
+          if (item) void handleAction(item);
+        }}
+        empty={
+          searchQuery
+            ? `Nothing in ${config.title} matches that search.`
+            : sectionKey === "memory-continuity" && continuityState === "denied"
+              ? "Sign in to read continuity runs."
+              : sectionKey === "memory-continuity" && continuityState === "unavailable"
+                ? "Continuity runs are unavailable."
+                : sectionKey === "memory-continuity"
+                  ? "No continuity runs for this tenant."
+                  : `${config.title} has no rows yet.`
         }
-        void mutateConnectors();
-        toast({
-          title: "Refreshed",
-          description: "Asked the gateway for the current connection list.",
-        });
-      }}
-      rows={filteredItems.map((item) => ({
-        id: item.id,
-        title: item.title,
-        description: item.description,
-        status: usingLiveConnectors || sectionKey === "memory-continuity" ? item.status : "Catalog",
-        meta: usingLiveConnectors || sectionKey === "memory-continuity" ? item.meta : undefined,
-      }))}
-      notice={notice}
-      onInspect={(row) => {
-        setNotice(`Inspection requested for ${row.title}.`);
-        const item = filteredItems.find((candidate) => candidate.id === row.id);
-        if (item) void handleAction(item);
-      }}
-      empty={
-        searchQuery
-          ? `Nothing in ${config.title} matches that search.`
-          : sectionKey === "memory-continuity" && continuityState === "denied"
-            ? "Sign in to read continuity runs."
-            : sectionKey === "memory-continuity" && continuityState === "unavailable"
-              ? "Continuity runs are unavailable."
-              : sectionKey === "memory-continuity"
-                ? "No continuity runs for this tenant."
-                : `${config.title} has no rows yet.`
-      }
-    />
+      />
+    </>
   );
 }

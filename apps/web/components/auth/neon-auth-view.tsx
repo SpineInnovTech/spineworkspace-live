@@ -6,6 +6,8 @@ import { AuthView, AccountView, NeonAuthUIProvider } from "@neondatabase/neon-js
 import { completeSessionNavigation } from "@/lib/auth/complete-session-navigation";
 import { withSessionMutation } from "@/lib/auth/session-mutation";
 import { getNeonAuthClient, neonAuthConfigured, neonAuthPublicUrl } from "@/lib/auth/neon-client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Eye, EyeOff, MailCheck } from "lucide-react";
 
 export type SignupStage = "details" | "verify" | "workspace";
@@ -50,16 +52,16 @@ function TenantSelection({ tenants, pending, onSelect }: { tenants: TenantChoice
   return <section aria-label="Choose organization" className="mt-4 space-y-3">
     <h2 className="font-semibold">Choose your organization</h2>
     <p className="text-sm text-muted-foreground">Continue in an organization you belong to.</p>
-    {tenants.map((tenant) => <button key={tenant.id} type="button" disabled={pending}
-      className="block w-full rounded-md border border-border px-3 py-2 text-left text-sm disabled:opacity-60"
-      onClick={() => onSelect(tenant.id)}>{tenant.name}</button>)}
+    {tenants.map((tenant) => <Button variant="outline" key={tenant.id} type="button" disabled={pending}
+      className="min-h-12 w-full justify-start whitespace-normal text-left"
+      onClick={() => onSelect(tenant.id)}>{tenant.name}</Button>)}
   </section>;
 }
 
 function Unavailable({ title, message = "The identity provider is not configured for this environment. No workspace session has been created." }: { title: string; message?: string }) {
   return (
     <div role="alert" className="rounded-lg border border-destructive/20 bg-destructive/10 p-5">
-      <h1 className="font-semibold text-foreground">{title}</h1>
+      <h2 className="font-semibold text-foreground">{title}</h2>
       <p className="mt-2 text-sm text-muted-foreground">{message}</p>
     </div>
   );
@@ -112,13 +114,13 @@ function BoundSessionBridge({
     {failed ? (
     <div role="alert" className="mt-4 rounded-lg border border-destructive/20 bg-destructive/10 p-4 text-sm">
       Signed in, but the workspace session could not be established.{" "}
-      <button
+      <Button variant="link"
         type="button"
         className="font-medium underline"
         onClick={() => { setFailed(false); started.current = null; setRetry((value) => value + 1); }}
       >
         Try again
-      </button>
+      </Button>
     </div>
   ) : null}
   </>;
@@ -240,7 +242,7 @@ function NeonEmailSignUp({ client, next, initialEmail = "", onStageChange }: {
     }
   }
 
-  const fieldClass = "mt-2 min-h-12 w-full rounded-lg border border-border bg-background px-3 py-3 text-base outline-none transition-shadow focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 disabled:opacity-60";
+  const fieldClass = "mt-2 min-h-12 w-full rounded-lg border border-border bg-background px-3 py-3 text-base md:text-base outline-none transition-shadow focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 disabled:opacity-60";
   const primaryClass = "min-h-12 w-full rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60";
   return (
     <div className="space-y-4">
@@ -249,35 +251,35 @@ function NeonEmailSignUp({ client, next, initialEmail = "", onStageChange }: {
       {stage === "details" ? (
         <form className="space-y-5" aria-busy={pending} onSubmit={(event) => void signUp(event)}>
           <label className="block text-sm font-medium">Name
-            <input className={fieldClass} autoComplete="name" required disabled={pending} maxLength={120} value={name} onChange={(event) => setName(event.target.value)} />
+            <Input className={fieldClass} autoComplete="name" required disabled={pending} maxLength={120} value={name} onChange={(event) => setName(event.target.value)} />
           </label>
           <label className="block text-sm font-medium">Email
-            <input className={fieldClass} type="email" autoComplete="email" required disabled={pending} value={email} onChange={(event) => setEmail(event.target.value)} />
+            <Input className={fieldClass} type="email" autoComplete="email" required disabled={pending} value={email} onChange={(event) => setEmail(event.target.value)} />
           </label>
           <div><label htmlFor="signup-password" className="block text-sm font-medium">Password</label>
-            <div className="relative"><input id="signup-password" className={`${fieldClass} pr-12`} type={showPassword ? "text" : "password"} aria-describedby="signup-password-help" autoComplete="new-password" minLength={8} required disabled={pending} value={password} onChange={(event) => setPassword(event.target.value)} />
-              <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)} className="absolute right-0 bottom-0 flex size-12 items-center justify-center rounded-lg text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{showPassword ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}</button>
+            <div className="relative"><Input id="signup-password" className={`${fieldClass} pr-12`} type={showPassword ? "text" : "password"} aria-describedby="signup-password-help" autoComplete="new-password" minLength={8} required disabled={pending} value={password} onChange={(event) => setPassword(event.target.value)} />
+              <Button variant="ghost" type="button" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)} className="absolute right-0 bottom-0 flex size-12 items-center justify-center rounded-lg text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{showPassword ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}</Button>
             </div><p id="signup-password-help" className="mt-2 text-xs leading-5 text-muted-foreground">Use at least 8 characters. A longer, unique password is best.</p>
           </div>
-          <button type="submit" disabled={pending} className={primaryClass}>
+          <Button type="submit" disabled={pending} className={primaryClass}>
             {pending ? "Creating account…" : "Create account"}
-          </button>
+          </Button>
         </form>
       ) : null}
       {stage === "verify" ? (
         <form className="space-y-5" aria-busy={pending} onSubmit={(event) => void verify(event)}>
           <div className="flex items-start gap-3 rounded-xl bg-primary/5 p-4"><MailCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" /><p className="break-words text-sm leading-6 text-muted-foreground">Enter the six-digit code sent to {email}.</p></div>
           <label className="block text-sm font-medium">Verification code
-            <input ref={codeInput} className={`${fieldClass} text-center text-xl tracking-[0.4em]`} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required disabled={pending} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+            <Input ref={codeInput} className={`${fieldClass} text-center text-xl tracking-[0.4em]`} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required disabled={pending} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
               onPaste={event => { const digits = event.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6); if (digits) { event.preventDefault(); setCode(digits); } }} />
           </label>
-          <button type="submit" disabled={pending} className={primaryClass}>
+          <Button type="submit" disabled={pending} className={primaryClass}>
             {pending ? "Verifying…" : "Verify email and continue"}
-          </button>
+          </Button>
           <p className="text-xs leading-5 text-muted-foreground">Can't find it? Check your spam folder, or request a new code below.</p>
-          <button type="button" disabled={pending || resendSeconds > 0} className="min-h-11 text-sm font-medium text-primary underline underline-offset-4 disabled:opacity-60" onClick={() => void resendCode()}>
+          <Button variant="link" type="button" disabled={pending || resendSeconds > 0} className="min-h-11 text-sm font-medium text-primary underline underline-offset-4 disabled:opacity-60" onClick={() => void resendCode()}>
             {resendSeconds > 0 ? `Send a new code in ${resendSeconds}s` : "Send a new code"}
-          </button>
+          </Button>
         </form>
       ) : null}
       {stage === "workspace" && tenants.length ? <TenantSelection tenants={tenants} pending={pending} onSelect={(id) => {
@@ -285,10 +287,10 @@ function NeonEmailSignUp({ client, next, initialEmail = "", onStageChange }: {
         void openWorkspace(id).catch(() => setError("That organization is unavailable. Try again or choose another organization.")).finally(() => setPending(false));
       }} /> : null}
       {stage === "workspace" && !tenants.length ? (
-        <button type="button" disabled={pending} className="w-full rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60"
+        <Button variant="default" type="button" disabled={pending} className="w-full rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60"
           onClick={() => { setPending(true); setError(null); void openWorkspace().catch(() => setError("Your workspace is unavailable. Try again.")).finally(() => setPending(false)); }}>
           {pending ? "Opening workspace…" : "Open workspace"}
-        </button>
+        </Button>
       ) : null}
     </div>
   );
@@ -366,7 +368,7 @@ function NeonEmailCodeSignIn({ client, next, onUsePassword }: {
     } finally { setPending(false); }
   }
 
-  const fieldClass = "mt-2 min-h-12 w-full rounded-lg border border-border bg-background px-3 py-3 text-base outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 disabled:opacity-60";
+  const fieldClass = "mt-2 min-h-12 w-full rounded-lg border border-border bg-background px-3 py-3 text-base md:text-base outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 disabled:opacity-60";
   const primaryClass = "min-h-12 w-full rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60";
   return <div className="space-y-5">
     {stage === "email" ? <p className="text-sm leading-6 text-muted-foreground">We'll send a one-time sign-in code to your email.</p> : null}
@@ -374,32 +376,32 @@ function NeonEmailCodeSignIn({ client, next, onUsePassword }: {
     {notice ? <p role="status" className="text-sm leading-6 text-muted-foreground">{notice}</p> : null}
     {stage === "email" ? <form className="space-y-5" aria-busy={pending} onSubmit={event => void sendCode(event)}>
       <label className="block text-sm font-medium">Email
-        <input type="email" autoComplete="email" required disabled={pending} value={email} onChange={event => setEmail(event.target.value)} className={fieldClass} />
+        <Input type="email" autoComplete="email" required disabled={pending} value={email} onChange={event => setEmail(event.target.value)} className={fieldClass} />
       </label>
-      <button type="submit" disabled={pending || resendSeconds > 0} className={primaryClass}>{pending ? "Sending code…" : resendSeconds > 0 ? `Send a sign-in code in ${resendSeconds}s` : "Send sign-in code"}</button>
+      <Button type="submit" disabled={pending || resendSeconds > 0} className={primaryClass}>{pending ? "Sending code…" : resendSeconds > 0 ? `Send a sign-in code in ${resendSeconds}s` : "Send sign-in code"}</Button>
     </form> : null}
     {stage === "code" ? <form className="space-y-5" aria-busy={pending} onSubmit={event => void verify(event)}>
       <p className="break-words text-sm text-muted-foreground">Enter the code sent to {email}.</p>
       <label className="block text-sm font-medium">Sign-in code
-        <input ref={codeInput} className={`${fieldClass} text-center text-xl tracking-[0.4em]`} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required disabled={pending} value={code} onChange={event => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+        <Input ref={codeInput} className={`${fieldClass} text-center text-xl tracking-[0.4em]`} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required disabled={pending} value={code} onChange={event => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
           onPaste={event => { const digits = event.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6); if (digits) { event.preventDefault(); setCode(digits); } }} />
       </label>
-      <button type="submit" disabled={pending} className={primaryClass}>{pending ? "Signing in…" : "Verify code and sign in"}</button>
+      <Button type="submit" disabled={pending} className={primaryClass}>{pending ? "Signing in…" : "Verify code and sign in"}</Button>
       <p className="text-xs leading-5 text-muted-foreground">Check your spam folder if the email hasn't arrived. Only your latest code will work.</p>
       <div className="flex flex-wrap gap-x-5 gap-y-1">
-        <button type="button" disabled={pending || resendSeconds > 0} className="min-h-11 text-sm font-medium text-primary underline underline-offset-4 disabled:opacity-60" onClick={() => void sendCode()}>{resendSeconds > 0 ? `Send a new code in ${resendSeconds}s` : "Send a new code"}</button>
-        <button type="button" disabled={pending} className="min-h-11 text-sm font-medium text-primary underline underline-offset-4 disabled:opacity-60" onClick={() => { setStage("email"); setCode(""); setError(null); setNotice(null); }}>Use another email</button>
+        <Button variant="link" type="button" disabled={pending || resendSeconds > 0} className="min-h-11 text-sm font-medium text-primary underline underline-offset-4 disabled:opacity-60" onClick={() => void sendCode()}>{resendSeconds > 0 ? `Send a new code in ${resendSeconds}s` : "Send a new code"}</Button>
+        <Button variant="link" type="button" disabled={pending} className="min-h-11 text-sm font-medium text-primary underline underline-offset-4 disabled:opacity-60" onClick={() => { setStage("email"); setCode(""); setError(null); setNotice(null); }}>Use another email</Button>
       </div>
     </form> : null}
     {stage === "workspace" && tenants.length ? <TenantSelection tenants={tenants} pending={pending} onSelect={id => {
       setPending(true); setError(null);
       void openWorkspace(id).catch(() => setError("That organization is unavailable. Try again or choose another organization.")).finally(() => setPending(false));
     }} /> : null}
-    {stage === "workspace" && !tenants.length ? <button type="button" disabled={pending} className={primaryClass} onClick={() => {
+    {stage === "workspace" && !tenants.length ? <Button type="button" disabled={pending} className={primaryClass} onClick={() => {
       setPending(true); setError(null);
       void openWorkspace().catch(() => setError("Your workspace is unavailable. Try again.")).finally(() => setPending(false));
-    }}>{pending ? "Opening workspace…" : "Open workspace"}</button> : null}
-    {stage !== "workspace" ? <button type="button" disabled={pending} className="min-h-11 w-full text-sm font-medium text-primary underline underline-offset-4 disabled:opacity-60" onClick={onUsePassword}>Use password instead</button> : null}
+    }}>{pending ? "Opening workspace…" : "Open workspace"}</Button> : null}
+    {stage !== "workspace" ? <Button variant="link" type="button" disabled={pending} className="min-h-11 w-full text-sm font-medium text-primary underline underline-offset-4 disabled:opacity-60" onClick={onUsePassword}>Use password instead</Button> : null}
   </div>;
 }
 
@@ -438,7 +440,7 @@ export function NeonAuthSignIn({ next, mode, onStageChange }: { next?: string; m
         <SessionBridge next={next} />
       </NeonAuthUIProvider>
       <div className="mt-5 border-t border-border pt-5">
-        <button type="button" className="min-h-12 w-full rounded-lg border border-border px-4 py-3 text-sm font-semibold hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" onClick={() => setEmailCode(true)}>Sign in with an email code</button>
+        <Button type="button" variant="outline" className="min-h-12 w-full whitespace-normal text-sm font-semibold" onClick={() => setEmailCode(true)}>Sign in with an email code</Button>
       </div>
     </div>
   );

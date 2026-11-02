@@ -228,11 +228,9 @@
 
 /* Keep the provider's real forms consistent with the entry screens. */
 @layer utilities {
-  .auth-entry-surface,
   .workspace-setup-surface {
     --primary: #0067b8;
   }
-  .dark .auth-entry-surface,
   .dark .workspace-setup-surface {
     --primary: #80c7ff;
     --primary-foreground: #082c52;

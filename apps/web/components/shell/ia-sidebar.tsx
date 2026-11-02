@@ -899,6 +899,16 @@ function BlueprintSidebarContent({
 
       <div className="border-t border-slate-800/80 my-2" role="separator" />
 
+      <Link
+        href="/platform/connector-marketplace"
+        aria-label="Connect apps"
+        title="Connect apps"
+        className={cn("mb-2 flex min-h-10 items-center gap-2 rounded-lg border border-slate-600 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2", compact && "justify-center px-0")}
+      >
+        <Cable aria-hidden="true" className="size-4 shrink-0" />
+        {!compact && <span>Connect apps</span>}
+      </Link>
+
       {/* 2. Top Navigation Items: Home, Recents, Personal, Communications */}
       <nav aria-label="Primary Navigation" className="space-y-1 py-1">
         <BlueprintNavItem

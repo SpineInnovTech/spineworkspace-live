@@ -74,3 +74,14 @@ describe.each([
     );
   });
 });
+
+
+describe("Integration Manager discovery entry points", () => {
+  it.each(["empty", "loading", "unavailable"])("keeps Connect apps accessible when connections are %s", (status) => {
+    state.isLoading = status === "loading";
+    state.error = status === "unavailable" ? new Error("network down") : null;
+    render(<PlatformDynamicPage />);
+    expect(screen.getByRole("link", { name: "Connect apps" }).getAttribute("href")).toBe("/platform/connector-marketplace");
+    expect(screen.getByRole("link", { name: "My connections" }).getAttribute("href")).toBe("/platform/connector-marketplace?view=mine");
+  });
+});

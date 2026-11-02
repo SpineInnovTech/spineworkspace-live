@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-11-02 — Align login with the shared Web design
+
+- Use apps/web theme tokens and shared Card, Button and Input components across the existing login/signup/recovery shell and app-owned auth controls. Remove the auth-only primary palette override without changing workspace setup styles.
+- Announce sign-in loading, respect reduced motion and retain auth handlers, verification, tenant choice and safe return paths.
+- Proof: 141 combined affected UI/auth tests, Web typecheck and auth changed-file lint. [Evidence and boundaries](evidence/2026-11-02/connector-discovery-ui.md#login-and-shared-auth-design-follow-up).
+- Boundary: no authentication protocol or provider configuration change; hosted visual review and deployment remain pending.
+- Trace: SPINE-UI → SPINE-AUTH.
+
+## 2026-11-02 — Make customer integrations discoverable
+
+- Add a visible Connect apps sidebar shortcut, searchable 63-app discovery catalog, category filters and a personal My connections view. Keep discovery links accessible from Integration Manager empty/error states.
+- Enable actions only for providers returned by the authenticated server registry; catalog-only apps remain Setup required. Preserve owner isolation, connection evidence and the distinction between authorization and sync.
+- Proof: 82 affected Web tests, Web typecheck, changed-file lint (existing warnings only), shared builds and MCP/profile checks. [Evidence and handoff](evidence/2026-11-02/connector-discovery-ui.md).
+- Boundary: hosted visual acceptance, provider onboarding and protected production publication remain pending. No additional working integrations are claimed.
+- Trace: SPINE-UI → SPINE-ECO.
+
 ## 2026-11-02 — Require a verified Grok host for Gmail review intake
 
 - Gmail records submitted through `store_in_spine` stay review evidence. They now require consent, a Gmail message id, thread id, subject, participants, and a timestamp, and the access token must carry `host_adapter=grok`. A caller-supplied host label cannot grant that claim.
