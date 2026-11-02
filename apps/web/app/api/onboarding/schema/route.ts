@@ -9,6 +9,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { getWorkDomains, isWorkDomain } from "@spineworkspace/workbench-config";
 import { gatewayFetchJson, requireMarketplaceBffAuth } from "@/lib/marketplace/gateway-bff";
 
 export const runtime = "nodejs";
@@ -26,6 +27,7 @@ interface SchemaRequest {
     hosts: string[];
   }>;
   capabilities: string[];
+  domains?: string[];
 }
 
 /**
@@ -76,29 +78,15 @@ function deriveEntityTypes(
 }
 
 /**
- * Derive domain keys from entity types.
+ * Domain-agnostic: domains come only from the canonical domain registry, never
+ * from a hardcoded list. Requested domains (from the entry/role selection) are
+ * kept only if the registry knows them; with none, the full registry applies.
+ * Authorization for a given domain is still enforced by the Gateway.
  */
-function deriveDomains(entityTypes: string[]): string[] {
-  const domains = new Set<string>();
-
-  if (entityTypes.includes("account") || entityTypes.includes("contact")) {
-    domains.add("account-success");
-  }
-  if (entityTypes.includes("work_item") || entityTypes.includes("task")) {
-    domains.add("businessops");
-  }
-  if (entityTypes.includes("document")) {
-    domains.add("content");
-  }
-  if (entityTypes.includes("commit") || entityTypes.includes("pull_request")) {
-    domains.add("productengineering");
-  }
-
-  // Keys match the role subdomains (<key>.spineworkspace.com).
-  domains.add("personal");
-  domains.add("ops");
-
-  return [...domains].sort();
+function resolveDomains(requested: string[]): string[] {
+  const known = requested.filter((slug) => isWorkDomain(slug));
+  const domains = known.length > 0 ? known : getWorkDomains().map((surface) => surface.slug);
+  return [...new Set(domains)].sort();
 }
 
 interface AppliedSchemaRecord {
@@ -142,7 +130,7 @@ export async function POST(request: NextRequest) {
   const hosts = Array.isArray(body?.hosts) ? body.hosts : [];
   const capabilities = asStringArray(body?.capabilities);
   const entityTypes = deriveEntityTypes(hosts, capabilities);
-  const domains = deriveDomains(entityTypes);
+  const domains = resolveDomains(asStringArray(body?.domains));
 
   // Tenant and workspace are resolved by the Gateway from the session, never from this body.
   const result = await gatewayFetchJson<{
