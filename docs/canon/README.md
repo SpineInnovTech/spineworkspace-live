@@ -56,6 +56,8 @@ it conflicts with a binding canonical contract or ADR:
    **full ASCII map** — YAML boot-first, flows A–D, linking, human entry, execution loop (mandatory).
 3. [`../canonical/CONTEXT-FIRST-MASTER-IMPLEMENTATION-PLAN.md`](../canonical/CONTEXT-FIRST-MASTER-IMPLEMENTATION-PLAN.md) —
    **execution plan** (ADR-2026-10-08-01). Context Assembly is the central runtime. Hygiene commits are not product completion.
+4. [`../canonical/UI-UX-REFERENCE-GUIDE.md`](../canonical/UI-UX-REFERENCE-GUIDE.md) —
+   **canonical UI/UX reference guide** — UI Bakery (Application Mode), Coda (Canvas Mode), Linear (navigation/work management), Superhuman (document experience); ice-blue/blue/navy/white system; One Workbench → Authorized Domain → Application/Canvas → One Twin → Governed Execution.
 4. [`SHARED-BUSINESS-CONTEXT-DIAGRAM.md`](SHARED-BUSINESS-CONTEXT-DIAGRAM.md) —
    canonical diagram labels (**Context**, not "operational truth") for decks and agents.
 5. [`ECOSYSTEM_MAP.md`](ECOSYSTEM_MAP.md) — what exists, what each layer owns,
@@ -140,6 +142,7 @@ reconciliation.
 - [`GATEWAY_DEPLOYMENT.md`](GATEWAY_DEPLOYMENT.md) — Gateway is a long-lived
   trust boundary. Application and service builds consume it; only a deliberate
   Gateway change may produce a new Gateway deployment.
+- [`../canonical/UI-UX-REFERENCE-GUIDE.md`](../canonical/UI-UX-REFERENCE-GUIDE.md) — **canonical UI/UX reference guide** — UI Bakery, Coda, Linear, Superhuman mapping; ice-blue/blue/navy/white system; One Workbench → Authorized Domain → Application/Canvas → One Twin → Governed Execution.
 
 ## Maintenance rule
 
