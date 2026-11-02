@@ -52,9 +52,7 @@ function isGuarded(pathname: string): boolean {
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";
-  console.log(`[v0] proxy host=${host} pathname=${pathname}`);
   const entry = parseEntryHostname(host);
-  console.log(`[v0] proxy entry=${JSON.stringify(entry)}`);
 
   /* --- Phase A: projection hints + subdomain rewrite --- */
   const responseHeaders = new Headers(request.headers);
