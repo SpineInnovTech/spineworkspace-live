@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   CORE_SYSTEM_AGENTS,
   DOMAIN_SPECIALIZED_AGENTS,
-  SPECIALIZED_SUBAGENTS, 
+  SPECIALIZED_SUBAGENTS,
   getAgentById,
   getAgentsForDomain,
   evaluateAgentActivationState,
-  executeAgentTaskMock} from "./agent-registry";
+  executeAgentTaskMock,
+} from "./agent-registry";
 
 describe("SpineWorkspace Agent Registry & Activation", () => {
   it("registers all canonical core system agents", () => {
@@ -75,6 +76,8 @@ describe("SpineWorkspace Agent Registry & Activation", () => {
       totalMemories: 1,
       signalsAvailable: 0,
       creamyComplete: false,
+      degraded: false,
+      source: "persisted",
     });
     expect(formingState.isActivated).toBe(false);
     expect(formingState.reasons.length).toBeGreaterThanOrEqual(1);
@@ -84,9 +87,63 @@ describe("SpineWorkspace Agent Registry & Activation", () => {
       totalMemories: 18,
       signalsAvailable: 4,
       creamyComplete: true,
+      degraded: false,
+      source: "persisted",
     });
     expect(activatedState.isActivated).toBe(true);
-    expect(activatedState.badgeText).toContain("Activated");
+    expect(activatedState.badgeText).toBe("Ready to propose");
+  });
+
+  it("does not activate a zero-threshold agent when context is unavailable", () => {
+    const state = evaluateAgentActivationState(getAgentById("triage-bot")!, {
+      totalMemories: 0,
+      signalsAvailable: 0,
+      creamyComplete: false,
+      degraded: true,
+      source: "unavailable",
+    });
+    expect(state.isActivated).toBe(false);
+    expect(state.badgeText).toBe("Context unavailable");
+    expect(state.reasons.join(" ")).toContain("Business Context is unavailable");
+  });
+
+  it("does not activate on partial context even when count thresholds pass", () => {
+    const state = evaluateAgentActivationState(getAgentById("sales-twin")!, {
+      totalMemories: 100,
+      signalsAvailable: 100,
+      creamyComplete: true,
+      degraded: true,
+      source: "persisted",
+    });
+    expect(state.isActivated).toBe(false);
+    expect(state.badgeText).toBe("Partial context");
+  });
+
+  it.each(["standby", "training", "maintenance"] as const)(
+    "honors %s status even when context is ready",
+    (status) => {
+      const agent = { ...getAgentById("sales-twin")!, status };
+      const state = evaluateAgentActivationState(agent, {
+        totalMemories: 100,
+        signalsAvailable: 100,
+        creamyComplete: true,
+        degraded: false,
+        source: "persisted",
+      });
+      expect(state.isActivated).toBe(false);
+      expect(state.reasons).toContain(`${agent.name} is ${status}.`);
+    }
+  );
+
+  it("keeps bootstrap agents usable with authorized empty context", () => {
+    const state = evaluateAgentActivationState(getAgentById("triage-bot")!, {
+      totalMemories: 0,
+      signalsAvailable: 0,
+      creamyComplete: false,
+      degraded: false,
+      source: "persisted",
+    });
+    expect(state.isActivated).toBe(true);
   });
 
   it("executes agent task following deterministic OODA loop and generates actionable proposal", async () => {

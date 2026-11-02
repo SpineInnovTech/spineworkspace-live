@@ -68,6 +68,8 @@
     "@radix-ui/react-tooltip": "1.1.6",
     "@supabase/ssr": "0.8.0",
     "@supabase/supabase-js": "latest",
+    "@vercel/connect": "2.7.0",
+    "@vercel/oidc": "4.0.5",
     "ai": "5.0.115",
     "autoprefixer": "^10.4.20",
     "class-variance-authority": "^0.7.1",

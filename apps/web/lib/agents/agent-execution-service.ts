@@ -33,7 +33,10 @@ function buildParticipation(
     executionId: overrides.executionId ?? null,
     evidenceRefs: overrides.evidenceRefs ?? [],
     continuityId: overrides.continuityId ?? null,
-    routeProfile: request.routeProfileOverride ?? getAgentById(request.agentId)?.routeProfile ?? "reasoning-standard",
+    routeProfile:
+      request.routeProfileOverride ??
+      getAgentById(request.agentId)?.routeProfile ??
+      "reasoning-standard",
     correlationId,
     resultKind: overrides.resultKind ?? "interpretation",
   };
@@ -47,23 +50,32 @@ export async function executeAgentTask(
     domainId?: string;
   }
 ): Promise<AgentExecuteApiResponse> {
+  const correlationId = getCorrelationId();
   const res = await fetch("/api/agents/execute", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "x-correlation-id": getCorrelationId(),
+      "x-correlation-id": correlationId,
     },
     body: JSON.stringify(request),
   });
 
-  const body = (await res.json().catch(() => null)) as AgentExecuteApiResponse | { error?: string } | null;
+  const body = (await res.json().catch(() => null)) as
+    | AgentExecuteApiResponse
+    | {
+        error?: string;
+        availability?: { available?: boolean; reasons?: unknown };
+      }
+    | null;
 
   if (!res.ok || !body || !("result" in body)) {
     const agent = getAgentById(request.agentId);
     const binding = resolveAgentRuntimeBinding(request.agentId);
-    const correlationId = getCorrelationId();
     const errorMessage =
       body && "error" in body && body.error ? String(body.error) : `agent_execute_${res.status}`;
+    const reasons = Array.isArray(body?.availability?.reasons)
+      ? body.availability.reasons.filter((reason): reason is string => typeof reason === "string")
+      : [];
 
     const fallback: AgentExecutionResult = {
       executionId: `exec_blocked_${Date.now()}`,
@@ -81,7 +93,7 @@ export async function executeAgentTask(
     return {
       result: fallback,
       participation: buildParticipation(request, binding.runtimeActorId, correlationId),
-      availability: { available: false, reasons: [errorMessage] },
+      availability: { available: false, reasons: reasons.length ? reasons : [errorMessage] },
     };
   }
 
@@ -103,7 +115,9 @@ export function validateAgentExecutionRequest(
   if (domainKey && !isAgentPermittedForWorkSurface(domainKey, viewId, request.agentId)) {
     return {
       ok: false,
-      reasons: [`Agent ${request.agentId} is not permitted on Work surface ${domainKey}/${viewId}.`],
+      reasons: [
+        `Agent ${request.agentId} is not permitted on Work surface ${domainKey}/${viewId}.`,
+      ],
     };
   }
   if (request.autonomyLevel === "autonomous" && agent.autonomyLevel !== "autonomous") {

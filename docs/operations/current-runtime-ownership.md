@@ -4,6 +4,8 @@ Date: 2026-11-01. Status: **Source/configuration map**, not whole-fleet runtime 
 
 Use the [protected release policy](./circleci-daily-release-policy.md) for publication. A repository directory, route declaration, successful build, or source merge is not evidence that a version is serving production. Verify exact deployed versions, bindings, routes, and authenticated readback for the selected release targets.
 
+**2026-11-02 hosting clarification:** the target frontend composition is the existing active `spineinnovtech-4270/spineworkspace-live` Vercel project with `marketing`, `web` and private `gateway` services. Existing Cloudflare backend authority remains in place. The table below retains the configured Cloudflare owners until a verified domain cutover; it must not be rewritten as if that cutover already happened. See [Vercel services](vercel-services.md) for active team/project identity, automatic URL bindings, current Connect implementation gaps and release sequencing. The user retained Neon Auth for this release; One Access names the authority boundary, and legacy Descope export names are compatibility aliases.
+
 ## Serving names and responsibilities
 
 | Responsibility                                 | Configured production Worker / source owner                                                             | Public entry or binding                                                                           | Boundary                                                                                                                                             |
