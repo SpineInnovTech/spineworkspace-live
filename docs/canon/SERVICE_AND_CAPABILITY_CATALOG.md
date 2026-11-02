@@ -96,6 +96,7 @@ One Access, capability governance, approval, audit, or reconciliation.
 | App                                           | Surface                                                             | Status                                                                  |
 | --------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | `apps/web`                                    | Main Next.js workbench — `components/l1` projections, fixed sidebar | Code present; visual release gate: `node tests/visual/release-gate.mjs` |
+| `apps/vercel-gateway`                         | Private Vercel transport for Web/Marketing calls to the existing Cloudflare Gateway; no public path or independent auth, business-state, or storage ownership | Code present; deployment deferred. Excluded from the eight-service Cloudflare release. |
 | `apps/platform`                               | Shared platform capability layer (Connected Ecosystem subsection)   | Code present                                                            |
 | `apps/auth` `apps/activation`                 | Auth + activation surfaces                                          | Code present                                                            |
 | `apps/workspace` `apps/marketing` `apps/docs` | Workspace app, marketing site, docs                                 | Code present                                                            |
