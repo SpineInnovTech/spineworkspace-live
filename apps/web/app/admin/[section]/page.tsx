@@ -38,6 +38,7 @@ const ADMIN_NAV_LINKS: Array<{ slug: string; label: string }> = [
   { slug: "api-keys", label: "API Access" },
   { slug: "deployments", label: "Deployments" },
   { slug: "settings", label: "Settings" },
+  { slug: "plan-usage", label: "Settings & Entitlements" },
 ];
 
 export default function AdminDynamicPage() {
@@ -69,12 +70,6 @@ export default function AdminDynamicPage() {
               </Badge>
             </div>
           </div>
-          <Link
-            href="/workspace/admin"
-            className="text-xs font-medium text-[#1961c8] hover:underline"
-          >
-            Open In-Workspace Admin Hub →
-          </Link>
         </div>
 
         <nav
