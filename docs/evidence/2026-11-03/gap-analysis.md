@@ -7,6 +7,8 @@
 
 ---
 
+**Consolidated with** the runtime-gate ledger on `v0/local-green@0b3f2ff` and reduced to a minimal YC proof in [`yc-minimal-proof.md`](./yc-minimal-proof.md).
+
 ## 1. Summary
 
 Boundary conformance is healthy; delivery integrity is not. The strict architecture-boundary check, the deployment-policy check and the developer-entry-point alignment check all pass on `696a650a`, and both CircleCI and the GitHub Actions hard gates are green on `main` and on the open PR #779. The gaps that matter this week are upstream and downstream of the code: the release lanes have inverted (`main` is ahead of `dev` and `staging`), the newest P0 merge shipped with its own deploy preconditions unticked, the GitHub Actions unit-test signal has been silently dead since at least 2026-10-18, and the repository's continuity surfaces (handoff, brain, changelog, evidence, write-lock) stopped tracking reality around 2026-10-27. Underneath that, the canonical register's two oldest critical items — Personal Contextual Spine (G-02) and a persistent home for AI continuity (G-10) — have not moved since 2026-08-31.

@@ -3,6 +3,7 @@
 ## 2026-11-03 — Record the gap analysis against main 696a650a
 
 - Re-survey the implementation alignment register against the current tree: lanes inverted (`main` ahead of `dev` and `staging`), PR #778 merged with its four deploy preconditions open, the GitHub Actions unit-test step aborting on a missing package filter, stale continuity surfaces, and unchanged status for G-02 / G-05 / G-10. Add register entries G-26–G-29 and status deltas for G-07, G-10, G-13, G-14, G-21 and Q-1.
+- Consolidate with the runtime-gate ledger from `v0/local-green@0b3f2ff` (IDs re-labelled `LG-01…LG-13`) and define the minimal YC proof: one tenant, one domain, one SHA, six journey steps with receipts, eight preconditions (the #778 close-out, one provider credential, two tenants, an isolated rehearsal database), and an explicit deferral list. [Document](evidence/2026-11-03/yc-minimal-proof.md).
 - Proof: `node scripts/check-architecture-boundaries.mjs --strict`, `check-deployment-policy.mjs` and `check-developer-entry-points-alignment.mjs` all exit 0 on `696a650a`; branch, PR and workflow-run facts read live with `git`/`gh`. [Evidence, commands and boundary](evidence/2026-11-03/gap-analysis.md).
 - Boundary: documentation only. No deployment, migration, rotation or rollback; typecheck/lint/test suites not run; G-08, G-09, G-20, G-24, G-25 not re-audited.
 - Trace: SPINE-DOC → SPINE-VERIFY → SPINE-OPS.
@@ -2849,7 +2850,7 @@ architecture decisions
   Proof: pnpm --filter ./apps/web exec vitest run app/api/v1/workbench/\[...path\]/route.integration.test.ts — 2/2 pass
   Proof: pnpm exec playwright test -c tests/playwright/playwright.config.ts suites/11-workbench-capability-approve.ui.ts --project=ui — 2/2 pass
   Boundary: Cloud Agent still uses mock gateway :8786; live deploy unproven.
-  Trace: SPINE-GOV → SPINE-AUTH → SPINE-CAP → SPINE-UI
+  Trace: SPINE-GOV ��� SPINE-AUTH → SPINE-CAP → SPINE-UI
   Evidence: docs/evidence/2026-10-03/workbench-bff-gateway-http-governed-approve.md
 
 - **[SPINE-GOV · SPINE-UI · SPINE-VERIFY]** Workbench Skills propose → approve → compose rehydration (mock-local browser).
