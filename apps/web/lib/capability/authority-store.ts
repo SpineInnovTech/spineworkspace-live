@@ -128,11 +128,23 @@ function isTestEnv(): boolean {
   return process.env.NODE_ENV === "test" || Boolean(process.env.VITEST);
 }
 
-function resolveNeonConnectionString(): string | null {
+// On Vercel, DATABASE_URL / DATABASE_URL_UNPOOLED are injected by the Neon
+// marketplace integration and point at the Neon Auth database, which has no
+// spine/platform schemas. Spine data must come from SPINE_DATABASE_URL there.
+// On Cloudflare (production), DATABASE_URL is the spine database secret.
+// NEON_CZ_TEST_DATABASE_URL is a test database and must never serve production.
+function isProductionDeployment(): boolean {
+  const environment = process.env.ENVIRONMENT?.trim().toLowerCase();
+  return process.env.VERCEL_ENV === "production" || environment === "production" || environment === "prod";
+}
+
+export function resolveNeonConnectionString(): string | null {
+  const allowGenericDatabaseUrl = !process.env.VERCEL;
   const candidates = [
-    process.env.NEON_CZ_TEST_DATABASE_URL,
-    process.env.DATABASE_URL,
-    process.env.DATABASE_URL_UNPOOLED,
+    process.env.SPINE_DATABASE_URL,
+    isProductionDeployment() ? undefined : process.env.NEON_CZ_TEST_DATABASE_URL,
+    allowGenericDatabaseUrl ? process.env.DATABASE_URL : undefined,
+    allowGenericDatabaseUrl ? process.env.DATABASE_URL_UNPOOLED : undefined,
   ];
   for (const candidate of candidates) {
     if (candidate && candidate.trim().length > 0) {
@@ -967,8 +979,9 @@ export async function fetchAuthoritativeConnection(
       };
     }
 
-    // 2. Fallback: query spine.connection_binding in primary Neon DATABASE_URL if configured
-    if (process.env.DATABASE_URL) {
+    // 2. Fallback: query spine.connection_binding in the spine database if configured
+    const spineConnectionString = resolveNeonConnectionString();
+    if (spineConnectionString) {
       const bindingRows = await executeRuntimeNeonSql<{
         id: string;
         tenant_id: string;
@@ -983,7 +996,7 @@ export async function fetchAuthoritativeConnection(
            FROM spine.connection_binding
           WHERE tenant_id = $1 AND health = 'healthy' AND authorization_status = 'active';`,
         [tenantId],
-        process.env.DATABASE_URL
+        spineConnectionString
       );
 
       const matched = bindingRows.find((b) => {

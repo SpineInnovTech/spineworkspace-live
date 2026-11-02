@@ -18,10 +18,19 @@ interface TopbarProps {
   discovery: WorkspaceDiscoveryProjection | null;
   onMenuClick: () => void;
   onTwinClick: () => void;
+  navigationOpen: boolean;
+  twinOpen: boolean;
   scrolled: boolean;
 }
 
-export function Topbar({ discovery, onMenuClick, onTwinClick, scrolled }: TopbarProps) {
+export function Topbar({
+  discovery,
+  onMenuClick,
+  onTwinClick,
+  navigationOpen,
+  twinOpen,
+  scrolled,
+}: TopbarProps) {
   const [commandOpen, setCommandOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
@@ -39,29 +48,32 @@ export function Topbar({ discovery, onMenuClick, onTwinClick, scrolled }: Topbar
 
   return (
     <header
-      className={`fixed top-0 right-0 left-0 z-30 h-14 border-b border-neutral-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60 transition-shadow duration-200 ${
+      className={`fixed top-0 right-0 left-0 md:left-72 z-30 h-14 border-b border-neutral-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60 transition-shadow duration-200 ${
         scrolled ? "shadow-sm" : ""
       }`}
     >
       <div className="flex h-full items-center gap-3 px-4 md:px-6">
         {/* Mobile menu button */}
         <button
+          id="platform-navigation-toggle"
           onClick={onMenuClick}
-          className="md:hidden flex size-9 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100"
+          className="md:hidden flex size-9 shrink-0 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100"
           aria-label="Open navigation"
+          aria-controls="platform-navigation"
+          aria-expanded={navigationOpen}
         >
           <Menu className="size-5" />
         </button>
 
         {/* Command palette */}
-        <div className="relative flex-1 max-w-xl">
+        <div className="relative min-w-0 flex-1 max-w-xl">
           <button
             onClick={() => setCommandOpen(true)}
             className="flex w-full items-center gap-2 rounded-md bg-neutral-100 px-3 py-2 text-sm text-neutral-500 placeholder:text-neutral-400 hover:bg-neutral-200 transition-colors"
             aria-label="Command palette (⌘K)"
           >
             <Search className="size-4 shrink-0" />
-            <span>Search commands, entities, work…</span>
+            <span className="truncate">Search commands, entities, work…</span>
             <kbd className="hidden px-1.5 py-0.5 rounded text-[10px] font-mono bg-neutral-200 border border-neutral-300 md:inline-flex">
               ⌘K
             </kbd>
@@ -133,7 +145,7 @@ export function Topbar({ discovery, onMenuClick, onTwinClick, scrolled }: Topbar
         </div>
 
         {/* Right actions */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
           {/* Theme toggle */}
           <button
             onClick={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
@@ -149,16 +161,15 @@ export function Topbar({ discovery, onMenuClick, onTwinClick, scrolled }: Topbar
             aria-label="Notifications"
           >
             <Bell className="size-4.5" />
-            <span className="absolute -top-0.5 -right-0.5 size-4 rounded-full bg-red-600 text-[10px] font-medium text-white flex items-center justify-center">
-              3
-            </span>
           </button>
 
           {/* Twin toggle */}
           <button
             onClick={onTwinClick}
-            className="flex size-9 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100 hover:text-forest-600 transition-colors"
+            className="hidden md:flex size-9 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100 hover:text-forest-600 transition-colors"
             aria-label="Open Twin panel"
+            aria-expanded={twinOpen}
+            aria-controls="platform-twin"
           >
             <Bot className="size-4.5" />
           </button>

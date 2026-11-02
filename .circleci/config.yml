@@ -95,6 +95,20 @@ parameters:
     type: boolean
     default: false
     description: Required true for any prod release (mirrors GH confirm_production).
+  deploy_vercel_dev:
+    type: boolean
+    default: false
+    description: >-
+      Manual only. Validate and deploy the multi-service Vercel app as a Vercel
+      Preview deployment from v0/vercel-preview-ignore. Never touches Cloudflare.
+  vercel_dev_assign_domain:
+    type: boolean
+    default: false
+    description: >-
+      With deploy_vercel_dev, offer an approval-held step that aliases the
+      verified Preview deployment to dev.spineworkspace.com. That domain is
+      attached to the Vercel project's production target, so this needs
+      explicit authorization.
 
 executors:
   node-storage:
@@ -544,6 +558,169 @@ jobs:
           path: /tmp/spine-production-release
           destination: production-release-evidence
 
+  # ── Vercel dev (multi-service app) ─────────────────────────────────────────
+  # Isolated from every Cloudflare job. Credentials come only from the
+  # restricted `spineworkspace-vercel-dev` context: VERCEL_TOKEN (secret),
+  # VERCEL_ORG_ID, VERCEL_PROJECT_ID. The token must be preview-scoped; this
+  # pipeline never runs `vercel --prod`.
+  vercel-dev-validate:
+    executor: node
+    resource_class: large
+    steps:
+      - checkout
+      - run:
+          name: Trusted source guard (branch · no forks · write guard present)
+          command: |
+            fail() { echo "ERROR: $*" >&2; exit 1; }
+            [ "${CIRCLE_BRANCH:-}" = "v0/vercel-preview-ignore" ] || fail "Vercel dev deploys run only from v0/vercel-preview-ignore (got: ${CIRCLE_BRANCH:-<none>})"
+            [ -z "${CIRCLE_PR_USERNAME:-}" ] && [ -z "${CIRCLE_PR_REPONAME:-}" ] || fail "fork pull requests cannot deploy"
+            # GitHub App projects report the CircleCI project name, not the repo name.
+            case "${CIRCLE_PROJECT_USERNAME:-}/${CIRCLE_PROJECT_REPONAME:-}" in
+              "SpineInnovTech/spineworkspace-live"|"Spine InnovTech/Spineworkspace") ;;
+              *) fail "unexpected project: ${CIRCLE_PROJECT_USERNAME:-}/${CIRCLE_PROJECT_REPONAME:-}" ;;
+            esac
+            repo_url="${CIRCLE_REPOSITORY_URL:-$(git remote get-url origin 2>/dev/null)}"
+            printf '%s' "$repo_url" | grep -Eq 'github\.com[:/]SpineInnovTech/spineworkspace-live(\.git)?$' || fail "unexpected repository: ${repo_url:-<none>}"
+            git merge-base --is-ancestor 90061f58f65504a3563aff258bdc238c67001852 HEAD || fail "candidate lacks the fail-closed preview write guard (90061f5)"
+            echo "Trusted source: ${CIRCLE_SHA1}"
+      - run:
+          name: Vercel configuration guard (services preserved · Git deploys off)
+          command: |
+            node -e '
+              const c = require("./vercel.json");
+              const fail = (m) => { console.error("ERROR: " + m); process.exit(1); };
+              if (c.git?.deploymentEnabled !== false) fail("vercel.json must keep git.deploymentEnabled=false");
+              for (const s of ["web", "marketing", "gateway"]) if (!c.services?.[s]) fail("missing service: " + s);
+              if (c.services.gateway.entrypoint !== "src/index.ts") fail("gateway entrypoint changed");
+              for (const s of Object.values(c.services)) for (const k of ["buildCommand", "devCommand"]) if (/\bvercel\b/.test(s[k] || "")) fail(k + " must not invoke the Vercel CLI");
+              console.log("vercel.json OK: services=" + Object.keys(c.services).join(","));
+            '
+      - setup_pnpm
+      - run:
+          name: Deployment policy (hard gate)
+          command: |
+            pnpm run test:deployment-policy
+            pnpm run check:deployment-policy
+      - run:
+          name: Gateway bridge regression tests + typecheck (hard gate)
+          command: |
+            pnpm --filter @spineworkspace/vercel-gateway exec vitest run src/index.test.ts
+            pnpm --filter @spineworkspace/vercel-gateway run typecheck
+      - run:
+          name: Marketing entry tests (hard gate)
+          command: pnpm --filter @spineworkspace/marketing test
+
+  deploy-vercel-dev:
+    executor: node
+    environment:
+      EXPECTED_VERCEL_ORG_ID: team_tO80yAzA2FhGVFvXl0k3lSZL
+      EXPECTED_VERCEL_PROJECT_ID: prj_aphJ2tBFllAtmWD2TRH4wNbW3ozz
+      VERCEL_CLI_VERSION: "65.4.0"
+    steps:
+      - checkout
+      - run:
+          name: Credential and target guard
+          command: |
+            fail() { echo "ERROR: $*" >&2; exit 1; }
+            [ "${CIRCLE_BRANCH:-}" = "v0/vercel-preview-ignore" ] || fail "wrong branch"
+            [ -z "${CIRCLE_PR_USERNAME:-}" ] || fail "fork pull requests cannot deploy"
+            [ -n "${VERCEL_TOKEN:-}" ] || fail "VERCEL_TOKEN missing from the spineworkspace-vercel-dev context"
+            [ "${VERCEL_ORG_ID:-}" = "$EXPECTED_VERCEL_ORG_ID" ] || fail "VERCEL_ORG_ID does not match the SpineInnovTech team"
+            [ "${VERCEL_PROJECT_ID:-}" = "$EXPECTED_VERCEL_PROJECT_ID" ] || fail "VERCEL_PROJECT_ID does not match spineworkspace-live"
+            rm -rf .vercel/project.json
+            echo "Target: team=${VERCEL_ORG_ID} project=${VERCEL_PROJECT_ID} environment=preview"
+      - run:
+          name: Token preflight (syntax, identity, project access)
+          command: |
+            set -euo pipefail
+            fail() { echo "ERROR: $*" >&2; exit 1; }
+            # Reports only lengths, character classes and HTTP status codes; never the token.
+            case "$VERCEL_TOKEN" in
+              Bearer*|bearer*) fail "VERCEL_TOKEN starts with 'Bearer'; store the raw token only" ;;
+              VERCEL_TOKEN=*) fail "VERCEL_TOKEN includes the 'VERCEL_TOKEN=' prefix; store the raw token only" ;;
+            esac
+            if printf '%s' "$VERCEL_TOKEN" | grep -q '[^A-Za-z0-9_-]'; then
+              bad=""
+              printf '%s' "$VERCEL_TOKEN" | grep -q '[[:space:]]' && bad="$bad whitespace"
+              printf '%s' "$VERCEL_TOKEN" | grep -q ':' && bad="$bad colon"
+              printf '%s' "$VERCEL_TOKEN" | grep -q "[\"']" && bad="$bad quote"
+              printf '%s' "$VERCEL_TOKEN" | grep -q '=' && bad="$bad equals"
+              fail "VERCEL_TOKEN (length ${#VERCEL_TOKEN}) has characters a Vercel token never contains:${bad:- other}"
+            fi
+            [ "${#VERCEL_TOKEN}" -ge 20 ] || fail "VERCEL_TOKEN is too short (length ${#VERCEL_TOKEN}) to be a Vercel access token"
+            probe() {
+              curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${VERCEL_TOKEN}" "$1" || echo 000
+            }
+            user_status="$(probe "https://api.vercel.com/v2/user")"
+            echo "Identity check: HTTP ${user_status}"
+            [ "$user_status" = "200" ] || fail "Vercel rejected the token's identity (HTTP ${user_status}); regenerate it"
+            project_status="$(probe "https://api.vercel.com/v9/projects/${VERCEL_PROJECT_ID}?teamId=${VERCEL_ORG_ID}")"
+            echo "Project access check: HTTP ${project_status}"
+            [ "$project_status" = "200" ] || fail "token is valid but cannot access the project in the SpineInnovTech team (HTTP ${project_status}); scope it to that team"
+      - run:
+          name: Deploy Preview (remote multi-service build)
+          no_output_timeout: 30m
+          command: |
+            set -euo pipefail
+            url="$(npx --yes "vercel@${VERCEL_CLI_VERSION}" deploy \
+              --target=preview --yes --archive=tgz \
+              --scope "$VERCEL_ORG_ID" --token "$VERCEL_TOKEN" \
+              --meta "circleSha=${CIRCLE_SHA1}" --meta "circleBuild=${CIRCLE_BUILD_NUM}")"
+            url="$(printf '%s\n' "$url" | grep -Eo 'https://[^ ]+\.vercel\.app' | tail -1)"
+            [ -n "$url" ] || { echo "ERROR: no deployment URL returned" >&2; exit 1; }
+            mkdir -p /tmp/vercel-dev
+            printf '%s\n' "$url" > /tmp/vercel-dev/deployment-url
+            echo "Deployment: $url"
+      - run:
+          name: Verify deployment SHA, target and state
+          command: |
+            set -euo pipefail
+            host="$(sed 's#https://##' /tmp/vercel-dev/deployment-url)"
+            curl -fsS -H "Authorization: Bearer ${VERCEL_TOKEN}" \
+              "https://api.vercel.com/v13/deployments/${host}?teamId=${VERCEL_ORG_ID}" \
+              > /tmp/vercel-dev/deployment.json
+            node -e '
+              const d = require("/tmp/vercel-dev/deployment.json");
+              const fail = (m) => { console.error("ERROR: " + m); process.exit(1); };
+              if (d.projectId !== process.env.VERCEL_PROJECT_ID) fail("deployment belongs to another project");
+              if (d.target === "production") fail("deployment unexpectedly targeted production");
+              if (d.readyState !== "READY") fail("deployment not READY: " + d.readyState);
+              const sha = d.meta?.githubCommitSha || d.meta?.circleSha;
+              if (sha !== process.env.CIRCLE_SHA1) fail("deployment SHA " + sha + " != " + process.env.CIRCLE_SHA1);
+              const out = { url: "https://" + d.url, id: d.id, sha, target: d.target ?? "preview", state: d.readyState };
+              require("fs").writeFileSync("/tmp/vercel-dev/evidence.json", JSON.stringify(out, null, 2));
+              console.log(JSON.stringify(out));
+            '
+            rm -f /tmp/vercel-dev/deployment.json
+      - persist_to_workspace:
+          root: /tmp/vercel-dev
+          paths:
+            - deployment-url
+            - evidence.json
+      - store_artifacts:
+          path: /tmp/vercel-dev/evidence.json
+          destination: vercel-dev-evidence.json
+
+  assign-vercel-dev-domain:
+    executor: node
+    environment:
+      EXPECTED_VERCEL_ORG_ID: team_tO80yAzA2FhGVFvXl0k3lSZL
+      EXPECTED_VERCEL_PROJECT_ID: prj_aphJ2tBFllAtmWD2TRH4wNbW3ozz
+      VERCEL_CLI_VERSION: "65.4.0"
+      VERCEL_DEV_DOMAIN: dev.spineworkspace.com
+    steps:
+      - attach_workspace:
+          at: /tmp/vercel-dev
+      - run:
+          name: Alias verified Preview to dev.spineworkspace.com (no DNS change)
+          command: |
+            set -euo pipefail
+            [ "${VERCEL_ORG_ID:-}" = "$EXPECTED_VERCEL_ORG_ID" ] && [ "${VERCEL_PROJECT_ID:-}" = "$EXPECTED_VERCEL_PROJECT_ID" ] || { echo "ERROR: Vercel target mismatch" >&2; exit 1; }
+            url="$(cat /tmp/vercel-dev/deployment-url)"
+            npx --yes "vercel@${VERCEL_CLI_VERSION}" alias set "$url" "$VERCEL_DEV_DOMAIN" \
+              --scope "$VERCEL_ORG_ID" --token "$VERCEL_TOKEN"
+            echo "Assigned ${VERCEL_DEV_DOMAIN} -> ${url}"
+
 workflows:
   ci:
     when:
@@ -551,6 +728,7 @@ workflows:
         - equal: ["", << pipeline.parameters.verification_scope >>]
         - equal: ["", << pipeline.parameters.deploy_component >>]
         - equal: [ci, << pipeline.parameters.release_mode >>]
+        - equal: [false, << pipeline.parameters.deploy_vercel_dev >>]
     jobs:
       - gate
 
@@ -800,3 +978,84 @@ workflows:
           filters:
             branches:
               only: main
+
+  # Manual only: trigger with deploy_vercel_dev=true. No Cloudflare job runs.
+  deploy-vercel-dev:
+    when:
+      and:
+        - equal: ["", << pipeline.parameters.verification_scope >>]
+        - equal: ["", << pipeline.parameters.deploy_component >>]
+        - equal: [ci, << pipeline.parameters.release_mode >>]
+        - equal: [true, << pipeline.parameters.deploy_vercel_dev >>]
+        - equal: [false, << pipeline.parameters.vercel_dev_assign_domain >>]
+        - not:
+            equal: [schedule, << pipeline.trigger.type >>]
+    jobs:
+      - vercel-dev-validate:
+          filters:
+            branches:
+              only: v0/vercel-preview-ignore
+      - gate:
+          name: vercel-dev-required-gates
+          requires:
+            - vercel-dev-validate
+          filters:
+            branches:
+              only: v0/vercel-preview-ignore
+      - deploy-vercel-dev:
+          context: spineworkspace-vercel-dev
+          serial-group: << pipeline.project.slug >>/vercel/dev
+          requires:
+            - vercel-dev-required-gates
+          filters:
+            branches:
+              only: v0/vercel-preview-ignore
+
+  # Domain assignment is a separate, approval-held decision.
+  assign-vercel-dev-domain:
+    when:
+      and:
+        - equal: ["", << pipeline.parameters.verification_scope >>]
+        - equal: ["", << pipeline.parameters.deploy_component >>]
+        - equal: [ci, << pipeline.parameters.release_mode >>]
+        - equal: [true, << pipeline.parameters.deploy_vercel_dev >>]
+        - equal: [true, << pipeline.parameters.vercel_dev_assign_domain >>]
+        - not:
+            equal: [schedule, << pipeline.trigger.type >>]
+    jobs:
+      - vercel-dev-validate:
+          name: vercel-dev-validate-for-domain
+          filters:
+            branches:
+              only: v0/vercel-preview-ignore
+      - gate:
+          name: vercel-dev-required-gates-for-domain
+          requires:
+            - vercel-dev-validate-for-domain
+          filters:
+            branches:
+              only: v0/vercel-preview-ignore
+      - deploy-vercel-dev:
+          name: deploy-vercel-dev-for-domain
+          context: spineworkspace-vercel-dev
+          serial-group: << pipeline.project.slug >>/vercel/dev
+          requires:
+            - vercel-dev-required-gates-for-domain
+          filters:
+            branches:
+              only: v0/vercel-preview-ignore
+      - approve-vercel-dev-domain:
+          type: approval
+          requires:
+            - deploy-vercel-dev-for-domain
+          filters:
+            branches:
+              only: v0/vercel-preview-ignore
+      - assign-vercel-dev-domain:
+          context: spineworkspace-vercel-dev
+          serial-group: << pipeline.project.slug >>/vercel/dev
+          requires:
+            - approve-vercel-dev-domain
+          filters:
+            branches:
+              only: v0/vercel-preview-ignore

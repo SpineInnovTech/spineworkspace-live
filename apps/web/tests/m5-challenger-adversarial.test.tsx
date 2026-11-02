@@ -12,6 +12,7 @@ import {
 } from "@/components/projections/twin-projection-surface";
 import { IASidebar } from "@/components/shell/ia-sidebar";
 import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
+import { getTwinFacetLink } from "./twin-facet-link";
 
 // ─── HOISTED STATE FOR ROUTING MOCKS ──────────────────────────────────────────
 
@@ -282,9 +283,7 @@ describe("Adversarial M5 Challenge Suite — Empirical Probing", () => {
         );
 
         const navBar = screen.getByLabelText("My Twin Facet Navigation");
-        const activePill = navBar.querySelector(
-          `a[href="/workspace/twin?tab=${expectedCanonical}"]`
-        );
+        const activePill = getTwinFacetLink(navBar, expectedCanonical, "sales");
 
         expect(
           activePill,
@@ -304,9 +303,7 @@ describe("Adversarial M5 Challenge Suite — Empirical Probing", () => {
         // Assert all other 16 pills do NOT have aria-current="page"
         for (const otherFacet of CANONICAL_17_FACETS) {
           if (otherFacet === expectedCanonical) continue;
-          const otherPill = navBar.querySelector(
-            `a[href="/workspace/twin?tab=${otherFacet}"]`
-          );
+          const otherPill = getTwinFacetLink(navBar, otherFacet, "sales");
           expect(
             otherPill?.getAttribute("aria-current"),
             `Other pill "${otherFacet}" must NOT have aria-current when tab="${legacy}"`
@@ -323,7 +320,7 @@ describe("Adversarial M5 Challenge Suite — Empirical Probing", () => {
         <TwinProjectionSurface result={mockReadyResult} tab="completely-invalid-tab-xyz" />
       );
       const navBar1 = screen.getByLabelText("My Twin Facet Navigation");
-      const agentsPill1 = navBar1.querySelector('a[href="/workspace/twin?tab=agents"]');
+      const agentsPill1 = getTwinFacetLink(navBar1, "agents", "sales");
       expect(agentsPill1?.getAttribute("aria-current")).toBe("page");
       u1();
 
@@ -332,7 +329,7 @@ describe("Adversarial M5 Challenge Suite — Empirical Probing", () => {
         <TwinProjectionSurface result={mockReadyResult} tab="" />
       );
       const navBar2 = screen.getByLabelText("My Twin Facet Navigation");
-      const agentsPill2 = navBar2.querySelector('a[href="/workspace/twin?tab=agents"]');
+      const agentsPill2 = getTwinFacetLink(navBar2, "agents", "sales");
       expect(agentsPill2?.getAttribute("aria-current")).toBe("page");
       u2();
 
@@ -341,7 +338,7 @@ describe("Adversarial M5 Challenge Suite — Empirical Probing", () => {
         <TwinProjectionSurface result={mockReadyResult} />
       );
       const navBar3 = screen.getByLabelText("My Twin Facet Navigation");
-      const agentsPill3 = navBar3.querySelector('a[href="/workspace/twin?tab=agents"]');
+      const agentsPill3 = getTwinFacetLink(navBar3, "agents", "sales");
       expect(agentsPill3?.getAttribute("aria-current")).toBe("page");
       u3();
     });

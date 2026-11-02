@@ -9,7 +9,15 @@ import { spawnSync } from "node:child_process";
 const gate = fileURLToPath(new URL("./check-runtime-boundaries.sh", import.meta.url));
 const checks = ["vercel-gateway", "govern", "hermes", "connector", "mcp-connector", "knowledge", "intelligence", "pipeline", "spine"]
   .map((service) => ({ service, step: "typecheck" }));
-checks.push({ service: "knowledge", step: "test" });
+checks.push(
+  { service: "model-gateway", step: "exec tsc --noEmit" },
+  { service: "model-gateway", step: "test" },
+  { service: "knowledge", step: "test" }
+);
+const earlierModelChecks = new Set([
+  "--filter @spineworkspace/model-gateway exec tsc --noEmit",
+  "--filter @spineworkspace/model-gateway test",
+]);
 for (const { service, step } of checks) {
   test(`${service} ${step} failure stops the actual runtime boundary gate`, () => {
     const directory = mkdtempSync(join(tmpdir(), "spine-runtime-types-"));
@@ -35,7 +43,7 @@ exit 0
       const calls = readFileSync(log, "utf8").trim().split("\n");
       assert.equal(calls.at(-1), `--filter @spineworkspace/${service} ${step}`);
       assert.ok(
-        calls.slice(0, -1).every((call) => call.endsWith(" typecheck") || call.endsWith(" build")),
+        calls.slice(0, -1).every((call) => call.endsWith(" typecheck") || call.endsWith(" build") || earlierModelChecks.has(call)),
         "unexpected tests ran before the failure boundary"
       );
     } finally {

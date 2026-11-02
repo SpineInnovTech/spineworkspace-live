@@ -10,6 +10,7 @@ import {
   type CanonicalFacet,
 } from "@/components/projections/twin-projection-surface";
 import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
+import { getTwinFacetLink } from "./twin-facet-link";
 import { IASidebar } from "@/components/shell/ia-sidebar";
 
 // ─── HOISTED STATE FOR ROUTING MOCKS ──────────────────────────────────────────
@@ -229,7 +230,7 @@ describe("Milestone M4 Challenger Suite — Adversarial Twin Facet Surface & Nav
 
         // 3. Navigation bar active indicator
         const nav = screen.getByLabelText("My Twin Facet Navigation");
-        const activeLink = nav.querySelector(`a[href="/workspace/twin?tab=${facet}"]`);
+        const activeLink = getTwinFacetLink(nav, facet, "sales");
         expect(activeLink).not.toBeNull();
         expect(activeLink?.getAttribute("aria-current")).toBe("page");
         expect(activeLink?.className).toContain("border-[#006FE8]");
@@ -238,7 +239,7 @@ describe("Milestone M4 Challenger Suite — Adversarial Twin Facet Surface & Nav
         // 4. Inactive tab links must NOT have aria-current
         for (const other of CANONICAL_17_FACETS) {
           if (other === facet) continue;
-          const otherLink = nav.querySelector(`a[href="/workspace/twin?tab=${other}"]`);
+          const otherLink = getTwinFacetLink(nav, other, "sales");
           expect(otherLink?.getAttribute("aria-current")).toBeNull();
         }
 

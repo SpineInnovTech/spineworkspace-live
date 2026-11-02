@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 
 const libDir = dirname(fileURLToPath(import.meta.url));
 
-const EDGE_ENTRY_FILES = ["../middleware.ts", "./workspace-lenses.ts", "./runtime-url-bindings.ts"];
+const EDGE_ENTRY_FILES = ["../proxy.ts", "./workspace-lenses.ts", "./runtime-url-bindings.ts"];
 
 const FORBIDDEN_SUBSTRINGS = [
   "public-sites-config",

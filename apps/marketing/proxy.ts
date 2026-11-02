@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 
 import { estateProjectionLabels, isVercelDeploymentHostname, isVercelServicesEnabled, resolveSolutionEntry, safeWorkspacePath } from "@spineworkspace/workbench-config";
 import { appAuthUrl } from "./lib/site-links";
-import { marketingPublicRequestOrigin } from "./lib/public-request-origin";
+import { DEV_PREVIEW_HOST, marketingPublicRequestOrigin } from "./lib/public-request-origin";
 import { isVercelPreview } from "./lib/vercel-preview";
 
 import { launchSolutionApexRedirect, launchSolutionByApexPath } from "./lib/launch-solutions";
@@ -31,7 +31,7 @@ function authAction(pathname: string): "login" | "signup" | null {
   return null;
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
   if (isVercelServicesEnabled(process.env)) {
     const publicOrigin = marketingPublicRequestOrigin(request.headers, process.env, request.url);
@@ -66,7 +66,7 @@ export function middleware(request: NextRequest) {
     bareHost === "127.0.0.1" ||
     bareHost === "::1" ||
     bareHost === "[::1]";
-  const isDeploymentPreview = isVercelDeploymentHostname(hostname, process.env);
+  const isDeploymentPreview = isVercelDeploymentHostname(hostname, process.env) || bareHost === DEV_PREVIEW_HOST;
   const parts = isLoopback ? [] : bareHost.split(".");
   const subdomain = parts.length >= 3 ? parts[0] : "";
 
@@ -178,3 +178,6 @@ export function middleware(request: NextRequest) {
 export const config = {
   matcher: ["/((?!_next|api|favicon|icon|og\\.png|rss\\.xml|sitemap).*)"],
 };
+
+/** Existing route tests call this name. Next.js invokes `proxy` on the Node runtime. */
+export const middleware = proxy;

@@ -3,7 +3,7 @@ import { ConnectedEcosystemView } from "@/components/views/connected-ecosystem-v
 
 export const metadata: Metadata = {
   title: "Connected Ecosystem | SpineWorkspace",
-  description: "One provider account, multiple host routes. Credentials stay where they are.",
+  description: "Link a host or use a managed connection. Credentials stay with their owners.",
 };
 
 export default function EcosystemPage() {

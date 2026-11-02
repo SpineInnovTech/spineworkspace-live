@@ -120,7 +120,9 @@ export function IntegrationsView() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Integrations</h1>
-          <p className="text-muted-foreground">Connect external services via webhooks</p>
+          <p className="text-muted-foreground">
+            Inbound webhook endpoints. These are not tool connections and do not start Spine-owned OAuth.
+          </p>
         </div>
         <Button variant="outline" size="sm" disabled={isLoading}>
           <RefreshCw className={`mr-2 h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />

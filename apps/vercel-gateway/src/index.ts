@@ -24,13 +24,41 @@ export function gatewayOrigin(value: string | undefined, development: boolean): 
   }
 }
 
+type RuntimeEnv = Partial<Record<"VERCEL_ENV" | "NODE_ENV", string | undefined>>;
+
+// The write guard is lifted only for an identified Vercel deployment: VERCEL_ENV
+// names a deployed environment AND the build runs in production mode. Local
+// `vercel dev` (the v0 sandbox) reports development, and anything unidentified
+// keeps the guard on so an unknown runtime can never write.
+export function previewWritesBlocked(env: RuntimeEnv): boolean {
+  const deployed = env.VERCEL_ENV === "production" || env.VERCEL_ENV === "preview";
+  return !(deployed && env.NODE_ENV === "production");
+}
+
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+// Session establishment only (OAuth start/callback are GETs). Signup, profile
+// updates, onboarding, provider writes and governed execution stay blocked.
+const PREVIEW_WRITE_ALLOWLIST: Array<{ method: string; path: RegExp }> = [
+  { method: "POST", path: /^\/api\/v1\/auth\/login\/?$/ },
+];
+
+export function previewWriteAllowed(method: string, pathname: string): boolean {
+  if (SAFE_METHODS.has(method)) return true;
+  return PREVIEW_WRITE_ALLOWLIST.some((rule) => rule.method === method && rule.path.test(pathname));
+}
+
 export function createGatewayBridge(options: {
   origin?: () => string | undefined;
   development?: () => boolean;
+  runtimeEnv?: () => RuntimeEnv;
   fetch?: typeof fetch;
 } = {}) {
   const app = new Hono();
   app.all("/api/*", async (c) => {
+    const runtimeEnv = (options.runtimeEnv ?? (() => ({
+      VERCEL_ENV: process.env.VERCEL_ENV,
+      NODE_ENV: process.env.NODE_ENV,
+    })))();
     const origin = gatewayOrigin(
       (options.origin ?? (() => process.env.CLOUDFLARE_GATEWAY_URL))(),
       (options.development ?? (() => process.env.NODE_ENV !== "production"))(),
@@ -38,6 +66,9 @@ export function createGatewayBridge(options: {
     if (!origin) return c.json({ error: "gateway_not_configured" }, 503);
     if (!["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"].includes(c.req.method)) {
       return c.json({ error: "method_not_allowed" }, 405);
+    }
+    if (previewWritesBlocked(runtimeEnv) && !previewWriteAllowed(c.req.method, new URL(c.req.url).pathname)) {
+      return c.json({ error: "PREVIEW_WRITE_DISABLED" }, 403, { "cache-control": "no-store" });
     }
 
     const incoming = new URL(c.req.url);

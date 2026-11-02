@@ -14,6 +14,8 @@ pnpm --filter @spineworkspace/govern typecheck
 pnpm --filter @spineworkspace/hermes typecheck
 pnpm --filter @spineworkspace/connector typecheck
 pnpm --filter @spineworkspace/mcp-connector typecheck
+pnpm --filter @spineworkspace/model-gateway exec tsc --noEmit
+pnpm --filter @spineworkspace/model-gateway test
 pnpm --filter @spineworkspace/knowledge typecheck
 pnpm --filter @spineworkspace/cloudflare-adapters build
 pnpm --filter @spineworkspace/intelligence typecheck
@@ -55,6 +57,7 @@ gateway_tests=(
   src/auth-app-environment.test.ts
   src/workbench-governed-execution.test.ts src/workbench-proof-echo-governed.integration.test.ts
   src/workbench-capability-runtime-discovery.integration.test.ts src/workbench-capabilities.test.ts
+  src/integrations.test.ts
 )
 for file in "${gateway_tests[@]}"; do
   [[ -f "services/gateway/$file" ]] || { echo "Missing required Gateway boundary suite: $file" >&2; exit 1; }

@@ -25,6 +25,8 @@
  */
 
 import { randomUUID } from "node:crypto";
+import { clearNeonAuthJwksCache } from "@spineworkspace/types";
+import { TENANT_SELECTION_COOKIE, selectedTenantHint } from "@/lib/auth/tenant-selection";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -101,21 +103,66 @@ describe("Milestone 4 Empirical Challenge: Cookie Security Options", () => {
 describe("Milestone 4 Empirical Challenge: Returning Users with Work Profiles", () => {
   const originalEnv = { ...process.env };
   let credential: string;
+  let signingKey: CryptoKey;
+  const neonBase = "https://auth.test.spineworkspace.com/neondb/auth";
+  const signFixture = async (claims: Record<string, unknown>) => {
+    const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
+    const input = `${encode({ alg: "EdDSA", kid: "cookie-convergence-fixture" })}.${encode(claims)}`;
+    const signature = await crypto.subtle.sign({ name: "Ed25519" }, signingKey, new TextEncoder().encode(input));
+    return `${input}.${Buffer.from(signature).toString("base64url")}`;
+  };
 
-  beforeEach(() => {
+  beforeEach(async () => {
     process.env = { ...originalEnv };
     dependencies.gatewayFetch.mockReset();
-    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.test.spineworkspace.com/neondb/auth");
+    vi.stubEnv("NEON_AUTH_URL", neonBase);
+    vi.stubEnv("NEON_AUTH_BASE_URL", neonBase);
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", neonBase);
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("IW_ONBOARDING_SECRET", "fixture-production-signing-key-with-no-authority");
     vi.stubEnv("IW_GATEWAY_URL", "https://gateway.test.spineworkspace.com");
 
-    credential = `fixture.${Buffer.from(JSON.stringify({ sub: randomUUID(), exp: Math.floor(Date.now() / 1000) + 3600 })).toString("base64url")}.fixture`;
+    // Exercise real Neon JWT verification against local fixture keys. No
+    // provider requests or decode-only authentication shortcut is permitted.
+    clearNeonAuthJwksCache();
+    const pair = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]) as CryptoKeyPair;
+    signingKey = pair.privateKey;
+    const publicKey = { ...await crypto.subtle.exportKey("jwk", pair.publicKey), kid: "cookie-convergence-fixture", alg: "EdDSA" };
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (url !== `${neonBase}/.well-known/jwks.json`) throw new Error("Unexpected external request in cookie fixture");
+      return Response.json({ keys: [publicKey] });
+    }));
+    credential = await signFixture({ iss: neonBase, sub: randomUUID(), exp: Math.floor(Date.now() / 1000) + 3600 });
   });
 
   afterEach(() => {
     process.env = { ...originalEnv };
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    clearNeonAuthJwksCache();
+  });
+
+  it.each(["unsigned", "tampered", "expired"])("rejects a %s credential before Gateway resolution or cookie minting", async (kind) => {
+    const claims = JSON.parse(Buffer.from(credential.split(".")[1], "base64url").toString());
+    let rejectedCredential: string;
+    if (kind === "unsigned") {
+      rejectedCredential = `fixture.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.fixture`;
+    } else if (kind === "expired") {
+      rejectedCredential = await signFixture({ ...claims, exp: Math.floor(Date.now() / 1000) - 1 });
+    } else {
+      const parts = credential.split(".");
+      parts[1] = Buffer.from(JSON.stringify({ ...claims, sub: "unverified-person" })).toString("base64url");
+      rejectedCredential = parts.join(".");
+    }
+    const response = await sessionPOST(new NextRequest("https://app.spineworkspace.com/api/auth/session", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ credential: rejectedCredential, returnTo: "/workspace" }),
+    }));
+    expect(response.status).toBe(401);
+    expect(await response.json()).toEqual({ error: "credential_rejected" });
+    expect(response.headers.get("set-cookie")).toBeNull();
+    expect(dependencies.gatewayFetch).not.toHaveBeenCalled();
   });
 
   it("returning user with work profile receives direct workspace returnTo and signed profile-progress iw_onboarding cookie", async () => {
@@ -160,6 +207,11 @@ describe("Milestone 4 Empirical Challenge: Returning Users with Work Profiles", 
     const setCookieHeader = sessionRes.headers.get("set-cookie") ?? "";
     expect(setCookieHeader).toContain("iw_session=");
     expect(setCookieHeader).toContain("iw_onboarding=");
+    expect(setCookieHeader).toContain(`${TENANT_SELECTION_COOKIE}=`);
+    expect(sessionRes.cookies.get("iw_session")?.value).toBe(credential);
+    expect(await selectedTenantHint(new Headers({
+      cookie: `${TENANT_SELECTION_COOKIE}=${sessionRes.cookies.get(TENANT_SELECTION_COOKIE)?.value}`,
+    }), `Bearer ${credential}`)).toBe(tenantId);
 
     // Verify iw_onboarding cookie options
     const onboardingCookie = sessionRes.cookies.get(ONBOARDING_COOKIE);
@@ -185,7 +237,7 @@ describe("Milestone 4 Empirical Challenge: Returning Users with Work Profiles", 
     const proxyReq = new NextRequest("https://app.spineworkspace.com/workspace/work/founderops/company-overview", {
       headers: {
         host: "app.spineworkspace.com",
-        cookie: `iw_session=valid-session; ${ONBOARDING_COOKIE}=${onboardingCookie?.value}`,
+        cookie: `iw_session=${sessionRes.cookies.get("iw_session")?.value}; ${ONBOARDING_COOKIE}=${onboardingCookie?.value}`,
       },
     });
     const proxyRes = await proxy(proxyReq);
@@ -298,7 +350,7 @@ describe("Milestone 4 Empirical Challenge: Returning Users with Work Profiles", 
     const proxyReq = new NextRequest("https://app.spineworkspace.com/workspace/work/sales/dashboard", {
       headers: {
         host: "app.spineworkspace.com",
-        cookie: `iw_session=valid-session; ${ONBOARDING_COOKIE}=${progressCookie?.value}`,
+        cookie: `iw_session=${sessionRes.cookies.get("iw_session")?.value}; ${ONBOARDING_COOKIE}=${progressCookie?.value}`,
       },
     });
     const proxyRes = await proxy(proxyReq);
@@ -430,13 +482,13 @@ describe("Milestone 4 Empirical Challenge: Start-Workspace Route Cookie Minting"
     expect(decoded?.profile?.role).toBe("founder");
   });
 
-  it("expires iw_onboarding, iw_session, DS, DSR on DELETE /api/auth/session with root path and secure flag", async () => {
+  it("expires onboarding, session, tenant selection, and legacy cookies on DELETE /api/auth/session with root path and secure flag", async () => {
     vi.stubEnv("NODE_ENV", "production");
     const res = await sessionDELETE();
     expect(res.status).toBe(200);
 
     const cookieNames = res.cookies.getAll().map((c) => c.name).sort();
-    expect(cookieNames).toEqual(["DS", "DSR", "iw_onboarding", "iw_session"].sort());
+    expect(cookieNames).toEqual(["DS", "DSR", "iw_onboarding", "iw_session", TENANT_SELECTION_COOKIE].sort());
 
     for (const cookie of res.cookies.getAll()) {
       expect(cookie.value).toBe("");

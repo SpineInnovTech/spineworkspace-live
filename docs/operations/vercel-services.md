@@ -1,6 +1,6 @@
 # Vercel services with retained Cloudflare backends
 
-Status: accepted configuration retained for future Vercel use. On 2026-11-01, the user confirmed the service names, public routing, bindings and exclusions, then explicitly chose “Release on Cloudflare now” after Vercel returned a billing-related HTTP 402. Immediate publication therefore stays on Cloudflare; Vercel activation is deferred. Local integration and native builds passed, but CI 415 failed a stale Marketing source assertion; its repair now passes the full local Marketing suite (502 tests across 23 files) and typecheck, with new CI still pending. No production publication is established by this document.
+Status: accepted configuration retained for future Vercel use. On 2026-11-01, the user confirmed the service names, public routing, bindings and exclusions, then explicitly chose “Release on Cloudflare now” after Vercel returned a billing-related HTTP 402. Immediate publication therefore stays on Cloudflare; Vercel activation is deferred. CI 429 passed all required gates for the earlier candidate. On 2026-11-02, the user requested integration of all remaining v0 work before publication; that combined source requires its own local validation and final CI. No production publication is established by this document.
 
 ## Service ownership and callers
 
@@ -13,6 +13,8 @@ Status: accepted configuration retained for future Vercel use. On 2026-11-01, th
 The Vercel `gateway` is a transport name. The existing `services/gateway`, deployed as `spineworkspace-gateway`, retains credential verification, membership, tenant selection and backend policy. The transport does not mint identity or replace the OAuth/MCP services.
 
 Both frontends have a real service binding: `GATEWAY_INTERNAL_URL` → Vercel `gateway`. The transport reads the separately configured `CLOUDFLARE_GATEWAY_URL` at runtime. The confirmed production origin is `https://gateway.spineworkspace.com`, matching [Gateway's production configuration](../../services/gateway/wrangler.toml); this document does not set it.
+
+`CLOUDFLARE_GATEWAY_URL` names the product API transport. Model inference uses its explicitly configured endpoint or the separate optional `CLOUDFLARE_AI_GATEWAY_URL` setting. A host-reported model remains discovery information until a scoped, authorized execution route is available.
 
 ```text
 Browser → Marketing contact BFF ─┐
@@ -44,6 +46,8 @@ The solution hosts are `account-success`, `technical-account-success`, `sales`, 
 
 The private transport has no public rewrite. OAuth, MCP and other retained Cloudflare hostnames must not be attached to this frontend composition. Rewrites do not transfer DNS ownership. `vercel dev` ignores host `has` conditions, so its single-origin path checks cannot prove deployed host routing. Host rules still need verification on a hosted preview deployment with the intended hosts.
 
+The standalone `apps/platform` control-plane screens are retained in source but are not included in this three-service composition. The configured `platform.spineworkspace.com` host and `/platform/*` paths are served by Web. Merging changes to `apps/platform` does not publish those screens on that host.
+
 ## Environment and local use
 
 | Setting                                                               | Consumer                 | Requirement                                                                                                                       |
@@ -59,10 +63,10 @@ Local fixtures establish routing and rendering only. Calls to real Cloudflare se
 
 ## Immediate release and future Vercel activation
 
-The authorized immediate Cloudflare release targets eight existing services: `spine`, `pipeline`, `continuity`, `mcp-connector`, `context-fetch`, `gateway`, `web` and `marketing`. The eight-target plan matches all 24 existing domain owners; no DNS transfer or route ownership change is required. It requires the locally repaired candidate to pass the new CI gates, the bounded Spine/schema prerequisites below, protected publication and live verification. Vercel billing, private Vercel bindings and Vercel environment setup do not block this Cloudflare path.
+The immediate Cloudflare release uses an explicit reviewed service list and preserves all 24 existing frontend domain owners. Changes to shared packages must include their active runtime consumers in that review. The final candidate must pass local checks, final CI, bounded schema and binding checks, protected publication, and live verification. Marketing builds before Web. Vercel billing, private Vercel bindings and Vercel environment setup do not block this Cloudflare path.
 
 The accepted Vercel topology remains in source for later use. `git.deploymentEnabled` is `false`; a push does not enable automatic Vercel deployment. Any later Vercel activation still needs the platform billing issue resolved, environment configuration and hosted verification. Its authenticated Cloudflare adapters and `PIPELINE_MEMORY_REVIEW` binding must be available before dependent Vercel callers are activated.
 
-The earlier production onboarding blockers are not repaired by frontend hosting: the last check found the active Spine worker missing the organization-profile route and the canonical database missing the goals/profile tables. Their bounded backend/schema release and live acceptance remain prerequisites; details are retained in the evidence document. Real ChatGPT app data appearing durably in the workspace remains a separate acceptance test.
+Frontend hosting does not establish working onboarding. The bounded Neon goals/profile schema was applied separately and reverified read-only on 2026-11-02. Published backend routes, fresh sign-in, actual profile state, and real ChatGPT app data appearing durably in the workspace still require authenticated live acceptance after the final release.
 
 The [runtime ownership map](current-runtime-ownership.md) describes retained backend responsibilities.
