@@ -342,7 +342,7 @@ export function HumanResourcesView() {
         {resources.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {resources.slice(0, 12).map((r: any) => (
-              <div key={r.id} className="border rounded-lg p-4 bg-white border-[#E8E8E9]">
+              <div key={r.id} className="border rounded-lg p-4 bg-white border-[var(--iw-border)]">
                 <p className="text-sm font-medium">
                   {r.name || r.resource_name || r.team || "Resource"}
                 </p>
@@ -388,7 +388,7 @@ function MiniKPI({
   color?: string;
 }) {
   return (
-    <div className="p-3 border rounded-lg bg-white border-[#E8E8E9]">
+    <div className="p-3 border rounded-lg bg-white border-[var(--iw-border)]">
       <div className="flex items-center gap-1.5 mb-1">
         <span className={color}>{icon}</span>
         <span className="text-xs text-muted-foreground">{label}</span>

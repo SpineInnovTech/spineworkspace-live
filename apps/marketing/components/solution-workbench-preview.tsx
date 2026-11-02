@@ -11,7 +11,7 @@ export function SolutionWorkbenchPreview({ domain, comingSoon = false }: { domai
   const captures = comingSoon ? [] : domain === "account-success" ? LAUNCH_WORKBENCH_CAPTURES : getDomainDemoCaptures(domain).filter((capture) => capture.status === "ready");
   const { tiles, remaining } = solutionDomainBento(domain);
   return (
-    <div className="min-w-0 space-y-5 text-[#122d4c]" aria-label="Workbench views for this team">
+    <div className="min-w-0 space-y-5 text-[var(--iw-navy)]" aria-label="Workbench views for this team">
       {captures.length ? <WorkbenchCaptureGallery captures={captures} /> : null}
       <ul
         className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
@@ -20,14 +20,14 @@ export function SolutionWorkbenchPreview({ domain, comingSoon = false }: { domai
         {tiles.map((tile) => (
           <li
             key={tile.label}
-            className="flex min-h-20 items-center gap-3 rounded-xl border border-[#e1e9f2] bg-[#f8fbff] px-4 py-3"
+            className="flex min-h-20 items-center gap-3 rounded-xl border border-[#e1e9f2] bg-[var(--iw-ice)] px-4 py-3"
           >
-            <LayoutDashboard className="size-5 shrink-0 text-[#006fe8]" aria-hidden />
+            <LayoutDashboard className="size-5 shrink-0 text-[var(--iw-primary)]" aria-hidden />
             <span className="text-sm font-medium">{tile.label}</span>
           </li>
         ))}
         {remaining > 0 ? (
-          <li className="flex min-h-20 items-center rounded-xl border border-dashed border-[#c5d8ec] px-4 py-3 text-sm text-[#526479]">
+          <li className="flex min-h-20 items-center rounded-xl border border-dashed border-[var(--iw-border-accent)] px-4 py-3 text-sm text-[var(--iw-text-muted)]">
             +{remaining} more views
           </li>
         ) : null}

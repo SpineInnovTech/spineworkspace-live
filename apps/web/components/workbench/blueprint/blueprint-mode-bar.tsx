@@ -82,7 +82,7 @@ export function BlueprintModeBar({
               className={cn(
                 "flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-1 text-xs font-medium transition-all focus-visible:outline-2 focus-visible:outline-primary",
                 active
-                  ? "bg-[#EBF7FF] font-semibold text-[#005A9E] shadow-xs ring-1 ring-[#CBE5FA] dark:bg-primary/20 dark:text-blue-300 dark:ring-primary/40"
+                  ? "bg-[var(--iw-primary-soft)] font-semibold text-[#005A9E] shadow-xs ring-1 ring-[var(--iw-border-accent)] dark:bg-primary/20 dark:text-blue-300 dark:ring-primary/40"
                   : "text-slate-600 hover:bg-slate-100/70 hover:text-slate-900 dark:text-muted-foreground dark:hover:bg-muted dark:hover:text-foreground"
               )}
             >

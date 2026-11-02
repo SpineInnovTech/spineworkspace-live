@@ -233,8 +233,8 @@ describe("Milestone M4 Challenger Suite — Adversarial Twin Facet Surface & Nav
         const activeLink = getTwinFacetLink(nav, facet, "sales");
         expect(activeLink).not.toBeNull();
         expect(activeLink?.getAttribute("aria-current")).toBe("page");
-        expect(activeLink?.className).toContain("border-[#006FE8]");
-        expect(activeLink?.className).toContain("bg-[#EBF7FF]");
+        expect(activeLink?.className).toContain("border-[var(--iw-primary)]");
+        expect(activeLink?.className).toContain("bg-[var(--iw-primary-soft)]");
 
         // 4. Inactive tab links must NOT have aria-current
         for (const other of CANONICAL_17_FACETS) {

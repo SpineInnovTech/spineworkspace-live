@@ -28,7 +28,7 @@ function StatCard({
   color?: string;
 }) {
   return (
-    <div className="p-4 border rounded-lg bg-white border-[#E8E8E9]">
+    <div className="p-4 border rounded-lg bg-white border-[var(--iw-border)]">
       <div className="flex items-center justify-between mb-2">
         <span className="text-xs text-muted-foreground">{title}</span>
         <span className={color}>{icon}</span>

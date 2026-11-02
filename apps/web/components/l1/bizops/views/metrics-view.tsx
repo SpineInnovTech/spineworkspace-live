@@ -141,7 +141,7 @@ export function MetricsView() {
         {/* Left Column */}
         <div className="lg:col-span-2 space-y-6">
           {/* Sales Pipeline */}
-          <Card className="bg-white border-[#E8E8E9]">
+          <Card className="bg-white border-[var(--iw-border)]">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium">Sales Pipeline by Stage</CardTitle>
             </CardHeader>
@@ -160,7 +160,7 @@ export function MetricsView() {
 
           {/* Revenue Trend */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Card className="bg-white border-[#E8E8E9]">
+            <Card className="bg-white border-[var(--iw-border)]">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium">Revenue Trend (6 Months)</CardTitle>
               </CardHeader>
@@ -195,7 +195,7 @@ export function MetricsView() {
             </Card>
 
             {/* Win Rate Donut */}
-            <Card className="bg-white border-[#E8E8E9]">
+            <Card className="bg-white border-[var(--iw-border)]">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium">Deal Win Rate</CardTitle>
               </CardHeader>
@@ -228,7 +228,7 @@ export function MetricsView() {
           {/* Quick Stats */}
           <div className="grid grid-cols-4 gap-2">
             {quickStats.map((stat) => (
-              <div key={stat.label} className="text-center p-2 bg-white border-[#E8E8E9] rounded-lg border border-border">
+              <div key={stat.label} className="text-center p-2 bg-white border-[var(--iw-border)] rounded-lg border border-border">
                 <p className="text-lg font-bold text-foreground">{stat.value}</p>
                 <p className="text-xs text-muted-foreground">{stat.label}</p>
               </div>
@@ -236,7 +236,7 @@ export function MetricsView() {
           </div>
 
           {/* Revenue by Tier */}
-          <Card className="bg-white border-[#E8E8E9]">
+          <Card className="bg-white border-[var(--iw-border)]">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium">Revenue by Service Tier</CardTitle>
             </CardHeader>
@@ -272,7 +272,7 @@ export function MetricsView() {
           </Card>
 
           {/* Team Utilization */}
-          <Card className="bg-white border-[#E8E8E9]">
+          <Card className="bg-white border-[var(--iw-border)]">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium">Team Utilization</CardTitle>
             </CardHeader>
@@ -294,7 +294,7 @@ export function MetricsView() {
       </div>
 
       {/* AI Insights */}
-      <Card className="bg-white border-[#E8E8E9]">
+      <Card className="bg-white border-[var(--iw-border)]">
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium flex items-center gap-2">
             <Bot className="h-4 w-4 text-primary" />

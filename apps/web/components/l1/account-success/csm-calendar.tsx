@@ -80,7 +80,7 @@ export function CSMCalendarView() {
                 <button
                   key={m}
                   onClick={() => setMode(m)}
-                  className={`px-2.5 py-1 text-xs rounded-md transition-colors ${mode === m ? "bg-white border-[#E8E8E9] shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                  className={`px-2.5 py-1 text-xs rounded-md transition-colors ${mode === m ? "bg-white border-[var(--iw-border)] shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}
                   style={{ fontWeight: mode === m ? 600 : 400 }}
                 >
                   {m.charAt(0).toUpperCase() + m.slice(1)}
@@ -141,7 +141,7 @@ function MonthView({
           return (
             <div
               key={i}
-              className={`min-h-[100px] border-r border-b border-border p-1.5 ${day ? "bg-white border-[#E8E8E9] hover:bg-secondary/30" : "bg-secondary/20"} transition-colors`}
+              className={`min-h-[100px] border-r border-b border-border p-1.5 ${day ? "bg-white border-[var(--iw-border)] hover:bg-secondary/30" : "bg-secondary/20"} transition-colors`}
             >
               {day && (
                 <>
@@ -295,7 +295,7 @@ function AgendaView({ events }: { events: CalendarEvent[] }) {
                 return (
                   <div
                     key={ev.id}
-                    className="flex items-center gap-3 p-3 bg-white border-[#E8E8E9] border border-border rounded-lg hover:shadow-sm transition-all cursor-pointer"
+                    className="flex items-center gap-3 p-3 bg-white border-[var(--iw-border)] border border-border rounded-lg hover:shadow-sm transition-all cursor-pointer"
                   >
                     <div
                       className="w-8 h-8 rounded-lg flex items-center justify-center"

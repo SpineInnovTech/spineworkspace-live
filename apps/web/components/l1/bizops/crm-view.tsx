@@ -94,7 +94,7 @@ export function CRMView() {
             color: "var(--iw-gold)",
           },
         ].map(({ label, value, color }) => (
-          <div key={label} className="bg-white border-[#E8E8E9] border border-border rounded-lg p-3">
+          <div key={label} className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-3">
             <p className="text-[10px] text-muted-foreground mb-1">{label}</p>
             <p className="text-xl font-bold" style={{ color }}>
               {value}
@@ -133,7 +133,7 @@ export function CRMView() {
               <button
                 key={v}
                 onClick={() => setView(v)}
-                className={`px-3 py-1 rounded text-xs transition-all capitalize ${view === v ? "bg-white border-[#E8E8E9] shadow-sm" : "text-muted-foreground"}`}
+                className={`px-3 py-1 rounded text-xs transition-all capitalize ${view === v ? "bg-white border-[var(--iw-border)] shadow-sm" : "text-muted-foreground"}`}
               >
                 {v}
               </button>
@@ -166,7 +166,7 @@ export function CRMView() {
                   {stageLeads.map((lead) => (
                     <div
                       key={lead.id}
-                      className="bg-white border-[#E8E8E9] border border-border rounded-lg p-3 hover:shadow-sm transition-all cursor-pointer"
+                      className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-3 hover:shadow-sm transition-all cursor-pointer"
                     >
                       <div className="flex items-start justify-between mb-1">
                         <p className="text-sm font-medium truncate">{lead.name}</p>
@@ -201,7 +201,7 @@ export function CRMView() {
           })}
         </div>
       ) : (
-        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg overflow-hidden">
+        <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg overflow-hidden">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-secondary/30">

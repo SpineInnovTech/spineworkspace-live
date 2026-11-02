@@ -204,7 +204,7 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
   const statusRegion = (
     <div className="ws-form-status mt-2" role="status" aria-live="polite">
       {isSending ? (
-        <p className="ws-form-sending text-[13px] font-medium text-[#006FE8]">{sendingLabel}</p>
+        <p className="ws-form-sending text-[13px] font-medium text-[var(--iw-primary)]">{sendingLabel}</p>
       ) : null}
       {status === "error" && errorMessage ? (
         <p className="ws-form-error rounded-xl border border-rose-200 bg-rose-50 p-4 text-[13px] text-rose-700 leading-relaxed">
@@ -216,7 +216,7 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
   );
 
   const inputClasses =
-    "w-full rounded-xl border border-[#C5D8EC] bg-white px-4 py-2.5 text-[14px] text-[#032D60] placeholder:text-[#889BB0] focus:border-[#006FE8] focus:outline-none focus:ring-2 focus:ring-[#006FE8]/20 transition-all disabled:opacity-60";
+    "w-full rounded-xl border border-[var(--iw-border-accent)] bg-white px-4 py-2.5 text-[14px] text-[var(--iw-text-primary)] placeholder:text-[#889BB0] focus:border-[var(--iw-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--iw-primary)]/20 transition-all disabled:opacity-60";
 
   if (variant === "evaluation") {
     return (
@@ -229,7 +229,7 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
         {honeypot}
         <div className="grid gap-5 sm:grid-cols-2">
           <label className="ws-field flex flex-col gap-1.5 text-left">
-            <span className="text-[13px] font-semibold text-[#032D60]">Your name</span>
+            <span className="text-[13px] font-semibold text-[var(--iw-text-primary)]">Your name</span>
             <input
               className={inputClasses}
               type="text"
@@ -240,7 +240,7 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
             />
           </label>
           <label className="ws-field flex flex-col gap-1.5 text-left">
-            <span className="text-[13px] font-semibold text-[#032D60]">Work email</span>
+            <span className="text-[13px] font-semibold text-[var(--iw-text-primary)]">Work email</span>
             <input
               className={inputClasses}
               type="email"
@@ -253,7 +253,7 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
         </div>
         <div className="grid gap-5">
           <label className="ws-field flex flex-col gap-1.5 text-left">
-            <span className="text-[13px] font-semibold text-[#032D60]">
+            <span className="text-[13px] font-semibold text-[var(--iw-text-primary)]">
               Company or organization
             </span>
             <input
@@ -267,7 +267,7 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
           </label>
         </div>
         <label className="ws-field ws-field-wide flex flex-col gap-1.5 text-left">
-          <span className="text-[13px] font-semibold text-[#032D60]">
+          <span className="text-[13px] font-semibold text-[var(--iw-text-primary)]">
             What would you like to evaluate?
           </span>
           <select
@@ -287,7 +287,7 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
         </label>
 
         <label className="ws-field ws-field-wide flex flex-col gap-1.5 text-left">
-          <span className="text-[13px] font-semibold text-[#032D60]">
+          <span className="text-[13px] font-semibold text-[var(--iw-text-primary)]">
             What decision or handoff would you like to improve?
           </span>
           <textarea
@@ -299,13 +299,13 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
             disabled={isSending}
           />
         </label>
-        <details className="rounded-xl border border-[#D9E4EF] px-4">
-          <summary className="cursor-pointer py-3 text-sm font-medium text-[#0055B8] focus-visible:outline-2 focus-visible:outline-offset-2">
-            Add more context <span className="font-normal text-[#526479]">(optional)</span>
+        <details className="rounded-xl border border-[var(--iw-border)] px-4">
+          <summary className="cursor-pointer py-3 text-sm font-medium text-[var(--iw-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2">
+            Add more context <span className="font-normal text-[var(--iw-text-muted)]">(optional)</span>
           </summary>
           <div className="grid gap-4 pb-4">
             <label className="ws-field flex flex-col gap-1.5 text-left">
-              <span className="text-[13px] font-semibold text-[#032D60]">
+              <span className="text-[13px] font-semibold text-[var(--iw-text-primary)]">
                 Your role or responsibility
               </span>
               <input
@@ -316,7 +316,7 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
               />
             </label>
             <label className="ws-field ws-field-wide flex flex-col gap-1.5 text-left">
-              <span className="text-[13px] font-semibold text-[#032D60]">
+              <span className="text-[13px] font-semibold text-[var(--iw-text-primary)]">
                 Which tools or environments are involved?
               </span>
               <input
@@ -331,7 +331,7 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
         </details>
         <div className="ws-cta-row mt-2">
           <button
-            className="ws-btn ws-btn-primary inline-flex items-center justify-center rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] px-6 py-3 text-[14px] font-semibold text-white shadow-[0_4px_14px_-2px_rgba(0,111,232,0.35)] hover:from-[#0062CC] hover:to-[#00489E] transition-all disabled:opacity-60 cursor-pointer"
+            className="ws-btn ws-btn-primary inline-flex items-center justify-center rounded-xl bg-gradient-to-b from-[var(--iw-primary)] to-[var(--iw-primary-hover)] px-6 py-3 text-[14px] font-semibold text-white shadow-[0_4px_14px_-2px_rgba(0,111,232,0.35)] hover:from-[var(--iw-primary-hover)] hover:to-[var(--iw-primary-hover)] transition-all disabled:opacity-60 cursor-pointer"
             type="submit"
             disabled={isSending}
           >
@@ -339,7 +339,7 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
           </button>
         </div>
         {statusRegion}
-        <div className="ws-note text-[13px] leading-relaxed text-[#526479] mt-2">
+        <div className="ws-note text-[13px] leading-relaxed text-[var(--iw-text-muted)] mt-2">
           <p>A brief description is enough. Please omit credentials and confidential records.</p>
         </div>
       </form>
@@ -351,7 +351,7 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
       {honeypot}
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="ws-field flex flex-col gap-1.5 text-left">
-          <span className="text-[13px] font-semibold text-[#032D60]">Your name</span>
+          <span className="text-[13px] font-semibold text-[var(--iw-text-primary)]">Your name</span>
           <input
             className={inputClasses}
             type="text"
@@ -362,7 +362,7 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
           />
         </label>
         <label className="ws-field flex flex-col gap-1.5 text-left">
-          <span className="text-[13px] font-semibold text-[#032D60]">Email address</span>
+          <span className="text-[13px] font-semibold text-[var(--iw-text-primary)]">Email address</span>
           <input
             className={inputClasses}
             type="email"
@@ -374,7 +374,7 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
         </label>
       </div>
       <label className="ws-field flex flex-col gap-1.5 text-left">
-        <span className="text-[13px] font-semibold text-[#032D60]">Company or organization</span>
+        <span className="text-[13px] font-semibold text-[var(--iw-text-primary)]">Company or organization</span>
         <input
           className={inputClasses}
           type="text"
@@ -384,7 +384,7 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
         />
       </label>
       <label className="ws-field ws-field-wide flex flex-col gap-1.5 text-left">
-        <span className="text-[13px] font-semibold text-[#032D60]">Inquiry topic</span>
+        <span className="text-[13px] font-semibold text-[var(--iw-text-primary)]">Inquiry topic</span>
         <select
           className={inputClasses}
           name="topic"
@@ -400,7 +400,7 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
         </select>
       </label>
       <label className="ws-field ws-field-wide flex flex-col gap-1.5 text-left">
-        <span className="text-[13px] font-semibold text-[#032D60]">Your question</span>
+        <span className="text-[13px] font-semibold text-[var(--iw-text-primary)]">Your question</span>
         <textarea
           className={`${inputClasses} min-h-[120px]`}
           name="message"
@@ -413,7 +413,7 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
       </label>
       <div className="ws-cta-row mt-2">
         <button
-          className="ws-btn ws-btn-primary inline-flex items-center justify-center rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] px-6 py-3 text-[14px] font-semibold text-white shadow-[0_4px_14px_-2px_rgba(0,111,232,0.35)] hover:from-[#0062CC] hover:to-[#00489E] transition-all disabled:opacity-60 cursor-pointer"
+          className="ws-btn ws-btn-primary inline-flex items-center justify-center rounded-xl bg-gradient-to-b from-[var(--iw-primary)] to-[var(--iw-primary-hover)] px-6 py-3 text-[14px] font-semibold text-white shadow-[0_4px_14px_-2px_rgba(0,111,232,0.35)] hover:from-[var(--iw-primary-hover)] hover:to-[var(--iw-primary-hover)] transition-all disabled:opacity-60 cursor-pointer"
           type="submit"
           disabled={isSending}
         >
@@ -421,7 +421,7 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
         </button>
       </div>
       {statusRegion}
-      <div className="ws-note text-[13px] leading-relaxed text-[#526479] mt-2">
+      <div className="ws-note text-[13px] leading-relaxed text-[var(--iw-text-muted)] mt-2">
         <p>
           Please leave credentials and confidential customer information out of the initial message.
         </p>

@@ -350,7 +350,7 @@ export function ProductClientView() {
             icon: <Layers className="w-4 h-4" />,
           },
         ].map((k) => (
-          <div key={k.label} className="rounded-xl border border-border bg-white border-[#E8E8E9] p-3 space-y-1">
+          <div key={k.label} className="rounded-xl border border-border bg-white border-[var(--iw-border)] p-3 space-y-1">
             <div className="flex items-center gap-1.5 text-muted-foreground">
               {k.icon}
               <span className="text-[10px] uppercase tracking-wider">{k.label}</span>
@@ -450,7 +450,7 @@ export function ProductClientView() {
               return (
                 <div
                   key={ca.account.accountId}
-                  className="rounded-xl border border-border bg-white border-[#E8E8E9] overflow-hidden transition-all"
+                  className="rounded-xl border border-border bg-white border-[var(--iw-border)] overflow-hidden transition-all"
                 >
                   {/* Client Header */}
                   <button
@@ -545,7 +545,7 @@ export function ProductClientView() {
                       { label: "Obj Progress", value: `${ca.objProgress}%` },
                       { label: "Outcomes", value: `${ca.outcomeRate}%` },
                     ].map((q) => (
-                      <div key={q.label} className="bg-white border-[#E8E8E9] px-3 py-2 text-center">
+                      <div key={q.label} className="bg-white border-[var(--iw-border)] px-3 py-2 text-center">
                         <p className="text-[8px] uppercase tracking-wider text-muted-foreground">
                           {q.label}
                         </p>
@@ -608,7 +608,7 @@ export function ProductClientView() {
                             {ca.apis.map((a) => (
                               <div
                                 key={a.apiId}
-                                className="flex items-center gap-2 rounded-lg bg-white border-[#E8E8E9] border border-border/50 p-2"
+                                className="flex items-center gap-2 rounded-lg bg-white border-[var(--iw-border)] border border-border/50 p-2"
                               >
                                 <div
                                   className="w-2 h-2 rounded-full flex-shrink-0"
@@ -665,7 +665,7 @@ export function ProductClientView() {
                           {ca.streams.map((v) => (
                             <div
                               key={v.streamId}
-                              className="flex items-center justify-between bg-white border-[#E8E8E9] border border-border/50 rounded-lg p-2 mb-1.5"
+                              className="flex items-center justify-between bg-white border-[var(--iw-border)] border border-border/50 rounded-lg p-2 mb-1.5"
                             >
                               <div>
                                 <p
@@ -760,7 +760,7 @@ export function ProductClientView() {
           )
         ) : (
           /* Table view */
-          <div className="rounded-xl border border-border bg-white border-[#E8E8E9] overflow-hidden">
+          <div className="rounded-xl border border-border bg-white border-[var(--iw-border)] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
@@ -894,7 +894,7 @@ export function ProductClientView() {
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {capabilityDomains.map((cd) => (
-            <div key={cd.domain} className="rounded-xl border border-border bg-white border-[#E8E8E9] p-3 space-y-2">
+            <div key={cd.domain} className="rounded-xl border border-border bg-white border-[var(--iw-border)] p-3 space-y-2">
               <p
                 className="text-[10px] uppercase tracking-wider text-muted-foreground"
                 style={{ fontWeight: 600 }}
@@ -930,7 +930,7 @@ export function ProductClientView() {
           Is the product growing WITH the client? Compares client health trajectory with product
           adoption depth.
         </p>
-        <div className="rounded-xl border border-border bg-white border-[#E8E8E9] p-4">
+        <div className="rounded-xl border border-border bg-white border-[var(--iw-border)] p-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {/* Quadrant labels */}
             {[

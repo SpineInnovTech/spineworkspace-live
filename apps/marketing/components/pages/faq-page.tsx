@@ -121,10 +121,10 @@ export function FaqPage() {
     <ProductFrame>
       <PageHero hero={hero} />
 
-      <section className="ws-home-section relative border-t border-[#D6E8F8] bg-white py-16 sm:py-20" aria-labelledby="faq-list">
+      <section className="ws-home-section relative border-t border-[var(--iw-border-accent)] bg-white py-16 sm:py-20" aria-labelledby="faq-list">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
           <div className="ws-section-intro mb-10 max-w-3xl">
-            <h2 id="faq-list" className="ws-faq-group-title text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+            <h2 id="faq-list" className="ws-faq-group-title text-2xl sm:text-3xl font-bold tracking-tight text-[var(--iw-text-primary)]">
               Answers about how SpineWorkspace works
             </h2>
           </div>
@@ -134,12 +134,12 @@ export function FaqPage() {
                 <AccordionItem
                   key={item.q}
                   value={`item-${index}`}
-                  className="ws-faq-item rounded-2xl border border-[#CBE5FA] bg-white px-6 shadow-xs overflow-hidden"
+                  className="ws-faq-item rounded-2xl border border-[var(--iw-border-accent)] bg-white px-6 shadow-xs overflow-hidden"
                 >
-                  <AccordionTrigger className="text-left text-base sm:text-lg font-semibold text-[#032D60] hover:no-underline hover:text-[#006FE8] py-5">
+                  <AccordionTrigger className="text-left text-base sm:text-lg font-semibold text-[var(--iw-text-primary)] hover:no-underline hover:text-[var(--iw-primary)] py-5">
                     {item.q}
                   </AccordionTrigger>
-                  <AccordionContent className="text-sm sm:text-base leading-relaxed text-[#4E607A] pb-6 space-y-3">
+                  <AccordionContent className="text-sm sm:text-base leading-relaxed text-[var(--iw-text-secondary)] pb-6 space-y-3">
                     {item.a.map((paragraph, pIdx) => (
                       <p key={pIdx}>{paragraph}</p>
                     ))}

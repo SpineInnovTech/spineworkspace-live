@@ -350,7 +350,7 @@ describe("Milestone 1 Adversarial Challenge: Layout Width Constraints & max-w-[1
     // so section background bands (dark/white/muted/ice) span edge-to-edge (100vw),
     // while inner section containers enforce max-w-[1280px] mx-auto.
     expect(frameSource).toContain('<main id="content" tabIndex={-1} className="flex-1 w-full">');
-    expect(frameSource).toContain("min-h-screen flex flex-col bg-white text-[#082B5E] overflow-x-clip");
+    expect(frameSource).toContain("min-h-screen flex flex-col bg-white text-[var(--iw-text-primary)] overflow-x-clip");
     expect(frameSource).toContain("<SiteHeader");
     expect(frameSource).toContain("<SiteFooter");
   });

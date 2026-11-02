@@ -21,7 +21,12 @@ import { LAUNCH_SOLUTIONS } from "./launch-solutions";
 
 const requestHeaders = vi.hoisted(() => ({ value: new Headers() }));
 vi.mock("next/headers", () => ({ headers: async () => requestHeaders.value }));
-vi.mock("next/font/google", () => ({ Inter: () => ({ variable: "--font-marketing" }) }));
+vi.mock("next/font/google", () => ({
+  Atkinson_Hyperlegible: () => ({ variable: "--font-body" }),
+  Inter: () => ({ variable: "--font-inter" }),
+  Fraunces: () => ({ variable: "--font-heading" }),
+  IBM_Plex_Mono: () => ({ variable: "--font-code" }),
+}));
 
 afterEach(() => {
   vi.unstubAllEnvs();

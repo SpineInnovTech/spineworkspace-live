@@ -22,7 +22,7 @@ export function MagicCard({
   gradientSize = 240,
   gradientColor = "rgba(0, 111, 232, 0.08)",
   gradientOpacity = 1,
-  gradientFrom = "#006FE8",
+  gradientFrom = "var(--iw-primary)",
   gradientTo = "#38BDF8",
   ...props
 }: MagicCardProps) {
@@ -61,7 +61,7 @@ export function MagicCard({
     <Component
       ref={cardRef as React.RefObject<HTMLDivElement>}
       className={cn(
-        "group relative flex overflow-hidden rounded-2xl border border-[#CBE5FA] bg-white text-[#082B5E] shadow-[0_4px_18px_-4px_rgba(0,111,232,0.06)] transition-all duration-300 hover:border-[#006FE8] hover:shadow-[0_14px_34px_-10px_rgba(0,111,232,0.14)]",
+        "group relative flex overflow-hidden rounded-2xl border border-[var(--iw-border-accent)] bg-white text-[var(--iw-text-primary)] shadow-[0_4px_18px_-4px_rgba(0,111,232,0.06)] transition-all duration-300 hover:border-[var(--iw-primary)] hover:shadow-[0_14px_34px_-10px_rgba(0,111,232,0.14)]",
         className
       )}
       {...props}

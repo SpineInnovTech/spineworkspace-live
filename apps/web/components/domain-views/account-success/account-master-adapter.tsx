@@ -138,7 +138,7 @@ export function AccountMasterAdapter(props: AccountMasterAdapterProps) {
           const members = roster(entity);
           const signals = signalsForEntity(entity, props.signals);
           return (
-            <li key={entity.id} className="rounded-lg border bg-white border-[#E8E8E9] p-3">
+            <li key={entity.id} className="rounded-lg border bg-white border-[var(--iw-border)] p-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <button

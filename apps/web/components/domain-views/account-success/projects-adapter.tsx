@@ -130,7 +130,7 @@ export function ProjectsAdapter(props: ProjectsAdapterProps) {
                       !isTerminalStatus(entityStatus);
                     const signals = signalsForEntity(entity, props.signals);
                     return (
-                      <li key={entity.id} className="rounded-md border bg-white border-[#E8E8E9] p-2">
+                      <li key={entity.id} className="rounded-md border bg-white border-[var(--iw-border)] p-2">
                         <div className="flex items-start justify-between gap-2">
                           <button
                             type="button"

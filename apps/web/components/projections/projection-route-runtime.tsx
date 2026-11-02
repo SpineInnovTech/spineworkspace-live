@@ -265,11 +265,11 @@ export function ProjectionRouteRuntime({
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   {domainUpper} · ROLE-AWARE VIEW
                 </p>
-                <h1 className="text-2xl font-bold tracking-tight text-[#032D60] dark:text-foreground">
+                <h1 className="text-2xl font-bold tracking-tight text-[var(--iw-text-primary)] dark:text-foreground">
                   {result.view.label}
                 </h1>
               </div>
-              <span className="inline-flex items-center rounded-full border border-[#CBE5FA] bg-[#EBF7FF] px-3.5 py-1 text-xs font-semibold text-[#005A9E] shadow-xs dark:border-primary/40 dark:bg-primary/20 dark:text-blue-300">
+              <span className="inline-flex items-center rounded-full border border-[var(--iw-border-accent)] bg-[var(--iw-primary-soft)] px-3.5 py-1 text-xs font-semibold text-[#005A9E] shadow-xs dark:border-primary/40 dark:bg-primary/20 dark:text-blue-300">
                 Same scoped context
               </span>
             </div>

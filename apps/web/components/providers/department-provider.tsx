@@ -307,7 +307,7 @@ export function DepartmentProvider({
     }
     const name = projectionName(activeProfile.projectionId);
     return {
-      department: { slug: activeProfile.projectionId, name, color: "#64748b" },
+      department: { slug: activeProfile.projectionId, name, color: "var(--iw-text-muted)" },
       slug: activeProfile.projectionId,
       activeDepartment: activeProfile.projectionId,
       workViews: activeProfile.navigation.work

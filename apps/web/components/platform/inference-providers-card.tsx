@@ -199,7 +199,7 @@ export function InferenceProvidersCard() {
   };
 
   return (
-    <div className="bg-white border-[#E8E8E9] border rounded-xl p-5 shadow-sm space-y-5">
+    <div className="bg-white border-[var(--iw-border)] border rounded-xl p-5 shadow-sm space-y-5">
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>

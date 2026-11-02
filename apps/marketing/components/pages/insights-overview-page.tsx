@@ -49,30 +49,30 @@ export function InsightsOverviewPage() {
     <ProductFrame>
       <PageHero hero={hero} />
 
-      <section className="ws-home-section py-16 sm:py-20 border-b border-[#D9E4EF] bg-white" aria-labelledby="insights-featured">
+      <section className="ws-home-section py-16 sm:py-20 border-b border-[var(--iw-border)] bg-white" aria-labelledby="insights-featured">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
           <div className="ws-section-intro mb-10 max-w-2xl">
-            <h2 id="insights-featured" className="text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+            <h2 id="insights-featured" className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--iw-text-primary)]">
               Featured perspectives
             </h2>
           </div>
           <div className="ws-card-grid grid gap-6 md:grid-cols-3">
             {PERSPECTIVES.map((item) => (
               <article className="ws-content-card group h-full" key={item.href}>
-                <MagicCard gradientColor="#006FE812" className="flex h-full flex-col justify-between rounded-2xl border border-[#D9E4EF] bg-white p-6 sm:p-7 shadow-xs">
+                <MagicCard gradientColor="#006FE812" className="flex h-full flex-col justify-between rounded-2xl border border-[var(--iw-border)] bg-white p-6 sm:p-7 shadow-xs">
                   <div>
-                    <p className="ws-card-topline text-[12px] font-bold uppercase tracking-wider text-[#006FE8] mb-3">
+                    <p className="ws-card-topline text-[12px] font-bold uppercase tracking-wider text-[var(--iw-primary)] mb-3">
                       {item.category}
                     </p>
-                    <h3 className="text-lg font-bold text-[#032D60] mb-3 leading-snug">
+                    <h3 className="text-lg font-bold text-[var(--iw-text-primary)] mb-3 leading-snug">
                       {item.heading}
                     </h3>
-                    <p className="text-[14px] sm:text-[15px] leading-relaxed text-[#3A506B] mb-6">
+                    <p className="text-[14px] sm:text-[15px] leading-relaxed text-[var(--iw-text-secondary)] mb-6">
                       {item.body}
                     </p>
                   </div>
                   <div>
-                    <Link className="ws-story-link inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#006FE8] hover:text-[#0055B8] group-hover:translate-x-0.5 transition-all" href={item.href}>
+                    <Link className="ws-story-link inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--iw-primary)] hover:text-[var(--iw-primary-hover)] group-hover:translate-x-0.5 transition-all" href={item.href}>
                       {item.cta} <ArrowRight size={15} />
                     </Link>
                   </div>
@@ -83,14 +83,14 @@ export function InsightsOverviewPage() {
         </div>
       </section>
 
-      <section className="ws-home-section ws-home-section-soft py-16 sm:py-20 bg-[#F4F9FD] border-b border-[#D9E4EF]" aria-labelledby="insights-thinking">
+      <section className="ws-home-section ws-home-section-soft py-16 sm:py-20 bg-[var(--iw-ice)] border-b border-[var(--iw-border)]" aria-labelledby="insights-thinking">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
           <div className="ws-section-intro mb-6 max-w-2xl">
-            <h2 id="insights-thinking" className="text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+            <h2 id="insights-thinking" className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--iw-text-primary)]">
               The thinking behind the product
             </h2>
           </div>
-          <p className="ws-prose max-w-2xl text-[15px] leading-relaxed text-[#3A506B] mb-8">
+          <p className="ws-prose max-w-2xl text-[15px] leading-relaxed text-[var(--iw-text-secondary)] mb-8">
             For deeper perspectives on the engineering philosophy and company purpose, visit Spine
             InnovTech.
           </p>
@@ -98,7 +98,7 @@ export function InsightsOverviewPage() {
             <Button
               size="lg"
               variant="outline"
-              className="h-11 rounded-xl border border-[#C5D8EC] bg-white px-6 text-[14px] font-semibold text-[#032D60] shadow-2xs hover:border-[#006FE8] hover:bg-[#F3F8FE] transition-all"
+              className="h-11 rounded-xl border border-[var(--iw-border-accent)] bg-white px-6 text-[14px] font-semibold text-[var(--iw-text-primary)] shadow-2xs hover:border-[var(--iw-primary)] hover:bg-[#F3F8FE] transition-all"
               asChild
             >
               <a className="ws-btn ws-btn-secondary inline-flex items-center gap-2" href={`${corporate}/insights`}>

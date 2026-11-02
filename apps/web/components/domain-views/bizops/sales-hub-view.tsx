@@ -78,7 +78,7 @@ export function SalesHubView() {
             color: "var(--iw-gold)",
           },
         ].map(({ label, value, icon: Icon, color }) => (
-          <div key={label} className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
+          <div key={label} className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-4">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs text-muted-foreground">{label}</span>
               <div
@@ -102,7 +102,7 @@ export function SalesHubView() {
             <button
               key={f}
               onClick={() => setStageFilter(f)}
-              className={`px-3 py-1 rounded text-xs transition capitalize ${stageFilter === f ? "bg-white border-[#E8E8E9] shadow-sm" : "text-muted-foreground"}`}
+              className={`px-3 py-1 rounded text-xs transition capitalize ${stageFilter === f ? "bg-white border-[var(--iw-border)] shadow-sm" : "text-muted-foreground"}`}
             >
               {f === "active" ? "Active Deals" : "All Deals"}
             </button>
@@ -133,7 +133,7 @@ export function SalesHubView() {
                   {stageDeals.map((deal) => (
                     <div
                       key={deal.id}
-                      className="bg-white border-[#E8E8E9] border border-border rounded-lg p-3 hover:shadow-sm transition cursor-pointer"
+                      className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-3 hover:shadow-sm transition cursor-pointer"
                     >
                       <p className="text-xs font-semibold truncate mb-1">{deal.name}</p>
                       <p className="text-[10px] text-muted-foreground mb-2">{deal.company}</p>
@@ -169,7 +169,7 @@ export function SalesHubView() {
       </div>
 
       {deals.length === 0 && (
-        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-8 text-center">
+        <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-8 text-center">
           <TrendingUp className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
           <p className="text-sm text-muted-foreground">
             No deals yet. Connect your CRM or add deals manually.

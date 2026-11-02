@@ -134,30 +134,30 @@ export function HostConnectionIndicator() {
           className={cn(
             "group hidden items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-medium transition-all md:inline-flex",
             isProven
-              ? "border-[#CEEAD6] bg-[#E6F4EA] text-[#04844B] hover:bg-[#CEEAD6]/40"
-              : "border-[#BAE0FF] bg-[#F0F7FF] text-[#0176D3] hover:bg-[#EAF4FF]"
+              ? "border-[var(--iw-success-fill)] bg-[var(--iw-success-fill)] text-[var(--iw-success)] hover:bg-[var(--iw-success-fill)]/40"
+              : "border-[var(--iw-border-accent)] bg-[var(--iw-primary-soft)] text-[var(--iw-primary)] hover:bg-[var(--iw-primary-soft)]"
           )}
         >
           <span
             className={cn(
               "relative flex size-2 items-center justify-center rounded-full",
-              isProven ? "bg-[#04844B]" : "bg-[#0176D3]"
+              isProven ? "bg-[var(--iw-success)]" : "bg-[var(--iw-primary)]"
             )}
           >
             <span
               className={cn(
                 "absolute inline-flex size-full animate-ping rounded-full opacity-75",
-                isProven ? "bg-[#04844B]" : "bg-[#0176D3]"
+                isProven ? "bg-[var(--iw-success)]" : "bg-[var(--iw-primary)]"
               )}
             />
           </span>
-          <span className="font-semibold text-[#032D60]">{activeHost ?? "No host"}</span>
+          <span className="font-semibold text-[var(--iw-text-primary)]">{activeHost ?? "No host"}</span>
           <span
             className={cn(
               "rounded-full px-1.5 py-0.2 text-[10px] font-bold uppercase tracking-wider",
               isProven
-                ? "bg-[#04844B]/15 text-[#035B34]"
-                : "bg-[#0176D3]/15 text-[#005A9E]"
+                ? "bg-[var(--iw-success)]/15 text-[#035B34]"
+                : "bg-[var(--iw-primary)]/15 text-[#005A9E]"
             )}
           >
             {isProven ? "Proof Reconciled" : activeHost ? "Host reported" : "Not connected"}
@@ -168,20 +168,20 @@ export function HostConnectionIndicator() {
       <PopoverContent
         align="end"
         sideOffset={8}
-        className="w-96 rounded-xl border border-[#D0E4FA] bg-white p-0 shadow-xl"
+        className="w-96 rounded-xl border border-[var(--iw-border-accent)] bg-white p-0 shadow-xl"
       >
         {/* Header */}
-        <div className="border-b border-[#EAF4FF] bg-[#F0F7FF] p-4 rounded-t-xl">
+        <div className="border-b border-[var(--iw-primary-soft)] bg-[var(--iw-primary-soft)] p-4 rounded-t-xl">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="flex size-7 items-center justify-center rounded-lg bg-[#0176D3] text-white">
+              <div className="flex size-7 items-center justify-center rounded-lg bg-[var(--iw-primary)] text-white">
                 <Sparkles className="size-4" />
               </div>
               <div>
-                <h4 className="text-sm font-semibold text-[#032D60]">
+                <h4 className="text-sm font-semibold text-[var(--iw-text-primary)]">
                   {activeHost ? `Connected to ${activeHost}` : "No host connection yet"}
                 </h4>
-                <p className="text-[11px] text-[#5C6F84]">
+                <p className="text-[11px] text-[var(--iw-text-muted)]">
                   {activeHost
                     ? "This binding is reused across every domain."
                     : "One host connection covers the account."}
@@ -192,8 +192,8 @@ export function HostConnectionIndicator() {
               className={cn(
                 "rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide",
                 isProven
-                  ? "bg-[#E6F4EA] text-[#04844B] border border-[#CEEAD6]"
-                  : "bg-[#0176D3]/10 text-[#0176D3] border border-[#BAE0FF]"
+                  ? "bg-[var(--iw-success-fill)] text-[var(--iw-success)] border border-[var(--iw-success-fill)]"
+                  : "bg-[var(--iw-primary)]/10 text-[var(--iw-primary)] border border-[var(--iw-border-accent)]"
               )}
             >
               {isProven ? "Verified & Proven" : activeHost ? "Reported" : "None"}
@@ -202,20 +202,20 @@ export function HostConnectionIndicator() {
         </div>
 
         {/* 3 Pillars */}
-        <div className="divide-y divide-[#F0F7FF] p-4 text-xs">
+        <div className="divide-y divide-[var(--iw-primary-soft)] p-4 text-xs">
           {/* Pillar 1: Host Connected */}
           <div className="pb-3">
-            <div className="flex items-center justify-between text-[11px] font-semibold text-[#032D60]">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--iw-text-primary)]">
               <span className="flex items-center gap-1.5">
-                <Shield className="size-3.5 text-[#0176D3]" />
+                <Shield className="size-3.5 text-[var(--iw-primary)]" />
                 1. Host Identity
               </span>
-              <span className="flex items-center gap-1 font-medium text-[#04844B]">
+              <span className="flex items-center gap-1 font-medium text-[var(--iw-success)]">
                 <CheckCircle2 className="size-3" />
                 Verified (One Access)
               </span>
             </div>
-            <p className="mt-1 text-[11px] text-[#5C6F84]">
+            <p className="mt-1 text-[11px] text-[var(--iw-text-muted)]">
               Authenticated relationship via One Access. Host operates within governed tenant
               session boundaries without sharing raw credentials.
             </p>
@@ -223,12 +223,12 @@ export function HostConnectionIndicator() {
 
           {/* Pillar 2: Host Environment Discovered */}
           <div className="py-3">
-            <div className="flex items-center justify-between text-[11px] font-semibold text-[#032D60]">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--iw-text-primary)]">
               <span className="flex items-center gap-1.5">
-                <Layers className="size-3.5 text-[#0176D3]" />
+                <Layers className="size-3.5 text-[var(--iw-primary)]" />
                 2. Host Capabilities
               </span>
-              <span className="font-medium text-[#0176D3]">
+              <span className="font-medium text-[var(--iw-primary)]">
                 {loadingHosts
                   ? "Discovering…"
                   : totalDiscoveredCapabilities === null
@@ -237,36 +237,36 @@ export function HostConnectionIndicator() {
               </span>
             </div>
             <div className="mt-2 grid grid-cols-3 gap-1.5 text-center text-[10px]">
-              <div className="rounded-md border border-[#D0E4FA] bg-[#F0F7FF] p-1.5">
-                <div className="font-bold text-[#032D60]">{reportedCount(reportedHost?.mcpServers)}</div>
-                <div className="text-[#5C6F84]">MCP Servers</div>
+              <div className="rounded-md border border-[var(--iw-border-accent)] bg-[var(--iw-primary-soft)] p-1.5">
+                <div className="font-bold text-[var(--iw-text-primary)]">{reportedCount(reportedHost?.mcpServers)}</div>
+                <div className="text-[var(--iw-text-muted)]">MCP Servers</div>
               </div>
-              <div className="rounded-md border border-[#D0E4FA] bg-[#F0F7FF] p-1.5">
-                <div className="font-bold text-[#032D60]">{reportedCount(reportedHost?.skills)}</div>
-                <div className="text-[#5C6F84]">Skills/Tools</div>
+              <div className="rounded-md border border-[var(--iw-border-accent)] bg-[var(--iw-primary-soft)] p-1.5">
+                <div className="font-bold text-[var(--iw-text-primary)]">{reportedCount(reportedHost?.skills)}</div>
+                <div className="text-[var(--iw-text-muted)]">Skills/Tools</div>
               </div>
-              <div className="rounded-md border border-[#D0E4FA] bg-[#F0F7FF] p-1.5">
-                <div className="font-bold text-[#032D60]">{reportedCount(reportedHost?.plugins)}</div>
-                <div className="text-[#5C6F84]">Plugins</div>
+              <div className="rounded-md border border-[var(--iw-border-accent)] bg-[var(--iw-primary-soft)] p-1.5">
+                <div className="font-bold text-[var(--iw-text-primary)]">{reportedCount(reportedHost?.plugins)}</div>
+                <div className="text-[var(--iw-text-muted)]">Plugins</div>
               </div>
             </div>
           </div>
 
           {/* Pillar 3: Host Connection Working (Governed Canary Proof) */}
           <div className="pt-3">
-            <div className="flex items-center justify-between text-[11px] font-semibold text-[#032D60]">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--iw-text-primary)]">
               <span className="flex items-center gap-1.5">
-                <Zap className="size-3.5 text-[#0176D3]" />
+                <Zap className="size-3.5 text-[var(--iw-primary)]" />
                 3. Execution Proof
               </span>
               <span
                 className={cn(
                   "font-medium",
                   isProven
-                    ? "text-[#04844B]"
+                    ? "text-[var(--iw-success)]"
                     : canaryError
                     ? "text-destructive"
-                    : "text-[#5C6F84]"
+                    : "text-[var(--iw-text-muted)]"
                 )}
               >
                 {isProven
@@ -278,17 +278,17 @@ export function HostConnectionIndicator() {
             </div>
 
             {canaryResult ? (
-              <div className="mt-2 rounded-lg border border-[#CEEAD6] bg-[#E6F4EA]/40 p-2.5 text-[10px]">
-                <div className="flex items-center justify-between font-mono text-[#04844B]">
+              <div className="mt-2 rounded-lg border border-[var(--iw-success-fill)] bg-[var(--iw-success-fill)]/40 p-2.5 text-[10px]">
+                <div className="flex items-center justify-between font-mono text-[var(--iw-success)]">
                   <span>{canaryResult.receiptId}</span>
                   <span>{canaryResult.verifiedAt}</span>
                 </div>
-                <div className="mt-1 text-[10px] font-semibold uppercase text-[#04844B]">
+                <div className="mt-1 text-[10px] font-semibold uppercase text-[var(--iw-success)]">
                   Governed Reconciled
                 </div>
               </div>
             ) : (
-              <p className="mt-1 text-[11px] text-[#5C6F84]">
+              <p className="mt-1 text-[11px] text-[var(--iw-text-muted)]">
                 Execute an authorized canary capability (`spine.proof.echo`) to verify end-to-end
                 governed execution and obtain a verifiable cryptographic receipt.
               </p>
@@ -304,7 +304,7 @@ export function HostConnectionIndicator() {
                 size="sm"
                 onClick={runCanaryProbe}
                 disabled={testing}
-                className="h-7 w-full border-[#0176D3] text-[#0176D3] hover:bg-[#F0F7FF]"
+                className="h-7 w-full border-[var(--iw-primary)] text-[var(--iw-primary)] hover:bg-[var(--iw-primary-soft)]"
               >
                 {testing ? (
                   <>
@@ -323,9 +323,9 @@ export function HostConnectionIndicator() {
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-[#EAF4FF] bg-[#F0F7FF]/50 px-4 py-2.5 rounded-b-xl">
+        <div className="flex items-center justify-between border-t border-[var(--iw-primary-soft)] bg-[var(--iw-primary-soft)]/50 px-4 py-2.5 rounded-b-xl">
           {activeHost ? (
-            <span className="text-[11px] font-semibold text-[#5C6F84]">Host connection reused</span>
+            <span className="text-[11px] font-semibold text-[var(--iw-text-muted)]">Host connection reused</span>
           ) : (
             <button
               type="button"
@@ -333,7 +333,7 @@ export function HostConnectionIndicator() {
                 setOpen(false);
                 setConnectDrawerOpen(true);
               }}
-              className="flex items-center gap-1 text-[11px] font-semibold text-[#0176D3] hover:underline"
+              className="flex items-center gap-1 text-[11px] font-semibold text-[var(--iw-primary)] hover:underline"
             >
               <Globe className="size-3" />
               Connect a host
@@ -345,7 +345,7 @@ export function HostConnectionIndicator() {
               setOpen(false);
               router.push("/workspace/host-environments");
             }}
-            className="flex items-center gap-1 text-[11px] font-semibold text-[#5C6F84] hover:underline"
+            className="flex items-center gap-1 text-[11px] font-semibold text-[var(--iw-text-muted)] hover:underline"
           >
             Host Environments
             <ExternalLink className="size-3" />

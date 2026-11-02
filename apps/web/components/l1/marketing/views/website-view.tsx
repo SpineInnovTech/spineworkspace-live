@@ -236,7 +236,7 @@ export function WebsiteManagerView() {
                 <Eye className="h-5 w-5 text-primary" />
               </div>
             </div>
-            <div className="flex items-center gap-1 mt-2 text-sm text-[#1BA784]">
+            <div className="flex items-center gap-1 mt-2 text-sm text-[var(--iw-spine)]">
               <ArrowUpRight className="h-4 w-4" />
               <span>12% vs last month</span>
             </div>
@@ -253,7 +253,7 @@ export function WebsiteManagerView() {
                 <Users className="h-5 w-5 text-primary" />
               </div>
             </div>
-            <div className="flex items-center gap-1 mt-2 text-sm text-[#1BA784]">
+            <div className="flex items-center gap-1 mt-2 text-sm text-[var(--iw-spine)]">
               <ArrowUpRight className="h-4 w-4" />
               <span>8% vs last month</span>
             </div>
@@ -267,10 +267,10 @@ export function WebsiteManagerView() {
                 <p className="text-2xl font-bold">{totalConversions.toLocaleString()}</p>
               </div>
               <div className="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center">
-                <MousePointerClick className="h-5 w-5 text-[#1BA784]" />
+                <MousePointerClick className="h-5 w-5 text-[var(--iw-spine)]" />
               </div>
             </div>
-            <div className="flex items-center gap-1 mt-2 text-sm text-[#1BA784]">
+            <div className="flex items-center gap-1 mt-2 text-sm text-[var(--iw-spine)]">
               <ArrowUpRight className="h-4 w-4" />
               <span>15% vs last month</span>
             </div>
@@ -516,7 +516,7 @@ export function WebsiteManagerView() {
                         <div className="flex items-center justify-between mb-2">
                           <span className="font-medium">{type}</span>
                           {lastSync?.status === "completed" ? (
-                            <CheckCircle2 className="h-4 w-4 text-[#1BA784]" />
+                            <CheckCircle2 className="h-4 w-4 text-[var(--iw-spine)]" />
                           ) : (
                             <AlertCircle className="h-4 w-4 text-warning" />
                           )}

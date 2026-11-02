@@ -15,7 +15,10 @@ vi.mock("next/navigation", () => ({
 
 // Mock next/font/google to prevent network/font resolution issues in vitest
 vi.mock("next/font/google", () => ({
-  Inter: () => ({ variable: "--font-marketing" }),
+  Atkinson_Hyperlegible: () => ({ variable: "--font-body" }),
+  Inter: () => ({ variable: "--font-inter" }),
+  Fraunces: () => ({ variable: "--font-heading" }),
+  IBM_Plex_Mono: () => ({ variable: "--font-code" }),
 }));
 
 // Mutable host header mock for dynamic generateMetadata stress testing

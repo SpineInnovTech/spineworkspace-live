@@ -247,7 +247,7 @@ function EventRow({
   const attendees = metadataCount(entity, "attendees", "participants");
   return (
     <li>
-      <article className="flex items-center gap-3 rounded-lg border bg-white border-[#E8E8E9] p-3">
+      <article className="flex items-center gap-3 rounded-lg border bg-white border-[var(--iw-border)] p-3">
         <button
           type="button"
           aria-label={`Select ${entity.name}`}

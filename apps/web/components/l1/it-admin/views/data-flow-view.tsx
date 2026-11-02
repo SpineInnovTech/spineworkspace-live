@@ -176,7 +176,7 @@ export function DataFlowView() {
                       <div className="space-y-1">
                         {source.items.map((item) => (
                           <div key={item} className="text-xs text-muted-foreground flex items-center gap-1">
-                            <CheckCircle2 className="w-3 h-3 text-[#1BA784]" />
+                            <CheckCircle2 className="w-3 h-3 text-[var(--iw-spine)]" />
                             {item}
                           </div>
                         ))}
@@ -251,7 +251,7 @@ export function DataFlowView() {
             <div>
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-8 h-8 rounded-full bg-success/20 flex items-center justify-center">
-                  <span className="text-[#1BA784] font-bold text-sm">3</span>
+                  <span className="text-[var(--iw-spine)] font-bold text-sm">3</span>
                 </div>
                 <h2 className="text-lg font-semibold">Storage Layer</h2>
                 <Badge variant="outline" className="ml-2">
@@ -397,13 +397,13 @@ export function DataFlowView() {
                     "Payment events",
                   ].map((item) => (
                     <div key={item} className="flex items-center gap-2 text-sm">
-                      <Activity className="w-4 h-4 text-[#1BA784]" />
+                      <Activity className="w-4 h-4 text-[var(--iw-spine)]" />
                       {item}
                     </div>
                   ))}
                 </div>
                 <div className="mt-4 p-3 bg-success/10 rounded-lg">
-                  <span className="text-sm font-medium text-[#1BA784]">SLA: &lt; 5 seconds</span>
+                  <span className="text-sm font-medium text-[var(--iw-spine)]">SLA: &lt; 5 seconds</span>
                 </div>
               </CardContent>
             </Card>

@@ -61,7 +61,7 @@ export function TacAccountsView() {
           className="h-10 w-full rounded-xl border border-border bg-background/70 py-2 pl-9 pr-3 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
       </div>
-      <section className="overflow-hidden rounded-2xl border border-border bg-white border-[#E8E8E9]/75">
+      <section className="overflow-hidden rounded-2xl border border-border bg-white border-[var(--iw-border)]/75">
         {isLoading && accounts.length === 0 ? (
           <p className="p-6 text-sm text-muted-foreground" aria-live="polite">
             Loading accounts…
@@ -132,7 +132,7 @@ export function TacIntegrationHealthView() {
           Accounts ordered by technical health score — unscored stays last.
         </p>
       </header>
-      <section className="overflow-hidden rounded-2xl border border-border bg-white border-[#E8E8E9]/75">
+      <section className="overflow-hidden rounded-2xl border border-border bg-white border-[var(--iw-border)]/75">
         {isLoading && accounts.length === 0 ? (
           <p className="p-6 text-sm text-muted-foreground" aria-live="polite">
             Loading platform health…
@@ -206,7 +206,7 @@ export function TacEscalationsView() {
           At-risk accounts and those with open incidents or adoption blockers.
         </p>
       </header>
-      <section className="overflow-hidden rounded-2xl border border-border bg-white border-[#E8E8E9]/75">
+      <section className="overflow-hidden rounded-2xl border border-border bg-white border-[var(--iw-border)]/75">
         {isLoading && accounts.length === 0 ? (
           <p className="p-6 text-sm text-muted-foreground" aria-live="polite">
             Loading escalations…

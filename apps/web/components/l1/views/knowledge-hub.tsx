@@ -23,7 +23,7 @@ export function KnowledgeHub() {
           </p>
         </header>
 
-        <label className="flex items-center gap-2 rounded-xl border border-border bg-white border-[#E8E8E9] px-4 py-3">
+        <label className="flex items-center gap-2 rounded-xl border border-border bg-white border-[var(--iw-border)] px-4 py-3">
           <Search className="h-4 w-4 text-muted-foreground" />
           <input
             aria-label="Search knowledge"
@@ -34,7 +34,7 @@ export function KnowledgeHub() {
 
         <div className="grid gap-3">
           {items.map((item) => (
-            <article key={item.title} className="rounded-xl border border-border bg-white border-[#E8E8E9] p-4">
+            <article key={item.title} className="rounded-xl border border-border bg-white border-[var(--iw-border)] p-4">
               <div className="flex items-start gap-3">
                 <div className="rounded-lg bg-muted p-2">
                   <FileText className="h-4 w-4 text-muted-foreground" />

@@ -80,7 +80,7 @@ export function FocusView() {
           <button
             key={id}
             onClick={() => switchMode(id)}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm transition-colors ${mode === id ? "bg-white border-[#E8E8E9] shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+            className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm transition-colors ${mode === id ? "bg-white border-[var(--iw-border)] shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}
             style={{ fontWeight: mode === id ? 600 : 400 }}
           >
             <Icon className="w-3.5 h-3.5" /> {label}
@@ -155,7 +155,7 @@ export function FocusView() {
           {todayLog.map((l, i) => (
             <div
               key={i}
-              className="flex items-center gap-3 p-2 rounded-lg bg-white border-[#E8E8E9] border border-border"
+              className="flex items-center gap-3 p-2 rounded-lg bg-white border-[var(--iw-border)] border border-border"
             >
               <div
                 className={`w-4 h-4 rounded-full flex items-center justify-center ${l.completed ? "bg-[var(--iw-gold)]" : "border-2 border-border"}`}
@@ -248,7 +248,7 @@ export function KnowledgeView() {
             {filtered.map((a: any) => (
               <div
                 key={a.id}
-                className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
+                className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
               >
                 <div className="flex items-start justify-between mb-2">
                   <h4 className="text-sm" style={{ fontWeight: 600 }}>
@@ -357,7 +357,7 @@ export function BookmarksView() {
             {filtered.map((b: any) => (
               <div
                 key={b.id}
-                className="flex items-center gap-3 p-3 bg-white border-[#E8E8E9] border border-border rounded-lg hover:shadow-sm transition-all cursor-pointer group"
+                className="flex items-center gap-3 p-3 bg-white border-[var(--iw-border)] border border-border rounded-lg hover:shadow-sm transition-all cursor-pointer group"
               >
                 <span className="text-lg flex-shrink-0">{b.favicon || "🔗"}</span>
                 <div className="flex-1 min-w-0">

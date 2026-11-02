@@ -37,30 +37,30 @@ export function InsightArticle({
     <ProductFrame>
       <PageHero hero={hero} />
 
-      <section className="ws-home-section py-6 border-b border-[#D9E4EF] bg-[#F8FBFF]" aria-label="Article details">
+      <section className="ws-home-section py-6 border-b border-[var(--iw-border)] bg-[var(--iw-ice)]" aria-label="Article details">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
-          <p className="ws-card-topline text-[12px] font-bold uppercase tracking-wider text-[#006FE8]">
+          <p className="ws-card-topline text-[12px] font-bold uppercase tracking-wider text-[var(--iw-primary)]">
             {category} · {byline}
           </p>
         </div>
       </section>
 
-      <section className="ws-home-section py-16 sm:py-20 border-b border-[#D9E4EF] bg-white" aria-labelledby="insight-points">
+      <section className="ws-home-section py-16 sm:py-20 border-b border-[var(--iw-border)] bg-white" aria-labelledby="insight-points">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
           <div className="ws-section-intro mb-10 max-w-2xl">
-            <h2 id="insight-points" className="text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+            <h2 id="insight-points" className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--iw-text-primary)]">
               The point of the piece
             </h2>
           </div>
           <div className="ws-card-grid grid gap-6 sm:grid-cols-2">
             {sections.map((section, index) => (
               <article className="ws-content-card group h-full" key={section.heading}>
-                <MagicCard gradientColor="#006FE812" className="flex h-full flex-col justify-between rounded-2xl border border-[#D9E4EF] bg-white p-6 sm:p-7 shadow-xs">
+                <MagicCard gradientColor="#006FE812" className="flex h-full flex-col justify-between rounded-2xl border border-[var(--iw-border)] bg-white p-6 sm:p-7 shadow-xs">
                   <div>
-                    <h3 id={`insight-${index}`} className="text-lg font-bold text-[#032D60] mb-3 leading-snug">
+                    <h3 id={`insight-${index}`} className="text-lg font-bold text-[var(--iw-text-primary)] mb-3 leading-snug">
                       {section.heading}
                     </h3>
-                    <p className="text-[14px] sm:text-[15px] leading-relaxed text-[#3A506B]">
+                    <p className="text-[14px] sm:text-[15px] leading-relaxed text-[var(--iw-text-secondary)]">
                       {lead(section.body[0] ?? "")}
                     </p>
                   </div>

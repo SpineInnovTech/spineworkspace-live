@@ -65,13 +65,13 @@ export function PlatformHealthView() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search..."
-              className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-white border-[#E8E8E9] focus:outline-none focus:ring-1 focus:ring-primary/30 w-44"
+              className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-white border-[var(--iw-border)] focus:outline-none focus:ring-1 focus:ring-primary/30 w-44"
             />
           </div>
           <select
             value={catFilter}
             onChange={(e) => setCatFilter(e.target.value)}
-            className="text-xs rounded-lg border border-border bg-white border-[#E8E8E9] px-2.5 py-1.5 focus:outline-none"
+            className="text-xs rounded-lg border border-border bg-white border-[var(--iw-border)] px-2.5 py-1.5 focus:outline-none"
           >
             <option value="all">All Categories</option>
             {categories.map((c) => (
@@ -92,7 +92,7 @@ export function PlatformHealthView() {
         ].map((h) => (
           <div
             key={h.label}
-            className="flex items-center gap-2 px-3 py-2 rounded-xl border border-border bg-white border-[#E8E8E9]"
+            className="flex items-center gap-2 px-3 py-2 rounded-xl border border-border bg-white border-[var(--iw-border)]"
           >
             <div className="w-3 h-3 rounded-full" style={{ background: h.color }} />
             <span className="text-xs text-foreground" style={{ fontWeight: 600 }}>
@@ -123,7 +123,7 @@ export function PlatformHealthView() {
           return (
             <div
               key={m.metricId}
-              className="rounded-xl border bg-white border-[#E8E8E9] p-4 space-y-3"
+              className="rounded-xl border bg-white border-[var(--iw-border)] p-4 space-y-3"
               style={{ borderColor: statusColor(m.healthStatus) + "40" }}
             >
               <div className="flex items-start justify-between">

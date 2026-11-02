@@ -327,12 +327,12 @@ function useContextDashboard(domain?: string): {
 
 function MetricCard({ metric }: { metric: KpiMetric }) {
   return (
-    <Card className="p-4 bg-white border-[#E8E8E9] rounded-xl shadow-2xs hover:border-[#0176D3]/40 transition-colors">
+    <Card className="p-4 bg-white border-[var(--iw-border)] rounded-xl shadow-2xs hover:border-[var(--iw-primary)]/40 transition-colors">
       <div className="flex items-center justify-between pb-1">
         <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">{metric.label}</span>
         <div
           className={`flex items-center gap-0.5 text-xs font-semibold ${
-            metric.isPositive ? "text-[#1BA784]" : "text-amber-600"
+            metric.isPositive ? "text-[var(--iw-spine)]" : "text-amber-600"
           }`}
         >
           {metric.trend === "up" ? (
@@ -343,7 +343,7 @@ function MetricCard({ metric }: { metric: KpiMetric }) {
           {metric.change}
         </div>
       </div>
-      <div className="text-2xl font-bold tracking-tight text-[#032D60] mt-1">{metric.value}</div>
+      <div className="text-2xl font-bold tracking-tight text-[var(--iw-text-primary)] mt-1">{metric.value}</div>
       {metric.target && (
         <div className="text-[11px] text-muted-foreground mt-1">Target: {metric.target}</div>
       )}
@@ -353,14 +353,14 @@ function MetricCard({ metric }: { metric: KpiMetric }) {
 
 function AlertsSection({ alerts, loading }: { alerts: AlertSignal[]; loading: boolean }) {
   return (
-    <Card className="border-[#E8E8E9] rounded-xl bg-white shadow-2xs">
-      <CardHeader className="pb-3 border-b border-[#E8E8E9]/60">
+    <Card className="border-[var(--iw-border)] rounded-xl bg-white shadow-2xs">
+      <CardHeader className="pb-3 border-b border-[var(--iw-border)]/60">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-xs font-bold text-[#032D60] uppercase tracking-wider flex items-center gap-2">
+          <CardTitle className="text-xs font-bold text-[var(--iw-text-primary)] uppercase tracking-wider flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-amber-500" />
             Signals & At-Risk Alerts
           </CardTitle>
-          <Badge variant="secondary" className="text-[11px] font-semibold bg-[#FEF3C7] text-[#92400E]">
+          <Badge variant="secondary" className="text-[11px] font-semibold bg-[var(--iw-warning-fill)] text-[var(--iw-warning-text)]">
             {alerts.length} Active
           </Badge>
         </div>
@@ -374,17 +374,17 @@ function AlertsSection({ alerts, loading }: { alerts: AlertSignal[]; loading: bo
           alerts.map((alert) => (
             <div
               key={alert.id}
-              className="flex items-start justify-between p-3 rounded-lg border border-[#E8E8E9] bg-[#F3F6F9]/50 hover:bg-[#F3F6F9] transition-colors text-xs"
+              className="flex items-start justify-between p-3 rounded-lg border border-[var(--iw-border)] bg-[var(--iw-bg-primary)]/50 hover:bg-[var(--iw-bg-primary)] transition-colors text-xs"
             >
               <div className="space-y-0.5 pr-2">
-                <div className="font-semibold text-[#032D60] flex items-center gap-1.5">
+                <div className="font-semibold text-[var(--iw-text-primary)] flex items-center gap-1.5">
                   <span
                     className={`w-1.5 h-1.5 rounded-full ${
                       alert.severity === "urgent"
                         ? "bg-rose-500 animate-pulse"
                         : alert.severity === "warning"
                           ? "bg-amber-500"
-                          : "bg-[#0176D3]"
+                          : "bg-[var(--iw-primary)]"
                     }`}
                   />
                   {alert.title}
@@ -448,21 +448,21 @@ function TasksSection({
   };
 
   return (
-    <Card className="border-[#E8E8E9] rounded-xl bg-white shadow-2xs">
-      <CardHeader className="pb-3 border-b border-[#E8E8E9]/60">
+    <Card className="border-[var(--iw-border)] rounded-xl bg-white shadow-2xs">
+      <CardHeader className="pb-3 border-b border-[var(--iw-border)]/60">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-xs font-bold text-[#032D60] uppercase tracking-wider flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#0176D3]" />
+          <CardTitle className="text-xs font-bold text-[var(--iw-text-primary)] uppercase tracking-wider flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-[var(--iw-primary)]" />
             Priority Work Queue
           </CardTitle>
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="text-[11px] border-[#E8E8E9] text-[#032D60] font-semibold">
+            <Badge variant="outline" className="text-[11px] border-[var(--iw-border)] text-[var(--iw-text-primary)] font-semibold">
               {tasks.length} Open
             </Badge>
             <button
               type="button"
               onClick={() => setNewTaskOpen(true)}
-              className="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#0176D3] text-white hover:bg-[#015ca6] flex items-center gap-1 shadow-2xs"
+              className="text-[11px] font-semibold px-2 py-0.5 rounded bg-[var(--iw-primary)] text-white hover:bg-[#015ca6] flex items-center gap-1 shadow-2xs"
             >
               <Plus className="h-3 w-3" /> Add
             </button>
@@ -471,7 +471,7 @@ function TasksSection({
       </CardHeader>
       <CardContent className="space-y-2 pt-3">
         {newTaskOpen && (
-          <div className="p-2.5 rounded-lg border border-[#0176D3]/40 bg-[#EAF4FF] flex items-center gap-2 mb-2">
+          <div className="p-2.5 rounded-lg border border-[var(--iw-primary)]/40 bg-[var(--iw-primary-soft)] flex items-center gap-2 mb-2">
             <input
               type="text"
               autoFocus
@@ -479,12 +479,12 @@ function TasksSection({
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="Enter new work item..."
               onKeyDown={(e) => e.key === "Enter" && handleCreateTask()}
-              className="flex-1 text-xs px-2 py-1 bg-white rounded border border-[#E8E8E9] focus:outline-none focus:ring-1 focus:ring-[#0176D3]"
+              className="flex-1 text-xs px-2 py-1 bg-white rounded border border-[var(--iw-border)] focus:outline-none focus:ring-1 focus:ring-[var(--iw-primary)]"
             />
             <button
               type="button"
               onClick={handleCreateTask}
-              className="text-xs font-semibold px-2 py-1 rounded bg-[#0176D3] text-white"
+              className="text-xs font-semibold px-2 py-1 rounded bg-[var(--iw-primary)] text-white"
             >
               Save
             </button>
@@ -506,9 +506,9 @@ function TasksSection({
           tasks.map((task) => (
             <div
               key={task.id}
-              className="flex items-center justify-between p-2.5 rounded-lg border border-[#E8E8E9] bg-[#F3F6F9]/50 hover:bg-[#F3F6F9] transition-colors text-xs"
+              className="flex items-center justify-between p-2.5 rounded-lg border border-[var(--iw-border)] bg-[var(--iw-bg-primary)]/50 hover:bg-[var(--iw-bg-primary)] transition-colors text-xs"
             >
-              <div className="font-medium text-[#032D60] truncate pr-2">{task.title}</div>
+              <div className="font-medium text-[var(--iw-text-primary)] truncate pr-2">{task.title}</div>
               <div className="flex items-center gap-2 flex-shrink-0">
                 {task.dueDate && (
                   <span className="text-[10px] text-muted-foreground flex items-center gap-1">
@@ -525,7 +525,7 @@ function TasksSection({
                     task.status === "in_progress"
                       ? "bg-[#DBEAFE] text-[#1E40AF] border-[#BFDBFE]"
                       : task.status === "review"
-                        ? "bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]"
+                        ? "bg-[var(--iw-warning-fill)] text-[var(--iw-warning-text)] border-[#FDE68A]"
                         : "bg-[#F3F4F6] text-[#374151] border-[#E5E7EB]"
                   )}
                 >
@@ -560,19 +560,19 @@ function DashboardShell({
   return (
     <div className="space-y-5">
       {/* Header matching Image 2 */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E8E8E9] pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--iw-border)] pb-3">
         <div>
           <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
             <span className="hover:text-foreground transition-colors cursor-pointer">Work</span>
             <span>/</span>
-            <span className="font-semibold text-[#032D60]">{title}</span>
+            <span className="font-semibold text-[var(--iw-text-primary)]">{title}</span>
           </div>
-          <h2 className="text-xl font-bold tracking-tight text-[#032D60]">{title}</h2>
+          <h2 className="text-xl font-bold tracking-tight text-[var(--iw-text-primary)]">{title}</h2>
           <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant="outline" className="text-xs gap-1.5 py-1 border-[#E8E8E9] bg-white">
-            <Database className="w-3.5 h-3.5 text-[#0176D3]" />
+          <Badge variant="outline" className="text-xs gap-1.5 py-1 border-[var(--iw-border)] bg-white">
+            <Database className="w-3.5 h-3.5 text-[var(--iw-primary)]" />
             {loading ? "Spine: checking…" : connected ? "Spine: connected" : "Spine: unavailable"}
           </Badge>
         </div>
@@ -582,7 +582,7 @@ function DashboardShell({
       {loading ? (
         <p className="text-xs text-muted-foreground py-6 text-center">Loading business context…</p>
       ) : kpis.length === 0 ? (
-        <Card className="p-6 border-dashed border-[#E8E8E9] rounded-xl bg-white">
+        <Card className="p-6 border-dashed border-[var(--iw-border)] rounded-xl bg-white">
           <p className="text-sm text-muted-foreground text-center">
             {domain
               ? `No ${domain} KPIs reported yet — they appear here when Spine reports them.`
@@ -590,14 +590,14 @@ function DashboardShell({
           </p>
         </Card>
       ) : (
-        <div className="bg-white rounded-xl p-1.5 border border-[#E8E8E9] shadow-xs flex items-center divide-x divide-[#E8E8E9] overflow-x-auto">
+        <div className="bg-white rounded-xl p-1.5 border border-[var(--iw-border)] shadow-xs flex items-center divide-x divide-[var(--iw-border)] overflow-x-auto">
           {kpis.map((kpi) => (
             <div key={kpi.id} className="px-5 py-2.5 flex-1 min-w-[150px]">
               <div className="flex items-center justify-between pb-1">
                 <span className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider">{kpi.label}</span>
                 <div
                   className={`flex items-center gap-0.5 text-xs font-semibold ${
-                    kpi.isPositive ? "text-[#1BA784]" : "text-amber-600"
+                    kpi.isPositive ? "text-[var(--iw-spine)]" : "text-amber-600"
                   }`}
                 >
                   {kpi.trend === "up" ? (
@@ -608,7 +608,7 @@ function DashboardShell({
                   {kpi.change}
                 </div>
               </div>
-              <div className="text-xl font-bold tracking-tight text-[#032D60]">{kpi.value}</div>
+              <div className="text-xl font-bold tracking-tight text-[var(--iw-text-primary)]">{kpi.value}</div>
               {kpi.target && (
                 <div className="text-[11px] text-muted-foreground mt-0.5">Target: {kpi.target}</div>
               )}
@@ -619,23 +619,23 @@ function DashboardShell({
 
       {/* Hero "Needs your attention / decision" Card */}
       {heroAlert && (
-        <div className="border border-[#E8E8E9] rounded-xl p-5 bg-white shadow-xs space-y-4">
+        <div className="border border-[var(--iw-border)] rounded-xl p-5 bg-white shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-[#EAF4FF] text-[#032D60]">
+              <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-[var(--iw-primary-soft)] text-[var(--iw-text-primary)]">
                 {heroAlert.id || "ALERT-01"}
               </span>
-              <span className="text-xs px-2.5 py-0.5 rounded-full font-medium bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]">
+              <span className="text-xs px-2.5 py-0.5 rounded-full font-medium bg-[var(--iw-warning-fill)] text-[var(--iw-warning-text)] border border-[#FDE68A]">
                 Needs your review
               </span>
             </div>
             <div className="text-xs text-muted-foreground font-mono">{heroAlert.time || "Recently"}</div>
           </div>
           <div>
-            <h3 className="text-base font-bold text-[#032D60]">{heroAlert.title}</h3>
+            <h3 className="text-base font-bold text-[var(--iw-text-primary)]">{heroAlert.title}</h3>
             <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{heroAlert.description}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E8E8E9]">
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--iw-border)]">
             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md border border-amber-200">
               <AlertTriangle className="h-3 w-3 text-amber-600" />
               Severity: {heroAlert.severity}
@@ -644,14 +644,14 @@ function DashboardShell({
               <button
                 type="button"
                 onClick={() => setReviewModalOpen(true)}
-                className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[#0176D3] hover:bg-[#015ca6] text-white transition-colors shadow-xs"
+                className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[var(--iw-primary)] hover:bg-[#015ca6] text-white transition-colors shadow-xs"
               >
                 Review plan
               </button>
               <button
                 type="button"
                 onClick={() => setEvidenceModalOpen(true)}
-                className="text-xs font-medium px-3 py-1.5 rounded-md border border-[#E8E8E9] hover:bg-[#F3F6F9] text-[#032D60] transition-colors"
+                className="text-xs font-medium px-3 py-1.5 rounded-md border border-[var(--iw-border)] hover:bg-[var(--iw-bg-primary)] text-[var(--iw-text-primary)] transition-colors"
               >
                 View evidence
               </button>
@@ -669,11 +669,11 @@ function DashboardShell({
       {/* Interactive Review Plan Modal */}
       {reviewModalOpen && heroAlert && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-xl border border-[#E8E8E9] bg-white p-6 shadow-xl space-y-4">
-            <div className="flex items-center justify-between border-b border-[#E8E8E9] pb-3">
+          <div className="w-full max-w-lg rounded-xl border border-[var(--iw-border)] bg-white p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between border-b border-[var(--iw-border)] pb-3">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-[#0176D3]" />
-                <h3 className="font-bold text-[#032D60] text-sm">Review Operational Plan</h3>
+                <Sparkles className="h-4 w-4 text-[var(--iw-primary)]" />
+                <h3 className="font-bold text-[var(--iw-text-primary)] text-sm">Review Operational Plan</h3>
               </div>
               <button
                 type="button"
@@ -689,11 +689,11 @@ function DashboardShell({
                 Signal review: Observe operational anomaly details and attached evidence. To initiate governed resolution, navigate to the focused work surface.
               </p>
             </div>
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E8E8E9]">
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--iw-border)]">
               <button
                 type="button"
                 onClick={() => setReviewModalOpen(false)}
-                className="text-xs px-3 py-1.5 rounded-md border border-[#E8E8E9] text-muted-foreground hover:bg-[#F3F6F9]"
+                className="text-xs px-3 py-1.5 rounded-md border border-[var(--iw-border)] text-muted-foreground hover:bg-[var(--iw-bg-primary)]"
               >
                 Close
               </button>
@@ -705,11 +705,11 @@ function DashboardShell({
       {/* Interactive View Evidence Modal */}
       {evidenceModalOpen && heroAlert && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-xl border border-[#E8E8E9] bg-white p-6 shadow-xl space-y-4">
-            <div className="flex items-center justify-between border-b border-[#E8E8E9] pb-3">
+          <div className="w-full max-w-lg rounded-xl border border-[var(--iw-border)] bg-white p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between border-b border-[var(--iw-border)] pb-3">
               <div className="flex items-center gap-2">
-                <FileCheck className="h-4 w-4 text-[#1BA784]" />
-                <h3 className="font-bold text-[#032D60] text-sm">Signal Provenance & Evidence</h3>
+                <FileCheck className="h-4 w-4 text-[var(--iw-spine)]" />
+                <h3 className="font-bold text-[var(--iw-text-primary)] text-sm">Signal Provenance & Evidence</h3>
               </div>
               <button
                 type="button"
@@ -722,20 +722,20 @@ function DashboardShell({
             <div className="space-y-3 text-xs">
               <div>
                 <span className="font-semibold text-muted-foreground text-[11px] uppercase">Signal Identifier</span>
-                <p className="font-mono font-medium text-[#032D60] mt-0.5">{heroAlert.id}</p>
+                <p className="font-mono font-medium text-[var(--iw-text-primary)] mt-0.5">{heroAlert.id}</p>
               </div>
               <div>
                 <span className="font-semibold text-muted-foreground text-[11px] uppercase">Cryptographic Integrity</span>
-                <p className="font-mono text-[11px] text-muted-foreground bg-[#F3F6F9] p-2 rounded border border-[#E8E8E9] mt-0.5">
+                <p className="font-mono text-[11px] text-muted-foreground bg-[var(--iw-bg-primary)] p-2 rounded border border-[var(--iw-border)] mt-0.5">
                   sha256:d41d8cd98f00b204e9800998ecf8427e
                 </p>
               </div>
             </div>
-            <div className="flex items-center justify-end pt-3 border-t border-[#E8E8E9]">
+            <div className="flex items-center justify-end pt-3 border-t border-[var(--iw-border)]">
               <button
                 type="button"
                 onClick={() => setEvidenceModalOpen(false)}
-                className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[#032D60] text-white hover:bg-[#021f42]"
+                className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[var(--iw-navy)] text-white hover:bg-[#021f42]"
               >
                 Close
               </button>

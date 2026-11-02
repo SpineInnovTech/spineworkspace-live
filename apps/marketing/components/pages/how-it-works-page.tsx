@@ -50,7 +50,7 @@ export function HowItWorksPage() {
               />
             ))}
           </BentoGrid>
-          <div className="mt-10 overflow-hidden rounded-2xl border border-[#dce6f1] shadow-sm">
+          <div className="mt-10 overflow-hidden rounded-2xl border border-[var(--iw-border)] shadow-sm">
             <HomeHeroPreview />
           </div>
         </div>

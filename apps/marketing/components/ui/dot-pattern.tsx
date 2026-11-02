@@ -29,7 +29,7 @@ export function DotPattern({
     <svg
       aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute inset-0 h-full w-full fill-[#006FE8]/15 [mask-image:radial-gradient(ellipse_at_center,white_25%,transparent_80%)]",
+        "pointer-events-none absolute inset-0 h-full w-full fill-[var(--iw-primary)]/15 [mask-image:radial-gradient(ellipse_at_center,white_25%,transparent_80%)]",
         className
       )}
       {...props}

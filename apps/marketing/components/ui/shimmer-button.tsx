@@ -18,7 +18,7 @@ export const ShimmerButton = React.forwardRef<HTMLButtonElement, ShimmerButtonPr
       shimmerSize = "0.06em",
       shimmerDuration = "3s",
       borderRadius = "12px",
-      background = "linear-gradient(180deg, #006FE8 0%, #0055B8 100%)",
+      background = "linear-gradient(180deg, var(--iw-primary) 0%, var(--iw-primary-hover) 100%)",
       className,
       children,
       ...props

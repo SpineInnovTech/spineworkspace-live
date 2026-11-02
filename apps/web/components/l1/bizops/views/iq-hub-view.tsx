@@ -316,7 +316,7 @@ export function IQHubView() {
                   <ul className="space-y-1">
                     {selectedSession.action_items.map((action: string, i: number) => (
                       <li key={i} className="flex items-start gap-2 text-sm">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#1BA784]" />
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-[var(--iw-spine)]" />
                         <span>{action}</span>
                       </li>
                     ))}

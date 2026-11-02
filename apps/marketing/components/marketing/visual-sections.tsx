@@ -25,10 +25,10 @@ export function SectionIntro({
 }) {
   return (
     <div className="mb-9 max-w-2xl">
-      <p className="mb-3 text-xs font-semibold tracking-widest text-[#006fe8] uppercase">
+      <p className="mb-3 text-xs font-semibold tracking-widest text-[var(--iw-primary)] uppercase">
         {eyebrow}
       </p>
-      <h2 className="text-balance text-3xl font-semibold leading-tight tracking-[-0.04em] text-[#122d4c] sm:text-4xl">
+      <h2 className="text-balance text-3xl font-semibold leading-tight tracking-[-0.04em] text-[var(--iw-navy)] sm:text-4xl">
         {title}
       </h2>
       {description && (
@@ -55,7 +55,7 @@ export function FeatureBento() {
             href="/platform/fabric"
             cta="Explore Fabric"
             Icon={Network}
-            className="lg:col-span-2 !border-[#e0e8f1] !shadow-none"
+            className="lg:col-span-2 !border-[var(--iw-border)] !shadow-none"
           >
             <ContextVisual />
           </BentoCard>
@@ -65,7 +65,7 @@ export function FeatureBento() {
             href="/platform/twin"
             cta="Meet your Twin"
             Icon={Sparkles}
-            className="!border-[#e0e8f1] !shadow-none"
+            className="!border-[var(--iw-border)] !shadow-none"
           >
             <ReviewVisual />
           </BentoCard>
@@ -75,7 +75,7 @@ export function FeatureBento() {
             href="/platform/workbench"
             cta="Explore Workbench"
             Icon={LayoutDashboard}
-            className="!border-[#e0e8f1] !shadow-none"
+            className="!border-[var(--iw-border)] !shadow-none"
           >
             <div className="mt-4 overflow-hidden rounded-xl border border-[#e1e8f1]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -87,7 +87,7 @@ export function FeatureBento() {
                 className="h-auto w-full"
                 loading="lazy"
               />
-              <p className="border-t bg-white px-3 py-2 text-xs text-[#526479]">Actual application · Sample workspace</p>
+              <p className="border-t bg-white px-3 py-2 text-xs text-[var(--iw-text-muted)]">Actual application · Sample workspace</p>
             </div>
           </BentoCard>
           <BentoCard
@@ -96,7 +96,7 @@ export function FeatureBento() {
             href="/platform/runtime"
             cta="Explore Runtime"
             Icon={ShieldCheck}
-            className="!border-[#e0e8f1] !shadow-none"
+            className="!border-[var(--iw-border)] !shadow-none"
           >
             <div
               className="mt-5 flex items-center gap-2 rounded-xl bg-[#f6f8fc] p-4"
@@ -108,7 +108,7 @@ export function FeatureBento() {
                   className="flex flex-1 flex-col items-center gap-2 text-[10px] text-[#5e6e83]"
                 >
                   <span
-                    className={`flex size-8 items-center justify-center rounded-full ${i === 1 ? "bg-[#e2edff] text-[#006fe8]" : "border border-[#e1e7ef] bg-white"}`}
+                    className={`flex size-8 items-center justify-center rounded-full ${i === 1 ? "bg-[#e2edff] text-[var(--iw-primary)]" : "border border-[#e1e7ef] bg-white"}`}
                   >
                     {i === 2 ? (
                       <Check size={13} />
@@ -129,14 +129,14 @@ export function FeatureBento() {
             href="/platform/spine-network"
             cta="Explore Spine Network"
             Icon={Layers}
-            className="!border-[#e0e8f1] !shadow-none"
+            className="!border-[var(--iw-border)] !shadow-none"
           >
             <div className="mt-5 space-y-2 border-l border-[#d9e5f3] pl-4 text-xs text-[#63748a]">
               {["Decision recorded", "Next step kept in context", "Ready for the next session"].map(
                 (x, i) => (
                   <div
                     key={x}
-                    className={`flex items-center gap-2 rounded-lg px-3 py-2 ${i === 2 ? "bg-[#edf4ff] text-[#0055b8]" : "bg-[#f8fafc]"}`}
+                    className={`flex items-center gap-2 rounded-lg px-3 py-2 ${i === 2 ? "bg-[#edf4ff] text-[var(--iw-primary-hover)]" : "bg-[#f8fafc]"}`}
                   >
                     <span className="size-1 rounded-full bg-current" />
                     {x}
@@ -159,7 +159,7 @@ export function SolutionLinks() {
           <SectionIntro eyebrow="Your team. Your view." title="Start where your work happens." />
           <Link
             href="/solutions"
-            className="mb-9 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#006fe8]"
+            className="mb-9 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[var(--iw-primary)]"
           >
             All solutions
             <ArrowRight size={15} />
@@ -170,9 +170,9 @@ export function SolutionLinks() {
             <a
               key={solution.id}
               href={launchSolutionHref(solution)}
-              className="group flex flex-wrap items-center gap-3 rounded-2xl border border-[#e0e8f1] bg-white p-4 transition hover:border-[#a2c6f5] hover:shadow-sm sm:flex-nowrap sm:p-5"
+              className="group flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--iw-border)] bg-white p-4 transition hover:border-[#a2c6f5] hover:shadow-sm sm:flex-nowrap sm:p-5"
             >
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#edf4ff] text-[#006fe8]">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#edf4ff] text-[var(--iw-primary)]">
                 <LayoutDashboard size={21} />
               </span>
               <div className="min-w-0 basis-full sm:basis-auto">
@@ -198,14 +198,14 @@ export function MarketingClose({
   return (
     <section className="px-5 py-16 sm:px-8 sm:py-20">
       <div className="relative mx-auto max-w-[1180px] overflow-hidden rounded-3xl border border-[#dce8f7] bg-gradient-to-br from-[#f5f9ff] to-white px-6 py-14 text-center">
-        <BorderBeam duration={18} size={150} colorFrom="#a3caff" colorTo="#006fe8" />
-        <h2 className="mx-auto max-w-xl text-balance text-3xl font-semibold leading-tight tracking-[-0.04em] text-[#122d4c] sm:text-4xl">
+        <BorderBeam duration={18} size={150} colorFrom="#a3caff" colorTo="var(--iw-primary)" />
+        <h2 className="mx-auto max-w-xl text-balance text-3xl font-semibold leading-tight tracking-[-0.04em] text-[var(--iw-navy)] sm:text-4xl">
           {title}
         </h2>
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <Link
             href="/get-started"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#006fe8] px-5 text-sm font-semibold text-white hover:bg-[#0055b8]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--iw-primary)] px-5 text-sm font-semibold text-white hover:bg-[var(--iw-primary-hover)]"
           >
             Get started
             <ArrowRight size={16} />

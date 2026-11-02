@@ -97,34 +97,34 @@ export function WorkbenchCustomerJourney() {
     <div id="workbench-customer-journey" className="mt-8 scroll-mt-24">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="inline-flex items-center gap-2 rounded-full border border-[#CBE5FA] bg-white px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#006FE8]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#006FE8]" />
+          <p className="inline-flex items-center gap-2 rounded-full border border-[var(--iw-border-accent)] bg-white px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--iw-primary)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--iw-primary)]" />
             Visual Storyboard · 6-Stage E2E Flow
           </p>
-          <h3 className="mt-3 text-xl font-semibold text-[#082B5E] sm:text-2xl">
+          <h3 className="mt-3 text-xl font-semibold text-[var(--iw-text-primary)] sm:text-2xl">
             From a customer request to continuing work.
           </h3>
-          <p className="mt-2 max-w-3xl text-sm leading-7 text-[#4E607A]">
+          <p className="mt-2 max-w-3xl text-sm leading-7 text-[var(--iw-text-secondary)]">
             Follow the renewal and SLA follow-up journey implemented in the application: enter, assemble context, prepare a proposal, review authority, check the outcome and resume the work.
           </p>
         </div>
-        <div className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBE5FA] bg-white p-1 shadow-2xs">
+        <div className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--iw-border-accent)] bg-white p-1 shadow-2xs">
           <button
             type="button"
             onClick={() => stepStage(-1)}
             aria-label="Previous customer journey stage"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#082B5E] transition-colors hover:bg-[#EBF7FF] hover:text-[#006FE8]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--iw-text-primary)] transition-colors hover:bg-[var(--iw-ice)] hover:text-[var(--iw-primary)]"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden />
           </button>
-          <span className="px-2 font-mono text-xs font-bold text-[#006FE8]">
+          <span className="px-2 font-mono text-xs font-bold text-[var(--iw-primary)]">
             Stage 0{active + 1} / 0{stages.length}
           </span>
           <button
             type="button"
             onClick={() => stepStage(1)}
             aria-label="Next customer journey stage"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#082B5E] transition-colors hover:bg-[#EBF7FF] hover:text-[#006FE8]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--iw-text-primary)] transition-colors hover:bg-[var(--iw-ice)] hover:text-[var(--iw-primary)]"
           >
             <ChevronRight className="h-4 w-4" aria-hidden />
           </button>
@@ -140,10 +140,10 @@ export function WorkbenchCustomerJourney() {
                 type="button"
                 aria-current={index === active ? "step" : undefined}
                 onClick={() => setActive(index)}
-                className={`flex min-h-13 w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006FE8] ${
+                className={`flex min-h-13 w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--iw-primary)] ${
                   index === active
-                    ? "border-[#006FE8] bg-[#006FE8] text-white shadow-[0_6px_18px_rgba(0,111,232,0.22)]"
-                    : "border-[#CBE5FA] bg-white text-[#082B5E] hover:border-[#006FE8] hover:bg-[#EBF7FF]"
+                    ? "border-[var(--iw-primary)] bg-[var(--iw-primary)] text-white shadow-[0_6px_18px_rgba(0,111,232,0.22)]"
+                    : "border-[var(--iw-border-accent)] bg-white text-[var(--iw-text-primary)] hover:border-[var(--iw-primary)] hover:bg-[var(--iw-ice)]"
                 }`}
               >
                 <span className="flex items-center gap-3">
@@ -152,7 +152,7 @@ export function WorkbenchCustomerJourney() {
                     className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md font-mono text-xs font-bold ${
                       index === active
                         ? "bg-white/20 text-white"
-                        : "bg-[#F0F8FF] text-[#006FE8]"
+                        : "bg-[var(--iw-ice)] text-[var(--iw-primary)]"
                     }`}
                   >
                     {String(index + 1).padStart(2, "0")}
@@ -161,7 +161,7 @@ export function WorkbenchCustomerJourney() {
                 </span>
                 <span
                   className={`font-mono text-[10px] ${
-                    index === active ? "text-[#CBE5FA]" : "text-[#577592]"
+                    index === active ? "text-[var(--iw-border-accent)]" : "text-[var(--iw-text-muted)]"
                   }`}
                 >
                   {item.evidence.split(",")[0]}
@@ -173,33 +173,33 @@ export function WorkbenchCustomerJourney() {
 
         {/* Right Column: Synchronized Storyboard Narrative + Visual Capture Frame */}
         <article
-          className="relative flex flex-col overflow-hidden rounded-2xl border border-[#CBE5FA] bg-white shadow-[0_14px_40px_rgba(0,111,232,0.08)]"
+          className="relative flex flex-col overflow-hidden rounded-2xl border border-[var(--iw-border-accent)] bg-white shadow-[0_14px_40px_rgba(0,111,232,0.08)]"
           aria-live="polite"
           aria-atomic="true"
         >
-          <BorderBeam size={240} duration={14} colorFrom="#006FE8" colorTo="#38BDF8" />
+          <BorderBeam size={240} duration={14} colorFrom="var(--iw-primary)" colorTo="#38BDF8" />
           {/* Storyboard Stage Narrative Header */}
-          <div className="border-b border-[#D6E8F8] bg-[#F0F8FF] p-5 sm:p-6">
+          <div className="border-b border-[var(--iw-border-accent)] bg-[var(--iw-ice)] p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#CBE5FA] bg-white px-3 py-0.5 font-mono text-xs font-bold uppercase tracking-wider text-[#006FE8]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--iw-border-accent)] bg-white px-3 py-0.5 font-mono text-xs font-bold uppercase tracking-wider text-[var(--iw-primary)]">
                 Stage 0{active + 1} · {stage.title}
               </span>
-              <span className="rounded-full border border-[#CBE5FA] bg-white px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#082B5E]">
+              <span className="rounded-full border border-[var(--iw-border-accent)] bg-white px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--iw-text-primary)]">
                 Verified scope: {stage.evidence}
               </span>
             </div>
-            <h4 className="mt-3.5 text-[length:var(--marketing-card-size)] font-semibold leading-snug text-[#082B5E]">
+            <h4 className="mt-3.5 text-[length:var(--marketing-card-size)] font-semibold leading-snug text-[var(--iw-text-primary)]">
               {stage.action}
             </h4>
-            <p className="mt-2 text-sm leading-7 text-[#4E607A]">{stage.detail}</p>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#CBE5FA] bg-white px-4 py-2.5 text-xs">
-              <p className="text-[#4E607A]">
-                <strong className="font-semibold text-[#006FE8]">What carries forward:</strong>{" "}
-                <span className="font-medium text-[#082B5E]">{stage.continuity}</span>
+            <p className="mt-2 text-sm leading-7 text-[var(--iw-text-secondary)]">{stage.detail}</p>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--iw-border-accent)] bg-white px-4 py-2.5 text-xs">
+              <p className="text-[var(--iw-text-secondary)]">
+                <strong className="font-semibold text-[var(--iw-primary)]">What carries forward:</strong>{" "}
+                <span className="font-medium text-[var(--iw-text-primary)]">{stage.continuity}</span>
               </p>
               <Link
                 href="/connect/hosts"
-                className="inline-flex items-center gap-1.5 font-semibold text-[#006FE8] hover:underline"
+                className="inline-flex items-center gap-1.5 font-semibold text-[var(--iw-primary)] hover:underline"
               >
                 Explore governed continuity <ArrowRight className="h-3.5 w-3.5" aria-hidden />
               </Link>
@@ -208,7 +208,7 @@ export function WorkbenchCustomerJourney() {
 
           {/* Synchronized Authentic Workbench Visual Frame */}
           <div className="bg-white p-3 sm:p-4">
-            <div className="overflow-hidden rounded-xl border border-[#D6E8F8] bg-white">
+            <div className="overflow-hidden rounded-xl border border-[var(--iw-border-accent)] bg-white">
               <WorkbenchCapturePreview
                 src={stage.captureSrc}
                 alt={`${stage.captureCaption} — QA fixture capture illustrating ${stage.title}.`}
@@ -219,9 +219,9 @@ export function WorkbenchCustomerJourney() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#D6E8F8] bg-[#F0F8FF] px-5 py-2.5 text-xs text-[#4E607A]">
-            <span className="font-medium text-[#082B5E]">{stage.captureCaption}</span>
-            <span className="inline-flex items-center gap-1.5 text-[#006FE8] font-semibold">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--iw-border-accent)] bg-[var(--iw-ice)] px-5 py-2.5 text-xs text-[var(--iw-text-secondary)]">
+            <span className="font-medium text-[var(--iw-text-primary)]">{stage.captureCaption}</span>
+            <span className="inline-flex items-center gap-1.5 text-[var(--iw-primary)] font-semibold">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
               QA fixture capture
             </span>
@@ -229,7 +229,7 @@ export function WorkbenchCustomerJourney() {
         </article>
       </div>
 
-      <p className="mt-4 text-xs leading-6 text-[#4E607A]">
+      <p className="mt-4 text-xs leading-6 text-[var(--iw-text-secondary)]">
         Based on the October 15 repository journey report, which records 18 passing steps. The verification script combines deployed-service checks with a constructed email and controlled provider adapter. This walkthrough describes that recorded test scope; it does not establish live customer results or independent provider delivery.
       </p>
     </div>

@@ -240,7 +240,7 @@ export function AccountHealthView() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search accounts, CSM, industry…"
-              className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-white border-[#E8E8E9] focus:outline-none focus:ring-1 focus:ring-primary/30 w-56"
+              className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-white border-[var(--iw-border)] focus:outline-none focus:ring-1 focus:ring-primary/30 w-56"
             />
           </div>
           <div className="flex items-center gap-1.5">
@@ -248,7 +248,7 @@ export function AccountHealthView() {
             <select
               value={healthFilter}
               onChange={(e) => setHealthFilter(e.target.value as HealthFilter)}
-              className="text-xs rounded-lg border border-border bg-white border-[#E8E8E9] px-2.5 py-1.5 focus:outline-none"
+              className="text-xs rounded-lg border border-border bg-white border-[var(--iw-border)] px-2.5 py-1.5 focus:outline-none"
             >
               <option value="all">All Health Levels</option>
               <option value="healthy">Healthy (≥80)</option>
@@ -261,7 +261,7 @@ export function AccountHealthView() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortBy)}
-              className="text-xs rounded-lg border border-border bg-white border-[#E8E8E9] px-2.5 py-1.5 focus:outline-none"
+              className="text-xs rounded-lg border border-border bg-white border-[var(--iw-border)] px-2.5 py-1.5 focus:outline-none"
             >
               <option value="health">Health Score</option>
               <option value="name">Name</option>
@@ -289,7 +289,7 @@ export function AccountHealthView() {
             return (
               <div
                 key={account.accountId}
-                className="rounded-xl border border-border bg-white border-[#E8E8E9] overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
+                className="rounded-xl border border-border bg-white border-[var(--iw-border)] overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
                 onClick={() => setExpandedId(isExpanded ? null : account.accountId)}
               >
                 {/* Row Header */}
@@ -355,7 +355,7 @@ export function AccountHealthView() {
                 {isExpanded && (
                   <div className="px-5 pb-5 pt-0 border-t bg-muted/20">
                     <div className="pt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                      <div className="rounded-lg bg-white border-[#E8E8E9] border border-border p-3">
+                      <div className="rounded-lg bg-white border-[var(--iw-border)] border border-border p-3">
                         <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
                           Contract
                         </div>
@@ -364,7 +364,7 @@ export function AccountHealthView() {
                           {account.contractStartDate} → {account.contractEndDate}
                         </div>
                       </div>
-                      <div className="rounded-lg bg-white border-[#E8E8E9] border border-border p-3">
+                      <div className="rounded-lg bg-white border-[var(--iw-border)] border border-border p-3">
                         <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
                           Engagement
                         </div>
@@ -374,7 +374,7 @@ export function AccountHealthView() {
                           {account.nextEngagementDue || "—"}
                         </div>
                       </div>
-                      <div className="rounded-lg bg-white border-[#E8E8E9] border border-border p-3">
+                      <div className="rounded-lg bg-white border-[var(--iw-border)] border border-border p-3">
                         <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
                           Primary Contact
                         </div>
@@ -383,7 +383,7 @@ export function AccountHealthView() {
                           {account.primaryContactRole || "—"}
                         </div>
                       </div>
-                      <div className="rounded-lg bg-white border-[#E8E8E9] border border-border p-3">
+                      <div className="rounded-lg bg-white border-[var(--iw-border)] border border-border p-3">
                         <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
                           Renewal Risk
                         </div>

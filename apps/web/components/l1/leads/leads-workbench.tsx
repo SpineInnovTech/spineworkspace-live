@@ -187,7 +187,7 @@ function LeadMetricStrip({ leads }: { leads: Lead[] }) {
   ];
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-border bg-white border-[#E8E8E9]/70 shadow-[var(--wb-shadow-card)]">
+    <section className="overflow-hidden rounded-2xl border border-border bg-white border-[var(--iw-border)]/70 shadow-[var(--wb-shadow-card)]">
       <div className="grid grid-cols-2 divide-x divide-y divide-border sm:grid-cols-4 sm:divide-y-0">
         {metrics.map(({ label, value, icon: Icon }) => (
           <div key={label} className="flex items-center gap-3 px-4 py-4 sm:px-5">
@@ -274,7 +274,7 @@ function LeadsList({
 
       <LeadMetricStrip leads={leads} />
 
-      <section className="overflow-hidden rounded-2xl border border-border bg-white border-[#E8E8E9]/75 shadow-[var(--wb-shadow-card)]">
+      <section className="overflow-hidden rounded-2xl border border-border bg-white border-[var(--iw-border)]/75 shadow-[var(--wb-shadow-card)]">
         <div className="flex flex-col gap-3 border-b border-border px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative w-full lg:max-w-sm">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -467,7 +467,7 @@ function LeadDetail({
         All leads
       </button>
 
-      <header className="flex flex-col gap-4 rounded-2xl border border-border bg-white border-[#E8E8E9]/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5 lg:flex-row lg:items-start lg:justify-between">
+      <header className="flex flex-col gap-4 rounded-2xl border border-border bg-white border-[var(--iw-border)]/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-lg font-bold text-primary-foreground shadow-sm">
             {initials(lead.name)}
@@ -506,7 +506,7 @@ function LeadDetail({
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.38fr)] lg:gap-6">
         <div className="space-y-5">
-          <section className="rounded-2xl border border-border bg-white border-[#E8E8E9]/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5">
+          <section className="rounded-2xl border border-border bg-white border-[var(--iw-border)]/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5">
             <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
@@ -568,7 +568,7 @@ function LeadDetail({
 
           <TwinPlacement surface="leads.detail" anchor={lead.id} maxItems={1} />
 
-          <section className="rounded-2xl border border-border bg-white border-[#E8E8E9]/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5">
+          <section className="rounded-2xl border border-border bg-white border-[var(--iw-border)]/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5">
             <div className="flex items-center gap-2">
               <Activity className="h-4 w-4 text-primary" />
               <h2 className="text-sm font-semibold text-foreground">Work history</h2>
@@ -621,7 +621,7 @@ function LeadDetail({
           </section>
         </div>
 
-        <aside className="rounded-2xl border border-border bg-white border-[#E8E8E9]/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5">
+        <aside className="rounded-2xl border border-border bg-white border-[var(--iw-border)]/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5">
           <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
             Lead context
           </p>
@@ -691,7 +691,7 @@ export function LeadsWorkbench() {
   if (loadStatus === "unavailable" && leads.length === 0 && error) {
     return (
       <div className="mx-auto flex min-h-72 w-full max-w-[var(--wb-max-width)] items-center justify-center py-8">
-        <div className="max-w-md rounded-2xl border border-border bg-white border-[#E8E8E9] p-7 text-center shadow-[var(--wb-shadow-card)]">
+        <div className="max-w-md rounded-2xl border border-border bg-white border-[var(--iw-border)] p-7 text-center shadow-[var(--wb-shadow-card)]">
           <p className="text-sm font-semibold text-foreground">Could not load leads from Spine</p>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">{error}</p>
         </div>

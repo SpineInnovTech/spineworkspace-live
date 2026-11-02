@@ -280,7 +280,7 @@ export function CompanyGrowthView() {
             onClick={() => setActiveTab(t.id)}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs transition-colors ${
               activeTab === t.id
-                ? "bg-white border-[#E8E8E9] shadow-sm text-foreground"
+                ? "bg-white border-[var(--iw-border)] shadow-sm text-foreground"
                 : "text-muted-foreground hover:text-foreground"
             }`}
             style={{ fontWeight: activeTab === t.id ? 600 : 400 }}
@@ -336,7 +336,7 @@ function OverviewTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
             sub: `of ${formatCurrency(m.totalExpectedBenefit)} expected`,
           },
         ].map((k) => (
-          <div key={k.label} className="rounded-xl border border-border bg-white border-[#E8E8E9] p-4 space-y-1">
+          <div key={k.label} className="rounded-xl border border-border bg-white border-[var(--iw-border)] p-4 space-y-1">
             <div className="flex items-center gap-1.5 text-muted-foreground">
               {k.icon}
               <span className="text-[10px] uppercase tracking-wider">{k.label}</span>
@@ -352,7 +352,7 @@ function OverviewTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
       {/* Renewal Pipeline + Risk Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Renewal Pipeline */}
-        <div className="rounded-xl border border-border bg-white border-[#E8E8E9] p-4 space-y-3">
+        <div className="rounded-xl border border-border bg-white border-[var(--iw-border)] p-4 space-y-3">
           <h3 className="text-sm text-foreground" style={{ fontWeight: 600 }}>
             Renewal Pipeline
           </h3>
@@ -411,7 +411,7 @@ function OverviewTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
         </div>
 
         {/* Risk & Initiatives Summary */}
-        <div className="rounded-xl border border-border bg-white border-[#E8E8E9] p-4 space-y-3">
+        <div className="rounded-xl border border-border bg-white border-[var(--iw-border)] p-4 space-y-3">
           <h3 className="text-sm text-foreground" style={{ fontWeight: 600 }}>
             Risk & Execution Posture
           </h3>
@@ -498,7 +498,7 @@ function OverviewTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
       </div>
 
       {/* Category Growth */}
-      <div className="rounded-xl border border-border bg-white border-[#E8E8E9] p-4 space-y-3">
+      <div className="rounded-xl border border-border bg-white border-[var(--iw-border)] p-4 space-y-3">
         <h3 className="text-sm text-foreground" style={{ fontWeight: 600 }}>
           Category & Vertical Growth
         </h3>
@@ -649,7 +649,7 @@ function RevenueTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
           { label: "Active Accounts", value: m.activeAccounts.toString(), color: "var(--iw-success)" },
           { label: "At Risk", value: m.atRiskAccounts.toString(), color: "var(--iw-danger)" },
         ].map((k) => (
-          <div key={k.label} className="rounded-xl border border-border bg-white border-[#E8E8E9] p-3">
+          <div key={k.label} className="rounded-xl border border-border bg-white border-[var(--iw-border)] p-3">
             <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{k.label}</p>
             <p className="text-xl mt-1" style={{ fontWeight: 700, color: k.color }}>
               {k.value}
@@ -659,7 +659,7 @@ function RevenueTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
       </div>
 
       {/* Full Account Table */}
-      <div className="rounded-xl border border-border bg-white border-[#E8E8E9] overflow-hidden">
+      <div className="rounded-xl border border-border bg-white border-[var(--iw-border)] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
@@ -857,7 +857,7 @@ function OperationsTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
             sub: `${m.criticalRisks} critical`,
           },
         ].map((k) => (
-          <div key={k.label} className="rounded-xl border border-border bg-white border-[#E8E8E9] p-3">
+          <div key={k.label} className="rounded-xl border border-border bg-white border-[var(--iw-border)] p-3">
             <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{k.label}</p>
             <p className="text-xl mt-1" style={{ fontWeight: 700, color: k.color }}>
               {k.value}
@@ -869,7 +869,7 @@ function OperationsTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Task Feed */}
-        <div className="rounded-xl border border-border bg-white border-[#E8E8E9] p-4 space-y-3">
+        <div className="rounded-xl border border-border bg-white border-[var(--iw-border)] p-4 space-y-3">
           <h3 className="text-sm text-foreground" style={{ fontWeight: 600 }}>
             Active Task Stream
           </h3>
@@ -968,7 +968,7 @@ function OperationsTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
         </div>
 
         {/* Engagement Feed */}
-        <div className="rounded-xl border border-border bg-white border-[#E8E8E9] p-4 space-y-3">
+        <div className="rounded-xl border border-border bg-white border-[var(--iw-border)] p-4 space-y-3">
           <h3 className="text-sm text-foreground" style={{ fontWeight: 600 }}>
             Recent Engagements
           </h3>
@@ -1037,7 +1037,7 @@ function OperationsTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
       </div>
 
       {/* AI Insights */}
-      <div className="rounded-xl border border-border bg-white border-[#E8E8E9] p-4 space-y-3">
+      <div className="rounded-xl border border-border bg-white border-[var(--iw-border)] p-4 space-y-3">
         <h3 className="text-sm text-foreground" style={{ fontWeight: 600 }}>
           AI-Generated Insights
         </h3>
@@ -1153,7 +1153,7 @@ function TeamTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
             color: m.avgHealthScore >= 75 ? "var(--iw-success)" : "var(--iw-primary)",
           },
         ].map((k) => (
-          <div key={k.label} className="rounded-xl border border-border bg-white border-[#E8E8E9] p-3">
+          <div key={k.label} className="rounded-xl border border-border bg-white border-[var(--iw-border)] p-3">
             <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{k.label}</p>
             <p className="text-xl mt-1" style={{ fontWeight: 700, color: k.color }}>
               {k.value}
@@ -1165,7 +1165,7 @@ function TeamTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
       {/* CSM Workload Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         {csmWorkload.map((csm) => (
-          <div key={csm.personId} className="rounded-xl border border-border bg-white border-[#E8E8E9] p-4 space-y-3">
+          <div key={csm.personId} className="rounded-xl border border-border bg-white border-[var(--iw-border)] p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-foreground" style={{ fontWeight: 600 }}>

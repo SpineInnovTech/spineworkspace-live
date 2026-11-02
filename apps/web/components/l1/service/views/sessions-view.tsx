@@ -39,7 +39,7 @@ const typeIcons: Record<string, any> = {
 
 const statusColors: Record<string, string> = {
   scheduled: "bg-warning/10 text-warning border-warning/20",
-  completed: "bg-success/10 text-[#1BA784] border-emerald-500/20",
+  completed: "bg-success/10 text-[var(--iw-spine)] border-emerald-500/20",
   cancelled: "bg-danger/10 text-red-700 border-danger/20",
   "no-show": "bg-slate-500/10 text-slate-500 border-slate-500/20",
 }
@@ -109,7 +109,7 @@ export function SessionsView() {
 
       {/* Stats */}
       <div className="grid grid-cols-4 gap-4">
-        <Card className="bg-white border-[#E8E8E9]">
+        <Card className="bg-white border-[var(--iw-border)]">
           <CardContent className="p-4 flex items-center gap-4">
             <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
               <Calendar className="h-6 w-6 text-primary" />
@@ -120,7 +120,7 @@ export function SessionsView() {
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-white border-[#E8E8E9]">
+        <Card className="bg-white border-[var(--iw-border)]">
           <CardContent className="p-4 flex items-center gap-4">
             <div className="h-12 w-12 rounded-xl bg-warning/10 flex items-center justify-center">
               <Clock className="h-6 w-6 text-warning" />
@@ -131,10 +131,10 @@ export function SessionsView() {
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-white border-[#E8E8E9]">
+        <Card className="bg-white border-[var(--iw-border)]">
           <CardContent className="p-4 flex items-center gap-4">
             <div className="h-12 w-12 rounded-xl bg-success/10 flex items-center justify-center">
-              <CheckCircle2 className="h-6 w-6 text-[#1BA784]" />
+              <CheckCircle2 className="h-6 w-6 text-[var(--iw-spine)]" />
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Completed</p>
@@ -142,7 +142,7 @@ export function SessionsView() {
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-white border-[#E8E8E9]">
+        <Card className="bg-white border-[var(--iw-border)]">
           <CardContent className="p-4 flex items-center gap-4">
             <div className="h-12 w-12 rounded-xl bg-teal-500/10 flex items-center justify-center">
               <Star className="h-6 w-6 text-teal-500" />
@@ -209,7 +209,7 @@ export function SessionsView() {
 
                   return (
                     <Link key={session.id} href={`/clients/${session.client_id}`}>
-                      <Card className="bg-white border-[#E8E8E9] hover:bg-muted/50 transition-all cursor-pointer">
+                      <Card className="bg-white border-[var(--iw-border)] hover:bg-muted/50 transition-all cursor-pointer">
                         <CardContent className="p-4">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-4">
@@ -277,7 +277,7 @@ export function SessionsView() {
           {pastSessions && pastSessions.length > 0 && (
             <div>
               <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
-                <CheckCircle2 className="h-5 w-5 text-[#1BA784]" />
+                <CheckCircle2 className="h-5 w-5 text-[var(--iw-spine)]" />
                 Past Sessions
               </h3>
               <div className="space-y-3">
@@ -288,7 +288,7 @@ export function SessionsView() {
 
                   return (
                     <Link key={session.id} href={`/clients/${session.client_id}`}>
-                      <Card className="bg-white border-[#E8E8E9] hover:bg-muted/50 transition-all cursor-pointer">
+                      <Card className="bg-white border-[var(--iw-border)] hover:bg-muted/50 transition-all cursor-pointer">
                         <CardContent className="p-4">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-4">

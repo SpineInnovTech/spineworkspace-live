@@ -90,23 +90,23 @@ export function SolutionPricingPanel({
   );
 
   return (
-    <section id="pricing" className="relative overflow-hidden border-t border-[#D6E8F8] bg-[#F8FBFF] py-12 md:py-16" aria-labelledby="solution-pricing-heading">
+    <section id="pricing" className="relative overflow-hidden border-t border-[var(--iw-border-accent)] bg-[var(--iw-ice)] py-12 md:py-16" aria-labelledby="solution-pricing-heading">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
         <div className="text-center max-w-3xl mx-auto mb-6">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#CCE3F5] bg-[#EAF5FC] px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#0055B8]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#006FE8]" />
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--iw-border-accent)] bg-[#EAF5FC] px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--iw-primary-hover)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--iw-primary)]" />
             PRICING
           </div>
-          <h2 id="solution-pricing-heading" className="text-[length:min(28px,var(--marketing-heading-size))] font-semibold leading-[1.15] tracking-[-0.03em] text-[#032D60] sm:text-[length:min(34px,var(--marketing-heading-size))]">
+          <h2 id="solution-pricing-heading" className="text-[length:min(28px,var(--marketing-heading-size))] font-semibold leading-[1.15] tracking-[-0.03em] text-[var(--iw-text-primary)] sm:text-[length:min(34px,var(--marketing-heading-size))]">
             Start small. Grow with your team.
           </h2>
-          <p className="mt-3 text-[16px] leading-[1.65] text-[#4E607A]">
+          <p className="mt-3 text-[16px] leading-[1.65] text-[var(--iw-text-secondary)]">
             Plans for your {solutionName} workspace.
           </p>
         </div>
 
-        <div className="mx-auto mb-6 flex max-w-3xl items-start gap-2.5 text-sm leading-relaxed text-[#4E607A]">
-          <Shield size={18} className="mt-0.5 shrink-0 text-[#0055B8]" aria-hidden="true" />
+        <div className="mx-auto mb-6 flex max-w-3xl items-start gap-2.5 text-sm leading-relaxed text-[var(--iw-text-secondary)]">
+          <Shield size={18} className="mt-0.5 shrink-0 text-[var(--iw-primary-hover)]" aria-hidden="true" />
           <p>
             Sources stay authoritative. Available context, actions and outcome verification depend on authorized hosts and are confirmed during evaluation.
           </p>
@@ -117,7 +117,7 @@ export function SolutionPricingPanel({
           <div
             role="radiogroup"
             aria-label="Billing frequency"
-            className="inline-flex items-center rounded-full border border-[#D6E8F8] bg-[#EBF7FF] p-1"
+            className="inline-flex items-center rounded-full border border-[var(--iw-border-accent)] bg-[var(--iw-ice)] p-1"
           >
             {([false, true] as const).map((annual) => (
               <label key={String(annual)} className="relative cursor-pointer rounded-full">
@@ -125,8 +125,8 @@ export function SolutionPricingPanel({
                   checked={isAnnual === annual} onChange={() => setIsAnnual(annual)}
                   className="peer absolute inset-0 h-full w-full cursor-pointer opacity-0" />
                 <span className={cn(
-                  "flex items-center gap-2 rounded-full px-5 py-2 text-sm font-medium transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#0055B8]",
-                  isAnnual === annual ? "bg-white text-[#082B5E] shadow-sm font-semibold" : "text-[#4E607A] hover:text-[#082B5E]",
+                  "flex items-center gap-2 rounded-full px-5 py-2 text-sm font-medium transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--iw-primary-hover)]",
+                  isAnnual === annual ? "bg-white text-[var(--iw-text-primary)] shadow-sm font-semibold" : "text-[var(--iw-text-secondary)] hover:text-[var(--iw-text-primary)]",
                 )}>
                   {annual ? "Annual billing" : "Monthly billing"}
                   {annual && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">Save 20%</span>}
@@ -141,15 +141,15 @@ export function SolutionPricingPanel({
           {/* Tier 1: Free */}
           <MagicCard className="p-5 md:p-6" innerClassName="justify-between">
             <div>
-              <h3 className="text-xl font-semibold text-[#032D60]">Free</h3>
-              <p className="mt-1 text-sm text-[#4E607A]">
+              <h3 className="text-xl font-semibold text-[var(--iw-text-primary)]">Free</h3>
+              <p className="mt-1 text-sm text-[var(--iw-text-secondary)]">
                 Explore with read-only access.
               </p>
               <div className="my-4 flex flex-wrap items-baseline gap-1">
-                <span className="text-4xl font-bold text-[#032D60]">$0</span>
-                <span className="text-sm text-[#4E607A]">/month</span>
+                <span className="text-4xl font-bold text-[var(--iw-text-primary)]">$0</span>
+                <span className="text-sm text-[var(--iw-text-secondary)]">/month</span>
               </div>
-              <ul className="my-3 space-y-2 text-sm text-[#3A506B]">
+              <ul className="my-3 space-y-2 text-sm text-[var(--iw-text-secondary)]">
                 <li className="flex items-center gap-2">
                   <Check size={16} className="text-emerald-600 shrink-0" /> 1 seat included
                 </li>
@@ -168,7 +168,7 @@ export function SolutionPricingPanel({
               </ul>
             </div>
             <div className="pt-4">
-              <Button variant="outline" className="w-full rounded-xl border-[#D6E8F8] text-[#082B5E] hover:bg-[#EBF7FF]" asChild>
+              <Button variant="outline" className="w-full rounded-xl border-[var(--iw-border-accent)] text-[var(--iw-text-primary)] hover:bg-[var(--iw-ice)]" asChild>
                 <a href={signUpHref}>Start free</a>
               </Button>
             </div>
@@ -177,20 +177,20 @@ export function SolutionPricingPanel({
           {/* Tier 2: User Pro */}
           <MagicCard className="p-5 md:p-6" innerClassName="justify-between">
             <div>
-              <h3 className="text-xl font-semibold text-[#032D60]">User Pro</h3>
-              <p className="mt-1 text-sm text-[#4E607A]">
+              <h3 className="text-xl font-semibold text-[var(--iw-text-primary)]">User Pro</h3>
+              <p className="mt-1 text-sm text-[var(--iw-text-secondary)]">
                 Your personal workspace and Twin.
               </p>
               <div className="my-4 flex flex-wrap items-baseline gap-1">
-                <span className="text-4xl font-bold text-[#032D60]">{isAnnual ? "$15.20" : "$19.00"}</span>
-                <span className="text-sm text-[#4E607A]">/month</span>
+                <span className="text-4xl font-bold text-[var(--iw-text-primary)]">{isAnnual ? "$15.20" : "$19.00"}</span>
+                <span className="text-sm text-[var(--iw-text-secondary)]">/month</span>
               </div>
               {isAnnual && (
-                <p className="text-xs text-[#4E607A] -mt-3 mb-2">
+                <p className="text-xs text-[var(--iw-text-secondary)] -mt-3 mb-2">
                   $182.40/yr invoiced annually
                 </p>
               )}
-              <ul className="my-3 space-y-2 text-sm text-[#3A506B]">
+              <ul className="my-3 space-y-2 text-sm text-[var(--iw-text-secondary)]">
                 <li className="flex items-center gap-2">
                   <Check size={16} className="text-emerald-600 shrink-0" /> 1 seat included
                 </li>
@@ -209,32 +209,32 @@ export function SolutionPricingPanel({
               </ul>
             </div>
             <div className="pt-4">
-              <Button variant="outline" className="w-full rounded-xl border-[#D6E8F8] text-[#082B5E] hover:bg-[#EBF7FF]" asChild>
+              <Button variant="outline" className="w-full rounded-xl border-[var(--iw-border-accent)] text-[var(--iw-text-primary)] hover:bg-[var(--iw-ice)]" asChild>
                 <a href={signUpHref}>Start User Pro</a>
               </Button>
             </div>
           </MagicCard>
 
           {/* Tier 3: Team (Highlighted) */}
-          <MagicCard className="relative border-2 border-[#006FE8] p-5 shadow-[0_10px_30px_rgba(0,111,232,0.12)] md:p-6" innerClassName="justify-between">
+          <MagicCard className="relative border-2 border-[var(--iw-primary)] p-5 shadow-[0_10px_30px_rgba(0,111,232,0.12)] md:p-6" innerClassName="justify-between">
             <div>
-              <h3 className="text-xl font-semibold text-[#032D60]">Team</h3>
-              <p className="mt-1 text-sm text-[#4E607A]">
+              <h3 className="text-xl font-semibold text-[var(--iw-text-primary)]">Team</h3>
+              <p className="mt-1 text-sm text-[var(--iw-text-secondary)]">
                 Shared work, approvals and continuity.
               </p>
               <div className="my-4 flex flex-wrap items-baseline gap-1">
-                <span className="text-4xl font-bold text-[#032D60]">{isAnnual ? "$199.20" : "$249.00"}</span>
-                <span className="text-sm text-[#4E607A]">/month for 5 seats</span>
+                <span className="text-4xl font-bold text-[var(--iw-text-primary)]">{isAnnual ? "$199.20" : "$249.00"}</span>
+                <span className="text-sm text-[var(--iw-text-secondary)]">/month for 5 seats</span>
               </div>
               {isAnnual && (
-                <p className="text-xs text-[#4E607A] -mt-3 mb-1">
+                <p className="text-xs text-[var(--iw-text-secondary)] -mt-3 mb-1">
                   $2,390.40/yr invoiced annually
                 </p>
               )}
-              <p className="text-xs text-[#4E607A] mb-4">
+              <p className="text-xs text-[var(--iw-text-secondary)] mb-4">
                 +$29.00/month per additional seat ($23.20 billed annually)
               </p>
-              <ul className="my-3 space-y-2 text-sm text-[#3A506B]">
+              <ul className="my-3 space-y-2 text-sm text-[var(--iw-text-secondary)]">
                 <li className="flex items-center gap-2">
                   <Check size={16} className="text-emerald-600 shrink-0" /> 5 seats included (expandable)
                 </li>
@@ -256,7 +256,7 @@ export function SolutionPricingPanel({
               </ul>
             </div>
             <div className="pt-4">
-              <Button className="w-full rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] text-white shadow-sm hover:from-[#0062CC] hover:to-[#00489E]" asChild>
+              <Button className="w-full rounded-xl bg-gradient-to-b from-[var(--iw-primary)] to-[var(--iw-primary-hover)] text-white shadow-sm hover:from-[var(--iw-primary-hover)] hover:to-[var(--iw-primary-hover)]" asChild>
                 <a href={signUpHref}>
                   Start Team <ArrowRight size={16} aria-hidden="true" className="ml-1" />
                 </a>
@@ -267,15 +267,15 @@ export function SolutionPricingPanel({
           {/* Tier 4: Organization */}
           <MagicCard className="p-5 md:p-6" innerClassName="justify-between">
             <div>
-              <h3 className="text-xl font-semibold text-[#032D60]">Organization</h3>
-              <p className="mt-1 text-sm text-[#4E607A]">
+              <h3 className="text-xl font-semibold text-[var(--iw-text-primary)]">Organization</h3>
+              <p className="mt-1 text-sm text-[var(--iw-text-secondary)]">
                 Custom security and integration needs.
               </p>
               <div className="my-4 flex flex-wrap items-baseline gap-1">
-                <span className="text-4xl font-bold text-[#032D60]">Custom</span>
-                <span className="text-sm text-[#4E607A]">annual agreement</span>
+                <span className="text-4xl font-bold text-[var(--iw-text-primary)]">Custom</span>
+                <span className="text-sm text-[var(--iw-text-secondary)]">annual agreement</span>
               </div>
-              <ul className="my-3 space-y-2 text-sm text-[#3A506B]">
+              <ul className="my-3 space-y-2 text-sm text-[var(--iw-text-secondary)]">
                 <li className="flex items-center gap-2">
                   <Check size={16} className="text-emerald-600 shrink-0" /> Custom seat count & volume discounts
                 </li>
@@ -294,25 +294,25 @@ export function SolutionPricingPanel({
               </ul>
             </div>
             <div className="pt-4">
-              <Button variant="outline" className="w-full rounded-xl border-[#D6E8F8] text-[#082B5E] hover:bg-[#EBF7FF]" asChild>
+              <Button variant="outline" className="w-full rounded-xl border-[var(--iw-border-accent)] text-[var(--iw-text-primary)] hover:bg-[var(--iw-ice)]" asChild>
                 <Link href={contactHref}>Contact for Enterprise</Link>
               </Button>
             </div>
           </MagicCard>
         </div>
 
-        <details className="group/estimate rounded-2xl border border-[#D6E8F8] bg-white shadow-xs">
-          <summary className="flex cursor-pointer list-none items-center gap-3 rounded-2xl px-5 py-5 text-[#032D60] outline-offset-4 focus-visible:outline-2 focus-visible:outline-[#0055B8] md:px-6 [&::-webkit-details-marker]:hidden">
-            <Zap size={20} className="shrink-0 text-[#0055B8]" aria-hidden="true" />
+        <details className="group/estimate rounded-2xl border border-[var(--iw-border-accent)] bg-white shadow-xs">
+          <summary className="flex cursor-pointer list-none items-center gap-3 rounded-2xl px-5 py-5 text-[var(--iw-text-primary)] outline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--iw-primary-hover)] md:px-6 [&::-webkit-details-marker]:hidden">
+            <Zap size={20} className="shrink-0 text-[var(--iw-primary-hover)]" aria-hidden="true" />
             <span className="flex-1 text-base font-semibold">Estimate your team’s capacity</span>
             <ChevronDown size={18} className="shrink-0 transition-transform group-open/estimate:rotate-180" aria-hidden="true" />
           </summary>
-          <div className="border-t border-[#D6E8F8] p-5 md:p-6">
+          <div className="border-t border-[var(--iw-border-accent)] p-5 md:p-6">
           <div className="mb-6">
             <div className="flex items-center gap-2">
-              <h3 className="text-xl font-semibold text-[#032D60]">Interactive Capacity & Tool Estimator</h3>
+              <h3 className="text-xl font-semibold text-[var(--iw-text-primary)]">Interactive Capacity & Tool Estimator</h3>
             </div>
-            <p className="mt-1 text-sm text-[#4E607A]">
+            <p className="mt-1 text-sm text-[var(--iw-text-secondary)]">
               Adjust seats, sync streams and proposals to estimate your plan.
             </p>
           </div>
@@ -325,8 +325,8 @@ export function SolutionPricingPanel({
                 className={cn(
                   "p-4 rounded-xl border transition-colors",
                   isDesignPartnerPreview
-                    ? "border-[#006FE8] bg-[#EBF7FF]"
-                    : "border-[#D6E8F8] bg-[#F8FBFF]",
+                    ? "border-[var(--iw-primary)] bg-[var(--iw-ice)]"
+                    : "border-[var(--iw-border-accent)] bg-[var(--iw-ice)]",
                 )}
               >
                 <label className="flex items-start gap-3 cursor-pointer">
@@ -334,13 +334,13 @@ export function SolutionPricingPanel({
                     type="checkbox"
                     checked={isDesignPartnerPreview}
                     onChange={(e) => setIsDesignPartnerPreview(e.target.checked)}
-                    className="mt-1 h-4 w-4 rounded border-[#D6E8F8] text-[#0055B8] accent-[#006FE8]"
+                    className="mt-1 h-4 w-4 rounded border-[var(--iw-border-accent)] text-[var(--iw-primary-hover)] accent-[var(--iw-primary)]"
                   />
                   <div>
-                    <span className="block text-sm font-semibold text-[#082B5E]">
+                    <span className="block text-sm font-semibold text-[var(--iw-text-primary)]">
                       Design Partner Cohort Estimate Preview (Subject to Eligibility Approval)
                     </span>
-                    <span className="block text-xs text-[#4E607A] mt-1 leading-relaxed">
+                    <span className="block text-xs text-[var(--iw-text-secondary)] mt-1 leading-relaxed">
                       6-month evaluation program at $149.00/mo (Team allowances: 5 seats, 10 streams, 1,500 proposals/mo). Converts to standard Team at Month 7.
                     </span>
                   </div>
@@ -349,10 +349,10 @@ export function SolutionPricingPanel({
 
               {/* Systems of Record selector */}
               <div>
-                <label className="block text-sm font-semibold text-[#082B5E] mb-2">
+                <label className="block text-sm font-semibold text-[var(--iw-text-primary)] mb-2">
                   Systems to discuss ({selectedSystems.length} selected)
                 </label>
-                <p className="mb-2 text-xs text-[#526479]">Selecting a system does not connect it or confirm support; available capabilities come from your authorized hosts.</p>
+                <p className="mb-2 text-xs text-[var(--iw-text-muted)]">Selecting a system does not connect it or confirm support; available capabilities come from your authorized hosts.</p>
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Systems to discuss">
                   {availableSystems.map((sys) => {
                     const active = selectedSystems.includes(sys);
@@ -365,8 +365,8 @@ export function SolutionPricingPanel({
                         className={cn(
                           "cursor-pointer flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs transition-colors",
                           active
-                            ? "border border-[#006FE8] bg-[#EBF7FF] text-[#0055B8] font-semibold"
-                            : "border border-[#D6E8F8] bg-white text-[#4E607A] hover:bg-[#F8FBFF]",
+                            ? "border border-[var(--iw-primary)] bg-[var(--iw-ice)] text-[var(--iw-primary-hover)] font-semibold"
+                            : "border border-[var(--iw-border-accent)] bg-white text-[var(--iw-text-secondary)] hover:bg-[var(--iw-ice)]",
                         )}
                       >
                         {active && <Check size={12} />}
@@ -380,8 +380,8 @@ export function SolutionPricingPanel({
               {/* Seats Slider & Stepper */}
               <div>
                 <div className="flex justify-between items-center mb-2">
-                  <label htmlFor={`${controlId}-seats`} className="text-sm font-semibold text-[#082B5E]">Team Seats</label>
-                  <span className="text-sm font-bold text-[#0055B8]">
+                  <label htmlFor={`${controlId}-seats`} className="text-sm font-semibold text-[var(--iw-text-primary)]">Team Seats</label>
+                  <span className="text-sm font-bold text-[var(--iw-primary-hover)]">
                     {seats} {seats === 1 ? "seat" : "seats"}
                   </span>
                 </div>
@@ -394,7 +394,7 @@ export function SolutionPricingPanel({
                     id={`${controlId}-seats`}
                     value={seats}
                     onChange={(e) => setSeats(Number(e.target.value))}
-                    className="flex-1 accent-[#006FE8]"
+                    className="flex-1 accent-[var(--iw-primary)]"
                   />
                   <div className="flex items-center gap-1">
                     <button
@@ -402,7 +402,7 @@ export function SolutionPricingPanel({
                       aria-label="Decrease team seats"
                       onClick={() => setSeats((s) => Math.max(5, s - 1))}
                       disabled={seats <= 5}
-                      className="cursor-pointer h-7 w-7 rounded border border-[#D6E8F8] bg-[#F8FBFF] flex items-center justify-center text-sm font-semibold text-[#082B5E] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#EBF7FF]"
+                      className="cursor-pointer h-7 w-7 rounded border border-[var(--iw-border-accent)] bg-[var(--iw-ice)] flex items-center justify-center text-sm font-semibold text-[var(--iw-text-primary)] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--iw-ice)]"
                     >
                       -
                     </button>
@@ -411,13 +411,13 @@ export function SolutionPricingPanel({
                       aria-label="Increase team seats"
                       onClick={() => setSeats((s) => Math.min(50, s + 1))}
                       disabled={seats >= 50}
-                      className="cursor-pointer h-7 w-7 rounded border border-[#D6E8F8] bg-[#F8FBFF] flex items-center justify-center text-sm font-semibold text-[#082B5E] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#EBF7FF]"
+                      className="cursor-pointer h-7 w-7 rounded border border-[var(--iw-border-accent)] bg-[var(--iw-ice)] flex items-center justify-center text-sm font-semibold text-[var(--iw-text-primary)] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--iw-ice)]"
                     >
                       +
                     </button>
                   </div>
                 </div>
-                <p className="mt-1 text-xs text-[#526479]">
+                <p className="mt-1 text-xs text-[var(--iw-text-muted)]">
                   Team base includes 5 seats. Additional seats: ${isAnnual && !isDesignPartnerPreview ? "23.20" : "29.00"}/seat/month.
                 </p>
               </div>
@@ -425,8 +425,8 @@ export function SolutionPricingPanel({
               {/* Sync Streams Stepper */}
               <div>
                 <div className="flex justify-between items-center mb-2">
-                  <label htmlFor={`${controlId}-streams`} className="text-sm font-semibold text-[#082B5E]">Active Sync Streams</label>
-                  <span className="text-sm font-bold text-[#0055B8]">
+                  <label htmlFor={`${controlId}-streams`} className="text-sm font-semibold text-[var(--iw-text-primary)]">Active Sync Streams</label>
+                  <span className="text-sm font-bold text-[var(--iw-primary-hover)]">
                     {syncStreams} concurrent {syncStreams === 1 ? "stream" : "streams"}
                   </span>
                 </div>
@@ -439,7 +439,7 @@ export function SolutionPricingPanel({
                     id={`${controlId}-streams`}
                     value={syncStreams}
                     onChange={(e) => setSyncStreams(Number(e.target.value))}
-                    className="flex-1 accent-[#006FE8]"
+                    className="flex-1 accent-[var(--iw-primary)]"
                   />
                   <div className="flex items-center gap-1">
                     <button
@@ -447,7 +447,7 @@ export function SolutionPricingPanel({
                       aria-label="Decrease sync streams"
                       onClick={() => setSyncStreams((s) => Math.max(10, s - 1))}
                       disabled={syncStreams <= 10}
-                      className="cursor-pointer h-7 w-7 rounded border border-[#D6E8F8] bg-[#F8FBFF] flex items-center justify-center text-sm font-semibold text-[#082B5E] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#EBF7FF]"
+                      className="cursor-pointer h-7 w-7 rounded border border-[var(--iw-border-accent)] bg-[var(--iw-ice)] flex items-center justify-center text-sm font-semibold text-[var(--iw-text-primary)] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--iw-ice)]"
                     >
                       -
                     </button>
@@ -456,13 +456,13 @@ export function SolutionPricingPanel({
                       aria-label="Increase sync streams"
                       onClick={() => setSyncStreams((s) => Math.min(30, s + 1))}
                       disabled={syncStreams >= 30}
-                      className="cursor-pointer h-7 w-7 rounded border border-[#D6E8F8] bg-[#F8FBFF] flex items-center justify-center text-sm font-semibold text-[#082B5E] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#EBF7FF]"
+                      className="cursor-pointer h-7 w-7 rounded border border-[var(--iw-border-accent)] bg-[var(--iw-ice)] flex items-center justify-center text-sm font-semibold text-[var(--iw-text-primary)] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--iw-ice)]"
                     >
                       +
                     </button>
                   </div>
                 </div>
-                <p className="mt-1 text-xs text-[#526479]">
+                <p className="mt-1 text-xs text-[var(--iw-text-muted)]">
                   10 streams included (pooled). Additional standard streams: ${isAnnual && !isDesignPartnerPreview ? "6.40" : "8.00"}/stream/month.
                 </p>
               </div>
@@ -470,8 +470,8 @@ export function SolutionPricingPanel({
               {/* AI Twin Proposal Packs */}
               <div>
                 <div className="flex justify-between items-center mb-2">
-                  <label htmlFor={`${controlId}-proposals`} className="text-sm font-semibold text-[#082B5E]">Additional AI Proposal Packs</label>
-                  <span className="text-sm font-bold text-[#0055B8]">
+                  <label htmlFor={`${controlId}-proposals`} className="text-sm font-semibold text-[var(--iw-text-primary)]">Additional AI Proposal Packs</label>
+                  <span className="text-sm font-bold text-[var(--iw-primary-hover)]">
                     +{proposalPacks * 1000} proposals
                   </span>
                 </div>
@@ -484,7 +484,7 @@ export function SolutionPricingPanel({
                     id={`${controlId}-proposals`}
                     value={proposalPacks}
                     onChange={(e) => setProposalPacks(Number(e.target.value))}
-                    className="flex-1 accent-[#006FE8]"
+                    className="flex-1 accent-[var(--iw-primary)]"
                   />
                   <div className="flex items-center gap-1">
                     <button
@@ -492,7 +492,7 @@ export function SolutionPricingPanel({
                       aria-label="Decrease proposal packs"
                       onClick={() => setProposalPacks((p) => Math.max(0, p - 1))}
                       disabled={proposalPacks <= 0}
-                      className="cursor-pointer h-7 w-7 rounded border border-[#D6E8F8] bg-[#F8FBFF] flex items-center justify-center text-sm font-semibold text-[#082B5E] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#EBF7FF]"
+                      className="cursor-pointer h-7 w-7 rounded border border-[var(--iw-border-accent)] bg-[var(--iw-ice)] flex items-center justify-center text-sm font-semibold text-[var(--iw-text-primary)] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--iw-ice)]"
                     >
                       -
                     </button>
@@ -501,29 +501,29 @@ export function SolutionPricingPanel({
                       aria-label="Increase proposal packs"
                       onClick={() => setProposalPacks((p) => Math.min(10, p + 1))}
                       disabled={proposalPacks >= 10}
-                      className="cursor-pointer h-7 w-7 rounded border border-[#D6E8F8] bg-[#F8FBFF] flex items-center justify-center text-sm font-semibold text-[#082B5E] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#EBF7FF]"
+                      className="cursor-pointer h-7 w-7 rounded border border-[var(--iw-border-accent)] bg-[var(--iw-ice)] flex items-center justify-center text-sm font-semibold text-[var(--iw-text-primary)] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--iw-ice)]"
                     >
                       +
                     </button>
                   </div>
                 </div>
-                <p className="mt-1 text-xs text-[#526479]">
+                <p className="mt-1 text-xs text-[var(--iw-text-muted)]">
                   1,500 proposals included in Team. Packs of 1,000: ${isAnnual && !isDesignPartnerPreview ? "16.00" : "20.00"}/pack/month.
                 </p>
               </div>
             </div>
 
             {/* Estimate Summary Box */}
-            <div className="flex flex-col justify-between rounded-xl border border-[#D6E8F8] bg-[#F8FBFF] p-6">
+            <div className="flex flex-col justify-between rounded-xl border border-[var(--iw-border-accent)] bg-[var(--iw-ice)] p-6">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#526479] mb-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--iw-text-muted)] mb-2">
                   Estimated Monthly Investment
                 </p>
                 <div className="flex flex-wrap items-baseline gap-2 mb-3">
-                  <span className="text-4xl font-extrabold text-[#032D60]">
+                  <span className="text-4xl font-extrabold text-[var(--iw-text-primary)]">
                     {estimate.display.monthlyEquivalentFormatted}
                   </span>
-                  <span className="text-sm text-[#526479]">
+                  <span className="text-sm text-[var(--iw-text-muted)]">
                     /month {isAnnual && !isDesignPartnerPreview ? `(billed annually as ${estimate.display.totalInvoicedFormatted})` : "(billed monthly)"}
                   </span>
                 </div>
@@ -535,47 +535,47 @@ export function SolutionPricingPanel({
                   </div>
                 )}
 
-                <div className="border-t border-[#D6E8F8] pt-4 space-y-2 text-sm">
+                <div className="border-t border-[var(--iw-border-accent)] pt-4 space-y-2 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-[#4E607A]">
+                    <span className="text-[var(--iw-text-secondary)]">
                       {isDesignPartnerPreview ? "Design Partner Cohort (5 seats):" : "Base Team Package (5 seats):"}
                     </span>
-                    <span className="font-semibold text-[#082B5E]">{estimate.display.baseFormatted}/mo</span>
+                    <span className="font-semibold text-[var(--iw-text-primary)]">{estimate.display.baseFormatted}/mo</span>
                   </div>
                   {estimate.seats.additional > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-[#4E607A]">{estimate.seats.additional} Additional Seats:</span>
-                      <span className="font-semibold text-[#082B5E]">{estimate.display.seatsFormatted}/mo</span>
+                      <span className="text-[var(--iw-text-secondary)]">{estimate.seats.additional} Additional Seats:</span>
+                      <span className="font-semibold text-[var(--iw-text-primary)]">{estimate.display.seatsFormatted}/mo</span>
                     </div>
                   )}
                   {estimate.streams.excessStandard > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-[#4E607A]">{estimate.streams.excessStandard} Extra Sync Streams:</span>
-                      <span className="font-semibold text-[#082B5E]">{estimate.display.streamsFormatted}/mo</span>
+                      <span className="text-[var(--iw-text-secondary)]">{estimate.streams.excessStandard} Extra Sync Streams:</span>
+                      <span className="font-semibold text-[var(--iw-text-primary)]">{estimate.display.streamsFormatted}/mo</span>
                     </div>
                   )}
                   {estimate.proposals.additionalPacks > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-[#4E607A]">{estimate.proposals.additionalPacks} Twin Proposal Packs:</span>
-                      <span className="font-semibold text-[#082B5E]">{estimate.display.proposalsFormatted}/mo</span>
+                      <span className="text-[var(--iw-text-secondary)]">{estimate.proposals.additionalPacks} Twin Proposal Packs:</span>
+                      <span className="font-semibold text-[var(--iw-text-primary)]">{estimate.display.proposalsFormatted}/mo</span>
                     </div>
                   )}
-                  <div className="flex justify-between border-t border-dashed border-[#D6E8F8] pt-2 mt-2">
-                    <span className="text-[#4E607A]">Connected Systems:</span>
-                    <span className="font-semibold text-[#082B5E]">{selectedSystems.length} included</span>
+                  <div className="flex justify-between border-t border-dashed border-[var(--iw-border-accent)] pt-2 mt-2">
+                    <span className="text-[var(--iw-text-secondary)]">Connected Systems:</span>
+                    <span className="font-semibold text-[var(--iw-text-primary)]">{selectedSystems.length} included</span>
                   </div>
                 </div>
               </div>
 
               <div className="mt-8 space-y-3">
-                <Button className="w-full rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] text-white shadow-sm hover:from-[#0062CC] hover:to-[#00489E]" asChild>
+                <Button className="w-full rounded-xl bg-gradient-to-b from-[var(--iw-primary)] to-[var(--iw-primary-hover)] text-white shadow-sm hover:from-[var(--iw-primary-hover)] hover:to-[var(--iw-primary-hover)]" asChild>
                   <a href={signUpHref}>
                     Start Team <ArrowRight size={16} aria-hidden="true" className="ml-1.5" />
                   </a>
                 </Button>
-                <div className="flex justify-between items-center text-xs text-[#526479]">
+                <div className="flex justify-between items-center text-xs text-[var(--iw-text-muted)]">
                   <span>Already have an account?</span>
-                  <a href={signInHref} className="text-[#0055B8] underline font-medium hover:text-[#0055B8]">
+                  <a href={signInHref} className="text-[var(--iw-primary-hover)] underline font-medium hover:text-[var(--iw-primary-hover)]">
                     Sign in
                   </a>
                 </div>

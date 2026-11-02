@@ -48,7 +48,7 @@ export function AdminView() {
     const variants: Record<string, string> = {
       Owner: "bg-primary/10 text-primary border-primary/30",
       Admin: "bg-primary/10 text-primary dark:text-blue-400 border-primary/30",
-      Manager: "bg-success/10 text-[#1BA784] dark:text-green-400 border-success/30",
+      Manager: "bg-success/10 text-[var(--iw-spine)] dark:text-green-400 border-success/30",
       Member: "bg-muted text-muted-foreground border-border",
       Viewer: "bg-warning/10 text-warning dark:text-amber-400 border-warning/30"}
     return variants[role] || variants.Member
@@ -56,7 +56,7 @@ export function AdminView() {
 
   const getStatusIcon = (status: string) => {
     return status === "active" ? (
-      <CheckCircle className="h-4 w-4 text-[#1BA784]" />
+      <CheckCircle className="h-4 w-4 text-[var(--iw-spine)]" />
     ) : (
       <XCircle className="h-4 w-4 text-muted-foreground" />
     )

@@ -5,7 +5,7 @@
  *
  * Implements the Business Context, Key details, Evidence, Twin prepared proposal,
  * and Verified outcome sections matching reference image 3 and the marketing
- * design system tokens (#0176D3, #032D60, #EAF4FF, #E8E8E9).
+ * design system tokens (var(--iw-primary), var(--iw-navy), var(--iw-primary-soft), var(--iw-border)).
  */
 
 import { useState } from "react";
@@ -87,7 +87,7 @@ export function WorkContextRail({
   return (
     <aside
       aria-label="Business context rail"
-      className="hidden w-80 shrink-0 flex-col gap-5 overflow-y-auto border-l border-[#E8E8E9] bg-card px-5 py-6 dark:border-border xl:flex"
+      className="hidden w-80 shrink-0 flex-col gap-5 overflow-y-auto border-l border-[var(--iw-border)] bg-card px-5 py-6 dark:border-border xl:flex"
     >
       {/* ── Section 1: Business Context ───────────────────────── */}
       <section aria-labelledby="business-context-heading" className="space-y-3">
@@ -100,20 +100,20 @@ export function WorkContextRail({
           </h2>
           <a
             href="/workspace/home"
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#0176D3] hover:underline dark:text-blue-300"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[var(--iw-primary)] hover:underline dark:text-blue-300"
           >
             View goal →
           </a>
         </div>
 
-        <div className="rounded-xl border border-[#E8E8E9] bg-card p-4 shadow-xs dark:border-border">
+        <div className="rounded-xl border border-[var(--iw-border)] bg-card p-4 shadow-xs dark:border-border">
           <div className="flex items-start gap-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#EAF4FF] text-[#0176D3] dark:bg-primary/20 dark:text-primary">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[var(--iw-primary-soft)] text-[var(--iw-primary)] dark:bg-primary/20 dark:text-primary">
               <Target className="size-4" />
             </span>
             <div className="min-w-0">
               <p className="text-[11px] font-medium text-muted-foreground">Related goal</p>
-              <h3 className="text-sm font-semibold text-[#032D60] dark:text-foreground">{goalTitle}</h3>
+              <h3 className="text-sm font-semibold text-[var(--iw-text-primary)] dark:text-foreground">{goalTitle}</h3>
               <p className="mt-1 text-xs leading-relaxed text-[#425466] dark:text-muted-foreground">
                 {goalDescription}
               </p>
@@ -174,7 +174,7 @@ export function WorkContextRail({
           {timeline.length > 0 && <button
             type="button"
             onClick={() => setEvidenceModalOpen(true)}
-            className="text-xs font-medium text-[#0176D3] hover:underline dark:text-blue-300"
+            className="text-xs font-medium text-[var(--iw-primary)] hover:underline dark:text-blue-300"
           >
             View all →
           </button>}
@@ -186,14 +186,14 @@ export function WorkContextRail({
               <li
                 key={event.id}
                 onClick={() => setEvidenceModalOpen(true)}
-                className="group flex cursor-pointer items-start justify-between gap-2 rounded-lg border border-[#E8E8E9] p-2.5 transition-colors hover:border-[#0176D3]/40 dark:border-border"
+                className="group flex cursor-pointer items-start justify-between gap-2 rounded-lg border border-[var(--iw-border)] p-2.5 transition-colors hover:border-[var(--iw-primary)]/40 dark:border-border"
               >
                 <div className="flex items-start gap-2.5 min-w-0">
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-[#EAF4FF] text-[#0176D3] dark:bg-primary/20 dark:text-primary">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-[var(--iw-primary-soft)] text-[var(--iw-primary)] dark:bg-primary/20 dark:text-primary">
                     <FileText className="size-3.5" />
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-medium text-foreground group-hover:text-[#0176D3]">
+                    <p className="truncate text-xs font-medium text-foreground group-hover:text-[var(--iw-primary)]">
                       {event.title}
                     </p>
                     <p className="text-[10px] text-muted-foreground">
@@ -201,11 +201,11 @@ export function WorkContextRail({
                     </p>
                   </div>
                 </div>
-                <ExternalLink className="size-3.5 shrink-0 text-muted-foreground group-hover:text-[#0176D3]" />
+                <ExternalLink className="size-3.5 shrink-0 text-muted-foreground group-hover:text-[var(--iw-primary)]" />
               </li>
             ))
           ) : (
-            <li className="rounded-lg border border-dashed border-[#E8E8E9] p-3 text-center text-xs text-muted-foreground dark:border-border">
+            <li className="rounded-lg border border-dashed border-[var(--iw-border)] p-3 text-center text-xs text-muted-foreground dark:border-border">
               No attached evidence events recorded.
             </li>
           )}
@@ -216,10 +216,10 @@ export function WorkContextRail({
       {pendingProposal ? (
         <section
           aria-label="Twin prepared"
-          className="rounded-xl border border-[#0176D3]/20 bg-[#EAF4FF]/40 p-4 dark:border-primary/30 dark:bg-primary/10"
+          className="rounded-xl border border-[var(--iw-primary)]/20 bg-[var(--iw-primary-soft)]/40 p-4 dark:border-primary/30 dark:bg-primary/10"
         >
           <header className="flex items-center justify-between gap-2">
-            <p className="flex items-center gap-1.5 text-xs font-semibold text-[#0176D3] dark:text-primary-foreground">
+            <p className="flex items-center gap-1.5 text-xs font-semibold text-[var(--iw-primary)] dark:text-primary-foreground">
               <Sparkles aria-hidden="true" className="size-4" />
               Twin prepared
             </p>
@@ -237,14 +237,14 @@ export function WorkContextRail({
             <button
               type="button"
               onClick={() => setReviewModalOpen(true)}
-              className="inline-flex min-h-9 w-full items-center justify-center rounded-lg bg-[#0176D3] px-3 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#0B5CAB]"
+              className="inline-flex min-h-9 w-full items-center justify-center rounded-lg bg-[var(--iw-primary)] px-3 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[var(--iw-primary-hover)]"
             >
               Review plan
             </button>
             <button
               type="button"
               onClick={() => setEvidenceModalOpen(true)}
-              className="inline-flex min-h-9 w-full items-center justify-center rounded-lg border border-[#E8E8E9] bg-card px-3 text-xs font-semibold text-[#0176D3] shadow-xs transition-colors hover:bg-muted/50 dark:border-border"
+              className="inline-flex min-h-9 w-full items-center justify-center rounded-lg border border-[var(--iw-border)] bg-card px-3 text-xs font-semibold text-[var(--iw-primary)] shadow-xs transition-colors hover:bg-muted/50 dark:border-border"
             >
               View evidence
             </button>
@@ -253,7 +253,7 @@ export function WorkContextRail({
       ) : (
         <section
           aria-label="Twin prepared"
-          className="rounded-xl border border-dashed border-[#E8E8E9] bg-muted/20 p-4 text-center dark:border-border"
+          className="rounded-xl border border-dashed border-[var(--iw-border)] bg-muted/20 p-4 text-center dark:border-border"
         >
           <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-muted-foreground">
             <Sparkles aria-hidden="true" className="size-4" />
@@ -267,7 +267,7 @@ export function WorkContextRail({
       )}
 
       {/* ── Section 5: Verified Outcome ───────────────────────── */}
-      <section aria-label="Verified outcome" className="mt-auto border-t border-[#E8E8E9] pt-4 dark:border-border">
+      <section aria-label="Verified outcome" className="mt-auto border-t border-[var(--iw-border)] pt-4 dark:border-border">
         <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           <Clock aria-hidden="true" className="size-3.5" />
           Verified outcome
@@ -280,7 +280,7 @@ export function WorkContextRail({
       {/* Review Modal */}
       {reviewModalOpen && pendingProposal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-xl border border-[#E8E8E9] bg-card p-6 shadow-xl dark:border-border">
+          <div className="w-full max-w-md rounded-xl border border-[var(--iw-border)] bg-card p-6 shadow-xl dark:border-border">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2 text-primary font-semibold text-sm">
                 <Sparkles className="size-4" />
@@ -322,7 +322,7 @@ export function WorkContextRail({
                   }
                   setReviewModalOpen(false);
                 }}
-                className="rounded-lg bg-[#0176D3] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0B5CAB]"
+                className="rounded-lg bg-[var(--iw-primary)] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[var(--iw-primary-hover)]"
               >
                 Confirm Approval
               </button>
@@ -334,7 +334,7 @@ export function WorkContextRail({
       {/* Evidence Modal */}
       {evidenceModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-xl border border-[#E8E8E9] bg-card p-6 shadow-xl dark:border-border">
+          <div className="w-full max-w-md rounded-xl border border-[var(--iw-border)] bg-card p-6 shadow-xl dark:border-border">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-semibold text-sm text-foreground">Attached Evidence</h3>
               <button
@@ -361,7 +361,7 @@ export function WorkContextRail({
               <button
                 type="button"
                 onClick={() => setEvidenceModalOpen(false)}
-                className="rounded-lg bg-[#0176D3] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0B5CAB]"
+                className="rounded-lg bg-[var(--iw-primary)] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[var(--iw-primary-hover)]"
               >
                 Done
               </button>
@@ -377,11 +377,11 @@ export function KpiStrip({ bundle }: { bundle: ActiveContextBundle }) {
   const kpis = bundle.businessContext?.kpis ?? [];
   if (kpis.length === 0) return null;
   return (
-    <section aria-label="Key indicators" className="grid gap-3 border-y border-[#E8E8E9] py-4 dark:border-border sm:grid-cols-3">
+    <section aria-label="Key indicators" className="grid gap-3 border-y border-[var(--iw-border)] py-4 dark:border-border sm:grid-cols-3">
       {kpis.slice(0, 3).map((kpi) => (
         <div key={kpi.label} className="flex items-center gap-3">
           <span
-            className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#EAF4FF] text-[#0176D3]"
+            className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[var(--iw-primary-soft)] text-[var(--iw-primary)]"
             aria-hidden="true"
           >
             <Target className="size-4" />

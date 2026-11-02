@@ -53,19 +53,19 @@ function Card({
   return (
     <section
       className={cn(
-        "rounded-xl border border-[#E8E8E9] bg-card p-5 shadow-xs dark:border-border",
+        "rounded-xl border border-[var(--iw-border)] bg-card p-5 shadow-xs dark:border-border",
         className
       )}
     >
       <header className="mb-4 flex items-center gap-2">
-        <Icon aria-hidden="true" className="size-4 text-[#0176D3]" />
-        <h2 className="text-sm font-semibold text-[#032D60] dark:text-foreground">
+        <Icon aria-hidden="true" className="size-4 text-[var(--iw-primary)]" />
+        <h2 className="text-sm font-semibold text-[var(--iw-text-primary)] dark:text-foreground">
           {title}
         </h2>
         {action && (
           <Link
             href={action.href}
-            className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-[#0176D3] hover:underline"
+            className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-[var(--iw-primary)] hover:underline"
           >
             {action.label}
             <ArrowRight aria-hidden="true" className="size-3" />
@@ -167,7 +167,7 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
         <div>
           <div className="flex items-center gap-2 text-amber-500">
             <span className="text-lg">☀️</span>
-            <h1 className="font-sans tabular-nums text-2xl font-bold tracking-tight text-[#032D60] dark:text-foreground">
+            <h1 className="font-sans tabular-nums text-2xl font-bold tracking-tight text-[var(--iw-text-primary)] dark:text-foreground">
               My Work
             </h1>
           </div>
@@ -179,7 +179,7 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
         <div className="flex flex-col items-start gap-2 sm:items-end">
           <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{today}</p>
           <div
-            className="inline-flex rounded-lg border border-[#E8E8E9] bg-muted/40 p-0.5 dark:border-border"
+            className="inline-flex rounded-lg border border-[var(--iw-border)] bg-muted/40 p-0.5 dark:border-border"
             role="tablist"
             aria-label="Work scope"
           >
@@ -218,7 +218,7 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
                   className={cn(
                     "inline-flex min-h-10 items-center rounded-md px-3.5 py-2 text-xs font-semibold transition-colors",
                     active
-                      ? "bg-[#0176D3] text-white shadow-xs"
+                      ? "bg-[var(--iw-primary)] text-white shadow-xs"
                       : "text-slate-600 dark:text-slate-400 hover:text-foreground"
                   )}
                 >
@@ -233,13 +233,13 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
       <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
         <Link
           href="/workspace/approvals"
-          className="flex items-center gap-3.5 rounded-xl border border-[#E8E8E9] bg-card p-4 shadow-xs transition-colors hover:border-[#0176D3]/40 dark:border-border"
+          className="flex items-center gap-3.5 rounded-xl border border-[var(--iw-border)] bg-card p-4 shadow-xs transition-colors hover:border-[var(--iw-primary)]/40 dark:border-border"
         >
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400">
             <User className="size-5" />
           </span>
           <div className="min-w-0">
-            <div className="font-sans tabular-nums text-xl font-bold leading-tight text-[#032D60] dark:text-foreground">
+            <div className="font-sans tabular-nums text-xl font-bold leading-tight text-[var(--iw-text-primary)] dark:text-foreground">
               {approvalsPending}
             </div>
             <p className="text-xs font-semibold text-foreground">Approvals</p>
@@ -249,13 +249,13 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
 
         <Link
           href="/workspace/queue"
-          className="flex items-center gap-3.5 rounded-xl border border-[#E8E8E9] bg-card p-4 shadow-xs transition-colors hover:border-[#0176D3]/40 dark:border-border"
+          className="flex items-center gap-3.5 rounded-xl border border-[var(--iw-border)] bg-card p-4 shadow-xs transition-colors hover:border-[var(--iw-primary)]/40 dark:border-border"
         >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#EAF4FF] text-[#0176D3] dark:bg-primary/20 dark:text-primary">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--iw-primary-soft)] text-[var(--iw-primary)] dark:bg-primary/20 dark:text-primary">
             <FileText className="size-5" />
           </span>
           <div className="min-w-0">
-            <div className="font-sans tabular-nums text-xl font-bold leading-tight text-[#032D60] dark:text-foreground">
+            <div className="font-sans tabular-nums text-xl font-bold leading-tight text-[var(--iw-text-primary)] dark:text-foreground">
               {allWorkItems.length}
             </div>
             <p className="text-xs font-semibold text-foreground">Work items</p>
@@ -265,13 +265,13 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
 
         <Link
           href="/workspace/work/founderops/dashboard"
-          className="flex items-center gap-3.5 rounded-xl border border-[#E8E8E9] bg-card p-4 shadow-xs transition-colors hover:border-[#0176D3]/40 dark:border-border"
+          className="flex items-center gap-3.5 rounded-xl border border-[var(--iw-border)] bg-card p-4 shadow-xs transition-colors hover:border-[var(--iw-primary)]/40 dark:border-border"
         >
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600 dark:bg-purple-950/60 dark:text-purple-400">
             <ShieldCheck className="size-5" />
           </span>
           <div className="min-w-0">
-            <div className="font-sans tabular-nums text-xl font-bold leading-tight text-[#032D60] dark:text-foreground">
+            <div className="font-sans tabular-nums text-xl font-bold leading-tight text-[var(--iw-text-primary)] dark:text-foreground">
               {keyDecisions}
             </div>
             <p className="text-xs font-semibold text-foreground">Key decisions</p>
@@ -283,13 +283,13 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
 
         <Link
           href="/workspace/inbox"
-          className="flex items-center gap-3.5 rounded-xl border border-[#E8E8E9] bg-card p-4 shadow-xs transition-colors hover:border-[#0176D3]/40 dark:border-border"
+          className="flex items-center gap-3.5 rounded-xl border border-[var(--iw-border)] bg-card p-4 shadow-xs transition-colors hover:border-[var(--iw-primary)]/40 dark:border-border"
         >
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
             <Lightbulb className="size-5" />
           </span>
           <div className="min-w-0">
-            <div className="font-sans tabular-nums text-xl font-bold leading-tight text-[#032D60] dark:text-foreground">
+            <div className="font-sans tabular-nums text-xl font-bold leading-tight text-[var(--iw-text-primary)] dark:text-foreground">
               {wb.signals.length}
             </div>
             <p className="text-xs font-semibold text-foreground">Signals</p>
@@ -307,11 +307,11 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
               {workItems.map((item) => (
                 <li key={item.id} className="flex items-center justify-between gap-3 text-sm">
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-[#EAF4FF] text-[#0176D3] dark:bg-primary/20 dark:text-primary">
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-[var(--iw-primary-soft)] text-[var(--iw-primary)] dark:bg-primary/20 dark:text-primary">
                       <FileText className="size-3.5" />
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate font-semibold text-[#032D60] dark:text-foreground">{item.name}</p>
+                      <p className="truncate font-semibold text-[var(--iw-text-primary)] dark:text-foreground">{item.name}</p>
                       <p className="truncate text-xs text-slate-600 dark:text-slate-400">{item.status ?? item.entity_type}</p>
                     </div>
                   </div>
@@ -367,7 +367,7 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
               {timeline.map((event) => (
                 <li key={event.id} className="flex items-center justify-between gap-3 text-sm">
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-[#EAF4FF] text-[#0176D3] dark:bg-primary/20 dark:text-primary">
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-[var(--iw-primary-soft)] text-[var(--iw-primary)] dark:bg-primary/20 dark:text-primary">
                       <Activity className="size-3.5" />
                     </span>
                     <p className="truncate font-medium text-foreground">{event.title}</p>
@@ -386,7 +386,7 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
             <ul className="space-y-3 text-sm">
               {contextRows.map((row) => (
                 <li key={row.id} className="flex items-start gap-2.5">
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-[#EAF4FF] text-[#0176D3]">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-[var(--iw-primary-soft)] text-[var(--iw-primary)]">
                     <Calendar className="size-3.5" />
                   </span>
                   <div>
@@ -410,14 +410,14 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
                 return (
                   <li key={goal.id} className="text-xs">
                     <div className="flex items-center justify-between font-medium">
-                      <span className="text-[#032D60] dark:text-foreground">{goal.name}</span>
+                      <span className="text-[var(--iw-text-primary)] dark:text-foreground">{goal.name}</span>
                       <span className="font-semibold text-slate-600 dark:text-slate-400">
                         {pct == null ? goal.status ?? "" : `${pct}%`}
                       </span>
                     </div>
                     {pct != null && (
                       <div className="mt-1.5 h-1.5 w-full rounded-full bg-muted">
-                        <div className="h-full rounded-full bg-[#0176D3]" style={{ width: `${pct}%` }} />
+                        <div className="h-full rounded-full bg-[var(--iw-primary)]" style={{ width: `${pct}%` }} />
                       </div>
                     )}
                   </li>
@@ -441,45 +441,45 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
             </Link>
             <Link
               href="/workspace/twin"
-              className="flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-card px-3.5 py-2 text-xs font-medium text-[#032D60] shadow-2xs transition-colors hover:bg-muted/40 dark:border-border dark:text-foreground"
+              className="flex items-center gap-2.5 rounded-lg border border-[var(--iw-border)] bg-card px-3.5 py-2 text-xs font-medium text-[var(--iw-text-primary)] shadow-2xs transition-colors hover:bg-muted/40 dark:border-border dark:text-foreground"
             >
-              <Sparkles className="size-3.5 text-[#0176D3]" />
+              <Sparkles className="size-3.5 text-[var(--iw-primary)]" />
               Ask Spine Twin
             </Link>
             <Link
               href="/workspace/queue"
-              className="flex items-center gap-2.5 rounded-lg bg-[#0176D3] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#0B5CAB]"
+              className="flex items-center gap-2.5 rounded-lg bg-[var(--iw-primary)] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[var(--iw-primary-hover)]"
             >
               <Plus className="size-4" />
               Open work queue
             </Link>
             <details className="group">
-              <summary className="min-h-10 cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-[#0176D3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">More actions</summary>
+              <summary className="min-h-10 cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-[var(--iw-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">More actions</summary>
               <div className="mt-2 space-y-2">
             <Link
               href="/workspace/home"
-              className="flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-card px-3.5 py-2 text-xs font-medium text-[#032D60] shadow-2xs transition-colors hover:bg-muted/40 dark:border-border dark:text-foreground"
+              className="flex items-center gap-2.5 rounded-lg border border-[var(--iw-border)] bg-card px-3.5 py-2 text-xs font-medium text-[var(--iw-text-primary)] shadow-2xs transition-colors hover:bg-muted/40 dark:border-border dark:text-foreground"
             >
               <Search className="size-3.5 text-slate-600 dark:text-slate-400" />
               Search organization
             </Link>
             <Link
               href="/platform/ecosystem"
-              className="flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-card px-3.5 py-2 text-xs font-medium text-[#032D60] shadow-2xs transition-colors hover:bg-muted/40 dark:border-border dark:text-foreground"
+              className="flex items-center gap-2.5 rounded-lg border border-[var(--iw-border)] bg-card px-3.5 py-2 text-xs font-medium text-[var(--iw-text-primary)] shadow-2xs transition-colors hover:bg-muted/40 dark:border-border dark:text-foreground"
             >
               <Compass className="size-3.5 text-slate-600 dark:text-slate-400" />
               Browse capabilities
             </Link>
             <Link
               href="/workspace/approvals"
-              className="flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-card px-3.5 py-2 text-xs font-medium text-[#032D60] shadow-2xs transition-colors hover:bg-muted/40 dark:border-border dark:text-foreground"
+              className="flex items-center gap-2.5 rounded-lg border border-[var(--iw-border)] bg-card px-3.5 py-2 text-xs font-medium text-[var(--iw-text-primary)] shadow-2xs transition-colors hover:bg-muted/40 dark:border-border dark:text-foreground"
             >
               <CheckCircle2 className="size-3.5 text-emerald-600" />
               Review approvals
             </Link>
             <Link
               href="/platform/ecosystem"
-              className="flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-card px-3.5 py-2 text-xs font-medium text-[#032D60] shadow-2xs transition-colors hover:bg-muted/40 dark:border-border dark:text-foreground"
+              className="flex items-center gap-2.5 rounded-lg border border-[var(--iw-border)] bg-card px-3.5 py-2 text-xs font-medium text-[var(--iw-text-primary)] shadow-2xs transition-colors hover:bg-muted/40 dark:border-border dark:text-foreground"
             >
               <Link2 className="size-3.5 text-slate-600 dark:text-slate-400" />
               Connect to external tool

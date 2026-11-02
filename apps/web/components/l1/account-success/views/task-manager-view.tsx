@@ -64,13 +64,13 @@ export function TaskManagerView() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search..."
-              className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-white border-[#E8E8E9] focus:outline-none focus:ring-1 focus:ring-primary/30 w-44"
+              className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-white border-[var(--iw-border)] focus:outline-none focus:ring-1 focus:ring-primary/30 w-44"
             />
           </div>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="text-xs rounded-lg border border-border bg-white border-[#E8E8E9] px-2.5 py-1.5 focus:outline-none"
+            className="text-xs rounded-lg border border-border bg-white border-[var(--iw-border)] px-2.5 py-1.5 focus:outline-none"
           >
             <option value="all">All Status</option>
             <option value="Open">Open</option>
@@ -81,7 +81,7 @@ export function TaskManagerView() {
           <select
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            className="text-xs rounded-lg border border-border bg-white border-[#E8E8E9] px-2.5 py-1.5 focus:outline-none"
+            className="text-xs rounded-lg border border-border bg-white border-[var(--iw-border)] px-2.5 py-1.5 focus:outline-none"
           >
             <option value="all">All Priority</option>
             <option value="Critical">Critical</option>
@@ -92,7 +92,7 @@ export function TaskManagerView() {
       </div>
 
       {/* Task Table */}
-      <div className="rounded-xl border border-border bg-white border-[#E8E8E9] overflow-hidden">
+      <div className="rounded-xl border border-border bg-white border-[var(--iw-border)] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>

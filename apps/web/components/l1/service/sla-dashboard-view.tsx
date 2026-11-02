@@ -60,7 +60,7 @@ export function ServiceSLADashboardView() {
         </p>
       </div>
       {slaMetrics.length === 0 ? (
-        <div className="rounded-xl border bg-white border-[#E8E8E9] p-12 text-center">
+        <div className="rounded-xl border bg-white border-[var(--iw-border)] p-12 text-center">
           <h3 className="text-sm font-semibold text-muted-foreground mb-1">No SLA data yet</h3>
           <p className="text-xs text-muted-foreground">
             Connect your service tools to track SLA metrics here.

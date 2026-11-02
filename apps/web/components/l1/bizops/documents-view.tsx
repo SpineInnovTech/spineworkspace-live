@@ -151,13 +151,13 @@ export function DocumentsView() {
           <div className="flex p-0.5 bg-secondary rounded-md">
             <button
               onClick={() => setViewMode("grid")}
-              className={`px-3 py-1 rounded text-xs transition-all ${viewMode === "grid" ? "bg-white border-[#E8E8E9] shadow-sm" : "text-muted-foreground"}`}
+              className={`px-3 py-1 rounded text-xs transition-all ${viewMode === "grid" ? "bg-white border-[var(--iw-border)] shadow-sm" : "text-muted-foreground"}`}
             >
               <Grid3x3 className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => setViewMode("list")}
-              className={`px-3 py-1 rounded text-xs transition-all ${viewMode === "list" ? "bg-white border-[#E8E8E9] shadow-sm" : "text-muted-foreground"}`}
+              className={`px-3 py-1 rounded text-xs transition-all ${viewMode === "list" ? "bg-white border-[var(--iw-border)] shadow-sm" : "text-muted-foreground"}`}
             >
               <List className="w-3.5 h-3.5" />
             </button>
@@ -174,7 +174,7 @@ export function DocumentsView() {
           {types.map((type) => (
             <div
               key={type}
-              className="bg-white border-[#E8E8E9] border border-border rounded-lg p-2 text-center cursor-pointer hover:border-primary/30 transition-colors"
+              className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-2 text-center cursor-pointer hover:border-primary/30 transition-colors"
               onClick={() => setTypeFilter(typeFilter === type ? "all" : type)}
             >
               <div
@@ -233,7 +233,7 @@ export function DocumentsView() {
 
       {/* Empty State */}
       {documents.length === 0 ? (
-        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-12 text-center">
+        <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-12 text-center">
           <Folder className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
           <h3 className="text-sm font-semibold mb-1">No documents yet</h3>
           <p className="text-sm text-muted-foreground max-w-md mx-auto">
@@ -242,7 +242,7 @@ export function DocumentsView() {
           </p>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-8 text-center">
+        <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-8 text-center">
           <Search className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
           <p className="text-sm text-muted-foreground">No documents match your filters.</p>
         </div>
@@ -254,7 +254,7 @@ export function DocumentsView() {
             return (
               <div
                 key={doc.id}
-                className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4 hover:shadow-md transition-all cursor-pointer group"
+                className="bg-white border-[var(--iw-border)] border border-border rounded-lg p-4 hover:shadow-md transition-all cursor-pointer group"
               >
                 <div className="flex items-start justify-between mb-3">
                   <div
@@ -313,7 +313,7 @@ export function DocumentsView() {
           })}
         </div>
       ) : (
-        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg overflow-hidden">
+        <div className="bg-white border-[var(--iw-border)] border border-border rounded-lg overflow-hidden">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-secondary/30">

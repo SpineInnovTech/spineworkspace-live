@@ -57,7 +57,7 @@ export function BusinessContextView() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search..."
-            className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-white border-[#E8E8E9] focus:outline-none focus:ring-1 focus:ring-primary/30 w-48"
+            className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-white border-[var(--iw-border)] focus:outline-none focus:ring-1 focus:ring-primary/30 w-48"
           />
         </div>
       </div>
@@ -68,7 +68,7 @@ export function BusinessContextView() {
           return (
             <div
               key={b.contextId}
-              className="rounded-xl border border-border bg-white border-[#E8E8E9] overflow-hidden"
+              className="rounded-xl border border-border bg-white border-[var(--iw-border)] overflow-hidden"
             >
               <button
                 onClick={() => setExpandedId(expanded ? null : b.contextId)}

@@ -40,17 +40,17 @@ export function PricingPage() {
       <PageHero hero={hero} />
 
       {/* Domain-based pricing architecture explanation */}
-      <section className="relative overflow-hidden border-t border-[#D6E8F8] bg-white py-20 md:py-24" aria-labelledby="domain-pricing-arch">
+      <section className="relative overflow-hidden border-t border-[var(--iw-border-accent)] bg-white py-20 md:py-24" aria-labelledby="domain-pricing-arch">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
           <div className="text-center max-w-3xl mx-auto mb-12">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#CCE3F5] bg-[#EAF5FC] px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#0055B8]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#006FE8]" />
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--iw-border-accent)] bg-[#EAF5FC] px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--iw-primary-hover)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--iw-primary)]" />
               DOMAIN-BASED ARCHITECTURE
             </div>
-            <h2 id="domain-pricing-arch" className="text-[length:min(28px,var(--marketing-heading-size))] font-semibold leading-[1.15] tracking-[-0.03em] text-[#032D60] sm:text-[length:min(34px,var(--marketing-heading-size))]">
+            <h2 id="domain-pricing-arch" className="text-[length:min(28px,var(--marketing-heading-size))] font-semibold leading-[1.15] tracking-[-0.03em] text-[var(--iw-text-primary)] sm:text-[length:min(34px,var(--marketing-heading-size))]">
               Pricing Tailored to Each Domain Workspace
             </h2>
-            <p className="mt-4 text-[16px] leading-[1.65] text-[#4E607A]">
+            <p className="mt-4 text-[16px] leading-[1.65] text-[var(--iw-text-secondary)]">
               Choose your domain to compare plans, included capacity and team options.
             </p>
           </div>
@@ -63,17 +63,17 @@ export function PricingPage() {
                 <MagicCard
                   key={domain.id}
                   as="div"
-                  className="rounded-2xl border border-[#D6E8F8] bg-white shadow-xs"
+                  className="rounded-2xl border border-[var(--iw-border-accent)] bg-white shadow-xs"
                   innerClassName="p-6 flex flex-col justify-between h-full"
                 >
                   <div>
                     <div className="flex justify-between items-baseline mb-2">
-                      <h3 className="text-lg font-semibold text-[#032D60]">{domain.navLabel}</h3>
-                      <Badge variant="outline" className="border-[#CBE5FA] bg-[#EBF7FF] text-[#0055B8] text-xs font-semibold px-2.5 py-0.5 rounded-full">
+                      <h3 className="text-lg font-semibold text-[var(--iw-text-primary)]">{domain.navLabel}</h3>
+                      <Badge variant="outline" className="border-[var(--iw-border-accent)] bg-[var(--iw-ice)] text-[var(--iw-primary-hover)] text-xs font-semibold px-2.5 py-0.5 rounded-full">
                         From $0 / mo
                       </Badge>
                     </div>
-                    <p className="text-sm text-[#4E607A] leading-relaxed mb-4">
+                    <p className="text-sm text-[var(--iw-text-secondary)] leading-relaxed mb-4">
                       {content.hero.description}
                     </p>
                     <div className="text-xs text-[#6B7C93] mb-6 space-y-1.5">
@@ -89,7 +89,7 @@ export function PricingPage() {
                   </div>
 
                   <div>
-                    <Button variant="outline" className="w-full rounded-xl border-[#D6E8F8] text-[#082B5E] hover:bg-[#EBF7FF]" asChild>
+                    <Button variant="outline" className="w-full rounded-xl border-[var(--iw-border-accent)] text-[var(--iw-text-primary)] hover:bg-[var(--iw-ice)]" asChild>
                       <Link href={`${domain.apexPath}#pricing`}>
                         View {domain.navLabel} Pricing <ArrowRight size={14} className="ml-1" />
                       </Link>
@@ -102,26 +102,26 @@ export function PricingPage() {
         </div>
       </section>
 
-      <section className="border-t border-[#D6E8F8] bg-[#F8FBFF] px-5 py-8 sm:px-8" aria-label="Planning for your organization">
-        <details className="mx-auto max-w-[1180px] rounded-xl border border-[#dce6f1] bg-white px-6">
-          <summary className="flex min-h-14 cursor-pointer items-center text-sm font-semibold text-[#122d4c]">Planning a rollout for your organization</summary>
+      <section className="border-t border-[var(--iw-border-accent)] bg-[var(--iw-ice)] px-5 py-8 sm:px-8" aria-label="Planning for your organization">
+        <details className="mx-auto max-w-[1180px] rounded-xl border border-[var(--iw-border)] bg-white px-6">
+          <summary className="flex min-h-14 cursor-pointer items-center text-sm font-semibold text-[var(--iw-navy)]">Planning a rollout for your organization</summary>
           <div className="grid gap-5 pb-6 sm:grid-cols-2 lg:grid-cols-4">
-            {SCOPE.map((item) => <div key={item.title}><h3 className="text-sm font-semibold text-[#122d4c]">{item.title}</h3><p className="mt-2 text-sm leading-relaxed text-[#526479]">{item.body}</p></div>)}
+            {SCOPE.map((item) => <div key={item.title}><h3 className="text-sm font-semibold text-[var(--iw-navy)]">{item.title}</h3><p className="mt-2 text-sm leading-relaxed text-[var(--iw-text-muted)]">{item.body}</p></div>)}
           </div>
         </details>
       </section>
 
-      <section className="relative overflow-hidden border-t border-[#D6E8F8] bg-white py-20 md:py-24" aria-labelledby="pricing-terms">
+      <section className="relative overflow-hidden border-t border-[var(--iw-border-accent)] bg-white py-20 md:py-24" aria-labelledby="pricing-terms">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12 text-center">
-          <h2 id="pricing-terms" className="text-[length:min(28px,var(--marketing-heading-size))] font-semibold leading-[1.15] tracking-[-0.03em] text-[#032D60] sm:text-[length:min(34px,var(--marketing-heading-size))]">
+          <h2 id="pricing-terms" className="text-[length:min(28px,var(--marketing-heading-size))] font-semibold leading-[1.15] tracking-[-0.03em] text-[var(--iw-text-primary)] sm:text-[length:min(34px,var(--marketing-heading-size))]">
             Discuss commercial terms with the scope in view
           </h2>
-          <p className="mt-4 max-w-2xl mx-auto text-[16px] text-[#4E607A] leading-relaxed">
+          <p className="mt-4 max-w-2xl mx-auto text-[16px] text-[var(--iw-text-secondary)] leading-relaxed">
             Confirm the evaluation arrangement, included capabilities, responsibilities, third-party
             requirements and commercial terms before you proceed.
           </p>
           <div className="mt-8 flex justify-center">
-            <Button size="lg" className="rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] text-white shadow-sm hover:from-[#0062CC] hover:to-[#00489E]" asChild>
+            <Button size="lg" className="rounded-xl bg-gradient-to-b from-[var(--iw-primary)] to-[var(--iw-primary-hover)] text-white shadow-sm hover:from-[var(--iw-primary-hover)] hover:to-[var(--iw-primary-hover)]" asChild>
               <Link href="/contact?topic=pricing">
                 Contact us about pricing <ArrowRight size={16} className="ml-1.5" />
               </Link>

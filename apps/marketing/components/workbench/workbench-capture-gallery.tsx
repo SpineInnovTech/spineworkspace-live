@@ -44,7 +44,7 @@ export function WorkbenchCaptureGallery({ captures }: { captures: readonly DemoC
                 setSelected(next);
                 document.getElementById(`${uid}-tab-${next}`)?.focus();
               }}
-              className={`min-h-11 shrink-0 rounded-lg px-3 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${selected === index ? "bg-[#eaf3ff] text-[#0055b8]" : "text-[#526479] hover:bg-slate-50"}`}
+              className={`min-h-11 shrink-0 rounded-lg px-3 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${selected === index ? "bg-[#eaf3ff] text-[var(--iw-primary-hover)]" : "text-[var(--iw-text-muted)] hover:bg-slate-50"}`}
             >
               {item.title}
             </button>
@@ -53,18 +53,18 @@ export function WorkbenchCaptureGallery({ captures }: { captures: readonly DemoC
         <button
           type="button"
           onClick={() => dialog.current?.showModal()}
-          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-xs font-medium text-[#0055b8] hover:bg-blue-50"
+          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-xs font-medium text-[var(--iw-primary-hover)] hover:bg-blue-50"
           aria-label={`Enlarge ${capture.title}`}
         >
           <Expand size={15} aria-hidden /> Full view
         </button>
       </div>
-      <div className="border-b border-[#e4ebf3] bg-[#f8fbff] px-4 py-3 sm:px-5" aria-live="polite">
-        <p className="text-xs font-semibold text-[#0055b8]">{capture.label}</p>
-        <p className="mt-1 text-sm leading-relaxed text-[#526479]">{capture.caption}</p>
+      <div className="border-b border-[#e4ebf3] bg-[var(--iw-ice)] px-4 py-3 sm:px-5" aria-live="polite">
+        <p className="text-xs font-semibold text-[var(--iw-primary-hover)]">{capture.label}</p>
+        <p className="mt-1 text-sm leading-relaxed text-[var(--iw-text-muted)]">{capture.caption}</p>
       </div>
       {!mobile ? (
-        <p className="flex items-center justify-center gap-2 bg-[#f5f8fc] px-4 py-2 text-xs text-[#526479] md:hidden">
+        <p className="flex items-center justify-center gap-2 bg-[#f5f8fc] px-4 py-2 text-xs text-[var(--iw-text-muted)] md:hidden">
           <MoveHorizontal size={14} aria-hidden /> Scroll sideways to explore the view
         </p>
       ) : null}
@@ -103,8 +103,8 @@ export function WorkbenchCaptureGallery({ captures }: { captures: readonly DemoC
       >
         <div className="sticky top-0 flex items-center justify-between gap-4 border-b bg-white px-5 py-2">
           <div>
-            <p className="text-sm font-semibold text-[#122d4c]">{capture.title}</p>
-            <p className="mt-1 text-xs text-[#526479]">{capture.label}</p>
+            <p className="text-sm font-semibold text-[var(--iw-navy)]">{capture.title}</p>
+            <p className="mt-1 text-xs text-[var(--iw-text-muted)]">{capture.label}</p>
           </div>
           <button
             type="button"

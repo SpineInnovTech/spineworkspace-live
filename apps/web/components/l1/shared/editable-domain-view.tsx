@@ -5,7 +5,7 @@
  *
  * Implements:
  * 1. Breadcrumb + live Date/Time header with search and action buttons.
- * 2. High-contrast Segmented KPI Pill Bar with brand design tokens (#0176D3, #032D60, #1BA784, #E8E8E9, rounded-xl).
+ * 2. High-contrast Segmented KPI Pill Bar with brand design tokens (var(--iw-primary), var(--iw-navy), var(--iw-spine), var(--iw-border), rounded-xl).
  * 3. Hero "Needs your attention" card with governed status controls, inline editing, and honest evidence modals.
  * 4. UI Bakery Interactive Table with client-safe status options, inline edits, draft creation, and tenant-scoped outbox.
  *
@@ -109,7 +109,7 @@ export interface EditableDomainViewProps {
 
 // Client-editable statuses (consequential states "Approved", "Executed", "Verified" require governance receipts)
 export const CLIENT_EDITABLE_STATUSES: { id: OperationalStatus; label: string; badgeClass: string }[] = [
-  { id: "Needs your review", label: "Needs your review", badgeClass: "bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]" },
+  { id: "Needs your review", label: "Needs your review", badgeClass: "bg-[var(--iw-warning-fill)] text-[var(--iw-warning-text)] border-[#FDE68A]" },
   { id: "In progress", label: "In progress", badgeClass: "bg-[#DBEAFE] text-[#1E40AF] border-[#BFDBFE]" },
   { id: "Blocked", label: "Blocked", badgeClass: "bg-red-100 text-red-800 border-red-200" },
   { id: "Not started", label: "Not started", badgeClass: "bg-[#F3F4F6] text-[#374151] border-[#E5E7EB]" },
@@ -714,10 +714,10 @@ export function EditableDomainView({
 
   if (loading) {
     return (
-      <div className="flex h-full items-center justify-center p-8 text-[#64748B]">
+      <div className="flex h-full items-center justify-center p-8 text-[var(--iw-text-muted)]">
         <div className="flex flex-col items-center gap-2">
-          <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#0176D3] border-t-transparent" />
-          <p className="text-sm font-medium text-[#032D60]">Loading {viewTitle} from Spine Context...</p>
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--iw-primary)] border-t-transparent" />
+          <p className="text-sm font-medium text-[var(--iw-text-primary)]">Loading {viewTitle} from Spine Context...</p>
         </div>
       </div>
     );
@@ -725,10 +725,10 @@ export function EditableDomainView({
 
   if (status?.state === "unauthorized") {
     return (
-      <div className="flex h-full flex-col items-center justify-center p-8 text-center bg-[#F3F6F9]">
+      <div className="flex h-full flex-col items-center justify-center p-8 text-center bg-[var(--iw-bg-primary)]">
         <ShieldAlert className="w-10 h-10 text-amber-600 mb-2" />
-        <h2 className="text-lg font-bold text-[#032D60]">Access Denied</h2>
-        <p className="text-xs text-[#64748B] mt-1 max-w-md">
+        <h2 className="text-lg font-bold text-[var(--iw-text-primary)]">Access Denied</h2>
+        <p className="text-xs text-[var(--iw-text-muted)] mt-1 max-w-md">
           Your current session claims do not have authorized access to the {domainLabel} — {viewTitle} projection.
         </p>
       </div>
@@ -737,10 +737,10 @@ export function EditableDomainView({
 
   if (status?.state === "unavailable") {
     return (
-      <div className="flex h-full flex-col items-center justify-center p-8 text-center bg-[#F3F6F9]">
-        <AlertCircle className="w-10 h-10 text-[#64748B] mb-2" />
-        <h2 className="text-lg font-bold text-[#032D60]">Projection Unavailable</h2>
-        <p className="text-xs text-[#64748B] mt-1 max-w-md">
+      <div className="flex h-full flex-col items-center justify-center p-8 text-center bg-[var(--iw-bg-primary)]">
+        <AlertCircle className="w-10 h-10 text-[var(--iw-text-muted)] mb-2" />
+        <h2 className="text-lg font-bold text-[var(--iw-text-primary)]">Projection Unavailable</h2>
+        <p className="text-xs text-[var(--iw-text-muted)] mt-1 max-w-md">
           The {domainLabel} projection is currently unavailable or awaiting capability configuration.
         </p>
       </div>
@@ -752,31 +752,31 @@ export function EditableDomainView({
   // -------------------------------------------------------------------------
 
   return (
-    <div className="flex h-full flex-col overflow-y-auto bg-[#F3F6F9] text-[#032D60]">
+    <div className="flex h-full flex-col overflow-y-auto bg-[var(--iw-bg-primary)] text-[var(--iw-text-primary)]">
       {/* 1. Header with Breadcrumbs & Live Date */}
-      <div className="sticky top-0 z-20 border-b border-[#E8E8E9] bg-white px-6 py-4 shadow-sm">
+      <div className="sticky top-0 z-20 border-b border-[var(--iw-border)] bg-white px-6 py-4 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#0176D3] uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--iw-primary)] uppercase tracking-wider">
               <span>Work</span>
               <span>/</span>
               <span>{domainLabel}</span>
               <span>/</span>
-              <span className="text-[#032D60]">{viewTitle}</span>
+              <span className="text-[var(--iw-text-primary)]">{viewTitle}</span>
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-[#032D60] mt-1">{viewTitle}</h1>
-            <p className="text-sm text-[#475569] mt-0.5">{viewDescription}</p>
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--iw-text-primary)] mt-1">{viewTitle}</h1>
+            <p className="text-sm text-[var(--iw-text-secondary)] mt-0.5">{viewDescription}</p>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden lg:flex items-center gap-2 text-xs font-medium text-[#64748B] bg-[#F8FAFC] px-3 py-1.5 rounded-lg border border-[#E2E8F0]">
-              <Clock className="w-3.5 h-3.5 text-[#0176D3]" />
+            <div className="hidden lg:flex items-center gap-2 text-xs font-medium text-[var(--iw-text-muted)] bg-[var(--iw-bg-primary)] px-3 py-1.5 rounded-lg border border-[var(--iw-border)]">
+              <Clock className="w-3.5 h-3.5 text-[var(--iw-primary)]" />
               <span>{dateFormatted}</span>
             </div>
             <button
               type="button"
               onClick={() => setIsCreatingNew(true)}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0176D3] text-white hover:bg-[#0162B1] font-medium text-sm px-4 py-2 transition-colors shadow-sm"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--iw-primary)] text-white hover:bg-[var(--iw-primary-hover)] font-medium text-sm px-4 py-2 transition-colors shadow-sm"
             >
               <Plus className="w-4 h-4" />
               <span>New {viewTitle.slice(-1) === "s" ? viewTitle.slice(0, -1) : viewTitle}</span>
@@ -810,7 +810,7 @@ export function EditableDomainView({
             </div>
             <button
               onClick={() => setGovernanceFeedback(null)}
-              className="text-[#64748B] hover:text-[#032D60]"
+              className="text-[var(--iw-text-muted)] hover:text-[var(--iw-text-primary)]"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -824,15 +824,15 @@ export function EditableDomainView({
               key={kpi.id}
               className={cn(
                 "p-4 rounded-xl border bg-white shadow-sm flex flex-col justify-between transition-all",
-                kpi.highlight ? "border-[#0176D3] ring-1 ring-[#0176D3]/20" : "border-[#E8E8E9]"
+                kpi.highlight ? "border-[var(--iw-primary)] ring-1 ring-[var(--iw-primary)]/20" : "border-[var(--iw-border)]"
               )}
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">{kpi.label}</span>
+                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--iw-text-muted)]">{kpi.label}</span>
               </div>
               <div className="mt-2 flex items-baseline gap-2">
-                <span className="text-2xl font-bold tracking-tight text-[#032D60]">{kpi.value}</span>
-                {kpi.subtext && <span className="text-xs text-[#64748B]">{kpi.subtext}</span>}
+                <span className="text-2xl font-bold tracking-tight text-[var(--iw-text-primary)]">{kpi.value}</span>
+                {kpi.subtext && <span className="text-xs text-[var(--iw-text-muted)]">{kpi.subtext}</span>}
               </div>
             </div>
           ))}
@@ -840,14 +840,14 @@ export function EditableDomainView({
 
         {/* 3. Hero "Needs Attention / Decision" Card */}
         {selectedRecord ? (
-          <div className="rounded-xl border border-[#E8E8E9] bg-white p-6 shadow-sm">
-            <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 border-b border-[#F1F5F9] pb-4">
+          <div className="rounded-xl border border-[var(--iw-border)] bg-white p-6 shadow-sm">
+            <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 border-b border-[var(--iw-bg-sunken)] pb-4">
               <div className="space-y-1.5 flex-1">
                 <div className="flex items-center gap-3 flex-wrap">
-                  <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-[#EAF4FF] text-[#0176D3] uppercase tracking-wide">
+                  <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-[var(--iw-primary-soft)] text-[var(--iw-primary)] uppercase tracking-wide">
                     {selectedRecord.category || viewTitle}
                   </span>
-                  <span className="text-xs font-mono text-[#64748B]">{selectedRecord.id}</span>
+                  <span className="text-xs font-mono text-[var(--iw-text-muted)]">{selectedRecord.id}</span>
 
                   {selectedRecord.isDraft && (
                     <span className="text-xs font-medium px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">
@@ -878,7 +878,7 @@ export function EditableDomainView({
                         onChange={(e) => handleUpdateStatus(selectedRecord.id, e.target.value as OperationalStatus)}
                         aria-label="Operational status selector"
                         className={cn(
-                          "text-xs font-semibold px-2.5 py-1 rounded-full border cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0176D3] transition-all",
+                          "text-xs font-semibold px-2.5 py-1 rounded-full border cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--iw-primary)] transition-all",
                           getStatusBadge(selectedRecord.status).badgeClass
                         )}
                       >
@@ -903,7 +903,7 @@ export function EditableDomainView({
                           drafts.map((d) => (d.id === selectedRecord.id ? { ...d, title: val } : d))
                         );
                       }}
-                      className="w-full text-lg font-bold border border-[#0176D3] rounded-lg px-3 py-1.5 focus:outline-none"
+                      className="w-full text-lg font-bold border border-[var(--iw-primary)] rounded-lg px-3 py-1.5 focus:outline-none"
                     />
                     <textarea
                       value={selectedRecord.summary ?? ""}
@@ -913,20 +913,20 @@ export function EditableDomainView({
                           drafts.map((d) => (d.id === selectedRecord.id ? { ...d, summary: val } : d))
                         );
                       }}
-                      className="w-full text-sm border border-[#CBD5E1] rounded-lg px-3 py-2 focus:outline-none focus:border-[#0176D3]"
+                      className="w-full text-sm border border-[var(--iw-border-strong)] rounded-lg px-3 py-2 focus:outline-none focus:border-[var(--iw-primary)]"
                       rows={2}
                     />
                     <button
                       onClick={() => setIsEditingHero(false)}
-                      className="text-xs font-semibold px-3 py-1.5 bg-[#0176D3] text-white rounded-lg hover:bg-[#0162B1]"
+                      className="text-xs font-semibold px-3 py-1.5 bg-[var(--iw-primary)] text-white rounded-lg hover:bg-[var(--iw-primary-hover)]"
                     >
                       Save changes
                     </button>
                   </div>
                 ) : (
                   <>
-                    <h2 className="text-lg font-bold text-[#032D60] pt-1">{selectedRecord.title}</h2>
-                    <p className="text-sm text-[#475569]">
+                    <h2 className="text-lg font-bold text-[var(--iw-text-primary)] pt-1">{selectedRecord.title}</h2>
+                    <p className="text-sm text-[var(--iw-text-secondary)]">
                       {selectedRecord.summary || `Operational context item assigned to ${selectedRecord.owner}.`}
                     </p>
                   </>
@@ -936,21 +936,21 @@ export function EditableDomainView({
               <div className="flex items-center gap-2 self-start">
                 <button
                   onClick={() => setIsEditingHero(!isEditingHero)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] hover:text-[#032D60] px-3 py-1.5 rounded-lg border border-[#E2E8F0] hover:bg-[#F8FAFC] transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--iw-text-secondary)] hover:text-[var(--iw-text-primary)] px-3 py-1.5 rounded-lg border border-[var(--iw-border)] hover:bg-[var(--iw-bg-primary)] transition-colors"
                 >
                   <Pencil className="w-3.5 h-3.5" />
                   <span>{isEditingHero ? "Close" : "Edit"}</span>
                 </button>
                 <button
                   onClick={() => handlePreparePlan(selectedRecord)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0176D3] hover:text-[#0162B1] px-3 py-1.5 rounded-lg border border-[#0176D3]/30 bg-[#EAF4FF] hover:bg-[#D8ECFF] transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--iw-primary)] hover:text-[var(--iw-primary-hover)] px-3 py-1.5 rounded-lg border border-[var(--iw-primary)]/30 bg-[var(--iw-primary-soft)] hover:bg-[#D8ECFF] transition-colors"
                 >
                   <FileCheck className="w-3.5 h-3.5" />
                   <span>Review plan</span>
                 </button>
                 <button
                   onClick={() => setEvidenceModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] hover:text-[#032D60] px-3 py-1.5 rounded-lg border border-[#E2E8F0] hover:bg-[#F8FAFC] transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--iw-text-secondary)] hover:text-[var(--iw-text-primary)] px-3 py-1.5 rounded-lg border border-[var(--iw-border)] hover:bg-[var(--iw-bg-primary)] transition-colors"
                 >
                   <FileText className="w-3.5 h-3.5" />
                   <span>View evidence</span>
@@ -958,22 +958,22 @@ export function EditableDomainView({
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 text-xs text-[#64748B]">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--iw-text-muted)]">
               <div className="flex items-center gap-6 flex-wrap">
                 <div className="flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-[#0176D3]" />
-                  <span>Owner: <strong className="text-[#032D60]">{selectedRecord.owner}</strong></span>
+                  <User className="w-3.5 h-3.5 text-[var(--iw-primary)]" />
+                  <span>Owner: <strong className="text-[var(--iw-text-primary)]">{selectedRecord.owner}</strong></span>
                 </div>
                 {selectedRecord.date && (
                   <div className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-[#0176D3]" />
-                    <span>Due: <strong className="text-[#032D60]">{selectedRecord.date}</strong></span>
+                    <Clock className="w-3.5 h-3.5 text-[var(--iw-primary)]" />
+                    <span>Due: <strong className="text-[var(--iw-text-primary)]">{selectedRecord.date}</strong></span>
                   </div>
                 )}
                 {selectedRecord.amount && (
                   <div className="flex items-center gap-1.5">
-                    <Tag className="w-3.5 h-3.5 text-[#1BA784]" />
-                    <span>Value: <strong className="text-[#032D60]">{selectedRecord.amount}</strong></span>
+                    <Tag className="w-3.5 h-3.5 text-[var(--iw-spine)]" />
+                    <span>Value: <strong className="text-[var(--iw-text-primary)]">{selectedRecord.amount}</strong></span>
                   </div>
                 )}
               </div>
@@ -998,7 +998,7 @@ export function EditableDomainView({
                       handlePreparePlan(selectedRecord);
                     }
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#1BA784] hover:bg-[#168a6d] text-white font-medium px-3.5 py-1.5 transition-colors disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--iw-spine)] hover:bg-[#168a6d] text-white font-medium px-3.5 py-1.5 transition-colors disabled:opacity-50"
                 >
                   {isPreparingPlan || governanceSubmitting ? (
                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -1017,19 +1017,19 @@ export function EditableDomainView({
             </div>
           </div>
         ) : (
-          <section className="rounded-xl border border-[#E8E8E9] bg-white px-5 py-10 sm:px-8" data-testid="empty-workspace-3-slots">
+          <section className="rounded-xl border border-[var(--iw-border)] bg-white px-5 py-10 sm:px-8" data-testid="empty-workspace-3-slots">
             <div className="mx-auto flex max-w-lg flex-col items-center text-center">
-              <FileText aria-hidden="true" className="mb-4 size-8 text-[#0176D3]" />
-              <h2 className="text-xl font-semibold text-[#032D60]">Shared Workbench Context</h2>
-              <p className="mt-1 text-sm font-medium text-[#032D60]">No items in {viewTitle}</p>
-              <p className="mt-2 max-w-prose text-sm leading-6 text-[#475569]">
+              <FileText aria-hidden="true" className="mb-4 size-8 text-[var(--iw-primary)]" />
+              <h2 className="text-xl font-semibold text-[var(--iw-text-primary)]">Shared Workbench Context</h2>
+              <p className="mt-1 text-sm font-medium text-[var(--iw-text-primary)]">No items in {viewTitle}</p>
+              <p className="mt-2 max-w-prose text-sm leading-6 text-[var(--iw-text-secondary)]">
                 Clean default workspace ready for operational charter, evidence feeds, and governance policies.
               </p>
               <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
                 <button
                   type="button"
                   onClick={() => setIsCreatingNew(true)}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#0176D3] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0162B1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0176D3] focus-visible:ring-offset-2"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[var(--iw-primary)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--iw-primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--iw-primary)] focus-visible:ring-offset-2"
                 >
                   <Plus aria-hidden="true" className="size-4" />
                   Create draft
@@ -1037,7 +1037,7 @@ export function EditableDomainView({
                 <button
                   type="button"
                   onClick={() => setIsCreatingNew(true)}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#0176D3] px-4 py-2 text-sm font-semibold text-[#0176D3] hover:bg-[#EAF4FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0176D3] focus-visible:ring-offset-2"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[var(--iw-primary)] px-4 py-2 text-sm font-semibold text-[var(--iw-primary)] hover:bg-[var(--iw-primary-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--iw-primary)] focus-visible:ring-offset-2"
                 >
                   Create draft {viewTitle}
                 </button>
@@ -1050,50 +1050,50 @@ export function EditableDomainView({
               </div>
             )}
             <div className="mx-auto mt-8 grid max-w-5xl gap-4 text-left text-sm md:grid-cols-3">
-              <div data-testid="context-slot-goal" className="rounded-lg border border-[#E8E8E9] p-4">
+              <div data-testid="context-slot-goal" className="rounded-lg border border-[var(--iw-border)] p-4">
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="font-semibold">GOAL Slot</h3>
-                  <button type="button" onClick={() => setIsEditingGoal(!isEditingGoal)} className="min-h-10 rounded-md px-2 font-medium text-[#0176D3] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0176D3]">
+                  <button type="button" onClick={() => setIsEditingGoal(!isEditingGoal)} className="min-h-10 rounded-md px-2 font-medium text-[var(--iw-primary)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--iw-primary)]">
                     {isEditingGoal ? "Done" : "Edit"}
                   </button>
                 </div>
-                <p className="mt-1 text-xs text-[#64748B]">Operational intent, domain objective, target outcome.</p>
+                <p className="mt-1 text-xs text-[var(--iw-text-muted)]">Operational intent, domain objective, target outcome.</p>
                 {isEditingGoal ? (
-                  <textarea aria-label="Local workspace goal" value={viewGoal} onChange={(e) => persistViewGoal(e.target.value)} rows={3} className="mt-2 w-full rounded-lg border border-[#CBD5E1] bg-white p-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0176D3]" />
-                ) : <p className="mt-2 break-words leading-6 text-[#475569]">{viewGoal}</p>}
-                <p className="mt-2 text-xs text-[#64748B]">Status: Operational Charter</p>
-                <p className="text-xs font-medium text-[#1BA784]">Active</p>
+                  <textarea aria-label="Local workspace goal" value={viewGoal} onChange={(e) => persistViewGoal(e.target.value)} rows={3} className="mt-2 w-full rounded-lg border border-[var(--iw-border-strong)] bg-white p-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--iw-primary)]" />
+                ) : <p className="mt-2 break-words leading-6 text-[var(--iw-text-secondary)]">{viewGoal}</p>}
+                <p className="mt-2 text-xs text-[var(--iw-text-muted)]">Status: Operational Charter</p>
+                <p className="text-xs font-medium text-[var(--iw-spine)]">Active</p>
               </div>
-              <div data-testid="context-slot-evidence" className="rounded-lg border border-[#E8E8E9] p-4">
+              <div data-testid="context-slot-evidence" className="rounded-lg border border-[var(--iw-border)] p-4">
                 <h3 className="font-semibold">EVIDENCE Slot</h3>
-                <p className="mt-1 text-xs text-[#64748B]">Spine entity anchors, telemetry feeds, or capability sources.</p>
-                <p className="mt-2 leading-6 text-[#475569]">No evidence sources bound yet. Attach an authorized capability or record.</p>
-                <button type="button" className="mt-3 min-h-10 rounded-md border border-[#CBD5E1] px-3 text-xs font-semibold text-[#032D60]">Attach Evidence</button>
-                <p className="mt-2 text-xs text-[#64748B]">Telemetry Feeds: 0</p>
-                <p className="text-xs font-medium text-[#92400E]">Unbound</p>
+                <p className="mt-1 text-xs text-[var(--iw-text-muted)]">Spine entity anchors, telemetry feeds, or capability sources.</p>
+                <p className="mt-2 leading-6 text-[var(--iw-text-secondary)]">No evidence sources bound yet. Attach an authorized capability or record.</p>
+                <button type="button" className="mt-3 min-h-10 rounded-md border border-[var(--iw-border-strong)] px-3 text-xs font-semibold text-[var(--iw-text-primary)]">Attach Evidence</button>
+                <p className="mt-2 text-xs text-[var(--iw-text-muted)]">Telemetry Feeds: 0</p>
+                <p className="text-xs font-medium text-[var(--iw-warning-text)]">Unbound</p>
               </div>
-              <div data-testid="context-slot-control" className="rounded-lg border border-[#E8E8E9] p-4">
+              <div data-testid="context-slot-control" className="rounded-lg border border-[var(--iw-border)] p-4">
                 <h3 className="font-semibold">CONTROL Slot</h3>
-                <p className="mt-1 text-xs font-semibold text-[#032D60]">Rule R12</p>
-                <p className="mt-1 text-xs text-[#64748B]">Governance policies, SLA alerts, and execution approvals.</p>
-                <p className="mt-2 leading-6 text-[#475569]">Default: Consequential actions require explicit approval.</p>
-                <p className="mt-2 text-xs text-[#64748B]">Policy Gate: Human-in-the-Loop</p>
-                <p className="text-xs font-medium text-[#1BA784]">Enforced</p>
+                <p className="mt-1 text-xs font-semibold text-[var(--iw-text-primary)]">Rule R12</p>
+                <p className="mt-1 text-xs text-[var(--iw-text-muted)]">Governance policies, SLA alerts, and execution approvals.</p>
+                <p className="mt-2 leading-6 text-[var(--iw-text-secondary)]">Default: Consequential actions require explicit approval.</p>
+                <p className="mt-2 text-xs text-[var(--iw-text-muted)]">Policy Gate: Human-in-the-Loop</p>
+                <p className="text-xs font-medium text-[var(--iw-spine)]">Enforced</p>
               </div>
             </div>
-            <div data-testid="context-slot-proposals" className="mx-auto mt-4 max-w-5xl rounded-lg border border-dashed border-[#CBD5E1] p-4 text-left">
-              <h3 className="font-semibold text-[#032D60]">Spine Twin · Pending Proposals</h3>
-              <p className="mt-1 text-xs text-[#64748B]">0 pending proposals</p>
-              <p className="mt-2 text-sm leading-6 text-[#475569]">Your AI Twin formulates reviewable action proposals here as operational signals drift.</p>
-              <p className="mt-1 text-sm leading-6 text-[#475569]">All consequential write actions require explicit human verification and minted execution tokens.</p>
+            <div data-testid="context-slot-proposals" className="mx-auto mt-4 max-w-5xl rounded-lg border border-dashed border-[var(--iw-border-strong)] p-4 text-left">
+              <h3 className="font-semibold text-[var(--iw-text-primary)]">Spine Twin · Pending Proposals</h3>
+              <p className="mt-1 text-xs text-[var(--iw-text-muted)]">0 pending proposals</p>
+              <p className="mt-2 text-sm leading-6 text-[var(--iw-text-secondary)]">Your AI Twin formulates reviewable action proposals here as operational signals drift.</p>
+              <p className="mt-1 text-sm leading-6 text-[var(--iw-text-secondary)]">All consequential write actions require explicit human verification and minted execution tokens.</p>
             </div>
           </section>
         )}
 
         {/* 4. UI Bakery Interactive Editable Table */}
-        <div className="rounded-xl border border-[#E8E8E9] bg-white shadow-sm overflow-hidden">
+        <div className="rounded-xl border border-[var(--iw-border)] bg-white shadow-sm overflow-hidden">
           {/* Table Toolbar */}
-          <div className="p-4 border-b border-[#E8E8E9] flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#FAFAFA]">
+          <div className="p-4 border-b border-[var(--iw-border)] flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#FAFAFA]">
             <div className="relative w-full sm:w-72">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
               <input
@@ -1101,7 +1101,7 @@ export function EditableDomainView({
                 placeholder={`Search ${viewTitle.toLowerCase()}...`}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-[#CBD5E1] rounded-lg focus:outline-none focus:border-[#0176D3]"
+                className="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-[var(--iw-border-strong)] rounded-lg focus:outline-none focus:border-[var(--iw-primary)]"
               />
             </div>
 
@@ -1110,7 +1110,7 @@ export function EditableDomainView({
                 onClick={() => setStatusFilter(null)}
                 className={cn(
                   "text-xs px-2.5 py-1 rounded-md font-medium transition-colors",
-                  statusFilter === null ? "bg-[#032D60] text-white" : "bg-white text-[#64748B] border border-[#E2E8F0] hover:bg-[#F1F5F9]"
+                  statusFilter === null ? "bg-[var(--iw-navy)] text-white" : "bg-white text-[var(--iw-text-muted)] border border-[var(--iw-border)] hover:bg-[var(--iw-bg-sunken)]"
                 )}
               >
                 All ({allRecords.length})
@@ -1119,7 +1119,7 @@ export function EditableDomainView({
                 onClick={() => setStatusFilter("Needs your review")}
                 className={cn(
                   "text-xs px-2.5 py-1 rounded-md font-medium transition-colors",
-                  statusFilter === "Needs your review" ? "bg-[#92400E] text-white" : "bg-white text-[#92400E] border border-[#FDE68A] hover:bg-[#FEF3C7]"
+                  statusFilter === "Needs your review" ? "bg-[var(--iw-warning-text)] text-white" : "bg-white text-[var(--iw-warning-text)] border border-[#FDE68A] hover:bg-[var(--iw-warning-fill)]"
                 )}
               >
                 Review
@@ -1147,8 +1147,8 @@ export function EditableDomainView({
 
           {/* Table Container */}
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-[#032D60]">
-              <thead className="bg-[#F8FAFC] border-b border-[#E8E8E9] text-[#64748B] uppercase font-semibold tracking-wider">
+            <table className="w-full text-left text-xs text-[var(--iw-text-primary)]">
+              <thead className="bg-[var(--iw-bg-primary)] border-b border-[var(--iw-border)] text-[var(--iw-text-muted)] uppercase font-semibold tracking-wider">
                 <tr>
                   {columns.map((col) => (
                     <th
@@ -1164,12 +1164,12 @@ export function EditableDomainView({
                   <th className="py-3 px-4 w-20 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F5F9]">
+              <tbody className="divide-y divide-[var(--iw-bg-sunken)]">
                 {filteredRecords.length === 0 ? (
                   <tr>
-                    <td colSpan={columns.length + 1} className="py-8 text-center text-[#64748B]">
+                    <td colSpan={columns.length + 1} className="py-8 text-center text-[var(--iw-text-muted)]">
                       <div className="flex flex-col items-center justify-center gap-3">
-                        <p className="text-xs text-[#64748B]">
+                        <p className="text-xs text-[var(--iw-text-muted)]">
                           {allRecords.length === 0
                             ? `No items recorded for ${viewTitle}.`
                             : "No items matching your criteria."}
@@ -1178,7 +1178,7 @@ export function EditableDomainView({
                           <button
                             type="button"
                             onClick={() => setIsCreatingNew(true)}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0176D3] text-white text-xs font-semibold px-3 py-1.5 hover:bg-[#0162B1] transition-colors shadow-sm"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--iw-primary)] text-white text-xs font-semibold px-3 py-1.5 hover:bg-[var(--iw-primary-hover)] transition-colors shadow-sm"
                           >
                             <Plus className="w-3.5 h-3.5" />
                             <span>Add new {viewTitle} record</span>
@@ -1193,14 +1193,14 @@ export function EditableDomainView({
                       key={row.id}
                       onClick={() => selectRecord(row)}
                       className={cn(
-                        "hover:bg-[#F8FAFC] transition-colors cursor-pointer",
-                        selectedId === row.id ? "bg-[#EAF4FF]/40 font-medium" : ""
+                        "hover:bg-[var(--iw-bg-primary)] transition-colors cursor-pointer",
+                        selectedId === row.id ? "bg-[var(--iw-primary-soft)]/40 font-medium" : ""
                       )}
                     >
                       {columns.map((col) => {
                         if (col.key === "id") {
                           return (
-                            <td key={col.key} className="py-3 px-4 font-mono text-[#64748B]">
+                            <td key={col.key} className="py-3 px-4 font-mono text-[var(--iw-text-muted)]">
                               <div className="flex items-center gap-1.5">
                                 <span>{row.id}</span>
                                 {row.isDraft && (
@@ -1216,8 +1216,8 @@ export function EditableDomainView({
                         if (col.key === "title") {
                           return (
                             <td key={col.key} className="py-3 px-4">
-                              <div className="font-semibold text-[#032D60]">{row.title}</div>
-                              {row.category && <div className="text-[11px] text-[#64748B]">{row.category}</div>}
+                              <div className="font-semibold text-[var(--iw-text-primary)]">{row.title}</div>
+                              {row.category && <div className="text-[11px] text-[var(--iw-text-muted)]">{row.category}</div>}
                             </td>
                           );
                         }
@@ -1241,7 +1241,7 @@ export function EditableDomainView({
                                   onChange={(e) => handleUpdateStatus(row.id, e.target.value as OperationalStatus)}
                                   aria-label={`Status for ${row.title}`}
                                   className={cn(
-                                    "text-xs font-semibold px-2 py-0.5 rounded-full border cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#0176D3] transition-all",
+                                    "text-xs font-semibold px-2 py-0.5 rounded-full border cursor-pointer focus:outline-none focus:ring-1 focus:ring-[var(--iw-primary)] transition-all",
                                     getStatusBadge(row.status).badgeClass
                                   )}
                                 >
@@ -1258,7 +1258,7 @@ export function EditableDomainView({
 
                         if (col.key === "owner") {
                           return (
-                            <td key={col.key} className="py-3 px-4 text-[#475569]">
+                            <td key={col.key} className="py-3 px-4 text-[var(--iw-text-secondary)]">
                               {row.owner}
                             </td>
                           );
@@ -1266,7 +1266,7 @@ export function EditableDomainView({
 
                         if (col.key === "date") {
                           return (
-                            <td key={col.key} className="py-3 px-4 text-[#64748B]">
+                            <td key={col.key} className="py-3 px-4 text-[var(--iw-text-muted)]">
                               {row.date || "—"}
                             </td>
                           );
@@ -1274,7 +1274,7 @@ export function EditableDomainView({
 
                         if (col.key === "amount") {
                           return (
-                            <td key={col.key} className="py-3 px-4 font-medium text-[#032D60]">
+                            <td key={col.key} className="py-3 px-4 font-medium text-[var(--iw-text-primary)]">
                               {row.amount || "—"}
                             </td>
                           );
@@ -1282,7 +1282,7 @@ export function EditableDomainView({
 
                         const cellVal = (row as any)[col.key] ?? row.rawEntity?.[col.key] ?? "—";
                         return (
-                          <td key={col.key} className="py-3 px-4 text-[#475569]">
+                          <td key={col.key} className="py-3 px-4 text-[var(--iw-text-secondary)]">
                             {String(cellVal)}
                           </td>
                         );
@@ -1308,7 +1308,7 @@ export function EditableDomainView({
             </table>
           </div>
 
-          <div className="px-4 py-3 bg-[#F8FAFC] border-t border-[#E8E8E9] flex items-center justify-between text-xs text-[#64748B]">
+          <div className="px-4 py-3 bg-[var(--iw-bg-primary)] border-t border-[var(--iw-border)] flex items-center justify-between text-xs text-[var(--iw-text-muted)]">
             <span>Showing {filteredRecords.length} of {allRecords.length} items</span>
             <span className="font-mono text-[11px]">Tenant: {tenantId}</span>
           </div>
@@ -1318,17 +1318,17 @@ export function EditableDomainView({
       {/* Review Plan Modal */}
       {reviewModalOpen && selectedRecord && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl border border-[#E8E8E9] space-y-4">
-            <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-3">
+          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl border border-[var(--iw-border)] space-y-4">
+            <div className="flex items-center justify-between border-b border-[var(--iw-bg-sunken)] pb-3">
               <div className="flex items-center gap-2">
-                <FileCheck className="w-5 h-5 text-[#0176D3]" />
-                <h3 className="text-base font-bold text-[#032D60]">Review Capability Plan</h3>
+                <FileCheck className="w-5 h-5 text-[var(--iw-primary)]" />
+                <h3 className="text-base font-bold text-[var(--iw-text-primary)]">Review Capability Plan</h3>
               </div>
-              <button onClick={() => setReviewModalOpen(false)} className="text-[#64748B] hover:text-[#032D60]">
+              <button onClick={() => setReviewModalOpen(false)} className="text-[var(--iw-text-muted)] hover:text-[var(--iw-text-primary)]">
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="space-y-3 text-xs text-[#475569]">
+            <div className="space-y-3 text-xs text-[var(--iw-text-secondary)]">
               <p>
                 <strong>Target:</strong> {selectedRecord.title} ({selectedRecord.id})
               </p>
@@ -1362,19 +1362,19 @@ export function EditableDomainView({
 
               {/* Server-Issued Immutable Plan Details */}
               {preparedPlan && (
-                <div className="rounded-lg bg-[#F8FAFC] p-3 border border-[#E2E8F0] space-y-2">
+                <div className="rounded-lg bg-[var(--iw-bg-primary)] p-3 border border-[var(--iw-border)] space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-[#032D60]">Server Plan ID:</span>
-                    <span className="font-mono bg-blue-50 text-[#0176D3] px-2 py-0.5 rounded font-semibold text-[11px]">
+                    <span className="font-semibold text-[var(--iw-text-primary)]">Server Plan ID:</span>
+                    <span className="font-mono bg-blue-50 text-[var(--iw-primary)] px-2 py-0.5 rounded font-semibold text-[11px]">
                       {preparedPlan.id}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="font-medium text-[#475569]">Target Provider:</span>
-                    <span className="font-mono text-[#032D60]">{preparedPlan.provider}</span>
+                    <span className="font-medium text-[var(--iw-text-secondary)]">Target Provider:</span>
+                    <span className="font-mono text-[var(--iw-text-primary)]">{preparedPlan.provider}</span>
                   </div>
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="font-medium text-[#475569]">Governance Risk:</span>
+                    <span className="font-medium text-[var(--iw-text-secondary)]">Governance Risk:</span>
                     <span
                       className={cn(
                         "px-2 py-0.5 rounded font-semibold text-[10px] uppercase",
@@ -1389,9 +1389,9 @@ export function EditableDomainView({
                     </span>
                   </div>
                   {preparedPlan.review && Object.keys(preparedPlan.review).length > 0 && (
-                    <div className="pt-2 border-t border-[#E2E8F0]">
-                      <p className="font-semibold text-[#032D60] mb-1 text-[11px]">Execution Review Parameters:</p>
-                      <pre className="text-[10px] font-mono text-[#334155] bg-white p-2 rounded border border-[#E2E8F0] whitespace-pre-wrap overflow-x-auto max-h-32">
+                    <div className="pt-2 border-t border-[var(--iw-border)]">
+                      <p className="font-semibold text-[var(--iw-text-primary)] mb-1 text-[11px]">Execution Review Parameters:</p>
+                      <pre className="text-[10px] font-mono text-[#334155] bg-white p-2 rounded border border-[var(--iw-border)] whitespace-pre-wrap overflow-x-auto max-h-32">
                         {JSON.stringify(preparedPlan.review, null, 2)}
                       </pre>
                     </div>
@@ -1414,8 +1414,8 @@ export function EditableDomainView({
 
               {/* Governance notice when no plan is prepared yet */}
               {!preparedPlan && planValidationErrors.length === 0 && (
-                <div className="rounded-lg bg-[#F8FAFC] p-3 border border-[#E2E8F0] space-y-1">
-                  <p className="font-semibold text-[#032D60]">Governance Notice:</p>
+                <div className="rounded-lg bg-[var(--iw-bg-primary)] p-3 border border-[var(--iw-border)] space-y-1">
+                  <p className="font-semibold text-[var(--iw-text-primary)]">Governance Notice:</p>
                   <p className="text-[11px]">
                     Consequential changes require an immutable execution plan validated by One Access and Govern prior to Hermes execution.
                   </p>
@@ -1423,10 +1423,10 @@ export function EditableDomainView({
               )}
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#F1F5F9]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--iw-bg-sunken)]">
               <button
                 onClick={() => setReviewModalOpen(false)}
-                className="px-3.5 py-1.5 rounded-lg border border-[#CBD5E1] text-xs font-semibold text-[#475569] hover:bg-[#F8FAFC]"
+                className="px-3.5 py-1.5 rounded-lg border border-[var(--iw-border-strong)] text-xs font-semibold text-[var(--iw-text-secondary)] hover:bg-[var(--iw-bg-primary)]"
               >
                 Close
               </button>
@@ -1445,7 +1445,7 @@ export function EditableDomainView({
                         )
                       }
                       onClick={() => handlePreparePlan(selectedRecord)}
-                      className="px-4 py-1.5 rounded-lg bg-[#0176D3] text-white text-xs font-semibold hover:bg-[#0162B1] disabled:opacity-50"
+                      className="px-4 py-1.5 rounded-lg bg-[var(--iw-primary)] text-white text-xs font-semibold hover:bg-[var(--iw-primary-hover)] disabled:opacity-50"
                     >
                       {isPreparingPlan ? "Preparing Plan..." : "Prepare Plan"}
                     </button>
@@ -1453,7 +1453,7 @@ export function EditableDomainView({
                     <button
                       disabled={governanceSubmitting}
                       onClick={() => handleApprovePreparedPlan(selectedRecord)}
-                      className="px-4 py-1.5 rounded-lg bg-[#0176D3] text-white text-xs font-semibold hover:bg-[#0162B1] disabled:opacity-50"
+                      className="px-4 py-1.5 rounded-lg bg-[var(--iw-primary)] text-white text-xs font-semibold hover:bg-[var(--iw-primary-hover)] disabled:opacity-50"
                     >
                       {governanceSubmitting
                         ? "Approving..."
@@ -1472,17 +1472,17 @@ export function EditableDomainView({
       {/* View Evidence Modal (Truthful signals & provenance — zero synthetic claims) */}
       {evidenceModalOpen && selectedRecord && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl border border-[#E8E8E9] space-y-4">
-            <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-3">
+          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl border border-[var(--iw-border)] space-y-4">
+            <div className="flex items-center justify-between border-b border-[var(--iw-bg-sunken)] pb-3">
               <div className="flex items-center gap-2">
-                <FileText className="w-5 h-5 text-[#0176D3]" />
-                <h3 className="text-base font-bold text-[#032D60]">Evidence & Lineage Trace</h3>
+                <FileText className="w-5 h-5 text-[var(--iw-primary)]" />
+                <h3 className="text-base font-bold text-[var(--iw-text-primary)]">Evidence & Lineage Trace</h3>
               </div>
-              <button onClick={() => setEvidenceModalOpen(false)} className="text-[#64748B] hover:text-[#032D60]">
+              <button onClick={() => setEvidenceModalOpen(false)} className="text-[var(--iw-text-muted)] hover:text-[var(--iw-text-primary)]">
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="space-y-3 text-xs text-[#475569]">
+            <div className="space-y-3 text-xs text-[var(--iw-text-secondary)]">
               <p>Record ID: <strong className="font-mono">{selectedRecord.id}</strong></p>
 
               {/* Authentic signals if present */}
@@ -1492,41 +1492,41 @@ export function EditableDomainView({
                   {projData.signals
                     .filter((s: any) => s.entity_id === selectedRecord.id)
                     .map((s: any, idx: number) => (
-                      <div key={idx} className="p-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg">
-                        <div className="flex items-center justify-between font-semibold text-[#032D60]">
+                      <div key={idx} className="p-3 bg-[var(--iw-bg-primary)] border border-[var(--iw-border)] rounded-lg">
+                        <div className="flex items-center justify-between font-semibold text-[var(--iw-text-primary)]">
                           <span>{s.title || "Spine Signal"}</span>
-                          <span className="text-[10px] text-[#64748B]">{s.created_at || "Observed"}</span>
+                          <span className="text-[10px] text-[var(--iw-text-muted)]">{s.created_at || "Observed"}</span>
                         </div>
-                        <p className="mt-1 text-[#64748B]">{s.description}</p>
-                        <span className="inline-block mt-2 text-[10px] px-2 py-0.5 rounded bg-blue-50 text-[#0176D3] font-medium">
+                        <p className="mt-1 text-[var(--iw-text-muted)]">{s.description}</p>
+                        <span className="inline-block mt-2 text-[10px] px-2 py-0.5 rounded bg-blue-50 text-[var(--iw-primary)] font-medium">
                           Severity: {s.severity}
                         </span>
                       </div>
                     ))}
                 </div>
               ) : selectedRecord.rawEntity?.provenance ? (
-                <div className="p-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg">
-                  <div className="font-semibold text-[#032D60]">Source System Provenance</div>
-                  <p className="mt-1 text-[#64748B]">
+                <div className="p-3 bg-[var(--iw-bg-primary)] border border-[var(--iw-border)] rounded-lg">
+                  <div className="font-semibold text-[var(--iw-text-primary)]">Source System Provenance</div>
+                  <p className="mt-1 text-[var(--iw-text-muted)]">
                     Tool: {(selectedRecord.rawEntity.provenance as any).source_tool_name || "Authorized Provider"}
                   </p>
-                  <p className="text-[10px] text-[#64748B] mt-1">
+                  <p className="text-[10px] text-[var(--iw-text-muted)] mt-1">
                     Synced: {(selectedRecord.rawEntity.provenance as any).synced_at || "Recent"}
                   </p>
                 </div>
               ) : (
-                <div className="p-4 bg-[#F8FAFC] border border-dashed border-[#CBD5E1] rounded-lg text-center text-[#64748B]">
-                  <p className="font-medium text-[#032D60]">No external lineage recorded</p>
+                <div className="p-4 bg-[var(--iw-bg-primary)] border border-dashed border-[var(--iw-border-strong)] rounded-lg text-center text-[var(--iw-text-muted)]">
+                  <p className="font-medium text-[var(--iw-text-primary)]">No external lineage recorded</p>
                   <p className="text-[11px] mt-1">
                     This item was created as a workspace draft or has not yet completed reconciliation with an upstream capability.
                   </p>
                 </div>
               )}
             </div>
-            <div className="flex justify-end pt-2 border-t border-[#F1F5F9]">
+            <div className="flex justify-end pt-2 border-t border-[var(--iw-bg-sunken)]">
               <button
                 onClick={() => setEvidenceModalOpen(false)}
-                className="px-4 py-1.5 rounded-lg bg-[#032D60] text-white text-xs font-semibold hover:bg-[#021F42]"
+                className="px-4 py-1.5 rounded-lg bg-[var(--iw-navy)] text-white text-xs font-semibold hover:bg-[#021F42]"
               >
                 Done
               </button>
@@ -1538,80 +1538,80 @@ export function EditableDomainView({
       {/* New Item Creation Dialog */}
       {isCreatingNew && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <form onSubmit={handleCreateDraft} className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-[#E8E8E9] space-y-4">
-            <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-3">
-              <h3 className="text-base font-bold text-[#032D60]">Create New {viewTitle} Draft</h3>
-              <button type="button" onClick={() => setIsCreatingNew(false)} className="text-[#64748B] hover:text-[#032D60]">
+          <form onSubmit={handleCreateDraft} className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-[var(--iw-border)] space-y-4">
+            <div className="flex items-center justify-between border-b border-[var(--iw-bg-sunken)] pb-3">
+              <h3 className="text-base font-bold text-[var(--iw-text-primary)]">Create New {viewTitle} Draft</h3>
+              <button type="button" onClick={() => setIsCreatingNew(false)} className="text-[var(--iw-text-muted)] hover:text-[var(--iw-text-primary)]">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block font-semibold text-[#032D60] mb-1">Title / Name</label>
+                <label className="block font-semibold text-[var(--iw-text-primary)] mb-1">Title / Name</label>
                 <input
                   type="text"
                   required
                   placeholder="Enter title..."
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  className="w-full border border-[#CBD5E1] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#0176D3]"
+                  className="w-full border border-[var(--iw-border-strong)] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[var(--iw-primary)]"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-[#032D60] mb-1">Owner</label>
+                <label className="block font-semibold text-[var(--iw-text-primary)] mb-1">Owner</label>
                 <input
                   type="text"
                   value={newOwner}
                   onChange={(e) => setNewOwner(e.target.value)}
-                  className="w-full border border-[#CBD5E1] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#0176D3]"
+                  className="w-full border border-[var(--iw-border-strong)] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[var(--iw-primary)]"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-[#032D60] mb-1">Due / Target Date</label>
+                <label className="block font-semibold text-[var(--iw-text-primary)] mb-1">Due / Target Date</label>
                 <input
                   type="date"
                   value={newDate}
                   onChange={(e) => setNewDate(e.target.value)}
-                  className="w-full border border-[#CBD5E1] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#0176D3]"
+                  className="w-full border border-[var(--iw-border-strong)] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[var(--iw-primary)]"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-[#032D60] mb-1">Amount / Value (Optional)</label>
+                <label className="block font-semibold text-[var(--iw-text-primary)] mb-1">Amount / Value (Optional)</label>
                 <input
                   type="text"
                   placeholder="e.g. £10,000 or $12,500"
                   value={newAmount}
                   onChange={(e) => setNewAmount(e.target.value)}
-                  className="w-full border border-[#CBD5E1] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#0176D3]"
+                  className="w-full border border-[var(--iw-border-strong)] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[var(--iw-primary)]"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-[#032D60] mb-1">Category / Group</label>
+                <label className="block font-semibold text-[var(--iw-text-primary)] mb-1">Category / Group</label>
                 <input
                   type="text"
                   value={newCategory}
                   onChange={(e) => setNewCategory(e.target.value)}
-                  className="w-full border border-[#CBD5E1] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#0176D3]"
+                  className="w-full border border-[var(--iw-border-strong)] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[var(--iw-primary)]"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#F1F5F9]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--iw-bg-sunken)]">
               <button
                 type="button"
                 onClick={() => setIsCreatingNew(false)}
-                className="px-3.5 py-1.5 rounded-lg border border-[#CBD5E1] text-xs font-semibold text-[#475569] hover:bg-[#F8FAFC]"
+                className="px-3.5 py-1.5 rounded-lg border border-[var(--iw-border-strong)] text-xs font-semibold text-[var(--iw-text-secondary)] hover:bg-[var(--iw-bg-primary)]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-1.5 rounded-lg bg-[#0176D3] text-white text-xs font-semibold hover:bg-[#0162B1]"
+                className="px-4 py-1.5 rounded-lg bg-[var(--iw-primary)] text-white text-xs font-semibold hover:bg-[var(--iw-primary-hover)]"
               >
                 Save Local Draft
               </button>

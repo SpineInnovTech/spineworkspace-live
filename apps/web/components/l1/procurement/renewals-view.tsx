@@ -90,7 +90,7 @@ export function ProcurementRenewalsView() {
               return (
                 <div
                   key={r.renewal_id || r.contract_id || r.id}
-                  className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
+                  className="bg-white border-[var(--iw-border)] border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-3">

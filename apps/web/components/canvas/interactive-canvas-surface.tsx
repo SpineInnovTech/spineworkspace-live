@@ -332,7 +332,7 @@ export function InteractiveCanvasSurface({
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
-        className="relative flex-1 cursor-grab active:cursor-grabbing overflow-hidden bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] dark:bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:20px_20px]"
+        className="relative flex-1 cursor-grab active:cursor-grabbing overflow-hidden bg-[radial-gradient(var(--iw-border-strong)_1px,transparent_1px)] dark:bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:20px_20px]"
       >
         {nodes.length === 0 && (
           <div data-testid="canvas-empty-watermark" className="absolute left-6 top-6 max-w-sm text-sm text-muted-foreground">

@@ -229,16 +229,16 @@ export function WorkbenchViewExplorer({
     <section
       id="workbench-views"
       aria-labelledby={`${id}-title`}
-      className="relative overflow-hidden scroll-mt-24 border-y border-[#D6E8F8] bg-[#F0F8FF] px-5 py-16 text-[#082B5E] sm:px-8 lg:py-24"
+      className="relative overflow-hidden scroll-mt-24 border-y border-[var(--iw-border-accent)] bg-[var(--iw-ice)] px-5 py-16 text-[var(--iw-text-primary)] sm:px-8 lg:py-24"
     >
       <div className="relative z-10 mx-auto max-w-[1280px]">
         {/* Header Block */}
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#BBDDF8] bg-white px-3.5 py-1 text-xs font-semibold text-[#006FE8]">
-            <span className="h-2 w-2 rounded-full bg-[#006FE8]" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--iw-border-accent)] bg-white px-3.5 py-1 text-xs font-semibold text-[var(--iw-primary)]">
+            <span className="h-2 w-2 rounded-full bg-[var(--iw-primary)]" />
             Live Workbench Views
           </div>
-          <span className="text-xs font-medium text-[#577592]">
+          <span className="text-xs font-medium text-[var(--iw-text-muted)]">
             Editable dashboards and Canvas views
           </span>
         </div>
@@ -251,14 +251,14 @@ export function WorkbenchViewExplorer({
             >
               See your work. Choose your view.
             </h2>
-            <p className="mt-4 text-[16px] leading-7 text-[#4E607A]">
+            <p className="mt-4 text-[16px] leading-7 text-[var(--iw-text-secondary)]">
               Run daily work in editable dashboards. Build documents, tables and context graphs
               in Canvas with reusable UI Library blocks. Both share the blue Workbench shell.
             </p>
           </div>
 
           <div hidden={activeTab !== "screenshot" && activeTab !== "inventory"} className="w-full max-w-sm">
-            <label htmlFor={`${id}-select`} className="mb-2 block text-xs font-semibold uppercase tracking-wider text-[#082B5E]">
+            <label htmlFor={`${id}-select`} className="mb-2 block text-xs font-semibold uppercase tracking-wider text-[var(--iw-text-primary)]">
               Select a Workbench domain
             </label>
             <select
@@ -270,7 +270,7 @@ export function WorkbenchViewExplorer({
                 setIsMobileView(false);
                 setShowAll(false);
               }}
-              className="min-h-12 w-full rounded-xl border border-[#A7C7E9] bg-white px-4 text-sm font-semibold text-[#082B5E] shadow-sm transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006FE8]"
+              className="min-h-12 w-full rounded-xl border border-[#A7C7E9] bg-white px-4 text-sm font-semibold text-[var(--iw-text-primary)] shadow-sm transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--iw-primary)]"
             >
               {PUBLIC_WORKBENCH_DOMAINS.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -297,8 +297,8 @@ export function WorkbenchViewExplorer({
               }}
               className={`whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${
                 selected === item.id
-                  ? "bg-[#006FE8] text-white shadow-sm"
-                  : "border border-[#CBE5FA] bg-white text-[#335377] hover:bg-[#EBF7FF] hover:text-[#082B5E]"
+                  ? "bg-[var(--iw-primary)] text-white shadow-sm"
+                  : "border border-[var(--iw-border-accent)] bg-white text-[#335377] hover:bg-[var(--iw-ice)] hover:text-[var(--iw-text-primary)]"
               }`}
             >
               {item.title}
@@ -308,14 +308,14 @@ export function WorkbenchViewExplorer({
         </div>
 
         {/* Dashboard and Canvas are peer views within the shared Workbench. */}
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-b border-[#D6E8F8] pb-4">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--iw-border-accent)] pb-4">
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Workbench Explorer Views">
             {([
               { key: "dashboard", label: "Dashboard views", target: "workbench-dashboards" },
               { key: "canvas", label: "Canvas views", target: "workbench-canvas" },
               { key: "journey", label: "Customer journey", target: "workbench-customer-journey" },
             ] as const).map(({ key, label, target }) => (
-              <button key={key} type="button" aria-pressed={activeTab === key} aria-controls={target} onClick={() => setActiveTab(key)} className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006FE8] ${activeTab === key ? "bg-[#006FE8] text-white shadow-sm" : "border border-[#CBE5FA] bg-white text-[#3C577A] hover:bg-[#EBF7FF] hover:text-[#082B5E]"}`}>
+              <button key={key} type="button" aria-pressed={activeTab === key} aria-controls={target} onClick={() => setActiveTab(key)} className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--iw-primary)] ${activeTab === key ? "bg-[var(--iw-primary)] text-white shadow-sm" : "border border-[var(--iw-border-accent)] bg-white text-[#3C577A] hover:bg-[var(--iw-ice)] hover:text-[var(--iw-text-primary)]"}`}>
                 {label}
               </button>
             ))}
@@ -325,8 +325,8 @@ export function WorkbenchViewExplorer({
               onClick={() => setActiveTab("screenshot")}
               className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
                 activeTab === "screenshot"
-                  ? "bg-[#006FE8] text-white shadow-sm"
-                  : "border border-[#CBE5FA] bg-white text-[#3C577A] hover:bg-[#EBF7FF] hover:text-[#082B5E]"
+                  ? "bg-[var(--iw-primary)] text-white shadow-sm"
+                  : "border border-[var(--iw-border-accent)] bg-white text-[#3C577A] hover:bg-[var(--iw-ice)] hover:text-[var(--iw-text-primary)]"
               }`}
             >
               <Eye className="h-4 w-4" aria-hidden="true" />
@@ -339,8 +339,8 @@ export function WorkbenchViewExplorer({
               onClick={() => setActiveTab("recording")}
               className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
                 activeTab === "recording"
-                  ? "bg-[#006FE8] text-white shadow-sm"
-                  : "border border-[#CBE5FA] bg-white text-[#3C577A] hover:bg-[#EBF7FF] hover:text-[#082B5E]"
+                  ? "bg-[var(--iw-primary)] text-white shadow-sm"
+                  : "border border-[var(--iw-border-accent)] bg-white text-[#3C577A] hover:bg-[var(--iw-ice)] hover:text-[var(--iw-text-primary)]"
               }`}
             >
               <Play className="h-4 w-4" aria-hidden="true" />
@@ -352,8 +352,8 @@ export function WorkbenchViewExplorer({
               onClick={() => setActiveTab("inventory")}
               className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
                 activeTab === "inventory"
-                  ? "bg-[#006FE8] text-white shadow-sm"
-                  : "border border-[#CBE5FA] bg-white text-[#3C577A] hover:bg-[#EBF7FF] hover:text-[#082B5E]"
+                  ? "bg-[var(--iw-primary)] text-white shadow-sm"
+                  : "border border-[var(--iw-border-accent)] bg-white text-[#3C577A] hover:bg-[var(--iw-ice)] hover:text-[var(--iw-text-primary)]"
               }`}
             >
               <Layers3 className="h-4 w-4" aria-hidden="true" />
@@ -373,8 +373,8 @@ export function WorkbenchViewExplorer({
                   }}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
                     selectedViewKey === opt.key
-                      ? "border border-[#006FE8] bg-[#EBF7FF] text-[#006FE8]"
-                      : "border border-[#CBE5FA] bg-white text-[#4A6382] hover:bg-[#F0F8FF]"
+                      ? "border border-[var(--iw-primary)] bg-[var(--iw-ice)] text-[var(--iw-primary)]"
+                      : "border border-[var(--iw-border-accent)] bg-white text-[#4A6382] hover:bg-[var(--iw-ice)]"
                   }`}
                 >
                   <span className="font-mono text-[10px] font-bold">0{idx + 1}</span>
@@ -388,7 +388,7 @@ export function WorkbenchViewExplorer({
                     type="button"
                     onClick={() => stepScreenshotOption(-1)}
                     aria-label="Previous domain screenshot frame"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#CBE5FA] bg-white text-[#082B5E] transition-colors hover:bg-[#EBF7FF] hover:text-[#006FE8]"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--iw-border-accent)] bg-white text-[var(--iw-text-primary)] transition-colors hover:bg-[var(--iw-ice)] hover:text-[var(--iw-primary)]"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
                   </button>
@@ -396,7 +396,7 @@ export function WorkbenchViewExplorer({
                     type="button"
                     onClick={() => stepScreenshotOption(1)}
                     aria-label="Next domain screenshot frame"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#CBE5FA] bg-white text-[#082B5E] transition-colors hover:bg-[#EBF7FF] hover:text-[#006FE8]"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--iw-border-accent)] bg-white text-[var(--iw-text-primary)] transition-colors hover:bg-[var(--iw-ice)] hover:text-[var(--iw-primary)]"
                   >
                     <ChevronRight className="h-3.5 w-3.5" aria-hidden />
                   </button>
@@ -404,14 +404,14 @@ export function WorkbenchViewExplorer({
               )}
 
               {hasMobile && (
-                <div className="ml-2 flex items-center rounded-lg border border-[#CBE5FA] bg-white p-0.5">
+                <div className="ml-2 flex items-center rounded-lg border border-[var(--iw-border-accent)] bg-white p-0.5">
                   <button
                     type="button"
                     aria-label="Desktop Viewport (1440x900)"
                     aria-pressed={!isMobileView}
                     onClick={() => setIsMobileView(false)}
                     className={`min-h-11 min-w-11 rounded-md p-3 text-xs transition-colors ${
-                      !isMobileView ? "bg-[#006FE8] text-white" : "text-[#587391] hover:text-[#082B5E]"
+                      !isMobileView ? "bg-[var(--iw-primary)] text-white" : "text-[#587391] hover:text-[var(--iw-text-primary)]"
                     }`}
                   >
                     <Monitor className="h-4 w-4" />
@@ -422,7 +422,7 @@ export function WorkbenchViewExplorer({
                     aria-pressed={isMobileView}
                     onClick={() => setIsMobileView(true)}
                     className={`min-h-11 min-w-11 rounded-md p-3 text-xs transition-colors ${
-                      isMobileView ? "bg-[#006FE8] text-white" : "text-[#587391] hover:text-[#082B5E]"
+                      isMobileView ? "bg-[var(--iw-primary)] text-white" : "text-[#587391] hover:text-[var(--iw-text-primary)]"
                     }`}
                   >
                     <Smartphone className="h-4 w-4" />
@@ -441,18 +441,18 @@ export function WorkbenchViewExplorer({
         {activeTab === "screenshot" && (
           <div className="mt-8 space-y-10">
             {!narrative || !currentScreenshot ? (
-              <div className="rounded-2xl border border-[#CBE5FA] bg-white p-8 text-center shadow-sm">
+              <div className="rounded-2xl border border-[var(--iw-border-accent)] bg-white p-8 text-center shadow-sm">
                 <AlertCircle className="mx-auto h-8 w-8 text-[#577292]" />
-                <h3 className="mt-3 text-lg font-semibold text-[#082B5E]">
+                <h3 className="mt-3 text-lg font-semibold text-[var(--iw-text-primary)]">
                   Workbench Capture Not Available
                 </h3>
-                <p className="mx-auto mt-2 max-w-md text-sm text-[#4E607A]">
+                <p className="mx-auto mt-2 max-w-md text-sm text-[var(--iw-text-secondary)]">
                   The projection <code>{domain.title}</code> is an internal or infrastructure-specific capability without an approved public marketing screenshot.
                 </p>
                 <button
                   type="button"
                   onClick={() => setActiveTab("inventory")}
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#006FE8] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#0055B8]"
+                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[var(--iw-primary)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--iw-primary-hover)]"
                 >
                   View Declared Component Catalog <ArrowRight className="h-4 w-4" />
                 </button>
@@ -462,17 +462,17 @@ export function WorkbenchViewExplorer({
                 {/* Section Header: Domain Tagline & Deep Dive CTA */}
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-[.18em] text-[#006FE8]">
+                    <p className="text-xs font-bold uppercase tracking-[.18em] text-[var(--iw-primary)]">
                       Value Architecture · {domain.title} Workbench
                     </p>
-                    <h3 className="mt-1 text-xl sm:text-2xl font-semibold text-[#082B5E]">
+                    <h3 className="mt-1 text-xl sm:text-2xl font-semibold text-[var(--iw-text-primary)]">
                       {narrative.tagline}
                     </h3>
                   </div>
                   {!compact && (
                     <Link
                       href={DOMAIN_TO_SOLUTION_PATH[domain.id] ?? "/solutions"}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBE5FA] bg-white px-4 py-2 text-xs font-semibold text-[#006FE8] shadow-xs transition-colors hover:bg-[#EBF7FF]"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--iw-border-accent)] bg-white px-4 py-2 text-xs font-semibold text-[var(--iw-primary)] shadow-xs transition-colors hover:bg-[var(--iw-ice)]"
                     >
                       Explore {domain.title} Solution <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
@@ -482,10 +482,10 @@ export function WorkbenchViewExplorer({
                 {/* BENTO GRID: Workbench Showcase & 4-Part Architecture */}
                 <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
                   {/* BENTO CELL 1: Hero Authentic Workbench Screenshot (Spans 2 cols on lg) */}
-                  <div className="relative flex flex-col overflow-hidden rounded-2xl border border-[#CBE5FA] bg-white shadow-[0_18px_55px_rgba(0,111,232,.08)] lg:col-span-2">
-                    <BorderBeam size={280} duration={14} colorFrom="#006FE8" colorTo="#208050" />
+                  <div className="relative flex flex-col overflow-hidden rounded-2xl border border-[var(--iw-border-accent)] bg-white shadow-[0_18px_55px_rgba(0,111,232,.08)] lg:col-span-2">
+                    <BorderBeam size={280} duration={14} colorFrom="var(--iw-primary)" colorTo="var(--iw-success)" />
                     {/* Workbench Capture Window Header */}
-                    <div className="flex flex-wrap items-center justify-between border-b border-[#D6E8F8] bg-[#F0F8FF] px-4 py-2.5 text-xs sm:px-5 sm:py-3">
+                    <div className="flex flex-wrap items-center justify-between border-b border-[var(--iw-border-accent)] bg-[var(--iw-ice)] px-4 py-2.5 text-xs sm:px-5 sm:py-3">
                       <div className="flex items-center gap-2">
                         <span className="h-3 w-3 rounded-full bg-[#FF5F56]" />
                         <span className="h-3 w-3 rounded-full bg-[#FFBD2E]" />
@@ -496,7 +496,7 @@ export function WorkbenchViewExplorer({
                       </div>
 
                       <div className="flex items-center gap-2 sm:gap-3">
-                        <span className="rounded-full border border-[#BBDDF8] bg-white px-2.5 py-0.5 font-semibold text-[#006FE8]">Live Workbench Views</span>
+                        <span className="rounded-full border border-[var(--iw-border-accent)] bg-white px-2.5 py-0.5 font-semibold text-[var(--iw-primary)]">Live Workbench Views</span>
                         <span className="hidden font-mono text-[11px] text-[#7189A6] sm:inline">
                           {isMobileView ? "390 × 844 px (Mobile)" : "1440 × 900 px (Desktop)"}
                         </span>
@@ -504,10 +504,10 @@ export function WorkbenchViewExplorer({
                           type="button"
                           aria-label="Expand Workbench screenshot"
                           onClick={() => setIsExpanded(true)}
-                          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-[#CBE5FA] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#3A5678] shadow-2xs transition-colors hover:bg-[#EBF7FF] hover:text-[#006FE8] focus-visible:outline-2 focus-visible:outline-[#006FE8]"
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-[var(--iw-border-accent)] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#3A5678] shadow-2xs transition-colors hover:bg-[var(--iw-ice)] hover:text-[var(--iw-primary)] focus-visible:outline-2 focus-visible:outline-[var(--iw-primary)]"
                           title="Expand screenshot in full size view"
                         >
-                          <Maximize2 className="h-3.5 w-3.5 text-[#006FE8]" />
+                          <Maximize2 className="h-3.5 w-3.5 text-[var(--iw-primary)]" />
                           <span className="hidden sm:inline">Expand</span>
                         </button>
                       </div>
@@ -525,9 +525,9 @@ export function WorkbenchViewExplorer({
                     </div>
 
                     {/* Image Footer with Real Route Provenance */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D6E8F8] bg-[#F0F8FF] px-4 py-2.5 text-xs text-[#577292] sm:px-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--iw-border-accent)] bg-[var(--iw-ice)] px-4 py-2.5 text-xs text-[#577292] sm:px-5">
                       <div className="flex items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-[#006FE8]" />
+                        <CheckCircle2 className="h-4 w-4 text-[var(--iw-primary)]" />
                         <span>
                           <strong>Workbench view:</strong> {currentScreenshot.title} in{" "}
                           <code>{domain.title}</code> projection.
@@ -538,7 +538,7 @@ export function WorkbenchViewExplorer({
                           Click image to expand
                         </span>
                         <div className="flex items-center gap-1.5">
-                          <ShieldCheck className="h-4 w-4 text-[#208050]" />
+                          <ShieldCheck className="h-4 w-4 text-[var(--iw-success)]" />
                           <span>Captured UI</span>
                         </div>
                       </div>
@@ -548,48 +548,48 @@ export function WorkbenchViewExplorer({
                   {/* BENTO RIGHT STACK: 01 & 02 alongside Hero Screenshot */}
                   <div className="flex flex-col gap-5">
                     {/* BENTO CELL 2: What users see */}
-                    <MagicCard className="flex flex-1 flex-col justify-between rounded-2xl border border-[#CBE5FA] bg-white p-5 shadow-sm transition-all hover:border-[#006FE8] hover:shadow-md" gradientColor="rgba(0, 111, 232, 0.08)">
+                    <MagicCard className="flex flex-1 flex-col justify-between rounded-2xl border border-[var(--iw-border-accent)] bg-white p-5 shadow-sm transition-all hover:border-[var(--iw-primary)] hover:shadow-md" gradientColor="rgba(0, 111, 232, 0.08)">
                       <div>
                         <div className="flex items-center justify-between">
-                          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EBF7FF] text-xs font-bold text-[#006FE8]">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--iw-ice)] text-xs font-bold text-[var(--iw-primary)]">
                             01
                           </span>
-                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#006FE8]">
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--iw-primary)]">
                             Visual Projection
                           </span>
                         </div>
-                        <h4 className="mt-3.5 text-base font-bold text-[#082B5E]">
+                        <h4 className="mt-3.5 text-base font-bold text-[var(--iw-text-primary)]">
                           What users see
                         </h4>
-                        <p className="mt-2 text-xs leading-6 text-[#4E607A]">
+                        <p className="mt-2 text-xs leading-6 text-[var(--iw-text-secondary)]">
                           {getWorkbenchCaptureReview(currentScreenshot.desktop)?.description}
                         </p>
                       </div>
-                      <div className="mt-4 flex items-center gap-1.5 border-t border-[#E6F2FC] pt-3 text-[11px] font-semibold text-[#006FE8]">
+                      <div className="mt-4 flex items-center gap-1.5 border-t border-[var(--iw-ice)] pt-3 text-[11px] font-semibold text-[var(--iw-primary)]">
                         <Eye className="h-3.5 w-3.5" />
                         <span>Shared Workbench navigation</span>
                       </div>
                     </MagicCard>
 
                     {/* BENTO CELL 3: What they can do */}
-                    <MagicCard className="flex flex-1 flex-col justify-between rounded-2xl border border-[#CBE5FA] bg-white p-5 shadow-sm transition-all hover:border-[#006FE8] hover:shadow-md" gradientColor="rgba(0, 111, 232, 0.08)">
+                    <MagicCard className="flex flex-1 flex-col justify-between rounded-2xl border border-[var(--iw-border-accent)] bg-white p-5 shadow-sm transition-all hover:border-[var(--iw-primary)] hover:shadow-md" gradientColor="rgba(0, 111, 232, 0.08)">
                       <div>
                         <div className="flex items-center justify-between">
-                          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EBF7FF] text-xs font-bold text-[#006FE8]">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--iw-ice)] text-xs font-bold text-[var(--iw-primary)]">
                             02
                           </span>
-                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#006FE8]">
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--iw-primary)]">
                             Operator Action
                           </span>
                         </div>
-                        <h4 className="mt-3.5 text-base font-bold text-[#082B5E]">
+                        <h4 className="mt-3.5 text-base font-bold text-[var(--iw-text-primary)]">
                           Workflow purpose
                         </h4>
-                        <p className="mt-2 text-xs leading-6 text-[#4E607A]">
+                        <p className="mt-2 text-xs leading-6 text-[var(--iw-text-secondary)]">
                           {narrative.valueNarrative.whatTheyCanDo}
                         </p>
                       </div>
-                      <div className="mt-4 flex items-center gap-1.5 border-t border-[#E6F2FC] pt-3 text-[11px] font-semibold text-[#006FE8]">
+                      <div className="mt-4 flex items-center gap-1.5 border-t border-[var(--iw-ice)] pt-3 text-[11px] font-semibold text-[var(--iw-primary)]">
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         <span>Actions follow workspace policy</span>
                       </div>
@@ -598,66 +598,66 @@ export function WorkbenchViewExplorer({
 
                   {/* BENTO ROW 2: Three equal cards across the 3 columns */}
                   {/* BENTO CELL 4: Manual work reduced */}
-                  <MagicCard className="flex flex-col justify-between rounded-2xl border border-[#CBE5FA] bg-white p-5 shadow-sm transition-all hover:border-[#006FE8] hover:shadow-md" gradientColor="rgba(0, 111, 232, 0.08)">
+                  <MagicCard className="flex flex-col justify-between rounded-2xl border border-[var(--iw-border-accent)] bg-white p-5 shadow-sm transition-all hover:border-[var(--iw-primary)] hover:shadow-md" gradientColor="rgba(0, 111, 232, 0.08)">
                     <div>
                       <div className="flex items-center justify-between">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EBF7FF] text-xs font-bold text-[#006FE8]">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--iw-ice)] text-xs font-bold text-[var(--iw-primary)]">
                           03
                         </span>
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#006FE8]">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--iw-primary)]">
                           Efficiency
                         </span>
                       </div>
-                      <h4 className="mt-3.5 text-base font-bold text-[#082B5E]">
+                      <h4 className="mt-3.5 text-base font-bold text-[var(--iw-text-primary)]">
                         Work it can simplify
                       </h4>
-                      <p className="mt-2 text-xs leading-6 text-[#4E607A]">
+                      <p className="mt-2 text-xs leading-6 text-[var(--iw-text-secondary)]">
                         {narrative.valueNarrative.whatManualWorkItReduces}
                       </p>
                     </div>
-                    <div className="mt-4 flex items-center gap-1.5 border-t border-[#E6F2FC] pt-3 text-[11px] font-semibold text-[#5A7391]">
-                      <LayoutDashboard className="h-3.5 w-3.5 text-[#006FE8]" />
+                    <div className="mt-4 flex items-center gap-1.5 border-t border-[var(--iw-ice)] pt-3 text-[11px] font-semibold text-[#5A7391]">
+                      <LayoutDashboard className="h-3.5 w-3.5 text-[var(--iw-primary)]" />
                       <span>Connected context across work</span>
                     </div>
                   </MagicCard>
 
                   {/* BENTO CELL 5: Why it matters */}
-                  <MagicCard className="flex flex-col justify-between rounded-2xl border border-[#CBE5FA] bg-white p-5 shadow-sm transition-all hover:border-[#006FE8] hover:shadow-md" gradientColor="rgba(32, 128, 80, 0.08)">
+                  <MagicCard className="flex flex-col justify-between rounded-2xl border border-[var(--iw-border-accent)] bg-white p-5 shadow-sm transition-all hover:border-[var(--iw-primary)] hover:shadow-md" gradientColor="rgba(32, 128, 80, 0.08)">
                     <div>
                       <div className="flex items-center justify-between">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EBF7FF] text-xs font-bold text-[#208050]">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--iw-ice)] text-xs font-bold text-[var(--iw-success)]">
                           04
                         </span>
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#208050]">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--iw-success)]">
                           Governance
                         </span>
                       </div>
-                      <h4 className="mt-3.5 text-base font-bold text-[#082B5E]">
+                      <h4 className="mt-3.5 text-base font-bold text-[var(--iw-text-primary)]">
                         Why it matters
                       </h4>
-                      <p className="mt-2 text-xs leading-6 text-[#4E607A]">
+                      <p className="mt-2 text-xs leading-6 text-[var(--iw-text-secondary)]">
                         {narrative.valueNarrative.whyItMatters}
                       </p>
                     </div>
-                    <div className="mt-4 flex items-center gap-1.5 border-t border-[#E6F2FC] pt-3 text-[11px] font-semibold text-[#208050]">
+                    <div className="mt-4 flex items-center gap-1.5 border-t border-[var(--iw-ice)] pt-3 text-[11px] font-semibold text-[var(--iw-success)]">
                       <ShieldCheck className="h-3.5 w-3.5" />
                       <span>Auditable Decision Continuity</span>
                     </div>
                   </MagicCard>
 
                   {/* BENTO CELL 6: Domain Solution Gateway — Pure Ice Blue & White */}
-                  <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#96C7F2] bg-gradient-to-br from-[#EBF7FF] via-[#F0F8FF] to-white p-5 text-[#082B5E] shadow-[0_12px_34px_rgba(0,111,232,0.08)]">
-                    <BorderBeam size={180} duration={11} colorFrom="#006FE8" colorTo="#38BDF8" />
+                  <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--iw-border-accent)] bg-gradient-to-br from-[var(--iw-ice)] via-[var(--iw-ice)] to-white p-5 text-[var(--iw-text-primary)] shadow-[0_12px_34px_rgba(0,111,232,0.08)]">
+                    <BorderBeam size={180} duration={11} colorFrom="var(--iw-primary)" colorTo="#38BDF8" />
                     <div>
                       <div className="flex items-center justify-between">
-                        <span className="rounded-full border border-[#BBDDF8] bg-white px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-[#006FE8] uppercase">
+                        <span className="rounded-full border border-[var(--iw-border-accent)] bg-white px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-[var(--iw-primary)] uppercase">
                           Domain Catalog
                         </span>
-                        <span className="font-mono text-xs font-semibold text-[#006FE8]">
+                        <span className="font-mono text-xs font-semibold text-[var(--iw-primary)]">
                           {domain.views.length} Views
                         </span>
                       </div>
-                      <h4 className="mt-3 text-lg font-bold text-[#082B5E]">
+                      <h4 className="mt-3 text-lg font-bold text-[var(--iw-text-primary)]">
                         {compact ? `${domain.title} View Catalog` : `${domain.title} Solution`}
                       </h4>
                       <p className="mt-2 text-xs leading-6 text-[#355579]">
@@ -668,14 +668,14 @@ export function WorkbenchViewExplorer({
                       <button
                         type="button"
                         onClick={() => setActiveTab("inventory")}
-                        className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-[#006FE8] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#0055B8]"
+                        className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--iw-primary)] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[var(--iw-primary-hover)]"
                       >
                         Browse {domain.views.length} Declared Views <ArrowRight className="h-4 w-4" />
                       </button>
                     ) : (
                       <Link
                         href={DOMAIN_TO_SOLUTION_PATH[domain.id] ?? "/solutions"}
-                        className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-[#006FE8] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#0055B8]"
+                        className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--iw-primary)] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[var(--iw-primary-hover)]"
                       >
                         Open {domain.title} Deep-Dive <ArrowRight className="h-4 w-4" />
                       </Link>
@@ -703,14 +703,14 @@ export function WorkbenchViewExplorer({
                       }
                     }}
                     aria-label="Full size authentic Workbench screenshot"
-                    className="fixed inset-0 z-50 m-0 flex h-dvh max-h-none w-screen max-w-none items-center justify-center bg-[#082B5E]/85 p-3 backdrop-blur-sm sm:p-6 lg:p-10"
+                    className="fixed inset-0 z-50 m-0 flex h-dvh max-h-none w-screen max-w-none items-center justify-center bg-[var(--iw-navy)]/85 p-3 backdrop-blur-sm sm:p-6 lg:p-10"
                     onClick={(event) => { if (event.target === event.currentTarget) dialogRef.current?.close(); }}
                   >
                     <div
-                      className="relative flex h-full min-h-0 w-full max-w-7xl flex-col overflow-hidden rounded-2xl border border-[#CBE5FA] bg-white shadow-2xl"
+                      className="relative flex h-full min-h-0 w-full max-w-7xl flex-col overflow-hidden rounded-2xl border border-[var(--iw-border-accent)] bg-white shadow-2xl"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#D6E8F8] bg-[#F0F8FF] px-5 py-3 text-xs">
+                      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[var(--iw-border-accent)] bg-[var(--iw-ice)] px-5 py-3 text-xs">
                         <div className="flex min-w-0 items-center gap-2">
                           <span className="h-3 w-3 rounded-full bg-[#FF5F56]" />
                           <span className="h-3 w-3 rounded-full bg-[#FFBD2E]" />
@@ -720,7 +720,7 @@ export function WorkbenchViewExplorer({
                           </span>
                         </div>
                         <div className="flex items-center gap-3">
-                          <span className="rounded-full border border-[#BBDDF8] bg-white px-2.5 py-0.5 font-semibold text-[#006FE8]">
+                          <span className="rounded-full border border-[var(--iw-border-accent)] bg-white px-2.5 py-0.5 font-semibold text-[var(--iw-primary)]">
                             Live Workbench Views
                           </span>
                           <span className="hidden font-mono text-xs text-[#7189A6] sm:inline">
@@ -729,14 +729,14 @@ export function WorkbenchViewExplorer({
                           <button
                             type="button"
                             onClick={() => dialogRef.current?.close()}
-                            className="min-h-11 min-w-11 rounded-lg p-3 text-[#5A7391] transition-colors hover:bg-[#EBF7FF] hover:text-[#082B5E] focus-visible:outline-2 focus-visible:outline-[#006FE8]"
+                            className="min-h-11 min-w-11 rounded-lg p-3 text-[#5A7391] transition-colors hover:bg-[var(--iw-ice)] hover:text-[var(--iw-text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--iw-primary)]"
                             aria-label="Close full size view"
                           >
                             <X className="h-5 w-5" />
                           </button>
                         </div>
                       </div>
-                      <div className={`${mediaStyles.fitRegion} min-h-0 flex-1 overflow-auto bg-[#F0F8FF] p-2 sm:p-4`}>
+                      <div className={`${mediaStyles.fitRegion} min-h-0 flex-1 overflow-auto bg-[var(--iw-ice)] p-2 sm:p-4`}>
                         <img
                           src={isMobileView && currentScreenshot.mobile ? currentScreenshot.mobile : currentScreenshot.desktop}
                           alt={getWorkbenchCaptureReview(isMobileView && currentScreenshot.mobile ? currentScreenshot.mobile : currentScreenshot.desktop)?.description ?? currentScreenshot.alt}
@@ -760,13 +760,13 @@ export function WorkbenchViewExplorer({
           <div className="mt-8 grid overflow-hidden rounded-2xl border border-[#CBE1F5] bg-white shadow-[0_18px_65px_rgba(25,80,140,.07)] lg:grid-cols-[275px_minmax(0,1fr)]">
             <aside
               aria-label="Common Workbench navigation structure"
-              className="border-b border-[#D6E8F8] bg-[#F8FBFF] p-5 lg:border-b-0 lg:border-r"
+              className="border-b border-[var(--iw-border-accent)] bg-[var(--iw-ice)] p-5 lg:border-b-0 lg:border-r"
             >
-              <div className="flex items-center gap-2 border-b border-[#D6E8F8] pb-4 text-sm font-semibold">
-                <LayoutDashboard className="h-5 w-5 text-[#006FE8]" aria-hidden="true" />
+              <div className="flex items-center gap-2 border-b border-[var(--iw-border-accent)] pb-4 text-sm font-semibold">
+                <LayoutDashboard className="h-5 w-5 text-[var(--iw-primary)]" aria-hidden="true" />
                 Spine Workspace
               </div>
-              <p className="mt-5 text-[11px] font-semibold uppercase tracking-[.14em] text-[#577592]">
+              <p className="mt-5 text-[11px] font-semibold uppercase tracking-[.14em] text-[var(--iw-text-muted)]">
                 Shared navigation
               </p>
               <nav className="mt-3 space-y-3" aria-label="Workbench navigation groups">
@@ -775,7 +775,7 @@ export function WorkbenchViewExplorer({
                     <p
                       className={`rounded-lg px-3 py-2 text-sm font-semibold ${
                         group.title === "Work"
-                          ? "bg-[#E1F0FF] text-[#0055B8]"
+                          ? "bg-[#E1F0FF] text-[var(--iw-primary-hover)]"
                           : "text-[#123A68]"
                       }`}
                     >
@@ -799,12 +799,12 @@ export function WorkbenchViewExplorer({
                   <p className="text-xs font-semibold uppercase tracking-[.15em] text-[#2461AE]">
                     Work / {domain.title}
                   </p>
-                  <h3 className="mt-2 text-2xl font-semibold tracking-tight text-[#082B5E]">
+                  <h3 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--iw-text-primary)]">
                     {domain.title} Workbench
                   </h3>
-                  <p className="mt-3 text-sm leading-7 text-[#4E607A]">{domain.benefit}</p>
+                  <p className="mt-3 text-sm leading-7 text-[var(--iw-text-secondary)]">{domain.benefit}</p>
                 </div>
-                <span className="rounded-full border border-[#CCE3F5] bg-[#F0F8FF] px-3 py-1.5 text-xs font-semibold text-[#285687]">
+                <span className="rounded-full border border-[var(--iw-border-accent)] bg-[var(--iw-ice)] px-3 py-1.5 text-xs font-semibold text-[#285687]">
                   {domain.views.length} defined views
                 </span>
               </div>
@@ -820,7 +820,7 @@ export function WorkbenchViewExplorer({
                   >
                     <div className="flex items-start gap-3">
                       <Layers3
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[#006FE8]"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[var(--iw-primary)]"
                         aria-hidden="true"
                       />
                       <div className="min-w-0">
@@ -840,7 +840,7 @@ export function WorkbenchViewExplorer({
                 <button
                   type="button"
                   onClick={() => setShowAll((value) => !value)}
-                  className="mt-5 rounded-lg px-1 py-2 text-sm font-semibold text-[#006FE8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006FE8]"
+                  className="mt-5 rounded-lg px-1 py-2 text-sm font-semibold text-[var(--iw-primary)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--iw-primary)]"
                 >
                   {showAll
                     ? "Show fewer views"
@@ -851,15 +851,15 @@ export function WorkbenchViewExplorer({
           </div>
         )}
 
-        <div className="mt-8 flex flex-col gap-4 border-t border-[#D6E8F8] pt-5 sm:flex-row sm:items-start sm:justify-between">
-          <p className="max-w-2xl text-xs leading-6 text-[#596F89]">
-            <ShieldCheck className="mr-1 inline h-4 w-4 align-[-3px] text-[#006FE8]" aria-hidden="true" />
+        <div className="mt-8 flex flex-col gap-4 border-t border-[var(--iw-border-accent)] pt-5 sm:flex-row sm:items-start sm:justify-between">
+          <p className="max-w-2xl text-xs leading-6 text-[var(--iw-text-muted)]">
+            <ShieldCheck className="mr-1 inline h-4 w-4 align-[-3px] text-[var(--iw-primary)]" aria-hidden="true" />
             Actual application captures with QA fixture data. Figures and host badges are not
             verified live customer telemetry, connection proof or evidence of completed actions.
           </p>
           <Link
             href="/product/how-it-works"
-            className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-[#0055B8] hover:underline"
+            className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-[var(--iw-primary-hover)] hover:underline"
           >
             Explore the adaptive architecture <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>

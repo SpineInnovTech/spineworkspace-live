@@ -715,12 +715,12 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
                 href={`/workspace/twin?tab=${facet.id}&projection=${encodeURIComponent(domain)}`}
                 className={`flex min-h-10 items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   isSelected
-                    ? "bg-[#EBF7FF] text-[#005BB5] border-[#006FE8] shadow-sm dark:bg-[#032D60] dark:text-[#EBF7FF] dark:border-[#006FE8]"
+                    ? "bg-[var(--iw-primary-soft)] text-[#005BB5] border-[var(--iw-primary)] shadow-sm dark:bg-[var(--iw-navy)] dark:text-[var(--iw-primary-soft)] dark:border-[var(--iw-primary)]"
                     : "text-slate-600 dark:text-slate-400 border-transparent hover:text-foreground hover:bg-muted/60"
                 }`}
                 aria-current={isSelected ? "page" : undefined}
               >
-                <Icon className={`h-3.5 w-3.5 ${isSelected ? "text-[#005BB5] dark:text-[#EBF7FF]" : "text-slate-600 dark:text-slate-400"}`} />
+                <Icon className={`h-3.5 w-3.5 ${isSelected ? "text-[#005BB5] dark:text-[var(--iw-primary-soft)]" : "text-slate-600 dark:text-slate-400"}`} />
                 <span>{FACET_LABELS[facet.id]}</span>
               </Link>
             );

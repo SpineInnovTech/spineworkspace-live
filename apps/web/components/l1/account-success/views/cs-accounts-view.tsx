@@ -142,7 +142,7 @@ export function CSAccountsView() {
   };
 
   const getHealthColor = (health: number) => {
-    if (health >= 8) return "text-[#1BA784]";
+    if (health >= 8) return "text-[var(--iw-spine)]";
     if (health >= 6) return "text-warning";
     return "text-red-700";
   };

@@ -20,7 +20,7 @@ export function ProductView({
   return (
     <div className="h-full overflow-y-auto p-6">
       <div className="mx-auto max-w-5xl space-y-6">
-        <header className="rounded-2xl border border-border bg-white border-[#E8E8E9] p-6">
+        <header className="rounded-2xl border border-border bg-white border-[var(--iw-border)] p-6">
           <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <Boxes className="h-5 w-5" />
           </div>
@@ -33,7 +33,7 @@ export function ProductView({
 
         <div className="grid gap-4 md:grid-cols-3">
           {capabilities.map((capability) => (
-            <div key={capability} className="rounded-xl border border-border bg-white border-[#E8E8E9] p-4">
+            <div key={capability} className="rounded-xl border border-border bg-white border-[var(--iw-border)] p-4">
               <CheckCircle2 className="mb-3 h-4 w-4 text-primary" />
               <p className="text-sm font-medium">{capability}</p>
               <p className="mt-1 text-xs text-muted-foreground">

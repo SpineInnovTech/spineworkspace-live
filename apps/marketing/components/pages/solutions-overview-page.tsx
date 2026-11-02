@@ -37,11 +37,11 @@ export function SolutionsOverviewPage() {
           {GROUPS.map(({ title, Icon, ids }) => (
             <MagicCard
               key={title}
-              className="!border-[#e0e8f1] !shadow-none"
+              className="!border-[var(--iw-border)] !shadow-none"
               innerClassName="p-5 sm:p-6"
             >
               <div className="mb-5 flex items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-xl bg-[#edf4ff] text-[#006fe8]">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-[#edf4ff] text-[var(--iw-primary)]">
                   <Icon size={20} aria-hidden />
                 </span>
                 <h2 className="text-base font-semibold text-[#21374f]">{title}</h2>
@@ -53,12 +53,12 @@ export function SolutionsOverviewPage() {
                     <Link
                       key={solution.id}
                       href={launchSolutionHref(solution)}
-                      className="group flex min-h-16 items-center justify-between gap-3 py-3 text-sm font-medium text-[#52677f] transition hover:text-[#006fe8]"
+                      className="group flex min-h-16 items-center justify-between gap-3 py-3 text-sm font-medium text-[#52677f] transition hover:text-[var(--iw-primary)]"
                     >
                       <span>{solution.navLabel}<span className="mt-1 block text-xs font-normal">{isSolutionActive(solution.id) ? "Available for design partners" : "Coming soon"}</span></span>
                       <ArrowRight
                         size={15}
-                        className="shrink-0 text-[#9baabd] transition group-hover:translate-x-1 group-hover:text-[#006fe8]"
+                        className="shrink-0 text-[#9baabd] transition group-hover:translate-x-1 group-hover:text-[var(--iw-primary)]"
                         aria-hidden
                       />
                     </Link>

@@ -103,7 +103,7 @@ export function ApiPortfolioView() {
               icon: WifiOff,
             },
           ].map((c) => (
-            <div key={c.label} className="rounded-xl border border-border bg-white border-[#E8E8E9] p-3">
+            <div key={c.label} className="rounded-xl border border-border bg-white border-[var(--iw-border)] p-3">
               <div className="flex items-center gap-1.5 mb-1.5">
                 <c.icon className="w-3.5 h-3.5" style={{ color: c.color }} />
                 <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
@@ -142,13 +142,13 @@ export function ApiPortfolioView() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search APIs…"
-            className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-white border-[#E8E8E9] focus:outline-none focus:ring-1 focus:ring-primary/30 w-44"
+            className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-white border-[var(--iw-border)] focus:outline-none focus:ring-1 focus:ring-primary/30 w-44"
           />
         </div>
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
-          className="text-xs rounded-lg border border-border bg-white border-[#E8E8E9] px-2.5 py-1.5 focus:outline-none"
+          className="text-xs rounded-lg border border-border bg-white border-[var(--iw-border)] px-2.5 py-1.5 focus:outline-none"
         >
           <option value="all">All Types</option>
           <option value="System">System</option>
@@ -158,7 +158,7 @@ export function ApiPortfolioView() {
         <select
           value={healthFilter}
           onChange={(e) => setHealthFilter(e.target.value)}
-          className="text-xs rounded-lg border border-border bg-white border-[#E8E8E9] px-2.5 py-1.5 focus:outline-none"
+          className="text-xs rounded-lg border border-border bg-white border-[var(--iw-border)] px-2.5 py-1.5 focus:outline-none"
         >
           <option value="all">All Health</option>
           <option value="Healthy">Healthy</option>
@@ -183,7 +183,7 @@ export function ApiPortfolioView() {
           <p className="text-sm">No APIs match the current filters</p>
         </div>
       ) : (
-        <div className="rounded-xl border border-border bg-white border-[#E8E8E9] overflow-hidden">
+        <div className="rounded-xl border border-border bg-white border-[var(--iw-border)] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>

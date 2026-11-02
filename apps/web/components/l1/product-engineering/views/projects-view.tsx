@@ -92,7 +92,7 @@ export function ProjectsView() {
 
       {/* Stats */}
       <div className="grid grid-cols-4 gap-4">
-        <Card className="bg-white border-[#E8E8E9]">
+        <Card className="bg-white border-[var(--iw-border)]">
           <CardContent className="p-4 flex items-center gap-4">
             <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
               <GitBranch className="h-6 w-6 text-primary" />
@@ -103,7 +103,7 @@ export function ProjectsView() {
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-white border-[#E8E8E9]">
+        <Card className="bg-white border-[var(--iw-border)]">
           <CardContent className="p-4 flex items-center gap-4">
             <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
               <Activity className="h-6 w-6 text-primary" />
@@ -114,10 +114,10 @@ export function ProjectsView() {
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-white border-[#E8E8E9]">
+        <Card className="bg-white border-[var(--iw-border)]">
           <CardContent className="p-4 flex items-center gap-4">
             <div className="h-12 w-12 rounded-xl bg-success/10 flex items-center justify-center">
-              <Rocket className="h-6 w-6 text-[#1BA784]" />
+              <Rocket className="h-6 w-6 text-[var(--iw-spine)]" />
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Deployed</p>
@@ -125,7 +125,7 @@ export function ProjectsView() {
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-white border-[#E8E8E9]">
+        <Card className="bg-white border-[var(--iw-border)]">
           <CardContent className="p-4 flex items-center gap-4">
             <div className="h-12 w-12 rounded-xl bg-teal-500/10 flex items-center justify-center">
               <CheckCircle2 className="h-6 w-6 text-teal-500" />
@@ -187,7 +187,7 @@ export function ProjectsView() {
 
             return (
               <Link key={project.id} href={`/clients/${project.client_id}`}>
-                <Card className="bg-white border-[#E8E8E9] hover:bg-muted/50 transition-all cursor-pointer">
+                <Card className="bg-white border-[var(--iw-border)] hover:bg-muted/50 transition-all cursor-pointer">
                   <CardContent className="p-4">
                     <div className="flex items-start justify-between">
                       <div className="flex items-start gap-4">

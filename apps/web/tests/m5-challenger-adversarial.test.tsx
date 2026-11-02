@@ -298,7 +298,7 @@ describe("Adversarial M5 Challenge Suite — Empirical Probing", () => {
         expect(
           activePill?.className,
           `Pill for "${expectedCanonical}" must have ice-blue styling when tab="${legacy}"`
-        ).toContain("bg-[#EBF7FF]");
+        ).toContain("bg-[var(--iw-primary-soft)]");
 
         // Assert all other 16 pills do NOT have aria-current="page"
         for (const otherFacet of CANONICAL_17_FACETS) {

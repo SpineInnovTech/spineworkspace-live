@@ -123,8 +123,8 @@ export function RecentWorkWorkbench({ destination: _destination }: { destination
               className={cn(
                 "whitespace-nowrap rounded-md px-3 py-1.5 text-xs transition-colors",
                 filter === f.key
-                  ? "bg-[#032D60] font-semibold text-white shadow-xs"
-                  : "text-muted-foreground hover:bg-[#F3F6F9] hover:text-foreground"
+                  ? "bg-[var(--iw-navy)] font-semibold text-white shadow-xs"
+                  : "text-muted-foreground hover:bg-[var(--iw-bg-primary)] hover:text-foreground"
               )}
             >
               {f.label}
@@ -148,7 +148,7 @@ export function RecentWorkWorkbench({ destination: _destination }: { destination
             return (
               <div
                 key={item.id}
-                className="flex items-start gap-3 rounded-xl border border-[#E8E8E9] bg-white p-4 hover:border-[#0176D3]/40 transition-colors cursor-pointer group shadow-2xs"
+                className="flex items-start gap-3 rounded-xl border border-[var(--iw-border)] bg-white p-4 hover:border-[var(--iw-primary)]/40 transition-colors cursor-pointer group shadow-2xs"
               >
                 <div className={cn("mt-0.5 flex-shrink-0", meta.color)}>
                   <Icon className="h-5 w-5" />

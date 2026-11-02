@@ -193,8 +193,8 @@ describe("Milestone M5 — Verification Polish Suite", () => {
 
       expect(workflowsPill).not.toBeNull();
       expect(workflowsPill?.getAttribute("aria-current")).toBe("page");
-      expect(workflowsPill?.className).toContain("bg-[#EBF7FF]");
-      expect(workflowsPill?.className).toContain("border-[#006FE8]");
+      expect(workflowsPill?.className).toContain("bg-[var(--iw-primary-soft)]");
+      expect(workflowsPill?.className).toContain("border-[var(--iw-primary)]");
     });
 
     it("maps legacy tab 'agent-fleet' to 'agents' facet and marks it active in nav bar", () => {
@@ -204,7 +204,7 @@ describe("Milestone M5 — Verification Polish Suite", () => {
 
       expect(agentsPill).not.toBeNull();
       expect(agentsPill?.getAttribute("aria-current")).toBe("page");
-      expect(agentsPill?.className).toContain("bg-[#EBF7FF]");
+      expect(agentsPill?.className).toContain("bg-[var(--iw-primary-soft)]");
     });
 
     it("maps legacy tab 'capabilities-mcp' to 'mcp' facet and marks it active in nav bar", () => {
@@ -214,7 +214,7 @@ describe("Milestone M5 — Verification Polish Suite", () => {
 
       expect(mcpPill).not.toBeNull();
       expect(mcpPill?.getAttribute("aria-current")).toBe("page");
-      expect(mcpPill?.className).toContain("bg-[#EBF7FF]");
+      expect(mcpPill?.className).toContain("bg-[var(--iw-primary-soft)]");
     });
 
     it("maps legacy tab 'memory-continuity' to 'continuity' facet and marks it active in nav bar", () => {
@@ -224,7 +224,7 @@ describe("Milestone M5 — Verification Polish Suite", () => {
 
       expect(continuityPill).not.toBeNull();
       expect(continuityPill?.getAttribute("aria-current")).toBe("page");
-      expect(continuityPill?.className).toContain("bg-[#EBF7FF]");
+      expect(continuityPill?.className).toContain("bg-[var(--iw-primary-soft)]");
     });
 
     it("maps legacy tab 'host-estate' to 'knowledge' facet and marks it active in nav bar", () => {
@@ -234,7 +234,7 @@ describe("Milestone M5 — Verification Polish Suite", () => {
 
       expect(knowledgePill).not.toBeNull();
       expect(knowledgePill?.getAttribute("aria-current")).toBe("page");
-      expect(knowledgePill?.className).toContain("bg-[#EBF7FF]");
+      expect(knowledgePill?.className).toContain("bg-[var(--iw-primary-soft)]");
     });
 
     it("correctly sets aria-current='page' for direct canonical 17 facets", () => {

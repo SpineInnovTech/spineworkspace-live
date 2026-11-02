@@ -37,7 +37,7 @@ function RecordsEmpty({
   icon: typeof Database;
 }) {
   return (
-    <div className="flex min-h-48 flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-white border-[#E8E8E9]/75 p-6 text-center">
+    <div className="flex min-h-48 flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-white border-[var(--iw-border)]/75 p-6 text-center">
       <Icon className="h-5 w-5 text-muted-foreground" />
       <p className="text-sm font-semibold">{title}</p>
       <p className="max-w-md text-sm text-muted-foreground">{body}</p>

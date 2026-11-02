@@ -4,7 +4,7 @@
  * Account Success Workbench — Customer Success & Relationship Retention surface.
  *
  * Implements the Spine InnovLabs marketing design system tokens
- * (#0176D3, #032D60, #1BA784, #E8E8E9, rounded-xl) and UI Bakery-style
+ * (var(--iw-primary), var(--iw-navy), var(--iw-spine), var(--iw-border), rounded-xl) and UI Bakery-style
  * editable table, status pills, inline editing, and health/renewal reviews.
  *
  * ZERO-FIXTURE CANON:

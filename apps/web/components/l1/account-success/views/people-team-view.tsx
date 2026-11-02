@@ -62,7 +62,7 @@ export function PeopleTeamView() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search team..."
-            className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-white border-[#E8E8E9] focus:outline-none focus:ring-1 focus:ring-primary/30 w-48"
+            className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-white border-[var(--iw-border)] focus:outline-none focus:ring-1 focus:ring-primary/30 w-48"
           />
         </div>
       </div>
@@ -88,7 +88,7 @@ export function PeopleTeamView() {
             sub: "Workload balance",
           },
         ].map((c) => (
-          <div key={c.label} className="rounded-xl border border-border bg-white border-[#E8E8E9] p-3">
+          <div key={c.label} className="rounded-xl border border-border bg-white border-[var(--iw-border)] p-3">
             <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{c.label}</p>
             <p className="text-xl mt-1 text-foreground" style={{ fontWeight: 700 }}>
               {c.value}
@@ -101,7 +101,7 @@ export function PeopleTeamView() {
       {/* Team Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
         {filtered.map((p) => (
-          <div key={p.personId} className="rounded-xl border border-border bg-white border-[#E8E8E9] p-4 space-y-3">
+          <div key={p.personId} className="rounded-xl border border-border bg-white border-[var(--iw-border)] p-4 space-y-3">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
                 <div

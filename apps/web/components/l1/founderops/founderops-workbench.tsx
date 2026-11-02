@@ -2,7 +2,7 @@
  * Founder Ops Workbench — L1 decision-queue surface for founderops.spineworkspace.com.
  *
  * Implements the Founder Overview workbench matching reference images 2 & 3,
- * the Spine InnovLabs marketing design system tokens (#0176D3, #032D60, #1BA784),
+ * the Spine InnovLabs marketing design system tokens (var(--iw-primary), var(--iw-navy), var(--iw-spine)),
  * and provides full editable / interactive capabilities (UI Bakery-like inline editing,
  * status change, work item creation, deliberation notes, and proposal review).
  */
@@ -70,7 +70,7 @@ const OWNERS = ["Nirmal", "Sarah", "Alex", "Spine Twin"];
 // Only non-consequential statuses are selectable directly via dropdown.
 // Consequential statuses (APPROVED, EXECUTED, VERIFIED) require governed capability execution.
 const STATUS_OPTIONS: { id: DecisionState; label: string; badgeClass: string }[] = [
-  { id: "AWAITING_APPROVAL", label: "Needs your review", badgeClass: "bg-[#FEF3C7] text-[#92400E]" },
+  { id: "AWAITING_APPROVAL", label: "Needs your review", badgeClass: "bg-[var(--iw-warning-fill)] text-[var(--iw-warning-text)]" },
   { id: "PREPARED", label: "In progress", badgeClass: "bg-[#DBEAFE] text-[#1E40AF]" },
   { id: "BLOCKED", label: "Blocked", badgeClass: "bg-red-100 text-red-800" },
 ];
@@ -373,10 +373,10 @@ export function FounderOpsWorkbench() {
             <span>/</span>
             <span className="font-semibold text-foreground">Founder overview</span>
           </nav>
-          <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#032D60] dark:text-foreground sm:text-3xl">
+          <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-[var(--iw-text-primary)] dark:text-foreground sm:text-3xl">
             Founder overview
           </h1>
-          <p className="mt-1 text-sm text-[#6B7C93] dark:text-muted-foreground">
+          <p className="mt-1 text-sm text-[var(--iw-text-muted)] dark:text-muted-foreground">
             Your priorities, decisions, and next steps.
           </p>
         </div>
@@ -384,7 +384,7 @@ export function FounderOpsWorkbench() {
         <div className="flex flex-col items-start sm:items-end">
           <div className="text-right text-xs font-medium text-foreground">
             <p>Saturday 26 September 2026</p>
-            <p className="text-[#6B7C93] dark:text-muted-foreground">09:05 IST</p>
+            <p className="text-[var(--iw-text-muted)] dark:text-muted-foreground">09:05 IST</p>
           </div>
           <div className="mt-2 flex items-center gap-2">
             {pendingSync > 0 && (
@@ -396,7 +396,7 @@ export function FounderOpsWorkbench() {
             <button
               type="button"
               onClick={() => setIsCreatingNew(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0176D3] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#0B5CAB]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--iw-primary)] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[var(--iw-primary-hover)]"
             >
               <Plus className="size-3.5" />
               New Work Item
@@ -408,7 +408,7 @@ export function FounderOpsWorkbench() {
       {/* ── KPI Pill Bar (Segmented metric strip) ─────────────── */}
       <section
         aria-label="Key indicators"
-        className="grid grid-cols-1 divide-y rounded-xl border border-[#E8E8E9] bg-white border-[#E8E8E9] shadow-sm dark:border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+        className="grid grid-cols-1 divide-y rounded-xl border border-[var(--iw-border)] bg-white border-[var(--iw-border)] shadow-sm dark:border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0"
       >
         {/* Pill 1 */}
         <button
@@ -416,15 +416,15 @@ export function FounderOpsWorkbench() {
           onClick={() => setActiveKpiFilter(activeKpiFilter === "pilot" ? null : "pilot")}
           className={cn(
             "flex items-center gap-3.5 p-4 text-left transition-colors sm:px-5",
-            activeKpiFilter === "pilot" ? "bg-[#EAF4FF]/60 dark:bg-primary/10" : "hover:bg-muted/40"
+            activeKpiFilter === "pilot" ? "bg-[var(--iw-primary-soft)]/60 dark:bg-primary/10" : "hover:bg-muted/40"
           )}
         >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#EAF4FF] text-[#0176D3] dark:bg-primary/20 dark:text-primary">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--iw-primary-soft)] text-[var(--iw-primary)] dark:bg-primary/20 dark:text-primary">
             <Target className="size-5" />
           </span>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-[#032D60] dark:text-foreground">Pilot readiness</p>
-            <p className="text-xs font-medium text-[#0176D3] dark:text-primary-foreground">
+            <p className="text-sm font-semibold text-[var(--iw-text-primary)] dark:text-foreground">Pilot readiness</p>
+            <p className="text-xs font-medium text-[var(--iw-primary)] dark:text-primary-foreground">
               {decisions.length} open work
             </p>
           </div>
@@ -443,8 +443,8 @@ export function FounderOpsWorkbench() {
             <Clock className="size-5" />
           </span>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-[#032D60] dark:text-foreground">Renewal decisions</p>
-            <p className="text-xs font-medium text-[#6B7C93] dark:text-muted-foreground">
+            <p className="text-sm font-semibold text-[var(--iw-text-primary)] dark:text-foreground">Renewal decisions</p>
+            <p className="text-xs font-medium text-[var(--iw-text-muted)] dark:text-muted-foreground">
               {decisions.filter((d) => d.state === "AWAITING_APPROVAL" || d.state === "PREPARED").length} pending
             </p>
           </div>
@@ -452,12 +452,12 @@ export function FounderOpsWorkbench() {
 
         {/* Pill 3 */}
         <div className="flex items-center gap-3.5 p-4 sm:px-5">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[#1BA784] dark:bg-emerald-950/60 dark:text-emerald-400">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[var(--iw-spine)] dark:bg-emerald-950/60 dark:text-emerald-400">
             <Layers className="size-5" />
           </span>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-[#032D60] dark:text-foreground">Onboarding time</p>
-            <p className="text-xs font-medium text-[#6B7C93] dark:text-muted-foreground">
+            <p className="text-sm font-semibold text-[var(--iw-text-primary)] dark:text-foreground">Onboarding time</p>
+            <p className="text-xs font-medium text-[var(--iw-text-muted)] dark:text-muted-foreground">
               14 min / 10 min target
             </p>
           </div>
@@ -469,7 +469,7 @@ export function FounderOpsWorkbench() {
         <div className="flex items-center justify-between">
           <h2
             id="needs-decision-heading"
-            className="text-base font-semibold tracking-tight text-[#032D60] dark:text-foreground"
+            className="text-base font-semibold tracking-tight text-[var(--iw-text-primary)] dark:text-foreground"
           >
             Needs your decision
           </h2>
@@ -477,7 +477,7 @@ export function FounderOpsWorkbench() {
             <button
               type="button"
               onClick={() => setIsEditingHero(!isEditingHero)}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#0176D3] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--iw-primary)] hover:underline"
             >
               <Pencil className="size-3.5" />
               {isEditingHero ? "Close edit" : "Edit card"}
@@ -486,7 +486,7 @@ export function FounderOpsWorkbench() {
         </div>
 
         {heroDecision ? (
-          <div className="rounded-xl border border-[#E8E8E9] bg-white border-[#E8E8E9] p-5 shadow-sm dark:border-border sm:p-6">
+          <div className="rounded-xl border border-[var(--iw-border)] bg-white border-[var(--iw-border)] p-5 shadow-sm dark:border-border sm:p-6">
             {governanceFeedback && (
               <div
                 className={cn(
@@ -505,7 +505,7 @@ export function FounderOpsWorkbench() {
             {/* Top Row: Icon + Eyebrows */}
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF4FF] text-[#0176D3] dark:bg-primary/20 dark:text-primary">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[var(--iw-primary-soft)] text-[var(--iw-primary)] dark:bg-primary/20 dark:text-primary">
                   <FileText className="size-6" />
                 </span>
                 <div className="flex flex-wrap items-center gap-2">
@@ -536,7 +536,7 @@ export function FounderOpsWorkbench() {
                     aria-label="Update decision state"
                     value={heroDecision.state}
                     onChange={(e) => updateDecision(heroDecision.id, { state: e.target.value as DecisionState })}
-                    className="cursor-pointer rounded-lg border border-[#E8E8E9] bg-background px-2.5 py-1 text-xs font-medium text-[#032D60] shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-border dark:text-foreground"
+                    className="cursor-pointer rounded-lg border border-[var(--iw-border)] bg-background px-2.5 py-1 text-xs font-medium text-[var(--iw-text-primary)] shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-border dark:text-foreground"
                   >
                     {STATUS_OPTIONS.map((opt) => (
                       <option key={opt.id} value={opt.id}>
@@ -557,22 +557,22 @@ export function FounderOpsWorkbench() {
                     value={heroDecision.title}
                     onChange={(e) => updateDecision(heroDecision.id, { title: e.target.value })}
                     placeholder="Decision title"
-                    className="w-full rounded-lg border border-[#E8E8E9] bg-background px-3 py-1.5 text-lg font-bold text-[#032D60] dark:border-border dark:text-foreground"
+                    className="w-full rounded-lg border border-[var(--iw-border)] bg-background px-3 py-1.5 text-lg font-bold text-[var(--iw-text-primary)] dark:border-border dark:text-foreground"
                   />
                   <textarea
                     value={heroDecision.summary ?? ""}
                     onChange={(e) => updateDecision(heroDecision.id, { summary: e.target.value })}
                     placeholder="Summary of decision context and safeguards..."
                     rows={3}
-                    className="w-full rounded-lg border border-[#E8E8E9] bg-background p-3 text-sm text-[#032D60] dark:border-border dark:text-foreground"
+                    className="w-full rounded-lg border border-[var(--iw-border)] bg-background p-3 text-sm text-[var(--iw-text-primary)] dark:border-border dark:text-foreground"
                   />
                 </div>
               ) : (
                 <>
-                  <h3 className="font-display text-xl font-bold tracking-tight text-[#032D60] dark:text-foreground sm:text-2xl">
+                  <h3 className="font-display text-xl font-bold tracking-tight text-[var(--iw-text-primary)] dark:text-foreground sm:text-2xl">
                     {heroDecision.title}
                   </h3>
-                  <p className="mt-1 text-xs text-[#6B7C93] dark:text-muted-foreground">
+                  <p className="mt-1 text-xs text-[var(--iw-text-muted)] dark:text-muted-foreground">
                     {heroDecision.goal || "—"} · Owner:{" "}
                     <span className="font-medium text-foreground">{heroDecision.owner || "—"}</span>
                   </p>
@@ -584,12 +584,12 @@ export function FounderOpsWorkbench() {
             </div>
 
             {/* Next decision action box */}
-            <div className="mt-5 flex flex-col justify-between gap-4 rounded-xl border border-[#E8E8E9] bg-[#F8F9FA] p-4 dark:border-border dark:bg-muted/30 sm:flex-row sm:items-center">
+            <div className="mt-5 flex flex-col justify-between gap-4 rounded-xl border border-[var(--iw-border)] bg-[#F8F9FA] p-4 dark:border-border dark:bg-muted/30 sm:flex-row sm:items-center">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7C93] dark:text-muted-foreground">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--iw-text-muted)] dark:text-muted-foreground">
                   Next decision
                 </p>
-                <p className="mt-0.5 text-sm font-semibold text-[#032D60] dark:text-foreground">
+                <p className="mt-0.5 text-sm font-semibold text-[var(--iw-text-primary)] dark:text-foreground">
                   {heroDecision.state === "APPROVED"
                     ? "Approved & verified via Spine"
                     : "Review capability plan"}
@@ -599,14 +599,14 @@ export function FounderOpsWorkbench() {
                 <button
                   type="button"
                   onClick={() => handlePreparePlan(heroDecision)}
-                  className="inline-flex min-h-9 items-center justify-center rounded-lg bg-[#0176D3] px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#0B5CAB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="inline-flex min-h-9 items-center justify-center rounded-lg bg-[var(--iw-primary)] px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[var(--iw-primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   Review plan
                 </button>
                 <button
                   type="button"
                   onClick={() => setEvidenceModalOpen(true)}
-                  className="inline-flex min-h-9 items-center justify-center rounded-lg border border-[#E8E8E9] bg-white border-[#E8E8E9] px-3.5 py-2 text-xs font-semibold text-[#0176D3] shadow-xs transition-colors hover:bg-muted/50 dark:border-border"
+                  className="inline-flex min-h-9 items-center justify-center rounded-lg border border-[var(--iw-border)] bg-white border-[var(--iw-border)] px-3.5 py-2 text-xs font-semibold text-[var(--iw-primary)] shadow-xs transition-colors hover:bg-muted/50 dark:border-border"
                 >
                   View evidence
                 </button>
@@ -621,18 +621,18 @@ export function FounderOpsWorkbench() {
                     key={ev.id}
                     type="button"
                     onClick={() => setEvidenceModalOpen(true)}
-                    className="group inline-flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-white border-[#E8E8E9] px-3 py-2 text-left shadow-xs transition-colors hover:border-[#0176D3]/40 dark:border-border"
+                    className="group inline-flex items-center gap-2.5 rounded-lg border border-[var(--iw-border)] bg-white border-[var(--iw-border)] px-3 py-2 text-left shadow-xs transition-colors hover:border-[var(--iw-primary)]/40 dark:border-border"
                   >
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-[#EAF4FF] text-[#0176D3] dark:bg-primary/20 dark:text-primary">
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-[var(--iw-primary-soft)] text-[var(--iw-primary)] dark:bg-primary/20 dark:text-primary">
                       <FileText className="size-4" />
                     </span>
                     <div className="min-w-0">
-                      <p className="text-xs font-medium text-[#032D60] group-hover:text-[#0176D3] dark:text-foreground">
+                      <p className="text-xs font-medium text-[var(--iw-text-primary)] group-hover:text-[var(--iw-primary)] dark:text-foreground">
                         {ev.title}
                       </p>
                       <p className="text-[10px] text-muted-foreground">{ev.updated_at} · {ev.source}</p>
                     </div>
-                    <ExternalLink className="size-3.5 text-muted-foreground group-hover:text-[#0176D3]" />
+                    <ExternalLink className="size-3.5 text-muted-foreground group-hover:text-[var(--iw-primary)]" />
                   </button>
                 ))
               ) : (
@@ -641,7 +641,7 @@ export function FounderOpsWorkbench() {
             </div>
           </div>
         ) : (
-          <div className="rounded-xl border border-dashed border-[#E8E8E9] bg-white p-8 text-center dark:border-border dark:bg-muted/10 sm:p-10">
+          <div className="rounded-xl border border-dashed border-[var(--iw-border)] bg-white p-8 text-center dark:border-border dark:bg-muted/10 sm:p-10">
             <FileText className="mx-auto size-8 text-muted-foreground" />
             <h3 className="mt-2 text-sm font-semibold text-foreground">No decisions pending review</h3>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -650,7 +650,7 @@ export function FounderOpsWorkbench() {
             <button
               type="button"
               onClick={() => setIsCreatingNew(true)}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#0176D3] px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-[#0B5CAB]"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[var(--iw-primary)] px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-[var(--iw-primary-hover)]"
             >
               <Plus className="size-3.5" />
               New Work Item
@@ -665,7 +665,7 @@ export function FounderOpsWorkbench() {
           <div className="flex items-center gap-2.5">
             <h2
               id="active-work-heading"
-              className="text-base font-semibold tracking-tight text-[#032D60] dark:text-foreground"
+              className="text-base font-semibold tracking-tight text-[var(--iw-text-primary)] dark:text-foreground"
             >
               Active work
             </h2>
@@ -682,13 +682,13 @@ export function FounderOpsWorkbench() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search active work…"
-                className="h-8 w-44 rounded-lg border border-[#E8E8E9] bg-white border-[#E8E8E9] pl-8 pr-2.5 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-border sm:w-56"
+                className="h-8 w-44 rounded-lg border border-[var(--iw-border)] bg-white border-[var(--iw-border)] pl-8 pr-2.5 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-border sm:w-56"
               />
             </div>
             <button
               type="button"
               onClick={() => setIsCreatingNew(true)}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0176D3] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--iw-primary)] hover:underline"
             >
               <Plus className="size-3.5" />
               Add row
@@ -697,10 +697,10 @@ export function FounderOpsWorkbench() {
         </div>
 
         {/* The Table */}
-        <div className="overflow-hidden rounded-xl border border-[#E8E8E9] bg-white border-[#E8E8E9] shadow-sm dark:border-border">
+        <div className="overflow-hidden rounded-xl border border-[var(--iw-border)] bg-white border-[var(--iw-border)] shadow-sm dark:border-border">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[#E8E8E9] bg-[#F8F9FA] text-[11px] font-semibold uppercase tracking-wider text-[#6B7C93] dark:border-border dark:bg-muted/40 dark:text-muted-foreground">
+              <thead className="border-b border-[var(--iw-border)] bg-[#F8F9FA] text-[11px] font-semibold uppercase tracking-wider text-[var(--iw-text-muted)] dark:border-border dark:bg-muted/40 dark:text-muted-foreground">
                 <tr>
                   <th scope="col" className="px-4 py-3 sm:px-6">
                     Work
@@ -719,7 +719,7 @@ export function FounderOpsWorkbench() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E8E8E9] dark:divide-border">
+              <tbody className="divide-y divide-[var(--iw-border)] dark:divide-border">
                 {activeWorkList.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="px-4 py-8 text-center text-xs text-muted-foreground">
@@ -739,7 +739,7 @@ export function FounderOpsWorkbench() {
                         ? "text-amber-500"
                         : index === 1
                           ? "text-muted-foreground"
-                          : "text-[#0176D3]";
+                          : "text-[var(--iw-primary)]";
 
                     return (
                       <tr
@@ -747,7 +747,7 @@ export function FounderOpsWorkbench() {
                         onClick={() => setSelectedId(item.id)}
                         className={cn(
                           "group cursor-pointer transition-colors hover:bg-muted/40",
-                          isSelected && "bg-[#EAF4FF]/40 dark:bg-primary/5"
+                          isSelected && "bg-[var(--iw-primary-soft)]/40 dark:bg-primary/5"
                         )}
                       >
                         {/* Work column: Icon + Title + Subtitle */}
@@ -763,22 +763,22 @@ export function FounderOpsWorkbench() {
                                     type="text"
                                     value={item.title}
                                     onChange={(e) => updateDecision(item.id, { title: e.target.value })}
-                                    className="w-full rounded border border-[#E8E8E9] px-2 py-1 text-xs font-semibold text-foreground dark:border-border"
+                                    className="w-full rounded border border-[var(--iw-border)] px-2 py-1 text-xs font-semibold text-foreground dark:border-border"
                                   />
                                   <input
                                     type="text"
                                     value={item.summary ?? ""}
                                     onChange={(e) => updateDecision(item.id, { summary: e.target.value })}
                                     placeholder="Subtitle / description"
-                                    className="w-full rounded border border-[#E8E8E9] px-2 py-0.5 text-[11px] text-muted-foreground dark:border-border"
+                                    className="w-full rounded border border-[var(--iw-border)] px-2 py-0.5 text-[11px] text-muted-foreground dark:border-border"
                                   />
                                 </div>
                               ) : (
                                 <>
-                                  <p className="truncate font-semibold text-[#032D60] group-hover:text-[#0176D3] dark:text-foreground">
+                                  <p className="truncate font-semibold text-[var(--iw-text-primary)] group-hover:text-[var(--iw-primary)] dark:text-foreground">
                                     {item.title}
                                   </p>
-                                  <p className="truncate text-xs text-[#6B7C93] dark:text-muted-foreground">
+                                  <p className="truncate text-xs text-[var(--iw-text-muted)] dark:text-muted-foreground">
                                     {item.summary || item.goal || "Work task details"}
                                   </p>
                                 </>
@@ -790,7 +790,7 @@ export function FounderOpsWorkbench() {
                         {/* Owner column: Avatar + Name (Interactive) */}
                         <td className="whitespace-nowrap px-4 py-3.5" onClick={(e) => e.stopPropagation()}>
                           <div className="flex items-center gap-2">
-                            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#EAF4FF] text-[10px] font-bold text-[#0176D3] dark:bg-primary/20 dark:text-primary">
+                            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[var(--iw-primary-soft)] text-[10px] font-bold text-[var(--iw-primary)] dark:bg-primary/20 dark:text-primary">
                               {(item.owner || "N").slice(0, 1).toUpperCase()}
                             </span>
                             <select
@@ -885,7 +885,7 @@ export function FounderOpsWorkbench() {
       {/* ── Modal: Review Plan (Governed Proposal Review) ──────── */}
       {reviewModalOpen && heroDecision && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-lg rounded-xl border border-[#E8E8E9] bg-white border-[#E8E8E9] p-6 shadow-xl dark:border-border">
+          <div className="w-full max-w-lg rounded-xl border border-[var(--iw-border)] bg-white border-[var(--iw-border)] p-6 shadow-xl dark:border-border">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2 text-primary font-semibold text-sm">
                 <Sparkles className="size-4" />
@@ -917,7 +917,7 @@ export function FounderOpsWorkbench() {
 
             <div className="mt-4 space-y-4">
               <div>
-                <h4 className="font-bold text-lg text-[#032D60] dark:text-foreground">
+                <h4 className="font-bold text-lg text-[var(--iw-text-primary)] dark:text-foreground">
                   {heroDecision.title}
                 </h4>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -945,7 +945,7 @@ export function FounderOpsWorkbench() {
                 <div className="rounded-lg bg-[#F8F9FA] p-3 border space-y-2 dark:bg-muted/40">
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-foreground">Server Plan ID:</span>
-                    <span className="font-mono bg-blue-50 text-[#0176D3] px-2 py-0.5 rounded font-semibold text-[11px] dark:bg-blue-950/60 dark:text-blue-300">
+                    <span className="font-mono bg-blue-50 text-[var(--iw-primary)] px-2 py-0.5 rounded font-semibold text-[11px] dark:bg-blue-950/60 dark:text-blue-300">
                       {preparedPlan.id}
                     </span>
                   </div>
@@ -996,7 +996,7 @@ export function FounderOpsWorkbench() {
               {!preparedPlan && planValidationErrors.length === 0 && (
                 <div className="space-y-3 rounded-lg border bg-[#F8F9FA] p-4 text-xs dark:bg-muted/40">
                   <div className="flex items-start gap-2.5">
-                    <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#EAF4FF] font-bold text-[#0176D3]">
+                    <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--iw-primary-soft)] font-bold text-[var(--iw-primary)]">
                       1
                     </span>
                     <div>
@@ -1013,7 +1013,7 @@ export function FounderOpsWorkbench() {
                     </div>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#EAF4FF] font-bold text-[#0176D3]">
+                    <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--iw-primary-soft)] font-bold text-[var(--iw-primary)]">
                       2
                     </span>
                     <div>
@@ -1022,7 +1022,7 @@ export function FounderOpsWorkbench() {
                     </div>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#EAF4FF] font-bold text-[#0176D3]">
+                    <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--iw-primary-soft)] font-bold text-[var(--iw-primary)]">
                       3
                     </span>
                     <div>
@@ -1055,7 +1055,7 @@ export function FounderOpsWorkbench() {
                       )
                     }
                     onClick={() => handlePreparePlan(heroDecision)}
-                    className="rounded-lg bg-[#0176D3] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#0B5CAB] disabled:opacity-50"
+                    className="rounded-lg bg-[var(--iw-primary)] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[var(--iw-primary-hover)] disabled:opacity-50"
                   >
                     {isPreparingPlan ? "Preparing Plan..." : "Prepare Plan"}
                   </button>
@@ -1064,7 +1064,7 @@ export function FounderOpsWorkbench() {
                     type="button"
                     disabled={governanceSubmitting}
                     onClick={handleApprovePlan}
-                    className="rounded-lg bg-[#0176D3] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#0B5CAB] disabled:opacity-50"
+                    className="rounded-lg bg-[var(--iw-primary)] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[var(--iw-primary-hover)] disabled:opacity-50"
                   >
                     {governanceSubmitting
                       ? "Approving & Executing..."
@@ -1082,9 +1082,9 @@ export function FounderOpsWorkbench() {
       {/* ── Modal: View Evidence ───────────────────────────────── */}
       {evidenceModalOpen && heroDecision && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-lg rounded-xl border border-[#E8E8E9] bg-white border-[#E8E8E9] p-6 shadow-xl dark:border-border">
+          <div className="w-full max-w-lg rounded-xl border border-[var(--iw-border)] bg-white border-[var(--iw-border)] p-6 shadow-xl dark:border-border">
             <div className="flex items-center justify-between border-b pb-3">
-              <h3 className="font-semibold text-sm text-[#032D60] dark:text-foreground">
+              <h3 className="font-semibold text-sm text-[var(--iw-text-primary)] dark:text-foreground">
                 Verified Evidence · {heroDecision.id}
               </h3>
               <button
@@ -1122,7 +1122,7 @@ export function FounderOpsWorkbench() {
                 <button
                   type="button"
                   onClick={() => setEvidenceModalOpen(false)}
-                  className="rounded-lg bg-[#0176D3] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#0B5CAB]"
+                  className="rounded-lg bg-[var(--iw-primary)] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[var(--iw-primary-hover)]"
                 >
                   Done
                 </button>
@@ -1137,10 +1137,10 @@ export function FounderOpsWorkbench() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <form
             onSubmit={handleCreateSubmit}
-            className="w-full max-w-md rounded-xl border border-[#E8E8E9] bg-white border-[#E8E8E9] p-6 shadow-xl dark:border-border"
+            className="w-full max-w-md rounded-xl border border-[var(--iw-border)] bg-white border-[var(--iw-border)] p-6 shadow-xl dark:border-border"
           >
             <div className="flex items-center justify-between border-b pb-3">
-              <h3 className="font-semibold text-sm text-[#032D60] dark:text-foreground">
+              <h3 className="font-semibold text-sm text-[var(--iw-text-primary)] dark:text-foreground">
                 Create new work item
               </h3>
               <button
@@ -1161,7 +1161,7 @@ export function FounderOpsWorkbench() {
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   placeholder="e.g. Schedule design partner retrospective"
-                  className="mt-1 w-full rounded-lg border border-[#E8E8E9] bg-background px-3 py-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-border"
+                  className="mt-1 w-full rounded-lg border border-[var(--iw-border)] bg-background px-3 py-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-border"
                 />
               </div>
 
@@ -1172,7 +1172,7 @@ export function FounderOpsWorkbench() {
                   onChange={(e) => setNewSummary(e.target.value)}
                   placeholder="Outline the steps and expected outcome..."
                   rows={2}
-                  className="mt-1 w-full rounded-lg border border-[#E8E8E9] bg-background p-2.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-border"
+                  className="mt-1 w-full rounded-lg border border-[var(--iw-border)] bg-background p-2.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-border"
                 />
               </div>
 
@@ -1182,7 +1182,7 @@ export function FounderOpsWorkbench() {
                   <select
                     value={newOwner}
                     onChange={(e) => setNewOwner(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[#E8E8E9] bg-background px-2.5 py-1.5 text-xs text-foreground dark:border-border"
+                    className="mt-1 w-full rounded-lg border border-[var(--iw-border)] bg-background px-2.5 py-1.5 text-xs text-foreground dark:border-border"
                   >
                     {OWNERS.map((o) => (
                       <option key={o} value={o}>
@@ -1198,7 +1198,7 @@ export function FounderOpsWorkbench() {
                     type="date"
                     value={newDueDate}
                     onChange={(e) => setNewDueDate(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[#E8E8E9] bg-background px-2.5 py-1.5 text-xs text-foreground dark:border-border"
+                    className="mt-1 w-full rounded-lg border border-[var(--iw-border)] bg-background px-2.5 py-1.5 text-xs text-foreground dark:border-border"
                   >
                   </input>
                 </div>
@@ -1210,7 +1210,7 @@ export function FounderOpsWorkbench() {
                   type="text"
                   value={newGoal}
                   onChange={(e) => setNewGoal(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#E8E8E9] bg-background px-3 py-1.5 text-xs text-foreground dark:border-border"
+                  className="mt-1 w-full rounded-lg border border-[var(--iw-border)] bg-background px-3 py-1.5 text-xs text-foreground dark:border-border"
                 />
               </div>
 
@@ -1224,7 +1224,7 @@ export function FounderOpsWorkbench() {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#0176D3] px-4 py-1.5 font-semibold text-white shadow-sm hover:bg-[#0B5CAB]"
+                  className="rounded-lg bg-[var(--iw-primary)] px-4 py-1.5 font-semibold text-white shadow-sm hover:bg-[var(--iw-primary-hover)]"
                 >
                   Add Work Item
                 </button>
