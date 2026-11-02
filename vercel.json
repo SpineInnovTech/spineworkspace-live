@@ -48,6 +48,26 @@
       "root": "apps/vercel-gateway",
       "framework": "hono",
       "entrypoint": "src/index.ts"
+    },
+    "platform": {
+      "root": "apps/platform",
+      "framework": "nextjs",
+      "buildCommand": "pnpm exec turbo run build --filter=@spineworkspace/platform^... && SPINE_VERCEL_SERVICES=1 pnpm build",
+      "devCommand": "pnpm exec turbo run build --filter=@spineworkspace/platform^... && SPINE_VERCEL_SERVICES=1 pnpm exec next dev --webpack --port $PORT",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "gateway",
+          "format": "url",
+          "env": "GATEWAY_INTERNAL_URL"
+        }
+      ],
+      "rewrites": [
+        {
+          "source": "/_platform/:path*",
+          "destination": "/:path*"
+        }
+      ]
     }
   },
   "rewrites": [
@@ -64,6 +84,12 @@
       }
     },
     {
+      "source": "/_platform/:path*",
+      "destination": {
+        "service": "platform"
+      }
+    },
+    {
       "source": "/api/marketing/:path*",
       "destination": {
         "service": "marketing"
@@ -74,7 +100,19 @@
       "has": [
         {
           "type": "host",
-          "value": "^(app|onboarding|activation|platform|marketplace|connector)\\.spineworkspace\\.com$"
+          "value": "^platform\\.spineworkspace\\.com$"
+        }
+      ],
+      "destination": {
+        "service": "platform"
+      }
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(app|onboarding|activation|marketplace|connector)\\.spineworkspace\\.com$"
         }
       ],
       "destination": {
@@ -162,7 +200,7 @@
     {
       "source": "/platform/:path*",
       "destination": {
-        "service": "web"
+        "service": "platform"
       }
     },
     {
