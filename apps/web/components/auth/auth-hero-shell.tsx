@@ -17,7 +17,7 @@ export function AuthHeroShell({
   variant?: "signup" | "login";
 }) {
   return (
-    <main className="min-h-screen bg-[#F5F8FC] text-foreground dark:bg-background">
+    <main className="min-h-dvh bg-background text-foreground">
       <div
         data-auth-layout
         className="mx-auto flex min-h-screen max-w-[1440px] flex-col lg:flex-row"
@@ -38,7 +38,7 @@ export function AuthHeroShell({
             }}
           />
           <div className="relative z-10 hidden max-w-lg flex-1 flex-col justify-center py-16 lg:flex">
-            <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-[#9BCFFF]">
+            <p className="mb-5 text-sm font-medium text-[#9BCFFF]">
               Your shared workspace
             </p>
             <p className="text-[44px] font-semibold leading-[1.12] tracking-[-0.04em] xl:text-[54px]">
