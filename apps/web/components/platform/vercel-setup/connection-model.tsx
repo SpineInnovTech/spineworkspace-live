@@ -3,103 +3,101 @@ interface ConnectionLane {
   name: string;
   owner: string;
   examples: string;
-  reference: string;
+  status: string;
   execution: string;
-  wired: boolean;
 }
 
 const LANES: readonly ConnectionLane[] = [
   {
     id: "host",
-    name: "Host-managed",
-    owner: "The AI host holds the OAuth grant",
-    examples: "ChatGPT, Claude, Perplexity, Cursor, Devin",
-    reference: "managed:{provider}:{account}",
-    execution: "Runs inside the host. Read verbs pass; writes need approval. The Workbench returns 409 capability_not_executable.",
-    wired: true,
+    name: "Host-controlled connections",
+    owner: "The host or customer environment retains its connection",
+    examples: "Supported connections exposed by ChatGPT or another authorized host",
+    status: "Requires host authorization",
+    execution:
+      "A reported connection does not grant access. Use the host's supported route with verified scope; governed actions still require approval.",
   },
   {
     id: "provider-layer",
-    name: "Managed provider layer",
-    owner: "Composio, Pipedream, or Zapier holds the grant",
-    examples: "Pipedrive (cz-crm), Linear (cz-support) through Composio",
-    reference: "managed:{provider}:{account}",
-    execution: "Same host-managed path. Spine stores identity, status, and scopes only.",
-    wired: true,
+    name: "Managed provider routes",
+    owner: "The configured provider manages its connection",
+    examples: "Existing managed resolver integrations, including the Nango path",
+    status: "Availability checked per request",
+    execution:
+      "Available only when the requested capability, account, scopes and policy are verified. A configured adapter is not proof of a working user grant.",
   },
   {
-    id: "nango",
-    name: "First-party (Nango)",
-    owner: "SpineWorkspace holds custody through Nango",
-    examples: "Connections created through the connector service",
-    reference: "Raw Nango connection id",
-    execution: "Executable through the governed runtime. Always wins over a host report for the same provider.",
-    wired: true,
+    id: "native",
+    name: "Native adapters",
+    owner: "SpineWorkspace manages the configured adapter",
+    examples: "Compatibility paths allowed by capability policy",
+    status: "Policy-dependent fallback",
+    execution:
+      "Considered after eligible host and managed routes. An authorization denial is terminal and cannot be bypassed by switching adapters.",
   },
   {
     id: "vercel-connect",
     name: "Vercel Connect",
     owner: "Vercel holds the grant; the app requests short-lived tokens",
     examples: "Connectors attached to this Vercel project",
-    reference: "Not projected yet",
-    execution: "Attached to the project, but no resolver code reads it. It cannot serve a capability until it reports into tenant_integrations.",
-    wired: false,
+    status: "Live acceptance pending",
+    execution:
+      "The initial Notion lifecycle stores each user's connection intent separately and checks provider authorization. It does not enable data sync or feed the legacy execution resolver.",
   },
 ];
 
 const FLOW: readonly { title: string; detail: string }[] = [
   {
-    title: "Report",
+    title: "Identify",
     detail:
-      "A host calls the MCP tool report_connected_connectors, or POST /api/v1/integrations/host-report. Entries carrying credential-shaped keys are rejected.",
+      "Verify the signed-in person, active tenant membership and workspace before accessing an owned connection.",
   },
   {
-    title: "Project",
+    title: "Authorize",
     detail:
-      "Each entry becomes a tenant-scoped tenant_integrations row. A known account unifies across hosts; an unknown account stays host-scoped as managed:{host}:{provider}.",
-  },
-  {
-    title: "Hydrate",
-    detail: "connector-sync is triggered when bound. Otherwise the row waits for the next discovery cycle.",
-  },
-  {
-    title: "Bound",
-    detail:
-      "Only active or connected rows count as confirmed. The deployed manifest decides which capability ids each provider key may serve.",
+      "A provider registration and each user's consent are separate. Check the current authorization; a saved intent or connection report is not a grant.",
   },
   {
     title: "Resolve",
     detail:
-      "Precedence is host, then managed, then native. A revoked, expired, or unconfirmed row vetoes; nothing is fuzzy-matched.",
+      "Prefer an eligible host route, then a managed provider, then a policy-permitted native adapter. Stop on authorization denial.",
+  },
+  {
+    title: "Verify data",
+    detail:
+      "Show real source identifiers and retrieval time when data is read. Provider authorization alone is not evidence that data reached the workspace.",
+  },
+  {
+    title: "Govern changes",
+    detail:
+      "Consequential actions require the approved execution path and verified readback. Observations become shared business context only through the governed ingestion or promotion path.",
   },
 ];
 
 export function ConnectionModel() {
   return (
-    <section aria-labelledby="connection-model" className="flex flex-col gap-6 border-t border-border pt-8">
+    <section
+      aria-labelledby="connection-model"
+      className="flex flex-col gap-6 border-t border-border pt-8"
+    >
       <header className="flex flex-col gap-2">
         <h2 id="connection-model" className="text-balance text-lg font-semibold text-foreground">
-          How connections are discovered and used
+          Connection ownership and access
         </h2>
         <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
-          One table, tenant_integrations, is the only source of connectivity. Every lane writes into it, and the gateway
-          resolver reads it per tenant. Spine never receives provider credentials.
+          These are different connection paths, not a live inventory. Their owning environment
+          retains the connection. Vercel Connect tokens may be used briefly in server memory, but
+          are not stored in Spine or sent to the browser.
         </p>
       </header>
 
       <ul className="flex flex-col divide-y divide-border rounded-md border border-border">
         {LANES.map((lane) => (
           <li key={lane.id} className="flex flex-col gap-2 p-3">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="text-sm font-medium text-foreground">{lane.name}</h3>
-              <span
-                className={
-                  lane.wired
-                    ? "rounded border border-border px-1.5 py-0.5 font-mono text-xs text-foreground"
-                    : "rounded border border-dashed border-border px-1.5 py-0.5 font-mono text-xs text-muted-foreground"
-                }
-              >
-                {lane.wired ? "in resolver" : "not wired"}
+              <span className="rounded border border-border px-1.5 py-0.5 text-xs text-muted-foreground">
+                {lane.status}
               </span>
             </div>
             <dl className="grid grid-cols-1 gap-x-4 gap-y-1 text-xs leading-relaxed sm:grid-cols-[7rem_1fr]">
@@ -107,8 +105,6 @@ export function ConnectionModel() {
               <dd className="text-foreground">{lane.owner}</dd>
               <dt className="text-muted-foreground">Examples</dt>
               <dd className="text-foreground">{lane.examples}</dd>
-              <dt className="text-muted-foreground">Reference</dt>
-              <dd className="font-mono text-foreground">{lane.reference}</dd>
               <dt className="text-muted-foreground">Execution</dt>
               <dd className="text-pretty text-foreground">{lane.execution}</dd>
             </dl>
@@ -117,7 +113,7 @@ export function ConnectionModel() {
       </ul>
 
       <div className="flex flex-col gap-3">
-        <h3 className="text-sm font-medium text-foreground">Discovery flow</h3>
+        <h3 className="text-sm font-medium text-foreground">Access and verification flow</h3>
         <ol className="flex flex-col gap-3">
           {FLOW.map((step, index) => (
             <li key={step.title} className="flex gap-3">

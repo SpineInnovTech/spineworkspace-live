@@ -8,7 +8,7 @@ import { MemoryScopeGuide } from "@/components/workbenches/memory-scope-guide";
 // Part of the self-organizing workspace: agents contribute to context assembly, not just consume it.
 
 import type { RouteProfile } from "@spineworkspace/types";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import useSWR from "swr";
 import { ConnectorMarketplace } from "@/components/onboarding/connector-marketplace";
@@ -42,6 +42,7 @@ import {
 import { isAgentPermittedForWorkSurface } from "@/lib/agents/domain-work-agent-binding";
 import { ROUTE_PROFILES } from "@/lib/agents/agent-runtime-inventory";
 import { openAIWorkbench } from "@/lib/twin-handoff";
+import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
 
 interface AgentActivationDrawerProps {
   domain: string;
@@ -55,14 +56,42 @@ interface AgentActivationDrawerProps {
   ) => void;
 }
 
-export function AgentActivationDrawer({
+export function AgentActivationDrawer(props: AgentActivationDrawerProps) {
+  const { user, status, refreshIdentity } = useAuthenticatedUser();
+  useEffect(() => {
+    // A different tab may have changed the session. Resolve its scope before
+    // refreshing data, rather than storing a new user's data under an old key.
+    const refreshScope = () => { void refreshIdentity(); };
+    window.addEventListener("focus", refreshScope);
+    return () => window.removeEventListener("focus", refreshScope);
+  }, [refreshIdentity]);
+  if (status !== "authenticated" || !user?.userId || !user.tenantId || !user.workspaceId) {
+    return <p role="status" className="p-4 text-sm text-muted-foreground">
+      {status === "loading" ? "Checking your workspace session…" : "Open a signed-in workspace to prepare an agent task."}
+    </p>;
+  }
+  const scope = [user.userId, user.tenantId, user.workspaceId, props.domain, props.viewId ?? "dashboard"];
+  // Remount local drafts, result/approval controls and in-flight UI on a scope
+  // change. The parent Work view may remain mounted while identity changes.
+  return <ScopedAgentActivationDrawer key={JSON.stringify([...scope, props.focusedEntityId, props.focusedEntityType])}
+    {...props} scope={scope} refreshIdentity={refreshIdentity} />;
+}
+
+function ScopedAgentActivationDrawer({
   domain,
   domainTitle,
   viewId = "dashboard",
   focusedEntityId,
   focusedEntityType,
   onContextAction,
-}: AgentActivationDrawerProps) {
+  scope,
+  refreshIdentity,
+}: AgentActivationDrawerProps & { scope: string[]; refreshIdentity: () => Promise<void> }) {
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   const { primaryDomainTwin, systemAgents, specializedSubagents } = getAgentsForDomain(domain);
 
   const availableAgents: AgentDefinition[] = [
@@ -88,10 +117,11 @@ export function AgentActivationDrawer({
   const [executionResult, setExecutionResult] = useState<AgentExecutionResult | null>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const { data, isLoading, isValidating, mutate } = useSWR(
-    ["agent-continuity", domain],
+  const { data, isLoading, isValidating } = useSWR(
+    ["agent-continuity", ...scope],
     () => fetchAgentContinuitySnapshot(domain),
-    { revalidateOnFocus: true, refreshInterval: 30_000, shouldRetryOnError: false }
+    { revalidateOnFocus: false, revalidateOnReconnect: false, refreshInterval: 0,
+      revalidateOnMount: true, shouldRetryOnError: false, keepPreviousData: false }
   );
   const continuitySnapshot = data ?? continuityFromBusinessContextPayload(null);
   const currentAgent =
@@ -129,6 +159,7 @@ export function AgentActivationDrawer({
         routeProfileOverride: selectedProfile,
         dryRun,
       });
+      if (!mounted.current) return;
       setExecutionResult(result);
       const output = result.output as {
         workCreateError?: string;
@@ -193,6 +224,7 @@ export function AgentActivationDrawer({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(prepareBody),
       });
+      if (!mounted.current) return;
       if (!res.ok) {
         setActionError(`Approval handoff failed (${res.status}) — execution not authorized.`);
         return;
@@ -233,12 +265,14 @@ export function AgentActivationDrawer({
           category: proposal ? "agent_proposal" : "agent_interpretation",
         }),
       });
+      if (!mounted.current) return;
       if (!res.ok) {
         const err = (await res.json().catch(() => null)) as { error?: string } | null;
         setActionError(err?.error ?? `Staging failed (${res.status}).`);
         return;
       }
       const staged = (await res.json()) as { memory_id?: string };
+      if (!mounted.current) return;
       onContextAction?.(actionType, { memoryId: staged.memory_id, proposal });
       setActionNotice(
         staged.memory_id
@@ -259,6 +293,8 @@ export function AgentActivationDrawer({
       );
     }
   };
+
+  if (!currentAgent) return <p role="status">No agent is available for this Work view.</p>;
 
   return (
     <div className="flex flex-col gap-6 p-1 text-card-foreground">
@@ -329,7 +365,7 @@ export function AgentActivationDrawer({
                 variant="outline"
                 size="sm"
                 disabled={isValidating}
-                onClick={() => void mutate()}
+                onClick={() => void refreshIdentity()}
               >
                 <RotateCw data-icon="inline-start" aria-hidden="true" />
                 Refresh readiness

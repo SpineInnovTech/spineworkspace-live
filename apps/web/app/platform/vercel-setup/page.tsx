@@ -4,7 +4,7 @@ import { ConnectionModel } from "@/components/platform/vercel-setup/connection-m
 import { VercelConnectPanel } from "@/components/platform/vercel-setup/vercel-connect-panel";
 import { HostList } from "@/components/platform/vercel-setup/host-list";
 import { SetupStepSection } from "@/components/platform/vercel-setup/setup-step";
-import { SetupStatusLabel, countActions } from "@/components/platform/vercel-setup/setup-status";
+import { SetupStatusLabel } from "@/components/platform/vercel-setup/setup-status";
 import {
   AFTER_PUBLISH,
   APP_HOSTS,
@@ -15,13 +15,11 @@ import {
 
 export const metadata: Metadata = {
   title: "Vercel setup",
-  description: "Ordered setup sheet for the SpineWorkspace Vercel team, project, services, connectors, and domains.",
+  description:
+    "Ordered setup sheet for the SpineWorkspace Vercel team, project, services, connectors, and domains.",
 };
 
 export default function VercelSetupPage() {
-  const totalActions = countActions(SETUP_STEPS.flatMap((step) => step.rows.map((row) => row.status)));
-  const domainHostCount = APP_HOSTS.length + SOLUTION_HOSTS.length;
-
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 sm:px-6">
       <header className="flex flex-col gap-3 border-b border-border pb-6">
@@ -31,17 +29,18 @@ export default function VercelSetupPage() {
         </p>
         <h1 className="text-balance text-2xl font-semibold text-foreground">Vercel setup</h1>
         <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
-          Configure the live Vercel team for SpineWorkspace. Work top to bottom. Each step lists only what you must
-          set; anything not listed stays at its default.
+          Recorded configuration for Vercel frontends with Cloudflare backends and Neon Auth. This
+          November 2, 2026 snapshot is not a live readiness check. Verify the reviewed deployment
+          before changing domain ownership.
         </p>
         <dl className="flex flex-wrap gap-x-6 gap-y-1 font-mono text-xs">
           <div className="flex gap-1.5">
-            <dt className="text-muted-foreground">Open items</dt>
-            <dd className="text-foreground">{totalActions + domainHostCount}</dd>
+            <dt className="text-muted-foreground">Project</dt>
+            <dd className="text-foreground">spineworkspace-live</dd>
           </div>
           <div className="flex gap-1.5">
             <dt className="text-muted-foreground">Team</dt>
-            <dd className="text-foreground">spineinnovtech</dd>
+            <dd className="text-foreground">spineinnovtech-4270</dd>
           </div>
           <div className="flex gap-1.5">
             <dt className="text-muted-foreground">Branch</dt>
@@ -63,8 +62,20 @@ export default function VercelSetupPage() {
             >
               {step.id === "domains" && (
                 <div className="flex flex-col gap-4 rounded-md border border-border bg-card p-3">
-                  <HostList label="App hosts to attach" hosts={APP_HOSTS} domain="spineworkspace.com" />
-                  <HostList label="Solution subdomains to attach" hosts={SOLUTION_HOSTS} domain="spineworkspace.com" />
+                  <HostList
+                    label="Planned app entry hosts"
+                    hosts={APP_HOSTS}
+                    domain="spineworkspace.com"
+                  />
+                  <HostList
+                    label="Planned solution hosts"
+                    hosts={SOLUTION_HOSTS}
+                    domain="spineworkspace.com"
+                  />
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Account Success is active in the candidate. The other 15 solution pages show
+                    Coming soon.
+                  </p>
                 </div>
               )}
             </SetupStepSection>
@@ -74,8 +85,8 @@ export default function VercelSetupPage() {
           <SetupStepSection
             index={SETUP_STEPS.length + 1}
             id="leave-unset"
-            title="Leave unset"
-            summary="Not required to import and run the repo. Do not configure these during setup."
+            title="Outside this release"
+            summary="Do not enable optional services for this release. Preserve any existing configuration."
             rows={[]}
             isLast
           >
@@ -98,7 +109,8 @@ export default function VercelSetupPage() {
               ))}
             </ul>
             <p className="text-pretty border-l-2 border-border pl-3 text-xs leading-relaxed text-muted-foreground">
-              AI Gateway uses a separate team API key for model calls. It is not part of importing the repo.
+              AI Gateway uses a separate team API key for model calls. It is not part of importing
+              the repo.
             </p>
           </SetupStepSection>
         </li>

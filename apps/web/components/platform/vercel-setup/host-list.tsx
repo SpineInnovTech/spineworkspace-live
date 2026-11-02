@@ -14,7 +14,7 @@ export function HostList({ label, hosts, domain }: HostListProps) {
         {hosts.map((host) => (
           <li
             key={host}
-            className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground"
+            className="max-w-full break-all rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground"
           >
             {host}
             <span className="text-muted-foreground">.{domain}</span>

@@ -8,7 +8,6 @@ const GATEWAY_URL =
 export type SessionPrincipal = {
   tenantId: string;
   userId: string;
-  role?: string;
 };
 
 export async function resolveSessionPrincipal(
@@ -32,14 +31,11 @@ export async function resolveSessionPrincipal(
       user?: { id?: string };
       user_id?: string;
       sub?: string;
-      role?: string;
-      user_role?: string;
     };
     const tenantId = body.tenant?.id ?? body.tenant_id;
     const userId = body.user?.id ?? body.user_id ?? body.sub;
     if (!tenantId || !userId) return null;
-    const role = body.role ?? body.user_role;
-    return role ? { tenantId, userId, role } : { tenantId, userId };
+    return { tenantId, userId };
   } catch {
     return null;
   }

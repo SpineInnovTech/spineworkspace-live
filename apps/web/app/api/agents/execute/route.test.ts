@@ -51,6 +51,14 @@ import { POST } from "./route";
 import { createCanonicalWorkRecord } from "@/lib/spine/create-canonical-work-record";
 import { registerAgentParticipationInBrain } from "@/lib/agents/agent-durable-gateway";
 import { resolveSessionPrincipal } from "@/lib/gateway/session-principal";
+import type { BusinessContextPayload } from "@/lib/spine/fetch-business-context";
+
+const readyContext: BusinessContextPayload = {
+  businessContext: { goals: [{ id: "goal-1" }], signals: [], evidence: [], work: [], kpis: [] },
+  counts: { goals: 1, signals: 0, evidence: 0, work: 0, kpis: 0 },
+  source: "spine", degraded: false, domain: null, note: "Live authorized context",
+  read_planes: { goals: "edge", evidence: "edge", work: "canonical", signals: "canonical", kpis: "canonical" },
+};
 
 const fetchMock = vi.fn();
 vi.stubGlobal("fetch", fetchMock);
@@ -73,7 +81,7 @@ describe("POST /api/agents/execute", () => {
     fetchMock.mockResolvedValue(new Response("{}", { status: 404 }));
     loadContext.mockResolvedValue({
       status: "ok",
-      body: { goals: [{}], signals: [], degraded: false },
+      body: readyContext,
     });
     vi.mocked(resolveSessionPrincipal).mockResolvedValue({
       tenantId: "tnt_test",
@@ -135,7 +143,7 @@ describe("POST /api/agents/execute", () => {
     expect(registerAgentParticipationInBrain).not.toHaveBeenCalled();
   });
 
-  it.each([null, { goals: [{}], signals: [], degraded: true }, { goals: "invalid" }])(
+  it.each([null, { ...readyContext, degraded: true }, { goals: "invalid" }])(
     "blocks live dispatch before creating Work when context is unusable: %j",
     async (context) => {
       loadContext.mockResolvedValueOnce({ status: "ok", body: context });
@@ -146,6 +154,16 @@ describe("POST /api/agents/execute", () => {
       expect(body.availability.reasons.length).toBeGreaterThan(0);
       expect(createCanonicalWorkRecord).not.toHaveBeenCalled();
       expect(registerAgentParticipationInBrain).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each([["bizops", "Operations"], ["account-success", "CustomerSuccess"], ["salesops", "Sales"]])(
+    "loads the real context envelope for Work domain %s before authorized dispatch", async (domainId, expected) => {
+      const res = await post({ agentId: "triage-bot", prompt: "Classify", dryRun: false, domainId, workId: "work-owned" });
+      expect(res.status).toBe(200);
+      expect(loadContext).toHaveBeenCalledWith({ authorization: "Bearer tok", domain: expected });
+      expect(verifyWork).toHaveBeenCalledWith({ bearer: "Bearer tok", tenantId: "tnt_test", workId: "work-owned" });
+      expect(registerAgentParticipationInBrain).toHaveBeenCalled();
     }
   );
 

@@ -14,7 +14,16 @@ interface SetupStepSectionProps {
   isLast?: boolean;
 }
 
-export function SetupStepSection({ index, id, title, summary, rows, note, children, isLast }: SetupStepSectionProps) {
+export function SetupStepSection({
+  index,
+  id,
+  title,
+  summary,
+  rows,
+  note,
+  children,
+  isLast,
+}: SetupStepSectionProps) {
   const openActions = countActions(rows.map((row) => row.status as SetupStatus));
   const headingId = `setup-${id}-heading`;
 
@@ -25,7 +34,9 @@ export function SetupStepSection({ index, id, title, summary, rows, note, childr
           aria-hidden="true"
           className={cn(
             "flex size-7 shrink-0 items-center justify-center rounded-full border font-mono text-xs",
-            openActions > 0 ? "border-foreground text-foreground" : "border-primary bg-primary text-primary-foreground",
+            openActions > 0
+              ? "border-foreground text-foreground"
+              : "border-primary bg-primary text-primary-foreground"
           )}
         >
           {index}
@@ -39,7 +50,7 @@ export function SetupStepSection({ index, id, title, summary, rows, note, childr
             {title}
           </h2>
           <p className="font-mono text-xs text-muted-foreground">
-            {openActions > 0 ? `${openActions} to do` : "No action"}
+            {openActions > 0 ? "Verification needed" : "Recorded guidance"}
           </p>
         </header>
         <p className="text-pretty text-sm leading-relaxed text-muted-foreground">{summary}</p>
@@ -47,20 +58,33 @@ export function SetupStepSection({ index, id, title, summary, rows, note, childr
         {rows.length > 0 && (
           <ul className="flex flex-col divide-y divide-border rounded-md border border-border bg-card">
             {rows.map((row) => (
-              <li key={row.label} className="flex flex-col gap-1 px-3 py-2.5 sm:flex-row sm:items-start sm:gap-4">
+              <li
+                key={row.label}
+                className="flex flex-col gap-1 px-3 py-2.5 sm:flex-row sm:items-start sm:gap-4"
+              >
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <div className="flex flex-wrap items-baseline gap-x-2">
                     <span
                       className={cn(
                         "text-sm font-medium",
-                        row.status === "excluded" ? "text-muted-foreground line-through" : "text-foreground",
+                        row.status === "excluded"
+                          ? "text-muted-foreground line-through"
+                          : "text-foreground"
                       )}
                     >
                       {row.label}
                     </span>
-                    {row.value && <code className="break-all font-mono text-xs text-muted-foreground">{row.value}</code>}
+                    {row.value && (
+                      <code className="break-all font-mono text-xs text-muted-foreground">
+                        {row.value}
+                      </code>
+                    )}
                   </div>
-                  {row.detail && <p className="text-pretty text-xs leading-relaxed text-muted-foreground">{row.detail}</p>}
+                  {row.detail && (
+                    <p className="text-pretty text-xs leading-relaxed text-muted-foreground">
+                      {row.detail}
+                    </p>
+                  )}
                 </div>
                 <SetupStatusLabel status={row.status} />
               </li>
@@ -71,7 +95,9 @@ export function SetupStepSection({ index, id, title, summary, rows, note, childr
         {children}
 
         {note && (
-          <p className="text-pretty border-l-2 border-border pl-3 text-xs leading-relaxed text-muted-foreground">{note}</p>
+          <p className="text-pretty border-l-2 border-border pl-3 text-xs leading-relaxed text-muted-foreground">
+            {note}
+          </p>
         )}
       </div>
     </section>

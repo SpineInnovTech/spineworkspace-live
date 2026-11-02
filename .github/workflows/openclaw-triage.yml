@@ -60,6 +60,16 @@ jobs:
               /(?:^|[\/._-])(?:auth|oauth|security|crypto|secrets?|tokens?|sessions?|tenants?|permissions?|rbac|govern(?:ance)?|payments?|billing|migrations?)(?:[\/._-]|$)/i,
               /\.sql$/i,
             ].some(pattern => pattern.test(path));
+            // Automatic review is limited to these presentation/documentation
+            // surfaces. Unknown paths are manual even when their names do not
+            // contain an auth/governance keyword.
+            const eligiblePath = path => [
+              /^README\.md$/,
+              /^docs\/help\/.+\.(?:md|txt)$/,
+              /^apps\/(?:web|marketing)\/components\/ui\/[^/]+\.(?:tsx?|css)$/,
+              /^packages\/ui\/src\/components\/[^/]+\.(?:tsx?|css)$/,
+              /^packages\/design-system\/src\/components\/ui\/[^/]+\.(?:tsx?|css)$/,
+            ].some(pattern => pattern.test(path));
 
             let numbers;
             if (context.eventName === 'status') {
@@ -130,7 +140,7 @@ jobs:
                 continue;
               }
               const paths = files.flatMap(file => [file.filename, file.previous_filename].filter(Boolean));
-              const level = paths.some(sensitivePath) ? 'L3' :
+              const level = paths.some(sensitivePath) || !paths.every(eligiblePath) ? 'L3' :
                 paths.every(path => /\.(?:md|txt)$/i.test(path)) ? 'L0' :
                 paths.some(path => /^(?:services|packages)\//.test(path)) ? 'L2' : 'L1';
               const type = { L0: 'docs', L1: 'ui', L2: 'core', L3: 'critical' }[level];
@@ -141,7 +151,7 @@ jobs:
               }
               await github.rest.issues.addLabels({ ...repository, issue_number: number, labels: [`triage-${level}`, type] });
               if (level === 'L3') {
-                await hold('Sensitive changes require manual approval from @NirmalPrinceJ.');
+                await hold('Sensitive or unclassified changes require manual approval from @NirmalPrinceJ.');
                 continue;
               }
 
@@ -182,7 +192,7 @@ jobs:
                 commit_id: pr.head.sha,
                 event: 'APPROVE',
                 body: `${marker}\nAutomatic policy approval (${level}) for ${pr.head.sha}. ` +
-                  `The trusted PR follows the promotion lanes, contains no sensitive paths, has no outstanding change requests, ` +
+                  `The trusted PR follows the promotion lanes, contains only explicitly eligible paths and no sensitive paths, has no outstanding change requests, ` +
                   `and ${gateContext} passed on this exact commit.\n\n` +
                   'This is not an AI security/architecture review. CODEOWNERS, required checks, merge restrictions, ' +
                   'and separate production approval remain in force. This workflow does not merge or deploy.',

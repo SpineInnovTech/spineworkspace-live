@@ -26,10 +26,10 @@ The AI Guardian acts as the first line of defense for code quality, architecture
 
 | Triage Level | What Changed | Guardian Action |
 | ------------ | ------------ | --------------- |
-| L0 | Non-policy documentation only | Automatic policy approval after the current commit passes CI |
-| L1 | Non-sensitive UI changes | Automatic policy approval after the current commit passes CI |
-| L2 | Non-sensitive API/package changes | Automatic policy approval after the current commit passes CI |
-| L3 | Auth, tenant isolation, governed execution, secrets, migrations, dependencies, infrastructure, CI or policy | Keep manual approval by @NirmalPrinceJ |
+| L0 | Explicitly listed help documentation only | Automatic policy approval after the current commit passes CI |
+| L1 | Explicitly listed application UI primitives | Automatic policy approval after the current commit passes CI |
+| L2 | Explicitly listed shared UI primitives | Automatic policy approval after the current commit passes CI |
+| L3 | Auth, tenant isolation, governed execution, secrets, migrations, dependencies, infrastructure, CI, policy or unclassified paths | Keep manual approval by @NirmalPrinceJ |
 
 ### Automatic PR approval — 2026-11-02
 
@@ -46,7 +46,13 @@ The former placeholder model reports are not evidence.
   to be successful on the exact head. Preview/deployment validation is not
   a substitute for the source gate. This does not claim that non-blocking
   checks inside that gate passed.
-- Sensitive files take precedence over documentation, including deleted files
+- Automatic approval is limited to root `README.md`, Markdown/text under
+  `docs/help/`, and direct TypeScript/TSX/CSS primitive files under
+  `apps/{web,marketing}/components/ui/`, `packages/ui/src/components/`, and
+  `packages/design-system/src/components/ui/`. All other paths require manual
+  review, including APIs, data services, capability resolution and CI scripts.
+  A path being absent from the sensitive-name rules never makes it eligible.
+- Sensitive files take precedence over that list, including deleted files
   and both paths of a rename. Changes to this automation itself stay manual.
 - Re-evaluate on PR changes and CircleCI gate updates. Withdraw only this
   workflow's own approvals when stale or ineligible; never dismiss human

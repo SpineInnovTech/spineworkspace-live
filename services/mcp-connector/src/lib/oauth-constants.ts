@@ -91,34 +91,34 @@ export function acceptedMcpResources(resource: string): string[] {
   return [origin, mcpEndpointResource(origin)];
 }
 
-const FIRST_PARTY_ISSUER = /^https:\/\/auth\.(?:test\.)?spineworkspace\.com$/;
-const FIRST_PARTY_RESOURCE = /^https:\/\/mcp\.(?:test\.)?spineworkspace\.com(?:\/mcp)?$/;
+const DEFAULT_MCP_ISSUER = "https://auth.spineworkspace.com";
+const DEFAULT_MCP_RESOURCE = "https://mcp.spineworkspace.com";
 
 /**
  * Exact issuer/audience binding for MCP access tokens, applied after the
  * signature is verified. The shared Gateway verifier accepts a missing `iss`
  * or `aud` and any value containing "spineworkspace"; a resource server must
- * not. Without explicit configuration only the first-party hosts are trusted.
+ * not. The defaults match verifyAuth's production boundary; test deployments
+ * must explicitly configure their own issuer and resource.
  */
 export function mcpAccessTokenClaimsAllowed(
   payload: Record<string, unknown>,
   expected: { issuer?: string; resource?: string }
 ): boolean {
   const issuer = typeof payload.iss === "string" ? payload.iss.replace(/\/$/, "") : "";
-  const configuredIssuer = expected.issuer?.trim().replace(/\/$/, "");
-  if (!issuer) return false;
-  if (configuredIssuer ? issuer !== configuredIssuer : !FIRST_PARTY_ISSUER.test(issuer)) return false;
+  const configuredIssuer = (expected.issuer?.trim() || DEFAULT_MCP_ISSUER).replace(/\/$/, "");
+  if (!issuer || issuer !== configuredIssuer) return false;
 
-  const audiences = (Array.isArray(payload.aud) ? payload.aud : [payload.aud])
-    .filter((value): value is string => typeof value === "string" && value.length > 0)
-    .map((value) => value.replace(/\/$/, ""));
-  const configuredResource = expected.resource?.trim();
-  const audienceAllowed = configuredResource
-    ? audiences.some((value) => acceptedMcpResources(configuredResource).includes(value))
-    : audiences.some((value) => FIRST_PARTY_RESOURCE.test(value));
+  const rawAudiences = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+  if (!rawAudiences.length || !rawAudiences.every((value): value is string => typeof value === "string" && value.length > 0)) return false;
+  const audiences = rawAudiences.map((value) => value.replace(/\/$/, ""));
+  const configuredResource = expected.resource?.trim() || DEFAULT_MCP_RESOURCE;
+  const audienceAllowed = audiences.some((value) => acceptedMcpResources(configuredResource).includes(value));
   if (!audienceAllowed) return false;
 
-  if (typeof payload.exp !== "number" || !Number.isFinite(payload.exp)) return false;
+  // Verify the actual deadline here too: the shared verifier's truthiness
+  // check skips zero and permits the exact expiry second.
+  if (typeof payload.exp !== "number" || !Number.isFinite(payload.exp) || payload.exp <= Date.now() / 1000) return false;
   return (
     typeof payload.sub === "string" && payload.sub.trim().length > 0 &&
     typeof payload.tenant_id === "string" && payload.tenant_id.trim().length > 0

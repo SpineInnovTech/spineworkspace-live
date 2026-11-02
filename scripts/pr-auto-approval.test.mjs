@@ -52,7 +52,7 @@ async function evaluate(options = {}) {
       calls.reads.push({ method, ...args });
       return structuredClone({
         reviews: options.reviews ?? [],
-        files: options.files ?? [{ filename: "apps/web/components/navigation.tsx", status: "modified" }],
+        files: options.files ?? [{ filename: "apps/web/components/ui/button.tsx", status: "modified" }],
         statuses: options.statuses ?? [success],
         associated: options.associated ?? [pull],
       }[method]);
@@ -155,11 +155,41 @@ for (const filename of [
   });
 }
 
+for (const filename of [
+  "packages/capability/src/resolver.ts", "services/pipeline/src/index.ts",
+  "services/spine/src/index.ts", "apps/web/lib/connect/runtime.ts",
+  "apps/web/lib/capability/actor.ts", "scripts/check-runtime-boundaries.sh",
+  "scripts/check-web-authority.sh", "apps/web/app/api/new-service/route.ts",
+  "services/new-service/src/index.ts", "packages/new-package/src/index.ts",
+  "apps/web/components/new-feature.tsx", "docs/new-policy.md",
+  "packages/ui/src/components/auth-button.tsx",
+]) {
+  test(`unknown or authority path remains manual: ${filename}`, async () => {
+    const calls = await evaluate({ files: [{ filename, status: "modified" }], reviews: [botApproval] });
+    held(calls, /manual approval from @NirmalPrinceJ/);
+    assert.deepEqual(calls.labels[0].labels, ["triage-L3", "critical"]);
+    assert.deepEqual(calls.dismissals.map(call => call.review_id), [botApproval.id]);
+  });
+}
+
+test("renaming an unclassified runtime into an eligible UI path remains manual", async () => {
+  held(await evaluate({ files: [{ filename: "apps/web/components/ui/button.tsx",
+    previous_filename: "services/spine/src/index.ts", status: "renamed" }] }), /manual approval/);
+});
+
+for (const filename of ["README.md", "docs/help/navigation.md", "apps/web/components/ui/button.tsx",
+  "apps/marketing/components/ui/card.tsx", "packages/ui/src/components/badge.tsx",
+  "packages/design-system/src/components/ui/input.tsx"]) {
+  test(`explicit presentation or help surface remains eligible: ${filename}`, async () => {
+    assert.equal((await evaluate({ files: [{ filename, status: "modified" }] })).approvals.length, 1);
+  });
+}
+
 test("classifies documentation only when every changed path is documentation", async () => {
   const docs = await evaluate({ files: [{ filename: "docs/help/navigation.md", status: "modified" }] });
   assert.deepEqual(docs.labels[0].labels, ["triage-L0", "docs"]);
   const mixed = await evaluate({ pull: { changed_files: 2 }, files: [
-    { filename: "README.md", status: "modified" }, { filename: "packages/charts/index.ts", status: "modified" },
+    { filename: "README.md", status: "modified" }, { filename: "packages/ui/src/components/chart.tsx", status: "modified" },
   ] });
   assert.deepEqual(mixed.labels[0].labels, ["triage-L2", "core"]);
   assert.equal(mixed.approvals.length, 1);

@@ -6,7 +6,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import type { AgentParticipationRecord } from "@/components/iw/contracts/agent-work-contract";
-import { continuityFromBusinessContextPayload } from "@/lib/agents/agent-continuity-snapshot";
+import { agentBusinessContextDomain, continuityFromBusinessContextPayload } from "@/lib/agents/agent-continuity-snapshot";
 import {
   observationsFromContext,
   reasoningFromGatewaySteps,
@@ -46,7 +46,7 @@ const GATEWAY_URL =
 
 async function loadBusinessContext(bearer: string, domain?: string) {
   try {
-    const result = await fetchBusinessContext({ authorization: bearer, domain });
+    const result = await fetchBusinessContext({ authorization: bearer, domain: agentBusinessContextDomain(domain) });
     return continuityFromBusinessContextPayload(result.status === "ok" ? result.body : null);
   } catch {
     return continuityFromBusinessContextPayload(null);

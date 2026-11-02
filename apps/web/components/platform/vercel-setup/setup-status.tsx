@@ -2,12 +2,12 @@ import { cn } from "@/lib/utils";
 import type { SetupStatus } from "./setup-data";
 
 const STATUS_COPY: Record<SetupStatus, string> = {
-  ready: "Ready",
-  action: "To do",
+  ready: "Recorded",
+  action: "Verify",
   excluded: "Excluded",
   unavailable: "Unavailable",
-  "after-publish": "After publish",
-  unset: "Leave unset",
+  "after-publish": "Verify after publish",
+  unset: "Outside scope",
 };
 
 const DOT_STYLES: Record<SetupStatus, string> = {
@@ -30,7 +30,12 @@ const TEXT_STYLES: Record<SetupStatus, string> = {
 
 export function SetupStatusLabel({ status }: { status: SetupStatus }) {
   return (
-    <span className={cn("inline-flex shrink-0 items-center gap-1.5 text-xs font-medium", TEXT_STYLES[status])}>
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1.5 text-xs font-medium",
+        TEXT_STYLES[status]
+      )}
+    >
       <span aria-hidden="true" className={cn("size-2 rounded-full border", DOT_STYLES[status])} />
       {STATUS_COPY[status]}
     </span>
