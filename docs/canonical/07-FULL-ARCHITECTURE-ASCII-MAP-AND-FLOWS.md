@@ -3,7 +3,7 @@
 **Class:** CANONICAL OPERATING MAP — consolidates Founder Canon, ADRs, and the agent operating pack into one read path.  
 **Status:** CURRENT (architecture narrative)  
 **Effective:** 2026-10-06  
-**Entities:** **SpineWorkspace** (product/platform) · **Spine InnovLabs** (parent org) · **Spine InnovLabs** (legal/historical only in code identifiers)  
+**Entities:** **SpineWorkspace** (product/platform) · **Spine InnovTech** (parent org) · **Spine InnovLabs** (retired name, historical only in older code identifiers)
 **Authority:** Subordinate to [`00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md`](00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md) and [`adr/`](adr/). If this file conflicts with `00` or a binding ADR, `00`/ADR wins — file a gap, do not “fix” canon here.  
 **Changing the rules stated in `00` requires an ADR.** Changing this consolidation map requires keeping it aligned with `00`/ADRs and updating companion evidence in `docs/canon/`.
 
@@ -220,7 +220,7 @@ Projection refresh → workbench rehydrate → next work
 ## 4. Human entry (locked — Cursor-like product shape)
 
 ```text
-Spine InnovLabs / company site
+Spine InnovTech / company site
         ↓
 spineworkspace.com
         ↓
@@ -441,7 +441,7 @@ Reconcile → Work update → both workbenches rehydrate → next work
 
 ---
 
-## 13. Repository boundaries (SpineInnovLabs/spineworkspace-live)
+## 13. Repository boundaries (SpineInnovTech/spineworkspace-live)
 
 | Tree | Role |
 | --- | --- |
@@ -504,7 +504,7 @@ The architecture in §1–§15 is **target and binding narrative**. Known gaps (
 
 | Area | Target | Typical repo posture |
 | --- | --- | --- |
-| EffectiveConfig at Worker boot | Gateway or workbench loads pinned bundle; fail closed | Shadow compile; **0** `services/**` consumers (P1) |
+| EffectiveConfig at Worker boot | Gateway or workbench loads pinned bundle; fail closed | Verified 2026-10-08 (G-22). Gateway `services/gateway/src/effective-config-boot.ts` loads the pinned bundle and fail-closes when `EFFECTIVE_CONFIG_AUTHORITY=compiled`. Workbench reads the assembled contract and does not compile it. |
 | Lens doors + marketing alignment | `{lens}.spineworkspace.com` → My Work | Partial; marketing/host map may lag `dev` |
 | Projections from fabric YAML | `Projection` / `Workbench` kinds | Partly `workbench-config` + TS lenses |
 | Schema synthesis / schema-ai | Proposals through orchestrator | Partial deploy |
