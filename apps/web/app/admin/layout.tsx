@@ -3,6 +3,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { readWorkspaceIdentity } from "@/lib/server/workspace-identity";
 import { IAAppShell } from "@/components/shell/ia-app-shell";
+import { AuthorizedNavigationProvider } from "@/components/providers/authorized-navigation-provider";
+import { navigationForIdentity } from "@/lib/server/authorized-navigation";
 import { DepartmentProvider } from "@/components/providers/department-provider";
 import { PROJECTION_HINT_HEADER } from "@/lib/entry-context";
 import type { DepartmentSlug } from "@/lib/department-context";
@@ -28,7 +30,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
   return (
     <DepartmentProvider departmentSlug={departmentSlug}>
-      <IAAppShell>{children}</IAAppShell>
+      <AuthorizedNavigationProvider initialNavigation={navigationForIdentity(user)}>
+        <IAAppShell>{children}</IAAppShell>
+      </AuthorizedNavigationProvider>
     </DepartmentProvider>
   );
 }

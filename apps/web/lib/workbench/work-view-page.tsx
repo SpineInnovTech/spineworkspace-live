@@ -1,6 +1,8 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { relocationFor } from "@spineworkspace/workbench-config";
+import { canonicalDomainId } from "@/lib/navigation/authorized-navigation";
+import { readAuthorizedNavigation } from "@/lib/server/authorized-navigation";
 import { ProjectionRouteRuntime } from "@/components/projections/projection-route-runtime";
 import { HomeIASurface } from "@/components/views/home-ia-surface";
 import {
@@ -68,6 +70,26 @@ export async function renderWorkViewPage({
   const relocated = relocationFor(qualified ? requestedProjection : null, viewPath);
   if (relocated) {
     redirect(relocated.to.href);
+  }
+
+  // Hidden in the sidebar is not enough: a direct URL to an ungranted domain is denied here.
+  const requestedDomain = qualified ? canonicalDomainId(requestedProjection) : null;
+  if (requestedDomain) {
+    const { navigation } = await readAuthorizedNavigation(incomingHeaders);
+    if (navigation && !navigation.domains.some((domain) => domain.canonicalId === requestedDomain)) {
+      return (
+        <main role="alert" className="mx-auto max-w-xl space-y-4 p-8">
+          <h1 className="text-xl font-semibold text-foreground">You don&apos;t have access to this domain</h1>
+          <p className="text-muted-foreground">
+            Your role doesn&apos;t include this domain&apos;s views. Ask a workspace administrator to grant access, or
+            return to your own work.
+          </p>
+          <a href={navigation.fixed.myWork.href} className="text-primary underline">
+            Back to My Work
+          </a>
+        </main>
+      );
+    }
   }
 
   const result = await loadRoute({
