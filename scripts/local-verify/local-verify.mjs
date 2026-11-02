@@ -13,7 +13,11 @@ import { dirname, join } from "node:path";
 
 const root = new URL("../../", import.meta.url).pathname;
 const fast = process.argv.includes("--fast");
-const reportPath = join(root, "docs/local-verification/local-verify-report.json");
+const sourceSha = spawnSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).stdout?.trim() ?? "unknown";
+const runId = `${new Date().toISOString().replace(/[:.]/g, "-")}-${sourceSha.slice(0, 8)}`;
+const reportDir = join(root, "docs/local-verification/reports");
+const reportPath = join(reportDir, `${runId}.json`);
+const latestPath = join(root, "docs/local-verification/local-verify-report.json");
 
 const MANDATORY_V1 = [
   "@spineworkspace/web",
@@ -52,6 +56,7 @@ const run = (stage, name, command, args, { blocking = true } = {}) => {
     command: [command, ...args].join(" "),
     blocking,
     status,
+    exitCode: result.status,
     durationMs: Date.now() - started,
     tail: (result.stderr || result.stdout || "").split("\n").filter(Boolean).slice(-8),
   });
@@ -90,8 +95,20 @@ if (!existsSync(join(root, "node_modules"))) {
   console.log("[PASS] install / node_modules");
 }
 
-// Stage 2 — environment
+// Stage 2 — environment: validate required variable NAMES only, never values.
 const envFile = join(root, ".env.development.local");
+const envNames = new Set();
+if (existsSync(envFile)) {
+  for (const line of readFileSync(envFile, "utf8").split("\n")) {
+    const match = line.match(/^\s*([A-Z][A-Z0-9_]*)\s*=/);
+    if (match) envNames.add(match[1]);
+  }
+}
+for (const name of Object.keys(process.env)) {
+  if (/^[A-Z][A-Z0-9_]*$/.test(name)) envNames.add(name);
+}
+const REQUIRED_ENV = ["NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL"];
+const missingEnv = REQUIRED_ENV.filter((name) => !envNames.has(name));
 results.push({
   stage: "env",
   name: "env-file",
@@ -99,7 +116,15 @@ results.push({
   status: existsSync(envFile) ? "pass" : "fail",
   detail: existsSync(envFile) ? ".env.development.local present" : "no .env.development.local (frontend-only checks still run)",
 });
+results.push({
+  stage: "env",
+  name: "required-variable-names",
+  blocking: false,
+  status: missingEnv.length === 0 ? "pass" : "fail",
+  detail: missingEnv.length === 0 ? `${REQUIRED_ENV.length} required names present` : `missing: ${missingEnv.join(", ")}`,
+});
 console.log(`[${existsSync(envFile) ? "PASS" : "WARN"}] env / env-file`);
+console.log(`[${missingEnv.length === 0 ? "PASS" : "WARN"}] env / required-variable-names${missingEnv.length ? ` (missing: ${missingEnv.join(", ")})` : ""}`);
 
 // Stage 3 — static gates (existing repo checks)
 const staticGates = [
@@ -124,23 +149,21 @@ if (!fast) {
   run("test", "test mandatory V1", "pnpm", ["exec", "turbo", "test", "--continue", ...filters], { blocking: false });
 }
 
-// Report
-mkdirSync(dirname(reportPath), { recursive: true });
+// Report — every run gets a unique file; latest.json is only a convenience copy.
+mkdirSync(reportDir, { recursive: true });
 const failed = results.filter((r) => r.status === "fail" && r.blocking);
 const warned = results.filter((r) => r.status === "fail" && !r.blocking);
-writeFileSync(
-  reportPath,
-  JSON.stringify(
-    {
-      generatedAt: new Date().toISOString(),
-      mode: fast ? "fast" : "full",
-      totals: { pass: results.filter((r) => r.status === "pass").length, failed: failed.length, warnings: warned.length },
-      results,
-    },
-    null,
-    2
-  )
-);
+const report = {
+  runId,
+  sourceSha,
+  generatedAt: new Date().toISOString(),
+  mode: fast ? "fast" : "full",
+  toolchain: { node: process.versions.node, ciNode: "22.x", nodeParity: process.versions.node.startsWith("22.") ? "exact" : "minimum-only" },
+  totals: { pass: results.filter((r) => r.status === "pass").length, failed: failed.length, warnings: warned.length },
+  results,
+};
+writeFileSync(reportPath, JSON.stringify(report, null, 2));
+writeFileSync(latestPath, JSON.stringify(report, null, 2));
 console.log(`\nReport: ${reportPath}`);
 console.log(`Totals: ${results.length} checks, ${failed.length} blocking failures, ${warned.length} warnings`);
 process.exit(failed.length > 0 ? 1 : 0);
