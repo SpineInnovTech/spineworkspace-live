@@ -1,6 +1,7 @@
-/* Establish foundation precedence before its Tailwind imports register layers. */
-@layer ds-base, theme, base, components, utilities;
-
+/* SpineWorkspace marketing — consumes the shared foundation
+   (packages/design-system/src/foundation/tokens.css). Every color, radius and
+   font comes from there; this file only adds the marketing type scale,
+   elevation, motion and section utilities, all expressed in --iw-* tokens. */
 @import "@spineworkspace/design-system/styles.css";
 @import "shadcn/tailwind.css";
 
@@ -8,78 +9,48 @@
 
 :root {
   color-scheme: light;
-  --background: 255 255 255;
-  --foreground: 8 43 94;
-  --card: 255 255 255;
-  --card-foreground: 8 43 94;
-  --popover: 255 255 255;
-  --popover-foreground: 8 43 94;
-  --primary: 0 111 232;
-  --primary-light: 0 85 184;
-  --primary-foreground: 255 255 255;
-  --navy: 8 43 94;
-  --spine: 0 111 232;
-  --surface: 235 247 255;
-  --secondary: 240 248 255;
-  --secondary-foreground: 8 43 94;
-  --muted: 235 247 255;
-  --muted-foreground: 78 96 122;
-  --accent: 0 111 232;
-  --accent-foreground: 255 255 255;
-  --destructive: 239 68 68;
-  --destructive-foreground: 255 255 255;
-  --border: 214 232 248;
-  --input: 214 232 248;
-  --ring: 0 111 232;
-  --radius: 0.75rem;
 
-  --shadow-card: 0px 0px 0px 5px rgb(248 248 250), 0px 0.42px 1.26px -0.42px rgba(0,111,232,0.01), 0px 1.6px 4.8px -0.83px rgba(0,111,232,0.01), 0px 7px 21px -1.25px rgba(0,111,232,0.03);
-  --shadow-card-elevated: 0px 0px 0px 3px rgb(255 255 255), 0px 0.42px 1.26px -0.42px rgba(0,111,232,0.09), 0px 1.6px 4.8px -0.83px rgba(0,111,232,0.12), 0px 7px 21px -1.25px rgba(0,111,232,0.24);
-  --shadow-button: 0px 0.42px 0.93px -0.42px rgba(0,111,232,0.13), 0px 1.6px 3.52px -0.83px rgba(0,111,232,0.17), 0px 7px 15.4px -1.25px rgba(0,111,232,0.36);
-  --shadow-nav: 0px -0.42px 1.26px -0.42px rgba(0,0,0,0.01), 0px -1.6px 4.8px -0.83px rgba(0,0,0,0.01), 0px -7px 21px -1.25px rgba(0,0,0,0.03);
+  /* Marketing-only aliases on top of the foundation */
+  --primary-light: var(--iw-primary-hover);
+  --navy: var(--iw-navy);
+  --surface: var(--iw-ice);
+  --dark-section: var(--iw-chrome);
+  --header-bg: color-mix(in srgb, var(--iw-bg-card) 96%, transparent);
+  --header-line: var(--iw-border);
 
-  --gradient-primary: linear-gradient(180deg, rgb(0, 111, 232) 0%, rgb(0, 85, 184) 100%);
-  --gradient-primary-icon: linear-gradient(180deg, rgb(0, 111, 232) 0%, rgb(3, 45, 96) 100%);
+  --shadow-card:
+    0 0 0 5px var(--iw-bg-secondary),
+    0 0.42px 1.26px -0.42px color-mix(in srgb, var(--iw-primary) 1%, transparent),
+    0 1.6px 4.8px -0.83px color-mix(in srgb, var(--iw-primary) 1%, transparent),
+    0 7px 21px -1.25px color-mix(in srgb, var(--iw-primary) 3%, transparent);
+  --shadow-card-elevated:
+    0 0 0 3px var(--iw-bg-card),
+    0 0.42px 1.26px -0.42px color-mix(in srgb, var(--iw-primary) 9%, transparent),
+    0 1.6px 4.8px -0.83px color-mix(in srgb, var(--iw-primary) 12%, transparent),
+    0 7px 21px -1.25px color-mix(in srgb, var(--iw-primary) 24%, transparent);
+  --shadow-button:
+    0 0.42px 0.93px -0.42px color-mix(in srgb, var(--iw-primary) 13%, transparent),
+    0 1.6px 3.52px -0.83px color-mix(in srgb, var(--iw-primary) 17%, transparent),
+    0 7px 15.4px -1.25px color-mix(in srgb, var(--iw-primary) 36%, transparent);
+  --shadow-nav:
+    0 -0.42px 1.26px -0.42px rgba(0, 0, 0, 0.01),
+    0 -1.6px 4.8px -0.83px rgba(0, 0, 0, 0.01),
+    0 -7px 21px -1.25px rgba(0, 0, 0, 0.03);
 
-  --dark-section: 5 7 10;
-  --header-bg: rgba(255, 255, 255, 0.96);
-  --header-line: #d9e4ef;
+  --gradient-primary: linear-gradient(180deg, var(--iw-primary) 0%, var(--iw-primary-hover) 100%);
+  --gradient-primary-icon: linear-gradient(180deg, var(--iw-primary) 0%, var(--iw-navy) 100%);
+
   --marketing-title-size: clamp(1.75rem, 1.5rem + 1.8vw, 3rem);
   --marketing-heading-size: clamp(1.375rem, 1.125rem + 1vw, 2rem);
   --marketing-card-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
   --marketing-body-size: clamp(0.9375rem, 0.875rem + 0.25vw, 1rem);
+  --marketing-radius-card: calc(var(--iw-radius) + 8px);
 }
 
 @theme inline {
-  --font-sans: "Inter", "Inter Fallback", system-ui, sans-serif;
-  --font-mono: "Geist Mono", "Geist Mono Fallback", monospace;
-  --color-background: rgb(var(--background));
-  --color-foreground: rgb(var(--foreground));
-  --color-card: rgb(var(--card));
-  --color-card-foreground: rgb(var(--card-foreground));
-  --color-popover: rgb(var(--popover));
-  --color-popover-foreground: rgb(var(--popover-foreground));
-  --color-primary: rgb(var(--primary));
-  --color-primary-light: rgb(var(--primary-light));
-  --color-primary-foreground: rgb(var(--primary-foreground));
-  --color-navy: rgb(var(--navy));
-  --color-surface: rgb(var(--surface));
-  --color-secondary: rgb(var(--secondary));
-  --color-secondary-foreground: rgb(var(--secondary-foreground));
-  --color-muted: rgb(var(--muted));
-  --color-muted-foreground: rgb(var(--muted-foreground));
-  --color-accent: rgb(var(--accent));
-  --color-accent-foreground: rgb(var(--accent-foreground));
-  --color-destructive: rgb(var(--destructive));
-  --color-destructive-foreground: rgb(var(--destructive-foreground));
-  --color-border: rgb(var(--border));
-  --color-input: rgb(var(--input));
-  --color-ring: rgb(var(--ring));
-  --color-dark-section: rgb(var(--dark-section));
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --color-primary-light: var(--primary-light);
+  --color-surface: var(--surface);
+  --color-dark-section: var(--dark-section);
 
   --animate-marquee: marquee var(--duration) infinite linear;
   --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
@@ -168,24 +139,24 @@
 
 @layer utilities {
   .arvio-card {
-    background: rgb(255 255 255);
-    border-radius: 20px;
+    background: var(--iw-bg-card);
+    border-radius: var(--marketing-radius-card);
     box-shadow: var(--shadow-card);
     transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   }
   .arvio-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0px 0px 0px 5px rgb(248 248 250), 0 12px 40px -8px rgba(0, 111, 232, 0.12), 0 4px 16px -4px rgba(0, 111, 232, 0.08);
+    box-shadow: 0 0 0 5px var(--iw-bg-secondary), var(--iw-shadow-card-hover);
   }
   .arvio-card-elevated {
-    background: rgb(255 255 255);
-    border-radius: 20px;
+    background: var(--iw-bg-card);
+    border-radius: var(--marketing-radius-card);
     box-shadow: var(--shadow-card-elevated);
   }
   .arvio-badge {
-    background: rgb(255 255 255);
-    border-radius: 40px;
-    box-shadow: 0px 0px 0px 3px rgb(248 248 250);
+    background: var(--iw-bg-card);
+    border-radius: var(--iw-radius-full);
+    box-shadow: 0 0 0 3px var(--iw-bg-secondary);
     padding: 6px 16px;
     font-size: 14px;
     font-weight: 600;
@@ -199,63 +170,66 @@
   }
 
   .hero-glass {
-    border-radius: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    background-color: rgba(255, 255, 255, 0.65);
-    box-shadow: 0 18px 48px rgba(3, 45, 96, 0.12);
+    border-radius: var(--marketing-radius-card);
+    border: 1px solid var(--iw-glass-border);
+    background-color: var(--iw-glass);
+    box-shadow: var(--iw-shadow-hero);
     -webkit-backdrop-filter: blur(20px) saturate(1.2);
     backdrop-filter: blur(20px) saturate(1.2);
   }
 
+  /* Card on a navy/chrome section */
   .glass-card {
     position: relative;
-    border-radius: 20px;
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: var(--marketing-radius-card);
+    background: color-mix(in srgb, var(--iw-navy-foreground) 2%, transparent);
+    border: 1px solid color-mix(in srgb, var(--iw-navy-foreground) 6%, transparent);
     backdrop-filter: blur(12px);
     transition: border-color 0.4s ease, transform 0.4s ease, box-shadow 0.4s ease;
   }
   .glass-card:hover {
-    border-color: rgba(0, 111, 232, 0.25);
+    border-color: color-mix(in srgb, var(--iw-primary) 25%, transparent);
     transform: translateY(-4px) scale(1.01);
-    box-shadow: 0 20px 60px -15px rgba(0, 111, 232, 0.12), 0 0 0 1px rgba(0, 111, 232, 0.08);
+    box-shadow:
+      0 20px 60px -15px color-mix(in srgb, var(--iw-primary) 12%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--iw-primary) 8%, transparent);
   }
 
   .marketing-surface {
-    background-color: #f0f8ff;
-    color: #082b5e;
+    background-color: var(--iw-ice);
+    color: var(--iw-text-primary);
   }
-  .marketing-surface:nth-of-type(even) { background-color: #fff; }
+  .marketing-surface:nth-of-type(even) { background-color: var(--iw-bg-card); }
   .marketing-surface :is(h1, h2, h3, h4, h5, .section-heading, .section-heading-sm) {
-    color: #082b5e;
+    color: var(--iw-text-primary);
   }
   .marketing-surface .arvio-card {
-    background: #fff;
-    border: 1px solid #d6e8f8;
-    box-shadow: 0 6px 24px rgb(8 43 94 / 4%);
-    color: #082b5e;
+    background: var(--iw-bg-card);
+    border: 1px solid var(--iw-border-accent);
+    box-shadow: 0 6px 24px color-mix(in srgb, var(--iw-navy) 4%, transparent);
+    color: var(--iw-text-primary);
   }
   .marketing-surface .arvio-card:hover {
-    border-color: #8cbae8;
-    box-shadow: 0 12px 32px rgb(8 43 94 / 8%);
+    border-color: var(--iw-primary);
+    box-shadow: 0 12px 32px color-mix(in srgb, var(--iw-navy) 8%, transparent);
   }
   .marketing-surface :is([class*="text-white"], [class*="text-foreground"]):not(svg) {
-    color: #082b5e;
+    color: var(--iw-text-primary);
   }
   .marketing-surface :is([class*="text-white/"], .text-muted-foreground):not(svg) {
-    color: #4e607a;
+    color: var(--iw-text-secondary);
   }
   .marketing-surface :is([class*="border-white"], [class*="border-border"]) {
-    border-color: #d6e8f8;
+    border-color: var(--iw-border-accent);
   }
-  .marketing-surface :is([class*="bg-white/"], .bg-muted) { background-color: #ebf7ff; }
-  .marketing-surface .bg-background { background-color: #fff; }
-  .marketing-surface .text-destructive { color: #b91c1c; }
-  .marketing-surface blockquote { border-color: #006fe8; color: #33465b; }
+  .marketing-surface :is([class*="bg-white/"], .bg-muted) { background-color: var(--iw-ice); }
+  .marketing-surface .bg-background { background-color: var(--iw-bg-card); }
+  .marketing-surface .text-destructive { color: var(--iw-danger-text); }
+  .marketing-surface blockquote { border-color: var(--iw-primary); color: var(--iw-text-secondary); }
   .marketing-surface :is(.bg-primary, .marketing-inverse)[class],
-  .marketing-surface :is(.bg-primary, .marketing-inverse) [class] { color: #fff; }
+  .marketing-surface :is(.bg-primary, .marketing-inverse) [class] { color: var(--iw-text-inverse); }
   .marketing-surface [style*="--gradient-primary"][class],
-  .marketing-surface [style*="--gradient-primary"] [class] { color: #fff; }
+  .marketing-surface [style*="--gradient-primary"] [class] { color: var(--iw-text-inverse); }
 
   .bento-grid {
     display: grid;
@@ -276,17 +250,17 @@
     top: 1rem;
     z-index: 9999;
     padding: 0.5rem 1rem;
-    border-radius: 0.75rem;
+    border-radius: var(--iw-radius);
     font-size: 0.875rem;
     font-weight: 600;
-    background: rgb(var(--foreground));
-    color: rgb(var(--background));
+    background: var(--iw-text-primary);
+    color: var(--iw-bg-card);
     transform: translateY(-200%);
     transition: transform 0.15s ease;
   }
   .skip-link:focus {
     transform: translateY(0);
-    outline: 3px solid rgb(var(--primary));
+    outline: 3px solid var(--iw-primary);
     outline-offset: 2px;
   }
 }
@@ -301,9 +275,4 @@ html {
 
 body {
   margin: 0;
-  background: #ffffff;
-  color: #082B5E;
-  font-family: var(--font-marketing, "Inter"), system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }

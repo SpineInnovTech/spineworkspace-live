@@ -5,156 +5,18 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* SpineWorkspace v2 — exact values from verified design image (2026-09-26).
-   All colors reference --iw-* tokens from the design system foundation.
-   See: packages/design-system/src/foundation/tokens.css */
+/* Every color, radius and font on this surface comes from the foundation
+   (packages/design-system/src/foundation/tokens.css). This file only adds
+   the workbench top-bar alias, motion and the entry-form normalisation. */
 :root {
-  /* Surfaces — from design image */
-  --background: var(--iw-bg-primary);          /* #F9FAFB — off-white page */
-  --foreground: var(--iw-text-primary);         /* #111827 — dark headings */
-
-  --card: var(--iw-bg-card);                    /* #FFFFFF — card surfaces */
-  --card-foreground: var(--iw-text-primary);
-
-  --popover: var(--iw-bg-elevated);
-  --popover-foreground: var(--iw-text-primary);
-
-  /* Primary — deep blue from design image */
-  --primary: var(--iw-primary);                 /* #2563EB */
-  --primary-foreground: var(--iw-primary-foreground);
-
-  /* Secondary — subtle gray */
-  --secondary: var(--iw-bg-sunken);             /* #F3F4F6 */
-  --secondary-foreground: var(--iw-text-primary);
-
-  /* Muted */
-  --muted: var(--iw-bg-sunken);
-  --muted-foreground: var(--iw-text-muted);     /* #6B7280 */
-
-  /* Accent — light blue tint */
-  --accent: var(--iw-primary-soft);             /* #EFF6FF */
-  --accent-foreground: var(--iw-primary);       /* #2563EB */
-
-  /* Destructive */
-  --destructive: var(--iw-danger);              /* #DC2626 */
-  --destructive-foreground: var(--iw-danger-text);
-
-  /* Borders — subtle gray from design image */
-  --border: var(--iw-border);                   /* #E5E7EB */
-  --input: var(--iw-border);
-  --ring: var(--iw-ring);                       /* #2563EB */
-
-  /* Charts */
-  --chart-1: var(--iw-primary);
-  --chart-2: var(--iw-info);
-  --chart-3: var(--iw-success);
-  --chart-4: var(--iw-warning);
-  --chart-5: var(--iw-danger);
-
-  --radius: 0.75rem;
-
-  /* Sidebar — ice-blue rail, white active pill, white work pane (founder spec) */
-  --sidebar: var(--iw-navy, #0A2540);            /* navy rail (blueprint) */
-  --sidebar-foreground: rgba(255, 255, 255, 0.72);
-  --sidebar-primary: var(--iw-primary);
-  --sidebar-primary-foreground: var(--iw-primary-foreground);
-  --sidebar-accent: rgba(255, 255, 255, 0.10);   /* active pill on navy */
-  --sidebar-accent-foreground: #FFFFFF;
-  --sidebar-border: rgba(255, 255, 255, 0.10);
-  --sidebar-ring: var(--iw-ring);
-  --sidebar-muted: rgba(255, 255, 255, 0.05);
-
-  /* Workspace shell chrome (mirrors components/shell/ia-app-shell.tsx) */
-  --chrome: #071422;
-  --chrome-foreground: #94a3b8;
-  --canvas: #F4F8FA;
-  --topbar-border: #d5dbe3;
+  --topbar-border: var(--iw-border-strong);
 }
 
-/* Dark mode — references design system dark tokens */
 .dark {
-  --background: var(--iw-bg-primary);
-  --foreground: var(--iw-text-primary);
-  --card: var(--iw-bg-card);
-  --card-foreground: var(--iw-text-primary);
-  --popover: var(--iw-bg-elevated);
-  --popover-foreground: var(--iw-text-primary);
-  --primary: var(--iw-primary);
-  --primary-foreground: var(--iw-primary-foreground);
-  --secondary: var(--iw-bg-sunken);
-  --secondary-foreground: var(--iw-text-primary);
-  --muted: var(--iw-bg-sunken);
-  --muted-foreground: var(--iw-text-muted);
-  --accent: var(--iw-primary-soft);
-  --accent-foreground: var(--iw-primary);
-  --destructive: var(--iw-danger);
-  --destructive-foreground: var(--iw-danger-text);
-  --border: var(--iw-border);
-  --input: var(--iw-border);
-  --ring: var(--iw-ring);
-  --chart-1: var(--iw-primary);
-  --chart-2: var(--iw-info);
-  --chart-3: var(--iw-success);
-  --chart-4: var(--iw-warning);
-  --chart-5: var(--iw-danger);
-  --sidebar: var(--iw-bg-card);
-  --sidebar-foreground: var(--iw-text-secondary);
-  --sidebar-primary: var(--iw-primary);
-  --sidebar-primary-foreground: var(--iw-primary-foreground);
-  --sidebar-accent: var(--iw-primary-soft);
-  --sidebar-accent-foreground: var(--iw-info-text);
-  --sidebar-border: var(--iw-border);
-  --sidebar-ring: var(--iw-ring);
-  --sidebar-muted: var(--iw-bg-sunken);
-  --chrome: #071422;
-  --chrome-foreground: #94a3b8;
-  --canvas: var(--iw-bg-primary);
   --topbar-border: var(--iw-border);
 }
 
 @theme inline {
-  --font-sans: var(--iw-font-sans);
-  --font-mono: var(--iw-font-mono);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 2px);
-  --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 4px);
-  --radius-xl: calc(var(--radius) + 8px);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-muted: var(--sidebar-muted);
-  --color-chrome: var(--chrome);
-  --color-chrome-foreground: var(--chrome-foreground);
-  --color-canvas: var(--canvas);
   --color-topbar-border: var(--topbar-border);
 }
 
@@ -247,11 +109,11 @@
   .auth-entry-surface [data-auth-provider] input[type="text"] {
     min-height: 3rem;
     font-size: 1rem;
-    border-radius: 0.625rem;
+    border-radius: var(--iw-radius);
   }
   .auth-entry-surface [data-auth-provider] button[type="submit"] {
     min-height: 3rem;
-    border-radius: 0.625rem;
+    border-radius: var(--iw-radius);
     font-weight: 600;
   }
 }

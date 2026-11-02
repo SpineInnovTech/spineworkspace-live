@@ -32,6 +32,7 @@ function resolveContactFormAction() {
 
 const nextConfig = {
   ...(vercelServices ? { assetPrefix: "/_marketing" } : {}),
+  transpilePackages: ["@spineworkspace/design-system"],
   images: {
     unoptimized: true,
   },

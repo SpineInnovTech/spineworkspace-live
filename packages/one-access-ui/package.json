@@ -10,7 +10,11 @@
       "import": "./src/index.ts",
       "types": "./src/index.ts"
     },
-    "./styles.css": "./src/styles.css"
+    "./styles.css": "./src/styles.css",
+    "./fonts": {
+      "import": "./src/fonts.ts",
+      "types": "./src/fonts.ts"
+    }
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

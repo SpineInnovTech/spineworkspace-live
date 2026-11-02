@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 
-import { marketingFontClassName } from "./fonts";
+import { designSystemFontClassName } from "@spineworkspace/design-system/fonts";
 import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 import { SITE_LINKS } from "@/lib/site-links";
 
@@ -40,8 +40,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={marketingFontClassName}>
-      <body className={`${marketingFontClassName} antialiased`}>{children}</body>
+    <html lang="en" data-scroll-behavior="smooth" className={designSystemFontClassName}>
+      <body className="font-sans antialiased">{children}</body>
     </html>
   );
 }

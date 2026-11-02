@@ -3,17 +3,8 @@ import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { NeonAuthProvider } from "@/components/providers/descope-auth-provider";
+import { designSystemFontClassName } from "@spineworkspace/design-system/fonts";
 import "./globals.css";
-
-import { Inter, Fraunces, Atkinson_Hyperlegible } from "next/font/google";
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const display = Fraunces({ subsets: ["latin"], variable: "--font-display" });
-const body = Atkinson_Hyperlegible({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-body",
-});
 
 export const metadata: Metadata = {
   title: "SpineWorkspace — The Self-Organizing Workspace | SpineWorkspace",
@@ -35,8 +26,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#1a1a2e" },
+    { media: "(prefers-color-scheme: light)", color: "#F3F6F9" },
+    { media: "(prefers-color-scheme: dark)", color: "#0F1115" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -61,7 +52,7 @@ export default async function RootLayout({
         <PlatformProvider>
           <html
         lang="en"
-        className={`${inter.variable} ${display.variable} ${body.variable} bg-background`}
+        className={`${designSystemFontClassName} bg-background`}
         suppressHydrationWarning
       >
             <body className="font-sans antialiased">
@@ -81,7 +72,7 @@ export default async function RootLayout({
   return (
     <html
         lang="en"
-        className={`${inter.variable} ${display.variable} ${body.variable} bg-background`}
+        className={`${designSystemFontClassName} bg-background`}
         suppressHydrationWarning
       >
       <body className="font-sans antialiased">
