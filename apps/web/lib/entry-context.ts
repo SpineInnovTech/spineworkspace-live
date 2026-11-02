@@ -13,9 +13,7 @@
  */
 
 import {
-  parseEntryHostname as parseSharedEntryHostname,
-  isVercelDeploymentHostname,
-  shouldLenientlyClassifyUnknownHosts,
+  parseEntryHostnameLeniently,
   type EntryHost,
   type EntryHostKind,
 } from "@spineworkspace/workbench-config";
@@ -41,14 +39,7 @@ export const STRIPPED_ENTRY_HEADERS = [
 ] as const;
 
 export function parseEntryHostname(input: string): EntryHost {
-  if (isVercelDeploymentHostname(input, process.env)) {
-    return { kind: "preview", hostname: input.toLowerCase(), projectionHint: null, tenantSlugHint: null, lane: "prod" };
-  }
-  const shared = parseSharedEntryHostname(input);
-  if (shared.kind === "invalid" && shouldLenientlyClassifyUnknownHosts(process.env)) {
-    return { kind: "preview", hostname: input.toLowerCase(), projectionHint: null, tenantSlugHint: null, lane: "prod" };
-  }
-  return shared;
+  return parseEntryHostnameLeniently(input, process.env);
 }
 
 export function projectionLandingPath(projectionId: ProjectionId): string | null {
