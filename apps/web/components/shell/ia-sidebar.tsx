@@ -130,6 +130,27 @@ function toNavItem(item: ShellItem, icons?: Record<string, LucideIcon>): NavItem
   };
 }
 
+const FIXED_LINK_ICONS: Record<string, LucideIcon> = {
+  inbox: Inbox,
+  tasks: ListTodo,
+  queue: Target,
+  approvals: CheckSquare2,
+  notifications: Bell,
+  "recent-work": History,
+  favorites: Star,
+  notes: NotebookPen,
+  knowledge: BookOpen,
+  brainstorming: Layers3,
+  activity: Activity,
+  "activity-feed": Activity,
+  email: Mail,
+  calendar: CalendarDays,
+  meetings: UsersRound,
+  chat: MessageCircle,
+  calls: Phone,
+  documents: FileText,
+};
+
 function toPlatformNavItem(item: ShellItem): NavItem {
   const surface = item.surface;
   if (!surface) return toNavItem(item, PLATFORM_ICONS);
@@ -997,157 +1018,41 @@ function BlueprintSidebarContent({
           active={pathname === "/workspace" || pathname === "/workspace/home"}
           compact={compact}
         />
-        <BlueprintCollapsibleNavItem
-          href="/workspace/recents"
-          label="Recents"
-          icon={History}
-          active={
-            pathname === "/workspace/recents" ||
-            pathname === "/workspace/inbox" ||
-            pathname === "/workspace/tasks" ||
-            pathname === "/workspace/queue" ||
-            pathname === "/workspace/approvals" ||
-            pathname === "/workspace/notifications" ||
-            pathname === "/workspace/recent-work" ||
-            pathname === "/workspace/favorites"
-          }
-          compact={compact}
-          defaultExpanded={!isDomainWorkRoute}
-        >
-          <BlueprintSubNavItem
-            href="/workspace/inbox"
-            label="Inbox"
-            icon={Inbox}
-            active={pathname === "/workspace/inbox"}
-            badge={navSummary?.unreadNotifications}
-          />
-          <BlueprintSubNavItem
-            href="/workspace/tasks"
-            label="Tasks"
-            icon={ListTodo}
-            active={pathname === "/workspace/tasks"}
-            badge={navSummary?.openWork}
-          />
-          <BlueprintSubNavItem
-            href="/workspace/queue"
-            label="My Queue"
-            icon={Target}
-            active={pathname === "/workspace/queue"}
-            badge={navSummary?.openWork}
-          />
-          <BlueprintSubNavItem
-            href="/workspace/approvals"
-            label="Approvals"
-            icon={CheckSquare2}
-            active={pathname === "/workspace/approvals"}
-            badge={navSummary?.pendingApprovals}
-          />
-          <BlueprintSubNavItem
-            href="/workspace/notifications"
-            label="Notifications"
-            icon={Bell}
-            active={pathname === "/workspace/notifications"}
-            badge={navSummary?.unreadNotifications}
-          />
-          <BlueprintSubNavItem
-            href="/workspace/recent-work"
-            label="Recent Work"
-            icon={History}
-            active={pathname === "/workspace/recent-work"}
-          />
-          <BlueprintSubNavItem
-            href="/workspace/favorites"
-            label="Favorites"
-            icon={Star}
-            active={pathname === "/workspace/favorites"}
-          />
-        </BlueprintCollapsibleNavItem>
-
-        <BlueprintCollapsibleNavItem
-          href="/workspace/personal"
-          label="Personal"
-          icon={UserRound}
-          active={pathname === "/workspace/personal" || pathname.startsWith("/workspace/personal")}
-          compact={compact}
-          defaultExpanded={pathname.startsWith("/workspace/personal")}
-        >
-          <BlueprintSubNavItem
-            href="/workspace/personal/notes"
-            label="Notes"
-            icon={NotebookPen}
-            active={pathname === "/workspace/personal/notes"}
-          />
-          <BlueprintSubNavItem
-            href="/workspace/personal/knowledge"
-            label="Knowledge Base"
-            icon={BookOpen}
-            active={pathname === "/workspace/personal/knowledge"}
-          />
-          <BlueprintSubNavItem
-            href="/workspace/personal/brainstorming"
-            label="Brainstorming Sessions"
-            icon={Layers3}
-            active={pathname === "/workspace/personal/brainstorming"}
-          />
-          <BlueprintSubNavItem
-            href="/workspace/personal/activity"
-            label="Activity"
-            icon={Activity}
-            active={pathname === "/workspace/personal/activity"}
-          />
-        </BlueprintCollapsibleNavItem>
-
-        <BlueprintCollapsibleNavItem
-          href="/workspace/communications"
-          label="Communications"
-          icon={MessageSquare}
-          active={pathname === "/workspace/communications" || pathname.startsWith("/workspace/communications")}
-          compact={compact}
-          defaultExpanded={pathname.startsWith("/workspace/communications")}
-        >
-          <BlueprintSubNavItem
-            href="/workspace/communications/activity"
-            label="Activity Feed"
-            icon={Activity}
-            active={pathname === "/workspace/communications/activity"}
-          />
-          <BlueprintSubNavItem
-            href="/workspace/communications/email"
-            label="Email"
-            icon={Mail}
-            active={pathname === "/workspace/communications/email"}
-          />
-          <BlueprintSubNavItem
-            href="/workspace/communications/calendar"
-            label="Calendar"
-            icon={CalendarDays}
-            active={pathname === "/workspace/communications/calendar"}
-          />
-          <BlueprintSubNavItem
-            href="/workspace/communications/meetings"
-            label="Meetings"
-            icon={UsersRound}
-            active={pathname === "/workspace/communications/meetings"}
-          />
-          <BlueprintSubNavItem
-            href="/workspace/communications/chat"
-            label="Chat"
-            icon={MessageCircle}
-            active={pathname === "/workspace/communications/chat"}
-          />
-          <BlueprintSubNavItem
-            href="/workspace/communications/calls"
-            label="Calls"
-            icon={Phone}
-            active={pathname === "/workspace/communications/calls"}
-          />
-          <BlueprintSubNavItem
-            href="/workspace/communications/documents"
-            label="Documents Shared"
-            icon={FileText}
-            active={pathname === "/workspace/communications/documents"}
-          />
-        </BlueprintCollapsibleNavItem>
+        {(
+          [
+            { key: "recents", label: "Recents", href: "/workspace/recents", icon: History, links: navigation.fixed.recents },
+            { key: "personal", label: "Personal", href: "/workspace/personal", icon: UserRound, links: navigation.fixed.personal },
+            { key: "communications", label: "Communications", href: "/workspace/communications", icon: MessageSquare, links: navigation.fixed.communications },
+          ] as const
+        ).map((section) => {
+          const sectionActive =
+            pathname === section.href ||
+            pathname.startsWith(`${section.href}/`) ||
+            section.links.some((link) => pathname === link.href);
+          if (section.links.length === 0) return null;
+          return (
+            <BlueprintCollapsibleNavItem
+              key={section.key}
+              href={section.href}
+              label={section.label}
+              icon={section.icon}
+              active={sectionActive}
+              compact={compact}
+              defaultExpanded={section.key === "recents" ? !isDomainWorkRoute : sectionActive}
+            >
+              {section.links.map((link) => (
+                <BlueprintSubNavItem
+                  key={link.id}
+                  href={link.href}
+                  label={link.label}
+                  icon={FIXED_LINK_ICONS[link.id] ?? FileText}
+                  active={pathname === link.href}
+                  badge={link.badgeKey ? navSummary?.[link.badgeKey] : undefined}
+                />
+              ))}
+            </BlueprintCollapsibleNavItem>
+          );
+        })}
 
         {/* 3. Active Group Card: My Work */}
         {compact ? (
