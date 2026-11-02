@@ -36,6 +36,10 @@ Tracks A, B and C are sequential (A → B → C). Track D runs alongside and is 
 | Lane fast-forward (`dev`/`staging` → `main`) | Remote mutation on shared lanes; waits for Track A's decision. |
 | Typecheck/lint graduation to hard gates | Needs the debt baseline the revived test job will produce first. |
 
+## Correction logged 2026-11-03 (this session, after Track D merged)
+
+P8's runbook assumed the v0-connected Neon integration (`Store_NEON_PROJECT_ID`) was the production Business Context Spine project and could be branched directly. Checked via `GetOrRequestIntegration`: its live schema is `neon_auth.*` + one `ai_context` table — a separate auth-only database. The real target is the raw `SPINE_DATABASE_URL` env var, whose host does not match the production host recorded in release.md on 2026-11-01. Neither host has been re-verified. This blocks P8 until the founder picks an access path (asked via AskUserQuestions this session, answer to be recorded here and in the receipts file). Full detail in the receipts file's P8 section.
+
 ## Order of operations from here
 
 1. Founder completes Track A (three lines).
