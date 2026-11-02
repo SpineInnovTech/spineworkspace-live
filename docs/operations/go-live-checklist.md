@@ -36,6 +36,13 @@ Source baseline: CI 433 passed all 11 required gates for `eba9c636`, and its tre
 | 24  | Recovery                    | Logs explain failures; prior versions/routes are recorded and recovery is demonstrable.                    | UNVERIFIED | Preserve rollback evidence and additive data. Rehearse safely; do not disrupt production just to test rollback.                                                                                                                 |
 | 25  | Demo evidence               | A real recording shows the connected-data proof and only additional journeys actually verified.            | UNVERIFIED | Tie it to deployed versions, redact sensitive details, and label any fixture footage.                                                                                                                                           |
 
+**Partial evidence, 2026-11-02T11:57Z (anonymous probes; statuses unchanged):** see [public surface probe](../evidence/2026-11-02/public-surface-probe.md).
+
+- Gates 2 and 5: apex, `www`, `app` and `platform` are still served by Cloudflare. Only `dev` reaches Vercel.
+- Gate 5: protected routes redirect to `/login?next=…` on both stacks.
+- Gate 12: discovery and the 401 challenge follow the MCP contract. However, the live authorization server omits the `continuity:observe` scope that source includes. This suggests a stale deployment and blocks gate 13 until the auth server is redeployed.
+- Gate 23: homepage copy is properly hedged.
+
 For each completed check, record the owner, exact revision/version, UTC time, result, evidence location and remaining limitation. Update from observed results rather than assumptions.
 
 ## Historical observations, not current verdicts
