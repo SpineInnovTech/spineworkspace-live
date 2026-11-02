@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Bot, Globe } from "lucide-react";
+import { Bot, Globe, Link2, Loader2, ShieldCheck } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { ConnectHostDrawer } from "@/components/platform/connect-host-drawer";
 import { traceHeaders } from "@/lib/trace";
 import { onboardingStepMeta } from "@/lib/onboarding/steps";
@@ -106,48 +107,45 @@ export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="mb-2 text-xl font-semibold text-foreground">{meta.title}</h2>
-        <p className="text-muted-foreground">{meta.description}</p>
-        <p className="mt-2 text-sm text-muted-foreground">
-          SpineWorkspace does not create its own tool connections. Link the AI host that already
-          has the tool, or use a managed connection when one is configured.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-xl font-semibold tracking-tight text-foreground text-balance">{meta.title}</h2>
+          <p className="mt-1 text-sm text-muted-foreground text-pretty">{meta.description}</p>
+        </div>
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary">
+          <Link2 aria-hidden="true" className="size-3" />
+          Host-owned connections
+        </span>
       </div>
 
-      {isLoading ? (
-        <p className="text-sm text-muted-foreground">Looking for hosts already visible to this workspace…</p>
-      ) : null}
+      <section
+        aria-labelledby="discovered-hosts-heading"
+        className="overflow-hidden rounded-xl border border-border bg-card shadow-xs"
+      >
+        <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+          <h3 id="discovered-hosts-heading" className="text-sm font-semibold text-foreground">
+            Discovered hosts
+          </h3>
+          <p className="hidden text-xs text-muted-foreground sm:block">Visibility is not a connection</p>
+        </div>
 
-      {discovered.length > 0 ? (
-        <div className="space-y-3">
-          <div className="flex items-center gap-2">
-            <Globe className="size-4 text-primary" aria-hidden="true" />
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Discovered hosts
-            </span>
+        {isLoading ? (
+          <div className="flex items-center gap-3 px-4 py-4 text-sm text-muted-foreground">
+            <Loader2 aria-hidden="true" className="size-4 animate-spin text-primary motion-reduce:animate-none" />
+            Looking for hosts already visible to this workspace…
           </div>
-          <p className="text-xs text-muted-foreground">
-            These hosts are visible. Visibility is not a connection, and it does not make their
-            tools eligible.
-          </p>
-          <div className="grid gap-2 md:grid-cols-2">
+        ) : discovered.length > 0 ? (
+          <ul className="divide-y divide-border">
             {discovered.map((host) => (
-              <div
-                key={host.id}
-                className="flex items-start gap-3 rounded-lg border border-border bg-secondary/40 p-3"
-              >
-                <Bot className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-foreground" translate="no">
-                      {host.id}
-                    </span>
-                    <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">
-                      Discovered
-                    </span>
-                  </div>
-                  <span className="text-xs text-muted-foreground">
+              <li key={host.id} className="flex items-center gap-3 px-4 py-3.5">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <Bot aria-hidden="true" className="size-4" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold text-foreground" translate="no">
+                    {host.id}
+                  </span>
+                  <span className="block truncate text-sm text-muted-foreground">
                     {[
                       host.mcpServers > 0 && `${host.mcpServers} MCP servers`,
                       host.skills > 0 && `${host.skills} skills`,
@@ -155,55 +153,61 @@ export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
                       .filter(Boolean)
                       .join(" · ") || "No resources reported"}
                   </span>
-                </div>
-              </div>
+                </span>
+                <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                  Discovered
+                </span>
+              </li>
             ))}
+          </ul>
+        ) : (
+          <div className="flex items-start gap-3 px-4 py-5">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+              <Globe aria-hidden="true" className="size-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-foreground">No hosts found yet</p>
+              <p className="text-sm text-muted-foreground text-pretty">
+                Link the AI host that already has your tools, or check for a managed connection.
+              </p>
+            </div>
           </div>
-        </div>
-      ) : null}
+        )}
 
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={() => {
-            setHostLinkOpened(true);
-            setDrawerOpen(true);
-          }}
-          className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground hover:shadow"
-        >
-          Link a host
-        </button>
-        <button
-          type="button"
-          onClick={() => void requestManagedActivation()}
-          disabled={activating}
-          className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {activating ? "Checking managed activation…" : "Check managed availability"}
-        </button>
-      </div>
+        <div className="flex flex-wrap items-center gap-2 border-t border-border bg-muted/30 px-4 py-3">
+          <Button
+            onClick={() => {
+              setHostLinkOpened(true);
+              setDrawerOpen(true);
+            }}
+          >
+            Link a host
+          </Button>
+          <Button variant="outline" onClick={() => void requestManagedActivation()} disabled={activating}>
+            {activating ? "Checking managed activation…" : "Check managed availability"}
+          </Button>
+        </div>
+      </section>
 
       {hostLinkOpened ? (
-        <p className="flex items-center gap-2 text-sm text-foreground">
+        <p className="rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm text-foreground">
           Add the MCP endpoint in your host and finish authorization there. Reported connections
           are checked for permission when you use them.
         </p>
       ) : null}
 
       {activationMessage ? (
-        <p className="rounded-lg border border-border bg-secondary/50 px-4 py-3 text-sm text-foreground" role="status">
+        <p className="rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm text-foreground" role="status">
           {activationMessage}
         </p>
       ) : null}
 
-      <div className="flex justify-end">
-        <button
-          type="button"
-          onClick={() => onComplete()}
-          className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground hover:shadow"
-        >
-          Continue
-        </button>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-primary/10 px-4 py-3">
+        <span className="inline-flex items-center gap-2 text-sm font-medium text-primary">
+          <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
+          SpineWorkspace never creates its own tool connections
+        </span>
+        <Button onClick={() => onComplete()}>Continue</Button>
       </div>
 
       <ConnectHostDrawer open={drawerOpen} onOpenChange={setDrawerOpen} />
