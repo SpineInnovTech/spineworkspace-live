@@ -33,6 +33,36 @@ describe("tenant gateway execution boundary", () => {
     expect(resolveCredential).toHaveBeenCalledWith(route);
     expect(constructor).toHaveBeenCalledWith({ route, credential: { apiKey: "host-connection-key" } });
   });
+  it("fills the admitted platform gateway endpoint from deployment configuration", async () => {
+    const platformRoute = {
+      ...route,
+      source_kind: "platform_managed" as const,
+      execution_mode: "platform_gateway" as const,
+      policy_id: "policy-a",
+      binding_policy_revision: "1",
+    };
+    const gateway = createTenantModelGateway({
+      ...options,
+      env: { ...options.env, CLOUDFLARE_GATEWAY_URL: "https://gateway.example/v1/account/gateway/compat" },
+      availableRoutes: [platformRoute],
+      platformRouteAuthorization: {
+        tenantId: "t",
+        principalId: "u",
+        policyId: "policy-a",
+        policyRevision: "1",
+        allowedRouteIds: [platformRoute.route_id],
+        allowedIntents: ["reasoning"],
+        expiresAt: new Date(Date.now() + 60_000).toISOString(),
+      },
+      resolveCredential: vi.fn().mockResolvedValue({ apiKey: "scoped-gateway-key" }),
+    });
+    await gateway.generate({ prompt: "hello" });
+    expect(constructor).toHaveBeenCalledWith({
+      route: platformRoute,
+      credential: { apiKey: "scoped-gateway-key", baseUrl: "https://gateway.example/v1/account/gateway/compat" },
+    });
+  });
+
   it("does not use another connection or provider-level credentials", async () => {
     const gateway = createTenantModelGateway({ ...options, availableRoutes: [route], credentialsByProvider: { provider: { apiKey: "wrong" }, other: { apiKey: "wrong" } } });
     await expect(gateway.generate({ prompt: "hello" })).rejects.toThrow(/credentials/);
