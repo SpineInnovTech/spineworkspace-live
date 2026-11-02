@@ -61,8 +61,25 @@ PIPELINE_VARS="--var DATABASE_URL:"
 # are recorded as an unresolved blocker in the runtime report.
 export CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE="${CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE:-postgres://postgres:postgres@127.0.0.1:5432/postgres}"
 
+# .dev.vars is gitignored, so a fresh clone or sandbox restart loses it and
+# services silently boot degraded (hermes reported missing SERVICE_SECRET).
+# Provision local-only values when absent; never overwrite a developer's file.
+# ENVIRONMENT is deliberately not set so wrangler.toml [vars] keep parity.
+ensure_dev_vars() {
+  local dir="$1" file="$ROOT/$1/.dev.vars"
+  [ -f "$file" ] && return 0
+  cat > "$file" <<'VARS'
+SERVICE_SECRET=local-dev-service-secret
+APPROVAL_SIGNING_SECRET=local-dev-approval-secret
+GATEWAY_CONNECTOR_AUTH_SECRET=local-dev-connector-secret
+MCP_CONNECTOR_API_KEY=local-dev-mcp-key
+VARS
+  echo "  provisioned $dir/.dev.vars (local-only secrets)"
+}
+
 start_one() {
   local name="$1" port="$2" dir="$3"
+  ensure_dev_vars "$dir"
   if lsof -tiTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1; then
     echo "↺ $name already listening on $port"
     return 0
