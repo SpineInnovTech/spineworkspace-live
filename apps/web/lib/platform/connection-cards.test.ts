@@ -79,6 +79,70 @@ describe("projectConnectionCards", () => {
     expect(JSON.stringify(cards)).not.toContain("acct-secret-fingerprint");
   });
 
+  it("projects tools Grok connected as Grok-owned workbench cards", () => {
+    const cards = projectConnectionCards(
+      response({
+        estate: {
+          generatedAt: "2026-11-02T12:00:00.000Z",
+          authoritySet: [],
+          principals: [],
+          bindingsByStatus: { verified: 1 },
+          routesByStatus: {},
+          providers: [
+            {
+              id: "notion",
+              name: "Notion",
+              declared: true,
+              accounts: [
+                {
+                  fingerprint: "hidden",
+                  displayName: "Notion",
+                  routes: [
+                    {
+                      routeId: "route-grok",
+                      host: "grok",
+                      accessSurface: "pages",
+                      serverId: "server-grok",
+                      routeStatus: "reachable",
+                      classification: "OBSERVED",
+                      evidenceCount: 1,
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+          bindings: [
+            {
+              id: "binding-hidden",
+              provider: "notion",
+              principalId: "usr:unresolved",
+              externalAccountId: "secret-account",
+              authType: "oauth",
+              credentialOwner: "grok",
+              status: "verified",
+              hosts: ["grok"],
+              routeCount: 1,
+            },
+          ],
+        },
+      }),
+    );
+
+    expect(cards).toEqual([
+      expect.objectContaining({
+        provider: "notion",
+        ownership: "host",
+        ownerDisplayName: "grok",
+        status: "Connected",
+        reportedAccess: "pages",
+        provenance: "host-report",
+        writePermitted: false,
+      }),
+    ]);
+    expect(JSON.stringify(cards)).not.toContain("secret-account");
+  });
+
   it("keeps a seen route discovered-only until the owner reports a healthy binding", () => {
     const [card] = projectConnectionCards(
       response({
