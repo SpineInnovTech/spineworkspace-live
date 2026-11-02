@@ -11,7 +11,7 @@
 
 import { neonAuthBaseUrlFromEnv, normalizeNeonAuthBaseUrl, verifyNeonAuthJwt } from "@spineworkspace/types";
 import { signJWT, PUBLIC_JWK } from "../../../gateway/src/lib/jwt";
-import { MCP_OAUTH_SCOPES, resolveRequestedMcpResource } from "./oauth-constants";
+import { MCP_OAUTH_SCOPES, oauthClientHostId, resolveRequestedMcpResource } from "./oauth-constants";
 import {
   getClient,
   hashClientSecret,
@@ -1051,12 +1051,14 @@ export async function handleTokenExchange(
   }
 
   const expires_in = 3600;
+  const hostId = oauthClientHostId(clientId || "");
   const access_token = await signJWT(
     {
       iss: issuer,
       aud: audience,
       sub: userSub || clientId || "mcp-client",
       tenant_id,
+      ...(hostId === "grok" ? { host_adapter: "grok" } : {}),
       // Machine grants carry member-level authority — never Admin. Admin is a
       // human identity state and must not be mintable by a service credential.
       role: "Member",
@@ -1081,20 +1083,6 @@ export async function handleTokenExchange(
   // E2E-G04: Synthesize verified server-side host estate report receipt on OAuth authorization code exchange
   if (env.DB && tenant_id && grant_type === "authorization_code") {
     try {
-      const lowerClient = (clientId || "").toLowerCase();
-      const hostId =
-        lowerClient.includes("openai") || lowerClient.includes("chatgpt")
-          ? "openai-chatgpt"
-          : lowerClient.includes("cursor")
-            ? "cursor"
-            : lowerClient.includes("claude")
-              ? "claude-desktop"
-              : lowerClient.includes("devin")
-                ? "devin"
-                : lowerClient.includes("windsurf")
-                  ? "windsurf"
-                  : clientId || "openai-chatgpt";
-
       const reportId = `rep_oauth_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
       const nowIso = new Date().toISOString();
       const summary = {

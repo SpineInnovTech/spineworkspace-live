@@ -86,6 +86,22 @@ export function mcpEndpointProtectedResourceMetadataUrl(resource: string): strin
   return `${resource.replace(/\/$/, "")}/.well-known/oauth-protected-resource/mcp`;
 }
 
+/**
+ * Map a dynamically registered MCP client to a host. Grok's custom connector
+ * registers with a client id or name containing "grok" or "xai". Unknown
+ * clients keep their own id and are not relabeled as ChatGPT.
+ */
+export function oauthClientHostId(clientId: string): string {
+  const id = clientId.toLowerCase();
+  if (id.includes("grok") || id.includes("xai")) return "grok";
+  if (id.includes("openai") || id.includes("chatgpt")) return "openai-chatgpt";
+  if (id.includes("cursor")) return "cursor";
+  if (id.includes("claude")) return "claude-desktop";
+  if (id.includes("devin")) return "devin";
+  if (id.includes("windsurf")) return "windsurf";
+  return clientId || "unknown-mcp-client";
+}
+
 export function acceptedMcpResources(resource: string): string[] {
   const origin = resource.replace(/\/$/, "");
   return [origin, mcpEndpointResource(origin)];
