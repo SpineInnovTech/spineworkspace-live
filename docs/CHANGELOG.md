@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-02 — Configure task-graph Vercel CI validation
+
+- Pin the supported Turbo release, select package lint/typecheck/test scripts, and preserve all eleven existing hard release gates in a noncached, parity-checked root task with disposable PostgreSQL. Keep protected publishing and CircleCI requirements unchanged.
+- Proof: 42 CI/policy/authority runner regressions, tagged root-task execution, task-graph dry run, frozen install, lint, architecture and MCP/profile checks pass. [Evidence](evidence/2026-11-02/vercel-ci-validation.md).
+- Boundary: full remote suite/database acceptance and repository activation remain pending; existing broad lint/type/test debt is not suppressed. No production deployment.
+- Trace: SPINE-OPS → SPINE-VERIFY.
+
+## 2026-11-02 — Add Vercel Speed Insights to the Next.js apps
+
+- Add `@vercel/speed-insights` 2.0.0 to `@spineworkspace/web` and `@spineworkspace/marketing`.
+- Boundary: the component is not mounted, so no metrics are collected, and nothing was deployed.
+- Trace: SPINE-UI.
+
 ## 2026-11-02 — Align login with the shared Web design
 
 - Use apps/web theme tokens and shared Card, Button and Input components across the existing login/signup/recovery shell and app-owned auth controls. Remove the auth-only primary palette override without changing workspace setup styles.
