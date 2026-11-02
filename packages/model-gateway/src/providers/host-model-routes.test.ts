@@ -173,6 +173,65 @@ describe("host-model-routes", () => {
     expect(routes[0].status).toBe("discovered");
   });
 
+  it("resolves Cursor plan models from the catalog without granting execution", () => {
+    const hostEstate = {
+      hosts: [
+        {
+          id: "cursor",
+          host_family: "cursor",
+          models: [{ model_id: "gpt-4o", is_active_model: true, attestation_level: "self_reported" }],
+        },
+      ],
+    };
+
+    const routes = deriveHostModelRoutes(hostEstate, sampleCatalog, {
+      hasExecutionAdapter: () => true,
+    });
+
+    expect(routes).toHaveLength(1);
+    expect(routes[0]?.provider_id).toBe("openai");
+    expect(routes[0]?.host_family).toBe("cursor");
+    expect(routes[0]?.status).toBe("discovered");
+    expect(routes[0]?.authorization_state).toBe("pending_consent");
+    expect(routes[0]?.execution_binding_id).toBeUndefined();
+  });
+
+  it("prefers Google metadata for Antigravity plan models", () => {
+    const catalog = parseModelsDevCatalog({
+      openai: {
+        id: "openai",
+        name: "OpenAI",
+        models: {
+          "shared-model": { id: "shared-model", name: "OpenAI shared", canonical_model_id: "openai/shared-model" },
+        },
+      },
+      google: {
+        id: "google",
+        name: "Google",
+        models: {
+          "shared-model": { id: "shared-model", name: "Gemini shared", canonical_model_id: "google/shared-model" },
+        },
+      },
+    });
+    const routes = deriveHostModelRoutes(
+      {
+        hosts: [
+          {
+            id: "antigravity",
+            host_family: "antigravity",
+            models: [{ model_id: "shared-model", attestation_level: "self_reported" }],
+          },
+        ],
+      },
+      catalog,
+    );
+
+    expect(routes[0]?.provider_id).toBe("google");
+    expect(routes[0]?.canonical_model_id).toBe("google/shared-model");
+    expect(routes[0]?.status).toBe("discovered");
+    expect(routes[0]?.execution_binding_id).toBeUndefined();
+  });
+
   it("preserves uncataloged host models without fabricating metadata", () => {
     const hostEstate = {
       hosts: [

@@ -234,7 +234,10 @@ export function deriveHostModelRoutes(
         canonical_model_id:
           catalogMatch?.model.canonical_model_id || `${hostFamily || hostId}/${trimmedModelId}`,
         display_name: displayName,
-        provider_id: hostFamily || hostId,
+        provider_id:
+          catalogMatch && (hostFamily === "cursor" || hostFamily === "antigravity")
+            ? catalogMatch.providerId
+            : hostFamily || hostId,
         driver_type: "custom",
         source_kind: "host",
         source_id: hostId,

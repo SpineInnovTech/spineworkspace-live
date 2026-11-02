@@ -130,6 +130,8 @@
     {
       "id": "cursor",
       "kind": "ai-agent",
+      "host_family": "cursor",
+      "name": "Cursor",
       "mcp": {
         "paths": [
           "~/.cursor/mcp.json",
@@ -486,7 +488,7 @@
     {
       "id": "antigravity",
       "kind": "ai-agent",
-      "host_family": "gemini",
+      "host_family": "antigravity",
       "name": "Google Antigravity",
       "mcp": {
         "paths": [

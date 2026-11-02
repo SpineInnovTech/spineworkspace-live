@@ -230,7 +230,6 @@ const navigationGroups: NavGroup[] = [
         route: "/platform/governance",
         mode: "operate",
         kernel: "GOVERNANCE",
-        badge: 5,
       },
       {
         id: "observability",

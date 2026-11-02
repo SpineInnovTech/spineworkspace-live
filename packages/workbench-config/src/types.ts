@@ -307,7 +307,7 @@ export interface SharedHostDefinition {
     | "platform_control_plane"
     | "connector_runtime"
     | "connector_marketplace"
-    | "mcp_pool"
+    | "mcp_connector"
     | "platform_administration";
   owner:
     | "apps/marketing"
@@ -315,7 +315,7 @@ export interface SharedHostDefinition {
     | "apps/platform"
     | "services/connector"
     | "services/marketplace-installation"
-    | "services/mcp-pool";
+    | "services/mcp-connector";
 }
 
 export interface OperationalHostDefinition {
