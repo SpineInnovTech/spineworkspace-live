@@ -3,6 +3,9 @@
    that override our responsive layout, spacing and typography utilities. */
 @import "@neondatabase/neon-js/ui/tailwind";
 
+/* Design-system primitives live outside apps/web; let Tailwind see their classes. */
+@source "../../../packages/design-system/src";
+
 @custom-variant dark (&:is(.dark *));
 
 /* SpineWorkspace v2 — exact values from verified design image (2026-09-26).
