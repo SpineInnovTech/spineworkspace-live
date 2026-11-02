@@ -1,5 +1,5 @@
 import { isProjectionEntryHostname } from "@spineworkspace/workbench-config";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { parseEntryHostname } from "./entry-context";
 
 describe("parseEntryHostname", () => {
@@ -36,14 +36,46 @@ describe("parseEntryHostname", () => {
     });
   });
 
-  it("rejects foreign and nested hosts", () => {
-    expect(parseEntryHostname("sales.example.com").kind).toBe("invalid");
-    expect(parseEntryHostname("sales.acme.spineworkspace.com").kind).toBe("invalid");
-    expect(parseEntryHostname("anything.spineworkspace.com").kind).toBe("invalid");
+  it("rejects foreign and nested hosts on production runtimes", () => {
+    vi.stubEnv("SPINE_VERCEL_SERVICES", "1");
+    vi.stubEnv("VERCEL_ENV", "production");
+    try {
+      expect(parseEntryHostname("sales.example.com").kind).toBe("invalid");
+      expect(parseEntryHostname("sales.acme.spineworkspace.com").kind).toBe("invalid");
+      expect(parseEntryHostname("anything.spineworkspace.com").kind).toBe("invalid");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("takes the preview lane for unknown hosts in non-production Vercel runtimes", () => {
+    vi.stubEnv("SPINE_VERCEL_SERVICES", "1");
+    vi.stubEnv("VERCEL_ENV", "preview");
+    try {
+      expect(parseEntryHostname("sandbox-internal-host")).toMatchObject({
+        kind: "preview",
+        lane: "prod",
+      });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("keeps unknown hosts failing closed on Vercel production runtimes", () => {
+    vi.stubEnv("SPINE_VERCEL_SERVICES", "1");
+    vi.stubEnv("VERCEL_ENV", "production");
+    try {
+      expect(parseEntryHostname("sales.example.com").kind).toBe("invalid");
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("parses the test lane (<label>.test.spineworkspace.com) as the only deep host", () => {
-    expect(parseEntryHostname("account-success.test.spineworkspace.com")).toMatchObject({
+    vi.stubEnv("SPINE_VERCEL_SERVICES", "1");
+    vi.stubEnv("VERCEL_ENV", "production");
+    try {
+      expect(parseEntryHostname("account-success.test.spineworkspace.com")).toMatchObject({
       kind: "projection",
       projectionHint: "account-success",
       lane: "test",
@@ -62,6 +94,9 @@ describe("parseEntryHostname", () => {
     expect(parseEntryHostname("test.spineworkspace.com").kind).toBe("invalid");
     expect(parseEntryHostname("sales.acme.test.spineworkspace.com").kind).toBe("invalid");
     expect(parseEntryHostname("anything.test.spineworkspace.com").kind).toBe("invalid");
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("keeps test-lane hosts out of the projection CORS grammar unless opted in", () => {

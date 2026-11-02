@@ -18,6 +18,18 @@ export function isV0PreviewHostname(normalizedHost: string): boolean {
   return V0_PREVIEW_HOST_SUFFIXES.some((suffix) => normalizedHost.endsWith(suffix));
 }
 
+/**
+ * Unknown hosts fail closed only on production runtimes. In `vercel dev`, v0
+ * previews, and Vercel preview deployments the runtime host is not enumerable
+ * up front (sandbox proxies forward internal names), so unknown hosts take the
+ * preview lane instead of the 404 rewrite. Real production (Cloudflare) never
+ * enables Vercel services, and Vercel production deployments set
+ * VERCEL_ENV=production, so both stay strict.
+ */
+export function shouldLenientlyClassifyUnknownHosts(env: DeploymentEnvironment): boolean {
+  return isVercelServicesEnabled(env) && env.VERCEL_ENV !== "production";
+}
+
 /** Deployment-owned hosts are entry hints only; never a wildcard CORS/authority grant. */
 export function isVercelDeploymentHostname(host: string, env: DeploymentEnvironment): boolean {
   if (!isVercelServicesEnabled(env)) return false;
