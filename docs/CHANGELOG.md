@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-02 — Add Vercel Speed Insights to the Next.js apps
+
+- Add `@vercel/speed-insights` 2.0.0 to `@spineworkspace/web` and `@spineworkspace/marketing`.
+- Boundary: the component is not mounted, so no metrics are collected, and nothing was deployed.
+- Trace: SPINE-UI.
+
 ## 2026-11-02 — Align login with the shared Web design
 
 - Use apps/web theme tokens and shared Card, Button and Input components across the existing login/signup/recovery shell and app-owned auth controls. Remove the auth-only primary palette override without changing workspace setup styles.

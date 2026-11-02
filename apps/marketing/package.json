@@ -24,6 +24,7 @@
     "@spineworkspace/config": "workspace:*",
     "@spineworkspace/design-system": "workspace:*",
     "@spineworkspace/workbench-config": "workspace:*",
+    "@vercel/speed-insights": "^2.0.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "framer-motion": "^13.1.0",
