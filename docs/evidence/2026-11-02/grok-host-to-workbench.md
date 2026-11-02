@@ -38,12 +38,12 @@ Live recheck on 2026-11-02, 12:34 PM IST, against production. The worker health 
 - `GET /sse` returned 200 and an SSE endpoint event. `POST /sse/message` without a token returned 401. SSE does not list or call tools anonymously.
 - `GET https://auth.spineworkspace.com/.well-known/oauth-authorization-server` returned 200. Grant types listed are `authorization_code`, `client_credentials`, and `refresh_token`. `scopes_supported` there does not include `continuity:observe`. PKCE method is `S256`.
 - `POST /oauth/token` with `grant_type=client_credentials` and no client secret returned 401 `invalid_client`: "Registered confidential client authentication is required".
-- A public dynamic registration with no requested scope returned 201 and the default scope string `mcp:tools mcp:resources continuity:read`. No client secret was issued. That registration does not include `continuity:observe`, so it cannot call `store_in_spine`. The redirect used was `https://example.invalid/callback`. The client id is omitted from this note.
+- A public dynamic registration with no requested scope returned 201 and the default scope string `mcp:tools mcp:resources continuity:read`. No client secret was issued. That registration does not include `continuity:observe`, so it cannot call `store_in_spine`. The redirect used was `https://example.invalid/callback`. Client id: `dyn_9a23e189424a4b93`. It was not deactivated.
 - `mcp.test.spineworkspace.com` and `mcp.dev.spineworkspace.com` do not resolve.
 
 Grok sign-in was not completed. Source serves path-scoped metadata for `https://mcp.spineworkspace.com/mcp` and would advertise that URL in the 401 challenge. The live worker does not. No production publish was done.
 
-When a Grok client id or name contains `grok` or `xai`, the authorization-code token carries `host_adapter=grok`. Other clients are not relabeled as ChatGPT.
+`host_adapter=grok` is added only while minting the access token, and only when `oauthClientHostId(clientId)` returns `grok`. That function checks the client id string for `grok` or `xai`. It does not read `client_name`, and it does not read the tool argument `host`. Public registration assigns `dyn_` plus random hex, so a client named `grok-custom-connector` does not receive the claim. Any registered client whose id itself contains `grok` or `xai` would receive it with no further proof. That is not fixed in this change.
 
 ## Tool
 
@@ -105,6 +105,20 @@ Record this only after the path-scoped metadata is on the worker Grok uses and G
 2. Paste the prompt above. Show Grok call `store_in_spine` and the receipts (`observation_queued`, `pending_review`). Blur subjects if they name people or companies beyond the Work title.
 3. Workbench, same workspace. Open review, show the Grok · Gmail rows, and approve them. Blur message bodies and participant addresses.
 4. Open the Work item "Company setup: Spine InnovTech". Reload. The threads show source Grok · Gmail, time, and participants. Blur the same fields. Stop. Do not send a follow-up.
+
+## Production deploy attempt (2026-11-02, 1:15 PM IST)
+
+The founder approved a production deploy of `services/mcp-connector` and the auth service only. No worker was published.
+
+Wrangler 4.76.0 reports "You are not authenticated." `CLOUDFLARE_API_TOKEN` is unset. The Cloudflare connection was declined, so live version ids could not be read and are not recorded here. There is no rollback id to restore.
+
+The path-scoped metadata is in commit `104864986a45155762704fa07d78177dc363a97d` ("Accept the ChatGPT MCP endpoint as an OAuth resource"). It is an ancestor of this branch. Pull request #772 is not merged to `dev`. Deploying this branch would publish `026b47d2ae875383a6f2c7e5fcbb9b9aac0d0a54`, which includes #772.
+
+`https://mcp.spineworkspace.com` is the `spineworkspace-mcp-connector` worker (`env.prod` in `services/mcp-connector/wrangler.toml`). Its current source returns 200 for `/.well-known/oauth-protected-resource/mcp` and cites that URL on a `/mcp` 401. The live worker does not.
+
+`https://auth.spineworkspace.com` is a route on the gateway worker `spineworkspace-gateway`, not a separate auth worker. The authorization-server document is built in `services/gateway/src/index.ts`. Current source lists `continuity:observe` (commit `6024df84d71a79343c7331cdcd29533dc12a2aa3`). The live document does not. `/oauth/*` is proxied to the MCP connector; the metadata document is not. Gateway, web, marketing, and mcp-gateway were not deployed. Neon migrations 107 and 108 were not touched. Pull request #761 was not merged.
+
+The probe client `dyn_9a23e189424a4b93` (`grok-custom-connector`, redirect `https://example.invalid/callback`) is still active. Deactivation needs the production OAuth client store.
 
 ## What was not proven
 

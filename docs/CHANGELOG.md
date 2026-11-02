@@ -5,7 +5,7 @@
 - Gmail records submitted through `store_in_spine` stay review evidence. They now require consent, a Gmail message id, thread id, subject, participants, and a timestamp, and the access token must carry `host_adapter=grok`. A caller-supplied host label cannot grant that claim.
 - A Grok or xAI OAuth client id is recorded as the Grok host. Other clients keep their own id.
 - Proof: `pnpm --dir services/mcp-connector exec vitest run src/grok-gmail-observation.test.ts src/store-in-spine-contract.test.ts src/oauth-code-binding.test.ts` — 61/61 pass (8 Grok Gmail cases). Live Grok sign-in, mailbox relay, promotion, and Workbench projection were not run.
-- Boundary: no mailbox was read, no canonical Spine write was added, and no production worker was published. [Evidence](evidence/2026-11-02/grok-host-to-workbench.md).
+- Boundary: no mailbox was read, no canonical Spine write was added, and no production worker was published. A later attempt to publish the MCP connector found Wrangler unauthenticated, so the live workers were left unchanged. [Evidence](evidence/2026-11-02/grok-host-to-workbench.md).
 - Trace: SPINE-ECO → SPINE-MEM.
 
 ## 2026-11-01 — Admit consented host source records for workspace review
