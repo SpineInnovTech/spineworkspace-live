@@ -373,7 +373,7 @@ export async function handleHostReport(
       .toLowerCase();
     if (!HOST_ID_PATTERN.test(host)) {
       return json(
-        { error: "host is required (e.g. chatgpt, claude, perplexity, cursor, devin)" },
+        { error: "host is required (e.g. chatgpt, claude, perplexity, cursor, grok, devin)" },
         400
       );
     }

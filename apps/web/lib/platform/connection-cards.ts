@@ -42,6 +42,8 @@ const HOST_OWNERS = new Set([
   "claude-desktop",
   "claude-code",
   "cursor",
+  "grok",
+  "xai-grok",
   "devin",
   "windsurf",
   "generic_mcp",

@@ -92,6 +92,36 @@ const AI_PLATFORMS = [
       ),
   },
   {
+    id: "grok",
+    name: "Grok",
+    vendor: "xAI",
+    logo: "G",
+    logoColor: "bg-zinc-900",
+    status: "supported",
+    protocol: "MCP (native)",
+    description:
+      "Grok is a host. Tools connected there are reported into Spine and shown on the workbench. Grok keeps the credentials.",
+    steps: [
+      "Add SpineWorkspace to Grok's MCP config with the snippet below",
+      "Connect the tools Grok should use",
+      "Those tools show on the workbench as Grok-owned connections",
+    ],
+    configKey: "grok",
+    configTemplate: (url: string, apiKey: string) =>
+      JSON.stringify(
+        {
+          mcpServers: {
+            spineworkspace: {
+              url: `${url}/api/mcp`,
+              headers: { Authorization: `Bearer ${apiKey}` },
+            },
+          },
+        },
+        null,
+        2
+      ),
+  },
+  {
     id: "perplexity",
     name: "Perplexity",
     vendor: "Perplexity AI",

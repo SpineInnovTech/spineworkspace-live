@@ -486,6 +486,35 @@
       "requiredSecretRefs": []
     },
     {
+      "id": "grok",
+      "kind": "ai-host",
+      "host_family": "grok",
+      "name": "Grok",
+      "mcp": {
+        "paths": [
+          "~/.grok/mcp.json",
+          "{repo}/.grok/mcp.json"
+        ],
+        "extractor": "serverMap",
+        "key": "mcpServers"
+      },
+      "skills": [],
+      "plugins": [],
+      "context_files": [],
+      "agents": [],
+      "chat_stores": [],
+      "memory_stores": [],
+      "models": [
+        {
+          "extractor": "hostModel",
+          "path": "~/.grok/mcp.json"
+        }
+      ],
+      "accounts": [],
+      "auth": "oauth2:authorization_code",
+      "requiredSecretRefs": []
+    },
+    {
       "id": "antigravity",
       "kind": "ai-agent",
       "host_family": "antigravity",

@@ -28,6 +28,7 @@ export interface HostEstateEntry {
     | "opencode"
     | "cursor"
     | "antigravity"
+    | "grok"
     | string;
   models?: HostReportedModel[];
   status?: string;
@@ -76,6 +77,7 @@ function findCatalogModel(
     // reported model to its actual provider without inventing a provider.
     // Antigravity is Google-backed, so prefer Google's catalog when possible.
     antigravity: "google",
+    grok: "xai",
   };
 
   const prioritizedProvider = hostFamily ? familyToProvider[hostFamily] : undefined;

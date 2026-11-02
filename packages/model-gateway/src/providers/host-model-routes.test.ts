@@ -81,6 +81,47 @@ describe("host-model-routes", () => {
     expect(deriveHostModelRoutes({ hosts: Object.values(entries) }, sampleCatalog)).toHaveLength(1);
   });
 
+  it("derives a discovered xAI route from a Grok host report", () => {
+    const catalog = parseModelsDevCatalog({
+      xai: {
+        id: "xai",
+        name: "xAI",
+        npm: "@ai-sdk/xai",
+        models: {
+          "grok-4": {
+            id: "grok-4",
+            name: "Grok 4",
+            reasoning: true,
+            tool_call: true,
+            canonical_model_id: "xai/grok-4",
+          },
+        },
+      },
+    });
+    const routes = deriveHostModelRoutes(
+      {
+        hosts: [
+          {
+            id: "grok",
+            host_family: "grok",
+            models: [{ model_id: "grok-4", is_active_model: true, attestation_level: "self_reported" }],
+          },
+        ],
+      },
+      catalog,
+    );
+    expect(routes).toMatchObject([
+      {
+        route_id: "host:grok:grok-4",
+        provider_id: "grok",
+        host_family: "grok",
+        status: "discovered",
+        capabilities: ["chat", "tools", "reasoning"],
+        metadata: { source: "models.dev" },
+      },
+    ]);
+  });
+
   it("derives discovered route for host-reported model without execution adapter", () => {
     const hostEstate = {
       hosts: [

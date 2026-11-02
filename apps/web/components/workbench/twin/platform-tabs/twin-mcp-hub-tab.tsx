@@ -41,7 +41,7 @@ import {
 } from "@/components/workbench/twin/twin-tool-drawer";
 
 export interface AiPlatformConfig {
-  id: "claude" | "cursor" | "chatgpt" | "perplexity" | "custom";
+  id: "claude" | "cursor" | "chatgpt" | "grok" | "perplexity" | "custom";
   name: string;
   vendor: string;
   protocol: string;
@@ -123,6 +123,33 @@ export const AI_PLATFORMS: AiPlatformConfig[] = [
     configFn: (url: string) => `${url}/api/v1/context:fetch?format=openapi`,
     configLang: "url",
     configLabel: "OpenAPI Specification URL",
+  },
+  {
+    id: "grok",
+    name: "Grok",
+    vendor: "xAI",
+    protocol: "MCP (native)",
+    description: "Grok is a host. Tools it connects are reported into Spine and shown on the workbench. Credentials stay with Grok.",
+    steps: [
+      "In Grok, add SpineWorkspace as an MCP server using the snippet below",
+      "Connect the tools Grok should use",
+      "Grok reports those tools. The workbench shows them as Grok-owned connections",
+    ],
+    configFn: (url: string, key: string) =>
+      JSON.stringify(
+        {
+          mcpServers: {
+            spineworkspace: {
+              url: `${url}/api/mcp`,
+              headers: { Authorization: `Bearer ${key}` },
+            },
+          },
+        },
+        null,
+        2
+      ),
+    configLang: "json",
+    configLabel: "Grok MCP Config (.grok/mcp.json)",
   },
   {
     id: "perplexity",

@@ -1,0 +1,26 @@
+# Grok is a host. Connected tools are discovered from its MCP config.
+# Tool payloads enter Spine through the host report, not by copying credentials.
+apiVersion: spineworkspace.io/v1
+kind: HostManifest
+metadata:
+  id: host.grok
+  version: 0.1.0
+  owner: platform
+spec:
+  hostRef: host.grok
+  adapterRef: discovery-adapters/generic-v1
+  discoveryContractVersion: discovery-0.1.0
+  inspection:
+    installationRootSignal: installationRoot
+    fileProbes:
+      - id: grok-mcp-config
+        relativePath: .grok/mcp.json
+        surface: mcp
+      - id: grok-connected-tools
+        relativePath: .grok/mcp.json
+        surface: tools
+  supportedSurfaces:
+    - host
+    - tools
+    - mcp
+    - models
