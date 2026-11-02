@@ -9,6 +9,7 @@
  *   provider-workspace — connected-ecosystem + host-estate reports (G-19)
  *   spine-binding      — business context is reachable and populated
  *   schema-validation  — a validated, versioned Spine schema is applied (ADR-2026-11-02-01)
+ *   agent-activation   — a versioned agent activation + memory boundaries is saved
  *   initial-sync       — providers are connected/reported
  *   operational        — composite of the stages above
  *
@@ -73,14 +74,21 @@ export async function GET(request: NextRequest) {
   }
   const correlationId = request.headers.get("x-correlation-id") || getCorrelationId();
 
-  const [me, ecosystem, hostEstate, entities, orgProfile, appliedSchema] = await Promise.all([
-    call("/api/v1/auth/me", bearer, correlationId),
-    call("/api/v1/workbench/connected-ecosystem", bearer, correlationId),
-    call("/api/v1/integrations/host-estate", bearer, correlationId),
-    call("/api/v1/pipeline/entities?limit=1", bearer, correlationId),
-    call("/api/v1/spine/organization/profile", bearer, correlationId),
-    call("/api/v1/onboarding/schema", bearer, correlationId),
-  ]);
+  const [me, ecosystem, hostEstate, entities, orgProfile, appliedSchema, activation] =
+    await Promise.all([
+      call("/api/v1/auth/me", bearer, correlationId),
+      call("/api/v1/workbench/connected-ecosystem", bearer, correlationId),
+      call("/api/v1/integrations/host-estate", bearer, correlationId),
+      call("/api/v1/pipeline/entities?limit=1", bearer, correlationId),
+      call("/api/v1/spine/organization/profile", bearer, correlationId),
+      call("/api/v1/onboarding/schema", bearer, correlationId),
+      call("/api/v1/onboarding/activation", bearer, correlationId),
+    ]);
+
+  const activationRecord = (activation?.record as
+    | { version?: number; status?: string; config?: { agents?: unknown[] } }
+    | undefined) ?? null;
+  const activationActive = activationRecord?.status === "active";
 
   const schemaRecord = (appliedSchema?.record as
     | { version?: number; status?: string; validation?: { valid?: boolean } }
@@ -156,6 +164,16 @@ export async function GET(request: NextRequest) {
       detail: schemaValidated
         ? `Spine schema v${schemaRecord?.version ?? "?"} applied and validated.`
         : "Not reported — no validated Spine schema applied to this workspace.",
+    },
+    {
+      id: "agent-activation",
+      label: "Agent Activation",
+      status: activationActive ? "complete" : "pending",
+      detail: activationActive
+        ? `Activation v${activationRecord?.version ?? "?"} saved — ${
+            activationRecord?.config?.agents?.length ?? 0
+          } agent(s) active.`
+        : "Not reported — no agent activation saved for this workspace.",
     },
     {
       id: "initial-sync",

@@ -40,6 +40,7 @@ import {
 } from "./lib/resilience";
 import { proxyContinuityRunRead } from "./continuity-run-proxy";
 import { handleOnboardingSchema } from "./onboarding-schema";
+import { handleOnboardingActivation } from "./onboarding-activation";
 import { routeWorkspaceHttp } from "./workspace-http";
 import { neonAuthBaseUrlFromEnv, SQL_PRINCIPAL_MATCH } from "@spineworkspace/types";
 import {
@@ -2877,6 +2878,22 @@ const handler = {
         {
           schemaAi: env.SCHEMA_AI,
           internalToken: env.SCHEMA_AI_INTERNAL_TOKEN,
+          resolveWorkspaceId: async (tenantId) => {
+            if (!db) throw new Error("workspace_store_unavailable");
+            return ensurePrimaryWorkspace(db, tenantId, new Date().toISOString());
+          },
+        },
+        corsOrigin
+      );
+    }
+
+    if (url.pathname === "/api/v1/onboarding/activation") {
+      const db = env.DB;
+      return handleOnboardingActivation(
+        request,
+        { tenantId: profileTenantId, actorId: user.id },
+        {
+          db,
           resolveWorkspaceId: async (tenantId) => {
             if (!db) throw new Error("workspace_store_unavailable");
             return ensurePrimaryWorkspace(db, tenantId, new Date().toISOString());

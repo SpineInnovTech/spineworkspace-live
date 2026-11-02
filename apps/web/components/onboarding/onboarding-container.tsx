@@ -520,11 +520,18 @@ export function OnboardingContainer({
       )}
       {step === "activate" && (
         <ActivateStep
-          onComplete={() => {
+          role={role}
+          preferences={preferences}
+          onError={setStepError}
+          onComplete={(record) => {
+            setStepError(null);
             dispatch({ type: "complete", step });
             void persistState({
               overrides: { [step]: { completed: true, skipped: false } },
-              profile: { activationRequested: true },
+              profile: {
+                activationId: record.activationId,
+                activationVersion: record.version,
+              },
             });
             dispatch({ type: "next" });
           }}
