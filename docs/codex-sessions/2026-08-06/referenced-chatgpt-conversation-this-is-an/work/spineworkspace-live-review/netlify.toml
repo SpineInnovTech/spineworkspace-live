@@ -1,8 +1,0 @@
-# Cloudflare is the only deployment platform for this repo. A legacy Netlify
-# site (rococo-tulumba-4d5719) is still connected and was building (and
-# canceling) on every push, adding three check runs + a PR comment each time.
-# Netlify skips the build when the ignore command exits 0 — so this skips all
-# builds unconditionally. Disconnect the site in the Netlify dashboard to
-# clean up fully.
-[build]
-  ignore = "exit 0"
