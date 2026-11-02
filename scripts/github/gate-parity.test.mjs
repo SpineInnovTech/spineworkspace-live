@@ -21,6 +21,11 @@ const circleRunSteps = circle.jobs.gate.steps
   .map((step) => step.run)
   .filter((run) => !CIRCLE_ONLY_STEPS.has(run.name));
 
+const circleExecutorName = typeof circle.jobs.gate.executor === "string"
+  ? circle.jobs.gate.executor
+  : circle.jobs.gate.executor?.name;
+const circleExecutor = circle.executors[circleExecutorName];
+
 const githubJob = github.jobs.gate;
 const githubSteps = githubJob.steps.filter((step) => step.run);
 const githubByName = new Map(githubSteps.map((step) => [step.name, step]));
@@ -33,8 +38,18 @@ test("GitHub gate is a validation-only pull request check", () => {
   assert.deepEqual(github.permissions, { contents: "read" });
   assert.equal(githubJob.environment, undefined, "must not receive deployment environments");
   assert.match(github.defaults.run.shell, /^bash -eo pipefail\b/);
-  assert.deepEqual(githubJob.env, circle.jobs.gate.environment);
+  assert.deepEqual(githubJob.env, { ...circleExecutor.environment, ...circle.jobs.gate.environment });
   assert.equal(githubJob["continue-on-error"], undefined);
+});
+
+test("GitHub gate runs the same disposable CI-only services as the CircleCI executor", () => {
+  const circleServices = circleExecutor.docker.slice(1);
+  const githubServices = Object.values(githubJob.services ?? {});
+  assert.equal(githubServices.length, circleServices.length, "service container drift");
+  circleServices.forEach((service, index) => {
+    assert.equal(githubServices[index].image, service.image, "service image drift");
+    assert.deepEqual(githubServices[index].env ?? {}, service.environment ?? {}, "service environment drift");
+  });
 });
 
 test("every CircleCI gate step exists in GitHub with an identical command", () => {

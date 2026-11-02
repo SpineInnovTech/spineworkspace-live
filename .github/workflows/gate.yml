@@ -31,8 +31,27 @@ jobs:
     name: gate
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    # Mirrors CircleCI's node-storage executor: disposable CI-only PostgreSQL,
+    # never a deployed TEST Worker or customer database.
+    services:
+      postgres:
+        image: postgres@sha256:029660641a0cfc575b14f336ba448fb8a75fd595d42e1fa316b9fb4378742297
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     env:
       TURBO_CONCURRENCY: "1"
+      TURBO_TELEMETRY_DISABLED: "1"
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+      SPINE_LOCAL_STORAGE_TEST_OWNED: "true"
+      SPINE_STORAGE_TEST_PORT: "5432"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
