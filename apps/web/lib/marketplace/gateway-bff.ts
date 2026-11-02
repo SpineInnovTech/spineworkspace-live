@@ -5,7 +5,8 @@ import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
  */
 
 import type { NextRequest } from "next/server";
-import { readSessionSubject, resolveCapabilityActor } from "@/lib/capability/actor";
+import { resolveCapabilityActor } from "@/lib/capability/actor";
+import { selectedTenantHint } from "@/lib/auth/tenant-selection";
 import { bearerFromRequestHeaders } from "@/lib/session";
 
 export function gatewayOrigin(): string {
@@ -22,6 +23,7 @@ export type BffAuth = {
   bearer?: string;
   tenantId?: string;
   actorId?: string;
+  workspaceId?: string;
   status?: number;
   error?: string;
 };
@@ -34,28 +36,63 @@ export async function requireMarketplaceBffAuth(
   if (!bearer) {
     return { ok: false, status: 401, error: "authentication_required" };
   }
-  let actor = await resolveCapabilityActor(request);
-  if (!actor && options?.provisionWorkspaceIfMissing) {
-    const ensured = await ensureGatewayTenant(bearer);
-    if (ensured.ok) {
-      actor = await resolveCapabilityActor(request);
-      if (!actor) {
-        const actorId = readSessionSubject(bearer);
-        if (!actorId || !ensured.tenantId) {
-          return { ok: false, status: 401, error: "session_not_resolved" };
-        }
-        return { ok: true, bearer, tenantId: ensured.tenantId, actorId };
-      }
+  let verifiedPersonId: string | undefined;
+  let expectedTenantId: string | undefined;
+  let expectedWorkspaceId: string | undefined;
+  if (options?.provisionWorkspaceIfMissing) {
+    // Inspect a verified identity before attempting actor resolution. A null
+    // actor conflates denied authority, missing membership and service failure;
+    // none of those is permission to create a workspace.
+    const identity = await gatewayFetchJson<{
+      user?: { id?: unknown; role?: unknown };
+      tenant?: unknown;
+      tenant_id?: unknown;
+      needsTenantSelection?: unknown;
+    }>(bearer, (await selectedTenantHint(request.headers, bearer)) ?? undefined,
+      "/api/v1/auth/me", { method: "GET", cache: "no-store" });
+    if (!identity.ok) return { ok: false, status: identity.status, error: identity.error };
+    const person = identity.data?.user;
+    if (typeof person?.id !== "string" || !person.id.trim()) {
+      return { ok: false, status: 502, error: "identity_unavailable" };
+    }
+    verifiedPersonId = person.id;
+    if (typeof person.role === "string" && person.role.toLowerCase() === "host") {
+      return { ok: false, status: 403, error: "human_session_required" };
+    }
+    if (identity.data.needsTenantSelection === true) {
+      return { ok: false, status: 409, error: "tenant_selection_required" };
+    }
+    if (identity.data.needsTenantSelection !== false) {
+      return { ok: false, status: 502, error: "identity_unavailable" };
+    }
+    if (identity.data.tenant_id === null && identity.data.tenant === null) {
+      // This is Gateway's explicit authenticated-new-user contract, not an
+      // inference from an omitted tenant/workspace field or decoded JWT.
+      const ensured = await ensureGatewayTenant(bearer);
+      if (!ensured.ok) return { ok: false, status: ensured.status, error: ensured.error };
+      expectedTenantId = ensured.tenantId;
+      expectedWorkspaceId = ensured.workspaceId;
+    } else if (typeof identity.data.tenant_id === "string" && identity.data.tenant_id.trim()) {
+      expectedTenantId = identity.data.tenant_id;
+    } else {
+      return { ok: false, status: 502, error: "identity_unavailable" };
     }
   }
+  const actor = await resolveCapabilityActor(request);
   if (!actor) {
     return { ok: false, status: 401, error: "session_not_resolved" };
+  }
+  if ((verifiedPersonId && actor.actorId !== verifiedPersonId) ||
+      (expectedTenantId && actor.tenantId !== expectedTenantId) ||
+      (expectedWorkspaceId && actor.workspaceId !== expectedWorkspaceId)) {
+    return { ok: false, status: 403, error: "identity_context_mismatch" };
   }
   return {
     ok: true,
     bearer,
     tenantId: actor.tenantId,
     actorId: actor.actorId,
+    workspaceId: actor.workspaceId,
   };
 }
 
@@ -63,6 +100,7 @@ export async function requireMarketplaceBffAuth(
 export async function ensureGatewayTenant(bearer: string): Promise<{
   ok: boolean;
   tenantId?: string;
+  workspaceId?: string;
   created?: boolean;
   status?: number;
   error?: string;
@@ -78,33 +116,36 @@ export async function ensureGatewayTenant(bearer: string): Promise<{
   });
   const body = (await response.json().catch(() => null)) as {
     tenant_id?: string;
+    workspace_id?: string;
     created?: boolean;
     error?: string;
   } | null;
-  if (!response.ok || !body?.tenant_id) {
+  if (!response.ok || typeof body?.tenant_id !== "string" || !body.tenant_id.trim() ||
+      typeof body?.workspace_id !== "string" || !body.workspace_id.trim()) {
     return {
       ok: false,
-      status: response.status || 502,
+      status: response.ok ? 502 : response.status,
       error: body?.error || "workspace_not_started",
     };
   }
   return {
     ok: true,
     tenantId: body.tenant_id,
+    workspaceId: body.workspace_id,
     created: typeof body.created === "boolean" ? body.created : response.status === 201,
   };
 }
 
 export async function gatewayFetchJson<T>(
   bearer: string,
-  tenantId: string,
+  tenantId: string | undefined,
   path: string,
   init: RequestInit = {}
 ): Promise<{ ok: boolean; status: number; data?: T; error?: string }> {
   const headers: Record<string, string> = {
     Authorization: bearer,
     "Content-Type": "application/json",
-    "x-tenant-id": tenantId,
+    ...(tenantId ? { "x-tenant-id": tenantId } : {}),
     ...(init.headers as Record<string, string> | undefined),
   };
   const response = await (await resolveGatewayFetcher())(`${gatewayOrigin()}${path}`, {

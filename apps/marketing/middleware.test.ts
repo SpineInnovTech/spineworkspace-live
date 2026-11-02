@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { middleware } from "./proxy";
 import {
@@ -11,6 +11,7 @@ import { LENS_HOST_LABELS, lensPostAuthNextPath, lensSignInUrl, lensSignUpUrl } 
 
 const LAUNCH_APEX_PATHS = new Set<string>(LAUNCH_SOLUTIONS.map((s) => s.apexPath));
 const APEX_SERVED_ROUTES = PRODUCT_ROUTES.filter((path) => !LAUNCH_APEX_PATHS.has(path));
+afterEach(() => vi.unstubAllEnvs());
 
 function requestFor(hostname: string, pathname = "/") {
   return new NextRequest(`https://${hostname}${pathname}`, {
@@ -54,7 +55,6 @@ describe("marketing middleware — refined content-master route estate", () => {
       ["/product/workbench", "https://spineworkspace.com/platform/workbench"],
       ["/product/network-mcp", "https://spineworkspace.com/platform/spine-network"],
       ["/connect/hosts", "https://spineworkspace.com/connections"],
-      ["/marketplace", "https://spineworkspace.com/platform/spine-network"],
       ["/use-cases", "https://spineworkspace.com/solutions"],
       ["/developers", "https://spineworkspace.com/platform/spine-network"],
       ["/story", "https://spineworkspace.com/why"],
@@ -65,6 +65,37 @@ describe("marketing middleware — refined content-master route estate", () => {
       expect(response.status, `${from} must 308`).toBe(308);
       expect(response.headers.get("location"), `${from} -> ${to}`).toBe(to);
     }
+  });
+
+  it.each(["spineworkspace.com", "www.spineworkspace.com"])("sends %s marketplace entry to the canonical app", (host) => {
+    const response = middleware(requestFor(host, "/marketplace?returnTo=https://evil.example"));
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe("https://app.spineworkspace.com/marketplace");
+  });
+
+  it.each(["spineworkspace.com", "www.spineworkspace.com"])("uses validated forwarded %s for marketplace entry on Vercel", (host) => {
+    vi.stubEnv("VERCEL", "1");
+    const response = middleware(new NextRequest("http://localhost:33845/marketplace", {
+      headers: { host: "localhost:33845", "x-forwarded-host": host, "x-forwarded-proto": "https" },
+    }));
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe("https://app.spineworkspace.com/marketplace");
+  });
+
+  it("does not use a forged marketplace forwarding host", () => {
+    vi.stubEnv("VERCEL", "1");
+    const response = middleware(new NextRequest("http://localhost:33845/marketplace", {
+      headers: { host: "localhost:33845", "x-forwarded-host": "spineworkspace.com.evil.example", "x-forwarded-proto": "https" },
+    }));
+    expect(response.status).toBe(404);
+    expect(response.headers.get("location")).toBeNull();
+  });
+
+  it("retains solution-door and marketplace static-file routing", () => {
+    expect(middleware(requestFor("sales.spineworkspace.com", "/marketplace")).headers.get("location"))
+      .toBe("https://sales.spineworkspace.com/");
+    expect(middleware(requestFor("spineworkspace.com", "/marketplace/index.json")).headers.get("location"))
+      .toBeNull();
   });
 
   it("returns a real 404 for an unknown apex path (no redirect home)", async () => {

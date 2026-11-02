@@ -135,6 +135,9 @@ export * from "./workspace-discovery";
 // Marketplace installation contracts
 export * from "./marketplace/installation";
 
+// Owner-scoped intent only; provider authorization is verified at runtime.
+export * from "./managed-connections";
+
 // Spine compounding loop (context → propose → HITL → execute → reconcile)
 export * from "./spine/compounding-loop";
 export * from "./spine/truth-shape";

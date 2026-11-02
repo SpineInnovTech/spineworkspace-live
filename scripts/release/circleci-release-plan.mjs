@@ -200,6 +200,10 @@ export function selectTargets(changedPaths) {
 
   const targets = new Set();
   for (const name of paths) {
+    if (name === "sql-migrations/d1/031_managed_connection_intents.sql") {
+      targets.add("gateway");
+      continue;
+    }
     if (name.startsWith("apps/web/")) {
       targets.add("web");
       continue;

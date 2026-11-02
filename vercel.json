@@ -154,6 +154,12 @@
       }
     },
     {
+      "source": "/marketplace",
+      "destination": {
+        "service": "web"
+      }
+    },
+    {
       "source": "/marketplace/index.json",
       "destination": {
         "service": "web"

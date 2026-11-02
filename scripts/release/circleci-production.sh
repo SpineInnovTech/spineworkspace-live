@@ -171,6 +171,9 @@ echo "CI release $MODE: ${TARGETS[*]} at immutable SHA $SHA"
 if [[ " ${TARGETS[*]} " == *" pipeline "* ]]; then
   node scripts/release/production-memory-schema.mjs preflight "$REPORT_DIR/memory-schema-preflight.json"
 fi
+if [[ " ${TARGETS[*]} " == *" gateway "* ]]; then
+  node scripts/release/production-managed-connections-schema.mjs preflight "$REPORT_DIR/managed-connections-schema-preflight.json"
+fi
 FRONTENDS=()
 for service in "${TARGETS[@]}"; do
   if [[ "$service" == web || "$service" == marketing ]]; then FRONTENDS+=("$service"); fi
@@ -183,7 +186,7 @@ if [[ "${#FRONTENDS[@]}" -gt 0 ]]; then
 fi
 pnpm run test:deployment-policy
 pnpm run check:deployment-policy
-node --test scripts/release/circleci-release-plan.test.mjs scripts/release/github-production.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/production-memory-schema.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/gateway-version.test.mjs scripts/release/mcp-gateway-version.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/opennext-preview-props.test.mjs scripts/circleci/frontend-theme.test.mjs scripts/release/push-release-tag.test.mjs
+node --test scripts/release/circleci-release-plan.test.mjs scripts/release/github-production.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/production-memory-schema.test.mjs scripts/release/production-managed-connections-schema.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/gateway-version.test.mjs scripts/release/mcp-gateway-version.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/opennext-preview-props.test.mjs scripts/circleci/frontend-theme.test.mjs scripts/release/push-release-tag.test.mjs
 pnpm run check:architecture
 node --test scripts/check-governed-wiring-bindings.test.mjs
 pnpm run check:governed-wiring-bindings
@@ -312,6 +315,9 @@ update_production_marker RUNNING
 # and approval. Rollback preserves these tables and any subsequently received data.
 if [[ " ${TARGETS[*]} " == *" pipeline "* ]]; then
   RELEASE_SCHEMA_PUBLISH=true node scripts/release/production-memory-schema.mjs apply "$REPORT_DIR/memory-schema-applied.json"
+fi
+if [[ " ${TARGETS[*]} " == *" gateway "* ]]; then
+  RELEASE_SCHEMA_PUBLISH=true node scripts/release/production-managed-connections-schema.mjs apply "$REPORT_DIR/managed-connections-schema-applied.json"
 fi
 
 # Upload frontends lazily, after their selected backend providers are live.

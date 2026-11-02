@@ -44,6 +44,8 @@ pnpm --filter @spineworkspace/agent-runtime exec vitest run \
 node --test services/iw-agent-runtime/src/ecosystem/continuity-grounding.test.ts \
   services/iw-agent-runtime/src/ecosystem/supermemory-recall.test.ts
 gateway_tests=(
+  src/managed-connection-intents.test.ts
+  src/managed-connection-intents.integration.test.ts
   src/identity-principal.test.ts src/request-authority.test.ts src/auth-me-membership.test.ts src/auth-tenant-selection.test.ts
   src/projection-canvas-membership.test.ts src/projection-canvas-scope.test.ts src/spine-canvas-rpc.test.ts
   src/workspace-http.test.ts
