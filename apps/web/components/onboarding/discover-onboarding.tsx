@@ -17,7 +17,7 @@ import {
 } from "@spineworkspace/workbench-config";
 import { domainFromWorkspaceEntryPath } from "@/lib/auth/marketing-entry";
 import { Button } from "@/components/ui/button";
-import { PlatformBrandLink } from "@/components/brand/platform-brand-link";
+import { EntryShell } from "@/components/entry/entry-shell";
 import { Loader2, ArrowRight, Building2, PanelsTopLeft } from "lucide-react";
 
 interface RoleResponse {
@@ -277,20 +277,19 @@ export function DiscoverOnboarding({
   }, [prepare, retry]);
 
   return (
-    <main className="flex min-h-screen flex-col bg-[#F5F8FC] text-foreground dark:bg-background">
-      <div className="mx-auto w-full max-w-6xl px-6 py-7 sm:px-10">
-        <PlatformBrandLink />
-      </div>
-      <div className="flex flex-1 items-center justify-center px-5 pb-24">
+    <EntryShell
+      step={phase === "opening" ? "workbench" : "profile"}
+      crumb="Workspace setup"
+    >
         <section
-          className="w-full max-w-md rounded-2xl border bg-card p-7 text-card-foreground shadow-sm sm:p-10"
+          className="w-full max-w-[440px] rounded-lg border border-topbar-border bg-card p-6 text-card-foreground shadow-sm sm:p-8"
           aria-busy={phase === "finding" || phase === "preparing"}
         >
-          <span className="mb-7 flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <PanelsTopLeft className="size-6" aria-hidden="true" />
+          <span className="mb-5 flex size-10 items-center justify-center rounded-md bg-accent text-accent-foreground">
+            <PanelsTopLeft className="size-5" aria-hidden="true" />
           </span>
-          <p className="mb-2 text-sm font-medium text-primary">{domainLabel || "Your workspace"}</p>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <p className="mb-1.5 text-[13px] font-medium text-primary">{domainLabel || "Your workspace"}</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-balance">
             {phase === "choosing"
               ? "Where would you like to work?"
               : phase === "error"
@@ -300,7 +299,7 @@ export function DiscoverOnboarding({
                   : "Preparing your workbench"}
           </h1>
           {tenantName ? (
-            <p className="mt-3 flex items-center gap-2 text-sm text-[#526479] dark:text-slate-400">
+            <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
               <Building2 className="size-4" aria-hidden="true" />
               {tenantName}
             </p>
@@ -323,7 +322,7 @@ export function DiscoverOnboarding({
             <div className="mt-7 space-y-5">
               <p
                 role="alert"
-                className="text-sm leading-relaxed text-[#526479] dark:text-slate-400"
+                className="text-sm leading-relaxed text-muted-foreground"
               >
                 {error}
               </p>
@@ -339,7 +338,7 @@ export function DiscoverOnboarding({
             </div>
           ) : (
             <div
-              className="mt-8 flex items-center gap-3 text-sm text-[#526479] dark:text-slate-400"
+              className="mt-8 flex items-center gap-3 text-sm text-muted-foreground"
               role="status"
               aria-live="polite"
             >
@@ -365,7 +364,6 @@ export function DiscoverOnboarding({
             </a>
           ) : null}
         </section>
-      </div>
-    </main>
+    </EntryShell>
   );
 }

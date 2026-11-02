@@ -42,6 +42,14 @@ survey; new binding-fabric evidence lives in `docs/evidence/2026-10-08/dynamic-t
 503. Identity-trust bypasses, Flow D certification, and Work-scoped Context
 Assembly remain open. Evidence: `docs/evidence/2026-10-08/many-to-many-tenant-membership.md`.
 
+### Amendment 2026-11-03 — re-survey against `696a650a`
+
+Status deltas for G-02, G-05, G-07, G-10, G-13, G-14, G-21, Q-1 and the 2026-10-08 amendment,
+plus new entries G-26–G-29, are recorded in the
+[2026-11-03 re-survey addendum](#2026-11-03-re-survey-addendum--describes-696a650a) at the end of
+this file. Evidence: `docs/evidence/2026-11-03/gap-analysis.md`. The body below remains the
+2026-08-31 survey with dated addenda; the "Describes commit" header above is historical.
+
 ---
 
 ## Verdicts on the drifts named in the Founder Canon
@@ -700,7 +708,7 @@ for non-browser consent (same verifier, not a form field).
 Also fixed: `descopeJwks` cache is now keyed per project — a shared
 cache previously let one project's keys poison another's verification.
 
-Live-verified on `auth.test`: authorize → `/oauth/login?txn=…` →
+Live-verified on `auth.test`: authorize → `/oauth/login?txn=�����` →
 `api.descope.com/oauth2/v1/<pid>/authorize` with PKCE params. 27/27 oauth
 tests cover the callback→session→consent→code→replay chain.
 
@@ -1342,3 +1350,109 @@ over Neon HTTP vs `pg` wire when `DATABASE_URL` + `G24_WIRE_DATABASE_URL` are se
 **Evidence:** `sql-migrations/107_goals_based_organization.sql`; `packages/spine-schema/src/goals-based-architecture.ts`, `goal-progress.ts`; `services/spine/src/goals-neon-routes.ts`; `services/pipeline/src/goals/goal-evaluation-derivation.ts`; `docs/evidence/2026-10-24/goals-architecture-v2-acceptance.md`.
 
 **Status:** **OPEN** — contracts and wiring landed; Live-proven AS/TAS certification and second-tenant denial receipts remain.
+
+---
+
+# 2026-11-03 re-survey addendum — describes `696a650a`
+
+Evidence: [`docs/evidence/2026-11-03/gap-analysis.md`](../evidence/2026-11-03/gap-analysis.md)
+(commands, outputs and boundary). Status deltas only; entries not listed were not re-audited.
+Verified green on this commit: `check-architecture-boundaries --strict`,
+`check-deployment-policy`, `check-developer-entry-points-alignment`, CircleCI `gate`, and the
+GitHub Actions hard gates on `main` and PR #779.
+
+| Entry                | Was              | 2026-11-03                              | Basis                                                                                                                                                                       |
+| -------------------- | ---------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G-02                 | CRITICAL         | **CRITICAL — unchanged**                | Zero code matches for Personal Contextual Spine across `apps`, `packages`, `services`, `contracts`.                                                                          |
+| G-05                 | HIGH             | **HIGH — unchanged**                    | `services/agent-registry/src` is still one file.                                                                                                                            |
+| G-07                 | HIGH             | **HIGH — partial progress**             | PR #778 adds versioned `workspace_activations` and a server-side `agent-activation-policy` (ADR-2026-11-02-01). Still nothing named or mapped as Activation Bridge / Discovery Engine. |
+| G-10                 | HIGH             | **HIGH — docs sub-item closed**         | `hermes-spine-memory` still has no consumers; `apps/web/lib/core/twin-memory/store.ts` still in-memory. `services/continuity/README.md` corrected by PR #770.               |
+| G-13                 | HIGH             | **SUPERSEDED → G-27**                   | GitHub Actions runs and passes its hard gates; the residual defect is the dead unit-test step.                                                                              |
+| G-14                 | In progress      | **OPEN (recorded, not re-verified)**    | `.devin/memory/BRAIN.md` (2026-10-27) still OPEN; a pasted Neon password was reported 2026-11-02 with rotation unconfirmed.                                                   |
+| G-21                 | OPEN (partial)   | **OPEN (partial) — text corrected**     | Final org is `SpineInnovTech` (ADR-2026-10-16-01), not `SpineInnovLabs` as the entry body says. 33 non-doc source files still reference `integratewise`.                     |
+| Amendment 2026-10-08 | defects          | **1 defect remaining**                  | `apps/mcp-servers/src/gateway/request-context.ts:27` still branches on `tenantId === "iw-customer-zero"`.                                                                     |
+| Q-1                  | open question    | **WIDENED → G-28**                      | Gateway now carries Clerk, Descope and Neon principal paths.                                                                                                                |
+
+---
+
+## G-26 · Release lanes inverted; PR base policy drift — **RESOLVED (2026-11-03)**
+
+**Observed:** `main@696a650a` is 6 commits ahead of `dev@994c073d` and 11 ahead of
+`staging@9517f76c`; both are strict ancestors of `main`. Merged PRs #761–#775 targeted `dev`;
+#777 and #778 (2026-11-02) and the open #779 target `main`.
+
+**Canon:** `AGENTS.md` — three permanent lanes `dev` → `staging` → `main`; feature work enters at
+`dev`.
+
+**Consequence:** the next `dev`-based PR either re-merges `main`'s work or conflicts with it;
+the go-live checklist's release-identity gate cannot name a single candidate while the lanes
+disagree.
+
+**Resolved:** founder chose `main`-first for the V1 window (Track A of the YC-proof
+implementation plan, 2026-11-03). Formalized in
+[ADR-2026-11-03-02](adr/ADR-2026-11-03-02-main-first-release-lane-for-v1.md); `AGENTS.md`
+amended with a dated correction so this does not get "repaired" by a future agent. No
+fast-forward required — `dev`/`staging` stay strict ancestors and may be caught up
+opportunistically. Revisit at V1 GA or when a second active integrator needs `dev` as a real
+staging area.
+
+---
+
+## G-27 · GitHub Actions unit-test signal is dead — **OPEN (one-line fix)**
+
+**Code:** `.github/workflows/ci.yml`, step "Active-package tests", runs
+`turbo test --continue --filter='!@spineworkspace/act' --filter='!spineworkspace-normalizer-service'
+--filter='!@spineworkspace/think' …`. None of those three packages exists; Turbo exits 1 before
+any test runs (`No package found with name '@spineworkspace/act'` — run `41465440483`, job
+`125344947080`). The job is labelled "non-blocking signal", so the failure is reported and
+ignored. The workflow last changed 2026-10-18.
+
+**Also:** the `Validate` job is "build — hard gate · typecheck/lint — signals". No current
+document quantifies the typecheck/lint/test debt those signals cover, so `0 new errors (N
+pre-existing)` proof footers cannot be checked.
+
+**Action:** remove the three stale exclusions; record the first real run's pass/fail counts as
+the debt baseline; then decide which of typecheck/lint/test graduate to hard gates.
+
+---
+
+## G-28 · Identity plane carries three IdP code paths without a recorded decision — **OPEN (decision)**
+
+Supersedes Q-1.
+
+**Code:** `services/gateway/src/` holds `clerk-auth.ts`, `descope-auth.ts`, `descope-callback.ts`
+and Neon principal handling (`auth.ts`, `neon-auth-principal.test.ts`). `apps/web` depends on
+`@clerk/nextjs` and `@supabase/*` alongside Neon Auth.
+
+**Decision in flight, unrecorded:** the 2026-11-01/02 release sessions settled on "retain Neon
+Auth for this release; `Descope` in login code is a compatibility alias", and a
+`fix/clerk-replace-descope` branch produced three ERROR previews. No ADR states which path is
+product login, which are host/MCP-only, and which are to be retired.
+
+**Canon:** "One Auth" (plane 1) and the no-stub rule — every module is Implemented, Planned
+(stub manifest) or Deprecated (notice + replacement).
+
+**Action:** one ADR naming Neon Auth as product login, Descope's remaining scope (host access
+keys / MCP consent), and a dated deprecation notice or deletion for `clerk-auth.ts`.
+
+---
+
+## G-29 · Contract file named for the superseded "Twin Workbench" model — **PARTIALLY CLOSED (LOW)**
+
+**Code (corrected 2026-11-03, same day):** `packages/contracts/src/platform/twin-workbench.ts`
+was re-exported by `packages/contracts/src/platform/index.ts:8`. The first write-up called it
+dead code; that was wrong — its exports (`TwinGoal`, `TwinPlanStep`, `WorkbenchSurface`,
+`AuthorizedWorkbenchContext`, …) are imported by 15 files in `apps/web` through the barrel. The
+gap was the *file name* encoding the superseded model, not unused code. 36 source files under
+`apps`, `packages`, `services` still match `Cognitive Twin|IQ Hub|DigitalTwin|Twin Workbench`;
+most are legacy view identifiers (`iq-hub-view.tsx`, `services/knowledge/src/iq-hub.ts`).
+
+**Canon:** ADR-2026-08-31-01 (AI Workbench supersedes Twin Workbench); glossary §18 bans the
+retired terms in new text.
+
+**Done (PR #780):** file renamed to `ai-workbench.ts`, barrel updated, header comment updated.
+No identifier changed; no importer touched.
+
+**Remaining:** the 35 other files are a vocabulary audit, not a refactor. Exported identifiers
+prefixed `Twin*` are acceptable — "Spine Twin" is current vocabulary; only "Twin Workbench" is
+retired.

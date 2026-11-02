@@ -32,6 +32,7 @@ import { ConnectStep } from "./connect-step";
 import { DiscoverStep } from "./discover-step";
 import { ConfigureStep, type ConfigurePreferences } from "./configure-step";
 import { ActivateStep } from "./activate-step";
+import { SchemaStep } from "./schema-step";
 import { HydrationStep } from "./hydration-step";
 import type { Department, Industry, Role } from "@/lib/data/types";
 
@@ -465,6 +466,26 @@ export function OnboardingContainer({
           </div>
         </div>
       )}
+      {step === "schema" && (
+        <SchemaStep
+          onError={setStepError}
+          onComplete={(record) => {
+            setStepError(null);
+            dispatch({ type: "complete", step });
+            void persistState({
+              overrides: { [step]: { completed: true, skipped: false } },
+              profile: {
+                schemaId: record.schemaId,
+                schemaVersion: record.version,
+                schemaStatus: record.status,
+                schemaEntityTypes: record.schema.entityTypes,
+                schemaDomains: record.schema.domains,
+              },
+            });
+            dispatch({ type: "next" });
+          }}
+        />
+      )}
       {step === "configure" && (
         <div className="space-y-8">
           <ConfigureStep
@@ -499,11 +520,18 @@ export function OnboardingContainer({
       )}
       {step === "activate" && (
         <ActivateStep
-          onComplete={() => {
+          role={role}
+          preferences={preferences}
+          onError={setStepError}
+          onComplete={(record) => {
+            setStepError(null);
             dispatch({ type: "complete", step });
             void persistState({
               overrides: { [step]: { completed: true, skipped: false } },
-              profile: { activationRequested: true },
+              profile: {
+                activationId: record.activationId,
+                activationVersion: record.version,
+              },
             });
             dispatch({ type: "next" });
           }}

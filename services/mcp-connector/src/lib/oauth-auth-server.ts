@@ -993,6 +993,9 @@ export async function handleTokenExchange(
     }
     tenant_id = client.tenant_id;
     scope = resolveScopes(client, body.scope || client.allowed_scopes.join(" "));
+    if (!scope) {
+      return jsonError(400, "invalid_scope", "No requested scope is registered for this client");
+    }
   } else if (grant_type === "refresh_token") {
     const refreshToken = body.refresh_token;
     if (!refreshToken) {

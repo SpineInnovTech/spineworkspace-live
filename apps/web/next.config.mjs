@@ -173,6 +173,7 @@ const nextConfig = {
       { source: "/agents", destination: "/platform/automation", permanent: true },
       { source: "/settings", destination: "/admin/organizations", permanent: true },
       { source: "/administration", destination: "/admin/organizations", permanent: true },
+      { source: "/workspace/admin", destination: "/admin/organizations", permanent: true },
       { source: "/administration/:path*", destination: "/admin/:path*", permanent: true },
 
       // Tranche 4 — Legacy route consolidation leftovers.

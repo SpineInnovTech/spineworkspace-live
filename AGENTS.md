@@ -103,6 +103,8 @@ generic entry must not silently default to Account Success. Use standard SaaS
 product language, not example-workspace framing. See the current
 [marketing delivery plan](docs/plans/2026-10-27-marketing-magic-ui-plan.md).
 
+**Founder release-lane correction — 2026-11-03:** `main`-first is intentional for the V1 window (ADR-2026-11-03-02). PRs, including #779, may target `main` directly. `dev` and `staging` remain the permanent lower lanes and strict ancestors of `main`; fast-forwarding them is opportunistic hygiene, not a merge gate. Do not "repair" this by forcing `--base dev` or re-targeting open PRs — that is not a drift, it is the current decision. Revisit at V1 GA or when a second active integrator needs `dev` as a real staging area.
+
 Read and follow [`docs/canon/E2E-FIRST-DELIVERY-DOCTRINE.md`](docs/canon/E2E-FIRST-DELIVERY-DOCTRINE.md) before delivery, testing, deployment or credentials work. One complete, demonstrably working user journey has priority over **routine secret rotation, API-key churn and optional vault/infrastructure cleanup**. Only a verified compromised credential, a credential directly blocking that journey, or an immediate material security requirement justifies a minimal repair. Do not turn these exceptions into broad key-rotation projects. Preserve authorization and secret-safety boundaries.
 
 ---

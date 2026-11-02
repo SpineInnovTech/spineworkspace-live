@@ -5,32 +5,45 @@
  * If a token has limited scopes, it cannot invoke tools outside those scopes.
  */
 
-/** Mapping of tool name prefixes to required scopes. */
+/**
+ * Legacy MCP tool → operation scopes. `mcp:tools` / `mcp:resources` are
+ * transport scopes granted to every public registrant; they never satisfy an
+ * operation permission on their own.
+ */
 const TOOL_SCOPE_MAP: Record<string, string[]> = {
-  "kb.write_session_summary": ["mcp:tools", "tenant:write", "memory:write"],
-  "kb.write_article": ["mcp:tools", "tenant:write", "memory:write"],
-  "kb.get_artifact": ["mcp:tools", "mcp:resources", "tenant:read"],
-  "kb.list_recent": ["mcp:tools", "mcp:resources", "tenant:read"],
-  "kb.search": ["mcp:tools", "mcp:resources", "tenant:read"],
-  "kb.topic_upsert": ["mcp:tools", "tenant:write"],
-  "kb.topic_list": ["mcp:tools", "mcp:resources", "tenant:read"],
+  "kb.write_session_summary": ["tenant:write", "memory:write"],
+  "kb.write_article": ["tenant:write", "memory:write"],
+  "kb.get_artifact": ["tenant:read"],
+  "kb.list_recent": ["tenant:read"],
+  "kb.search": ["tenant:read"],
+  "kb.topic_upsert": ["tenant:write"],
+  "kb.topic_list": ["tenant:read"],
 
-  "memory.write_conversational": ["mcp:tools", "memory:write"],
-  "memory.read_conversational": ["mcp:tools", "mcp:resources", "memory:read"],
-  "memory.search_org": ["mcp:tools", "mcp:resources", "memory:read"],
-  "memory.propose": ["mcp:tools", "memory:write"],
+  "memory.write_conversational": ["memory:write"],
+  "memory.read_conversational": ["memory:read"],
+  "memory.search_org": ["memory:read"],
+  "memory.propose": ["memory:write"],
 
-  "spine.entity.get": ["mcp:tools", "mcp:resources", "tenant:read"],
-  "spine.entity.list": ["mcp:tools", "mcp:resources", "tenant:read"],
-  "spine.entity.search": ["mcp:tools", "mcp:resources", "tenant:read"],
+  "spine.entity.get": ["tenant:read"],
+  "spine.entity.list": ["tenant:read"],
+  "spine.entity.search": ["tenant:read"],
 
-  "signal.list": ["mcp:tools", "mcp:resources", "tenant:read"],
-  "proposal.list": ["mcp:tools", "mcp:resources", "tenant:read"],
-  "proposal.approve": ["mcp:tools", "tenant:write"],
-  "proposal.reject": ["mcp:tools", "tenant:write"],
+  "signal.list": ["tenant:read"],
+  "proposal.list": ["tenant:read"],
+  "proposal.approve": ["tenant:write"],
+  "proposal.reject": ["tenant:write"],
 
-  "search.semantic": ["mcp:tools", "mcp:resources", "tenant:read", "memory:read"],
+  "search.semantic": ["tenant:read", "memory:read"],
 };
+
+const LEGACY_READ_SCOPES = new Set(["tenant:read", "memory:read"]);
+
+/** Legacy tools whose every accepted scope is a read scope. */
+const LEGACY_READ_TOOLS = new Set(
+  Object.entries(TOOL_SCOPE_MAP)
+    .filter(([, scopes]) => scopes.every((scope) => LEGACY_READ_SCOPES.has(scope)))
+    .map(([name]) => name)
+);
 
 /**
  * IW-Spine-Network MCP deliberately does not treat `mcp:tools` as a blanket
@@ -78,6 +91,58 @@ const CONTINUITY_BRIDGE_SCOPE_MAP: Record<string, string[]> = {
   // public OAuth grant. The dispatch role gate still runs on top.
   fetch_secret_refs: ["internal"],
 };
+
+const ALIAS_TENANT_READ = ["continuity:read", "mcp:resources", "tenant:read"];
+const ALIAS_MEMORY_READ = ["continuity:read", "mcp:resources", "memory:read"];
+const ALIAS_THINK = ["continuity:think"];
+const ALIAS_WRITE = ["continuity:write"];
+
+/**
+ * Legacy alias tools forward into canonical Bridge capabilities, so each alias
+ * carries the scope of the capability it reaches. Aliases are never a scope
+ * bypass. `govern_decide` and `a2a_delegate` are gated in
+ * hasContinuityBridgeToolScope with the same rules as approve_action and
+ * delegate_action.
+ */
+const BRIDGE_ALIAS_SCOPE_MAP: Record<string, string[]> = {
+  spine_context: ALIAS_TENANT_READ,
+  iw_proposal_list: ALIAS_TENANT_READ,
+  iw_signal_list: ALIAS_TENANT_READ,
+  iw_spine_entity_get: ALIAS_TENANT_READ,
+  iw_spine_entity_list: ALIAS_TENANT_READ,
+  iw_spine_entity_search: ALIAS_TENANT_READ,
+  iw_twin_brief: ALIAS_TENANT_READ,
+  govern_list_approvals: ALIAS_TENANT_READ,
+  agents_list: ALIAS_TENANT_READ,
+  spine_connector_list: ALIAS_TENANT_READ,
+  fabric_health: ALIAS_TENANT_READ,
+  ai_list_models: ALIAS_TENANT_READ,
+  iw_kb_search: ALIAS_MEMORY_READ,
+  iw_kb_list_recent: ALIAS_MEMORY_READ,
+  iw_kb_get: ALIAS_MEMORY_READ,
+  iw_memory_read: ALIAS_MEMORY_READ,
+  iw_org_memory_search: ALIAS_MEMORY_READ,
+  iw_semantic_search: ALIAS_MEMORY_READ,
+  fabric_vector_query: ALIAS_MEMORY_READ,
+  iw_twin_chat: ALIAS_THINK,
+  ai_chat: ALIAS_THINK,
+  fabric_chat: ALIAS_THINK,
+  fabric_embed: ALIAS_THINK,
+  iw_kb_write: ALIAS_WRITE,
+  iw_memory_write: ALIAS_WRITE,
+  iw_workflow_trigger: ALIAS_WRITE,
+  spine_connector_call: ALIAS_WRITE,
+};
+
+const UNSCOPED_BRIDGE_ALIAS_READS = new Set(
+  Object.entries(BRIDGE_ALIAS_SCOPE_MAP)
+    .filter(([, scopes]) => scopes === ALIAS_TENANT_READ || scopes === ALIAS_MEMORY_READ)
+    .map(([name]) => name)
+);
+
+function ownScopes(map: Record<string, string[]>, toolName: string): string[] | undefined {
+  return Object.prototype.hasOwnProperty.call(map, toolName) ? map[toolName] : undefined;
+}
 
 const UNSCOPED_BRIDGE_READ_TOOLS = new Set([
   "get_my_continuity",
@@ -225,36 +290,34 @@ export function scopesForDistributionProfile(
 }
 
 /**
- * Check if the given token scopes allow access to a specific tool.
+ * Check if the given token scopes allow access to a legacy MCP tool.
  *
- * Rules:
- * - If tokenScopes is empty or undefined, access is granted (legacy API key / service binding).
- * - If tokenScopes contains "mcp:tools", all tools are allowed (superscope).
- * - Otherwise, the token must have at least one scope from the tool's required scopes.
+ * Rules (fail closed):
+ * - Unknown or inherited tool names are denied.
+ * - Empty scopes reach this check only from secret-authenticated principals
+ *   (verifyAuth rejects scope-less OAuth), and grant read tools only.
+ * - The server-assigned `internal` scope (trusted Gateway host/internal
+ *   actors) satisfies any mapped legacy tool.
+ * - Otherwise the token must hold one of the tool's operation scopes;
+ *   `mcp:tools` is not a superscope.
  */
 export function hasToolScope(toolName: string, tokenScopes: string | undefined): boolean {
-  if (!tokenScopes || tokenScopes.trim() === "") return true;
+  const requiredScopes = ownScopes(TOOL_SCOPE_MAP, toolName);
+  if (!requiredScopes) return false;
 
-  const scopes = new Set(tokenScopes.split(" ").filter(Boolean));
-  if (scopes.has("mcp:tools")) return true;
+  if (!tokenScopes || tokenScopes.trim() === "") return LEGACY_READ_TOOLS.has(toolName);
 
-  const requiredScopes = TOOL_SCOPE_MAP[toolName];
-  if (!requiredScopes) {
-    return scopes.has("mcp:tools");
-  }
+  const scopes = new Set(tokenScopes.split(/\s+/).filter(Boolean));
+  if (scopes.has("internal")) return true;
 
   return requiredScopes.some((s) => scopes.has(s));
 }
 
-/**
- * Filter a list of tool definitions down to those accessible with the given scopes.
- * Useful for tools/list responses scoped to the client's access.
- */
+/** Filter legacy tool definitions to those accessible with the given scopes. */
 export function filterToolsByScope<T extends { name: string }>(
   tools: T[],
   tokenScopes: string | undefined
 ): T[] {
-  if (!tokenScopes || tokenScopes.trim() === "") return tools;
   return tools.filter((t) => hasToolScope(t.name, tokenScopes));
 }
 
@@ -264,17 +327,18 @@ export function hasContinuityBridgeToolScope(
   tokenScopes: string | undefined
 ): boolean {
   if (!tokenScopes || tokenScopes.trim() === "") {
-    return UNSCOPED_BRIDGE_READ_TOOLS.has(toolName);
+    return UNSCOPED_BRIDGE_READ_TOOLS.has(toolName) || UNSCOPED_BRIDGE_ALIAS_READS.has(toolName);
   }
 
   const scopes = new Set(tokenScopes.split(" ").filter(Boolean));
-  if (toolName === "approve_action") {
+  if (toolName === "approve_action" || toolName === "govern_decide") {
     return scopes.has("continuity:approve");
   }
-  if (toolName === "delegate_action") {
+  if (toolName === "delegate_action" || toolName === "a2a_delegate") {
     return scopes.has("continuity:write") && scopes.has("context:share");
   }
-  const requiredScopes = CONTINUITY_BRIDGE_SCOPE_MAP[toolName];
+  const requiredScopes =
+    ownScopes(CONTINUITY_BRIDGE_SCOPE_MAP, toolName) ?? ownScopes(BRIDGE_ALIAS_SCOPE_MAP, toolName);
   if (!requiredScopes) return false;
 
   return requiredScopes.some((scope) => scopes.has(scope));
