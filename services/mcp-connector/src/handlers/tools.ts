@@ -1422,6 +1422,16 @@ export async function verifyAuth(
         {}
       );
       if (result.valid && result.payload) {
+        const { mcpAccessTokenClaimsAllowed } = await import("../lib/oauth-constants");
+        if (
+          !mcpAccessTokenClaimsAllowed(result.payload as unknown as Record<string, unknown>, {
+            issuer: env.OAUTH_ISSUER,
+            resource: env.OAUTH_RESOURCE,
+          })
+        ) {
+          log.warn("OAuth token rejected: issuer, audience, expiry or actor claims not bound to this resource");
+          return null;
+        }
         log.info("SpineWorkspace OAuth token verification successful", {
           tenant_id: result.payload.tenant_id,
           user_id: result.payload.sub,

@@ -91,6 +91,40 @@ export function acceptedMcpResources(resource: string): string[] {
   return [origin, mcpEndpointResource(origin)];
 }
 
+const FIRST_PARTY_ISSUER = /^https:\/\/auth\.(?:test\.)?spineworkspace\.com$/;
+const FIRST_PARTY_RESOURCE = /^https:\/\/mcp\.(?:test\.)?spineworkspace\.com(?:\/mcp)?$/;
+
+/**
+ * Exact issuer/audience binding for MCP access tokens, applied after the
+ * signature is verified. The shared Gateway verifier accepts a missing `iss`
+ * or `aud` and any value containing "spineworkspace"; a resource server must
+ * not. Without explicit configuration only the first-party hosts are trusted.
+ */
+export function mcpAccessTokenClaimsAllowed(
+  payload: Record<string, unknown>,
+  expected: { issuer?: string; resource?: string }
+): boolean {
+  const issuer = typeof payload.iss === "string" ? payload.iss.replace(/\/$/, "") : "";
+  const configuredIssuer = expected.issuer?.trim().replace(/\/$/, "");
+  if (!issuer) return false;
+  if (configuredIssuer ? issuer !== configuredIssuer : !FIRST_PARTY_ISSUER.test(issuer)) return false;
+
+  const audiences = (Array.isArray(payload.aud) ? payload.aud : [payload.aud])
+    .filter((value): value is string => typeof value === "string" && value.length > 0)
+    .map((value) => value.replace(/\/$/, ""));
+  const configuredResource = expected.resource?.trim();
+  const audienceAllowed = configuredResource
+    ? audiences.some((value) => acceptedMcpResources(configuredResource).includes(value))
+    : audiences.some((value) => FIRST_PARTY_RESOURCE.test(value));
+  if (!audienceAllowed) return false;
+
+  if (typeof payload.exp !== "number" || !Number.isFinite(payload.exp)) return false;
+  return (
+    typeof payload.sub === "string" && payload.sub.trim().length > 0 &&
+    typeof payload.tenant_id === "string" && payload.tenant_id.trim().length > 0
+  );
+}
+
 /** Absent resource keeps the origin audience. An unknown resource is rejected. */
 export function resolveRequestedMcpResource(
   configured: string,
