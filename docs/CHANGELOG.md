@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-02 — Make customer integrations discoverable
+
+- Add a visible Connect apps sidebar shortcut, searchable 63-app discovery catalog, category filters and a personal My connections view. Keep discovery links accessible from Integration Manager empty/error states.
+- Enable actions only for providers returned by the authenticated server registry; catalog-only apps remain Setup required. Preserve owner isolation, connection evidence and the distinction between authorization and sync.
+- Proof: 82 affected Web tests, Web typecheck, changed-file lint (existing warnings only), shared builds and MCP/profile checks. [Evidence and handoff](evidence/2026-11-02/connector-discovery-ui.md).
+- Boundary: hosted visual acceptance, provider onboarding and protected production publication remain pending. No additional working integrations are claimed.
+- Trace: SPINE-UI → SPINE-ECO.
+
 ## 2026-11-01 — Admit consented host source records for workspace review
 
 - Add observation-only OAuth consent to the existing MCP source-submission tool, keeping general writes, action execution and approval separate. Default and existing clients retain their permissions.

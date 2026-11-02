@@ -95,6 +95,12 @@ describe("Blueprint 10-Item Sidebar Specification", () => {
     expect(screen.getByRole("button", { name: /Profile/i })).toBeTruthy();
   });
 
+  it.each([false, true])("exposes Connect apps without expanding Platform (compact=%s)", (compact) => {
+    render(<IASidebar compact={compact} />);
+    expect(screen.getByRole("link", { name: "Connect apps" }).getAttribute("href")).toBe("/platform/connector-marketplace");
+    expect(screen.queryByRole("link", { name: "Connector Marketplace" })).toBeNull();
+  });
+
   it("marks active page correctly and supports compact mode", () => {
     state.pathname = "/workspace/twin";
     const { container } = render(<IASidebar variant="blueprint" compact />);
@@ -143,7 +149,7 @@ describe("Blueprint 10-Item Sidebar Specification", () => {
 
   it("renders Platform [6 items] and Administration [8 items] in canonical blueprint parity", () => {
     state.pathname = "/platform";
-    const { rerender } = render(<IASidebar />);
+    render(<IASidebar />);
 
     // Platform [6 items]
     expect(screen.getByRole("link", { name: "Integrations Manager" }).getAttribute("href")).toBe("/platform/integration-manager");

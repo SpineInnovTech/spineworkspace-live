@@ -235,3 +235,73 @@ describe("customer provider authorization", () => {
     expect(fetcher.mock.calls[1][1].signal.aborted).toBe(true);
   });
 });
+
+
+describe("marketplace discovery", () => {
+  it("shows all 63 apps but only enables actions returned by the server registry", async () => {
+    const fetcher = vi.fn().mockResolvedValue(list(provider()));
+    vi.stubGlobal("fetch", fetcher);
+    render(<ProviderAuthorizationPanel browseCatalog />);
+    expect(await screen.findByText("63 apps shown")).toBeTruthy();
+    expect(screen.getAllByText("Setup required")).toHaveLength(62);
+    expect(screen.getByRole("button", { name: "Connect Notion" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Connect Salesforce" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Connect GitHub" })).toBeNull();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it("searches names and categories and explains empty results", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(list(provider())));
+    render(<ProviderAuthorizationPanel browseCatalog />);
+    await screen.findByText("63 apps shown");
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search apps" }), { target: { value: "  SALESFORCE  " } });
+    expect(screen.getByText("1 app shown")).toBeTruthy();
+    expect(screen.getByText("Salesforce")).toBeTruthy();
+    expect(screen.queryByText("Notion")).toBeNull();
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "does not exist" } });
+    expect(screen.getByText("No apps match your filters. Try another search or category.")).toBeTruthy();
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "App category" }), { target: { value: "Productivity" } });
+    expect(screen.getByText("12 apps shown")).toBeTruthy();
+    expect(screen.getByText("Coda")).toBeTruthy();
+    expect(screen.queryByText("Salesforce")).toBeNull();
+  });
+
+  it("keeps personal authorizations separate from catalog availability", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(list(provider("connected"))));
+    render(<ProviderAuthorizationPanel browseCatalog />);
+    await screen.findByText("63 apps shown");
+    fireEvent.click(screen.getByRole("button", { name: "My connections" }));
+    expect(screen.getByText("1 app shown")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Disconnect Notion" })).toBeTruthy();
+    expect(screen.getByText("Provider authorized; workspace sync not enabled yet.")).toBeTruthy();
+    expect(screen.queryByText("Salesforce")).toBeNull();
+  });
+
+  it("opens My connections from the integration manager link and handles empty connections", async () => {
+    mock.query = "view=mine";
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(list(provider())));
+    render(<ProviderAuthorizationPanel browseCatalog />);
+    expect(await screen.findByText("No personal connections yet. Browse apps to authorize your own account.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Connect Notion" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Browse apps" }));
+    expect(screen.getByRole("button", { name: "Connect Notion" })).toBeTruthy();
+  });
+
+  it.each([401, 403, 503])("does not replace a failed registry with an available catalog (%s)", async (status) => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({}, { status })));
+    render(<ProviderAuthorizationPanel browseCatalog />);
+    await screen.findByRole("alert");
+    expect(screen.queryByText("Salesforce")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Connect Notion" })).toBeNull();
+    expect(screen.queryByText("Setup required")).toBeNull();
+  });
+
+  it("labels discovery entries as setup-required even when no providers are configured", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(list()));
+    render(<ProviderAuthorizationPanel browseCatalog />);
+    await screen.findByText("63 apps shown");
+    expect(screen.getAllByText("Setup required")).toHaveLength(63);
+    expect(screen.queryByRole("button", { name: /^Connect / })).toBeNull();
+  });
+});

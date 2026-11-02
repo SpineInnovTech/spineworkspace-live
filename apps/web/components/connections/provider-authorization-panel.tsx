@@ -7,10 +7,13 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CONNECTOR_DISCOVERY_CATALOG, CONNECTOR_DISCOVERY_CATEGORIES } from "@/lib/connectors/discovery-catalog";
+import { Input } from "@/components/ui/input";
 import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
 
 type ProviderStatus = "unavailable" | "not_connected" | "disabled" | "authorization_required" | "connected" | "error";
 type Provider = { providerKey: string; name: string; status: ProviderStatus };
+type ProviderCard = Omit<Provider, "status"> & { status: ProviderStatus | "setup_required"; category?: string };
 type PanelError = { message: string; signIn?: boolean };
 type Navigate = (url: string) => void;
 
@@ -18,7 +21,8 @@ const SIGN_IN = "/login?next=%2Fplatform%2Fconnector-marketplace";
 const providerStatuses = new Set<ProviderStatus>([
   "unavailable", "not_connected", "disabled", "authorization_required", "connected", "error",
 ]);
-const statusLabels: Record<ProviderStatus, string> = {
+const statusLabels: Record<ProviderCard["status"], string> = {
+  setup_required: "Setup required",
   unavailable: "Unavailable", not_connected: "Available", disabled: "Disconnected",
   authorization_required: "Authorization required", connected: "Provider authorized", error: "Unavailable",
 };
@@ -56,7 +60,7 @@ function callbackError(callback: string | null): PanelError | null {
 function defaultNavigate(url: string) { window.location.assign(url); }
 
 /** The scope key discards prior-user data and cancels pending navigation on an account/workspace change. */
-export function ProviderAuthorizationPanel({ navigateToAuthorization = defaultNavigate }: { navigateToAuthorization?: Navigate } = {}) {
+export function ProviderAuthorizationPanel({ navigateToAuthorization = defaultNavigate, browseCatalog = false }: { navigateToAuthorization?: Navigate; browseCatalog?: boolean } = {}) {
   const { user, status, refreshIdentity } = useAuthenticatedUser();
   if (status === "loading") return <p role="status" className="py-6 text-sm text-muted-foreground">Checking your workspace…</p>;
   if (status === "unavailable") return (
@@ -75,12 +79,17 @@ export function ProviderAuthorizationPanel({ navigateToAuthorization = defaultNa
     </AlertDescription></Alert>
   );
   return <ScopedProviderPanel key={JSON.stringify([user.userId, user.tenantId, user.workspaceId])}
-    navigateToAuthorization={navigateToAuthorization} refreshIdentity={refreshIdentity} />;
+    navigateToAuthorization={navigateToAuthorization} refreshIdentity={refreshIdentity} browseCatalog={browseCatalog} />;
 }
 
-function ScopedProviderPanel({ navigateToAuthorization, refreshIdentity }: { navigateToAuthorization: Navigate; refreshIdentity: () => Promise<void> }) {
+function ScopedProviderPanel({ navigateToAuthorization, refreshIdentity, browseCatalog }: { navigateToAuthorization: Navigate; refreshIdentity: () => Promise<void>; browseCatalog: boolean }) {
   const search = useSearchParams();
   const callback = search?.get("connection") ?? null;
+  const requestedView = search?.get("view");
+  const [view, setView] = useState<"browse" | "mine">(() => search?.get("view") === "mine" ? "mine" : "browse");
+  useEffect(() => { setView(requestedView === "mine" ? "mine" : "browse"); }, [requestedView]);
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("All categories");
   const [providers, setProviders] = useState<Provider[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<PanelError | null>(() => callbackError(callback));
@@ -146,8 +155,8 @@ function ScopedProviderPanel({ navigateToAuthorization, refreshIdentity }: { nav
 
   useEffect(() => { if (error) errorRef.current?.focus(); }, [error]);
 
-  async function changeConnection(provider: Provider, action: "authorize" | "disconnect") {
-    if (mutationController.current || loading) return;
+  async function changeConnection(provider: ProviderCard, action: "authorize" | "disconnect") {
+    if (mutationController.current || loading || provider.status === "setup_required") return;
     readController.current?.abort();
     generation.current += 1;
     const controller = new AbortController();
@@ -197,6 +206,25 @@ function ScopedProviderPanel({ navigateToAuthorization, refreshIdentity }: { nav
     }
   }
 
+  // A catalog card can explain missing setup but can never create an action.
+  // No static catalog is substituted for a denied or failed registry request.
+  const cards: ProviderCard[] = browseCatalog && providers
+    ? [
+      ...CONNECTOR_DISCOVERY_CATALOG.map((entry): ProviderCard => {
+        const live = providers.find((provider) => provider.providerKey === entry.providerKey);
+        return { ...entry, ...live, status: live?.status ?? "setup_required" };
+      }),
+      ...providers.filter((provider) => !CONNECTOR_DISCOVERY_CATALOG.some((entry) => entry.providerKey === provider.providerKey))
+        .map((provider) => ({ ...provider, category: "Other" })),
+    ] : providers ?? [];
+  const isOwnConnection = (provider: ProviderCard) =>
+    ["connected", "authorization_required", "disabled", "error"].includes(provider.status);
+  const filteredCards = cards.filter((provider) => !browseCatalog || (
+    (view !== "mine" || isOwnConnection(provider)) &&
+    (category === "All categories" || provider.category === category) &&
+    `${provider.name} ${provider.category ?? ""}`.toLowerCase().includes(query.trim().toLowerCase())
+  ));
+
   return (
     <section aria-labelledby="provider-connections-title" className="mb-8 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -216,17 +244,40 @@ function ScopedProviderPanel({ navigateToAuthorization, refreshIdentity }: { nav
       <div role="status" aria-live="polite" className="text-sm text-muted-foreground">
         {loading ? "Checking your provider connections…" : notice}
       </div>
-      {!loading && providers?.length === 0 && <p className="rounded-lg border p-5 text-sm text-muted-foreground">No providers are available to connect yet. Check again later.</p>}
-      <div className="grid gap-4 md:grid-cols-2" aria-busy={loading}>
-        {providers?.map((provider) => {
+      {browseCatalog && <div className="space-y-4">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="App views">
+          <Button type="button" variant={view === "browse" ? "default" : "outline"} aria-pressed={view === "browse"} onClick={() => setView("browse")}>Browse apps</Button>
+          <Button type="button" variant={view === "mine" ? "default" : "outline"} aria-pressed={view === "mine"} onClick={() => setView("mine")}>My connections</Button>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+          <Input type="search" aria-label="Search apps" placeholder="Search apps or categories…" value={query} onChange={(event) => setQuery(event.target.value)} />
+          <select aria-label="App category" className="h-10 rounded-md border border-input bg-background px-3 text-sm" value={category} onChange={(event) => setCategory(event.target.value)}>
+            <option>All categories</option>
+            {CONNECTOR_DISCOVERY_CATEGORIES.map((name) => <option key={name}>{name}</option>)}
+            <option>Other</option>
+          </select>
+        </div>
+        <p className="text-sm text-muted-foreground">Catalog listings are not proof of availability. Only configured providers can be authorized; setup-required apps need operator configuration.</p>
+        {!loading && providers !== null && <p role="status" className="text-sm text-muted-foreground">{filteredCards.length} {filteredCards.length === 1 ? "app" : "apps"} shown</p>}
+        {!loading && providers !== null && filteredCards.length === 0 && <p className="rounded-lg border p-5 text-sm text-muted-foreground">
+          {query || category !== "All categories" ? "No apps match your filters. Try another search or category." : "No personal connections yet. Browse apps to authorize your own account."}
+        </p>}
+      </div>}
+      {!browseCatalog && !loading && providers?.length === 0 && <p className="rounded-lg border p-5 text-sm text-muted-foreground">No providers are available to connect yet. Check again later.</p>}
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-busy={loading}>
+        {filteredCards.map((provider) => {
           const awaitingProvider = authorization?.providerKey === provider.providerKey;
           const pending = busy?.providerKey === provider.providerKey;
           const authorizing = awaitingProvider || (pending && busy.action === "authorize");
-          const unavailable = provider.status === "unavailable" || provider.status === "error";
+          const setupRequired = provider.status === "setup_required";
+          const unavailable = setupRequired || provider.status === "unavailable" || provider.status === "error";
           return <Card key={provider.providerKey}>
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <CardTitle className="flex items-center gap-2 text-base"><Link2 aria-hidden="true" className="size-4" />{provider.name}</CardTitle>
+                <div className="space-y-1">
+                  <CardTitle className="flex items-center gap-2 text-base"><Link2 aria-hidden="true" className="size-4 shrink-0" />{provider.name}</CardTitle>
+                  {browseCatalog && provider.category && <p className="text-xs text-muted-foreground">{provider.category}</p>}
+                </div>
                 <Badge variant={provider.status === "connected" ? "default" : "secondary"}>{authorizing ? "Authorizing" : statusLabels[provider.status]}</Badge>
               </div>
             </CardHeader>
@@ -234,6 +285,7 @@ function ScopedProviderPanel({ navigateToAuthorization, refreshIdentity }: { nav
               <p className="text-sm text-muted-foreground">
                 {provider.status === "connected" ? "Provider authorized; workspace sync not enabled yet."
                   : provider.status === "disabled" ? "This connection is disabled for your workspace. You can reconnect at any time."
+                  : setupRequired ? "This app is listed for discovery. Your workspace operator must configure its provider integration before you can connect."
                   : unavailable ? "This provider cannot be connected right now. Check again later."
                   : "Choose the provider account you want to use. Authorizing it does not import data into your workspace."}
               </p>
