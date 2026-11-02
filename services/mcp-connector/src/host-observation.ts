@@ -34,6 +34,20 @@ export function hostObservationEnvelope(input: HostObservationInput, actor: Cont
   if (!input.provider || !/^[a-z0-9][a-z0-9_-]{0,119}$/.test(input.provider))
     throw new Error("invalid_provider");
   if (!input.provider_object_id?.trim()) throw new Error("provider_object_id_required");
+  if (input.provider === "gmail") {
+    const observation = input.observation;
+    if (!observation || Array.isArray(observation)) throw new Error("gmail_observation_required");
+    if (observation.consent !== true) throw new Error("gmail_consent_required");
+    if (typeof observation.thread_id !== "string" || !observation.thread_id.trim())
+      throw new Error("gmail_thread_id_required");
+    if (typeof observation.subject !== "string" || !observation.subject.trim())
+      throw new Error("gmail_subject_required");
+    if (!Array.isArray(observation.participants) || observation.participants.length === 0 ||
+      observation.participants.some((person) => typeof person !== "string" || !person.trim()))
+      throw new Error("gmail_participants_required");
+    if (!input.observed_at?.trim()) throw new Error("gmail_observed_at_required");
+    if (actor.host_adapter !== "grok") throw new Error("gmail_verified_grok_host_required");
+  }
   if (actor.host_adapter && input.host && actor.host_adapter !== input.host)
     throw new Error("host_identity_mismatch");
   if (input.target_layer === "personal") throw new Error("personal_host_observation_not_supported");
