@@ -11,7 +11,9 @@
  */
 export function defaultGatewayOrigin(): string {
   const env = process.env.NEXT_PUBLIC_VERCEL_ENV ?? process.env.VERCEL_ENV;
-  if (env === "production") return "https://gateway.spineworkspace.com";
-  if (env === "preview") return "https://gateway.test.spineworkspace.com";
+  // The TEST Worker fleet (gateway.test.*) was deliberately removed
+  // (founder deployment correction 2026-10-28); Vercel previews have no
+  // separate backend and use the one deployed gateway.
+  if (env === "production" || env === "preview") return "https://gateway.spineworkspace.com";
   return "http://localhost:8786";
 }
