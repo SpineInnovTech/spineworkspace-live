@@ -37,6 +37,21 @@ describe("host-model-routes", () => {
         },
       },
     },
+    google: {
+      id: "google",
+      name: "Google",
+      npm: "@ai-sdk/google",
+      models: {
+        "gemini-2.5-pro": {
+          id: "gemini-2.5-pro",
+          name: "Gemini 2.5 Pro",
+          reasoning: true,
+          tool_call: true,
+          limit: { context: 1000000, output: 8192 },
+          canonical_model_id: "google/gemini-2.5-pro",
+        },
+      },
+    },
   });
 
   it("handles empty or invalid host estate report safely", () => {
@@ -114,6 +129,48 @@ describe("host-model-routes", () => {
     expect(r.authorization_state).toBe("pending_consent");
     expect(r.health_status).toBe("degraded");
     expect(r.execution_binding_id).toBeUndefined();
+  });
+
+  it("marks Cursor subscription models without inventing a provider", () => {
+    const routes = deriveHostModelRoutes(
+      {
+        hosts: [
+          {
+            id: "cursor",
+            host_family: "cursor",
+            models: [{ model_id: "gpt-4o", attestation_level: "server_verified" }],
+          },
+        ],
+      },
+      sampleCatalog
+    );
+
+    expect(routes).toHaveLength(1);
+    expect(routes[0].metadata?.subscription_plan).toBe("cursor");
+    expect(routes[0].metadata?.subscription_source).toBe("host_subscription");
+    expect(routes[0].canonical_model_id).toBe("openai/gpt-4o");
+    expect(routes[0].status).toBe("discovered");
+  });
+
+  it("prefers Google metadata for Antigravity subscription models", () => {
+    const routes = deriveHostModelRoutes(
+      {
+        hosts: [
+          {
+            id: "antigravity",
+            host_family: "antigravity",
+            models: [{ model_id: "gemini-2.5-pro" }],
+          },
+        ],
+      },
+      sampleCatalog
+    );
+
+    expect(routes).toHaveLength(1);
+    expect(routes[0].metadata?.subscription_plan).toBe("antigravity");
+    expect(routes[0].canonical_model_id).toBe("google/gemini-2.5-pro");
+    expect(routes[0].metadata?.source).toBe("models.dev");
+    expect(routes[0].status).toBe("discovered");
   });
 
   it("preserves uncataloged host models without fabricating metadata", () => {

@@ -18,9 +18,17 @@ export interface HostReportedModel {
 }
 
 export interface HostEstateEntry {
-  id: string; // e.g. "openai-chatgpt", "claude-desktop", "claude-code", "gemini", "opencode"
+  id: string; // e.g. "openai-chatgpt", "claude-desktop", "cursor", "antigravity"
   kind?: string;
-  host_family?: "chatgpt" | "claude" | "gemini" | "perplexity" | "opencode" | string;
+  host_family?:
+    | "chatgpt"
+    | "claude"
+    | "gemini"
+    | "perplexity"
+    | "opencode"
+    | "cursor"
+    | "antigravity"
+    | string;
   models?: HostReportedModel[];
   status?: string;
   auth?: string;
@@ -64,6 +72,10 @@ function findCatalogModel(
     gemini: "google",
     perplexity: "perplexity",
     opencode: "openrouter",
+    // Cursor is an aggregator; global catalog matching below resolves the
+    // reported model to its actual provider without inventing a provider.
+    // Antigravity is Google-backed, so prefer Google's catalog when possible.
+    antigravity: "google",
   };
 
   const prioritizedProvider = hostFamily ? familyToProvider[hostFamily] : undefined;
@@ -209,6 +221,13 @@ export function deriveHostModelRoutes(
           : "fast";
       }
 
+      const subscriptionPlan =
+        hostFamily === "cursor" || hostId.toLowerCase().includes("cursor")
+          ? "cursor"
+          : hostFamily === "antigravity" || hostId.toLowerCase().includes("antigravity")
+          ? "antigravity"
+          : undefined;
+
       routes.push({
         route_id: `host:${hostId}:${trimmedModelId}`,
         model_id: trimmedModelId,
@@ -246,6 +265,8 @@ export function deriveHostModelRoutes(
         },
         metadata: {
           source: metadataSource,
+          subscription_plan: subscriptionPlan,
+          subscription_source: subscriptionPlan ? "host_subscription" : undefined,
           verified_at: catalogMatch ? now : undefined,
           context_window: contextWindow,
           max_output_tokens: maxOutputTokens,
