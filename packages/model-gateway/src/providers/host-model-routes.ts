@@ -20,7 +20,7 @@ export interface HostReportedModel {
 export interface HostEstateEntry {
   id: string; // e.g. "openai-chatgpt", "claude-desktop", "claude-code", "gemini", "opencode"
   kind?: string;
-  host_family?: "chatgpt" | "claude" | "gemini" | "perplexity" | "opencode" | string;
+  host_family?: "chatgpt" | "claude" | "gemini" | "perplexity" | "opencode" | "cursor" | "antigravity" | string;
   models?: HostReportedModel[];
   status?: string;
   auth?: string;
@@ -64,6 +64,8 @@ function findCatalogModel(
     gemini: "google",
     perplexity: "perplexity",
     opencode: "openrouter",
+    // Cursor plans span providers. Leave it unpinned so catalog search resolves the provider.
+    antigravity: "google",
   };
 
   const prioritizedProvider = hostFamily ? familyToProvider[hostFamily] : undefined;
@@ -215,7 +217,10 @@ export function deriveHostModelRoutes(
         canonical_model_id:
           catalogMatch?.model.canonical_model_id || `${hostFamily || hostId}/${trimmedModelId}`,
         display_name: displayName,
-        provider_id: hostFamily || hostId,
+        provider_id:
+          catalogMatch && (hostFamily === "cursor" || hostFamily === "antigravity")
+            ? catalogMatch.providerId
+            : hostFamily || hostId,
         driver_type: "custom",
         source_kind: "host",
         source_id: hostId,
