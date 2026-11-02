@@ -1,30 +1,112 @@
 {
-  "$schema": "https://turbo.build/schema.json",
-  "globalDependencies": ["**/.env.*local"],
+  "$schema": "https://turborepo.dev/schema.json",
+  "globalDependencies": [
+    "**/.env.*local"
+  ],
   "concurrency": "50",
   "tasks": {
     "build": {
-      "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**", ".wrangler/**"]
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**",
+        "dist/**",
+        ".wrangler/**"
+      ]
     },
     "dev": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "tags": [
+        "!ci"
+      ]
     },
-    "lint": {},
+    "lint": {
+      "tags": [
+        "ci"
+      ]
+    },
     "typecheck": {
-      "dependsOn": ["^build"]
+      "dependsOn": [
+        "^build"
+      ],
+      "tags": [
+        "ci"
+      ]
     },
     "test": {
-      "dependsOn": ["^build"],
-      "outputs": []
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [],
+      "tags": [
+        "ci"
+      ]
     },
     "deploy": {
-      "dependsOn": ["^build", "build", "test"],
-      "outputs": [".wrangler/**"]
+      "dependsOn": [
+        "^build",
+        "build",
+        "test"
+      ],
+      "outputs": [
+        ".wrangler/**"
+      ],
+      "tags": [
+        "!ci"
+      ]
     },
     "clean": {
-      "cache": false
+      "cache": false,
+      "tags": [
+        "!ci"
+      ]
+    },
+    "//#ci:release-gate": {
+      "tags": [
+        "ci",
+        "ci:cpus:8"
+      ],
+      "cache": false,
+      "outputs": [],
+      "env": [
+        "CI",
+        "NODE_OPTIONS"
+      ],
+      "passThroughEnv": [
+        "TURBO_TELEMETRY_DISABLED"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "apps/**",
+        "packages/**",
+        "services/**",
+        "scripts/**",
+        "config/**",
+        "configs/**",
+        "contracts/**",
+        "infrastructure/**",
+        "infra/**",
+        "sql-migrations/**",
+        "migrations/**",
+        "tests/**",
+        "docs/**",
+        ".github/**",
+        ".circleci/**"
+      ]
+    },
+    "//#test:vercel-ci": {
+      "tags": [
+        "ci"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "scripts/vercel-ci/**",
+        ".circleci/config.yml"
+      ],
+      "outputs": []
     }
   }
 }

@@ -1,0 +1,76 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { readFileSync } from "node:fs";
+import { parse } from "yaml";
+import { main, runGates, validateGates, POSTGRES_IMAGE } from "./release-gate.mjs";
+
+const read = path => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"));
+const turbo = read("turbo.json");
+const vercel = read("vercel.json");
+const pkg = read("package.json");
+const gates = read("scripts/vercel-ci/gates.json");
+const circle = parse(readFileSync(new URL("../../.circleci/config.yml", import.meta.url), "utf8"));
+
+test("all package lint, typecheck and tests are selected; publishing never is", () => {
+  for (const task of ["lint", "typecheck", "test"]) assert.ok(turbo.tasks[task].tags.includes("ci"));
+  assert.deepEqual(turbo.tasks.test.dependsOn, ["^build"]);
+  for (const task of ["deploy", "dev", "clean"]) assert.ok(turbo.tasks[task].tags.includes("!ci"));
+});
+
+test("CI has a supported pinned Turbo and frozen install without changing deployment topology", () => {
+  assert.equal(pkg.devDependencies.turbo, "2.11.7");
+  assert.equal(vercel.ci.bootstrapping.installCommand, "pnpm install --frozen-lockfile");
+  assert.deepEqual(vercel.ci.bootstrapping.installEnv, {});
+  assert.equal(vercel.git.deploymentEnabled, false);
+  assert.deepEqual(Object.keys(vercel.services).sort(), ["gateway", "marketing", "web"]);
+  assert.equal(pkg.scripts["ci:release-gate"], "node scripts/vercel-ci/release-gate.mjs");
+});
+
+test("root gate preserves every CircleCI hard gate and rejects drift", () => {
+  assert.equal(validateGates(gates, circle).length, 11);
+  assert.throws(() => validateGates(gates.slice(1), circle), /drifted/);
+  const changed = structuredClone(gates);
+  changed[0].command += "\ntrue";
+  assert.throws(() => validateGates(changed, circle), /drifted/);
+  const task = turbo.tasks["//#ci:release-gate"];
+  assert.ok(task.tags.includes("ci"));
+  assert.equal(task.cache, false);
+  for (const dir of ["apps", "packages", "services", "scripts", "config", "infrastructure"]) {
+    assert.ok(task.inputs.includes(`${dir}/**`), `${dir} changes must invalidate root validation`);
+  }
+});
+
+test("gate stops on first failed command and rejects process errors", () => {
+  const calls = [];
+  const execute = (...args) => { calls.push(args); return { status: 23 }; };
+  assert.equal(runGates(gates, {}, execute), 23);
+  assert.equal(calls.length, 1);
+  assert.deepEqual(calls[0][1].slice(0, 3), ["-euo", "pipefail", "-c"]);
+  assert.equal(runGates(gates, {}, () => ({ status: null, error: new Error("cannot spawn") })), 1);
+});
+
+test("uses only pinned disposable loopback PostgreSQL and cleans it up on gate failure", () => {
+  const calls = [];
+  const run = (command, args, options) => {
+    calls.push({ command, args, options });
+    if (command === "bash" && args[3] === gates[0].command) return { status: 17 };
+    return { status: 0 };
+  };
+  assert.equal(main(run), 17);
+  assert.ok(calls[0].args.includes(POSTGRES_IMAGE));
+  assert.ok(calls[0].args.includes("127.0.0.1:5432:5432"));
+  assert.deepEqual(calls.at(-1).args.slice(0, 2), ["rm", "--force"]);
+  assert.equal(calls[0].options.env.SPINE_LOCAL_STORAGE_TEST_OWNED, "true");
+  assert.equal(calls[0].options.env.DATABASE_URL, undefined);
+  assert.equal(calls[0].options.env.CLOUDFLARE_API_TOKEN, undefined);
+});
+
+test("database startup and readiness errors cannot yield a green gate", () => {
+  assert.equal(main(() => ({ status: 1 })), 1);
+  const calls = [];
+  assert.equal(main((command, args) => {
+    calls.push({ command, args });
+    return { status: command === "bash" ? 1 : 0 };
+  }), 1);
+  assert.deepEqual(calls.at(-1).args.slice(0, 2), ["rm", "--force"]);
+});

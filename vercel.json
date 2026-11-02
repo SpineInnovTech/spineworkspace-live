@@ -189,5 +189,14 @@
         "service": "marketing"
       }
     }
-  ]
+  ],
+  "ci": {
+    "bootstrapping": {
+      "installCommand": "pnpm install --frozen-lockfile",
+      "installEnv": {},
+      "resources": {
+        "vcpus": 4
+      }
+    }
+  }
 }
