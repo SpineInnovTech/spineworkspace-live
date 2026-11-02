@@ -73,17 +73,14 @@ export function isRedirectUriAllowed(client: OAuthClient, redirectUri: string): 
 
 /**
  * Filter requested scopes down to what the client is allowed.
- * Returns the intersection of requested and allowed scopes.
+ * Returns the intersection of requested and allowed scopes. An empty result
+ * means nothing may be granted; callers must reject with `invalid_scope`.
+ * A client with no registered scopes is unconfigured, not unrestricted.
  */
 export function resolveScopes(client: OAuthClient, requestedScope: string): string {
   const requested = requestedScope.split(" ").filter(Boolean);
-  if (client.allowed_scopes.length === 0) {
-    // No restriction — allow all requested scopes
-    return requestedScope;
-  }
   const allowed = new Set(client.allowed_scopes);
-  const resolved = requested.filter((s) => allowed.has(s));
-  return resolved.length > 0 ? resolved.join(" ") : client.allowed_scopes.join(" ");
+  return requested.filter((s) => allowed.has(s)).join(" ");
 }
 
 /**

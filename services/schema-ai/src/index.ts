@@ -25,6 +25,11 @@ import {
   SCHEMA_REGISTRY_DDL,
 } from "./registry.js";
 import { detectDrift, isDriftSignificant } from "./drift.js";
+import {
+  applySchemaVersion,
+  getCurrentSchemaVersion,
+  internalTokenMatches,
+} from "./schema-versions.js";
 import { adaptSchemaForTenant } from "./tenant-adapter.js";
 import type {
   Env,
@@ -56,6 +61,35 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
 
     try {
+      // ─── Versioned schema application (Gateway-only, ADR-2026-11-02-01) ───
+      if (path === "/schema/versions/apply" || path === "/schema/versions/current") {
+        if (!internalTokenMatches(env.SCHEMA_AI_INTERNAL_TOKEN, request.headers.get("x-iw-internal-token"))) {
+          return json({ error: "forbidden" }, 403);
+        }
+        const tenantId = request.headers.get("x-iw-tenant-id")?.trim();
+        const workspaceId = request.headers.get("x-iw-workspace-id")?.trim();
+        const actorId = request.headers.get("x-iw-actor-id")?.trim();
+        if (!tenantId || !workspaceId || !actorId) {
+          return json({ error: "scope_required" }, 400);
+        }
+        if (path === "/schema/versions/current" && request.method === "GET") {
+          const current = await getCurrentSchemaVersion(env.SCHEMA_DB, tenantId, workspaceId);
+          return current ? json({ record: current }) : json({ error: "schema_not_applied" }, 404);
+        }
+        if (path === "/schema/versions/apply" && request.method === "POST") {
+          const body = (await request.json().catch(() => null)) as { schema?: unknown } | null;
+          const result = await applySchemaVersion(env.SCHEMA_DB, {
+            tenantId,
+            workspaceId,
+            actorId,
+            schema: body?.schema,
+          });
+          if (!result.ok) return json({ error: "schema_invalid", validation: result.validation }, 422);
+          return json({ idempotent: result.idempotent, record: result.record }, result.idempotent ? 200 : 201);
+        }
+        return json({ error: "method_not_allowed" }, 405);
+      }
+
       // ─── Original Endpoints ───────────────────────────────
 
       if (path === "/schema/infer" && request.method === "POST") {

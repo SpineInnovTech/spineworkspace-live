@@ -109,6 +109,10 @@ describe("domain-estate inventory", () => {
       kind: "projection",
       projectionHint: "productengineering",
     });
+    expect(parseEntryHostname("suppport.spineworkspace.com")).toMatchObject({
+      kind: "projection",
+      projectionHint: "support",
+    });
     expect(parseEntryHostname("acme--service.spineworkspace.com")).toMatchObject({
       kind: "tenant-projection",
       projectionHint: "service",

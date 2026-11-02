@@ -421,21 +421,13 @@ describe("Milestone 2 Adversarial Stress Testing — Tool Distribution & Scopes"
   });
 
   describe("Vector 5: Prototype pollution and unexpected tool name attacks", () => {
-    it("reveals prototype pollution vulnerability: looking up 'toString' causes TypeError: requiredScopes.some is not a function", () => {
-      // In hasContinuityBridgeToolScope:
-      // CONTINUITY_BRIDGE_SCOPE_MAP["toString"] returns Object.prototype.toString (a function)
-      // Since function is truthy, it executes requiredScopes.some(...) which throws TypeError
-      expect(() => {
-        hasContinuityBridgeToolScope("toString", "continuity:read");
-      }).toThrow("requiredScopes.some is not a function");
-
-      expect(() => {
-        hasContinuityBridgeToolScope("valueOf", "continuity:read");
-      }).toThrow("requiredScopes.some is not a function");
-
-      expect(() => {
-        hasContinuityBridgeToolScope("hasOwnProperty", "continuity:read");
-      }).toThrow("requiredScopes.some is not a function");
+    it("rejects prototype keys as tool names instead of crashing the scope check", () => {
+      // Scope maps are read with an own-property lookup, so inherited keys such as
+      // 'toString' resolve to no required scopes and fail closed.
+      for (const name of ["toString", "valueOf", "hasOwnProperty", "constructor", "__proto__"]) {
+        expect(hasContinuityBridgeToolScope(name, "continuity:read"), name).toBe(false);
+        expect(hasContinuityBridgeToolScope(name, undefined), name).toBe(false);
+      }
     });
 
     it("evaluates impact over MCP wire when client calls 'toString'", async () => {
@@ -448,10 +440,12 @@ describe("Milestone 2 Adversarial Stress Testing — Tool Distribution & Scopes"
       await Promise.all([client.connect(clientTransport), server.connect(serverTransport)]);
 
       try {
-        // Because line 3252 is outside try/catch, calling 'toString' results in an unhandled rejection / MCP error response
-        await expect(
-          client.callTool({ name: "toString", arguments: {} })
-        ).rejects.toThrow();
+        const result = (await client.callTool({ name: "toString", arguments: {} })) as {
+          isError?: boolean;
+          content: Array<{ type: string; text: string }>;
+        };
+        expect(result.isError).toBe(true);
+        expect(JSON.parse(result.content[0].text)).toEqual({ error: "Forbidden: insufficient scope" });
       } finally {
         await client.close();
       }

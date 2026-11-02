@@ -229,18 +229,15 @@ export const LEGACY_PRODUCT_ROUTES: Readonly<Record<string, string>> = {
   "/workspace/platform": "/platform",
   "/workspace/ecosystem": "/platform/connected-ecosystem",
   "/workspace/spine-network": "/platform/mcp",
-  "/workspace/host-environments": "/platform/access/hosts",
   "/workspace/settings": "/profile",
   "/brainstorming": "/personal/brainstorming",
-  "/platform/integration-manager": "/platform/connected-ecosystem/connections",
-  "/platform/connector-marketplace": "/platform/connected-ecosystem/marketplace",
   "/platform/activation-hub": "/platform/activation",
   "/platform/ecosystem": "/platform/connected-ecosystem",
   "/platform/mcp-pool": "/platform/mcp",
   "/platform/agents": "/platform/ai-models",
   "/platform/capabilities": "/platform/capability-manager",
-  "/platform/integrations": "/platform/connected-ecosystem/connections",
-  "/platform/connectors": "/platform/connected-ecosystem/connections",
+  "/platform/integrations": "/platform/integration-manager",
+  "/platform/connectors": "/platform/integration-manager",
 };
 
 function localUrl(value?: string | null): URL | null {

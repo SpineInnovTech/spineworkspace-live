@@ -148,7 +148,7 @@ async function authenticateContinuityActor(c: any): Promise<ContinuityBridgeActo
     c.req.header("x-user-id") || null,
     c.req.header("CF-Access-JWT-Assertion") || null,
     c.req.header("x-user-role") || null,
-    c.req.header("x-oauth-scope") || null,
+    c.req.header("x-oauth-scope") ?? null,
     c.req.header("x-iw-gateway-auth") || null,
     c.req.header("x-host-adapter") || null
   );
@@ -839,7 +839,7 @@ app.post("/v1/continuity-bridge/tools/:toolName", async (c) => {
     return c.json({ error: "unknown_public_tool" }, 404);
   }
 
-  if (!isAlias && !hasContinuityBridgeToolScope(toolName, actor.scope)) {
+  if (!hasContinuityBridgeToolScope(toolName, actor.scope)) {
     return c.json({ error: "insufficient_scope" }, 403);
   }
 

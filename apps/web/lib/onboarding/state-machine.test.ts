@@ -113,7 +113,7 @@ describe("onboarding state machine", () => {
   it("reports progress and step unlocking", () => {
     const state = completeUpTo(createOnboardingState(), "connect");
     // identity, organization, work-profile, and connect completed
-    expect(onboardingProgress(state)).toEqual({ done: 4, total: 10 });
+    expect(onboardingProgress(state)).toEqual({ done: 4, total: 11 });
     expect(isStepUnlocked(state, "identity")).toBe(true);
     expect(isStepUnlocked(state, "organization")).toBe(true);
     expect(isStepUnlocked(state, "workspace-ready")).toBe(false);

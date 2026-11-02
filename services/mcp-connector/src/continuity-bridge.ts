@@ -3174,7 +3174,7 @@ export function createContinuityBridgeServer(
 
   server.setRequestHandler(CallToolRequestSchema, async (request: any) => {
     const { name, arguments: args } = request.params;
-    if (!hasContinuityBridgeToolScope(name, actor.scope) && !BRIDGE_TOOL_ALIASES.has(name)) {
+    if (!hasContinuityBridgeToolScope(name, actor.scope)) {
       return {
         content: [
           { type: "text", text: JSON.stringify({ error: "Forbidden: insufficient scope" }) },

@@ -80,6 +80,8 @@ export const WORK_ALIASES: readonly EstateSurface[] = [
   { label: "counsel", class: "work-alias", projectionId: "legal", title: "Counsel → Legal" },
   { label: "bizops", class: "work-alias", projectionId: "operations", title: "BizOps → Operations" },
   { label: "eng", class: "work-alias", projectionId: "productengineering", title: "Eng → Product Engineering" },
+  // Misspelled founder-list host kept as a legacy entry point; canonical is support.
+  { label: "suppport", class: "work-alias", projectionId: "support", title: "Suppport (legacy) → Support" },
 ] as const;
 
 /** Common control-plane / One Access / marketplace entrypoints (never Work projections) */

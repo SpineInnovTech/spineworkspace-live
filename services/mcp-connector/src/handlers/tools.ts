@@ -1336,6 +1336,14 @@ export async function verifyAuth(
       // the only scope that gates internal tools (fetch_secret_refs) and it
       // can never arrive from a public OAuth grant.
       const internalClass = forwardedRole === "host" || forwardedRole === "internal";
+      // Gateway sets `x-oauth-scope` (possibly empty) only when it forwards an
+      // OAuth bearer; session-forwarded calls omit the header. An OAuth grant
+      // with no scope is not internal authority — fail closed.
+      const oauthForwarded = scopeHeader !== null && scopeHeader !== undefined;
+      if (oauthForwarded && forwardedScope === "" && !internalClass) {
+        log.warn("Gateway-forwarded OAuth token carried no scopes; rejecting");
+        return null;
+      }
       return {
         tenant_id,
         user_id,
@@ -1432,6 +1440,13 @@ export async function verifyAuth(
           log.warn("OAuth token rejected: issuer, audience, expiry or actor claims not bound to this resource");
           return null;
         }
+        const grantedScope =
+          typeof result.payload.scope === "string" ? result.payload.scope.trim() : "";
+        if (!grantedScope) {
+          // Empty scopes are reserved for secret-authenticated internal callers.
+          log.warn("OAuth token rejected: no granted scopes");
+          return null;
+        }
         log.info("SpineWorkspace OAuth token verification successful", {
           tenant_id: result.payload.tenant_id,
           user_id: result.payload.sub,
@@ -1440,7 +1455,7 @@ export async function verifyAuth(
           tenant_id: result.payload.tenant_id,
           user_id: result.payload.sub,
           roles: [result.payload.role || "Member"],
-          scope: result.payload.scope || undefined,
+          scope: grantedScope,
           host_adapter:
             (typeof result.payload.host_adapter === "string"
               ? result.payload.host_adapter.trim()
@@ -3053,7 +3068,7 @@ export async function invokeHandler(c: Context) {
     c.req.header("x-user-id") || null,
     c.req.header("CF-Access-JWT-Assertion") || null,
     c.req.header("x-user-role") || null,
-    c.req.header("x-oauth-scope") || null,
+    c.req.header("x-oauth-scope") ?? null,
     c.req.header("x-iw-gateway-auth") || null,
     c.req.header("x-host-adapter") || null
   );

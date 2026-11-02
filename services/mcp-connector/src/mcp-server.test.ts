@@ -23,7 +23,7 @@ function makeActor(overrides: Partial<McpActor> = {}): McpActor {
     tenant_id: "tenant-1",
     user_id: "user-1",
     roles: ["Admin"],
-    scope: "mcp:tools",
+    scope: "mcp:tools tenant:read",
     ...overrides,
   };
 }
@@ -64,7 +64,7 @@ describe("Standard MCP tool surface — fail-closed envelope enforcement", () =>
     } as any;
     const server = createMcpServer(makeActor(), env, makeLog());
 
-    // proposal.list needs tenant:read via mcp:tools superscope; omit purpose.
+    // proposal.list needs tenant:read (mcp:tools is transport-only); omit purpose.
     const result = await callTool(server, "proposal.list", {
       tenant_id: "tenant-1",
       correlation_id: "corr-1",
