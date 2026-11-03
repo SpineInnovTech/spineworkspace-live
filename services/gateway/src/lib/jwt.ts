@@ -272,9 +272,20 @@ export async function verifyJWT(
     const header = JSON.parse(base64UrlDecode(headerB64));
     const payload = JSON.parse(base64UrlDecode(payloadB64)) as JWTPayload;
 
-    // Verify standard claims
+    // Only the two algorithms this deployment can actually verify. Anything
+    // else — including "none" — is rejected before a key is imported.
+    const alg = typeof header?.alg === "string" ? header.alg : "";
+    if (alg !== "HS256" && alg !== "RS256") {
+      return { valid: false, error: `Unsupported algorithm: ${alg || "missing"}` };
+    }
+
+    // Verify standard claims. A token without a numeric expiry is not a
+    // session token; accepting it would make the lifetime check optional.
     const now = Math.floor(Date.now() / 1000);
-    if (payload.exp && now > payload.exp) {
+    if (typeof payload.exp !== "number" || !Number.isFinite(payload.exp)) {
+      return { valid: false, error: "Token missing expiry" };
+    }
+    if (now > payload.exp) {
       return { valid: false, error: "Token expired" };
     }
     if (payload.nbf && now < payload.nbf) {

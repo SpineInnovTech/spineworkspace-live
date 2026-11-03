@@ -12,11 +12,24 @@ completion-based readiness defect (HYDRATE-01) are the current P0 blockers.
 Deployment, credential rotation, migrations and publication keep their separate
 authorization gates.
 
-The only source change in this step is a **Proven locally** brand-string repair:
-the strict architecture gate was failing on pre-existing R18 because the
-onboarding header read "Spine Workspace". It now reads "SpineWorkspace" in
-`apps/web/components/onboarding/layout.tsx`, and `pnpm run check:architecture`
-passes. No runtime, credential, schema or deployment change was made.
+Two source changes in this step, both **Proven locally**:
+
+- Brand-string repair: the strict architecture gate was failing on pre-existing
+  R18 because the onboarding header read "Spine Workspace". It now reads
+  "SpineWorkspace" in `apps/web/components/onboarding/layout.tsx`, and
+  `pnpm run check:architecture` passes.
+- AUTH-01 verifier hardening in `services/gateway/src/lib/jwt.ts`: an explicit
+  `HS256`/`RS256` algorithm allowlist (rejecting `none`, `HS384`, `RS512` and a
+  missing `alg`) and a required numeric `exp`. Covered by the new
+  `jwt-verifier-hardening.test.ts` (9 tests) alongside the 18 existing
+  issuer/audience/project-binding tests; Gateway typecheck passes. The full
+  Gateway suite reports 9 failed / 1088 passed, and the same 9 identity/principal
+  tests fail on the unmodified baseline, so they are pre-existing rather than
+  regressions.
+
+No runtime, credential, schema or deployment change was made. The
+environment-specific issuer/key/audience contract, cross-environment token
+rejection and revoked-session behaviour remain unproven.
 
 ## 2026-10-28 Final consolidated candidate
 
