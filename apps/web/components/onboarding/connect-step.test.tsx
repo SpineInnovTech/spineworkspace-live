@@ -5,6 +5,7 @@ import { ConnectStep } from "./connect-step";
 
 vi.mock("@/components/platform/connect-host-drawer", () => ({
   ConnectHostDrawer: ({ open }: { open: boolean }) => (open ? <div>Host link drawer</div> : null),
+  HostLogo: () => <span aria-hidden="true" />,
 }));
 
 afterEach(() => {
@@ -43,7 +44,7 @@ describe("ConnectStep", () => {
       "No managed provider consent path is configured.",
     );
     expect(onComplete).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue without a host" }));
     expect(onComplete).toHaveBeenCalledWith();
     expect(open).not.toHaveBeenCalled();
     expect(document.body.textContent).not.toContain("connect.nango.dev");
