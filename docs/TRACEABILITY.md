@@ -1,5 +1,23 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-11-03 V1 execution board
+
+[V1 task board](plans/2026-11-03-v1-task-board.md): **Approved** as the execution
+order for V1, derived from the canonical master plan and the November 3 gap
+addendum. Baseline is `dev` at `00878bd4`. Every card remains **Pending**,
+**Integrated** or **Blocked** on its own evidence; board approval proves no
+runtime behaviour. The exposed production Neon credential (SEC-01), the
+incomplete isolated development Gateway bindings (ENV-01/02), and the
+completion-based readiness defect (HYDRATE-01) are the current P0 blockers.
+Deployment, credential rotation, migrations and publication keep their separate
+authorization gates.
+
+The only source change in this step is a **Proven locally** brand-string repair:
+the strict architecture gate was failing on pre-existing R18 because the
+onboarding header read "Spine Workspace". It now reads "SpineWorkspace" in
+`apps/web/components/onboarding/layout.tsx`, and `pnpm run check:architecture`
+passes. No runtime, credential, schema or deployment change was made.
+
 ## 2026-10-28 Final consolidated candidate
 
 [Final validation and production preflight](evidence/2026-10-28/consolidated-release-readiness.md):
