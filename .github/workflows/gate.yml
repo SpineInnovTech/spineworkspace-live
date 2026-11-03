@@ -1,0 +1,169 @@
+name: Gate
+
+# 1:1 GitHub Actions port of the CircleCI `gate` job (.circleci/config.yml).
+# Purpose: replace the `ci/circleci: gate` required check with a proven
+# equivalent before CircleCI is retired. Every step name and command below
+# must match CircleCI exactly; scripts/github/gate-parity.test.mjs enforces
+# that and runs as the final hard gate of this workflow.
+#
+# Validation only: this workflow never publishes, holds no deployment
+# credentials and does not run on push.
+
+on:
+  pull_request:
+    branches: [main]
+  merge_group:
+  workflow_dispatch:
+
+concurrency:
+  group: gate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash -eo pipefail {0}
+
+jobs:
+  gate:
+    name: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    # Mirrors CircleCI's node-storage executor: disposable CI-only PostgreSQL,
+    # never a deployed TEST Worker or customer database.
+    services:
+      postgres:
+        image: postgres@sha256:029660641a0cfc575b14f336ba448fb8a75fd595d42e1fa316b9fb4378742297
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      TURBO_CONCURRENCY: "1"
+      TURBO_TELEMETRY_DISABLED: "1"
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+      SPINE_LOCAL_STORAGE_TEST_OWNED: "true"
+      SPINE_STORAGE_TEST_PORT: "5432"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.19"
+          cache: "pnpm"
+
+      - name: Install dependencies (frozen)
+        run: pnpm install --frozen-lockfile
+
+      - name: Enforce manual deployment policy & release planning (hard gate)
+        run: |
+          mkdir -p /tmp/circleci-test-results
+          pnpm run test:deployment-policy
+          pnpm run check:deployment-policy
+          pnpm run test:external-hosting
+          pnpm run check:external-hosting
+          pnpm run test:governed-url-literals
+          pnpm run check:governed-url-literals
+          pnpm run test:infrastructure-config-fabric
+          pnpm run check:infrastructure-config-fabric
+          pnpm run test:component-value
+          pnpm run audit:component-value
+          node --test --test-reporter=junit --test-reporter-destination=/tmp/circleci-test-results/release-plan.xml scripts/release/circleci-release-plan.test.mjs scripts/release/github-production.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/production-memory-schema.test.mjs scripts/release/production-managed-connections-schema.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/push-release-tag.test.mjs scripts/release/initial-data-bindings.test.mjs scripts/release/test-onboarding-schema.test.mjs scripts/release/mcp-gateway-version.test.mjs scripts/detect-deploy-targets.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/frontend-smoke-contract.test.mjs scripts/circleci/opennext-preview-props.test.mjs scripts/circleci/frontend-theme.test.mjs
+
+      - name: Typecheck (non-blocking signal)
+        run: |
+          pnpm exec turbo typecheck --concurrency=2 || echo "typecheck failed — non-blocking signal (pre-existing TS debt, see docs/operations/TEST_STRATEGY.md)"
+
+      - name: Lint (non-blocking signal)
+        run: |
+          pnpm exec turbo lint || echo "lint failed — non-blocking signal (mirrors typecheck policy)"
+
+      - name: Proof echo effect contract (hard gate)
+        run: pnpm --filter @spineworkspace/capability exec vitest run src/catalog-proof-echo.test.ts --reporter=junit --outputFile=/tmp/circleci-test-results/catalog-proof-echo.xml
+
+      - name: All-domain marketing entry (hard gate)
+        run: pnpm --filter @spineworkspace/marketing test
+
+      - name: Configuration Fabric bootstrap F0/F2 (hard gate)
+        run: pnpm run fabric:check
+
+      - name: Build all except known-red (hard gate)
+        env:
+          VITE_API_BASE_URL: ""
+          VITE_STREAM_URL: ""
+        run: |
+          # Known-red on main as of 2026-10-04 (pre-existing, verified identical
+          # before/after dep-floor activation — docs/evidence/2026-10-04/dep-floors-fast-uri-hcs.md):
+          #   desktop            electron-vite@2.3.0 resolves vite@8.0.16 (needs vite6 pairing fix)
+          #   descope-mcp, docs, one-access-auth, service-projection, session-logs
+          #   — separate pre-existing build failures (projection-engine was fixed
+          #     by the goal-context.test.ts fixture type correction in this change)
+          pnpm exec turbo build \
+            --filter='!@spineworkspace/desktop' \
+            --filter='!@spineworkspace/descope-mcp' \
+            --filter='!@spineworkspace/docs' \
+            --filter='!@spineworkspace/one-access-auth' \
+            --filter='!@spineworkspace/service-projection' \
+            --filter='!@spineworkspace/session-logs'
+
+      - name: Active-package unit tests (non-blocking signal)
+        run: |
+          pnpm exec turbo test --continue \
+            --filter='!spineworkspace-store-service' \
+            --filter='!spineworkspace-loader-service' \
+            --filter='!@spineworkspace/integration-tests' \
+            || echo "unit tests failed — non-blocking signal (known test-harness debt)"
+
+      - name: Architecture boundaries (hard gate)
+        run: pnpm run check:architecture
+
+      - name: Governed execution chain (hard gate)
+        run: pnpm run test:governed-chain
+
+      - name: Signals authority and delivery (hard gate)
+        run: |
+          pnpm --filter @spineworkspace/signals typecheck
+          pnpm --filter @spineworkspace/signals test
+
+      - name: Runtime identity and continuity (hard gate)
+        run: bash scripts/check-runtime-boundaries.sh
+
+      - name: Web authority and verified outcomes (hard gate)
+        run: bash scripts/check-web-authority.sh
+
+      - name: Evidence integrity (hard gate)
+        run: |
+          node --test scripts/check-evidence.test.mjs scripts/circleci/required-gates.test.mjs scripts/pr-auto-approval.test.mjs scripts/check-runtime-boundaries.test.mjs scripts/circleci/publish-production-boundary.test.mjs scripts/circleci/publish-dev.test.mjs scripts/check-web-authority.test.mjs scripts/verification/run-verification.test.mjs scripts/verification/check-storage.test.mjs tests/visual/release-gate.test.mjs
+          node scripts/check-evidence.mjs
+
+      - name: GitHub/CircleCI gate parity (hard gate)
+        run: node --test scripts/github/gate-parity.test.mjs
+
+      - name: Collect CI gate evidence
+        if: always()
+        run: |
+          mkdir -p /tmp/circleci-gate-results
+          echo "CI gate completed at $(date -u +%Y-%m-%dT%H:%M:%SZ) on commit ${GITHUB_SHA:-local}" > /tmp/circleci-gate-results/summary.txt
+
+      - name: Upload gate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-gate-evidence
+          path: |
+            /tmp/circleci-gate-results
+            /tmp/circleci-test-results
+          if-no-files-found: ignore
