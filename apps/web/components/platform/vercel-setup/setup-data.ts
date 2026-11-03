@@ -100,7 +100,7 @@ export const SETUP_STEPS: SetupStep[] = [
       {
         label: "Git auto-deploy",
         value: "git.deploymentEnabled",
-        detail: "Disabled. Keep it disabled and publish the reviewed main commit manually.",
+        detail: "Enabled. Pushes deploy this project. Production follows main.",
         status: "ready",
       },
       {

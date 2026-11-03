@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
- * Enforces: no Netlify/Vercel deploy bindings in the repo.
- * Product plane publishes via Cloudflare (Workers / Pages) with manual,
- * component-scoped release pipelines — not third-party git deploy hooks.
+ * Enforces the hosting split:
+ * - The root Vercel project deploys from Git (`git.deploymentEnabled: true`).
+ * - Netlify and a second GitHub Actions Vercel publisher stay forbidden.
+ * - Cloudflare Workers remain the backend publish path.
  */
 
 import { readFile, stat } from "node:fs/promises";
@@ -37,14 +38,14 @@ export async function checkExternalHostingBindings(root = repositoryRoot) {
   try {
     const raw = await readFile(vercelJsonPath, "utf8");
     const parsed = JSON.parse(raw);
-    if (parsed?.git?.deploymentEnabled !== false) {
+    if (parsed?.git?.deploymentEnabled !== true) {
       violations.push(
-        "vercel.json must set git.deploymentEnabled to false so any lingering Vercel project link cannot auto-deploy this root"
+        "vercel.json must set git.deploymentEnabled to true so the linked spineworkspace-live project deploys from Git"
       );
     }
   } catch (error) {
     if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") {
-      violations.push("Missing vercel.json with git.deploymentEnabled: false");
+      violations.push("Missing vercel.json with git.deploymentEnabled: true");
     } else {
       violations.push(`vercel.json is unreadable or invalid JSON: ${error instanceof Error ? error.message : String(error)}`);
     }
@@ -82,12 +83,12 @@ async function main() {
     console.error("External hosting binding policy failed:");
     for (const item of violations) console.error(`- ${item}`);
     console.error(
-      "\nDisconnect Vercel and Netlify GitHub Apps for this repository (see docs/operations/DECOMMISSION_VERCEL_NETLIFY.md)."
+      "\nSee docs/operations/vercel-services.md. Netlify stays disconnected."
     );
     process.exitCode = 1;
     return;
   }
-  console.log("External hosting binding policy passed: no Netlify/Vercel deploy hooks in repo.");
+  console.log("External hosting binding policy passed: Git deploys the root Vercel project; Netlify stays disconnected.");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
