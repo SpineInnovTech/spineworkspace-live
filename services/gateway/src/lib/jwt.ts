@@ -272,10 +272,10 @@ export async function verifyJWT(
     const header = JSON.parse(base64UrlDecode(headerB64));
     const payload = JSON.parse(base64UrlDecode(payloadB64)) as JWTPayload;
 
-    // Only the two algorithms this deployment can actually verify. Anything
+    // Only the algorithms this deployment can actually verify. Anything
     // else — including "none" — is rejected before a key is imported.
     const alg = typeof header?.alg === "string" ? header.alg : "";
-    if (alg !== "HS256" && alg !== "RS256") {
+    if (alg !== "HS256" && alg !== "RS256" && alg !== "EdDSA") {
       return { valid: false, error: `Unsupported algorithm: ${alg || "missing"}` };
     }
 
@@ -333,6 +333,25 @@ export async function verifyJWT(
       const isValid = await crypto.subtle.verify("HMAC", cryptoKey, signatureBytes, dataBytes);
       if (!isValid) {
         return { valid: false, error: "Invalid HMAC signature" };
+      }
+      return { valid: true, payload };
+    }
+
+    if (header.alg === "EdDSA") {
+      const verificationKey = publicJwkOverride;
+      if (!verificationKey) {
+        return { valid: false, error: "EdDSA verification requires a public JWK" };
+      }
+      const cryptoKey = await crypto.subtle.importKey(
+        "jwk",
+        verificationKey,
+        { name: "Ed25519" },
+        false,
+        ["verify"]
+      );
+      const isValid = await crypto.subtle.verify("Ed25519", cryptoKey, signatureBytes, dataBytes);
+      if (!isValid) {
+        return { valid: false, error: "Invalid EdDSA signature" };
       }
       return { valid: true, payload };
     }
