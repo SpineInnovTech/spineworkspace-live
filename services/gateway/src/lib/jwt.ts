@@ -202,6 +202,19 @@ export function descopeAudienceAllowed(aud: unknown, iss: string | undefined, ex
   );
 }
 
+/** Substring matching let `https://evil.example/spineworkspace` pass; require the real origin. */
+export function isSpineWorkspaceIssuer(iss: string): boolean {
+  try {
+    const u = new URL(iss);
+    return (
+      u.protocol === "https:" &&
+      (u.hostname === "spineworkspace.com" || u.hostname.endsWith(".spineworkspace.com"))
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function descopeIssuerProjectId(iss: string): string {
   try {
     const u = new URL(iss);
@@ -249,7 +262,7 @@ export async function verifyJWT(
     if (payload.iss && (payload.iss.includes("descope.com") || descopeIssuerProjectId(payload.iss))) {
       return { valid: false, error: "Descope sessions are not accepted" };
     }
-    if (payload.iss && payload.iss !== expectedIssuer && !payload.iss.includes("spineworkspace")) {
+    if (payload.iss && payload.iss !== expectedIssuer && !isSpineWorkspaceIssuer(payload.iss)) {
       return { valid: false, error: `Invalid issuer: ${payload.iss}` };
     }
     // Descope session tokens set `aud` to the project id (the OIDC client id).
