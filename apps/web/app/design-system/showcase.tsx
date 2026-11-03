@@ -55,10 +55,8 @@ export function DesignSystemShowcase() {
         <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-xl">
           <div className="mx-auto flex h-[56px] max-w-[1400px] items-center gap-4 px-6">
             <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-                <Hexagon className="h-4 w-4" />
-              </div>
-              <div>
+              <img src="/logo-primary.svg" alt="SPINE INNOVTECH" className="h-7 w-auto" />
+              <div className="hidden sm:block">
                 <h1 className="text-[13px] font-semibold tracking-tight leading-none">SpineWorkspace</h1>
                 <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
                   Design Language v1
@@ -354,6 +352,47 @@ function FoundationSection() {
         description="Tokens are the single source of truth. Every color, space, radius, and type scale is a CSS variable in --iw-* namespace. No hex literals in components — tokens only."
         badge="tokens.css"
       />
+
+      {/* Brand — Primary Logo */}
+      <Card
+        title="Brand — Primary Logo"
+        description="SPINE INNOVTECH primary lockup. Horizontal icon + wordmark. Use on light backgrounds by default; on-dark and mono variants for dark surfaces and single-color contexts."
+      >
+        <div className="space-y-6">
+          <div className="rounded-xl border bg-white p-6 flex items-center justify-center">
+            <img src="/logo-primary.svg" alt="SPINE INNOVTECH" className="h-16 w-auto" />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="rounded-xl border bg-white p-4 flex flex-col items-center gap-3">
+              <img src="/logo-primary.svg" alt="SPINE INNOVTECH" className="h-8 w-auto" />
+              <p className="text-xs font-medium">Default — on light</p>
+              <p className="font-mono text-[11px] text-muted-foreground">/logo-primary.svg</p>
+            </div>
+            <div className="rounded-xl border bg-[#0F172A] p-4 flex flex-col items-center gap-3">
+              <img src="/logo-primary.svg" alt="SPINE INNOVTECH" className="h-8 w-auto brightness-0 invert" />
+              <p className="text-xs font-medium text-white">On dark</p>
+              <p className="font-mono text-[11px] text-white/60">variant=&quot;on-dark&quot;</p>
+            </div>
+            <div className="rounded-xl border bg-muted p-4 flex flex-col items-center gap-3">
+              <img src="/logo-primary.svg" alt="SPINE INNOVTECH" className="h-8 w-auto brightness-0" />
+              <p className="text-xs font-medium">Mono</p>
+              <p className="font-mono text-[11px] text-muted-foreground">variant=&quot;mono&quot;</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2 text-xs">
+            <span className="rounded-full border bg-card px-3 py-1.5 font-mono">LogoPrimary</span>
+            <span className="rounded-full border bg-card px-3 py-1.5 font-mono">LogoMark</span>
+            <span className="rounded-full border bg-card px-3 py-1.5">Sizes: sm / md / lg / xl / 2xl</span>
+            <a href="/spine-innovtech-logo.pdf" target="_blank" className="rounded-full border bg-card px-3 py-1.5 hover:bg-accent">
+              PDF source →
+            </a>
+          </div>
+          <div className="rounded-lg bg-muted/50 p-3">
+            <p className="font-mono text-xs">import {"{ LogoPrimary, LogoMark }"} from &quot;@spineworkspace/design-system&quot;</p>
+            <p className="mt-1 font-mono text-xs text-muted-foreground">&lt;LogoPrimary size=&quot;lg&quot; /&gt; &lt;LogoPrimary variant=&quot;on-dark&quot; /&gt;</p>
+          </div>
+        </div>
+      </Card>
 
       {/* Color palette */}
       <Card

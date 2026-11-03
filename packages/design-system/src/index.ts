@@ -115,6 +115,10 @@ export type {
 } from "./platform/context";
 export { HOST_CLIENTS, HOST_CLIENT_LIST } from "./platform/hosts";
 
+// ===== Brand — Primary Logo =====
+export { LogoPrimary, LogoMark, LogoPrimaryInline } from "./components/logo-primary";
+export { SpineWorkspaceLogo } from "./components/spineworkspace-logo";
+
 // ===== Shell components (legacy surface, retained) =====
 export { AppShell } from "./components/app-shell";
 export { Sidebar as AppSidebar } from "./components/sidebar";
@@ -122,7 +126,6 @@ export { UserMenu } from "./components/user-menu";
 export { CommandSearch } from "./components/command-search";
 export { ThemeProvider } from "./components/theme-provider";
 export { DemoBanner } from "./components/demo-banner";
-export { SpineWorkspaceLogo } from "./components/spineworkspace-logo";
 
 // ===== Hooks =====
 export { useToast, toast } from "./hooks/use-toast";
