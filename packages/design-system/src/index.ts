@@ -2,33 +2,65 @@
 // One visual system. Multiple product surfaces. One interaction grammar.
 // Layers: Foundation / Core / Spine / Twin / Platform
 // Contract: docs/web-legacy/designs/SPINE_DESIGN_LANGUAGE_V1.md
+// Showcase: apps/web/app/design-system/page.tsx
 
 // ===== Foundation =====
 export { iwTokens } from "./foundation/tokens";
 export type { IwTokens } from "./foundation/tokens";
 
-// ===== Core (primitives) =====
+// ===== Core (primitives) — Complete shadcn/ui + custom =====
+export * from "./components/ui/accordion";
+export * from "./components/ui/alert";
+export * from "./components/ui/alert-dialog";
+export * from "./components/ui/aspect-ratio";
 export * from "./components/ui/avatar";
+export * from "./components/ui/badge";
+export * from "./components/ui/breadcrumb";
 export * from "./components/ui/button";
+export * from "./components/ui/calendar";
 export * from "./components/ui/card";
+export * from "./components/ui/carousel";
+export * from "./components/ui/chart";
 export * from "./components/ui/checkbox";
+export * from "./components/ui/collapsible";
+export * from "./components/ui/command";
+export * from "./components/ui/context-menu";
 export * from "./components/ui/dialog";
+export * from "./components/ui/drawer";
 export * from "./components/ui/dropdown-menu";
+export * from "./components/ui/form";
+export * from "./components/ui/hover-card";
 export * from "./components/ui/input";
+export * from "./components/ui/input-otp";
 export * from "./components/ui/label";
+export * from "./components/ui/menubar";
+export * from "./components/ui/navigation-menu";
+export * from "./components/ui/pagination";
+export * from "./components/ui/popover";
 export * from "./components/ui/progress";
+export * from "./components/ui/radio-group";
+export * from "./components/ui/resizable";
 export * from "./components/ui/scroll-area";
 export * from "./components/ui/select";
 export * from "./components/ui/separator";
 export * from "./components/ui/sheet";
+export * from "./components/ui/sidebar";
 export * from "./components/ui/skeleton";
+export * from "./components/ui/slider";
+export * from "./components/ui/sonner";
 export * from "./components/ui/switch";
+export * from "./components/ui/table";
 export * from "./components/ui/tabs";
 export * from "./components/ui/textarea";
 export * from "./components/ui/toast";
+export * from "./components/ui/toggle";
+export * from "./components/ui/toggle-group";
+export * from "./components/ui/tooltip";
+
+// Core — SpineWorkspace custom primitives
 export { StatusDot, StatusPill } from "./core/status";
 export type { StatusTone } from "./core/status";
-export { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "./core/table";
+export { Table as CoreTable, TableHeader as CoreTableHeader, TableBody as CoreTableBody, TableRow as CoreTableRow, TableHead as CoreTableHead, TableCell as CoreTableCell } from "./core/table";
 export { CommandBar, CommandGroup } from "./core/command-bar";
 export type { CommandItem } from "./core/command-bar";
 
@@ -83,14 +115,17 @@ export type {
 } from "./platform/context";
 export { HOST_CLIENTS, HOST_CLIENT_LIST } from "./platform/hosts";
 
+// ===== Brand — Primary Logo =====
+export { LogoPrimary, LogoMark, LogoPrimaryInline } from "./components/logo-primary";
+export { SpineWorkspaceLogo } from "./components/spineworkspace-logo";
+
 // ===== Shell components (legacy surface, retained) =====
 export { AppShell } from "./components/app-shell";
-export { Sidebar } from "./components/sidebar";
+export { Sidebar as AppSidebar } from "./components/sidebar";
 export { UserMenu } from "./components/user-menu";
 export { CommandSearch } from "./components/command-search";
 export { ThemeProvider } from "./components/theme-provider";
 export { DemoBanner } from "./components/demo-banner";
-export { SpineWorkspaceLogo } from "./components/spineworkspace-logo";
 
 // ===== Hooks =====
 export { useToast, toast } from "./hooks/use-toast";
