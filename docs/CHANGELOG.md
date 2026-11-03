@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-11-03 — dev/main deployment and serialized v0 work
+
+- Supersede main-only automatic Git deployments with dev (Preview) and main (Production); require the exact allowlist in hosting and configuration guards.
+- v0 may work on current dev directly; no optional feature branch while any PR is open. The local preflight fails closed on PR lookup/fetch errors. Promote dev → main and back-sync main → dev after promotion and before work sessions. Preserve staging history and all review/CI gates.
+- Proof: 145 targeted branch, review, hosting, deployment and release-marker tests pass; actual hosting/deployment policies and shell syntax checks pass. [Evidence](evidence/2026-11-03/dev-main-policy.md).
+- Boundary: same PR #784 updated, no new branch. Workflow edits were rejected and supplied as a separate maintainer patch; auto-review still has old staging lanes until applied. No remote merge, branch synchronization, v0 branch-selection change, server ruleset, deployment, domain or secret change. Existing dev contains eleven commits beyond main; review them, never force-reset them away.
+- Trace: SPINE-OPS → SPINE-SEC → SPINE-VERIFY.
+
+## 2026-11-03 — Restrict automatic Vercel Git deployments to main
+
+- Replace the unrestricted Git deployment toggle with a globstar deny rule and explicit `main` allowance. Preserve the three-service composition, private gateway binding, routes, CI hard gates, Neon Auth and Cloudflare backend ownership.
+- Proof: 16 deployment-policy, CI configuration and production marker tests plus 10 hosting-binding policy tests pass; actual deployment/hosting policy commands and `git diff --check` pass. Hosting guard requires the exact main-only map, not the old unrestricted toggle. [Evidence](evidence/2026-11-03/vercel-main-only-setup.md).
+- Boundary: source policy awaits review and merge; existing branches with older configuration and manual publishers are not blocked by this filter. No deployment, domain transfer, secret change or paid add-on. Current main has one pre-existing strict architecture failure; CI and authenticated live acceptance remain separate gates.
+- Trace: SPINE-OPS → SPINE-SEC → SPINE-VERIFY.
+
 ## 2026-11-03 — Enable Git deployments for the Vercel project
 
 - Turn on `git.deploymentEnabled` for the existing `spineworkspace-live` project so linked Git pushes deploy Marketing, Web, and the private gateway transport. Production follows `main`. Cloudflare backends stay in place. The full-backend migration plan stays unselected.

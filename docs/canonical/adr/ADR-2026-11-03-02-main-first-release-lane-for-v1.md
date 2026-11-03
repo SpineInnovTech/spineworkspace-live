@@ -1,6 +1,6 @@
 # ADR-2026-11-03-02: `main`-first is the release lane for the V1 window
 
-**Status:** Accepted
+**Status:** Superseded for new work by the 2026-11-03 dev/main user direction; see `docs/operations/dev-main-branch-policy.md`.
 **Date:** 2026-11-03
 **Decider:** Founder (via YC-proof implementation plan, Track A)
 **Closes:** G-26 (gap register)

@@ -1,5 +1,11 @@
 # On-demand production releases (CircleCI)
 
+**Source-lane correction, 2026-11-03:** New source promotion is dev → main,
+with main → dev back-sync after each promotion and before new sessions.
+Staging-required references below are historical; protected production
+publication, exact SHA evidence and all safety gates remain unchanged.
+See [current branch policy](dev-main-branch-policy.md).
+
 **GitHub fallback, 2026-11-01:** The founder authorized newly enabled GitHub Actions
 when CircleCI sign-in blocks publication. `release-production.yml` runs the same
 production executor through the protected main-only `production` environment.

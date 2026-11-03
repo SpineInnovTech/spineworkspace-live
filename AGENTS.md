@@ -103,7 +103,15 @@ generic entry must not silently default to Account Success. Use standard SaaS
 product language, not example-workspace framing. See the current
 [marketing delivery plan](docs/plans/2026-10-27-marketing-magic-ui-plan.md).
 
-**Founder release-lane correction — 2026-11-03:** `main`-first is intentional for the V1 window (ADR-2026-11-03-02). PRs, including #779, may target `main` directly. `dev` and `staging` remain the permanent lower lanes and strict ancestors of `main`; fast-forwarding them is opportunistic hygiene, not a merge gate. Do not "repair" this by forcing `--base dev` or re-targeting open PRs — that is not a drift, it is the current decision. Revisit at V1 GA or when a second active integrator needs `dev` as a real staging area.
+**Founder dev/main correction — 2026-11-03 (latest):** Active delivery is `dev → main`.
+v0 may work directly on `dev` or pull current `dev`; do not automatically create
+another v0/feature branch. No new feature branch or unrelated feature work while
+any PR is open: continue that PR instead. Synchronize main back into dev after
+every production-source promotion and before each new work session. Only dev and
+main may trigger automatic Vercel Git deployments (dev = Preview, main = Production).
+This supersedes the earlier V1 main-first exception and staging-required lane
+rules for new work. Preserve staging/history; do not force-push or delete it.
+See `docs/operations/dev-main-branch-policy.md`.
 
 Read and follow [`docs/canon/E2E-FIRST-DELIVERY-DOCTRINE.md`](docs/canon/E2E-FIRST-DELIVERY-DOCTRINE.md) before delivery, testing, deployment or credentials work. One complete, demonstrably working user journey has priority over **routine secret rotation, API-key churn and optional vault/infrastructure cleanup**. Only a verified compromised credential, a credential directly blocking that journey, or an immediate material security requirement justifies a minimal repair. Do not turn these exceptions into broad key-rotation projects. Preserve authorization and secret-safety boundaries.
 
@@ -445,42 +453,31 @@ first-line imports). Until it is eliminated or rescoped:
 
 ---
 
-## Branching discipline — three lanes, merge up only (Git Branch Lifecycle Policy)
+## Branching discipline — dev integration and main production
 
-The repo has exactly three permanent branches:
+Current policy: [dev/main branch rules](docs/operations/dev-main-branch-policy.md).
 
-```text
-main      ← RELEASED: production release baseline (PRs only, from staging)
-staging   ← VALIDATING: release validation (PRs only, from dev)
-dev       ← COMPLETE / IMPLEMENTED: integration branch (PRs only, from feature branches)
-feature/* ← ACTIVE: short-lived (feat/… fix/… chore/… docs/… refactor/… test/… perf/… build/…)
-archive/* ← EXCEPTIONAL: only for valuable, unmerged historical work requiring preservation
-```
+1. **dev first:** v0 may work directly on updated `dev`, subject to actual server
+   permissions, or pull `dev` into its existing work. No automatic feature branch.
+2. **One workstream:** if any PR is open, continue the existing candidate; do not
+   create another feature branch or start unrelated work. Run
+   `bash scripts/branch-guard.sh pre-branch` before optional feature branches.
+   Unavailable GitHub PR state is a failure, not permission to proceed.
+3. **Promote dev → main:** require reviewed candidate CI and human approval. main
+   remains the production branch. Back-sync main → dev after each promotion and
+   before new work, preserving all dev commits. Run the branch guard's `status`
+   command to inspect drift; never force-reset one branch onto the other.
+4. **Preserve history:** keep main, dev and historical staging. Never force-push,
+   delete protected lanes, discard dev-only work, or merge unrelated open PRs just
+   to empty the queue. Old PRs need explicit reconciliation.
+5. **Separate code and release:** source merge is not live acceptance. Keep Neon
+   Auth, tenant isolation, deployment provenance, release gates and rollback proof.
+   main deployments are production; dev deployments use Preview configuration.
 
-### Permanent Branch Policy & Lifecycle Status Definitions
-
-| Branch / Stage | Policy / Meaning | Lifecycle Status |
-| :--- | :--- | :--- |
-| `feat/*`, `fix/*`, `docs/*`, `test/*`, `chore/*`, `refactor/*`, `perf/*`, `build/*` | Active feature/fix branch with implementation or review in progress; **deleted automatically upon merge into `dev`** (`delete_branch_on_merge: true`) | **Active** (`ACTIVE`) |
-| PR merged into `dev` | Feature implementation integrated; head branch deleted | **Implemented** (`COMPLETE`) |
-| Promoted to `staging` | Release validation and pre-production checks | **Validated** (`VALIDATING`) |
-| Promoted to `main` | Production release baseline and verified deployment | **Released** (`RELEASED`) |
-| `archive/*` | Exceptional — reserved exclusively for valuable, unmerged historical work | **Archived** |
-
-> **Standing rule:** Merged work lives in Git history. Active work lives in feature branches. Only exceptional unfinished work belongs in `archive/*`. The branch list shows active work; merged PRs and commits show completed work; release evidence shows what is actually deployed.
-
-### Five Standing Rules (apply to every human and agent)
-
-1. **One feature, one branch, one PR:** Cut every feature branch from `dev`, never from `main` or `staging`. Before creating any feature branch, run `scripts/branch-guard.sh pre-branch`. It fails unless: `dev` contains current `origin/main`, **`dev` has no promotion debt to `main`** (or a `dev→staging` / `staging→main` PR is already open), there are **zero open PRs**, and there are no unmerged local feature branches. Sync with `git checkout dev && git merge main && git push`.
-2. **Merge feature PRs exclusively into `dev`, then promote up one lane at a time:** `feature → dev`, `dev → staging`, `staging → main`. Never `feature → main`, `feature → staging`, or `dev → main`. Run `scripts/branch-guard.sh check-pr <base>` before `gh pr create`. Close/resolve every open PR and local feature branch before starting new work — no parallel integration fixes while a promotion train (`dev → staging → main`) is incomplete.
-3. **Delete feature branches automatically after successful merge into `dev`:** GitHub repository setting `delete_branch_on_merge: true` is enabled on `SpineInnovLabs/spineworkspace-live`. Also delete local feature branches immediately after merge.
-4. **Preserve `dev`, `staging`, and `main` permanently:** Never delete or force-push the three long-lived lanes.
-   - **Testing gates:** `feature → dev` requires affected local suites green; `dev → staging` and `staging → main` require the final candidate's CI and affected local/fixture checks. For the current consolidated repair use the batch delivery correction above. Production publication and real authenticated live acceptance are separate gates in the production-only verification sequence above; never call a source promotion production-ready.
-   - Commits on a feature branch follow the commit convention below; merge commits into `staging` and `main` must reference the evidence (test run, PR number).
-5. **Archive only exceptional unfinished work requiring preservation:** Never archive completed/merged branches. Never delete a branch containing unique, unmerged work merely because it is old — establish whether its changes are incorporated or intentionally superseded first.
-
-Bootstrap exception: the branch-setup commits that introduced this policy were
-pushed directly to `main`. Everything after them follows the lanes.
+Local preflight checks cannot prevent arbitrary local `git branch` commands or
+configure GitHub/v0 server settings. Required server rules and v0's selected Git
+branch must be independently verified. The current setup PR may finish on its
+existing branch rather than violating this rule by creating another branch.
 
 ---
 
