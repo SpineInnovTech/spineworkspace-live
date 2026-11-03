@@ -7,6 +7,23 @@
 - Boundary: this source change takes effect when it reaches `main`. No production deployment was published from this commit. Live host acceptance remains separate.
 - Trace: SPINE-OPS.
 
+## 2026-11-03 — Resolve Track A (SHA, lane, domain) and investigate P8 rehearsal-database access
+
+- Founder resolved all three Track A items from the YC-proof implementation plan: lane policy is `main`-first for the V1 window (`ADR-2026-11-03-02-main-first-release-lane-for-v1.md`, Accepted; G-26 moved OPEN → RESOLVED; `AGENTS.md` carries a dated founder-correction note so the drift is not "repaired" by a future agent); demo domain is **Sales**, chosen by `crypto.randomInt` over the 11 of 13 canonical domains (`packages/workbench-config/src/domain-shell-ia.ts`) remaining after the founder excluded Account Success and BizOps; demo SHA is `main` HEAD, re-pinned at rehearsal/demo time rather than fixed now.
+- Investigated all three P8 rehearsal-database access paths the founder authorized ("try all"). Listed all 112 Infisical secret names (`iw-providers`/prod, names only, no values printed) — no Neon control-plane API key exists anywhere in it, so direct API-based branch creation is not possible with any credential available. Fetched and schema-checked `NEON_CZ_TEST_DATABASE_URL` (one value, in-process, never printed): its host is identical to `SPINE_DATABASE_URL`'s (`ep-floral-mode-awdkcrir`) — confirms the 2026-11-02 no-isolation finding with hostnames rather than resolving it. Tool search confirmed `neon_create_branch`/`neon_list_branches` are already callable from this chat but scoped to the connected auth-only project, not the Business Context Spine — connecting the right project (Infisical's `NEON_DATA_SPINE_PROJECT_ID`) is the one remaining concrete action that unblocks P8 without touching any Infisical credential.
+- Receipts (`docs/evidence/2026-11-03/yc-proof-receipts.md`) and the implementation plan updated with the full findings; P1 is DONE, P8 remains BLOCKED on one founder/Ops action (connect the project, or create the branch manually).
+- Boundary: no Neon branch created, no Vercel env var changed, no secret value printed or written to disk; only secret *names* were listed. `dev`/`staging` were not fast-forwarded (not required by the blessed policy).
+- Trace: SPINE-OPS → SPINE-VERIFY.
+
+## 2026-11-03 — Record the gap analysis against main 696a650a
+
+- Re-survey the implementation alignment register against the current tree: lanes inverted (`main` ahead of `dev` and `staging`), PR #778 merged with its four deploy preconditions open, the GitHub Actions unit-test step aborting on a missing package filter, stale continuity surfaces, and unchanged status for G-02 / G-05 / G-10. Add register entries G-26–G-29 and status deltas for G-07, G-10, G-13, G-14, G-21 and Q-1.
+- Consolidate with the runtime-gate ledger from `v0/local-green@0b3f2ff` (IDs re-labelled `LG-01…LG-13`) and define the minimal YC proof: one tenant, one domain, one SHA, six journey steps with receipts, eight preconditions (the #778 close-out, one provider credential, two tenants, an isolated rehearsal database), and an explicit deferral list. [Document](evidence/2026-11-03/yc-minimal-proof.md).
+- Proof: `node scripts/check-architecture-boundaries.mjs --strict`, `check-deployment-policy.mjs` and `check-developer-entry-points-alignment.mjs` all exit 0 on `696a650a`; branch, PR and workflow-run facts read live with `git`/`gh`. [Evidence, commands and boundary](evidence/2026-11-03/gap-analysis.md).
+- Add `docs/operations/yc-proof-implementation-plan.md` (Tracks A–D) and `docs/evidence/2026-11-03/yc-proof-receipts.md` (empty P1–P8 / J1–J6 rows, P8 rehearsal-database runbook). Execute Track D: `ci.yml` unit-test step no longer excludes three packages that do not exist (G-27); `packages/contracts/src/platform/twin-workbench.ts` renamed to `ai-workbench.ts` with exports unchanged (G-29 — corrected from "dead code" to "misnamed, 15 live importers"); `ADR-2026-11-03-01-neon-auth-is-product-login.md` Proposed (G-28); stale 2026-09-18 write-lock released; `LATEST-HANDOFF.md` rewritten for `696a650a`.
+- Boundary: no deployment, migration, rotation or rollback; `request-context.ts` `iw-customer-zero` profile branch deliberately left in place until the proof; typecheck/lint/test suites not run locally — the revived CI job supplies the baseline; G-08, G-09, G-20, G-24, G-25 not re-audited.
+- Trace: SPINE-DOC → SPINE-VERIFY → SPINE-OPS.
+
 ## 2026-11-02 — Configure task-graph Vercel CI validation
 
 - Pin the supported Turbo release, select package lint/typecheck/test scripts, and preserve all eleven existing hard release gates in a noncached, parity-checked root task with disposable PostgreSQL. Keep protected publishing and CircleCI requirements unchanged.
@@ -478,7 +495,7 @@ architecture decisions
   Trace: SPINE-UI, SPINE-TWIN, SPINE-GOV.
   Evidence: `docs/evidence/2026-10-27/workbench-ux-takeover.md`.
 
-- **[SPINE-AUTH · SPINE-UI · SPINE-PROJ · SPINE-DOC]** Production external Workbench go-live evidence pack — Account Success as first **projection** (2026-10-24).
+- **[SPINE-AUTH · SPINE-UI · SPINE-PROJ · SPINE-DOC]** Production external Workbench go-live evidence pack ��� Account Success as first **projection** (2026-10-24).
   Scope lock Gate A (prod fresh signup → `projection=account-success`) and Gate B (TEST-lane DEMO seed only);
   live probes for prod gateway/login; operator runbooks for TEST `dry-run-demo-tenant.ts` / Descope OTP wrapper;
   new `scripts/uat/prod-gate-a-projection-smoke.ts` (`--confirm-prod` + `UAT_BEARER`) for prod API certification.
@@ -1390,7 +1407,7 @@ architecture decisions
     - Deployment policy checks: 5/5 passed (`node --test scripts/check-deployment-policy.test.mjs`).
     - `git diff --check`: clean (0 errors).
 
-- **[SPINE-AUTH · SPINE-GOV · SPINE-EXEC · SPINE-PROJ · SPINE-SEC · SPINE-UI]** Customer Zero Final Live Certification: Neon Postgres Business Record Mutation, Durable D1 Stores & Independent Host Retrieval (2026-10-15).
+- **[SPINE-AUTH · SPINE-GOV · SPINE-EXEC · SPINE-PROJ �� SPINE-SEC · SPINE-UI]** Customer Zero Final Live Certification: Neon Postgres Business Record Mutation, Durable D1 Stores & Independent Host Retrieval (2026-10-15).
   - Real Business Record Mutation & State Progression (`scripts/lib/customer-zero-governed-slice.ts`):
     - Disaggregated execution lifecycle into explicit state progression: `write_intent_persisted` (inserted into remote D1 `governed_write_intents` as `in_flight`), `provider_executed` (executed real `UPDATE spine.account SET updated_at = NOW()` on live Neon Postgres and `entity_spine` in remote D1), and `provider_readback` / `reconciled` (live `SELECT` readback directly from Neon `spine.account` asserting `status === 'ACTIVE'`, marking write intent `completed`).
     - Hermes reconciliation matches observed effects against real Neon Postgres business context.
@@ -2849,7 +2866,7 @@ architecture decisions
   Proof: pnpm --filter ./apps/web exec vitest run app/api/v1/workbench/\[...path\]/route.integration.test.ts — 2/2 pass
   Proof: pnpm exec playwright test -c tests/playwright/playwright.config.ts suites/11-workbench-capability-approve.ui.ts --project=ui — 2/2 pass
   Boundary: Cloud Agent still uses mock gateway :8786; live deploy unproven.
-  Trace: SPINE-GOV → SPINE-AUTH → SPINE-CAP → SPINE-UI
+  Trace: SPINE-GOV ��� SPINE-AUTH → SPINE-CAP → SPINE-UI
   Evidence: docs/evidence/2026-10-03/workbench-bff-gateway-http-governed-approve.md
 
 - **[SPINE-GOV · SPINE-UI · SPINE-VERIFY]** Workbench Skills propose → approve → compose rehydration (mock-local browser).
@@ -3713,7 +3730,7 @@ architecture decisions
   ConnectStep now accept either field so Path A OAuth opens Nango Connect UI
   without a silent token mismatch.
 
-  Proof: pnpm --filter ./apps/web exec vitest run app/api/onboarding/connectors/route.test.ts — 3/3 pass
+  Proof: pnpm --filter ./apps/web exec vitest run app/api/onboarding/connectors/route.test.ts ��� 3/3 pass
   Boundary: live D1 CRM/support/comm still operator OAuth; no deployment
   Trace: SPINE-UI · SPINE-ECO · SPINE-CAP
   Evidence: docs/evidence/2026-10-03/mcp-d1-connections-snapshot.json

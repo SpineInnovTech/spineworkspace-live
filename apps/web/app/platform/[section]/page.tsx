@@ -84,27 +84,43 @@ import { ContextAssemblyDashboard } from "@/components/platform/context-assembly
 import { McpPoolPanel } from "@/components/platform/mcp-pool-panel";
 import { PlatformSurfacePanel } from "@/components/platform/platform-surface-panel";
 import { Button } from "@/components/ui/button";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Plug, ShieldCheck } from "lucide-react";
 
 function PlatformSectionHeader({ title, description }: PlatformSectionCopy) {
   return (
-    <header className="mb-6 space-y-1">
-      <h1 className="text-xl font-semibold">{title}</h1>
-      <p className="text-sm text-muted-foreground">{description}</p>
+    <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div className="min-w-0 space-y-1.5">
+        <p className="text-xs font-medium text-muted-foreground">Platform</p>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground text-balance">{title}</h1>
+        <p className="max-w-[66ch] text-sm leading-6 text-muted-foreground text-pretty">{description}</p>
+      </div>
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+        <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
+        Same scoped context
+      </span>
     </header>
   );
 }
 
 function ConnectAppsCallout() {
   return (
-    <div className="mx-6 mb-6 mt-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border p-4">
-      <div>
-        <h2 className="font-medium">Bring your apps into view</h2>
-        <p className="text-sm text-muted-foreground">Browse the catalog or manage your personal provider authorizations.</p>
-      </div>
-      <div className="flex flex-wrap gap-3">
-        <Button asChild><Link href="/platform/connector-marketplace">Connect apps</Link></Button>
-        <Button asChild variant="outline"><Link href="/platform/connector-marketplace?view=mine">My connections</Link></Button>
+    <div className="mx-auto w-full max-w-6xl px-6 pt-6">
+      <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-4">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <Plug className="h-5 w-5" aria-hidden />
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-base font-semibold text-foreground">Bring your apps into view</h2>
+            <p className="mt-0.5 text-sm leading-6 text-muted-foreground">
+              Browse the catalog or manage your personal provider authorizations.
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2 sm:shrink-0">
+          <Button asChild><Link href="/platform/connector-marketplace">Connect apps</Link></Button>
+          <Button asChild variant="outline"><Link href="/platform/connector-marketplace?view=mine">My connections</Link></Button>
+        </div>
       </div>
     </div>
   );
@@ -293,10 +309,24 @@ export default function PlatformDynamicPage() {
 
   if (sectionKey === "connector-marketplace") {
     return (
-      <div className="p-6">
+      <div className="mx-auto w-full max-w-6xl space-y-6 p-6">
         <PlatformSectionHeader {...config} />
-        <nav aria-label="Integration views" className="mb-6 flex flex-wrap gap-4 text-sm">
-          <Link href="/platform/integration-manager" className="underline underline-offset-4">Integration Manager</Link>
+        <nav
+          aria-label="Integration views"
+          className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-border bg-card p-1 text-sm shadow-sm"
+        >
+          <span
+            aria-current="page"
+            className="inline-flex min-h-9 items-center rounded-lg bg-primary/10 px-3 font-medium text-primary"
+          >
+            Catalog
+          </span>
+          <Link
+            href="/platform/integration-manager"
+            className="inline-flex min-h-9 items-center rounded-lg px-3 font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Integration Manager
+          </Link>
         </nav>
         <ProviderAuthorizationPanel browseCatalog />
         <ConnectedEcosystemView />

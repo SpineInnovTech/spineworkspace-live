@@ -30,6 +30,7 @@ export interface CanvasWorkspaceSurfaceProps {
   onOpenTwinWithContext?: (focalEntity: SelectedEntity) => void;
   records?: ProjectionRecord[];
   onSelectEntity?: (entity: SelectedEntity) => void;
+  initialMode?: CanvasViewMode;
   className?: string;
 }
 
@@ -40,9 +41,10 @@ export function CanvasWorkspaceSurface({
   onOpenTwinWithContext,
   records,
   onSelectEntity,
+  initialMode = "document",
   className,
 }: CanvasWorkspaceSurfaceProps) {
-  const [activeCanvasMode, setActiveCanvasMode] = useState<CanvasViewMode>("document");
+  const [activeCanvasMode, setActiveCanvasMode] = useState<CanvasViewMode>(initialMode);
 
   return (
     <div

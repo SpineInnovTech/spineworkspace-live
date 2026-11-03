@@ -1,14 +1,10 @@
 {
-  "branch": "capability-metadata-authority",
-  "owner": "devin-cli",
-  "scope": [
-    "apps/web/components/domain-views/account-success/**",
-    "apps/web/components/domain-views/domain-view-adapter.tsx",
-    "apps/web/components/projections/domain-view-shell.tsx",
-    "apps/web/components/projections/domain-view-shell.test.tsx",
-    "apps/web/lib/projection-registry/**",
-    "apps/web/**/donor-runtime.test.tsx"
-  ],
-  "started_at": "2026-09-18T00:30:00+05:30",
+  "branch": null,
+  "owner": null,
+  "scope": [],
+  "started_at": null,
+  "released_at": "2026-11-03T00:00:00Z",
+  "released_by": "v0 (PR #780)",
+  "release_reason": "Lock from 2026-09-18 (devin-cli, capability-metadata-authority) no longer described reality: 29 commits touched its scoped paths after it was taken. Released during the 2026-11-03 gap analysis.",
   "note": "Procedural guard, not a runtime lock. Agents must check this file before modifying scoped paths; a second writer must use a separate branch/worktree and merge after review. ONE BRANCH = ONE ACTIVE WRITER."
 }

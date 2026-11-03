@@ -3,6 +3,9 @@
    that override our responsive layout, spacing and typography utilities. */
 @import "@neondatabase/neon-js/ui/tailwind";
 
+/* Design-system primitives live outside apps/web; let Tailwind see their classes. */
+@source "../../../packages/design-system/src";
+
 @custom-variant dark (&:is(.dark *));
 
 /* SpineWorkspace v2 — exact values from verified design image (2026-09-26).
@@ -64,11 +67,6 @@
   --sidebar-ring: var(--iw-ring);
   --sidebar-muted: rgba(255, 255, 255, 0.05);
 
-  /* Workspace shell chrome (mirrors components/shell/ia-app-shell.tsx) */
-  --chrome: #071422;
-  --chrome-foreground: #94a3b8;
-  --canvas: #F4F8FA;
-  --topbar-border: #d5dbe3;
 }
 
 /* Dark mode — references design system dark tokens */
@@ -106,10 +104,6 @@
   --sidebar-border: var(--iw-border);
   --sidebar-ring: var(--iw-ring);
   --sidebar-muted: var(--iw-bg-sunken);
-  --chrome: #071422;
-  --chrome-foreground: #94a3b8;
-  --canvas: var(--iw-bg-primary);
-  --topbar-border: var(--iw-border);
 }
 
 @theme inline {
@@ -152,18 +146,40 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-muted: var(--sidebar-muted);
-  --color-chrome: var(--chrome);
-  --color-chrome-foreground: var(--chrome-foreground);
-  --color-canvas: var(--canvas);
-  --color-topbar-border: var(--topbar-border);
 }
 
 @layer base {
+  :root {
+    color-scheme: light;
+  }
+  .dark {
+    color-scheme: dark;
+  }
   * {
     @apply border-border outline-ring/50;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent) transparent;
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
   body {
     @apply bg-background text-foreground;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 22%, transparent);
+  }
+  :where(a, button, [role="button"], input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
   }
 }
 
@@ -238,10 +254,25 @@
     opacity: 1 !important;
     transform: none !important;
   }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Keep the provider's real forms consistent with the entry screens. */
 @layer utilities {
+  .auth-entry-surface,
+  .workspace-setup-surface {
+    --primary: #0067b8;
+  }
+  .dark .auth-entry-surface,
+  .dark .workspace-setup-surface {
+    --primary: #80c7ff;
+    --primary-foreground: #082c52;
+  }
   .auth-entry-surface [data-auth-provider] input[type="email"],
   .auth-entry-surface [data-auth-provider] input[type="password"],
   .auth-entry-surface [data-auth-provider] input[type="text"] {

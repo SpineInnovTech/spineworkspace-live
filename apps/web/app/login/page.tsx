@@ -21,7 +21,7 @@ import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { crossAuthLink, resolveMarketingAuthEntry } from "@/lib/auth/marketing-entry";
 import { NeonAuthSignIn } from "@/components/auth/neon-auth-view";
-import { AuthHeroShell } from "@/components/auth/auth-hero-shell";
+import { AuthHeroShell, productHomeHref } from "@/components/auth/auth-hero-shell";
 
 /* ─── Domain label map ──────────────────────────────────────────── */
 
@@ -73,21 +73,26 @@ function LoginContent() {
           : "Welcome back"
       }
     >
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-1.5">
-          <h1 className="text-2xl font-semibold tracking-tight text-balance text-foreground">Sign in to your workspace</h1>
-          <p className="text-sm leading-6 text-muted-foreground text-pretty">Pick up where you left off with your work and connected tools.</p>
-        </div>
+      <div className="space-y-7">
+        <div className="space-y-3"><h1 className="text-[28px] font-semibold leading-tight tracking-tight text-foreground sm:text-3xl">Sign in to your workspace</h1>
+        <p className="text-sm leading-6 text-muted-foreground">Pick up where you left off with your work and connected tools.</p></div>
         <NeonAuthSignIn next={resolvedNext} mode="sign-in" />
-        <p className="border-t pt-4 text-center text-sm text-muted-foreground">
-          Don&apos;t have an account?{" "}
-          <Link
-            href={crossAuthLink("signup", entry)}
-            className="inline-flex min-h-11 items-center font-medium text-primary hover:underline"
-          >
-            Sign up
-          </Link>
-        </p>
+        <div className="border-t pt-6 text-center text-sm text-muted-foreground space-y-1.5">
+          <p>
+            Don&apos;t have an account?{" "}
+            <Link
+              href={crossAuthLink("signup", entry)}
+              className="inline-flex min-h-11 items-center font-medium text-primary hover:underline"
+            >
+              Sign up
+            </Link>
+          </p>
+          <p className="lg:hidden">
+            <a href={productHomeHref} className="text-primary hover:underline">
+              Back to home
+            </a>
+          </p>
+        </div>
       </div>
     </AuthHeroShell>
   );

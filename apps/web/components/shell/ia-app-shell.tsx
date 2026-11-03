@@ -129,7 +129,7 @@ function WorkbenchStatusBar() {
           {part.live ? (
             <span
               aria-hidden="true"
-              className="mr-1.5 inline-block size-1.5 shrink-0 rounded-full bg-emerald-500 animate-pulse"
+              className="mr-1.5 inline-block size-1.5 shrink-0 rounded-full bg-emerald-500 animate-pulse motion-reduce:animate-none"
             />
           ) : null}
           {part.label}
@@ -162,12 +162,20 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
     profile?.selectedView?.label ??
     department?.name;
 
-  // Global shortcut: ⌘K or Ctrl+K opens Teleport
+  const [lastPathname, setLastPathname] = useState(pathname);
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
+    setIsMobileOpen(false);
+  }
+
+  // Global shortcut: ⌘K or Ctrl+K opens Teleport; Escape dismisses the mobile drawer
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setIsTeleportOpen((prev) => !prev);
+      } else if (e.key === "Escape") {
+        setIsMobileOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -186,21 +194,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
       controls={controls}
       onOpen={handleTwinOpen}
     >
-      <div data-testid="ia-app-shell" className="flex h-dvh flex-col overflow-hidden bg-[#F4F8FA] dark:bg-background">
-        {/* Window Chrome Top Bar */}
-        <div className="flex h-8 shrink-0 items-center justify-between border-b border-[#1e293b]/50 bg-[#071422] px-4 text-xs select-none">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1.5" aria-hidden="true">
-              <span className="size-2.5 rounded-full bg-[#FF5F56]" />
-              <span className="size-2.5 rounded-full bg-[#FFBD2E]" />
-              <span className="size-2.5 rounded-full bg-[#27C93F]" />
-            </div>
-            <span className="font-mono text-[11px] font-medium tracking-wider text-slate-400">
-              SpineWorkspace
-            </span>
-          </div>
-        </div>
-
+      <div data-testid="ia-app-shell" className="flex h-dvh flex-col overflow-hidden bg-background">
         {/* Workspace Shell Body */}
         <div className="flex flex-1 min-h-0 overflow-hidden">
           <a href="#workspace-content" className="sr-only z-50 rounded-md bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to work</a>
@@ -220,19 +214,26 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
           inert={!isMobileOpen}
           aria-hidden={!isMobileOpen}
           className={cn(
-            "fixed inset-0 z-40 md:hidden transition-transform duration-300 transform",
-            isMobileOpen ? "translate-x-0" : "-translate-x-full"
+            "fixed inset-0 z-40 md:hidden",
+            isMobileOpen ? "pointer-events-auto" : "pointer-events-none"
           )}
         >
           <button
             type="button"
+            tabIndex={-1}
             aria-label="Close navigation overlay"
-            className="absolute inset-0 bg-black/50"
+            className={cn(
+              "absolute inset-0 bg-black/50 backdrop-blur-[2px] transition-opacity duration-200 motion-reduce:transition-none",
+              isMobileOpen ? "opacity-100" : "opacity-0"
+            )}
             onClick={() => setIsMobileOpen(false)}
           />
           <nav
             aria-label="Workspace mobile"
-            className="absolute left-0 top-0 bottom-0 w-64 bg-background"
+            className={cn(
+              "absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-sidebar shadow-2xl transition-transform duration-200 ease-out motion-reduce:transition-none",
+              isMobileOpen ? "translate-x-0" : "-translate-x-full"
+            )}
           >
             <IASidebar variant="blueprint" />
           </nav>
@@ -241,7 +242,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
         {/* Shared work canvas */}
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
           {/* Top Bar */}
-          <header className="flex h-14 shrink-0 items-center gap-3 border-b border-[#d5dbe3] bg-white px-4 md:px-6 dark:border-border dark:bg-card">
+          <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-card px-4 md:px-6">
             <Button
               variant="ghost"
               size="icon"
@@ -284,7 +285,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
                 type="button"
                 aria-label="Find a work view"
                 onClick={openTeleport}
-                className="flex min-h-10 items-center gap-2 rounded-md border border-border bg-background px-3 text-sm text-muted-foreground hover:border-primary/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:w-72"
+                className="flex min-h-9 items-center gap-2 rounded-md border border-border bg-background px-3 text-sm text-muted-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-accent/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background lg:w-72"
                 title="Find a work view (⌘K)"
               >
                 <Search aria-hidden="true" className="size-4 shrink-0" />
@@ -303,11 +304,11 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
                 variant="ghost"
                 size="icon"
                 aria-label="Notifications"
-                className="relative size-9"
+                className="size-9"
+                title="Notifications"
                 onClick={() => router.push("/workspace/notifications")}
               >
                 <Bell aria-hidden="true" className="size-4" />
-                <span aria-hidden="true" className="absolute right-1.5 top-1.5 size-2 rounded-full bg-primary" />
               </Button>
               <AccountMenu variant="avatar" />
             </div>
@@ -315,7 +316,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
 
           {/* Content Area */}
           <div className="flex-1 flex flex-col overflow-hidden">
-            <main id="workspace-content" tabIndex={-1} className="min-w-0 flex-1 overflow-auto bg-[#F4F8FA] outline-none dark:bg-background">{children}</main>
+            <main id="workspace-content" tabIndex={-1} className="min-w-0 flex-1 overflow-auto bg-background outline-none">{children}</main>
             <WorkbenchStatusBar />
           </div>
         </div>

@@ -23,6 +23,7 @@ const nextConfig = {
     ignoreDuringBuilds: true,
   },
   transpilePackages: [
+    "@spineworkspace/design-system",
     "@spineworkspace/workbench-config",
     "@spineworkspace/workbenches",
     "@spineworkspace/context-contracts",

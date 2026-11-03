@@ -30,6 +30,10 @@ import {
   FileText,
   Maximize2,
   Sparkles,
+  CircleCheck,
+  ShieldCheck,
+  ChevronRight,
+  type LucideIcon,
 } from "lucide-react";
 import type { AuthorizedWorkbenchContext } from "@spineworkspace/contracts";
 import type { ProjectionRecord } from "@/components/projections/projection-surfaces";
@@ -57,6 +61,12 @@ export interface RoleWorkbenchSurfaceProps {
   initialViewId?: string;
   className?: string;
 }
+
+const WORK_IN_CONTEXT: { id: string; title: string; description: string; icon: LucideIcon }[] = [
+  { id: "account-updates", title: "Account updates", description: "Latest activity and key changes", icon: Sparkles },
+  { id: "support-history", title: "Support history", description: "Open and resolved requests", icon: FileText },
+  { id: "meeting-notes", title: "Meeting notes", description: "Recent decisions and action items", icon: CircleCheck },
+];
 
 function formatViewLabel(viewId: string): string {
   return viewId
@@ -156,32 +166,47 @@ export function RoleWorkbenchSurface({
       className={cn("flex flex-col space-y-6 p-6 max-w-7xl mx-auto w-full", className)}
       data-testid="role-workbench-surface"
     >
-      {/* ── Domain Control Bar & Role Context ── */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/80 pb-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-xl font-bold tracking-tight text-foreground">
+      {/* ── Role Context Header ── */}
+      <section aria-labelledby="workbench-context-heading" className="space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              {currentDomainMeta.department} · Role-aware view
+            </p>
+            <h2
+              id="workbench-context-heading"
+              className="mt-1 text-2xl font-semibold tracking-tight text-foreground text-balance"
+            >
               {currentDomainMeta.label}
             </h2>
-            <Badge variant="outline" className="text-xs font-medium">
-              {currentDomainMeta.department}
-            </Badge>
-
-            {isMultiDomainAuthorized ? (
-              <Badge variant="secondary" className="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-500/20">
-                All Domains Authorized
-              </Badge>
-            ) : (
-              <Badge variant="outline" className="text-[11px] text-muted-foreground flex items-center gap-1 font-mono">
-                <Lock className="h-3 w-3" />
-                Single Domain Lock
-              </Badge>
-            )}
+            <p className="mt-1 text-sm text-muted-foreground text-pretty">
+              Operational business context assembled from authoritative source providers.
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Operational business context assembled from authoritative source providers.
-          </p>
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary">
+            {isMultiDomainAuthorized ? null : <Lock aria-hidden="true" className="size-3" />}
+            {isMultiDomainAuthorized ? "All Domains Authorized" : "Single Domain Lock"}
+          </span>
         </div>
+
+        <ul className="grid gap-3 sm:grid-cols-3" aria-label="Work status">
+          {[
+            { label: "Goal", value: "Prepare next step" },
+            {
+              label: "Evidence",
+              value:
+                displayRecords.length > 0
+                  ? `${displayRecords.length} linked ${displayRecords.length === 1 ? "source" : "sources"}`
+                  : "No linked sources yet",
+            },
+            { label: "Control", value: "Awaiting review" },
+          ].map((item) => (
+            <li key={item.label} className="rounded-xl border border-border bg-card px-4 py-3.5 shadow-xs">
+              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{item.label}</p>
+              <p className="mt-1.5 text-base font-semibold text-foreground">{item.value}</p>
+            </li>
+          ))}
+        </ul>
 
         {/* Action Controls & OODA Primitives */}
         <div className="flex items-center gap-2 flex-wrap">
@@ -251,7 +276,102 @@ export function RoleWorkbenchSurface({
             }}
           />
         </div>
-      </div>
+      </section>
+
+      {/* ── Work in Context ── */}
+      <section
+        aria-labelledby="work-in-context-heading"
+        className="overflow-hidden rounded-xl border border-border bg-card shadow-xs"
+      >
+        <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 md:px-5">
+          <h3 id="work-in-context-heading" className="text-base font-semibold text-foreground">
+            Work in context
+          </h3>
+          <p className="hidden text-xs font-medium uppercase tracking-wider text-muted-foreground sm:block">
+            Evidence · Freshness · Owner
+          </p>
+        </div>
+
+        <ul className="divide-y divide-border">
+          {WORK_IN_CONTEXT.map((item) => {
+            const Icon = item.icon;
+            const isLinked = displayRecords.length > 0;
+            return (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onOpenTwinWithContext?.({
+                      id: `context:${currentDomainMeta.id}:${item.id}`,
+                      name: `${currentDomainMeta.label} — ${item.title}`,
+                      type: "Context",
+                    })
+                  }
+                  className="group flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:px-5"
+                >
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <Icon aria-hidden="true" className="size-4" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold text-foreground">{item.title}</span>
+                    <span className="block truncate text-sm text-muted-foreground">{item.description}</span>
+                  </span>
+                  <span
+                    className={cn(
+                      "hidden shrink-0 rounded-full px-3 py-1 text-xs font-medium sm:inline-flex",
+                      isLinked ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
+                    )}
+                  >
+                    {isLinked ? "Source linked" : "Awaiting source"}
+                  </span>
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+                  />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+
+        {/* Spine Twin proposal — always gated behind human review */}
+        <div className="border-t border-border p-3 md:p-4">
+          <div className="rounded-lg border border-border bg-background/60 p-4">
+            <div className="flex items-start gap-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <Bot aria-hidden="true" className="size-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-foreground">Spine Twin · Proposal</p>
+                <p className="text-xs text-muted-foreground">Prepared from permitted {currentDomainMeta.label.toLowerCase()} context</p>
+              </div>
+            </div>
+            <p className="mt-3 border-t border-border pt-3 text-sm leading-relaxed text-foreground/90 text-pretty">
+              Prepare a follow-up for {currentDomainMeta.label} with the support history and recent decisions attached for review.
+            </p>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-primary/10 px-3 py-2">
+              <span className="inline-flex items-center gap-2 text-sm font-medium text-primary">
+                <ShieldCheck aria-hidden="true" className="size-4" />
+                Human review · awaiting approval
+              </span>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-8 text-primary hover:bg-primary/15 hover:text-primary"
+                onClick={() =>
+                  onOpenTwinWithContext?.({
+                    id: `proposal:${currentDomainMeta.id}`,
+                    name: `${currentDomainMeta.label} follow-up proposal`,
+                    type: "Proposal",
+                  })
+                }
+              >
+                Review proposal
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <WorkbenchScopedContextRibbon
         goalsContext={goalsContext}
@@ -260,7 +380,7 @@ export function RoleWorkbenchSurface({
       />
 
       {/* ── KPI Strip ── */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4" data-testid="kpi-strip">
+      <div id="workbench-analytics" className="grid scroll-mt-32 grid-cols-2 md:grid-cols-4 gap-4" data-testid="kpi-strip">
         {kpiCards.map((kpi) => (
           <Card key={kpi.label} className="border border-border/80 bg-card/60 shadow-xs">
             <CardContent className="pt-4 pb-3.5 px-4 space-y-1">

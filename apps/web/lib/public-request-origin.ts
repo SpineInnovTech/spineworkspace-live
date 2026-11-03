@@ -1,4 +1,4 @@
-import { isVercelDeploymentHostname, isVercelServicesEnabled, parseEntryHostname } from "@spineworkspace/workbench-config";
+import { forwardedProtocol, isSandboxPreviewHostname, isVercelDeploymentHostname, isVercelServicesEnabled, parseEntryHostname } from "@spineworkspace/workbench-config";
 
 type Environment = Record<string, string | undefined>;
 type RequestHeaders = Pick<Headers, "get">;
@@ -29,9 +29,11 @@ function allowedVercelOrigin(url: URL, env: Environment): boolean {
 export function publicRequestOrigin(headers: RequestHeaders, requestUrl?: string | URL, env: Environment = process.env): string | null {
   if (isVercelServicesEnabled(env)) {
     const host = headers.get("x-forwarded-host");
-    const protocol = headers.get("x-forwarded-proto");
-    if (host !== null || protocol !== null) {
-      if (!host || (protocol !== "http" && protocol !== "https") || /[\s,/@\\?#%]/.test(host)) return null;
+    const rawProtocol = headers.get("x-forwarded-proto");
+    if (host !== null || rawProtocol !== null) {
+      if (!host || /[\s,/@\\?#%]/.test(host)) return null;
+      const protocol = forwardedProtocol(rawProtocol, { allowChain: isSandboxPreviewHostname(host, env) });
+      if (!protocol) return null;
       const url = originFromUrl(`${protocol}://${host}`);
       if (!url || url.host !== host.toLowerCase() || !allowedVercelOrigin(url, env)) return null;
       return url.origin;

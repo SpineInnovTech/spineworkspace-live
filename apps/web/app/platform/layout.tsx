@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { IAAppShell } from "@/components/shell/ia-app-shell";
+import { AuthorizedNavigationProvider } from "@/components/providers/authorized-navigation-provider";
+import { navigationForIdentity } from "@/lib/server/authorized-navigation";
 import { DepartmentProvider } from "@/components/providers/department-provider";
 import { PROJECTION_HINT_HEADER, WORKSPACE_PATH_HEADER } from "@/lib/entry-context";
 import type { DepartmentSlug } from "@/lib/department-context";
@@ -59,7 +61,9 @@ export default async function PlatformLayout({ children }: { children: ReactNode
 
   return (
     <DepartmentProvider departmentSlug={departmentSlug}>
-      <IAAppShell>{children}</IAAppShell>
+      <AuthorizedNavigationProvider initialNavigation={navigationForIdentity(user)}>
+        <IAAppShell>{children}</IAAppShell>
+      </AuthorizedNavigationProvider>
     </DepartmentProvider>
   );
 }

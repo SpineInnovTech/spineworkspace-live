@@ -11,7 +11,7 @@ vi.mock("./discover-step", () => ({ DiscoverStep: ({ connectedIds }: { connected
 vi.mock("./configure-step", () => ({ ConfigureStep: () => null }));
 vi.mock("./activate-step", () => ({ ActivateStep: () => null }));
 vi.mock("./hydration-step", () => ({ HydrationStep: () => null }));
-vi.mock("@/components/platform/connect-host-drawer", () => ({ ConnectHostDrawer: () => null }));
+vi.mock("@/components/platform/connect-host-drawer", () => ({ ConnectHostDrawer: () => null, HostLogo: () => null }));
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 it("revisiting host linking preserves saved connection choices and discovery context", async () => {
@@ -29,7 +29,7 @@ it("revisiting host linking preserves saved connection choices and discovery con
     return Response.json({ hosts: [], resources: [], externalAccounts: [] });
   }));
   render(<OnboardingContainer userId="fixture-user" tenantId="fixture-tenant" routeStep="connect" />);
-  fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Continue without a host" }));
   await waitFor(() => expect(writes).toHaveLength(1));
   expect(writes[0].steps.connect).toEqual({ completed: true, skipped: false });
   expect(writes[0]).not.toHaveProperty("profile");

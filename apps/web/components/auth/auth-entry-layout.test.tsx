@@ -19,18 +19,22 @@ vi.mock("@/components/auth/neon-auth-view", () => ({
 
 afterEach(() => { cleanup(); state.query = ""; state.suspend = false; });
 
-describe("shared auth entry layout", () => {
-  it.each(["login", "signup"] as const)("uses the app card and theme tokens for %s", (variant) => {
+describe("November 2 reviewed auth entry layout", () => {
+  it.each(["login", "signup"] as const)("preserves the reviewed split hero for %s", (variant) => {
     const { container } = render(<AuthHeroShell variant={variant} caption="Account access"><h1>Continue</h1></AuthHeroShell>);
-    const main = screen.getByRole("main");
-    expect(main.className).toContain("bg-background");
-    expect(main.className).toContain("min-h-svh");
+    const layout = container.querySelector("[data-auth-layout]");
+    expect(layout).not.toBeNull();
+    expect(layout?.className).toContain("lg:flex-row");
+    expect(container.querySelector("aside")?.className).toContain("lg:w-1/2");
     const card = container.querySelector("[data-auth-card]");
-    expect(card?.getAttribute("data-slot")).toBe("card");
-    expect(card?.className).toContain("bg-card");
-    expect(container.querySelector("aside")?.className).toContain("lg:bg-sidebar");
-    expect(container.querySelector("[style]")).toBeNull();
-    expect(screen.getByRole("link", { name: "Back to home" }).getAttribute("data-slot")).toBe("button");
+    expect(card?.className).toContain("auth-entry-surface");
+    expect(card?.className).toContain("rounded-2xl");
+    expect(screen.getByText("Your shared workspace")).toBeTruthy();
+    expect(screen.getByText("Make it yours")).toBeTruthy();
+    expect(screen.getByText("Connect what you use")).toBeTruthy();
+    expect(screen.getByText("See your work take shape")).toBeTruthy();
+    expect(screen.queryByText("Getting started")).toBeNull();
+    expect(screen.getByRole("link", { name: "Back to home" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Get help" })).toBeTruthy();
   });
 
