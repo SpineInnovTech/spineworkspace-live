@@ -1,5 +1,35 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-11-03 AUTH-01 acceptance matrix
+
+[AUTH-01 acceptance matrix](evidence/2026-11-03/auth-01-acceptance-matrix.md):
+**Proven locally** for both session verifiers. The card's rejection list is now
+exercised end to end rather than at helper level only.
+
+- `packages/types/src/neon-auth-acceptance.test.ts` (33 tests) covers the
+  verifier that guards product login: unconfigured issuer, subdomain, look-alike
+  host, same-origin path variant, missing issuer, missing/empty/foreign/
+  look-alike/non-string audience, missing/non-numeric/expired lifetime, future
+  `nbf`, missing subject, `none`/`HS256`/`RS512`/`ES256`/missing `alg`, a
+  signature from a key absent from the JWKS, an unknown `kid`, a tampered
+  payload, and both cross-environment directions. It also asserts the JWKS
+  document is fetched from the configured issuer and never for an untrusted one.
+- `services/gateway/src/lib/jwt-acceptance.test.ts` (15 tests) covers the generic
+  Gateway verifier end to end: bad HS256 secret, RS256 signed by a foreign key,
+  tampered payload, malformed token, missing verification secret,
+  missing/wrong/look-alike audience, unconfigured/missing issuer, Descope
+  rejection, and both cross-environment directions.
+
+Validation: `@spineworkspace/types` 130/130 tests and typecheck pass;
+`@spineworkspace/gateway` 1112 passed / 5 skipped / 0 failed and typecheck
+passes. The nine identity/principal failures recorded in the board entry below
+are resolved in the current tree.
+
+Still unproven: revoked-session behaviour (a session-store concern, not a JWT
+claim check), the environment-specific issuer/key/audience values themselves,
+and any live acceptance. No runtime, credential, schema or deployment change was
+made.
+
 ## 2026-11-03 V1 execution board
 
 [V1 task board](plans/2026-11-03-v1-task-board.md): **Approved** as the execution
