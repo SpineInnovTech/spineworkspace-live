@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-03 — Enable Git deployments for the Vercel project
+
+- Turn on `git.deploymentEnabled` for the existing `spineworkspace-live` project so linked Git pushes deploy Marketing, Web, and the private gateway transport. Production follows `main`. Cloudflare backends stay in place. The full-backend migration plan stays unselected.
+- Proof: hosting-binding and Vercel CI config tests pass. [Evidence](evidence/2026-11-03/enable-vercel-git-deployment.md).
+- Boundary: this source change takes effect when it reaches `main`. No production deployment was published from this commit. Live host acceptance remains separate.
+- Trace: SPINE-OPS.
+
 ## 2026-11-03 — Resolve Track A (SHA, lane, domain) and investigate P8 rehearsal-database access
 
 - Founder resolved all three Track A items from the YC-proof implementation plan: lane policy is `main`-first for the V1 window (`ADR-2026-11-03-02-main-first-release-lane-for-v1.md`, Accepted; G-26 moved OPEN → RESOLVED; `AGENTS.md` carries a dated founder-correction note so the drift is not "repaired" by a future agent); demo domain is **Sales**, chosen by `crypto.randomInt` over the 11 of 13 canonical domains (`packages/workbench-config/src/domain-shell-ia.ts`) remaining after the founder excluded Account Success and BizOps; demo SHA is `main` HEAD, re-pinned at rehearsal/demo time rather than fixed now.
@@ -1400,7 +1407,7 @@ architecture decisions
     - Deployment policy checks: 5/5 passed (`node --test scripts/check-deployment-policy.test.mjs`).
     - `git diff --check`: clean (0 errors).
 
-- **[SPINE-AUTH · SPINE-GOV · SPINE-EXEC · SPINE-PROJ · SPINE-SEC · SPINE-UI]** Customer Zero Final Live Certification: Neon Postgres Business Record Mutation, Durable D1 Stores & Independent Host Retrieval (2026-10-15).
+- **[SPINE-AUTH · SPINE-GOV · SPINE-EXEC · SPINE-PROJ �� SPINE-SEC · SPINE-UI]** Customer Zero Final Live Certification: Neon Postgres Business Record Mutation, Durable D1 Stores & Independent Host Retrieval (2026-10-15).
   - Real Business Record Mutation & State Progression (`scripts/lib/customer-zero-governed-slice.ts`):
     - Disaggregated execution lifecycle into explicit state progression: `write_intent_persisted` (inserted into remote D1 `governed_write_intents` as `in_flight`), `provider_executed` (executed real `UPDATE spine.account SET updated_at = NOW()` on live Neon Postgres and `entity_spine` in remote D1), and `provider_readback` / `reconciled` (live `SELECT` readback directly from Neon `spine.account` asserting `status === 'ACTIVE'`, marking write intent `completed`).
     - Hermes reconciliation matches observed effects against real Neon Postgres business context.

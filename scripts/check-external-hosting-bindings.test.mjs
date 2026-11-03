@@ -6,11 +6,11 @@ import test from "node:test";
 
 import { checkExternalHostingBindings } from "./check-external-hosting-bindings.mjs";
 
-test("passes with vercel guard and no netlify.toml", async () => {
+test("passes when Git deployment is enabled and Netlify is absent", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "hosting-bindings-"));
   await writeFile(
     path.join(root, "vercel.json"),
-    JSON.stringify({ git: { deploymentEnabled: false } }),
+    JSON.stringify({ git: { deploymentEnabled: true } }),
     "utf8"
   );
   await mkdir(path.join(root, ".github", "workflows"), { recursive: true });
@@ -20,11 +20,24 @@ test("passes with vercel guard and no netlify.toml", async () => {
   assert.deepEqual(violations, []);
 });
 
-test("fails when netlify.toml is present", async () => {
+test("fails when Git deployment is disabled", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "hosting-bindings-"));
   await writeFile(
     path.join(root, "vercel.json"),
     JSON.stringify({ git: { deploymentEnabled: false } }),
+    "utf8"
+  );
+  await mkdir(path.join(root, ".github", "workflows"), { recursive: true });
+
+  const violations = await checkExternalHostingBindings(root);
+  assert.ok(violations.some((v) => v.includes("git.deploymentEnabled to true")));
+});
+
+test("fails when netlify.toml is present", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "hosting-bindings-"));
+  await writeFile(
+    path.join(root, "vercel.json"),
+    JSON.stringify({ git: { deploymentEnabled: true } }),
     "utf8"
   );
   await writeFile(path.join(root, "netlify.toml"), "[build]\n", "utf8");

@@ -21,7 +21,7 @@ test("CI has a supported pinned Turbo and frozen install without changing deploy
   assert.equal(pkg.devDependencies.turbo, "2.11.7");
   assert.equal(vercel.ci.bootstrapping.installCommand, "pnpm install --frozen-lockfile");
   assert.deepEqual(vercel.ci.bootstrapping.installEnv, {});
-  assert.equal(vercel.git.deploymentEnabled, false);
+  assert.equal(vercel.git.deploymentEnabled, true);
   assert.deepEqual(Object.keys(vercel.services).sort(), ["gateway", "marketing", "web"]);
   assert.equal(pkg.scripts["ci:release-gate"], "node scripts/vercel-ci/release-gate.mjs");
 });
