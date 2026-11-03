@@ -90,7 +90,26 @@ Customer actions retain the capability contract: use an authorized host route wh
 
 Keep a fresh snapshot of existing frontend domain owners and deployed versions until the Vercel cutover is verified. Publish required Cloudflare backend changes through their protected release path; changes to shared packages must include their active runtime consumers. Do not move `gateway`, `auth`, `mcp`, or other retained backend hosts into this frontend project. Add only the reviewed apex, `www`, solution and app entry hosts after the exact Vercel candidate and its authenticated backend calls pass hosted verification.
 
-`git.deploymentEnabled` is `true`. Pushes to the linked GitHub repository deploy this project. `main` is the production branch, and other branches deploy as previews. After each production deployment, verify the deployed source SHA, not only the project branch setting. Existing optional Vercel CI jobs are preview-specific and must not be mistaken for a main production publisher. Match the repository's Node 22 runtime in project settings. Vercel Services builds services independently; JSON object order is not a Marketing-first scheduler. Retain Marketing-then-Web local/release build validation and the separate asset namespaces.
+`git.deploymentEnabled` allows only `main` (`"**": false`, `"main": true`). The globstar
+also covers branch names containing slashes, such as `feat/example` and `v0/example`;
+the explicit `main` rule enables that branch. Automatic Git deployments from the
+linked repository are therefore restricted to `main`, the configured production
+branch. The policy applies when the candidate branch contains this configuration;
+branches retaining older configuration must also be reconciled.
+
+It does not disable manual, CLI, API, Deploy Hook deployments, or preview-to-production
+promotion. Those entry points require separate deployment-source and release
+controls; a production-branch setting alone is not a universal main-only enforcement
+mechanism. Authorized manual previews retain existing protection and current-origin
+navigation; the Marketing build derives `NEXT_PUBLIC_SPINE_VERCEL_PREVIEW`
+automatically, so do not duplicate it as a project variable.
+
+After each production deployment, verify the deployed source SHA, not only the
+project branch setting. Existing optional Vercel CI jobs are preview-specific and
+must not be mistaken for a main production publisher. Match the repository's Node
+22 runtime in project settings. Vercel Services builds services independently; JSON
+object order is not a Marketing-first scheduler. Retain Marketing-then-Web
+local/release build validation and the separate asset namespaces.
 
 Use Vercel Authentication or supported password protection for private previews on Pro. Passport is a separate Enterprise feature, not product login. Product login remains Neon Auth with One Access membership/authority checks; deprecated Descope component names are compatibility aliases, not a second live identity provider. Its authenticated Cloudflare adapters and `PIPELINE_MEMORY_REVIEW` binding must be available before dependent Vercel callers are activated.
 
