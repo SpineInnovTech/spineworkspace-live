@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { traceHeaders } from "@/lib/trace";
+import { bearerFromRequestHeaders } from "@/lib/session";
 import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
+import { readWorkspaceIdentity } from "@/lib/server/workspace-identity";
 
 export const runtime = "nodejs";
 
@@ -18,24 +20,36 @@ function gatewayOrigin(): string {
  * POST /api/onboarding/tenant — create the tenant through the governed path.
  *
  * Forwards to the Gateway → tenants service (`POST /v1/tenants`), which
- * atomically creates tenant + owner user + default workspace. The browser
- * never talks to the tenants service directly and never writes governance
- * tables. D2a: for plugin-install entry the tenant already exists — the
- * client passes its tenantId in the onboarding state instead of calling this.
+ * atomically creates tenant + owner user + default workspace. The owner email
+ * is taken from the verified One Auth identity, never from the request body,
+ * so a form edit cannot change the authorization principal.
  */
 interface TenantPostBody {
   name?: string;
   slug?: string;
-  email?: string;
   plan?: string;
 }
 
 export async function POST(request: NextRequest) {
-  const body: TenantPostBody = await request.json().catch(() => ({}) as TenantPostBody);
-  const { name, slug, email, plan } = body ?? {};
+  const bearer = bearerFromRequestHeaders(request.headers);
+  if (!bearer) {
+    return NextResponse.json({ error: "authentication_required" }, { status: 401 });
+  }
 
-  if (!name || !slug || !email) {
-    return NextResponse.json({ error: "name, slug, and email are required" }, { status: 400 });
+  const identity = await readWorkspaceIdentity(request.headers);
+  const verifiedEmail = identity.user?.email?.trim();
+  if (!identity.user || !verifiedEmail) {
+    return NextResponse.json(
+      { error: "verified_identity_required" },
+      { status: identity.user ? 403 : identity.status || 401 }
+    );
+  }
+
+  const body: TenantPostBody = await request.json().catch(() => ({}) as TenantPostBody);
+  const { name, slug, plan } = body ?? {};
+
+  if (!name || !slug) {
+    return NextResponse.json({ error: "name and slug are required" }, { status: 400 });
   }
 
   // Slug: lowercase, url-safe, derived once here so the client can't inject.
@@ -54,10 +68,16 @@ export async function POST(request: NextRequest) {
     const res = await (await resolveGatewayFetcher())(`${gatewayOrigin()}/api/v1/tenants`, {
       method: "POST",
       headers: {
+        Authorization: bearer,
         "content-type": "application/json",
         ...traceHeaders("POST"),
       },
-      body: JSON.stringify({ name, slug: safeSlug, email, ...(plan ? { plan } : {}) }),
+      body: JSON.stringify({
+        name,
+        slug: safeSlug,
+        email: verifiedEmail,
+        ...(plan ? { plan } : {}),
+      }),
     });
 
     const payload: { error?: string; tenant?: { id: string } } = await res

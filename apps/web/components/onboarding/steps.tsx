@@ -9,7 +9,6 @@ interface IdentityStepProps {
   name: string;
   email: string;
   onNameChange: (value: string) => void;
-  onEmailChange: (value: string) => void;
   isValid: boolean;
 }
 
@@ -20,7 +19,6 @@ export function IdentityStep({
   name,
   email,
   onNameChange,
-  onEmailChange,
   isValid,
 }: IdentityStepProps) {
   return (
@@ -58,19 +56,25 @@ export function IdentityStep({
             <input
               id="onboarding-email"
               type="email"
-              autoComplete="email"
               value={email}
-              onChange={(e) => onEmailChange(e.target.value)}
-              placeholder="you@company.com"
-              className={identityInputClass}
+              readOnly
+              aria-readonly="true"
+              aria-describedby="onboarding-email-hint"
+              placeholder="Not provided by your sign-in"
+              className={cn(identityInputClass, "cursor-default bg-muted text-muted-foreground")}
             />
+            <p id="onboarding-email-hint" className="text-xs leading-relaxed text-muted-foreground">
+              Verified by One Auth. Change it from your account settings.
+            </p>
           </div>
         </div>
       </section>
 
       {!isValid && (
         <p role="alert" className="text-sm text-destructive">
-          Enter your name and work email to continue.
+          {email.trim()
+            ? "Enter your name to continue."
+            : "Your sign-in did not include a verified email. Sign out and sign in again."}
         </p>
       )}
     </div>
