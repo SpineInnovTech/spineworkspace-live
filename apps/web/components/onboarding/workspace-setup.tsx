@@ -26,6 +26,14 @@ function readProfile(value: unknown): Profile | null {
     : null;
 }
 
+// Tenants provisioned before the Gateway stopped naming them after the sign-in
+// address still carry an email as their name. An address is not an organization
+// name, so leave the field empty and let the person answer the question.
+function defaultOrganizationName(tenantName: string | null): string {
+  const candidate = tenantName?.trim() ?? "";
+  return candidate.includes("@") ? "" : candidate;
+}
+
 export function WorkspaceSetup({
   scope,
   nextPath,
@@ -46,7 +54,9 @@ export function WorkspaceSetup({
   const [profile, setProfile] = useState<Profile | null>(null);
   const [profileState, setProfileState] = useState<"loading" | "ready" | "error">("loading");
   const [category, setCategory] = useState<Category | "">("");
-  const [organization, setOrganization] = useState(workProfile.organization ?? tenantName ?? "");
+  const [organization, setOrganization] = useState(
+    workProfile.organization ?? defaultOrganizationName(tenantName)
+  );
   const [industry, setIndustry] = useState(workProfile.industry ?? "");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
