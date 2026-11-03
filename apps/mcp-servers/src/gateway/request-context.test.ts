@@ -56,7 +56,7 @@ describe("Neon Auth MCP request context", () => {
 
   async function jwt(claims: Record<string, unknown> = {}): Promise<string> {
     const header = encode({ alg: "EdDSA", kid: "test-key" });
-    const payload = encode({ sub: "neon-user-1", iss: baseUrl, exp: now + 600, ...claims });
+    const payload = encode({ sub: "neon-user-1", iss: baseUrl, aud: baseUrl, exp: now + 600, ...claims });
     const input = `${header}.${payload}`;
     const signature = await crypto.subtle.sign({ name: "Ed25519" }, keyPair.privateKey, new TextEncoder().encode(input));
     return `${input}.${encodeBytes(signature)}`;
@@ -125,7 +125,7 @@ describe("Neon Auth MCP request context", () => {
     })).rejects.toThrow("Invalid Neon Auth token");
     const signed = await jwt();
     const parts = signed.split(".");
-    parts[1] = encode({ sub: "other-user", iss: baseUrl, exp: now + 600 });
+    parts[1] = encode({ sub: "other-user", iss: baseUrl, aud: baseUrl, exp: now + 600 });
     await expect(resolveRequestContext(request(parts.join(".")), {
       NEON_AUTH_URL: baseUrl, DB: db,
     })).rejects.toThrow("Invalid Neon Auth token");
