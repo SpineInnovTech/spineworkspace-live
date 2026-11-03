@@ -1,0 +1,75 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "docs/agent-context/AGENT-OPERATING-CONTRACT.md",
+    ".agents/rules/*.md"
+  ],
+  "mcp": {
+    "iw-spine": {
+      "type": "remote",
+      "url": "https://mcp.spineworkspace.com/mcp",
+      "enabled": true,
+      "headers": {
+        "Authorization": "Bearer {env:DESCOPE_HOST_KEY_OPENCODE}",
+        "X-Tenant-ID": "{env:SPINE_TENANT_ID}",
+        "X-Organization-ID": "{env:SPINE_ORGANIZATION_ID}"
+      }
+    },
+    "github": {
+      "type": "remote",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "enabled": true
+    },
+    "cloudflare-api": {
+      "type": "remote",
+      "url": "https://mcp.cloudflare.com/mcp",
+      "enabled": true
+    },
+    "deepwiki": {
+      "type": "remote",
+      "url": "https://mcp.deepwiki.com/mcp",
+      "enabled": true
+    },
+    "context7": {
+      "type": "local",
+      "command": ["npx", "-y", "@upstash/context7-mcp@1.0.31"],
+      "enabled": true
+    },
+    "playwright": {
+      "type": "local",
+      "command": ["npx", "-y", "@playwright/mcp@latest"],
+      "enabled": true
+    },
+    "infisical": {
+      "type": "local",
+      "command": ["npx", "-y", "@infisical/mcp"],
+      "enabled": false,
+      "environment": {
+        "INFISICAL_AUTH_METHOD": "access-token",
+        "INFISICAL_TOKEN": "{env:INFISICAL_TOKEN}"
+      }
+    }
+  },
+  "command": {
+    "continuity-read": {
+      "description": "Read the shared cross-agent session state before working (mandatory entry)",
+      "template": "!`pnpm continuity:read`\n\nThe output above is the current cross-agent state. Continue from it: do not redo work, re-open settled decisions, or start a parallel branch for the same problem. If you diverge from the last session, say why before you edit anything. Then state the declaration `AGENTS.md` requires: \"I have read the Spine InnovTech constitutional documents\"."
+    },
+    "continuity-handoff": {
+      "description": "Write the redacted session handoff so the next agent continues",
+      "template": "Record this session on the continuity plane. Fill every flag from what actually happened, not from intent, then run:\n\n```bash\npnpm continuity:handoff --host opencode \\\n  --goal \"<what this session set out to do>\" \\\n  --decisions \"<decisions that change future work>\" \\\n  --gates \"<commands run and their pass counts>\" \\\n  --open \"<what the next agent must pick up>\"\n```\n\nThe command captures branch, `HEAD` and dirty-file count itself, and aborts on secret patterns or machine home paths. Do not paste tokens, customer data or raw transcripts."
+    },
+    "verify": {
+      "description": "Run the repo's pre-PR gates (test-before-pr)",
+      "template": "Run the gates from `.agents/skills/test-before-pr/SKILL.md` for the packages you touched:\n\n```bash\npnpm validate:mcp\nnode scripts/project-profiles.mjs --check\npnpm typecheck\npnpm test\ngit diff --check\n```\n\nReport each gate with its pass/fail count. Classify any failure (assertion, environment, startup race, stale artifact, dependency, parallelization flake) before changing product code. A flake is not fixed because an isolated rerun passes."
+    }
+  },
+  "permission": {
+    "bash": {
+      "*": "allow",
+      "git push*": "ask",
+      "git reset --hard*": "ask",
+      "rm -rf *": "deny"
+    }
+  }
+}
