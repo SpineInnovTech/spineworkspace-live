@@ -83,25 +83,29 @@ export function useFabricManifest(): FabricManifest | null {
 }
 
 export function useProviderHealth() {
+  // Empty until the real /api/health probe returns — no fabricated success.
   const [health, setHealth] = useState<
     Record<string, ProviderHealthDetail | "healthy" | "degraded" | "down">
-  >({
-    "spine-d1": { healthy: true, provider: "spine-d1", latencyMs: 24 },
-    "hermes-executor": { healthy: true, provider: "hermes-executor", latencyMs: 42 },
-    "continuity-bridge": { healthy: true, provider: "continuity-bridge", latencyMs: 18 },
-  });
+  >({});
   const [loading, setLoading] = useState(false);
 
   const recheck = async () => {
     setLoading(true);
     try {
       const res = await fetch("/api/health").catch(() => null);
-      if (res && res.ok) {
-        setHealth({
-          "spine-d1": { healthy: true, provider: "spine-d1", latencyMs: 24 },
-          "hermes-executor": { healthy: true, provider: "hermes-executor", latencyMs: 42 },
-          "continuity-bridge": { healthy: true, provider: "continuity-bridge", latencyMs: 18 },
-        });
+      if (res) {
+        const body = (await res.json().catch(() => null)) as {
+          providers?: Record<string, { healthy: boolean; provider: string; latencyMs: number | null; detail?: string }>;
+        } | null;
+        const next: Record<string, ProviderHealthDetail | "down"> = {};
+        for (const [key, p] of Object.entries(body?.providers ?? {})) {
+          next[key] = p.healthy
+            ? { healthy: true, provider: p.provider, latencyMs: p.latencyMs ?? undefined }
+            : "down";
+        }
+        setHealth(next);
+      } else {
+        setHealth({ gateway: "down" });
       }
     } finally {
       setLoading(false);

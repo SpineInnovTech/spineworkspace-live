@@ -350,4 +350,12 @@ export * from "./solution-entry-contract";
 
 // Domain pricing contract (Detail C)
 export * from "./domain-pricing-contract";
-export { isVercelServicesEnabled, isVercelDeploymentHostname, isSandboxPreviewHostname, forwardedProtocol } from "./vercel-entry";
+export {
+  isVercelServicesEnabled,
+  isVercelDeploymentHostname,
+  isSandboxPreviewHostname,
+  isV0PreviewHostname,
+  forwardedProtocol,
+  shouldLenientlyClassifyUnknownHosts,
+  parseEntryHostnameLeniently,
+} from "./vercel-entry";

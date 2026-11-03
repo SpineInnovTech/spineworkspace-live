@@ -1,0 +1,3374 @@
+{
+  "generatedAt": "2026-11-02T15:07:00.524Z",
+  "totals": {
+    "apps": 15,
+    "services": 44,
+    "packages": 60,
+    "workers": 46,
+    "nextApps": 11,
+    "withMigrations": 14,
+    "withTests": 64
+  },
+  "components": [
+    {
+      "path": "apps/activation",
+      "name": "@spineworkspace/one-access-activation",
+      "private": true,
+      "runtime": "nextjs",
+      "entry": null,
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "next dev --webpack -p 3011",
+        "build": "next build --webpack",
+        "start": "next start -p 3011",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": "3011",
+      "migrations": [],
+      "dependencyCount": 11,
+      "workspaceDeps": [
+        "@spineworkspace/design-system"
+      ]
+    },
+    {
+      "path": "apps/auth",
+      "name": "@spineworkspace/one-access-auth",
+      "private": true,
+      "runtime": "nextjs",
+      "entry": null,
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "next dev --webpack -p 3010",
+        "build": "next build --webpack",
+        "start": "next start -p 3010",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": "3010",
+      "migrations": [],
+      "dependencyCount": 13,
+      "workspaceDeps": [
+        "@spineworkspace/contracts",
+        "@spineworkspace/one-access-ui"
+      ]
+    },
+    {
+      "path": "apps/connector",
+      "name": "@spineworkspace/one-access-connector",
+      "private": true,
+      "runtime": "nextjs",
+      "entry": null,
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "next dev --webpack -p 3012",
+        "build": "next build --webpack",
+        "start": "next start -p 3012",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": "3012",
+      "migrations": [],
+      "dependencyCount": 11,
+      "workspaceDeps": [
+        "@spineworkspace/design-system"
+      ]
+    },
+    {
+      "path": "apps/desktop",
+      "name": "@spineworkspace/desktop",
+      "private": true,
+      "runtime": "node",
+      "entry": "dist/main/index.js",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "build": "electron-vite build",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 8,
+      "workspaceDeps": []
+    },
+    {
+      "path": "apps/docs",
+      "name": "@spineworkspace/docs",
+      "private": true,
+      "runtime": "nextjs",
+      "entry": null,
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "next dev --port 3004 --turbopack",
+        "build": "next build",
+        "start": "next start --port 3004",
+        "typecheck": "pnpm run type-check",
+        "lint": "eslint ."
+      },
+      "port": "3004",
+      "migrations": [],
+      "dependencyCount": 15,
+      "workspaceDeps": [
+        "@spineworkspace/design-system",
+        "@spineworkspace/sdk",
+        "@spineworkspace/types",
+        "@spineworkspace/ui"
+      ]
+    },
+    {
+      "path": "apps/marketing",
+      "name": "@spineworkspace/marketing",
+      "private": true,
+      "runtime": "nextjs",
+      "entry": null,
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "next dev -p 5001 -H 0.0.0.0",
+        "build": "next build --webpack",
+        "start": "next start -p 5001",
+        "test": "vitest run middleware.test.ts lib/*.test.ts",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": "5001",
+      "migrations": [],
+      "dependencyCount": 29,
+      "workspaceDeps": [
+        "@spineworkspace/config",
+        "@spineworkspace/design-system",
+        "@spineworkspace/workbench-config"
+      ]
+    },
+    {
+      "path": "apps/mcp-servers",
+      "name": "spine-mcp-gateway",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spine-mcp-gateway",
+      "bindings": [
+        "env.development",
+        "env.development.d1_databases",
+        "env.development.ai",
+        "env.development.vectorize",
+        "env.development.ai_search",
+        "env.development.kv_namespaces",
+        "env.development.services",
+        "env.staging",
+        "env.staging.d1_databases",
+        "env.staging.kv_namespaces",
+        "env.staging.services",
+        "env.staging.ai",
+        "env.staging.vectorize",
+        "env.staging.ai_search",
+        "env.production",
+        "env.production.d1_databases",
+        "env.production.ai",
+        "env.production.vectorize",
+        "env.production.kv_namespaces",
+        "env.production.services"
+      ],
+      "routes": [
+        "mcp-gateway.spineworkspace.com"
+      ],
+      "scripts": {
+        "dev": "wrangler dev",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 1,
+      "workspaceDeps": [
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "apps/mobile",
+      "name": "@spineworkspace/mobile",
+      "private": true,
+      "runtime": "node",
+      "entry": "expo-router/entry",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "start": "expo start",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 17,
+      "workspaceDeps": []
+    },
+    {
+      "path": "apps/one-access",
+      "name": "@spineworkspace/one-access",
+      "private": true,
+      "runtime": "nextjs",
+      "entry": null,
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "next dev",
+        "build": "next build",
+        "start": "next start",
+        "typecheck": "tsc --noEmit",
+        "lint": "eslint ."
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 13,
+      "workspaceDeps": [
+        "@spineworkspace/contracts",
+        "@spineworkspace/spine-schema",
+        "@spineworkspace/kernel",
+        "@spineworkspace/design-system"
+      ]
+    },
+    {
+      "path": "apps/one-access-console",
+      "name": "@spineworkspace/one-access-console",
+      "private": true,
+      "runtime": "nextjs",
+      "entry": null,
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "next dev --webpack -p 3013",
+        "build": "next build --webpack",
+        "start": "next start -p 3013",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": "3013",
+      "migrations": [],
+      "dependencyCount": 11,
+      "workspaceDeps": [
+        "@spineworkspace/one-access-ui"
+      ]
+    },
+    {
+      "path": "apps/platform",
+      "name": "@spineworkspace/platform",
+      "private": true,
+      "runtime": "nextjs",
+      "entry": null,
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "next dev --webpack -p 3002",
+        "build": "next build --webpack",
+        "start": "next start -p 3002",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": "3002",
+      "migrations": [],
+      "dependencyCount": 22,
+      "workspaceDeps": [
+        "@spineworkspace/cloudflare-adapters",
+        "@spineworkspace/config",
+        "@spineworkspace/connectors",
+        "@spineworkspace/contracts",
+        "@spineworkspace/design-system",
+        "@spineworkspace/model-gateway",
+        "@spineworkspace/omni-router",
+        "@spineworkspace/projection-contracts"
+      ]
+    },
+    {
+      "path": "apps/platform-console",
+      "name": "@spineworkspace/platform-console",
+      "private": true,
+      "runtime": "nextjs",
+      "entry": null,
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "next dev --webpack",
+        "build": "next build --webpack",
+        "start": "next start",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 13,
+      "workspaceDeps": [
+        "@spineworkspace/design-system"
+      ]
+    },
+    {
+      "path": "apps/portfolio",
+      "name": "@spineworkspace/portfolio",
+      "private": true,
+      "runtime": "nextjs",
+      "entry": null,
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "next dev",
+        "build": "next build",
+        "start": "next start",
+        "typecheck": "tsc --noEmit",
+        "lint": "eslint ."
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 67,
+      "workspaceDeps": [
+        "@spineworkspace/design-system"
+      ]
+    },
+    {
+      "path": "apps/vercel-gateway",
+      "name": "@spineworkspace/vercel-gateway",
+      "private": true,
+      "runtime": "node",
+      "entry": null,
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 4,
+      "workspaceDeps": []
+    },
+    {
+      "path": "apps/web",
+      "name": "@spineworkspace/web",
+      "private": true,
+      "runtime": "nextjs",
+      "entry": null,
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "next dev",
+        "build": "next build --webpack",
+        "start": "next start",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "lint": "eslint ."
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 97,
+      "workspaceDeps": [
+        "@spineworkspace/capability",
+        "@spineworkspace/cloudflare-adapters",
+        "@spineworkspace/context",
+        "@spineworkspace/context-contracts",
+        "@spineworkspace/contracts",
+        "@spineworkspace/design-system",
+        "@spineworkspace/intelligence-contracts",
+        "@spineworkspace/model-gateway",
+        "@spineworkspace/omni-router",
+        "@spineworkspace/projection-engine",
+        "@spineworkspace/types",
+        "@spineworkspace/workbench-config",
+        "@spineworkspace/workbenches"
+      ]
+    },
+    {
+      "path": "services/admin",
+      "name": "spineworkspace-admin-service",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-admin",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "env.staging",
+        "env.production",
+        "dev"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 6,
+      "workspaceDeps": []
+    },
+    {
+      "path": "services/agent-registry",
+      "name": "@spineworkspace/agent-registry",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-agent-registry",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "vars",
+        "services",
+        "env.dev",
+        "env.dev.vars",
+        "env.dev.d1_databases",
+        "env.test",
+        "env.test.vars",
+        "env.test.d1_databases",
+        "env.prod",
+        "env.prod.vars",
+        "env.prod.d1_databases",
+        "dev"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 3,
+      "workspaceDeps": []
+    },
+    {
+      "path": "services/ai-provider-mcp",
+      "name": "@spineworkspace/ai-provider-mcp",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-ai-provider-mcp",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "vars",
+        "env.test"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 6,
+      "workspaceDeps": []
+    },
+    {
+      "path": "services/billing",
+      "name": "@spineworkspace/billing",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-billing",
+      "bindings": [
+        "kv_namespaces",
+        "vars",
+        "env.staging",
+        "env.production",
+        "dev",
+        "observability",
+        "observability.logs",
+        "observability.traces"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 7,
+      "workspaceDeps": []
+    },
+    {
+      "path": "services/capability",
+      "name": "@spineworkspace/service-capability",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-capability-worker",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "vars",
+        "d1_databases",
+        "env.test",
+        "env.test.d1_databases"
+      ],
+      "routes": [],
+      "scripts": {
+        "build": "tsc --build",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 2,
+      "workspaceDeps": [
+        "@spineworkspace/capability"
+      ]
+    },
+    {
+      "path": "services/conformance",
+      "name": "@spineworkspace/conformance",
+      "private": true,
+      "runtime": "node",
+      "entry": null,
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 6,
+      "workspaceDeps": [
+        "@spineworkspace/capability",
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "services/connector",
+      "name": "@spineworkspace/connector",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-connector",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "queues.producers",
+        "kv_namespaces",
+        "d1_databases",
+        "services",
+        "env.test",
+        "env.test.d1_databases",
+        "env.test.kv_namespaces",
+        "env.test.queues.producers",
+        "env.test.services",
+        "env.prod",
+        "env.prod.d1_databases",
+        "env.prod.kv_namespaces",
+        "env.prod.queues.producers",
+        "env.prod.services",
+        "dev"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "build": "echo 'spineworkspace-connector: bundled by wrangler at deploy'",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "deploy": "pnpm --dir ../.. run release:deploy -- --environment test --service connector"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 11,
+      "workspaceDeps": [
+        "@spineworkspace/accelerators",
+        "@spineworkspace/lib",
+        "@spineworkspace/types",
+        "@spineworkspace/capability"
+      ]
+    },
+    {
+      "path": "services/connector-sync",
+      "name": "spineworkspace-hubspot-sync",
+      "private": null,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-connector-sync",
+      "bindings": [
+        "d1_databases",
+        "queues.consumers",
+        "queues.producers",
+        "kv_namespaces",
+        "services",
+        "durable_objects.bindings",
+        "migrations",
+        "vars",
+        "env.test",
+        "env.test.vars",
+        "env.test.services",
+        "env.test.d1_databases",
+        "env.prod",
+        "env.prod.vars",
+        "env.prod.services",
+        "env.prod.queues.consumers",
+        "env.prod.d1_databases",
+        "env.prod.kv_namespaces",
+        "env.prod.durable_objects.bindings",
+        "env.prod.migrations",
+        "dev",
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "env.test.kv_namespaces",
+        "env.test.queues.producers",
+        "env.test.queues.consumers",
+        "env.test.durable_objects.bindings",
+        "env.prod.queues.producers"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "test": "vitest run --passWithNoTests",
+        "deploy": "pnpm --dir ../.. run release:deploy -- --environment test --service connector-sync"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 9,
+      "workspaceDeps": [
+        "@spineworkspace/connector-contracts",
+        "@spineworkspace/connectors",
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "services/context",
+      "name": "@spineworkspace/service-context",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-context-worker",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "vars",
+        "d1_databases",
+        "env.test",
+        "env.test.d1_databases"
+      ],
+      "routes": [],
+      "scripts": {
+        "build": "tsc --build",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 2,
+      "workspaceDeps": [
+        "@spineworkspace/context"
+      ]
+    },
+    {
+      "path": "services/context-fetch",
+      "name": "@spineworkspace/context-fetch",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-context-fetch",
+      "bindings": [
+        "d1_databases",
+        "services",
+        "vectorize",
+        "durable_objects",
+        "migrations",
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "env.test",
+        "env.test.vars",
+        "env.test.d1_databases",
+        "env.test.services",
+        "env.test.vectorize",
+        "env.test.durable_objects",
+        "env.test.migrations",
+        "env.test.observability",
+        "env.test.observability.logs",
+        "env.test.observability.traces",
+        "env.prod",
+        "env.prod.d1_databases",
+        "env.prod.vectorize",
+        "env.prod.services",
+        "env.prod.durable_objects",
+        "env.prod.observability",
+        "env.prod.observability.logs",
+        "env.prod.observability.traces"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [
+        "0001_tenant_linked_views.sql",
+        "0002_active_context_operational.sql",
+        "0003_customer_zero_tenant_and_views.sql",
+        "0004_context_invalidation.sql",
+        "0005_context_invalidation_indexes.sql",
+        "0006_tenants_tenant_id_unique.sql"
+      ],
+      "dependencyCount": 9,
+      "workspaceDeps": [
+        "@spineworkspace/context-contracts",
+        "@spineworkspace/projection-engine",
+        "@spineworkspace/spine-schema",
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "services/continuity",
+      "name": "@spineworkspace/continuity",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/worker.ts",
+      "workerName": "spineworkspace-continuity",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "vars",
+        "services",
+        "d1_databases",
+        "queues.producers",
+        "queues.consumers",
+        "env.test",
+        "env.test.services",
+        "env.test.d1_databases",
+        "env.test.queues.producers",
+        "env.test.queues.consumers",
+        "env.prod",
+        "env.prod.vars",
+        "env.prod.services",
+        "env.prod.d1_databases",
+        "env.prod.queues.producers",
+        "env.prod.queues.consumers",
+        "dev"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "typecheck": "tsc --noEmit",
+        "deploy": "pnpm --dir ../.. run release:deploy -- --environment test --service continuity"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 7,
+      "workspaceDeps": [
+        "@spineworkspace/spine-schema"
+      ]
+    },
+    {
+      "path": "services/core-engine",
+      "name": "@spineworkspace/core-engine",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-core-engine",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "vars",
+        "d1_databases",
+        "env.test",
+        "env.test.d1_databases"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 6,
+      "workspaceDeps": []
+    },
+    {
+      "path": "services/deployment-mcp",
+      "name": "@spineworkspace/deployment-mcp",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-deployment-mcp",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "d1_databases",
+        "services",
+        "vars"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "test": "vitest run --passWithNoTests",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [
+        "0001_deployments.sql"
+      ],
+      "dependencyCount": 7,
+      "workspaceDeps": [
+        "@spineworkspace/capability"
+      ]
+    },
+    {
+      "path": "services/folder-watcher",
+      "name": "@spineworkspace/folder-watcher",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-folder-watcher",
+      "bindings": [
+        "durable_objects",
+        "migrations",
+        "queues.producers",
+        "d1_databases",
+        "vectorize",
+        "routes",
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "env.test",
+        "env.test.durable_objects",
+        "env.test.migrations",
+        "env.test.queues.producers",
+        "env.test.d1_databases",
+        "env.test.vectorize",
+        "env.test.routes",
+        "env.prod",
+        "env.prod.durable_objects",
+        "env.prod.migrations",
+        "env.prod.queues.producers",
+        "env.prod.d1_databases",
+        "env.prod.vectorize",
+        "env.prod.routes",
+        "dev"
+      ],
+      "routes": [
+        "watcher.dev.spineworkspace.com",
+        "watcher.test.spineworkspace.com",
+        "watcher.spineworkspace.com"
+      ],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 5,
+      "workspaceDeps": [
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "services/gateway",
+      "name": "@spineworkspace/gateway",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-gateway",
+      "bindings": [
+        "d1_databases",
+        "hyperdrive",
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "env.dev",
+        "vars",
+        "services",
+        "ai",
+        "kv_namespaces",
+        "dev",
+        "env.test",
+        "env.test.vars",
+        "env.test.ai",
+        "env.test.services",
+        "env.test.kv_namespaces",
+        "env.test.d1_databases",
+        "env.test.hyperdrive",
+        "env.prod",
+        "env.prod.vars",
+        "env.prod.ai",
+        "env.prod.hyperdrive",
+        "env.prod.services",
+        "env.prod.kv_namespaces",
+        "env.prod.d1_databases"
+      ],
+      "routes": [
+        "gateway.test.spineworkspace.com",
+        "auth.test.spineworkspace.com",
+        "gateway.spineworkspace.com",
+        "auth.spineworkspace.com"
+      ],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "deploy": "pnpm --dir ../.. run release:deploy -- --environment test --service gateway"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 23,
+      "workspaceDeps": [
+        "@spineworkspace/adk",
+        "@spineworkspace/capability",
+        "@spineworkspace/config-fabric",
+        "@spineworkspace/contracts",
+        "@spineworkspace/connector-contracts",
+        "@spineworkspace/connector-utils",
+        "@spineworkspace/connectors",
+        "@spineworkspace/context-contracts",
+        "@spineworkspace/projection-engine",
+        "@spineworkspace/sdk",
+        "@spineworkspace/types",
+        "@spineworkspace/workbench-config"
+      ]
+    },
+    {
+      "path": "services/govern",
+      "name": "@spineworkspace/govern",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/runtime.ts",
+      "workerName": "spineworkspace-govern",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "vars",
+        "d1_databases",
+        "services",
+        "env.test",
+        "env.test.d1_databases",
+        "env.test.services",
+        "env.prod",
+        "env.prod.d1_databases",
+        "env.prod.services"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [
+        "d1_proposals.sql"
+      ],
+      "dependencyCount": 7,
+      "workspaceDeps": [
+        "@spineworkspace/capability"
+      ]
+    },
+    {
+      "path": "services/hermes",
+      "name": "@spineworkspace/hermes",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-hermes",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "services",
+        "durable_objects",
+        "migrations",
+        "kv_namespaces",
+        "queues.producers",
+        "queues.consumers",
+        "vars",
+        "env.test",
+        "env.test.vars",
+        "env.test.durable_objects",
+        "env.test.services",
+        "env.test.kv_namespaces",
+        "env.test.queues.producers",
+        "env.staging",
+        "env.prod",
+        "env.prod.vars",
+        "env.prod.durable_objects",
+        "env.prod.services",
+        "env.prod.kv_namespaces",
+        "env.prod.queues.producers",
+        "env.prod.queues.consumers",
+        "dev"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "test": "vitest run --passWithNoTests",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 9,
+      "workspaceDeps": [
+        "@spineworkspace/types",
+        "@spineworkspace/capability",
+        "@spineworkspace/context-contracts"
+      ]
+    },
+    {
+      "path": "services/huggingface-inference",
+      "name": "@spineworkspace/huggingface-inference",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-huggingface-inference",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "vars",
+        "env.test"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 6,
+      "workspaceDeps": []
+    },
+    {
+      "path": "services/integration-management-mcp",
+      "name": "@spineworkspace/integration-management-mcp",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/worker.ts",
+      "workerName": "spineworkspace-integration-management-mcp",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "env.dev",
+        "env.dev.secrets_store_secrets",
+        "env.test",
+        "env.prod"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "test": "vitest run --passWithNoTests",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 10,
+      "workspaceDeps": [
+        "@spineworkspace/capability",
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "services/intelligence",
+      "name": "@spineworkspace/intelligence",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-intelligence",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "vars",
+        "ai",
+        "queues.producers",
+        "workflows",
+        "durable_objects",
+        "migrations",
+        "services",
+        "d1_databases",
+        "dev",
+        "env.test",
+        "env.test.vars",
+        "env.test.ai",
+        "env.test.queues.consumers",
+        "env.test.queues.producers",
+        "env.test.workflows",
+        "env.test.durable_objects",
+        "env.test.services",
+        "env.test.d1_databases",
+        "env.test.ai_search_namespaces",
+        "env.prod",
+        "env.prod.vars",
+        "env.prod.ai",
+        "env.prod.queues.consumers",
+        "env.prod.queues.producers",
+        "env.prod.workflows",
+        "env.prod.durable_objects",
+        "env.prod.migrations",
+        "env.prod.services",
+        "env.prod.d1_databases"
+      ],
+      "routes": [
+        "intelligence.dev.spineworkspace.com",
+        "intelligence.test.spineworkspace.com",
+        "intelligence.spineworkspace.com"
+      ],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "deploy": "pnpm --dir ../.. run release:deploy -- --environment test --service intelligence"
+      },
+      "port": null,
+      "migrations": [
+        "0001_create_tenant_config.sql",
+        "0002_create_handoff_tables.sql",
+        "0003_create_outcome_events.sql",
+        "0003_handoff_packages.sql",
+        "0004_outcome_events_tenant_config.sql",
+        "d1_continuity_loop.sql",
+        "d1_knowledge.sql",
+        "d1_memory.sql",
+        "d1_spine_audit_log.sql"
+      ],
+      "dependencyCount": 14,
+      "workspaceDeps": [
+        "@spineworkspace/capability",
+        "@spineworkspace/cloudflare-adapters",
+        "@spineworkspace/contracts",
+        "@spineworkspace/lib",
+        "@spineworkspace/model-gateway",
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "services/iw-agent-runtime",
+      "name": "@spineworkspace/agent-runtime",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-agent-runtime",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "vars",
+        "d1_databases",
+        "kv_namespaces",
+        "ai",
+        "services",
+        "durable_objects.bindings",
+        "migrations",
+        "env.test",
+        "env.test.vars",
+        "env.test.d1_databases",
+        "env.test.kv_namespaces",
+        "env.test.r2_buckets",
+        "env.test.ai",
+        "env.test.durable_objects.bindings",
+        "env.test.services",
+        "env.prod",
+        "env.prod.vars",
+        "env.prod.d1_databases",
+        "env.prod.kv_namespaces",
+        "env.prod.ai",
+        "env.prod.durable_objects.bindings",
+        "env.prod.services",
+        "dev"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 11,
+      "workspaceDeps": [
+        "@spineworkspace/cloudflare-adapters",
+        "@spineworkspace/spine-schema"
+      ]
+    },
+    {
+      "path": "services/knowledge",
+      "name": "@spineworkspace/knowledge",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-knowledge",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "services",
+        "d1_databases",
+        "queues.consumers",
+        "queues.producers",
+        "kv_namespaces",
+        "durable_objects",
+        "migrations",
+        "ai",
+        "vectorize",
+        "env.test",
+        "env.test.d1_databases",
+        "env.test.kv_namespaces",
+        "env.test.queues.consumers",
+        "env.test.queues.producers",
+        "env.test.services",
+        "env.test.ai",
+        "env.test.vectorize",
+        "env.test.durable_objects",
+        "env.prod",
+        "env.prod.d1_databases",
+        "env.prod.kv_namespaces",
+        "env.prod.queues.consumers",
+        "env.prod.queues.producers",
+        "env.prod.services",
+        "env.prod.ai",
+        "env.prod.vectorize",
+        "env.prod.durable_objects",
+        "dev"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "deploy": "pnpm --dir ../.. run release:deploy -- --environment test --service knowledge"
+      },
+      "port": null,
+      "migrations": [
+        "0001_document_chunks.sql",
+        "0002_consolidated_memories.sql",
+        "0004_searchable_records.sql",
+        "0005_canvases.sql"
+      ],
+      "dependencyCount": 11,
+      "workspaceDeps": [
+        "@spineworkspace/connector-utils",
+        "@spineworkspace/lib",
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "services/loader",
+      "name": "spineworkspace-loader-service",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-loader",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "services",
+        "queues.producers",
+        "kv_namespaces",
+        "d1_databases",
+        "env.test",
+        "env.test.vars",
+        "env.test.services",
+        "env.test.queues.producers",
+        "env.test.kv_namespaces",
+        "env.test.d1_databases",
+        "env.prod",
+        "env.prod.vars",
+        "env.prod.services",
+        "env.prod.queues.producers",
+        "env.prod.kv_namespaces",
+        "env.prod.d1_databases",
+        "env.prod.secrets_store_secrets",
+        "env.staging",
+        "env.staging.vars",
+        "env.staging.services",
+        "env.staging.queues.producers",
+        "env.staging.kv_namespaces",
+        "env.staging.d1_databases",
+        "env.production",
+        "env.production.vars",
+        "env.production.services",
+        "env.production.queues.producers",
+        "env.production.kv_namespaces",
+        "env.production.d1_databases",
+        "env.production.secrets_store_secrets",
+        "dev"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "deploy": "pnpm run deploy:test"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 13,
+      "workspaceDeps": [
+        "@spineworkspace/connectors",
+        "@spineworkspace/capability",
+        "@spineworkspace/types",
+        "@spineworkspace/lib"
+      ]
+    },
+    {
+      "path": "services/marketplace-installation",
+      "name": "@spineworkspace/marketplace-installation",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-marketplace-installation",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "d1_databases",
+        "services",
+        "env.dev",
+        "env.dev.d1_databases",
+        "env.dev.services",
+        "env.test",
+        "env.test.d1_databases",
+        "env.test.services",
+        "env.prod",
+        "env.prod.d1_databases",
+        "env.prod.services"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "test": "vitest run --passWithNoTests",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 6,
+      "workspaceDeps": []
+    },
+    {
+      "path": "services/mcp-connector",
+      "name": "@spineworkspace/mcp-connector",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-mcp-connector",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "vars",
+        "queues.producers",
+        "kv_namespaces",
+        "services",
+        "d1_databases",
+        "env.test",
+        "env.test.kv_namespaces",
+        "env.test.queues.producers",
+        "env.test.d1_databases",
+        "env.test.services",
+        "env.test.vars",
+        "env.prod",
+        "env.prod.kv_namespaces",
+        "env.prod.queues.producers",
+        "env.prod.d1_databases",
+        "env.prod.services",
+        "env.prod.vars",
+        "dev"
+      ],
+      "routes": [
+        "mcp.dev.spineworkspace.com",
+        "mcp.test.spineworkspace.com",
+        "mcp.spineworkspace.com"
+      ],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "deploy": "pnpm --dir ../.. run release:deploy -- --environment test --service mcp-connector"
+      },
+      "port": null,
+      "migrations": [
+        "0001_oauth_tables.sql",
+        "0002_twin_sessions.sql",
+        "0003_agent_registry.sql",
+        "0004_agent_communication_log.sql",
+        "0005_connector_catalog.sql",
+        "0006_active_work_context.sql",
+        "0007_context_boundaries.sql",
+        "0008_agent_registry_tenant_columns.sql"
+      ],
+      "dependencyCount": 9,
+      "workspaceDeps": [
+        "@spineworkspace/connector-utils",
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "services/mcp-pool",
+      "name": "@spineworkspace/mcp-pool",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-mcp-pool",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "services",
+        "env.dev",
+        "env.dev.services",
+        "env.test",
+        "env.test.services",
+        "env.prod",
+        "env.prod.services"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --config wrangler.toml --inspector-port=0",
+        "test": "vitest run --passWithNoTests",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 8,
+      "workspaceDeps": [
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "services/normalizer",
+      "name": "@spineworkspace/normalizer-service",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-normalizer-worker",
+      "bindings": [
+        "vars",
+        "d1_databases",
+        "env.test",
+        "env.test.d1_databases"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [
+        "0002_identity_resolution.sql"
+      ],
+      "dependencyCount": 7,
+      "workspaceDeps": [
+        "@spineworkspace/normalizer"
+      ]
+    },
+    {
+      "path": "services/one-access",
+      "name": "@spineworkspace/service-one-access",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-one-access",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "d1_databases",
+        "env.test",
+        "env.test.d1_databases"
+      ],
+      "routes": [],
+      "scripts": {
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 3,
+      "workspaceDeps": []
+    },
+    {
+      "path": "services/pipeline",
+      "name": "@spineworkspace/pipeline",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/worker.ts",
+      "workerName": "spineworkspace-pipeline",
+      "bindings": [
+        "alias",
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "vars",
+        "queues.consumers",
+        "queues.producers",
+        "services",
+        "d1_databases",
+        "kv_namespaces",
+        "ai",
+        "hyperdrive",
+        "dev",
+        "env.test",
+        "env.test.hyperdrive",
+        "env.test.triggers",
+        "env.test.vars",
+        "env.test.queues.consumers",
+        "env.test.queues.producers",
+        "env.test.services",
+        "env.test.d1_databases",
+        "env.test.kv_namespaces",
+        "env.test.ai",
+        "env.prod",
+        "env.prod.hyperdrive",
+        "env.prod.ai",
+        "env.prod.vars",
+        "env.prod.queues.consumers",
+        "env.prod.queues.producers",
+        "env.prod.services",
+        "env.prod.d1_databases",
+        "env.prod.kv_namespaces"
+      ],
+      "routes": [
+        "pipeline.dev.spineworkspace.com",
+        "pipeline.test.spineworkspace.com",
+        "pipeline.spineworkspace.com"
+      ],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "deploy": "pnpm --dir ../.. run release:deploy -- --environment test --service pipeline"
+      },
+      "port": null,
+      "migrations": [
+        "0001_edge_spine.sql",
+        "0002_identity_resolution.sql",
+        "0003_entity_spine.sql",
+        "0004_memory_promotion_audit.sql",
+        "0004b_org_memory_table.sql",
+        "0005_org_memory_continuity_columns.sql",
+        "0006_memory_writeback_dlq.sql",
+        "0007_tenant_scope_operational_cache.sql",
+        "0008_entity_classification_operational_cache.sql",
+        "0010_canonical_spine.sql",
+        "0011_marketplace_items.sql",
+        "0012_marketplace_item_publication.sql",
+        "0012_marketplace_items_kind_status.sql",
+        "0013_domain_data_tenant_id.sql",
+        "0014_org_memory_continuity_contract.sql",
+        "0015_link_data_tenant_scope.sql",
+        "0015_org_memory_approved_content_hash.sql"
+      ],
+      "dependencyCount": 12,
+      "workspaceDeps": [
+        "@spineworkspace/capability",
+        "@spineworkspace/spine-schema",
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "services/projection",
+      "name": "@spineworkspace/service-projection",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-projection-worker",
+      "bindings": [
+        "vars",
+        "d1_databases",
+        "observability",
+        "observability.logs",
+        "observability.traces"
+      ],
+      "routes": [],
+      "scripts": {
+        "build": "tsc --build",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 4,
+      "workspaceDeps": [
+        "@spineworkspace/context",
+        "@spineworkspace/workbenches",
+        "@spineworkspace/workbench-config"
+      ]
+    },
+    {
+      "path": "services/provider-management-mcp",
+      "name": "@spineworkspace/provider-management-mcp",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-provider-management-mcp",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "env.dev",
+        "env.test",
+        "env.test.secrets_store_secrets",
+        "env.prod"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "test": "vitest run --passWithNoTests",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 8,
+      "workspaceDeps": [
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "services/schema-ai",
+      "name": "@spineworkspace/schema-ai",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-schema-ai",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "vars",
+        "ai",
+        "kv_namespaces",
+        "d1_databases",
+        "env.dev",
+        "env.dev.kv_namespaces",
+        "env.dev.d1_databases",
+        "env.dev.vectorize",
+        "env.test",
+        "env.test.kv_namespaces",
+        "env.test.d1_databases",
+        "env.test.vectorize",
+        "env.prod",
+        "env.prod.kv_namespaces",
+        "env.prod.d1_databases",
+        "env.prod.vectorize"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev",
+        "test": "vitest run --passWithNoTests",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [
+        "0003_ai_entity_projection.sql",
+        "0004_schema_versions.sql"
+      ],
+      "dependencyCount": 5,
+      "workspaceDeps": [
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "services/session-logs",
+      "name": "@spineworkspace/session-logs",
+      "private": null,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-session-logs",
+      "bindings": [
+        "d1_databases",
+        "kv_namespaces",
+        "durable_objects.bindings",
+        "queues.producers",
+        "queues.consumers",
+        "workflows",
+        "ai",
+        "vectorize",
+        "migrations",
+        "vars",
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "env.dev",
+        "env.dev.d1_databases",
+        "env.dev.r2_buckets",
+        "env.dev.kv_namespaces",
+        "env.test",
+        "env.test.d1_databases",
+        "env.test.kv_namespaces",
+        "env.production",
+        "env.production.d1_databases",
+        "env.production.kv_namespaces"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev src/index.ts --local",
+        "build": "tsc",
+        "test": "vitest run",
+        "deploy": "wrangler deploy src/index.ts"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 9,
+      "workspaceDeps": [
+        "@spineworkspace/cloudflare-adapters",
+        "@spineworkspace/contracts"
+      ]
+    },
+    {
+      "path": "services/signals",
+      "name": "@spineworkspace/signals",
+      "private": null,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-signals",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "env.prod",
+        "env.prod.vars",
+        "env.prod.triggers",
+        "env.prod.d1_databases",
+        "env.prod.queues.producers",
+        "env.prod.queues.consumers",
+        "env.prod.services",
+        "env.test",
+        "env.test.vars",
+        "env.test.d1_databases",
+        "env.test.queues.producers",
+        "env.test.queues.consumers",
+        "env.test.services",
+        "d1_databases",
+        "queues.producers",
+        "queues.consumers",
+        "services"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev",
+        "test": "NODE_OPTIONS=--experimental-sqlite vitest run --config vitest.config.mts",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [
+        "0001_init_signals.sql",
+        "0002_signal_delivery_receipts.sql"
+      ],
+      "dependencyCount": 6,
+      "workspaceDeps": [
+        "@spineworkspace/spine-schema",
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "services/spine",
+      "name": "@spineworkspace/spine",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-spine",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "d1_databases",
+        "hyperdrive",
+        "env.dev",
+        "env.dev.d1_databases",
+        "env.test",
+        "env.test.d1_databases",
+        "env.test.hyperdrive",
+        "env.prod",
+        "env.prod.d1_databases",
+        "env.prod.hyperdrive"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "test": "vitest run --passWithNoTests",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 13,
+      "workspaceDeps": [
+        "@spineworkspace/adapters",
+        "@spineworkspace/spine-entities",
+        "@spineworkspace/spine-schema"
+      ]
+    },
+    {
+      "path": "services/store",
+      "name": "spineworkspace-store-service",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-store",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "env.staging",
+        "env.production",
+        "dev"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "test": "vitest run",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 7,
+      "workspaceDeps": []
+    },
+    {
+      "path": "services/task-management",
+      "name": "@spineworkspace/task-management",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-task-management",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "d1_databases",
+        "queues.producers",
+        "env.dev",
+        "env.dev.d1_databases",
+        "env.dev.services",
+        "env.dev.queues.producers",
+        "env.dev.queues.consumers",
+        "env.dev.durable_objects.bindings",
+        "env.test",
+        "env.test.d1_databases",
+        "env.test.services",
+        "env.test.queues.producers",
+        "env.test.durable_objects.bindings",
+        "env.test.migrations",
+        "env.prod",
+        "env.prod.d1_databases",
+        "env.prod.queues.producers"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "test": "vitest run --passWithNoTests",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 7,
+      "workspaceDeps": [
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "services/telemetry",
+      "name": "@spineworkspace/telemetry",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-telemetry",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "d1_databases",
+        "env.staging",
+        "env.staging.d1_databases",
+        "dev"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "build": "tsc -p tsconfig.json",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 4,
+      "workspaceDeps": []
+    },
+    {
+      "path": "services/tenants",
+      "name": "@spineworkspace/tenants",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-tenants",
+      "bindings": [
+        "d1_databases",
+        "kv_namespaces",
+        "services",
+        "env.test",
+        "env.test.d1_databases",
+        "env.staging",
+        "env.staging.d1_databases",
+        "env.production",
+        "env.production.d1_databases",
+        "dev",
+        "observability",
+        "observability.logs",
+        "observability.traces"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [
+        "0001_init_tenants.sql",
+        "0002_tenant_spine_config.sql",
+        "0003_spine_entities.sql",
+        "0004_customer_zero.sql",
+        "0005_spine_schema_dimensions.sql",
+        "0006_connectors.sql",
+        "0008_rbac_tables.sql",
+        "0009_tenant_integrations.sql",
+        "0010_tenant_spine_config_align_v1.sql",
+        "0011_tenant_users_principal_membership.sql",
+        "0012_workspace_activations.sql"
+      ],
+      "dependencyCount": 10,
+      "workspaceDeps": [
+        "@spineworkspace/connectors",
+        "@spineworkspace/lib",
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "services/twin-local",
+      "name": "@spineworkspace/twin-local",
+      "private": true,
+      "runtime": "node",
+      "entry": null,
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "tsx watch src/server.ts",
+        "start": "node --import tsx src/server.ts",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 6,
+      "workspaceDeps": []
+    },
+    {
+      "path": "services/twin-orchestrator",
+      "name": "@spineworkspace/twin-orchestrator",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-twin-orchestrator",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "triggers",
+        "vars",
+        "services",
+        "d1_databases",
+        "kv_namespaces",
+        "vectorize",
+        "env.test",
+        "env.test.vars",
+        "env.test.services",
+        "env.test.secrets_store_secrets",
+        "env.test.d1_databases",
+        "env.test.vectorize",
+        "env.test.ai",
+        "ai",
+        "env.prod",
+        "env.prod.vars",
+        "env.prod.services",
+        "env.prod.secrets_store_secrets",
+        "env.prod.d1_databases",
+        "env.prod.vectorize",
+        "env.prod.ai",
+        "dev"
+      ],
+      "routes": [
+        "twin.dev.spineworkspace.com",
+        "twin.test.spineworkspace.com",
+        "twin.spineworkspace.com"
+      ],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 5,
+      "workspaceDeps": []
+    },
+    {
+      "path": "services/webhook-ingress",
+      "name": "spineworkspace-webhook-ingress",
+      "private": null,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-webhook-ingress",
+      "bindings": [
+        "services",
+        "kv_namespaces",
+        "queues.producers",
+        "vars",
+        "routes",
+        "env.test",
+        "env.test.services",
+        "env.test.vars",
+        "env.test.kv_namespaces",
+        "env.test.queues.producers",
+        "env.prod",
+        "env.prod.vars",
+        "env.prod.kv_namespaces",
+        "env.prod.queues.producers",
+        "dev",
+        "observability",
+        "observability.logs",
+        "observability.traces"
+      ],
+      "routes": [
+        "ingress.dev.spineworkspace.com"
+      ],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 5,
+      "workspaceDeps": []
+    },
+    {
+      "path": "services/workbench",
+      "name": "@spineworkspace/workbench-edge",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-workbench",
+      "bindings": [
+        "assets",
+        "observability",
+        "services",
+        "env.dev",
+        "env.dev.services",
+        "env.test",
+        "env.test.services",
+        "env.preview",
+        "env.preview.services",
+        "env.prod",
+        "env.prod.services"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 4,
+      "workspaceDeps": []
+    },
+    {
+      "path": "services/workflow",
+      "name": "spineworkspace-workflow-service",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "spineworkspace-workflow",
+      "bindings": [
+        "observability",
+        "observability.logs",
+        "observability.traces",
+        "queues.producers",
+        "services",
+        "d1_databases",
+        "durable_objects",
+        "kv_namespaces",
+        "migrations",
+        "vars",
+        "env.test",
+        "env.test.vars",
+        "env.test.queues.producers",
+        "env.test.d1_databases",
+        "env.test.durable_objects",
+        "env.test.kv_namespaces",
+        "env.test.services",
+        "env.prod",
+        "env.prod.vars",
+        "env.prod.queues.producers",
+        "env.prod.d1_databases",
+        "env.prod.durable_objects",
+        "env.prod.migrations",
+        "env.prod.kv_namespaces",
+        "env.prod.services",
+        "dev"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "test": "vitest run",
+        "deploy": "pnpm --dir ../.. run release:deploy -- --environment test --service workflow"
+      },
+      "port": null,
+      "migrations": [
+        "0001_create_workflow_recommendations.sql"
+      ],
+      "dependencyCount": 8,
+      "workspaceDeps": [
+        "@spineworkspace/connectors",
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "packages/accelerators",
+      "name": "@spineworkspace/accelerators",
+      "private": null,
+      "runtime": "node",
+      "entry": "src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "tsc -p tsconfig.json --watch",
+        "build": "tsc -p tsconfig.json"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 4,
+      "workspaceDeps": [
+        "@spineworkspace/connectors",
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "packages/adapters",
+      "name": "@spineworkspace/adapters",
+      "private": true,
+      "runtime": "node",
+      "entry": "src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "tsc --watch",
+        "build": "tsc",
+        "test": "vitest run --passWithNoTests",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 3,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/adk",
+      "name": "@spineworkspace/adk",
+      "private": null,
+      "runtime": "node",
+      "entry": "src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 2,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/analytics",
+      "name": "@spineworkspace/analytics",
+      "private": true,
+      "runtime": "node",
+      "entry": "./src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "tsup --watch",
+        "build": "tsup",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 7,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/api",
+      "name": "hub-controller-api",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "src/index.ts",
+      "workerName": "hub-controller-api",
+      "bindings": [
+        "vars",
+        "d1_databases",
+        "dev"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [
+        "003_webhooks.sql"
+      ],
+      "dependencyCount": 7,
+      "workspaceDeps": [
+        "@spineworkspace/tenancy"
+      ]
+    },
+    {
+      "path": "packages/auth",
+      "name": "@spineworkspace/auth",
+      "private": null,
+      "runtime": "node",
+      "entry": "./dist/index.js",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "tsup src/index.ts --format esm --watch",
+        "build": "tsup src/index.ts --format esm,cjs --dts --clean",
+        "typecheck": "tsc --noEmit",
+        "lint": "eslint src"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 3,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/auth-connectors-mfe",
+      "name": "@spineworkspace/auth-connectors-mfe",
+      "private": null,
+      "runtime": "node",
+      "entry": "./dist/index.js",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "tsup src/index.ts --format esm --watch --external react --external react-dom",
+        "build": "tsup src/index.ts --format esm,cjs --dts --clean --external react --external react-dom",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "lint": "eslint src"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 8,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/auth-onboarding-mfe",
+      "name": "@spineworkspace/auth-onboarding-mfe",
+      "private": null,
+      "runtime": "node",
+      "entry": "./dist/index.js",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "tsup src/index.ts --format esm --watch --external react --external react-dom",
+        "build": "tsup src/index.ts --format esm,cjs --dts --clean --external react --external react-dom",
+        "typecheck": "tsc --noEmit",
+        "lint": "eslint src"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 13,
+      "workspaceDeps": [
+        "@spineworkspace/auth",
+        "@spineworkspace/contracts",
+        "@spineworkspace/types",
+        "@spineworkspace/ui"
+      ]
+    },
+    {
+      "path": "packages/bootstrap",
+      "name": "@spineworkspace/bootstrap",
+      "private": true,
+      "runtime": "node",
+      "entry": null,
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {},
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 4,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/capability",
+      "name": "@spineworkspace/capability",
+      "private": true,
+      "runtime": "node",
+      "entry": "./src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "build": "tsc --build",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 5,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/cloudflare-adapters",
+      "name": "@spineworkspace/cloudflare-adapters",
+      "private": true,
+      "runtime": "node",
+      "entry": "./src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "build": "tsup",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 6,
+      "workspaceDeps": [
+        "@spineworkspace/contracts",
+        "@spineworkspace/model-gateway"
+      ]
+    },
+    {
+      "path": "packages/coda-pack",
+      "name": "@spineworkspace/coda-pack",
+      "private": null,
+      "runtime": "node",
+      "entry": "pack.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "build": "echo 'Coda Pack build skipped — requires packs CLI'",
+        "test": "packs validate pack.ts || true",
+        "deploy": "packs upload pack.ts"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 3,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/config",
+      "name": "@spineworkspace/config",
+      "private": true,
+      "runtime": "node",
+      "entry": "./src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "tsup src/index.ts --watch --dts --format esm,cjs",
+        "build": "tsup src/index.ts --format esm,cjs",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "lint": "eslint src/"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 3,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/config-fabric",
+      "name": "@spineworkspace/config-fabric",
+      "private": true,
+      "runtime": "node",
+      "entry": "./src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 4,
+      "workspaceDeps": [
+        "@spineworkspace/config"
+      ]
+    },
+    {
+      "path": "packages/connector-contracts",
+      "name": "@spineworkspace/connector-contracts",
+      "private": null,
+      "runtime": "node",
+      "entry": "./src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "tsc --watch",
+        "build": "tsc"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 2,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/connector-utils",
+      "name": "@spineworkspace/connector-utils",
+      "private": null,
+      "runtime": "node",
+      "entry": "./src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {},
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 4,
+      "workspaceDeps": [
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "packages/connectors",
+      "name": "@spineworkspace/connectors",
+      "private": null,
+      "runtime": "node",
+      "entry": "src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "tsc --watch",
+        "build": "tsc",
+        "test": "vitest run",
+        "lint": "eslint src"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 14,
+      "workspaceDeps": [
+        "@spineworkspace/connector-contracts",
+        "@spineworkspace/connector-utils",
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "packages/context",
+      "name": "@spineworkspace/context",
+      "private": true,
+      "runtime": "node",
+      "entry": "./src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "build": "tsc --build",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 2,
+      "workspaceDeps": [
+        "@spineworkspace/context-contracts"
+      ]
+    },
+    {
+      "path": "packages/context-contracts",
+      "name": "@spineworkspace/context-contracts",
+      "private": true,
+      "runtime": "node",
+      "entry": "./index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 3,
+      "workspaceDeps": [
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "packages/contracts",
+      "name": "@spineworkspace/contracts",
+      "private": null,
+      "runtime": "node",
+      "entry": "dist/index.js",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "tsup src/index.ts --format esm,cjs --dts --watch",
+        "build": "tsup",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "lint": "eslint src/"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 5,
+      "workspaceDeps": [
+        "@spineworkspace/context-contracts"
+      ]
+    },
+    {
+      "path": "packages/core",
+      "name": "@spineworkspace/core",
+      "private": null,
+      "runtime": "node",
+      "entry": "index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "tsc --watch",
+        "build": "tsc",
+        "test": "vitest run --passWithNoTests"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 2,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/db",
+      "name": "@spineworkspace/db",
+      "private": null,
+      "runtime": "node",
+      "entry": "src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 2,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/descope-mcp",
+      "name": "@spineworkspace/descope-mcp",
+      "private": null,
+      "runtime": "node",
+      "entry": "dist/index.js",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "node dist/index.js",
+        "build": "tsc",
+        "start": "NODE_ENV=production node dist/index.js",
+        "test": "vitest"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 10,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/design-system",
+      "name": "@spineworkspace/design-system",
+      "private": true,
+      "runtime": "node",
+      "entry": "./src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "typecheck": "tsc --noEmit",
+        "lint": "eslint src/"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 23,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/discovery-fabric",
+      "name": "@spineworkspace/discovery-fabric",
+      "private": true,
+      "runtime": "node",
+      "entry": "./src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 3,
+      "workspaceDeps": [
+        "@spineworkspace/config-fabric"
+      ]
+    },
+    {
+      "path": "packages/domain-shells",
+      "name": null,
+      "private": null,
+      "runtime": "unknown",
+      "entry": null,
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {},
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 0,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/gateway-sdk",
+      "name": "@spineworkspace/gateway-sdk",
+      "private": null,
+      "runtime": "node",
+      "entry": null,
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {},
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 0,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/handoff-adapters",
+      "name": "@spineworkspace/handoff-adapters",
+      "private": true,
+      "runtime": "node",
+      "entry": "./src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {},
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 1,
+      "workspaceDeps": [
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "packages/hermes-spine-memory",
+      "name": "@spineworkspace/hermes-spine-memory",
+      "private": true,
+      "runtime": "node",
+      "entry": "./dist/index.js",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "tsc -p tsconfig.json --watch",
+        "build": "tsc -p tsconfig.json",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 3,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/host-platform-connector",
+      "name": "@spineworkspace/host-platform-connector",
+      "private": null,
+      "runtime": "node",
+      "entry": "dist/index.js",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "tsc --watch",
+        "build": "tsc",
+        "test": "vitest run",
+        "lint": "eslint src --ext .ts"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 3,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/integration-tests",
+      "name": "@spineworkspace/integration-tests",
+      "private": true,
+      "runtime": "node",
+      "entry": null,
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "test": "echo 'integration-tests require live services; run pnpm test:e2e explicitly' && exit 0"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 4,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/intelligence",
+      "name": "@spineworkspace/intelligence-contracts",
+      "private": true,
+      "runtime": "node",
+      "entry": "./src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "build": "tsc --build",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 1,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/kernel",
+      "name": "@spineworkspace/kernel",
+      "private": null,
+      "runtime": "node",
+      "entry": "src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 7,
+      "workspaceDeps": [
+        "@spineworkspace/loader",
+        "@spineworkspace/normalizer",
+        "@spineworkspace/orchestrator",
+        "@spineworkspace/contracts",
+        "@spineworkspace/spine-schema",
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "packages/knowledge-bank-ui",
+      "name": "@spineworkspace/knowledge-bank-ui",
+      "private": true,
+      "runtime": "node",
+      "entry": "./index.tsx",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "typecheck": "tsc --noEmit -p tsconfig.json"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 8,
+      "workspaceDeps": [
+        "@spineworkspace/design-system"
+      ]
+    },
+    {
+      "path": "packages/lib",
+      "name": "@spineworkspace/lib",
+      "private": true,
+      "runtime": "node",
+      "entry": "./src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "tsup src/index.ts --watch --dts --format esm,cjs",
+        "build": "tsc --noEmit",
+        "typecheck": "tsc --noEmit",
+        "lint": "eslint src/"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 6,
+      "workspaceDeps": [
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "packages/loader",
+      "name": "@spineworkspace/loader",
+      "private": null,
+      "runtime": "node",
+      "entry": "src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 2,
+      "workspaceDeps": [
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "packages/memory",
+      "name": "@spineworkspace/memory",
+      "private": true,
+      "runtime": "node",
+      "entry": "src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "test": "vitest run --passWithNoTests",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 4,
+      "workspaceDeps": [
+        "@spineworkspace/context-contracts",
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "packages/model-gateway",
+      "name": "@spineworkspace/model-gateway",
+      "private": null,
+      "runtime": "node",
+      "entry": "src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "tsc --watch",
+        "build": "tsc",
+        "test": "vitest run",
+        "lint": "eslint src --ext .ts"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 13,
+      "workspaceDeps": [
+        "@spineworkspace/types",
+        "@spineworkspace/contracts",
+        "@spineworkspace/provider-base",
+        "@spineworkspace/omni-router"
+      ]
+    },
+    {
+      "path": "packages/normalizer",
+      "name": "@spineworkspace/normalizer",
+      "private": null,
+      "runtime": "node",
+      "entry": "src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 1,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/omni-router",
+      "name": "@spineworkspace/omni-router",
+      "private": null,
+      "runtime": "node",
+      "entry": "src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "tsc --watch",
+        "build": "tsc",
+        "test": "vitest run --passWithNoTests",
+        "lint": "eslint src --ext .ts"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 5,
+      "workspaceDeps": [
+        "@spineworkspace/connectors",
+        "@spineworkspace/connector-contracts",
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "packages/one-access-ui",
+      "name": "@spineworkspace/one-access-ui",
+      "private": true,
+      "runtime": "node",
+      "entry": "./src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "typecheck": "tsc --noEmit",
+        "lint": "eslint src/"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 8,
+      "workspaceDeps": [
+        "@spineworkspace/design-system"
+      ]
+    },
+    {
+      "path": "packages/orchestrator",
+      "name": "@spineworkspace/orchestrator",
+      "private": null,
+      "runtime": "node",
+      "entry": "src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 3,
+      "workspaceDeps": [
+        "@spineworkspace/adk",
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "packages/platform-mfe",
+      "name": "@spineworkspace/platform-mfe",
+      "private": null,
+      "runtime": "node",
+      "entry": "./dist/index.js",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "tsup src/index.ts --format esm --watch --external react --external react-dom",
+        "build": "tsup src/index.ts --format esm,cjs --dts --clean --external react --external react-dom",
+        "typecheck": "tsc --noEmit",
+        "lint": "eslint src"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 15,
+      "workspaceDeps": [
+        "@spineworkspace/auth",
+        "@spineworkspace/connectors",
+        "@spineworkspace/contracts",
+        "@spineworkspace/types",
+        "@spineworkspace/ui",
+        "@spineworkspace/auth-connectors-mfe",
+        "@spineworkspace/auth-onboarding-mfe"
+      ]
+    },
+    {
+      "path": "packages/projection-contracts",
+      "name": "@spineworkspace/projection-contracts",
+      "private": null,
+      "runtime": "node",
+      "entry": null,
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {},
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 0,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/projection-engine",
+      "name": "@spineworkspace/projection-engine",
+      "private": true,
+      "runtime": "node",
+      "entry": "src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "build": "tsc",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 8,
+      "workspaceDeps": [
+        "@spineworkspace/capability",
+        "@spineworkspace/context-contracts",
+        "@spineworkspace/contracts",
+        "@spineworkspace/types",
+        "@spineworkspace/workbench-config"
+      ]
+    },
+    {
+      "path": "packages/provider-base",
+      "name": "@spineworkspace/provider-base",
+      "private": true,
+      "runtime": "node",
+      "entry": null,
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 2,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/rbac",
+      "name": "@spineworkspace/rbac",
+      "private": null,
+      "runtime": "node",
+      "entry": "src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "tsc -p tsconfig.json --watch",
+        "build": "tsc -p tsconfig.json",
+        "test": "vitest",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 7,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/sdk",
+      "name": "@spineworkspace/sdk",
+      "private": null,
+      "runtime": "node",
+      "entry": "./dist/index.cjs",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "build": "tsup src/index.ts src/contracts.ts --format esm,cjs --dts --clean --tsconfig tsconfig.build.json",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 3,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/skills",
+      "name": "@spineworkspace/skills",
+      "private": true,
+      "runtime": "node",
+      "entry": "src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {},
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 0,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/spine-entities",
+      "name": "@spineworkspace/spine-entities",
+      "private": true,
+      "runtime": "node",
+      "entry": "./src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 1,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/spine-network",
+      "name": "iw-spine-network",
+      "private": null,
+      "runtime": "node",
+      "entry": "./dist/index.js",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "tsup src/index.ts src/cli.ts --format esm --watch",
+        "build": "tsup src/index.ts src/cli.ts --format esm --dts --clean --tsconfig tsconfig.build.json",
+        "test": "vitest run --passWithNoTests",
+        "typecheck": "tsc --noEmit -p tsconfig.build.json"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 7,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/spine-schema",
+      "name": "@spineworkspace/spine-schema",
+      "private": false,
+      "runtime": "node",
+      "entry": "./dist/index.cjs",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "build": "tsup src/index.ts --format esm,cjs --dts --clean --tsconfig tsconfig.build.json",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 3,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/spine-schema-generator",
+      "name": "@spineworkspace/spine-schema-generator",
+      "private": true,
+      "runtime": "node",
+      "entry": null,
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 3,
+      "workspaceDeps": [
+        "@spineworkspace/provider-base",
+        "@spineworkspace/spine-entities"
+      ]
+    },
+    {
+      "path": "packages/spineworkspace-mcp-tool-connector",
+      "name": "spineworkspace-mcp-tool-connector",
+      "private": true,
+      "runtime": "cloudflare-worker",
+      "entry": "dist/worker.js",
+      "workerName": "spineworkspace-mcp-tool-connector",
+      "bindings": [
+        "vars",
+        "ai",
+        "dev"
+      ],
+      "routes": [],
+      "scripts": {
+        "dev": "tsc -w",
+        "build": "tsc",
+        "start": "node dist/index.js"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 6,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/tenancy",
+      "name": "@spineworkspace/tenancy",
+      "private": null,
+      "runtime": "node",
+      "entry": "src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {},
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 5,
+      "workspaceDeps": [
+        "@spineworkspace/types"
+      ]
+    },
+    {
+      "path": "packages/types",
+      "name": "@spineworkspace/types",
+      "private": true,
+      "runtime": "node",
+      "entry": "./src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "tsc --noEmit --watch",
+        "build": "tsc --noEmit",
+        "typecheck": "tsc --noEmit",
+        "lint": "eslint src/"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 1,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/ui",
+      "name": "@spineworkspace/ui",
+      "private": true,
+      "runtime": "node",
+      "entry": "./src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "dev": "tsc --noEmit --watch",
+        "build": "tsc --noEmit",
+        "typecheck": "tsc --noEmit",
+        "lint": "eslint src/"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 24,
+      "workspaceDeps": []
+    },
+    {
+      "path": "packages/webhooks",
+      "name": "spineworkspace-webhooks",
+      "private": null,
+      "runtime": "cloudflare-worker",
+      "entry": "src/worker.ts",
+      "workerName": "spineworkspace-webhooks",
+      "bindings": [
+        "env.production",
+        "env.production.vars",
+        "env.staging",
+        "env.staging.vars",
+        "observability",
+        "observability.logs",
+        "dev"
+      ],
+      "routes": [
+        "webhooks.spineworkspace.com/*",
+        "webhooks-staging.spineworkspace.com/*"
+      ],
+      "scripts": {
+        "dev": "wrangler dev --inspector-port=0",
+        "deploy": "wrangler deploy"
+      },
+      "port": null,
+      "migrations": [
+        "001_webhook_ingress.sql"
+      ],
+      "dependencyCount": 6,
+      "workspaceDeps": [
+        "@spineworkspace/tenancy"
+      ]
+    },
+    {
+      "path": "packages/workbench-config",
+      "name": "@spineworkspace/workbench-config",
+      "private": true,
+      "runtime": "node",
+      "entry": "./src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 3,
+      "workspaceDeps": [
+        "@spineworkspace/contracts"
+      ]
+    },
+    {
+      "path": "packages/workbenches",
+      "name": "@spineworkspace/workbenches",
+      "private": true,
+      "runtime": "node",
+      "entry": "./src/index.ts",
+      "workerName": null,
+      "bindings": [],
+      "routes": [],
+      "scripts": {
+        "build": "tsc --build",
+        "typecheck": "tsc --noEmit"
+      },
+      "port": null,
+      "migrations": [],
+      "dependencyCount": 2,
+      "workspaceDeps": [
+        "@spineworkspace/workbench-config"
+      ]
+    }
+  ]
+}

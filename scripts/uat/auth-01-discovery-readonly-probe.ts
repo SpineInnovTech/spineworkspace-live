@@ -3,7 +3,7 @@
  * AUTH-01 Flow D probe — workspace discovery is read-only (no connector execution hop).
  *
  *   UAT_BEARER=<jwt> pnpm exec tsx scripts/uat/auth-01-discovery-readonly-probe.ts \
- *     --gateway-url https://gateway.test.spineworkspace.com
+ *     --gateway-url <gateway origin, e.g. http://localhost:8786>
  *
  * Refuses prod hosts. Never prints token values.
  */

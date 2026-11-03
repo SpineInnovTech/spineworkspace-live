@@ -11,7 +11,7 @@
  * Usage:
  *   node scripts/workbench/seed-spine-demo-and-verify.mjs --local-verify
  *   node scripts/workbench/seed-spine-demo-and-verify.mjs --seed-d1 --seed-neon
- *   GATEWAY_URL=https://gateway.test.spineworkspace.com node scripts/workbench/seed-spine-demo-and-verify.mjs --dry-run-test
+ *   GATEWAY_URL=<gateway origin> node scripts/workbench/seed-spine-demo-and-verify.mjs --dry-run-test
  */
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -138,9 +138,11 @@ See docs/operations/seeded-uat-demo-tenant.md`);
   }
 
   if (flag("dry-run-test")) {
-    const gateway =
-      process.env.GATEWAY_URL?.replace(/\/$/, "") ??
-      "https://gateway.test.spineworkspace.com";
+  const gateway = process.env.GATEWAY_URL?.replace(/\/$/, "");
+  if (!gateway) {
+    console.error("GATEWAY_URL is required for --dry-run-test (the TEST fleet was removed; there is no default target).");
+    process.exit(2);
+  }
     console.log(`=== Dry run against ${gateway} ===`);
     const args = ["exec", "tsx", "scripts/uat/dry-run-demo-tenant.ts", "--gateway-url", gateway];
     if (!process.env.UAT_BEARER) args.push("--no-auth");

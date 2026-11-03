@@ -2,8 +2,8 @@
 /**
  * Seeded UAT — any-user dry run against a TEST-lane gateway for the demo tenant.
  *
- *   UAT_BEARER=<descope session jwt> pnpm exec tsx scripts/uat/dry-run-demo-tenant.ts --gateway-url https://gateway.test.spineworkspace.com
- *   pnpm exec tsx scripts/uat/dry-run-demo-tenant.ts --gateway-url https://gateway.test.spineworkspace.com --no-auth
+ *   UAT_BEARER=<descope session jwt> pnpm exec tsx scripts/uat/dry-run-demo-tenant.ts --gateway-url <gateway origin>
+ *   pnpm exec tsx scripts/uat/dry-run-demo-tenant.ts --gateway-url http://localhost:8786 --no-auth
  *   UAT_BEARER=<fresh user jwt> pnpm exec tsx scripts/uat/dry-run-demo-tenant.ts --gateway-url … --persona new
  *
  * Personas: `demo` (default) — the seeded demo owner must RESUME into the

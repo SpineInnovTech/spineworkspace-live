@@ -1,5 +1,6 @@
 import "server-only";
 import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
+import { defaultGatewayOrigin } from "@/lib/gateway/default-origin";
 
 /**
  * SpineStore — provider-agnostic platform contract for the canonical Spine.
@@ -13,7 +14,7 @@ import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
  * - Every meaningful mutation records provenance via spine_events.
  */
 
-const GATEWAY_URL = process.env.NEXT_PUBLIC_IW_API_URL || "https://gateway.spineworkspace.com";
+const GATEWAY_URL = process.env.NEXT_PUBLIC_IW_API_URL || defaultGatewayOrigin();
 
 async function gatewayFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   const url = `${GATEWAY_URL}${path}`;

@@ -46,7 +46,6 @@ const SKIP_DIR = new Set([
 
 export const PRODUCTION_ROUTES = {
   prod: ["gateway.spineworkspace.com", "auth.spineworkspace.com"],
-  test: ["gateway.test.spineworkspace.com", "auth.test.spineworkspace.com"],
 };
 
 export function decideDeployment(currentHash, recordedHash) {

@@ -7,12 +7,12 @@
 
 import type { AgentParticipationRecord } from "@/components/iw/contracts/agent-work-contract";
 import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
+import { defaultGatewayOrigin } from "@/lib/gateway/default-origin";
 
 const GATEWAY_URL =
   process.env.IW_GATEWAY_URL ||
   process.env.GATEWAY_URL ||
-  process.env.NEXT_PUBLIC_IW_API_URL ||
-  "https://gateway.spineworkspace.com";
+  process.env.NEXT_PUBLIC_IW_API_URL || defaultGatewayOrigin();
 
 export type DurableObjectAnchors = {
   tenantBrainNamespace: "TENANT_BRAIN";

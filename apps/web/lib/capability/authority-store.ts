@@ -1,5 +1,6 @@
 import { readOperationalInbox, type InboxReadStatus } from "./inbox-authority";
 import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
+import { defaultGatewayOrigin } from "@/lib/gateway/default-origin";
 
 /**
  * Authority Store for Governed Plans, Decisions, Connections, Work, and Reconciled Action Audits.
@@ -785,8 +786,7 @@ export async function recordExecutionReconciliation(options: {
           const origin =
             process.env.IW_GATEWAY_URL ||
             process.env.GATEWAY_URL ||
-            process.env.NEXT_PUBLIC_IW_API_URL ||
-            "https://gateway.spineworkspace.com";
+            process.env.NEXT_PUBLIC_IW_API_URL || defaultGatewayOrigin();
           await (await resolveGatewayFetcher())(`${origin}/api/v1/pipeline/v1/spine/work/verify`, {
             method: "POST",
             headers: {

@@ -5,7 +5,7 @@
  *   set -a && source .envrc.local && set +a   # vault token only; identity from platform config + vault
  *   eval "$(bash scripts/uat/load-identity-from-vault.sh)"   # optional: export into shell
  *   pnpm exec tsx scripts/uat/run-dry-run-with-descope-otp.ts \
- *     --gateway-url https://gateway.test.spineworkspace.com
+ *     --gateway-url <gateway origin, e.g. http://localhost:8786>
  */
 import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
@@ -21,7 +21,11 @@ const opt = (name: string) => {
   const i = argv.indexOf(`--${name}`);
   return i >= 0 ? argv[i + 1] : argv.find((a) => a.startsWith(`--${name}=`))?.split("=").slice(1).join("=");
 };
-const gatewayUrl = opt("gateway-url") || "https://gateway.test.spineworkspace.com";
+const gatewayUrl = opt("gateway-url");
+if (!gatewayUrl) {
+  console.error("--gateway-url is required (the TEST fleet was removed; there is no default target).");
+  process.exit(2);
+}
 const persona = opt("persona") || "demo";
 const loginId =
   opt("login-id") ||

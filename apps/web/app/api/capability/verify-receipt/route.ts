@@ -25,6 +25,7 @@ import {
   type VerifyReceiptRequestPayload,
 } from "@/lib/capability/receipt-verifier";
 import { getAuthoritativeReconciliation } from "@/lib/capability/authority-store";
+import { defaultGatewayOrigin } from "@/lib/gateway/default-origin";
 
 export const runtime = "nodejs";
 
@@ -52,8 +53,7 @@ async function resolveAuthoritativeReceiptRecord(
   const gateway =
     process.env.IW_GATEWAY_URL ||
     process.env.GATEWAY_URL ||
-    process.env.NEXT_PUBLIC_IW_API_URL ||
-    "https://gateway.spineworkspace.com";
+    process.env.NEXT_PUBLIC_IW_API_URL || defaultGatewayOrigin();
 
   try {
     const res = await (await resolveGatewayFetcher())(

@@ -6,6 +6,7 @@ vi.mock("@/lib/server/gateway-transport", async (original) => ({
   ...await original<typeof import("@/lib/server/gateway-transport")>(), resolveGatewayFetcher: async () => upstream.fetch,
 }));
 const identity = { user: { id: "dynamic-principal", role: "owner" }, tenant_id: "dynamic-tenant",
+  workspace_id: "workspace-dynamic-tenant",
   available_work_roles: [{ role: "sales-rep" }, { role: "personal" }], allowed_domains: ["personal"] };
 function request(body: unknown) {
   return new NextRequest("https://app.test/api/onboarding/start-workspace?next=/workspace/work/founderops/company-overview", {
@@ -41,6 +42,7 @@ describe("durable role selection before discovery", () => {
       .mockResolvedValueOnce(Response.json({
         user: { id: "new-principal", email: "prince.nir90@gmail.com", name: "Prince Nirmal", role: "owner" },
         tenant_id: "tenant-new-principal",
+        workspace_id: "workspace-new-principal",
         tenant: { id: "tenant-new-principal", name: "Prince Nirmal Workspace" },
         available_work_roles: [{ role: "founder" }, { role: "sales-rep" }, { role: "personal" }],
         allowed_domains: ["personal"],

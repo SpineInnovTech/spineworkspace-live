@@ -35,14 +35,14 @@ import { fetchBusinessContext } from "@/lib/spine/fetch-business-context";
 import { bearerFromRequestHeaders } from "@/lib/session";
 import { getCorrelationId } from "@/lib/trace";
 import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
+import { defaultGatewayOrigin } from "@/lib/gateway/default-origin";
 
 export const dynamic = "force-dynamic";
 
 const GATEWAY_URL =
   process.env.IW_GATEWAY_URL ||
   process.env.GATEWAY_URL ||
-  process.env.NEXT_PUBLIC_IW_API_URL ||
-  "https://gateway.spineworkspace.com";
+  process.env.NEXT_PUBLIC_IW_API_URL || defaultGatewayOrigin();
 
 async function loadBusinessContext(bearer: string, domain?: string) {
   try {
