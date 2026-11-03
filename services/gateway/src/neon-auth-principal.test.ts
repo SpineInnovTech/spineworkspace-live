@@ -47,6 +47,7 @@ describe("Neon Auth product sessions", () => {
     const now = Math.floor(Date.now() / 1000);
     const { token, jwk } = await signedToken({
       iss: BASE,
+      aud: BASE,
       sub: "user-neon",
       email: "ada@example.test",
       name: "Ada",
@@ -67,7 +68,7 @@ describe("Neon Auth product sessions", () => {
 
   it("rejects a token signed by a key that is not in the Neon Auth JWKS", async () => {
     const now = Math.floor(Date.now() / 1000);
-    const { token } = await signedToken({ iss: BASE, sub: "user-neon", exp: now + 600 });
+    const { token } = await signedToken({ iss: BASE, aud: BASE, sub: "user-neon", exp: now + 600 });
     const other = (await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"])) as CryptoKeyPair;
     const otherJwk = { ...(await crypto.subtle.exportKey("jwk", other.publicKey)), kid: "neon-test" };
     vi.stubGlobal("fetch", async () => Response.json({ keys: [otherJwk] }));

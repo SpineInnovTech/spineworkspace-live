@@ -52,7 +52,7 @@ async function fixture() {
   }));
   async function token(subject = "person-a") {
     const header = encode(JSON.stringify({ alg: "EdDSA", typ: "JWT", kid: "managed-test" }));
-    const payload = encode(JSON.stringify({ iss: ISSUER, sub: subject, email: `${subject}@example.test`, exp: Math.floor(Date.now() / 1000) + 600 }));
+    const payload = encode(JSON.stringify({ iss: ISSUER, aud: ISSUER, sub: subject, email: `${subject}@example.test`, exp: Math.floor(Date.now() / 1000) + 600 }));
     const signature = await crypto.subtle.sign({ name: "Ed25519" }, keys.privateKey, new TextEncoder().encode(`${header}.${payload}`));
     return `${header}.${payload}.${encode(new Uint8Array(signature))}`;
   }
