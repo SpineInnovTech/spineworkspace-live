@@ -97,6 +97,9 @@
     },
     "iw-mcppool-http": {
       "url": "http://127.0.0.1:3456/mcp"
+    },
+    "Neon": {
+      "url": "https://mcp.neon.tech/mcp"
     }
   }
 }
