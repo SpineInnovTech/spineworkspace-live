@@ -76,6 +76,7 @@ export function OnboardingContainer({
   // Form state
   const [name, setName] = useState(initialName);
   const [email, setEmail] = useState(initialEmail);
+  const [accessOrigin, setAccessOrigin] = useState<string | null>(null);
   const [tenant, setTenant] = useState("");
   const [role, setRole] = useState<Role | null>(null);
   const [department, setDepartment] = useState<Department | null>(null);
@@ -398,6 +399,8 @@ export function OnboardingContainer({
           onNameChange={setName}
           onEmailChange={setEmail}
           isValid={isIdentityValid}
+          accessOrigin={accessOrigin}
+          onAccessOriginChange={setAccessOrigin}
         />
       )}
 
