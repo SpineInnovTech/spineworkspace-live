@@ -39,6 +39,16 @@
 - Boundary: no deployment, migration, rotation or rollback; `request-context.ts` `iw-customer-zero` profile branch deliberately left in place until the proof; typecheck/lint/test suites not run locally — the revived CI job supplies the baseline; G-08, G-09, G-20, G-24, G-25 not re-audited.
 - Trace: SPINE-DOC → SPINE-VERIFY → SPINE-OPS.
 
+## 2026-11-03 — Add canonical UI/UX reference guide for SpineWorkspace V1
+
+- Add `docs/canonical/UI-UX-REFERENCE-GUIDE.md` as the canonical UI/UX reference guide: UI Bakery (Application Mode — tables, filters, forms, dashboards, detail panels), Coda (Canvas Mode — editable documents, pages/subpages, connected tables, comments, collaborative blocks, autosave), Linear (navigation/work management — keyboard-driven nav, queues, status workflows, responsive panels), Superhuman Docs (document experience). Primary references remain UI Bakery and Coda; Linear and Superhuman provide supporting interaction patterns.
+- Record the canonical developer reference mapping (Workbench shell → Linear, Application Mode → UI Bakery, Canvas Mode → Coda, Document editing → Superhuman Docs, plus Spine Fabric/Hermes/memory as SpineWorkspace-owned) and the developer execution prompt: One Workbench → Authorized Domain → Application/Canvas → One Twin → Governed Execution, with the ice-blue/blue/navy/white visual system, existing `apps/web`/design-system/projection/Configuration Fabric/governance services, no separate apps for Canvas/Application/Twin/domains, real backend data only, and per-screen comparison of navigation/density/readability/responsiveness/editing/loading/error handling against the relevant reference.
+- Update `AGENTS.md` and `docs/canon/README.md` required reading order to include the new guide after the Context-First Master Implementation Plan, update `docs/canonical/UI-DOCTRINE.md` with the full reference mapping and execution rule, and align `docs/design/VISUAL-DESIGN-SPEC.md` with the canonical ice-blue/blue/navy/white system.
+- Proof: `pnpm check:architecture` — 31/31 pass (no new boundary violations); `pnpm --filter @spineworkspace/web typecheck` — pass; docs-only change, no runtime code.
+- Boundary: no visual implementation, no component or projection change, no production deployment. References guide interaction quality only — no proprietary code, branding or exact screen designs are copied.
+- Trace: SPINE-UI → SPINE-DOC.
+- Evidence: `docs/canonical/UI-UX-REFERENCE-GUIDE.md`.
+
 ## 2026-11-02 — Configure task-graph Vercel CI validation
 
 - Pin the supported Turbo release, select package lint/typecheck/test scripts, and preserve all eleven existing hard release gates in a noncached, parity-checked root task with disposable PostgreSQL. Keep protected publishing and CircleCI requirements unchanged.

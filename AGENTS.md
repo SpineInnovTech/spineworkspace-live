@@ -125,7 +125,8 @@ schemas, projections, connectors, memory, governance, or execution:
 1. `docs/canonical/00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md` — constitutional product rule (SpineWorkspace / Spine InnovTech)
 2. `docs/canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md` — **full architecture ASCII map** (YAML boot-first, flows A–D, linking, entry, execution; mandatory after `00`)
 3. `docs/canonical/CONTEXT-FIRST-MASTER-IMPLEMENTATION-PLAN.md` — execution plan after `07` (Context Assembly is the product mechanism; ADR-2026-10-08-01). A merged PR is not product completion.
-4. `docs/canon/README.md` — agent-ready operating pack index (step-by-step companions to `07`)
+4. `docs/canonical/UI-UX-REFERENCE-GUIDE.md` — **canonical UI/UX reference guide** (UI Bakery, Coda, Linear, Superhuman — interaction quality for Workbench; ice-blue/blue/navy/white system; One Workbench → Authorized Domain → Application/Canvas → One Twin → Governed Execution)
+5. `docs/canon/README.md` — agent-ready operating pack index (step-by-step companions to `07`)
 5. `docs/canon/ECOSYSTEM_MAP.md` — what exists, what each layer owns
 6. `docs/canon/RUNTIME_FLOWS.md` — product loop, missing-context flow, dev-agent flow
 7. `docs/canon/ACCESS_AND_PROFILES.md` — four profiles, environments, One Access claims

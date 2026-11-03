@@ -419,6 +419,34 @@ See `tests/visual/README.md` for the full workflow and
 `packages/contracts/src/projections/visual-contract.ts` for the
 `WorkbenchVisualContract`.
 
+## Canonical UI/UX reference guide
+
+SpineWorkspace V1 has a canonical UI/UX reference guide alongside the architecture and feature-to-service mapping: [`UI-UX-REFERENCE-GUIDE.md`](UI-UX-REFERENCE-GUIDE.md).
+
+Borrow proven interaction patterns without turning SpineWorkspace into a clone:
+
+- **UI Bakery** (https://uibakery.io) — Application Mode: enterprise tables, filters, forms, dashboards, detail panels, compact layouts.
+- **Coda** (https://coda.io) — Canvas Mode: editable documents, pages/subpages, connected tables, comments, collaborative blocks, autosave.
+- **Linear** (https://linear.app) — Workbench shell and navigation: keyboard-driven navigation, work queues, status workflows, responsive panels, dense hierarchy.
+- **Superhuman** (https://superhuman.com) — Document experience: polished editing, collaboration, contextual workflows.
+
+| SpineWorkspace capability            | Reference                                     |
+| ------------------------------------ | --------------------------------------------- |
+| Workbench shell and navigation       | Linear                                        |
+| Structured Application Mode          | UI Bakery                                     |
+| Editable Canvas Mode                 | Coda                                          |
+| Document editing and collaboration   | Superhuman Docs                               |
+| Entity relationships and context     | SpineWorkspace's own Spine Fabric contracts   |
+| Twin and contextual proposals        | SpineWorkspace's own architecture             |
+| Governance and approval execution    | Existing Hermes/governance contracts          |
+| Memory classification and continuity | Existing Spine Fabric and memory architecture |
+
+Primary references: **UI Bakery and Coda**. Supporting: **Linear and Superhuman**.
+
+Developer execution rule: **One Workbench → Authorized Domain → Application / Canvas → One Twin → Governed Execution.** Maintain the **ice-blue, blue, navy and white** visual system. Use `apps/web`, design-system packages, projection contracts, Configuration Fabric and governance services. Do not create separate applications for Canvas, Application Mode, Twin or individual domains. Build functional interactions with real backend data — no decorative tables, nonfunctional controls or simulated success states. For each screen, compare navigation, density, readability, responsiveness, editing, loading states and error handling against the relevant reference.
+
+Completion criterion: SpineWorkspace feels as coherent and usable as a mature enterprise product while preserving its unique business-context, memory, Twin and governance capabilities.
+
 ## Final operating principle
 
 The Spine provides trusted business context. KPIs identify what matters.
