@@ -5,6 +5,7 @@ import { Bot, Globe, Link2, Loader2, ShieldCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ConnectHostDrawer } from "@/components/platform/connect-host-drawer";
+import { CONNECTABLE_HOSTS, ConnectHostPicker } from "./connect-host-picker";
 import { traceHeaders } from "@/lib/trace";
 import { onboardingStepMeta } from "@/lib/onboarding/steps";
 import type { OnboardingStepId } from "@/lib/onboarding/steps";
@@ -46,6 +47,8 @@ export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
   const [hostLinkOpened, setHostLinkOpened] = useState(false);
   const [activationMessage, setActivationMessage] = useState<string | null>(null);
   const [activating, setActivating] = useState(false);
+  const [selectedHost, setSelectedHost] = useState<string | null>(null);
+  const selectedHostName = CONNECTABLE_HOSTS.find((host) => host.id === selectedHost)?.name ?? null;
 
   const loadDiscovery = useCallback(async () => {
     setIsLoading(true);
@@ -117,6 +120,21 @@ export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
           Host-owned connections
         </span>
       </div>
+
+      <ConnectHostPicker value={selectedHost} onChange={setSelectedHost} />
+
+      {selectedHostName ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            onClick={() => {
+              setHostLinkOpened(true);
+              setDrawerOpen(true);
+            }}
+          >
+            Connect {selectedHostName}
+          </Button>
+        </div>
+      ) : null}
 
       <section
         aria-labelledby="discovered-hosts-heading"

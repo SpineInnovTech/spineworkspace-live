@@ -3,7 +3,6 @@
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Department, Industry, Role } from "@/lib/data/types";
-import { OneAccessOrigin } from "./one-access-origin";
 
 // ============ Step 1: Identity ============
 interface IdentityStepProps {
@@ -12,8 +11,6 @@ interface IdentityStepProps {
   onNameChange: (value: string) => void;
   onEmailChange: (value: string) => void;
   isValid: boolean;
-  accessOrigin?: string | null;
-  onAccessOriginChange?: (originId: string) => void;
 }
 
 const identityInputClass =
@@ -25,21 +22,15 @@ export function IdentityStep({
   onNameChange,
   onEmailChange,
   isValid,
-  accessOrigin = null,
-  onAccessOriginChange,
 }: IdentityStepProps) {
   return (
     <div className="space-y-8">
       <div>
         <h2 className="mb-2 text-xl font-semibold text-foreground">Welcome to SpineWorkspace</h2>
         <p className="text-muted-foreground">
-          Sign in once, confirm who you are, and your workspace opens with the access you already have.
+          You are signed in. Confirm who you are, then connect the host you work in.
         </p>
       </div>
-
-      {onAccessOriginChange && (
-        <OneAccessOrigin value={accessOrigin} onChange={onAccessOriginChange} />
-      )}
 
       <section aria-labelledby="identity-details-heading" className="space-y-4">
         <h3 id="identity-details-heading" className="text-base font-semibold text-foreground">
