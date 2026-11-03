@@ -82,8 +82,8 @@ const EXPECTED_WORKSPACE = `ws-${EXPECTED_TENANT}`;
 async function demoToken(sub: string, email: string): Promise<string> {
   return signJWT(
     {
-      iss: "https://auth.spineworkspace.com",
-      aud: "https://app.spineworkspace.com",
+      iss: "https://auth.test.spineworkspace.com",
+      aud: "https://app.test.spineworkspace.com",
       sub,
       email,
       tenant_id: "",

@@ -135,7 +135,7 @@ describe("public auth/me selected-tenant first login", () => {
     identity.resolve.mockResolvedValue(null);
     env.OAUTH_HS256_SECRET = "x".repeat(48);
     const bearer = await signJWT({
-      iss: "https://auth.spineworkspace.com", aud: "https://app.spineworkspace.com",
+      iss: "https://auth.test.spineworkspace.com", aud: "https://app.test.spineworkspace.com",
       sub: principalId, email, tenant_id: tenantId, role: "owner", scope: "",
       exp: Math.floor(Date.now() / 1000) + 600,
     }, undefined, env.OAUTH_HS256_SECRET);
@@ -186,7 +186,7 @@ describe("public auth/me selected-tenant first login", () => {
     identity.resolve.mockResolvedValue(null);
     env.OAUTH_HS256_SECRET = "x".repeat(48);
     const bearer = await signJWT({
-      iss: "https://auth.spineworkspace.com", aud: "https://app.spineworkspace.com",
+      iss: "https://auth.test.spineworkspace.com", aud: "https://app.test.spineworkspace.com",
       sub: principalId, email, role: "member", scope: "",
       exp: Math.floor(Date.now() / 1000) + 600,
     }, undefined, env.OAUTH_HS256_SECRET);
@@ -206,7 +206,7 @@ describe("public auth/me selected-tenant first login", () => {
     identity.resolve.mockResolvedValue(null);
     env.OAUTH_HS256_SECRET = "x".repeat(48);
     const bearer = await signJWT({
-      iss: "https://auth.spineworkspace.com", aud: "https://app.spineworkspace.com",
+      iss: "https://auth.test.spineworkspace.com", aud: "https://app.test.spineworkspace.com",
       sub: principalId, email, role: "owner", scope: "",
       exp: Math.floor(Date.now() / 1000) + 600,
     }, undefined, env.OAUTH_HS256_SECRET);

@@ -129,7 +129,7 @@ describe("managed connection intent HTTP authority", () => {
 
   it.each(["full", "context:read"])("keeps legacy/native %s credentials outside this product-session-only API", async scope => {
     const f = await fixture(), secret = "local-fixture-secret-".repeat(3);
-    const bearer = await signJWT({ iss: "https://auth.spineworkspace.com", aud: "https://app.spineworkspace.com", sub: "person-a",
+    const bearer = await signJWT({ iss: "https://auth.test.spineworkspace.com", aud: "https://app.test.spineworkspace.com", sub: "person-a",
       email: "alice@a.example", scope, exp: Math.floor(Date.now() / 1000) + 600 }, undefined, secret);
     const response = await f.send("", bearer, { method: "POST", body: { providerKey: "notion", environment: "production" },
       environmentOverrides: { NEON_AUTH_URL: undefined, OAUTH_HS256_SECRET: secret } });
