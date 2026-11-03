@@ -3,6 +3,8 @@
 import Link from "next/link";
 
 // ── Verified 2026-11-04 via gh + vercel CLI (team spineinnovtech-4270) ──
+// FOCUS: spineworkspace-live is the product. The other 58 repos are archive/reference.
+// Do not harvest them — it delays workbench completion. Build in one place.
 const ORG_STATS = {
   githubRepos: 59,
   vercelProjects: 71,
@@ -20,43 +22,43 @@ const MONTHS = [
 // ── All 59 GitHub repos, categorized ──
 const GITHUB_ESTATE = [
   {
-    cat: "The monorepo — where we build now",
+    cat: "The monorepo — where we build now (FOCUS HERE)",
     color: "bg-zinc-900 text-white",
     repos: [
-      { name: "spineworkspace-live", size: "355 MB", lang: "TypeScript", note: "The product. 13 apps, 50+ packages, 9 planes. 5,390 commits. This is where every new workbench ships.", action: "BUILD HERE" },
+      { name: "spineworkspace-live", size: "355 MB", lang: "TypeScript", note: "The product. 13 apps, 50+ packages, 9 planes. 5,390 commits. This is where every new workbench ships. Everything else is archive.", action: "BUILD HERE" },
     ],
   },
   {
-    cat: "Published design system",
+    cat: "Published design system — use it, don't rebuild it",
     color: "bg-emerald-600 text-white",
     repos: [
-      { name: "design-system", size: "136 KB", lang: "TypeScript", note: "Public. @spineworkspace/design-system v1.0.0 — --iw-* tokens, 47 primitives, Twin grammar. One visual system, multiple surfaces.", action: "PUBLISHED" },
+      { name: "design-system", size: "136 KB", lang: "TypeScript", note: "Public. @spineworkspace/design-system v1.0.0 — --iw-* tokens, 47 primitives, Twin grammar. Import it, don't copy it.", action: "PUBLISHED" },
     ],
   },
   {
-    cat: "Large repos with harvestable work (80+ MB each)",
-    color: "bg-amber-500 text-white",
+    cat: "Large repos — archive, don't harvest (delays main product)",
+    color: "bg-zinc-500 text-white",
     repos: [
-      { name: "org-mem.bookofprojects-integratewise", size: "314 MB", lang: "—", note: "Org memory corpus — 00-09 continuity. The 10-month narrative lives here. Harvest into docs/canon.", action: "HARVEST" },
-      { name: "packs-sdk", size: "267 MB", lang: "TypeScript", note: "Packs SDK — capability packs. Predecessor to packages/capability. Check for pack definitions not yet migrated.", action: "HARVEST" },
-      { name: "spinemarketing", size: "189 MB", lang: "TypeScript", note: "Marketing site (spinemarketing). Lovable-era marketing. Compare with apps/marketing in monorepo.", action: "COMPARE" },
-      { name: "v0-integratewise-core-engine", size: "151 MB", lang: "TypeScript", note: "Core engine — early v0 experiments. May contain projection/workbench prototypes.", action: "HARVEST" },
-      { name: "integratewise-march", size: "88 MB", lang: "TypeScript", note: "March Consolidation — the first monorepo attempt. Direct ancestor of spineworkspace-live.", action: "ARCHIVE" },
-      { name: "integratewise-ai-workspace", size: "82 MB", lang: "TypeScript", note: "AI Workspace — platform-agnostic advisory + automation. Twin Chat origins.", action: "HARVEST" },
+      { name: "org-mem.bookofprojects-integratewise", size: "314 MB", lang: "—", note: "Org memory corpus — 00-09 continuity. Already in docs/canon. Archive with README redirect.", action: "ARCHIVE" },
+      { name: "packs-sdk", size: "267 MB", lang: "TypeScript", note: "Packs SDK — predecessor to packages/capability. Only check if a pack blocks workbench. Otherwise archive.", action: "ARCHIVE" },
+      { name: "spinemarketing", size: "189 MB", lang: "TypeScript", note: "Marketing site. Only compare if apps/marketing is blocked. Otherwise archive.", action: "ARCHIVE" },
+      { name: "v0-integratewise-core-engine", size: "151 MB", lang: "TypeScript", note: "Early v0 experiments. Archive. Only revisit if projection is blocked.", action: "ARCHIVE" },
+      { name: "integratewise-march", size: "88 MB", lang: "TypeScript", note: "First monorepo attempt. Direct ancestor. Archive.", action: "ARCHIVE" },
+      { name: "integratewise-ai-workspace", size: "82 MB", lang: "TypeScript", note: "AI Workspace — Twin Chat origins. Already in monorepo. Archive.", action: "ARCHIVE" },
     ],
   },
   {
-    cat: "Workbench & product surfaces (harvest UX, not code)",
-    color: "bg-sky-600 text-white",
+    cat: "Workbench & product surfaces — archive (UX already in monorepo)",
+    color: "bg-zinc-500 text-white",
     repos: [
-      { name: "Workspacelive", size: "36 MB", lang: "TypeScript", note: "Workspace Live — early workbench shell. Check for domain views not in packages/workbenches.", action: "HARVEST UX" },
-      { name: "Integratewise-docs-wiki", size: "26 MB", lang: "—", note: "Docs wiki — pre-canon documentation. Migrate any surviving decisions to docs/canon.", action: "MIGRATE" },
-      { name: "iw-one-auth-ecosystem", size: "21 MB", lang: "TypeScript", note: "One Auth ecosystem — auth experiments. Predecessor to apps/one-access. Check for grant patterns.", action: "COMPARE" },
-      { name: "Integratewisebusinessoperationsdesign", size: "12 MB", lang: "—", note: "Business operations design — domain modeling. May have entity definitions for spine-schema.", action: "HARVEST" },
-      { name: "customer-zero", size: "7.8 MB", lang: "TypeScript", note: "Customer Zero — controlled beta tenant. The first tenant. Keep as reference tenant.", action: "KEEP" },
-      { name: "integratewise-loveable-marketing", size: "8.9 MB", lang: "—", note: "Lovable marketing — Lovable-built surfaces. Best UX is here. Harvest views into workbenches.", action: "HARVEST UX" },
-      { name: "integratewise-views", size: "—", lang: "TypeScript", note: "Views — domain-specific views. Check against packages/workbenches coverage.", action: "HARVEST UX" },
-      { name: "integratewise-insights", size: "717 KB", lang: "—", note: "Insights — analytics/insights views. May have KPI patterns for workbench.", action: "HARVEST UX" },
+      { name: "Workspacelive", size: "36 MB", lang: "TypeScript", note: "Workspace Live — early workbench shell. Already in packages/workbenches. Archive.", action: "ARCHIVE" },
+      { name: "Integratewise-docs-wiki", size: "26 MB", lang: "—", note: "Docs wiki — pre-canon. Already in docs/canon. Archive.", action: "ARCHIVE" },
+      { name: "iw-one-auth-ecosystem", size: "21 MB", lang: "TypeScript", note: "One Auth ecosystem — now apps/one-access. Archive.", action: "ARCHIVE" },
+      { name: "Integratewisebusinessoperationsdesign", size: "12 MB", lang: "—", note: "Business operations design — now spine-schema. Archive.", action: "ARCHIVE" },
+      { name: "customer-zero", size: "7.8 MB", lang: "TypeScript", note: "Customer Zero — controlled beta tenant. Keep as reference tenant.", action: "KEEP" },
+      { name: "integratewise-loveable-marketing", size: "8.9 MB", lang: "—", note: "Lovable marketing — Lovable surfaces. Only harvest if workbench is blocked. Otherwise archive.", action: "ARCHIVE" },
+      { name: "integratewise-views", size: "—", lang: "TypeScript", note: "Views — now packages/workbenches. Archive.", action: "ARCHIVE" },
+      { name: "integratewise-insights", size: "717 KB", lang: "—", note: "Insights — now workbench KPIs. Archive.", action: "ARCHIVE" },
     ],
   },
   {
@@ -152,8 +154,8 @@ const GAPS = [
 
 const CUMULATIVE_PLAN = [
   {
-    lane: "A — Close the workbench loop",
-    why: "The Human Workbench exists as code (packages/workbenches, 18 domains) but is not the default product surface. The AI Workbench has no persistent continuity. Without closing the loop, the canon invariant is prose, not product.",
+    lane: "A — Close the workbench loop (DO THIS FIRST)",
+    why: "The Human Workbench exists as code (packages/workbenches, 18 domains) but is not the default product surface. The AI Workbench has no persistent continuity. Without closing the loop, the canon invariant is prose, not product. This is the main product — everything else waits.",
     steps: [
       { what: "Make dev.spineworkspace.com the workbench", owner: "apps/web + gateway", doneWhen: "Authenticated principal → tenant → workspace → projection → workbench. No fixture fallback.", gap: "G-07, G-22" },
       { what: "Wire AI continuity to a real store", owner: "hermes-spine-memory + continuity", doneWhen: "Twin writes land in ai:{agentId} namespace, survive restart, never auto-promote to org.", gap: "G-10" },
@@ -162,33 +164,23 @@ const CUMULATIVE_PLAN = [
     ],
   },
   {
-    lane: "B — Make the estate one product",
-    why: "59 GitHub repos, 71 Vercel projects, 30+ Cloudflare Workers. Customers see fragments. The monorepo (spineworkspace-live) is the only place to build. Without a routing layer, every new workbench is a new deployment to explain.",
+    lane: "B — Make the estate one product (PARALLEL, NOT BLOCKING)",
+    why: "71 Vercel projects, 30+ Cloudflare Workers. Customers see fragments. But don't migrate them — route them. Estate Hub is the front door. Zero migration, zero delay to main product.",
     steps: [
       { what: "Estate Hub as the front door", owner: "apps/web/app/estate", doneWhen: "Every surface catalogued with hosting, source, health, visitors. Users discover workbenches here, deep-link out. Zero migration.", gap: "—" },
-      { what: "Harvest Lovable + Workspacelive UX", owner: "packages/workbenches", doneWhen: "Best views from cs / business-cockpit / TwinSpace rebuilt as projection-driven workbenches. Lovable stays up, not maintained.", gap: "—" },
       { what: "Single auth across the estate", owner: "one-access + gateway", doneWhen: "One principal, one session, every surface. Clerk/Descope/Neon → one. Gateway strips caller identity.", gap: "G-28" },
       { what: "Host estate self-reporting", owner: "mcp-pool + gateway", doneWhen: "Every host reports discovered sources via re-minted DESCOPE_HOST_KEY_* with host_adapter claim.", gap: "G-29, G-14" },
+      { what: "Lovable UX — only if workbench is blocked", owner: "packages/workbenches", doneWhen: "Only harvest Lovable views if a workbench is blocked. Otherwise, build new with --iw-* tokens. Don't delay main product for UX polish.", gap: "—" },
     ],
   },
   {
-    lane: "C — Prove it’s real (not described)",
-    why: "The through-line of 10 months: the project mistakes describing the system for building it. Jun/Aug (most docs) have fewest commits; Sep/Oct (most commits) have least new doctrine. Healthiest stretch is Sep–Oct where verify gates forced docs and code to agree.",
+    lane: "C — Prove it’s real (GATES, NOT DOCS)",
+    why: "The through-line of 10 months: the project mistakes describing the system for building it. Jun/Aug (most docs) have fewest commits; Sep/Oct (most commits) have least new doctrine. Healthiest stretch is Sep–Oct where verify gates forced docs and code to agree. Keep gates green, not docs long.",
     steps: [
       { what: "Keep the three verify gates green", owner: "CI + gateway + spine", doneWhen: "verify:gateway-bindings, verify:spine-schema, verify:intelligence-govern pass on every PR.", gap: "G-13 → G-27" },
       { what: "Goals-based operating profiles — live-proven", owner: "spine + pipeline + web", doneWhen: "OrganizationOperatingProfile → Goal → MetricSourceBinding → MetricObservation → GoalEvaluation → AS/TAS block. Second-tenant denial receipt.", gap: "G-25" },
       { what: "Relational store portability — live proof", owner: "adapters + spine", doneWhen: "Same canonical read over Neon HTTP and pg wire. One non-Neon Postgres host in CI.", gap: "G-24" },
       { what: "Contributor entry points — measure, don’t just document", owner: "docs/canon + CI", doneWhen: "check:developer-entry-points-alignment + deep-import analysis. Facades only where evidence shows repeated traversal.", gap: "G-23" },
-    ],
-  },
-  {
-    lane: "D — Harvest 10 months of scattered work",
-    why: "59 repos hold real work — not just history. org-mem (314 MB), packs-sdk (267 MB), spinemarketing (189 MB), integratewise-march (88 MB) each contain decisions, UX, or pack definitions not yet in the monorepo. Ignoring them repeats work; migrating them blindly creates sprawl.",
-    steps: [
-      { what: "Triage the 6 large repos (80+ MB)", owner: "docs/canon + spine", doneWhen: "Each large repo has a one-page harvest note: what to keep, what to archive, what to migrate. No code moved without a note.", gap: "—" },
-      { what: "Extract Lovable UX patterns", owner: "packages/workbenches + design-system", doneWhen: "Top 5 Lovable views rebuilt as workbenches using --iw-* tokens. Lovable projects stay up, not maintained.", gap: "—" },
-      { what: "Migrate pack definitions", owner: "packages/capability", doneWhen: "Any pack in packs-sdk not yet in capability is evaluated. Keep the best, archive the rest.", gap: "—" },
-      { what: "Archive with provenance", owner: "org-memory + .github", doneWhen: "Every archived repo gets a redirect note in its README pointing to where its work lives now. No dead links.", gap: "G-21" },
     ],
   },
 ];
@@ -240,13 +232,12 @@ export function CumulativePlan() {
               </div>
               <h1 className="mt-3 text-[28px] font-semibold tracking-tight text-zinc-900 md:text-[34px]">
                 We didn&apos;t start last week.
-                <span className="block text-zinc-500">59 repos. 71 Vercel projects. One monorepo to finish.</span>
+                <span className="block text-zinc-500">One monorepo to finish. 58 repos archived.</span>
               </h1>
               <p className="mt-3 text-sm leading-relaxed text-zinc-600">
-                This page consolidates <span className="font-semibold text-zinc-900">every GitHub repo and every Vercel project</span> in{" "}
-                <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs font-medium">SpineInnovTech</code> (team <code className="rounded bg-zinc-100 px-1 py-0.5 text-xs">spineinnovtech-4270</code>) —
-                not just the connected monorepo. Verified 2026-11-04 via <code className="rounded bg-zinc-100 px-1 py-0.5 text-xs">gh repo list</code> + <code className="rounded bg-zinc-100 px-1 py-0.5 text-xs">vercel projects ls</code>.
-                It is the answer to “what do we have across 10 months, what&apos;s published, what&apos;s missing, and what do we do next?”
+                This page maps <span className="font-semibold text-zinc-900">all 59 GitHub repos and 71 Vercel projects</span> in{" "}
+                <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs font-medium">SpineInnovTech</code> — but the plan is focused:{" "}
+                <span className="font-semibold text-zinc-900">build in spineworkspace-live (355 MB, 5,390 commits), archive the rest.</span> Harvesting 58 repos delays the workbench. Verified 2026-11-04 via <code className="rounded bg-zinc-100 px-1 py-0.5 text-xs">gh repo list</code> + <code className="rounded bg-zinc-100 px-1 py-0.5 text-xs">vercel projects ls</code>.
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link href="/estate" className="rounded-full bg-zinc-900 px-4 py-1.5 text-xs font-medium text-white hover:bg-zinc-800">← Estate Hub</Link>
@@ -313,9 +304,9 @@ export function CumulativePlan() {
         <div className="rounded-2xl border bg-white p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h2 className="text-sm font-semibold tracking-tight text-zinc-900">Full GitHub estate — 59 repos</h2>
+              <h2 className="text-sm font-semibold tracking-tight text-zinc-900">Full GitHub estate — 59 repos (but build in 1)</h2>
               <p className="mt-1 max-w-[760px] text-xs leading-relaxed text-zinc-600">
-                <span className="font-semibold text-zinc-900">Every repo in SpineInnovTech, categorized by what to do with it.</span> Not just the monorepo. The 10 months of work is scattered across 59 repos — this is the first time it&apos;s been mapped in one place.
+                <span className="font-semibold text-zinc-900">Every repo mapped — so we can archive with confidence, not harvest with delay.</span> The 10 months of work is scattered across 59 repos, but the product is in one: spineworkspace-live. The rest are archive/reference. Don&apos;t let harvesting delay workbench completion.
               </p>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -350,9 +341,9 @@ export function CumulativePlan() {
           </div>
 
           <div className="mt-4 rounded-xl bg-zinc-900 p-4 text-white">
-            <div className="text-xs font-semibold">The rule: build in one place, harvest from the rest</div>
+            <div className="text-xs font-semibold">The rule: build in one place, archive the rest</div>
             <div className="mt-1 text-xs leading-relaxed text-zinc-400">
-              <span className="font-medium text-white">spineworkspace-live</span> is the only repo where new code ships. Everything else is either <span className="text-white">published</span> (design-system), <span className="text-white">harvested</span> (UX, pack definitions, entity models), or <span className="text-white">archived with provenance</span> (README redirect to where its work lives now). No second monorepo. No silent duplication.
+              <span className="font-medium text-white">spineworkspace-live</span> is the only repo where new code ships. Everything else is either <span className="text-white">published</span> (design-system) or <span className="text-white">archived with provenance</span> (README redirect). No harvesting — it delays workbench completion. Only revisit an archived repo if the main product is blocked.
             </div>
           </div>
         </div>
@@ -480,15 +471,15 @@ export function CumulativePlan() {
         <div className="mt-6 rounded-2xl border bg-white p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h2 className="text-sm font-semibold tracking-tight text-zinc-900">Cumulative plan — 4 lanes to workbench complete</h2>
+              <h2 className="text-sm font-semibold tracking-tight text-zinc-900">Cumulative plan — 3 lanes to workbench complete (focused)</h2>
               <p className="mt-1 max-w-[760px] text-xs leading-relaxed text-zinc-600">
-                Not a wishlist. Each step has an owner, a done-when, and a gap it closes. Build in <code className="rounded bg-zinc-100 px-1 py-0.5 text-[11px]">spineworkspace-live</code> (the only repo matching the current architecture). Ship to Cloudflare. Verify with gates.
+                Not a wishlist. Each step has an owner, a done-when, and a gap it closes. Build in <code className="rounded bg-zinc-100 px-1 py-0.5 text-[11px]">spineworkspace-live</code> only. Ship to Cloudflare. Verify with gates. <span className="font-semibold text-zinc-900">No harvesting — it delays the main product.</span>
               </p>
             </div>
             <div className="rounded-full bg-zinc-900 px-3 py-1 text-[11px] font-semibold text-white">Target: Human + AI Workbench over the same Business Context Spine</div>
           </div>
 
-          <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-3">
             {CUMULATIVE_PLAN.map(lane => (
               <div key={lane.lane} className="rounded-2xl border bg-[#fafaf9] p-4">
                 <div className="rounded-xl bg-zinc-900 px-3 py-2 text-white">
@@ -541,21 +532,21 @@ export function CumulativePlan() {
           </div>
         </div>
 
-        {/* ── What 10 months can do ── */}
+        {/* ── What 10 months can do — focused ── */}
         <div className="mt-6 rounded-2xl border bg-white p-6">
-          <h2 className="text-sm font-semibold tracking-tight text-zinc-900">What 10 months of scattered work can do — if we harvest it</h2>
+          <h2 className="text-sm font-semibold tracking-tight text-zinc-900">What 10 months of work means — focus, not harvest</h2>
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
             <div className="rounded-xl border bg-[#fafaf9] p-4">
               <div className="text-xs font-semibold text-zinc-900">Don&apos;t rebuild — route</div>
-              <div className="mt-1 text-xs leading-relaxed text-zinc-600">Estate Hub makes 71 Vercel projects feel like one product. Every surface stays where it is; users discover workbenches in one place and deep-link out. Zero migration.</div>
+              <div className="mt-1 text-xs leading-relaxed text-zinc-600">Estate Hub makes 71 Vercel projects feel like one product. Every surface stays where it is; users discover workbenches in one place and deep-link out. Zero migration, zero delay.</div>
             </div>
             <div className="rounded-xl border bg-[#fafaf9] p-4">
-              <div className="text-xs font-semibold text-zinc-900">Harvest, don&apos;t maintain</div>
-              <div className="mt-1 text-xs leading-relaxed text-zinc-600">Lovable workbenches have real UX. Extract the best views into <code className="rounded bg-zinc-100 px-1 py-0.5 text-[11px]">packages/workbenches</code> using --iw-* tokens. Lovable stays up, not maintained.</div>
+              <div className="text-xs font-semibold text-zinc-900">Don&apos;t harvest — build</div>
+              <div className="mt-1 text-xs leading-relaxed text-zinc-600">The 58 other repos are archive. Only revisit one if the main product is blocked. Harvesting delays workbench completion. Build new with --iw-* tokens.</div>
             </div>
             <div className="rounded-xl border bg-[#fafaf9] p-4">
               <div className="text-xs font-semibold text-zinc-900">Design system is the moat</div>
-              <div className="mt-1 text-xs leading-relaxed text-zinc-600">v1.0 published. Every new workbench uses --iw-* tokens, not new colors. The 59 repos had 59 palettes; now there&apos;s one.</div>
+              <div className="mt-1 text-xs leading-relaxed text-zinc-600">v1.0 published. Every new workbench uses --iw-* tokens, not new colors. The 59 repos had 59 palettes; now there&apos;s one. Use it.</div>
             </div>
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
