@@ -4,6 +4,13 @@ const { bearer } = vi.hoisted(() => ({ bearer: vi.fn() }));
 
 vi.mock("@/lib/session", () => ({ bearerFromRequestHeaders: bearer }));
 vi.mock("@/lib/trace", () => ({ getCorrelationId: () => "corr-test" }));
+// The route's responsibility is deriving stages from Gateway responses. Transport
+// resolution has its own tests; here it would otherwise take the private-binding
+// path and 503 before reaching the stubbed fetch.
+vi.mock("@/lib/server/gateway-transport", () => ({
+  resolveGatewayFetcher: async () => (input: RequestInfo | URL, init?: RequestInit) =>
+    fetch(input, init),
+}));
 
 import { GET } from "./route";
 
@@ -97,5 +104,55 @@ describe("GET /api/activation/readiness", () => {
     const body = await res.json();
     expect(body.source).toBe("unauthenticated");
     expect(body.stages.every((s: { status: string }) => s.status === "pending")).toBe(true);
+  });
+
+  function withHydration(loadStatus: string) {
+    return async (url: string) => {
+      const path = new URL(url).pathname;
+      if (path === "/api/v1/onboarding/schema") {
+        return new Response(
+          JSON.stringify({ record: { version: 2, status: "validated", validation: { valid: true } } }),
+          { status: 200 }
+        );
+      }
+      if (path === "/api/v1/onboarding/activation") {
+        return new Response(
+          JSON.stringify({ record: { version: 3, status: "active", config: { agents: [{ id: "twin" }] } } }),
+          { status: 200 }
+        );
+      }
+      if (path === "/api/v1/connectors/sync-status") {
+        return new Response(
+          JSON.stringify({
+            tenantId: "tnt_1",
+            connectors: { github: { initial_load: { status: loadStatus } } },
+          }),
+          { status: 200 }
+        );
+      }
+      return new Response(JSON.stringify(gatewayResponse(path)), { status: 200 });
+    };
+  }
+
+  it("reaches operational completion when every stage reports complete", async () => {
+    bearer.mockReturnValue("Bearer tok");
+    fetchMock.mockImplementation(withHydration("completed"));
+    const res = await GET(req() as never);
+    const body = await res.json();
+    const byId = Object.fromEntries(body.stages.map((s: { id: string }) => [s.id, s]));
+    expect(byId["initial-sync"].status).toBe("complete");
+    expect(byId["schema-validation"].status).toBe("complete");
+    expect(byId["agent-activation"].status).toBe("complete");
+    expect(byId.operational.status).toBe("complete");
+  });
+
+  it("keeps operational pending while hydration is still running", async () => {
+    bearer.mockReturnValue("Bearer tok");
+    fetchMock.mockImplementation(withHydration("running"));
+    const res = await GET(req() as never);
+    const body = await res.json();
+    const byId = Object.fromEntries(body.stages.map((s: { id: string }) => [s.id, s]));
+    expect(byId["initial-sync"].status).toBe("in-progress");
+    expect(byId.operational.status).toBe("pending");
   });
 });
