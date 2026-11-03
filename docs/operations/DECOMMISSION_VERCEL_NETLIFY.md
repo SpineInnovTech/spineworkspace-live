@@ -1,7 +1,9 @@
 # Decommission Vercel and Netlify for `spineworkspace-live`
 
 **Trace:** SPINE-OPS  
-**Status:** Required hygiene — product plane publishes on **Cloudflare** only.
+**Status:** Netlify stays disconnected. The root Vercel project deploys from Git.
+
+> **2026-11-03.** `git.deploymentEnabled` is `true` for `spineinnovtech-4270/spineworkspace-live`. Marketing, Web, and the private Vercel gateway transport deploy from the linked repository. `main` is production. Cloudflare Workers remain the backend publish path. The full-backend migration plan stays unselected. See [vercel-services.md](vercel-services.md).
 
 > **2026-10-22 — pending org owner.** The repo side is clean: no `netlify.toml`,
 > no `.vercelignore`, no `netlify/` functions, no Vercel/Netlify workflow deploy
@@ -15,7 +17,7 @@
 
 GitHub PR checks from **Vercel** and **Netlify** are **not** deploy truth for this monorepo. They fire when those vendors’ **GitHub Apps** remain installed on the repository, even if builds are skipped in config.
 
-This repo enforces **no Netlify/Vercel deploy bindings in git** (`pnpm run check:external-hosting`). You must also **disconnect** the integrations in GitHub so checks stop entirely.
+`pnpm run check:external-hosting` requires root `git.deploymentEnabled: true` and rejects Netlify plus a second Vercel publisher in GitHub Actions. Disconnect the Netlify GitHub App so its checks stop.
 
 ---
 
@@ -42,7 +44,7 @@ For each project still linked to this repo (historical names include `integratew
 1. **Vercel** → Project → **Settings** → **Git**.
 2. **Disconnect** the Git repository (or delete the project if retired).
 
-Root `vercel.json` sets `"git": { "deploymentEnabled": false }` as a **safety rail** if a link is recreated by mistake. Per-app Vercel projects that use a subdirectory root need the same flag in **that** root or must stay disconnected.
+Root `vercel.json` sets `"git": { "deploymentEnabled": true }` for the one linked project. Do not add per-app Vercel projects beside it.
 
 ### Netlify
 

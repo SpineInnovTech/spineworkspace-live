@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-03 — Enable Git deployments for the Vercel project
+
+- Turn on `git.deploymentEnabled` for the existing `spineworkspace-live` project so linked Git pushes deploy Marketing, Web, and the private gateway transport. Production follows `main`. Cloudflare backends stay in place. The full-backend migration plan stays unselected.
+- Proof: hosting-binding and Vercel CI config tests pass. [Evidence](evidence/2026-11-03/enable-vercel-git-deployment.md).
+- Boundary: this source change takes effect when it reaches `main`. No production deployment was published from this commit. Live host acceptance remains separate.
+- Trace: SPINE-OPS.
+
 ## 2026-11-02 — Configure task-graph Vercel CI validation
 
 - Pin the supported Turbo release, select package lint/typecheck/test scripts, and preserve all eleven existing hard release gates in a noncached, parity-checked root task with disposable PostgreSQL. Keep protected publishing and CircleCI requirements unchanged.
