@@ -35,6 +35,7 @@ vi.mock("@/components/platform/connect-host-drawer", () => ({
         <button onClick={() => onOpenChange(false)}>Close connection instructions</button>
       </div>
     ) : null,
+  HostLogo: () => null,
 }));
 import { WorkspaceSetup } from "./workspace-setup";
 const profile = {

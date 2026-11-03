@@ -325,8 +325,6 @@ export function UnifiedWorkbench({
           </div>
         </div>
 
-        </div>
-
         <div
           role="tablist"
           aria-label="Workbench surfaces"
