@@ -25,10 +25,10 @@ test("CI has a supported pinned Turbo and frozen install without changing deploy
   assert.equal(pkg.scripts["ci:release-gate"], "node scripts/vercel-ci/release-gate.mjs");
 });
 
-test("automatic Git deployments allow main only, including slash-named branch exclusions", () => {
+test("automatic Git deployments allow dev and main only, including slash-named branch exclusions", () => {
   // A single * does not cover feat/example; keep the catch-all as a globstar.
   // Vercel permits a branch when any matching rule is true, so main stays enabled.
-  assert.deepEqual(vercel.git.deploymentEnabled, { "**": false, main: true });
+  assert.deepEqual(vercel.git.deploymentEnabled, { "**": false, main: true, dev: true });
 });
 
 test("root gate preserves every CircleCI hard gate and rejects drift", () => {

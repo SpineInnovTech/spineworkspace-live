@@ -1,5 +1,9 @@
 # Main-only Vercel Git deployment setup
 
+**Superseded later on 2026-11-03:** The user expanded the allowed branches to
+`dev` and `main`. See `dev-main-policy.md` and the current branch runbook.
+The observations below describe the earlier setup, not the final allowlist.
+
 Date: 2026-11-03
 Baseline reviewed: `main@6826b39e0a1cd3492d0e472bb96686d6d521c05f`.
 Product path: SPINE-OPS → SPINE-SEC → SPINE-VERIFY.

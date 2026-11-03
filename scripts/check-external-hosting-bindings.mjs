@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Enforces the hosting split:
- * - The root Vercel project deploys automatically from main only.
+ * - The root Vercel project deploys automatically from dev and main only.
  * - Netlify and a second GitHub Actions Vercel publisher stay forbidden.
  * - Cloudflare Workers remain the backend publish path.
  */
@@ -40,14 +40,14 @@ export async function checkExternalHostingBindings(root = repositoryRoot) {
     const parsed = JSON.parse(raw);
     const branches = parsed?.git?.deploymentEnabled;
     if (!branches || typeof branches !== "object" || Array.isArray(branches) ||
-        Object.keys(branches).length !== 2 || branches["**"] !== false || branches.main !== true) {
+        Object.keys(branches).length !== 3 || branches["**"] !== false || branches.main !== true || branches.dev !== true) {
       violations.push(
-        'vercel.json must set git.deploymentEnabled to { "**": false, "main": true } for main-only automatic Git deployments'
+        'vercel.json must set git.deploymentEnabled to { "**": false, "main": true, "dev": true } for dev/main-only automatic Git deployments'
       );
     }
   } catch (error) {
     if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") {
-      violations.push("Missing vercel.json with main-only git.deploymentEnabled rules");
+      violations.push("Missing vercel.json with dev/main-only git.deploymentEnabled rules");
     } else {
       violations.push(`vercel.json is unreadable or invalid JSON: ${error instanceof Error ? error.message : String(error)}`);
     }
@@ -90,7 +90,7 @@ async function main() {
     process.exitCode = 1;
     return;
   }
-  console.log("External hosting binding policy passed: Git deploys the root Vercel project from main only; Netlify stays disconnected.");
+  console.log("External hosting binding policy passed: Git deploys the root Vercel project from dev and main only; Netlify stays disconnected.");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

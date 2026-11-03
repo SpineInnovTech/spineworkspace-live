@@ -40,7 +40,7 @@ The former placeholder model reports are not evidence.
 
 - Only open, non-draft PRs from trusted same-repository owners, members or
   collaborators qualify. Forks and untrusted contributors do not.
-- Preserve feature → dev → staging → main. No automatic review skips a lane.
+- Current user policy is feature → dev → main, with v0 permitted directly on dev and no new feature branch while any PR is open. The deployed approval workflow still implements the older staging lane until the separately supplied workflow patch is applied; it can hold dev → main for manual review. main → dev back-sync stays manual. Local preflight does not enforce server-side branch creation.
 - Require confirmed mergeability, a complete paginated changed-file inventory,
   no outstanding change requests, and the latest `ci/circleci: gate` status
   to be successful on the exact head. Preview/deployment validation is not

@@ -90,16 +90,16 @@ Customer actions retain the capability contract: use an authorized host route wh
 
 Keep a fresh snapshot of existing frontend domain owners and deployed versions until the Vercel cutover is verified. Publish required Cloudflare backend changes through their protected release path; changes to shared packages must include their active runtime consumers. Do not move `gateway`, `auth`, `mcp`, or other retained backend hosts into this frontend project. Add only the reviewed apex, `www`, solution and app entry hosts after the exact Vercel candidate and its authenticated backend calls pass hosted verification.
 
-`git.deploymentEnabled` allows only `main` (`"**": false`, `"main": true`). The globstar
+`git.deploymentEnabled` allows only `dev` and `main` (`"**": false`, `"main": true`, `"dev": true`). The globstar
 also covers branch names containing slashes, such as `feat/example` and `v0/example`;
-the explicit `main` rule enables that branch. Automatic Git deployments from the
-linked repository are therefore restricted to `main`, the configured production
-branch. The policy applies when the candidate branch contains this configuration;
+the explicit `dev` and `main` rules enable those branches. Automatic Git deployments from the
+linked repository are therefore restricted to `dev` (Preview) and `main`
+(Production). The policy applies when the candidate branch contains this configuration;
 branches retaining older configuration must also be reconciled.
 
 It does not disable manual, CLI, API, Deploy Hook deployments, or preview-to-production
 promotion. Those entry points require separate deployment-source and release
-controls; a production-branch setting alone is not a universal main-only enforcement
+controls; a production-branch setting alone is not a universal dev/main-only enforcement
 mechanism. Authorized manual previews retain existing protection and current-origin
 navigation; the Marketing build derives `NEXT_PUBLIC_SPINE_VERCEL_PREVIEW`
 automatically, so do not duplicate it as a project variable.
