@@ -2,7 +2,10 @@
 
 > **Status: FROZEN (v1.0)** — 2026-09-02  
 > **Contract:** `docs/web-legacy/designs/SPINE_DESIGN_LANGUAGE_V1.md`  
-> **Showcase:** `apps/web/app/design-system/page.tsx` — live at `/design-system`
+> **Showcase:** `apps/web/app/design-system/page.tsx` — live at `/design-system`  
+> **New home:** [`SpineInnovTech/design-system`](https://github.com/SpineInnovTech/design-system) — now a standalone repo, published to npm as `@spineworkspace/design-system`
+
+> **Migration:** This package is now maintained in its own repo. The local copy in `packages/design-system` is a mirror for development. For production, install from npm: `pnpm add @spineworkspace/design-system`
 
 One visual system. Multiple product surfaces. One interaction grammar.
 
