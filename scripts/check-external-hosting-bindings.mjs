@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Enforces the hosting split:
- * - The root Vercel project deploys from Git (`git.deploymentEnabled: true`).
+ * - The root Vercel project deploys automatically from main only.
  * - Netlify and a second GitHub Actions Vercel publisher stay forbidden.
  * - Cloudflare Workers remain the backend publish path.
  */
@@ -38,14 +38,16 @@ export async function checkExternalHostingBindings(root = repositoryRoot) {
   try {
     const raw = await readFile(vercelJsonPath, "utf8");
     const parsed = JSON.parse(raw);
-    if (parsed?.git?.deploymentEnabled !== true) {
+    const branches = parsed?.git?.deploymentEnabled;
+    if (!branches || typeof branches !== "object" || Array.isArray(branches) ||
+        Object.keys(branches).length !== 2 || branches["**"] !== false || branches.main !== true) {
       violations.push(
-        "vercel.json must set git.deploymentEnabled to true so the linked spineworkspace-live project deploys from Git"
+        'vercel.json must set git.deploymentEnabled to { "**": false, "main": true } for main-only automatic Git deployments'
       );
     }
   } catch (error) {
     if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") {
-      violations.push("Missing vercel.json with git.deploymentEnabled: true");
+      violations.push("Missing vercel.json with main-only git.deploymentEnabled rules");
     } else {
       violations.push(`vercel.json is unreadable or invalid JSON: ${error instanceof Error ? error.message : String(error)}`);
     }
@@ -88,7 +90,7 @@ async function main() {
     process.exitCode = 1;
     return;
   }
-  console.log("External hosting binding policy passed: Git deploys the root Vercel project; Netlify stays disconnected.");
+  console.log("External hosting binding policy passed: Git deploys the root Vercel project from main only; Netlify stays disconnected.");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

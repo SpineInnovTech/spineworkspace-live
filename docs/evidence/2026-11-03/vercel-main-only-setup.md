@@ -49,10 +49,18 @@ No redundant project variable was added. No environment values were changed.
 
 - `node --test scripts/check-deployment-policy.test.mjs scripts/vercel-ci/config.test.mjs scripts/release/github-production.test.mjs`: 16 tests pass.
 - `node scripts/check-deployment-policy.mjs`: passes; no GitHub publishing workflow runs on push. This checker does not govern Vercel's Git integration.
+- `node --test scripts/check-external-hosting-bindings.test.mjs`: 10 tests pass.
+- `node scripts/check-external-hosting-bindings.mjs`: passes on the actual checkout.
 - `git diff --check`: passes.
 - Strict architecture validation on the unchanged baseline failed R18 for
   retired branding in `apps/web/components/onboarding/layout.tsx`. The setup
   does not modify that file or weaken the check.
+
+The first remote validation attempt exposed an additional hosting guard that
+required the old unrestricted boolean `true`. The guard now requires the exact
+main-only map and tests reject permissive, missing, malformed and incomplete
+filters. No check was bypassed. The actual hosting-policy CLI is run locally
+as well as the fixture suite.
 
 Only the declared yaml parser dependency was installed into an isolated local
 test directory; no repository dependency or lockfile was changed. Full monorepo

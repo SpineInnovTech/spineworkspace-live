@@ -3,7 +3,7 @@
 ## 2026-11-03 — Restrict automatic Vercel Git deployments to main
 
 - Replace the unrestricted Git deployment toggle with a globstar deny rule and explicit `main` allowance. Preserve the three-service composition, private gateway binding, routes, CI hard gates, Neon Auth and Cloudflare backend ownership.
-- Proof: 16 deployment-policy, CI configuration and production marker tests pass; `git diff --check` passes. [Evidence](evidence/2026-11-03/vercel-main-only-setup.md).
+- Proof: 16 deployment-policy, CI configuration and production marker tests plus 10 hosting-binding policy tests pass; actual deployment/hosting policy commands and `git diff --check` pass. Hosting guard requires the exact main-only map, not the old unrestricted toggle. [Evidence](evidence/2026-11-03/vercel-main-only-setup.md).
 - Boundary: source policy awaits review and merge; existing branches with older configuration and manual publishers are not blocked by this filter. No deployment, domain transfer, secret change or paid add-on. Current main has one pre-existing strict architecture failure; CI and authenticated live acceptance remain separate gates.
 - Trace: SPINE-OPS → SPINE-SEC → SPINE-VERIFY.
 
