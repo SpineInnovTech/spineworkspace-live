@@ -1,5 +1,37 @@
 # Changelog
 
+## 2026-11-04 — Consolidate all unmerged 2026-10-31..11-04 work into main
+
+- Merged into one baseline (branch `v0/consolidate-2026-11-04`): `dev` (17
+  commits — AUTH-01 gateway hardening, onboarding/readiness, Neon MCP, ENV-01),
+  `fix/vercel-main-only-deployments` (PR #784), `v0/ci-gate-parity` (PR #779),
+  `v0/local-green` (PR #781, 16 commits — lenient preview-lane host
+  classification, local verification harness), `v0/import-design-system`,
+  `v0/integrate-existing-workbenches-0e249360`, `v0/sandbox-preview-host`,
+  `v0/canonical-ui-ux-reference-guide`, `v0/vercel-preview-ignore`.
+- Not merged: `v0/spineworkspace-repo-root-preview-6b7444e3` — superseded by
+  the rebuilt `vercel.json` services config already on `main`.
+- Conflict resolution: `packages/workbench-config/src/vercel-entry.ts` keeps
+  both host grammars (`.vercel.run` sandbox + `forwardedProtocol` from `main`,
+  `.vusercontent.net` + `parseEntryHostnameLeniently` from `local-green`);
+  `apps/web/lib/entry-context.ts` and `public-request-origin.ts` now classify
+  through the lenient parser in declared non-production Vercel runtimes.
+- Reverted `local-green` commit `d5a9be8ca` (TEST-lane removal from gateway +
+  web only): `dev` still models the lane repo-wide and
+  `auth-app-environment.test.ts` asserts its audience isolation. Retiring the
+  lane remains an explicit follow-up with a deployment record.
+- Proof: `check:architecture`, `check:deployment-policy`,
+  `check:cloudflare-build-bindings`, `check:external-hosting`,
+  `check:governed-url-literals`, `check:infrastructure-config-fabric`,
+  `test:deployment-policy`, `test:external-hosting`, `test:gateway-deploy-guard`,
+  `verify:total-end-state` pass; `tsc` clean for web, gateway,
+  workbench-config, design-system; vitest: gateway 1112 passed, web 154,
+  workbench-config 206; `pnpm install --frozen-lockfile` clean.
+- Known pre-existing: `check:gateway-dev-isolation` fails identically on `main`
+  (`[env.dev.vars]` lacks `EFFECTIVE_CONFIG_*`); unchanged here.
+- Boundary: code/consolidation only; no deployment, no secret change.
+- Trace: SPINE-OPS → SPINE-VERIFY.
+
 ## 2026-11-03 — dev/main deployment and serialized v0 work
 
 - Supersede main-only automatic Git deployments with dev (Preview) and main (Production); require the exact allowlist in hosting and configuration guards.
