@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Menu, X, Search, ChevronRight, ChevronDown, PanelLeftClose, PanelLeftOpen, Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TeleportSwitcher } from "./teleport-switcher";
+import { CommonDoorsMenu } from "./common-doors-menu";
 import { OpenTeleportContext } from "./teleport-context";
 import { openAIWorkbench } from "@/lib/twin-handoff";
 import { COMMON_NAV_ITEMS, WORKBENCH_SHELL, resolveOperationalProjection } from "@spineworkspace/workbench-config";
@@ -300,6 +301,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
             <div className="flex items-center gap-2.5">
               <HostConnectionIndicator />
               <WorkspaceSelector />
+              <CommonDoorsMenu />
               <Button
                 variant="ghost"
                 size="icon"
