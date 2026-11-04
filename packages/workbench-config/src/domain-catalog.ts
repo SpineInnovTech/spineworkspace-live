@@ -601,7 +601,7 @@ export const SURFACE_CATALOG: Record<string, SurfaceDefinition> = {
     class: "platform",
     host: "connector.spineworkspace.com",
     slug: "connector",
-    destination: "/platform/connectors",
+    destination: "/platform/integration-manager",
     description: "Connector management — connect and manage integrations.",
   },
   platform: {
@@ -615,14 +615,14 @@ export const SURFACE_CATALOG: Record<string, SurfaceDefinition> = {
     class: "platform",
     host: "mcp.spineworkspace.com",
     slug: "mcp",
-    destination: "/platform/mcp",
+    destination: "/platform/mcp-pool",
     description: "MCP Pool — managed MCP server routing.",
   },
   marketplace: {
     class: "platform",
     host: "marketplace.spineworkspace.com",
     slug: "marketplace",
-    destination: "/platform/marketplace",
+    destination: "/marketplace",
     description: "Connector marketplace — discover and install capabilities.",
   },
   admin: {

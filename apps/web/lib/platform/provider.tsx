@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext } from "react";
 import { PlatformClient, PlatformConfig } from "./api/client";
 
 interface PlatformContextType {
@@ -28,63 +28,13 @@ interface PlatformProviderProps {
   gatewayUrl?: string;
 }
 
-// Inner component that uses Clerk's useAuth — only rendered when Clerk is present
-function PlatformProviderWithClerk({
-  children,
-  gatewayUrl,
-}: PlatformProviderProps & { gatewayUrl: string }) {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { useAuth } = require("@clerk/nextjs");
-  const { user } = useAuth();
-  const [client, setClient] = useState<PlatformClient | null>(null);
-  const [isReady, setIsReady] = useState(false);
-
-  useEffect(() => {
-    const token = process.env.NEXT_PUBLIC_SPINEWORKSPACE_API_TOKEN;
-    const tenantId = process.env.NEXT_PUBLIC_SPINEWORKSPACE_TENANT_ID;
-
-    if (token && tenantId && user) {
-      const config: PlatformConfig = {
-        baseUrl: gatewayUrl,
-        token,
-        tenantId,
-        userId: user.id,
-        userRole: "owner",
-      };
-      setClient(new PlatformClient(config));
-      setIsReady(true);
-    }
-  }, [user, gatewayUrl]);
-
-  return (
-    <PlatformContext.Provider
-      value={{
-        client,
-        isReady,
-        config: {
-          token: process.env.NEXT_PUBLIC_SPINEWORKSPACE_API_TOKEN || "",
-          tenantId: process.env.NEXT_PUBLIC_SPINEWORKSPACE_TENANT_ID || "",
-        },
-      }}
-    >
-      {children}
-    </PlatformContext.Provider>
-  );
-}
-
-export function PlatformProvider({
-  children,
-  gatewayUrl = "https://gateway.spineworkspace.com/api/v1",
-}: PlatformProviderProps) {
-  const hasClerk = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
-
-  if (hasClerk) {
-    return (
-      <PlatformProviderWithClerk gatewayUrl={gatewayUrl}>{children}</PlatformProviderWithClerk>
-    );
-  }
-
-  // No Clerk — provide an empty context so components don't crash
+/**
+ * The Clerk-backed wiring this provider used to carry retired with
+ * ADR-2026-11-03-01 (Neon Auth is the product login authority). No
+ * Neon-Auth-backed PlatformClient is wired up yet, so consumers of
+ * `usePlatform()` see this inert default context until one lands.
+ */
+export function PlatformProvider({ children }: PlatformProviderProps) {
   return (
     <PlatformContext.Provider
       value={{

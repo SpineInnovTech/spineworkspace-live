@@ -42,8 +42,9 @@ const CATALOG_VERSION = "spineworkspace-platform-catalog.v1";
 const PUBLIC_PACKAGES: readonly PublicPackage[] = Object.freeze([
   {
     name: "@spineworkspace/sdk",
-    version: "1.0.0",
-    description: "Typed client for the governed SpineWorkspace Gateway API.",
+    version: "1.1.0",
+    description:
+      "Typed client for the governed SpineWorkspace Gateway API: session, Work, Twin, governed execution, connectors, MCP and continuity.",
     install: "npm install @spineworkspace/sdk",
     access: "public",
   },

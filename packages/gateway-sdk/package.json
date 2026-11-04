@@ -1,11 +1,36 @@
 {
   "name": "@spineworkspace/gateway-sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
+  "description": "Typed Gateway client and the frozen IW Spine tool contract for SpineWorkspace workbenches",
   "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "import": "./index.ts",
-      "types": "./index.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
     }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsup index.ts --format esm,cjs --dts --clean --tsconfig tsconfig.build.json",
+    "pack:check": "pnpm run build && npm pack --dry-run --cache ../../.npm-cache",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.1",
+    "typescript": "^5.5.0"
   }
 }

@@ -78,7 +78,7 @@
       "has": [
         {
           "type": "host",
-          "value": "^(app|onboarding|activation|platform|marketplace|connector)\\.spineworkspace\\.com$"
+          "value": "^(app|auth|onboarding|activation|platform|marketplace|connector|mcp|admin)\\.spineworkspace\\.com$"
         }
       ],
       "destination": {

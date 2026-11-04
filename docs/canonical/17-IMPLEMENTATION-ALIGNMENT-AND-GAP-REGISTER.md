@@ -708,7 +708,7 @@ for non-browser consent (same verifier, not a form field).
 Also fixed: `descopeJwks` cache is now keyed per project — a shared
 cache previously let one project's keys poison another's verification.
 
-Live-verified on `auth.test`: authorize → `/oauth/login?txn=�����` →
+Live-verified on `auth.test`: authorize → `/oauth/login?txn=�������` →
 `api.descope.com/oauth2/v1/<pid>/authorize` with PKCE params. 27/27 oauth
 tests cover the callback→session→consent→code→replay chain.
 
@@ -1095,7 +1095,7 @@ regress-clean on the unified path.
   cleanly, and the `spineworkspace` org is on the **GitHub Free** plan
   with a private repo. Probable cause: Actions minutes exhausted,
   unpaid invoice, or plan downgrade — billing/admin scope required.
-  Owner remediation: Organization → Settings → Billing → check Actions
+  Owner remediation: Organization → Settings → Billing ��� check Actions
   usage/spending limit and invoices; alternatively adopt self-hosted
   runners (not billed against minutes). Unblocks: workflow-native
   releases (`Release Core Workers`), required checks, CI gating.
@@ -1416,13 +1416,52 @@ the debt baseline; then decide which of typecheck/lint/test graduate to hard gat
 
 ---
 
-## G-28 · Identity plane carries three IdP code paths without a recorded decision — **OPEN (decision)**
+## G-28 · Identity plane carries three IdP code paths without a recorded decision — **DECIDED, RETIREMENT IN PROGRESS (2026-11-04)**
 
 Supersedes Q-1.
 
-**Code:** `services/gateway/src/` holds `clerk-auth.ts`, `descope-auth.ts`, `descope-callback.ts`
-and Neon principal handling (`auth.ts`, `neon-auth-principal.test.ts`). `apps/web` depends on
-`@clerk/nextjs` and `@supabase/*` alongside Neon Auth.
+**Decided:** `ADR-2026-11-03-01-neon-auth-is-product-login.md` is Accepted. Neon Auth
+("One Access" / "One Auth") is the product login authority; Descope is scoped to
+host-credential exchange only; the Clerk path is deprecated and retires after the YC
+proof. See that ADR for the full decision and consequences.
+
+**Implementation status (this pass):** an earlier pass in this same track recorded "only 3
+`@clerk/nextjs` call sites" — that undercounted. The full blast-radius audit found **6 live
+call sites** in `apps/web` (`lib/auth/index.ts`, `lib/gateway/proxy.ts`, `app/layout.tsx`,
+`lib/platform/provider.tsx`, `components/user-menu.tsx`, `app/api/connectors/[provider]/[id]/route.ts`)
+plus one unreferenced dead file (`lib/auth/supabase-clerk.ts`). All 6 are migrated to Neon Auth /
+the gateway-validated session (`bearerFromRequestHeaders`, `resolveCapabilityActor`); the dead
+file is deleted; `@clerk/nextjs` is dropped from `apps/web/package.json`. `grep` for
+`@clerk/nextjs` / `ClerkProvider` under `apps/web` now returns nothing.
+
+The previous note that `descope-auth.ts` / `descope-callback.ts` "got the Deprecated header" was
+**also wrong and is retracted here** — neither carried one; that work had not actually happened.
+It's done now: both carry the scoping/deletion-condition notice the ADR specifies (host-credential
+exchange only, delete once every host principal is on `st_` tokens). `clerk-auth.ts` already
+carried a Deprecated header from PR #626 (2026-10-20), predating this ADR and this pass; its
+pointer is corrected to name Neon Auth (not just Descope) as the replacement.
+
+**Two open items surfaced while adding those notices, neither resolved here:**
+1. `descope-callback.ts` is actually outbound-connector OAuth brokering (Salesforce, GitHub
+   Outbound Apps), not host-credential exchange — the ADR's scope language doesn't literally
+   cover what this file does. Flagged on the file itself; needs the ADR's author to reconcile,
+   not a unilateral reinterpretation here.
+2. Whether every current caller of `mapDescopePrincipal` / `resolveDescopePrincipal` in
+   `auth.ts` already satisfies "host-credential exchange only" (vs. still touching a human-session
+   path) was not traced end-to-end — `auth.ts` turns out to run its own D1-backed signup/login/JWT
+   flow (`handleSignup`/`handleLogin`/`handleMe`, per D-011) that is a *third* identity surface
+   alongside Neon Auth and Descope, not obviously the same "Neon Auth principal handling" the ADR's
+   Context section names. Whether Neon Auth's issued session/JWT claim shape even satisfies what
+   `descope-auth.ts`'s `DescopePrincipal` mapping expects (`tenants`, `selectedTenantId`,
+   `hostAdapter`) is unverified. Both need a dedicated pass, not assumed resolved by this one.
+
+The Supabase-non-auth-use question the ADR leaves open is still open.
+
+**Code:** `services/gateway/src/` holds `clerk-auth.ts` (Deprecated, PR #626), `descope-auth.ts`
+and `descope-callback.ts` (Deprecated notices added 2026-11-04, not deleted) and Neon principal
+handling (`auth.ts`, `neon-auth-principal.test.ts`) — though see open item 2 above on whether
+`auth.ts` is cleanly "Neon principal handling" throughout. `apps/web` no longer depends on
+`@clerk/nextjs`; `@supabase/*` alongside Neon Auth is unchanged.
 
 **Decision in flight, unrecorded:** the 2026-11-01/02 release sessions settled on "retain Neon
 Auth for this release; `Descope` in login code is a compatibility alias", and a
@@ -1432,8 +1471,11 @@ product login, which are host/MCP-only, and which are to be retired.
 **Canon:** "One Auth" (plane 1) and the no-stub rule — every module is Implemented, Planned
 (stub manifest) or Deprecated (notice + replacement).
 
-**Action:** one ADR naming Neon Auth as product login, Descope's remaining scope (host access
-keys / MCP consent), and a dated deprecation notice or deletion for `clerk-auth.ts`.
+**Action:** trace every `mapDescopePrincipal` / `resolveDescopePrincipal` call site against the
+ADR's host-credential-only scope (open item 2 above); reconcile `descope-callback.ts`'s actual
+outbound-OAuth purpose against the ADR's stated scope (open item 1); then sequence
+`clerk-auth.ts` / `descope-auth.ts` / `descope-callback.ts` deletion after the YC proof per the
+ADR.
 
 ---
 

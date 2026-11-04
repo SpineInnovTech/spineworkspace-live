@@ -12,6 +12,15 @@ import { verifyJWT } from "./lib/jwt";
  * binding returns empty tenantId — never a fabricated tenant from email.
  *
  * A tenant is granted only when the Descope `tenants` claim includes it.
+ *
+ * @deprecated Scoped to host-credential exchange only (ADR-2026-11-03-01):
+ * per-host machine credentials (`iw-host-<host>` access keys exchanged for a
+ * session JWT) and legacy JWKS issuers in `JWKS_URL`. Not a login path —
+ * Neon Auth is the product login authority. Delete once every production
+ * host principal is re-issued as a gateway-native service token (`st_`).
+ * Not independently re-verified here that every current caller of
+ * `mapDescopePrincipal`/`resolveDescopePrincipal` already satisfies that
+ * scope — see register G-28.
  */
 
 export type Surface = "spineworkspace-web" | "spineworkspace-api" | "iw-mcp";
