@@ -12,6 +12,7 @@ export default defineConfig({
     alias: {
       "@": fileURLToPath(new URL(".", import.meta.url)),
       "cloudflare:workers": path.resolve(__dirname, "../../vitest-stubs/cloudflare-workers.ts"),
+      "server-only": path.resolve(__dirname, "../../vitest-stubs/server-only.ts"),
       "@spineworkspace/cloudflare-adapters": path.resolve(__dirname, "../../packages/cloudflare-adapters/src/index.ts"),
     },
   },
