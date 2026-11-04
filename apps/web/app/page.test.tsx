@@ -19,6 +19,9 @@ const destinations = [
   ["marketplace.spineworkspace.com", "/marketplace"],
   ["onboarding.spineworkspace.com", "/onboarding"],
   ["activation.spineworkspace.com", "/onboarding"],
+  ["auth.spineworkspace.com", "/login"],
+  ["mcp.spineworkspace.com", "/platform/mcp-pool"],
+  ["admin.spineworkspace.com", "/admin"],
 ] as const;
 
 beforeEach(() => {
