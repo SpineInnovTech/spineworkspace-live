@@ -4,10 +4,10 @@ import { useState } from "react";
 import Link from "next/link";
 
 const INTELLIGENCE_PROVIDERS = [
-  { name: "OpenAI", model: "GPT-4o", icon: "◐", color: "bg-zinc-900", rented: true },
-  { name: "Anthropic", model: "Claude 3.5", icon: "◑", color: "bg-orange-600", rented: true },
-  { name: "Google", model: "Gemini 2.0", icon: "◒", color: "bg-blue-600", rented: true },
-  { name: "Mistral", model: "Large 2", icon: "◓", color: "bg-red-600", rented: true },
+  { name: "OpenAI", model: "Frontier models", icon: "◐", color: "bg-zinc-900", rented: true },
+  { name: "Anthropic", model: "Frontier models", icon: "◑", color: "bg-orange-600", rented: true },
+  { name: "Google", model: "Frontier models", icon: "◒", color: "bg-blue-600", rented: true },
+  { name: "Mistral", model: "Open-weight models", icon: "◓", color: "bg-red-600", rented: true },
   { name: "Your LLM", model: "Self-hosted", icon: "⬢", color: "bg-violet-600", rented: true },
 ];
 
@@ -21,7 +21,7 @@ const MEMORY_LAYERS = [
 const COMPARISON = [
   { aspect: "Who pays?", rented: "You pay OpenAI/Anthropic directly", owned: "You pay Spine for storage & flow" },
   { aspect: "Who owns?", rented: "They own the model, you rent inference", owned: "You own the memory, forever" },
-  { aspect: "Switch cost?", rented: "Zero — swap GPT-4o for Claude tomorrow", owned: "Zero — memory moves with you" },
+  { aspect: "Switch cost?", rented: "Zero — swap one vendor's model for another tomorrow", owned: "Zero — memory moves with you" },
   { aspect: "Lock-in?", rented: "None — BYO intelligence", owned: "None — export anytime, open format" },
   { aspect: "Pricing?", rented: "Their token pricing, pass-through", owned: "Our flow pricing, predictable" },
 ];
@@ -100,7 +100,7 @@ export function IntelligenceMemory() {
             </div>
             <div className="mt-4">
               <div className="text-[22px] font-bold tracking-tight text-zinc-900">You rent inference.</div>
-              <div className="mt-1 text-sm leading-relaxed text-zinc-600">Models are commodities. GPT-4o today, Claude tomorrow, Gemini next quarter. You pay them directly, swap anytime. Spine orchestrates, doesn&apos;t own.</div>
+              <div className="mt-1 text-sm leading-relaxed text-zinc-600">Models are commodities. One vendor today, another tomorrow, a third next quarter. You pay them directly, swap anytime. Spine orchestrates, doesn&apos;t own.</div>
             </div>
             <div className="mt-4 flex flex-wrap gap-1.5">
               {INTELLIGENCE_PROVIDERS.map((p, i) => (
@@ -149,7 +149,7 @@ export function IntelligenceMemory() {
             </div>
             <div className="mt-4 rounded-xl bg-white p-3 text-xs">
               <div className="font-semibold text-zinc-900">Your memory, portable</div>
-              <div className="mt-1 leading-relaxed text-zinc-600">Switch from GPT-4o to Claude? Memory stays. Cancel Spine? Export your continuity as JSON, take it anywhere. Intelligence is rented, memory is yours — forever.</div>
+              <div className="mt-1 leading-relaxed text-zinc-600">Switch model vendors? Memory stays. Cancel Spine? Export your continuity as JSON, take it anywhere. Intelligence is rented, memory is yours — forever.</div>
               <div className="mt-2 font-mono text-[11px] text-violet-600">Your Spine export: continuity.json → 2.4M records, 18 months of decisions</div>
             </div>
             <div className="mt-4 flex gap-2 text-xs">
@@ -289,8 +289,8 @@ export function IntelligenceMemory() {
                 <div className="mt-2 text-sm font-semibold text-zinc-900">OpenAI / Anthropic / Google</div>
                 <div className="mt-1 text-xs leading-relaxed text-zinc-600">Your API keys, your bill, your choice. $0.03/1k tokens, pass-through. Swap anytime.</div>
                 <div className="mt-3 rounded-xl bg-white p-2.5 text-xs">
-                  <div className="font-mono text-zinc-500">GPT-4o: $5/1M input · $15/1M output</div>
-                  <div className="font-mono text-zinc-500">Claude 3.5: $3/1M input · $15/1M output</div>
+                  <div className="font-mono text-zinc-500">Per-token usage, billed by the vendor at their current list price</div>
+                  <div className="font-mono text-zinc-500">Customer holds the vendor account and the invoice</div>
                   <div className="mt-1 font-semibold text-zinc-900">→ You pay them directly</div>
                 </div>
               </div>
@@ -320,7 +320,7 @@ export function IntelligenceMemory() {
             <div className="mt-4 space-y-3 text-sm leading-relaxed text-zinc-600">
               <div className="flex gap-2">
                 <span className="text-violet-600">→</span>
-                <span><span className="font-semibold text-zinc-900">No lock-in:</span> Customer can swap GPT-4o for Claude tomorrow, memory stays. They trust us because we don&apos;t hold them hostage.</span>
+                <span><span className="font-semibold text-zinc-900">No lock-in:</span> Customer can swap model vendors tomorrow, memory stays. They trust us because we don&apos;t hold them hostage.</span>
               </div>
               <div className="flex gap-2">
                 <span className="text-violet-600">→</span>

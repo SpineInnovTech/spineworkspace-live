@@ -120,6 +120,7 @@ function fixture() {
       const header = { alg: "EdDSA", typ: "JWT", kid: "fixture-neon" };
       const payload = {
         iss: NEON_BASE,
+        aud: NEON_BASE,
         sub: "fixture-person",
         email: "person@example.test",
         dct: "fixture-tenant",
