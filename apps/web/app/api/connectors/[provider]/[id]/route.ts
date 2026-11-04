@@ -6,27 +6,26 @@
  * DELETE /api/connectors/[id] - Delete a connector
  */
 
-import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import type { TenantConnector } from "@/lib/types/connectors";
+import { resolveCapabilityActor } from "@/lib/capability/actor";
 
 // Mock storage (in production: Supabase)
 const mockConnectors: Record<string, TenantConnector[]> = {};
 
-async function getTenantId(): Promise<string> {
-  const { userId, orgId } = await auth();
-  if (!userId) throw new Error("Unauthorized");
-  if (!orgId) {
-    const err = new Error("No tenant context");
-    (err as Error & { status: number }).status = 403;
+async function getTenantId(request: Request): Promise<string> {
+  const actor = await resolveCapabilityActor(request);
+  if (!actor) {
+    const err = new Error("Unauthorized");
+    (err as Error & { status: number }).status = 401;
     throw err;
   }
-  return orgId;
+  return actor.tenantId;
 }
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const tenantId = await getTenantId();
+    const tenantId = await getTenantId(request);
     const { id } = await params;
 
     const connectors = mockConnectors[tenantId] || [];
@@ -51,7 +50,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const tenantId = await getTenantId();
+    const tenantId = await getTenantId(request);
     const { id } = await params;
     const body = (await request.json()) as any;
 
@@ -93,7 +92,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const tenantId = await getTenantId();
+    const tenantId = await getTenantId(request);
     const { id } = await params;
 
     if (!mockConnectors[tenantId]) {

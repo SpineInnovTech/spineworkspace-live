@@ -10,6 +10,8 @@
  * directly for data — it goes through these BFF routes which forward
  * the user's session token.
  */
+import { headers } from "next/headers";
+import { bearerFromRequestHeaders } from "@/lib/session";
 import { configuredGatewayOrigin, resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 import { defaultGatewayOrigin } from "@/lib/gateway/default-origin";
 
@@ -46,27 +48,31 @@ const GATEWAY_URL =
   process.env.NEXT_PUBLIC_IW_API_URL || defaultGatewayOrigin();
 
 /**
- * Get the user's auth token from Clerk (when available) or fail closed.
+ * Get the user's bearer credential from the incoming request: the
+ * Gateway-validated One Access session (ADR-2026-11-03-01), either an
+ * explicit `Authorization` header or the `iw_session`/`DS` cookie. Fails
+ * closed (never mints a token) when neither is present.
+ *
+ * `incomingHeaders` is normally omitted so this reads the ambient request
+ * via `next/headers` — route handlers never need to pass it. Tests pass an
+ * explicit `Headers` object since `next/headers` only resolves inside a
+ * live Next.js request scope.
  */
-export async function getAuthToken(): Promise<string> {
-  const clerkKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
-
-  if (!clerkKey) {
-    throw new GatewayError("One Access is not configured", 503, "/auth/token");
+export async function getAuthToken(incomingHeaders?: Headers): Promise<string> {
+  const incoming = incomingHeaders ?? (await headers());
+  const bearer = bearerFromRequestHeaders(incoming);
+  if (!bearer) {
+    throw new GatewayError("No session credential for Gateway request", 401, "/auth/token");
   }
-
-  const { auth } = await import("@clerk/nextjs/server");
-  const { getToken } = await auth();
-  const token = await getToken();
-  return token || "";
+  return bearer.replace(/^Bearer\s+/i, "");
 }
 
 /**
  * Read tenant membership from the access token. Never mint `tenant_${userId}`.
  * One tenant has many users; user id is not a tenant id.
  */
-export async function getTenantId(): Promise<string> {
-  const token = await getAuthToken().catch(() => "");
+export async function getTenantId(incomingHeaders?: Headers): Promise<string> {
+  const token = await getAuthToken(incomingHeaders).catch(() => "");
   const claims = decodeAccessTokenClaims(token);
   const tenantId = claims?.tenant_id || claims?.tenantId || claims?.org_id;
   if (!tenantId) {

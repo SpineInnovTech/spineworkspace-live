@@ -3,6 +3,14 @@
 - **Written:** 2026-11-03 by v0 (PR #780, branch `v0/gap-analysis-2026-11-03`)
 - **Describes:** `main@696a650a` (PR #778 merge). Lanes: `dev@994c073d` (6 behind `main`), `staging@9517f76c` (11 behind). Both are strict ancestors of `main`.
 - **Previous handoff:** 2026-10-26 (antigravity, `26889a02`). ~20 PRs and one Vercel production promotion (`9517f76c`) happened between the two with no handoff written.
+- **2026-11-04 update (not a new handoff — a correction to item 3 below):** G-28's line below
+  ("ADR-2026-11-03-01-neon-auth-is-product-login.md, Proposed") describes the ADR's state when
+  PR #780 shipped it. It has since moved to **Accepted** and is partway through implementation
+  — see `docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md` (G-28, current status)
+  and `docs/plans/2026-11-04-platform-publish-readiness-scope.md` for what changed and what two
+  reconciliation questions are still open. The rest of this file (lane policy, deploy
+  preconditions, PR states) was not re-verified in that pass and may also be stale — re-check
+  before relying on it rather than assuming this one correction covers everything.
 
 ## Where things stand
 

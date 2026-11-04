@@ -42,48 +42,24 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default async function RootLayout({
+/**
+ * Neon Auth is the sole product login authority (ADR-2026-11-03-01). The
+ * Clerk-backed branch this layout used to carry is gone; NeonAuthProvider
+ * wraps every surface, and it is a passthrough when
+ * NEXT_PUBLIC_NEON_AUTH_URL is unset so login fails closed instead of
+ * crashing the app shell.
+ */
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const clerkKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
-
-  // Conditionally wrap with Clerk only when the key is present (legacy path).
-  // Neon Auth is the product identity provider.
-  if (clerkKey) {
-    const { ClerkProvider } = await import("@clerk/nextjs");
-    const { PlatformProvider } = await import("@/lib/platform");
-
-  
-  return (
-      <ClerkProvider publishableKey={clerkKey}>
-        <PlatformProvider>
-          <html
-        lang="en"
-        className={`${inter.variable} ${display.variable} ${body.variable} bg-background`}
-        suppressHydrationWarning
-      >
-            <body className="font-sans antialiased">
-              <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-                <NeonAuthProvider>{children}</NeonAuthProvider>
-                <Toaster />
-              </ThemeProvider>
-            </body>
-          </html>
-        </PlatformProvider>
-      </ClerkProvider>
-    );
-  }
-
-  // Neon Auth session logout around every surface. When the public URL is
-  // unset the provider is a passthrough and login fails closed.
   return (
     <html
-        lang="en"
-        className={`${inter.variable} ${display.variable} ${body.variable} bg-background`}
-        suppressHydrationWarning
-      >
+      lang="en"
+      className={`${inter.variable} ${display.variable} ${body.variable} bg-background`}
+      suppressHydrationWarning
+    >
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <NeonAuthProvider>{children}</NeonAuthProvider>

@@ -7,6 +7,13 @@
  * Canonical principle: No tokens stored in SpineWorkspace.
  * Only authorizationRef stored in Spine (e.g., "descope:salesforce:iw").
  * Descope manages all credentials, tokens, and refresh logic.
+ *
+ * @deprecated ADR-2026-11-03-01 names this file alongside `descope-auth.ts`
+ * for retirement, scoping Descope to host-credential exchange only. This
+ * file is actually outbound-connector OAuth brokering (Salesforce, GitHub),
+ * not host-credential exchange or login — that scope doesn't literally cover
+ * it. Flagged rather than silently assumed covered; see register G-28 for
+ * the open reconciliation question before this is deleted.
  */
 
 import { verifyJWT } from "./lib/jwt";

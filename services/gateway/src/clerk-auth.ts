@@ -1,7 +1,10 @@
 /**
- * @deprecated Clerk authentication adapter is DEPRECATED in favor of One Auth (Descope / One Access claims).
- * Retained temporarily as an archived compatibility stub. Do not use for new endpoints or routing.
- * Canonical authentication in Gateway is handled by `descope-auth.ts` and `@spineworkspace/types`.
+ * @deprecated Clerk authentication adapter is DEPRECATED. Neon Auth is the
+ * product login authority (ADR-2026-11-03-01); Descope is scoped to
+ * host-credential exchange only, not login. Retained temporarily as an
+ * archived compatibility stub. Do not use for new endpoints or routing.
+ * Canonical session verification in Gateway is Neon Auth principal handling
+ * (`auth.ts`) plus `@spineworkspace/types`.
  *
  * Frontend/vis-ui ownership: browser session acquisition is handled elsewhere.
  * This module owns server-side session validation and principal mapping only.
