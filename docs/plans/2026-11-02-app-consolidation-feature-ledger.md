@@ -1,9 +1,34 @@
 # App consolidation — feature-parity ledger (2026-11-02)
 
-Goal: reduce `apps/*` to `web`, `marketing` and `vercel-gateway` without losing
-any feature from `apps/platform`, `apps/platform-console` or any marketplace
-surface. This ledger is the contract for that consolidation: every route below
-must reach **Covered** in `apps/web` before its source app is removed.
+> **SUPERSEDED 2026-11-04 — this ledger's premise is inverted. Do not execute it.**
+>
+> This document assumes `apps/web` is the consolidation *destination*: port every
+> route from `apps/platform` / `apps/platform-console` into `apps/web`, then delete
+> the source apps. The 2026-11-04 architecture decision reverses that. `apps/web`
+> (the ~70-screen workbench monolith) is itself being **dismantled and removed**;
+> domain workbenches move to independent Lovable apps that consume
+> `@spineworkspace/sdk`. The monorepo becomes the headless Platform Engine:
+>
+> - **Stays:** `services/` (Cloudflare Workers), `packages/` (SDKs, schemas,
+>   contracts), `infra/` + `migrations/`, and only these apps —
+>   `apps/one-access-console`, `apps/platform-console`, `apps/mcp-servers`,
+>   `apps/vercel-gateway`.
+> - **Removed:** `apps/web`, the customer-facing workbenches bundled inside it,
+>   and the competing Clerk/Descope login code (unified into `services/one-access`).
+>
+> Consequence: "port this route into `apps/web`" is now the wrong direction for
+> every row below. The durable contract is the Gateway `/api/v1/*` surface plus
+> `@spineworkspace/sdk` — see
+> `docs/plans/2026-11-04-platform-publish-readiness-scope.md`. Retained only as a
+> historical inventory of what `apps/platform` / `apps/platform-console` actually
+> serve, which is still useful when deciding what the surviving control apps and
+> the Gateway must cover.
+
+Goal (historical, no longer the plan): reduce `apps/*` to `web`, `marketing` and
+`vercel-gateway` without losing any feature from `apps/platform`,
+`apps/platform-console` or any marketplace surface. This ledger was the contract
+for that consolidation: every route below had to reach **Covered** in `apps/web`
+before its source app was removed.
 
 Status key: **Covered** = equivalent exists in `apps/web` today · **Partial** =
 destination exists but the feature is thinner · **Gap** = must be ported.
