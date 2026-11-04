@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "build": "next build --webpack",
+    "build:cf:test": "NEXT_PUBLIC_GATEWAY_URL=https://gateway.test.spineworkspace.com NEXT_PUBLIC_MCP_GATEWAY_URL=https://mcp.test.spineworkspace.com/mcp NEXT_PUBLIC_NEON_AUTH_URL=https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth opennextjs-cloudflare build --env test",
     "build:cf:prod": "NEXT_PUBLIC_GATEWAY_URL=https://gateway.spineworkspace.com NEXT_PUBLIC_MCP_GATEWAY_URL=https://mcp.spineworkspace.com/mcp NEXT_PUBLIC_NEON_AUTH_URL=https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth opennextjs-cloudflare build --env prod",
+    "deploy:cf:test": "pnpm build:cf:test && opennextjs-cloudflare deploy --env test",
     "deploy:cf:prod": "pnpm build:cf:prod && opennextjs-cloudflare deploy --env prod",
     "chatgpt:build": "pnpm --filter @spineworkspace/customer-zero-chatgpt-app build",
     "chatgpt:start": "pnpm --filter @spineworkspace/customer-zero-chatgpt-app start",

@@ -1,17 +1,17 @@
 // apps/web on Cloudflare Workers via OpenNext (@opennextjs/cloudflare).
 //
-// Deployable environment: `env.prod` (worker `spineworkspace-web`), with a
-// GATEWAY service binding to the prod gateway. The separate TEST fleet was
-// retired (founder directive 2026-10-28); local dev runs against the mesh.
-// Activation still goes through the governed release: the workers-builds
-// manifest deploys prod via `upload` (version staged, no traffic) until the
-// release step promotes it.
+// Deployable environments: `env.test` (worker `spineworkspace-web-test`) and
+// `env.prod` (worker `spineworkspace-web`). Prod mirrors test exactly —
+// same 19 work hosts on spineworkspace.com, GATEWAY service binding →
+// the prod gateway. Activation still goes through the governed release:
+// the workers-builds manifest deploys prod via `upload` (version staged,
+// no traffic) until the release step promotes it.
 //
-// Build + deploy:  pnpm --filter <web> deploy:cf:prod
+// Build + deploy:  pnpm --filter <web> deploy:cf:test | deploy:cf:prod
 //   (NEXT_PUBLIC_* are inlined at build time, so the build script exports the
 //   same values as the env's vars below.)
 // Secrets (never committed): IW_ONBOARDING_SECRET via
-//   wrangler secret put IW_ONBOARDING_SECRET --env prod
+//   wrangler secret put IW_ONBOARDING_SECRET --env test|--env prod
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "spineworkspace-web-local",
@@ -30,6 +30,60 @@
   "observability": { "enabled": true },
   "account_id": "3b815e3cd31a7ce892c2c65ea8873387",
   "env": {
+    "test": {
+      "name": "spineworkspace-web-test",
+      "account_id": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workers_dev": false,
+      "preview_urls": false,
+      // Worker Custom Domains: <host>.test.spineworkspace.com for the 15 work
+      // hosts + web-served common hosts. auth/mcp/gateway(.test) are owned by
+      // other workers and are NOT listed. Internal hosts are never routed here.
+      "routes": [
+        { "pattern": "app.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "account-success.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "technical-account-success.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "businessops.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "finance.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "sales.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "marketing.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "content.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "service.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "productengineering.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "personal.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "humanresources.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "legal.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "support.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "founderops.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "ops.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "onboarding.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "activation.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "platform.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "marketplace.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "connector.test.spineworkspace.com", "custom_domain": true }
+      ],
+      "vars": {
+        "ENVIRONMENT": "test",
+        // Public URLs remain for browser/client and local `next dev`; server RSC prefers GATEWAY binding.
+        "NEXT_PUBLIC_GATEWAY_URL": "https://gateway.test.spineworkspace.com",
+        "NEXT_PUBLIC_MCP_GATEWAY_URL": "https://mcp.test.spineworkspace.com/mcp",
+        "IW_GATEWAY_URL": "https://gateway.test.spineworkspace.com",
+        "GATEWAY_URL": "https://gateway.test.spineworkspace.com",
+        "NEXT_PUBLIC_NEON_AUTH_URL": "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth",
+        "NEON_AUTH_URL": "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth"
+      },
+      "services": [
+        {
+          "binding": "GATEWAY",
+          "service": "gateway-test"
+        },
+        { "binding": "PIPELINE", "service": "pipeline-test", "entrypoint": "MemoryReviewService" },
+        {
+          "binding": "PROJECTION_CANVAS",
+          "service": "gateway-test",
+          "entrypoint": "ProjectionCanvas"
+        }
+      ]
+    },
     "prod": {
       "name": "spineworkspace-web",
       "workers_dev": false,

@@ -1,10 +1,9 @@
 name: Deploy Gateway
 
 # Gateway-only promotion. workflow_dispatch only. Production is explicit:
-# confirm_production plus local release evidence, then smoke. A failed smoke
-# rolls the worker back so traffic stays on the previous version and the
-# deployment record is left unchanged. The separate TEST fleet was retired
-# (founder directive 2026-10-28); evidence comes from local verification.
+# confirm_production plus test evidence, then smoke. A failed smoke rolls the
+# worker back so traffic stays on the previous version and the deployment
+# record is left unchanged.
 
 on:
   workflow_dispatch:
@@ -12,9 +11,10 @@ on:
       environment:
         description: "Target Gateway surface"
         required: true
-        default: prod
+        default: test
         type: choice
         options:
+          - test
           - prod
       dry_run:
         description: "Validate only. Do not publish."
@@ -27,7 +27,7 @@ on:
         default: false
         type: boolean
       test_release_evidence:
-        description: "Required for prod: locally verified release evidence (source SHA + local:verify report)"
+        description: "Required for prod: successful test Gateway release evidence"
         required: false
         type: string
 
@@ -47,7 +47,7 @@ jobs:
     name: Promote Gateway to ${{ inputs.environment }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    environment: production
+    environment: ${{ inputs.environment == 'prod' && 'production' || 'test' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -122,7 +122,11 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          url="https://gateway.spineworkspace.com/health"
+          if [ "${{ inputs.environment }}" = "prod" ]; then
+            url="https://gateway.spineworkspace.com/health"
+          else
+            url="https://gateway.test.spineworkspace.com/health"
+          fi
           if curl -fsS --retry 5 --retry-delay 3 --max-time 20 "$url"; then
             echo "Gateway smoke passed for $url"
             exit 0
