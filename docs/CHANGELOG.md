@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-11-04 — PR #785 CI reconciliation fixes (fixture aud, GATE-04, resource audiences)
+
+- Fix the consolidation's CI regressions (code in `96cdee51`): Neon Auth
+  session fixtures in `services/mcp-connector` now mint `aud` (the fail-closed
+  `audienceAllowed` correctly rejects audience-less JWTs); `verifyAuth` feeds
+  the strict `verifyJWT` this server's exact accepted resources (`origin`,
+  `origin/mcp`) via `trustedAudiences` so RFC 8707 sub-path resource tokens
+  verify without restoring the removed domain-substring trust; the EstateHub
+  provider list uses generic "Frontier models" / "Open-weight models" display
+  copy instead of a literal `model: "GPT-4o"` and clears GATE-04.
+- Proof: mcp-connector oauth suites 86/86 (was 42 failing);
+  `test:governed-chain` 15/15 tasks; conformance 91 passed / 15 skipped
+  (static-canon clean); `tsc --noEmit` clean for apps/web.
+  [Evidence](evidence/2026-11-04/pr785-ci-reconciliation-fixes.md).
+- Boundary: no deployment or secret change; Vercel PR-check policy and the
+  preview-origin CORS gap unchanged (tracked separately); 38 pre-existing
+  apps/web failures remain at baseline.
+- Trace: SPINE-AUTH → SPINE-MCP.
+
 ## 2026-11-04 — Consolidate all unmerged 2026-10-31..11-04 work into main
 
 - Merged into one baseline (branch `v0/consolidate-2026-11-04`): `dev` (17
