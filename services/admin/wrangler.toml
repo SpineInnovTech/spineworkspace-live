@@ -26,6 +26,12 @@ account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 [env.production]
 name = "spineworkspace-admin"
 account_id = "3b815e3cd31a7ce892c2c65ea8873387"
+# ADR-2026-11-04-02: the admin API moves to admin-api.*; admin.* goes to the admin UI on Vercel.
+# admin.* stays listed until cutover step 4 so a deploy cannot detach the live API early.
+routes = [
+  { pattern = "admin-api.spineworkspace.com", custom_domain = true },
+  { pattern = "admin.spineworkspace.com", custom_domain = true },
+]
 
 [dev]
 inspector_port = 9241
