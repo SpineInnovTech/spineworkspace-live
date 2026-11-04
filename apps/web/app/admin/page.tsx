@@ -1,12 +1,18 @@
-import type { Metadata } from "next";
-import { AdminCommandCenter } from "@/components/admin/admin-command-center";
+import { headers } from "next/headers";
+import { readWorkspaceIdentity } from "@/lib/server/workspace-identity";
+import { AdminDashboardView } from "@/components/views/admin-dashboard-view";
 
-export const metadata: Metadata = {
-  title: "Admin — Command Center | SpineWorkspace",
-  description:
-    "Full-fledged admin to manage everything: 13 workbenches, team, connectors, pipelines, billing, and growth — with team communication built in.",
-};
+export const dynamic = "force-dynamic";
 
-export default function AdminPage() {
-  return <AdminCommandCenter />;
+export default async function AdminPage() {
+  // The parent layout admits verified active owner/admin memberships. This
+  // read supplies display metadata from the same identity authority.
+  const identity = await readWorkspaceIdentity(new Headers(await headers()));
+  const user = identity.status === 200 ? identity.user : null;
+  return <AdminDashboardView identity={user ? {
+    name: user.name,
+    email: user.email,
+    tenantName: user.tenantName,
+    membershipRole: user.membershipRole,
+  } : undefined} />;
 }

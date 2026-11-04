@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-11-04 — Two frontend tiers over one gateway (ADR-2026-11-04-01)
+
+- Record the founder's two-tier frontend direction: commercial workbenches in
+  Lovable, platform control apps in `apps/platform` (Vercel project
+  `spinewokspaceplatform`), every frontend over the `gateway.spineworkspace.com`
+  contract. [ADR](canonical/adr/ADR-2026-11-04-01-two-tier-frontends-over-one-gateway.md).
+- Move the EstateHub (`/estate/*`) and the platform command center out of
+  `apps/web` into `apps/platform`; restore the identity-backed tenant admin at
+  `apps/web/app/admin/page.tsx` that `5b20e02ba` had replaced. `tsc --noEmit`
+  clean for `apps/web` and `apps/platform`.
+- Document the gateway contract a workbench frontend must satisfy (Neon Auth
+  issuer the gateway trusts, Bearer JWT, `x-tenant-id`, exact-origin CORS).
+  Production workbench origins are deliberately **not** added to
+  `ALLOWED_ORIGINS`: the domain hosts are marketing solution doors on the
+  credential-less lane and `cors-public-form.test.ts` forbids a credentialed
+  grant on them. Dedicated app origins are an open item in the ADR.
+- Vercel: unlinked `code-base-analysis`, `code-base-analysis-9400` and
+  `integratewise-live-kpwl` (old-org Git links) from this repo so the required
+  Vercel check no longer fails on every PR. Projects kept.
+
 ## 2026-11-04 — PR #785 CI reconciliation fixes (fixture aud, GATE-04, resource audiences)
 
 - Fix the consolidation's CI regressions (code in `96cdee51`): Neon Auth
@@ -3624,7 +3644,7 @@ architecture decisions
   `confirmed_by_one_access`. Poller invokes promote after managed CRM ACTIVE.
   Stale Composio initiated accounts cleaned to unblock OAuth completion.
 
-  Proof: node scripts/p0-6-promote-proposed-freeze.test.mjs — pass
+  Proof: node scripts/p0-6-promote-proposed-freeze.test.mjs ��� pass
   Proof: node scripts/p0-6-promote-proposed-freeze.mjs --write — promoted host/support/comm; CRM skipped (expected)
   Boundary: live CRM OAuth still required; One Access confirm + live traces pending
   Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
@@ -5481,7 +5501,7 @@ architecture decisions
 
 - **[SPINE-DOC]** Canonical identity block now records the full hierarchy:
   **Spine InnovLabs** (parent company / GitHub org) → **SpineWorkspace**
-  (product/platform) → SpineWorkspace (legal/historical only), per founder
+  (product/platform) ��� SpineWorkspace (legal/historical only), per founder
   direction 2026-09-30 and ADR-2026-09-28-01. Applied to
   `docs/canonical/00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md`,
   `01-SPINEWORKSPACE-OPERATING-MODEL.md`, and the `AGENTS.md` identity
