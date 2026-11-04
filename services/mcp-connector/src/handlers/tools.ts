@@ -1421,16 +1421,19 @@ export async function verifyAuth(
           verifyKey = undefined;
         }
       }
+      const { acceptedMcpResources, mcpAccessTokenClaimsAllowed } = await import("../lib/oauth-constants");
+      const configuredResource = env.OAUTH_RESOURCE?.trim() || "https://mcp.spineworkspace.com";
+      // The shared verifier matches `aud` exactly; this resource server also
+      // accepts its /mcp endpoint resource (RFC 8707), so declare both.
       const result = await verifyJWT(
         token,
         env.OAUTH_ISSUER?.trim() || "https://auth.spineworkspace.com",
-        env.OAUTH_RESOURCE?.trim() || "https://mcp.spineworkspace.com",
+        configuredResource,
         verifyKey,
         (env as any).OAUTH_HS256_SECRET,
-        {}
+        { trustedAudiences: acceptedMcpResources(configuredResource) }
       );
       if (result.valid && result.payload) {
-        const { mcpAccessTokenClaimsAllowed } = await import("../lib/oauth-constants");
         if (
           !mcpAccessTokenClaimsAllowed(result.payload as unknown as Record<string, unknown>, {
             issuer: env.OAUTH_ISSUER,

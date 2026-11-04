@@ -80,7 +80,7 @@ function issuerAllowed(iss: string | undefined, baseUrl: string): boolean {
 
 function audienceAllowed(aud: unknown, baseUrl: string): boolean {
   const values = Array.isArray(aud) ? aud : aud ? [aud] : [];
-  if (values.length === 0) return true;
+  if (values.length === 0) return false;
   const origin = new URL(baseUrl).origin;
   return values.every((value) => typeof value === "string") && values.some((value) => value === baseUrl || value === origin);
 }

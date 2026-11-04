@@ -15,13 +15,16 @@ type Item = {
 
 type HealthStatus = {
   ok: boolean
-  supabaseUrl: string
+  environment: string
+  gatewayOrigin: string
+  gateway: { reachable: boolean; detail?: string }
   vector: {
     model: string
     dim: number
     metric: string
   }
   dbReachable: boolean
+  authConfigured: boolean
 }
 
 /**
@@ -166,16 +169,15 @@ export default function EnvironmentPreview() {
                 </div>
               </div>
 
-              {/* Supabase URL */}
+              {/* Gateway Origin */}
               <div className="flex justify-between items-center text-xs">
-                <span className="text-muted-foreground">Supabase URL</span>
+                <span className="text-muted-foreground">Gateway Origin</span>
                 <a
-                  href={health.supabaseUrl}
+                  href={health.gatewayOrigin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1 text-primary hover:underline font-mono truncate max-w-[200px]"
-                >
-                  {new URL(health.supabaseUrl).hostname}
+                  className="flex items-center gap-1 text-primary hover:underline font-mono truncate max-w-[200px]">
+                  {new URL(health.gatewayOrigin).hostname}
                   <ExternalLink className="h-3 w-3" />
                 </a>
               </div>
@@ -189,14 +191,16 @@ export default function EnvironmentPreview() {
             <h4 className="text-sm font-medium text-muted-foreground">Server Configuration</h4>
             <div className="rounded-md border p-3 space-y-2 text-xs">
               <div className="flex justify-between items-center">
-                <span className="text-muted-foreground">Service Role Key</span>
-                <Badge variant={health.dbReachable ? "outline" : "secondary"}>
-                  {health.dbReachable ? "Configured" : "Not configured"}
+                <span className="text-muted-foreground">Gateway</span>
+                <Badge variant={health.gateway.reachable ? "outline" : "secondary"}>
+                  {health.gateway.reachable ? "Reachable" : "Unreachable"}
                 </Badge>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-muted-foreground">OpenAI API</span>
-                <Badge variant="outline">Check /api/env/health</Badge>
+                <span className="text-muted-foreground">Descope Auth</span>
+                <Badge variant={health.authConfigured ? "outline" : "secondary"}>
+                  {health.authConfigured ? "Configured" : "Not configured"}
+                </Badge>
               </div>
             </div>
           </div>

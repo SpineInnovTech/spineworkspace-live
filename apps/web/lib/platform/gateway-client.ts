@@ -1,4 +1,5 @@
-const GATEWAY_URL = process.env.NEXT_PUBLIC_GATEWAY_URL || "https://gateway.spineworkspace.com";
+import { defaultGatewayOrigin } from "@/lib/gateway/default-origin";
+const GATEWAY_URL = process.env.NEXT_PUBLIC_GATEWAY_URL || defaultGatewayOrigin();
 
 export interface WorkspaceProjection {
   id: string;

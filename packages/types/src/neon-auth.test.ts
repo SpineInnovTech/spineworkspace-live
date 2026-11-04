@@ -12,7 +12,7 @@ describe("verified Neon tenant selection claims", () => {
   afterEach(clearNeonAuthJwksCache);
   async function verify(extra: Record<string, unknown>) {
     const header = Buffer.from(JSON.stringify({ alg: "EdDSA", kid: "fixture-key" })).toString("base64url");
-    const payload = Buffer.from(JSON.stringify({ sub: "fixture-person", iss: base, exp: 2000, ...extra })).toString("base64url");
+    const payload = Buffer.from(JSON.stringify({ sub: "fixture-person", iss: base, aud: base, exp: 2000, ...extra })).toString("base64url");
     const signed = `${header}.${payload}`;
     const signature = await crypto.subtle.sign("Ed25519", keys.privateKey, new TextEncoder().encode(signed));
     return verifyNeonAuthJwt(`${signed}.${Buffer.from(signature).toString("base64url")}`, base, { now: 1000,

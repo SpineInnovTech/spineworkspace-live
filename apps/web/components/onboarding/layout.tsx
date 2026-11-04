@@ -50,7 +50,7 @@ export function OnboardingLayout({
               <span className="size-2 rounded-full bg-muted-foreground/30" />
               <span className="size-2 rounded-full bg-primary" />
             </span>
-            <p className="truncate text-xs font-medium text-muted-foreground">Spine Workspace · Workspace setup</p>
+            <p className="truncate text-xs font-medium text-muted-foreground">SpineWorkspace · Workspace setup</p>
           </div>
           <span className="shrink-0 text-xs font-medium text-primary">
             Step {currentStep} of {steps.length}

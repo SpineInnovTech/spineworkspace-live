@@ -4,7 +4,8 @@ name = "spineworkspace-gateway"
 account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2026-07-14"
-compatibility_flags = ["nodejs_compat", "enable_ctx_exports"]
+# enable_ctx_exports removed: default since 2025-11-17, specifying it is now an error.
+compatibility_flags = ["nodejs_compat"]
 
 # No custom-domain route at top level; this is not an isolated dev identity.
 # gateway.spineworkspace.com is owned exclusively by [env.prod].
@@ -129,10 +130,11 @@ PUBLIC_FORM_ORIGINS = "http://localhost:3000"
 
 # Product identity is Neon Auth. The Descope project ID remains for legacy
 # host access-key and native MCP token verification until those paths migrate.
-# Public Neon Auth issuer for project SpineWorkspace (long-lake-80169625),
-# branch main (br-shiny-cake-aw351ziq). JWKS is this URL plus /.well-known/jwks.json.
-# Trusted redirect domains: auth, app, apex, and www on spineworkspace.com.
-NEON_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth"
+# Development Neon Auth issuer (project square-cloud-14153916), isolated from
+# the production auth project long-lake-80169625 used by env.test and env.prod.
+# JWKS is this URL plus /.well-known/jwks.json. Matches Vercel Development
+# NEXT_PUBLIC_NEON_AUTH_URL so local dev tokens verify here and nowhere else.
+NEON_AUTH_URL = "https://ep-young-dream-b7m5yj7w.neonauth.c-13.us-east-1.aws.neon.tech/neondb/auth"
 DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
 
 # Service bindings to sibling Workers (dev instances)

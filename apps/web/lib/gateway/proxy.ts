@@ -11,6 +11,7 @@
  * the user's session token.
  */
 import { configuredGatewayOrigin, resolveGatewayFetcher } from "@/lib/server/gateway-transport";
+import { defaultGatewayOrigin } from "@/lib/gateway/default-origin";
 
 export function resolveGatewayOrigin(env: Record<string, string | undefined>): string | null {
   const urlStr = env.SPINEWORKSPACE_GATEWAY_URL;
@@ -42,8 +43,7 @@ const GATEWAY_URL =
   process.env.IW_GATEWAY_URL ||
   process.env.GATEWAY_URL ||
   process.env.NEXT_PUBLIC_GATEWAY_URL ||
-  process.env.NEXT_PUBLIC_IW_API_URL ||
-  "https://gateway.spineworkspace.com";
+  process.env.NEXT_PUBLIC_IW_API_URL || defaultGatewayOrigin();
 
 /**
  * Get the user's auth token from Clerk (when available) or fail closed.

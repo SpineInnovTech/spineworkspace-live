@@ -33,7 +33,11 @@ the old runner; both providers may run during this migration.
 Vercel CI requires Turbo 2.11.7 or later; this repository pins 2.11.7 and keeps
 pnpm 10.4.1 and Node 22. `vercel.json` declares a frozen-lockfile install and
 four bootstrap CPUs. Its service composition and rewrites stay in place.
-Git deployments are enabled for this project.
+Automatic Git deployments are enabled only for `dev` (Preview) and `main`
+(Production) by the root branch filter.
+Other branches still run configured source validation, but do not create automatic
+Git preview deployments when they contain this configuration. This does not
+authorize manual deployment or production promotion.
 
 The root gate starts the same digest-pinned disposable PostgreSQL image as
 CircleCI, binds only 127.0.0.1:5432, waits for readiness and removes it in a

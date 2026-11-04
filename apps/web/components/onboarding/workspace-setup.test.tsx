@@ -173,6 +173,17 @@ it("does not trust stale connection evidence during an outage and offers a real 
   fireEvent.click(screen.getByRole("button", { name: "Check connection" }));
   expect(mocks.refetch).toHaveBeenCalledOnce();
 });
+it("never pre-fills the organization with the sign-in address", async () => {
+  render(
+    <WorkspaceSetup
+      {...props}
+      tenantName="person@example.com"
+      workProfile={{ role: "cs-manager", projectionId: "account-success" }}
+    />
+  );
+  await screen.findByText("Step 1 · Not set up");
+  expect((screen.getByLabelText("Organization name") as HTMLInputElement).value).toBe("");
+});
 it("distinguishes malformed profile responses from an unconfigured business", async () => {
   saved = { primary_category: "product" };
   render(<WorkspaceSetup {...props} />);

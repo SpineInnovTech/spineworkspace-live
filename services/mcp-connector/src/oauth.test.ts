@@ -804,6 +804,7 @@ describe("G-18 browser-bound consent flow", () => {
     const header = { alg: "EdDSA", typ: "JWT", kid: "g18-neon" };
     const payload = {
       iss: NEON_BASE,
+      aud: NEON_BASE,
       sub: "U_human_42",
       email: "human@spineworkspace.dev",
       dct: "iw-customer-zero",

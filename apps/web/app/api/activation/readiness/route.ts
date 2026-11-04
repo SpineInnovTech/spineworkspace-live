@@ -10,7 +10,7 @@
  *   spine-binding      — business context is reachable and populated
  *   schema-validation  — a validated, versioned Spine schema is applied (ADR-2026-11-02-01)
  *   agent-activation   — a versioned agent activation + memory boundaries is saved
- *   initial-sync       — providers are connected/reported
+ *   initial-sync       — hydration job outcomes reported by the loader
  *   operational        — composite of the stages above
  *
  * Unknown stages are returned as "pending" with an explicit "not reported"
@@ -21,14 +21,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { bearerFromRequestHeaders } from "@/lib/session";
 import { getCorrelationId } from "@/lib/trace";
 import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
+import { deriveInitialSyncStage, type SyncStatusResponse } from "@/lib/readiness/initial-sync";
+import { defaultGatewayOrigin } from "@/lib/gateway/default-origin";
 
 export const dynamic = "force-dynamic";
 
 const GATEWAY_URL =
   process.env.IW_GATEWAY_URL ||
   process.env.GATEWAY_URL ||
-  process.env.NEXT_PUBLIC_IW_API_URL ||
-  "https://gateway.spineworkspace.com";
+  process.env.NEXT_PUBLIC_IW_API_URL || defaultGatewayOrigin();
 
 interface Stage {
   id: string;
@@ -74,7 +75,7 @@ export async function GET(request: NextRequest) {
   }
   const correlationId = request.headers.get("x-correlation-id") || getCorrelationId();
 
-  const [me, ecosystem, hostEstate, entities, orgProfile, appliedSchema, activation] =
+  const [me, ecosystem, hostEstate, entities, orgProfile, appliedSchema, activation, syncStatus] =
     await Promise.all([
       call("/api/v1/auth/me", bearer, correlationId),
       call("/api/v1/workbench/connected-ecosystem", bearer, correlationId),
@@ -83,6 +84,7 @@ export async function GET(request: NextRequest) {
       call("/api/v1/spine/organization/profile", bearer, correlationId),
       call("/api/v1/onboarding/schema", bearer, correlationId),
       call("/api/v1/onboarding/activation", bearer, correlationId),
+      call("/api/v1/connectors/sync-status", bearer, correlationId),
     ]);
 
   const activationRecord = (activation?.record as
@@ -114,6 +116,14 @@ export async function GET(request: NextRequest) {
   const entityTotal = typeof entities?.total === "number" ? entities.total : 0;
   const profile = (orgProfile?.profile as Record<string, unknown> | undefined) ?? null;
   const hasOperatingProfile = Boolean(profile?.profile_id);
+
+  const connectedProviderIds = connectedProviders
+    .map((integration) => integration.provider)
+    .filter((provider): provider is string => typeof provider === "string" && provider.length > 0);
+  const initialSync = deriveInitialSyncStage(
+    syncStatus as SyncStatusResponse | null,
+    connectedProviderIds
+  );
 
   const stages: Stage[] = [
     {
@@ -178,11 +188,7 @@ export async function GET(request: NextRequest) {
     {
       id: "initial-sync",
       label: "Initial Sync",
-      status: connectedProviders.length > 0 ? "in-progress" : "pending",
-      detail:
-        connectedProviders.length > 0
-          ? `${connectedProviders.length} provider(s) connected; hydration in progress.`
-          : "Not reported — no connected provider to sync.",
+      ...initialSync,
     },
     {
       id: "operational",

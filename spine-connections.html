@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpineWorkspace — Connection Architecture</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    /* SpineWorkspace design system — Ice Blue / Blue / White / Navy */
+    --bg:#F3F6F9;
+    --surface:#FFFFFF;
+    --surface2:#F8F8FA;
+    --surface3:#EAF4FF;
+    --border:#E8E8E9;
+    --border2:#D1D5DB;
+    --border-accent:rgba(1,118,211,0.18);
+    --text:#032D60;
+    --text2:#425466;
+    --muted:#53657C;
+    --dim:#9AA3B2;
+    --blue:#0176D3;
+    --blue2:#0B5CAB;
+    --blue-soft:#EAF4FF;
+    --blue-mid:#1E7CE8;
+    --ice:#EAF4FF;
+    --navy:#032D60;
+    --amber:#F97316;
+    --amber-fill:#FEF3C7;
+    --amber-text:#92400E;
+    --amber-soft:rgba(249,115,22,0.08);
+    --green:#0D9488;
+    --green-fill:#CCFBF1;
+    --green-text:#115E59;
+    --green-soft:rgba(13,148,136,0.08);
+    --red:#DC2626;
+    --red-fill:#FEE2E2;
+    --red-text:#991B1B;
+    --red-soft:rgba(220,38,38,0.06);
+    --radius:12px;
+    --radius-sm:8px;
+    --shadow:0 1px 3px rgba(3,45,96,0.06), 0 4px 12px rgba(3,45,96,0.04);
+    --shadow-hover:0 4px 16px rgba(1,118,211,0.10), 0 1px 4px rgba(3,45,96,0.06);
+  }
+  body{font-family:'Geist',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
+  .mono{font-family:'Geist Mono',monospace}
+  .display{font-family:'Fraunces',Georgia,serif}
+
+  /* ── Header ── */
+  .header{
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+    padding:20px 28px;
+    position:sticky;top:0;z-index:10;
+    box-shadow:0 1px 0 rgba(3,45,96,0.04);
+  }
+  .header-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .header-left{display:flex;align-items:center;gap:14px}
+  .logo{width:36px;height:36px;background:var(--navy);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff;flex-shrink:0}
+  .header h1{font-size:17px;font-weight:700;letter-spacing:-0.02em;color:var(--navy)}
+  .header h1 span{font-weight:400;color:var(--muted);font-size:14px}
+  .header-sub{font-size:13px;color:var(--muted);margin-top:2px}
+  .header-badges{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .badge{font-size:11px;font-weight:600;letter-spacing:0.04em;padding:6px 12px;border-radius:20px;white-space:nowrap}
+  .badge-target{background:var(--blue-soft);border:1px solid var(--border-accent);color:var(--blue)}
+  .badge-rev{background:var(--surface2);border:1px solid var(--border);color:var(--muted)}
+  .badge-branch{background:var(--navy);color:#fff;border:1px solid var(--navy)}
+  .doc-meta{
+    margin-top:14px;
+    display:flex;gap:16px;flex-wrap:wrap;
+    padding:10px 14px;
+    background:var(--surface2);
+    border:1px solid var(--border);
+    border-radius:8px;
+  }
+  .doc-meta span{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .doc-meta strong{color:var(--text);font-weight:600}
+  .doc-meta code{font-family:'Geist Mono',monospace;font-size:11px;background:var(--surface);border:1px solid var(--border);padding:2px 6px;border-radius:4px;color:var(--text)}
+
+  .container{max-width:1120px;margin:0 auto;padding:0 24px 48px}
+
+  /* ── Scope banner ── */
+  .scope-banner{
+    margin-top:20px;
+    background:var(--blue-soft);
+    border:1px solid var(--border-accent);
+    border-radius:10px;
+    padding:14px 18px;
+    display:flex;gap:12px;align-items:flex-start;
+  }
+  .scope-banner .icon{width:28px;height:28px;border-radius:8px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+  .scope-banner h3{font-size:13px;font-weight:600;color:var(--navy)}
+  .scope-banner p{font-size:12.5px;color:var(--text2);margin-top:3px;line-height:1.6}
+  .scope-banner strong{color:var(--text)}
+
+  /* ── Layer ── */
+  .layer{
+    margin-top:20px;
+    border-radius:var(--radius);
+    overflow:hidden;
+    border:1px solid var(--border);
+    background:var(--surface);
+    box-shadow:var(--shadow);
+  }
+  .layer-header{
+    padding:18px 22px;
+    display:flex;align-items:center;gap:14px;
+    border-bottom:1px solid var(--border);
+  }
+  .layer-num{
+    width:36px;height:36px;border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;font-weight:700;flex-shrink:0;
+  }
+  .layer-header h2{font-size:15px;font-weight:700;letter-spacing:-0.02em;color:var(--navy)}
+  .layer-header .subtitle{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .layer-header .tag{
+    margin-left:auto;
+    font-size:11px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;
+    padding:5px 12px;border-radius:20px;flex-shrink:0;white-space:nowrap;
+  }
+
+  /* Layer 1 — Host (amber accent) */
+  .layer.host{border-color:rgba(249,115,22,0.22)}
+  .layer.host .layer-header{background:linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);border-bottom-color:rgba(249,115,22,0.15)}
+  .layer.host .layer-num{background:#fff;border:1px solid rgba(249,115,22,0.25);color:var(--amber)}
+  .layer.host .tag{background:#fff;border:1px solid rgba(249,115,22,0.2);color:var(--amber-text)}
+
+  /* Layer 2 — Control (blue accent) */
+  .layer.control{border-color:var(--border-accent)}
+  .layer.control .layer-header{background:linear-gradient(135deg, #EAF4FF 0%, #DBEAFE 100%);border-bottom-color:var(--border-accent)}
+  .layer.control .layer-num{background:#fff;border:1px solid rgba(1,118,211,0.2);color:var(--blue)}
+  .layer.control .tag{background:#fff;border:1px solid rgba(1,118,211,0.2);color:var(--blue)}
+
+  /* Layer 3 — Spine (teal accent) */
+  .layer.spine{border-color:rgba(13,148,136,0.2)}
+  .layer.spine .layer-header{background:linear-gradient(135deg, #ECFDF5 0%, #CCFBF1 100%);border-bottom-color:rgba(13,148,136,0.15)}
+  .layer.spine .layer-num{background:#fff;border:1px solid rgba(13,148,136,0.2);color:var(--green)}
+  .layer.spine .tag{background:#fff;border:1px solid rgba(13,148,136,0.2);color:var(--green-text)}
+
+  .layer-body{padding:20px 22px}
+
+  /* ── Cards ── */
+  .cards{display:grid;gap:14px}
+  .cards.cols2{grid-template-columns:1fr 1fr}
+  .cards.cols3{grid-template-columns:1fr 1fr 1fr}
+  @media(max-width:720px){.cards.cols2,.cards.cols3{grid-template-columns:1fr}}
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:16px 18px;
+    transition:box-shadow 0.15s, border-color 0.15s;
+  }
+  .card:hover{box-shadow:var(--shadow-hover);border-color:var(--border2)}
+  .card h3{font-size:13px;font-weight:600;display:flex;align-items:center;gap:9px;color:var(--navy)}
+  .card h3 i{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;font-style:normal}
+  .card p{font-size:12.5px;color:var(--text2);margin-top:7px;line-height:1.65}
+  .card p strong{color:var(--text)}
+  .card code{font-family:'Geist Mono',monospace;font-size:11px;background:var(--surface2);border:1px solid var(--border);padding:2px 7px;border-radius:4px;color:var(--text);display:inline-block;margin-top:7px;word-break:break-all}
+  .card .meta{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+  .card .meta span{font-size:11px;font-weight:500;padding:3px 9px;border-radius:20px;background:var(--surface2);border:1px solid var(--border);color:var(--muted)}
+  .card .callout{margin-top:10px;padding:8px 10px;border-radius:7px;font-size:11.5px;line-height:1.5}
+  .card .callout.warn{background:var(--amber-soft);border:1px solid rgba(249,115,22,0.15);color:var(--amber-text)}
+  .card .callout.info{background:var(--blue-soft);border:1px solid var(--border-accent);color:var(--blue2)}
+  .card .callout.danger{background:var(--red-soft);border:1px solid rgba(220,38,38,0.12);color:var(--red-text)}
+
+  /* ── Flow arrows ── */
+  .between{
+    display:flex;align-items:center;justify-content:center;gap:12px;
+    padding:12px 0;
+  }
+  .between-line{flex:1;height:1px;background:var(--border)}
+  .between-label{
+    font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;
+    padding:6px 14px;border-radius:20px;white-space:nowrap;
+    display:flex;align-items:center;gap:7px;
+    border:1px solid var(--border);
+    background:var(--surface);
+    color:var(--muted);
+  }
+  .between-label.host2control{color:var(--amber-text);border-color:rgba(249,115,22,0.2);background:#FFFBEB}
+  .between-label.control2spine{color:var(--blue);border-color:var(--border-accent);background:var(--blue-soft)}
+  .between-label.spine2work{color:var(--green-text);border-color:rgba(13,148,136,0.2);background:#ECFDF5}
+
+  /* ── Code blocks ── */
+  .code-block{
+    margin-top:14px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:10px;
+    overflow:hidden;
+  }
+  .code-header{
+    padding:10px 16px;
+    border-bottom:1px solid var(--border);
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background:var(--surface2);
+  }
+  .code-header span{font-family:'Geist Mono',monospace;font-size:12px;color:var(--muted)}
+  .code-header .lang{font-size:10px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;background:var(--surface);border:1px solid var(--border);padding:3px 9px;border-radius:20px;color:var(--muted);white-space:nowrap}
+  .code-block pre{
+    padding:16px 18px;
+    font-family:'Geist Mono',monospace;
+    font-size:12px;
+    line-height:1.75;
+    color:var(--text);
+    overflow-x:auto;
+    white-space:pre;
+  }
+  .cmt{color:var(--dim)}
+  .kw{color:var(--blue)}
+  .str{color:var(--green)}
+  .err{color:var(--red)}
+  .ok{color:var(--green)}
+  .warn{color:var(--amber)}
+
+  /* ── Invariants ── */
+  .inv-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  @media(max-width:720px){.inv-grid{grid-template-columns:1fr}}
+  .inv{
+    background:var(--surface);border:1px solid var(--border);border-radius:10px;
+    padding:14px 16px;display:flex;gap:12px;
+  }
+  .inv-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;font-style:normal}
+  .inv h4{font-size:12.5px;font-weight:600;color:var(--navy)}
+  .inv p{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.6}
+
+  /* ── Authority table ── */
+  .auth-table{
+    width:100%;border-collapse:collapse;margin-top:14px;
+    border:1px solid var(--border);border-radius:10px;overflow:hidden;
+  }
+  .auth-table th{
+    font-size:11px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;
+    color:var(--muted);background:var(--surface2);
+    padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);
+  }
+  .auth-table td{
+    font-size:12.5px;color:var(--text2);padding:10px 14px;
+    border-bottom:1px solid var(--border);vertical-align:top;line-height:1.6;
+  }
+  .auth-table tr:last-child td{border-bottom:none}
+  .auth-table code{font-family:'Geist Mono',monospace;font-size:11px;background:var(--surface2);border:1px solid var(--border);padding:1px 6px;border-radius:4px;color:var(--text)}
+  .status-pill{font-size:10px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;padding:3px 8px;border-radius:20px;white-space:nowrap}
+  .status-active{background:var(--green-fill);color:var(--green-text);border:1px solid rgba(13,148,136,0.2)}
+  .status-proposed{background:var(--amber-fill);color:var(--amber-text);border:1px solid rgba(249,115,22,0.2)}
+  .status-deprecated{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+  .status-legacy{background:var(--red-soft);color:var(--red-text);border:1px solid rgba(220,38,38,0.15)}
+
+  /* ── Step flow ── */
+  .step-flow{display:flex;align-items:stretch;gap:0;margin-top:14px;overflow-x:auto;padding-bottom:4px}
+  .step{
+    flex:1;min-width:140px;
+    background:var(--surface);border:1px solid var(--border);border-radius:10px;
+    padding:14px 16px;text-align:center;position:relative;
+  }
+  .step + .step{margin-left:8px}
+  .step-arrow{
+    position:absolute;right:-10px;top:50%;transform:translateY(-50%);
+    width:20px;height:20px;background:var(--surface);border:1px solid var(--border);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);z-index:1;
+  }
+  .step:last-child .step-arrow{display:none}
+  .step-num{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin:0 auto 8px}
+  .step h4{font-size:12px;font-weight:600;color:var(--navy)}
+  .step p{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}
+  .step code{font-family:'Geist Mono',monospace;font-size:10px;background:var(--surface2);border:1px solid var(--border);padding:1px 5px;border-radius:3px;color:var(--text);display:inline-block;margin-top:6px}
+
+  /* ── Deployment annotation ── */
+  .deploy-note{
+    margin-top:14px;
+    background:var(--surface2);
+    border:1px dashed var(--border2);
+    border-radius:10px;
+    padding:14px 18px;
+    display:flex;gap:12px;align-items:flex-start;
+  }
+  .deploy-note .icon{width:26px;height:26px;border-radius:7px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;font-style:normal}
+  .deploy-note h4{font-size:12.5px;font-weight:600;color:var(--navy)}
+  .deploy-note p{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.6}
+  .deploy-note code{font-family:'Geist Mono',monospace;font-size:11px;background:var(--surface);border:1px solid var(--border);padding:1px 6px;border-radius:4px;color:var(--text)}
+
+  /* ── Footer ── */
+  .footer{
+    margin-top:28px;
+    padding:18px 0;
+    border-top:1px solid var(--border);
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  }
+  .footer p{font-size:12px;color:var(--dim)}
+  .footer code{font-family:'Geist Mono',monospace;font-size:11px;background:var(--surface);border:1px solid var(--border);padding:4px 10px;border-radius:6px;color:var(--muted)}
+
+  /* ── Section divider ── */
+  .section-label{
+    margin-top:28px;
+    font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);display:flex;align-items:center;gap:10px;
+  }
+  .section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ HEADER ═══════════════════ -->
+<div class="header">
+  <div class="header-top">
+    <div class="header-left">
+      <div class="logo">S</div>
+      <div>
+        <h1>SpineWorkspace <span>— Connection Architecture</span></h1>
+        <p class="header-sub">How external connections reach governed Business Context — three-layer operating model</p>
+      </div>
+    </div>
+    <div class="header-badges">
+      <span class="badge badge-target">Target design</span>
+      <span class="badge badge-branch">dev @ 9311f44</span>
+      <span class="badge badge-rev">Rev 2026-11-04</span>
+    </div>
+  </div>
+  <div class="doc-meta">
+    <span><strong>Scope:</strong> Connection &amp; delegation architecture — not the full Workbench / Twin / Spine product architecture</span>
+    <span><strong>Evidence date:</strong> 2026-11-04</span>
+    <span><strong>Status:</strong> <code>Proposed — pending founder acceptance</code></span>
+    <span><strong>Branch:</strong> <code>dev</code> · <code>9311f44</code></span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ═══════════════════ SCOPE BANNER ═══════════════════ -->
+  <div class="scope-banner">
+    <div class="icon">◈</div>
+    <div>
+      <h3>What this diagram covers — and what it does not</h3>
+      <p>
+        This is a <strong>connection-focused operating diagram</strong>: how external capabilities are discovered, authorized, and executed against governed Business Context.
+        It is not a replacement for the complete SpineWorkspace product architecture (Workbench, Twin, Spine Fabric, Continuity).
+        Every runtime path shown is a <strong>logical operating relationship</strong> — not a claim that it has passed production verification.
+        See <code>docs/canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md</code> for the full map.
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ LAYER 1 — HOST ═══════════════════ -->
+  <div class="layer host">
+    <div class="layer-header">
+      <div class="layer-num">01</div>
+      <div>
+        <h2>Host Layer — Where Connections Live</h2>
+        <p class="subtitle">External AI hosts own the OAuth credential. Spine never holds it. Discovery reports inventory — not authority.</p>
+      </div>
+      <span class="tag">External</span>
+    </div>
+    <div class="layer-body">
+      <div class="cards cols3">
+        <div class="card">
+          <h3><i style="background:var(--amber-fill);border:1px solid rgba(249,115,22,0.2)">💬</i> AI Hosts</h3>
+          <p>User connects Gmail, Slack, Notion <strong>inside the host</strong> (ChatGPT, Claude, Cursor, …). The host holds the OAuth token. Spine is not in the loop at this stage.</p>
+          <code>Host = connected environment, not a tool</code>
+          <div class="meta"><span>OAuth in host</span><span>User authorizes</span></div>
+        </div>
+        <div class="card">
+          <h3><i style="background:var(--amber-fill);border:1px solid rgba(249,115,22,0.2)">🔌</i> Host MCP Servers</h3>
+          <p>Host exposes its own MCP servers as a capability surface. Each server is a set of tools the host chooses to share — reported in the estate envelope.</p>
+          <code>mcp_servers[] in estate report</code>
+          <div class="meta"><span>MCP</span><span>Tool surface</span></div>
+        </div>
+        <div class="card">
+          <h3><i style="background:var(--amber-fill);border:1px solid rgba(249,115,22,0.2)">📦</i> Managed Providers</h3>
+          <p>Alternative path: an external managed provider (Nango, Pipedream) holds the credential via <code>ConnectionBinding</code>. Governed — not host-delegated — but converges to the same projection path.</p>
+          <code>ConnectionBinding — credential stays with provider</code>
+          <div class="meta"><span>Nango</span><span>Pipedream</span><span>Governed</span></div>
+          <div class="callout warn">⚠ Nango / Pipedream / legacy broker are distinct implementations with different ownership and policy. No general precedence — preserve actual connection ownership.</div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="mono">What the host reports — not what Spine creates</span>
+          <span class="lang">POST /api/v1/integrations/host-report</span>
+        </div>
+        <pre><span class="cmt">// Host sends signed estate envelope — Spine never initiates OAuth</span>
+{
+  <span class="kw">host</span>: <span class="str">"chatgpt"</span>,
+  <span class="kw">report</span>: { <span class="kw">report_id</span>: <span class="str">"uuid"</span>, <span class="kw">host</span>: <span class="str">"chatgpt"</span>, <span class="kw">attestation</span>: <span class="str">"self_reported"</span> },
+  <span class="kw">connectors</span>: [{ <span class="kw">provider</span>: <span class="str">"gmail"</span>, <span class="kw">status</span>: <span class="str">"connected"</span>, <span class="kw">scopes</span>: [...] }],
+  <span class="kw">mcp_servers</span>: [{ <span class="kw">name</span>: <span class="str">"my-tools"</span>, <span class="kw">url</span>: <span class="str">"https://…"</span> }],
+  <span class="kw">objects</span>: [...]  <span class="cmt">// Continuity Resource Graph</span>
+}
+<span class="cmt">// Retired: Web provider OAuth /connect and /callback → 410 Gone (own_connections_retired)</span>
+<span class="cmt">// Retained: managed-provider and broker callback routes remain active</span></pre>
+      </div>
+
+      <div class="deploy-note">
+        <div class="icon">⚙</div>
+        <div>
+          <h4>Connection ownership — three distinct paths</h4>
+          <p>
+            <strong>Host-managed:</strong> host holds OAuth, reports estate via <code>host-report</code> — Spine projects but never mints the credential.<br>
+            <strong>External managed-provider:</strong> Nango / Pipedream holds credential via <code>ConnectionBinding</code> — governed lifecycle, tenant-scoped.<br>
+            <strong>Legacy broker:</strong> earlier broker implementations — retained where active, not the default for new connections.<br>
+            Each path has its own callback, revocation, and policy surface. Do not collapse them into a single &ldquo;managed&rdquo; category.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="between">
+    <div class="between-line"></div>
+    <div class="between-label host2control">↓ &nbsp; Host reports estate &nbsp; ↓</div>
+    <div class="between-line"></div>
+  </div>
+
+  <!-- ═══════════════════ LAYER 2 — CONTROL ═══════════════════ -->
+  <div class="layer control">
+    <div class="layer-header">
+      <div class="layer-num">02</div>
+      <div>
+        <h2>Control Layer — Identity, Gateway &amp; Governance</h2>
+        <p class="subtitle">Sole entry point. Verifies identity, resolves tenant, projects inventory, governs execution. No bypass.</p>
+      </div>
+      <span class="tag">Control Plane</span>
+    </div>
+    <div class="layer-body">
+
+      <!-- ── Identity authority table ── -->
+      <div style="margin-bottom:4px">
+        <h3 style="font-size:13px;font-weight:600;color:var(--navy)">Identity authority — One Auth as logical boundary</h3>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:4px">One Auth is the logical boundary. Product implementations behind it have distinct scopes and lifecycle states.</p>
+      </div>
+      <table class="auth-table">
+        <thead>
+          <tr><th>Implementation</th><th>Scope</th><th>Status</th><th>Evidence</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Neon Auth</strong></td>
+            <td>Product login — user sessions for <code>apps/web</code> and all Gateway user paths</td>
+            <td><span class="status-pill status-proposed">Proposed direction</span></td>
+            <td><code>ADR-2026-11-03-01</code> — Proposed, awaiting founder acceptance</td>
+          </tr>
+          <tr>
+            <td><strong>Descope</strong></td>
+            <td>Host machine credentials only (<code>iw-host-&lt;host&gt;</code> access-key exchange) + legacy JWKS issuers in <code>JWKS_URL</code></td>
+            <td><span class="status-pill status-legacy">Scoped legacy</span></td>
+            <td><code>descope-auth.ts</code> — Deprecated notice; deletion when all host principals re-issued as <code>st_</code> tokens</td>
+          </tr>
+          <tr>
+            <td><strong>Clerk</strong></td>
+            <td>Previous product-login path — still present in <code>apps/web</code> BFF proxy</td>
+            <td><span class="status-pill status-deprecated">Deprecated → delete after YC proof</span></td>
+            <td><code>clerk-auth.ts</code> — Deprecated; <code>@clerk/nextjs</code> removal scheduled with file deletion</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.6">
+        The Gateway description must not imply migration is complete. <code>services/gateway/src/identity-principal.ts</code> verifies Neon Auth sessions;
+        <code>apps/web/lib/gateway/proxy.ts</code> still retrieves Clerk tokens. Both paths exist until the ADR is accepted and the retirement lands.
+      </p>
+
+      <!-- ── Tenant resolution ── -->
+      <div style="margin-top:20px">
+        <h3 style="font-size:13px;font-weight:600;color:var(--navy)">Tenant resolution — four server-side steps</h3>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:4px">Tenant identity is never taken directly from JWT claims. Every step is server-derived.</p>
+      </div>
+      <div class="step-flow">
+        <div class="step">
+          <div class="step-num" style="background:var(--blue-soft);border:1px solid var(--border-accent);color:var(--blue)">1</div>
+          <h4>Verify principal</h4>
+          <p>Validate JWT signature, issuer, audience, expiry against trusted config</p>
+          <code>verifyNeonAuthJwt()</code>
+          <div class="step-arrow">→</div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:var(--blue-soft);border:1px solid var(--border-accent);color:var(--blue)">2</div>
+          <h4>Resolve memberships</h4>
+          <p>Look up active <code>tenant_users</code> memberships for the verified user</p>
+          <code>tenant_users projection</code>
+          <div class="step-arrow">→</div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:var(--blue-soft);border:1px solid var(--border-accent);color:var(--blue)">3</div>
+          <h4>Validate selection</h4>
+          <p>Confirm selected <code>tenant_id</code> is in the verified membership set</p>
+          <code>membershipTenantIds check</code>
+          <div class="step-arrow">→</div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:var(--blue);color:#fff">4</div>
+          <h4>Derive permissions</h4>
+          <p>Resolve role, workspace, and capability permissions server-side</p>
+          <code>x-tenant-id injection</code>
+        </div>
+      </div>
+      <p style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.6">
+        Email domains, hostnames, headers, and browser state never grant membership. A selected claim that is absent from the verified membership list is rejected.
+      </p>
+
+      <!-- ── Gateway / Projection / Governance cards ── -->
+      <div class="cards cols3" style="margin-top:20px">
+        <div class="card">
+          <h3><i style="background:var(--blue-soft);border:1px solid var(--border-accent);color:var(--blue)">🛡</i> Gateway</h3>
+          <p>Validates JWT, resolves tenant via the four-step flow, injects <code>x-tenant-id</code>, rate-limits, routes via <code>ROUTES[]</code>. All downstream services are internal bindings — no direct access.</p>
+          <code>services/gateway/src/index.ts — ROUTES[]</code>
+          <div class="meta"><span>JWT → tenant</span><span>No bypass ✦</span><span>Rate limit</span></div>
+          <div class="callout info">✦ &ldquo;No bypass&rdquo; is a <strong>security invariant</strong> requiring route, service-binding, and perimeter evidence — not a deployment fact. See invariant below.</div>
+        </div>
+        <div class="card">
+          <h3><i style="background:var(--blue-soft);border:1px solid var(--border-accent);color:var(--blue)">🪞</i> Projection</h3>
+          <p>Validates envelope (G-19), dedupes by <code>report_id</code>, writes <code>tenant_integrations</code> with <code>host:{host}:{provider}</code> sentinel. Credentials rejected outright. First-party managed row always wins over host report.</p>
+          <code>projectHostConnector() — sentinel, not Nango handle</code>
+          <div class="meta"><span>Replay-safe</span><span>No credentials</span><span>Audit logged</span></div>
+        </div>
+        <div class="card">
+          <h3><i style="background:var(--blue-soft);border:1px solid var(--border-accent);color:var(--blue)">⚖</i> Governance</h3>
+          <p>Discovery proposes — Governance decides. <code>connected_connectors</code> permit envelope determines usability. Discovery ≠ access. Managed path requires <code>consent_required</code> via <code>MARKETPLACE_INSTALLATION</code>.</p>
+          <code>Discovery proposes, Governance decides</code>
+          <div class="meta"><span>Permit envelope</span><span>Consent gate</span></div>
+          <div class="callout warn">Discovery sweep timing is a <strong>versioned runtime observation</strong>, not a permanent architectural property. Backed by runtime receipts.</div>
+        </div>
+      </div>
+
+      <!-- ── Discovery ≠ authority ── -->
+      <div style="margin-top:20px">
+        <h3 style="font-size:13px;font-weight:600;color:var(--navy)">Discovery ≠ executable authority — five checks before execution</h3>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:4px">A host inventory report does not grant any other host the reported capabilities. Each check must pass independently.</p>
+      </div>
+      <div class="step-flow">
+        <div class="step">
+          <div class="step-num" style="background:var(--amber-fill);border:1px solid rgba(249,115,22,0.2);color:var(--amber-text)">1</div>
+          <h4>Verified host binding</h4>
+          <p>Host identity bound and envelope validated</p>
+          <div class="step-arrow">→</div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:var(--amber-fill);border:1px solid rgba(249,115,22,0.2);color:var(--amber-text)">2</div>
+          <h4>Explicit delegation</h4>
+          <p>User/host delegation record exists and is active</p>
+          <div class="step-arrow">→</div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:var(--amber-fill);border:1px solid rgba(249,115,22,0.2);color:var(--amber-text)">3</div>
+          <h4>Tenant policy</h4>
+          <p>Tenant policy allows this capability for this actor</p>
+          <div class="step-arrow">→</div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:var(--amber-fill);border:1px solid rgba(249,115,22,0.2);color:var(--amber-text)">4</div>
+          <h4>Capability availability</h4>
+          <p>Provider capability is registered and healthy</p>
+          <div class="step-arrow">→</div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:var(--red-fill);border:1px solid rgba(220,38,38,0.15);color:var(--red-text)">5</div>
+          <h4>Per-operation auth</h4>
+          <p>Governance authorizes this specific operation</p>
+        </div>
+      </div>
+
+      <!-- ── BFF + MCP Pool ── -->
+      <div class="cards cols2" style="margin-top:20px">
+        <div class="card">
+          <h3><i style="background:var(--blue-soft);border:1px solid var(--border-accent);color:var(--blue)">🔀</i> MCP Pool — Capability Routing</h3>
+          <p>Runtime control plane for capability routing — <strong>not connection creation</strong>. Pre-wired bindings (provider, integration, task, spine, continuity). Routes <code>POST /invoke</code> with tenant context. Must not become the canonical context or memory writer.</p>
+          <code>services/mcp-pool — /capabilities /invoke /health</code>
+          <div class="meta"><span>Routes, not creates</span><span>Pre-wired bindings</span></div>
+          <div class="callout info">API-key guard is configuration-dependent — not unconditional.</div>
+        </div>
+        <div class="card">
+          <h3><i style="background:var(--blue-soft);border:1px solid var(--border-accent);color:var(--blue)">🌐</i> Browser → Gateway Path</h3>
+          <p><strong>Preferred:</strong> Browser → Next.js BFF route → <code>gatewayFetch()</code> with session JWT as Bearer. Tenant from verified membership — never <code>tenant_{userId}</code>.</p>
+          <p style="margin-top:6px"><strong>Also supported:</strong> existing direct Gateway clients (public API consumers) that present a valid JWT directly. The BFF rule describes the Web path, not every retained route.</p>
+          <code>apps/web/lib/gateway/proxy.ts — gatewayFetch()</code>
+          <div class="meta"><span>BFF preferred</span><span>Direct clients retained</span></div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="mono">Gateway routing — every request goes through here</span>
+          <span class="lang">services/gateway/src/index.ts</span>
+        </div>
+        <pre><span class="kw">const</span> ROUTES = [
+  { <span class="kw">prefix</span>: <span class="str">"/api/v1/connectors"</span>,  <span class="kw">binding</span>: <span class="str">"CONNECTOR"</span> },  <span class="cmt">// → Loader + MCP-connector + Store</span>
+  { <span class="kw">prefix</span>: <span class="str">"/api/v1/pipeline"</span>,    <span class="kw">binding</span>: <span class="str">"PIPELINE"</span> },   <span class="cmt">// → Normalizer → Spine</span>
+  { <span class="kw">prefix</span>: <span class="str">"/api/v1/spine"</span>,       <span class="kw">binding</span>: <span class="str">"SPINE"</span> },      <span class="cmt">// → Governed Business Context</span>
+  { <span class="kw">prefix</span>: <span class="str">"/api/v1/mcp-pool"</span>,    <span class="kw">binding</span>: <span class="str">"MCP_POOL"</span> },   <span class="cmt">// → Capability routing</span>
+  { <span class="kw">prefix</span>: <span class="str">"/api/v1/integrations/host-report"</span>, <span class="kw">handler</span>: <span class="str">"handleHostEstateReport"</span> },
+]
+<span class="cmt">// All bindings are internal Fetcher — never exposed to internet</span>
+<span class="cmt">// Webhooks verified per-provider (Slack signing secret, Stripe webhook secret…)</span></pre>
+      </div>
+
+      <!-- ── Vercel transport annotation ── -->
+      <div class="deploy-note">
+        <div class="icon">⬡</div>
+        <div>
+          <h4>Deployment annotation — Vercel private transport</h4>
+          <p>
+            In the Vercel composition, browser requests reach Cloudflare via a private transport:
+            <code>Browser → Vercel Gateway (GATEWAY_INTERNAL_URL) → CLOUDFLARE_GATEWAY_URL → Cloudflare Gateway → backends</code>.
+            This is a <strong>deployment transport</strong>, not a fourth product layer. Production cutover was not established by <code>docs/operations/vercel-services.md</code>.
+            OAuth, MCP, and other retained Cloudflare hostnames must not be attached to the Vercel frontend composition.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="between">
+    <div class="between-line"></div>
+    <div class="between-label control2spine">↓ &nbsp; Governed execution &nbsp; ↓</div>
+    <div class="between-line"></div>
+  </div>
+
+  <!-- ═══════════════════ LAYER 3 — SPINE ═══════════════════ -->
+  <div class="layer spine">
+    <div class="layer-header">
+      <div class="layer-num">03</div>
+      <div>
+        <h2>Spine Fabric &amp; Runtime — Governed Business Context &amp; Continuity</h2>
+        <p class="subtitle">Where connections become business value. Capability → Govern → Hermes → verify → reconcile → rehydrate.</p>
+      </div>
+      <span class="tag">Governed Context</span>
+    </div>
+    <div class="layer-body">
+      <div class="cards cols3">
+        <div class="card">
+          <h3><i style="background:var(--green-fill);border:1px solid rgba(13,148,136,0.2);color:var(--green)">🏛</i> Governed Business Context</h3>
+          <p>Canonical entities, relationships, KPIs, Work, decisions, evidence — with organizational continuity. <strong>Existing applications remain authoritative for their native records</strong> (Salesforce owns its opportunities, billing owns its invoices). Spine governs the cross-system context and continuity.</p>
+          <code>Neon Postgres — schema versioned, backed by migration receipts</code>
+          <div class="meta"><span>Governed context</span><span>Tenant-scoped (R20)</span><span>Continuity</span></div>
+          <div class="callout info">Not &ldquo;Source of Truth&rdquo; — that implies Spine replaces source systems. Spine is the governed Business Context and continuity layer <em>over</em> authoritative sources.</div>
+        </div>
+        <div class="card">
+          <h3><i style="background:var(--green-fill);border:1px solid rgba(13,148,136,0.2);color:var(--green)">🔄</i> Pipeline — Sync &amp; Normalize</h3>
+          <p>Loader pulls via host/managed capability → Normalizer maps provider fields → canonical fields → identity resolution → dedup → <strong>governed Spine writer</strong>. Flow A (structured) + Flow B (evidence). Flow D establishes consent and bindings before A/B ingestion.</p>
+          <code>Flow A: structured · Flow B: evidence · Flow D: binding first</code>
+          <div class="meta"><span>Loader</span><span>Normalizer</span><span>Mapping plane</span></div>
+        </div>
+        <div class="card">
+          <h3><i style="background:var(--green-fill);border:1px solid rgba(13,148,136,0.2);color:var(--green)">⚡</i> Hermes — Execution Closure</h3>
+          <p>Capability → Governance → Hermes → provider → outcome → <strong>readback</strong> → verify → reconcile → Spine. HTTP 200 is not done — only a verified business outcome is.</p>
+          <code>Capability → Govern → Hermes → verify → reconcile</code>
+          <div class="meta"><span>Readback</span><span>Verify</span><span>Reconcile</span></div>
+        </div>
+      </div>
+
+      <!-- ── Write Law correction ── -->
+      <div style="margin-top:20px">
+        <h3 style="font-size:13px;font-weight:600;color:var(--navy)">Write Law — Triage and governed writers have distinct scopes</h3>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:4px">Not every Spine write passes through Triage. Each writer has a bounded responsibility.</p>
+      </div>
+      <div class="cards cols2" style="margin-top:10px">
+        <div class="card" style="border-color:rgba(249,115,22,0.2);background:#FFFBEB">
+          <h3><i style="background:#fff;border:1px solid rgba(249,115,22,0.2);color:var(--amber)">◐</i> Triage</h3>
+          <p>Candidate classification and memory intake. Receives unstructured signals, classifies candidates, routes to the appropriate governed writer. Does not directly mutate structured Spine state.</p>
+          <code>Candidate → classify → route</code>
+          <div class="meta"><span>Classification</span><span>Memory intake</span></div>
+        </div>
+        <div class="card" style="border-color:rgba(13,148,136,0.2);background:#ECFDF5">
+          <h3><i style="background:#fff;border:1px solid rgba(13,148,136,0.2);color:var(--green)">⬢</i> Governed Pipeline Writers</h3>
+          <p>Structured state and verified execution outcomes. Each writer owns a bounded domain (entity, KPI, Work, evidence) and enforces tenant scoping, policy, and reconciliation before committing.</p>
+          <code>Structured state · Verified outcomes</code>
+          <div class="meta"><span>Governed commit</span><span>Reconciliation</span></div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="mono">Execution closure — why 200 OK is not done</span>
+          <span class="lang">Capability-First Canon</span>
+        </div>
+        <pre><span class="cmt">// Twin proposes, person approves, then:</span>
+<span class="kw">Capability</span>  <span class="cmt">— what could happen (host → managed → native fallback)</span>
+  → <span class="kw">Governance</span>  <span class="cmt">— whether it may (policy, approval, frozen plan)</span>
+  → <span class="kw">Hermes</span>      <span class="cmt">— dispatches to owning host/provider</span>
+  → <span class="kw">Provider</span>    <span class="cmt">— performs action (Slack sends message, etc.)</span>
+  → <span class="kw">Readback</span>    <span class="cmt">— Hermes reads provider state back</span>
+  → <span class="kw">Verify</span>      <span class="cmt">— outcome matches Work intent?</span>
+  → <span class="kw">Reconcile</span>   <span class="cmt">— governed commit into Spine</span>
+  → <span class="kw">Rehydrate</span>   <span class="cmt">— both workbenches refresh → next Work</span>
+
+<span class="ok">✓</span> <span class="cmt">Authorization failure is terminal — never bypassed via resolver fallback</span>
+<span class="cmt">✓  Twin never writes canonical Spine, never self-approves</span></pre>
+      </div>
+
+      <div class="inv-grid">
+        <div class="inv">
+          <div class="inv-icon" style="background:var(--green-fill);border:1px solid rgba(13,148,136,0.2)">🔒</div>
+          <div>
+            <h4>Tenant isolation (R20)</h4>
+            <p>Every query is tenant-scoped. No cross-tenant reads, writes, or projections. Verified at the Gateway and re-checked at each service boundary.</p>
+          </div>
+        </div>
+        <div class="inv">
+          <div class="inv-icon" style="background:var(--blue-soft);border:1px solid var(--border-accent)">📋</div>
+          <div>
+            <h4>Execution receipts</h4>
+            <p>Every governed action produces a receipt: intent, authorization, provider outcome, verification, and reconciliation — linked to Work and evidence.</p>
+          </div>
+        </div>
+        <div class="inv">
+          <div class="inv-icon" style="background:var(--amber-fill);border:1px solid rgba(249,115,22,0.2)">🔍</div>
+          <div>
+            <h4>Verification, not trust</h4>
+            <p>Provider success (HTTP 200) is not completion. Hermes reads back provider state and verifies the business outcome before reconciliation.</p>
+          </div>
+        </div>
+        <div class="inv">
+          <div class="inv-icon" style="background:var(--green-fill);border:1px solid rgba(13,148,136,0.2)">♻</div>
+          <div>
+            <h4>Continuity closure</h4>
+            <p>Rehydration refreshes both workbenches with the new governed state. Organizational, personal, and AI continuity memories remain separate.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="between">
+    <div class="between-line"></div>
+    <div class="between-label spine2work">↓ &nbsp; Rehydrate permitted context &nbsp; ↓</div>
+    <div class="between-line"></div>
+  </div>
+
+  <!-- ═══════════════════ CONSUMPTION LAYER ═══════════════════ -->
+  <div class="layer" style="border-color:var(--border-accent)">
+    <div class="layer-header" style="background:linear-gradient(135deg, #F0F7FF 0%, #EAF4FF 50%, #ECFDF5 100%);border-bottom-color:var(--border-accent)">
+      <div class="layer-num" style="background:#fff;border:1px solid var(--border-accent);color:var(--blue)">↺</div>
+      <div>
+        <h2>Consumption &amp; Return — How Connections Become Work</h2>
+        <p class="subtitle">Permitted context reaches both workbenches; outcomes rehydrate both. The loop closes.</p>
+      </div>
+      <span class="tag" style="background:#fff;border:1px solid var(--border-accent);color:var(--blue)">Workbenches</span>
+    </div>
+    <div class="layer-body">
+      <div class="cards cols2">
+        <div class="card" style="border-color:var(--border-accent)">
+          <h3><i style="background:var(--blue-soft);border:1px solid var(--border-accent);color:var(--blue)">◧</i> Human Workbench</h3>
+          <p>Application + Canvas, role-aware projections, review and approvals. Renders governed Business Context — does not own business truth or execution authority. Context Assembly provides the shared, authorized context.</p>
+          <code>Projection → Canvas → review → approve</code>
+          <div class="meta"><span>Role-aware</span><span>Projections</span><span>Approvals</span></div>
+        </div>
+        <div class="card" style="border-color:rgba(13,148,136,0.2)">
+          <h3><i style="background:var(--green-fill);border:1px solid rgba(13,148,136,0.2);color:var(--green)">⬡</i> AI Workbench — One Twin</h3>
+          <p>One role-aware Twin per user, with separate AI continuity memory. Proposes governed actions with citations and visible gaps. Specialists coordinate through shared Work and evidence — never direct canonical-store access.</p>
+          <code>Context Assembly → proposal → human approval → Hermes</code>
+          <div class="meta"><span>One Twin</span><span>Separate AI memory</span><span>Governed proposals</span></div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="mono">Governed execution &amp; continuity closure — the full return path</span>
+          <span class="lang">End-to-end</span>
+        </div>
+        <pre><span class="cmt">// The loop that turns a connection into accountable business action:</span>
+<span class="kw">Frozen plan</span> → <span class="kw">Human approval</span> → <span class="kw">Hermes</span> → <span class="kw">Provider</span> → <span class="kw">Readback</span> → <span class="kw">Verification</span> → <span class="kw">Reconciliation</span> → <span class="kw">Spine</span>
+                                                                                          ↓
+                                                              <span class="ok">Rehydrate permitted context</span> → <span class="ok">Continue Work</span>
+
+<span class="cmt">// Both workbenches refresh from the same governed state.</span>
+<span class="cmt">// Organizational memory, Personal Contextual Memory, and AI Continuity Memory remain separate.</span>
+<span class="cmt">// D1 durable state is not disposable cache.</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ INVARIANTS ═══════════════════ -->
+  <div class="section-label">Security invariants — require evidence, not assertion</div>
+  <div class="inv-grid" style="margin-top:12px">
+    <div class="inv" style="border-color:rgba(220,38,38,0.15)">
+      <div class="inv-icon" style="background:var(--red-fill);border:1px solid rgba(220,38,38,0.15);color:var(--red)">⊘</div>
+      <div>
+        <h4>No bypass — invariant, not fact</h4>
+        <p>&ldquo;No bypass&rdquo; is a security invariant requiring route, service-binding, and perimeter evidence. Every Gateway route, binding, and edge rule must be enumerated and verified — not assumed from architecture.</p>
+      </div>
+    </div>
+    <div class="inv" style="border-color:rgba(249,115,22,0.15)">
+      <div class="inv-icon" style="background:var(--amber-fill);border:1px solid rgba(249,115,22,0.15);color:var(--amber)">⚠</div>
+      <div>
+        <h4>410 scope — retired vs. retained</h4>
+        <p>Retired: Web provider OAuth <code>/connect</code> and <code>/callback</code> routes → <code>410 Gone</code>. Retained: managed-provider and broker callback routes remain active. Scope the statement to the exact retired routes.</p>
+      </div>
+    </div>
+    <div class="inv">
+      <div class="inv-icon" style="background:var(--blue-soft);border:1px solid var(--border-accent);color:var(--blue)">◈</div>
+      <div>
+        <h4>Discovery is not authorization</h4>
+        <p>Host inventory reports establish reported connection inventory — not independent confirmation that an external provider operation is authorized or will succeed. Five checks gate every execution.</p>
+      </div>
+    </div>
+    <div class="inv">
+      <div class="inv-icon" style="background:var(--green-fill);border:1px solid rgba(13,148,136,0.2);color:var(--green)">✓</div>
+      <div>
+        <h4>Provider 200 is not done</h4>
+        <p>An accepted job or HTTP 200 from a provider does not close Work. Only readback → verification → reconciliation → governed commit completes the execution.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ FOOTER ═══════════════════ -->
+  <div class="footer">
+    <p>SpineWorkspace Connection Architecture · Target design — not yet canonical · Evidence date 2026-11-04 · Branch <code>dev</code> @ <code>9311f44</code> · Retain until founder acceptance</p>
+    <code>docs/canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md is the binding product map</code>
+  </div>
+
+</div>
+
+</body>
+</html>

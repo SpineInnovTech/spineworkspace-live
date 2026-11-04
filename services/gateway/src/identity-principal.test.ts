@@ -24,7 +24,7 @@ describe("signed Neon tenant claims through Gateway identity and membership boun
 
   async function signedSession(extra: Record<string, unknown> = {}) {
     const header = Buffer.from(JSON.stringify({ alg: "EdDSA", kid: "fixture-key" })).toString("base64url");
-    const payload = Buffer.from(JSON.stringify({ sub: "person", iss: authUrl, exp: Math.floor(Date.now() / 1000) + 600, email: "person@example.test", ...extra })).toString("base64url");
+    const payload = Buffer.from(JSON.stringify({ sub: "person", iss: authUrl, aud: authUrl, exp: Math.floor(Date.now() / 1000) + 600, email: "person@example.test", ...extra })).toString("base64url");
     const input = `${header}.${payload}`;
     const signature = await crypto.subtle.sign("Ed25519", keys.privateKey, new TextEncoder().encode(input));
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ keys: [{ ...publicKey, kid: "fixture-key" }] })));

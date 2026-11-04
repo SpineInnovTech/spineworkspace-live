@@ -1,5 +1,71 @@
 # Changelog
 
+## 2026-11-04 — PR #785 CI reconciliation fixes (fixture aud, GATE-04, resource audiences)
+
+- Fix the consolidation's CI regressions (code in `96cdee51`): Neon Auth
+  session fixtures in `services/mcp-connector` now mint `aud` (the fail-closed
+  `audienceAllowed` correctly rejects audience-less JWTs); `verifyAuth` feeds
+  the strict `verifyJWT` this server's exact accepted resources (`origin`,
+  `origin/mcp`) via `trustedAudiences` so RFC 8707 sub-path resource tokens
+  verify without restoring the removed domain-substring trust; the EstateHub
+  provider list uses generic "Frontier models" / "Open-weight models" display
+  copy instead of a literal `model: "GPT-4o"` and clears GATE-04.
+- Proof: mcp-connector oauth suites 86/86 (was 42 failing);
+  `test:governed-chain` 15/15 tasks; conformance 91 passed / 15 skipped
+  (static-canon clean); `tsc --noEmit` clean for apps/web.
+  [Evidence](evidence/2026-11-04/pr785-ci-reconciliation-fixes.md).
+- Boundary: no deployment or secret change; Vercel PR-check policy and the
+  preview-origin CORS gap unchanged (tracked separately); 38 pre-existing
+  apps/web failures remain at baseline.
+- Trace: SPINE-AUTH → SPINE-MCP.
+
+## 2026-11-04 — Consolidate all unmerged 2026-10-31..11-04 work into main
+
+- Merged into one baseline (branch `v0/consolidate-2026-11-04`): `dev` (17
+  commits — AUTH-01 gateway hardening, onboarding/readiness, Neon MCP, ENV-01),
+  `fix/vercel-main-only-deployments` (PR #784), `v0/ci-gate-parity` (PR #779),
+  `v0/local-green` (PR #781, 16 commits — lenient preview-lane host
+  classification, local verification harness), `v0/import-design-system`,
+  `v0/integrate-existing-workbenches-0e249360`, `v0/sandbox-preview-host`,
+  `v0/canonical-ui-ux-reference-guide`, `v0/vercel-preview-ignore`.
+- Not merged: `v0/spineworkspace-repo-root-preview-6b7444e3` — superseded by
+  the rebuilt `vercel.json` services config already on `main`.
+- Conflict resolution: `packages/workbench-config/src/vercel-entry.ts` keeps
+  both host grammars (`.vercel.run` sandbox + `forwardedProtocol` from `main`,
+  `.vusercontent.net` + `parseEntryHostnameLeniently` from `local-green`);
+  `apps/web/lib/entry-context.ts` and `public-request-origin.ts` now classify
+  through the lenient parser in declared non-production Vercel runtimes.
+- Reverted `local-green` commit `d5a9be8ca` (TEST-lane removal from gateway +
+  web only): `dev` still models the lane repo-wide and
+  `auth-app-environment.test.ts` asserts its audience isolation. Retiring the
+  lane remains an explicit follow-up with a deployment record.
+- Proof: `check:architecture`, `check:deployment-policy`,
+  `check:cloudflare-build-bindings`, `check:external-hosting`,
+  `check:governed-url-literals`, `check:infrastructure-config-fabric`,
+  `test:deployment-policy`, `test:external-hosting`, `test:gateway-deploy-guard`,
+  `verify:total-end-state` pass; `tsc` clean for web, gateway,
+  workbench-config, design-system; vitest: gateway 1112 passed, web 154,
+  workbench-config 206; `pnpm install --frozen-lockfile` clean.
+- Known pre-existing: `check:gateway-dev-isolation` fails identically on `main`
+  (`[env.dev.vars]` lacks `EFFECTIVE_CONFIG_*`); unchanged here.
+- Boundary: code/consolidation only; no deployment, no secret change.
+- Trace: SPINE-OPS → SPINE-VERIFY.
+
+## 2026-11-03 — dev/main deployment and serialized v0 work
+
+- Supersede main-only automatic Git deployments with dev (Preview) and main (Production); require the exact allowlist in hosting and configuration guards.
+- v0 may work on current dev directly; no optional feature branch while any PR is open. The local preflight fails closed on PR lookup/fetch errors. Promote dev → main and back-sync main → dev after promotion and before work sessions. Preserve staging history and all review/CI gates.
+- Proof: 145 targeted branch, review, hosting, deployment and release-marker tests pass; actual hosting/deployment policies and shell syntax checks pass. [Evidence](evidence/2026-11-03/dev-main-policy.md).
+- Boundary: same PR #784 updated, no new branch. Workflow edits were rejected and supplied as a separate maintainer patch; auto-review still has old staging lanes until applied. No remote merge, branch synchronization, v0 branch-selection change, server ruleset, deployment, domain or secret change. Existing dev contains eleven commits beyond main; review them, never force-reset them away.
+- Trace: SPINE-OPS → SPINE-SEC → SPINE-VERIFY.
+
+## 2026-11-03 — Restrict automatic Vercel Git deployments to main
+
+- Replace the unrestricted Git deployment toggle with a globstar deny rule and explicit `main` allowance. Preserve the three-service composition, private gateway binding, routes, CI hard gates, Neon Auth and Cloudflare backend ownership.
+- Proof: 16 deployment-policy, CI configuration and production marker tests plus 10 hosting-binding policy tests pass; actual deployment/hosting policy commands and `git diff --check` pass. Hosting guard requires the exact main-only map, not the old unrestricted toggle. [Evidence](evidence/2026-11-03/vercel-main-only-setup.md).
+- Boundary: source policy awaits review and merge; existing branches with older configuration and manual publishers are not blocked by this filter. No deployment, domain transfer, secret change or paid add-on. Current main has one pre-existing strict architecture failure; CI and authenticated live acceptance remain separate gates.
+- Trace: SPINE-OPS → SPINE-SEC → SPINE-VERIFY.
+
 ## 2026-11-03 — Enable Git deployments for the Vercel project
 
 - Turn on `git.deploymentEnabled` for the existing `spineworkspace-live` project so linked Git pushes deploy Marketing, Web, and the private gateway transport. Production follows `main`. Cloudflare backends stay in place. The full-backend migration plan stays unselected.
@@ -23,6 +89,16 @@
 - Add `docs/operations/yc-proof-implementation-plan.md` (Tracks A–D) and `docs/evidence/2026-11-03/yc-proof-receipts.md` (empty P1–P8 / J1–J6 rows, P8 rehearsal-database runbook). Execute Track D: `ci.yml` unit-test step no longer excludes three packages that do not exist (G-27); `packages/contracts/src/platform/twin-workbench.ts` renamed to `ai-workbench.ts` with exports unchanged (G-29 — corrected from "dead code" to "misnamed, 15 live importers"); `ADR-2026-11-03-01-neon-auth-is-product-login.md` Proposed (G-28); stale 2026-09-18 write-lock released; `LATEST-HANDOFF.md` rewritten for `696a650a`.
 - Boundary: no deployment, migration, rotation or rollback; `request-context.ts` `iw-customer-zero` profile branch deliberately left in place until the proof; typecheck/lint/test suites not run locally — the revived CI job supplies the baseline; G-08, G-09, G-20, G-24, G-25 not re-audited.
 - Trace: SPINE-DOC → SPINE-VERIFY → SPINE-OPS.
+
+## 2026-11-03 — Add canonical UI/UX reference guide for SpineWorkspace V1
+
+- Add `docs/canonical/UI-UX-REFERENCE-GUIDE.md` as the canonical UI/UX reference guide: UI Bakery (Application Mode — tables, filters, forms, dashboards, detail panels), Coda (Canvas Mode — editable documents, pages/subpages, connected tables, comments, collaborative blocks, autosave), Linear (navigation/work management — keyboard-driven nav, queues, status workflows, responsive panels), Superhuman Docs (document experience). Primary references remain UI Bakery and Coda; Linear and Superhuman provide supporting interaction patterns.
+- Record the canonical developer reference mapping (Workbench shell → Linear, Application Mode → UI Bakery, Canvas Mode → Coda, Document editing → Superhuman Docs, plus Spine Fabric/Hermes/memory as SpineWorkspace-owned) and the developer execution prompt: One Workbench → Authorized Domain → Application/Canvas → One Twin → Governed Execution, with the ice-blue/blue/navy/white visual system, existing `apps/web`/design-system/projection/Configuration Fabric/governance services, no separate apps for Canvas/Application/Twin/domains, real backend data only, and per-screen comparison of navigation/density/readability/responsiveness/editing/loading/error handling against the relevant reference.
+- Update `AGENTS.md` and `docs/canon/README.md` required reading order to include the new guide after the Context-First Master Implementation Plan, update `docs/canonical/UI-DOCTRINE.md` with the full reference mapping and execution rule, and align `docs/design/VISUAL-DESIGN-SPEC.md` with the canonical ice-blue/blue/navy/white system.
+- Proof: `pnpm check:architecture` — 31/31 pass (no new boundary violations); `pnpm --filter @spineworkspace/web typecheck` — pass; docs-only change, no runtime code.
+- Boundary: no visual implementation, no component or projection change, no production deployment. References guide interaction quality only — no proprietary code, branding or exact screen designs are copied.
+- Trace: SPINE-UI → SPINE-DOC.
+- Evidence: `docs/canonical/UI-UX-REFERENCE-GUIDE.md`.
 
 ## 2026-11-02 — Configure task-graph Vercel CI validation
 

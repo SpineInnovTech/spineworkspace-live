@@ -156,7 +156,7 @@ export async function provisionExternalWorkspace(
       )
       .bind(
         tenantId,
-        input.email || name,
+        name,
         tenantId,
         JSON.stringify({ onboarding_principal_id: input.userId }),
         now,

@@ -44,6 +44,9 @@ SERVICES=(
   "continuity:8806:services/continuity"
   "twin-orchestrator:8810:services/twin-orchestrator"
   "loader:8791:services/loader"
+  "tenants:8811:services/tenants"
+  "schema-ai:8812:services/schema-ai"
+  "context-fetch:8813:services/context-fetch"
 )
 
 # Pipeline needs DATABASE_URL neutralized locally: the secrets-store binding
@@ -51,8 +54,32 @@ SERVICES=(
 # unreachable from workerd (finding F-V09). D1-primary is the local path.
 PIPELINE_VARS="--var DATABASE_URL:"
 
+# Hyperdrive (gateway + pipeline) refuses to boot locally without a local
+# Postgres connection string. No Postgres exists in this sandbox, so provide a
+# syntactically valid placeholder: the workers boot and D1 remains the local
+# system of record. Hyperdrive-backed queries are NOT exercisable locally and
+# are recorded as an unresolved blocker in the runtime report.
+export CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE="${CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE:-postgres://postgres:postgres@127.0.0.1:5432/postgres}"
+
+# .dev.vars is gitignored, so a fresh clone or sandbox restart loses it and
+# services silently boot degraded (hermes reported missing SERVICE_SECRET).
+# Provision local-only values when absent; never overwrite a developer's file.
+# ENVIRONMENT is deliberately not set so wrangler.toml [vars] keep parity.
+ensure_dev_vars() {
+  local dir="$1" file="$ROOT/$1/.dev.vars"
+  [ -f "$file" ] && return 0
+  cat > "$file" <<'VARS'
+SERVICE_SECRET=local-dev-service-secret
+APPROVAL_SIGNING_SECRET=local-dev-approval-secret
+GATEWAY_CONNECTOR_AUTH_SECRET=local-dev-connector-secret
+MCP_CONNECTOR_API_KEY=local-dev-mcp-key
+VARS
+  echo "  provisioned $dir/.dev.vars (local-only secrets)"
+}
+
 start_one() {
   local name="$1" port="$2" dir="$3"
+  ensure_dev_vars "$dir"
   if lsof -tiTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1; then
     echo "↺ $name already listening on $port"
     return 0
@@ -145,6 +172,19 @@ case "$cmd" in
     apply sql-migrations/d1/013_capability_fabric_authority.sql services/gateway/wrangler.toml
     apply sql-migrations/d1/017_tenant_connections_single_home.sql services/gateway/wrangler.toml
     apply sql-migrations/d1/022_template_instances.sql        services/gateway/wrangler.toml
+    # Tenants chain shares the gateway D1 id (tenants is embedded in Gateway
+    # v3.6); 0012_workspace_activations is the activation-persistence gate.
+    apply services/tenants/migrations/0001_init_tenants.sql   services/gateway/wrangler.toml
+    apply services/tenants/migrations/0002_tenant_spine_config.sql services/gateway/wrangler.toml
+    apply services/tenants/migrations/0003_spine_entities.sql services/gateway/wrangler.toml
+    apply services/tenants/migrations/0004_customer_zero.sql  services/gateway/wrangler.toml
+    apply services/tenants/migrations/0005_spine_schema_dimensions.sql services/gateway/wrangler.toml
+    apply services/tenants/migrations/0006_connectors.sql     services/gateway/wrangler.toml
+    apply services/tenants/migrations/0008_rbac_tables.sql    services/gateway/wrangler.toml
+    apply services/tenants/migrations/0009_tenant_integrations.sql services/gateway/wrangler.toml
+    apply services/tenants/migrations/0010_tenant_spine_config_align_v1.sql services/gateway/wrangler.toml
+    apply services/tenants/migrations/0011_tenant_users_principal_membership.sql services/gateway/wrangler.toml
+    apply services/tenants/migrations/0012_workspace_activations.sql services/gateway/wrangler.toml
     # 080's partial index needs the WHERE clause stripped for D1 batch mode (F-V08)
     python3 - <<'EOF'
 src = "sql-migrations/080_canonical_spine_entities.sql"

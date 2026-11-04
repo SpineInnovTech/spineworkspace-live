@@ -1,4 +1,10 @@
-import { forwardedProtocol, isSandboxPreviewHostname, isVercelDeploymentHostname, isVercelServicesEnabled, parseEntryHostname } from "@spineworkspace/workbench-config";
+import {
+  forwardedProtocol,
+  isSandboxPreviewHostname,
+  isVercelDeploymentHostname,
+  isVercelServicesEnabled,
+  parseEntryHostnameLeniently,
+} from "@spineworkspace/workbench-config";
 
 type Environment = Record<string, string | undefined>;
 type RequestHeaders = Pick<Headers, "get">;
@@ -16,8 +22,8 @@ function allowedVercelOrigin(url: URL, env: Environment): boolean {
   if (local && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) return true;
   if (url.protocol !== "https:" || url.port) return false;
   if (isVercelDeploymentHostname(url.hostname, env)) return true;
-  const entry = parseEntryHostname(url.hostname);
-  return entry.lane === "prod" && ["canonical", "projection", "tenant-projection"].includes(entry.kind);
+  const entry = parseEntryHostnameLeniently(url.hostname, env);
+  return entry.lane === "prod" && ["canonical", "projection", "tenant-projection", "preview"].includes(entry.kind);
 }
 
 /**

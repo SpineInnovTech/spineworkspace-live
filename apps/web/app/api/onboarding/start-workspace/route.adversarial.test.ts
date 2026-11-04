@@ -11,6 +11,7 @@ vi.mock("@/lib/server/gateway-transport", async (original) => ({
 const ownerIdentity = {
   user: { id: "principal-owner", role: "owner" },
   tenant_id: "dynamic-tenant",
+  workspace_id: "workspace-dynamic-tenant",
   available_work_roles: [{ role: "founder" }, { role: "sales-rep" }, { role: "cs-manager" }],
   allowed_domains: ["founderops", "sales", "account-success", "personal"],
 };
@@ -18,6 +19,7 @@ const ownerIdentity = {
 const memberIdentity = {
   user: { id: "principal-member", role: "member" },
   tenant_id: "dynamic-tenant",
+  workspace_id: "workspace-dynamic-tenant",
   available_work_roles: [{ role: "sales-rep" }, { role: "personal" }],
   allowed_domains: ["sales", "personal"],
 };
@@ -220,6 +222,7 @@ describe("Empirical Challenger: API Route Adversarial & Privilege Escalation Har
         .mockResolvedValueOnce(Response.json({
           user: { id: "user-1", role: "member" },
           tenant_id: "tenant-1",
+          workspace_id: "workspace-1",
           work_profile: { role, projectionId: domain },
           allowed_domains: [
             "account-success",
@@ -258,6 +261,7 @@ describe("Empirical Challenger: API Route Adversarial & Privilege Escalation Har
       .mockResolvedValueOnce(Response.json({
         user: { id: "user-1", role: "member" },
         tenant_id: "tenant-1",
+        workspace_id: "workspace-1",
         work_profile: { role: "sales-rep", projectionId: "sales" },
         allowed_domains: ["sales", "personal"],
       }));
@@ -272,6 +276,7 @@ describe("Empirical Challenger: API Route Adversarial & Privilege Escalation Har
       .mockResolvedValueOnce(Response.json({
         user: { id: "user-1", role: "member" },
         tenant_id: "tenant-1",
+        workspace_id: "workspace-1",
         work_profile: { role: "sales-rep", projectionId: "sales" },
         allowed_domains: ["sales", "personal"],
       }));
@@ -300,6 +305,7 @@ describe("Empirical Challenger: API Route Adversarial & Privilege Escalation Har
           .mockResolvedValueOnce(Response.json({
             user: { id: "user-1", role: "member" },
             tenant_id: "tenant-1",
+          workspace_id: "workspace-1",
             work_profile: { role, projectionId: domain },
             allowed_domains: [domain, expectedTarget, "sales", "personal"],
           }));
@@ -321,6 +327,7 @@ describe("Empirical Challenger: API Route Adversarial & Privilege Escalation Har
         .mockResolvedValueOnce(Response.json({
           user: { id: "user-1", role: "member" },
           tenant_id: "tenant-1",
+          workspace_id: "workspace-1",
           work_profile: { role: "tam", projectionId: "technical-account-success" },
           allowed_domains: ["technical-account-success", "account-success", "personal"],
         }));
@@ -341,6 +348,7 @@ describe("Empirical Challenger: API Route Adversarial & Privilege Escalation Har
         .mockResolvedValueOnce(Response.json({
           user: { id: "user-1", role: "member" },
           tenant_id: "tenant-1",
+          workspace_id: "workspace-1",
           work_profile: { role: "legal", projectionId: "legal" },
           allowed_domains: ["legal", "personal"],
         }));

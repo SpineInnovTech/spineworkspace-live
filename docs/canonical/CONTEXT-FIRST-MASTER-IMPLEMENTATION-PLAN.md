@@ -4,6 +4,7 @@
 **Status:** CURRENT (2026-10-08)
 **ADR:** [`adr/ADR-2026-10-08-01-context-first-execution-plan.md`](adr/ADR-2026-10-08-01-context-first-execution-plan.md)
 **Principle:** Context is the platform's responsibility, not the user's.
+**Execution board:** [`../plans/2026-11-03-v1-task-board.md`](../plans/2026-11-03-v1-task-board.md) — approved 2026-11-03; records card order, ownership and acceptance evidence for V1.
 
 Supersedes the nine-workstream “lanes 1–4” ordering (canon commit → gateway boot → SHA housekeeping → operator cert) as a **product completion** story. Those lanes remain useful hygiene; they are not the product.
 

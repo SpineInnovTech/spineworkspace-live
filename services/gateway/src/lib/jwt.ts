@@ -171,6 +171,11 @@ export interface VerifyJWTOptions {
   /** Trusted Descope project (env DESCOPE_PROJECT_ID). Descope-issued tokens
    *  from any other project — or when unset — are rejected. */
   descopeProjectId?: string;
+  /** Extra issuers, matched exactly, accepted in addition to `expectedIssuer`.
+   *  Each must be an explicit https origin; there is no domain-suffix trust. */
+  trustedIssuers?: readonly string[];
+  /** Extra audiences, matched exactly, accepted in addition to `expectedAudience`. */
+  trustedAudiences?: readonly string[];
 }
 
 /**
@@ -188,16 +193,46 @@ function audienceErrorValue(aud: unknown): string {
   return values.length > 0 ? values.join(",") : "missing";
 }
 
-/** No `aud` is allowed. A present `aud` must be the expected audience, a SpineWorkspace/Descope URL, or the Descope project id carried by `iss`. */
-export function descopeAudienceAllowed(aud: unknown, iss: string | undefined, expectedAudience: string): boolean {
+/** Canonical form for exact comparison: https origin or path, no trailing slash. */
+function canonicalIssuer(value: string): string {
+  try {
+    const u = new URL(value);
+    if (u.protocol !== "https:" || u.username || u.password || u.search || u.hash) return "";
+    return `${u.origin}${u.pathname.replace(/\/+$/, "")}`;
+  } catch {
+    return "";
+  }
+}
+
+/** Exact match against the configured issuer or an explicit allowlist. A shared domain is not trust. */
+export function isTrustedIssuer(
+  iss: unknown,
+  expectedIssuer: string,
+  trustedIssuers: readonly string[] = [],
+): boolean {
+  if (typeof iss !== "string" || iss.length === 0) return false;
+  const candidate = canonicalIssuer(iss);
+  if (!candidate) return false;
+  return [expectedIssuer, ...trustedIssuers].some((allowed) => {
+    const canonical = canonicalIssuer(allowed);
+    return canonical.length > 0 && canonical === candidate;
+  });
+}
+
+/** A present `aud` must contain the expected audience, an explicitly trusted audience, or the project id carried by a Descope `iss`. A missing `aud` is rejected. */
+export function descopeAudienceAllowed(
+  aud: unknown,
+  iss: string | undefined,
+  expectedAudience: string,
+  trustedAudiences: readonly string[] = [],
+): boolean {
   const values = audienceValues(aud);
-  if (values.length === 0) return true;
+  if (values.length === 0) return false;
   const issuerProject = iss ? descopeIssuerProjectId(iss) : "";
   return values.some(
     (value) =>
       value === expectedAudience ||
-      value.includes("spineworkspace") ||
-      value.includes("descope") ||
+      trustedAudiences.includes(value) ||
       (issuerProject.length > 0 && value === issuerProject)
   );
 }
@@ -237,9 +272,20 @@ export async function verifyJWT(
     const header = JSON.parse(base64UrlDecode(headerB64));
     const payload = JSON.parse(base64UrlDecode(payloadB64)) as JWTPayload;
 
-    // Verify standard claims
+    // Only the algorithms this deployment can actually verify. Anything
+    // else — including "none" — is rejected before a key is imported.
+    const alg = typeof header?.alg === "string" ? header.alg : "";
+    if (alg !== "HS256" && alg !== "RS256" && alg !== "EdDSA") {
+      return { valid: false, error: `Unsupported algorithm: ${alg || "missing"}` };
+    }
+
+    // Verify standard claims. A token without a numeric expiry is not a
+    // session token; accepting it would make the lifetime check optional.
     const now = Math.floor(Date.now() / 1000);
-    if (payload.exp && now > payload.exp) {
+    if (typeof payload.exp !== "number" || !Number.isFinite(payload.exp)) {
+      return { valid: false, error: "Token missing expiry" };
+    }
+    if (now > payload.exp) {
       return { valid: false, error: "Token expired" };
     }
     if (payload.nbf && now < payload.nbf) {
@@ -249,14 +295,14 @@ export async function verifyJWT(
     if (payload.iss && (payload.iss.includes("descope.com") || descopeIssuerProjectId(payload.iss))) {
       return { valid: false, error: "Descope sessions are not accepted" };
     }
-    if (payload.iss && payload.iss !== expectedIssuer && !payload.iss.includes("spineworkspace")) {
-      return { valid: false, error: `Invalid issuer: ${payload.iss}` };
+    if (!isTrustedIssuer(payload.iss, expectedIssuer, _options.trustedIssuers)) {
+      return { valid: false, error: `Invalid issuer: ${payload.iss ?? "missing"}` };
     }
     // Descope session tokens set `aud` to the project id (the OIDC client id).
     // That id does not contain "descope". Accept it only when it matches the
     // project named by a Descope issuer; the project-binding check below still
     // requires that project to be this deployment's DESCOPE_PROJECT_ID.
-    if (!descopeAudienceAllowed(payload.aud, payload.iss, expectedAudience)) {
+    if (!descopeAudienceAllowed(payload.aud, payload.iss, expectedAudience, _options.trustedAudiences)) {
       return { valid: false, error: `Invalid audience: ${audienceErrorValue(payload.aud)}` };
     }
 
@@ -287,6 +333,25 @@ export async function verifyJWT(
       const isValid = await crypto.subtle.verify("HMAC", cryptoKey, signatureBytes, dataBytes);
       if (!isValid) {
         return { valid: false, error: "Invalid HMAC signature" };
+      }
+      return { valid: true, payload };
+    }
+
+    if (header.alg === "EdDSA") {
+      const verificationKey = publicJwkOverride;
+      if (!verificationKey) {
+        return { valid: false, error: "EdDSA verification requires a public JWK" };
+      }
+      const cryptoKey = await crypto.subtle.importKey(
+        "jwk",
+        verificationKey,
+        { name: "Ed25519" },
+        false,
+        ["verify"]
+      );
+      const isValid = await crypto.subtle.verify("Ed25519", cryptoKey, signatureBytes, dataBytes);
+      if (!isValid) {
+        return { valid: false, error: "Invalid EdDSA signature" };
       }
       return { valid: true, payload };
     }

@@ -41,32 +41,47 @@
     },
     "context7": {
       "command": "npx",
-      "args": ["-y", "@upstash/context7-mcp@1.0.31"]
+      "args": [
+        "-y",
+        "@upstash/context7-mcp@1.0.31"
+      ]
     },
     "deepwiki": {
       "url": "https://mcp.deepwiki.com/mcp"
     },
     "filesystem": {
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-filesystem", "${HOME}/Github"],
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "${HOME}/Github"
+      ],
       "env": {
         "FILESYSTEM_PATHS": "${HOME}/Github"
       }
     },
     "infisical": {
       "command": "npx",
-      "args": ["-y", "@infisical/mcp"],
+      "args": [
+        "-y",
+        "@infisical/mcp"
+      ],
       "env": {
         "INFISICAL_AUTH_METHOD": "access-token"
       }
     },
     "playwright": {
       "command": "npx",
-      "args": ["-y", "@playwright/mcp@latest"]
+      "args": [
+        "-y",
+        "@playwright/mcp@latest"
+      ]
     },
     "terraform": {
       "command": "terraform-mcp-server",
-      "args": ["stdio"]
+      "args": [
+        "stdio"
+      ]
     },
     "Perplexity": {
       "url": "https://perplexity-mcp.spineworkspace.com/mcp",
@@ -97,6 +112,9 @@
     },
     "iw-mcppool-http": {
       "url": "http://127.0.0.1:3456/mcp"
+    },
+    "Neon": {
+      "url": "https://mcp.neon.tech/mcp"
     }
   }
 }

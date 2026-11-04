@@ -106,8 +106,8 @@ const SECRET = "x".repeat(48);
 async function token(sub: string, email: string): Promise<string> {
   return signJWT(
     {
-      iss: "https://auth.spineworkspace.com",
-      aud: "https://app.spineworkspace.com",
+      iss: "https://auth.test.spineworkspace.com",
+      aud: "https://app.test.spineworkspace.com",
       sub,
       email,
       tenant_id: "",
@@ -352,7 +352,7 @@ describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)
     raw.prepare("UPDATE tenant_users SET status = 'revoked', metadata = ? WHERE principal_id = ?")
       .run(JSON.stringify({ work_profile: { role: "sales-rep" } }), principalId);
     const staleSession = await signJWT({
-      iss: "https://auth.spineworkspace.com", aud: "https://app.spineworkspace.com",
+      iss: "https://auth.test.spineworkspace.com", aud: "https://app.test.spineworkspace.com",
       sub: principalId, email: "revoked-owner@example.test", tenant_id: tenantId,
       role: "owner", scope: "", exp: Math.floor(Date.now() / 1000) + 600,
     }, undefined, SECRET);
@@ -380,7 +380,7 @@ describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)
       .run(principalId, "different-principal", JSON.stringify({ work_profile: { role: "sales-rep" } }));
     const before = raw.prepare("SELECT * FROM tenant_users").get();
     const signedSession = await signJWT({
-      iss: "https://auth.spineworkspace.com", aud: "https://app.spineworkspace.com",
+      iss: "https://auth.test.spineworkspace.com", aud: "https://app.test.spineworkspace.com",
       sub: principalId, email: "legacy-collision@example.test", tenant_id: tenantId,
       role: "owner", scope: "", exp: Math.floor(Date.now() / 1000) + 600,
     }, undefined, SECRET);

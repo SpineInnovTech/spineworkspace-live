@@ -1,5 +1,66 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-11-03 AUTH-01 acceptance matrix
+
+[AUTH-01 acceptance matrix](evidence/2026-11-03/auth-01-acceptance-matrix.md):
+**Proven locally** for both session verifiers. The card's rejection list is now
+exercised end to end rather than at helper level only.
+
+- `packages/types/src/neon-auth-acceptance.test.ts` (33 tests) covers the
+  verifier that guards product login: unconfigured issuer, subdomain, look-alike
+  host, same-origin path variant, missing issuer, missing/empty/foreign/
+  look-alike/non-string audience, missing/non-numeric/expired lifetime, future
+  `nbf`, missing subject, `none`/`HS256`/`RS512`/`ES256`/missing `alg`, a
+  signature from a key absent from the JWKS, an unknown `kid`, a tampered
+  payload, and both cross-environment directions. It also asserts the JWKS
+  document is fetched from the configured issuer and never for an untrusted one.
+- `services/gateway/src/lib/jwt-acceptance.test.ts` (15 tests) covers the generic
+  Gateway verifier end to end: bad HS256 secret, RS256 signed by a foreign key,
+  tampered payload, malformed token, missing verification secret,
+  missing/wrong/look-alike audience, unconfigured/missing issuer, Descope
+  rejection, and both cross-environment directions.
+
+Validation: `@spineworkspace/types` 130/130 tests and typecheck pass;
+`@spineworkspace/gateway` 1112 passed / 5 skipped / 0 failed and typecheck
+passes. The nine identity/principal failures recorded in the board entry below
+are resolved in the current tree.
+
+Still unproven: revoked-session behaviour (a session-store concern, not a JWT
+claim check), the environment-specific issuer/key/audience values themselves,
+and any live acceptance. No runtime, credential, schema or deployment change was
+made.
+
+## 2026-11-03 V1 execution board
+
+[V1 task board](plans/2026-11-03-v1-task-board.md): **Approved** as the execution
+order for V1, derived from the canonical master plan and the November 3 gap
+addendum. Baseline is `dev` at `00878bd4`. Every card remains **Pending**,
+**Integrated** or **Blocked** on its own evidence; board approval proves no
+runtime behaviour. The exposed production Neon credential (SEC-01), the
+incomplete isolated development Gateway bindings (ENV-01/02), and the
+completion-based readiness defect (HYDRATE-01) are the current P0 blockers.
+Deployment, credential rotation, migrations and publication keep their separate
+authorization gates.
+
+Two source changes in this step, both **Proven locally**:
+
+- Brand-string repair: the strict architecture gate was failing on pre-existing
+  R18 because the onboarding header read "Spine Workspace". It now reads
+  "SpineWorkspace" in `apps/web/components/onboarding/layout.tsx`, and
+  `pnpm run check:architecture` passes.
+- AUTH-01 verifier hardening in `services/gateway/src/lib/jwt.ts`: an explicit
+  `HS256`/`RS256` algorithm allowlist (rejecting `none`, `HS384`, `RS512` and a
+  missing `alg`) and a required numeric `exp`. Covered by the new
+  `jwt-verifier-hardening.test.ts` (9 tests) alongside the 18 existing
+  issuer/audience/project-binding tests; Gateway typecheck passes. The full
+  Gateway suite reports 9 failed / 1088 passed, and the same 9 identity/principal
+  tests fail on the unmodified baseline, so they are pre-existing rather than
+  regressions.
+
+No runtime, credential, schema or deployment change was made. The
+environment-specific issuer/key/audience contract, cross-environment token
+rejection and revoked-session behaviour remain unproven.
+
 ## 2026-10-28 Final consolidated candidate
 
 [Final validation and production preflight](evidence/2026-10-28/consolidated-release-readiness.md):

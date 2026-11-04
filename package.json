@@ -26,6 +26,7 @@
     "verify:total-end-state": "node --test scripts/verify-total-end-state-contract.test.mjs",
     "check:cloudflare-build-bindings": "node scripts/check-cloudflare-build-bindings.mjs",
     "check:deployment-policy": "node scripts/check-deployment-policy.mjs",
+    "check:gateway-dev-isolation": "node scripts/gateway/dev-isolation-guard.mjs",
     "check:external-hosting": "node scripts/check-external-hosting-bindings.mjs",
     "check:governed-url-literals": "node scripts/check-governed-url-literals.mjs",
     "check:wrangler-platform-urls": "tsx scripts/validate-wrangler-platform-urls.ts",
@@ -54,6 +55,7 @@
     "verify:workbench-governed-live": "node scripts/verify-workbench-governed-live.mjs",
     "test:agent-harness": "node scripts/verify-agent-harness.mjs",
     "test:gateway-deploy-guard": "node --test scripts/gateway/deployment-guard.test.mjs",
+    "test:gateway-dev-isolation": "node --test scripts/gateway/dev-isolation-guard.test.mjs",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
     "test:e2e": "playwright test",
@@ -104,7 +106,13 @@
     "audit:component-value": "node scripts/audit-component-value.mjs",
     "test:component-value": "node --test scripts/audit-component-value.test.mjs",
     "ci:release-gate": "node scripts/vercel-ci/release-gate.mjs",
-    "test:vercel-ci": "node --test scripts/vercel-ci/config.test.mjs"
+    "test:vercel-ci": "node --test scripts/vercel-ci/config.test.mjs",
+    "sandbox:up": "bash scripts/sandbox-bootstrap.sh",
+    "sandbox:status": "bash scripts/local-dev-mesh.sh status",
+    "sandbox:down": "bash scripts/local-dev-mesh.sh down",
+    "local:verify": "node scripts/local-verify/local-verify.mjs",
+    "local:verify:fast": "node scripts/local-verify/local-verify.mjs --fast",
+    "local:inventory": "node scripts/local-verify/inventory.mjs > docs/local-verification/component-inventory.json"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",

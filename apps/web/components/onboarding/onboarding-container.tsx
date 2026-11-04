@@ -298,7 +298,6 @@ export function OnboardingContainer({
                 .replace(/[^a-z0-9]+/g, "-")
                 .replace(/^-+|-+$/g, "")
                 .slice(0, 40) || "org",
-            email: email.trim(),
           }),
         });
         const payload: { error?: string; tenant?: { id: string } } = await res
@@ -396,7 +395,6 @@ export function OnboardingContainer({
           name={name}
           email={email}
           onNameChange={setName}
-          onEmailChange={setEmail}
           isValid={isIdentityValid}
         />
       )}

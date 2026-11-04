@@ -1,0 +1,172 @@
+{
+  "runId": "2026-11-02T16-42-13-035Z-85dbf4ca",
+  "sourceSha": "85dbf4ca6d265f0c7d8fd6fa23d473519f3bbb67",
+  "generatedAt": "2026-11-02T16:42:29.653Z",
+  "mode": "fast",
+  "toolchain": {
+    "node": "24.16.0",
+    "ciNode": "22.x",
+    "nodeParity": "minimum-only"
+  },
+  "totals": {
+    "pass": 13,
+    "failed": 0,
+    "warnings": 0
+  },
+  "results": [
+    {
+      "stage": "toolchain",
+      "name": "node-version",
+      "blocking": true,
+      "status": "pass",
+      "detail": "node 24.16.0 (CI uses 22.x)"
+    },
+    {
+      "stage": "toolchain",
+      "name": "pnpm-version",
+      "blocking": true,
+      "status": "pass",
+      "detail": "pnpm 10.4.1 vs packageManager 10.4.1"
+    },
+    {
+      "stage": "install",
+      "name": "node_modules",
+      "blocking": true,
+      "status": "pass",
+      "detail": "present"
+    },
+    {
+      "stage": "env",
+      "name": "env-file",
+      "blocking": false,
+      "status": "pass",
+      "detail": ".env.development.local present"
+    },
+    {
+      "stage": "env",
+      "name": "required-variable-names",
+      "blocking": false,
+      "status": "pass",
+      "detail": "1 required names present"
+    },
+    {
+      "stage": "static-gates",
+      "name": "check:deployment-policy",
+      "command": "pnpm run check:deployment-policy",
+      "blocking": true,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 531,
+      "tail": [
+        "> spineworkspace@1.0.0 check:deployment-policy /vercel/share/v0-project",
+        "> node scripts/check-deployment-policy.mjs",
+        "Deployment policy passed: no publishing workflow runs on push."
+      ]
+    },
+    {
+      "stage": "static-gates",
+      "name": "check:external-hosting",
+      "command": "pnpm run check:external-hosting",
+      "blocking": true,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 509,
+      "tail": [
+        "> spineworkspace@1.0.0 check:external-hosting /vercel/share/v0-project",
+        "> node scripts/check-external-hosting-bindings.mjs",
+        "External hosting binding policy passed: no Netlify/Vercel deploy hooks in repo."
+      ]
+    },
+    {
+      "stage": "static-gates",
+      "name": "check:governed-url-literals",
+      "command": "pnpm run check:governed-url-literals",
+      "blocking": true,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 498,
+      "tail": [
+        "> spineworkspace@1.0.0 check:governed-url-literals /vercel/share/v0-project",
+        "> node scripts/check-governed-url-literals.mjs",
+        "check-governed-url-literals — OK"
+      ]
+    },
+    {
+      "stage": "static-gates",
+      "name": "check:infrastructure-config-fabric",
+      "command": "pnpm run check:infrastructure-config-fabric",
+      "blocking": true,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 713,
+      "tail": [
+        "> spineworkspace@1.0.0 check:infrastructure-config-fabric /vercel/share/v0-project",
+        "> node scripts/check-infrastructure-config-fabric.mjs",
+        "check-infrastructure-config-fabric — OK"
+      ]
+    },
+    {
+      "stage": "static-gates",
+      "name": "fabric:check",
+      "command": "pnpm run fabric:check",
+      "blocking": true,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 9401,
+      "tail": [
+        "(node:1488) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.",
+        "(Use `node --trace-deprecation ...` to show where the warning was created)"
+      ]
+    },
+    {
+      "stage": "static-gates",
+      "name": "check:architecture",
+      "command": "pnpm run check:architecture",
+      "blocking": true,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 4253,
+      "tail": [
+        "✅ Rule R24: Orchestration avoids provider-named identity/secret resolvers",
+        "✅ Rule R27: spinenetworkMCP parameterized contract & zero bare mcp-gateway.spineworkspace.com runner",
+        "✅ Rule R28: MCP Pool convergence (29 ratified semantic tools) & dynamic tenant binding (ADR-2026-10-08-02)",
+        "✅ Rule R29: 13-Domain Product Site nav, domain-contextual pricing & domain-driven onboarding (zero role-picker)",
+        "✅ Rule R30: 13-Domain Workbench single ia-app-shell & native domain view bindings",
+        "✅ Rule R31: Cross-Host Development Agent Continuity Plane & first-class host adapter registrations",
+        "════════════════════════════════════════════════════════════",
+        "✅ All architecture boundaries pass."
+      ]
+    },
+    {
+      "stage": "contract-parity",
+      "name": "api-service-contract-parity",
+      "command": "node scripts/local-verify/parity-check.mjs",
+      "blocking": true,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 170,
+      "tail": [
+        "    {",
+        "      \"severity\": \"note\",",
+        "      \"check\": \"binding-mesh-coverage\",",
+        "      \"file\": \"services/gateway/wrangler.toml\",",
+        "      \"detail\": \"binding INTEGRATION_MANAGEMENT_MCP documented unmeshed\"",
+        "    }",
+        "  ]",
+        "}"
+      ]
+    },
+    {
+      "stage": "contract-parity",
+      "name": "contract-inventory",
+      "command": "node scripts/local-verify/contract-inventory.mjs",
+      "blocking": false,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 71,
+      "tail": [
+        "contract inventory: 11 services, 25 gateway bindings, 16 unmeshed"
+      ]
+    }
+  ]
+}

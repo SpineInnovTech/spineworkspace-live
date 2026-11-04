@@ -52,7 +52,7 @@ async function fixture() {
   }));
   async function token(subject = "person-a") {
     const header = encode(JSON.stringify({ alg: "EdDSA", typ: "JWT", kid: "managed-test" }));
-    const payload = encode(JSON.stringify({ iss: ISSUER, sub: subject, email: `${subject}@example.test`, exp: Math.floor(Date.now() / 1000) + 600 }));
+    const payload = encode(JSON.stringify({ iss: ISSUER, aud: ISSUER, sub: subject, email: `${subject}@example.test`, exp: Math.floor(Date.now() / 1000) + 600 }));
     const signature = await crypto.subtle.sign({ name: "Ed25519" }, keys.privateKey, new TextEncoder().encode(`${header}.${payload}`));
     return `${header}.${payload}.${encode(new Uint8Array(signature))}`;
   }
@@ -129,7 +129,7 @@ describe("managed connection intent HTTP authority", () => {
 
   it.each(["full", "context:read"])("keeps legacy/native %s credentials outside this product-session-only API", async scope => {
     const f = await fixture(), secret = "local-fixture-secret-".repeat(3);
-    const bearer = await signJWT({ iss: "https://auth.spineworkspace.com", aud: "https://app.spineworkspace.com", sub: "person-a",
+    const bearer = await signJWT({ iss: "https://auth.test.spineworkspace.com", aud: "https://app.test.spineworkspace.com", sub: "person-a",
       email: "alice@a.example", scope, exp: Math.floor(Date.now() / 1000) + 600 }, undefined, secret);
     const response = await f.send("", bearer, { method: "POST", body: { providerKey: "notion", environment: "production" },
       environmentOverrides: { NEON_AUTH_URL: undefined, OAUTH_HS256_SECRET: secret } });

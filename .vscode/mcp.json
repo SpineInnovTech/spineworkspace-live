@@ -43,6 +43,10 @@
     "supermemory-docs": {
       "type": "http",
       "url": "https://supermemory.ai/docs/mcp"
+    },
+    "Neon": {
+      "type": "http",
+      "url": "https://mcp.neon.tech/mcp"
     }
   },
   "inputs": [
