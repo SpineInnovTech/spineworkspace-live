@@ -21,6 +21,15 @@ import { TriageWorkflow } from "./workflows/triage-workflow";
 import { createSignalAnalyzer, SignalAnalyzeRequest } from "@spineworkspace/types";
 import { routeActionLoop } from "./action-loop";
 import { handleGetHandoffState } from "./handoff/routes";
+import { modelAuthorityFromRequest } from "./lib/model-principal";
+import { PUBLISHED_ROUTES, buildOpenApiDocument, isPublicPath } from "./lib/route-registry";
+import { isServiceAuthorized } from "./lib/service-auth";
+import {
+  authorizeTenantRequest,
+  bearerToken,
+  isFlagEnabled,
+  parseApiKeys,
+} from "./lib/api-keys";
 
 // Export Durable Object for Cloudflare registration
 export { HandoffTimeoutDO } from "./handoff/timeout-do";
@@ -143,6 +152,35 @@ export default {
     const url = new URL(request.url);
     const runtimeEnv = createRuntimeEnv(env, ctx);
 
+    // External API authentication. This must run before every protected dispatch:
+    // the action-loop routes were previously handled above this point, so they
+    // were reachable with no credential at all. The tenant header is
+    // self-asserted, so on its own it lets any client read any organization's
+    // data; an API key binds a credential to one tenant and is authoritative.
+    if (!isPublicPath(url.pathname)) {
+      const decision = authorizeTenantRequest({
+        requireKey: isFlagEnabled((env as any).SPINE_REQUIRE_API_KEY),
+        keys: parseApiKeys((env as any).SPINE_API_KEYS),
+        presentedKey:
+          request.headers.get("x-api-key") ??
+          bearerToken(request.headers.get("authorization")),
+        claimedTenant: request.headers.get("x-tenant-id"),
+      });
+
+      if (!decision.ok) {
+        return new Response(JSON.stringify({ error: decision.error }), {
+          status: decision.status,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      if (decision.source === "api-key") {
+        const headers = new Headers(request.headers);
+        headers.set("x-tenant-id", decision.tenantId);
+        request = new Request(request, { headers });
+      }
+    }
+
     // Governed Action Loop: Insight → Proposal → Decision → Execution → Outcome.
     if (url.pathname.startsWith("/api/v1/intelligence/action-loop")) {
       const res = await routeActionLoop(request, env);
@@ -156,10 +194,10 @@ export default {
           status: "ok",
           service: "intelligence",
           components: ["think", "act", "govern", "agents", "ai-router"],
-          ai: {
-            workers_ai: "available",
-            openrouter: "configured",
-            gateway: env.AI_GATEWAY_ID || "not-configured",
+          readiness: {
+            workers_ai: (env as any).AI ? "bound" : "not-configured",
+            openrouter: (env as any).OPENROUTER_API_KEY ? "configured" : "not-configured",
+            gateway: (env as any).AI_GATEWAY_ID ? "configured" : "not-configured",
           },
           ts: Date.now(),
         }),
@@ -167,10 +205,28 @@ export default {
       );
     }
 
+    // Published endpoint contract. Public: a frontend must be able to discover
+    // the surface before it holds any credential.
+    if (url.pathname === "/v1/contract" || url.pathname === "/v1/openapi.json") {
+      const body =
+        url.pathname === "/v1/contract"
+          ? { service: "intelligence", version: "1.0.0", routes: PUBLISHED_ROUTES }
+          : buildOpenApiDocument();
+      return new Response(JSON.stringify(body), {
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "public, max-age=300",
+        },
+      });
+    }
+
     // Service authentication guard for internal test and agent endpoints
     const serviceAuth = request.headers.get("x-service-auth");
-    const isDevelopment = (env as any).ENVIRONMENT === "development" || (env as any).ENVIRONMENT === "test";
-    const serviceAuthValid = isDevelopment || !(env as any).SERVICE_SECRET || serviceAuth === (env as any).SERVICE_SECRET;
+    const serviceAuthValid = isServiceAuthorized({
+      environment: (env as any).ENVIRONMENT,
+      configuredSecret: (env as any).SERVICE_SECRET,
+      presentedSecret: serviceAuth,
+    });
 
     // TEST: Manual morning brief trigger
     if (url.pathname === "/v1/test/morning-brief" && request.method === "POST") {
@@ -216,7 +272,10 @@ export default {
             tier: (body.tier as any) || "fast",
             maxTokens: 500,
           },
-          createModelGatewayFromEnv(env as any)
+          await createModelGatewayFromEnv(env as any, {
+            ...modelAuthorityFromRequest(request),
+            intent: "rag",
+          })
         );
 
         return new Response(JSON.stringify({ success: true, data: response }), {
@@ -250,7 +309,10 @@ export default {
         };
 
         const { createModelGatewayFromEnv } = await import("./runtime/cloudflare/model-gateway");
-        const gateway = createModelGatewayFromEnv(env as any);
+        const gateway = await createModelGatewayFromEnv(env as any, {
+          ...modelAuthorityFromRequest(request),
+          intent: "agent",
+        });
 
         const prompt = (body.messages || []).map((m) => `${m.role}: ${m.content}`).join("\n\n");
         const systemMessage = (body.messages || []).find((m) => m.role === "system")?.content;
@@ -293,8 +355,27 @@ export default {
     if (url.pathname === "/v1/memory/evolution" && request.method === "POST") {
       const { uploadEvolutionaryMemory } = await import("./memory/evolutionary-memory");
       try {
-        const body = await request.json();
-        await uploadEvolutionaryMemory(env, body as any);
+        const body = (await request.json()) as Record<string, unknown>;
+        const authenticatedTenant = request.headers.get("x-tenant-id");
+        if (!authenticatedTenant) {
+          return new Response(JSON.stringify({ error: "x-tenant-id required" }), {
+            status: 400,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        // A tenant selector in the body must not override the authenticated
+        // scope; the writer uses this value for its reads, writes and metadata.
+        const bodyTenant = typeof body.tenantId === "string" ? body.tenantId : undefined;
+        if (bodyTenant && bodyTenant !== authenticatedTenant) {
+          return new Response(
+            JSON.stringify({ error: "tenantId does not match the authenticated tenant" }),
+            { status: 403, headers: { "Content-Type": "application/json" } }
+          );
+        }
+        await uploadEvolutionaryMemory(env, {
+          ...body,
+          tenantId: authenticatedTenant,
+        } as any);
         return new Response(
           JSON.stringify({ success: true, message: "Evolutionary memory uploaded" }),
           {
@@ -309,67 +390,23 @@ export default {
 
     // Kanban Snapshot Trigger
     if (url.pathname === "/v1/memory/kanban-snapshot" && request.method === "POST") {
-      try {
-        const tenantId = request.headers.get("x-tenant-id");
-        if (!tenantId) throw new Error("x-tenant-id required");
-
-        // 1. Fetch all active tasks
-        const tasksResult = await env.D1.prepare(
-          "SELECT * FROM task_data WHERE status != 'completed'"
-        ).all();
-
-        const tasks = tasksResult.results.map((row: any) => {
-          try {
-            return JSON.parse(row.data);
-          } catch {
-            return { name: row.name, id: row.id, status: row.status };
-          }
+      const tenantId = request.headers.get("x-tenant-id");
+      if (!tenantId) {
+        return new Response(JSON.stringify({ error: "x-tenant-id required" }), {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
         });
-
-        // 2. Format into Kanban markdown
-        const grouped: Record<string, any[]> = { todo: [], in_progress: [], blocked: [] };
-        tasks.forEach((t) => {
-          if (t.status === "blocked") grouped.blocked.push(t);
-          else if (t.status === "active" || t.status === "in_progress") grouped.in_progress.push(t);
-          else grouped.todo.push(t);
-        });
-
-        let md = `## Kanban Snapshot\\n\\n`;
-        md +=
-          `### Blocked\\n` +
-          grouped.blocked.map((t) => `- [ ] ${t.name} (ID: ${t.id})`).join("\\n") +
-          `\\n\\n`;
-        md +=
-          `### In Progress\\n` +
-          grouped.in_progress.map((t) => `- [/] ${t.name} (ID: ${t.id})`).join("\\n") +
-          `\\n\\n`;
-        md +=
-          `### To Do\\n` +
-          grouped.todo.map((t) => `- [ ] ${t.name} (ID: ${t.id})`).join("\\n") +
-          `\\n`;
-
-        // 3. Upload to Evolutionary Memory
-        const { uploadEvolutionaryMemory } = await import("./memory/evolutionary-memory");
-        await uploadEvolutionaryMemory(env, {
-          type: "kanban_snapshot",
-          topicKey: `kanban_snapshot`,
-          topicTitle: `Kanban State`,
-          tenantId: tenantId,
-          eventTitle: `Snapshot Taken`,
-          content: md,
-          sessionSource: "system_cron",
-        });
-
-        return new Response(
-          JSON.stringify({ success: true, message: "Kanban snapshot compiled" }),
-          {
-            status: 202,
-            headers: { "Content-Type": "application/json" },
-          }
-        );
-      } catch (err: any) {
-        return new Response(JSON.stringify({ error: err.message }), { status: 500 });
       }
+
+      // task_data has no tenant ownership, so a global read would label one
+      // tenant's tasks as another tenant's memory. Refuse rather than leak.
+      return new Response(
+        JSON.stringify({
+          error:
+            "Kanban snapshot unavailable: task_data has no tenant ownership, so the snapshot cannot be scoped to the requesting tenant.",
+        }),
+        { status: 409, headers: { "Content-Type": "application/json" } }
+      );
     }
 
     // Handoff state query (G34) — GET /v1/handoff/:id/state, /v1/twin/handoff/:id/state, or /api/v1/handoff/:id/state
@@ -464,7 +501,15 @@ export default {
       url.pathname === "/govern" ||
       url.pathname.startsWith("/govern/") ||
       url.pathname === "/v1/proposals" ||
-      url.pathname.startsWith("/v1/proposals/")
+      url.pathname.startsWith("/v1/proposals/") ||
+      url.pathname === "/v1/policies" ||
+      url.pathname.startsWith("/v1/policies/") ||
+      url.pathname === "/v1/check" ||
+      url.pathname === "/v1/approve" ||
+      url.pathname === "/v1/reject" ||
+      url.pathname === "/v1/pending" ||
+      url.pathname === "/v1/audit" ||
+      url.pathname.startsWith("/v1/audit/")
     ) {
       return governApp.fetch(request, runtimeEnv as any, ctx);
     }
@@ -504,6 +549,17 @@ export default {
       return agentsApp.fetch(request, env, ctx);
     }
 
+    // Twin 360 and the trigger engine live in the think app, which owns their
+    // entity and trigger modules. The cognitive app owns the rest of /v1/twin,
+    // so these must be dispatched before the cognitive prefix match.
+    if (
+      url.pathname.startsWith("/v1/twin/360/") ||
+      url.pathname === "/v1/twin/evaluate" ||
+      url.pathname === "/v1/twin/triggers"
+    ) {
+      return thinkWorker.fetch(request, runtimeEnv as any, ctx);
+    }
+
     // Cognitive routes: Flow C context-to-truth, brainstorm, decisions, trust, simulation, drift
     if (
       url.pathname.startsWith("/v1/cognitive") ||
@@ -514,7 +570,13 @@ export default {
       url.pathname.startsWith("/v1/drift") ||
       url.pathname.startsWith("/v1/twin") ||
       url.pathname === "/v1/insights" ||
-      url.pathname.startsWith("/v1/insights/")
+      url.pathname.startsWith("/v1/insights/") ||
+      url.pathname === "/v1/ai" ||
+      url.pathname.startsWith("/v1/ai/") ||
+      url.pathname === "/v1/status" ||
+      url.pathname === "/v1/outcome" ||
+      url.pathname.startsWith("/v1/outcome/") ||
+      url.pathname.startsWith("/v1/entity360/")
     ) {
       return cognitiveBrain.fetch(request, runtimeEnv as any, ctx);
     }
@@ -1860,7 +1922,11 @@ async function handleMorningBriefTrigger(env: Env): Promise<void> {
     const { createModelGatewayFromEnv } = await import("./runtime/cloudflare/model-gateway");
     const brief = await routeAI(
       AIPrompts.morningBrief(signalCount, taskCount),
-      createModelGatewayFromEnv(env as any)
+      await createModelGatewayFromEnv(env as any, {
+        tenantId: "default",
+        principalId: "service:intelligence",
+        intent: "morning_brief",
+      })
     );
 
     console.log("[Intelligence MorningBrief] Generated:", brief.content);

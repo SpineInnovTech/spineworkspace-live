@@ -628,6 +628,9 @@ importers:
 
   apps/platform:
     dependencies:
+      '@neondatabase/serverless':
+        specifier: ^1.1.0
+        version: 1.1.0
       '@spineworkspace/cloudflare-adapters':
         specifier: workspace:*
         version: link:../../packages/cloudflare-adapters

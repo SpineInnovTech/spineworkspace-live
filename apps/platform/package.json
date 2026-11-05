@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.1.0",
     "@spineworkspace/cloudflare-adapters": "workspace:*",
     "@spineworkspace/config": "workspace:*",
     "@spineworkspace/connectors": "workspace:*",

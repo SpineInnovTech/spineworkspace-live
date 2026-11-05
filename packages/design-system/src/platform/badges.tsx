@@ -16,9 +16,45 @@ const tone: Record<string, string> = {
   info: "border-info/40 bg-info/10 text-info",
   neutral: "border-border bg-muted text-muted-foreground",
   primary: "border-primary/40 bg-primary/10 text-primary",
+  /** No live source bound — dashed, never shows a value. */
+  unbound: "border-dashed border-border bg-transparent text-muted-foreground",
+  /** Data older than threshold — muted with a warning accent. */
+  stale: "border-warning/30 bg-muted text-muted-foreground",
+  /** Service-principal actor — never a user delegate. */
+  machine: "border-border bg-muted/60 font-mono text-muted-foreground",
 };
 
 export type PlatformBadgeTone = keyof typeof tone;
+
+export const ASSET_TYPES = [
+  "connector",
+  "plugin",
+  "mcp-server",
+  "tool",
+  "skill",
+  "capability",
+  "agent",
+  "memory-provider",
+] as const;
+
+export type AssetType = (typeof ASSET_TYPES)[number];
+
+const assetTypeMap: Record<AssetType, { label: string; variant: PlatformBadgeTone }> = {
+  connector: { label: "Connector", variant: "info" },
+  plugin: { label: "Plugin", variant: "neutral" },
+  "mcp-server": { label: "MCP server", variant: "primary" },
+  tool: { label: "Tool", variant: "neutral" },
+  skill: { label: "Skill", variant: "neutral" },
+  capability: { label: "Capability", variant: "success" },
+  agent: { label: "Agent", variant: "primary" },
+  "memory-provider": { label: "Memory provider", variant: "info" },
+};
+
+/** One capability system, eight asset types. */
+export function AssetTypeBadge({ type }: { type: AssetType }) {
+  const s = assetTypeMap[type];
+  return <PlatformBadge variant={s.variant}>{s.label}</PlatformBadge>;
+}
 
 export function PlatformBadge({
   children,
@@ -82,6 +118,15 @@ const statusMap: Record<string, { variant: PlatformBadgeTone }> = {
   suspended: { variant: "danger" },
   deprecated: { variant: "warning" },
   unknown: { variant: "neutral" },
+  unbound: { variant: "unbound" },
+  stale: { variant: "stale" },
+  error: { variant: "danger" },
+  machine: { variant: "machine" },
+  zero: { variant: "neutral" },
+  ok: { variant: "success" },
+  "propose-only": { variant: "info" },
+  allow: { variant: "success" },
+  deny: { variant: "danger" },
 };
 
 const healthMap: Record<HealthStatus, { label: string; variant: PlatformBadgeTone }> = {

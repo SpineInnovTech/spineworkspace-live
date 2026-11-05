@@ -33,7 +33,7 @@ import { createTenantModelGateway } from "@spineworkspace/cloudflare-adapters";
 import {
   buildIntelligenceModelInventory,
   resolveModelPrincipal,
-} from "./model-routes";
+} from "../lib/model-inventory";
 
 // Route modules
 import { decisionMemoryRoutes } from "./cognitive-routes/decision-memory";
@@ -758,41 +758,27 @@ Respond ONLY with valid JSON.`;
         const tenantId = (context as any)?.tenantId || (c.req as any)?.header?.("x-tenant-id") || "default";
         const systemPrompt =
           "You are a data extraction engine. Extract structured memories, entities, signals, and recommendations from conversations. Always respond with valid JSON only.";
-        let content = "";
-        try {
-          const gateway = createTenantModelGateway({
-            tenantId,
-            env: c.env as any,
-            intent: "extraction",
-          });
-          const response = await gateway.generate({
-            prompt: extractionPrompt,
-            systemPrompt,
-            temperature: 0.3,
-          });
-          content = response.content || "";
-        } catch (gatewayError: unknown) {
-          const openRouterKey = (c.env as { OPENROUTER_API_KEY?: string }).OPENROUTER_API_KEY;
-          if (!openRouterKey) throw gatewayError;
-          const completion = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-            method: "POST",
-            headers: {
-              authorization: `Bearer ${openRouterKey}`,
-              "content-type": "application/json",
-            },
-            body: JSON.stringify({
-              model: "iw-fast",
-              messages: [
-                { role: "system", content: systemPrompt },
-                { role: "user", content: extractionPrompt },
-              ],
-            }),
-          });
-          const completionBody = (await completion.json()) as {
-            choices?: Array<{ message?: { content?: string } }>;
-          };
-          content = completionBody.choices?.[0]?.message?.content || "";
-        }
+        const principalId = resolveModelPrincipal((name) => (c.req as any)?.header?.(name));
+        const inventory = await buildIntelligenceModelInventory({
+          env: c.env as any,
+          tenantId,
+          principalId,
+        });
+        const gateway = createTenantModelGateway({
+          tenantId,
+          principalId,
+          env: c.env as any,
+          intent: "extraction",
+          availableRoutes: inventory.routes,
+          resolveCredential: inventory.resolveCredential,
+          capabilityFloor: { requiredCapabilities: ["chat"] },
+        });
+        const response = await gateway.generate({
+          prompt: extractionPrompt,
+          systemPrompt,
+          temperature: 0.3,
+        });
+        const content = response.content || "";
         const jsonStr = content
           .replace(/```json\n?/g, "")
           .replace(/```\n?/g, "")
@@ -1663,11 +1649,20 @@ Response Guidelines:
             // Current user message
             messages.push({ role: "user", content: message });
 
+            const principalId = userId || resolveModelPrincipal((name) => c.req.header(name));
+            const inventory = await buildIntelligenceModelInventory({
+              env: c.env as any,
+              tenantId,
+              principalId,
+            });
             const gateway = createTenantModelGateway({
               tenantId,
-              principalId: userId,
+              principalId,
               env: c.env as any,
               intent: "chat",
+              availableRoutes: inventory.routes,
+              resolveCredential: inventory.resolveCredential,
+              capabilityFloor: { requiredCapabilities: ["chat"] },
             });
 
             let assistantReply = "";

@@ -1,13 +1,6 @@
-import { McpHub } from "@/components/network/mcp-hub";
+import { redirect } from "next/navigation";
 
-export const metadata = {
-  title: "MCP Connection Hub — SpineWorkspace Platform",
-};
-
-export default function NetworkMcpPage() {
-  return (
-    <div className="mx-auto max-w-5xl">
-      <McpHub />
-    </div>
-  );
+/** Route moved in the console IA migration. Stub kept for one release. */
+export default function Page() {
+  redirect("/capabilities/mcp-pool");
 }
