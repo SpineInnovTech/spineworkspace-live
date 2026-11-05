@@ -12,7 +12,11 @@ Coordinator-owned. Slices read this before editing. If a file you need is owned 
 6. Usage the provider did not report stays `"unknown"`.
 7. A record says `durable` only after the awaited write to the system of record succeeded.
 
-8. Memory is classified by kind, never by service. The classes are `user` (one person), `organizational` (one tenant) and `agentic` (one agent identity in one tenant). Role never grants access to memory outside the reader's scope. `origin` and `EvidenceAnchor.source` are provenance only: nothing may route, filter or authorize on them. Anything read from a memory store must carry a `MemoryClassification`; an anchor without one is treated as system-of-record evidence.
+8. Memory has three ownership categories and no others: `user`, `organizational`, `agentic`. There are no service-, role-, model- or host-specific memory authorities. `provenance.origin`, `provenance.accessPath` and `EvidenceAnchor.source` record who handled a record and are never an ownership, routing or access input.
+9. A role can change authorization (an audience may be role-based) but never ownership: memory does not move or vanish when a role changes. Unified is not universally readable: an empty audience reaches only the owner, and every read goes through `evaluateMemoryAccess`.
+10. Conversational and episodic records are `contentType` values under their owner, not a fourth authority. Personal or agentic memory becomes organizational only via `proposePromotion` then `acceptPromotion` (human, non-author, same-tenant reviewer). This projects onto the existing promotion owner (`services/pipeline/src/memory-promoter.ts`); it does not replace it.
+11. Revocation, deletion, supersession and source-permission change emit `MemoryInvalidation`; every cache and index evicts on it and still re-checks `evaluateMemoryAccess` on every hit.
+12. The contract names no physical store. Existing owners keep persistence: Hermes namespaces (`personal`/`org`/`ai`, ADR-2026-08-31-02) and the five-scope ladder via `toFiveScope`. The `spine.memory_*` family stays dark (ADR-2026-09-16-01) and must not be read or activated to match these labels.
 
 ## Shared contract (coordinator)
 
@@ -20,7 +24,9 @@ Coordinator-owned. Slices read this before editing. If a file you need is owned 
 |---|---|---|
 | `packages/model-gateway/src/intelligence/contract.ts` | `IntelligenceActor`, `EvidenceAnchor`, `AssembledContext`, `RunState`, `RunOutcome`, `BlockedReason`, `TwinAnswerSchema`, `Proposal`, `ProposalDisposition`, `RunAttempt`, `IntelligenceRunRecord`, `RunLedger`, `IntelligenceRunRequestSchema`, `PROMPT_VERSION`, `POLICY_VERSION` | Stable |
 | `packages/model-gateway/src/intelligence/effect-contract.ts` | `EffectStatus`, `EFFECT_TRANSITIONS`, `canTransition`, `EffectRecord`, `ApprovalDecisionSchema`, `ApprovalRecord`, `ExecutionReceipt`, `VerificationResult`, `ResumeToken` | Stable, new |
-| `packages/model-gateway/src/intelligence/memory-contract.ts` | `MEMORY_CLASSES`, `MemoryClass`, `MemoryScope`, `MemoryClassification`, `MemoryReader`, `canReadMemory`, `filterReadableMemory`, `memoryClassesUsed` | Stable, new (C5) |
+| `packages/model-gateway/src/intelligence/memory-contract.ts` | `MemoryRecord`, `MemoryOwner`, `MemoryAudience`, `MemoryClassification`, `MemoryRef`, `MemoryReader`, `evaluateMemoryAccess`, `validateMemoryRecord`, `proposePromotion`, `acceptPromotion`, `tombstoneMemory`, `hashMemoryBody`, `memoryDedupeKey`, `memoryRefOf`, `memoryClassesUsed`, `toFiveScope`, `MEMORY_CLASS_NAMESPACE_SCOPE` | Stable, replaces C5 v1 |
+| `packages/model-gateway/src/intelligence/memory-port.ts` | `MemoryStore`, `MemoryInvalidation`, `MemoryPutResult`, `MemoryGetResult`, `MemoryQuery`, `MemoryWithdrawRequest` | Stable, new |
+| `packages/model-gateway/src/intelligence/memory-reference-store.ts` | `ReferenceMemoryStore`, `memoryFixture` | Test support only; not exported from the package; not a persistence owner |
 | `packages/model-gateway/src/intelligence/policy.ts` | `authorizeRun`, `dispositionFor`, `verifyGrounding` | Stable |
 | `packages/model-gateway/src/intelligence/route-inventory.ts` | `buildRouteInventory`, `VerifiedModelConnection`, `fetchModelsDevCatalog` | Stable |
 | `sql-migrations/111_intelligence_runs.sql` | `spine.intelligence_runs` | Aligned to `PostgresRunLedger` columns |
@@ -57,9 +63,19 @@ Changing any stable shape requires a checkpoint note first.
 | C3 | Execution slice conforms | `tsc --noEmit` clean; `executor.test.ts` 13/13 passing against shared `contract.ts` and `policy.ts` |
 
 | C4 | Catalog location settled | All importers (`host-model-routes`, `route-inventory`, `index.ts`) use `providers/models-dev-*`; no loader under `catalog/` |
-| C5 | Memory classification published | `memory-contract.ts` + 9 tests; optional `agentId` on actor, `memory` on anchor, `memoryClasses` on run record; migration 111 gains `memory_classes`; `tsc` clean, 22/22 tests |
+| C5 | Unified memory contract published (v2, supersedes the classification-only v1) | `memory-contract.ts`, `memory-port.ts`; 32 tests incl. two-consumer continuation, denial after revocation, cross-tenant isolation, promotion, cascade, tombstone; optional `agentId` on actor, `memory?: MemoryRef` on anchor, `memoryClasses` on run record; migration 111 gains `memory_classes`; `tsc` clean, 45/45 tests |
 
-Slice obligations from C5: context assembly tags every memory anchor and calls `filterReadableMemory` before assembly, then records `memoryClasses`; durable evidence writes `memory_classes`; route/actor resolution fills `agentId`; the Twin surface may show classes used.
+Slice obligations from C5 (v2):
+- Context assembly: obtain memory only through a `MemoryStore` read (never by trusting an anchor), set `anchor.memory = memoryRefOf(record)`, revalidate cached anchors with `evaluateMemoryAccess` before reuse, record `memoryClassesUsed(anchors)`.
+- Durable evidence: write and read `memory_classes`.
+- Route/actor resolution: fill `agentId` from the server-resolved agent identity, never from the client.
+- Any physical store or index behind `MemoryStore`: must pass the behavior in `memory-continuity.test.ts` (adapt it with the store under test in place of `ReferenceMemoryStore`).
+- Twin surface: may show classes used.
+
+Known deltas against existing owners (for the owners to decide, not this contract):
+- Hermes `ai:agent:{agentId}` is keyed by agent only; the contract also requires Work and `onBehalfOf` on agentic memory.
+- The five-scope ladder lists `conversational` as a scope; the contract treats it as `contentType` under the owner and projects back with `toFiveScope`.
+- Promotion Queue candidates are D1 operational state; `spine.promotion_queue` (092) is a recorded divergence. `PromotionReceipt.queueRef` points into whichever the owner designates.
 
 Pending: route/actor resolution, Models.dev catalog, context assembly integration, durable run evidence against a live Neon client, governed effect chain implementation, Twin Workbench surface. No files from the catalog or effect-chain slices exist yet.
 

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { MemoryClass, MemoryClassification } from "./memory-contract";
+import type { MemoryClass, MemoryRef } from "./memory-contract";
 
 /**
  * Shared Platform Intelligence Runtime contract (owner 08) consumed by the
@@ -59,8 +59,11 @@ export interface EvidenceAnchor {
   text: string;
   /** Provenance label only; never used to route, filter or authorize. */
   source: string;
-  /** Required for anything that came from memory; absent means system-of-record evidence. */
-  memory?: MemoryClassification;
+  /**
+   * Set for anything that came from memory. A pointer only: the content must have been obtained
+   * through a MemoryStore read, and a cached anchor must be revalidated against the store.
+   */
+  memory?: MemoryRef;
   observedAt?: string;
 }
 
