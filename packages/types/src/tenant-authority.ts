@@ -310,6 +310,14 @@ export interface EffectiveActor {
   policyVersion: string;
   /** Epoch seconds from the verified credential. */
   credentialExpiresAt: number;
+  /**
+   * How the principal was verified. A `session` is a person signed in through
+   * the identity authority; a `gateway_assertion` is the Gateway vouching for a
+   * principal it already resolved, and may stand for a host or agent acting on
+   * someone's behalf. The distinction decides which continuity scopes are even
+   * askable — it is derived from the credential, never from a request field.
+   */
+  credentialKind: "session" | "gateway_assertion";
   /** Every active membership, so a surface can offer a verified switch. */
   memberships: MembershipSummary[];
 }
@@ -391,8 +399,63 @@ export interface HostConsentRecord {
   policyVersion: string;
   redirectUri: string | null;
   expiresAt: string | null;
+  /** Set when the grant is revoked. A revoked grant is never effective. */
+  revokedAt: string | null;
   correlationId: string | null;
   createdAt: string;
+}
+
+// ---------------------------------------------------------------------------
+// Continuity access
+//
+// The three continuity scopes are governed scopes inside one Spine and auth is
+// what separates them (ADR-2026-08-31-02 / -03):
+//   org      shared by tenant, workspace, role, classification and policy
+//   human    private by default; shared or promoted only through a grant
+//   ai       exposed only to an authorized agent, host or run; never canonical
+//            truth by default
+//
+// Auth does not own Govern. It supplies the verified actor and consent facts and
+// returns a decision in Govern's vocabulary, where `indeterminate` fails closed.
+// ---------------------------------------------------------------------------
+
+export type ContinuityScope = "org" | "human" | "ai";
+
+export type ContinuityOperation = "read" | "write" | "promote";
+
+export type GovernanceOutcome = "allowed" | "approval_required" | "blocked" | "indeterminate";
+
+export interface ContinuityAccessRequest {
+  scope: ContinuityScope;
+  operation: ContinuityOperation;
+  /** Tenant the record belongs to. Every record carries one. */
+  recordTenantId: string | null | undefined;
+  /** Human scope: the principal that owns the record. */
+  subjectPrincipalId?: string | null;
+  /** AI scope: the agent or run whose continuity is addressed. */
+  agentId?: string | null;
+  /** Org scope: dimensions auth cannot resolve yet; supplying one fails closed. */
+  workspaceId?: string | null;
+  classification?: string | null;
+}
+
+export interface ContinuityAccessDecision {
+  outcome: GovernanceOutcome;
+  scope: ContinuityScope;
+  operation: ContinuityOperation;
+  reason: string;
+  policyVersion: string;
+  tenantId: string;
+  principalId: string;
+  /**
+   * Present only for `approval_required`. Names what the approval must bind to;
+   * it is a request to Govern, not an approval.
+   */
+  approvalBinding?: {
+    capability: string;
+    target: { scope: ContinuityScope; recordTenantId: string; agentId: string | null };
+    boundTo: string[];
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -407,6 +470,8 @@ export type MembershipAuditAction =
   | "invitation.rejected"
   | "membership.removed"
   | "consent.recorded"
+  | "consent.revoked"
+  | "continuity.decided"
   | "authority.denied";
 
 export interface MembershipAuditEvent {
