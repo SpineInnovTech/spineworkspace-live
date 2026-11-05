@@ -1623,7 +1623,7 @@ const handler = {
       return applyCorsHeaders(corsResponse, request, catalogAllowedOrigins, { credentials: true });
     }
 
-    // ── Descope OAuth callback ────────────────────────────────────────────
+    // ── Descope OAuth callback ───────��────────────────────────────────────
     if (path === "/api/v1/descope/callback" && request.method === "POST") {
       return descopeCallback(request, env);
     }
@@ -3741,7 +3741,7 @@ const handler = {
       });
     }
 
-    // ──�� Host Execution — governed action dispatch to a host plane ────────
+    // ─── Host Execution — governed action dispatch to a host plane ────────
     // Managed connections are connectivity evidence; execution resolves a
     // Host Execution Route (managed connection + authorized host executor +
     // host-supported capability + policy) into a handoff package the host
