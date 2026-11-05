@@ -1,7 +1,7 @@
 import { ApiError } from "./errors.js";
 import type { AccessTokenProvider, SpineWorkspaceClientConfig } from "./platform-types.js";
 
-export type HttpMethod = "GET" | "POST";
+export type HttpMethod = "GET" | "POST" | "DELETE";
 export type JsonBody = Record<string, unknown>;
 export type QueryParams = Record<string, string | number | undefined>;
 

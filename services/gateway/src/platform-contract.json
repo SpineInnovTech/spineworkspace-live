@@ -1,0 +1,2555 @@
+{
+  "contractVersion": "spineworkspace-platform-contract.v2",
+  "apiVersion": "v1",
+  "title": "SpineWorkspace Platform API",
+  "description": "The published Gateway contract for SpineWorkspace. Every operation below is reachable only through the Gateway. Internal Worker addresses, service bindings, database endpoints, credentials and deployment topology are deliberately absent: they are not part of this contract and are never served by discovery.",
+  "audiences": {
+    "public": "Unauthenticated discovery. Safe to call from any origin; no tenant data.",
+    "workbench": "A human-facing workbench acting for a signed-in user. Bearer session token, tenant derived by the Gateway.",
+    "host": "An authorized host executor plane (for example a coding agent host) pulling and reporting governed work. Bearer token minted for the host adapter.",
+    "external-assistant": "A third-party AI assistant using the OAuth-protected MCP resource server.",
+    "provider": "An inbound provider webhook. Authenticated by provider signature, not by a session.",
+    "ops": "Operational liveness and readiness probes. No tenant data."
+  },
+  "stabilityTiers": {
+    "stable": "Frozen. A breaking change requires a new major apiVersion and a deprecation window of at least one minor release.",
+    "additive": "Frozen for existing fields. New optional fields and new enum members may be added without a version bump.",
+    "deprecated": "Still served, scheduled for removal. Callers must migrate; the replacement is named in compatibility.replacedBy.",
+    "retired": "Served only to return a terminal refusal. Never returns success."
+  },
+  "packages": [
+    {
+      "name": "@spineworkspace/sdk",
+      "version": "1.2.0",
+      "description": "Typed client for the governed SpineWorkspace Gateway API: session, Work, Twin, governed execution, connectors, MCP, continuity and platform discovery.",
+      "install": "npm install @spineworkspace/sdk",
+      "access": "public"
+    },
+    {
+      "name": "@spineworkspace/spine-schema",
+      "version": "1.0.0",
+      "description": "Canonical Spine v1 entities, field semantics, workbench definitions, and registry.",
+      "install": "npm install @spineworkspace/spine-schema",
+      "access": "public"
+    }
+  ],
+  "services": [
+    {
+      "id": "gateway",
+      "name": "API Gateway",
+      "description": "The single public entry point. It authenticates, resolves tenant context, applies policy, and routes requests.",
+      "access": "gateway_only",
+      "endpointGroups": ["platform", "health", "authentication", "work", "twin", "execution", "capabilities", "workspace", "knowledge", "continuity"]
+    },
+    {
+      "id": "spine",
+      "name": "Adaptive Spine and Workbench",
+      "description": "Shared business context and its role-specific Workbench projections.",
+      "access": "gateway_only",
+      "endpointGroups": ["workspace", "projections"]
+    },
+    {
+      "id": "integrations",
+      "name": "Integration Manager",
+      "description": "Connector discovery, installation, authorization, sync, and governed connected-system access.",
+      "access": "gateway_only",
+      "endpointGroups": ["connectors", "integrations", "webhooks"]
+    },
+    {
+      "id": "capabilities",
+      "name": "Capability Fabric",
+      "description": "Resolves available capabilities and prepares immutable plans; side effects require explicit approval.",
+      "access": "gateway_only",
+      "endpointGroups": ["capabilities", "governance"]
+    },
+    {
+      "id": "intelligence",
+      "name": "Intelligence and Twin",
+      "description": "Contextual reasoning, signals, and proposals. The Twin remains non-authoritative and approval-gated.",
+      "access": "gateway_only",
+      "endpointGroups": ["intelligence", "twin", "continuity"]
+    },
+    {
+      "id": "knowledge",
+      "name": "Knowledge and Continuity",
+      "description": "Evidence, memory, and continuity interfaces that inform work without replacing Spine truth.",
+      "access": "gateway_only",
+      "endpointGroups": ["knowledge", "continuity"]
+    },
+    {
+      "id": "mcp",
+      "name": "MCP Resource Server",
+      "description": "OAuth-protected MCP access for approved tools and resources.",
+      "access": "oauth_resource_server",
+      "endpointGroups": ["mcp"]
+    },
+    {
+      "id": "webhooks",
+      "name": "Webhook Ingress",
+      "description": "Verified inbound events from connected systems.",
+      "access": "webhook_ingress",
+      "endpointGroups": ["webhooks"]
+    }
+  ],
+  "schemas": {
+    "Error": {
+      "type": "object",
+      "description": "Every non-2xx Gateway response uses this envelope.",
+      "required": ["error"],
+      "properties": {
+        "error": { "type": "string", "description": "Stable machine-readable code." },
+        "message": { "type": "string", "description": "Human-readable explanation. Never contains credentials or internal addresses." },
+        "code": { "type": "string", "description": "Optional finer-grained code when `error` is generic." }
+      },
+      "additionalProperties": true
+    },
+    "PlatformCatalogue": {
+      "type": "object",
+      "required": ["version", "apiVersion", "gateway", "resources"],
+      "properties": {
+        "version": { "type": "string" },
+        "apiVersion": { "type": "string", "const": "v1" },
+        "gateway": {
+          "type": "object",
+          "required": ["origin", "directServiceAccess", "description"],
+          "properties": {
+            "origin": { "type": "string", "format": "uri" },
+            "directServiceAccess": { "type": "string", "const": "disabled" },
+            "description": { "type": "string" }
+          }
+        },
+        "resources": {
+          "type": "object",
+          "required": ["packages", "services", "endpoints", "openapi"],
+          "properties": {
+            "packages": { "type": "string" },
+            "services": { "type": "string" },
+            "endpoints": { "type": "string" },
+            "openapi": { "type": "string" }
+          }
+        },
+        "audiences": { "type": "array", "items": { "type": "string" } },
+        "stabilityTiers": { "type": "array", "items": { "type": "string" } },
+        "operationCount": { "type": "integer" }
+      }
+    },
+    "PlatformPackagesResponse": {
+      "type": "object",
+      "required": ["version", "packages"],
+      "properties": {
+        "version": { "type": "string" },
+        "packages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "version", "description", "install", "access"],
+            "properties": {
+              "name": { "type": "string" },
+              "version": { "type": "string" },
+              "description": { "type": "string" },
+              "install": { "type": "string" },
+              "access": { "type": "string", "const": "public" }
+            }
+          }
+        }
+      }
+    },
+    "PlatformServicesResponse": {
+      "type": "object",
+      "required": ["version", "services", "notice"],
+      "properties": {
+        "version": { "type": "string" },
+        "services": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "description", "access", "endpointGroups"],
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "description": { "type": "string" },
+              "access": { "type": "string", "enum": ["gateway_only", "oauth_resource_server", "webhook_ingress"] },
+              "endpointGroups": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "notice": { "type": "string" }
+      }
+    },
+    "PlatformOperationContract": {
+      "type": "object",
+      "description": "One published operation. Identity, access, payloads, behavior, compatibility and evidence are all present.",
+      "required": ["operationId", "serviceId", "audience", "stability", "method", "path", "summary", "access", "request", "response", "behavior", "compatibility", "evidence"],
+      "properties": {
+        "operationId": { "type": "string" },
+        "serviceId": { "type": "string" },
+        "audience": { "type": "string" },
+        "stability": { "type": "string", "enum": ["stable", "additive", "deprecated", "retired"] },
+        "method": { "type": "string", "enum": ["GET", "POST", "DELETE"] },
+        "path": { "type": "string" },
+        "summary": { "type": "string" },
+        "description": { "type": "string" },
+        "access": {
+          "type": "object",
+          "required": ["authentication", "tenantScoped"],
+          "properties": {
+            "authentication": { "type": "string", "enum": ["none", "bearer", "oauth", "signature"] },
+            "tenantScoped": { "type": "boolean" },
+            "permissions": { "type": "array", "items": { "type": "string" } },
+            "notes": { "type": "string" }
+          }
+        },
+        "request": {
+          "type": "object",
+          "properties": {
+            "pathParams": { "type": "object" },
+            "query": { "type": "object" },
+            "body": { "type": "object" },
+            "contentType": { "type": "string" }
+          }
+        },
+        "response": {
+          "type": "object",
+          "required": ["success", "errors"],
+          "properties": {
+            "success": {
+              "type": "object",
+              "required": ["status", "schema"],
+              "properties": {
+                "status": { "type": "integer" },
+                "schema": { "type": "string" }
+              }
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["status", "code"],
+                "properties": {
+                  "status": { "type": "integer" },
+                  "code": { "type": "string" },
+                  "description": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "behavior": {
+          "type": "object",
+          "required": ["kind", "sideEffects"],
+          "properties": {
+            "kind": { "type": "string", "enum": ["sync", "async", "stream", "webhook"] },
+            "sideEffects": { "type": "string", "enum": ["none", "read", "write", "external"] },
+            "idempotency": { "type": "string" },
+            "approval": { "type": "string", "enum": ["none", "required", "auto_read"] },
+            "notes": { "type": "string" }
+          }
+        },
+        "async": {
+          "type": "object",
+          "description": "Present only when behavior.kind is async or stream.",
+          "required": ["acceptance", "status", "cancellation", "terminalStates"],
+          "properties": {
+            "acceptance": {
+              "type": "object",
+              "required": ["status", "operationIdField"],
+              "properties": {
+                "status": { "type": "integer" },
+                "operationIdField": { "type": "string" },
+                "schema": { "type": "string" }
+              }
+            },
+            "status": {
+              "type": "object",
+              "required": ["method", "path", "operationIdParam"],
+              "properties": {
+                "method": { "type": "string" },
+                "path": { "type": "string" },
+                "operationIdParam": { "type": "string" }
+              }
+            },
+            "stream": {
+              "type": ["object", "null"],
+              "properties": {
+                "method": { "type": "string" },
+                "path": { "type": "string" },
+                "mediaType": { "type": "string" }
+              }
+            },
+            "cancellation": {
+              "type": "object",
+              "required": ["supported", "limits"],
+              "properties": {
+                "supported": { "type": "boolean" },
+                "method": { "type": "string" },
+                "path": { "type": "string" },
+                "limits": { "type": "string" }
+              }
+            },
+            "terminalStates": { "type": "array", "items": { "type": "string" } },
+            "verificationStates": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "compatibility": {
+          "type": "object",
+          "required": ["since", "breakingChangePolicy"],
+          "properties": {
+            "since": { "type": "string" },
+            "deprecatedAt": { "type": ["string", "null"] },
+            "replacedBy": { "type": ["string", "null"] },
+            "breakingChangePolicy": { "type": "string" }
+          }
+        },
+        "evidence": {
+          "type": "object",
+          "description": "Internal operation map. Names the verified handler, the authoritative owner, the state writer, the readback and the projection. Never contains addresses or credentials.",
+          "required": ["handler", "owner", "stateWriter", "readback", "projection"],
+          "properties": {
+            "handler": { "type": "string" },
+            "owner": { "type": "string" },
+            "stateWriter": { "type": "string" },
+            "readback": { "type": "string" },
+            "projection": { "type": "string" }
+          }
+        },
+        "sdk": {
+          "type": ["object", "null"],
+          "properties": {
+            "namespace": { "type": "string" },
+            "method": { "type": "string" }
+          }
+        }
+      }
+    },
+    "PlatformEndpointsResponse": {
+      "type": "object",
+      "required": ["version", "operations"],
+      "properties": {
+        "version": { "type": "string" },
+        "contractVersion": { "type": "string" },
+        "operationCount": { "type": "integer" },
+        "operations": { "type": "array", "items": { "$ref": "PlatformOperationContract" } }
+      }
+    },
+    "HealthResponse": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": { "type": "string" },
+        "service": { "type": "string" },
+        "version": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "ReadinessResponse": {
+      "type": "object",
+      "required": ["status", "services"],
+      "properties": {
+        "status": { "type": "string", "enum": ["ready", "degraded"] },
+        "services": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "status": { "type": "string" },
+              "latencyMs": { "type": ["number", "null"] }
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "SessionResponse": {
+      "type": "object",
+      "description": "The signed-in user, tenant, and saved work profile as resolved by the Gateway.",
+      "required": ["user"],
+      "properties": {
+        "user": {
+          "type": "object",
+          "required": ["id"],
+          "properties": {
+            "id": { "type": "string" },
+            "email": { "type": ["string", "null"] },
+            "name": { "type": ["string", "null"] }
+          },
+          "additionalProperties": true
+        },
+        "tenant": { "type": ["object", "null"], "additionalProperties": true },
+        "profile": { "type": ["object", "null"], "additionalProperties": true },
+        "permissions": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": true
+    },
+    "WorkbenchActor": {
+      "type": "object",
+      "description": "The human actor the Gateway will execute as. Host sessions are refused.",
+      "required": ["userId", "tenantId", "role"],
+      "properties": {
+        "userId": { "type": "string" },
+        "tenantId": { "type": "string" },
+        "role": { "type": "string" },
+        "workspaceId": { "type": ["string", "null"] },
+        "permissions": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": true
+    },
+    "WorkItem": {
+      "type": "object",
+      "required": ["id", "title"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "objective": { "type": ["string", "null"] },
+        "note": { "type": ["string", "null"] },
+        "status": { "type": "string" },
+        "due_date": { "type": ["string", "null"] },
+        "owner_id": { "type": ["string", "null"] },
+        "created_at": { "type": "string" },
+        "updated_at": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "WorkListResponse": {
+      "type": "object",
+      "required": ["items"],
+      "properties": {
+        "items": { "type": "array", "items": { "$ref": "WorkItem" } },
+        "scope": { "type": "string", "enum": ["mine", "all"] },
+        "total": { "type": "integer" }
+      },
+      "additionalProperties": true
+    },
+    "CreateWorkRequest": {
+      "type": "object",
+      "required": ["title"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "objective": { "type": "string" },
+        "note": { "type": "string" },
+        "due_date": { "type": "string", "format": "date" },
+        "owner_id": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "TwinAskRequest": {
+      "type": "object",
+      "required": ["query"],
+      "properties": {
+        "query": { "type": "string", "minLength": 1 },
+        "entity": { "type": "string" },
+        "entity_id": { "type": "string" },
+        "account_id": { "type": "string" },
+        "context": { "type": "object", "additionalProperties": true }
+      },
+      "additionalProperties": false
+    },
+    "TwinAskResponse": {
+      "type": "object",
+      "required": ["answer"],
+      "properties": {
+        "answer": { "type": "string" },
+        "citations": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+        "confidence": { "type": ["number", "null"] }
+      },
+      "additionalProperties": true
+    },
+    "TwinPlanRequest": {
+      "type": "object",
+      "required": ["objective"],
+      "properties": {
+        "objective": { "type": "string", "minLength": 1 },
+        "context": { "type": "object", "additionalProperties": true }
+      },
+      "additionalProperties": false
+    },
+    "TwinPlanResponse": {
+      "type": "object",
+      "required": ["steps"],
+      "properties": {
+        "steps": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+        "objective": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "TwinSignalsResponse": {
+      "type": "object",
+      "properties": {
+        "signals": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+      },
+      "additionalProperties": true
+    },
+    "TwinProposalRequest": {
+      "type": "object",
+      "required": ["work_id"],
+      "properties": { "work_id": { "type": "string", "minLength": 1 } },
+      "additionalProperties": false
+    },
+    "TwinProposal": {
+      "type": "object",
+      "description": "An evidence-grounded proposal. `executable` is false when the Gateway will refuse to prepare it.",
+      "required": ["executable"],
+      "properties": {
+        "executable": { "type": "boolean" },
+        "non_executable_reason": { "type": ["string", "null"] },
+        "governance": { "type": ["object", "null"], "additionalProperties": true },
+        "prepare_body": { "type": ["object", "null"], "additionalProperties": true },
+        "evidence": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+      },
+      "additionalProperties": true
+    },
+    "TwinHandoffRequest": {
+      "type": "object",
+      "required": ["work_id"],
+      "properties": {
+        "work_id": { "type": "string" },
+        "stage": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "HandoffPrepareRequest": {
+      "type": "object",
+      "required": ["action"],
+      "properties": {
+        "action": {
+          "type": "object",
+          "required": ["kind", "target"],
+          "properties": {
+            "kind": { "type": "string" },
+            "target": { "type": "string" },
+            "params": { "type": "object", "additionalProperties": true }
+          }
+        },
+        "work": { "type": "object", "additionalProperties": true },
+        "work_id": { "type": "string" },
+        "context_refs": { "type": "array", "items": { "type": "string" }, "maxItems": 20 },
+        "success_criteria": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": true
+    },
+    "PreparedHandoff": {
+      "type": "object",
+      "description": "Acceptance response for a governed execution package.",
+      "required": ["package_id", "state", "approval_mode", "expires_at"],
+      "properties": {
+        "package_id": { "type": "string", "description": "The operation id. Use it for status, decision and cancellation." },
+        "state": { "type": "string", "enum": ["PROPOSED", "APPROVED"] },
+        "adapter_target": { "type": "string" },
+        "resolved_routes": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+        "approval_mode": { "type": "string", "enum": ["auto_read", "requires_approval"] },
+        "expires_at": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": true
+    },
+    "HandoffDecisionRequest": {
+      "type": "object",
+      "required": ["decision"],
+      "properties": {
+        "decision": { "type": "string", "enum": ["approved", "rejected"] },
+        "reason": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "HandoffDecisionResult": {
+      "type": "object",
+      "required": ["package_id", "state"],
+      "properties": {
+        "package_id": { "type": "string" },
+        "state": { "type": "string" },
+        "from_state": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "HandoffStateResponse": {
+      "type": "object",
+      "required": ["package_id", "state"],
+      "properties": {
+        "package_id": { "type": "string" },
+        "state": { "type": "string", "enum": ["PROPOSED", "APPROVED", "EXECUTING", "AWAITING_OUTCOME", "COMPLETED", "FAILED", "CANCELLED"] },
+        "history": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+        "verification": {
+          "type": ["object", "null"],
+          "properties": {
+            "state": { "type": "string", "enum": ["reconciled", "promoted", "unverifiable", "contradicted"] }
+          },
+          "additionalProperties": true
+        },
+        "outcome": { "type": ["object", "null"], "additionalProperties": true }
+      },
+      "additionalProperties": true
+    },
+    "HandoffPendingResponse": {
+      "type": "object",
+      "required": ["packages"],
+      "properties": {
+        "packages": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+      },
+      "additionalProperties": true
+    },
+    "HandoffClaimResponse": {
+      "type": "object",
+      "required": ["package_id", "state"],
+      "properties": {
+        "package_id": { "type": "string" },
+        "state": { "type": "string", "const": "EXECUTING" },
+        "from_state": { "type": "string" },
+        "claimed_at": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "HandoffOutcomeRequest": {
+      "type": "object",
+      "required": ["package_id", "status"],
+      "properties": {
+        "package_id": { "type": "string" },
+        "status": { "type": "string", "enum": ["success", "failure"] },
+        "evidence": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+        "observed": { "type": "object", "additionalProperties": true }
+      },
+      "additionalProperties": true
+    },
+    "HandoffOutcomeResponse": {
+      "type": "object",
+      "required": ["package_id", "package_state"],
+      "properties": {
+        "package_id": { "type": "string" },
+        "package_state": { "type": "string" },
+        "reconciled": { "type": "boolean" },
+        "verification": { "type": ["object", "null"], "additionalProperties": true }
+      },
+      "additionalProperties": true
+    },
+    "CapabilityManifest": {
+      "type": "object",
+      "required": ["capabilities"],
+      "properties": {
+        "activeContext": { "type": ["object", "null"], "additionalProperties": true },
+        "capabilities": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+      },
+      "additionalProperties": true
+    },
+    "CapabilityInvokeRequest": {
+      "type": "object",
+      "required": ["input"],
+      "properties": { "input": { "type": "object", "additionalProperties": true } },
+      "additionalProperties": false
+    },
+    "PreparedCapabilityPlan": {
+      "type": "object",
+      "required": ["status", "plan"],
+      "properties": {
+        "status": { "type": "string", "enum": ["pending_approval", "auto_approved"] },
+        "plan": {
+          "type": "object",
+          "required": ["id", "status", "capabilityId"],
+          "properties": {
+            "id": { "type": "string", "description": "The operation id. Use it for approval, cancellation and audit." },
+            "status": { "type": "string" },
+            "capabilityId": { "type": "string" },
+            "title": { "type": "string" },
+            "provider": { "type": "string" },
+            "risk": { "type": "string" },
+            "review": { "type": "object", "additionalProperties": true },
+            "context": { "type": "object", "additionalProperties": true },
+            "expiresAt": { "type": "string", "format": "date-time" }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "CapabilityApproveRequest": {
+      "type": "object",
+      "required": ["confirmation"],
+      "properties": { "confirmation": { "type": "string", "const": "approve" } },
+      "additionalProperties": false
+    },
+    "ApprovedCapabilityPlan": {
+      "type": "object",
+      "required": ["status", "planId"],
+      "properties": {
+        "status": { "type": "string", "enum": ["executed", "failed"] },
+        "planId": { "type": "string" },
+        "result": { "type": "object", "additionalProperties": true }
+      },
+      "additionalProperties": true
+    },
+    "CapabilityPlanCancelResult": {
+      "type": "object",
+      "required": ["status", "planId"],
+      "properties": {
+        "status": { "type": "string", "const": "cancelled" },
+        "planId": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "PendingPlansResponse": {
+      "type": "object",
+      "required": ["plans"],
+      "properties": {
+        "plans": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+      },
+      "additionalProperties": true
+    },
+    "ConnectedEcosystemResponse": {
+      "type": "object",
+      "required": ["version"],
+      "properties": {
+        "version": { "type": "string" },
+        "capabilities": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+        "integrations": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+      },
+      "additionalProperties": true
+    },
+    "McpPoolResponse": {
+      "type": "object",
+      "properties": {
+        "servers": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+      },
+      "additionalProperties": true
+    },
+    "ConnectorCatalogResponse": {
+      "type": "array",
+      "description": "Connector descriptors available for onboarding. Contains no credentials and no connection identifiers.",
+      "items": { "type": "object", "additionalProperties": true }
+    },
+    "ConnectorListResponse": {
+      "type": "object",
+      "properties": {
+        "connectors": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+      },
+      "additionalProperties": true
+    },
+    "ConnectorSyncStatusResponse": {
+      "type": "object",
+      "properties": {
+        "provider": { "type": ["string", "null"] },
+        "status": { "type": "string" },
+        "lastSyncedAt": { "type": ["string", "null"] }
+      },
+      "additionalProperties": true
+    },
+    "IntegrationListResponse": {
+      "type": "object",
+      "properties": {
+        "integrations": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+      },
+      "additionalProperties": true
+    },
+    "IntegrationStatusResponse": {
+      "type": "object",
+      "required": ["provider"],
+      "properties": {
+        "provider": { "type": "string" },
+        "connected": { "type": "boolean" },
+        "managed": { "type": "boolean" },
+        "status": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "IntegrationDisconnectResponse": {
+      "type": "object",
+      "required": ["provider", "disconnected"],
+      "properties": {
+        "provider": { "type": "string" },
+        "disconnected": { "type": "boolean" }
+      },
+      "additionalProperties": true
+    },
+    "HostReportRequest": {
+      "type": "object",
+      "required": ["adapter"],
+      "properties": {
+        "adapter": { "type": "string" },
+        "connections": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+      },
+      "additionalProperties": true
+    },
+    "HostReportResponse": {
+      "type": "object",
+      "required": ["accepted"],
+      "properties": {
+        "accepted": { "type": "integer" },
+        "adapter": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "HostEstateResponse": {
+      "type": "object",
+      "properties": {
+        "adapters": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+      },
+      "additionalProperties": true
+    },
+    "McpServerRegistrationRequest": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "transport": { "type": "string", "enum": ["http", "sse", "stdio"] },
+        "url": { "type": "string", "format": "uri" }
+      },
+      "additionalProperties": true
+    },
+    "McpServerListResponse": {
+      "type": "object",
+      "properties": {
+        "servers": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+      },
+      "additionalProperties": true
+    },
+    "WorkspaceProjectionResponse": {
+      "type": "object",
+      "required": ["department"],
+      "properties": {
+        "department": { "type": "string" },
+        "entities": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+        "readiness": { "type": ["object", "null"], "additionalProperties": true }
+      },
+      "additionalProperties": true
+    },
+    "WorkspaceEntitiesResponse": {
+      "type": "object",
+      "properties": {
+        "entities": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+        "total": { "type": "integer" }
+      },
+      "additionalProperties": true
+    },
+    "WorkspaceConnectorsResponse": {
+      "type": "object",
+      "properties": {
+        "connectors": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+      },
+      "additionalProperties": true
+    },
+    "RegisterConnectorRequest": {
+      "type": "object",
+      "required": ["connector"],
+      "properties": {
+        "connector": { "type": "string" },
+        "entityTypes": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": true
+    },
+    "RegisterConnectorResponse": {
+      "type": "object",
+      "required": ["connector", "registered"],
+      "properties": {
+        "connector": { "type": "string" },
+        "registered": { "type": "boolean" },
+        "entityTypes": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": true
+    },
+    "KnowledgeSearchResponse": {
+      "type": "object",
+      "properties": {
+        "results": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+        "total": { "type": "integer" }
+      },
+      "additionalProperties": true
+    },
+    "ContinuityStatus": {
+      "type": "object",
+      "properties": {
+        "activeWork": { "type": ["object", "null"], "additionalProperties": true },
+        "sessions": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+      },
+      "additionalProperties": true
+    },
+    "SpineNetworkRequest": {
+      "type": "object",
+      "description": "Operation-specific body. The Gateway validates the operation name before forwarding.",
+      "properties": {
+        "arguments": { "type": "object", "additionalProperties": true }
+      },
+      "additionalProperties": true
+    },
+    "SpineNetworkResponse": {
+      "type": "object",
+      "properties": {
+        "operation": { "type": "string" },
+        "result": { "type": "object", "additionalProperties": true }
+      },
+      "additionalProperties": true
+    },
+    "McpJsonRpcRequest": {
+      "type": "object",
+      "required": ["jsonrpc", "method"],
+      "properties": {
+        "jsonrpc": { "type": "string", "const": "2.0" },
+        "id": { "type": ["string", "number"] },
+        "method": { "type": "string" },
+        "params": { "type": "object", "additionalProperties": true }
+      },
+      "additionalProperties": true
+    },
+    "McpJsonRpcResponse": {
+      "type": "object",
+      "required": ["jsonrpc"],
+      "properties": {
+        "jsonrpc": { "type": "string", "const": "2.0" },
+        "id": { "type": ["string", "number", "null"] },
+        "result": { "type": "object", "additionalProperties": true },
+        "error": { "type": "object", "additionalProperties": true }
+      },
+      "additionalProperties": true
+    },
+    "WebhookAcceptedResponse": {
+      "type": "object",
+      "required": ["received"],
+      "properties": {
+        "received": { "type": "boolean" },
+        "provider": { "type": "string" },
+        "eventId": { "type": ["string", "null"] }
+      },
+      "additionalProperties": true
+    }
+  },
+  "operations": [
+    {
+      "operationId": "platform_catalogue",
+      "serviceId": "gateway",
+      "audience": "public",
+      "stability": "stable",
+      "method": "GET",
+      "path": "/api/v1/platform",
+      "summary": "Discover the SpineWorkspace Platform API and its resources.",
+      "description": "Entry point for every integration. Returns the contract version, the Gateway origin, the resource index, the audience list and the operation count. No authentication, no tenant data.",
+      "access": { "authentication": "none", "tenantScoped": false },
+      "request": {},
+      "response": {
+        "success": { "status": 200, "schema": "PlatformCatalogue" },
+        "errors": [{ "status": 500, "code": "internal_error" }]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "none", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/platform-catalog.ts#routePlatformDiscoveryRequest",
+        "owner": "gateway",
+        "stateWriter": "none (static contract projection)",
+        "readback": "GET /api/v1/platform",
+        "projection": "platform discovery"
+      },
+      "sdk": { "namespace": "platform", "method": "catalogue" }
+    },
+    {
+      "operationId": "platform_packages",
+      "serviceId": "gateway",
+      "audience": "public",
+      "stability": "stable",
+      "method": "GET",
+      "path": "/api/v1/platform/packages",
+      "summary": "List public SDK and schema packages.",
+      "description": "The installable client packages an integrator needs, with the exact install command and published version.",
+      "access": { "authentication": "none", "tenantScoped": false },
+      "request": {},
+      "response": {
+        "success": { "status": 200, "schema": "PlatformPackagesResponse" },
+        "errors": [{ "status": 500, "code": "internal_error" }]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "none", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/platform-catalog.ts#routePlatformDiscoveryRequest",
+        "owner": "gateway",
+        "stateWriter": "none (static contract projection)",
+        "readback": "GET /api/v1/platform/packages",
+        "projection": "platform discovery"
+      },
+      "sdk": { "namespace": "platform", "method": "packages" }
+    },
+    {
+      "operationId": "platform_services",
+      "serviceId": "gateway",
+      "audience": "public",
+      "stability": "stable",
+      "method": "GET",
+      "path": "/api/v1/platform/services",
+      "summary": "List Gateway-visible platform service contracts.",
+      "description": "Service-level contracts only. Worker bindings, direct addresses, credentials and tenant connection details are excluded by construction.",
+      "access": { "authentication": "none", "tenantScoped": false },
+      "request": {},
+      "response": {
+        "success": { "status": 200, "schema": "PlatformServicesResponse" },
+        "errors": [{ "status": 500, "code": "internal_error" }]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "none", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/platform-catalog.ts#routePlatformDiscoveryRequest",
+        "owner": "gateway",
+        "stateWriter": "none (static contract projection)",
+        "readback": "GET /api/v1/platform/services",
+        "projection": "platform discovery"
+      },
+      "sdk": { "namespace": "platform", "method": "services" }
+    },
+    {
+      "operationId": "platform_endpoints",
+      "serviceId": "gateway",
+      "audience": "public",
+      "stability": "stable",
+      "method": "GET",
+      "path": "/api/v1/platform/endpoints",
+      "summary": "List every published operation with its full contract.",
+      "description": "The machine-readable operation catalogue. Each entry carries identity, access, request and response payloads, behavior, compatibility and evidence. Filter with ?audience=, ?service=, ?stability= or fetch one with ?operationId=.",
+      "access": { "authentication": "none", "tenantScoped": false },
+      "request": {
+        "query": {
+          "audience": { "type": "string", "description": "Filter by audience." },
+          "service": { "type": "string", "description": "Filter by serviceId." },
+          "stability": { "type": "string", "description": "Filter by stability tier." },
+          "operationId": { "type": "string", "description": "Return a single operation." }
+        }
+      },
+      "response": {
+        "success": { "status": 200, "schema": "PlatformEndpointsResponse" },
+        "errors": [
+          { "status": 404, "code": "operation_not_found", "description": "operationId was supplied but is not published." },
+          { "status": 500, "code": "internal_error" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "none", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/platform-catalog.ts#routePlatformDiscoveryRequest",
+        "owner": "gateway",
+        "stateWriter": "none (static contract projection)",
+        "readback": "GET /api/v1/platform/endpoints",
+        "projection": "platform discovery"
+      },
+      "sdk": { "namespace": "platform", "method": "endpoints" }
+    },
+    {
+      "operationId": "platform_openapi",
+      "serviceId": "gateway",
+      "audience": "public",
+      "stability": "stable",
+      "method": "GET",
+      "path": "/api/v1/platform/openapi.json",
+      "summary": "Retrieve the OpenAPI 3.1 description for the public Gateway contract.",
+      "description": "Generated from the same registry that serves /endpoints, so the two can never disagree. Includes request and response schemas, security schemes and error responses.",
+      "access": { "authentication": "none", "tenantScoped": false },
+      "request": {},
+      "response": {
+        "success": { "status": 200, "schema": "OpenApiDocument" },
+        "errors": [{ "status": 500, "code": "internal_error" }]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "none", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/platform-catalog.ts#routePlatformDiscoveryRequest",
+        "owner": "gateway",
+        "stateWriter": "none (static contract projection)",
+        "readback": "GET /api/v1/platform/openapi.json",
+        "projection": "platform discovery"
+      },
+      "sdk": { "namespace": "platform", "method": "openApi" }
+    },
+    {
+      "operationId": "gateway_health",
+      "serviceId": "gateway",
+      "audience": "ops",
+      "stability": "stable",
+      "method": "GET",
+      "path": "/health",
+      "summary": "Check Gateway liveness.",
+      "access": { "authentication": "none", "tenantScoped": false },
+      "request": {},
+      "response": {
+        "success": { "status": 200, "schema": "HealthResponse" },
+        "errors": [{ "status": 503, "code": "unavailable" }]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "none", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/index.ts#fetch",
+        "owner": "gateway",
+        "stateWriter": "none",
+        "readback": "GET /health",
+        "projection": "ops probe"
+      },
+      "sdk": null
+    },
+    {
+      "operationId": "gateway_readiness",
+      "serviceId": "gateway",
+      "audience": "ops",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/health/ready",
+      "summary": "Check the Gateway readiness view of configured platform services.",
+      "description": "Returns 503 with status degraded when any probed dependency fails. Do not gate client traffic on this; it is an operator signal.",
+      "access": { "authentication": "none", "tenantScoped": false },
+      "request": {},
+      "response": {
+        "success": { "status": 200, "schema": "ReadinessResponse" },
+        "errors": [{ "status": 503, "code": "degraded", "description": "At least one probed dependency is unhealthy." }]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "none", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/index.ts#fetch",
+        "owner": "gateway",
+        "stateWriter": "none",
+        "readback": "GET /health/ready",
+        "projection": "ops probe"
+      },
+      "sdk": null
+    },
+    {
+      "operationId": "session_me",
+      "serviceId": "gateway",
+      "audience": "workbench",
+      "stability": "stable",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "summary": "Read the signed-in user, tenant and saved work profile.",
+      "description": "The Gateway resolves identity from the session; the client never supplies a tenant or user id.",
+      "access": { "authentication": "bearer", "tenantScoped": true, "notes": "Tenant is derived from the session, never from a request parameter." },
+      "request": {},
+      "response": {
+        "success": { "status": 200, "schema": "SessionResponse" },
+        "errors": [
+          { "status": 401, "code": "unauthorized" },
+          { "status": 403, "code": "forbidden" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/auth.ts#handleMe",
+        "owner": "one-access",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/auth/me",
+        "projection": "session"
+      },
+      "sdk": { "namespace": "session", "method": "me" }
+    },
+    {
+      "operationId": "session_actor",
+      "serviceId": "gateway",
+      "audience": "workbench",
+      "stability": "stable",
+      "method": "GET",
+      "path": "/api/v1/workbench/actor",
+      "summary": "Read the human actor the Gateway will execute as.",
+      "description": "Host sessions are refused here: governed execution always runs as a human principal.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": {},
+      "response": {
+        "success": { "status": 200, "schema": "WorkbenchActor" },
+        "errors": [
+          { "status": 401, "code": "unauthorized" },
+          { "status": 403, "code": "host_session_refused" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/index.ts#fetch",
+        "owner": "gateway",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/workbench/actor",
+        "projection": "session"
+      },
+      "sdk": { "namespace": "session", "method": "actor" }
+    },
+    {
+      "operationId": "work_list",
+      "serviceId": "gateway",
+      "audience": "workbench",
+      "stability": "stable",
+      "method": "GET",
+      "path": "/api/v1/work",
+      "summary": "List Work items visible to the caller.",
+      "description": "`scope=all` is honoured only for roles the Gateway allows; every other caller receives `mine`.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": {
+        "query": {
+          "scope": { "type": "string", "enum": ["mine", "all"] },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 200 }
+        }
+      },
+      "response": {
+        "success": { "status": 200, "schema": "WorkListResponse" },
+        "errors": [
+          { "status": 401, "code": "unauthorized" },
+          { "status": 403, "code": "workspace_unresolved" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/index.ts#fetch",
+        "owner": "spine",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/work",
+        "projection": "workbench Work list"
+      },
+      "sdk": { "namespace": "work", "method": "list" }
+    },
+    {
+      "operationId": "work_create",
+      "serviceId": "gateway",
+      "audience": "workbench",
+      "stability": "stable",
+      "method": "POST",
+      "path": "/api/v1/work",
+      "summary": "Create a Work item.",
+      "description": "Work is the record every workbench and Twin anchors on. The Gateway owns the id, tenant and timestamps.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": { "contentType": "application/json", "body": { "$ref": "CreateWorkRequest" } },
+      "response": {
+        "success": { "status": 201, "schema": "WorkItem" },
+        "errors": [
+          { "status": 400, "code": "invalid_request" },
+          { "status": 401, "code": "unauthorized" },
+          { "status": 403, "code": "workspace_unresolved" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "write", "idempotency": "not idempotent; a retry creates a second Work item", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/index.ts#fetch",
+        "owner": "spine",
+        "stateWriter": "Spine Work store (canonical)",
+        "readback": "GET /api/v1/work",
+        "projection": "workbench Work list"
+      },
+      "sdk": { "namespace": "work", "method": "create" }
+    },
+    {
+      "operationId": "twin_ask",
+      "serviceId": "intelligence",
+      "audience": "workbench",
+      "stability": "stable",
+      "method": "POST",
+      "path": "/api/v1/cognitive/twin/ask",
+      "summary": "Ask the Twin a question over the authenticated work context.",
+      "description": "The Twin observes and answers. It never executes; a proposal must go through execution_prepare.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": { "contentType": "application/json", "body": { "$ref": "TwinAskRequest" } },
+      "response": {
+        "success": { "status": 200, "schema": "TwinAskResponse" },
+        "errors": [
+          { "status": 400, "code": "invalid_request" },
+          { "status": 401, "code": "unauthorized" },
+          { "status": 503, "code": "intelligence_unavailable" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/index.ts#fetch (prefix /api/v1/cognitive/twin/* → agent runtime)",
+        "owner": "intelligence",
+        "stateWriter": "none (read)",
+        "readback": "POST /api/v1/cognitive/twin/ask",
+        "projection": "Twin answer"
+      },
+      "sdk": { "namespace": "twin", "method": "ask" }
+    },
+    {
+      "operationId": "twin_plan",
+      "serviceId": "intelligence",
+      "audience": "workbench",
+      "stability": "stable",
+      "method": "POST",
+      "path": "/api/v1/cognitive/twin/assign",
+      "summary": "Ask the Twin to plan an objective.",
+      "description": "Returns a plan, not an execution. Nothing is written to a provider.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": { "contentType": "application/json", "body": { "$ref": "TwinPlanRequest" } },
+      "response": {
+        "success": { "status": 200, "schema": "TwinPlanResponse" },
+        "errors": [
+          { "status": 400, "code": "invalid_request" },
+          { "status": 401, "code": "unauthorized" },
+          { "status": 503, "code": "intelligence_unavailable" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/index.ts#fetch (prefix /api/v1/cognitive/twin/* → agent runtime)",
+        "owner": "intelligence",
+        "stateWriter": "none (read)",
+        "readback": "POST /api/v1/cognitive/twin/assign",
+        "projection": "Twin plan"
+      },
+      "sdk": { "namespace": "twin", "method": "plan" }
+    },
+    {
+      "operationId": "twin_signals",
+      "serviceId": "intelligence",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "POST",
+      "path": "/api/v1/cognitive/twin/signals",
+      "summary": "Read the Twin's current signals for the caller's context.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": { "contentType": "application/json", "body": { "type": "object", "additionalProperties": false } },
+      "response": {
+        "success": { "status": 200, "schema": "TwinSignalsResponse" },
+        "errors": [
+          { "status": 401, "code": "unauthorized" },
+          { "status": 503, "code": "intelligence_unavailable" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/index.ts#fetch (prefix /api/v1/cognitive/twin/* → agent runtime)",
+        "owner": "intelligence",
+        "stateWriter": "none (read)",
+        "readback": "POST /api/v1/cognitive/twin/signals",
+        "projection": "Twin signals"
+      },
+      "sdk": { "namespace": "twin", "method": "signals" }
+    },
+    {
+      "operationId": "twin_propose",
+      "serviceId": "intelligence",
+      "audience": "workbench",
+      "stability": "stable",
+      "method": "POST",
+      "path": "/api/v1/twin/propose",
+      "summary": "Request an evidence-grounded proposal for one Work item.",
+      "description": "The proposal carries `executable` and, when executable, a `prepare_body` that feeds execution_prepare. A workbench cannot invent a capability, target or route.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": { "contentType": "application/json", "body": { "$ref": "TwinProposalRequest" } },
+      "response": {
+        "success": { "status": 200, "schema": "TwinProposal" },
+        "errors": [
+          { "status": 400, "code": "invalid_request" },
+          { "status": 401, "code": "unauthorized" },
+          { "status": 404, "code": "work_not_found" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/index.ts#routeTwinProposalRequest",
+        "owner": "intelligence",
+        "stateWriter": "none (read)",
+        "readback": "POST /api/v1/twin/propose",
+        "projection": "Twin proposal"
+      },
+      "sdk": { "namespace": "twin", "method": "propose" }
+    },
+    {
+      "operationId": "twin_handoff",
+      "serviceId": "intelligence",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "POST",
+      "path": "/api/v1/twin/handoff",
+      "summary": "Hand the current item to the Twin's main stage in a domain workbench.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": { "contentType": "application/json", "body": { "$ref": "TwinHandoffRequest" } },
+      "response": {
+        "success": { "status": 200, "schema": "TwinHandoffRequest" },
+        "errors": [
+          { "status": 400, "code": "invalid_request" },
+          { "status": 401, "code": "unauthorized" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "write", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/index.ts#fetch",
+        "owner": "intelligence",
+        "stateWriter": "Twin stage state",
+        "readback": "POST /api/v1/twin/handoff",
+        "projection": "Twin stage"
+      },
+      "sdk": { "namespace": "twin", "method": "handoff" }
+    },
+    {
+      "operationId": "execution_prepare",
+      "serviceId": "capabilities",
+      "audience": "workbench",
+      "stability": "stable",
+      "method": "POST",
+      "path": "/api/v1/handoff/prepare",
+      "summary": "Prepare a governed execution package from an executable Twin proposal.",
+      "description": "Resolves the host route, creates the package and returns its id. Read-class capabilities are auto-approved; write-class packages stay PROPOSED until a human decides. This is the acceptance step of the governed execution command.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": { "contentType": "application/json", "body": { "$ref": "HandoffPrepareRequest" } },
+      "response": {
+        "success": { "status": 200, "schema": "PreparedHandoff" },
+        "errors": [
+          { "status": 400, "code": "invalid_request" },
+          { "status": 401, "code": "unauthorized" },
+          { "status": 409, "code": "proposal_not_executable" },
+          { "status": 503, "code": "host_route_unavailable" }
+        ]
+      },
+      "behavior": {
+        "kind": "async",
+        "sideEffects": "write",
+        "idempotency": "each call creates a new package_id; the package carries its own idempotency_key",
+        "approval": "auto_read",
+        "notes": "Read-class capabilities auto-approve. Write-class capabilities require execution_decide."
+      },
+      "async": {
+        "acceptance": { "status": 200, "operationIdField": "package_id", "schema": "PreparedHandoff" },
+        "status": { "method": "GET", "path": "/api/v1/handoff/{packageId}/state", "operationIdParam": "packageId" },
+        "stream": null,
+        "cancellation": {
+          "supported": true,
+          "method": "POST",
+          "path": "/api/v1/handoff/{packageId}/approve",
+          "limits": "Cancellation is a decision of `rejected` and is only accepted from PROPOSED or APPROVED. Once EXECUTING or AWAITING_OUTCOME the package cannot be cancelled; it must reach COMPLETED or FAILED. A package also expires 3600 seconds after prepare, after which it is no longer claimable."
+        },
+        "terminalStates": ["COMPLETED", "FAILED", "CANCELLED"],
+        "verificationStates": ["reconciled", "promoted", "unverifiable", "contradicted"]
+      },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/host-execution.ts#routeHostExecutionRequest",
+        "owner": "capabilities",
+        "stateWriter": "D1 handoff_packages + handoff_state_log",
+        "readback": "GET /api/v1/handoff/{packageId}/state",
+        "projection": "governed execution receipt"
+      },
+      "sdk": { "namespace": "execution", "method": "prepare" }
+    },
+    {
+      "operationId": "execution_decide",
+      "serviceId": "capabilities",
+      "audience": "workbench",
+      "stability": "stable",
+      "method": "POST",
+      "path": "/api/v1/handoff/{packageId}/approve",
+      "summary": "Approve or reject a prepared execution package.",
+      "description": "The only path from PROPOSED to APPROVED, and the cancellation path from PROPOSED or APPROVED. A rejection is terminal.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": {
+        "pathParams": { "packageId": { "type": "string" } },
+        "contentType": "application/json",
+        "body": { "$ref": "HandoffDecisionRequest" }
+      },
+      "response": {
+        "success": { "status": 200, "schema": "HandoffDecisionResult" },
+        "errors": [
+          { "status": 400, "code": "invalid_request" },
+          { "status": 401, "code": "unauthorized" },
+          { "status": 404, "code": "package_not_found" },
+          { "status": 409, "code": "invalid_transition", "description": "The package is no longer in a state that accepts this decision." }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "write", "idempotency": "safe for a repeated identical decision on a terminal package", "approval": "required" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/host-execution.ts#routeHostExecutionRequest",
+        "owner": "capabilities",
+        "stateWriter": "D1 handoff_packages + handoff_state_log",
+        "readback": "GET /api/v1/handoff/{packageId}/state",
+        "projection": "governed execution receipt"
+      },
+      "sdk": { "namespace": "execution", "method": "approve" }
+    },
+    {
+      "operationId": "execution_state",
+      "serviceId": "capabilities",
+      "audience": "workbench",
+      "stability": "stable",
+      "method": "GET",
+      "path": "/api/v1/handoff/{packageId}/state",
+      "summary": "Read the reconciliation view of an execution package.",
+      "description": "State, full history and the verification verdict. This is the status retrieval for execution_prepare.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": { "pathParams": { "packageId": { "type": "string" } } },
+      "response": {
+        "success": { "status": 200, "schema": "HandoffStateResponse" },
+        "errors": [
+          { "status": 401, "code": "unauthorized" },
+          { "status": 404, "code": "package_not_found" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/host-execution.ts#routeHostExecutionRequest",
+        "owner": "capabilities",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/handoff/{packageId}/state",
+        "projection": "governed execution receipt"
+      },
+      "sdk": { "namespace": "execution", "method": "state" }
+    },
+    {
+      "operationId": "execution_pending",
+      "serviceId": "capabilities",
+      "audience": "host",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/handoff/pending",
+      "summary": "Host pull surface for approved work.",
+      "description": "Returns packages in APPROVED, EXECUTING or AWAITING_OUTCOME for the calling host adapter.",
+      "access": { "authentication": "bearer", "tenantScoped": true, "notes": "Requires a host-adapter token; a human session is refused." },
+      "request": {},
+      "response": {
+        "success": { "status": 200, "schema": "HandoffPendingResponse" },
+        "errors": [
+          { "status": 401, "code": "unauthorized" },
+          { "status": 403, "code": "host_adapter_required" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/host-execution.ts#routeHostExecutionRequest",
+        "owner": "capabilities",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/handoff/pending",
+        "projection": "host work queue"
+      },
+      "sdk": null
+    },
+    {
+      "operationId": "execution_claim",
+      "serviceId": "capabilities",
+      "audience": "host",
+      "stability": "additive",
+      "method": "POST",
+      "path": "/api/v1/handoff/{packageId}/claim",
+      "summary": "Host marks a package EXECUTING.",
+      "access": { "authentication": "bearer", "tenantScoped": true, "notes": "Requires a host-adapter token." },
+      "request": { "pathParams": { "packageId": { "type": "string" } } },
+      "response": {
+        "success": { "status": 200, "schema": "HandoffClaimResponse" },
+        "errors": [
+          { "status": 401, "code": "unauthorized" },
+          { "status": 404, "code": "package_not_found" },
+          { "status": 409, "code": "invalid_transition" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "write", "idempotency": "single-owner claim; a second claim by another host is refused", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/host-execution.ts#routeHostExecutionRequest",
+        "owner": "capabilities",
+        "stateWriter": "D1 handoff_packages + handoff_state_log",
+        "readback": "GET /api/v1/handoff/{packageId}/state",
+        "projection": "host work queue"
+      },
+      "sdk": null
+    },
+    {
+      "operationId": "execution_outcome",
+      "serviceId": "capabilities",
+      "audience": "host",
+      "stability": "additive",
+      "method": "POST",
+      "path": "/api/v1/handoff/outcome",
+      "summary": "Host reports the result and evidence for a package.",
+      "description": "The Gateway verifies the reported outcome against observed state before it closes the package. A contradicted outcome reopens it rather than completing it.",
+      "access": { "authentication": "bearer", "tenantScoped": true, "notes": "Requires a host-adapter token." },
+      "request": { "contentType": "application/json", "body": { "$ref": "HandoffOutcomeRequest" } },
+      "response": {
+        "success": { "status": 200, "schema": "HandoffOutcomeResponse" },
+        "errors": [
+          { "status": 400, "code": "invalid_request" },
+          { "status": 401, "code": "unauthorized" },
+          { "status": 409, "code": "invalid_transition" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "write", "idempotency": "replay-safe; a repeated outcome re-verifies rather than duplicating", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/host-execution.ts#routeHostExecutionRequest",
+        "owner": "capabilities",
+        "stateWriter": "D1 outcome_events + handoff_state_log; canonical commit to Neon Spine",
+        "readback": "GET /api/v1/handoff/{packageId}/state",
+        "projection": "governed execution receipt"
+      },
+      "sdk": null
+    },
+    {
+      "operationId": "capability_resolve",
+      "serviceId": "capabilities",
+      "audience": "workbench",
+      "stability": "stable",
+      "method": "POST",
+      "path": "/api/v1/workbench/capabilities/resolve",
+      "summary": "Resolve the server-owned capability manifest for the active work context.",
+      "description": "The browser never supplies a provider, connection id, remote endpoint or execution action.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": { "contentType": "application/json", "body": { "type": "object", "additionalProperties": false } },
+      "response": {
+        "success": { "status": 200, "schema": "CapabilityManifest" },
+        "errors": [
+          { "status": 401, "code": "unauthorized" },
+          { "status": 403, "code": "workspace_unresolved" },
+          { "status": 503, "code": "capability_service_unavailable" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/workbench-capabilities.ts#routeWorkbenchCapabilityRequest",
+        "owner": "capabilities",
+        "stateWriter": "none (read)",
+        "readback": "POST /api/v1/workbench/capabilities/resolve",
+        "projection": "workbench capability manifest"
+      },
+      "sdk": { "namespace": "capability", "method": "resolve" }
+    },
+    {
+      "operationId": "capability_prepare",
+      "serviceId": "capabilities",
+      "audience": "workbench",
+      "stability": "stable",
+      "method": "POST",
+      "path": "/api/v1/workbench/capabilities/{capabilityId}/invoke",
+      "summary": "Prepare an immutable, signed plan for a selected capability.",
+      "description": "Preparing does not execute. The plan is signed before it reaches an approval surface, so an unexecutable proposal is never shown as completable.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": {
+        "pathParams": { "capabilityId": { "type": "string" } },
+        "contentType": "application/json",
+        "body": { "$ref": "CapabilityInvokeRequest" }
+      },
+      "response": {
+        "success": { "status": 201, "schema": "PreparedCapabilityPlan" },
+        "errors": [
+          { "status": 400, "code": "invalid_request" },
+          { "status": 401, "code": "unauthorized" },
+          { "status": 404, "code": "capability_not_found" },
+          { "status": 409, "code": "capability_not_ready" },
+          { "status": 503, "code": "governed_runtime_unavailable" }
+        ]
+      },
+      "behavior": {
+        "kind": "async",
+        "sideEffects": "write",
+        "idempotency": "each call creates a new plan id",
+        "approval": "required",
+        "notes": "Read-class capabilities may return auto_approved; write-class plans wait for capability_approve."
+      },
+      "async": {
+        "acceptance": { "status": 201, "operationIdField": "plan.id", "schema": "PreparedCapabilityPlan" },
+        "status": { "method": "GET", "path": "/api/v1/workbench/capability-plans", "operationIdParam": "planId" },
+        "stream": null,
+        "cancellation": {
+          "supported": true,
+          "method": "POST",
+          "path": "/api/v1/workbench/capability-plans/{planId}/cancel",
+          "limits": "Cancellation is accepted only while the plan is pending approval. A plan that has been approved and executed cannot be cancelled; the plan's expiresAt bounds how long it stays actionable."
+        },
+        "terminalStates": ["executed", "failed", "cancelled", "expired"],
+        "verificationStates": ["reconciled", "promoted", "unverifiable", "contradicted"]
+      },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/workbench-capabilities.ts#routeWorkbenchCapabilityRequest",
+        "owner": "capabilities",
+        "stateWriter": "D1 capability_plans",
+        "readback": "GET /api/v1/workbench/capability-plans",
+        "projection": "workbench approval queue"
+      },
+      "sdk": { "namespace": "capability", "method": "prepare" }
+    },
+    {
+      "operationId": "capability_approve",
+      "serviceId": "capabilities",
+      "audience": "workbench",
+      "stability": "stable",
+      "method": "POST",
+      "path": "/api/v1/workbench/capability-plans/{planId}/approve",
+      "summary": "Explicitly approve a reviewed capability plan before execution.",
+      "description": "The confirmation body is a literal `approve`; there is no implicit approval path.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": {
+        "pathParams": { "planId": { "type": "string" } },
+        "contentType": "application/json",
+        "body": { "$ref": "CapabilityApproveRequest" }
+      },
+      "response": {
+        "success": { "status": 200, "schema": "ApprovedCapabilityPlan" },
+        "errors": [
+          { "status": 400, "code": "invalid_request" },
+          { "status": 401, "code": "unauthorized" },
+          { "status": 404, "code": "plan_not_found" },
+          { "status": 409, "code": "plan_not_eligible", "description": "The reviewed plan is no longer eligible for execution." }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "external", "idempotency": "not idempotent; a second approval of an executed plan is refused", "approval": "required" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/workbench-capabilities.ts#routeWorkbenchCapabilityRequest",
+        "owner": "capabilities",
+        "stateWriter": "D1 capability_plans + governance_audit_log",
+        "readback": "GET /api/v1/workbench/capability-plans",
+        "projection": "workbench approval queue"
+      },
+      "sdk": { "namespace": "capability", "method": "approve" }
+    },
+    {
+      "operationId": "capability_cancel",
+      "serviceId": "capabilities",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "POST",
+      "path": "/api/v1/workbench/capability-plans/{planId}/cancel",
+      "summary": "Cancel a capability plan that has not been approved.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": { "pathParams": { "planId": { "type": "string" } } },
+      "response": {
+        "success": { "status": 200, "schema": "CapabilityPlanCancelResult" },
+        "errors": [
+          { "status": 401, "code": "unauthorized" },
+          { "status": 404, "code": "plan_not_found" },
+          { "status": 409, "code": "plan_not_cancellable" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "write", "idempotency": "safe; a repeated cancel of a cancelled plan is a no-op", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/workbench-capabilities.ts#routeWorkbenchCapabilityRequest",
+        "owner": "capabilities",
+        "stateWriter": "D1 capability_plans",
+        "readback": "GET /api/v1/workbench/capability-plans",
+        "projection": "workbench approval queue"
+      },
+      "sdk": { "namespace": "capability", "method": "cancel" }
+    },
+    {
+      "operationId": "capability_plans_pending",
+      "serviceId": "capabilities",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/workbench/capability-plans",
+      "summary": "List capability plans awaiting a decision.",
+      "description": "The status retrieval surface for capability_prepare.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": {},
+      "response": {
+        "success": { "status": 200, "schema": "PendingPlansResponse" },
+        "errors": [
+          { "status": 401, "code": "unauthorized" },
+          { "status": 403, "code": "workspace_unresolved" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/workbench-capabilities.ts#routeWorkbenchCapabilityRequest",
+        "owner": "capabilities",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/workbench/capability-plans",
+        "projection": "workbench approval queue"
+      },
+      "sdk": { "namespace": "capability", "method": "pending" }
+    },
+    {
+      "operationId": "workbench_connected_ecosystem",
+      "serviceId": "capabilities",
+      "audience": "workbench",
+      "stability": "stable",
+      "method": "GET",
+      "path": "/api/v1/workbench/connected-ecosystem",
+      "summary": "Read safe evidence of activated capabilities and integrations.",
+      "description": "A read-only projection of activated runtime routes. It cannot discover providers or expose connection details.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": {},
+      "response": {
+        "success": { "status": 200, "schema": "ConnectedEcosystemResponse" },
+        "errors": [
+          { "status": 401, "code": "unauthorized" },
+          { "status": 403, "code": "workspace_unresolved" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/connected-ecosystem.ts#routeConnectedEcosystemRequest",
+        "owner": "capabilities",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/workbench/connected-ecosystem",
+        "projection": "connected ecosystem evidence"
+      },
+      "sdk": { "namespace": "workbench", "method": "connectedEcosystem" }
+    },
+    {
+      "operationId": "workbench_mcp_pool",
+      "serviceId": "mcp",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/workbench/mcp-pool",
+      "summary": "Read the MCP servers available to the caller's workbench.",
+      "description": "The bearer workbench view of the MCP pool. The OAuth resource server at /v1/mcp/{operation} is the separate external-assistant surface.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": {},
+      "response": {
+        "success": { "status": 200, "schema": "McpPoolResponse" },
+        "errors": [
+          { "status": 401, "code": "unauthorized" },
+          { "status": 403, "code": "workspace_unresolved" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/index.ts#routeWorkbenchMcpPoolRequest",
+        "owner": "mcp",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/workbench/mcp-pool",
+        "projection": "workbench MCP evidence"
+      },
+      "sdk": { "namespace": "mcp", "method": "pool" }
+    },
+    {
+      "operationId": "connector_catalog",
+      "serviceId": "integrations",
+      "audience": "public",
+      "stability": "stable",
+      "method": "GET",
+      "path": "/api/v1/connectors/catalog",
+      "summary": "Discover available connectors for onboarding and integration selection.",
+      "description": "Public and unauthenticated by design: it is the onboarding discovery surface. Contains no credentials and no tenant connection identifiers.",
+      "access": { "authentication": "none", "tenantScoped": false },
+      "request": {},
+      "response": {
+        "success": { "status": 200, "schema": "ConnectorCatalogResponse" },
+        "errors": [{ "status": 500, "code": "internal_error" }]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "none", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/index.ts#getConnectorCatalog",
+        "owner": "integrations",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/connectors/catalog",
+        "projection": "connector catalog"
+      },
+      "sdk": { "namespace": "connectors", "method": "catalog" }
+    },
+    {
+      "operationId": "connector_list",
+      "serviceId": "integrations",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/connectors/list",
+      "summary": "List the tenant's connectors.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": {},
+      "response": {
+        "success": { "status": 200, "schema": "ConnectorListResponse" },
+        "errors": [
+          { "status": 401, "code": "unauthorized" },
+          { "status": 403, "code": "forbidden" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/index.ts#fetch (connector route rewrite)",
+        "owner": "integrations",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/connectors/list",
+        "projection": "connector list"
+      },
+      "sdk": { "namespace": "connectors", "method": "list" }
+    },
+    {
+      "operationId": "connector_sync_status",
+      "serviceId": "integrations",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/connectors/sync-status",
+      "summary": "Read sync status across the tenant's connectors.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": {},
+      "response": {
+        "success": { "status": 200, "schema": "ConnectorSyncStatusResponse" },
+        "errors": [
+          { "status": 401, "code": "unauthorized" },
+          { "status": 403, "code": "forbidden" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/index.ts#fetch (connector route rewrite)",
+        "owner": "integrations",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/connectors/sync-status",
+        "projection": "connector sync status"
+      },
+      "sdk": { "namespace": "connectors", "method": "syncStatus" }
+    },
+    {
+      "operationId": "connector_sync_status_provider",
+      "serviceId": "integrations",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/connectors/{provider}/sync-status",
+      "summary": "Read sync status for one provider.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": { "pathParams": { "provider": { "type": "string" } } },
+      "response": {
+        "success": { "status": 200, "schema": "ConnectorSyncStatusResponse" },
+        "errors": [
+          { "status": 401, "code": "unauthorized" },
+          { "status": 403, "code": "forbidden" },
+          { "status": 404, "code": "provider_not_found" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/index.ts#fetch (connector route rewrite)",
+        "owner": "integrations",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/connectors/{provider}/sync-status",
+        "projection": "connector sync status"
+      },
+      "sdk": { "namespace": "connectors", "method": "syncStatus" }
+    },
+    {
+      "operationId": "integration_list",
+      "serviceId": "integrations",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/integrations",
+      "summary": "List the tenant's connected integrations.",
+      "description": "Reads the tenant integration registry, which tracks both host-connected and managed tools. Requires connector:read.",
+      "access": { "authentication": "bearer", "tenantScoped": true, "permissions": ["connector:read"] },
+      "request": {},
+      "response": {
+        "success": { "status": 200, "schema": "IntegrationListResponse" },
+        "errors": [
+          { "status": 401, "code": "unauthorized" },
+          { "status": 403, "code": "Forbidden", "description": "Missing permission: connector:read" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/integrations.ts#handleListIntegrations",
+        "owner": "integrations",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/integrations",
+        "projection": "integration list"
+      },
+      "sdk": { "namespace": "integrations", "method": "list" }
+    },
+    {
+      "operationId": "integration_status",
+      "serviceId": "integrations",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/integrations/{provider}",
+      "summary": "Read connection status for one provider.",
+      "access": { "authentication": "bearer", "tenantScoped": true, "permissions": ["connector:read"] },
+      "request": { "pathParams": { "provider": { "type": "string" } } },
+      "response": {
+        "success": { "status": 200, "schema": "IntegrationStatusResponse" },
+        "errors": [
+          { "status": 401, "code": "unauthorized" },
+          { "status": 403, "code": "Forbidden" },
+          { "status": 404, "code": "Unknown integration endpoint" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/integrations.ts#routeIntegrationsRequest",
+        "owner": "integrations",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/integrations/{provider}",
+        "projection": "integration status"
+      },
+      "sdk": { "namespace": "integrations", "method": "status" }
+    },
+    {
+      "operationId": "integration_authorize",
+      "serviceId": "integrations",
+      "audience": "workbench",
+      "stability": "retired",
+      "method": "POST",
+      "path": "/api/v1/integrations/{provider}/authorize",
+      "summary": "Retired. SpineWorkspace does not create its own tool connections.",
+      "description": "Always returns 410 own_connections_retired. Connect the tool in the AI host and link the host to SpineWorkspace, or use a managed connection.",
+      "access": { "authentication": "bearer", "tenantScoped": true, "permissions": ["connector:create"] },
+      "request": { "pathParams": { "provider": { "type": "string" } } },
+      "response": {
+        "success": { "status": 410, "schema": "Error" },
+        "errors": [{ "status": 410, "code": "own_connections_retired" }]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "none", "idempotency": "safe", "approval": "none" },
+      "compatibility": {
+        "since": "1.0.0",
+        "deprecatedAt": "2026-09-01",
+        "replacedBy": "integration_host_report",
+        "breakingChangePolicy": "Terminal. Never returns success."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/integrations.ts#routeIntegrationsRequest",
+        "owner": "integrations",
+        "stateWriter": "none (refusal)",
+        "readback": "POST /api/v1/integrations/{provider}/authorize",
+        "projection": "none"
+      },
+      "sdk": { "namespace": "integrations", "method": "authorize" }
+    },
+    {
+      "operationId": "integration_disconnect",
+      "serviceId": "integrations",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "DELETE",
+      "path": "/api/v1/integrations/{provider}",
+      "summary": "Disconnect a provider integration.",
+      "access": { "authentication": "bearer", "tenantScoped": true, "permissions": ["connector:delete"] },
+      "request": { "pathParams": { "provider": { "type": "string" } } },
+      "response": {
+        "success": { "status": 200, "schema": "IntegrationDisconnectResponse" },
+        "errors": [
+          { "status": 401, "code": "unauthorized" },
+          { "status": 403, "code": "Forbidden" },
+          { "status": 404, "code": "Unknown integration endpoint" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "write", "idempotency": "safe; disconnecting an already-disconnected provider is a no-op", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/integrations.ts#routeIntegrationsRequest",
+        "owner": "integrations",
+        "stateWriter": "D1 tenant_integrations",
+        "readback": "GET /api/v1/integrations",
+        "projection": "integration list"
+      },
+      "sdk": { "namespace": "integrations", "method": "disconnect" }
+    },
+    {
+      "operationId": "integration_host_report",
+      "serviceId": "integrations",
+      "audience": "host",
+      "stability": "additive",
+      "method": "POST",
+      "path": "/api/v1/integrations/host-report",
+      "summary": "Ingest a host-reported connector projection.",
+      "description": "The host owns these connections, so no broker credential is involved. Requires connector:create.",
+      "access": { "authentication": "bearer", "tenantScoped": true, "permissions": ["connector:create"] },
+      "request": { "contentType": "application/json", "body": { "$ref": "HostReportRequest" } },
+      "response": {
+        "success": { "status": 200, "schema": "HostReportResponse" },
+        "errors": [
+          { "status": 400, "code": "invalid_request" },
+          { "status": 401, "code": "unauthorized" },
+          { "status": 403, "code": "Forbidden" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "write", "idempotency": "replay-safe; a repeated report overwrites the adapter projection", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/integrations.ts#handleHostReport",
+        "owner": "integrations",
+        "stateWriter": "D1 tenant_integrations (host projection)",
+        "readback": "GET /api/v1/integrations/host-estate",
+        "projection": "host estate"
+      },
+      "sdk": { "namespace": "integrations", "method": "reportHostConnections" }
+    },
+    {
+      "operationId": "integration_host_estate",
+      "serviceId": "integrations",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/integrations/host-estate",
+      "summary": "Read the persisted host-reported estate.",
+      "description": "Coordinators and UI read what hosts have reported, never a locally derived scan. Unknown adapters stay not_reported.",
+      "access": { "authentication": "bearer", "tenantScoped": true, "permissions": ["connector:read"] },
+      "request": {},
+      "response": {
+        "success": { "status": 200, "schema": "HostEstateResponse" },
+        "errors": [
+          { "status": 401, "code": "unauthorized" },
+          { "status": 403, "code": "Forbidden" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/integrations.ts#handleGetHostEstate",
+        "owner": "integrations",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/integrations/host-estate",
+        "projection": "host estate"
+      },
+      "sdk": { "namespace": "integrations", "method": "hostEstate" }
+    },
+    {
+      "operationId": "integration_mcp_servers_list",
+      "serviceId": "integrations",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/integrations/mcp/servers",
+      "summary": "List the tenant's registered MCP servers.",
+      "access": { "authentication": "bearer", "tenantScoped": true, "permissions": ["connector:read"] },
+      "request": {},
+      "response": {
+        "success": { "status": 200, "schema": "McpServerListResponse" },
+        "errors": [
+          { "status": 401, "code": "unauthorized" },
+          { "status": 403, "code": "Forbidden" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/integrations.ts#handleListMcpServers",
+        "owner": "integrations",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/integrations/mcp/servers",
+        "projection": "tenant MCP registry"
+      },
+      "sdk": { "namespace": "integrations", "method": "listMcpServers" }
+    },
+    {
+      "operationId": "integration_mcp_servers_register",
+      "serviceId": "integrations",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "POST",
+      "path": "/api/v1/integrations/mcp/servers",
+      "summary": "Register an MCP server for the tenant.",
+      "description": "MCP is a protocol connection, not a broker provider. Discovery and governed invocation happen later through the MCP Pool.",
+      "access": { "authentication": "bearer", "tenantScoped": true, "permissions": ["connector:create"] },
+      "request": { "contentType": "application/json", "body": { "$ref": "McpServerRegistrationRequest" } },
+      "response": {
+        "success": { "status": 201, "schema": "McpServerListResponse" },
+        "errors": [
+          { "status": 400, "code": "invalid_request" },
+          { "status": 401, "code": "unauthorized" },
+          { "status": 403, "code": "Forbidden" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "write", "idempotency": "not idempotent; a repeated registration creates a second entry", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/integrations.ts#handleRegisterMcpServer",
+        "owner": "integrations",
+        "stateWriter": "D1 tenant MCP registry",
+        "readback": "GET /api/v1/integrations/mcp/servers",
+        "projection": "tenant MCP registry"
+      },
+      "sdk": { "namespace": "integrations", "method": "registerMcpServer" }
+    },
+    {
+      "operationId": "workspace_projection",
+      "serviceId": "spine",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/workspace/projection/{department}",
+      "summary": "Read a role-appropriate Workbench projection from Spine truth.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": { "pathParams": { "department": { "type": "string" } } },
+      "response": {
+        "success": { "status": 200, "schema": "WorkspaceProjectionResponse" },
+        "errors": [
+          { "status": 401, "code": "unauthorized" },
+          { "status": 403, "code": "workspace_unresolved" },
+          { "status": 404, "code": "department_not_found" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/workflow/src/index.ts#getProjection",
+        "owner": "spine",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/workspace/projection/{department}",
+        "projection": "department Workbench projection"
+      },
+      "sdk": { "namespace": "workspace", "method": "projection" }
+    },
+    {
+      "operationId": "workspace_entities",
+      "serviceId": "spine",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/workspace/entities",
+      "summary": "Query canonical entities available to the authenticated tenant.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": {
+        "query": {
+          "type": { "type": "string", "description": "Entity type filter." },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 200 }
+        }
+      },
+      "response": {
+        "success": { "status": 200, "schema": "WorkspaceEntitiesResponse" },
+        "errors": [
+          { "status": 401, "code": "unauthorized" },
+          { "status": 403, "code": "workspace_unresolved" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/workflow/src/index.ts#fetch",
+        "owner": "spine",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/workspace/entities",
+        "projection": "Spine entity list"
+      },
+      "sdk": { "namespace": "workspace", "method": "entities" }
+    },
+    {
+      "operationId": "workspace_connectors",
+      "serviceId": "integrations",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/workspace/connectors",
+      "summary": "List connectors activated for the authenticated tenant.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": {},
+      "response": {
+        "success": { "status": 200, "schema": "WorkspaceConnectorsResponse" },
+        "errors": [
+          { "status": 401, "code": "unauthorized" },
+          { "status": 403, "code": "workspace_unresolved" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/workspace-spine.ts#routeWorkspaceSpineRequest",
+        "owner": "integrations",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/workspace/connectors",
+        "projection": "workspace connector list"
+      },
+      "sdk": { "namespace": "workspace", "method": "connectors" }
+    },
+    {
+      "operationId": "workspace_register_connector",
+      "serviceId": "integrations",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "POST",
+      "path": "/api/v1/workspace/register-connector",
+      "summary": "Register a selected connector through the Gateway-managed flow.",
+      "description": "Expands the tenant schema and provisions tables for the connector's entity types.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": { "contentType": "application/json", "body": { "$ref": "RegisterConnectorRequest" } },
+      "response": {
+        "success": { "status": 200, "schema": "RegisterConnectorResponse" },
+        "errors": [
+          { "status": 400, "code": "invalid_request" },
+          { "status": 401, "code": "unauthorized" },
+          { "status": 403, "code": "workspace_unresolved" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "write", "idempotency": "safe; re-registering the same connector is a no-op", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/workflow/src/index.ts#registerConnector",
+        "owner": "integrations",
+        "stateWriter": "D1 tenant schema + provisioned tables",
+        "readback": "GET /api/v1/workspace/connectors",
+        "projection": "workspace connector list"
+      },
+      "sdk": { "namespace": "workspace", "method": "registerConnector" }
+    },
+    {
+      "operationId": "knowledge_search",
+      "serviceId": "knowledge",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/knowledge/search",
+      "summary": "Search tenant knowledge and evidence through the Gateway.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": {
+        "query": {
+          "q": { "type": "string", "description": "Search text." },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 100 }
+        }
+      },
+      "response": {
+        "success": { "status": 200, "schema": "KnowledgeSearchResponse" },
+        "errors": [
+          { "status": 400, "code": "invalid_request" },
+          { "status": 401, "code": "unauthorized" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/index.ts#fetch (knowledge route rewrite)",
+        "owner": "knowledge",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/knowledge/search",
+        "projection": "knowledge search results"
+      },
+      "sdk": { "namespace": "knowledge", "method": "search" }
+    },
+    {
+      "operationId": "continuity_status",
+      "serviceId": "knowledge",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/continuity",
+      "summary": "Read the caller's active Work anchor across tools and sessions.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": {},
+      "response": {
+        "success": { "status": 200, "schema": "ContinuityStatus" },
+        "errors": [
+          { "status": 401, "code": "unauthorized" },
+          { "status": 503, "code": "continuity_unavailable" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/continuity-status.ts",
+        "owner": "knowledge",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/continuity",
+        "projection": "continuity status"
+      },
+      "sdk": { "namespace": "continuity", "method": "status" }
+    },
+    {
+      "operationId": "spine_network_operation",
+      "serviceId": "knowledge",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "POST",
+      "path": "/api/v1/spine-network/{operation}",
+      "summary": "Access the semantic continuity interface without direct storage-tool access.",
+      "description": "The Gateway validates the operation name before forwarding. GET is accepted for read operations; POST carries arguments.",
+      "access": { "authentication": "bearer", "tenantScoped": true },
+      "request": {
+        "pathParams": { "operation": { "type": "string" } },
+        "contentType": "application/json",
+        "body": { "$ref": "SpineNetworkRequest" }
+      },
+      "response": {
+        "success": { "status": 200, "schema": "SpineNetworkResponse" },
+        "errors": [
+          { "status": 400, "code": "invalid_operation" },
+          { "status": 401, "code": "unauthorized" },
+          { "status": 404, "code": "operation_not_found" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/index.ts#fetch (spine-network → MCP connector)",
+        "owner": "knowledge",
+        "stateWriter": "none (read)",
+        "readback": "POST /api/v1/spine-network/{operation}",
+        "projection": "semantic continuity result"
+      },
+      "sdk": { "namespace": "spineNetwork", "method": "call" }
+    },
+    {
+      "operationId": "mcp_operation",
+      "serviceId": "mcp",
+      "audience": "external-assistant",
+      "stability": "additive",
+      "method": "POST",
+      "path": "/v1/mcp/{operation}",
+      "summary": "Use OAuth-protected MCP tools and resources.",
+      "description": "The external-assistant surface. Authenticated by an OAuth access token issued by the Gateway authorization server, not by a workbench session.",
+      "access": { "authentication": "oauth", "tenantScoped": true, "notes": "OAuth resource server. Discovery metadata is published at /.well-known/oauth-authorization-server." },
+      "request": {
+        "pathParams": { "operation": { "type": "string" } },
+        "contentType": "application/json",
+        "body": { "$ref": "McpJsonRpcRequest" }
+      },
+      "response": {
+        "success": { "status": 200, "schema": "McpJsonRpcResponse" },
+        "errors": [
+          { "status": 401, "code": "invalid_token" },
+          { "status": 403, "code": "insufficient_scope" },
+          { "status": 503, "code": "oauth_configuration_unavailable" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "external", "idempotency": "per tool; read tools are safe, write tools are governed", "approval": "required" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/index.ts#fetch (MCP gate)",
+        "owner": "mcp",
+        "stateWriter": "per tool",
+        "readback": "POST /v1/mcp/{operation}",
+        "projection": "MCP tool result"
+      },
+      "sdk": null
+    },
+    {
+      "operationId": "webhook_ingress",
+      "serviceId": "webhooks",
+      "audience": "provider",
+      "stability": "additive",
+      "method": "POST",
+      "path": "/webhooks/{provider}",
+      "summary": "Deliver a provider-signed inbound webhook event.",
+      "description": "Authenticated by provider signature, not by a session. The Gateway verifies the signature before the event reaches ingress.",
+      "access": { "authentication": "signature", "tenantScoped": true, "notes": "Signature scheme is provider-specific and verified by the Gateway." },
+      "request": {
+        "pathParams": { "provider": { "type": "string" } },
+        "contentType": "application/json",
+        "body": { "type": "object", "additionalProperties": true }
+      },
+      "response": {
+        "success": { "status": 202, "schema": "WebhookAcceptedResponse" },
+        "errors": [
+          { "status": 400, "code": "invalid_payload" },
+          { "status": 401, "code": "invalid_signature" },
+          { "status": 404, "code": "unknown_provider" }
+        ]
+      },
+      "behavior": { "kind": "webhook", "sideEffects": "write", "idempotency": "provider event id is the dedupe key", "approval": "none" },
+      "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/index.ts#fetch (webhook ingress)",
+        "owner": "webhooks",
+        "stateWriter": "webhook ingress queue",
+        "readback": "provider delivery log",
+        "projection": "ingested event"
+      },
+      "sdk": null
+    }
+  ],
+  "events": [
+    {
+      "id": "execution.package.state_changed",
+      "description": "Emitted whenever a governed execution package transitions state. The state log is the canonical trail.",
+      "transport": "readback",
+      "readback": { "method": "GET", "path": "/api/v1/handoff/{packageId}/state" },
+      "stream": null,
+      "states": ["PROPOSED", "APPROVED", "EXECUTING", "AWAITING_OUTCOME", "COMPLETED", "FAILED", "CANCELLED"],
+      "terminalStates": ["COMPLETED", "FAILED", "CANCELLED"],
+      "notes": "No push stream is published for this event. Poll the readback; it returns the full history, so a missed poll loses nothing."
+    },
+    {
+      "id": "execution.outcome.verified",
+      "description": "Emitted when a reported outcome has been verified against observed state.",
+      "transport": "readback",
+      "readback": { "method": "GET", "path": "/api/v1/handoff/{packageId}/state" },
+      "stream": null,
+      "states": ["reconciled", "promoted", "unverifiable", "contradicted"],
+      "terminalStates": ["reconciled", "promoted", "contradicted"],
+      "notes": "A contradicted outcome reopens the package rather than completing it."
+    },
+    {
+      "id": "capability.plan.state_changed",
+      "description": "Emitted when a capability plan is prepared, approved, cancelled or expires.",
+      "transport": "readback",
+      "readback": { "method": "GET", "path": "/api/v1/workbench/capability-plans" },
+      "stream": null,
+      "states": ["pending_approval", "auto_approved", "executed", "failed", "cancelled", "expired"],
+      "terminalStates": ["executed", "failed", "cancelled", "expired"],
+      "notes": "No push stream is published. Poll the pending-plans readback."
+    },
+    {
+      "id": "workbench.stream",
+      "description": "Server-sent events for live workbench updates. Served by the Gateway stream surface, not by a published /api/v1 operation.",
+      "transport": "sse",
+      "readback": null,
+      "stream": { "method": "GET", "path": "/sse", "mediaType": "text/event-stream" },
+      "states": [],
+      "terminalStates": [],
+      "notes": "Not part of the frozen v1 contract: the event envelope is not yet stable. Treat as preview and do not build a durable integration on it."
+    }
+  ],
+  "mcpTools": [
+    {
+      "name": "spine_network",
+      "audience": "external-assistant",
+      "transport": "http",
+      "endpoint": { "method": "POST", "path": "/v1/mcp/{operation}" },
+      "authentication": "oauth",
+      "description": "Semantic continuity tools exposed to external assistants. The Gateway validates the operation name before forwarding.",
+      "governance": "gateway_enforced",
+      "stability": "additive"
+    },
+    {
+      "name": "workbench_mcp_pool",
+      "audience": "workbench",
+      "transport": "http",
+      "endpoint": { "method": "GET", "path": "/api/v1/workbench/mcp-pool" },
+      "authentication": "bearer",
+      "description": "Read-only evidence of the MCP servers available to the caller's workbench.",
+      "governance": "read_only",
+      "stability": "additive"
+    }
+  ],
+  "verification": {
+    "platform_catalogue": { "implementation": "verified", "integration": "verified", "deployment": "unverified", "runtime": "unverified", "evidence": "local handler test + local HTTP probe" },
+    "platform_packages": { "implementation": "verified", "integration": "verified", "deployment": "unverified", "runtime": "unverified", "evidence": "local handler test + local HTTP probe" },
+    "platform_services": { "implementation": "verified", "integration": "verified", "deployment": "unverified", "runtime": "unverified", "evidence": "local handler test + local HTTP probe" },
+    "platform_endpoints": { "implementation": "verified", "integration": "verified", "deployment": "unverified", "runtime": "unverified", "evidence": "local handler test + local HTTP probe" },
+    "platform_openapi": { "implementation": "verified", "integration": "verified", "deployment": "unverified", "runtime": "unverified", "evidence": "local handler test + local HTTP probe" },
+    "gateway_health": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "route registration only" },
+    "gateway_readiness": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "route registration only; known degraded dependency recorded in the publish-readiness plan" },
+    "session_me": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "handler + unit tests" },
+    "session_actor": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "handler" },
+    "work_list": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "handler" },
+    "work_create": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "handler" },
+    "twin_ask": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "prefix route verified in gateway.test.ts" },
+    "twin_plan": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "prefix route verified in gateway.test.ts" },
+    "twin_signals": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "prefix route verified in gateway.test.ts" },
+    "twin_propose": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "handler" },
+    "twin_handoff": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "handler" },
+    "execution_prepare": { "implementation": "verified", "integration": "verified", "deployment": "unverified", "runtime": "unverified", "evidence": "host-execution.test.ts" },
+    "execution_decide": { "implementation": "verified", "integration": "verified", "deployment": "unverified", "runtime": "unverified", "evidence": "host-execution.test.ts" },
+    "execution_state": { "implementation": "verified", "integration": "verified", "deployment": "unverified", "runtime": "unverified", "evidence": "host-execution.test.ts" },
+    "execution_pending": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "handler" },
+    "execution_claim": { "implementation": "verified", "integration": "verified", "deployment": "unverified", "runtime": "unverified", "evidence": "host-execution-claim.test.ts" },
+    "execution_outcome": { "implementation": "verified", "integration": "verified", "deployment": "unverified", "runtime": "unverified", "evidence": "host-execution.test.ts" },
+    "capability_resolve": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "handler + SDK test" },
+    "capability_prepare": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "handler + SDK test" },
+    "capability_approve": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "handler + SDK test" },
+    "capability_cancel": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "handler" },
+    "capability_plans_pending": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "handler" },
+    "workbench_connected_ecosystem": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "connected-ecosystem.test.ts" },
+    "workbench_mcp_pool": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "handler" },
+    "connector_catalog": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "handler" },
+    "connector_list": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "route rewrite" },
+    "connector_sync_status": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "route rewrite" },
+    "connector_sync_status_provider": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "route rewrite" },
+    "integration_list": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "integrations.test.ts" },
+    "integration_status": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "integrations.test.ts" },
+    "integration_authorize": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "integrations.test.ts (410 refusal)" },
+    "integration_disconnect": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "integrations.test.ts" },
+    "integration_host_report": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "host-estate.test.ts" },
+    "integration_host_estate": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "host-estate.test.ts" },
+    "integration_mcp_servers_list": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "handler" },
+    "integration_mcp_servers_register": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "handler" },
+    "workspace_projection": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "services/workflow route" },
+    "workspace_entities": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "services/workflow route" },
+    "workspace_connectors": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "workspace-spine route" },
+    "workspace_register_connector": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "services/workflow route" },
+    "knowledge_search": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "route rewrite" },
+    "continuity_status": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "continuity-status.test.ts" },
+    "spine_network_operation": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "route rewrite + operation validation" },
+    "mcp_operation": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "MCP gate" },
+    "webhook_ingress": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "signature verification path" }
+  }
+}
