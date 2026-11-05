@@ -152,48 +152,11 @@ export default {
     const url = new URL(request.url);
     const runtimeEnv = createRuntimeEnv(env, ctx);
 
-    // Governed Action Loop: Insight → Proposal → Decision → Execution → Outcome.
-    if (url.pathname.startsWith("/api/v1/intelligence/action-loop")) {
-      const res = await routeActionLoop(request, env);
-      if (res) return res;
-    }
-
-    // Health check for consolidated worker
-    if (url.pathname === "/health") {
-      return new Response(
-        JSON.stringify({
-          status: "ok",
-          service: "intelligence",
-          components: ["think", "act", "govern", "agents", "ai-router"],
-          ai: {
-            workers_ai: "available",
-            openrouter: "configured",
-            gateway: env.AI_GATEWAY_ID || "not-configured",
-          },
-          ts: Date.now(),
-        }),
-        { headers: { "Content-Type": "application/json" } }
-      );
-    }
-
-    // Published endpoint contract. Public: a frontend must be able to discover
-    // the surface before it holds any credential.
-    if (url.pathname === "/v1/contract" || url.pathname === "/v1/openapi.json") {
-      const body =
-        url.pathname === "/v1/contract"
-          ? { service: "intelligence", version: "1.0.0", routes: PUBLISHED_ROUTES }
-          : buildOpenApiDocument();
-      return new Response(JSON.stringify(body), {
-        headers: {
-          "Content-Type": "application/json",
-          "Cache-Control": "public, max-age=300",
-        },
-      });
-    }
-
-    // External API authentication. The tenant header is self-asserted, so on its
-    // own it lets any client read any organization's data. An API key binds a
-    // credential to one tenant and becomes authoritative when presented.
+    // External API authentication. This must run before every protected dispatch:
+    // the action-loop routes were previously handled above this point, so they
+    // were reachable with no credential at all. The tenant header is
+    // self-asserted, so on its own it lets any client read any organization's
+    // data; an API key binds a credential to one tenant and is authoritative.
     if (!isPublicPath(url.pathname)) {
       const decision = authorizeTenantRequest({
         requireKey: isFlagEnabled((env as any).SPINE_REQUIRE_API_KEY),
@@ -216,6 +179,45 @@ export default {
         headers.set("x-tenant-id", decision.tenantId);
         request = new Request(request, { headers });
       }
+    }
+
+    // Governed Action Loop: Insight → Proposal → Decision → Execution → Outcome.
+    if (url.pathname.startsWith("/api/v1/intelligence/action-loop")) {
+      const res = await routeActionLoop(request, env);
+      if (res) return res;
+    }
+
+    // Health check for consolidated worker
+    if (url.pathname === "/health") {
+      return new Response(
+        JSON.stringify({
+          status: "ok",
+          service: "intelligence",
+          components: ["think", "act", "govern", "agents", "ai-router"],
+          readiness: {
+            workers_ai: (env as any).AI ? "bound" : "not-configured",
+            openrouter: (env as any).OPENROUTER_API_KEY ? "configured" : "not-configured",
+            gateway: (env as any).AI_GATEWAY_ID ? "configured" : "not-configured",
+          },
+          ts: Date.now(),
+        }),
+        { headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    // Published endpoint contract. Public: a frontend must be able to discover
+    // the surface before it holds any credential.
+    if (url.pathname === "/v1/contract" || url.pathname === "/v1/openapi.json") {
+      const body =
+        url.pathname === "/v1/contract"
+          ? { service: "intelligence", version: "1.0.0", routes: PUBLISHED_ROUTES }
+          : buildOpenApiDocument();
+      return new Response(JSON.stringify(body), {
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "public, max-age=300",
+        },
+      });
     }
 
     // Service authentication guard for internal test and agent endpoints
@@ -353,8 +355,27 @@ export default {
     if (url.pathname === "/v1/memory/evolution" && request.method === "POST") {
       const { uploadEvolutionaryMemory } = await import("./memory/evolutionary-memory");
       try {
-        const body = await request.json();
-        await uploadEvolutionaryMemory(env, body as any);
+        const body = (await request.json()) as Record<string, unknown>;
+        const authenticatedTenant = request.headers.get("x-tenant-id");
+        if (!authenticatedTenant) {
+          return new Response(JSON.stringify({ error: "x-tenant-id required" }), {
+            status: 400,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        // A tenant selector in the body must not override the authenticated
+        // scope; the writer uses this value for its reads, writes and metadata.
+        const bodyTenant = typeof body.tenantId === "string" ? body.tenantId : undefined;
+        if (bodyTenant && bodyTenant !== authenticatedTenant) {
+          return new Response(
+            JSON.stringify({ error: "tenantId does not match the authenticated tenant" }),
+            { status: 403, headers: { "Content-Type": "application/json" } }
+          );
+        }
+        await uploadEvolutionaryMemory(env, {
+          ...body,
+          tenantId: authenticatedTenant,
+        } as any);
         return new Response(
           JSON.stringify({ success: true, message: "Evolutionary memory uploaded" }),
           {
@@ -369,67 +390,23 @@ export default {
 
     // Kanban Snapshot Trigger
     if (url.pathname === "/v1/memory/kanban-snapshot" && request.method === "POST") {
-      try {
-        const tenantId = request.headers.get("x-tenant-id");
-        if (!tenantId) throw new Error("x-tenant-id required");
-
-        // 1. Fetch all active tasks
-        const tasksResult = await env.D1.prepare(
-          "SELECT * FROM task_data WHERE status != 'completed'"
-        ).all();
-
-        const tasks = tasksResult.results.map((row: any) => {
-          try {
-            return JSON.parse(row.data);
-          } catch {
-            return { name: row.name, id: row.id, status: row.status };
-          }
+      const tenantId = request.headers.get("x-tenant-id");
+      if (!tenantId) {
+        return new Response(JSON.stringify({ error: "x-tenant-id required" }), {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
         });
-
-        // 2. Format into Kanban markdown
-        const grouped: Record<string, any[]> = { todo: [], in_progress: [], blocked: [] };
-        tasks.forEach((t) => {
-          if (t.status === "blocked") grouped.blocked.push(t);
-          else if (t.status === "active" || t.status === "in_progress") grouped.in_progress.push(t);
-          else grouped.todo.push(t);
-        });
-
-        let md = `## Kanban Snapshot\\n\\n`;
-        md +=
-          `### Blocked\\n` +
-          grouped.blocked.map((t) => `- [ ] ${t.name} (ID: ${t.id})`).join("\\n") +
-          `\\n\\n`;
-        md +=
-          `### In Progress\\n` +
-          grouped.in_progress.map((t) => `- [/] ${t.name} (ID: ${t.id})`).join("\\n") +
-          `\\n\\n`;
-        md +=
-          `### To Do\\n` +
-          grouped.todo.map((t) => `- [ ] ${t.name} (ID: ${t.id})`).join("\\n") +
-          `\\n`;
-
-        // 3. Upload to Evolutionary Memory
-        const { uploadEvolutionaryMemory } = await import("./memory/evolutionary-memory");
-        await uploadEvolutionaryMemory(env, {
-          type: "kanban_snapshot",
-          topicKey: `kanban_snapshot`,
-          topicTitle: `Kanban State`,
-          tenantId: tenantId,
-          eventTitle: `Snapshot Taken`,
-          content: md,
-          sessionSource: "system_cron",
-        });
-
-        return new Response(
-          JSON.stringify({ success: true, message: "Kanban snapshot compiled" }),
-          {
-            status: 202,
-            headers: { "Content-Type": "application/json" },
-          }
-        );
-      } catch (err: any) {
-        return new Response(JSON.stringify({ error: err.message }), { status: 500 });
       }
+
+      // task_data has no tenant ownership, so a global read would label one
+      // tenant's tasks as another tenant's memory. Refuse rather than leak.
+      return new Response(
+        JSON.stringify({
+          error:
+            "Kanban snapshot unavailable: task_data has no tenant ownership, so the snapshot cannot be scoped to the requesting tenant.",
+        }),
+        { status: 409, headers: { "Content-Type": "application/json" } }
+      );
     }
 
     // Handoff state query (G34) — GET /v1/handoff/:id/state, /v1/twin/handoff/:id/state, or /api/v1/handoff/:id/state

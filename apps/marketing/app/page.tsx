@@ -50,8 +50,8 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 
   return {
-    title: "SpineWorkspace — Humans Govern. AI Helps.",
-    description: MARKETING_POSITIONING.summary,
+    title: "Spine Intelligence Platform — Shared business context. Governed intelligence.",
+    description: MARKETING_POSITIONING.platform.supporting,
     alternates: { canonical: "/" },
     openGraph: {
       title: MARKETING_POSITIONING.social.title,

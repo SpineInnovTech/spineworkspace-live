@@ -247,7 +247,30 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     };
 
     const parameters = pathParameters(route.path);
+    if (route.auth === "tenant") {
+      parameters.push({
+        name: "x-tenant-id",
+        in: "header",
+        required: true,
+        schema: { type: "string" },
+        description:
+          "Tenant scope selector, not a credential. Must match the tenant bound to the API key.",
+      });
+    }
     if (parameters.length > 0) operation.parameters = parameters;
+
+    // Declaring a scheme only makes it available for reference; each operation
+    // must state which schemes it actually requires.
+    if (route.auth === "public") {
+      operation.security = [];
+    } else if (route.auth === "service") {
+      operation.security = [{ service: [] }];
+    } else {
+      operation.security = [{ apiKey: [] }];
+      (operation.responses as Record<string, unknown>)["403"] = {
+        description: "Credential does not authorize the requested tenant",
+      };
+    }
 
     paths[openApiPath] ??= {};
     paths[openApiPath][route.method.toLowerCase()] = operation;
@@ -273,19 +296,6 @@ export function buildOpenApiDocument(): Record<string, unknown> {
           name: "x-api-key",
           description:
             "Organization credential. Binds the request to exactly one tenant. When presented it is authoritative: a request claiming a different tenant is rejected with 403.",
-        },
-        tenant: {
-          type: "apiKey",
-          in: "header",
-          name: "x-tenant-id",
-          description:
-            "Tenant scope selector, not a credential. Required by every route marked tenant-scoped, and must match the tenant bound to the API key.",
-        },
-        principal: {
-          type: "apiKey",
-          in: "header",
-          name: "x-principal-id",
-          description: "Acting principal. Falls back to the service identity.",
         },
         service: {
           type: "apiKey",

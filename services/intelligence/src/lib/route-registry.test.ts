@@ -109,4 +109,57 @@ describe("published route contract", () => {
     expect(resolveRouteOwner("/execute")).toBe("act");
     expect(resolveRouteOwner("/v1/contract")).toBe("contract");
   });
+
+  it("declares a security requirement on every operation", () => {
+    const doc = buildOpenApiDocument() as {
+      paths: Record<string, Record<string, { security?: unknown }>>;
+    };
+
+    for (const route of PUBLISHED_ROUTES) {
+      const openApiPath = route.path.replace(/:([A-Za-z0-9_]+)/g, "{$1}");
+      const operation = doc.paths[openApiPath][route.method.toLowerCase()];
+      const label = `${route.method} ${route.path}`;
+
+      // Declaring a scheme only makes it referenceable; the operation has to
+      // state which schemes it requires, or the document claims nothing.
+      expect(operation.security, `${label} declares no security requirement`).toBeDefined();
+
+      if (route.auth === "public") {
+        expect(operation.security, label).toEqual([]);
+      } else if (route.auth === "service") {
+        expect(operation.security, label).toEqual([{ service: [] }]);
+      } else {
+        expect(operation.security, label).toEqual([{ apiKey: [] }]);
+      }
+    }
+  });
+
+  it("does not publish tenant or principal identifiers as credentials", () => {
+    const doc = buildOpenApiDocument() as {
+      components: { securitySchemes: Record<string, unknown> };
+    };
+
+    // A tenant id selects scope; it does not authenticate. Publishing it as an
+    // apiKey scheme would tell integrators to treat it as a secret.
+    expect(Object.keys(doc.components.securitySchemes).sort()).toEqual(["apiKey", "service"]);
+  });
+
+  it("rejects the action-loop routes when a key is required", async () => {
+    // These were dispatched above the authentication guard, so they were
+    // reachable with no credential at all.
+    const env = { SPINE_REQUIRE_API_KEY: "true" } as never;
+    const ctx = {} as never;
+
+    const res = await worker.fetch(
+      new Request("https://intelligence.test/api/v1/intelligence/action-loop/form", {
+        method: "POST",
+        headers: { "x-tenant-id": "tenant-a" },
+        body: JSON.stringify({ signals: [] }),
+      }),
+      env,
+      ctx
+    );
+
+    expect(res.status).toBe(401);
+  });
 });
