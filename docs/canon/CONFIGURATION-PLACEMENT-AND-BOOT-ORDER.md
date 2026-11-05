@@ -15,7 +15,7 @@
 | --- | --- | --- |
 | **Platform boot** | Git YAML → compiler → `EffectiveConfiguration` → services start | **Fail closed** — no routing until compile succeeds |
 | **User session** | Lens → Descope → One Access → **read** already-compiled contract → My Work | User never edits YAML; discovery is background |
-| **Tenant bind** | After trusted identity + membership → tenant overlay on EffectiveConfig | **Identity first** — never load tenant config from client-supplied tenant id alone |
+| **Tenant bind** | After trusted identity + membership → resolve the compiled tenant view for that scope onto EffectiveConfig | **Identity first** — never resolve a view from a client-supplied tenant id alone |
 
 **Governance** remains above configuration: YAML cannot widen grants, bypass approval, or weaken mandatory controls.
 
@@ -111,7 +111,8 @@ The repository is a **pnpm/Turborepo** monorepo (`SpineInnovLabs/spineworkspace-
 | App-specific **defaults** | `apps/<app>/config/defaults.yaml` (target; public subset only for browser) |
 | Work lens / projection manifests | **`packages/workbench-config`** + fabric `Projection` / `Workbench` kinds (converge off TS-only lenses) |
 | Connector **package** definitions | `packages/connectors/**` + fabric `Connector` / `MCPServer` |
-| Tenant live configuration | D1 / `tenant_spine_config` — **runtime bind**, not shared prod YAML |
+| Tenant **view** configuration (what a scope sees) | `config/fabric/views/**` — declarative, compiled, `tenant_view_sha` |
+| Tenant **activation state** (what a scope may do) | D1 / `tenant_spine_config` — **runtime bind**, never YAML |
 | Credentials | Secret store / host — **`secretRef` in YAML only** |
 
 **Target tree** (incremental; see contract § Target configuration tree):
@@ -140,9 +141,12 @@ Lowest → highest
 1. Shared platform defaults (base + fabric bootstrap)
 2. Component defaults (service/app config/defaults.yaml when adopted)
 3. Environment + deployment overlay
-4. Authorized tenant/workspace overlay (after identity)
+4. Tenant view lane: base view → organization view → user view (after identity)
 5. Allowlisted deployment env vars (Wrangler, CI)
 ```
+
+Layer 4 is compiled and hashed (`tenant_view_sha`), not an ad hoc runtime merge. It
+decides what the scope **sees**; it never widens grants, activation or policy.
 
 Arrays: **replace** unless schema defines keyed merge. Unknown keys: **reject** at compile. Record provenance (source path + sha), never log secret values.
 
@@ -165,7 +169,7 @@ Resolve deployment identity (SPINE_ENV, deployment name)
 ```text
 Authenticate (Descope) → One Access claims
 → membership + tenant + workspace
-→ merge allowed tenant overlay onto EffectiveConfig snapshot
+→ resolve compiled tenant view for this scope (base → organization → user)
 → policy constraints
 → projection / capability resolution
 → handler

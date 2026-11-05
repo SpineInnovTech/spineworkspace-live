@@ -1,0 +1,41 @@
+apiVersion: spineworkspace.io/v1
+kind: ConfigurationView
+
+metadata:
+  id: org.acme
+  version: 1.0.0
+  owner: tenant
+  labels:
+    lane: tenant-views
+
+extends:
+  - view.base
+
+spec:
+  scope:
+    level: organization
+    organizationId: org_acme
+
+  surfaces:
+    - workbench/my-work
+    - workbench/account-360
+    - workbench/renewal-risk
+
+  navigation:
+    order:
+      - my-work
+      - accounts
+      - renewal-risk
+      - work
+
+  infrastructure:
+    relational:
+      adapter: neon
+      connection:
+        secretRef: ACME_DATABASE_URL
+
+  deployment:
+    region: eu-west
+
+  features:
+    renewal_risk: true

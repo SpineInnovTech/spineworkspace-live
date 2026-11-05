@@ -552,7 +552,7 @@ pre-merge twin). No landing required; closed as no-op.
   D1 edge copies + idempotent retry, verified live.
 - **Still open:** G-13 (GH Actions `startup_failure` — environmental/account),
   G-14 (pending secret rotation — owner action). The R9/R12/R19 boundary
-  findings are resolved — `check-architecture-boundaries` is all-green on
+  findings are resolved �� `check-architecture-boundaries` is all-green on
   `main` (R9 public MCP surface ratified via ADR-2026-09-27-01, R12/R19
   governed-writer confinement enforced).
 
@@ -1498,3 +1498,53 @@ No identifier changed; no importer touched.
 **Remaining:** the 35 other files are a vocabulary audit, not a refactor. Exported identifiers
 prefixed `Twin*` are acceptable — "Spine Twin" is current vocabulary; only "Twin Workbench" is
 retired.
+
+---
+
+## G-30 · Configuration Fabric had no org/user view lane — **PARTIALLY CLOSED (2026-11-05)**
+
+**Problem:** The Configuration Fabric carried two lanes — Bootstrap (platform contract) and
+Discovery (host-derived candidates) — and both are platform- or installation-scoped. Per-tenant
+and per-user behaviour existed only as a **runtime D1 bind** (`tenant_spine_config`), merged per
+request after One Access. It was therefore not declarative, not reviewable in Git, not diffable
+and not hash-pinned, and it could not express the infrastructure / development / deployment
+envelope a scope needs at pre-compilation.
+
+**Founder directive (2026-11-05):** the Configuration Fabric must contain the dynamism for each
+organization and each user — infra, development and deployment detail — in YAML, resolved at the
+pre-compilation / deployment stage, as *views of YAML configurations*. Spine Fabric remains what
+the user sees and does at runtime; the Configuration Fabric tells the deployment stage what will
+be seen.
+
+**Conflict recorded and resolved:** the doctrine's "installation-scoped, never principal-scoped"
+rule and its "tenant activation and grants remain outside both fabrics" rule both survive — the
+first governs *discovered capability profiles*, the second governs *authority*. The new lane holds
+*declarative composition*, which is neither. See
+[`adr/ADR-2026-11-05-01-configuration-fabric-tenant-views.md`](adr/ADR-2026-11-05-01-configuration-fabric-tenant-views.md).
+
+**Done (2026-11-05):**
+
+| Piece | Path |
+| --- | --- |
+| Decision record | `docs/canonical/adr/ADR-2026-11-05-01-configuration-fabric-tenant-views.md` |
+| Doctrine (three lanes) | `docs/canon/CONFIGURATION-FABRIC-DOCTRINE.md` |
+| Contract (§ Tenant view lane) | `docs/canon/CONFIGURATION-FABRIC-CONTRACT.md` |
+| Boot order / precedence | `docs/canon/CONFIGURATION-PLACEMENT-AND-BOOT-ORDER.md` |
+| Kind + loader + authority ban | `packages/config-fabric/src/load-configuration-views.ts` |
+| Resolver (`base → organization → user`) | `packages/config-fabric/src/resolve-configuration-view.ts` |
+| Compiler wiring (`tenant_view_sha`) | `packages/config-fabric/src/compile-effective-config.ts` |
+| Example views | `config/fabric/views/` |
+
+**Invariant now compile-enforced:** a `ConfigurationView` may not declare `grants`, `roles`,
+`authority`, `activation`, `entitlements`, `permissions` or `scopes`. Configuration never grants.
+
+**Remaining (open):**
+
+1. No runtime consumer resolves a view yet — `resolveConfigurationView` is exported but no
+   service calls it. Gateway/workbench must resolve the compiled view after One Access instead of
+   merging `tenant_spine_config` ad hoc.
+2. `tenant_view_sha` is not yet part of the deployed release identity or any CI pin.
+3. `config/fabric/views/` holds working examples (`view.base`, `org.acme`, `user.analyst`), not a
+   tenant roster; real org/user views are not authored.
+4. `tenant_spine_config` still carries fields that belong in the view lane; the split between
+   *what a scope sees* (YAML) and *what a scope may do* (D1/Spine) is documented but not migrated.

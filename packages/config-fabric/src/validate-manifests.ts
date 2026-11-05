@@ -34,6 +34,9 @@ function isBootstrapFabricManifest(relativePath: string): boolean {
 /** Discovery-owned kinds must not appear in Bootstrap Fabric tree (doctrine). */
 const DISCOVERY_ONLY_KINDS = new Set(["Connector", "MCPServer"]);
 
+/** Tenant view lane owns these; they belong in config/fabric/views/ (ADR-2026-11-05-01). */
+const TENANT_VIEW_LANE_KINDS = new Set(["ConfigurationView"]);
+
 function validateBootstrapFabricRules(
   file: string,
   relativePath: string,
@@ -50,6 +53,17 @@ function validateBootstrapFabricRules(
       path: "kind",
       reason:
         "Connector/MCPServer manifests belong to Discovery Fabric (host-derived), not Bootstrap Fabric",
+    });
+  }
+
+  if (TENANT_VIEW_LANE_KINDS.has(manifest.kind)) {
+    issues.push({
+      file,
+      kind: manifest.kind,
+      id: manifest.metadata.id,
+      path: "kind",
+      reason:
+        "ConfigurationView manifests belong to the tenant view lane (config/fabric/views/), not Bootstrap Fabric",
     });
   }
 
