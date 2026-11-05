@@ -28,6 +28,12 @@ export interface ModelResponseSource {
   score?: number;
 }
 
+export interface ModelResponseUsage {
+  inputTokens?: number;
+  outputTokens?: number;
+  totalTokens?: number;
+}
+
 export interface ModelResponse {
   content: string;
   model: string;
@@ -35,6 +41,8 @@ export interface ModelResponse {
   provider: string;
   cost?: number;
   sources?: ModelResponseSource[];
+  /** Present only when the provider actually reported usage. Absent means unknown, not zero. */
+  usage?: ModelResponseUsage;
 }
 
 export interface ModelChunk {

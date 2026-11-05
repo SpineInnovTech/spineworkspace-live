@@ -46,6 +46,15 @@ export type {
   ModelsDevProviderInfo,
 } from "./providers/models-dev-catalog";
 
+export {
+  loadModelsDevCatalog,
+  clearModelsDevCatalogCache,
+} from "./providers/models-dev-source";
+export type {
+  ModelsDevCatalogSnapshot,
+  LoadModelsDevCatalogOptions,
+} from "./providers/models-dev-source";
+
 export { deriveHostModelRoutes } from "./providers/host-model-routes";
 export type {
   HostReportedModel,
@@ -78,6 +87,37 @@ export {
   DEFAULT_ONBOARDING_TURNS_ALLOWANCE,
 } from "./bootstrap-routes";
 export type { BootstrapRouteOptions } from "./bootstrap-routes";
+
+// ─── Platform Intelligence Runtime (shared contract + governed executor) ─────
+// The single run/outcome/blocked-reason/provenance shape. Every consumer — the
+// executor, the Platform API and the shared Twin Workbench — imports it here.
+
+export * from "./intelligence/contract";
+export * from "./intelligence/effect-contract";
+export {
+  authorizeRun,
+  dispositionFor,
+  verifyGrounding,
+} from "./intelligence/policy";
+export type { PolicyDecision, GroundingResult } from "./intelligence/policy";
+export {
+  MODELS_DEV_API_URL,
+  fetchModelsDevCatalog,
+  buildRouteInventory,
+  summarizeInventory,
+} from "./intelligence/route-inventory";
+export type {
+  CatalogResult,
+  VerifiedModelConnection,
+  HostModelConnection,
+  RouteInventoryInput,
+} from "./intelligence/route-inventory";
+export { runIntelligence } from "./intelligence/executor";
+export type { RunDeps, RunInput, RunResult, RunIntent, RouteLoadResult } from "./intelligence/executor";
+export { assembleContext, renderContext, fingerprint } from "./intelligence/context";
+export type { BoundedContext, AssembleContextOptions } from "./intelligence/context";
+export { InMemoryRunLedger, PostgresRunLedger } from "./intelligence/ledger";
+export type { SqlQueryClient } from "./intelligence/ledger";
 
 // ─── Tenant Model Gateway Factory (Backend Services) ─────────────────────────
 

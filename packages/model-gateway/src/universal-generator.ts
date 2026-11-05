@@ -15,6 +15,10 @@ export interface UniversalGeneratorOptions {
   credential?: ResolvedModelCredential;
 }
 
+function numberOrUndefined(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+}
+
 export class UniversalAISDKGenerator {
   private route: ModelRoute;
   private credential?: ResolvedModelCredential;
@@ -81,18 +85,26 @@ export class UniversalAISDKGenerator {
       maxRetries: 0,
     });
 
-    let cost = 0;
-    if (this.route.cost_basis && result.usage) {
-      const inputCount =
-        result.usage.inputTokens ??
-        ((result.usage as Record<string, unknown>).promptTokens as number) ??
-        0;
-      const outputCount =
-        result.usage.outputTokens ??
-        ((result.usage as Record<string, unknown>).completionTokens as number) ??
-        0;
-      const inputCost = (inputCount / 1_000_000) * (this.route.cost_basis.inputPerMillion ?? 0);
-      const outputCost = (outputCount / 1_000_000) * (this.route.cost_basis.outputPerMillion ?? 0);
+    // Usage is reported only when the provider actually returned numbers.
+    // A missing count stays missing; it is never coerced to zero.
+    const rawUsage = result.usage as Record<string, unknown> | undefined;
+    const inputCount = numberOrUndefined(rawUsage?.inputTokens ?? rawUsage?.promptTokens);
+    const outputCount = numberOrUndefined(rawUsage?.outputTokens ?? rawUsage?.completionTokens);
+    const totalCount = numberOrUndefined(rawUsage?.totalTokens);
+
+    const usage =
+      inputCount === undefined && outputCount === undefined && totalCount === undefined
+        ? undefined
+        : {
+            ...(inputCount === undefined ? {} : { inputTokens: inputCount }),
+            ...(outputCount === undefined ? {} : { outputTokens: outputCount }),
+            ...(totalCount === undefined ? {} : { totalTokens: totalCount }),
+          };
+
+    let cost: number | undefined;
+    if (this.route.cost_basis && (inputCount !== undefined || outputCount !== undefined)) {
+      const inputCost = ((inputCount ?? 0) / 1_000_000) * (this.route.cost_basis.inputPerMillion ?? 0);
+      const outputCost = ((outputCount ?? 0) / 1_000_000) * (this.route.cost_basis.outputPerMillion ?? 0);
       cost = inputCost + outputCost;
     }
 
@@ -101,7 +113,8 @@ export class UniversalAISDKGenerator {
       model: this.route.model_id,
       cached: false,
       provider: this.route.provider_id,
-      cost,
+      ...(cost === undefined ? {} : { cost }),
+      ...(usage === undefined ? {} : { usage }),
     };
   }
 

@@ -15,6 +15,7 @@
     "@spineworkspace/contracts": "workspace:*",
     "@spineworkspace/design-system": "workspace:*",
     "@spineworkspace/model-gateway": "workspace:*",
+    "@neondatabase/serverless": "^0.10.4",
     "@spineworkspace/omni-router": "workspace:*",
     "@spineworkspace/projection-contracts": "workspace:*",
     "clsx": "^2.1.1",

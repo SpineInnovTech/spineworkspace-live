@@ -13,6 +13,7 @@ import {
   SignalAnalyzer,
 } from "@spineworkspace/types";
 import { createTenantModelGateway } from "@spineworkspace/cloudflare-adapters";
+import { buildServiceRouteInventory, resolveCallerScope } from "./model-routes";
 
 type Bindings = {
   // Primary data source (truth database)
@@ -1007,7 +1008,17 @@ app.post("/v1/summarize", async (c) => {
     type?: string;
     tenant_id?: string;
   };
-  const tenantId = body.tenant_id || c.req.header("x-tenant-id") || "default";
+  const scope = resolveCallerScope(c.req.raw.headers);
+  if (!scope) {
+    return c.json(
+      {
+        error: "verified_principal_required",
+        message:
+          "Summarization requires a Gateway-asserted principal and tenant. No default tenant is assumed.",
+      },
+      401
+    );
+  }
 
   const contentToSummarize =
     body.content ||
@@ -1015,48 +1026,64 @@ app.post("/v1/summarize", async (c) => {
       .map((s: any) => s.summary || s.content || JSON.stringify(s))
       .join("\n---\n");
 
-  if (contentToSummarize.length > 0) {
-    try {
-      const gateway = createTenantModelGateway({
-        tenantId,
-        env: c.env as any,
-        intent: "summarization",
-      });
-
-      const response = await gateway.generate({
-        prompt: `Summarize the following:\n\n${contentToSummarize.slice(0, 8000)}`,
-        systemPrompt:
-          "You are a concise summarizer. Produce a structured summary with key_points, decisions, and action_items arrays. Return valid JSON only with keys: summary, key_points, decisions, action_items.",
-        maxTokens: 1024,
-      });
-
-      const text = response.content || "";
-      try {
-        const parsed = JSON.parse(text);
-        return c.json({
-          summary: parsed.summary || text,
-          key_points: parsed.key_points || [],
-          decisions: parsed.decisions || [],
-          action_items: parsed.action_items || [],
-        });
-      } catch {
-        return c.json({ summary: text, key_points: [], decisions: [], action_items: [] });
-      }
-    } catch {
-      /* fall through to fallback */
-    }
+  if (contentToSummarize.length === 0) {
+    return c.json({ error: "no_content", message: "No content was supplied to summarize." }, 422);
   }
 
-  const sentences = contentToSummarize
-    .split(/[.!?]+/)
-    .filter(Boolean)
-    .slice(0, 5);
-  return c.json({
-    summary: sentences.join(". ") + ".",
-    key_points: sentences.slice(0, 3),
-    decisions: [],
-    action_items: [],
-  });
+  const inventory = await buildServiceRouteInventory(scope, c.env as any);
+  if (!inventory.ok) {
+    return c.json({ error: inventory.reason, message: inventory.message }, 503);
+  }
+
+  try {
+    const gateway = createTenantModelGateway({
+      tenantId: scope.tenantId,
+      principalId: scope.principalId,
+      intent: "summarization",
+      availableRoutes: inventory.routes,
+      resolveCredential: inventory.resolveCredential,
+      env: c.env as any,
+    });
+
+    const response = await gateway.generate({
+      prompt: `Summarize the following:\n\n${contentToSummarize.slice(0, 8000)}`,
+      systemPrompt:
+        "You are a concise summarizer. Produce a structured summary with key_points, decisions, and action_items arrays. Return valid JSON only with keys: summary, key_points, decisions, action_items.",
+      maxTokens: 1024,
+    });
+
+    const text = response.content || "";
+    let parsed: any;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      return c.json(
+        {
+          error: "output_invalid",
+          message: "The model response was not valid JSON and was rejected.",
+        },
+        502
+      );
+    }
+
+    return c.json({
+      mode: "model",
+      model: response.model,
+      provider: response.provider,
+      summary: parsed.summary || text,
+      key_points: parsed.key_points || [],
+      decisions: parsed.decisions || [],
+      action_items: parsed.action_items || [],
+    });
+  } catch (error) {
+    return c.json(
+      {
+        error: "provider_error",
+        message: error instanceof Error ? error.message : "The model provider call failed.",
+      },
+      502
+    );
+  }
 });
 
 /**
@@ -1068,7 +1095,17 @@ app.post("/v1/extract-patterns", async (c) => {
     content?: string;
     tenant_id?: string;
   };
-  const tenantId = body.tenant_id || c.req.header("x-tenant-id") || "default";
+  const scope = resolveCallerScope(c.req.raw.headers);
+  if (!scope) {
+    return c.json(
+      {
+        error: "verified_principal_required",
+        message:
+          "Pattern extraction requires a Gateway-asserted principal and tenant. No default tenant is assumed.",
+      },
+      401
+    );
+  }
 
   const content =
     body.content ||
@@ -1076,44 +1113,64 @@ app.post("/v1/extract-patterns", async (c) => {
       .map((m: any) => m.summary || m.content || JSON.stringify(m))
       .join("\n---\n");
 
-  if (content.length > 0) {
-    try {
-      const gateway = createTenantModelGateway({
-        tenantId,
-        env: c.env as any,
-        intent: "extraction",
-      });
-
-      const response = await gateway.generate({
-        prompt: `Analyze for patterns:\n\n${content.slice(0, 8000)}`,
-        systemPrompt:
-          "Extract recurring patterns, best practices, and common themes. Return JSON with patterns[], best_practices[], and themes[] arrays.",
-        maxTokens: 1024,
-      });
-
-      const text = response.content || "";
-      try {
-        const parsed = JSON.parse(text);
-        return c.json({
-          summary: text,
-          patterns: parsed.patterns || [],
-          best_practices: parsed.best_practices || [],
-          themes: parsed.themes || [],
-        });
-      } catch {
-        return c.json({ summary: text, patterns: [], best_practices: [], themes: [] });
-      }
-    } catch {
-      /* fall through */
-    }
+  if (content.length === 0) {
+    return c.json({ error: "no_content", message: "No content was supplied for pattern extraction." }, 422);
   }
 
-  return c.json({
-    summary: "Insufficient data for pattern extraction",
-    patterns: [],
-    best_practices: [],
-    themes: [],
-  });
+  const inventory = await buildServiceRouteInventory(scope, c.env as any);
+  if (!inventory.ok) {
+    return c.json({ error: inventory.reason, message: inventory.message }, 503);
+  }
+
+  try {
+    const gateway = createTenantModelGateway({
+      tenantId: scope.tenantId,
+      principalId: scope.principalId,
+      intent: "extraction",
+      availableRoutes: inventory.routes,
+      resolveCredential: inventory.resolveCredential,
+      env: c.env as any,
+    });
+
+    const response = await gateway.generate({
+      prompt: `Analyze for patterns:\n\n${content.slice(0, 8000)}`,
+      systemPrompt:
+        "Extract recurring patterns, best practices, and common themes. Return JSON with patterns[], best_practices[], and themes[] arrays.",
+      maxTokens: 1024,
+    });
+
+    const text = response.content || "";
+    let parsed: any;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      return c.json(
+        {
+          error: "output_invalid",
+          message: "The model response was not valid JSON and was rejected.",
+        },
+        502
+      );
+    }
+
+    return c.json({
+      mode: "model",
+      model: response.model,
+      provider: response.provider,
+      summary: text,
+      patterns: parsed.patterns || [],
+      best_practices: parsed.best_practices || [],
+      themes: parsed.themes || [],
+    });
+  } catch (error) {
+    return c.json(
+      {
+        error: "provider_error",
+        message: error instanceof Error ? error.message : "The model provider call failed.",
+      },
+      502
+    );
+  }
 });
 
 /**
