@@ -171,6 +171,8 @@ const SUPPORTED_DRIVERS: Record<string, ModelDriverType> = {
   "@ai-sdk/perplexity": "openai-compatible",
   "@openrouter/ai-sdk-provider": "openai-compatible",
   "@ai-sdk/openai-compatible": "openai-compatible",
+  // Vercel AI Gateway exposes an OpenAI-compatible surface at ai-gateway.vercel.sh/v1.
+  "@ai-sdk/gateway": "openai-compatible",
 };
 
 /**

@@ -1,0 +1,105 @@
+import { NextResponse } from "next/server";
+
+import { resolveActor } from "@/lib/server/session";
+import { executeTwinIntent, listTwinRuns } from "@/lib/server/twin-runtime";
+import type { EvidenceAnchor, RunIntent } from "@spineworkspace/model-gateway";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+const NO_STORE = { "Cache-Control": "private, no-store", Vary: "Cookie" } as const;
+
+const MAX_QUESTION_CHARS = 2_000;
+const MAX_ANCHORS = 24;
+const INTENTS = new Set<RunIntent>(["chat", "reasoning", "summarization", "extraction", "triage"]);
+
+function parseAnchors(raw: unknown): EvidenceAnchor[] {
+  if (!Array.isArray(raw)) return [];
+  const anchors: EvidenceAnchor[] = [];
+
+  for (const entry of raw.slice(0, MAX_ANCHORS)) {
+    if (!entry || typeof entry !== "object") continue;
+    const value = entry as Record<string, unknown>;
+    const id = typeof value.id === "string" ? value.id.trim() : "";
+    const label = typeof value.label === "string" ? value.label.trim() : "";
+    if (!id || !label) continue;
+
+    anchors.push({
+      id,
+      label,
+      text: typeof value.text === "string" ? value.text : "",
+      source: typeof value.source === "string" && value.source.trim() ? value.source.trim() : "operator",
+      ...(typeof value.observedAt === "string" ? { observedAt: value.observedAt } : {}),
+    });
+  }
+
+  return anchors;
+}
+
+/**
+ * GET — durable run history for the current actor's tenant.
+ */
+export async function GET(request: Request) {
+  const actor = await resolveActor(request);
+  if (!actor) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE });
+  }
+
+  const { runs, durability } = await listTwinRuns(actor);
+  return NextResponse.json({ runs, durability }, { headers: NO_STORE });
+}
+
+/**
+ * POST — run one authorized Twin intent.
+ *
+ * The body carries the question and the evidence the user chose to attach. It
+ * cannot carry a tenant, a principal, a model route or a credential: those are
+ * resolved on the server from the verified session and the tenant's connections.
+ */
+export async function POST(request: Request) {
+  const actor = await resolveActor(request);
+  if (!actor) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE });
+  }
+
+  let body: Record<string, unknown>;
+  try {
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400, headers: NO_STORE });
+  }
+
+  const question = typeof body.question === "string" ? body.question.trim() : "";
+  if (question.length < 3) {
+    return NextResponse.json(
+      { error: "question is required and must be at least 3 characters" },
+      { status: 400, headers: NO_STORE }
+    );
+  }
+  if (question.length > MAX_QUESTION_CHARS) {
+    return NextResponse.json(
+      { error: `question must be ${MAX_QUESTION_CHARS} characters or fewer` },
+      { status: 422, headers: NO_STORE }
+    );
+  }
+
+  const intent =
+    typeof body.intent === "string" && INTENTS.has(body.intent as RunIntent)
+      ? (body.intent as RunIntent)
+      : "chat";
+
+  const result = await executeTwinIntent(actor, {
+    question,
+    intent,
+    ...(typeof body.workId === "string" && body.workId.trim() ? { workId: body.workId.trim() } : {}),
+    anchors: parseAnchors(body.anchors),
+    ...(typeof body.maxOutputTokens === "number" && Number.isFinite(body.maxOutputTokens)
+      ? { maxOutputTokens: Math.min(Math.max(Math.trunc(body.maxOutputTokens), 128), 4_000) }
+      : {}),
+  });
+
+  return NextResponse.json(
+    { ...result, durability: result.record.persistence },
+    { headers: NO_STORE }
+  );
+}
