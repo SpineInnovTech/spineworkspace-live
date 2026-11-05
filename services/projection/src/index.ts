@@ -6,10 +6,14 @@
 import type { ContextFrame } from "@spineworkspace/context";
 import { DOMAIN_WORKBENCH_MAP, type WorkbenchDomain } from "@spineworkspace/workbenches";
 
+import { routeProjectionState } from "./invalidation-routes";
+
 export interface Env {
   ENVIRONMENT?: string;
   SERVICE_NAME?: string;
   DB?: D1Database;
+  /** Internal service assertion for the projection state surface. */
+  PROJECTION_ASSERTION_SECRET?: string | { get(): Promise<string> };
 }
 
 export function assembleProjection(frame: ContextFrame) {
@@ -25,6 +29,11 @@ export function assembleProjection(frame: ContextFrame) {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    // Invalidation / freshness / queued-execution eligibility. Internal only —
+    // the module fails closed when the service assertion is not configured.
+    const stateResponse = await routeProjectionState(request, env);
+    if (stateResponse) return stateResponse;
 
     // Health check
     if (url.pathname === "/health" || url.pathname === "/") {

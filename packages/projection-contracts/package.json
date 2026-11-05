@@ -10,7 +10,14 @@
     }
   },
   "files": [
-    "index.ts"
+    "index.ts",
+    "invalidation.ts"
   ],
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^1.6.0"
+  },
   "sideEffects": false
 }

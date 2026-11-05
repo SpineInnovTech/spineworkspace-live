@@ -77,6 +77,21 @@ export {
   ProjectionCompositionError,
   adaptiveDepartmentToLegacy,
 } from "./projection-engine";
+export {
+  ProjectionInvalidationCoordinator,
+  projectionAffectedBy,
+  evaluateQueuedExecutionEligibility,
+  type ProjectionDescriptor,
+  type ProjectionStateRecord,
+  type ProjectionStateStore,
+  type ProjectionInvalidationOutcome,
+  type ProjectionFreshnessReport,
+  type MarkRefreshedInput,
+  type QueuedExecutionCandidate,
+  type ExecutionEligibilityState,
+  type ExecutionEligibilityReason,
+  type ExecutionEligibilityDecision,
+} from "./projection-invalidation";
 
 export type {
   // Core contracts

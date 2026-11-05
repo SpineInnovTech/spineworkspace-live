@@ -11,6 +11,10 @@
  * Promoted from iw-spine-network-mcp runtime-contracts.ts (Phase 1 audit).
  */
 
+// Invalidation, freshness, lineage, source-conflict and canonical-write
+// authority contracts. Re-exported here so every surface imports one package.
+export * from "./invalidation";
+
 // ---------------------------------------------------------------------------
 // Projection events
 // ---------------------------------------------------------------------------
