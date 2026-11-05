@@ -6,14 +6,13 @@ import type { LegacyProjectionRequest } from "../types";
  * Readiness is a composite metric: coverage × completeness × freshness × confidence.
  */
 export class ReadinessCalculator {
-  constructor(private env: any) {}
+  constructor(_env: any) {}
 
   async calculate(
     entities: any[],
     _signals: any[],
     request: LegacyProjectionRequest
   ): Promise<any> {
-    const tenantId = request.tenant_id;
     const department = request.department;
 
     // Calculate readiness buckets per capability
@@ -41,8 +40,6 @@ export class ReadinessCalculator {
   private async calculateBuckets(entities: any[], _department: string): Promise<any[]> {
     const buckets: any[] = [];
 
-    // Derive buckets from entity types present
-    const entityTypes = new Set(entities.map((e) => e.entity_type));
     const requiredTypes = ["account", "person", "task", "activity", "document", "event"];
 
     for (const entityType of requiredTypes) {

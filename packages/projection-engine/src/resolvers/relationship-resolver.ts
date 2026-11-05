@@ -9,7 +9,7 @@ import type { LegacyProjectionRequest } from "../types";
  * 3. Signal-derived relationships (alerts linking entities)
  */
 export class RelationshipResolver {
-  constructor(private env: any) {}
+  constructor(_env: any) {}
 
   async resolve(entities: any[], _request: LegacyProjectionRequest): Promise<any[]> {
     if (entities.length === 0) return [];
@@ -20,11 +20,8 @@ export class RelationshipResolver {
     const spineRels = this.buildSpineRelationships(entities);
     relationships.push(...spineRels);
 
-    // 2. Build knowledge-derived relationships (TODO: query IQ Hub)
-    // const knowledgeRels = await this.getKnowledgeRelationships(request.tenant_id, entities);
-
-    // 3. Build signal-derived relationships (TODO: query Intelligence)
-    // const signalRels = await this.getSignalRelationships(request.tenant_id, entities);
+    // TODO: knowledge-derived relationships (IQ Hub) and signal-derived
+    // relationships (Intelligence) are not queried yet.
 
     return relationships;
   }
@@ -75,15 +72,5 @@ export class RelationshipResolver {
     }
 
     return rels;
-  }
-
-  private async getKnowledgeRelationships(_tenantId: string, _entities: any[]): Promise<any[]> {
-    // TODO: Query IQ Hub for knowledge-derived relationships
-    return [];
-  }
-
-  private async getSignalRelationships(_tenantId: string, _entities: any[]): Promise<any[]> {
-    // TODO: Query Intelligence for signal-derived relationships
-    return [];
   }
 }

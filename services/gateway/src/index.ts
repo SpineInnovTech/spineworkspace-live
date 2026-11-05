@@ -2976,19 +2976,25 @@ const handler = {
               { DB: db, MCP_POOL: env.MCP_POOL },
               { tenantId, userId: actorId }
             );
-            // Health is reported, not assumed: `active` means the capability is
-            // activated for this tenant, `connected` means the provider is
-            // linked but no capability is activated yet.
+            // Every integration here comes from the tenant's own registry, so
+            // it is authorized for this tenant. Health is reported, not
+            // assumed: `active` means a capability is activated, `connected`
+            // means the provider is linked but none is activated yet.
             return evidence.integrations.map((integration) => ({
               id: integration.provider,
               name: integration.provider,
               kind: "provider",
               via: "connected_ecosystem",
-              status:
-                integration.health === "active"
-                  ? ("available" as const)
-                  : ("inherited" as const),
+              authorization: "authorized" as const,
+              health: integration.health,
+              capabilityIds: [...integration.activatedCapabilityIds],
             }));
+          },
+          // No owning service reports per-domain coverage to the Gateway yet.
+          // Throwing makes activation block with `hydration_coverage_unavailable`
+          // instead of claiming coverage nobody reported.
+          readHydrationCoverage: async () => {
+            throw new Error("hydration_coverage_source_not_connected");
           },
           readPersistedActivation: async (tenantId, workspaceId) => {
             if (!db) return null;
@@ -3735,7 +3741,7 @@ const handler = {
       });
     }
 
-    // ─── Host Execution — governed action dispatch to a host plane ────────
+    // ──�� Host Execution — governed action dispatch to a host plane ────────
     // Managed connections are connectivity evidence; execution resolves a
     // Host Execution Route (managed connection + authorized host executor +
     // host-supported capability + policy) into a handoff package the host

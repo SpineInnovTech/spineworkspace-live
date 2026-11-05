@@ -1,4 +1,4 @@
-import type { LegacyProjectionRequest, SpineEntity } from "../types";
+import type { LegacyProjectionRequest } from "../types";
 // The mapper lives in types/index.ts; a bare "../types" resolves types.ts, which lacks it,
 // and the D1 fallback then silently swallowed the resulting TypeError.
 import { mapSpineEntitiesToView } from "../types/index";
@@ -67,7 +67,7 @@ export class EntityAssembler {
   };
 
   async assemble(request: LegacyProjectionRequest): Promise<any[]> {
-    const { tenant_id, department, include = {}, options = {} } = request;
+    const { tenant_id, department, options = {} } = request;
     const entityTypes = this.getEntityTypesForDepartment(department);
     const limit = options.entity_limit || 100;
 

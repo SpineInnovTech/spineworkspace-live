@@ -70,8 +70,6 @@ export function routePlatformDiscoveryRequest(request: Request): Response | null
   if (path === "/api/v1/platform") {
     return publicJson({
       version: CATALOG_VERSION,
-      contractVersion: CONTRACT_VERSION,
-      apiVersion: PLATFORM_CONTRACT.apiVersion,
       gateway: {
         origin,
         directServiceAccess: "disabled",
