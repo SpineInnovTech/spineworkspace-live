@@ -1168,6 +1168,28 @@
       ]
     },
     {
+      "id": "lovable",
+      "type": "mcp",
+      "transport": "http",
+      "endpoint": "https://mcp.lovable.dev",
+      "auth": {
+        "scheme": "oauth-public-client",
+        "client_id": "6d465f583e1e4ce5801b1616f735670c",
+        "notes": "Lovable's published public OAuth client id for MCP clients that cannot use dynamic client registration (Cursor, Windsurf, VS Code). Not a secret and not a client secret. Each user still signs in and authorizes projects:read, projects:write, workspaces:read, workspaces:write, and offline."
+      },
+      "state": "configured",
+      "activation": "on_demand",
+      "exposed_globally": false,
+      "discoverable": true,
+      "owner_plane": "engineering",
+      "notes": "Lovable app-builder MCP (Streamable HTTP). Registered for discovery. The Cursor cloud surface loads it from .cursor/mcp.json. It is not on the engineering always_loaded projection.",
+      "capabilities": [],
+      "binding_key": "lovable",
+      "connected_hosts": [
+        "cursor"
+      ]
+    },
+    {
       "id": "local-llama",
       "type": "mcp",
       "transport": "stdio",

@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-11-05 — Register the Lovable MCP server
+
+- Persist Lovable's HTTP MCP (`https://mcp.lovable.dev`) in the L1 registry
+  as a configured, on-demand, discoverable integration, and project it onto
+  the Cursor cloud surface (`.cursor/mcp.json`) with Lovable's published
+  public OAuth client id. Cursor cannot finish OAuth dynamic client
+  registration for this server, so the public client id is part of the
+  client config. It is not a secret. The engineering always-loaded
+  projection is unchanged, so other hosts do not load it by default.
+- Proof: `node scripts/validate-mcp-registry.mjs` and
+  `node scripts/validate-capability-registry.mjs`.
+  [Evidence](evidence/2026-11-05/lovable-mcp-registration.md).
+- Boundary: no deployment, no user OAuth login, no semantic capability
+  route. First use still requires a Lovable account authorization.
+- Trace: SPINE-CAP → SPINE-ECO.
+
 ## 2026-11-04 — PR #785 CI reconciliation fixes (fixture aud, GATE-04, resource audiences)
 
 - Fix the consolidation's CI regressions (code in `96cdee51`): Neon Auth
