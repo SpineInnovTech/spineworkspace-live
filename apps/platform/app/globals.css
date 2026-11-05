@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@spineworkspace/design-system/styles.css";
+@source "../../../packages/design-system/src";
 
 @theme inline {
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;

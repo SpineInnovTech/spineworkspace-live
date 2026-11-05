@@ -61,6 +61,8 @@ export * from "./components/ui/tooltip";
 export { StatusDot, StatusPill } from "./core/status";
 export type { StatusTone } from "./core/status";
 export { Table as CoreTable, TableHeader as CoreTableHeader, TableBody as CoreTableBody, TableRow as CoreTableRow, TableHead as CoreTableHead, TableCell as CoreTableCell } from "./core/table";
+export { DataTable } from "./core/data-table";
+export type { DataTableColumn, DataTableDensity } from "./core/data-table";
 export { CommandBar, CommandGroup } from "./core/command-bar";
 export type { CommandItem } from "./core/command-bar";
 
@@ -72,6 +74,8 @@ export { EventItem, EventTimeline } from "./spine/event";
 export { WorkItem, WorkList } from "./spine/work";
 export type { WorkAllocation, WorkState } from "./spine/work";
 export { KPI, KPIGrid } from "./spine/kpi";
+export { DomainPackRow, CANONICAL_DOMAINS } from "./spine/domain-pack";
+export type { CanonicalDomainId, DomainPackState } from "./spine/domain-pack";
 
 // ===== Twin (contextual cognitive grammar — never a panel, sidebar, or column) =====
 export { TwinInvocation, TwinMark } from "./twin/invocation";
@@ -83,6 +87,8 @@ export { TwinApprovalCard } from "./twin/approval";
 export type { ApprovalState, ApprovalConstraint } from "./twin/approval";
 export { TwinVerificationReceipt } from "./twin/verification";
 export type { ReceiptState } from "./twin/verification";
+export { ProposalDiff } from "./twin/proposal-diff";
+export type { DiffField } from "./twin/proposal-diff";
 
 // ===== Platform (integration & governance surfaces) =====
 // Tone-based Badge is the canonical badge for product surfaces (semantic
@@ -96,10 +102,37 @@ export {
   LifecycleBadge,
   GrantBadge,
   MatrixStateBadge,
+  AssetTypeBadge,
+  ASSET_TYPES,
 } from "./platform/badges";
-export type { PlatformBadgeTone as BadgeTone } from "./platform/badges";
+export type { PlatformBadgeTone as BadgeTone, AssetType } from "./platform/badges";
 export { Banner, Panel, EmptyState, IconButton } from "./platform/banner";
 export { OneAccessHeader, OneAccessMark, PageHeader } from "./platform/shell";
+// Operational truth: five-state model, source stamps, state surfaces.
+export {
+  ok,
+  zero,
+  unbound,
+  denied,
+  errorState,
+  withStaleness,
+  fromRecords,
+  hasData,
+} from "./platform/operational-state";
+export type { OperationalState, OperationalStateKind, SourceRef } from "./platform/operational-state";
+export { SourceStamp } from "./platform/source-stamp";
+export { StateSurface } from "./platform/state-surface";
+export { Inspector, InspectorSection, InspectorField, InspectorFields } from "./platform/inspector";
+export type { InspectorSectionKind } from "./platform/inspector";
+export { OrgEnvSwitcher } from "./platform/switcher";
+// Role mapping: one identity, one authority chain.
+export { AuthorityChain } from "./platform/authority-chain";
+export type { AuthorityActor, ActorKind } from "./platform/authority-chain";
+export { ActingAs } from "./platform/acting-as";
+export { RoleMatrix } from "./platform/role-matrix";
+export type { RoleDecision, RoleMatrixRow } from "./platform/role-matrix";
+export { StageRail } from "./platform/stage-rail";
+export type { RailStage, StageState } from "./platform/stage-rail";
 export type {
   AccessContext,
   CrossAppUrls,
