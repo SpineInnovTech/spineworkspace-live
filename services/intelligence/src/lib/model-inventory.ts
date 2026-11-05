@@ -158,20 +158,7 @@ export async function buildIntelligenceModelInventory(options: {
   };
 }
 
-/**
- * Model routing needs a principal. Internal callers pass the acting principal;
- * otherwise the service itself is the actor, which is the truthful identity for
- * a service-to-service request.
- */
-export function resolveModelPrincipal(
-  getHeader: (name: string) => string | undefined
-): string {
-  return (
-    getHeader("x-principal-id") ||
-    getHeader("x-actor-id") ||
-    "service:intelligence"
-  );
-}
+export { resolveModelPrincipal } from "./model-principal";
 
 export type GovernedModelOutcome =
   | {

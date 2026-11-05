@@ -6,7 +6,7 @@ import {
   providerCredentialBindings,
   resetIntelligenceCatalogCache,
   resolveModelPrincipal,
-} from "./model-routes";
+} from "./model-inventory";
 
 const catalog = {
   openrouter: {

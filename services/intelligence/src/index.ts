@@ -21,6 +21,7 @@ import { TriageWorkflow } from "./workflows/triage-workflow";
 import { createSignalAnalyzer, SignalAnalyzeRequest } from "@spineworkspace/types";
 import { routeActionLoop } from "./action-loop";
 import { handleGetHandoffState } from "./handoff/routes";
+import { modelAuthorityFromRequest } from "./lib/model-principal";
 
 // Export Durable Object for Cloudflare registration
 export { HandoffTimeoutDO } from "./handoff/timeout-do";
@@ -216,7 +217,10 @@ export default {
             tier: (body.tier as any) || "fast",
             maxTokens: 500,
           },
-          createModelGatewayFromEnv(env as any)
+          await createModelGatewayFromEnv(env as any, {
+            ...modelAuthorityFromRequest(request),
+            intent: "rag",
+          })
         );
 
         return new Response(JSON.stringify({ success: true, data: response }), {
@@ -250,7 +254,10 @@ export default {
         };
 
         const { createModelGatewayFromEnv } = await import("./runtime/cloudflare/model-gateway");
-        const gateway = createModelGatewayFromEnv(env as any);
+        const gateway = await createModelGatewayFromEnv(env as any, {
+          ...modelAuthorityFromRequest(request),
+          intent: "agent",
+        });
 
         const prompt = (body.messages || []).map((m) => `${m.role}: ${m.content}`).join("\n\n");
         const systemMessage = (body.messages || []).find((m) => m.role === "system")?.content;
@@ -1860,7 +1867,11 @@ async function handleMorningBriefTrigger(env: Env): Promise<void> {
     const { createModelGatewayFromEnv } = await import("./runtime/cloudflare/model-gateway");
     const brief = await routeAI(
       AIPrompts.morningBrief(signalCount, taskCount),
-      createModelGatewayFromEnv(env as any)
+      await createModelGatewayFromEnv(env as any, {
+        tenantId: "default",
+        principalId: "service:intelligence",
+        intent: "morning_brief",
+      })
     );
 
     console.log("[Intelligence MorningBrief] Generated:", brief.content);

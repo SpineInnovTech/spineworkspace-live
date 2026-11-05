@@ -12,7 +12,7 @@ import {
   type SuccessIntelligenceResponse,
   SignalAnalyzer,
 } from "@spineworkspace/types";
-import { generateWithGovernedModel, resolveModelPrincipal } from "./model-routes";
+import { generateWithGovernedModel, resolveModelPrincipal } from "../lib/model-inventory";
 
 type Bindings = {
   // Primary data source (truth database)

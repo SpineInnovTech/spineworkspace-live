@@ -1,11 +1,26 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import cognitiveBrain from "./cognitive-brain";
 
+// The route's job is prompt construction, response parsing, and persistence.
+// Provider transport and route admission belong to the gateway, so the gateway
+// is stubbed here rather than the provider HTTP call.
+const { generateMock } = vi.hoisted(() => ({ generateMock: vi.fn() }));
+
+vi.mock("@spineworkspace/cloudflare-adapters", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@spineworkspace/cloudflare-adapters")>();
+  return {
+    ...actual,
+    createTenantModelGateway: vi.fn(() => ({ generate: generateMock })),
+  };
+});
+
 // Mock fetch globally
 const mockFetch = vi.fn();
 beforeEach(() => {
   globalThis.fetch = mockFetch;
   mockFetch.mockReset();
+  generateMock.mockReset();
 });
 
 describe("Context-to-Truth Endpoint", () => {
@@ -66,62 +81,43 @@ describe("Context-to-Truth Endpoint", () => {
       CONNECTOR: { fetch: connectorFetch },
     };
 
-    // Mock AI response with extracted data
-    mockFetch.mockImplementation(async (url: any) => {
-      const urlStr = typeof url === "string" ? url : url?.url || url?.href || String(url);
-      // Match both direct openrouter and Cloudflare AI Gateway routes
-      if (urlStr.includes("chat/completions")) {
-        return new Response(
-          JSON.stringify({
-            id: "chatcmpl-mock-123",
-            object: "chat.completion",
-            created: Math.floor(Date.now() / 1000),
-            model: "meta-llama/llama-3.3-70b-instruct:free",
-            choices: [
-              {
-                index: 0,
-                finish_reason: "stop",
-                message: {
-                  role: "assistant",
-                  content: JSON.stringify({
-                    entities: [
-                      {
-                        type: "contact",
-                        name: "John Doe",
-                        properties: { email: "john@example.com" },
-                      },
-                    ],
-                    signals: [
-                      {
-                        type: "opportunity",
-                        severity: "medium",
-                        title: "New lead identified",
-                        description: "Potential deal",
-                      },
-                    ],
-                    recommendations: [
-                      { action: "Schedule call", reasoning: "Hot lead", priority: "high" },
-                    ],
-                    memories: [
-                      {
-                        memory_type: "insight",
-                        memory_key: "deal.john",
-                        memory_value: "John is evaluating a $50k expansion.",
-                        confidence_score: 0.8,
-                      },
-                    ],
-                    summary: "Discussed a potential deal with John Doe.",
-                  }),
-                },
-              },
-            ],
-          }),
-          { status: 200 }
-        );
-      }
-      // Supabase writes
-      return new Response("{}", { status: 201 });
+    generateMock.mockResolvedValue({
+      content: JSON.stringify({
+        entities: [
+          {
+            type: "contact",
+            name: "John Doe",
+            properties: { email: "john@example.com" },
+          },
+        ],
+        signals: [
+          {
+            type: "opportunity",
+            severity: "medium",
+            title: "New lead identified",
+            description: "Potential deal",
+          },
+        ],
+        recommendations: [
+          { action: "Schedule call", reasoning: "Hot lead", priority: "high" },
+        ],
+        memories: [
+          {
+            memory_type: "insight",
+            memory_key: "deal.john",
+            memory_value: "John is evaluating a $50k expansion.",
+            confidence_score: 0.8,
+          },
+        ],
+        summary: "Discussed a potential deal with John Doe.",
+      }),
+      model: "test-model",
+      provider: "test-provider",
+      cached: false,
     });
+
+    // Supabase writes
+    mockFetch.mockImplementation(async () => new Response("{}", { status: 201 }));
 
     const req = makeRequest({
       messages: [
@@ -160,14 +156,8 @@ describe("Context-to-Truth Endpoint", () => {
   });
 
   it("should use fallback extraction when AI fails", async () => {
-    // Mock AI failure
-    mockFetch.mockImplementation(async (url: string) => {
-      const urlStr = typeof url === "string" ? url : (url as any)?.url || "";
-      if (urlStr.includes("chat/completions")) {
-        return new Response("Server Error", { status: 500 });
-      }
-      return new Response("{}", { status: 201 });
-    });
+    generateMock.mockRejectedValue(new Error("provider unavailable"));
+    mockFetch.mockImplementation(async () => new Response("{}", { status: 201 }));
 
     const req = makeRequest({
       messages: [
@@ -187,11 +177,9 @@ describe("Context-to-Truth Endpoint", () => {
 
   it("should write audit trail entry", async () => {
     const auditCalls: string[] = [];
+    generateMock.mockRejectedValue(new Error("provider unavailable"));
     mockFetch.mockImplementation(async (url: string) => {
       const urlStr = typeof url === "string" ? url : (url as any)?.url || "";
-      if (urlStr.includes("chat/completions")) {
-        return new Response("Error", { status: 500 });
-      }
       if (urlStr.includes("audit_log")) {
         auditCalls.push("audit");
       }
