@@ -14,6 +14,8 @@
  * Customer Zero is an ordinary tenant when it is a verified membership.
  */
 
+import type { GovernanceDecisionOutcome } from "@spineworkspace/capability";
+
 export const TENANT_HEADER_NAME = "x-tenant-id";
 export const PRINCIPAL_HEADER_NAME = "x-user-id";
 
@@ -423,7 +425,9 @@ export type ContinuityScope = "org" | "human" | "ai";
 
 export type ContinuityOperation = "read" | "write" | "promote";
 
-export type GovernanceOutcome = "allowed" | "approval_required" | "blocked" | "indeterminate";
+export type GovernanceOutcome =
+  | Exclude<GovernanceDecisionOutcome, "denied" | "bounded_delegation">
+  | "indeterminate";
 
 export interface ContinuityAccessRequest {
   scope: ContinuityScope;
