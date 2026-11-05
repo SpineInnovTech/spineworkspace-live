@@ -15,14 +15,14 @@ export function ProductHome() {
   return (
     <>
       <PageHero
-        badge={platform.heading}
+        badge="One workspace for people and AI"
         headline={
           <>
-            <span className="block">Shared business context.</span>
-            <span className="block text-[#006fe8]">Governed intelligence.</span>
+            <span className="block">Humans govern the business.</span>
+            <span className="block text-[#006fe8]">AI helps the work.</span>
           </>
         }
-        subhead={platform.supporting}
+        subhead="Your tools keep the record. Your Twin prepares the next step. You decide."
         primaryCta={{ label: "Get started", href: "/get-started" }}
         secondaryCta={{ label: "See how it works", href: "/how-it-works" }}
         art={<HomeHeroPreview />}
@@ -30,7 +30,7 @@ export function ProductHome() {
 
       <section
         aria-labelledby="platform-pillars"
-        className="mx-auto w-full max-w-6xl px-6 py-16"
+        className="mx-auto w-full max-w-[1200px] px-6 py-16"
       >
         <h2
           id="platform-pillars"

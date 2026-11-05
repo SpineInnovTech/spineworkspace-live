@@ -96,11 +96,11 @@ export const MARKETING_POSITIONING = {
   /** Open Graph / social defaults (section 26.H). */
   social: {
     siteName: "SpineWorkspace",
-    title: "Spine Intelligence Platform — Shared business context. Governed intelligence.",
+    title: "Humans govern the business. AI helps the work.",
     description:
-      "Connect your existing business tools, assemble continuous context, and power human–AI work through one governed platform. Use domain applications, AI Home, or supported AI hosts to access the same permitted context, Work and continuity.",
+      "SpineWorkspace is the governed workspace where humans and AI share one view of the business, while your existing tools remain the systems of record.",
     imageText:
-      "Spine Intelligence Platform / Shared business context. Governed intelligence.",
+      "SpineWorkspace / Humans govern the business. AI helps the work.",
   },
   /** Canonical origin for metadata (section 26.H). */
   canonicalOrigin: SITE_LINKS.product,
