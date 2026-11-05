@@ -27,6 +27,7 @@ export * from "./reconciliation";
 export * from "./promotion";
 export * from "./return-path";
 export * from "./execution";
+export * from "./effect-chain";
 export * from "./d1-stores";
 export * from "./catalog";
 export * from "./fabric";

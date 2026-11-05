@@ -127,7 +127,6 @@ export class HostModelHandoffRequiredError extends Error {
   }
 }
 
-<<<<<<< HEAD
 export type ModelRouteBlockState =
   | "activation_required"
   | "authorization_denied"

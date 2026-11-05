@@ -1,4 +1,8 @@
 import type { ModelRoute } from "@spineworkspace/contracts/infrastructure";
+import {
+  parseModelsDevCatalog,
+  type ModelsDevModelInfo,
+} from "../providers/models-dev-catalog";
 import type {
   CatalogDataHandling,
   CatalogLifecycle,
@@ -16,22 +20,12 @@ const UNKNOWN_DATA_HANDLING: CatalogDataHandling = {
   source: "unknown",
 };
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  !!value && typeof value === "object" && !Array.isArray(value);
-
-const str = (value: unknown): string | undefined =>
-  typeof value === "string" && value.trim() ? value.trim() : undefined;
-
-const num = (value: unknown): number | undefined =>
+const price = (value: number | undefined): number | undefined =>
   typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : undefined;
 
-const strings = (value: unknown): string[] =>
-  Array.isArray(value)
-    ? value.filter((v): v is string => typeof v === "string" && Boolean(v.trim())).map((v) => v.trim())
-    : [];
-
-function lifecycleOf(value: unknown): CatalogLifecycle {
-  switch (str(value)) {
+function lifecycleOf(value: string | undefined): CatalogLifecycle {
+  const status = value?.trim() || undefined;
+  switch (status) {
     case "alpha":
       return "alpha";
     case "beta":
@@ -45,13 +39,13 @@ function lifecycleOf(value: unknown): CatalogLifecycle {
   }
 }
 
-function pricingOf(value: unknown): CatalogPricing | undefined {
-  if (!isRecord(value)) return undefined;
+function pricingOf(cost: ModelsDevModelInfo["cost"]): CatalogPricing | undefined {
+  if (!cost) return undefined;
   const pricing: CatalogPricing = {
-    inputPerMillion: num(value.input),
-    outputPerMillion: num(value.output),
-    cacheReadPerMillion: num(value.cache_read),
-    cacheWritePerMillion: num(value.cache_write),
+    inputPerMillion: price(cost.input),
+    outputPerMillion: price(cost.output),
+    cacheReadPerMillion: price(cost.cache_read),
+    cacheWritePerMillion: price(cost.cache_write),
     currency: "USD",
   };
   const known = [
@@ -63,7 +57,7 @@ function pricingOf(value: unknown): CatalogPricing | undefined {
   return known ? pricing : undefined;
 }
 
-function capabilitiesOf(model: Record<string, unknown>, inputModalities: string[]): string[] {
+function capabilitiesOf(model: ModelsDevModelInfo, inputModalities: string[]): string[] {
   const capabilities = ["chat"];
   if (model.tool_call === true) capabilities.push("tools");
   if (model.reasoning === true) capabilities.push("reasoning");
@@ -81,32 +75,30 @@ export interface ParsedModelsDev {
 }
 
 /**
- * Narrow the untyped Models.dev `api.json` payload. Never throws; malformed providers and
- * models are skipped. Nothing is invented: fields the payload omits stay undefined.
+ * Projects the single Models.dev parse into the richer catalog shapes.
+ *
+ * Parsing itself lives in `providers/models-dev-catalog` so the gateway has one
+ * catalog implementation; this only reshapes the parsed result. Nothing is
+ * invented: fields the payload omits stay undefined.
  */
 export function parseModelsDevPayload(
   raw: unknown,
   observedAt: string,
   sourceUrl: string = MODELS_DEV_API_URL
 ): ParsedModelsDev {
+  const catalog = parseModelsDevCatalog(raw);
   const providers: CatalogProvider[] = [];
   const models: CatalogModel[] = [];
-  if (!isRecord(raw)) return { providers, models };
-
   const provenance: CatalogProvenance = { source: "models.dev", observedAt, sourceUrl };
 
-  for (const [providerKey, rawProvider] of Object.entries(raw)) {
-    if (!isRecord(rawProvider)) continue;
-    const providerId = str(rawProvider.id) ?? providerKey;
-    const rawModels = isRecord(rawProvider.models) ? rawProvider.models : {};
+  for (const [providerKey, provider] of Object.entries(catalog)) {
+    const providerId = provider.id ?? providerKey;
     let modelCount = 0;
 
-    for (const [modelKey, rawModel] of Object.entries(rawModels)) {
-      if (!isRecord(rawModel)) continue;
-      const modelId = str(rawModel.id) ?? modelKey;
-      const modalities = isRecord(rawModel.modalities) ? rawModel.modalities : {};
-      const inputModalities = strings(modalities.input);
-      const limit = isRecord(rawModel.limit) ? rawModel.limit : {};
+    for (const [modelKey, model] of Object.entries(provider.models ?? {})) {
+      const modelId = model.id ?? modelKey;
+      const inputModalities = model.modalities?.input ?? [];
+      const outputModalities = model.modalities?.output ?? [];
 
       models.push({
         kind: "catalog_model",
@@ -115,22 +107,22 @@ export function parseModelsDevPayload(
         providerId,
         modelKey,
         modelId,
-        displayName: str(rawModel.name) ?? modelId,
-        family: str(rawModel.family),
-        capabilities: capabilitiesOf(rawModel, inputModalities),
+        displayName: model.name ?? modelId,
+        family: model.family,
+        capabilities: capabilitiesOf(model, inputModalities),
         inputModalities: inputModalities.length ? inputModalities : ["text"],
-        outputModalities: strings(modalities.output).length ? strings(modalities.output) : ["text"],
+        outputModalities: outputModalities.length ? outputModalities : ["text"],
         limits: {
-          contextWindow: num(limit.context),
-          maxInputTokens: num(limit.input),
-          maxOutputTokens: num(limit.output),
+          contextWindow: model.limit?.context,
+          maxInputTokens: model.limit?.input,
+          maxOutputTokens: model.limit?.output,
         },
-        pricing: pricingOf(rawModel.cost),
-        openWeights: typeof rawModel.open_weights === "boolean" ? rawModel.open_weights : undefined,
-        knowledgeCutoff: str(rawModel.knowledge),
-        releaseDate: str(rawModel.release_date),
-        lastUpdated: str(rawModel.last_updated),
-        lifecycle: lifecycleOf(rawModel.status),
+        pricing: pricingOf(model.cost),
+        openWeights: model.open_weights,
+        knowledgeCutoff: model.knowledge,
+        releaseDate: model.release_date,
+        lastUpdated: model.last_updated,
+        lifecycle: lifecycleOf(model.status),
         dataHandling: UNKNOWN_DATA_HANDLING,
         provenance,
       });
@@ -141,11 +133,11 @@ export function parseModelsDevPayload(
       kind: "catalog_provider",
       availability: "catalogue_only",
       providerId,
-      displayName: str(rawProvider.name) ?? providerId,
-      npmPackage: str(rawProvider.npm),
-      documentedApiUrl: str(rawProvider.api),
-      credentialEnvVarNames: strings(rawProvider.env),
-      docsUrl: str(rawProvider.doc),
+      displayName: provider.name ?? providerId,
+      npmPackage: provider.npm,
+      documentedApiUrl: provider.api,
+      credentialEnvVarNames: provider.env ?? [],
+      docsUrl: provider.doc,
       modelCount,
       provenance,
     });
