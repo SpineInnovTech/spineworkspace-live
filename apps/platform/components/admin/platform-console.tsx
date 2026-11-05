@@ -29,7 +29,23 @@ import {
   X,
 } from "lucide-react";
 import type { ConsoleRecord, ConsoleView } from "@/lib/admin-data";
-import { cn } from "@/lib/utils";
+import {
+  Banner,
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  EmptyState,
+  IconButton,
+  Input,
+  KPI,
+  KPIGrid,
+  PageHeader,
+  cn,
+} from "@spineworkspace/design-system";
 import { Card } from "@/components/admin/card";
 import { DataTable } from "@/components/admin/data-table";
 import { StatusPill } from "@/components/admin/status-pill";
@@ -132,57 +148,25 @@ function ConfirmDialog({
   onClose: () => void;
   onConfirm: () => void;
 }) {
-  if (!record) return null;
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
-      role="presentation"
-      onMouseDown={onClose}
-    >
-      <div
-        className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="confirm-title"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-[0.16em] text-destructive">
-              Destructive action
-            </p>
-            <h2 id="confirm-title" className="mt-2 text-lg font-semibold">
-              Revoke {record.name}?
-            </h2>
-          </div>
-          <button
-            className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-            onClick={onClose}
-            aria-label="Close confirmation"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-        <p className="mt-3 text-sm leading-6 text-muted-foreground">
-          This will immediately revoke access and stop new activity for this resource. Existing data
-          will remain available for audit.
-        </p>
-        <div className="mt-6 flex justify-end gap-2">
-          <button
-            className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted"
-            onClick={onClose}
-          >
-            Cancel
-          </button>
-          <button
-            className="rounded-lg bg-destructive px-3 py-2 text-sm font-medium text-destructive-foreground hover:opacity-90"
-            onClick={onConfirm}
-          >
-            Revoke resource
-          </button>
-        </div>
-      </div>
-    </div>
+    <Dialog open={Boolean(record)} onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent>
+        <DialogHeader>
+          <p className="text-xs font-medium uppercase tracking-[0.16em] text-destructive">
+            Destructive action
+          </p>
+          <DialogTitle>Revoke {record?.name}?</DialogTitle>
+          <DialogDescription>
+            This will queue access revocation and stop new activity for this resource. Existing data
+            will remain available for audit.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
+          <Button type="button" variant="destructive" onClick={onConfirm}>Revoke resource</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -242,15 +226,12 @@ function DetailPanel({ record, onRevoke }: { record: ConsoleRecord; onRevoke: ()
         </div>
       </div>
       <div className="mt-6 flex items-center gap-2">
-        <button className="flex flex-1 items-center justify-center rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:opacity-90">
-          Open details <ArrowUpRight className="ml-1 inline h-3.5 w-3.5" />
-        </button>
-        <button
-          onClick={onRevoke}
-          className="rounded-lg border border-destructive/30 px-3 py-2 text-sm text-destructive hover:bg-destructive/10"
-        >
+        <Button type="button" className="flex-1">
+          Open details <ArrowUpRight className="size-3.5" aria-hidden />
+        </Button>
+        <Button type="button" variant="outline" onClick={onRevoke} className="border-destructive/30 text-destructive hover:bg-destructive/10">
           Revoke
-        </button>
+        </Button>
       </div>
     </Card>
   );
@@ -282,50 +263,38 @@ export function PlatformConsole({ view }: { view: ConsoleView }) {
 
   return (
     <div className="mx-auto max-w-[1500px] space-y-6 p-6">
-      {notice && (
-        <div className="flex items-center justify-between rounded-lg border border-success/20 bg-success/10 px-4 py-3 text-sm text-success">
-          <span className="flex items-center gap-2">
-            <Check className="h-4 w-4" />
-            {notice}
-          </span>
-          <button
-            onClick={() => setNotice("")}
-            className="text-success/80 hover:text-success"
-            aria-label="Dismiss notice"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-      )}
+      {notice ? (
+        <Banner
+          variant="success"
+          title="Action queued"
+          action={<IconButton label="Dismiss notice" onClick={() => setNotice("")}><X className="size-4" /></IconButton>}
+        >
+          {notice}
+        </Banner>
+      ) : null}
 
-      <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-end">
-        <div>
-          <div className="mb-3 flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-primary">
-            <Icon className="h-4 w-4" />
-            {view.eyebrow}
-          </div>
-          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{view.title}</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-            {view.description}
-          </p>
-          <SurfaceProvenance view={view} />
-        </div>
-        <button className="w-fit rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-sm hover:opacity-90">
-          {view.action} <span className="ml-1">+</span>
-        </button>
+      <div>
+        <PageHeader
+          breadcrumb={<span className="inline-flex items-center gap-2 text-primary"><Icon className="size-4" aria-hidden />{view.eyebrow}</span>}
+          title={view.title}
+          description={view.description}
+          actions={<Button type="button">{view.action}<span aria-hidden>+</span></Button>}
+        />
+        <SurfaceProvenance view={view} />
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <KPIGrid className="sm:grid-cols-3 lg:grid-cols-3">
         {view.metrics.map((metric) => (
-          <Card key={metric.label} className="p-4">
-            <p className="text-xs text-muted-foreground">{metric.label}</p>
-            <div className="mt-2 flex items-end justify-between gap-3">
-              <p className="text-2xl font-semibold tracking-tight">{metric.value}</p>
-              <span className="text-xs font-medium text-success">{metric.change}</span>
-            </div>
-          </Card>
+          <KPI
+            key={metric.label}
+            label={metric.label}
+            value={metric.value}
+            delta={metric.change}
+            tone={metric.label === "Issues" ? "warning" : "neutral"}
+            hint="Current surface projection"
+          />
         ))}
-      </div>
+      </KPIGrid>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <Card className="min-w-0" padding={false}>
@@ -338,29 +307,28 @@ export function PlatformConsole({ view }: { view: ConsoleView }) {
                 </p>
               </div>
               <label className="relative">
-                <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                <input
+                <span className="sr-only">Search resources</span>
+                <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" aria-hidden />
+                <Input
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Search resources"
-                  className="h-9 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/30 md:w-60"
+                  className="w-full pl-9 md:w-60"
                 />
               </label>
             </div>
             <div className="mt-4 flex flex-wrap gap-2" aria-label="Filter by status">
               {statuses.map((item) => (
-                <button
+                <Button
                   key={item}
+                  type="button"
+                  size="sm"
+                  variant={status === item ? "default" : "ghost"}
                   onClick={() => setStatus(item)}
-                  className={cn(
-                    "rounded-full px-3 py-1 text-xs font-medium transition-colors",
-                    status === item
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground hover:bg-accent hover:text-foreground"
-                  )}
+                  className={cn("rounded-full", status !== item && "bg-muted text-muted-foreground")}
                 >
                   {item}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -420,9 +388,7 @@ export function PlatformConsole({ view }: { view: ConsoleView }) {
         {selected ? (
           <DetailPanel record={selected} onRevoke={() => setRevokeTarget(selected)} />
         ) : (
-          <Card className="flex min-h-[260px] items-center justify-center text-center">
-            <p className="text-sm text-muted-foreground">Select a resource to inspect details.</p>
-          </Card>
+          <EmptyState title="No resource selected" description="Select a resource to inspect its details." />
         )}
       </div>
 

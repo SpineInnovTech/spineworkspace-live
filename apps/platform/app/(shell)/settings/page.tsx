@@ -1,3 +1,4 @@
+import { PageHeader, Panel } from "@spineworkspace/design-system";
 import { ApiKeysPanel } from "@/components/settings/api-keys-panel";
 import { SharedConnectionsPanel } from "@/components/settings/shared-connections-panel";
 
@@ -6,32 +7,31 @@ export const metadata = {
 };
 
 const sections = [
-  {
-    title: "Organization",
-    desc: "Workspace name, members, and roles.",
-  },
-  {
-    title: "Agent policies",
-    desc: "Risk thresholds, auto-approval rules, and Fortress Spine boundaries.",
-  },
+  { title: "Organization", description: "Workspace name, members, and roles." },
+  { title: "Agent policies", description: "Risk thresholds, auto-approval rules, and Spine boundaries." },
 ];
 
 export default function SettingsPage() {
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 p-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Platform configuration and governance.</p>
-      </div>
-      <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-6 pb-8">
+      <PageHeader
+        breadcrumb="Workspace"
+        title="Settings"
+        description="Shared connections, machine access, and workspace governance configuration."
+      />
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 lg:px-6">
         <SharedConnectionsPanel />
         <ApiKeysPanel />
-        {sections.map((section) => (
-          <div key={section.title} className="rounded-lg border border-border bg-card p-4">
-            <h2 className="text-sm font-medium">{section.title}</h2>
-            <p className="mt-1 text-xs text-muted-foreground">{section.desc}</p>
+        <Panel title="Workspace configuration" description="Additional settings available to workspace administrators.">
+          <div className="grid gap-3 sm:grid-cols-2">
+            {sections.map((section) => (
+              <section key={section.title} className="rounded-md border border-border bg-background p-4">
+                <h2 className="text-sm font-medium">{section.title}</h2>
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">{section.description}</p>
+              </section>
+            ))}
           </div>
-        ))}
+        </Panel>
       </div>
     </div>
   );

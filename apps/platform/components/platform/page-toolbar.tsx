@@ -1,8 +1,7 @@
 "use client";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import type { ReactNode } from "react";
-import { Button } from "@spineworkspace/design-system/components/ui/button";
-import { Input } from "@spineworkspace/design-system/components/ui/input";
+import { Button, Input } from "@spineworkspace/design-system";
 interface PageToolbarProps { searchValue: string; onSearchChange: (value: string) => void; searchPlaceholder?: string; filters?: ReactNode; actions?: ReactNode; activeFilterCount?: number; onClearFilters?: () => void; }
 export function PageToolbar({ searchValue, onSearchChange, searchPlaceholder = "Search…", filters, actions, activeFilterCount, onClearFilters }: PageToolbarProps) {
   return (

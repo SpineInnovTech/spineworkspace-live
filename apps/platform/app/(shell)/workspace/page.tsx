@@ -1,4 +1,5 @@
-import { FileText, Users, Clock } from "lucide-react";
+import { Clock, Users } from "lucide-react";
+import { PageHeader, Panel, StatusPill } from "@spineworkspace/design-system";
 import { BlockEditor } from "@/components/workspace/block-editor";
 
 export const metadata = {
@@ -7,32 +8,25 @@ export const metadata = {
 
 export default function WorkspacePage() {
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4 p-6 pb-24">
-      <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-        <FileText className="size-3.5" />
-        Workspace / Ops / Q3 Rollout
+    <div className="flex flex-col gap-6 pb-8">
+      <PageHeader
+        breadcrumb="Workspace / Ops"
+        title="Q3 Rollout"
+        description="A governed canvas linked to workspace context and connected tools."
+        actions={<StatusPill tone="success">Twin syncing</StatusPill>}
+      />
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 lg:px-6">
+        <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+          <span className="flex items-center gap-1.5"><Users className="size-3.5" aria-hidden />3 collaborators</span>
+          <span className="flex items-center gap-1.5"><Clock className="size-3.5" aria-hidden />Edited 6 minutes ago</span>
+        </div>
+        <Panel title="Canvas" description="Insert, reorder, edit, or remove blocks.">
+          <BlockEditor />
+        </Panel>
+        <p className="text-xs leading-5 text-muted-foreground">
+          Hover a block to insert, reorder, or delete. Changes remain linked to connected tools through the workspace projection.
+        </p>
       </div>
-
-      <div className="flex flex-wrap items-center gap-4 border-b border-border pb-4 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1.5">
-          <Users className="size-3.5" />3 collaborators
-        </span>
-        <span className="flex items-center gap-1.5">
-          <Clock className="size-3.5" />
-          Edited 6 minutes ago
-        </span>
-        <span className="flex items-center gap-1.5 rounded-full border border-border bg-card px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider">
-          <span className="size-1.5 rounded-full bg-success" aria-hidden />
-          Twin syncing
-        </span>
-      </div>
-
-      <BlockEditor />
-
-      <p className="mt-6 text-xs text-muted-foreground">
-        Hover a block to insert, reorder, or delete. Everything on this canvas is full CRUD — Twin
-        keeps it linked to your connected tools.
-      </p>
     </div>
   );
 }

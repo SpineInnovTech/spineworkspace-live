@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AlertTriangle, GitBranch, Layers, ShieldCheck, Terminal } from "lucide-react";
 
-import { Badge } from "@spineworkspace/design-system/components/ui/badge";
+import { Badge } from "@spineworkspace/design-system";
 
 import { shortSha, type FabricReadModel } from "@/lib/fabric-artifact";
 

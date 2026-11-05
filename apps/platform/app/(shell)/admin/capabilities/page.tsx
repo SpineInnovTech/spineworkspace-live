@@ -1,4 +1,5 @@
 import { Activity, KeyRound, ShieldCheck, TriangleAlert } from "lucide-react";
+import { Button } from "@spineworkspace/design-system";
 import { Badge, Bar, Card, CardHeader, MetricCard } from "@/components/admin/primitives";
 import { capabilities } from "@/lib/admin-data";
 
@@ -21,12 +22,7 @@ export default function CapabilityManagerPage() {
             Control which platform verbs agents and applications may invoke across tenants.
           </p>
         </div>
-        <button
-          type="button"
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-        >
-          Register capability
-        </button>
+        <Button type="button">Register capability</Button>
       </header>
 
       <section

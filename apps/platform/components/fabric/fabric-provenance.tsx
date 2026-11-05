@@ -1,4 +1,4 @@
-import { Badge } from "@spineworkspace/design-system/components/ui/badge";
+import { Badge } from "@spineworkspace/design-system";
 
 import { shortSha, type FabricLaneArtifact } from "@/lib/fabric-artifact";
 

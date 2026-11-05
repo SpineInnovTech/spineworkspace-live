@@ -1,4 +1,5 @@
 import { BrainCircuit, Database, Gauge, Network, RefreshCw } from "lucide-react";
+import { Button } from "@spineworkspace/design-system";
 import { Badge, Bar, Card, CardHeader, MetricCard, StatusDot } from "@/components/admin/primitives";
 import { brainMetrics, brainModels, indexingJobs } from "@/lib/admin-data";
 
@@ -19,12 +20,9 @@ export default function BrainControlPage() {
             Monitor tenant-isolated memory, indexing, retrieval, and model routing.
           </p>
         </div>
-        <button
-          type="button"
-          className="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-secondary px-3 py-2 text-sm text-foreground transition-colors hover:bg-accent"
-        >
-          <RefreshCw className="h-4 w-4" aria-hidden /> Reindex failed
-        </button>
+        <Button type="button" variant="secondary">
+          <RefreshCw className="size-4" aria-hidden /> Reindex failed
+        </Button>
       </header>
 
       <section

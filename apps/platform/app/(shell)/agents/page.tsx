@@ -9,7 +9,6 @@ import {
   Database,
   UserCheck,
   Zap,
-  Bot,
   Search,
   Compass,
   Cpu,
@@ -38,6 +37,7 @@ import {
   Check,
 } from "lucide-react";
 import Link from "next/link";
+import { Banner, PageHeader, PlatformBadge } from "@spineworkspace/design-system";
 
 interface PlatformAgent {
   id: string;
@@ -485,50 +485,17 @@ export default function AgentsPage() {
   };
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 p-6">
-      {/* Header & Fleet Stats */}
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
-              <Bot className="size-6 text-primary" />
-              Agent Fleet & Activation Control
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Canonical AI agent runtime: Core System Agents, 18 Domain-Specific Twins, and
-              Specialized Subagents.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-500">
-              <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
-              Fleet Active (28/28 Agents)
-            </span>
-          </div>
-        </div>
-
-        {/* Top Metric Cards */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-xl border border-border bg-card p-4">
-            <p className="text-xs text-muted-foreground font-mono uppercase">Core Agents</p>
-            <p className="text-2xl font-bold text-foreground mt-1">{CORE_AGENTS.length}</p>
-          </div>
-          <div className="rounded-xl border border-border bg-card p-4">
-            <p className="text-xs text-muted-foreground font-mono uppercase">Domain Twins</p>
-            <p className="text-2xl font-bold text-primary mt-1">{DOMAIN_TWINS.length}</p>
-          </div>
-          <div className="rounded-xl border border-border bg-card p-4">
-            <p className="text-xs text-muted-foreground font-mono uppercase">
-              Specialized Subagents
-            </p>
-            <p className="text-2xl font-bold text-foreground mt-1">{SUBAGENTS.length}</p>
-          </div>
-          <div className="rounded-xl border border-border bg-card p-4">
-            <p className="text-xs text-muted-foreground font-mono uppercase">Governance Policy</p>
-            <p className="text-2xl font-bold text-emerald-500 mt-1">AI Proposes, Human Approves</p>
-          </div>
-        </div>
-      </div>
+    <div className="flex flex-col gap-6 pb-8">
+      <PageHeader
+        breadcrumb="Runtime"
+        title="Agent catalog & activation"
+        description="Reference catalog of core agents, domain Twins, and specialized subagents."
+        actions={<PlatformBadge tone="neutral">Reference catalog</PlatformBadge>}
+      />
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 lg:px-6">
+        <Banner variant="policy" title="Live fleet status is not verified">
+          These entries describe the available agent catalog. Counts and activation labels are not a live fleet-health projection.
+        </Banner>
 
       {/* Tab Navigation */}
       <div className="flex items-center gap-2 border-b border-border">
@@ -581,7 +548,7 @@ export default function AgentsPage() {
                   <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                     <Icon className="size-5" />
                   </div>
-                  <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-500 uppercase">
+                  <span className="rounded-full bg-success/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-success uppercase">
                     {agent.status}
                   </span>
                 </div>
@@ -637,8 +604,8 @@ export default function AgentsPage() {
                   <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                     <Icon className="size-5" />
                   </div>
-                  <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-500 uppercase">
-                    🟢 Activated
+                  <span className="rounded-full bg-success/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-success uppercase">
+                    Activated
                   </span>
                 </div>
                 <h2 className="mt-3 text-base font-semibold text-foreground">{agent.name}</h2>
@@ -691,7 +658,7 @@ export default function AgentsPage() {
                   <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                     <Icon className="size-5" />
                   </div>
-                  <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-500 uppercase">
+                  <span className="rounded-full bg-success/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-success uppercase">
                     {agent.status}
                   </span>
                 </div>
@@ -735,7 +702,7 @@ export default function AgentsPage() {
 
       {/* Interactive Test Modal/Drawer */}
       {testAgent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/60 p-4 backdrop-blur-sm">
           <div className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl border border-border bg-card p-6 shadow-2xl overflow-y-auto">
             <div className="flex items-start justify-between border-b border-border pb-4">
               <div className="flex items-center gap-3">
@@ -791,7 +758,7 @@ export default function AgentsPage() {
                   ) : (
                     <>
                       <Play className="size-3.5 fill-current" />
-                      Execute OODA Test
+                      Run simulated test
                     </>
                   )}
                 </button>
@@ -802,7 +769,7 @@ export default function AgentsPage() {
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                       <Check className="size-3.5 text-primary" />
-                      Execution Telemetry & OODA Result
+                      Simulated telemetry & OODA result
                     </span>
                     <span className="font-mono text-[10px] text-muted-foreground">
                       {testOutput.latency_ms}ms · {testOutput.tokens_used} tokens
@@ -822,7 +789,7 @@ export default function AgentsPage() {
                     ))}
                   </div>
 
-                  <pre className="max-h-40 overflow-auto rounded-lg bg-black/80 p-3 font-mono text-[10px] text-emerald-400">
+                  <pre className="max-h-40 overflow-auto rounded-lg bg-foreground/90 p-3 font-mono text-[10px] text-success">
                     {JSON.stringify(testOutput, null, 2)}
                   </pre>
                 </div>
@@ -831,6 +798,7 @@ export default function AgentsPage() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

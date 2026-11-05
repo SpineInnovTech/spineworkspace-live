@@ -1,3 +1,4 @@
+import { Banner, KPI, KPIGrid, PageHeader } from "@spineworkspace/design-system";
 import { GovernanceQueue } from "@/components/governance/governance-queue";
 import { proposals } from "@/lib/data";
 
@@ -6,42 +7,27 @@ export const metadata = {
 };
 
 export default function GovernancePage() {
-  const pending = proposals.filter((p) => p.state === "AWAIT_HUMAN_APPROVAL").length;
-  const denied = proposals.filter((p) => p.state === "DENY").length;
+  const pending = proposals.filter((proposal) => proposal.state === "AWAIT_HUMAN_APPROVAL").length;
+  const denied = proposals.filter((proposal) => proposal.state === "DENY").length;
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6 p-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">Governance</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Two-gate model — pre-proposal authority + post-proposal human approval. Nothing executes
-          without your explicit decision.
-        </p>
+    <div className="flex flex-col gap-6 pb-8">
+      <PageHeader
+        breadcrumb="Workspace"
+        title="Governance"
+        description="Pre-proposal authority and post-proposal human approval for consequential action."
+      />
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 lg:px-6">
+        <KPIGrid className="sm:grid-cols-3 lg:grid-cols-3">
+          <KPI label="Awaiting approval" value={String(pending)} tone="warning" hint="Human decision required" />
+          <KPI label="Denied at pre-gate" value={String(denied)} tone="danger" hint="Execution blocked" />
+          <KPI label="Total proposals" value={String(proposals.length)} hint="Current projection" />
+        </KPIGrid>
+        <Banner variant="policy" title="Nothing executes without authority">
+          Twin proposals remain recommendations until policy and human approval gates are satisfied.
+        </Banner>
+        <GovernanceQueue />
       </div>
-
-      {/* Gate summary */}
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-lg border border-primary/30 bg-primary/5 px-4 py-3">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-primary/70">
-            Await approval
-          </p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums text-primary">{pending}</p>
-        </div>
-        <div className="rounded-lg border border-border bg-card px-4 py-3">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-            Denied (pre-gate)
-          </p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">{denied}</p>
-        </div>
-        <div className="rounded-lg border border-border bg-card px-4 py-3">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-            Total proposals
-          </p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">{proposals.length}</p>
-        </div>
-      </div>
-
-      <GovernanceQueue />
     </div>
   );
 }

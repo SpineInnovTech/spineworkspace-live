@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Circle, Database, Network, PlugZap, Sparkles, Users } from "lucide-react";
-import { Button } from "@spineworkspace/design-system/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@spineworkspace/design-system/components/ui/card";
+import { ArrowRight, CheckCircle2, Circle, Database, Network, PlugZap, Users } from "lucide-react";
+import { Button, PageHeader, Panel } from "@spineworkspace/design-system";
 
 import { OverviewAccess } from "@/components/overview/overview-access";
 import { OverviewCapabilities } from "@/components/overview/overview-capabilities";
@@ -26,14 +25,14 @@ function QuickAction({
   return (
     <Link
       href={href}
-      className="flex items-center gap-3 rounded-lg border border-border bg-card p-4 transition-colors hover:bg-accent"
+      className="flex items-center gap-3 rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary/30 hover:bg-accent"
     >
       <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
         <Icon className="size-4" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
         <span className="text-sm font-medium text-foreground">{label}</span>
-        <span className="block text-xs text-muted-foreground">{description}</span>
+        <span className="block text-xs leading-5 text-muted-foreground">{description}</span>
       </span>
       <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
     </Link>
@@ -58,7 +57,7 @@ function GettingStartedStep({
   primary?: boolean;
 }) {
   return (
-    <div className="rounded-lg border border-border bg-card p-4">
+    <div className="rounded-lg border border-border bg-background p-4">
       <div className="flex items-center justify-between">
         <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Step {step}</p>
         {done === null ? null : done ? (
@@ -67,7 +66,7 @@ function GettingStartedStep({
           <Circle className="size-4 text-muted-foreground" aria-label="Not started" />
         )}
       </div>
-      <p className="mt-1 text-sm font-medium">{title}</p>
+      <p className="mt-2 text-sm font-medium text-foreground">{title}</p>
       <p className="mt-1 text-xs leading-5 text-muted-foreground">{description}</p>
       <Button size="sm" variant={primary && !done ? "default" : "outline"} className="mt-3" asChild>
         <Link href={href}>{cta}</Link>
@@ -86,56 +85,73 @@ export default function PlatformOverviewPage() {
   const keys = keysQuery.data?.keys ?? [];
   const keysKnown = !keysQuery.isLoading && !keysQuery.error;
 
-  const hasConnection = connectionsKnown ? connections.some((c) => c.status === "connected") : null;
-  const hasActiveKey = keysKnown ? keys.some((k) => !k.revokedAt) : null;
+  const hasConnection = connectionsKnown ? connections.some((connection) => connection.status === "connected") : null;
+  const hasActiveKey = keysKnown ? keys.some((key) => !key.revokedAt) : null;
 
   return (
-    <div className="space-y-6 p-6">
-      <div>
-        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Platform</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">Overview</h1>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
-          Workspace identity, resolved capabilities, shared connections, and access for your organization.
-        </p>
-      </div>
-
-      <OverviewStats
-        discovery={discovery}
-        discoveryState={discoveryState}
-        connections={connectionsKnown ? connections : null}
-        connectionsLoading={connectionsQuery.isLoading}
-        connectionsError={Boolean(connectionsQuery.error)}
+    <div className="flex flex-col gap-6 pb-8">
+      <PageHeader
+        breadcrumb="Platform"
+        title="Overview"
+        description="Workspace identity, resolved capabilities, shared connections, and access for your organization."
       />
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <OverviewConnections
-          connections={connections}
-          isLoading={connectionsQuery.isLoading}
-          error={connectionsQuery.error ?? null}
+      <div className="flex flex-col gap-6 px-4 lg:px-6">
+        <OverviewStats
+          discovery={discovery}
+          discoveryState={discoveryState}
+          connections={connectionsKnown ? connections : null}
+          connectionsLoading={connectionsQuery.isLoading}
+          connectionsError={Boolean(connectionsQuery.error)}
         />
 
-        <div className="space-y-3">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Quick actions</h2>
-          <QuickAction label="Connect a capability" description="Browse the ecosystem" href="/platform/connector-marketplace" icon={Network} />
-          <QuickAction label="Manage integrations" description="Credentials & sync status" href="/platform/integration-manager" icon={PlugZap} />
-          <QuickAction label="Explore knowledge" description="Documents & context" href="/platform/knowledge" icon={Database} />
-          <QuickAction label="Invite members" description="Users & roles" href="/platform/users" icon={Users} />
+        <div className="grid gap-6 lg:grid-cols-3">
+          <OverviewConnections
+            connections={connections}
+            isLoading={connectionsQuery.isLoading}
+            error={connectionsQuery.error ?? null}
+          />
+
+          <Panel title="Quick actions" description="Common workspace setup and management tasks">
+            <div className="flex flex-col gap-3">
+              <QuickAction
+                label="Connect a capability"
+                description="Browse the ecosystem"
+                href="/platform/connector-marketplace"
+                icon={Network}
+              />
+              <QuickAction
+                label="Manage integrations"
+                description="Credentials & sync status"
+                href="/platform/integration-manager"
+                icon={PlugZap}
+              />
+              <QuickAction
+                label="Explore knowledge"
+                description="Documents & context"
+                href="/platform/knowledge"
+                icon={Database}
+              />
+              <QuickAction
+                label="Invite members"
+                description="Users & roles"
+                href="/platform/users"
+                icon={Users}
+              />
+            </div>
+          </Panel>
         </div>
-      </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <OverviewCapabilities discovery={discovery} discoveryState={discoveryState} />
-        <OverviewAccess keys={keys} isLoading={keysQuery.isLoading} error={keysQuery.error ?? null} />
-      </div>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <OverviewCapabilities discovery={discovery} discoveryState={discoveryState} />
+          <OverviewAccess keys={keys} isLoading={keysQuery.isLoading} error={keysQuery.error ?? null} />
+        </div>
 
-      <Card className="border-primary/20 bg-primary/[0.02]">
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-sm">
-            <Sparkles className="size-4 text-primary" aria-hidden />
-            Getting started
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+        <Panel
+          title="Getting started"
+          description="Set up the workspace once, then reuse its governed context everywhere."
+          className="border-primary/20 bg-primary/[0.02]"
+        >
           <div className="grid gap-3 sm:grid-cols-3">
             <GettingStartedStep
               step={1}
@@ -163,8 +179,8 @@ export default function PlatformOverviewPage() {
               done={null}
             />
           </div>
-        </CardContent>
-      </Card>
+        </Panel>
+      </div>
     </div>
   );
 }

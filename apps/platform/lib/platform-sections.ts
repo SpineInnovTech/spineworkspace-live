@@ -17,6 +17,16 @@ export const PLATFORM_SECTIONS = [
   "pipelines",
   "governance",
   "observability",
+  "context-assembly",
+  "audit",
+  "policies",
+  "organizations",
+  "users",
+  "roles",
+  "billing",
+  "deployments",
+  "security",
+  "settings",
 ] as const;
 
 export type PlatformSectionId = (typeof PLATFORM_SECTIONS)[number];
@@ -102,6 +112,66 @@ const SECTIONS: Record<PlatformSectionId, PlatformSectionCopy> = {
     id: "observability",
     title: "Observability",
     description: "No live observability source is bound on this surface.",
+    source: "unbound",
+  },
+  "context-assembly": {
+    id: "context-assembly",
+    title: "Context Assembly",
+    description: "No live context-assembly trace is bound on this surface.",
+    source: "unbound",
+  },
+  audit: {
+    id: "audit",
+    title: "Audit Log",
+    description: "No live audit projection is bound on this surface.",
+    source: "unbound",
+  },
+  policies: {
+    id: "policies",
+    title: "Policies",
+    description: "No live policy projection is bound on this surface.",
+    source: "unbound",
+  },
+  organizations: {
+    id: "organizations",
+    title: "Organizations",
+    description: "No live organization projection is bound on this surface.",
+    source: "unbound",
+  },
+  users: {
+    id: "users",
+    title: "Users",
+    description: "No live member or invitation projection is bound on this surface.",
+    source: "unbound",
+  },
+  roles: {
+    id: "roles",
+    title: "Roles & Permissions",
+    description: "No live role or permission projection is bound on this surface.",
+    source: "unbound",
+  },
+  billing: {
+    id: "billing",
+    title: "Billing",
+    description: "No live subscription or invoice projection is bound on this surface.",
+    source: "unbound",
+  },
+  deployments: {
+    id: "deployments",
+    title: "Deployments",
+    description: "No live deployment or release projection is bound on this surface.",
+    source: "unbound",
+  },
+  security: {
+    id: "security",
+    title: "Security",
+    description: "No live security posture projection is bound on this surface.",
+    source: "unbound",
+  },
+  settings: {
+    id: "settings",
+    title: "Platform Settings",
+    description: "No live platform settings projection is bound on this surface.",
     source: "unbound",
   },
 };

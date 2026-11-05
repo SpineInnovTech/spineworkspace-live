@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { ArrowRight, Clock, Network } from "lucide-react";
-import { Badge } from "@spineworkspace/design-system/components/ui/badge";
-import { Button } from "@spineworkspace/design-system/components/ui/button";
 import {
+  Badge,
+  Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@spineworkspace/design-system/components/ui/card";
+} from "@spineworkspace/design-system";
 
 import type { SharedConnection } from "@/lib/api-client";
 

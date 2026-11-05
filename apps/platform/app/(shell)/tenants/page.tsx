@@ -1,8 +1,20 @@
 "use client";
 
+import useSWR from "swr";
+import {
+  Banner,
+  EmptyState,
+  EntityCard,
+  EntityHeader,
+  Field,
+  FieldGroup,
+  PageHeader,
+  Panel,
+  PlatformBadge,
+  StatusBadge,
+} from "@spineworkspace/design-system";
 import { useServices } from "@/lib/hooks/useServices";
 import { useProfile } from "@/lib/contexts/profile-context";
-import { useEffect, useState } from "react";
 
 interface Tenant {
   id: string;
@@ -13,50 +25,62 @@ interface Tenant {
   createdAt: string;
 }
 
+type TenantListResponse = { tenants?: Tenant[] } | Tenant[];
+
 export default function TenantsPage() {
   const services = useServices();
   const { activeProfile } = useProfile();
-  const [tenants, setTenants] = useState<Tenant[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchTenants = async () => {
-      try {
-        const data = await services.tenants.list();
-        setTenants(
-          (data as any)?.tenants || (Array.isArray(data) ? (data as unknown as Tenant[]) : [])
-        );
-      } catch (error) {
-        console.error("[v0] Failed to fetch tenants:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (services.meta.isReady) fetchTenants();
-  }, [services.meta.isReady]);
-
-  if (loading) return <div className="p-8">Loading tenants...</div>;
+  const { data: tenants = [], error, isLoading } = useSWR<Tenant[]>(
+    services.meta.isReady ? ["tenants", activeProfile] : null,
+    async () => {
+      const response = (await services.tenants.list()) as TenantListResponse;
+      return Array.isArray(response) ? response : response.tenants ?? [];
+    }
+  );
 
   return (
-    <div className="space-y-6 p-8">
-      <div>
-        <h1 className="text-3xl font-bold">Tenants</h1>
-        <p className="text-gray-600">Profile: {activeProfile}</p>
-      </div>
-
-      <div className="grid gap-4">
-        {tenants.map((tenant) => (
-          <div key={tenant.id} className="border rounded-lg p-4 space-y-2">
-            <h3 className="font-semibold">{tenant.name}</h3>
-            <div className="grid grid-cols-2 gap-2 text-sm text-gray-600">
-              <div>ID: {tenant.id}</div>
-              <div>Tier: {tenant.tier}</div>
-              <div>Status: {tenant.status}</div>
-              <div>Created: {new Date(tenant.createdAt).toLocaleDateString()}</div>
+    <div className="flex flex-col gap-6 pb-8">
+      <PageHeader
+        breadcrumb="Administration"
+        title="Tenants"
+        description="Tenant identity, profile, tier, and lifecycle state."
+        actions={<PlatformBadge tone="neutral">{activeProfile}</PlatformBadge>}
+      />
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 lg:px-6">
+        {error ? (
+          <Banner variant="destructive" title="Tenant directory unavailable">
+            {error instanceof Error ? error.message : "The tenant service could not be reached."}
+          </Banner>
+        ) : null}
+        {isLoading ? (
+          <p role="status" className="rounded-lg border border-border bg-card p-6 text-sm text-muted-foreground">
+            Loading tenant directory…
+          </p>
+        ) : tenants.length === 0 ? (
+          <EmptyState title="No tenants returned" description="The active service returned an empty tenant directory." />
+        ) : (
+          <Panel title="Tenant directory" description={`${tenants.length} tenants in the current projection.`}>
+            <div className="grid gap-4 lg:grid-cols-2">
+              {tenants.map((tenant) => (
+                <EntityCard key={tenant.id}>
+                  <EntityHeader
+                    name={tenant.name}
+                    type="Tenant"
+                    status={<StatusBadge status={tenant.status} />}
+                    meta={<span className="font-mono text-xs">{tenant.id}</span>}
+                  />
+                  <div className="px-4 pb-4">
+                    <FieldGroup columns={3}>
+                      <Field label="Profile" value={tenant.profile} />
+                      <Field label="Tier" value={tenant.tier} />
+                      <Field label="Created" value={new Date(tenant.createdAt).toLocaleDateString()} mono />
+                    </FieldGroup>
+                  </div>
+                </EntityCard>
+              ))}
             </div>
-          </div>
-        ))}
+          </Panel>
+        ) : null}
       </div>
     </div>
   );
