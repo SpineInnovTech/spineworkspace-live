@@ -10,7 +10,9 @@
     }
   },
   "files": [
-    "index.ts"
+    "index.ts",
+    "promotion.ts",
+    "access-tier.ts"
   ],
   "sideEffects": false
 }

@@ -11,6 +11,10 @@
  * Promoted from iw-spine-network-mcp runtime-contracts.ts (Phase 1 audit).
  */
 
+// Promotion contract and store access tiers (operational vs fortress).
+export * from "./promotion";
+export * from "./access-tier";
+
 // ---------------------------------------------------------------------------
 // Projection events
 // ---------------------------------------------------------------------------
