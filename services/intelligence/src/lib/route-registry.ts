@@ -250,7 +250,9 @@ export function buildOpenApiDocument(): Record<string, unknown> {
       title: "Spine Intelligence Platform API",
       version: "1.0.0",
       description:
-        "Published endpoint surface of the intelligence service. Every path here is dispatched by the worker; the conformance test asserts that.",
+        "Published endpoint surface of the intelligence service. Every path here is dispatched by the worker; the conformance test asserts that. " +
+        "Internal routes are deliberately not published: /v1/test/* and /v1/ai/agent require service-to-service authorization and are not part of the client contract. " +
+        "No route here grants direct database or provider-credential access; clients act through these contracts under their own authorization.",
     },
     servers: [{ url: "https://intelligence.spineworkspace.com" }],
     tags: OPENAPI_TAGS.map((name) => ({ name })),

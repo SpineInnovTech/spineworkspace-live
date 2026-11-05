@@ -23,6 +23,7 @@ import { routeActionLoop } from "./action-loop";
 import { handleGetHandoffState } from "./handoff/routes";
 import { modelAuthorityFromRequest } from "./lib/model-principal";
 import { PUBLISHED_ROUTES, buildOpenApiDocument } from "./lib/route-registry";
+import { isServiceAuthorized } from "./lib/service-auth";
 
 // Export Durable Object for Cloudflare registration
 export { HandoffTimeoutDO } from "./handoff/timeout-do";
@@ -186,8 +187,11 @@ export default {
 
     // Service authentication guard for internal test and agent endpoints
     const serviceAuth = request.headers.get("x-service-auth");
-    const isDevelopment = (env as any).ENVIRONMENT === "development" || (env as any).ENVIRONMENT === "test";
-    const serviceAuthValid = isDevelopment || !(env as any).SERVICE_SECRET || serviceAuth === (env as any).SERVICE_SECRET;
+    const serviceAuthValid = isServiceAuthorized({
+      environment: (env as any).ENVIRONMENT,
+      configuredSecret: (env as any).SERVICE_SECRET,
+      presentedSecret: serviceAuth,
+    });
 
     // TEST: Manual morning brief trigger
     if (url.pathname === "/v1/test/morning-brief" && request.method === "POST") {
