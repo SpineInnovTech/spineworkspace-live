@@ -2953,12 +2953,18 @@ const handler = {
               { DB: db, MCP_POOL: env.MCP_POOL },
               { tenantId, userId: actorId }
             );
+            // Health is reported, not assumed: `active` means the capability is
+            // activated for this tenant, `connected` means the provider is
+            // linked but no capability is activated yet.
             return evidence.integrations.map((integration) => ({
               id: integration.provider,
               name: integration.provider,
               kind: "provider",
               via: "connected_ecosystem",
-              status: "available" as const,
+              status:
+                integration.health === "active"
+                  ? ("available" as const)
+                  : ("inherited" as const),
             }));
           },
           readPersistedActivation: async (tenantId, workspaceId) => {
