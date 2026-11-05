@@ -56,6 +56,20 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    id: "configuration",
+    label: "Configuration",
+    defaultOpen: false,
+    destinations: [
+      {
+        id: "configuration-fabric",
+        label: "Configuration Fabric",
+        route: "/platform/configuration-fabric",
+        roles: ["admin", "operator", "integrator"],
+        description: "Compiled effective configuration, provenance, and equivalence proofs",
+      },
+    ],
+  },
+  {
     id: "governance",
     label: "Governance",
     defaultOpen: false,

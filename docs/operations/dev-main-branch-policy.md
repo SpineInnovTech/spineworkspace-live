@@ -81,6 +81,18 @@ This change does not make a universal authorization claim or move custom domains
 The existing production custom domains remain unchanged; `dev.spineworkspace.com`
 is not automatically reassigned to the dev branch merely because of its name.
 
+Vercel behavior this policy relies on (platform references, not repo authority):
+
+- [Deploying Git Repositories with Vercel](https://vercel.com/docs/git) — the
+  production branch produces Production deployments; every other enabled branch
+  produces a Preview deployment with its own generated URL.
+- [Deploying GitHub Projects with Vercel](https://vercel.com/docs/git/vercel-for-github)
+  — every push to an enabled branch deploys; a newer push on the same branch
+  cancels queued builds (`github.autoJobCancellation`); private-repo commits deploy
+  only when the commit author is a member of the Vercel team; the Git system
+  environment variables (`VERCEL_GIT_COMMIT_REF`, `VERCEL_GIT_COMMIT_SHA`, ...)
+  identify the source of each deployment for release evidence.
+
 ## Workflow publication boundary
 
 GitHub rejected workflow edits from this integration with

@@ -39,6 +39,13 @@ export {
   type CompileEffectiveConfigInput,
 } from "./compile-effective-config.ts";
 export {
+  buildFabricLaneArtifact,
+  type FabricLaneArtifact,
+  type FabricLensSummary,
+  type FabricManifestSummary,
+  type PlatformFabricArtifact,
+} from "./platform-fabric-artifact.ts";
+export {
   compileGatewayServiceBindings,
   formatWranglerServiceBindingsToml,
   parseWranglerTestServiceBinding,

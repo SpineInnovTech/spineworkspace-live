@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { LayoutDashboard, Network, PlugZap, Sparkles, Database, HardDrive, Layers, Cpu, Server, Bot, Zap, GitBranch, ShieldCheck, ScrollText, Shield, Building2, Users, KeyRound, CreditCard, Rocket, Key, ShieldAlert, ChevronDown, X, Shield as ShieldIcon } from "lucide-react";
+import { LayoutDashboard, Network, PlugZap, Sparkles, Database, HardDrive, Layers, Cpu, Server, Bot, Zap, GitBranch, ShieldCheck, ScrollText, Shield, Building2, Users, KeyRound, CreditCard, Rocket, Key, ShieldAlert, Boxes, ChevronDown, X, Shield as ShieldIcon } from "lucide-react";
 import { CUSTOMER_NAV_GROUPS, visibleGroupsForRole } from "@/lib/navigation-catalog";
 import type { WorkspaceDiscoveryProjection } from "@spineworkspace/projection-contracts";
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
-  overview: LayoutDashboard, "connector-marketplace": Network, "integration-manager": PlugZap, "activation-hub": Sparkles, knowledge: Database, "memory-continuity": HardDrive, "context-assembly": Layers, "capability-manager": Cpu, "mcp-pool": Server, "ai-models": Bot, automation: Zap, pipelines: GitBranch, governance: ShieldCheck, approvals: ShieldCheck, audit: ScrollText, policies: Shield, organizations: Building2, users: Users, roles: KeyRound, billing: CreditCard, deployments: Rocket, "api-keys": Key, security: ShieldAlert,
+  overview: LayoutDashboard, "connector-marketplace": Network, "integration-manager": PlugZap, "activation-hub": Sparkles, knowledge: Database, "memory-continuity": HardDrive, "context-assembly": Layers, "configuration-fabric": Boxes, "capability-manager": Cpu, "mcp-pool": Server, "ai-models": Bot, automation: Zap, pipelines: GitBranch, governance: ShieldCheck, approvals: ShieldCheck, audit: ScrollText, policies: Shield, organizations: Building2, users: Users, roles: KeyRound, billing: CreditCard, deployments: Rocket, "api-keys": Key, security: ShieldAlert,
 };
 interface AuthorizedSidebarProps { discovery: WorkspaceDiscoveryProjection | null; discoveryState: "loading" | "ready" | "unauthenticated" | "no-membership" | "error"; isOpen: boolean; onClose: () => void; }
 function SidebarSkeleton() {
