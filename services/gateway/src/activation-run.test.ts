@@ -30,7 +30,7 @@ function fakeDb(state: FakeState) {
           return stmt;
         },
         async first<T>() {
-          if (normalized.startsWith("SELECT * FROM spine_activation_runs WHERE run_id")) {
+          if (normalized.startsWith("SELECT * FROM platform_activation_runs WHERE run_id")) {
             const [runId, tenantId] = args;
             return (state.runs.find((r) => r.run_id === runId && r.tenant_id === tenantId) ??
               null) as T | null;
@@ -45,7 +45,7 @@ function fakeDb(state: FakeState) {
           return null;
         },
         async all<T>() {
-          if (normalized.startsWith("SELECT * FROM spine_activation_runs WHERE tenant_id")) {
+          if (normalized.startsWith("SELECT * FROM platform_activation_runs WHERE tenant_id")) {
             const [tenantId, limit] = args;
             const rows = state.runs
               .filter((r) => r.tenant_id === tenantId)
@@ -53,7 +53,7 @@ function fakeDb(state: FakeState) {
               .slice(0, Number(limit));
             return { results: rows as T[] };
           }
-          if (normalized.startsWith("SELECT * FROM spine_activation_steps")) {
+          if (normalized.startsWith("SELECT * FROM platform_activation_steps")) {
             const [runId, tenantId] = args;
             return {
               results: state.steps
@@ -61,7 +61,7 @@ function fakeDb(state: FakeState) {
                 .sort((a, b) => Number(a.ordinal) - Number(b.ordinal)) as T[],
             };
           }
-          if (normalized.startsWith("SELECT * FROM spine_activation_evidence")) {
+          if (normalized.startsWith("SELECT * FROM platform_activation_evidence")) {
             const [runId, tenantId] = args;
             return {
               results: state.evidence.filter(
@@ -72,7 +72,7 @@ function fakeDb(state: FakeState) {
           return { results: [] as T[] };
         },
         async run() {
-          if (normalized.startsWith("INSERT INTO spine_activation_runs")) {
+          if (normalized.startsWith("INSERT INTO platform_activation_runs")) {
             const [
               run_id,
               tenant_id,
@@ -107,7 +107,7 @@ function fakeDb(state: FakeState) {
               updated_at,
               completed_at,
             });
-          } else if (normalized.startsWith("INSERT INTO spine_activation_steps")) {
+          } else if (normalized.startsWith("INSERT INTO platform_activation_steps")) {
             const [run_id, tenant_id, step_id, ordinal] = args;
             state.steps.push({
               run_id,
@@ -122,7 +122,7 @@ function fakeDb(state: FakeState) {
               started_at: null,
               finished_at: null,
             });
-          } else if (normalized.startsWith("INSERT INTO spine_activation_evidence")) {
+          } else if (normalized.startsWith("INSERT INTO platform_activation_evidence")) {
             const [evidence_id, run_id, tenant_id, step_id, kind, source, digest, payload_json, recorded_at] =
               args;
             state.evidence.push({
@@ -159,7 +159,7 @@ function fakeDb(state: FakeState) {
               content_hash,
               created_at,
             });
-          } else if (normalized.startsWith("UPDATE spine_activation_steps")) {
+          } else if (normalized.startsWith("UPDATE platform_activation_steps")) {
             const [
               status,
               attempt,
@@ -186,7 +186,7 @@ function fakeDb(state: FakeState) {
                 finished_at,
               });
             }
-          } else if (normalized.startsWith("UPDATE spine_activation_runs")) {
+          } else if (normalized.startsWith("UPDATE platform_activation_runs")) {
             const [
               status,
               current_step,

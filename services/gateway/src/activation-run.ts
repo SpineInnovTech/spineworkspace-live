@@ -10,16 +10,29 @@
  *   POST /api/v1/activation/runs/:id/resume             re-enter at the first unfinished step
  *   POST /api/v1/activation/runs/:id/rollback           reverse the completed steps
  *
- * Two invariants this module exists to hold:
+ * This is Flow D: identity, tenant, workspace, membership, role, consent and
+ * connector binding. It does not create business truth. Its state lives in the
+ * operational plane (`platform_activation_*`, `platform_hydration_plans`) —
+ * never in canonical Spine tables — and it stores governed references only
+ * (provider key, authorization state, health, scope, evidence), never a
+ * credential or a reusable provider handle (ADR-2026-09-15-01 §3.7).
+ *
+ * Invariants this module exists to hold:
  *
  *   1. Saving configuration never displays active. The `configuration` step
  *      persists a versioned config and leaves the run `in_progress`. Only
- *      `verification` — an independent readback of the persisted record — can
- *      move a run to `ready`.
+ *      `verification` — an independent readback — can move a run to `ready`.
  *   2. A failed activation never displays healthy. `failed`, `blocked` and
  *      `awaiting_input` are distinct, persisted states with a code and a
  *      message; the run keeps `current_step` on the step that did not close, so
  *      resume re-enters exactly there.
+ *   3. Hydration produces coverage, not quality. Each context domain is
+ *      `covered`, `stale`, `unverified` or `unmet`; anything but `covered`
+ *      carries `low` confidence and no score. A run whose required domains are
+ *      not all covered ends `partial`, never `ready`.
+ *   4. Discovery is a context hint, never execution authority. Binding and
+ *      verification re-check authorization, health and activated capability at
+ *      that moment; the browser supplies no credential, handle or binding id.
  *
  * Tenant and actor come from the Gateway-verified session. The request body
  * never selects scope, and every statement filters on tenant_id, so a second
@@ -65,14 +78,15 @@ export const ACTIVATION_STEP_DEFINITIONS: readonly ActivationStepDefinition[] = 
     id: "discovery",
     ordinal: 1,
     label: "Discovery",
-    description: "Read the connections this tenant already holds and which sources they authorize.",
+    description:
+      "Read the connections this tenant already holds. Results are context hints, not execution authority.",
     input: null,
   },
   {
     id: "consent",
     ordinal: 2,
     label: "Consent",
-    description: "Record the scopes the operator grants for the chosen source.",
+    description: "Record the scopes the operator grants for one authorized source.",
     input: "sourceId, grantedScopes",
   },
   {
@@ -86,15 +100,17 @@ export const ACTIVATION_STEP_DEFINITIONS: readonly ActivationStepDefinition[] = 
     id: "binding",
     ordinal: 4,
     label: "Binding",
-    description: "Bind the connector binding and Spine connection to this run.",
-    input: "connectorBindingId, spineConnectionId",
+    description:
+      "Re-check the consented source and record a governed reference: provider key, authorization state, health and scope.",
+    input: null,
   },
   {
     id: "hydration",
     ordinal: 5,
     label: "Hydration",
-    description: "Record the initial hydration reported by the owning service.",
-    input: "hydrationRef",
+    description:
+      "Plan and evaluate per-domain coverage. Coverage says a permitted source exists and is fresh; it is not a quality score.",
+    input: null,
   },
   {
     id: "projection",
@@ -134,6 +150,7 @@ export const ACTIVATION_RUN_STATUSES = [
   "awaiting_input",
   "blocked",
   "failed",
+  "partial",
   "ready",
   "rolled_back",
 ] as const;
@@ -146,6 +163,7 @@ export const ACTIVATION_STEP_STATUSES = [
   "awaiting_input",
   "blocked",
   "succeeded",
+  "partial",
   "failed",
   "skipped",
   "rolled_back",
@@ -153,14 +171,28 @@ export const ACTIVATION_STEP_STATUSES = [
 
 export type ActivationStepStatus = (typeof ACTIVATION_STEP_STATUSES)[number];
 
-/** A step that has closed successfully and therefore needs no further work. */
+/**
+ * A step that has closed and lets the sequence move on. `partial` closes the
+ * sequence position (coverage was evaluated) but is never displayed as success.
+ */
 export function isClosedStep(status: ActivationStepStatus): boolean {
-  return status === "succeeded" || status === "skipped" || status === "rolled_back";
+  return (
+    status === "succeeded" ||
+    status === "partial" ||
+    status === "skipped" ||
+    status === "rolled_back"
+  );
 }
 
 /** Run statuses that may still be advanced. `ready` and `rolled_back` are terminal. */
 export function isAdvanceableRun(status: ActivationRunStatus): boolean {
-  return status === "in_progress" || status === "awaiting_input" || status === "blocked" || status === "failed";
+  return (
+    status === "in_progress" ||
+    status === "awaiting_input" ||
+    status === "blocked" ||
+    status === "failed" ||
+    status === "partial"
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -256,19 +288,136 @@ export interface ActivationRunView {
   updatedAt: string;
   completedAt: string | null;
   steps: ActivationStepView[];
+  /** Per-domain coverage once hydration has been evaluated; null before then. */
+  coverage: HydrationCoverageSummary | null;
   nextAction: ActivationNextAction;
+}
+
+// ---------------------------------------------------------------------------
+// Coverage — never quality
+// ---------------------------------------------------------------------------
+
+export type CoverageState = "covered" | "stale" | "unverified" | "unmet";
+/** `not_assessed` is not a score: activation does not judge data quality. */
+export type CoverageConfidence = "low" | "not_assessed";
+export type CoverageOverall = "covered" | "partial" | "unmet";
+
+/** What the owning service reports for one domain. Activation classifies it. */
+export interface HydrationDomainInput {
+  domain: string;
+  requirement: "required" | "supporting";
+  /** Provider keys that substantiate this domain. Empty means no permitted source. */
+  sourceIds: string[];
+  lastObservedAt: string | null;
+}
+
+export interface HydrationCoverageReport {
+  domains: HydrationDomainInput[];
+  /** From configuration. Null means freshness cannot be established. */
+  freshnessWindowSeconds: number | null;
+}
+
+export interface HydrationDomainView {
+  domain: string;
+  requirement: "required" | "supporting";
+  state: CoverageState;
+  confidence: CoverageConfidence;
+  sourceIds: string[];
+  lastObservedAt: string | null;
+  basis: string;
+  evaluatedAt: string;
+}
+
+export interface HydrationCoverageSummary {
+  overall: CoverageOverall;
+  required: { total: number; covered: number; stale: number; unverified: number; unmet: number };
+  domains: HydrationDomainView[];
+}
+
+export interface HydrationPlanRow {
+  run_id: string;
+  tenant_id: string;
+  workspace_id: string;
+  domain: string;
+  requirement: "required" | "supporting";
+  state: CoverageState;
+  confidence: CoverageConfidence;
+  source_ids_json: string;
+  last_observed_at: string | null;
+  basis: string;
+  evaluated_at: string;
+}
+
+export function classifyDomainCoverage(
+  input: HydrationDomainInput,
+  freshnessWindowSeconds: number | null,
+  now: string
+): Pick<HydrationDomainView, "state" | "confidence" | "basis"> {
+  if (input.sourceIds.length === 0) {
+    return {
+      state: "unmet",
+      confidence: "low",
+      basis: "No permitted source substantiates this domain.",
+    };
+  }
+  const observed = input.lastObservedAt ? Date.parse(input.lastObservedAt) : Number.NaN;
+  if (freshnessWindowSeconds === null || Number.isNaN(observed)) {
+    return {
+      state: "unverified",
+      confidence: "low",
+      basis:
+        "A permitted source exists, but its freshness cannot be established. It is not shown as current.",
+    };
+  }
+  const ageSeconds = Math.max(0, (Date.parse(now) - observed) / 1000);
+  if (ageSeconds > freshnessWindowSeconds) {
+    return {
+      state: "stale",
+      confidence: "low",
+      basis: `Last observed ${Math.round(ageSeconds)}s ago, outside the ${freshnessWindowSeconds}s freshness window.`,
+    };
+  }
+  return {
+    state: "covered",
+    confidence: "not_assessed",
+    basis: "A permitted source was observed inside the freshness window. Data quality is not assessed here.",
+  };
+}
+
+export function summarizeCoverage(domains: HydrationDomainView[]): HydrationCoverageSummary {
+  const required = domains.filter((d) => d.requirement === "required");
+  const count = (state: CoverageState) => required.filter((d) => d.state === state).length;
+  const counts = {
+    total: required.length,
+    covered: count("covered"),
+    stale: count("stale"),
+    unverified: count("unverified"),
+    unmet: count("unmet"),
+  };
+  let overall: CoverageOverall;
+  if (counts.total > 0 && counts.covered === counts.total) overall = "covered";
+  else if (counts.total === 0 || counts.unmet === counts.total) overall = "unmet";
+  else overall = "partial";
+  return { overall, required: counts, domains };
 }
 
 // ---------------------------------------------------------------------------
 // Dependencies
 // ---------------------------------------------------------------------------
 
+/**
+ * A discovered connection is a context hint. Authorization, health and the
+ * activated capabilities are reported facts, kept separate: a connection can be
+ * healthy and still have no capability the tenant has activated.
+ */
 export interface DiscoveredSource {
   id: string;
   name: string;
   kind: string;
   via: string;
-  status: "inherited" | "available" | "requires-auth";
+  authorization: "authorized" | "requires_auth";
+  health: "active" | "connected" | "unknown";
+  capabilityIds: string[];
 }
 
 export type ProjectionInvalidationOutcome =
@@ -282,6 +431,15 @@ export interface ActivationRunDeps {
   loadWorkRole: (tenantId: string, actorId: string) => Promise<string | null>;
   /** Authorized connections this tenant already holds. */
   discoverSources: (tenantId: string, actorId: string) => Promise<DiscoveredSource[]>;
+  /**
+   * Per-domain facts from the owning services. Throws when they are
+   * unavailable; activation then blocks rather than inventing coverage.
+   */
+  readHydrationCoverage: (input: {
+    tenantId: string;
+    workspaceId: string;
+    sourceId: string;
+  }) => Promise<HydrationCoverageReport>;
   /** Independent readback of the persisted activation config. */
   readPersistedActivation: (
     tenantId: string,
@@ -327,6 +485,7 @@ type StepOutcome =
       evidence: EvidenceInput[];
       patch?: { planHash?: string; configVersion?: number };
     }
+  | { status: "partial"; detail: string; evidence: EvidenceInput[] }
   | { status: "awaiting_input"; detail: string; evidence?: EvidenceInput[] }
   | { status: "blocked"; detail: string; code: string; evidence?: EvidenceInput[] }
   | { status: "failed"; detail: string; code: string; evidence?: EvidenceInput[] };
@@ -337,6 +496,10 @@ function succeeded(
   patch?: { planHash?: string; configVersion?: number }
 ): StepOutcome {
   return { status: "succeeded", detail, evidence, ...(patch ? { patch } : {}) };
+}
+
+function partial(detail: string, evidence: EvidenceInput[]): StepOutcome {
+  return { status: "partial", detail, evidence };
 }
 
 function awaitingInput(detail: string, evidence?: EvidenceInput[]): StepOutcome {
@@ -414,7 +577,7 @@ async function runDiscoveryStep(ctx: StepContext): Promise<StepOutcome> {
     );
   }
 
-  const usable = sources.filter((s) => s.status === "available" || s.status === "inherited");
+  const usable = sources.filter((s) => s.authorization === "authorized");
   const evidence: EvidenceInput[] = sources.map((source) => ({
     kind: "discovered_source",
     source: "connected_ecosystem",
@@ -423,7 +586,12 @@ async function runDiscoveryStep(ctx: StepContext): Promise<StepOutcome> {
       name: source.name,
       kind: source.kind,
       via: source.via,
-      status: source.status,
+      authorization: source.authorization,
+      health: source.health,
+      capabilityCount: source.capabilityIds.length,
+      // A discovered connection is a hint. Binding and verification re-check it.
+      contextHint: true,
+      executionAuthority: "none",
     },
   }));
 
@@ -431,14 +599,38 @@ async function runDiscoveryStep(ctx: StepContext): Promise<StepOutcome> {
     return awaitingInput(
       sources.length === 0
         ? "No connection is authorized for this tenant yet. Connect a source, then retry discovery."
-        : "Connections exist but none is authorized for ingestion. Grant access, then retry discovery.",
+        : "Connections exist but none is authorized. Grant access, then retry discovery.",
       evidence
     );
   }
 
   return succeeded(
-    `${usable.length} authorized source${usable.length === 1 ? "" : "s"} discovered.`,
+    `${usable.length} authorized source${usable.length === 1 ? "" : "s"} discovered as a context hint. Nothing is bound yet.`,
     evidence
+  );
+}
+
+/** The source this run consented to, from the latest consent evidence. */
+function consentedSourceId(ctx: StepContext): string | null {
+  const rows = evidenceFor("consent", ctx.evidence);
+  const latest = rows[rows.length - 1];
+  return latest ? (trimmedString(parseEvidencePayload(latest).sourceId) ?? null) : null;
+}
+
+/** Keys that must never cross the activation boundary in either direction. */
+const CREDENTIAL_KEY = /credential|secret|token|password|api[_-]?key|handle|authorization_header/i;
+
+export function containsCredentialField(value: unknown, depth = 0): boolean {
+  if (depth > 6 || value === null || typeof value !== "object") return false;
+  if (Array.isArray(value)) return value.some((entry) => containsCredentialField(entry, depth + 1));
+  return Object.entries(value as Record<string, unknown>).some(
+    ([key, entry]) => CREDENTIAL_KEY.test(key) || containsCredentialField(entry, depth + 1)
+  );
+}
+
+function redactCredentialFields(payload: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(payload).filter(([key]) => !CREDENTIAL_KEY.test(key))
   );
 }
 
@@ -457,22 +649,31 @@ function runConsentStep(ctx: StepContext): StepOutcome {
       "consent_source_not_discovered"
     );
   }
+  if (discovered.every((payload) => payload.authorization !== "authorized")) {
+    return failed(
+      `Source ${sourceId} is not authorized, so consent cannot be recorded against it.`,
+      "consent_source_not_authorized"
+    );
+  }
   if (grantedScopes.length === 0) {
     return awaitingInput("No scope was granted, so consent is not recorded.");
   }
 
   const consentPayload = asRecord(ctx.body.consentPayload);
-  return succeeded(`Consent recorded for ${sourceId} with ${grantedScopes.length} scope(s).`, [
-    {
-      kind: "consent",
-      source: "operator",
-      payload: {
-        sourceId,
-        grantedScopes,
-        consentPayloadKeys: Object.keys(consentPayload).sort(),
+  return succeeded(
+    `Consent recorded for ${sourceId} with ${grantedScopes.length} scope(s). Consent is not execution authority.`,
+    [
+      {
+        kind: "consent",
+        source: "operator",
+        payload: {
+          sourceId,
+          grantedScopes,
+          consentPayloadKeys: Object.keys(consentPayload).sort(),
+        },
       },
-    },
-  ]);
+    ]
+  );
 }
 
 async function runConfigurationStep(ctx: StepContext): Promise<StepOutcome> {
@@ -551,56 +752,180 @@ async function runConfigurationStep(ctx: StepContext): Promise<StepOutcome> {
   );
 }
 
-async function runBindingStep(ctx: StepContext): Promise<StepOutcome> {
-  const connectorBindingId = trimmedString(ctx.body.connectorBindingId);
-  const spineConnectionId = trimmedString(ctx.body.spineConnectionId);
-  const credentialRef = trimmedString(ctx.body.credentialRef);
-  if (!connectorBindingId) return awaitingInput("Provide the connector binding id to bind.");
-  if (!spineConnectionId) return awaitingInput("Provide the Spine connection id to bind.");
+/**
+ * Re-resolve the consented source from the connected ecosystem at this moment.
+ * Activation never trusts the earlier discovery hint, and the browser supplies
+ * nothing here — no binding id, no connection id, no credential.
+ */
+async function recheckConsentedSource(
+  ctx: StepContext
+): Promise<
+  | { ok: true; source: DiscoveredSource; sourceId: string }
+  | { ok: false; outcome: StepOutcome }
+> {
+  const sourceId = consentedSourceId(ctx);
+  if (!sourceId) {
+    return {
+      ok: false,
+      outcome: failed("No consent is recorded for this run, so there is no source to bind.", "binding_no_consent"),
+    };
+  }
+  let sources: DiscoveredSource[];
+  try {
+    sources = await ctx.deps.discoverSources(ctx.run.tenant_id, ctx.scope.actorId);
+  } catch {
+    return {
+      ok: false,
+      outcome: blocked(
+        "The connected-ecosystem read is unavailable, so the source cannot be re-checked.",
+        "binding_recheck_unavailable"
+      ),
+    };
+  }
+  const source = sources.find((candidate) => candidate.id === sourceId);
+  if (!source) {
+    return {
+      ok: false,
+      outcome: failed(
+        `Source ${sourceId} is no longer reported by the connected ecosystem.`,
+        "binding_source_not_discovered"
+      ),
+    };
+  }
+  if (source.authorization !== "authorized") {
+    return {
+      ok: false,
+      outcome: blocked(
+        `Source ${sourceId} is no longer authorized. Re-authorize it, then retry.`,
+        "binding_source_not_authorized"
+      ),
+    };
+  }
+  if (source.capabilityIds.length === 0) {
+    return {
+      ok: false,
+      outcome: blocked(
+        `Source ${sourceId} is connected but this tenant has activated no capability on it.`,
+        "binding_no_activated_capability"
+      ),
+    };
+  }
+  return { ok: true, source, sourceId };
+}
 
+async function runBindingStep(ctx: StepContext): Promise<StepOutcome> {
+  const checked = await recheckConsentedSource(ctx);
+  if (!checked.ok) return checked.outcome;
+
+  const consent = evidenceFor("consent", ctx.evidence).map(parseEvidencePayload).pop() ?? {};
+  // A governed reference, not a handle: provider key, authorization state,
+  // health and scope. Capability resolution re-checks all of it at use time.
+  return succeeded(
+    `Governed reference recorded for ${checked.sourceId}. It grants no execution authority; capability resolution re-checks it at use time.`,
+    [
+      {
+        kind: "binding",
+        source: "connected_ecosystem",
+        payload: {
+          providerKey: checked.sourceId,
+          authorizationState: checked.source.authorization,
+          health: checked.source.health,
+          scope: Array.isArray(consent.grantedScopes) ? consent.grantedScopes : [],
+          activatedCapabilityCount: checked.source.capabilityIds.length,
+          executionAuthority: "none",
+        },
+      },
+    ]
+  );
+}
+
+async function runHydrationStep(ctx: StepContext): Promise<StepOutcome> {
+  const sourceId = consentedSourceId(ctx);
+  if (!sourceId) {
+    return failed("No consent is recorded for this run.", "hydration_no_consent");
+  }
   const db = ctx.deps.db;
   if (!db) return blocked("The activation store is unavailable.", "activation_store_unavailable");
 
-  await db
-    .prepare(
-      `INSERT OR REPLACE INTO spine_activation_bindings
-         (run_id, tenant_id, connector_binding_id, spine_connection_id, credential_ref, created_at)
-       VALUES (?, ?, ?, ?, ?, ?)`
-    )
-    .bind(
-      ctx.run.run_id,
-      ctx.run.tenant_id,
-      connectorBindingId,
-      spineConnectionId,
-      credentialRef,
-      (ctx.deps.now ?? (() => new Date().toISOString()))()
-    )
-    .run();
-
-  return succeeded("Connector binding and Spine connection recorded.", [
-    {
-      kind: "binding",
-      source: "spine_activation_bindings",
-      payload: {
-        connectorBindingId,
-        spineConnectionId,
-        // The reference is custody metadata, never the credential itself.
-        credentialRefPresent: credentialRef !== null,
-      },
-    },
-  ]);
-}
-
-function runHydrationStep(ctx: StepContext): StepOutcome {
-  const hydrationRef = trimmedString(ctx.body.hydrationRef);
-  if (!hydrationRef) {
-    return awaitingInput(
-      "Initial hydration has not been reported by the owning service. Record the hydration reference once it completes."
+  let report: HydrationCoverageReport;
+  try {
+    report = await ctx.deps.readHydrationCoverage({
+      tenantId: ctx.run.tenant_id,
+      workspaceId: ctx.run.workspace_id,
+      sourceId,
+    });
+  } catch {
+    return blocked(
+      "Coverage could not be read from the owning services, so none is claimed.",
+      "hydration_coverage_unavailable"
     );
   }
-  return succeeded("Initial hydration reported by the owning service.", [
-    { kind: "hydration", source: "loader", payload: { hydrationRef } },
-  ]);
+  if (report.domains.length === 0) {
+    return blocked(
+      "No context domains were reported, so coverage cannot be planned.",
+      "hydration_no_domains"
+    );
+  }
+
+  const evaluatedAt = (ctx.deps.now ?? (() => new Date().toISOString()))();
+  const views: HydrationDomainView[] = report.domains.map((input) => ({
+    domain: input.domain,
+    requirement: input.requirement,
+    sourceIds: input.sourceIds,
+    lastObservedAt: input.lastObservedAt,
+    evaluatedAt,
+    ...classifyDomainCoverage(input, report.freshnessWindowSeconds, evaluatedAt),
+  }));
+
+  for (const view of views) {
+    await db
+      .prepare(
+        `INSERT OR REPLACE INTO platform_hydration_plans
+           (run_id, tenant_id, workspace_id, domain, requirement, state, confidence,
+            source_ids_json, last_observed_at, basis, evaluated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .bind(
+        ctx.run.run_id,
+        ctx.run.tenant_id,
+        ctx.run.workspace_id,
+        view.domain,
+        view.requirement,
+        view.state,
+        view.confidence,
+        JSON.stringify(view.sourceIds),
+        view.lastObservedAt,
+        view.basis,
+        view.evaluatedAt
+      )
+      .run();
+  }
+
+  const summary = summarizeCoverage(views);
+  const evidence: EvidenceInput[] = [
+    {
+      kind: "coverage_evaluation",
+      source: "hydration_plan",
+      payload: {
+        overall: summary.overall,
+        required: summary.required,
+        freshnessWindowSeconds: report.freshnessWindowSeconds,
+        qualityAssessed: false,
+      },
+    },
+  ];
+
+  if (summary.overall === "covered") {
+    return succeeded(
+      `All ${summary.required.total} required domain(s) are covered. Coverage is not a quality assessment.`,
+      evidence
+    );
+  }
+  const r = summary.required;
+  return partial(
+    `Required coverage is ${summary.overall}: ${r.covered} covered, ${r.stale} stale, ${r.unverified} unverified, ${r.unmet} unmet of ${r.total}. Confidence is low; nothing here is shown as current.`,
+    evidence
+  );
 }
 
 async function runProjectionStep(ctx: StepContext): Promise<StepOutcome> {
@@ -681,12 +1006,32 @@ async function runVerificationStep(ctx: StepContext): Promise<StepOutcome> {
     );
   }
 
+  // Use-time re-check: the source must still be authorized with an activated
+  // capability. A stale hint from earlier in the run is not enough.
+  const recheck = await recheckConsentedSource(ctx);
+  if (!recheck.ok) return recheck.outcome;
+
+  const db = ctx.deps.db;
+  if (!db) return blocked("The activation store is unavailable.", "activation_store_unavailable");
+  const plans = await readPlans(db, ctx.run.tenant_id, ctx.run.run_id);
+  if (plans.length === 0) {
+    return failed(
+      "No hydration coverage is recorded for this run, so nothing can be verified.",
+      "verification_coverage_missing"
+    );
+  }
+
   return succeeded(`Readback matches the plan at version ${persisted.version}.`, [
     {
       kind: "readback",
       source: "workspace_activations",
       digest: persisted.contentHash,
-      payload: { version: persisted.version, matchesPlan: true },
+      payload: {
+        version: persisted.version,
+        matchesPlan: true,
+        sourceAuthorization: recheck.source.authorization,
+        sourceHealth: recheck.source.health,
+      },
     },
   ]);
 }
@@ -721,10 +1066,37 @@ function respond(body: unknown, status: number, corsOrigin: string): Response {
   });
 }
 
+function toCoverageSummary(
+  plans: HydrationPlanRow[],
+  fallback: HydrationCoverageSummary | null = null
+): HydrationCoverageSummary | null {
+  if (plans.length === 0) return fallback;
+  return summarizeCoverage(
+    plans.map((plan) => ({
+      domain: plan.domain,
+      requirement: plan.requirement,
+      state: plan.state,
+      confidence: plan.confidence,
+      sourceIds: (() => {
+        try {
+          const parsed = JSON.parse(plan.source_ids_json);
+          return Array.isArray(parsed) ? parsed.map(String) : [];
+        } catch {
+          return [];
+        }
+      })(),
+      lastObservedAt: plan.last_observed_at,
+      basis: plan.basis,
+      evaluatedAt: plan.evaluated_at,
+    }))
+  );
+}
+
 function toRunView(
   run: ActivationRunRow,
   steps: ActivationStepRow[],
-  evidence: ActivationEvidenceRow[]
+  evidence: ActivationEvidenceRow[],
+  plans: HydrationPlanRow[] = []
 ): ActivationRunView {
   const stepViews: ActivationStepView[] = ACTIVATION_STEP_DEFINITIONS.map((definition) => {
     const row = steps.find((candidate) => candidate.step_id === definition.id);
@@ -751,7 +1123,7 @@ function toRunView(
           kind: item.kind,
           source: item.source,
           digest: item.digest,
-          payload: parseEvidencePayload(item),
+          payload: redactCredentialFields(parseEvidencePayload(item)),
           recordedAt: item.recorded_at,
         })),
     };
@@ -774,6 +1146,7 @@ function toRunView(
     updatedAt: run.updated_at,
     completedAt: run.completed_at,
     steps: stepViews,
+    coverage: toCoverageSummary(plans),
     nextAction: deriveNextAction(run, stepViews),
   };
 }
@@ -791,6 +1164,13 @@ export function deriveNextAction(
   }
   if (run.status === "rolled_back") {
     return { kind: "none", stepId: null, label: "Run rolled back" };
+  }
+  if (run.status === "partial") {
+    return {
+      kind: "execute",
+      stepId: "hydration",
+      label: "Re-evaluate hydration coverage — required domains are not all covered",
+    };
   }
 
   const current = steps.find((step) => step.stepId === run.current_step);
@@ -823,7 +1203,7 @@ async function readRun(
   runId: string
 ): Promise<ActivationRunRow | null> {
   return db
-    .prepare(`SELECT * FROM spine_activation_runs WHERE run_id = ? AND tenant_id = ?`)
+    .prepare(`SELECT * FROM platform_activation_runs WHERE run_id = ? AND tenant_id = ?`)
     .bind(runId, tenantId)
     .first<ActivationRunRow>();
 }
@@ -835,11 +1215,26 @@ async function readSteps(
 ): Promise<ActivationStepRow[]> {
   const result = await db
     .prepare(
-      `SELECT * FROM spine_activation_steps
+      `SELECT * FROM platform_activation_steps
         WHERE run_id = ? AND tenant_id = ? ORDER BY ordinal ASC`
     )
     .bind(runId, tenantId)
     .all<ActivationStepRow>();
+  return result.results ?? [];
+}
+
+async function readPlans(
+  db: D1Database,
+  tenantId: string,
+  runId: string
+): Promise<HydrationPlanRow[]> {
+  const result = await db
+    .prepare(
+      `SELECT * FROM platform_hydration_plans
+        WHERE run_id = ? AND tenant_id = ? ORDER BY domain ASC`
+    )
+    .bind(runId, tenantId)
+    .all<HydrationPlanRow>();
   return result.results ?? [];
 }
 
@@ -850,7 +1245,7 @@ async function readEvidence(
 ): Promise<ActivationEvidenceRow[]> {
   const result = await db
     .prepare(
-      `SELECT * FROM spine_activation_evidence
+      `SELECT * FROM platform_activation_evidence
         WHERE run_id = ? AND tenant_id = ? ORDER BY recorded_at ASC`
     )
     .bind(runId, tenantId)
@@ -869,7 +1264,7 @@ async function writeEvidence(
   for (const item of items) {
     await db
       .prepare(
-        `INSERT INTO spine_activation_evidence
+        `INSERT INTO platform_activation_evidence
            (evidence_id, run_id, tenant_id, step_id, kind, source, digest, payload_json, recorded_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
@@ -904,7 +1299,7 @@ async function updateStep(
 ): Promise<void> {
   await db
     .prepare(
-      `UPDATE spine_activation_steps
+      `UPDATE platform_activation_steps
           SET status = ?, attempt = ?, detail = ?, failure_code = ?, failure_message = ?,
               started_at = COALESCE(?, started_at), finished_at = ?
         WHERE run_id = ? AND tenant_id = ? AND step_id = ?`
@@ -940,7 +1335,7 @@ async function updateRun(
 ): Promise<void> {
   await db
     .prepare(
-      `UPDATE spine_activation_runs
+      `UPDATE platform_activation_runs
           SET status = ?, current_step = ?,
               plan_hash = COALESCE(?, plan_hash),
               config_version = COALESCE(?, config_version),
@@ -1026,7 +1421,7 @@ async function startRun(
 
   await db
     .prepare(
-      `INSERT INTO spine_activation_runs
+      `INSERT INTO platform_activation_runs
          (run_id, tenant_id, workspace_id, actor_id, source_kind, source_ref, status,
           current_step, plan_hash, config_version, failure_code, failure_message,
           created_at, updated_at, completed_at)
@@ -1054,7 +1449,7 @@ async function startRun(
   for (const definition of ACTIVATION_STEP_DEFINITIONS) {
     await db
       .prepare(
-        `INSERT INTO spine_activation_steps
+        `INSERT INTO platform_activation_steps
            (run_id, tenant_id, step_id, ordinal, status, attempt, detail,
             failure_code, failure_message, started_at, finished_at)
          VALUES (?, ?, ?, ?, 'pending', 0, NULL, NULL, NULL, NULL, NULL)`
@@ -1082,7 +1477,7 @@ async function listRuns(
 
   const result = await db
     .prepare(
-      `SELECT * FROM spine_activation_runs
+      `SELECT * FROM platform_activation_runs
         WHERE tenant_id = ? ORDER BY created_at DESC LIMIT ?`
     )
     .bind(scope.tenantId as string, limit)
@@ -1126,11 +1521,12 @@ async function getRun(
   // A run belonging to another tenant is indistinguishable from a missing run.
   if (!run) return respond({ error: "activation_run_not_found" }, 404, corsOrigin);
 
-  const [steps, evidence] = await Promise.all([
+  const [steps, evidence, plans] = await Promise.all([
     readSteps(db, run.tenant_id, run.run_id),
     readEvidence(db, run.tenant_id, run.run_id),
+    readPlans(db, run.tenant_id, run.run_id),
   ]);
-  return respond({ run: toRunView(run, steps, evidence) }, 200, corsOrigin);
+  return respond({ run: toRunView(run, steps, evidence, plans) }, 200, corsOrigin);
 }
 
 async function executeRunStep(
@@ -1159,7 +1555,9 @@ async function executeRunStep(
       corsOrigin
     );
   }
-  if (run.current_step !== stepId) {
+  // A partial run may re-evaluate coverage even though the sequence moved past it.
+  const reevaluatingCoverage = run.status === "partial" && stepId === "hydration";
+  if (run.current_step !== stepId && !reevaluatingCoverage) {
     return respond(
       {
         error: "activation_step_out_of_order",
@@ -1177,9 +1575,14 @@ async function executeRunStep(
   if (!stepRow) return respond({ error: "activation_step_unknown", stepId }, 404, corsOrigin);
 
   const body = asRecord(await request.json().catch(() => null));
+  // The browser never supplies a credential, handle or secret reference.
+  if (containsCredentialField(body)) {
+    return respond({ error: "activation_credential_rejected" }, 422, corsOrigin);
+  }
   const now = (deps.now ?? (() => new Date().toISOString()))();
   const newId = deps.newId ?? (() => crypto.randomUUID());
   const attempt = stepRow.attempt + 1;
+  const hydrationWasPartial = steps.find((s) => s.step_id === "hydration")?.status === "partial";
 
   await updateStep(db, run, stepId, {
     status: "in_progress",
@@ -1199,9 +1602,38 @@ async function executeRunStep(
     await writeEvidence(db, run, stepId, outcome.evidence, now, newId);
   }
 
-  if (outcome.status === "succeeded") {
+  if (outcome.status === "partial") {
     const following = nextStepId(stepId);
-    const runStatus: ActivationRunStatus = following ? "in_progress" : "ready";
+    await updateStep(db, run, stepId, {
+      status: "partial",
+      attempt,
+      detail: outcome.detail,
+      failureCode: null,
+      failureMessage: null,
+      finishedAt: now,
+    });
+    await updateRun(db, run, {
+      status: "partial",
+      currentStep: following ?? stepId,
+      failureCode: null,
+      failureMessage: null,
+      completedAt: null,
+      updatedAt: now,
+    });
+  } else if (outcome.status === "succeeded") {
+    const following = nextStepId(stepId);
+    // Only verification can reach `ready`, and only when every required domain
+    // is covered. Otherwise the run stays partial, never green.
+    let coverageCovered = !hydrationWasPartial || stepId === "hydration";
+    if (stepId === "verification") {
+      const plans = await readPlans(db, run.tenant_id, run.run_id);
+      coverageCovered = toCoverageSummary(plans)?.overall === "covered";
+    }
+    const runStatus: ActivationRunStatus = !coverageCovered
+      ? "partial"
+      : following
+        ? "in_progress"
+        : "ready";
     await updateStep(db, run, stepId, {
       status: "succeeded",
       attempt,
@@ -1210,6 +1642,18 @@ async function executeRunStep(
       failureMessage: null,
       finishedAt: now,
     });
+    if (stepId === "hydration" && reevaluatingCoverage) {
+      // Coverage changed, so the projection refresh and verification no longer
+      // describe the current state. Reopen them.
+      for (const reopened of ["projection", "verification"] as const) {
+        const row = steps.find((s) => s.step_id === reopened);
+        await updateStep(db, run, reopened, {
+          status: "pending",
+          attempt: row?.attempt ?? 0,
+          detail: null,
+        });
+      }
+    }
     await updateRun(db, run, {
       status: runStatus,
       currentStep: following ?? stepId,
@@ -1217,7 +1661,7 @@ async function executeRunStep(
       configVersion: outcome.patch?.configVersion ?? null,
       failureCode: null,
       failureMessage: null,
-      completedAt: following ? null : now,
+      completedAt: runStatus === "ready" ? now : null,
       updatedAt: now,
     });
   } else {
@@ -1245,14 +1689,15 @@ async function executeRunStep(
     });
   }
 
-  const [freshRun, freshSteps, freshEvidence] = await Promise.all([
+  const [freshRun, freshSteps, freshEvidence, freshPlans] = await Promise.all([
     readRun(db, run.tenant_id, run.run_id),
     readSteps(db, run.tenant_id, run.run_id),
     readEvidence(db, run.tenant_id, run.run_id),
+    readPlans(db, run.tenant_id, run.run_id),
   ]);
   return respond(
-    { run: toRunView(freshRun ?? run, freshSteps, freshEvidence) },
-    outcome.status === "succeeded" ? 200 : 409,
+    { run: toRunView(freshRun ?? run, freshSteps, freshEvidence, freshPlans) },
+    outcome.status === "succeeded" || outcome.status === "partial" ? 200 : 409,
     corsOrigin
   );
 }
