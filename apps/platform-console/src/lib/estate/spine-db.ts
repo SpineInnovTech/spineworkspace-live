@@ -37,7 +37,7 @@ export const CONSOLE_RELATIONS = {
     label: "Tenants",
     columns: ["id", "name", "slug", "status", "created_at"],
     orderBy: "created_at desc",
-    provenance: "migrations/035_canonical_spine_schema_fortress.sql",
+    provenance: "sql-migrations/081_neon_workbench_spine_v1.sql",
   },
   tenantConfig: {
     key: "tenantConfig",
@@ -46,7 +46,7 @@ export const CONSOLE_RELATIONS = {
     label: "Tenant configuration",
     columns: ["tenant_id", "key", "value", "updated_at"],
     orderBy: "updated_at desc",
-    provenance: "migrations/035_canonical_spine_schema_fortress.sql",
+    provenance: "sql-migrations/081_neon_workbench_spine_v1.sql",
   },
   connectorConnections: {
     key: "connectorConnections",
@@ -55,7 +55,7 @@ export const CONSOLE_RELATIONS = {
     label: "Connector connections",
     columns: ["id", "tenant_id", "provider", "status", "created_at"],
     orderBy: "created_at desc",
-    provenance: "migrations/035_canonical_spine_schema_fortress.sql",
+    provenance: "sql-migrations/081_neon_workbench_spine_v1.sql",
   },
   capabilities: {
     key: "capabilities",
@@ -64,7 +64,7 @@ export const CONSOLE_RELATIONS = {
     label: "Capabilities",
     columns: ["id", "name", "version", "status"],
     orderBy: "name asc",
-    provenance: "migrations/035_canonical_spine_schema_fortress.sql",
+    provenance: "sql-migrations/081_neon_workbench_spine_v1.sql",
   },
   toolCapabilities: {
     key: "toolCapabilities",
@@ -73,7 +73,7 @@ export const CONSOLE_RELATIONS = {
     label: "Tool capabilities",
     columns: ["id", "name", "version", "status"],
     orderBy: "name asc",
-    provenance: "migrations/035_canonical_spine_schema_fortress.sql",
+    provenance: "sql-migrations/095_platform_capability_registry.sql",
   },
   hostEnvironmentInventory: {
     key: "hostEnvironmentInventory",
@@ -82,7 +82,7 @@ export const CONSOLE_RELATIONS = {
     label: "Host environment inventory",
     columns: ["id", "host", "environment", "observed_at"],
     orderBy: "observed_at desc",
-    provenance: "migrations/035_canonical_spine_schema_fortress.sql",
+    provenance: "sql-migrations/096_host_environment_inventory.sql",
   },
   outboxEvents: {
     key: "outboxEvents",
@@ -91,7 +91,7 @@ export const CONSOLE_RELATIONS = {
     label: "Outbox events",
     columns: ["id", "event_type", "status", "created_at"],
     orderBy: "created_at desc",
-    provenance: "migrations/040_scope_global_events_provenance_and_evidence.sql",
+    provenance: "sql-migrations/081_neon_workbench_spine_v1.sql",
   },
   governanceRequests: {
     key: "governanceRequests",
@@ -100,7 +100,7 @@ export const CONSOLE_RELATIONS = {
     label: "Governance requests",
     columns: ["id", "status", "created_at"],
     orderBy: "created_at desc",
-    provenance: "migrations/041_work_linked_governance.sql",
+    provenance: "sql-migrations/081_neon_workbench_spine_v1.sql",
   },
   auditTrail: {
     key: "auditTrail",
@@ -120,7 +120,7 @@ export const CONSOLE_RELATIONS = {
       "created_at",
     ],
     orderBy: "created_at desc",
-    provenance: "migrations/040_scope_global_events_provenance_and_evidence.sql",
+    provenance: "sql-migrations/025_layer2_cognitive_complete.sql",
   },
   engineeringIncidents: {
     key: "engineeringIncidents",
@@ -144,7 +144,7 @@ export const CONSOLE_RELATIONS = {
       "remediation",
     ],
     orderBy: "detected_at desc",
-    provenance: "migrations/040_scope_global_events_provenance_and_evidence.sql",
+    provenance: "sql-migrations/050_adaptive_spine_12_domains.sql",
   },
   deadLetterQueue: {
     key: "deadLetterQueue",
@@ -164,7 +164,7 @@ export const CONSOLE_RELATIONS = {
       "reprocessed_at",
     ],
     orderBy: "failed_at desc",
-    provenance: "migrations/039_tenant_network_scope_and_promotion_flow.sql",
+    provenance: "sql-migrations/xxx_sync_entitlements_and_paywall.sql",
   },
   approvalQueue: {
     key: "approvalQueue",
@@ -184,7 +184,7 @@ export const CONSOLE_RELATIONS = {
       "decided_at",
     ],
     orderBy: "created_at desc",
-    provenance: "migrations/041_work_linked_governance.sql",
+    provenance: "sql-migrations/025_layer2_cognitive_complete.sql",
   },
   reconciliationRecords: {
     key: "reconciliationRecords",
@@ -233,7 +233,7 @@ export const CONSOLE_RELATIONS = {
     ],
     orderBy: "started_at desc",
     provenance:
-      "sql-migrations/084_spine_memory_continuity_reconciliation.sql; sql-migrations/091_spine_work_continuity_run.sql",
+      "sql-migrations/084_spine_memory_continuity_reconciliation.sql; sql-migrations/091_spine_work_continuity_run.sql; sql-migrations/097_customer_zero_account_loop_minimal.sql",
   },
   continuityCheckpoints: {
     key: "continuityCheckpoints",
@@ -279,7 +279,7 @@ export const CONSOLE_RELATIONS = {
     label: "Projection configurations",
     columns: ["id", "tenant_id", "projection_name", "role_filter", "view_mode", "updated_at"],
     orderBy: "updated_at desc",
-    provenance: "migrations/035_canonical_spine_schema_fortress.sql",
+    provenance: "sql-migrations/081_operational_definitions.sql",
   },
   schemaRegistry: {
     key: "schemaRegistry",
@@ -298,7 +298,7 @@ export const CONSOLE_RELATIONS = {
       "last_observed_at",
     ],
     orderBy: "last_observed_at desc",
-    provenance: "migrations/035_canonical_spine_schema_fortress.sql",
+    provenance: "sql-migrations/001_supabase_schema.sql; sql-migrations/035_spine_adaptive_registry.sql; sql-migrations/050_adaptive_spine_12_domains.sql",
   },
   integrationRegistry: {
     key: "integrationRegistry",
@@ -307,7 +307,7 @@ export const CONSOLE_RELATIONS = {
     label: "Integration registry",
     columns: ["id", "tenant_id", "entity_type", "category", "created_at"],
     orderBy: "created_at desc",
-    provenance: "migrations/035_canonical_spine_schema_fortress.sql",
+    provenance: "sql-migrations/047_spine_remaining_domains_intelligence.sql",
   },
   releases: {
     key: "releases",
@@ -316,7 +316,7 @@ export const CONSOLE_RELATIONS = {
     label: "Releases",
     columns: ["id", "tenant_id", "entity_type", "category", "created_at"],
     orderBy: "created_at desc",
-    provenance: "migrations/035_canonical_spine_schema_fortress.sql",
+    provenance: "migrations/038_tenant_lifecycle_entity_tables.sql; sql-migrations/047_spine_remaining_domains_intelligence.sql",
   },
   deployments: {
     key: "deployments",
@@ -325,7 +325,7 @@ export const CONSOLE_RELATIONS = {
     label: "Deployments",
     columns: ["id", "tenant_id", "entity_type", "category", "created_at"],
     orderBy: "created_at desc",
-    provenance: "migrations/035_canonical_spine_schema_fortress.sql",
+    provenance: "sql-migrations/047_spine_remaining_domains_intelligence.sql",
   },
   queueManagement: {
     key: "queueManagement",
@@ -334,7 +334,7 @@ export const CONSOLE_RELATIONS = {
     label: "Queue management",
     columns: ["id", "tenant_id", "entity_type", "category", "created_at"],
     orderBy: "created_at desc",
-    provenance: "migrations/035_canonical_spine_schema_fortress.sql",
+    provenance: "sql-migrations/046_spine_marketing_support_intelligence.sql",
   },
   spineAuditLog: {
     key: "spineAuditLog",
@@ -343,7 +343,7 @@ export const CONSOLE_RELATIONS = {
     label: "Spine audit log",
     columns: ["id", "tenant_id", "entity_type", "category", "created_at"],
     orderBy: "created_at desc",
-    provenance: "migrations/035_canonical_spine_schema_fortress.sql",
+    provenance: "migrations/035_canonical_spine_schema_fortress.sql; sql-migrations/047_spine_remaining_domains_intelligence.sql",
   },
   capabilityRoutes: {
     key: "capabilityRoutes",
@@ -364,7 +364,7 @@ export const CONSOLE_RELATIONS = {
       "updated_at",
     ],
     orderBy: "updated_at desc",
-    provenance: "migrations/035_canonical_spine_schema_fortress.sql",
+    provenance: "sql-migrations/095_platform_capability_registry.sql",
   },
   agentPerformance: {
     key: "agentPerformance",
@@ -373,7 +373,7 @@ export const CONSOLE_RELATIONS = {
     label: "Agent performance",
     columns: ["id", "tenant_id", "entity_type", "category", "created_at"],
     orderBy: "created_at desc",
-    provenance: "migrations/035_canonical_spine_schema_fortress.sql",
+    provenance: "sql-migrations/046_spine_marketing_support_intelligence.sql",
   },
   agentDecisions: {
     key: "agentDecisions",
@@ -394,7 +394,7 @@ export const CONSOLE_RELATIONS = {
       "created_at",
     ],
     orderBy: "created_at desc",
-    provenance: "migrations/041_work_linked_governance.sql",
+    provenance: "sql-migrations/004_canonical_artifacts.sql",
   },
   signalTuning: {
     key: "signalTuning",
@@ -409,7 +409,7 @@ export const CONSOLE_RELATIONS = {
       "modified_count",
       "noise_percentage",
     ],
-    provenance: "migrations/041_work_linked_governance.sql",
+    provenance: "sql-migrations/016_os_self_monitoring.sql",
   },
   quotas: {
     key: "quotas",
@@ -418,7 +418,7 @@ export const CONSOLE_RELATIONS = {
     label: "Quotas",
     columns: ["id", "tenant_id", "entity_type", "category", "created_at"],
     orderBy: "created_at desc",
-    provenance: "migrations/035_canonical_spine_schema_fortress.sql",
+    provenance: "sql-migrations/045_spine_sales_revops_intelligence.sql",
   },
   subscriptions: {
     key: "subscriptions",
@@ -427,7 +427,7 @@ export const CONSOLE_RELATIONS = {
     label: "Subscriptions",
     columns: ["id", "tenant_id", "entity_type", "category", "created_at"],
     orderBy: "created_at desc",
-    provenance: "migrations/035_canonical_spine_schema_fortress.sql",
+    provenance: "migrations/038_tenant_lifecycle_entity_tables.sql; sql-migrations/045_spine_sales_revops_intelligence.sql",
   },
   subscriptionBilling: {
     key: "subscriptionBilling",
@@ -436,7 +436,7 @@ export const CONSOLE_RELATIONS = {
     label: "Subscription billing",
     columns: ["id", "tenant_id", "entity_type", "category", "created_at"],
     orderBy: "created_at desc",
-    provenance: "migrations/035_canonical_spine_schema_fortress.sql",
+    provenance: "sql-migrations/047_spine_remaining_domains_intelligence.sql",
   },
   platformUsage: {
     key: "platformUsage",
@@ -445,7 +445,7 @@ export const CONSOLE_RELATIONS = {
     label: "Platform usage",
     columns: ["id", "tenant_id", "entity_type", "category", "created_at"],
     orderBy: "created_at desc",
-    provenance: "migrations/035_canonical_spine_schema_fortress.sql",
+    provenance: "sql-migrations/047_spine_remaining_domains_intelligence.sql",
   },
   tenantUsageDaily: {
     key: "tenantUsageDaily",
@@ -454,7 +454,7 @@ export const CONSOLE_RELATIONS = {
     label: "Tenant usage (daily)",
     columns: ["tenant_id", "usage_date", "docs_ingested", "chunks_embedded", "api_calls"],
     orderBy: "usage_date desc",
-    provenance: "migrations/035_canonical_spine_schema_fortress.sql",
+    provenance: "sql-migrations/009_spine_ssot.sql",
   },
   syncQuotaStatus: {
     key: "syncQuotaStatus",
@@ -472,7 +472,7 @@ export const CONSOLE_RELATIONS = {
       "last_sync_reset_at",
     ],
     orderBy: "tenant_name asc",
-    provenance: "migrations/035_canonical_spine_schema_fortress.sql",
+    provenance: "sql-migrations/xxx_sync_entitlements_and_paywall.sql",
   },
   supportTickets: {
     key: "supportTickets",
@@ -496,7 +496,7 @@ export const CONSOLE_RELATIONS = {
       "resolved_at",
     ],
     orderBy: "created_at desc",
-    provenance: "migrations/035_canonical_spine_schema_fortress.sql",
+    provenance: "sql-migrations/014_product_onboarding.sql",
   },
   viewRegistry: {
     key: "viewRegistry",
@@ -515,7 +515,7 @@ export const CONSOLE_RELATIONS = {
       "updated_at",
     ],
     orderBy: "updated_at desc",
-    provenance: "migrations/035_canonical_spine_schema_fortress.sql",
+    provenance: "sql-migrations/029_view_registry_world_scope.sql",
   },
   resourceTypeRegistry: {
     key: "resourceTypeRegistry",
@@ -524,7 +524,7 @@ export const CONSOLE_RELATIONS = {
     label: "Resource type registry",
     columns: ["resource_type", "display_name", "description", "created_at"],
     orderBy: "resource_type asc",
-    provenance: "migrations/035_canonical_spine_schema_fortress.sql",
+    provenance: "sql-migrations/003_signal_model.sql",
   },
 } as const satisfies Record<string, RelationDescriptor>;
 
