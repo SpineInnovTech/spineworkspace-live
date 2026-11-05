@@ -982,7 +982,8 @@ export async function bindContextToModelAttempt(input: {
   recheck: ContextSnapshotRecheck;
 }): Promise<BindContextToAttemptResult> {
   const usability = checkContextSnapshotUsable(input.snapshot, input.recheck);
-  if (!usability.usable) {
+  // `in` narrows without strictNullChecks, which consumers like projection-engine compile under.
+  if ("reason" in usability) {
     return { status: "refused", reason: usability.reason, detail: usability.detail };
   }
   const payload = buildModelContextPayload(input.snapshot);
