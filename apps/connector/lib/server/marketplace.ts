@@ -11,7 +11,11 @@
  * inventing a tenant.
  */
 
-import type { ConnectorConnection } from "@spineworkspace/connector-contracts";
+import type {
+  AuthorizeConsumerInput,
+  ConnectConnectionInput,
+  ConnectorConnection,
+} from "@spineworkspace/connector-contracts";
 
 export interface RequestIdentity {
   tenantId: string;
@@ -195,24 +199,12 @@ export async function fetchCatalog(
   return { status: "ok", data: result.body.connectors ?? result.body.catalog ?? [] };
 }
 
-export interface ConnectPayload {
-  provider: string;
-  kind: "managed" | "own";
-  displayName: string;
-  workspaceId: string;
-  transport: "mcp" | "host_api" | "native_oauth" | "local" | "a2a";
-  requestedScopes: string[];
-  grantedScopes: string[];
-  consent: Record<string, unknown>;
-  capabilities: Array<{
-    capabilityId: string;
-    operation: string;
-    riskClass: "read" | "draft" | "internal_write" | "external_write";
-    requiresApproval: boolean;
-    enabled: boolean;
-  }>;
-  authorizedConsumers: Array<{ kind: "host" | "agent" | "service" | "external-app"; ref: string; label: string }>;
-}
+/**
+ * The connect request is the contract's own shape. The BFF adds nothing: it
+ * cannot widen scopes, enable a route, or name a consumer on the caller's
+ * behalf, so it must not have a looser type than the service accepts.
+ */
+export type ConnectPayload = ConnectConnectionInput;
 
 export async function connectConnection(
   identity: RequestIdentity,
@@ -233,6 +225,33 @@ export async function connectConnection(
 
   if (!result.ok) return { status: "unavailable", reason: result.reason };
   return { status: "ok", data: { connection: result.body.data, idempotent: result.body.idempotent } };
+}
+
+/**
+ * Authorize a consumer of an existing connection. This is a tenant action, but
+ * it grants no capability: a consumer still needs a resolved route and a live
+ * authorization at use time.
+ */
+export async function authorizeConsumer(
+  identity: RequestIdentity,
+  connectionId: string,
+  payload: AuthorizeConsumerInput
+): Promise<ServiceResult<ConnectorConnection>> {
+  const base = marketplaceServiceUrl();
+  if (!base) {
+    return {
+      status: "not-configured",
+      reason: "MARKETPLACE_INSTALLATION_URL is not set, so a consumer cannot be authorized.",
+    };
+  }
+
+  const result = await requestJson<{ data: ConnectorConnection }>(
+    `${base}/api/v1/marketplace/connections/${encodeURIComponent(connectionId)}/consumers`,
+    { method: "POST", headers: identityHeaders(identity), body: JSON.stringify(payload) }
+  );
+
+  if (!result.ok) return { status: "unavailable", reason: result.reason };
+  return { status: "ok", data: result.body.data };
 }
 
 export async function revokeConnection(

@@ -15,8 +15,14 @@
 --   * Installation is not execution authority: a row here never by itself
 --     makes a connection executable. connector_capability_routes must exist
 --     and be enabled.
---   * Credentials are never stored. credential_ref is an opaque custody
---     pointer; no token, secret, or host credential is copied.
+--   * Credentials and reusable handles are never stored (ADR-2026-09-15-01
+--     invariant 7). A row is a governed reference: provider key, authorization
+--     state, health, scope, evidence. custody is descriptive only.
+--   * A connect request is recorded as 'pending'. Only the owning authority
+--     (authority_confirmed_at) can make it connected, only the Capability
+--     Fabric (capability_resolution_*) can enable a route, and only the Spine
+--     writer's readback sets persistence_*. Listing is not access.
+--   * Nothing here writes to the Spine; ingestion goes through the Loader.
 --   * Every row is tenant-scoped. Reads always filter on tenant_id.
 -- =============================================================================
 
@@ -39,13 +45,20 @@ CREATE TABLE IF NOT EXISTS connector_connections (
   provenance_installation_id TEXT,
   provenance_evidence_ref TEXT,
   provenance_discovered_at TEXT NOT NULL,
-  authorization_status    TEXT NOT NULL DEFAULT 'active'
-                          CHECK (authorization_status IN ('active', 'expired', 'revoked', 'degraded')),
+  authorization_status    TEXT NOT NULL DEFAULT 'pending'
+                          CHECK (authorization_status IN ('pending', 'active', 'expired', 'revoked', 'degraded')),
   health                  TEXT NOT NULL DEFAULT 'unknown'
                           CHECK (health IN ('healthy', 'degraded', 'expired', 'suspended', 'configuration-required', 'unknown')),
   granted_scopes          TEXT NOT NULL DEFAULT '[]',
   requested_scopes        TEXT NOT NULL DEFAULT '[]',
-  credential_ref          TEXT,
+  custody                 TEXT NOT NULL DEFAULT 'unspecified'
+                          CHECK (custody IN ('host', 'integration-manager', 'customer-owned', 'unspecified')),
+  authority_kind          TEXT
+                          CHECK (authority_kind IS NULL OR authority_kind IN ('host', 'integration-manager', 'one-access')),
+  authority_confirmed_at  TEXT,
+  authority_evidence_ref  TEXT,
+  capability_resolution_verified_at TEXT,
+  capability_resolution_source TEXT,
   capability_version      TEXT NOT NULL DEFAULT '1',
   persistence_verified_at TEXT,
   persistence_record_count INTEGER,
@@ -110,7 +123,7 @@ CREATE TABLE IF NOT EXISTS connector_capability_routes (
   risk_class        TEXT NOT NULL
                     CHECK (risk_class IN ('read', 'draft', 'internal_write', 'external_write')),
   requires_approval INTEGER NOT NULL DEFAULT 1,
-  enabled           INTEGER NOT NULL DEFAULT 1,
+  enabled           INTEGER NOT NULL DEFAULT 0,
   created_at        TEXT NOT NULL,
   updated_at        TEXT NOT NULL,
   UNIQUE (connection_id, capability_id, operation)

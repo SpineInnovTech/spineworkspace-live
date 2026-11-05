@@ -5,15 +5,23 @@
  * customer's own connectors: connect, authorize a consumer, record persistence
  * readback, and revoke.
  *
- * Authority boundaries:
- *   - This module is the writer for connector_connections / connector_grants /
- *     connector_consumers / connector_capability_routes / events.
- *   - It does NOT own the Spine store. `persistent` is only ever set from an
- *     independent readback supplied by the spine-store owner.
- *   - It does NOT own the Projection Engine. Revocation records a pending
+ * Authority boundaries (ADR-2026-09-15-01 invariant 7, ADR-2026-09-04-06):
+ *   - This module writes governed REFERENCES to externally owned connections:
+ *     provider key, authorization state, health, scope, evidence. It does not
+ *     own external accounts, credentials, provider connections or source
+ *     records, and stores no credential, token or reusable handle.
+ *   - A connect request records a reference in `pending`. Only a service
+ *     principal for the owning authority can confirm authorization, only the
+ *     Capability Fabric can enable a route, and only the Spine writer can
+ *     supply a persistence readback. The tenant browser can do none of these.
+ *   - Discovery/listing is a context hint. Access is never assumed; capability
+ *     resolution re-checks authorization, health, binding, policy and approval
+ *     at use time.
+ *   - This module never writes to the Spine. Data reaches the Spine only via
+ *     Loader -> raw capture -> parse -> normalize -> resolve -> candidate ->
+ *     validate -> governed writer.
+ *   - It does NOT own the Projection Engine. State changes record a pending
  *     invalidation in the outbox; the Projection Engine consumes it.
- *   - It never stores or copies a credential. `credentialRef` is an opaque
- *     custody pointer.
  *
  * Every read and write is tenant-scoped from the Gateway-injected
  * `x-tenant-id` header. A connection belonging to another tenant is
@@ -23,11 +31,15 @@
 import { Hono } from "hono";
 import {
   ConnectConnectionSchema,
+  AuthorityConfirmationSchema,
+  CapabilityResolutionSchema,
   PersistenceReadbackSchema,
   RevokeConnectionSchema,
   AuthorizeConsumerSchema,
   countIngestibleScopes,
   deriveConnectionFacts,
+  type AuthorityKind,
+  type CredentialCustody,
   type AuthorizedConsumer,
   type CapabilityRoute,
   type ConnectorConnection,
@@ -50,7 +62,19 @@ import {
 
 export interface ConnectionBindings {
   DB: D1Database;
+  /**
+   * JSON map of attestation role -> allowed service principal ids, resolved
+   * from environment binding. Roles: "authorization", "capability-resolution",
+   * "persistence-readback". Unset fails closed (503). The Gateway must strip
+   * `x-service-principal` from external traffic.
+   */
+  AUTHORITY_PRINCIPALS?: string;
 }
+
+export type AttestationRole =
+  | "authorization"
+  | "capability-resolution"
+  | "persistence-readback";
 
 interface ConnectionRow {
   connection_id: string;
@@ -71,7 +95,12 @@ interface ConnectionRow {
   health: string;
   granted_scopes: string;
   requested_scopes: string;
-  credential_ref: string | null;
+  custody: string;
+  authority_kind: string | null;
+  authority_confirmed_at: string | null;
+  authority_evidence_ref: string | null;
+  capability_resolution_verified_at: string | null;
+  capability_resolution_source: string | null;
   capability_version: string;
   persistence_verified_at: string | null;
   persistence_record_count: number | null;
@@ -146,6 +175,29 @@ function requireActor(request: Request): string {
   return actorId;
 }
 
+/**
+ * Authority attestations are not tenant-user actions. The caller must present a
+ * service principal that the environment binding allows for this role.
+ */
+function requireServicePrincipal(
+  request: Request,
+  env: ConnectionBindings,
+  role: AttestationRole
+): string {
+  if (!env.AUTHORITY_PRINCIPALS) throw new Error("authority_not_configured");
+  let allowed: Record<string, unknown>;
+  try {
+    allowed = JSON.parse(env.AUTHORITY_PRINCIPALS) as Record<string, unknown>;
+  } catch {
+    throw new Error("authority_not_configured");
+  }
+  const roleList = allowed[role];
+  if (!Array.isArray(roleList) || roleList.length === 0) throw new Error("authority_not_configured");
+  const principal = request.headers.get("x-service-principal")?.trim();
+  if (!principal || !roleList.includes(principal)) throw new Error("service_principal_forbidden");
+  return principal;
+}
+
 function traceId(request: Request): string | null {
   return request.headers.get("x-trace-id")?.trim() || null;
 }
@@ -177,6 +229,12 @@ function errorResponse(error: unknown, scope: string) {
   if (error instanceof Error && error.message === "actor_required") {
     return { status: 401 as const, body: { error: "actor_required" } };
   }
+  if (error instanceof Error && error.message === "authority_not_configured") {
+    return { status: 503 as const, body: { error: "authority_not_configured" } };
+  }
+  if (error instanceof Error && error.message === "service_principal_forbidden") {
+    return { status: 403 as const, body: { error: "service_principal_forbidden" } };
+  }
   console.error(`[marketplace-installation] ${scope} failed`, error);
   return { status: 500 as const, body: { error: "internal_error" } };
 }
@@ -207,11 +265,16 @@ const CONNECTION_SCHEMA_STATEMENTS: string[] = [
     provenance_installation_id TEXT,
     provenance_evidence_ref TEXT,
     provenance_discovered_at TEXT NOT NULL,
-    authorization_status TEXT NOT NULL DEFAULT 'active',
+    authorization_status TEXT NOT NULL DEFAULT 'pending',
     health TEXT NOT NULL DEFAULT 'unknown',
     granted_scopes TEXT NOT NULL DEFAULT '[]',
     requested_scopes TEXT NOT NULL DEFAULT '[]',
-    credential_ref TEXT,
+    custody TEXT NOT NULL DEFAULT 'unspecified',
+    authority_kind TEXT,
+    authority_confirmed_at TEXT,
+    authority_evidence_ref TEXT,
+    capability_resolution_verified_at TEXT,
+    capability_resolution_source TEXT,
     capability_version TEXT NOT NULL DEFAULT '1',
     persistence_verified_at TEXT,
     persistence_record_count INTEGER,
@@ -264,7 +327,7 @@ const CONNECTION_SCHEMA_STATEMENTS: string[] = [
     operation TEXT NOT NULL,
     risk_class TEXT NOT NULL,
     requires_approval INTEGER NOT NULL DEFAULT 1,
-    enabled INTEGER NOT NULL DEFAULT 1,
+    enabled INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     UNIQUE (connection_id, capability_id, operation)
@@ -298,10 +361,33 @@ const CONNECTION_SCHEMA_STATEMENTS: string[] = [
     ON connector_projection_invalidations (tenant_id, status, created_at)`,
 ];
 
+/**
+ * Additive upgrade for databases created before authority attestation existed.
+ * Nothing is dropped: a legacy `credential_ref` column, if present, is left in
+ * place and never read or written again.
+ */
+const CONNECTION_UPGRADE_STATEMENTS: string[] = [
+  `ALTER TABLE connector_connections ADD COLUMN custody TEXT NOT NULL DEFAULT 'unspecified'`,
+  `ALTER TABLE connector_connections ADD COLUMN authority_kind TEXT`,
+  `ALTER TABLE connector_connections ADD COLUMN authority_confirmed_at TEXT`,
+  `ALTER TABLE connector_connections ADD COLUMN authority_evidence_ref TEXT`,
+  `ALTER TABLE connector_connections ADD COLUMN capability_resolution_verified_at TEXT`,
+  `ALTER TABLE connector_connections ADD COLUMN capability_resolution_source TEXT`,
+];
+
 export async function ensureConnectionSchema(db: D1Database): Promise<void> {
   if (connectionSchemaReady) return;
 
   await db.batch(CONNECTION_SCHEMA_STATEMENTS.map((sql) => db.prepare(sql)));
+
+  for (const statement of CONNECTION_UPGRADE_STATEMENTS) {
+    try {
+      await db.prepare(statement).run();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (!/duplicate column/i.test(message)) throw error;
+    }
+  }
 
   connectionSchemaReady = true;
 }
@@ -445,19 +531,23 @@ async function loadConnection(
   const consumers = consumerRows.map(toConsumer);
   const capabilityRoutes = routeRows.map(toRoute);
 
-  const activeGrantScopes = grants
-    .filter((g) => g.status === "active")
-    .flatMap((g) => g.scopes);
-  const effectiveScopes = activeGrantScopes.length
-    ? activeGrantScopes
-    : parseJsonArray(row.granted_scopes);
+  // Only authority-confirmed, active grants count. Requested scopes never do.
+  const effectiveScopes = grants.filter((g) => g.status === "active").flatMap((g) => g.scopes);
 
   const facts = deriveConnectionFacts({
     authorizationStatus: row.authorization_status as ConnectionAuthorizationStatus,
     health: row.health as ConnectionHealth,
     revokedAt: row.revoked_at,
+    authorityConfirmedAt: row.authority_confirmed_at,
     grantedScopes: effectiveScopes,
     enabledCapabilityRouteCount: capabilityRoutes.filter((r) => r.enabled).length,
+    declaredCapabilityRouteCount: capabilityRoutes.length,
+    capabilityResolution: row.capability_resolution_verified_at
+      ? {
+          verifiedAt: row.capability_resolution_verified_at,
+          source: row.capability_resolution_source ?? "capability-fabric.resolution",
+        }
+      : null,
     ingestibleScopeCount: countIngestibleScopes(effectiveScopes),
     persistenceReadback: row.persistence_verified_at
       ? {
@@ -493,7 +583,13 @@ async function loadConnection(
     health: row.health as ConnectionHealth,
     grantedScopes: effectiveScopes,
     requestedScopes: parseJsonArray(row.requested_scopes),
-    ...(row.credential_ref ? { credentialRef: row.credential_ref } : {}),
+    custody: row.custody as CredentialCustody,
+    authority: {
+      kind: (row.authority_kind as AuthorityKind | null) ?? null,
+      confirmedAt: row.authority_confirmed_at,
+      ...(row.authority_evidence_ref ? { evidenceRef: row.authority_evidence_ref } : {}),
+    },
+    sourceAuthority: "external",
     capabilityVersion: row.capability_version,
     facts,
     grants,
@@ -603,13 +699,16 @@ connectionsApp.get("/api/v1/marketplace/connections", async (c) => {
   }
 });
 
-// POST /api/v1/marketplace/connections — connect
+// POST /api/v1/marketplace/connections — request a connection reference
 //
-// Idempotent on (tenant, provider, displayName): a repeat connect returns the
-// existing connection instead of creating a second one. Connecting does NOT
-// grant execution authority — capability routes are only created from the
-// explicit `capabilities` list, and a connection with none is connected but
-// not executable.
+// Idempotent on (tenant, provider, displayName): a repeat request returns the
+// existing reference instead of creating a second one.
+//
+// This records a PENDING reference. It does not assert granted scopes, does not
+// enable a capability route, and does not authorize a consumer — a browser can
+// attest none of those. The connection becomes `connected` only when the owning
+// authority confirms it, `executable` only when the Capability Fabric resolves a
+// route, and `persistent` only when the Spine writer reads back landed records.
 connectionsApp.post("/api/v1/marketplace/connections", async (c) => {
   try {
     const tenantId = requireTenant(c.req.raw);
@@ -641,9 +740,9 @@ connectionsApp.post("/api/v1/marketplace/connections", async (c) => {
          (connection_id, tenant_id, workspace_id, provider, kind, display_name, transport,
           owner_actor_id, owner_kind, provenance_source, provenance_host_id,
           provenance_installation_id, provenance_evidence_ref, provenance_discovered_at,
-          authorization_status, health, granted_scopes, requested_scopes, credential_ref,
+          authorization_status, health, granted_scopes, requested_scopes, custody,
           capability_version, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', 'unknown', ?, ?, ?, ?, ?, ?)`
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'unknown', '[]', ?, ?, ?, ?, ?)`
     )
       .bind(
         connectionId,
@@ -660,58 +759,23 @@ connectionsApp.post("/api/v1/marketplace/connections", async (c) => {
         input.provenance.installationId ?? null,
         input.provenance.evidenceRef ?? null,
         ts,
-        JSON.stringify(input.grantedScopes),
         JSON.stringify(input.requestedScopes),
-        input.credentialRef ?? null,
+        input.custody,
         input.capabilityVersion,
         ts,
         ts
       )
       .run();
 
-    await c.env.DB.prepare(
-      `INSERT INTO connector_grants
-         (grant_id, connection_id, tenant_id, scopes, status, consent_payload,
-          granted_by, granted_at)
-       VALUES (?, ?, ?, ?, 'active', ?, ?, ?)`
-    )
-      .bind(
-        newId("cgr"),
-        connectionId,
-        tenantId,
-        JSON.stringify(input.grantedScopes),
-        JSON.stringify(input.consent),
-        actorId,
-        ts
-      )
-      .run();
-
-    for (const consumer of input.authorizedConsumers) {
-      await c.env.DB.prepare(
-        `INSERT INTO connector_consumers
-           (consumer_id, connection_id, tenant_id, consumer_kind, consumer_ref, label,
-            status, added_by, added_at)
-         VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?)`
-      )
-        .bind(
-          newId("ccs"),
-          connectionId,
-          tenantId,
-          consumer.kind,
-          consumer.ref,
-          consumer.label,
-          actorId,
-          ts
-        )
-        .run();
-    }
-
-    for (const capability of input.capabilities) {
+    // Declared capabilities are hints, recorded as DISABLED routes. Only the
+    // Capability Fabric can enable one.
+    for (const capability of input.declaredCapabilities) {
       await c.env.DB.prepare(
         `INSERT INTO connector_capability_routes
            (route_id, connection_id, tenant_id, capability_id, operation, risk_class,
             requires_approval, enabled, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+         VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
+         ON CONFLICT (connection_id, capability_id, operation) DO NOTHING`
       )
         .bind(
           newId("crt"),
@@ -721,7 +785,6 @@ connectionsApp.post("/api/v1/marketplace/connections", async (c) => {
           capability.operation,
           capability.riskClass,
           capability.requiresApproval ? 1 : 0,
-          capability.enabled ? 1 : 0,
           ts,
           ts
         )
@@ -731,16 +794,17 @@ connectionsApp.post("/api/v1/marketplace/connections", async (c) => {
     await recordEvent(c.env.DB, {
       connectionId,
       tenantId,
-      eventType: "connection.connected",
+      eventType: "connection.reference_requested",
       actorId,
       traceId: trace,
       payload: {
         provider: input.provider,
         kind: input.kind,
         transport: input.transport,
-        grantedScopes: input.grantedScopes,
-        capabilityRouteCount: input.capabilities.length,
-        consumerCount: input.authorizedConsumers.length,
+        custody: input.custody,
+        requestedScopes: input.requestedScopes,
+        consent: input.consent,
+        declaredCapabilityCount: input.declaredCapabilities.length,
         provenance: input.provenance,
       },
     });
@@ -749,7 +813,7 @@ connectionsApp.post("/api/v1/marketplace/connections", async (c) => {
       tenantId,
       workspaceId: input.workspaceId,
       connectionId,
-      reason: "connection.connected",
+      reason: "connection.reference_requested",
     });
 
     const row = await findConnectionRow(c.env.DB, tenantId, connectionId);
@@ -771,6 +835,212 @@ connectionsApp.get("/api/v1/marketplace/connections/:id", async (c) => {
     return c.json({ data: await loadConnection(c.env.DB, tenantId, row) });
   } catch (error) {
     const { status, body } = errorResponse(error, "get connection");
+    return c.json(body, status);
+  }
+});
+
+// POST /api/v1/marketplace/connections/:id/authorization — authority confirmation
+//
+// Service principal only. The owning authority (host / Integration Manager /
+// One Access) reports the authorization state it actually holds. Granted scopes
+// can never exceed what was requested, so the marketplace cannot be used to
+// widen a host's permission. No credential crosses this boundary.
+connectionsApp.post("/api/v1/marketplace/connections/:id/authorization", async (c) => {
+  try {
+    const tenantId = requireTenant(c.req.raw);
+    const principal = requireServicePrincipal(c.req.raw, c.env, "authorization");
+    const connectionId = c.req.param("id");
+
+    const parsed = AuthorityConfirmationSchema.safeParse(await c.req.json());
+    if (!parsed.success) {
+      return c.json({ error: "invalid_request", details: parsed.error.flatten() }, 400);
+    }
+    const input = parsed.data;
+
+    const row = await findConnectionRow(c.env.DB, tenantId, connectionId);
+    if (!row) return c.json({ error: "connection_not_found" }, 404);
+    if (row.authorization_status === "revoked") {
+      return c.json({ error: "connection_revoked" }, 409);
+    }
+
+    const requested = new Set(parseJsonArray(row.requested_scopes));
+    const widened = input.grantedScopes.filter((scope) => !requested.has(scope));
+    if (widened.length > 0) {
+      return c.json({ error: "scope_exceeds_request", scopes: widened }, 422);
+    }
+
+    const ts = now();
+    await c.env.DB.prepare(
+      `UPDATE connector_connections
+         SET authorization_status = ?, health = ?, granted_scopes = ?,
+             authority_kind = ?, authority_confirmed_at = ?, authority_evidence_ref = ?,
+             updated_at = ?
+       WHERE connection_id = ? AND tenant_id = ?`
+    )
+      .bind(
+        input.status,
+        input.health,
+        JSON.stringify(input.grantedScopes),
+        input.authority,
+        ts,
+        input.evidenceRef,
+        ts,
+        connectionId,
+        tenantId
+      )
+      .run();
+
+    const grantStatus = input.status === "active" ? "active" : "expired";
+    const existingGrant = await c.env.DB.prepare(
+      `SELECT grant_id FROM connector_grants
+        WHERE connection_id = ? AND tenant_id = ? AND status IN ('pending-approval', 'active')`
+    )
+      .bind(connectionId, tenantId)
+      .first<{ grant_id: string }>();
+
+    if (existingGrant) {
+      await c.env.DB.prepare(
+        `UPDATE connector_grants SET scopes = ?, status = ?, expires_at = ?
+         WHERE grant_id = ? AND tenant_id = ?`
+      )
+        .bind(
+          JSON.stringify(input.grantedScopes),
+          grantStatus,
+          input.expiresAt ?? null,
+          existingGrant.grant_id,
+          tenantId
+        )
+        .run();
+    } else {
+      // The grant records the consent the tenant gave when it requested the
+      // reference, now backed by the authority's confirmation.
+      const requestEvent = await c.env.DB.prepare(
+        `SELECT payload FROM connector_connection_events
+          WHERE connection_id = ? AND tenant_id = ? AND event_type = 'connection.reference_requested'
+          ORDER BY created_at ASC LIMIT 1`
+      )
+        .bind(connectionId, tenantId)
+        .first<{ payload: string }>();
+      const consent = requestEvent ? parseJsonObject(requestEvent.payload).consent : {};
+      await c.env.DB.prepare(
+        `INSERT INTO connector_grants
+           (grant_id, connection_id, tenant_id, scopes, status, consent_payload,
+            granted_by, granted_at, expires_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+        .bind(
+          newId("cgr"),
+          connectionId,
+          tenantId,
+          JSON.stringify(input.grantedScopes),
+          grantStatus,
+          JSON.stringify(consent && typeof consent === "object" ? consent : {}),
+          principal,
+          ts,
+          input.expiresAt ?? null
+        )
+        .run();
+    }
+
+    if (input.status !== "active") {
+      await c.env.DB.prepare(
+        `UPDATE connector_capability_routes SET enabled = 0, updated_at = ?
+         WHERE connection_id = ? AND tenant_id = ?`
+      )
+        .bind(ts, connectionId, tenantId)
+        .run();
+    }
+
+    await recordEvent(c.env.DB, {
+      connectionId,
+      tenantId,
+      eventType: "connection.authorization.confirmed",
+      actorId: principal,
+      traceId: traceId(c.req.raw),
+      payload: {
+        authority: input.authority,
+        status: input.status,
+        health: input.health,
+        grantedScopes: input.grantedScopes,
+        evidenceRef: input.evidenceRef,
+      },
+    });
+    await recordInvalidation(c.env.DB, {
+      tenantId,
+      workspaceId: row.workspace_id,
+      connectionId,
+      reason: `connection.authorization.${input.status}`,
+    });
+
+    const updated = await findConnectionRow(c.env.DB, tenantId, connectionId);
+    return c.json({ data: await loadConnection(c.env.DB, tenantId, updated!) });
+  } catch (error) {
+    const { status, body } = errorResponse(error, "confirm authorization");
+    return c.json(body, status);
+  }
+});
+
+// POST /api/v1/marketplace/connections/:id/capability-resolution — Capability Fabric
+//
+// Service principal only. Only the Capability Fabric may enable a route, and
+// only against an authority-confirmed, active authorization. Even then,
+// authorization, health, binding, policy and approval are re-checked at use.
+connectionsApp.post("/api/v1/marketplace/connections/:id/capability-resolution", async (c) => {
+  try {
+    const tenantId = requireTenant(c.req.raw);
+    const principal = requireServicePrincipal(c.req.raw, c.env, "capability-resolution");
+    const connectionId = c.req.param("id");
+
+    const parsed = CapabilityResolutionSchema.safeParse(await c.req.json());
+    if (!parsed.success) {
+      return c.json({ error: "invalid_request", details: parsed.error.flatten() }, 400);
+    }
+    const input = parsed.data;
+
+    const row = await findConnectionRow(c.env.DB, tenantId, connectionId);
+    if (!row) return c.json({ error: "connection_not_found" }, 404);
+    if (row.authorization_status !== "active" || !row.authority_confirmed_at) {
+      return c.json({ error: "authorization_not_confirmed" }, 409);
+    }
+
+    const ts = now();
+    for (const route of input.routes) {
+      await c.env.DB.prepare(
+        `UPDATE connector_capability_routes SET enabled = ?, updated_at = ?
+         WHERE connection_id = ? AND tenant_id = ? AND capability_id = ? AND operation = ?`
+      )
+        .bind(route.enabled ? 1 : 0, ts, connectionId, tenantId, route.capabilityId, route.operation)
+        .run();
+    }
+
+    await c.env.DB.prepare(
+      `UPDATE connector_connections
+         SET capability_resolution_verified_at = ?, capability_resolution_source = ?,
+             updated_at = ?
+       WHERE connection_id = ? AND tenant_id = ?`
+    )
+      .bind(input.verifiedAt, input.source, ts, connectionId, tenantId)
+      .run();
+
+    await recordEvent(c.env.DB, {
+      connectionId,
+      tenantId,
+      eventType: "connection.capability.resolved",
+      actorId: principal,
+      traceId: traceId(c.req.raw),
+      payload: { source: input.source, routes: input.routes },
+    });
+    await recordInvalidation(c.env.DB, {
+      tenantId,
+      workspaceId: row.workspace_id,
+      connectionId,
+      reason: "connection.capability.resolved",
+    });
+
+    const updated = await findConnectionRow(c.env.DB, tenantId, connectionId);
+    return c.json({ data: await loadConnection(c.env.DB, tenantId, updated!) });
+  } catch (error) {
+    const { status, body } = errorResponse(error, "capability resolution");
     return c.json(body, status);
   }
 });
@@ -846,7 +1116,15 @@ connectionsApp.post("/api/v1/marketplace/connections/:id/revoke", async (c) => {
       eventType: "connection.revoked",
       actorId,
       traceId: trace,
-      payload: { reason },
+      payload: {
+        reason,
+        // The marketplace withdraws its own reference, grants, routes and
+        // consumers. It does not own the provider account, so the upstream
+        // authorization must be withdrawn by the owning authority.
+        withdrawn: "marketplace-reference",
+        upstreamRevocation: "not-performed-by-marketplace",
+        custody: row.custody,
+      },
     });
 
     await recordInvalidation(c.env.DB, {
@@ -956,13 +1234,14 @@ connectionsApp.delete("/api/v1/marketplace/connections/:id/consumers/:consumerId
 
 // POST /api/v1/marketplace/connections/:id/readback — persistence readback
 //
-// Called by the spine-store owner after it independently confirms landed
-// records. The marketplace never infers persistence from a successful sync
-// response; without this call the `persistent` fact stays `unknown`.
+// Service principal only: the governed Spine writer reports what it
+// independently read back. The marketplace never infers persistence from a
+// sync response and never writes to the Spine itself; without this call the
+// `persistent` fact stays `unknown`. History survives revocation.
 connectionsApp.post("/api/v1/marketplace/connections/:id/readback", async (c) => {
   try {
     const tenantId = requireTenant(c.req.raw);
-    const actorId = requireActor(c.req.raw);
+    const actorId = requireServicePrincipal(c.req.raw, c.env, "persistence-readback");
     const connectionId = c.req.param("id");
 
     const parsed = PersistenceReadbackSchema.safeParse(await c.req.json());
