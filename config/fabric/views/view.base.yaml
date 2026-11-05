@@ -1,0 +1,50 @@
+apiVersion: spineworkspace.io/v1
+kind: ConfigurationView
+
+metadata:
+  id: view.base
+  version: 1.0.0
+  owner: platform
+  labels:
+    lane: tenant-views
+
+spec:
+  scope:
+    level: base
+
+  surfaces:
+    - workbench/my-work
+    - workbench/account-360
+
+  projections:
+    entity_360:
+      enabled: true
+      coverage:
+        required: [customer, commercial, support, communications, work]
+        supporting: [product_usage, documents, meetings, goals, kpis]
+      eligibility:
+        minimum_required_coverage: 1.0
+
+  navigation:
+    order:
+      - my-work
+      - accounts
+      - work
+
+  infrastructure:
+    relational:
+      adapter: neon
+    cache:
+      adapter: cloudflare-kv
+      binding: CACHE
+
+  development:
+    logLevel: info
+    hotReload: false
+
+  deployment:
+    region: auto
+    failClosed: true
+
+  features:
+    entity_360: true

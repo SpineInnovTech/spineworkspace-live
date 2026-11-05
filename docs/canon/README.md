@@ -123,7 +123,12 @@ reconciliation.
   pairs with gap **G-23** and architecture discipline evidence (2026-10-07).
 - [`CONFIGURATION-FABRIC-CONTRACT.md`](CONFIGURATION-FABRIC-CONTRACT.md) —
   declarative manifests, Configuration Compiler pipeline, kind registry, migration
-  discipline (ADR-2026-10-06-01).
+  discipline (ADR-2026-10-06-01); **tenant view lane** for org/user composition
+  (ADR-2026-11-05-01).
+- [`CONFIGURATION-FABRIC-DOCTRINE.md`](CONFIGURATION-FABRIC-DOCTRINE.md) —
+  three lanes, one compiler: Bootstrap, Discovery, Tenant Views; authority boundaries.
+- [`CONFIGURATION-PLACEMENT-AND-BOOT-ORDER.md`](CONFIGURATION-PLACEMENT-AND-BOOT-ORDER.md) —
+  where YAML lives, boot order, override precedence, tenant bind.
 - [`CONFIGURATION-FABRIC-IMPLEMENTATION-PLAN.md`](CONFIGURATION-FABRIC-IMPLEMENTATION-PLAN.md) —
   Phase 0, F0–F8, equivalence migration, first milestone, release identity.
 - [`CONFIGURATION-FABRIC-ALIGNMENT.md`](CONFIGURATION-FABRIC-ALIGNMENT.md) —
