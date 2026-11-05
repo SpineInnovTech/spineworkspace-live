@@ -16,7 +16,7 @@ describe("Cloudflare explicit intelligence admission", () => {
   it("does not infer a model from Workers binding, gateway ID or API keys", async () => {
     const run = vi.fn();
     const gateway = createCloudflareModelGateway({ ai: { run }, workersAiBindingId: "cf-binding", openaiApiKey: "key", aiGatewayId: "gateway", authority });
-    await expect(gateway.generate({ prompt: "hello" })).rejects.toThrow(/Activation required/);
+    await expect(gateway.generate({ prompt: "hello" })).rejects.toThrow(/Route inventory not supplied/);
     expect(run).not.toHaveBeenCalled();
   });
   it("executes the explicitly admitted Workers model and server intent", async () => {
