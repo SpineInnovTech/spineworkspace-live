@@ -13,13 +13,14 @@
     "index.ts",
     "invalidation.ts",
     "promotion.ts",
-    "access-tier.ts"
+    "access-tier.ts",
+    "domain-projection.ts"
   ],
   "scripts": {
     "test": "vitest run"
   },
   "devDependencies": {
-    "vitest": "^1.6.0"
+    "vitest": "3.2.7"
   },
   "sideEffects": false
 }
