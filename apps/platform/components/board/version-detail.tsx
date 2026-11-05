@@ -24,6 +24,7 @@ import {
   activateConfigVersion,
   observeActiveConfig,
   rollbackConfigVersion,
+  useBoardActor,
   useConfigImpact,
   useConfigVersion,
   useVersionAudit,
@@ -67,13 +68,20 @@ export function VersionDetail({ versionId }: { versionId: string }) {
     }
   }
 
-  const canValidate = version?.status === "draft";
-  const canActivate = version?.status === "validated" && (preview?.blockers.length ?? 0) === 0;
+  const { data: actor } = useBoardActor();
+  const mayConfigure = actor?.permissions.includes("board.configure") ?? false;
+  const mayActivate = actor?.permissions.includes("board.activate") ?? false;
+
+  const canValidate = mayConfigure && version?.status === "draft";
+  const canActivate =
+    mayActivate && version?.status === "validated" && (preview?.blockers.length ?? 0) === 0;
   const canRollback =
+    mayActivate &&
     version !== undefined &&
     version.status !== "draft" &&
     version.status !== "rejected";
-  const canObserve = version?.status === "active" || version?.status === "observed";
+  const canObserve =
+    mayActivate && (version?.status === "active" || version?.status === "observed");
 
   return (
     <div className="flex min-h-full flex-col">
@@ -153,6 +161,12 @@ export function VersionDetail({ versionId }: { versionId: string }) {
               title="Actions"
               description="Each action is enforced on the server against your role and the version's current state."
             >
+              {actor && !mayConfigure && !mayActivate ? (
+                <Banner variant="warning" title="Read-only">
+                  Your role can read this version but cannot validate, activate or roll back. The
+                  server rejects those actions from your role regardless of what this page shows.
+                </Banner>
+              ) : null}
               <div className="flex flex-wrap items-center gap-2">
                 <Button
                   size="sm"

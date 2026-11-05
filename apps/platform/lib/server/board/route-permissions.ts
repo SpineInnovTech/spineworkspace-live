@@ -10,6 +10,7 @@ import type { BoardPermission } from "./types";
  */
 
 export type BoardAction =
+  | "actor.read"
   | "overview.read"
   | "surface.read"
   | "configuration.list"
@@ -31,6 +32,7 @@ export interface BoardRouteRule {
 }
 
 export const BOARD_ROUTE_RULES: readonly BoardRouteRule[] = [
+  { method: "GET", pattern: /^actor$/, permission: "board.read", action: "actor.read" },
   { method: "GET", pattern: /^overview$/, permission: "board.read", action: "overview.read" },
   {
     method: "GET",

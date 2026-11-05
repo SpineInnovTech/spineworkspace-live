@@ -37,7 +37,7 @@ import {
 import { LogoPrimary, cn } from "@spineworkspace/design-system";
 
 import { CUSTOMER_NAV_GROUPS, visibleGroupsForRole } from "@/lib/navigation-catalog";
-import type { WorkspaceDiscoveryProjection } from "@spineworkspace/projection-contracts";
+import { useBoardActor, type BoardApiError } from "@/lib/board-client";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   overview: LayoutDashboard,
@@ -73,8 +73,6 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
 };
 
 interface AuthorizedSidebarProps {
-  discovery: WorkspaceDiscoveryProjection | null;
-  discoveryState: "loading" | "ready" | "unauthenticated" | "no-membership" | "error";
   isOpen: boolean;
   onClose: () => void;
 }
@@ -101,21 +99,29 @@ function SidebarMessage({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function AuthorizedSidebar({
-  discovery,
-  discoveryState,
-  isOpen,
-  onClose,
-}: AuthorizedSidebarProps) {
+export function AuthorizedSidebar({ isOpen, onClose }: AuthorizedSidebarProps) {
   const pathname = usePathname();
+  const { data: actor, error: actorError, isLoading: actorLoading } = useBoardActor();
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(CUSTOMER_NAV_GROUPS.map((group) => [group.id, group.defaultOpen]))
   );
   const toggleGroup = (groupId: string) =>
     setOpenGroups((previous) => ({ ...previous, [groupId]: !previous[groupId] }));
 
-  const role = discovery?.role?.toLowerCase() ?? "member";
-  const groups = discovery ? visibleGroupsForRole(CUSTOMER_NAV_GROUPS, role) : [];
+  const actorStatus = (actorError as BoardApiError | undefined)?.status;
+  const discoveryState: "loading" | "ready" | "unauthenticated" | "no-membership" | "error" =
+    actorLoading
+      ? "loading"
+      : actor
+        ? "ready"
+        : actorStatus === 401
+          ? "unauthenticated"
+          : actorStatus === 403
+            ? "no-membership"
+            : "error";
+
+  const role = actor?.role ?? "guest";
+  const groups = actor ? visibleGroupsForRole(CUSTOMER_NAV_GROUPS, role) : [];
 
   return (
     <aside
@@ -141,13 +147,13 @@ export function AuthorizedSidebar({
         </button>
       </div>
 
-      {discovery ? (
+      {actor ? (
         <div className="border-b border-border px-4 py-3">
           <p className="truncate font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-            {discovery.tenantId}
+            {actor.tenantId}
           </p>
           <p className="mt-0.5 truncate font-mono text-[10px] text-muted-foreground/80">
-            {discovery.workspaceId ?? "—"}
+            {actor.workspaceId}
           </p>
         </div>
       ) : null}
@@ -247,14 +253,14 @@ export function AuthorizedSidebar({
           : null}
       </nav>
 
-      {discovery ? (
+      {actor ? (
         <div className="border-t border-border p-3">
           <div className="flex items-center gap-2.5 rounded-md px-2 py-1.5">
             <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-medium text-primary">
-              {discovery.userId.slice(0, 2).toUpperCase()}
+              {actor.userId.slice(0, 2).toUpperCase()}
             </div>
             <div className="min-w-0">
-              <p className="truncate text-xs font-medium text-foreground">{discovery.userId}</p>
+              <p className="truncate text-xs font-medium text-foreground">{actor.userId}</p>
               <p className="truncate font-mono text-[10px] capitalize text-muted-foreground">
                 {role}
               </p>

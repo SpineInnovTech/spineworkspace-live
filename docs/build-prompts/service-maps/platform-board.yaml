@@ -1,0 +1,330 @@
+# Platform Board — service map
+#
+# Owner: Platform Board chat (apps/platform, packages/platform-mfe).
+# Every row is a frontend operation traced to the code that actually serves it.
+#
+# proof_status values:
+#   verified-local   exercised against a running dev server with a signed session
+#   source-only      read from source; not exercised in this environment
+#   blocked          cannot be exercised here (external dependency unavailable)
+#
+# The Gateway is unreachable from the build sandbox (Cloudflare Access returns
+# 401 to the sandbox egress). Every Gateway-backed row is therefore `blocked`
+# for live proof and `source-only` for wiring. The Board renders those as
+# "Denied" with the upstream status, never as healthy.
+
+meta:
+  app: apps/platform
+  package: packages/platform-mfe
+  design_system: packages/design-system
+  authority: tenant-scoped customer management app
+  not: an independent platform backend, not an internal operator console
+  branch: v0/platform-board-c6d895d7
+  verified_at: "2026-11-05"
+
+# ---------------------------------------------------------------------------
+# Enforcement
+# ---------------------------------------------------------------------------
+
+enforcement:
+  entrypoint: apps/platform/app/api/v1/board/[...segments]/route.ts
+  dispatcher: apps/platform/lib/server/board/dispatch.ts
+  route_table: apps/platform/lib/server/board/route-permissions.ts
+  order:
+    - resolveBoardActor(request) -> 401 when no verified session
+    - matchBoardRoute(method, path) -> 404 when no route
+    - requirePermission(actor, rule.permission) -> 403, denial written to audit
+    - handler
+  note: >
+    The permission check is central, not per-handler, so a handler cannot be
+    reached without it. Browser-supplied headers, role names and tenant ids are
+    requests, not grants: the actor is rebuilt from the signed session cookie
+    and the tenant/workspace scope comes from that session only.
+  policy: apps/platform/lib/server/board/policy.ts
+  policy_version: board-policy/2026-11-05
+  roles:
+    admin: [board.read, board.admin.read, board.configure, board.activate, board.audit.read, board.billing.read, board.developer.read]
+    operator: [board.read, board.admin.read, board.configure, board.activate, board.audit.read]
+    member: [board.read]
+    guest: [board.read]
+  fail_closed: unknown session profile maps to guest
+
+# ---------------------------------------------------------------------------
+# Operations
+# ---------------------------------------------------------------------------
+
+operations:
+  - id: actor.read
+    ui: shell sidebar + header (tenant, workspace, role, navigation gating)
+    route: GET /api/v1/board/actor
+    handler: dispatch.ts -> handlers["actor.read"]
+    binding: signed session cookie (iw_session) -> resolveBoardActor
+    writer: none (read)
+    permission: board.read
+    events: none
+    response: "{ ok, data: { userId, tenantId, workspaceId, role, profile, via, permissions, policyVersion }, traceId }"
+    failure: 401 unauthenticated
+    cache: SWR dedupe 60s, no-store
+    proof_status: verified-local
+    note: >
+      Navigation is driven by the Board's own server-resolved authority, not by
+      the Gateway discovery projection. An unreachable Gateway must not make a
+      valid session look unauthenticated.
+
+  - id: overview.read
+    ui: /overview — six summaries with as-of stamps and drilldowns
+    route: GET /api/v1/board/overview
+    handler: dispatch.ts -> handlers["overview.read"] -> overview.ts buildOverview
+    binding: session actor + Gateway contract calls
+    writer: none (read)
+    permission: board.read
+    events: none
+    response: "{ ok, data: { tenantId, workspaceId, role, asOf, summaries[6], traceId } }"
+    failure: per-summary state (ready | partial | denied | not_configured | unavailable), never a fabricated value
+    cache: no-store
+    proof_status: verified-local
+    note: >
+      Readiness is computed from the Board's own configuration store and is
+      verified-local. Connections, capabilities, business context, pending
+      decisions and usage are Gateway-backed and render "Denied" with the
+      upstream HTTP status in this environment.
+
+  - id: surface.read
+    ui: /organization /workspaces /members /roles /security /capabilities /extensions
+        /context /context/sources /context/mappings /context/quality /knowledge /memory
+        /automations /pipelines /runs /governance /audit /adaptation /health /usage
+        /billing /settings /developer
+    route: GET /api/v1/board/surfaces/:id
+    handler: dispatch.ts -> handlers["surface.read"] -> surfaces.ts loadSurface
+    binding: session actor + Gateway contract per surface
+    writer: none (read); /audit reads the Board's own audit store
+    permission: board.read, plus the surface's own permission (e.g. members -> board.admin.read,
+                audit -> board.audit.read, billing -> board.billing.read, developer -> board.developer.read)
+    events: none
+    response: "{ ok, data: { id, title, state, source, asOf, columns, rows, detail } }"
+    failure: 404 unknown_surface; 403 when the surface permission is not held
+    cache: no-store
+    proof_status: verified-local for /audit and the permission gate; blocked for Gateway-backed surfaces
+    note: >
+      /billing renders plan limits and usage only. There is no invoice list and
+      no checkout in this app.
+
+  - id: configuration.list
+    ui: /configuration version table
+    route: GET /api/v1/board/configuration
+    handler: dispatch.ts -> handlers["configuration.list"] -> config.ts listVersions
+    binding: Board configuration store (Postgres, tenant-scoped)
+    writer: none (read)
+    permission: board.read
+    events: none
+    response: "{ ok, data: { workspaceId, asOf, versions[] } }"
+    failure: 503 store_unavailable
+    cache: no-store
+    proof_status: verified-local
+
+  - id: configuration.draft.create
+    ui: /configuration "New draft" panel (rendered only when board.configure is held)
+    route: POST /api/v1/board/configuration/drafts
+    handler: dispatch.ts -> handlers["configuration.draft.create"] -> config.ts createDraft
+    binding: session actor -> tenant/workspace scope
+    writer: config_version row (status=draft) + audit event configuration.draft.create
+    permission: board.configure
+    events: configuration.draft.create
+    response: 201 "{ ok, data: { version } }"
+    failure: 400 invalid_payload; 403 forbidden; 503 store_unavailable
+    cache: invalidates configuration list
+    proof_status: verified-local
+    note: A saved draft is never active. Status is draft until validated and activated.
+
+  - id: configuration.version.read
+    ui: /configuration/versions/:id
+    route: GET /api/v1/board/configuration/versions/:id
+    handler: dispatch.ts -> handlers["configuration.version.read"] -> config.ts getVersion
+    binding: Board configuration store, scoped to the session tenant
+    writer: none (read)
+    permission: board.read
+    events: none
+    response: "{ ok, data: { version } }"
+    failure: 404 not_found (also returned for another tenant's version — no existence leak)
+    cache: no-store
+    proof_status: verified-local
+
+  - id: configuration.version.audit
+    ui: /configuration/versions/:id audit trail table
+    route: GET /api/v1/board/configuration/versions/:id/audit
+    handler: dispatch.ts -> handlers["configuration.version.audit"] -> audit.ts listAuditForTarget
+    binding: Board audit store, tenant-scoped
+    writer: none (read)
+    permission: board.audit.read
+    events: none
+    response: "{ ok, data: { events[] } }"
+    failure: 403 forbidden
+    cache: no-store
+    proof_status: verified-local
+
+  - id: configuration.version.validate
+    ui: /configuration/versions/:id "Validate"
+    route: POST /api/v1/board/configuration/versions/:id/validate
+    handler: dispatch.ts -> handlers["configuration.version.validate"] -> config.ts validateVersion
+    binding: Board configuration store
+    writer: config_version.validation + status=validated|rejected + audit event
+    permission: board.configure
+    events: configuration.validate
+    response: "{ ok, data: { version, validation } }"
+    failure: 403; 404; 409 conflict when the version is not a draft
+    cache: invalidates version + impact
+    proof_status: verified-local
+
+  - id: configuration.version.impact
+    ui: /configuration/versions/:id impact preview (before/after diff, new capabilities, blockers)
+    route: GET /api/v1/board/configuration/versions/:id/impact
+    handler: dispatch.ts -> handlers["configuration.version.impact"] -> config.ts previewImpact
+    binding: Board configuration store (target version + active version)
+    writer: none (read)
+    permission: board.read
+    events: none
+    response: "{ ok, data: { preview: { changes[], affectedCapabilities[], affectedConnections[], requiresActivation, blockers[] } } }"
+    failure: 404
+    cache: no-store
+    proof_status: verified-local
+
+  - id: configuration.version.activate
+    ui: /configuration/versions/:id "Activate"
+    route: POST /api/v1/board/configuration/versions/:id/activate
+    handler: dispatch.ts -> handlers["configuration.version.activate"] -> config.ts activateVersion
+    binding: Board configuration store
+    writer: config_version.status=active, previous version superseded, audit event
+    permission: board.activate
+    events: configuration.activate
+    response: "{ ok, data: { version, detail } }"
+    failure: >
+      409 blocked with a reason when the version is a draft, rejected, already
+      active, or its payload hash no longer matches the validated hash.
+    cache: invalidates configuration list, version, impact, overview readiness
+    proof_status: verified-local
+    note: >
+      Activation records intent. Observed state is written only by an
+      independent runtime readback, so a successful activation never renders as
+      healthy on its own.
+
+  - id: configuration.version.rollback
+    ui: /configuration/versions/:id "Roll back to this version"
+    route: POST /api/v1/board/configuration/versions/:id/rollback
+    handler: dispatch.ts -> handlers["configuration.version.rollback"] -> config.ts rollbackTo
+    binding: Board configuration store
+    writer: new draft config_version with rollbackOf set + audit event
+    permission: board.activate
+    events: configuration.rollback
+    response: 201 "{ ok, data: { version } }"
+    failure: 403; 404; 409 conflict
+    cache: invalidates configuration list
+    proof_status: verified-local
+    note: Rollback creates a draft. It must be validated and activated; history is never deleted.
+
+  - id: configuration.observe
+    ui: /configuration/versions/:id "Read back from runtime"
+    route: POST /api/v1/board/configuration/observe
+    handler: dispatch.ts -> handlers["configuration.observe"] -> config.ts observeActive
+    binding: Gateway runtime readback contract
+    writer: config_version.observation + status=observed, only from the readback result
+    permission: board.activate
+    events: configuration.observe
+    response: "{ ok, data: { version, observation } }"
+    failure: 502 upstream when the runtime cannot be read; observation recorded as unverified
+    cache: invalidates version + overview readiness
+    proof_status: blocked
+    note: >
+      Requires the Gateway runtime. In this environment the readback is
+      unavailable, so the version page shows "Not observed — effect unverified".
+
+  - id: connection.read
+    ui: /connections/:id
+    route: GET /api/v1/board/connections/:id
+    handler: dispatch.ts -> handlers["connection.read"] -> upstream.ts callGateway
+    binding: Connector marketplace contract (owned by the connector marketplace chat)
+    writer: none (read)
+    permission: board.read
+    events: none
+    response: "{ ok, data: { connection, asOf, source } }"
+    failure: 403 denied; 503 not_configured; 502 upstream
+    cache: no-store
+    proof_status: blocked
+    note: >
+      The Board consumes the connector marketplace contract. It does not
+      implement a second connection store, OAuth estate or health model.
+
+# ---------------------------------------------------------------------------
+# Consumed contracts (not implemented here)
+# ---------------------------------------------------------------------------
+
+consumed_contracts:
+  - owner: connector marketplace chat
+    surfaces: [/connections, /connections/:id, /hosts, /marketplace]
+    contract: Gateway connection + host + catalog endpoints
+  - owner: activation chat
+    surfaces: [/activation]
+    contract: Gateway activation plan/approve/readback endpoints
+  - owner: shared runtime
+    surfaces: [capabilities, context, governance, usage, billing, health, automations, runs]
+    contract: Gateway platform contracts
+
+# ---------------------------------------------------------------------------
+# Negative authorization evidence
+# ---------------------------------------------------------------------------
+
+negative_authorization:
+  method: signed session cookies for three actors against a running dev server
+  actors:
+    admin_alpha: { userId: user-admin-alpha, tenantId: tenant-alpha, profile: admin }
+    member_alpha: { userId: user-member-alpha, tenantId: tenant-alpha, profile: member }
+    admin_beta: { userId: user-admin-beta, tenantId: tenant-beta, profile: admin }
+  results:
+    - { request: "GET /configuration", actor: admin_alpha, status: 200 }
+    - { request: "GET /configuration", actor: member_alpha, status: 200, note: board.read is intended }
+    - { request: "POST /configuration/drafts", actor: member_alpha, status: 403, body: "requiredPermission=board.configure" }
+    - { request: "POST /configuration/versions/:id/activate", actor: member_alpha, status: 403 }
+    - { request: "POST /configuration/versions/:id/rollback", actor: member_alpha, status: 403 }
+    - { request: "GET /configuration/versions/:id/audit", actor: member_alpha, status: 403 }
+    - { request: "GET /surfaces/members", actor: member_alpha, status: 403 }
+    - { request: "GET /surfaces/members", actor: admin_alpha, status: 200 }
+    - { request: "GET /configuration/versions/:alphaVersion", actor: admin_beta, status: 404, note: cross-tenant read does not leak existence }
+    - { request: "GET /configuration", actor: none, status: 401 }
+  audit: every 403 writes a denied event to the Board audit trail, visible on /audit
+
+# ---------------------------------------------------------------------------
+# Tests
+# ---------------------------------------------------------------------------
+
+tests:
+  unit:
+    - apps/platform/lib/server/board/policy.test.ts
+    - apps/platform/lib/server/board/config-rules.test.ts
+    - apps/platform/lib/server/board/route-permissions.test.ts
+  result: 29 passed
+  covers:
+    - member and guest hold no administrative or write permission
+    - unknown session profile fails closed to guest
+    - every route declares a permission; no POST route behind a read-only permission
+    - draft, rejected, already-active and hash-mismatched versions are blocked from activation
+    - canonical hashing is stable across key order
+    - impact preview reports only changed sections
+
+# ---------------------------------------------------------------------------
+# Known gaps
+# ---------------------------------------------------------------------------
+
+gaps:
+  - id: gateway-unreachable
+    detail: >
+      The Gateway returns 401 to sandbox egress (Cloudflare Access). Every
+      Gateway-backed surface renders "Denied" with the upstream status. Live
+      proof of connections, capabilities, context, governance, usage and
+      runtime readback is blocked, not passing.
+  - id: discovery-projection
+    detail: >
+      /api/v1/workspace/discovery still forwards to the Gateway and is used by
+      the header workspace switcher. The sidebar no longer depends on it.
+  - id: operator-pages
+    detail: >
+      Operator console routes are not part of this app. The Board has no
+      operator surface and no route that reaches one.

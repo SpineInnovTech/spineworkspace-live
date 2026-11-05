@@ -14,7 +14,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex h-dvh overflow-hidden bg-background">
       {sidebarOpen ? <button type="button" className="fixed inset-0 z-30 bg-black/30 md:hidden" aria-label="Dismiss navigation" onClick={closeSidebar} /> : null}
-      <AuthorizedSidebar discovery={discovery} discoveryState={state} isOpen={sidebarOpen} onClose={closeSidebar} />
+      <AuthorizedSidebar isOpen={sidebarOpen} onClose={closeSidebar} />
       <div className="flex min-w-0 flex-1 flex-col">
         <PlatformHeader discovery={discovery} onMenuClick={() => setSidebarOpen((v) => !v)} onTwinClick={() => setTwinOpen((v) => !v)} navigationOpen={sidebarOpen} twinOpen={twinOpen} scrolled={scrolled} />
         <div className="flex min-h-0 flex-1 pt-14">

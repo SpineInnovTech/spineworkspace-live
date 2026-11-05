@@ -103,6 +103,27 @@ interface HandlerInput {
 type Handler = (input: HandlerInput) => Promise<BoardApiResult>;
 
 const handlers: Record<BoardAction, Handler> = {
+  /**
+   * The Board's own statement of who the caller is. Navigation is driven by
+   * this rather than by a Gateway projection, so an unreachable Gateway cannot
+   * make a valid session look unauthenticated.
+   */
+  "actor.read": async ({ actor }) => {
+    return ok(
+      {
+        userId: actor.userId,
+        tenantId: actor.tenantId,
+        workspaceId: actor.workspaceId,
+        role: actor.role,
+        profile: actor.profile,
+        via: actor.via,
+        permissions: actor.permissions,
+        policyVersion: actor.policyVersion,
+      },
+      actor.traceId
+    );
+  },
+
   "overview.read": async ({ actor, request }) => {
     const overview = await buildOverview({ actor, request });
     return ok(overview, actor.traceId);
@@ -235,6 +256,9 @@ export async function dispatchBoardRequest(
   } catch (error) {
     if (error instanceof BoardAuthorizationError) {
       await recordDenial(actor, matched.rule.action, path, error.message);
+      return fail(error.status, "forbidden", error.message, actor.traceId, {
+        requiredPermission: error.requiredPermission,
+      });
     }
     throw error;
   }

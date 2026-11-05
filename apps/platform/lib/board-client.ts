@@ -118,6 +118,25 @@ export function useConfigImpact(id: string | null) {
   );
 }
 
+export interface BoardActorView {
+  userId: string;
+  tenantId: string;
+  workspaceId: string;
+  role: string;
+  profile: string;
+  via: string;
+  permissions: string[];
+  policyVersion: string;
+}
+
+export function useBoardActor() {
+  return useSWR<BoardActorView>("/actor", fetcher, {
+    shouldRetryOnError: false,
+    revalidateOnFocus: false,
+    dedupingInterval: 60_000,
+  });
+}
+
 export function useVersionAudit(id: string | null) {
   return useSWR<{ events: import("@/lib/server/board/types").AuditEvent[] }>(
     id ? `/configuration/versions/${id}/audit` : null,

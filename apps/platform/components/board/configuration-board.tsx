@@ -24,6 +24,7 @@ import {
 import {
   BoardApiError,
   saveDraft,
+  useBoardActor,
   useConfigurationVersions,
   type ConfigVersion,
 } from "@/lib/board-client";
@@ -48,6 +49,8 @@ const STATUS_TONE: Record<ConfigVersion["status"], "success" | "warning" | "dang
 export function ConfigurationBoard() {
   const router = useRouter();
   const { data, error, isLoading, mutate } = useConfigurationVersions();
+  const { data: actor } = useBoardActor();
+  const canConfigure = actor?.permissions.includes("board.configure") ?? false;
   const [payloadText, setPayloadText] = useState(DRAFT_TEMPLATE);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -169,6 +172,19 @@ export function ConfigurationBoard() {
           ) : null}
         </Panel>
 
+        {actor && !canConfigure ? (
+          <Panel
+            title="Read-only"
+            description="Your role can read configuration but not change it."
+          >
+            <Banner variant="warning" title="Drafting requires board.configure">
+              Ask a workspace administrator to grant you the configure permission. The server
+              rejects draft creation from your role regardless of what this page shows.
+            </Banner>
+          </Panel>
+        ) : null}
+
+        {canConfigure ? (
         <Panel
           title="New draft"
           description="Saving creates a draft version. It cannot become active from this action."
@@ -208,6 +224,7 @@ export function ConfigurationBoard() {
             </div>
           </div>
         </Panel>
+        ) : null}
       </div>
     </div>
   );
