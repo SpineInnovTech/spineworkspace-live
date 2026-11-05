@@ -21,6 +21,7 @@
     "@spineworkspace/capability": "workspace:*",
     "@spineworkspace/context-contracts": "workspace:*",
     "@spineworkspace/contracts": "workspace:*",
+    "@spineworkspace/projection-contracts": "workspace:*",
     "@spineworkspace/types": "workspace:*",
     "@spineworkspace/workbench-config": "workspace:*",
     "@neondatabase/serverless": "^1.1.0"

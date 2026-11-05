@@ -11,6 +11,20 @@
  * Promoted from iw-spine-network-mcp runtime-contracts.ts (Phase 1 audit).
  */
 
+// Invalidation, freshness, lineage, source-conflict and canonical-write
+// authority contracts. Re-exported here so every surface imports one package.
+export * from "./invalidation";
+
+// Promotion queue, triage outcomes, raw-capture receipt and the gate that
+// decides whether a candidate may reach canonical truth.
+export * from "./promotion";
+export * from "./access-tier";
+
+// Per-domain coverage, owner-reported freshness, context_hash, expires_at and
+// confidence: the one response shape the Platform Board and Activation Hub read.
+export * from "./domain-projection";
+export * from "./coverage-readiness";
+
 // ---------------------------------------------------------------------------
 // Projection events
 // ---------------------------------------------------------------------------

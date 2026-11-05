@@ -12,6 +12,7 @@
   "dependencies": {
     "@neondatabase/serverless": "^0.10.4",
     "@spineworkspace/adapters": "workspace:*",
+    "@spineworkspace/projection-contracts": "workspace:*",
     "@spineworkspace/spine-entities": "workspace:*",
     "@spineworkspace/spine-schema": "workspace:*",
     "hono": "^4.13.11",
@@ -20,6 +21,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260317.1",
+    "@spineworkspace/projection-engine": "workspace:*",
     "@types/pg": "^8.11.10",
     "pg": "^8.23.0",
     "typescript": "^5.5.0",

@@ -10,7 +10,18 @@
     }
   },
   "files": [
-    "index.ts"
+    "index.ts",
+    "invalidation.ts",
+    "promotion.ts",
+    "access-tier.ts",
+    "domain-projection.ts",
+    "coverage-readiness.ts"
   ],
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "3.2.7"
+  },
   "sideEffects": false
 }

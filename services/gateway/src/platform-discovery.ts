@@ -1,3 +1,8 @@
+import {
+  composeProjectionSnapshot,
+  type ProjectionSnapshotResponse,
+} from "@spineworkspace/projection-engine";
+
 import type { Env } from "./index";
 import { resolveConnectedEcosystemEvidence } from "./connected-ecosystem";
 
@@ -44,7 +49,14 @@ export type WorkspaceDiscoveryResponse = {
   }[];
   capabilities: { id: string; title: string; access: string }[];
   approvals: { pending: number; urgent: number };
+  /**
+   * Legacy label kept for existing readers. `lastHydratedAt` is when knowledge
+   * was hydrated, not when a source owner reported data, so it cannot establish
+   * freshness. Read `projectionSnapshot` instead.
+   */
   continuity: { freshness: string; lastHydratedAt?: string; contextAvailable: boolean };
+  /** Per-domain coverage, owner-reported freshness, context_hash, expires_at, confidence. */
+  projectionSnapshot: ProjectionSnapshotResponse;
   health: {
     gateway: "healthy" | "degraded" | "unavailable";
     spine: "healthy" | "degraded" | "unavailable";
@@ -366,6 +378,18 @@ export async function handleWorkspaceDiscovery(request: Request, env: Env): Prom
       lastHydratedAt,
       contextAvailable: Boolean(lastHydratedAt),
     },
+    // No per-domain owner timestamps reach the Gateway yet, so covered domains
+    // come back with unknown freshness rather than a hydration time posing as one.
+    projectionSnapshot: composeProjectionSnapshot({
+      snapshotId: `discovery-${id}`,
+      projectionVersion: "workspace-discovery.v1",
+      stateVersion: lastHydratedAt ?? "unhydrated",
+      tenantId,
+      workspaceId: workspaceIdFromTenant(tenantId),
+      traceId: id,
+      capabilityIds: capabilities.map((capability) => capability.id),
+      evidenceResolved: connectedToolsAvailable,
+    }),
     health: {
       gateway: healthyStatus(true),
       spine: healthyStatus(Boolean(env.SPINE)),
