@@ -1,0 +1,593 @@
+# Platform Console — service map
+#
+# Owner: apps/platform-console (@spineworkspace/platform-console)
+# Scope: internal fleet, tenant and runtime operations console.
+#
+# Every row is: UI surface -> client adapter -> verified handler -> binding ->
+# state writer -> permission -> events -> response/failure shape -> cache
+# invalidation -> proof status.
+#
+# proof_status values:
+#   live-verified      observed against a running service during this build
+#   source-verified    exercised by a passing test in this package
+#   source-only        implemented and typechecked; not exercised against a live service
+#   blocked            cannot be verified in this environment (reason given)
+
+version: 1
+owner: apps/platform-console
+generated: 2026-11-05
+branch: main
+commit_at_inventory: 94e93a1
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Authority
+# ─────────────────────────────────────────────────────────────────────────────
+
+authority:
+  model: server-side operator grant, resolved before any estate read
+  chain:
+    - step: verify credential
+      module: src/lib/operator/credential.ts
+      detail: >-
+        Bearer JWT verified against Neon Auth JWKS (EdDSA) or the platform issuer
+        JWKS (RSA); or a Neon Auth session cookie verified via
+        ${NEON_AUTH_URL}/get-session. Signature, issuer and expiry are all checked.
+    - step: resolve verified principal
+      module: src/lib/operator/credential.ts
+      detail: subject claim only; no header, query parameter or cookie payload is trusted
+    - step: read operator role
+      module: src/lib/operator/identity-store.ts
+      detail: >-
+        neon_auth."user".role read server-side, keyed on the verified principal id.
+        Customer roles (admin/owner/member/user) are not operator roles.
+    - step: derive scopes
+      module: src/lib/operator/roles.ts
+      detail: role -> scope matrix; content scopes are never in a read-only role
+    - step: resolve support access
+      module: src/lib/operator/support-access.ts
+      detail: active, unrevoked, unexpired grants for this operator
+  fail_closed:
+    no_credential: 401 UNAUTHENTICATED
+    invalid_signature: 401 INVALID_CREDENTIAL
+    expired: 401 SESSION_EXPIRED
+    no_issuer_configured: 503 OPERATOR_AUTH_NOT_CONFIGURED
+    identity_store_unavailable: 503 OPERATOR_STORE_UNAVAILABLE
+    no_operator_role: 403 OPERATOR_GRANT_MISSING
+    suspended_identity: 403 IDENTITY_SUSPENDED
+    missing_scope: 403 SCOPE_REQUIRED
+  customer_admin_outcome: >-
+    A customer administrator holds `admin` in neon_auth.member for their own
+    organization. That membership is never consulted, so the request resolves to
+    403 OPERATOR_GRANT_MISSING on every console path, including invented ones.
+  browser_never_holds:
+    - admin service credential (ADMIN_API_KEY)
+    - database connection strings
+    - gateway service token
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Bindings
+# ─────────────────────────────────────────────────────────────────────────────
+
+bindings:
+  gateway:
+    env: [IW_GATEWAY_URL, GATEWAY_URL, NEXT_PUBLIC_GATEWAY_URL]
+    default: none (unbound reports not-configured)
+    used_for: readiness, compiled config health, operator-credentialed passthrough
+  admin_service:
+    env: [ADMIN_SERVICE_URL, ADMIN_API_KEY]
+    fallback: gateway origin + /admin (gateway INTERNAL_ADMIN binding)
+    default: none (unbound reports not-configured)
+  canonical_database:
+    env: [SPINE_DATABASE_URL]
+    engine: Postgres (Neon)
+    access: read-only, fixed relation catalogue, parameterised queries only
+  identity_database:
+    env: [DATABASE_URL]
+    engine: Postgres (Neon Auth)
+    access: read-only, non-secret columns only
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Operations
+# ─────────────────────────────────────────────────────────────────────────────
+
+operations:
+  - surface: /overview
+    ui: src/app/(console)/overview/page.tsx
+    adapter: src/lib/surfaces/registry.ts#overview
+    handler: src/app/api/console/[...path]/route.ts (GET /api/console/overview)
+    binding: gateway, canonical_database, identity_database, admin_service
+    state_writer: none (read-only)
+    permission: estate:read
+    events: none
+    response: SurfacePayload { state, notices, metrics, tables, fieldGroups, evidence }
+    failure: 401/403/503 denial envelope { ok:false, code, message, detail }
+    cache_invalidation: none (force-dynamic, no-store)
+    proof_status: live-verified
+    proof_note: >-
+      gateway /health/ready returned 503 degraded with 8 service probes and
+      /api/v1/platform/effective-config/health returned 200 authority=compiled
+      during this build.
+
+  - surface: /incidents
+    ui: src/app/(console)/incidents/page.tsx
+    adapter: src/lib/surfaces/registry.ts#incidents
+    handler: GET /api/console/incidents
+    binding: gateway, canonical_database
+    state_writer: none
+    permission: estate:read
+    events: none
+    response: SurfacePayload
+    failure: denial envelope
+    cache_invalidation: none
+    proof_status: source-verified
+    proof_note: relation state and live readiness signals are reported separately.
+
+  - surface: /incidents/:id
+    ui: src/app/(console)/incidents/[id]/page.tsx
+    adapter: src/lib/surfaces/incident-trace.ts#loadIncidentTrace
+    handler: GET /api/console/incidents/:id
+    binding: canonical_database, gateway
+    state_writer: none
+    permission: estate:read
+    events: none
+    response: IncidentTrace { incident, services, queue, runs, reconciliation, affectedTenants, recoveryEvidence }
+    failure: denial envelope; found=false when no incident row exists
+    cache_invalidation: none
+    proof_status: source-verified
+    proof_note: >-
+      assembleIncidentTrace is covered by 7 unit tests including the
+      provider-acknowledgement-is-not-reconciliation case and the
+      no-recovery-evidence case.
+
+  - surface: /tenants
+    ui: src/app/(console)/tenants/page.tsx
+    adapter: src/lib/surfaces/registry.ts#tenants
+    handler: GET /api/console/tenants
+    binding: canonical_database, admin_service
+    state_writer: none (provisioning is not offered without approved change)
+    permission: tenant:read
+    events: none
+    response: SurfacePayload
+    failure: denial envelope
+    cache_invalidation: none
+    proof_status: source-only
+
+  - surface: /tenants/:id
+    ui: src/app/(console)/tenants/[id]/page.tsx
+    adapter: src/lib/surfaces/tenant-detail.ts#loadTenantDetail
+    handler: none (server component reads directly)
+    binding: canonical_database
+    state_writer: none
+    permission: tenant:read
+    events: none
+    response: TenantDetail { record, tables }
+    failure: found=false when no canonical row exists
+    cache_invalidation: none
+    proof_status: source-only
+    proof_note: the tenant id is a filter, never a grant.
+
+  - surface: /configuration
+    ui: src/app/(console)/configuration/page.tsx
+    adapter: src/lib/surfaces/registry.ts#configuration
+    handler: GET /api/console/configuration
+    binding: gateway, canonical_database
+    state_writer: none
+    permission: config:read
+    events: none
+    response: SurfacePayload
+    failure: denial envelope
+    cache_invalidation: none
+    proof_status: live-verified
+    proof_note: compiled authority, environment and envConfigSha read live.
+
+  - surface: /activation
+    ui: src/app/(console)/activation/page.tsx
+    adapter: src/lib/surfaces/registry.ts#activation
+    handler: GET /api/console/activation
+    binding: gateway, canonical_database
+    state_writer: none
+    permission: config:read
+    events: none
+    response: SurfacePayload
+    failure: denial envelope; gateway 401/403 surfaced as a policy notice
+    cache_invalidation: none
+    proof_status: live-verified
+    proof_note: >-
+      /api/v1/onboarding/activation returned 401 without a tenant-scoped
+      credential; the console reports that as a policy notice rather than
+      widening operator authority.
+
+  - surface: /services
+    ui: src/app/(console)/services/page.tsx
+    adapter: src/lib/surfaces/registry.ts#services
+    handler: GET /api/console/services
+    binding: gateway
+    state_writer: none
+    permission: runtime:read
+    events: none
+    response: SurfacePayload
+    failure: denial envelope
+    cache_invalidation: none
+    proof_status: live-verified
+    proof_note: 8 probes observed; hub-controller returned HTTP 404.
+
+  - surface: /queues
+    ui: src/app/(console)/queues/page.tsx
+    adapter: src/lib/surfaces/registry.ts#queues
+    handler: GET /api/console/queues
+    binding: canonical_database
+    state_writer: none (recovery requires runtime:recover and is not wired)
+    permission: runtime:read
+    events: none
+    response: SurfacePayload
+    failure: denial envelope
+    cache_invalidation: none
+    proof_status: source-only
+
+  - surface: /schedulers
+    ui: src/app/(console)/schedulers/page.tsx
+    adapter: src/lib/surfaces/registry.ts#schedulers
+    handler: GET /api/console/schedulers
+    binding: gateway
+    state_writer: none
+    permission: runtime:read
+    events: none
+    response: SurfacePayload with state=not-configured
+    failure: denial envelope
+    cache_invalidation: none
+    proof_status: source-verified
+    proof_note: >-
+      No scheduler registry relation exists in the canonical database. The
+      surface reports that absence instead of presenting an invented schedule.
+
+  - surface: /registries
+    ui: src/app/(console)/registries/page.tsx
+    adapter: src/lib/surfaces/registry.ts#registries
+    handler: GET /api/console/registries
+    binding: canonical_database
+    state_writer: none
+    permission: registry:read
+    events: none
+    response: SurfacePayload
+    failure: denial envelope
+    cache_invalidation: none
+    proof_status: source-only
+
+  - surface: /connections
+    ui: src/app/(console)/connections/page.tsx
+    adapter: src/lib/surfaces/registry.ts#connections
+    handler: GET /api/console/connections
+    binding: canonical_database
+    state_writer: none
+    permission: connection:read
+    events: none
+    response: SurfacePayload
+    failure: denial envelope
+    cache_invalidation: none
+    proof_status: source-only
+
+  - surface: /routing
+    ui: src/app/(console)/routing/page.tsx
+    adapter: src/lib/surfaces/registry.ts#routing
+    handler: GET /api/console/routing
+    binding: canonical_database
+    state_writer: none
+    permission: connection:read
+    events: none
+    response: SurfacePayload
+    failure: denial envelope
+    cache_invalidation: none
+    proof_status: source-only
+    proof_note: filters narrow the view; they cannot mint a grant or repoint a route.
+
+  - surface: /network/mcp
+    ui: src/app/(console)/network/mcp/page.tsx
+    adapter: src/lib/surfaces/registry.ts#networkMcp
+    handler: GET /api/console/network/mcp
+    binding: gateway, canonical_database
+    state_writer: none
+    permission: connection:read
+    events: none
+    response: SurfacePayload
+    failure: denial envelope; gateway 401/403 surfaced as a policy notice
+    cache_invalidation: none
+    proof_status: live-verified
+    proof_note: /api/v1/mcp-pool returned 401 without a tenant-scoped credential.
+
+  - surface: /data
+    ui: src/app/(console)/data/page.tsx
+    adapter: src/lib/surfaces/registry.ts#data
+    handler: GET /api/console/data
+    binding: canonical_database
+    state_writer: none
+    permission: data:read
+    events: none
+    response: SurfacePayload
+    failure: denial envelope
+    cache_invalidation: none
+    proof_status: live-verified
+    proof_note: 480 relations across 20+ schemas observed in the canonical database.
+
+  - surface: /reconciliation
+    ui: src/app/(console)/reconciliation/page.tsx
+    adapter: src/lib/surfaces/registry.ts#reconciliation
+    handler: GET /api/console/reconciliation
+    binding: canonical_database
+    state_writer: none
+    permission: data:read
+    events: none
+    response: SurfacePayload
+    failure: denial envelope
+    cache_invalidation: none
+    proof_status: source-only
+
+  - surface: /agents
+    ui: src/app/(console)/agents/page.tsx
+    adapter: src/lib/surfaces/registry.ts#agents
+    handler: GET /api/console/agents
+    binding: canonical_database
+    state_writer: none
+    permission: agent:read
+    events: none
+    response: SurfacePayload
+    failure: denial envelope
+    cache_invalidation: none
+    proof_status: source-only
+
+  - surface: /sentinels
+    ui: src/app/(console)/sentinels/page.tsx
+    adapter: src/lib/surfaces/registry.ts#sentinels
+    handler: GET /api/console/sentinels
+    binding: canonical_database
+    state_writer: none
+    permission: agent:read
+    events: none
+    response: SurfacePayload
+    failure: denial envelope
+    cache_invalidation: none
+    proof_status: source-only
+    proof_note: sentinels cannot write external truth; escalations surface as approval-queue rows.
+
+  - surface: /executions
+    ui: src/app/(console)/executions/page.tsx
+    adapter: src/lib/surfaces/registry.ts#executions
+    handler: GET /api/console/executions
+    binding: canonical_database
+    state_writer: none
+    permission: execution:read
+    events: none
+    response: SurfacePayload
+    failure: denial envelope
+    cache_invalidation: none
+    proof_status: source-only
+
+  - surface: /continuity
+    ui: src/app/(console)/continuity/page.tsx
+    adapter: src/lib/surfaces/registry.ts#continuity
+    handler: GET /api/console/continuity
+    binding: canonical_database
+    state_writer: none
+    permission: execution:read
+    events: none
+    response: SurfacePayload
+    failure: denial envelope
+    cache_invalidation: none
+    proof_status: source-only
+
+  - surface: /tuning
+    ui: src/app/(console)/tuning/page.tsx
+    adapter: src/lib/surfaces/registry.ts#tuning
+    handler: GET /api/console/tuning
+    binding: canonical_database
+    state_writer: none
+    permission: agent:read
+    events: none
+    response: SurfacePayload
+    failure: denial envelope
+    cache_invalidation: none
+    proof_status: source-only
+
+  - surface: /rollouts
+    ui: src/app/(console)/rollouts/page.tsx
+    adapter: src/lib/surfaces/registry.ts#rollouts
+    handler: GET /api/console/rollouts
+    binding: canonical_database
+    state_writer: none
+    permission: release:read
+    events: none
+    response: SurfacePayload with state=not-configured
+    failure: denial envelope
+    cache_invalidation: none
+    proof_status: source-verified
+    proof_note: >-
+      No rollout cohort relation exists. Releases and deployments are shown;
+      cohort state is reported as not provisioned.
+
+  - surface: /security
+    ui: src/app/(console)/security/page.tsx
+    adapter: src/lib/surfaces/registry.ts#security
+    handler: GET /api/console/security
+    binding: identity_database, canonical_database
+    state_writer: none
+    permission: security:read
+    events: none
+    response: SurfacePayload
+    failure: denial envelope
+    cache_invalidation: none
+    proof_status: live-verified
+    proof_note: 2 identities, 6 sessions, 0 operator identities observed.
+
+  - surface: /audit
+    ui: src/app/(console)/audit/page.tsx
+    adapter: src/lib/surfaces/registry.ts#audit
+    handler: GET /api/console/audit
+    binding: canonical_database
+    state_writer: none
+    permission: security:read
+    events: none
+    response: SurfacePayload
+    failure: denial envelope
+    cache_invalidation: none
+    proof_status: source-only
+    proof_note: neither audit relation carries a signature column, so no signing claim is made.
+
+  - surface: /environments
+    ui: src/app/(console)/environments/page.tsx
+    adapter: src/lib/surfaces/registry.ts#environments
+    handler: GET /api/console/environments
+    binding: gateway, canonical_database
+    state_writer: none
+    permission: release:read
+    events: none
+    response: SurfacePayload
+    failure: denial envelope
+    cache_invalidation: none
+    proof_status: live-verified
+
+  - surface: /releases
+    ui: src/app/(console)/releases/page.tsx
+    adapter: src/lib/surfaces/registry.ts#releases
+    handler: GET /api/console/releases
+    binding: canonical_database, admin_service
+    state_writer: none (publish/rollback/deploy are not wired)
+    permission: release:read
+    events: none
+    response: SurfacePayload
+    failure: denial envelope
+    cache_invalidation: none
+    proof_status: source-only
+    proof_note: >-
+      No publish, rollback or deploy control is rendered. The surface states
+      that those actions require release:publish, an approved change bound to
+      the exact version, and the established CI/CD pipeline.
+
+  - surface: /capacity
+    ui: src/app/(console)/capacity/page.tsx
+    adapter: src/lib/surfaces/registry.ts#capacity
+    handler: GET /api/console/capacity
+    binding: canonical_database
+    state_writer: none
+    permission: commercial:read
+    events: none
+    response: SurfacePayload
+    failure: denial envelope
+    cache_invalidation: none
+    proof_status: source-only
+
+  - surface: /commercial
+    ui: src/app/(console)/commercial/page.tsx
+    adapter: src/lib/surfaces/registry.ts#commercial
+    handler: GET /api/console/commercial
+    binding: canonical_database
+    state_writer: none
+    permission: commercial:read
+    events: none
+    response: SurfacePayload
+    failure: denial envelope
+    cache_invalidation: none
+    proof_status: source-only
+
+  # ── Actions ───────────────────────────────────────────────────────────────
+
+  - surface: support access — open grant
+    ui: none rendered (API only; see remaining_blockers)
+    adapter: src/lib/operator/support-access.ts#createSupportSession
+    handler: POST /api/console/support-access
+    binding: canonical_database
+    state_writer: platform.operator_support_sessions (INSERT)
+    permission: support:grant; support:content additionally required for scope=content
+    events: none emitted (no outbox writer wired)
+    response: 201 { ok:true, session }
+    failure: 400 invalid, 403 SCOPE_REQUIRED / CONTENT_SCOPE_REQUIRED, 503 not-provisioned
+    cache_invalidation: none
+    proof_status: source-verified
+    proof_note: >-
+      The relation is authored in migrations/045_operator_support_sessions.sql
+      but not applied. Until it is applied the console reports support access as
+      not provisioned and refuses to open a grant.
+
+  - surface: support access — revoke grant
+    ui: none rendered (API only)
+    adapter: src/lib/operator/support-access.ts#revokeSupportSession
+    handler: DELETE /api/console/support-access/:id
+    binding: canonical_database
+    state_writer: platform.operator_support_sessions (UPDATE revoked_at)
+    permission: support:grant
+    events: none
+    response: 200 { ok:true }
+    failure: 400 REVOKE_FAILED, 403 SCOPE_REQUIRED, 503 not-provisioned
+    cache_invalidation: none
+    proof_status: source-verified
+
+  - surface: session
+    ui: src/components/console-shell.tsx (identity footer)
+    adapter: src/lib/operator/authority.ts#resolveOperator
+    handler: GET /api/console/session
+    binding: identity_database
+    state_writer: none
+    permission: none beyond a valid operator grant
+    events: none
+    response: { ok:true, actor, support }
+    failure: denial envelope
+    cache_invalidation: none
+    proof_status: source-verified
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Retired routes (redirected, not dropped)
+# ─────────────────────────────────────────────────────────────────────────────
+
+retired_routes:
+  - from: /organizations
+    to: /tenants
+    reason: organizations and tenants were the same canonical record
+  - from: /workspaces
+    to: /tenants
+    reason: workspace discovery was a single-tenant projection of the tenant record
+  - from: /users
+    to: /security
+    reason: identity inventory now lives with operator and session authority
+  - from: /connectors
+    to: /connections
+    reason: connection instances and capability routes are one surface
+  - from: /mcp-servers
+    to: /network/mcp
+    reason: MCP pool is read through the gateway, not a separate page
+  - from: /status
+    to: /services
+    reason: readiness graph replaced the flat status list
+  - from: /approvals
+    to: /sentinels
+    reason: approval-queue rows are sentinel escalations
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Remaining blockers
+# ─────────────────────────────────────────────────────────────────────────────
+
+remaining_blockers:
+  - id: support-store-not-applied
+    detail: >-
+      migrations/045_operator_support_sessions.sql is authored but not applied.
+      Support access reports not-provisioned and refuses to open a grant.
+    unblocks: scoped expiring support access end to end
+  - id: no-operator-identity
+    detail: >-
+      No identity in the identity database holds an operator role, so no human
+      can currently reach the console. The denial path is what is exercised.
+    unblocks: any authenticated console session
+  - id: admin-credential-unbound
+    detail: >-
+      ADMIN_API_KEY is not bound, so tenant CRUD, worker health and
+      deploy/rollback from services/admin are reported as not bound.
+    unblocks: /tenants admin view, /releases worker health
+  - id: no-recovery-actions
+    detail: >-
+      Dead-letter reprocess, release publish/rollback and deploy are described
+      but not wired. Wiring them requires an approved change bound to the exact
+      plan version and the established pipeline.
+    unblocks: authorized recovery and release controls
+  - id: canonical-database-empty
+    detail: >-
+      The canonical database carries 480 relations and zero rows. Every
+      relation-backed surface therefore reports empty, which is the truthful
+      state rather than a fixture.
+    unblocks: populated incident, tenant, execution and audit surfaces
