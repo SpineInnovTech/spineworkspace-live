@@ -9,7 +9,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@descope/react-sdk": "^3.3.6",
     "@spineworkspace/contracts": "workspace:*",
     "@spineworkspace/one-access-ui": "workspace:*",
     "lucide-react": "^0.487.0",

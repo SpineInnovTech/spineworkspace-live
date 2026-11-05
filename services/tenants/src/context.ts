@@ -11,6 +11,14 @@ export interface Env {
   DB: D1Database;
   ENVIRONMENT: string;
   CONNECTOR_SYNC?: Fetcher;
+  /** Identity authority — empty in Development until the Neon Auth project is bound. */
+  NEON_AUTH_URL?: string;
+  NEON_AUTH_BASE_URL?: string;
+  NEXT_PUBLIC_NEON_AUTH_URL?: string;
+  /** Shared secret for Gateway service-to-service assertions. */
+  CONTEXT_GATEWAY_ASSERTION_SECRET?: string;
+  /** Pins the membership policy snapshot recorded in audit rows. */
+  MEMBERSHIP_POLICY_VERSION?: string;
   // Legacy Supabase (connectors token store migrated to D1 in connector service + tenants/migrations/0006)
   FORTRESS_DATABASE_URL?: string;
   FORTRESS_DATABASE_AUTH_TOKEN?: string;

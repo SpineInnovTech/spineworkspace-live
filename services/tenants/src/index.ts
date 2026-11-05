@@ -22,8 +22,19 @@ import { resolveTenantContext, getPlanLimits, getTenantBySlug } from "./context"
 import type { Env } from "./context";
 import type { Plan, WorkspaceType } from "./types";
 import { OAUTH_REGISTRY, OAUTH_STATS } from "./oauth-configs";
+import { correlationIdFrom, resolveAuthority, writeMembershipAudit } from "./authority";
+import { acceptInvitation } from "./invitations";
+import { decideContinuityAccess } from "./continuity-access";
+import { effectiveConsentScopes, isConsentEffective } from "./consent";
+import type { ContinuityAccessRequest } from "@spineworkspace/types";
 
 const app = new Hono<{ Bindings: Env }>();
+
+/** Roles that may change tenant membership. Resolved from the membership row. */
+const MEMBERSHIP_ADMIN_ROLES = new Set(["owner", "admin"]);
+
+/** Consent decisions this service records. */
+const CONSENT_DECISIONS = new Set(["granted", "denied", "revoked"]);
 
 async function triggerInitialConnectorHydration(
   env: Env,
@@ -474,10 +485,11 @@ app.delete("/v1/tenants/:tenantId/workspaces/:workspaceId", async (c) => {
  */
 app.get("/v1/tenants/:tenantId/users", async (c) => {
   const tenantId = c.req.param("tenantId");
-  const requestingTenantId = c.req.header("x-tenant-id");
-
-  if (requestingTenantId !== tenantId) {
-    return c.json({ error: "Access denied" }, 403);
+  // The route tenant is a request. Authority comes from the verified
+  // credential plus an active membership row for that tenant.
+  const authority = await resolveAuthority(c.req.raw, c.env, { requestedTenantId: tenantId });
+  if (!authority.ok) {
+    return c.json({ error: authority.code, message: authority.message }, authority.status);
   }
 
   try {
@@ -510,13 +522,18 @@ app.get("/v1/tenants/:tenantId/users", async (c) => {
  */
 app.post("/v1/tenants/:tenantId/invitations", async (c) => {
   const tenantId = c.req.param("tenantId");
-  const requestingTenantId = c.req.header("x-tenant-id");
-  const body = await c.req.json();
-
-  if (requestingTenantId !== tenantId) {
-    return c.json({ error: "Access denied" }, 403);
+  const authority = await resolveAuthority(c.req.raw, c.env, { requestedTenantId: tenantId });
+  if (!authority.ok) {
+    return c.json({ error: authority.code, message: authority.message }, authority.status);
+  }
+  if (!MEMBERSHIP_ADMIN_ROLES.has(authority.role)) {
+    return c.json(
+      { error: "insufficient_role", message: "Only an owner or admin may invite members" },
+      403
+    );
   }
 
+  const body = await c.req.json();
   const { email, role = "member", name } = body;
 
   if (!email) {
@@ -598,63 +615,298 @@ app.post("/v1/tenants/:tenantId/invitations", async (c) => {
 
 /**
  * POST /v1/invitations/accept
- * Accept an invitation (public endpoint)
+ *
+ * The invitation token identifies the invitation; it is not authority. The
+ * accepting identity must be verified, and its verified email must match the
+ * invited address. Accepting rebinds the membership row's principal_id to the
+ * verified principal — the invited row starts with a placeholder id — and
+ * writes an audit row for both the allowed and the denied outcome.
  */
 app.post("/v1/invitations/accept", async (c) => {
-  const body = await c.req.json();
-  const { token, name } = body;
-
+  const body = (await c.req.json().catch(() => null)) as
+    | { token?: unknown; name?: unknown }
+    | null;
+  const token = typeof body?.token === "string" ? body.token.trim() : "";
+  const name = typeof body?.name === "string" ? body.name.trim() : "";
   if (!token) {
-    return c.json({ error: "token is required" }, 400);
+    return c.json({ error: "token_required" }, 400);
   }
 
+  const authority = await resolveAuthority(c.req.raw, c.env, {
+    requireMembership: false,
+    requireVerifiedEmail: true,
+  });
+  if (!authority.ok) {
+    return c.json({ error: authority.code, message: authority.message }, authority.status);
+  }
+  const result = await acceptInvitation({
+    db: c.env.DB,
+    token,
+    name,
+    principalId: authority.principalId,
+    verifiedEmail: authority.email,
+    policyVersion: authority.policyVersion,
+    correlationId: correlationIdFrom(c.req.raw),
+  });
+
+  if (!result.ok) {
+    return c.json({ error: result.code, message: result.message }, result.status);
+  }
+  return c.json(result);
+});
+
+/**
+ * GET /v1/memberships
+ *
+ * Resolve the effective actor for the caller. The browser never supplies the
+ * tenant, role or policy version — they are derived from the verified
+ * credential and the membership projection. A caller with several memberships
+ * and no explicit selection gets `tenant_selection_required`, never a default.
+ */
+app.get("/v1/memberships", async (c) => {
+  const requested = c.req.query("tenant_id");
+  const authority = await resolveAuthority(c.req.raw, c.env, {
+    requestedTenantId: requested ?? null,
+  });
+  if (!authority.ok) {
+    return c.json({ error: authority.code, message: authority.message }, authority.status);
+  }
+  return c.json({
+    principalId: authority.principalId,
+    tenantId: authority.tenantId,
+    membershipId: authority.membershipId,
+    role: authority.role,
+    email: authority.email,
+    policyVersion: authority.policyVersion,
+    credentialExpiresAt: authority.credentialExpiresAt,
+    memberships: authority.memberships,
+  });
+});
+
+/**
+ * POST /v1/consent
+ *
+ * Record a host-consent decision for the verified principal. Consent is
+ * evidence: a new row is appended and the previous decision is never
+ * rewritten, so revocation is a new record rather than an edit.
+ */
+app.post("/v1/consent", async (c) => {
+  const authority = await resolveAuthority(c.req.raw, c.env, {});
+  if (!authority.ok) {
+    return c.json({ error: authority.code, message: authority.message }, authority.status);
+  }
+
+  const body = (await c.req.json().catch(() => null)) as Record<string, unknown> | null;
+  const clientId = typeof body?.clientId === "string" ? body.clientId.trim() : "";
+  const decision = typeof body?.decision === "string" ? body.decision.trim() : "";
+  const scopes = Array.isArray(body?.scopes)
+    ? (body.scopes as unknown[]).filter(
+        (scope): scope is string => typeof scope === "string" && scope.trim().length > 0
+      )
+    : [];
+
+  if (!clientId) return c.json({ error: "client_id_required" }, 400);
+  if (!CONSENT_DECISIONS.has(decision)) return c.json({ error: "invalid_decision" }, 400);
+  if (scopes.length === 0) return c.json({ error: "scopes_required" }, 400);
+
+  const host = typeof body?.host === "string" ? body.host.trim() || null : null;
+  const redirectUri =
+    typeof body?.redirectUri === "string" ? body.redirectUri.trim() || null : null;
+  const expiresAt = typeof body?.expiresAt === "string" ? body.expiresAt : null;
+  const correlationId = correlationIdFrom(c.req.raw);
+  const id = `con_${crypto.randomUUID()}`;
+  const createdAt = new Date().toISOString();
+
+  if (expiresAt !== null && Number.isNaN(Date.parse(expiresAt))) {
+    return c.json({ error: "invalid_expires_at" }, 400);
+  }
+  const revokedAt = decision === "revoked" ? createdAt : null;
+
   try {
-    // Find user with this invitation token — D1 doesn't have JSON operators,
-    // so we scan invited users and check metadata in app layer
-    const { results } = await c.env.DB.prepare(
-      `SELECT * FROM tenant_users WHERE status = 'invited'`
-    ).all();
-
-    const user = results.find((u: any) => {
-      const meta = u.metadata ? JSON.parse(u.metadata as string) : {};
-      return meta.invitation_token === token;
-    }) as any | undefined;
-
-    if (!user) {
-      return c.json({ error: "Invalid or expired invitation" }, 404);
-    }
-
-    const meta = JSON.parse(user.metadata || "{}");
-    const expiresAt = new Date(meta.invitation_expires_at);
-
-    if (expiresAt < new Date()) {
-      return c.json({ error: "Invitation has expired" }, 410);
-    }
-
-    // Activate user — clear invitation fields
-    const updatedMeta = { ...meta };
-    delete updatedMeta.invitation_token;
-    delete updatedMeta.invitation_expires_at;
-
-    const now = new Date().toISOString();
     await c.env.DB.prepare(
-      `UPDATE tenant_users SET status = 'active', name = COALESCE(?, name), metadata = ?, updated_at = ? WHERE id = ?`
+      `INSERT INTO host_consent_records
+         (id, tenant_id, principal_id, client_id, host, scopes_json, decision,
+          policy_version, redirect_uri, expires_at, revoked_at, correlation_id, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
-      .bind(typeof name === "string" && name.trim() ? name.trim() : null, JSON.stringify(updatedMeta), now, user.id)
+      .bind(
+        id,
+        authority.tenantId,
+        authority.principalId,
+        clientId,
+        host,
+        JSON.stringify(scopes),
+        decision,
+        authority.policyVersion,
+        redirectUri,
+        expiresAt,
+        revokedAt,
+        correlationId,
+        createdAt
+      )
       .run();
 
-    return c.json({
-      success: true,
-      user: {
-        id: user.id,
-        tenant_id: user.tenant_id,
-        email: user.email,
-        status: "active",
-      },
+    if (decision === "revoked") {
+      await c.env.DB.prepare(
+        `UPDATE host_consent_records
+            SET revoked_at = ?
+          WHERE tenant_id = ? AND principal_id = ? AND client_id = ?
+            AND decision = 'granted' AND revoked_at IS NULL`
+      )
+        .bind(createdAt, authority.tenantId, authority.principalId, clientId)
+        .run();
+    }
+
+    const auditId = await writeMembershipAudit(c.env.DB, {
+      tenantId: authority.tenantId,
+      principalId: authority.principalId,
+      actorId: authority.principalId,
+      action: decision === "revoked" ? "consent.revoked" : "consent.recorded",
+      subjectId: clientId,
+      decision: decision === "granted" ? "allowed" : "denied",
+      reason: decision,
+      policyVersion: authority.policyVersion,
+      correlationId,
+      evidence: { clientId, host, scopes, redirectUri },
     });
+
+    return c.json(
+      {
+        ok: true,
+        consent: {
+          id,
+          tenantId: authority.tenantId,
+          principalId: authority.principalId,
+          clientId,
+          host,
+          scopes,
+          decision,
+          policyVersion: authority.policyVersion,
+          redirectUri,
+          expiresAt,
+          revokedAt,
+          correlationId,
+          createdAt,
+        },
+        auditId,
+      },
+      201
+    );
   } catch (error: any) {
     return c.json({ error: error.message }, 500);
   }
+});
+
+/**
+ * GET /v1/consent
+ * Consent history for the verified principal, newest decision first.
+ */
+app.get("/v1/consent", async (c) => {
+  const authority = await resolveAuthority(c.req.raw, c.env, {});
+  if (!authority.ok) {
+    return c.json({ error: authority.code, message: authority.message }, authority.status);
+  }
+
+  try {
+    const { results } = await c.env.DB.prepare(
+      `SELECT id, tenant_id, principal_id, client_id, host, scopes_json, decision,
+              policy_version, redirect_uri, expires_at, revoked_at, correlation_id, created_at
+         FROM host_consent_records
+        WHERE tenant_id = ? AND principal_id = ?
+        ORDER BY created_at DESC`
+    )
+      .bind(authority.tenantId, authority.principalId)
+      .all<Record<string, string | null>>();
+
+    const now = new Date();
+    const newestPerClient = new Set<string>();
+    const records = (results ?? []).map((row) => {
+      const client = row.client_id ?? "";
+      const isNewest = !newestPerClient.has(client);
+      newestPerClient.add(client);
+      return {
+        id: row.id,
+        tenantId: row.tenant_id,
+        principalId: row.principal_id,
+        clientId: row.client_id,
+        host: row.host,
+        scopes: row.scopes_json ? (JSON.parse(row.scopes_json) as string[]) : [],
+        decision: row.decision,
+        policyVersion: row.policy_version,
+        redirectUri: row.redirect_uri,
+        expiresAt: row.expires_at,
+        revokedAt: row.revoked_at ?? null,
+        effective: isNewest && isConsentEffective(row as never, now),
+        correlationId: row.correlation_id,
+        createdAt: row.created_at,
+      };
+    });
+
+    return c.json({ records });
+  } catch (error: any) {
+    return c.json({ error: error.message }, 500);
+  }
+});
+
+/**
+ * POST /v1/continuity/decide
+ *
+ * Decide whether the verified actor may touch one continuity scope (org, human
+ * or ai). The tenant, principal and credential kind come from the server-side
+ * authority, never from the body. The response uses Govern's vocabulary and
+ * `indeterminate` fails closed. Every decision is audited, including denials.
+ */
+app.post("/v1/continuity/decide", async (c) => {
+  const authority = await resolveAuthority(c.req.raw, c.env, {});
+  if (!authority.ok) {
+    return c.json({ error: authority.code, message: authority.message }, authority.status);
+  }
+
+  const body = (await c.req.json().catch(() => null)) as Partial<ContinuityAccessRequest> | null;
+  if (!body || typeof body !== "object") {
+    return c.json({ error: "invalid_body" }, 400);
+  }
+
+  let consentScopes: Set<string>;
+  try {
+    const { results } = await c.env.DB.prepare(
+      `SELECT client_id, scopes_json, decision, expires_at, revoked_at
+         FROM host_consent_records
+        WHERE tenant_id = ? AND principal_id = ?
+        ORDER BY created_at DESC`
+    )
+      .bind(authority.tenantId, authority.principalId)
+      .all<Record<string, string | null>>();
+    consentScopes = effectiveConsentScopes((results ?? []) as never);
+  } catch {
+    // Consent facts are unreadable: decide with none, so nothing is granted by them.
+    consentScopes = new Set();
+  }
+
+  const decision = decideContinuityAccess(authority, body as ContinuityAccessRequest, consentScopes);
+
+  try {
+    await writeMembershipAudit(c.env.DB, {
+      tenantId: authority.tenantId,
+      principalId: authority.principalId,
+      actorId: authority.principalId,
+      action: "continuity.decided",
+      subjectId: `${decision.scope}:${decision.operation}`,
+      decision: decision.outcome === "allowed" ? "allowed" : "denied",
+      reason: `${decision.outcome}: ${decision.reason}`,
+      policyVersion: authority.policyVersion,
+      correlationId: correlationIdFrom(c.req.raw),
+      evidence: { scope: decision.scope, operation: decision.operation, outcome: decision.outcome },
+    });
+  } catch {
+    // An unauditable decision is not a decision: fail closed.
+    return c.json(
+      { ...decision, outcome: "indeterminate", reason: "Decision could not be audited" },
+      503
+    );
+  }
+
+  return c.json(decision, decision.outcome === "allowed" ? 200 : 403);
 });
 
 /**
@@ -664,14 +916,18 @@ app.post("/v1/invitations/accept", async (c) => {
 app.delete("/v1/tenants/:tenantId/users/:userId", async (c) => {
   const tenantId = c.req.param("tenantId");
   const userId = c.req.param("userId");
-  const requestingTenantId = c.req.header("x-tenant-id");
-  const requestingUserId = c.req.header("x-user-id");
-
-  if (requestingTenantId !== tenantId) {
-    return c.json({ error: "Access denied" }, 403);
+  const authority = await resolveAuthority(c.req.raw, c.env, { requestedTenantId: tenantId });
+  if (!authority.ok) {
+    return c.json({ error: authority.code, message: authority.message }, authority.status);
+  }
+  if (!MEMBERSHIP_ADMIN_ROLES.has(authority.role)) {
+    return c.json(
+      { error: "insufficient_role", message: "Only an owner or admin may remove members" },
+      403
+    );
   }
 
-  if (requestingUserId === userId) {
+  if (authority.principalId === userId) {
     return c.json({ error: "Cannot remove yourself" }, 400);
   }
 
@@ -695,6 +951,19 @@ app.delete("/v1/tenants/:tenantId/users/:userId", async (c) => {
     )
       .bind(tenantId, userId, userId)
       .run();
+
+    await writeMembershipAudit(c.env.DB, {
+      tenantId,
+      principalId: userId,
+      actorId: authority.principalId,
+      action: "membership.removed",
+      subjectId: userId,
+      decision: "allowed",
+      reason: null,
+      policyVersion: authority.policyVersion,
+      correlationId: correlationIdFrom(c.req.raw),
+      evidence: { removedRole: user.role },
+    });
 
     return c.json({ success: true, deleted: true });
   } catch (error: any) {
