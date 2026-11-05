@@ -196,7 +196,7 @@ export interface WorkspaceNavigationItem {
 // ---------------------------------------------------------------------------
 
 function randomToken(): string {
-  const safeCrypto = globalThis.crypto;
+  const safeCrypto = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
   if (safeCrypto?.randomUUID) return safeCrypto.randomUUID();
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
