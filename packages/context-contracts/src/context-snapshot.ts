@@ -34,6 +34,8 @@ import {
   type ContextInvalidationEvent,
 } from "./context-invalidation";
 
+import { canReadMemory, type MemoryReader, type MemoryReadPolicy } from "./memory-classification";
+
 export const CONTEXT_SNAPSHOT_CONTRACT_VERSION = "context-snapshot.v1" as const;
 
 export const DEFAULT_CONTEXT_SNAPSHOT_TTL_SECONDS = 300;
@@ -306,7 +308,9 @@ export interface BuildAuthorizedContextSnapshotInput {
   snapshotId: string;
   bundle: ActiveContextBundle;
   /** Trusted scope derived server-side; verified against the bundle. */
-  scope: { tenantId: string; workspaceId: string; principalId: string; sessionId?: string };
+  scope: { tenantId: string; workspaceId: string; principalId: string; sessionId?: string; agentId?: string };
+  /** Sensitivity ceiling for classified memory. Defaults to the memory contract default. */
+  memoryReadPolicy?: MemoryReadPolicy;
   issuedAt: string;
   /** Task budget for the model payload. */
   maxEstimatedTokens: number;
@@ -435,6 +439,12 @@ export async function buildAuthorizedContextSnapshot(
   }
 
   const selected = allocateActiveContextBudget(bundle, input.sectionBudgets);
+  const memoryReader: MemoryReader = {
+    tenantId: input.scope.tenantId,
+    principalId: input.scope.principalId,
+    agentId: input.scope.agentId,
+  };
+  const memoryExclusions: string[] = [];
   const tenantId = selected.tenantId;
   const { receipt, freshness, uncertainty } = selected.provenanceAndUncertainty;
   const { capabilities, policy } = selected.capabilitiesAndPolicy;
@@ -550,6 +560,10 @@ export async function buildAuthorizedContextSnapshot(
   const memoryByScope = Object.entries(selected.knowledgeAndContinuity.memory) as [string, MemoryItem[]][];
   for (const [memoryScope, entries] of memoryByScope) {
     for (const memory of entries) {
+      if (memory.classification && !canReadMemory(memory.classification, memoryReader, input.memoryReadPolicy)) {
+        memoryExclusions.push(`memory:${memory.classification.scope.class}:not_readable_by_reader`);
+        continue;
+      }
       const approved = memory.governanceState === "approved" && Boolean(memory.approvalId);
       const authority: ContextAuthority = approved ? "canonical" : "derived";
       const role: ContextItemRole = approved ? "approved_memory" : "memory_candidate";
@@ -741,7 +755,7 @@ export async function buildAuthorizedContextSnapshot(
       policyVersion: policy.version,
       allowedScopes: policy.allowedScopes,
       withheldCapabilityCount: capabilities.length - permittedCapabilities.length,
-      exclusions: [...(input.exclusions ?? [])],
+      exclusions: [...(input.exclusions ?? []), ...memoryExclusions],
     },
     anchors: body.anchors,
     items: body.items,
