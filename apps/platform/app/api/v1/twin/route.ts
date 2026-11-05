@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { resolveActor } from "@/lib/server/session";
 import { executeTwinIntent, listTwinRuns } from "@/lib/server/twin-runtime";
-import type { EvidenceAnchor, RunIntent } from "@spineworkspace/model-gateway";
+import type { EvidenceAnchor, RunIntent } from "@spineworkspace/cloudflare-adapters";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

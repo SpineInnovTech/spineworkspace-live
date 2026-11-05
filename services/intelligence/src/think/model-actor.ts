@@ -4,7 +4,7 @@ import {
   type ModelGatewayFailureCode,
   type ModelRouteInventoryResolver,
   type TrustedModelActor,
-} from "@spineworkspace/model-gateway";
+} from "@spineworkspace/cloudflare-adapters";
 import { deriveHostModelRoutes, type ModelRoute } from "@spineworkspace/cloudflare-adapters";
 
 export interface ModelActorEnv {

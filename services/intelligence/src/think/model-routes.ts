@@ -21,7 +21,7 @@ import {
   fetchModelsDevCatalog,
   type ModelRoute,
   type VerifiedModelConnection,
-} from "@spineworkspace/model-gateway";
+} from "@spineworkspace/cloudflare-adapters";
 
 export interface CallerScope {
   principalId: string;

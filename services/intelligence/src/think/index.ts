@@ -13,7 +13,7 @@ import {
   SignalAnalyzer,
 } from "@spineworkspace/types";
 import { createTenantModelGateway } from "@spineworkspace/cloudflare-adapters";
-import { actorGatewayOptions } from "@spineworkspace/model-gateway";
+import { actorGatewayOptions } from "@spineworkspace/cloudflare-adapters";
 import {
   createConnectionRouteInventory,
   modelFailureResponse,

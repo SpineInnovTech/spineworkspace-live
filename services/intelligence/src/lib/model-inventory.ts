@@ -23,7 +23,7 @@ import {
   type ModelsDevCatalog,
   type ProviderCredentialBinding,
   type ResolvedModelCredential,
-} from "@spineworkspace/model-gateway";
+} from "@spineworkspace/cloudflare-adapters";
 
 export interface IntelligenceModelEnv {
   OPENROUTER_API_KEY?: string;

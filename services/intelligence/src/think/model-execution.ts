@@ -8,7 +8,7 @@
  * No heuristic or summary fallback exists on this path. Every non-success
  * status carries an error and no output.
  */
-import { resolveConnectedModelRoute } from "@spineworkspace/model-gateway";
+import { resolveConnectedModelRoute } from "@spineworkspace/cloudflare-adapters";
 import type {
   IntelligenceRequirements,
   ModelRoute,

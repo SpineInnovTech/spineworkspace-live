@@ -17,7 +17,7 @@ import {
   type RunResult,
   type SqlQueryClient,
   type VerifiedModelConnection,
-} from "@spineworkspace/model-gateway";
+} from "@spineworkspace/cloudflare-adapters";
 
 import type { RequestActor } from "./session";
 import { getProviderCredential, listConnections } from "./store";

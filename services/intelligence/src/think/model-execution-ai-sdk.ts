@@ -6,7 +6,7 @@
  * the shared gateway factory; no provider SDK is added here.
  */
 import { generateText } from "ai";
-import { createAISDKLanguageModel, type ResolvedModelCredential } from "@spineworkspace/model-gateway";
+import { createAISDKLanguageModel, type ResolvedModelCredential } from "@spineworkspace/cloudflare-adapters";
 import type { ModelRoute } from "@spineworkspace/contracts/infrastructure";
 import { ModelInvocationError, type ModelInvoker } from "./model-execution-contract";
 

@@ -28,6 +28,7 @@ export type {
   ModelRoutingAuthority,
   ModelsDevCatalog,
 } from "@spineworkspace/model-gateway";
+export * from "./model-runtime";
 export {
   createCloudflareR2ObjectStore,
   type R2BucketBinding,
