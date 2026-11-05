@@ -1623,7 +1623,7 @@ const handler = {
       return applyCorsHeaders(corsResponse, request, catalogAllowedOrigins, { credentials: true });
     }
 
-    // ── Descope OAuth callback ───────��────────────────────────────────────
+    // ── Descope OAuth callback ───────────────────────────────────────────
     if (path === "/api/v1/descope/callback" && request.method === "POST") {
       return descopeCallback(request, env);
     }

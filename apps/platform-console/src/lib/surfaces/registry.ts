@@ -811,7 +811,7 @@ const schedulers: SurfaceDefinition = {
   },
 };
 
-// ─── Registries ──────────────────────────────────���──────────────────────────
+// ─── Registries ────────────────────────────────────────────────────────────
 
 const registries: SurfaceDefinition = {
   id: "registries",
@@ -1077,7 +1077,7 @@ const networkMcp: SurfaceDefinition = {
   },
 };
 
-// ─── Data ──────────────────────────��────────────────────────────────────────
+// ─── Data ──────────────────────────────────────────────────────────────────
 
 const data: SurfaceDefinition = {
   id: "data",

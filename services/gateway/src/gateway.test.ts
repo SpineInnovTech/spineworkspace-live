@@ -785,7 +785,7 @@ describe("Gateway", () => {
     });
   });
 
-  // ─── Public Connector Catalog ──────────────────────────���──
+  // ─── Public Connector Catalog ────────────────────────────
   describe("Public connector catalog", () => {
     it("carries CORS headers on the actual GET response, not just the preflight", async () => {
       // Regression: this route bypasses the auth gate entirely (onboarding runs
