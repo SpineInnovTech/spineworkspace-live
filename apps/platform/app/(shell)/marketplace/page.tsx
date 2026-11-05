@@ -103,7 +103,7 @@ export default function MarketplacePage() {
           <KPI label="Connectors" value={String(extendedCatalog.length)} hint="Catalog entries" />
           <KPI label="Managed" value={String(managedCount)} tone="success" hint="Managed authorization" />
           <KPI label="MCP-native" value={String(mcpCount)} tone="info" hint="Native protocol entries" />
-          <KPI label="Spine tools" value={String(spineTools.length)} tone="primary" hint="Published tool manifest" />
+          <KPI label="Spine tools" value={String(spineTools.length)} tone="neutral" hint="Published tool manifest" />
         </KPIGrid>
 
         <Banner

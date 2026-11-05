@@ -38,6 +38,8 @@ export type PlatformSectionCopy = {
   title: string;
   description: string;
   source: PlatformSectionSource;
+  /** Real screen that owns this section; the catch-all route redirects there instead of rendering an empty view. */
+  redirectTo?: string;
 };
 
 const SECTIONS: Record<PlatformSectionId, PlatformSectionCopy> = {
@@ -52,6 +54,7 @@ const SECTIONS: Record<PlatformSectionId, PlatformSectionCopy> = {
     title: "Connector Marketplace",
     description: "Connection discovery and permissions are not available in this view yet.",
     source: "unbound",
+    redirectTo: "/marketplace",
   },
   "activation-hub": {
     id: "activation-hub",
@@ -64,6 +67,7 @@ const SECTIONS: Record<PlatformSectionId, PlatformSectionCopy> = {
     title: "Capability Manager",
     description: "No live capability source is bound on this surface.",
     source: "unbound",
+    redirectTo: "/admin/capabilities",
   },
   "mcp-pool": {
     id: "mcp-pool",
@@ -77,6 +81,7 @@ const SECTIONS: Record<PlatformSectionId, PlatformSectionCopy> = {
     title: "AI Models",
     description: "No live model source is bound on this surface.",
     source: "unbound",
+    redirectTo: "/admin/brain",
   },
   knowledge: {
     id: "knowledge",
@@ -107,6 +112,7 @@ const SECTIONS: Record<PlatformSectionId, PlatformSectionCopy> = {
     title: "Governance",
     description: "No live governance queue is bound on this surface.",
     source: "unbound",
+    redirectTo: "/governance",
   },
   observability: {
     id: "observability",
@@ -137,6 +143,7 @@ const SECTIONS: Record<PlatformSectionId, PlatformSectionCopy> = {
     title: "Organizations",
     description: "No live organization projection is bound on this surface.",
     source: "unbound",
+    redirectTo: "/tenants",
   },
   users: {
     id: "users",
@@ -173,6 +180,7 @@ const SECTIONS: Record<PlatformSectionId, PlatformSectionCopy> = {
     title: "Platform Settings",
     description: "No live platform settings projection is bound on this surface.",
     source: "unbound",
+    redirectTo: "/settings",
   },
 };
 

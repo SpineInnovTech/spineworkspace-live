@@ -1,7 +1,7 @@
 "use client";
 
 import { PLATFORM_ORIGIN } from "@/lib/runtime-url-bindings";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Check, Copy, ExternalLink, ChevronDown, ChevronUp, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { getConnectorLogo } from "@/lib/connector-logos";
@@ -301,7 +301,7 @@ function ToolRow({ tool }: { tool: (typeof spineTools)[number] }) {
         <code className="shrink-0 font-mono text-xs font-medium text-primary">{tool.name}</code>
         <span
           className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${
-            tool.badge === "write" ? "bg-amber-500/15 text-amber-500" : "bg-primary/10 text-primary"
+            tool.badge === "write" ? "bg-warning/15 text-warning" : "bg-primary/10 text-primary"
           }`}
         >
           {tool.badge}
@@ -330,10 +330,18 @@ function ToolRow({ tool }: { tool: (typeof spineTools)[number] }) {
 
 // ─── Main export ──────────────────────────────────────────────────────────────
 
+// The origin never changes during a page's life, so there is nothing to subscribe to.
+function subscribeToNothing() {
+  return () => {};
+}
+
 export function McpHub() {
   const [apiKey, setApiKey] = useState("spineworkspace_YOUR_API_KEY");
-  const serverUrl =
-    typeof window !== "undefined" ? window.location.origin : PLATFORM_ORIGIN;
+  const serverUrl = useSyncExternalStore(
+    subscribeToNothing,
+    () => window.location.origin,
+    () => PLATFORM_ORIGIN
+  );
   const mcpEndpoint = `${serverUrl}/api/mcp`;
 
   return (
@@ -430,7 +438,7 @@ export function McpHub() {
             read — safe, never modifies data
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="size-2 rounded-full bg-amber-500/50" />
+            <span className="size-2 rounded-full bg-warning/50" />
             write — goes through HITL governance before reaching Spine
           </span>
         </div>

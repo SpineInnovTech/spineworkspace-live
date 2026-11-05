@@ -1,6 +1,7 @@
-import { PageHeader } from "@spineworkspace/design-system";
-import { FabricSurface } from "@/components/fabric/fabric-surface";
-import { loadFabricReadModel } from "@/lib/server/fabric";
+import { FabricFrame } from "@/components/fabric/fabric-frame";
+import { FabricOverview } from "@/components/fabric/fabric-overview";
+import { FABRIC_BASE_PATH } from "@/lib/fabric-screens";
+import { loadFabricFromSearchParams } from "@/lib/server/fabric";
 
 export const metadata = {
   title: "Configuration Fabric — SpineWorkspace Platform",
@@ -12,21 +13,11 @@ export default async function ConfigurationFabricPage({
 }: {
   searchParams: Promise<{ lane?: string | string[] }>;
 }) {
-  const params = await searchParams;
-  const raw = params?.lane;
-  const lane = Array.isArray(raw) ? raw[0] : raw;
-  const model = loadFabricReadModel(lane);
+  const model = await loadFabricFromSearchParams(searchParams);
 
   return (
-    <div className="flex flex-col gap-6 pb-8">
-      <PageHeader
-        breadcrumb="Platform"
-        title="Configuration Fabric"
-        description="Compiled effective configuration, layer provenance, manifest inventory, and equivalence proofs that gate authority."
-      />
-      <div className="px-4 lg:px-6">
-        <FabricSurface model={model} />
-      </div>
-    </div>
+    <FabricFrame model={model} path={FABRIC_BASE_PATH}>
+      {(artifact, lane) => <FabricOverview artifact={artifact} lane={lane} />}
+    </FabricFrame>
   );
 }

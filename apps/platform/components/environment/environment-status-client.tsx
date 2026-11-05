@@ -50,7 +50,7 @@ export function EnvironmentStatusClient() {
     <div className="space-y-4">
       <div>
         <h3 className="font-semibold mb-2">Runtime profile</h3>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-muted-foreground">
           Profile: <span className="font-semibold">{activeProfile}</span> | Region:{" "}
           <span className="font-semibold">{profileConfig?.region}</span>
         </p>
@@ -59,7 +59,7 @@ export function EnvironmentStatusClient() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="border rounded-lg p-4">
           <h3 className="font-semibold mb-2">TLS Configuration</h3>
-          <div className="text-sm text-gray-600 space-y-1">
+          <div className="text-sm text-muted-foreground space-y-1">
             <div>Version: {profileConfig?.tlsVersion}</div>
             <div>mTLS: {profileConfig?.mTLSEnabled ? "Enabled" : "Disabled"}</div>
             <div>Tenant Isolation: {profileConfig?.tenantIsolation ? "Enabled" : "Disabled"}</div>
@@ -68,7 +68,7 @@ export function EnvironmentStatusClient() {
 
         <div className="border rounded-lg p-4">
           <h3 className="font-semibold mb-2">Infrastructure</h3>
-          <div className="text-sm text-gray-600 space-y-1">
+          <div className="text-sm text-muted-foreground space-y-1">
             <div>Data Center: {profileConfig?.dataCenter}</div>
             <div>Backup DC: {profileConfig?.backupDataCenter || "None"}</div>
           </div>
@@ -86,25 +86,25 @@ export function EnvironmentStatusClient() {
               <div>
                 <div className="font-semibold">{service.service}</div>
                 <div
-                  className={`text-sm ${service.status === "running" ? "text-green-600" : "text-red-600"}`}
+                  className={`text-sm ${service.status === "running" ? "text-success" : "text-destructive"}`}
                 >
                   {service.status}
                 </div>
               </div>
-              <div className="text-sm text-gray-600">
-                <div className="text-xs text-gray-500">Uptime</div>
+              <div className="text-sm text-muted-foreground">
+                <div className="text-xs text-muted-foreground">Uptime</div>
                 <div>{(service.uptime * 100).toFixed(2)}%</div>
               </div>
-              <div className="text-sm text-gray-600">
-                <div className="text-xs text-gray-500">Latency</div>
+              <div className="text-sm text-muted-foreground">
+                <div className="text-xs text-muted-foreground">Latency</div>
                 <div>{service.latency}ms</div>
               </div>
-              <div className="text-sm text-gray-600">
-                <div className="text-xs text-gray-500">Workers</div>
+              <div className="text-sm text-muted-foreground">
+                <div className="text-xs text-muted-foreground">Workers</div>
                 <div>{service.workers}</div>
               </div>
-              <div className="text-sm text-gray-600">
-                <div className="text-xs text-gray-500">DO Instances</div>
+              <div className="text-sm text-muted-foreground">
+                <div className="text-xs text-muted-foreground">DO Instances</div>
                 <div>{service.durable_objects}</div>
               </div>
             </div>

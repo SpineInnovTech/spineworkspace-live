@@ -80,7 +80,7 @@ export default function TenantsPage() {
               ))}
             </div>
           </Panel>
-        ) : null}
+        )}
       </div>
     </div>
   );

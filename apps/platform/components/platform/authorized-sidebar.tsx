@@ -4,28 +4,38 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
+  Activity,
   Bot,
   Boxes,
   Building2,
   ChevronDown,
+  Cloud,
   Cpu,
   CreditCard,
   Database,
+  Gauge,
   GitBranch,
+  Globe,
   HardDrive,
   Key,
   KeyRound,
   LayoutDashboard,
+  ListChecks,
+  MessageSquare,
   Network,
+  PanelsTopLeft,
   PlugZap,
   Rocket,
   ScrollText,
+  Settings,
   Shield,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
   Server,
   Users,
+  Workflow,
+  Wrench,
   X,
   Zap,
 } from "lucide-react";
@@ -40,6 +50,16 @@ import type { WorkspaceDiscoveryProjection } from "@spineworkspace/projection-co
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   overview: LayoutDashboard,
+  "my-work": ListChecks,
+  workspace: PanelsTopLeft,
+  workbench: Wrench,
+  communications: MessageSquare,
+  agents: Workflow,
+  network: Globe,
+  observability: Activity,
+  environment: Cloud,
+  "control-board": Gauge,
+  settings: Settings,
   "connector-marketplace": Network,
   "integration-manager": PlugZap,
   "activation-hub": Sparkles,
@@ -72,6 +92,16 @@ interface AuthorizedSidebarProps {
   onClose: () => void;
 }
 
+function activeNavRoute(pathname: string, routes: string[]): string | null {
+  const current = pathname === "/" ? "/platform" : pathname;
+  let best: string | null = null;
+  for (const route of routes) {
+    const matches = current === route || current.startsWith(`${route}/`);
+    if (matches && (best === null || route.length > best.length)) best = route;
+  }
+  return best;
+}
+
 function SidebarSkeleton() {
   return (
     <div className="flex flex-col gap-4 p-3" aria-label="Loading navigation">
@@ -98,6 +128,10 @@ export function AuthorizedSidebar({
   );
   const role = discovery?.role?.toLowerCase() ?? "member";
   const groups = discovery ? visibleGroupsForRole(CUSTOMER_NAV_GROUPS, role) : [];
+  const activeRoute = activeNavRoute(
+    pathname,
+    groups.flatMap((group) => group.destinations.map((destination) => destination.route))
+  );
 
   const toggleGroup = (groupId: string) => {
     setOpenGroups((previous) => ({ ...previous, [groupId]: !previous[groupId] }));
@@ -193,10 +227,7 @@ export function AuthorizedSidebar({
                   <div className="flex flex-col gap-0.5 pl-1">
                     {group.destinations.map((destination) => {
                       const Icon = iconMap[destination.id] ?? LayoutDashboard;
-                      const isActive =
-                        destination.route === "/platform"
-                          ? pathname === "/platform" || pathname === "/"
-                          : pathname === destination.route || pathname.startsWith(`${destination.route}/`);
+                      const isActive = destination.route === activeRoute;
                       return (
                         <Link
                           key={destination.id}
@@ -212,6 +243,15 @@ export function AuthorizedSidebar({
                         >
                           <Icon className="size-4 shrink-0" aria-hidden />
                           <span className="flex-1 truncate">{destination.label}</span>
+                          {destination.binding === "unbound" ? (
+                            <>
+                              <span
+                                className="size-1.5 shrink-0 rounded-full border border-muted-foreground/60"
+                                aria-hidden
+                              />
+                              <span className="sr-only">Not connected yet</span>
+                            </>
+                          ) : null}
                         </Link>
                       );
                     })}
