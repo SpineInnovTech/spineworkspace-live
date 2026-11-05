@@ -22,6 +22,7 @@ import { createSignalAnalyzer, SignalAnalyzeRequest } from "@spineworkspace/type
 import { routeActionLoop } from "./action-loop";
 import { handleGetHandoffState } from "./handoff/routes";
 import { modelAuthorityFromRequest } from "./lib/model-principal";
+import { PUBLISHED_ROUTES, buildOpenApiDocument } from "./lib/route-registry";
 
 // Export Durable Object for Cloudflare registration
 export { HandoffTimeoutDO } from "./handoff/timeout-do";
@@ -166,6 +167,21 @@ export default {
         }),
         { headers: { "Content-Type": "application/json" } }
       );
+    }
+
+    // Published endpoint contract. Public: a frontend must be able to discover
+    // the surface before it holds any credential.
+    if (url.pathname === "/v1/contract" || url.pathname === "/v1/openapi.json") {
+      const body =
+        url.pathname === "/v1/contract"
+          ? { service: "intelligence", version: "1.0.0", routes: PUBLISHED_ROUTES }
+          : buildOpenApiDocument();
+      return new Response(JSON.stringify(body), {
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "public, max-age=300",
+        },
+      });
     }
 
     // Service authentication guard for internal test and agent endpoints
@@ -471,7 +487,15 @@ export default {
       url.pathname === "/govern" ||
       url.pathname.startsWith("/govern/") ||
       url.pathname === "/v1/proposals" ||
-      url.pathname.startsWith("/v1/proposals/")
+      url.pathname.startsWith("/v1/proposals/") ||
+      url.pathname === "/v1/policies" ||
+      url.pathname.startsWith("/v1/policies/") ||
+      url.pathname === "/v1/check" ||
+      url.pathname === "/v1/approve" ||
+      url.pathname === "/v1/reject" ||
+      url.pathname === "/v1/pending" ||
+      url.pathname === "/v1/audit" ||
+      url.pathname.startsWith("/v1/audit/")
     ) {
       return governApp.fetch(request, runtimeEnv as any, ctx);
     }
@@ -511,6 +535,17 @@ export default {
       return agentsApp.fetch(request, env, ctx);
     }
 
+    // Twin 360 and the trigger engine live in the think app, which owns their
+    // entity and trigger modules. The cognitive app owns the rest of /v1/twin,
+    // so these must be dispatched before the cognitive prefix match.
+    if (
+      url.pathname.startsWith("/v1/twin/360/") ||
+      url.pathname === "/v1/twin/evaluate" ||
+      url.pathname === "/v1/twin/triggers"
+    ) {
+      return thinkWorker.fetch(request, runtimeEnv as any, ctx);
+    }
+
     // Cognitive routes: Flow C context-to-truth, brainstorm, decisions, trust, simulation, drift
     if (
       url.pathname.startsWith("/v1/cognitive") ||
@@ -521,7 +556,13 @@ export default {
       url.pathname.startsWith("/v1/drift") ||
       url.pathname.startsWith("/v1/twin") ||
       url.pathname === "/v1/insights" ||
-      url.pathname.startsWith("/v1/insights/")
+      url.pathname.startsWith("/v1/insights/") ||
+      url.pathname === "/v1/ai" ||
+      url.pathname.startsWith("/v1/ai/") ||
+      url.pathname === "/v1/status" ||
+      url.pathname === "/v1/outcome" ||
+      url.pathname.startsWith("/v1/outcome/") ||
+      url.pathname.startsWith("/v1/entity360/")
     ) {
       return cognitiveBrain.fetch(request, runtimeEnv as any, ctx);
     }
