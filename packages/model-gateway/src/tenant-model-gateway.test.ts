@@ -43,10 +43,31 @@ async function consume(gateway: ReturnType<typeof createTenantModelGateway>) {
 }
 describe("tenant gateway execution boundary", () => {
   beforeEach(() => { vi.clearAllMocks(); generate.mockResolvedValue({ content: "admitted response" }); stream.mockImplementation(async function* () { yield { content: "admitted stream", done: true }; }); });
-  it.each([undefined, []])("does not turn environment keys or empty inventory into models", async availableRoutes => {
-    const gateway = createTenantModelGateway({ ...options, availableRoutes });
+  it("does not turn environment keys or empty inventory into models", async () => {
+    const gateway = createTenantModelGateway({ ...options, availableRoutes: [] });
     await expect(gateway.generate({ prompt: "hello" })).rejects.toThrow(/Activation required/);
     await expect(consume(gateway)).rejects.toThrow(/Activation required/);
+    expect(constructor).not.toHaveBeenCalled();
+  });
+  it("fails closed with a typed error when no route inventory is supplied", async () => {
+    const gateway = createTenantModelGateway(options);
+    await expect(gateway.generate({ prompt: "hello" })).rejects.toMatchObject({ code: "route_inventory_missing" });
+    expect(constructor).not.toHaveBeenCalled();
+  });
+  it("reports an unreachable inventory source instead of treating it as no models", async () => {
+    const gateway = createTenantModelGateway({ ...options, resolveRoutes: () => { throw new Error("down"); } });
+    await expect(gateway.generate({ prompt: "hello" })).rejects.toMatchObject({ code: "route_inventory_unavailable" });
+  });
+  it.each(["", "  "])("rejects a blank principal %j rather than defaulting it", async principalId => {
+    const gateway = createTenantModelGateway({ ...options, principalId, availableRoutes: [route] });
+    await expect(gateway.generate({ prompt: "hello" })).rejects.toMatchObject({ code: "actor_untrusted" });
+    expect(constructor).not.toHaveBeenCalled();
+  });
+  it("resolves inventory for the trusted actor and denies another principal's route", async () => {
+    const resolveRoutes = vi.fn().mockResolvedValue([route]);
+    const gateway = createTenantModelGateway({ ...options, principalId: "someone-else", membershipId: "m", resolveRoutes });
+    await expect(gateway.generate({ prompt: "hello" })).rejects.toThrow();
+    expect(resolveRoutes).toHaveBeenCalledWith(expect.objectContaining({ tenantId: "t", principalId: "someone-else", membershipId: "m" }));
     expect(constructor).not.toHaveBeenCalled();
   });
   it("uses the exact admitted model and connection for generation and streaming", async () => {

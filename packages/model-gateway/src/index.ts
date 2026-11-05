@@ -94,12 +94,20 @@ export type { BootstrapRouteOptions } from "./bootstrap-routes";
 export {
   createTenantModelGateway,
   HostModelHandoffRequiredError,
+  actorGatewayOptions,
   classifyModelGatewayError,
   resolvePlatformInferenceEndpoint,
 } from "./tenant-model-gateway";
 export type {
+  ModelGatewayFailureCode,
   ModelRouteBlockState,
+  ModelRouteInventoryResolver,
   TenantModelGatewayEnv,
   TenantModelGatewayOptions,
+  TrustedModelActor,
 } from "./tenant-model-gateway";
+
+// ─── Models.dev Catalog ───────────────────────────────────────────────────────
+
+export * from "./catalog";
 
