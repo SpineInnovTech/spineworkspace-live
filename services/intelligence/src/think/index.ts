@@ -12,7 +12,7 @@ import {
   type SuccessIntelligenceResponse,
   SignalAnalyzer,
 } from "@spineworkspace/types";
-import { createTenantModelGateway } from "@spineworkspace/cloudflare-adapters";
+import { generateWithGovernedModel, resolveModelPrincipal } from "./model-routes";
 
 type Bindings = {
   // Primary data source (truth database)
@@ -998,7 +998,8 @@ app.get("/v1/accelerator/registry", async (c) => {
 
 /**
  * 3h. SUMMARIZE — Used by Memory Consolidator to create session summaries.
- * Uses OpenRouter when available, falls back to structured extraction.
+ * A blocked model route is reported as blocked; it is never replaced with
+ * sentence-splitting, which would present heuristic text as a model summary.
  */
 app.post("/v1/summarize", async (c) => {
   const body = (await c.req.json()) as {
@@ -1015,48 +1016,52 @@ app.post("/v1/summarize", async (c) => {
       .map((s: any) => s.summary || s.content || JSON.stringify(s))
       .join("\n---\n");
 
-  if (contentToSummarize.length > 0) {
-    try {
-      const gateway = createTenantModelGateway({
-        tenantId,
-        env: c.env as any,
-        intent: "summarization",
-      });
-
-      const response = await gateway.generate({
-        prompt: `Summarize the following:\n\n${contentToSummarize.slice(0, 8000)}`,
-        systemPrompt:
-          "You are a concise summarizer. Produce a structured summary with key_points, decisions, and action_items arrays. Return valid JSON only with keys: summary, key_points, decisions, action_items.",
-        maxTokens: 1024,
-      });
-
-      const text = response.content || "";
-      try {
-        const parsed = JSON.parse(text);
-        return c.json({
-          summary: parsed.summary || text,
-          key_points: parsed.key_points || [],
-          decisions: parsed.decisions || [],
-          action_items: parsed.action_items || [],
-        });
-      } catch {
-        return c.json({ summary: text, key_points: [], decisions: [], action_items: [] });
-      }
-    } catch {
-      /* fall through to fallback */
-    }
+  if (contentToSummarize.length === 0) {
+    return c.json(
+      { error: "no_content", message: "No content supplied to summarize." },
+      400
+    );
   }
 
-  const sentences = contentToSummarize
-    .split(/[.!?]+/)
-    .filter(Boolean)
-    .slice(0, 5);
-  return c.json({
-    summary: sentences.join(". ") + ".",
-    key_points: sentences.slice(0, 3),
-    decisions: [],
-    action_items: [],
+  const outcome = await generateWithGovernedModel({
+    env: c.env as any,
+    tenantId,
+    principalId: resolveModelPrincipal((name) => c.req.header(name)),
+    intent: "summarization",
+    prompt: `Summarize the following:\n\n${contentToSummarize.slice(0, 8000)}`,
+    systemPrompt:
+      "You are a concise summarizer. Produce a structured summary with key_points, decisions, and action_items arrays. Return valid JSON only with keys: summary, key_points, decisions, action_items.",
+    maxTokens: 1024,
+    dataClassification: "confidential",
   });
+
+  if (!outcome.ok) {
+    return c.json(
+      { error: "model_route_blocked", state: outcome.state, reason: outcome.reason },
+      503
+    );
+  }
+
+  const text = outcome.content || "";
+  const served = { model: outcome.model, provider: outcome.provider };
+  try {
+    const parsed = JSON.parse(text);
+    return c.json({
+      summary: parsed.summary || text,
+      key_points: parsed.key_points || [],
+      decisions: parsed.decisions || [],
+      action_items: parsed.action_items || [],
+      ...served,
+    });
+  } catch {
+    return c.json({
+      summary: text,
+      key_points: [],
+      decisions: [],
+      action_items: [],
+      ...served,
+    });
+  }
 });
 
 /**
@@ -1076,44 +1081,52 @@ app.post("/v1/extract-patterns", async (c) => {
       .map((m: any) => m.summary || m.content || JSON.stringify(m))
       .join("\n---\n");
 
-  if (content.length > 0) {
-    try {
-      const gateway = createTenantModelGateway({
-        tenantId,
-        env: c.env as any,
-        intent: "extraction",
-      });
-
-      const response = await gateway.generate({
-        prompt: `Analyze for patterns:\n\n${content.slice(0, 8000)}`,
-        systemPrompt:
-          "Extract recurring patterns, best practices, and common themes. Return JSON with patterns[], best_practices[], and themes[] arrays.",
-        maxTokens: 1024,
-      });
-
-      const text = response.content || "";
-      try {
-        const parsed = JSON.parse(text);
-        return c.json({
-          summary: text,
-          patterns: parsed.patterns || [],
-          best_practices: parsed.best_practices || [],
-          themes: parsed.themes || [],
-        });
-      } catch {
-        return c.json({ summary: text, patterns: [], best_practices: [], themes: [] });
-      }
-    } catch {
-      /* fall through */
-    }
+  if (content.length === 0) {
+    return c.json(
+      { error: "no_content", message: "No content supplied for pattern extraction." },
+      400
+    );
   }
 
-  return c.json({
-    summary: "Insufficient data for pattern extraction",
-    patterns: [],
-    best_practices: [],
-    themes: [],
+  const outcome = await generateWithGovernedModel({
+    env: c.env as any,
+    tenantId,
+    principalId: resolveModelPrincipal((name) => c.req.header(name)),
+    intent: "extraction",
+    prompt: `Analyze for patterns:\n\n${content.slice(0, 8000)}`,
+    systemPrompt:
+      "Extract recurring patterns, best practices, and common themes. Return JSON with patterns[], best_practices[], and themes[] arrays.",
+    maxTokens: 1024,
+    dataClassification: "confidential",
   });
+
+  if (!outcome.ok) {
+    return c.json(
+      { error: "model_route_blocked", state: outcome.state, reason: outcome.reason },
+      503
+    );
+  }
+
+  const text = outcome.content || "";
+  const served = { model: outcome.model, provider: outcome.provider };
+  try {
+    const parsed = JSON.parse(text);
+    return c.json({
+      summary: text,
+      patterns: parsed.patterns || [],
+      best_practices: parsed.best_practices || [],
+      themes: parsed.themes || [],
+      ...served,
+    });
+  } catch {
+    return c.json({
+      summary: text,
+      patterns: [],
+      best_practices: [],
+      themes: [],
+      ...served,
+    });
+  }
 });
 
 /**

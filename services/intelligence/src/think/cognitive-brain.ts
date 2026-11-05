@@ -30,6 +30,10 @@ import {
 } from "./twin-governed-act";
 import { ingestTwinTurn, recallTwinMemories } from "./supermemory";
 import { createTenantModelGateway } from "@spineworkspace/cloudflare-adapters";
+import {
+  buildIntelligenceModelInventory,
+  resolveModelPrincipal,
+} from "./model-routes";
 
 // Route modules
 import { decisionMemoryRoutes } from "./cognitive-routes/decision-memory";
@@ -524,10 +528,20 @@ Response Style:
         try {
           const chosenModel = requestModel || aiConfig?.brainstorm_model;
           const tenantId = context?.tenantId || (c.req as any)?.header?.("x-tenant-id") || "default";
+          const principalId = resolveModelPrincipal((name) => (c.req as any)?.header?.(name));
+          const inventory = await buildIntelligenceModelInventory({
+            env: c.env as any,
+            tenantId,
+            principalId,
+          });
           const gateway = createTenantModelGateway({
             tenantId,
+            principalId,
             env: c.env as any,
             intent: "reasoning",
+            availableRoutes: inventory.routes,
+            resolveCredential: inventory.resolveCredential,
+            capabilityFloor: { requiredCapabilities: ["chat"] },
           });
 
           for await (const chunk of gateway.stream!({

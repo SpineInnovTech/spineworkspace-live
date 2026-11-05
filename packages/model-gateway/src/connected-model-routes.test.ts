@@ -63,4 +63,15 @@ describe("verified model admission", () => {
   it("keeps host first when a platform route is also authorized", () => {
     expect(resolve([platform(), hostRoute()], grant(), "memory-synthesis").state).toBe("resolved_host");
   });
+  it("admits a verified platform_free route only under an explicit policy grant", () => {
+    const free = hostRoute({
+      source_kind: "platform_free",
+      execution_mode: "direct_inference",
+      host_adapter: undefined,
+      policy_id: "memory-policy",
+      binding_policy_revision: "3",
+    });
+    expect(resolve([free], grant(), "memory-synthesis").state).toBe("resolved_provider");
+    expect(resolve([free], authority, "memory-synthesis").state).toBe("unavailable");
+  });
 });
