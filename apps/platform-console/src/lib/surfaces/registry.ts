@@ -19,7 +19,15 @@ import {
   gatewayCall,
 } from "@/lib/estate/gateway";
 import { getIdentityInventory, listIdentities } from "@/lib/estate/identity";
-import { getSchemaInventory, readGroupedCounts } from "@/lib/estate/spine-db";
+import {
+  getRelationStatus,
+  getSchemaInventory,
+  readGroupedCounts,
+} from "@/lib/estate/spine-db";
+import {
+  AGENT_REGISTRY_COUNT_NOTE,
+  AGENT_REGISTRY_SOURCES,
+} from "./agent-registry-sources";
 import {
   combineStates,
   relationMetric,
@@ -803,7 +811,7 @@ const schedulers: SurfaceDefinition = {
   },
 };
 
-// ─── Registries ─────────────────────────────────────────────────────────────
+// ─── Registries ──────────────────────────────────���──────────────────────────
 
 const registries: SurfaceDefinition = {
   id: "registries",
@@ -1230,8 +1238,8 @@ const promotionQueue: SurfaceDefinition = {
       readGroupedCounts("promotionQueue", "contradiction_state"),
       readGroupedCounts("promotionQueue", "freshness"),
       relationTable("promotionQueue", {
-        title: "Most recently updated candidates",
-        description: "The 50 most recently updated candidates, in any state.",
+        title: "Most recently updated rows (spine.promotion_queue)",
+        description: "The 50 most recently updated rows written by the pipeline, in any state.",
         limit: 50,
       }),
     ]);
@@ -1249,7 +1257,7 @@ const promotionQueue: SurfaceDefinition = {
       byState.detail ?? "The promotion queue holds no candidates.";
 
     const forwardTable: SurfaceTable = {
-      title: "Forward path",
+      title: "Forward path (spine.promotion_queue)",
       description: "candidate → triaged → awaiting_evidence → awaiting_review → approved → promoted",
       columns: lifecycleColumns,
       rows: report.forward.map((row) => ({ ...row })),
@@ -1257,7 +1265,7 @@ const promotionQueue: SurfaceDefinition = {
       state: lifecycleState,
     };
     const offPathTable: SurfaceTable = {
-      title: "Governed decisions off the forward path",
+      title: "Decisions off the forward path (spine.promotion_queue)",
       description:
         "Rejected, deferred, superseded and revoked are decisions about a candidate, not stages it passes through.",
       columns: lifecycleColumns,
@@ -1285,20 +1293,21 @@ const promotionQueue: SurfaceDefinition = {
         },
         {
           tone: "warning",
-          title: "Placement is under ADR review",
-          body: "The Spine state model binds Promotion Queue candidates to operational (D1) storage. The pipeline writer currently records them in the canonical database as spine.promotion_queue, and that is the relation read here. This surface does not claim it is the D1 lane.",
+          title: "The canonical queue is D1 and is not shown here",
+          body: "The state model places Promotion Queue candidates in D1 as operational state. The console has no D1 read path. The lifecycle below is read from spine.promotion_queue in the canonical database, which the pipeline writes (sql-migrations/092). That is a divergence from the state model, recorded here and not presented as the queue.",
         },
         {
           tone: "info",
           title: "Organizational memory is a separate plane",
-          body: "org_memory on D1 is the authoritative organizational-memory plane (ADR-2026-09-16-01) with its own candidate, staging and approved lifecycle. It is not read here. spine.memory_* is reserved and dark; it is deliberately not read and must not be treated as live.",
+          body: "org_memory on D1 is the authoritative organizational-memory plane (ADR-2026-09-16-01). It is not read here. The spine.memory_* family, including spine.memory_promotions, is reserved, dark and unwired under the same ADR. It is deliberately not read and must not be treated as live.",
         },
       ],
       metrics: [
         {
-          label: "Candidates",
+          label: "Pipeline-written rows",
           value: populated ? String(report.total) : "none",
           tone: populated ? "info" : "neutral",
+          hint: "Rows in spine.promotion_queue. Not the canonical D1 queue.",
         },
         {
           label: "In flight",
@@ -1359,18 +1368,51 @@ const agents: SurfaceDefinition = {
   group: "Intelligence",
   scope: "agent:read",
   async load() {
-    const [performance, decisions] = await Promise.all([
+    const [performance, decisions, performanceStatus, decisionsByStatus] = await Promise.all([
       relationTable("agentPerformance", { limit: 50 }),
       relationTable("agentDecisions", { limit: 100 }),
+      getRelationStatus("agentPerformance"),
+      readGroupedCounts("agentDecisions", "act_execution_status"),
     ]);
 
-    const executed = decisions.rows.filter(
-      (row) => String(row.act_execution_status ?? "").toLowerCase() === "executed"
-    );
+    const decisionTotal = [...decisionsByStatus.counts.values()].reduce((sum, n) => sum + n, 0);
+    const executed = [...decisionsByStatus.counts.entries()]
+      .filter(([status]) => status.toLowerCase() === "executed")
+      .reduce((sum, [, n]) => sum + n, 0);
+    const decisionsKnown = decisionsByStatus.state === "populated";
+
+    const registrySources: SurfaceTable = {
+      title: "Agent registry sources",
+      description:
+        "The agent registry exists as three separate D1 tables. The console reads none of them, so no agent count is shown for any source.",
+      columns: [
+        { key: "source", label: "source", mono: true },
+        { key: "category", label: "category field" },
+        { key: "other", label: "other classification" },
+        { key: "read", label: "console read path" },
+        { key: "agents", label: "agents counted" },
+        { key: "provenance", label: "defined in", mono: true },
+      ],
+      rows: AGENT_REGISTRY_SOURCES.map((source) => ({
+        source: source.id,
+        category: source.categoryField,
+        other: source.otherClassification,
+        read: source.consoleReadPath,
+        agents: "not read",
+        provenance: source.provenance,
+      })),
+      emptyMessage: "No registry sources are declared.",
+      state: "ok",
+    };
 
     return base(agents, {
       state: combineStates([performance.state ?? "empty", decisions.state ?? "empty"]),
       notices: [
+        {
+          tone: "warning",
+          title: "The agent registry is duplicated and unreconciled",
+          body: AGENT_REGISTRY_COUNT_NOTE,
+        },
         {
           tone: "policy",
           title: "An agent decision is not an authority",
@@ -1379,19 +1421,35 @@ const agents: SurfaceDefinition = {
       ],
       metrics: [
         {
+          label: "Registry sources",
+          value: String(AGENT_REGISTRY_SOURCES.length),
+          tone: "warning",
+          hint: "Duplicated and unreconciled. Named, not summed.",
+        },
+        {
+          label: "Agents",
+          value: "not counted",
+          tone: "warning",
+          hint: "No authoritative registry and no counting convention.",
+        },
+        {
           label: "Performance records",
-          value: performance.state === "ok" ? String(performance.rows.length) : "none",
-          tone: performance.state === "ok" ? "info" : "neutral",
+          value:
+            performanceStatus.rowCount === null ? "none" : String(performanceStatus.rowCount),
+          tone: performanceStatus.rowCount ? "info" : "neutral",
+          hint: "Exact row count of public.spine_agent_performance.",
         },
         {
           label: "Decisions",
-          value: decisions.state === "ok" ? String(decisions.rows.length) : "none",
-          tone: decisions.state === "ok" ? "info" : "neutral",
+          value: decisionsKnown ? String(decisionTotal) : "none",
+          tone: decisionsKnown ? "info" : "neutral",
+          hint: "Exact row count of public.agent_decisions.",
         },
         {
           label: "Executed",
-          value: decisions.state === "ok" ? String(executed.length) : "—",
+          value: decisionsKnown ? String(executed) : "—",
           tone: "neutral",
+          hint: "Exact count where act_execution_status is executed.",
         },
         {
           label: "Model-route profiles",
@@ -1399,9 +1457,13 @@ const agents: SurfaceDefinition = {
           tone: "warning",
         },
       ],
-      tables: [performance, decisions],
+      tables: [registrySources, performance, decisions],
       fieldGroups: [],
       evidence: [
+        ...AGENT_REGISTRY_SOURCES.map((source) => ({
+          source: source.id,
+          detail: `${source.store}; ${source.provenance}`,
+        })),
         { source: "public.spine_agent_performance", detail: performance.emptyMessage },
         { source: "public.agent_decisions", detail: decisions.emptyMessage },
       ],

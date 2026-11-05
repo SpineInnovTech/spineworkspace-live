@@ -336,9 +336,11 @@ operations:
     proof_note: >-
       The ten-state lifecycle is covered by 5 unit tests in
       promotion-lifecycle.test.ts. Reads spine.promotion_queue only. Does not
-      read org_memory (D1) or the dark spine.memory_* family. Placement of
-      Promotion Queue candidates (D1 per the state model, Neon per the current
-      pipeline writer) is under ADR review.
+      read org_memory (D1) or the dark spine.memory_* family (ADR-2026-09-16-01).
+      Divergence recorded: the state model (30-SPINE-FABRIC-STATE-MODEL.md)
+      places Promotion Queue candidates in D1, while the pipeline writer
+      records them in Neon spine.promotion_queue. The console has no D1 read
+      path, so the canonical queue is not shown.
 
   - surface: /agents
     ui: src/app/(console)/agents/page.tsx
