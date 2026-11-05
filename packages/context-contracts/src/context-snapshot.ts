@@ -336,8 +336,12 @@ export function canonicalJson(value: unknown): string {
   return `{${body.join(",")}}`;
 }
 
+interface Sha256Subtle {
+  digest(algorithm: "SHA-256", data: Uint8Array): Promise<ArrayBuffer>;
+}
+
 export async function sha256Hex(text: string): Promise<string> {
-  const subtle = globalThis.crypto?.subtle;
+  const subtle = (globalThis as { crypto?: { subtle?: Sha256Subtle } }).crypto?.subtle;
   if (!subtle) throw new Error("CONTEXT_SNAPSHOT_DIGEST_UNAVAILABLE");
   const digest = await subtle.digest("SHA-256", new TextEncoder().encode(text));
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
