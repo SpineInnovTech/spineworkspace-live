@@ -321,6 +321,25 @@ operations:
     cache_invalidation: none
     proof_status: source-only
 
+  - surface: /promotion-queue
+    ui: src/app/(console)/promotion-queue/page.tsx
+    adapter: src/lib/surfaces/registry.ts#promotionQueue
+    handler: GET /api/console/promotion-queue
+    binding: canonical_database
+    state_writer: none (decisions are made by the authority named in authority_required, not by the console)
+    permission: data:read
+    events: none
+    response: SurfacePayload
+    failure: denial envelope
+    cache_invalidation: none
+    proof_status: source-verified
+    proof_note: >-
+      The ten-state lifecycle is covered by 5 unit tests in
+      promotion-lifecycle.test.ts. Reads spine.promotion_queue only. Does not
+      read org_memory (D1) or the dark spine.memory_* family. Placement of
+      Promotion Queue candidates (D1 per the state model, Neon per the current
+      pipeline writer) is under ADR review.
+
   - surface: /agents
     ui: src/app/(console)/agents/page.tsx
     adapter: src/lib/surfaces/registry.ts#agents

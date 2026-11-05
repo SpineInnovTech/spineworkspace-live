@@ -19,8 +19,14 @@ import {
   gatewayCall,
 } from "@/lib/estate/gateway";
 import { getIdentityInventory, listIdentities } from "@/lib/estate/identity";
-import { getSchemaInventory } from "@/lib/estate/spine-db";
-import { combineStates, relationMetric, relationTable } from "./helpers";
+import { getSchemaInventory, readGroupedCounts } from "@/lib/estate/spine-db";
+import {
+  combineStates,
+  relationMetric,
+  relationTable,
+  surfaceStateFromRelation,
+} from "./helpers";
+import { buildLifecycleReport } from "./promotion-lifecycle";
 import type {
   SurfaceContext,
   SurfaceDefinition,
@@ -1063,7 +1069,7 @@ const networkMcp: SurfaceDefinition = {
   },
 };
 
-// ─── Data ───────────────────────────────────────────────────────────────────
+// ─── Data ──────────────────────────��────────────────────────────────────────
 
 const data: SurfaceDefinition = {
   id: "data",
@@ -1074,10 +1080,9 @@ const data: SurfaceDefinition = {
   group: "Data",
   scope: "data:read",
   async load() {
-    const [schema, deadLetters, promotions] = await Promise.all([
+    const [schema, deadLetters] = await Promise.all([
       getSchemaInventory(),
       relationTable("deadLetterQueue", { limit: 25 }),
-      relationTable("promotionQueue", { limit: 25 }),
     ]);
 
     const schemaTable: SurfaceTable = {
@@ -1122,13 +1127,8 @@ const data: SurfaceDefinition = {
           value: deadLetters.state === "ok" ? String(deadLetters.rows.length) : "none",
           tone: deadLetters.state === "ok" ? "warning" : "neutral",
         },
-        {
-          label: "Promotion candidates",
-          value: promotions.state === "ok" ? String(promotions.rows.length) : "none",
-          tone: promotions.state === "ok" ? "info" : "neutral",
-        },
       ],
-      tables: [schemaTable, deadLetters, promotions],
+      tables: [schemaTable, deadLetters],
       fieldGroups: [],
       evidence: [
         { source: "canonical information_schema", detail: schema.error ?? "relation inventory" },
@@ -1147,28 +1147,32 @@ const reconciliation: SurfaceDefinition = {
   group: "Data",
   scope: "data:read",
   async load() {
-    const [records, promotions, memoryPromotions] = await Promise.all([
+    const [records, runs] = await Promise.all([
       relationTable("reconciliationRecords", { limit: 100 }),
-      relationTable("promotionQueue", { limit: 50 }),
-      relationTable("memoryPromotions", { limit: 50 }),
+      relationTable("continuityRuns", { limit: 200 }),
     ]);
 
     const mismatched = records.rows.filter(
       (row) => String(row.reconciliation_state ?? "").toLowerCase() === "mismatch"
     );
     const unresolved = records.rows.filter((row) => row.resolved_at === null);
+    const openRuns = runs.rows.filter(
+      (row) => row.completed_at === null && String(row.status ?? "").toLowerCase() !== "failed"
+    );
+    const unreconciledRuns = runs.rows.filter((row) => row.reconciliation_ref === null);
 
     return base(reconciliation, {
-      state: combineStates([
-        records.state ?? "empty",
-        promotions.state ?? "empty",
-        memoryPromotions.state ?? "empty",
-      ]),
+      state: combineStates([records.state ?? "empty", runs.state ?? "empty"]),
       notices: [
         {
           tone: "policy",
           title: "Provider acknowledgement is not completion",
-          body: "A record is only reconciled when an independent readback matches the expected outcome. Until then the outcome is unknown.",
+          body: "A provider 200 OK is an outcome event, not a verified outcome. A run is closed only after re-ingestion, an independent readback and a reconciliation record agree with what was expected.",
+        },
+        {
+          tone: "info",
+          title: "This surface reads reconciliation state; it does not resolve it",
+          body: "Re-ingest, conflict resolution and closing a continuity run are governed actions owned by the pipeline and continuity services. The console shows expected against observed and the run each record belongs to.",
         },
       ],
       metrics: [
@@ -1188,17 +1192,157 @@ const reconciliation: SurfaceDefinition = {
           tone: unresolved.length > 0 ? "warning" : "success",
         },
         {
-          label: "Promotion candidates",
-          value: promotions.state === "ok" ? String(promotions.rows.length) : "none",
-          tone: promotions.state === "ok" ? "info" : "neutral",
+          label: "Open runs",
+          value: runs.state === "ok" ? String(openRuns.length) : "—",
+          tone: openRuns.length > 0 ? "warning" : "success",
+          hint: "Most recent 200 runs. Not completed and not failed.",
+        },
+        {
+          label: "Runs with no reconciliation",
+          value: runs.state === "ok" ? String(unreconciledRuns.length) : "—",
+          tone: unreconciledRuns.length > 0 ? "warning" : "success",
+          hint: "Most recent 200 runs. Outcome is unknown until a reconciliation reference exists.",
         },
       ],
-      tables: [records, promotions, memoryPromotions],
+      tables: [records, runs],
       fieldGroups: [],
       evidence: [
         { source: "spine.reconciliation_records", detail: records.emptyMessage },
-        { source: "spine.promotion_queue", detail: promotions.emptyMessage },
-        { source: "spine.memory_promotions", detail: memoryPromotions.emptyMessage },
+        { source: "spine.continuity_runs", detail: runs.emptyMessage },
+      ],
+    });
+  },
+};
+
+// ─── Promotion Queue ────────────────────────────────────────────────────────
+
+const promotionQueue: SurfaceDefinition = {
+  id: "promotion-queue",
+  path: "/promotion-queue",
+  title: "Promotion Queue",
+  description:
+    "The governed bridge from observed context to durable organizational assets. Each candidate moves through a fixed lifecycle and only reaches the Spine through a recorded decision by the authority it requires.",
+  group: "Governance",
+  scope: "data:read",
+  async load() {
+    const [byState, byContradiction, byFreshness, recent] = await Promise.all([
+      readGroupedCounts("promotionQueue", "state"),
+      readGroupedCounts("promotionQueue", "contradiction_state"),
+      readGroupedCounts("promotionQueue", "freshness"),
+      relationTable("promotionQueue", {
+        title: "Most recently updated candidates",
+        description: "The 50 most recently updated candidates, in any state.",
+        limit: 50,
+      }),
+    ]);
+
+    const report = buildLifecycleReport(byState.counts);
+    const lifecycleState = surfaceStateFromRelation(byState.state);
+
+    const lifecycleColumns = [
+      { key: "stage", label: "stage" },
+      { key: "state", label: "state", mono: true },
+      { key: "count", label: "candidates", mono: true },
+      { key: "meaning", label: "meaning" },
+    ];
+    const lifecycleEmpty =
+      byState.detail ?? "The promotion queue holds no candidates.";
+
+    const forwardTable: SurfaceTable = {
+      title: "Forward path",
+      description: "candidate → triaged → awaiting_evidence → awaiting_review → approved → promoted",
+      columns: lifecycleColumns,
+      rows: report.forward.map((row) => ({ ...row })),
+      emptyMessage: lifecycleEmpty,
+      state: lifecycleState,
+    };
+    const offPathTable: SurfaceTable = {
+      title: "Governed decisions off the forward path",
+      description:
+        "Rejected, deferred, superseded and revoked are decisions about a candidate, not stages it passes through.",
+      columns: lifecycleColumns,
+      rows: [...report.offPath, ...report.unrecognised].map((row) => ({ ...row })),
+      emptyMessage: lifecycleEmpty,
+      state: lifecycleState,
+    };
+
+    const count = (counts: Map<string, number>, key: string) => counts.get(key) ?? 0;
+    const populated = byState.state === "populated";
+    const awaitingReview = count(byState.counts, "awaiting_review");
+    const awaitingEvidence = count(byState.counts, "awaiting_evidence");
+    const contradicted =
+      count(byContradiction.counts, "contradicted") +
+      count(byContradiction.counts, "partially_contradicted");
+    const stale = count(byFreshness.counts, "stale");
+
+    return base(promotionQueue, {
+      state: combineStates([lifecycleState, recent.state ?? "empty"]),
+      notices: [
+        {
+          tone: "policy",
+          title: "A governed lifecycle, not an approvals list",
+          body: "A candidate is promoted only after evidence, freshness, contradiction and authority checks. Deferred candidates stay in flight. Superseded and revoked candidates remain on record so a withdrawn asset can be traced to the decision that withdrew it.",
+        },
+        {
+          tone: "warning",
+          title: "Placement is under ADR review",
+          body: "The Spine state model binds Promotion Queue candidates to operational (D1) storage. The pipeline writer currently records them in the canonical database as spine.promotion_queue, and that is the relation read here. This surface does not claim it is the D1 lane.",
+        },
+        {
+          tone: "info",
+          title: "Organizational memory is a separate plane",
+          body: "org_memory on D1 is the authoritative organizational-memory plane (ADR-2026-09-16-01) with its own candidate, staging and approved lifecycle. It is not read here. spine.memory_* is reserved and dark; it is deliberately not read and must not be treated as live.",
+        },
+      ],
+      metrics: [
+        {
+          label: "Candidates",
+          value: populated ? String(report.total) : "none",
+          tone: populated ? "info" : "neutral",
+        },
+        {
+          label: "In flight",
+          value: populated ? String(report.inFlight) : "—",
+          tone: report.inFlight > 0 ? "warning" : "neutral",
+          hint: "Candidate, triaged, awaiting evidence, awaiting review, approved or deferred.",
+        },
+        {
+          label: "Awaiting review",
+          value: populated ? String(awaitingReview) : "—",
+          tone: awaitingReview > 0 ? "warning" : "neutral",
+        },
+        {
+          label: "Awaiting evidence",
+          value: populated ? String(awaitingEvidence) : "—",
+          tone: awaitingEvidence > 0 ? "warning" : "neutral",
+        },
+        {
+          label: "Contradicted",
+          value: byContradiction.state === "populated" ? String(contradicted) : "—",
+          tone: contradicted > 0 ? "danger" : "neutral",
+          hint: "Across all states. Contradictions block promotion under the default policy.",
+        },
+        {
+          label: "Stale",
+          value: byFreshness.state === "populated" ? String(stale) : "—",
+          tone: stale > 0 ? "warning" : "neutral",
+          hint: "Across all states.",
+        },
+        {
+          label: "Unrecognised states",
+          value: populated ? String(report.unrecognised.length) : "—",
+          tone: report.unrecognised.length > 0 ? "danger" : "success",
+          hint: "A state outside the ten-state vocabulary means the writer and this console disagree.",
+        },
+      ],
+      tables: [forwardTable, offPathTable, recent],
+      fieldGroups: [],
+      evidence: [
+        { source: "spine.promotion_queue", detail: byState.detail ?? recent.emptyMessage },
+        {
+          source: "services/pipeline/src/promotion/promotion-queue.ts",
+          detail: "Defines the ten-state vocabulary this surface reports.",
+        },
       ],
     });
   },
@@ -1985,6 +2129,7 @@ export const SURFACES: readonly SurfaceDefinition[] = [
   networkMcp,
   data,
   reconciliation,
+  promotionQueue,
   agents,
   sentinels,
   executions,

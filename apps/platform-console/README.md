@@ -41,6 +41,7 @@ enumerate which surfaces exist.
 | Registries | `/registries` |
 | Connectivity | `/connections`, `/routing`, `/network/mcp` |
 | Data | `/data`, `/reconciliation` |
+| Governance | `/promotion-queue` |
 | Intelligence | `/agents`, `/sentinels` |
 | Execution | `/executions`, `/continuity` |
 | Change | `/tuning`, `/rollouts` |

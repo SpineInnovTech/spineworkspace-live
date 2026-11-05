@@ -242,7 +242,7 @@ export const CONSOLE_RELATIONS = {
     label: "Continuity checkpoints",
     columns: ["id", "tenant_id", "run_id", "session_ref", "checkpoint_at", "created_at"],
     orderBy: "checkpoint_at desc",
-    provenance: "migrations/044_canonical_spine_neon_port.sql",
+    provenance: "sql-migrations/084_spine_memory_continuity_reconciliation.sql",
   },
   promotionQueue: {
     key: "promotionQueue",
@@ -250,19 +250,27 @@ export const CONSOLE_RELATIONS = {
     table: "promotion_queue",
     label: "Promotion queue",
     columns: [
-      "id",
       "promotion_id",
       "tenant_id",
+      "scope",
       "candidate_type",
       "asset_class",
       "state",
       "authority_required",
       "confidence",
+      "freshness",
+      "contradiction_state",
+      "classification",
+      "reviewed_by",
+      "reviewed_at",
+      "supersedes",
+      "superseded_by",
       "created_at",
+      "updated_at",
       "promoted_at",
     ],
-    orderBy: "created_at desc",
-    provenance: "migrations/039_tenant_network_scope_and_promotion_flow.sql",
+    orderBy: "updated_at desc",
+    provenance: "sql-migrations/092_spine_promotion_queue.sql",
   },
   projectionConfigs: {
     key: "projectionConfigs",
@@ -402,25 +410,6 @@ export const CONSOLE_RELATIONS = {
       "noise_percentage",
     ],
     provenance: "migrations/041_work_linked_governance.sql",
-  },
-  memoryPromotions: {
-    key: "memoryPromotions",
-    schema: "spine",
-    table: "memory_promotions",
-    label: "Memory promotions",
-    columns: [
-      "id",
-      "tenant_id",
-      "candidate_id",
-      "memory_item_id",
-      "decision",
-      "decided_by",
-      "authority_basis",
-      "decided_at",
-      "created_at",
-    ],
-    orderBy: "created_at desc",
-    provenance: "migrations/039_tenant_network_scope_and_promotion_flow.sql",
   },
   quotas: {
     key: "quotas",
@@ -642,6 +631,47 @@ export async function readRelation(
     return { ...base, state: "unavailable", detail: outcome.error };
   }
   return { ...base, rows: outcome.rows };
+}
+
+export interface GroupedCounts {
+  key: RelationKey;
+  state: RelationState;
+  counts: Map<string, number>;
+  detail?: string;
+}
+
+/**
+ * Row counts grouped by one catalogue column. The column must be one the
+ * catalogue already allows the console to project, so no caller-supplied
+ * identifier reaches SQL. The counts are exact, unlike a count of a bounded page.
+ */
+export async function readGroupedCounts(
+  key: RelationKey,
+  column: string
+): Promise<GroupedCounts> {
+  const descriptor: RelationDescriptor = CONSOLE_RELATIONS[key];
+  const empty = new Map<string, number>();
+  if (!descriptor.columns.includes(column)) {
+    return { key, state: "unavailable", counts: empty, detail: "Column is not in the relation catalogue." };
+  }
+  const status = await getRelationStatus(key);
+  if (status.state !== "populated") {
+    return { key, state: status.state, counts: empty, detail: status.detail };
+  }
+  const outcome = await readQuery<{ value: string | null; n: string }>(
+    "canonical",
+    `select ${quoteIdent(column)}::text as value, count(*)::text as n
+       from ${quoteIdent(descriptor.schema)}.${quoteIdent(descriptor.table)}
+      group by 1`
+  );
+  if (!outcome.ok) {
+    return { key, state: "unavailable", counts: empty, detail: outcome.error };
+  }
+  const counts = new Map<string, number>();
+  for (const row of outcome.rows) {
+    counts.set(row.value ?? "(null)", Number.parseInt(row.n, 10));
+  }
+  return { key, state: "populated", counts };
 }
 
 /** Total relation count in the canonical database, for the data inventory. */
