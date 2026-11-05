@@ -46,14 +46,18 @@ export function DenialScreen({ denial }: { denial: OperatorDenial }) {
         </div>
       </Panel>
 
-      <dl className="grid grid-cols-1 gap-2 rounded-lg border border-border bg-card px-4 py-3 text-xs sm:grid-cols-2">
-        <div className="flex items-baseline justify-between gap-3">
-          <dt className="text-muted-foreground">code</dt>
-          <dd className="font-mono text-foreground">{denial.code}</dd>
+      <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2">
+        <div className="flex flex-col gap-0.5 bg-card px-4 py-3">
+          <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+            code
+          </dt>
+          <dd className="break-all font-mono text-xs text-foreground">{denial.code}</dd>
         </div>
-        <div className="flex items-baseline justify-between gap-3">
-          <dt className="text-muted-foreground">http status</dt>
-          <dd className="font-mono text-foreground">{denial.status}</dd>
+        <div className="flex flex-col gap-0.5 bg-card px-4 py-3">
+          <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+            http status
+          </dt>
+          <dd className="font-mono text-xs text-foreground">{denial.status}</dd>
         </div>
       </dl>
     </div>

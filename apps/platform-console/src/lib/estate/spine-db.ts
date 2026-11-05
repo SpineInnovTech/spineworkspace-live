@@ -203,7 +203,7 @@ export const CONSOLE_RELATIONS = {
       "created_at",
     ],
     orderBy: "created_at desc",
-    provenance: "migrations/044_canonical_spine_neon_port.sql",
+    provenance: "sql-migrations/084_spine_memory_continuity_reconciliation.sql",
   },
   continuityRuns: {
     key: "continuityRuns",
@@ -232,7 +232,8 @@ export const CONSOLE_RELATIONS = {
       "failure_reason",
     ],
     orderBy: "started_at desc",
-    provenance: "migrations/044_canonical_spine_neon_port.sql",
+    provenance:
+      "sql-migrations/084_spine_memory_continuity_reconciliation.sql; sql-migrations/091_spine_work_continuity_run.sql",
   },
   continuityCheckpoints: {
     key: "continuityCheckpoints",
