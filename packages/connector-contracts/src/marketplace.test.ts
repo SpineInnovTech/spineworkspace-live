@@ -13,8 +13,14 @@ function inputs(overrides: Partial<FactInputs> = {}): FactInputs {
     authorizationStatus: "active",
     health: "healthy",
     revokedAt: null,
+    authorityConfirmedAt: "2026-11-05T08:00:00.000Z",
     grantedScopes: ["crm.objects.contacts.read"],
     enabledCapabilityRouteCount: 1,
+    declaredCapabilityRouteCount: 1,
+    capabilityResolution: {
+      verifiedAt: "2026-11-05T08:30:00.000Z",
+      source: "capability-fabric.resolution",
+    },
     ingestibleScopeCount: 1,
     persistenceReadback: null,
     ...overrides,
@@ -31,11 +37,46 @@ describe("deriveConnectionFacts", () => {
     expect(facts.persistent.state).toBe("unknown");
   });
 
-  it("reports connected but not executable when no capability route is enabled", () => {
-    const facts = deriveConnectionFacts(inputs({ enabledCapabilityRouteCount: 0 }));
+  it("reports connected but not executable when no capability route exists", () => {
+    const facts = deriveConnectionFacts(
+      inputs({
+        enabledCapabilityRouteCount: 0,
+        declaredCapabilityRouteCount: 0,
+        capabilityResolution: null,
+      })
+    );
     expect(facts.connected.state).toBe("yes");
     expect(facts.executable.state).toBe("no");
     expect(facts.executable.reason).toContain("installation is not execution authority");
+  });
+
+  it("treats declared but unresolved capabilities as hints, not execution authority", () => {
+    const facts = deriveConnectionFacts(
+      inputs({ enabledCapabilityRouteCount: 0, capabilityResolution: null })
+    );
+    expect(facts.connected.state).toBe("yes");
+    expect(facts.executable.state).toBe("unknown");
+    expect(facts.executable.reason).toContain("hints, not execution authority");
+  });
+
+  it("never reports enabled routes as executable without Capability Fabric attestation", () => {
+    const facts = deriveConnectionFacts(inputs({ capabilityResolution: null }));
+    expect(facts.executable.state).toBe("unknown");
+  });
+
+  it("does not treat a pending reference as connected", () => {
+    const facts = deriveConnectionFacts(
+      inputs({ authorizationStatus: "pending", authorityConfirmedAt: null })
+    );
+    expect(facts.connected.state).toBe("unknown");
+    expect(facts.connected.reason).toContain("has not confirmed");
+    expect(facts.executable.state).toBe("unknown");
+    expect(facts.ingestible.state).toBe("unknown");
+  });
+
+  it("does not treat an active status without authority confirmation as connected", () => {
+    const facts = deriveConnectionFacts(inputs({ authorityConfirmedAt: null }));
+    expect(facts.connected.state).toBe("unknown");
   });
 
   it("reports connected but not ingestible when no granted scope permits reading", () => {
@@ -140,8 +181,9 @@ describe("ConnectConnectionSchema", () => {
       transport: "native_oauth",
     });
     expect(parsed.kind).toBe("managed");
-    expect(parsed.capabilities).toEqual([]);
-    expect(parsed.authorizedConsumers).toEqual([]);
+    expect(parsed.declaredCapabilities).toEqual([]);
+    expect(parsed.requestedScopes).toEqual([]);
+    expect(parsed.custody).toBe("unspecified");
     expect(parsed.provenance.source).toBe("marketplace");
   });
 
@@ -154,6 +196,24 @@ describe("ConnectConnectionSchema", () => {
       transport: "mcp",
     });
     expect(parsed.kind).toBe("own");
+  });
+
+  it("rejects any attempt to assert access, consumers, or a credential", () => {
+    const base = {
+      provider: "hubspot",
+      displayName: "HubSpot",
+      workspaceId: "ws-1",
+      transport: "native_oauth",
+    };
+    for (const extra of [
+      { grantedScopes: ["crm.objects.contacts.read"] },
+      { authorizedConsumers: [{ kind: "host", ref: "web", label: "Web" }] },
+      { capabilities: [{ capabilityId: "a", operation: "b", riskClass: "read", enabled: true }] },
+      { credentialRef: "vault://secret/1" },
+      { accessToken: "ya29.token" },
+    ]) {
+      expect(ConnectConnectionSchema.safeParse({ ...base, ...extra }).success).toBe(false);
+    }
   });
 
   it("rejects an unknown transport", () => {
