@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createTenantModelGateway, HostModelHandoffRequiredError } from "./tenant-model-gateway";
+import {
+  classifyModelGatewayError,
+  createTenantModelGateway,
+  HostModelHandoffRequiredError,
+} from "./tenant-model-gateway";
 import type { ModelRoute } from "@spineworkspace/contracts/infrastructure";
 const { generate, stream, constructor } = vi.hoisted(() => ({ generate: vi.fn(), stream: vi.fn(), constructor: vi.fn() }));
 vi.mock("./universal-generator", () => ({ UniversalAISDKGenerator: class {
@@ -88,6 +92,41 @@ describe("tenant gateway execution boundary", () => {
     expect(constructor).toHaveBeenCalledWith({ route: admittedRoute, credential });
   });
 
+  it("derives the platform inference endpoint from the account and gateway identifiers", async () => {
+    const gateway = createTenantModelGateway({
+      ...platformOptions,
+      env: {
+        AI_GATEWAY_ACCOUNT_ID: "acct",
+        AI_GATEWAY_ID: "gw",
+        CLOUDFLARE_GATEWAY_URL: "https://gateway.spineworkspace.com",
+      },
+      resolveCredential: () => ({ apiKey: "scoped-gateway-key" }),
+    });
+
+    await gateway.generate({ prompt: "hello" });
+    expect(constructor).toHaveBeenCalledWith({
+      route: platformRoute,
+      credential: {
+        apiKey: "scoped-gateway-key",
+        baseUrl: "https://gateway.ai.cloudflare.com/v1/acct/gw/compat",
+      },
+    });
+  });
+
+  it("never uses the product API gateway origin as an inference endpoint", async () => {
+    const gateway = createTenantModelGateway({
+      ...platformOptions,
+      env: { CLOUDFLARE_GATEWAY_URL: "https://gateway.spineworkspace.com" },
+      resolveCredential: () => ({ apiKey: "scoped-gateway-key" }),
+    });
+
+    await gateway.generate({ prompt: "hello" });
+    expect(constructor).toHaveBeenCalledWith({
+      route: platformRoute,
+      credential: { apiKey: "scoped-gateway-key" },
+    });
+  });
+
   it("does not apply platform inference defaults to tenant provider routes", async () => {
     const credential = { apiKey: "tenant-key" };
     const gateway = createTenantModelGateway({
@@ -119,6 +158,22 @@ describe("tenant gateway execution boundary", () => {
     const gateway = createTenantModelGateway({ ...options, availableRoutes: [{ ...route, authorization_state: "revoked" }], resolveCredential });
     await expect(gateway.generate({ prompt: "hello", model: route.model_id })).rejects.toThrow(/unavailable/);
     expect(resolveCredential).not.toHaveBeenCalled();
+  });
+});
+
+describe("blocked state classification", () => {
+  it.each([
+    ["Activation required: no routes", "activation_required"],
+    ["Authorization denied: no principal", "authorization_denied"],
+    ["Model route unavailable: stale", "unavailable"],
+    ["provider returned 500", "failed"],
+  ])("reports %s as %s", (message, state) => {
+    expect(classifyModelGatewayError(new Error(message))).toEqual({ state, reason: message });
+  });
+
+  it("reports host handoff as its own state", () => {
+    const error = new HostModelHandoffRequiredError(route);
+    expect(classifyModelGatewayError(error).state).toBe("host_handoff_required");
   });
 });
 

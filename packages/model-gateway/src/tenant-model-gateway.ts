@@ -74,6 +74,57 @@ export class HostModelHandoffRequiredError extends Error {
   }
 }
 
+export type ModelRouteBlockState =
+  | "activation_required"
+  | "authorization_denied"
+  | "unavailable"
+  | "host_handoff_required"
+  | "failed";
+
+/**
+ * Maps a gateway failure to the truthful blocked state a caller must report.
+ * Callers use this instead of inventing heuristic output when no route served
+ * the request.
+ */
+export function classifyModelGatewayError(error: unknown): {
+  state: ModelRouteBlockState;
+  reason: string;
+} {
+  const reason = error instanceof Error ? error.message : String(error);
+  if (error instanceof HostModelHandoffRequiredError) {
+    return { state: "host_handoff_required", reason };
+  }
+  if (reason.startsWith("Activation required:")) return { state: "activation_required", reason };
+  if (reason.startsWith("Authorization denied:")) return { state: "authorization_denied", reason };
+  if (reason.startsWith("Model route unavailable:")) return { state: "unavailable", reason };
+  return { state: "failed", reason };
+}
+
+/**
+ * Inference endpoint for admitted platform routes.
+ *
+ * `CLOUDFLARE_GATEWAY_URL` is the Spine product API transport and must never be
+ * used for inference. When the explicit inference URL is absent, the AI Gateway
+ * compat endpoint is derived from the account and gateway identifiers the
+ * deployment already holds.
+ */
+export function resolvePlatformInferenceEndpoint(
+  env: TenantModelGatewayEnv
+): string | undefined {
+  const explicit = env.CLOUDFLARE_AI_GATEWAY_URL?.trim();
+  if (explicit) return explicit;
+
+  const accountId = (
+    env.AI_GATEWAY_ACCOUNT_ID ||
+    env.CLOUDFLARE_ACCOUNT_ID ||
+    env.CF_ACCOUNT_ID
+  )?.trim();
+  const gatewayId = env.AI_GATEWAY_ID?.trim();
+  if (!accountId || !gatewayId) return undefined;
+
+  return `https://gateway.ai.cloudflare.com/v1/${accountId}/${gatewayId}/compat`;
+}
+
 /** Resolve only explicitly supplied inventory. Keys and catalog entries are not admission. */
 export function createTenantModelGateway(options: TenantModelGatewayOptions): ModelGateway {
   const selectRoute = (request: ModelRequest): ModelRoute => {
@@ -113,9 +164,10 @@ export function createTenantModelGateway(options: TenantModelGatewayOptions): Mo
     // Only admitted platform routes may use the deployment's inference endpoint.
     // Preserve endpoints supplied by the scoped credential or trusted inventory.
     // CLOUDFLARE_GATEWAY_URL belongs to the Spine product API transport.
+    const platformEndpoint = resolvePlatformInferenceEndpoint(options.env);
     const credential = route.execution_mode === "platform_gateway" &&
-      !resolvedCredential.baseUrl && !route.base_url && options.env.CLOUDFLARE_AI_GATEWAY_URL
-      ? { ...resolvedCredential, baseUrl: options.env.CLOUDFLARE_AI_GATEWAY_URL }
+      !resolvedCredential.baseUrl && !route.base_url && platformEndpoint
+      ? { ...resolvedCredential, baseUrl: platformEndpoint }
       : resolvedCredential;
     return new UniversalAISDKGenerator({ route, credential });
   };
