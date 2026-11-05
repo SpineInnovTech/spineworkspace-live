@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS spine.intelligence_runs (
   route           jsonb,
   context_version text,
   anchor_ids      jsonb       NOT NULL DEFAULT '[]'::jsonb,
+  memory_classes  jsonb       NOT NULL DEFAULT '[]'::jsonb,
   attempts        jsonb       NOT NULL DEFAULT '[]'::jsonb,
   result          jsonb,
   proposals       jsonb       NOT NULL DEFAULT '[]'::jsonb,

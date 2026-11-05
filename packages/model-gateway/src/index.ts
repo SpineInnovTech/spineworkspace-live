@@ -94,6 +94,7 @@ export type { BootstrapRouteOptions } from "./bootstrap-routes";
 
 export * from "./intelligence/contract";
 export * from "./intelligence/effect-contract";
+export * from "./intelligence/memory-contract";
 export {
   authorizeRun,
   dispositionFor,

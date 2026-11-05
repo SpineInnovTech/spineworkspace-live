@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { MemoryClass, MemoryClassification } from "./memory-contract";
 
 /**
  * Shared Platform Intelligence Runtime contract (owner 08) consumed by the
@@ -44,6 +45,8 @@ export interface IntelligenceActor {
   principalId: string;
   tenantId: string;
   workspaceId?: string;
+  /** The agent identity acting for the principal; the only key agentic memory is scoped to. */
+  agentId?: string;
   profile: string;
   roles: string[];
   via: "session" | "api-key" | "preview-default" | "service";
@@ -54,7 +57,10 @@ export interface EvidenceAnchor {
   id: string;
   label: string;
   text: string;
+  /** Provenance label only; never used to route, filter or authorize. */
   source: string;
+  /** Required for anything that came from memory; absent means system-of-record evidence. */
+  memory?: MemoryClassification;
   observedAt?: string;
 }
 
@@ -132,6 +138,8 @@ export interface IntelligenceRunRecord {
   route?: RunRouteProvenance;
   contextVersion?: string;
   anchorIds: string[];
+  /** Which memory classes contributed to the context this run used. */
+  memoryClasses?: MemoryClass[];
   attempts: RunAttempt[];
   result?: TwinAnswer;
   proposals: ProposalDisposition[];
