@@ -148,6 +148,8 @@ type Bindings = {
   // Durable Object that runs the Full/Delta scheduler on a self-rescheduling alarm
   // (replaces the account-wide cron — aligns with the per-tenant Continuity model).
   SYNC_SCHEDULER?: DurableObjectNamespace;
+  /** Guards the operator surface (checkpoint inspection and replay). */
+  SERVICE_SECRET?: string;
 };
 
 type ProviderType =
@@ -515,6 +517,154 @@ app.get("/api/status/:tenantId/:provider", async (c) => {
   }
 
   return c.json(JSON.parse(raw));
+});
+
+// ───────────────────────────────────────────────────────────────────────
+// Checkpoints and replay
+//
+// A checkpoint records how far a source was consumed. Replay re-drives the sync
+// from that cursor, so a failed or partial run can be resumed without re-reading
+// the whole source. Both routes are operator-only.
+// ───────────────────────────────────────────────────────────────────────
+
+function requireServiceSecret(c: {
+  env: Bindings;
+  req: { header(name: string): string | undefined };
+  json: (body: unknown, status?: number) => Response;
+}): Response | null {
+  const expected = c.env.SERVICE_SECRET;
+  if (!expected) {
+    return c.json(
+      {
+        status: "not_configured",
+        reason_detail: "SERVICE_SECRET is not configured; the operator surface is closed.",
+      },
+      503
+    );
+  }
+  if (c.req.header("x-service-secret") !== expected) {
+    return c.json({ status: "rejected", reason_code: "unauthorized_source" }, 401);
+  }
+  return null;
+}
+
+interface CheckpointRow {
+  id: string;
+  tenant_id: string;
+  provider: string;
+  entity_type: string;
+  phase: string;
+  cursor_value: string | null;
+  records_processed: number;
+  records_written: number;
+  records_quarantined: number;
+  job_id: string | null;
+  started_at: string | null;
+  status: string;
+  error: string | null;
+  completed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+app.get("/api/checkpoints/:tenantId/:provider", async (c) => {
+  const denied = requireServiceSecret(c);
+  if (denied) return denied;
+  if (!c.env.DB) {
+    return c.json({ status: "unknown", reason_code: "store_unavailable" }, 503);
+  }
+
+  const rows = await c.env.DB.prepare(
+    `SELECT * FROM sync_checkpoints
+     WHERE tenant_id = ? AND provider = ?
+     ORDER BY created_at DESC LIMIT ?`
+  )
+    .bind(c.req.param("tenantId"), c.req.param("provider"), Number(c.req.query("limit") ?? 20))
+    .all<CheckpointRow>();
+
+  return c.json({ count: rows.results?.length ?? 0, checkpoints: rows.results ?? [] });
+});
+
+app.post("/api/replay/:tenantId", async (c) => {
+  const denied = requireServiceSecret(c);
+  if (denied) return denied;
+  if (!c.env.DB) {
+    return c.json({ status: "unknown", reason_code: "store_unavailable" }, 503);
+  }
+
+  const tenantId = c.req.param("tenantId");
+  const body = (await c.req.json().catch(() => ({}))) as {
+    provider?: string;
+    checkpoint_id?: string;
+  };
+
+  if (!body.provider) {
+    return c.json({ status: "rejected", reason_detail: "provider is required" }, 400);
+  }
+  if (!PROVIDER_ENTITY_MAP[body.provider as ProviderType]) {
+    return c.json({ status: "rejected", reason_detail: `Unsupported provider: ${body.provider}` }, 400);
+  }
+
+  const checkpoint = body.checkpoint_id
+    ? await c.env.DB.prepare(`SELECT * FROM sync_checkpoints WHERE id = ? AND tenant_id = ? LIMIT 1`)
+        .bind(body.checkpoint_id, tenantId)
+        .first<CheckpointRow>()
+    : await c.env.DB.prepare(
+        `SELECT * FROM sync_checkpoints
+         WHERE tenant_id = ? AND provider = ?
+         ORDER BY created_at DESC LIMIT 1`
+      )
+        .bind(tenantId, body.provider)
+        .first<CheckpointRow>();
+
+  if (!checkpoint) {
+    return c.json(
+      {
+        status: "replay_window_empty",
+        reason_detail: "No checkpoint recorded for this tenant and provider.",
+      },
+      404
+    );
+  }
+
+  const status = await getStatus(c.env.CONNECTOR_STATUS, tenantId, body.provider as ProviderType);
+  if (status?.active_job) {
+    return c.json(
+      {
+        status: "rejected",
+        reason_detail: "A sync is already in progress for this provider.",
+        jobId: status.active_job.job_id,
+      },
+      409
+    );
+  }
+
+  const replayJob = buildSyncMessage({
+    tenantId,
+    provider: body.provider as ProviderType,
+    entityTypes: [checkpoint.entity_type],
+    phase: normalizeSyncPhase(checkpoint.phase),
+    cursor: checkpoint.cursor_value ?? undefined,
+    connectionId: status?.connectionId,
+    workspaceId: status?.workspaceId,
+  });
+
+  try {
+    await enqueueNewRun(c.env, replayJob);
+  } catch {
+    return c.json({ status: "unknown", reason_code: "handoff_unconfirmed" }, 503);
+  }
+
+  return c.json({
+    status: "replayed",
+    tenantId,
+    provider: body.provider,
+    checkpoint_id: checkpoint.id,
+    entity_type: checkpoint.entity_type,
+    phase: replayJob.phase,
+    cursor: replayJob.cursor ?? null,
+    jobId: replayJob.job_id,
+  });
 });
 
 // ───────────────────────────────────────────────────────────────────────
