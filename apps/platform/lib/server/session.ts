@@ -137,7 +137,7 @@ export interface RequestActor {
   userId: string;
   tenantId: string;
   profile: UserProfile;
-  via: "session" | "api-key" | "preview-default";
+  via: "session" | "api-key";
   scopes?: readonly string[];
 }
 
@@ -178,17 +178,6 @@ export async function resolveActor(request: Request): Promise<RequestActor | nul
         };
       }
     }
-  }
-
-  // Local dev / test fallback when running outside production
-  const tenantIdHeader = request.headers.get("x-tenant-id");
-  if (tenantIdHeader && process.env.NODE_ENV !== "production") {
-    return {
-      userId: "local-dev-user",
-      tenantId: tenantIdHeader,
-      profile: "admin",
-      via: "preview-default",
-    };
   }
 
   return null;

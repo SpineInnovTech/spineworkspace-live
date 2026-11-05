@@ -91,7 +91,7 @@ async function augmentWithRetrieval(
 export function createCloudflareModelGateway(config: CloudflareModelGatewayConfig): ModelGateway {
   const gateway = createTenantModelGateway({
     tenantId: config.authority?.tenantId || "",
-    principalId: config.authority?.principalId,
+    principalId: config.authority?.principalId || "",
     workspaceId: config.authority?.workspaceId,
     activeHost: config.authority?.activeHost,
     platformRouteAuthorization: config.authority?.platformRouteAuthorization,

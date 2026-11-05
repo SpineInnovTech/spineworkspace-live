@@ -14,7 +14,7 @@ export interface ViewerFacts {
   profile: string;
   platformOwner: boolean;
   environment: "development" | "production";
-  via: "session" | "preview-default";
+  via: "session";
 }
 
 export function ConsoleShell({
@@ -82,18 +82,6 @@ export function ConsoleShell({
           onMenuClick={() => setSidebarOpen((v) => !v)}
           onTwinClick={() => setTwinOpen((v) => !v)}
         />
-
-        {viewer.via === "preview-default" ? (
-          <div className="border-b border-border bg-muted/40 px-4 py-1.5">
-            <p className="text-[11px] leading-4 text-muted-foreground">
-              <span className="font-medium text-foreground">Preview identity.</span> No session
-              cookie was presented; this non-production runtime resolved a labelled preview
-              viewer (<span className="font-mono">{viewer.userId}</span> ·{" "}
-              <span className="font-mono">{viewer.tenantId}</span>). Production requires a
-              One Access session.
-            </p>
-          </div>
-        ) : null}
 
         <div className="flex min-h-0 flex-1">
           <main id="console-main" className="min-w-0 flex-1 overflow-y-auto">

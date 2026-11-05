@@ -77,7 +77,7 @@ function toIntelligenceActor(actor: RequestActor): IntelligenceActor {
     tenantId: actor.tenantId,
     profile: actor.profile,
     roles: [actor.profile],
-    via: actor.via === "api-key" ? "api-key" : actor.via === "preview-default" ? "preview-default" : "session",
+    via: actor.via === "api-key" ? "api-key" : "session",
   };
 }
 

@@ -243,7 +243,7 @@ export function AuthorizedSidebar({
                         >
                           <Icon className="size-4 shrink-0" aria-hidden />
                           <span className="flex-1 truncate">{destination.label}</span>
-                          {destination.binding === "unbound" ? (
+                          {destination.binding !== "bound" ? (
                             <>
                               <span
                                 className="size-1.5 shrink-0 rounded-full border border-muted-foreground/60"

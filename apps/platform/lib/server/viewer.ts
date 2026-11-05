@@ -26,8 +26,8 @@ export interface Viewer {
    */
   platformOwner: boolean;
   environment: ConsoleEnvironment;
-  /** How the viewer was established. `preview-default` is a dev-only affordance. */
-  via: "session" | "preview-default";
+  /** The viewer is only ever established from a verified One Auth session. */
+  via: "session";
 }
 
 const DEFAULT_OWNER_TENANTS = ["spineworkspace"];
@@ -78,18 +78,7 @@ export async function getViewer(): Promise<Viewer | null> {
     };
   }
 
-  if (isProductionRuntime()) return null;
-
-  const tenantId = process.env.SPINE_PREVIEW_TENANT ?? "spineworkspace";
-  const profile: UserProfile = "admin";
-  return {
-    userId: "preview-operator",
-    tenantId,
-    profile,
-    platformOwner: resolvePlatformOwner(profile, tenantId),
-    environment,
-    via: "preview-default",
-  };
+  return null;
 }
 
 /** Control Board boundary. Non-owners get 404: the surface does not exist for them. */

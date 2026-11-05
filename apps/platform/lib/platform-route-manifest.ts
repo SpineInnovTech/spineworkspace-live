@@ -1,5 +1,5 @@
-import { adminSurfaceIds } from "./admin-data";
 import { FABRIC_SCREENS } from "./fabric-screens";
+import { allCustomerRoutes, CONTROL_NAV_GROUP } from "./navigation-catalog";
 import { PLATFORM_SECTIONS, resolvePlatformSection } from "./platform-sections";
 
 export type PlatformRouteKind = "page" | "redirect";
@@ -37,6 +37,35 @@ const PAGES: ReadonlyArray<[path: string, area: string]> = [
   ["/admin/capabilities", "Control Board"],
   ["/architecture", "Documentation"],
   ["/tailadmin-architecture", "Documentation"],
+  ["/activation", "Console"],
+  ["/adaptation", "Console"],
+  ["/audit", "Console"],
+  ["/automations", "Console"],
+  ["/billing", "Console"],
+  ["/configuration", "Console"],
+  ["/configuration/versions/current", "Console"],
+  ["/connections", "Console"],
+  ["/connections/default", "Console"],
+  ["/context/mappings", "Console"],
+  ["/context/quality", "Console"],
+  ["/context/sources", "Console"],
+  ["/developer", "Console"],
+  ["/extensions", "Console"],
+  ["/govern", "Console"],
+  ["/health", "Console"],
+  ["/hosts", "Console"],
+  ["/intelligence", "Console"],
+  ["/knowledge", "Console"],
+  ["/members", "Console"],
+  ["/memory", "Console"],
+  ["/organization", "Console"],
+  ["/overview", "Console"],
+  ["/roles", "Console"],
+  ["/runs", "Console"],
+  ["/security", "Console"],
+  ["/twin", "Console"],
+  ["/usage", "Console"],
+  ["/workspaces", "Console"],
 ];
 
 const REDIRECTS: ReadonlyArray<[path: string, to: string]> = [
@@ -67,8 +96,13 @@ export function platformRouteManifest(): PlatformRouteEntry[] {
     );
   }
 
-  for (const id of adminSurfaceIds) {
-    entries.push({ path: `/control/${id}`, kind: "page", area: "Control surfaces" });
+  for (const route of allCustomerRoutes()) {
+    entries.push({ path: route, kind: "page", area: "Console" });
+  }
+
+  entries.push({ path: CONTROL_NAV_GROUP.route, kind: "page", area: "Control surfaces" });
+  for (const destination of CONTROL_NAV_GROUP.destinations) {
+    entries.push({ path: destination.route, kind: "page", area: "Control surfaces" });
   }
 
   const seen = new Set<string>();

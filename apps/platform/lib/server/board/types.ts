@@ -34,7 +34,7 @@ export interface BoardActor {
   workspaceId: string;
   role: BoardRole;
   profile: string;
-  via: "session" | "api-key" | "preview-default";
+  via: "session" | "api-key";
   permissions: readonly BoardPermission[];
   /** Version of the role→permission policy used for this decision. */
   policyVersion: string;

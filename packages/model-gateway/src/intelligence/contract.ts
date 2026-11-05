@@ -49,7 +49,7 @@ export interface IntelligenceActor {
   agentId?: string;
   profile: string;
   roles: string[];
-  via: "session" | "api-key" | "preview-default" | "service";
+  via: "session" | "api-key" | "service";
 }
 
 /** One item of assembled business context the model is allowed to cite. */
