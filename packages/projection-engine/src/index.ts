@@ -47,6 +47,24 @@ export {
   type ProjectionCoverageEvaluation,
   type ProjectionEligibilityState,
 } from "./evaluators/projection-coverage-evaluator";
+export {
+  CONTEXT_DOMAIN_IDS,
+  composeDomainProjections,
+  composeProjectionSnapshot,
+  domainDisplayState,
+  validateDomainProjection,
+  validateProjectionSnapshotResponse,
+  type ComposeDomainProjectionsInput,
+  type ComposeSnapshotInput,
+  type DomainCoverageState,
+  type DomainDisplayState,
+  type DomainFreshness,
+  type DomainFreshnessState,
+  type DomainProjection,
+  type DomainReasonCode,
+  type DomainSourceReport,
+  type ProjectionSnapshotResponse,
+} from "./domain-projection-composer";
 export { BusinessContextEnricher } from "./enrichers/business-context-enricher";
 export type {
   BusinessContext,

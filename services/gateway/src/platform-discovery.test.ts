@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
+import {
+  domainDisplayState,
+  validateProjectionSnapshotResponse,
+} from "@spineworkspace/projection-engine";
+
 import { handleWorkspaceDiscovery } from "./platform-discovery";
 
 function createDb() {
@@ -114,5 +119,38 @@ describe("Workspace Discovery connected tools", () => {
     expect(response.status).toBe(200);
     expect(body.state).toBe("degraded");
     expect(body.errors.connectors).toMatch(/unresolved/);
+  });
+
+  it("emits a valid per-domain projection snapshot and never calls a domain current without an owner timestamp", async () => {
+    const response = await handleWorkspaceDiscovery(
+      new Request("https://gateway.spineworkspace.com/api/v1/workspace/discovery", {
+        headers: { "x-tenant-id": "tenant-a", "x-user-id": "user-a" },
+      }),
+      {
+        DB: createDb(),
+        BFF: { fetch: vi.fn(async () => Response.json({ pending: 0, urgent: 0 })) },
+        KNOWLEDGE: {
+          fetch: vi.fn(async () => Response.json({ lastHydratedAt: "2026-08-06T00:00:00.000Z" })),
+        },
+        SPINE: { fetch: vi.fn(async () => Response.json({ success: true, count: 12 })) },
+        CONNECTOR: { fetch: vi.fn() },
+      } as any
+    );
+    const body = (await response.json()) as any;
+    const snapshot = body.data.projectionSnapshot;
+
+    expect(snapshot.contractVersion).toBe("projection-snapshot.v1");
+    expect(snapshot.domains).toHaveLength(7);
+    expect(validateProjectionSnapshotResponse(snapshot)).toEqual([]);
+
+    // The knowledge hydration time is not an owner report; it must not make
+    // any domain current.
+    for (const domain of snapshot.domains) {
+      expect(domainDisplayState(domain)).not.toBe("current");
+      if (domain.coverage !== "covered") {
+        expect(domain.confidence).toBe(0);
+        expect(domain.score).toBeNull();
+      }
+    }
   });
 });
