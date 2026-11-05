@@ -30,7 +30,7 @@ Changing any stable shape requires a checkpoint note first.
 | Slice | Owns | Must import |
 |---|---|---|
 | Route and actor resolution | `tenant-model-gateway.ts`, `connected-model-routes.ts`, `services/intelligence/src/think/model-routes.ts`, caller wiring in `services/intelligence/src/think/index.ts` | `IntelligenceActor`, `buildRouteInventory`, `VerifiedModelConnection` |
-| Models.dev catalog | `packages/model-gateway/src/catalog/`, `providers/models-dev-source.ts`, `providers/models-dev-catalog.ts` | `CatalogResult`; exposes `loadModelsDevCatalog` only |
+| Models.dev catalog | `providers/models-dev-source.ts`, `providers/models-dev-catalog.ts` (+ tests). `catalog/` is optional and may only add new modules that these files import; it must not hold a second loader | `CatalogResult`; exposes `loadModelsDevCatalog` only |
 | Context assembly | `intelligence/context.ts` | `EvidenceAnchor`, `AssembledContext` (extends, never forks) |
 | Execution and validation | `intelligence/executor.ts`, new files under `services/intelligence/src/think/` | `contract.ts`, `policy.ts`, `RunLedger` |
 | Durable run evidence | `intelligence/ledger.ts`, `111_intelligence_runs.sql` column changes | `IntelligenceRunRecord`, `RunLedger` |
@@ -51,6 +51,15 @@ Changing any stable shape requires a checkpoint note first.
 | C0 | Contract published | `contract.ts`, `policy.ts`, `route-inventory.ts` in place; slices already import them |
 | C1 | Effect chain contract published | `effect-contract.ts` exported from `index.ts` |
 | C2 | Migration aligned | `111_intelligence_runs.sql` columns match `PostgresRunLedger` insert |
+| C3 | Execution slice conforms | `tsc --noEmit` clean; `executor.test.ts` 13/13 passing against shared `contract.ts` and `policy.ts` |
+
+| C4 | Catalog location settled | All importers (`host-model-routes`, `route-inventory`, `index.ts`) use `providers/models-dev-*`; no loader under `catalog/` |
+
+Pending: route/actor resolution, Models.dev catalog, context assembly integration, durable run evidence against a live Neon client, governed effect chain implementation, Twin Workbench surface. No files from the catalog or effect-chain slices exist yet.
+
+## Name collisions (do not import the wrong one)
+
+`Proposal` is declared independently in `packages/projection-engine`, `packages/sdk`, `packages/types`, `services/intelligence/src/action-loop.ts`, `services/twin-orchestrator`, `apps/platform/lib/data.ts`, `apps/platform/lib/services/governance.ts`, `apps/platform/hooks/use-projections.ts` and `apps/web`. `AssembledContext` is also declared in `packages/core/capability-context`. Those are unrelated legacy shapes. The runtime contract is the one exported from `@spineworkspace/model-gateway`; slices must import it from there by package name and never by relative path across packages. Do not rename the legacy types.
 
 ## Open items
 
