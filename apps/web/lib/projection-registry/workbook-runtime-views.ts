@@ -101,7 +101,7 @@ export function workbookRuntimeViewsForProjection(projectionId: string): ViewMan
         workbookSourceId: contract.sourceId,
         source: {
           donorId: "spineworkspace-live",
-          repo: "SpineInnovLabs/spineworkspace-live",
+          repo: "SpineInnovTech/spineworkspace-live",
           sourcePath: "tools/workbench-integration/catalog.json",
           sourceView: contract.sourceId,
           mode: "derived",

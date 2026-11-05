@@ -5,7 +5,7 @@
   "description": "Spine Network MCP: one governed connection to Spine Workspace with 29 ratified public business-context, continuity, knowledge, memory, Twin and action tools. Additional cross-host sharing and orchestration capabilities are gated until certified.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/SpineInnovLabs/spineworkspace-live"
+    "url": "https://github.com/SpineInnovTech/spineworkspace-live"
   },
   "website": "https://spineworkspace.com",
   "support": {

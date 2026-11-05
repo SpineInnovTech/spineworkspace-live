@@ -82,7 +82,7 @@ console.log("Remote D1 DB:        spineworkspace-canonical-spine (49434cc3-9378-
 console.log("Neon Postgres Spine: ep-floral-mode-awdkcrir (us-east-1 via Hyperdrive)");
 console.log("Deployed Gateway:    https://gateway-test.connect-a1b.workers.dev");
 console.log("Deployed MCP Worker: https://mcp.test.spineworkspace.com");
-console.log("External Provider:   https://api.github.com/repos/SpineInnovLabs/spineworkspace-live/issues");
+console.log("External Provider:   https://api.github.com/repos/SpineInnovTech/spineworkspace-live/issues");
 console.log(`Evidence Directory:  ${EVIDENCE_DIR}`);
 console.log("----------------------------------------------------------------------\n");
 
@@ -618,7 +618,7 @@ async function runStep3() {
         dueDate: "2026-11-15",
         workId: UNIFIED_WORK_ID,
         issueNumber: 65,
-        repository: "SpineInnovLabs/spineworkspace-live",
+        repository: "SpineInnovTech/spineworkspace-live",
         body: `Governed cross-host renewal-risk task dispatched via Spine Workspace Capability Fabric.\n- **Tenant:** \`iw-customer-zero\`\n- **Account:** \`${TARGET_ACCOUNT_ID}\` (Customer Zero Inc)\n- **Host A:** \`chatgpt\` (Initiation & Context Checkpoint)\n- **Host B:** \`claude-desktop\` (Plan Preparation & Governed Execution)\n- **Work ID:** \`${UNIFIED_WORK_ID}\`\n- **Execution ID:** \`${UNIFIED_EXECUTION_ID}\``,
       },
       expected_effects: [
@@ -898,7 +898,7 @@ async function runStep6() {
       throw new Error("Missing external commentId from Step 5");
     }
 
-    const commentUrl = `https://api.github.com/repos/SpineInnovLabs/spineworkspace-live/issues/comments/${externalProviderEvidence.commentId}`;
+    const commentUrl = `https://api.github.com/repos/SpineInnovTech/spineworkspace-live/issues/comments/${externalProviderEvidence.commentId}`;
     const directReadbackRes = await fetch(commentUrl, {
       method: "GET",
       headers: {
@@ -1277,7 +1277,7 @@ async function main() {
 - **Host A (Initiator Simulation):** \`chatgpt\` (Simulated ChatGPT client)
 - **Host B (Executor Simulation):** \`claude-desktop\` (Simulated Claude Desktop client)
 - **Human Authority:** \`founder@spineworkspace.com\` (Role: \`owner\`, evaluated via \`POST /api/capability/approve\`)
-- **External SaaS Provider:** GitHub REST API (\`https://api.github.com/repos/SpineInnovLabs/spineworkspace-live/issues/65\`)
+- **External SaaS Provider:** GitHub REST API (\`https://api.github.com/repos/SpineInnovTech/spineworkspace-live/issues/65\`)
 - **Evidence Report:** [\`cross-host-continuity-report.json\`](./cross-host-continuity-report.json)
 
 ## Scope & Architectural Context

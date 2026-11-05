@@ -12,7 +12,7 @@ export function circleCiConfigPresent(root) {
 export function validateBindings(manifest) {
   const errors = [];
   if (manifest.schema !== "spineworkspace/cloudflare-workers-builds/v1") errors.push("Unsupported native binding schema");
-  if (manifest.repository !== "SpineInnovLabs/spineworkspace-live") errors.push("Unexpected repository binding");
+  if (manifest.repository !== "SpineInnovTech/spineworkspace-live") errors.push("Unexpected repository binding");
   if (!Array.isArray(manifest.bindings) || !manifest.bindings.length) return [...errors, "No native build bindings"];
   const requiredBindings = new Set(["gateway/test", "gateway/prod", "context-fetch/test", "context-fetch/prod", "pipeline/test", "pipeline/prod", "web/test", "web/prod"]);
   const workers = new Set();
