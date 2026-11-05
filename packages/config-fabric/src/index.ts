@@ -1,4 +1,26 @@
-export { API_VERSION, COMPILER_VERSION, DEPLOYMENT_BY_SPINE_ENV, FUNDAMENTAL_KINDS } from "./constants.ts";
+export {
+  API_VERSION,
+  COMPILER_VERSION,
+  CONFIGURATION_VIEW_LANE_VERSION,
+  DEPLOYMENT_BY_SPINE_ENV,
+  FUNDAMENTAL_KINDS,
+} from "./constants.ts";
+export {
+  CONFIGURATION_VIEW_LEVELS,
+  FORBIDDEN_VIEW_AUTHORITY_KEYS,
+  findConfigurationViewRoot,
+  loadConfigurationViewFiles,
+  validateConfigurationViews,
+  type ConfigurationViewLevel,
+  type ConfigurationViewManifest,
+  type LoadedConfigurationView,
+} from "./load-configuration-views.ts";
+export {
+  ConfigurationViewResolutionError,
+  resolveConfigurationView,
+  type ConfigurationViewScope,
+  type ResolvedConfigurationView,
+} from "./resolve-configuration-view.ts";
 export { canonicalJsonString, canonicalize } from "./canonical-json.ts";
 export {
   FabricValidationError,

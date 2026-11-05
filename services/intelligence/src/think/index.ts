@@ -13,6 +13,13 @@ import {
   SignalAnalyzer,
 } from "@spineworkspace/types";
 import { createTenantModelGateway } from "@spineworkspace/cloudflare-adapters";
+import { actorGatewayOptions } from "@spineworkspace/model-gateway";
+import {
+  createConnectionRouteInventory,
+  modelFailureResponse,
+  resolveTrustedModelActor,
+  type ModelActorEnv,
+} from "./model-actor";
 
 type Bindings = {
   // Primary data source (truth database)
@@ -998,7 +1005,8 @@ app.get("/v1/accelerator/registry", async (c) => {
 
 /**
  * 3h. SUMMARIZE — Used by Memory Consolidator to create session summaries.
- * Uses OpenRouter when available, falls back to structured extraction.
+ * A blocked model route is reported as blocked; it is never replaced with
+ * sentence-splitting, which would present heuristic text as a model summary.
  */
 app.post("/v1/summarize", async (c) => {
   const body = (await c.req.json()) as {
@@ -1007,56 +1015,52 @@ app.post("/v1/summarize", async (c) => {
     type?: string;
     tenant_id?: string;
   };
-  const tenantId = body.tenant_id || c.req.header("x-tenant-id") || "default";
-
   const contentToSummarize =
     body.content ||
     (body.sessions || [])
       .map((s: any) => s.summary || s.content || JSON.stringify(s))
       .join("\n---\n");
 
-  if (contentToSummarize.length > 0) {
-    try {
-      const gateway = createTenantModelGateway({
-        tenantId,
-        env: c.env as any,
-        intent: "summarization",
-      });
-
-      const response = await gateway.generate({
-        prompt: `Summarize the following:\n\n${contentToSummarize.slice(0, 8000)}`,
-        systemPrompt:
-          "You are a concise summarizer. Produce a structured summary with key_points, decisions, and action_items arrays. Return valid JSON only with keys: summary, key_points, decisions, action_items.",
-        maxTokens: 1024,
-      });
-
-      const text = response.content || "";
-      try {
-        const parsed = JSON.parse(text);
-        return c.json({
-          summary: parsed.summary || text,
-          key_points: parsed.key_points || [],
-          decisions: parsed.decisions || [],
-          action_items: parsed.action_items || [],
-        });
-      } catch {
-        return c.json({ summary: text, key_points: [], decisions: [], action_items: [] });
-      }
-    } catch {
-      /* fall through to fallback */
-    }
+  if (contentToSummarize.length === 0) {
+    return c.json({ error: "CONTENT_REQUIRED" }, 400);
   }
 
-  const sentences = contentToSummarize
-    .split(/[.!?]+/)
-    .filter(Boolean)
-    .slice(0, 5);
-  return c.json({
-    summary: sentences.join(". ") + ".",
-    key_points: sentences.slice(0, 3),
-    decisions: [],
-    action_items: [],
-  });
+  // Tenant and principal come only from the verified token, never body.tenant_id or headers.
+  const resolved = await resolveTrustedModelActor(c.req.raw, c.env as ModelActorEnv);
+  if (!resolved.ok) return c.json({ error: resolved.code }, resolved.status);
+
+  try {
+    const gateway = createTenantModelGateway({
+      ...actorGatewayOptions(resolved.actor),
+      resolveRoutes: createConnectionRouteInventory(c.env as ModelActorEnv, resolved.bearerToken),
+      env: c.env as any,
+      intent: "summarization",
+    });
+
+    const response = await gateway.generate({
+      prompt: `Summarize the following:\n\n${contentToSummarize.slice(0, 8000)}`,
+      systemPrompt:
+        "You are a concise summarizer. Produce a structured summary with key_points, decisions, and action_items arrays. Return valid JSON only with keys: summary, key_points, decisions, action_items.",
+      maxTokens: 1024,
+    });
+
+    const text = response.content || "";
+    try {
+      const parsed = JSON.parse(text);
+      return c.json({
+        structured: true,
+        summary: parsed.summary || text,
+        key_points: parsed.key_points || [],
+        decisions: parsed.decisions || [],
+        action_items: parsed.action_items || [],
+      });
+    } catch {
+      return c.json({ structured: false, summary: text, key_points: [], decisions: [], action_items: [] });
+    }
+  } catch (error) {
+    const failure = modelFailureResponse(error);
+    return c.json(failure.body, failure.status as any);
+  }
 });
 
 /**
@@ -1068,52 +1072,51 @@ app.post("/v1/extract-patterns", async (c) => {
     content?: string;
     tenant_id?: string;
   };
-  const tenantId = body.tenant_id || c.req.header("x-tenant-id") || "default";
-
   const content =
     body.content ||
     (body.memories || [])
       .map((m: any) => m.summary || m.content || JSON.stringify(m))
       .join("\n---\n");
 
-  if (content.length > 0) {
-    try {
-      const gateway = createTenantModelGateway({
-        tenantId,
-        env: c.env as any,
-        intent: "extraction",
-      });
-
-      const response = await gateway.generate({
-        prompt: `Analyze for patterns:\n\n${content.slice(0, 8000)}`,
-        systemPrompt:
-          "Extract recurring patterns, best practices, and common themes. Return JSON with patterns[], best_practices[], and themes[] arrays.",
-        maxTokens: 1024,
-      });
-
-      const text = response.content || "";
-      try {
-        const parsed = JSON.parse(text);
-        return c.json({
-          summary: text,
-          patterns: parsed.patterns || [],
-          best_practices: parsed.best_practices || [],
-          themes: parsed.themes || [],
-        });
-      } catch {
-        return c.json({ summary: text, patterns: [], best_practices: [], themes: [] });
-      }
-    } catch {
-      /* fall through */
-    }
+  if (content.length === 0) {
+    return c.json({ error: "CONTENT_REQUIRED" }, 400);
   }
 
-  return c.json({
-    summary: "Insufficient data for pattern extraction",
-    patterns: [],
-    best_practices: [],
-    themes: [],
-  });
+  const resolved = await resolveTrustedModelActor(c.req.raw, c.env as ModelActorEnv);
+  if (!resolved.ok) return c.json({ error: resolved.code }, resolved.status);
+
+  try {
+    const gateway = createTenantModelGateway({
+      ...actorGatewayOptions(resolved.actor),
+      resolveRoutes: createConnectionRouteInventory(c.env as ModelActorEnv, resolved.bearerToken),
+      env: c.env as any,
+      intent: "extraction",
+    });
+
+    const response = await gateway.generate({
+      prompt: `Analyze for patterns:\n\n${content.slice(0, 8000)}`,
+      systemPrompt:
+        "Extract recurring patterns, best practices, and common themes. Return JSON with patterns[], best_practices[], and themes[] arrays.",
+      maxTokens: 1024,
+    });
+
+    const text = response.content || "";
+    try {
+      const parsed = JSON.parse(text);
+      return c.json({
+        structured: true,
+        summary: text,
+        patterns: parsed.patterns || [],
+        best_practices: parsed.best_practices || [],
+        themes: parsed.themes || [],
+      });
+    } catch {
+      return c.json({ structured: false, summary: text, patterns: [], best_practices: [], themes: [] });
+    }
+  } catch (error) {
+    const failure = modelFailureResponse(error);
+    return c.json(failure.body, failure.status as any);
+  }
 });
 
 /**

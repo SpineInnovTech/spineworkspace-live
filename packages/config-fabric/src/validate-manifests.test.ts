@@ -91,6 +91,13 @@ describe("validateManifests", () => {
     expect(validateManifests([policy, cap])).toHaveLength(2);
   });
 
+  it("rejects a ConfigurationView in the Bootstrap tree", () => {
+    const view = doc("ConfigurationView", "org.acme", {
+      scope: { level: "organization", organizationId: "org_acme" },
+    });
+    expect(() => validateManifests([view])).toThrow(/tenant view lane/);
+  });
+
   it("rejects providerRefs on bootstrap capabilities", () => {
     const cap: LoadedManifest = {
       file: "config/fabric/manifests/capabilities/x.capability.yaml",

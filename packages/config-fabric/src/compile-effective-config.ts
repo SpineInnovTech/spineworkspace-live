@@ -10,7 +10,12 @@ import {
 } from "@spineworkspace/config/platform-config";
 
 import { canonicalJsonString } from "./canonical-json.ts";
-import { COMPILER_VERSION, DEPLOYMENT_BY_SPINE_ENV } from "./constants.ts";
+import {
+  COMPILER_VERSION,
+  CONFIGURATION_VIEW_LANE_VERSION,
+  DEPLOYMENT_BY_SPINE_ENV,
+} from "./constants.ts";
+import { loadConfigurationViewFiles, type LoadedConfigurationView } from "./load-configuration-views.ts";
 import { loadDiscoveryManifestFiles } from "./load-discovery-manifests.ts";
 import { lensIndexFromManifests, loadLensManifestFiles } from "./load-lens-manifests.ts";
 import { loadManifestFiles } from "./load-manifests.ts";
@@ -31,10 +36,15 @@ export type EffectiveConfigBundle = {
   manifests: ReturnType<typeof validateManifests>;
   discoveryManifestCount: number;
   lenses: Record<string, LensIndexEntry>;
+  /** Tenant view lane — base / organization / user composition (ADR-2026-11-05-01). */
+  views: LoadedConfigurationView[];
   provenance: {
     codeSha?: string;
     envConfigSha: string;
     hostDiscoverySha: string;
+    /** Hash of the whole tenant view lane. Additive; does not affect effectiveConfigSha. */
+    tenantViewSha: string;
+    viewLaneVersion: string;
     /** Combined identity for EffectiveConfig (bootstrap + discovery slices). */
     effectiveConfigSha: string;
     /** @deprecated use effectiveConfigSha */
@@ -106,6 +116,18 @@ export function compileEffectiveConfig(input: CompileEffectiveConfigInput = {}):
     manifests: discoveryPayload,
   });
 
+  const views = loadConfigurationViewFiles(configRoot);
+  const tenantViewSha = sha256Hex({
+    laneVersion: CONFIGURATION_VIEW_LANE_VERSION,
+    fabric: "tenant-views",
+    views: views.map((v) => ({
+      id: v.manifest.metadata.id,
+      version: v.manifest.metadata.version,
+      extends: v.manifest.extends ?? [],
+      spec: v.manifest.spec,
+    })),
+  });
+
   const effectiveConfigSha = sha256Hex({
     compilerVersion: COMPILER_VERSION,
     envConfigSha,
@@ -115,6 +137,7 @@ export function compileEffectiveConfig(input: CompileEffectiveConfigInput = {}):
   const provenanceLayers = [
     ...resolved.layers,
     ...manifests.map((m) => `config/fabric/manifests:${m.kind}/${m.metadata.id}`),
+    ...views.map((v) => `config/fabric/views:${v.manifest.metadata.id}`),
   ];
 
   return {
@@ -125,10 +148,13 @@ export function compileEffectiveConfig(input: CompileEffectiveConfigInput = {}):
     manifests,
     discoveryManifestCount: discoveryLoaded.length,
     lenses,
+    views,
     provenance: {
       codeSha: input.codeSha ?? gitSha(),
       envConfigSha,
       hostDiscoverySha,
+      tenantViewSha,
+      viewLaneVersion: CONFIGURATION_VIEW_LANE_VERSION,
       effectiveConfigSha,
       configSha: effectiveConfigSha,
       compilerVersion: COMPILER_VERSION,

@@ -232,7 +232,10 @@ extends:
   - role/manager
 ```
 
-Resolution order: base → extends (in order) → environment overlay → deployment overlay → tenant overlay (when enabled) → runtime overrides.
+Resolution order: base → extends (in order) → environment overlay → deployment overlay → **tenant view lane** (base view → organization view → user view) → runtime overrides.
+
+The tenant view lane is a compiled lane with its own kind, resolver and `tenant_view_sha`
+(ADR-2026-11-05-01). It is not an optional afterthought and it is not a grant.
 
 Cross-references use typed refs, not free paths:
 
@@ -278,6 +281,10 @@ config/
 ├── platform/           # platform.yaml, runtime.yaml, defaults.yaml
 ├── environments/
 ├── deployments/
+├── fabric/
+│   ├── manifests/      # Bootstrap lane
+│   ├── discovery/      # Discovery lane
+│   └── views/          # Tenant view lane (base / organization / user)
 ├── services/
 ├── domains/
 ├── hosts/
@@ -337,11 +344,104 @@ Legacy paths (`config/capabilities/`, `config/profiles/`, `config/hosts/`, …) 
 | `MemoryPolicy` | Scopes, promotion, visibility |
 | `ContextPolicy` | Context assembly priorities and budgets |
 | `FeatureFlag` | Env/tenant flags |
+| `ConfigurationView` | **Tenant view lane** — what one organization or user sees (base / organization / user) |
 | `ReleaseGate` | Certification gate definitions and proof expectations |
 
 New kinds require: schema under `config/schemas/`, compiler support, and a catalog row here.
 
 ---
+
+## Tenant view lane (`ConfigurationView`)
+
+**ADR:** `docs/canonical/adr/ADR-2026-11-05-01-configuration-fabric-tenant-views.md`
+
+A `ConfigurationView` declares what one organization or one user **sees**. It is
+declarative, versioned, reviewable and compiled — the same envelope and compiler as the
+other two lanes, with its own hash.
+
+```yaml
+apiVersion: spineworkspace.io/v1
+kind: ConfigurationView
+
+metadata:
+  id: org.acme
+  version: 1.0.0
+  owner: tenant
+
+extends:
+  - view.base
+
+spec:
+  scope:
+    level: organization        # base | organization | user
+    organizationId: org_acme
+    # userId: usr_...          # required when level: user
+
+  surfaces: [...]              # ordered surface ids this scope sees
+  projections: {...}           # projection enablement + coverage policy
+  navigation: {...}            # ordered nav composition
+  infrastructure: {...}        # adapter + binding detail for this scope
+  development: {...}           # non-secret dev defaults
+  deployment: {...}            # deployment detail for this scope
+  features: {...}              # flags
+```
+
+### Scope rules (locked)
+
+| `level` | Requires | Forbids |
+| --- | --- | --- |
+| `base` | — | `organizationId`, `userId` |
+| `organization` | `organizationId` | `userId` |
+| `user` | `organizationId` + `userId` | — |
+
+A user view is always subordinate to its organization view. A view whose `scope` does not
+match the requested resolution scope is never applied.
+
+### Resolution
+
+```text
+base view(s)  →  organization view  →  user view
+        ↓
+resolved view + contributing view ids/versions
+        ↓
+tenant_view_sha
+```
+
+Later layers win. Arrays replace unless a schema declares keyed merge. Unknown keys are
+rejected at compile. An empty `config/fabric/views/` tree is valid and yields a stable
+`tenant_view_sha` over the empty set.
+
+### Authority ban (compile-enforced)
+
+A `ConfigurationView` spec may **not** contain any of:
+
+```text
+grants · roles · authority · activation · entitlements · permissions · scopes
+```
+
+These are Spine facts, written only through the governed writer and decided only by
+Governance. A view diff that adds one of these keys must fail CI, not pass review. This
+is what keeps the lane from becoming an authority bypass.
+
+### Provenance
+
+Two hashes, because a deployment has one view lane but many scopes:
+
+| Hash | Computed over | Used for |
+| --- | --- | --- |
+| `tenant_view_sha` | The whole view lane — every view's id, version, `extends` and spec | Release identity |
+| `resolved_view_sha` | One resolved scope view plus its contributing view ids/versions | Proving which view a scope saw |
+
+Both are additive. `effective_config_sha` keeps its existing meaning (bootstrap +
+discovery), so existing pins and equivalence gates are unaffected.
+
+```text
+code_sha + effective_config_sha + tenant_view_sha + compiler_version + runtime_revision_set
+```
+
+The lane is versioned by `CONFIGURATION_VIEW_LANE_VERSION`, not by bumping
+`COMPILER_VERSION` — a compiler bump would change `env_config_sha` for unchanged
+configuration and trip the gateway's fail-closed pin check.
 
 ## What must NOT be configuration
 
@@ -365,12 +465,17 @@ CONFIGURATION FABRIC
         ├─ Product (apps, workbenches, projections, navigation)
         ├─ Intelligence (agents, skills, models, prompts)
         ├─ Automation (workflows, automations, schedules)
-        └─ Capability plane (tools, connectors, MCP, capabilities, governance)
+        ├─ Capability plane (tools, connectors, MCP, capabilities, governance)
+        └─ Tenant views (org / user composition — what this scope sees)
                 │
                 ▼
          Effective Configuration
                 │
     One Access · Capability · Projection · OmniRoute · MCP Pool · Hermes · Govern
+                │
+                ▼
+              SPINE
+    what this scope may do (never from YAML)
 ```
 
 MCP remains a **capability gateway** — manifests register surfaces; MCP does not become authority (see MCP estate rules in AGENTS.md).

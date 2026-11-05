@@ -3017,6 +3017,9 @@ importers:
       '@spineworkspace/types':
         specifier: workspace:*
         version: link:../../packages/types
+      ai:
+        specifier: ^7.0.47
+        version: 7.0.92(zod@3.25.76)
       hono:
         specifier: ^4.13.7
         version: 4.13.11
@@ -19900,7 +19903,7 @@ snapshots:
 
   '@babel/helper-annotate-as-pure@7.27.3':
     dependencies:
-      '@babel/types': 7.29.7
+      '@babel/types': 7.29.11
 
   '@babel/helper-annotate-as-pure@7.29.7':
     dependencies:
@@ -20085,7 +20088,7 @@ snapshots:
   '@babel/helper-skip-transparent-expression-wrappers@7.27.1':
     dependencies:
       '@babel/traverse': 7.29.0
-      '@babel/types': 7.29.7
+      '@babel/types': 7.29.11
     transitivePeerDependencies:
       - supports-color
 
@@ -28271,8 +28274,8 @@ snapshots:
 
   '@types/babel__core@7.20.5':
     dependencies:
-      '@babel/parser': 7.29.0
-      '@babel/types': 7.29.0
+      '@babel/parser': 7.29.11
+      '@babel/types': 7.29.11
       '@types/babel__generator': 7.27.0
       '@types/babel__template': 7.4.4
       '@types/babel__traverse': 7.28.0

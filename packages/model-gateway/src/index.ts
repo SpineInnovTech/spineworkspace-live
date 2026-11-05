@@ -54,6 +54,16 @@ export type {
   HostRouteDerivationOptions,
 } from "./providers/host-model-routes";
 
+export {
+  bindProviderRoutes,
+  createProviderCredentialResolver,
+  providerDriverAdapterId,
+} from "./providers/provider-route-bindings";
+export type {
+  ProviderCredentialBinding,
+  ProviderRouteScope,
+} from "./providers/provider-route-bindings";
+
 export type {
   ModelRoute,
   ModelRoutingAuthority,
@@ -81,9 +91,23 @@ export type { BootstrapRouteOptions } from "./bootstrap-routes";
 
 // ─── Tenant Model Gateway Factory (Backend Services) ─────────────────────────
 
-export { createTenantModelGateway, HostModelHandoffRequiredError } from "./tenant-model-gateway";
+export {
+  createTenantModelGateway,
+  HostModelHandoffRequiredError,
+  actorGatewayOptions,
+  classifyModelGatewayError,
+  resolvePlatformInferenceEndpoint,
+} from "./tenant-model-gateway";
 export type {
+  ModelGatewayFailureCode,
+  ModelRouteBlockState,
+  ModelRouteInventoryResolver,
   TenantModelGatewayEnv,
   TenantModelGatewayOptions,
+  TrustedModelActor,
 } from "./tenant-model-gateway";
+
+// ─── Models.dev Catalog ───────────────────────────────────────────────────────
+
+export * from "./catalog";
 

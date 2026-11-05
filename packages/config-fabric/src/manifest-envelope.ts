@@ -104,4 +104,13 @@ export const kindSpecSchemas: Record<string, z.ZodType<Record<string, unknown>>>
       grants: z.array(z.string()).optional(),
     })
     .passthrough(),
+  ConfigurationView: z
+    .object({
+      scope: z.object({
+        level: z.enum(["base", "organization", "user"]),
+        organizationId: z.string().min(1).optional(),
+        userId: z.string().min(1).optional(),
+      }),
+    })
+    .passthrough(),
 };
