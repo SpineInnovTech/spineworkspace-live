@@ -26,10 +26,13 @@
  *      `awaiting_input` are distinct, persisted states with a code and a
  *      message; the run keeps `current_step` on the step that did not close, so
  *      resume re-enters exactly there.
- *   3. Hydration produces coverage, not quality. Each context domain is
- *      `covered`, `stale`, `unverified` or `unmet`; anything but `covered`
- *      carries `low` confidence and no score. A run whose required domains are
- *      not all covered ends `partial`, never `ready`.
+ *   3. Hydration produces coverage, not quality. Each context domain is stored
+ *      `covered`, `unmet` or `unknown` with the owner-reported refresh time,
+ *      context hash, expiry and confidence. Staleness is derived at read time:
+ *      a covered domain past its expiry or freshness window is `stale` and does
+ *      not count. A never-hydrated domain is `unmet`, confidence 0, no hash or
+ *      expiry. A run whose required domains are not all current ends
+ *      `partial`, never `ready`.
  *   4. Discovery is a context hint, never execution authority. Binding and
  *      verification re-check authorization, health and activated capability at
  *      that moment; the browser supplies no credential, handle or binding id.
@@ -297,18 +300,28 @@ export interface ActivationRunView {
 // Coverage — never quality
 // ---------------------------------------------------------------------------
 
-export type CoverageState = "covered" | "stale" | "unverified" | "unmet";
-/** `not_assessed` is not a score: activation does not judge data quality. */
-export type CoverageConfidence = "low" | "not_assessed";
+/** Stored with the plan row. Staleness is never stored: it is derived at read time. */
+export type CoverageState = "covered" | "unmet" | "unknown";
+/** Derived at read time from the owner's expiry and the configured window. */
+export type CoverageFreshness = "current" | "stale" | "unknown" | "none";
 export type CoverageOverall = "covered" | "partial" | "unmet";
 
-/** What the owning service reports for one domain. Activation classifies it. */
+/**
+ * What the owning projection service reports for one domain. Every value here
+ * is owner-reported; activation copies it and never computes a hash, expiry or
+ * confidence of its own.
+ */
 export interface HydrationDomainInput {
   domain: string;
   requirement: "required" | "supporting";
   /** Provider keys that substantiate this domain. Empty means no permitted source. */
   sourceIds: string[];
-  lastObservedAt: string | null;
+  /** Owner-reported time the domain was last refreshed. */
+  freshnessAt: string | null;
+  contextHash: string | null;
+  expiresAt: string | null;
+  /** Owner-reported, 0..1. Null when the owner reports none. */
+  confidence: number | null;
 }
 
 export interface HydrationCoverageReport {
@@ -317,20 +330,32 @@ export interface HydrationCoverageReport {
   freshnessWindowSeconds: number | null;
 }
 
-export interface HydrationDomainView {
+/** The facts persisted for one domain. */
+export interface StoredDomainCoverage {
+  coverageState: CoverageState;
+  freshnessAt: string | null;
+  contextHash: string | null;
+  expiresAt: string | null;
+  /** 0 when unmet; owner-reported otherwise; null when the owner reported none. */
+  confidence: number | null;
+  basis: string;
+}
+
+export interface HydrationDomainView extends StoredDomainCoverage {
   domain: string;
   requirement: "required" | "supporting";
-  state: CoverageState;
-  confidence: CoverageConfidence;
+  /** Derived at the moment the view is built, never stored. */
+  freshness: CoverageFreshness;
+  /** From configuration when the row was written; used to derive staleness. */
+  freshnessWindowSeconds: number | null;
   sourceIds: string[];
-  lastObservedAt: string | null;
-  basis: string;
   evaluatedAt: string;
 }
 
 export interface HydrationCoverageSummary {
   overall: CoverageOverall;
-  required: { total: number; covered: number; stale: number; unverified: number; unmet: number };
+  /** `covered` counts only domains that are covered AND currently fresh. */
+  required: { total: number; covered: number; stale: number; unknown: number; unmet: number };
   domains: HydrationDomainView[];
 }
 
@@ -340,59 +365,113 @@ export interface HydrationPlanRow {
   workspace_id: string;
   domain: string;
   requirement: "required" | "supporting";
-  state: CoverageState;
-  confidence: CoverageConfidence;
+  coverage_state: CoverageState;
+  freshness_at: string | null;
+  context_hash: string | null;
+  expires_at: string | null;
+  confidence: number | null;
+  freshness_window_seconds: number | null;
   source_ids_json: string;
-  last_observed_at: string | null;
   basis: string;
   evaluated_at: string;
 }
 
-export function classifyDomainCoverage(
-  input: HydrationDomainInput,
-  freshnessWindowSeconds: number | null,
-  now: string
-): Pick<HydrationDomainView, "state" | "confidence" | "basis"> {
+function validTimestamp(value: string | null): string | null {
+  return value && !Number.isNaN(Date.parse(value)) ? value : null;
+}
+
+/**
+ * Classifies what the owner reported. A domain with no permitted source was
+ * never hydrated: `unmet`, confidence 0, and no hash, freshness or expiry. A
+ * domain whose owner did not report a timestamp and hash is `unknown`, never
+ * `covered`. Confidence is copied from the owner or left null; it is never
+ * derived here.
+ */
+export function classifyDomainCoverage(input: HydrationDomainInput): StoredDomainCoverage {
   if (input.sourceIds.length === 0) {
     return {
-      state: "unmet",
-      confidence: "low",
-      basis: "No permitted source substantiates this domain.",
+      coverageState: "unmet",
+      freshnessAt: null,
+      contextHash: null,
+      expiresAt: null,
+      confidence: 0,
+      basis: "No permitted source substantiates this domain; it was never hydrated.",
     };
   }
-  const observed = input.lastObservedAt ? Date.parse(input.lastObservedAt) : Number.NaN;
-  if (freshnessWindowSeconds === null || Number.isNaN(observed)) {
+  const freshnessAt = validTimestamp(input.freshnessAt);
+  const expiresAt = validTimestamp(input.expiresAt);
+  const contextHash = input.contextHash && input.contextHash.length > 0 ? input.contextHash : null;
+  const confidence =
+    typeof input.confidence === "number" &&
+    Number.isFinite(input.confidence) &&
+    input.confidence >= 0 &&
+    input.confidence <= 1
+      ? input.confidence
+      : null;
+
+  if (!freshnessAt || !contextHash) {
     return {
-      state: "unverified",
-      confidence: "low",
+      coverageState: "unknown",
+      freshnessAt,
+      contextHash,
+      expiresAt,
+      confidence,
       basis:
-        "A permitted source exists, but its freshness cannot be established. It is not shown as current.",
-    };
-  }
-  const ageSeconds = Math.max(0, (Date.parse(now) - observed) / 1000);
-  if (ageSeconds > freshnessWindowSeconds) {
-    return {
-      state: "stale",
-      confidence: "low",
-      basis: `Last observed ${Math.round(ageSeconds)}s ago, outside the ${freshnessWindowSeconds}s freshness window.`,
+        "A permitted source exists, but the owner has not reported a refresh time and context hash. It is not shown as current.",
     };
   }
   return {
-    state: "covered",
-    confidence: "not_assessed",
-    basis: "A permitted source was observed inside the freshness window. Data quality is not assessed here.",
+    coverageState: "covered",
+    freshnessAt,
+    contextHash,
+    expiresAt,
+    confidence,
+    basis: "The owner reported a refresh time and context hash. Coverage is not a quality assessment.",
   };
+}
+
+/**
+ * Staleness is computed here, at read time. A covered domain is `current` only
+ * while it is inside its expiry and the configured freshness window; with
+ * neither bound available its freshness is `unknown`, not current.
+ */
+export function resolveFreshness(
+  stored: Pick<StoredDomainCoverage, "coverageState" | "freshnessAt" | "expiresAt">,
+  freshnessWindowSeconds: number | null,
+  now: string
+): CoverageFreshness {
+  if (stored.coverageState === "unmet") return "none";
+  if (stored.coverageState === "unknown") return "unknown";
+  const nowMs = Date.parse(now);
+  if (Number.isNaN(nowMs)) return "unknown";
+
+  let bounded = false;
+  if (stored.expiresAt) {
+    bounded = true;
+    if (nowMs >= Date.parse(stored.expiresAt)) return "stale";
+  }
+  if (freshnessWindowSeconds !== null && stored.freshnessAt) {
+    bounded = true;
+    if ((nowMs - Date.parse(stored.freshnessAt)) / 1000 > freshnessWindowSeconds) return "stale";
+  }
+  return bounded ? "current" : "unknown";
+}
+
+function isCurrentlyCovered(domain: HydrationDomainView): boolean {
+  return domain.coverageState === "covered" && domain.freshness === "current";
 }
 
 export function summarizeCoverage(domains: HydrationDomainView[]): HydrationCoverageSummary {
   const required = domains.filter((d) => d.requirement === "required");
-  const count = (state: CoverageState) => required.filter((d) => d.state === state).length;
+  const covered = required.filter(isCurrentlyCovered).length;
+  const stale = required.filter((d) => d.coverageState === "covered" && d.freshness === "stale").length;
+  const unmet = required.filter((d) => d.coverageState === "unmet").length;
   const counts = {
     total: required.length,
-    covered: count("covered"),
-    stale: count("stale"),
-    unverified: count("unverified"),
-    unmet: count("unmet"),
+    covered,
+    stale,
+    unmet,
+    unknown: required.length - covered - stale - unmet,
   };
   let overall: CoverageOverall;
   if (counts.total > 0 && counts.covered === counts.total) overall = "covered";
@@ -868,22 +947,27 @@ async function runHydrationStep(ctx: StepContext): Promise<StepOutcome> {
   }
 
   const evaluatedAt = (ctx.deps.now ?? (() => new Date().toISOString()))();
-  const views: HydrationDomainView[] = report.domains.map((input) => ({
-    domain: input.domain,
-    requirement: input.requirement,
-    sourceIds: input.sourceIds,
-    lastObservedAt: input.lastObservedAt,
-    evaluatedAt,
-    ...classifyDomainCoverage(input, report.freshnessWindowSeconds, evaluatedAt),
-  }));
+  const views: HydrationDomainView[] = report.domains.map((input) => {
+    const stored = classifyDomainCoverage(input);
+    return {
+      domain: input.domain,
+      requirement: input.requirement,
+      sourceIds: input.sourceIds,
+      ...stored,
+      freshness: resolveFreshness(stored, report.freshnessWindowSeconds, evaluatedAt),
+      freshnessWindowSeconds: report.freshnessWindowSeconds,
+      evaluatedAt,
+    };
+  });
 
   for (const view of views) {
     await db
       .prepare(
         `INSERT OR REPLACE INTO platform_hydration_plans
-           (run_id, tenant_id, workspace_id, domain, requirement, state, confidence,
-            source_ids_json, last_observed_at, basis, evaluated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+           (run_id, tenant_id, workspace_id, domain, requirement, coverage_state,
+            freshness_at, context_hash, expires_at, confidence, freshness_window_seconds,
+            source_ids_json, basis, evaluated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .bind(
         ctx.run.run_id,
@@ -891,10 +975,13 @@ async function runHydrationStep(ctx: StepContext): Promise<StepOutcome> {
         ctx.run.workspace_id,
         view.domain,
         view.requirement,
-        view.state,
+        view.coverageState,
+        view.freshnessAt,
+        view.contextHash,
+        view.expiresAt,
         view.confidence,
+        view.freshnessWindowSeconds,
         JSON.stringify(view.sourceIds),
-        view.lastObservedAt,
         view.basis,
         view.evaluatedAt
       )
@@ -923,7 +1010,7 @@ async function runHydrationStep(ctx: StepContext): Promise<StepOutcome> {
   }
   const r = summary.required;
   return partial(
-    `Required coverage is ${summary.overall}: ${r.covered} covered, ${r.stale} stale, ${r.unverified} unverified, ${r.unmet} unmet of ${r.total}. Confidence is low; nothing here is shown as current.`,
+    `Required coverage is ${summary.overall}: ${r.covered} current, ${r.stale} stale, ${r.unknown} unknown, ${r.unmet} unmet of ${r.total}. Only current domains count; the rest are not shown as current.`,
     evidence
   );
 }
@@ -1021,7 +1108,11 @@ async function runVerificationStep(ctx: StepContext): Promise<StepOutcome> {
     );
   }
 
-  return succeeded(`Readback matches the plan at version ${persisted.version}.`, [
+  // Staleness is derived now, so a domain that was current at hydration but has
+  // since passed its expiry does not carry the run to ready.
+  const verifiedAt = (ctx.deps.now ?? (() => new Date().toISOString()))();
+  const coverage = toCoverageSummary(plans, verifiedAt);
+  const readbackEvidence: EvidenceInput[] = [
     {
       kind: "readback",
       source: "workspace_activations",
@@ -1031,9 +1122,20 @@ async function runVerificationStep(ctx: StepContext): Promise<StepOutcome> {
         matchesPlan: true,
         sourceAuthorization: recheck.source.authorization,
         sourceHealth: recheck.source.health,
+        coverageOverall: coverage?.overall ?? null,
+        coverageEvaluatedAt: verifiedAt,
       },
     },
-  ]);
+  ];
+  if (coverage && coverage.overall !== "covered") {
+    const r = coverage.required;
+    return partial(
+      `Configuration readback matches, but required coverage is ${coverage.overall} at verification: ${r.covered} current, ${r.stale} stale, ${r.unknown} unknown, ${r.unmet} unmet of ${r.total}.`,
+      readbackEvidence
+    );
+  }
+
+  return succeeded(`Readback matches the plan at version ${persisted.version}.`, readbackEvidence);
 }
 
 async function executeStep(stepId: ActivationStepId, ctx: StepContext): Promise<StepOutcome> {
@@ -1066,26 +1168,38 @@ function respond(body: unknown, status: number, corsOrigin: string): Response {
   });
 }
 
-function toCoverageSummary(
-  plans: HydrationPlanRow[],
-  fallback: HydrationCoverageSummary | null = null
-): HydrationCoverageSummary | null {
-  if (plans.length === 0) return fallback;
+function parseSourceIds(json: string): string[] {
+  try {
+    const parsed = JSON.parse(json);
+    return Array.isArray(parsed) ? parsed.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Builds the coverage view, deriving freshness against `now` rather than trusting a stored label. */
+function toCoverageSummary(plans: HydrationPlanRow[], now: string): HydrationCoverageSummary | null {
+  if (plans.length === 0) return null;
   return summarizeCoverage(
     plans.map((plan) => ({
       domain: plan.domain,
       requirement: plan.requirement,
-      state: plan.state,
+      coverageState: plan.coverage_state,
+      freshnessAt: plan.freshness_at,
+      contextHash: plan.context_hash,
+      expiresAt: plan.expires_at,
       confidence: plan.confidence,
-      sourceIds: (() => {
-        try {
-          const parsed = JSON.parse(plan.source_ids_json);
-          return Array.isArray(parsed) ? parsed.map(String) : [];
-        } catch {
-          return [];
-        }
-      })(),
-      lastObservedAt: plan.last_observed_at,
+      freshness: resolveFreshness(
+        {
+          coverageState: plan.coverage_state,
+          freshnessAt: plan.freshness_at,
+          expiresAt: plan.expires_at,
+        },
+        plan.freshness_window_seconds,
+        now
+      ),
+      freshnessWindowSeconds: plan.freshness_window_seconds,
+      sourceIds: parseSourceIds(plan.source_ids_json),
       basis: plan.basis,
       evaluatedAt: plan.evaluated_at,
     }))
@@ -1096,8 +1210,13 @@ function toRunView(
   run: ActivationRunRow,
   steps: ActivationStepRow[],
   evidence: ActivationEvidenceRow[],
-  plans: HydrationPlanRow[] = []
+  plans: HydrationPlanRow[] = [],
+  now: string = new Date().toISOString()
 ): ActivationRunView {
+  const coverage = toCoverageSummary(plans, now);
+  // A run verified `ready` whose required coverage has since lapsed is shown
+  // partial. The stored row is left as the historical verification record.
+  const coverageLapsed = run.status === "ready" && coverage !== null && coverage.overall !== "covered";
   const stepViews: ActivationStepView[] = ACTIVATION_STEP_DEFINITIONS.map((definition) => {
     const row = steps.find((candidate) => candidate.step_id === definition.id);
     return {
@@ -1134,7 +1253,7 @@ function toRunView(
     workspaceId: run.workspace_id,
     sourceKind: run.source_kind,
     sourceRef: run.source_ref,
-    status: run.status,
+    status: coverageLapsed ? "partial" : run.status,
     currentStep: run.current_step,
     planHash: run.plan_hash,
     configVersion: run.config_version,
@@ -1146,8 +1265,8 @@ function toRunView(
     updatedAt: run.updated_at,
     completedAt: run.completed_at,
     steps: stepViews,
-    coverage: toCoverageSummary(plans),
-    nextAction: deriveNextAction(run, stepViews),
+    coverage,
+    nextAction: deriveNextAction(run, stepViews, coverageLapsed),
   };
 }
 
@@ -1157,8 +1276,16 @@ function toRunView(
  */
 export function deriveNextAction(
   run: ActivationRunRow,
-  steps: ActivationStepView[]
+  steps: ActivationStepView[],
+  coverageLapsed = false
 ): ActivationNextAction {
+  if (coverageLapsed) {
+    return {
+      kind: "execute",
+      stepId: "hydration",
+      label: "Coverage has gone stale since verification — re-evaluate hydration",
+    };
+  }
   if (run.status === "ready") {
     return { kind: "none", stepId: null, label: "Activation verified" };
   }
@@ -1526,7 +1653,8 @@ async function getRun(
     readEvidence(db, run.tenant_id, run.run_id),
     readPlans(db, run.tenant_id, run.run_id),
   ]);
-  return respond({ run: toRunView(run, steps, evidence, plans) }, 200, corsOrigin);
+  const readAt = (deps.now ?? (() => new Date().toISOString()))();
+  return respond({ run: toRunView(run, steps, evidence, plans, readAt) }, 200, corsOrigin);
 }
 
 async function executeRunStep(
@@ -1548,7 +1676,15 @@ async function executeRunStep(
 
   const run = await readRun(db, scope.tenantId as string, runId);
   if (!run) return respond({ error: "activation_run_not_found" }, 404, corsOrigin);
-  if (!isAdvanceableRun(run.status)) {
+  const now = (deps.now ?? (() => new Date().toISOString()))();
+  // A verified run whose required coverage has since lapsed may re-evaluate
+  // hydration; it is shown partial, so it must be actionable.
+  let coverageLapsed = false;
+  if (run.status === "ready" && stepId === "hydration") {
+    const lapsedCoverage = toCoverageSummary(await readPlans(db, run.tenant_id, run.run_id), now);
+    coverageLapsed = lapsedCoverage !== null && lapsedCoverage.overall !== "covered";
+  }
+  if (!isAdvanceableRun(run.status) && !coverageLapsed) {
     return respond(
       { error: "activation_run_closed", status: run.status },
       409,
@@ -1556,7 +1692,8 @@ async function executeRunStep(
     );
   }
   // A partial run may re-evaluate coverage even though the sequence moved past it.
-  const reevaluatingCoverage = run.status === "partial" && stepId === "hydration";
+  const reevaluatingCoverage =
+    (run.status === "partial" || coverageLapsed) && stepId === "hydration";
   if (run.current_step !== stepId && !reevaluatingCoverage) {
     return respond(
       {
@@ -1579,7 +1716,6 @@ async function executeRunStep(
   if (containsCredentialField(body)) {
     return respond({ error: "activation_credential_rejected" }, 422, corsOrigin);
   }
-  const now = (deps.now ?? (() => new Date().toISOString()))();
   const newId = deps.newId ?? (() => crypto.randomUUID());
   const attempt = stepRow.attempt + 1;
   const hydrationWasPartial = steps.find((s) => s.step_id === "hydration")?.status === "partial";
@@ -1627,7 +1763,7 @@ async function executeRunStep(
     let coverageCovered = !hydrationWasPartial || stepId === "hydration";
     if (stepId === "verification") {
       const plans = await readPlans(db, run.tenant_id, run.run_id);
-      coverageCovered = toCoverageSummary(plans)?.overall === "covered";
+      coverageCovered = toCoverageSummary(plans, now)?.overall === "covered";
     }
     const runStatus: ActivationRunStatus = !coverageCovered
       ? "partial"
@@ -1696,7 +1832,7 @@ async function executeRunStep(
     readPlans(db, run.tenant_id, run.run_id),
   ]);
   return respond(
-    { run: toRunView(freshRun ?? run, freshSteps, freshEvidence, freshPlans) },
+    { run: toRunView(freshRun ?? run, freshSteps, freshEvidence, freshPlans, now) },
     outcome.status === "succeeded" || outcome.status === "partial" ? 200 : 409,
     corsOrigin
   );

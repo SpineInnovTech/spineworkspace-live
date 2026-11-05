@@ -12,10 +12,11 @@
 --   platform_activation_steps     per-step status, attempt and failure
 --   platform_activation_evidence  per-step evidence (kind, source, digest)
 --   platform_hydration_plans      per-domain COVERAGE for a run. Coverage is
---                                 not quality: a connected-but-stale domain
---                                 is `stale`, an unsubstantiated one is
---                                 `unmet`, and neither carries a fabricated
---                                 score.
+--                                 not quality: a covered domain past its
+--                                 expiry reads stale (derived, not stored),
+--                                 an unsubstantiated one is `unmet` with
+--                                 confidence 0, and none carries a
+--                                 fabricated score.
 --
 -- Every row carries tenant_id: reads and writes are always tenant-scoped, so a
 -- second tenant cannot read the first tenant's run.
@@ -78,26 +79,35 @@ CREATE INDEX IF NOT EXISTS idx_platform_activation_evidence_run
   ON platform_activation_evidence (tenant_id, run_id, recorded_at);
 
 -- One row per semantic context domain per run (vendor-neutral: customer,
--- commercial, support, ...). `state` is coverage, never quality:
---   covered     a permitted source exists and was observed inside the
---               configured freshness window
---   stale       a permitted source exists but was last observed outside it
---   unverified  a permitted source exists but freshness cannot be established
---   unmet       no permitted source substantiates the domain
--- `confidence` is `low` for everything except `covered`, which is
--- `not_assessed` because activation does not judge data quality.
+-- commercial, support, ...). `coverage_state` is coverage, never quality:
+--   covered  the owner reported a refresh time and context hash
+--   unknown  a permitted source exists but the owner reported no refresh time
+--            or no context hash
+--   unmet    no permitted source substantiates the domain (never hydrated):
+--            confidence 0, and no freshness_at, context_hash or expires_at
+-- Staleness is NOT stored. It is derived at read time from expires_at and
+-- freshness_window_seconds, so a covered row can never keep reading current
+-- after its window has passed. freshness_at, context_hash, expires_at and
+-- confidence are copied from the owning projection service; activation never
+-- computes them. confidence is NULL when the owner reported none, never a
+-- fabricated score.
 CREATE TABLE IF NOT EXISTS platform_hydration_plans (
-  run_id            TEXT NOT NULL,
-  tenant_id         TEXT NOT NULL,
-  workspace_id      TEXT NOT NULL,
-  domain            TEXT NOT NULL,
-  requirement       TEXT NOT NULL,
-  state             TEXT NOT NULL,
-  confidence        TEXT NOT NULL,
-  source_ids_json   TEXT NOT NULL,
-  last_observed_at  TEXT,
-  basis             TEXT NOT NULL,
-  evaluated_at      TEXT NOT NULL,
+  run_id                    TEXT NOT NULL,
+  tenant_id                 TEXT NOT NULL,
+  workspace_id              TEXT NOT NULL,
+  domain                    TEXT NOT NULL,
+  requirement               TEXT NOT NULL,
+  coverage_state            TEXT NOT NULL
+    CHECK (coverage_state IN ('covered', 'unmet', 'unknown')),
+  freshness_at              TEXT,
+  context_hash              TEXT,
+  expires_at                TEXT,
+  confidence                REAL
+    CHECK (confidence IS NULL OR (confidence >= 0 AND confidence <= 1)),
+  freshness_window_seconds  INTEGER,
+  source_ids_json           TEXT NOT NULL,
+  basis                     TEXT NOT NULL,
+  evaluated_at              TEXT NOT NULL,
   PRIMARY KEY (run_id, domain)
 );
 

@@ -5,6 +5,8 @@ import {
   type ActivationRunDeps,
   type ActivationRunScope,
   type DiscoveredSource,
+  type HydrationCoverageReport,
+  type HydrationDomainInput,
 } from "./activation-run";
 
 // ---------------------------------------------------------------------------
@@ -17,6 +19,7 @@ interface FakeState {
   evidence: Record<string, unknown>[];
   bindings: Record<string, unknown>[];
   activations: Record<string, unknown>[];
+  plans: Record<string, unknown>[];
 }
 
 function fakeDb(state: FakeState) {
@@ -59,6 +62,14 @@ function fakeDb(state: FakeState) {
               results: state.steps
                 .filter((s) => s.run_id === runId && s.tenant_id === tenantId)
                 .sort((a, b) => Number(a.ordinal) - Number(b.ordinal)) as T[],
+            };
+          }
+          if (normalized.startsWith("SELECT * FROM platform_hydration_plans")) {
+            const [runId, tenantId] = args;
+            return {
+              results: state.plans
+                .filter((p) => p.run_id === runId && p.tenant_id === tenantId)
+                .sort((a, b) => String(a.domain).localeCompare(String(b.domain))) as T[],
             };
           }
           if (normalized.startsWith("SELECT * FROM platform_activation_evidence")) {
@@ -135,6 +146,40 @@ function fakeDb(state: FakeState) {
               digest,
               payload_json,
               recorded_at,
+            });
+          } else if (normalized.startsWith("INSERT OR REPLACE INTO platform_hydration_plans")) {
+            const [
+              run_id,
+              tenant_id,
+              workspace_id,
+              domain,
+              requirement,
+              coverage_state,
+              freshness_at,
+              context_hash,
+              expires_at,
+              confidence,
+              freshness_window_seconds,
+              source_ids_json,
+              basis,
+              evaluated_at,
+            ] = args;
+            state.plans = state.plans.filter((p) => !(p.run_id === run_id && p.domain === domain));
+            state.plans.push({
+              run_id,
+              tenant_id,
+              workspace_id,
+              domain,
+              requirement,
+              coverage_state,
+              freshness_at,
+              context_hash,
+              expires_at,
+              confidence,
+              freshness_window_seconds,
+              source_ids_json,
+              basis,
+              evaluated_at,
             });
           } else if (normalized.startsWith("INSERT OR REPLACE INTO spine_activation_bindings")) {
             const [run_id, tenant_id, connector_binding_id, spine_connection_id, credential_ref, created_at] =
@@ -236,23 +281,68 @@ const VALID_CONFIG = {
   },
 };
 
+const NOW = "2026-11-05T00:00:00.000Z";
+
+// A discovered connection is a context hint: authorization, health and the
+// activated capabilities are separate facts.
 const SOURCE: DiscoveredSource = {
   id: "salesforce",
   name: "Salesforce",
   kind: "provider",
   via: "connected_ecosystem",
-  status: "available",
+  authorization: "authorized",
+  health: "active",
+  capabilityIds: ["cap_crm_read"],
 };
 
+/** One owner-reported domain: refreshed an hour ago, expires later today. */
+function reportedDomain(
+  domain: string,
+  overrides: Partial<HydrationDomainInput> = {}
+): HydrationDomainInput {
+  return {
+    domain,
+    requirement: "required",
+    sourceIds: ["salesforce"],
+    freshnessAt: "2026-11-04T23:00:00.000Z",
+    contextHash: `hash-${domain}`,
+    expiresAt: "2026-11-05T12:00:00.000Z",
+    confidence: 0.8,
+    ...overrides,
+  };
+}
+
+function coverageReport(
+  domains: HydrationDomainInput[],
+  freshnessWindowSeconds: number | null = 86_400
+): HydrationCoverageReport {
+  return { domains, freshnessWindowSeconds };
+}
+
+const COVERED_REPORT = coverageReport([
+  reportedDomain("customer"),
+  reportedDomain("commercial"),
+  reportedDomain("support", { requirement: "supporting" }),
+]);
+
 function harness(overrides: Partial<ActivationRunDeps> = {}) {
-  const state: FakeState = { runs: [], steps: [], evidence: [], bindings: [], activations: [] };
+  const state: FakeState = {
+    runs: [],
+    steps: [],
+    evidence: [],
+    bindings: [],
+    activations: [],
+    plans: [],
+  };
   const db = fakeDb(state);
+  const clock = { now: NOW };
   let counter = 0;
   const deps: ActivationRunDeps = {
     db: db as unknown as D1Database,
     resolveWorkspaceId: async () => "wks_primary",
     loadWorkRole: async () => "founder",
     discoverSources: async () => [SOURCE],
+    readHydrationCoverage: async () => COVERED_REPORT,
     // Genuine readback: reads what the configuration step actually wrote.
     readPersistedActivation: async (tenantId, workspaceId) => {
       const rows = state.activations
@@ -264,11 +354,11 @@ function harness(overrides: Partial<ActivationRunDeps> = {}) {
         : null;
     },
     invalidateProjections: async () => ({ ok: true, keys: ["tenant:wks_primary"] }),
-    now: () => "2026-11-05T00:00:00.000Z",
+    now: () => clock.now,
     newId: () => `id-${++counter}`,
     ...overrides,
   };
-  return { state, deps };
+  return { state, deps, clock };
 }
 
 const OWNER: ActivationRunScope = {
@@ -423,8 +513,8 @@ describe("activation run — honest partial states", () => {
     });
     const { runId } = await startRun(deps);
     await advanceToConfiguration(deps, runId);
-    await step(deps, runId, "binding", { connectorBindingId: "cb_1", spineConnectionId: "sc_1" });
-    await step(deps, runId, "hydration", { hydrationRef: "hyd_1" });
+    await step(deps, runId, "binding", {});
+    await step(deps, runId, "hydration", {});
 
     const { res, body } = await step(deps, runId, "projection");
     expect(res.status).toBe(409);
@@ -436,22 +526,236 @@ describe("activation run — honest partial states", () => {
     });
   });
 
-  it("awaits the hydration reference rather than inventing one", async () => {
-    const { deps } = harness();
+  it("blocks rather than inventing coverage when the owning services are unavailable", async () => {
+    const { deps, state } = harness({
+      readHydrationCoverage: async () => {
+        throw new Error("owner down");
+      },
+    });
     const { runId } = await startRun(deps);
     await advanceToConfiguration(deps, runId);
-    await step(deps, runId, "binding", { connectorBindingId: "cb_1", spineConnectionId: "sc_1" });
-    const { body } = await step(deps, runId, "hydration", {});
-    expect(body.run.status).toBe("awaiting_input");
+    await step(deps, runId, "binding", {});
+    const { res, body } = await step(deps, runId, "hydration", {});
+    expect(res.status).toBe(409);
+    expect(body.run.status).toBe("blocked");
     expect(body.run.currentStep).toBe("hydration");
+    expect(body.run.failure.code).toBe("hydration_coverage_unavailable");
+    expect(body.run.coverage).toBeNull();
+    expect(state.plans).toHaveLength(0);
+  });
+
+  it("blocks binding when the source is no longer authorized at use time", async () => {
+    let authorization: DiscoveredSource["authorization"] = "authorized";
+    const { deps } = harness({
+      discoverSources: async () => [{ ...SOURCE, authorization }],
+    });
+    const { runId } = await startRun(deps);
+    await advanceToConfiguration(deps, runId);
+    authorization = "requires_auth";
+    const { res, body } = await step(deps, runId, "binding", {});
+    expect(res.status).toBe(409);
+    expect(body.run.status).toBe("blocked");
+    expect(body.run.failure.code).toBe("binding_source_not_authorized");
+  });
+
+  it("blocks binding when the connection has no activated capability", async () => {
+    const { deps } = harness({
+      discoverSources: async () => [{ ...SOURCE, capabilityIds: [] }],
+    });
+    const { runId } = await startRun(deps);
+    await advanceToConfiguration(deps, runId);
+    const { body } = await step(deps, runId, "binding", {});
+    expect(body.run.failure.code).toBe("binding_no_activated_capability");
+  });
+
+  it("rejects any credential-shaped field from the browser", async () => {
+    const { deps } = harness();
+    const { runId } = await startRun(deps);
+    await step(deps, runId, "discovery");
+    const { res, body } = await step(deps, runId, "consent", {
+      sourceId: "salesforce",
+      grantedScopes: ["read"],
+      accessToken: "should-never-be-accepted",
+    });
+    expect(res.status).toBe(422);
+    expect(body.error).toBe("activation_credential_rejected");
+  });
+});
+
+describe("activation run — hydration produces coverage, not quality", () => {
+  async function hydrate(deps: ActivationRunDeps, runId: string) {
+    await advanceToConfiguration(deps, runId);
+    await step(deps, runId, "binding", {});
+    return step(deps, runId, "hydration", {});
+  }
+
+  function domainOf(body: Record<string, any>, name: string) {
+    return body.run.coverage.domains.find((d: any) => d.domain === name);
+  }
+
+  it("records owner-reported freshness, hash, expiry and confidence per domain", async () => {
+    const { deps, state } = harness();
+    const { runId } = await startRun(deps);
+    const { res, body } = await hydrate(deps, runId);
+
+    expect(res.status).toBe(200);
+    expect(body.run.coverage.overall).toBe("covered");
+    expect(body.run.coverage.required).toMatchObject({ total: 2, covered: 2, stale: 0 });
+    expect(domainOf(body, "customer")).toMatchObject({
+      coverageState: "covered",
+      freshness: "current",
+      freshnessAt: "2026-11-04T23:00:00.000Z",
+      contextHash: "hash-customer",
+      expiresAt: "2026-11-05T12:00:00.000Z",
+      confidence: 0.8,
+    });
+    expect(state.plans).toHaveLength(3);
+    expect(body.run.steps.find((s: any) => s.stepId === "hydration").evidence[0].payload.qualityAssessed).toBe(
+      false
+    );
+  });
+
+  it("reports a never-hydrated domain as unmet with confidence 0 and no hash or expiry", async () => {
+    const { deps } = harness({
+      readHydrationCoverage: async () =>
+        coverageReport([
+          reportedDomain("customer"),
+          // The owner's stray values are ignored: no source means never hydrated.
+          reportedDomain("commercial", { sourceIds: [], confidence: 0.9 }),
+        ]),
+    });
+    const { runId } = await startRun(deps);
+    const { res, body } = await hydrate(deps, runId);
+
+    expect(res.status).toBe(200);
+    expect(body.run.status).toBe("partial");
+    expect(body.run.steps.find((s: any) => s.stepId === "hydration").status).toBe("partial");
+    expect(domainOf(body, "commercial")).toMatchObject({
+      coverageState: "unmet",
+      freshness: "none",
+      confidence: 0,
+      contextHash: null,
+      expiresAt: null,
+      freshnessAt: null,
+    });
+    expect(body.run.coverage.required).toMatchObject({ total: 2, covered: 1, unmet: 1 });
+    expect(body.run.coverage.overall).toBe("partial");
+  });
+
+  it("reports a domain whose owner gave no refresh time or hash as unknown, never current", async () => {
+    const { deps } = harness({
+      readHydrationCoverage: async () =>
+        coverageReport([
+          reportedDomain("customer", { contextHash: null, confidence: null }),
+          reportedDomain("commercial"),
+        ]),
+    });
+    const { runId } = await startRun(deps);
+    const { body } = await hydrate(deps, runId);
+
+    expect(domainOf(body, "customer")).toMatchObject({
+      coverageState: "unknown",
+      freshness: "unknown",
+      confidence: null,
+    });
+    expect(body.run.coverage.required).toMatchObject({ covered: 1, unknown: 1 });
+    expect(body.run.status).toBe("partial");
+  });
+
+  it("reports a domain refreshed outside the configured window as stale", async () => {
+    const { deps } = harness({
+      readHydrationCoverage: async () =>
+        coverageReport(
+          [
+            reportedDomain("customer", { expiresAt: "2026-11-06T00:00:00.000Z" }),
+            reportedDomain("commercial", { expiresAt: "2026-11-06T00:00:00.000Z" }),
+          ],
+          1_800
+        ),
+    });
+    const { runId } = await startRun(deps);
+    const { body } = await hydrate(deps, runId);
+
+    expect(domainOf(body, "customer").freshness).toBe("stale");
+    expect(body.run.coverage.required).toMatchObject({ covered: 0, stale: 2 });
+    expect(body.run.status).toBe("partial");
+  });
+
+  it("never reaches ready while a required domain is not current", async () => {
+    const { deps } = harness({
+      readHydrationCoverage: async () =>
+        coverageReport([reportedDomain("customer"), reportedDomain("commercial", { sourceIds: [] })]),
+    });
+    const { runId } = await startRun(deps);
+    await hydrate(deps, runId);
+    await step(deps, runId, "projection");
+    const { body } = await step(deps, runId, "verification");
+
+    expect(body.run.status).toBe("partial");
+    expect(body.run.completedAt).toBeNull();
+    expect(body.run.nextAction.stepId).toBe("hydration");
+  });
+
+  it("shows a verified run as partial once its coverage passes expiry", async () => {
+    const { deps, state, clock } = harness();
+    const { runId } = await startRun(deps);
+    await hydrate(deps, runId);
+    await step(deps, runId, "projection");
+    const verified = await step(deps, runId, "verification");
+    expect(verified.body.run.status).toBe("ready");
+
+    // Past the owner's expires_at (12:00): derived at read time, not stored.
+    clock.now = "2026-11-05T13:00:00.000Z";
+    const res = await call(deps, OWNER, `/api/v1/activation/runs/${runId}`);
+    const body = (await res.json()) as Record<string, any>;
+
+    expect(body.run.status).toBe("partial");
+    expect(body.run.coverage.required).toMatchObject({ covered: 0, stale: 2 });
+    expect(domainOf(body, "customer").freshness).toBe("stale");
+    expect(body.run.nextAction).toMatchObject({ kind: "execute", stepId: "hydration" });
+    expect(state.runs[0]?.status).toBe("ready");
+  });
+
+  it("re-evaluates a lapsed run, reopens projection and verification, and returns to ready", async () => {
+    const { deps, clock } = harness();
+    const { runId } = await startRun(deps);
+    await hydrate(deps, runId);
+    await step(deps, runId, "projection");
+    await step(deps, runId, "verification");
+
+    clock.now = "2026-11-05T13:00:00.000Z";
+    deps.readHydrationCoverage = async () =>
+      coverageReport([
+        reportedDomain("customer", {
+          freshnessAt: "2026-11-05T12:30:00.000Z",
+          expiresAt: "2026-11-06T00:00:00.000Z",
+        }),
+        reportedDomain("commercial", {
+          freshnessAt: "2026-11-05T12:30:00.000Z",
+          expiresAt: "2026-11-06T00:00:00.000Z",
+        }),
+      ]);
+
+    const rehydrated = await step(deps, runId, "hydration", {});
+    expect(rehydrated.res.status).toBe(200);
+    expect(rehydrated.body.run.status).toBe("in_progress");
+    expect(rehydrated.body.run.currentStep).toBe("projection");
+    const reopened = rehydrated.body.run.steps.filter((s: any) =>
+      ["projection", "verification"].includes(s.stepId)
+    );
+    expect(reopened.every((s: any) => s.status === "pending")).toBe(true);
+
+    await step(deps, runId, "projection");
+    const final = await step(deps, runId, "verification");
+    expect(final.body.run.status).toBe("ready");
   });
 });
 
 describe("activation run — verification is the only path to ready", () => {
   async function runToVerification(deps: ActivationRunDeps, runId: string) {
     await advanceToConfiguration(deps, runId);
-    await step(deps, runId, "binding", { connectorBindingId: "cb_1", spineConnectionId: "sc_1" });
-    await step(deps, runId, "hydration", { hydrationRef: "hyd_1" });
+    await step(deps, runId, "binding", {});
+    await step(deps, runId, "hydration", {});
     await step(deps, runId, "projection");
   }
 

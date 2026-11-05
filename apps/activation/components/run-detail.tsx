@@ -21,6 +21,9 @@ import {
   type ActivationRunView,
   type ActivationStepId,
   type ActivationStepView,
+  type CoverageFreshness,
+  type HydrationCoverageSummary,
+  type HydrationDomainView,
 } from "../lib/activation-types";
 
 function cx(...parts: Array<string | false | null | undefined>) {
@@ -35,7 +38,7 @@ function formatTimestamp(value: string | null): string {
 
 function StepIcon({ step }: { step: ActivationStepView }) {
   if (step.status === "succeeded") return <Check className="h-3.5 w-3.5" aria-hidden />;
-  if (step.status === "failed" || step.status === "blocked")
+  if (step.status === "failed" || step.status === "blocked" || step.status === "partial")
     return <AlertTriangle className="h-3.5 w-3.5" aria-hidden />;
   if (step.status === "in_progress") return <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />;
   if (step.status === "rolled_back" || step.status === "skipped")
@@ -103,6 +106,89 @@ function Field({
 
 const inputClass = "h-9 rounded-md border border-border bg-background px-2 text-sm";
 
+function freshnessLabel(freshness: CoverageFreshness): string {
+  switch (freshness) {
+    case "current":
+      return "Current";
+    case "stale":
+      return "Stale";
+    case "unknown":
+      return "Freshness unknown";
+    case "none":
+      return "Never hydrated";
+  }
+}
+
+function freshnessTone(freshness: CoverageFreshness): "success" | "warning" | "danger" | "neutral" {
+  switch (freshness) {
+    case "current":
+      return "success";
+    case "stale":
+      return "warning";
+    case "unknown":
+      return "warning";
+    case "none":
+      return "danger";
+  }
+}
+
+function DomainRow({ domain }: { domain: HydrationDomainView }) {
+  return (
+    <li className="rounded-md border border-border px-3 py-2.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm font-medium capitalize">{domain.domain}</span>
+        <PlatformBadge variant="neutral">{domain.requirement}</PlatformBadge>
+        <PlatformBadge variant={freshnessTone(domain.freshness)}>
+          {freshnessLabel(domain.freshness)}
+        </PlatformBadge>
+        <span className="ml-auto text-xs text-muted-foreground">
+          {domain.coverageState === "unmet"
+            ? "Unmet — no confidence"
+            : `Confidence ${domain.confidence === null ? "not reported" : domain.confidence.toFixed(2)}`}
+        </span>
+      </div>
+      <dl className="mt-2 grid gap-x-4 gap-y-1 text-xs sm:grid-cols-[minmax(0,140px)_1fr]">
+        <dt className="text-muted-foreground">Last refreshed</dt>
+        <dd>{formatTimestamp(domain.freshnessAt)}</dd>
+        <dt className="text-muted-foreground">Expires</dt>
+        <dd>{formatTimestamp(domain.expiresAt)}</dd>
+        <dt className="text-muted-foreground">Context hash</dt>
+        <dd className="break-all font-mono text-[11px]">
+          {domain.contextHash ? `${domain.contextHash.slice(0, 24)}…` : "—"}
+        </dd>
+        <dt className="text-muted-foreground">Sources</dt>
+        <dd>{domain.sourceIds.length > 0 ? domain.sourceIds.join(", ") : "none"}</dd>
+      </dl>
+    </li>
+  );
+}
+
+function CoverageSection({ coverage }: { coverage: HydrationCoverageSummary | null }) {
+  if (!coverage) {
+    return (
+      <p className="rounded-md border border-dashed border-border px-3 py-2.5 text-xs text-muted-foreground">
+        Coverage has not been evaluated. Nothing is reported as current until the owning services report it.
+      </p>
+    );
+  }
+  const { required } = coverage;
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-sm">
+        {required.covered} of {required.total} required domains are current
+        {required.stale > 0 ? `, ${required.stale} stale` : ""}
+        {required.unmet > 0 ? `, ${required.unmet} unmet` : ""}
+        {required.unknown > 0 ? `, ${required.unknown} unknown` : ""}.
+      </p>
+      <ul className="flex flex-col gap-2">
+        {coverage.domains.map((domain) => (
+          <DomainRow key={domain.domain} domain={domain} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function StepForm({
   run,
   step,
@@ -123,10 +209,6 @@ function StepForm({
   const [personalMemory, setPersonalMemory] = useState(true);
   const [retentionDays, setRetentionDays] = useState("7");
   const [approver, setApprover] = useState("reviewer");
-  const [connectorBindingId, setConnectorBindingId] = useState("");
-  const [spineConnectionId, setSpineConnectionId] = useState("");
-  const [credentialRef, setCredentialRef] = useState("");
-  const [hydrationRef, setHydrationRef] = useState("");
 
   const discoveredSources = run.steps
     .find((candidate) => candidate.stepId === "discovery")
@@ -134,7 +216,8 @@ function StepForm({
     .map((item) => ({
       id: String(item.payload.id ?? ""),
       name: String(item.payload.name ?? item.payload.id ?? ""),
-      status: String(item.payload.status ?? ""),
+      authorization: String(item.payload.authorization ?? "unknown"),
+      health: String(item.payload.health ?? "unknown"),
     }))
     .filter((source) => source.id.length > 0) ?? [];
 
@@ -164,14 +247,6 @@ function StepForm({
             },
           },
         };
-      case "binding":
-        return {
-          connectorBindingId,
-          spineConnectionId,
-          ...(credentialRef.trim() ? { credentialRef: credentialRef.trim() } : {}),
-        };
-      case "hydration":
-        return { hydrationRef };
       default:
         return {};
     }
@@ -208,7 +283,10 @@ function StepForm({
     <form onSubmit={submit} className="flex flex-col gap-3">
       {step.stepId === "consent" ? (
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Source" hint="Only sources discovery reported for this run.">
+          <Field
+            label="Source"
+            hint="A discovered connection is a hint, not authority. Access is granted here and re-checked at use time."
+          >
             <select
               value={sourceId}
               onChange={(event) => setSourceId(event.target.value)}
@@ -218,7 +296,7 @@ function StepForm({
               <option value="">Select a discovered source</option>
               {discoveredSources.map((source) => (
                 <option key={source.id} value={source.id}>
-                  {source.name} ({source.status})
+                  {source.name} — {source.authorization}, health {source.health}
                 </option>
               ))}
             </select>
@@ -298,45 +376,17 @@ function StepForm({
       ) : null}
 
       {step.stepId === "binding" ? (
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Connector binding id">
-            <input
-              value={connectorBindingId}
-              onChange={(event) => setConnectorBindingId(event.target.value)}
-              required
-              className={inputClass}
-            />
-          </Field>
-          <Field label="Spine connection id">
-            <input
-              value={spineConnectionId}
-              onChange={(event) => setSpineConnectionId(event.target.value)}
-              required
-              className={inputClass}
-            />
-          </Field>
-          <Field label="Credential reference" hint="A custody reference, never the credential itself.">
-            <input
-              value={credentialRef}
-              onChange={(event) => setCredentialRef(event.target.value)}
-              className={inputClass}
-            />
-          </Field>
-        </div>
+        <p className="text-sm leading-6 text-muted-foreground">
+          The Gateway re-checks authorization, health and the activated capability for the consented
+          source, then stores a governed reference. No identifier or credential is entered here.
+        </p>
       ) : null}
 
       {step.stepId === "hydration" ? (
-        <Field
-          label="Hydration reference"
-          hint="Reported by the owning service once the initial extract completes."
-        >
-          <input
-            value={hydrationRef}
-            onChange={(event) => setHydrationRef(event.target.value)}
-            required
-            className={inputClass}
-          />
-        </Field>
+        <p className="text-sm leading-6 text-muted-foreground">
+          The Gateway reads coverage from the owning services for each domain. A domain with no
+          source is recorded as unmet with no confidence; one past its expiry is recorded as stale.
+        </p>
       ) : null}
 
       {error ? (
@@ -356,13 +406,14 @@ function StepForm({
 
 export function RunDetail({ run }: { run: ActivationRunView }) {
   const router = useRouter();
-  const [selected, setSelected] = useState<ActivationStepId>(run.currentStep);
+  const [selected, setSelected] = useState<ActivationStepId>(run.nextAction.stepId ?? run.currentStep);
   const [busy, setBusy] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const step = run.steps.find((candidate) => candidate.stepId === selected) ?? run.steps[0];
   const terminal = isTerminalRunStatus(run.status);
-  const isCurrent = run.currentStep === step.stepId && !terminal;
+  const isCurrent =
+    !terminal && (run.currentStep === step.stepId || run.nextAction.stepId === step.stepId);
   const hasCompletedSteps = run.steps.some((candidate) => candidate.status === "succeeded");
 
   async function act(path: string, label: string) {
@@ -385,7 +436,7 @@ export function RunDetail({ run }: { run: ActivationRunView }) {
       ? "success"
       : run.status === "failed"
         ? "destructive"
-        : run.status === "blocked" || run.status === "awaiting_input"
+        : run.status === "blocked" || run.status === "awaiting_input" || run.status === "partial"
           ? "warning"
           : "info";
 
@@ -396,7 +447,7 @@ export function RunDetail({ run }: { run: ActivationRunView }) {
         title={`${runStatusLabel(run.status)} — ${run.sourceRef}`}
         action={
           <div className="flex items-center gap-2">
-            {!terminal && run.status !== "in_progress" ? (
+            {!terminal && run.status !== "in_progress" && run.status !== "partial" ? (
               <Button
                 variant="secondary"
                 disabled={busy !== null}
@@ -461,7 +512,7 @@ export function RunDetail({ run }: { run: ActivationRunView }) {
                         candidate.status === "succeeded" && "border-primary bg-primary text-primary-foreground",
                         (candidate.status === "failed" || candidate.status === "blocked") &&
                           "border-[color:var(--iw-danger)] text-[color:var(--iw-danger)]",
-                        candidate.status === "awaiting_input" &&
+                        (candidate.status === "awaiting_input" || candidate.status === "partial") &&
                           "border-[color:var(--iw-warning)] text-[color:var(--iw-warning)]",
                         candidate.status === "in_progress" &&
                           "border-[color:var(--iw-info)] text-[color:var(--iw-info)]",
@@ -532,6 +583,15 @@ export function RunDetail({ run }: { run: ActivationRunView }) {
                     : `Waiting for ${run.currentStep} to close before this step can run.`}
                 </p>
               )}
+            </div>
+          </Panel>
+
+          <Panel
+            title="Coverage"
+            description="Which domains the owning services report, and how fresh. Coverage is not quality."
+          >
+            <div className="px-4 py-4">
+              <CoverageSection coverage={run.coverage} />
             </div>
           </Panel>
 

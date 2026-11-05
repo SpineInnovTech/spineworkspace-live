@@ -23,6 +23,7 @@ export type ActivationRunStatus =
   | "awaiting_input"
   | "blocked"
   | "failed"
+  | "partial"
   | "ready"
   | "rolled_back";
 
@@ -32,9 +33,37 @@ export type ActivationStepStatus =
   | "awaiting_input"
   | "blocked"
   | "succeeded"
+  | "partial"
   | "failed"
   | "skipped"
   | "rolled_back";
+
+/** Coverage is whether the owner reports the domain, never how good it is. */
+export type CoverageState = "covered" | "unmet" | "unknown";
+/** Derived by the Gateway at read time from the owner's expiry and window. */
+export type CoverageFreshness = "current" | "stale" | "unknown" | "none";
+export type CoverageOverall = "covered" | "partial" | "unmet";
+
+export interface HydrationDomainView {
+  domain: string;
+  requirement: "required" | "supporting";
+  sourceIds: string[];
+  coverageState: CoverageState;
+  freshness: CoverageFreshness;
+  freshnessAt: string | null;
+  contextHash: string | null;
+  expiresAt: string | null;
+  confidence: number | null;
+  freshnessWindowSeconds: number | null;
+  basis: string;
+  evaluatedAt: string;
+}
+
+export interface HydrationCoverageSummary {
+  overall: CoverageOverall;
+  required: { total: number; covered: number; stale: number; unmet: number; unknown: number };
+  domains: HydrationDomainView[];
+}
 
 export interface ActivationEvidenceView {
   evidenceId: string;
@@ -81,6 +110,8 @@ export interface ActivationRunView {
   updatedAt: string;
   completedAt: string | null;
   steps: ActivationStepView[];
+  /** Null until hydration has been evaluated; never a placeholder. */
+  coverage: HydrationCoverageSummary | null;
   nextAction: ActivationNextAction;
 }
 
@@ -128,6 +159,8 @@ export function runStatusTone(
       return "warning";
     case "blocked":
       return "warning";
+    case "partial":
+      return "warning";
     case "failed":
       return "danger";
     case "rolled_back":
@@ -137,6 +170,8 @@ export function runStatusTone(
 
 export function runStatusLabel(status: ActivationRunStatus): string {
   switch (status) {
+    case "partial":
+      return "Partially covered";
     case "ready":
       return "Verified ready";
     case "in_progress":
@@ -158,6 +193,8 @@ export function stepStatusTone(
   switch (status) {
     case "succeeded":
       return "success";
+    case "partial":
+      return "warning";
     case "in_progress":
       return "info";
     case "awaiting_input":
@@ -179,6 +216,8 @@ export function stepStatusLabel(status: ActivationStepStatus): string {
   switch (status) {
     case "succeeded":
       return "Succeeded";
+    case "partial":
+      return "Partial";
     case "in_progress":
       return "Running";
     case "awaiting_input":

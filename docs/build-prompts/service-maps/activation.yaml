@@ -29,17 +29,29 @@ storage:
     binding: DB
     database: spineworkspace-spine-cache
     migration: services/tenants/migrations/0013_activation_runs.sql
+    plane: operational
     tables:
-      - spine_activation_runs
-      - spine_activation_steps
-      - spine_activation_evidence
-      - spine_activation_bindings
+      - platform_activation_runs
+      - platform_activation_steps
+      - platform_activation_evidence
+      - platform_hydration_plans
     contract_anchor: packages/contracts/src/surfaces/platform.ts#activationHubSurface
+    canon: >-
+      ADR-2026-11-02-01 (activation is Flow D: identity, tenant, workspace,
+      membership, role, consent, connector binding; it creates no business
+      truth), ADR-2026-09-15-01 (physical storage authority),
+      PROJECTION-COVERAGE-CANON, 30-SPINE-FABRIC-STATE-MODEL.
     notes: >-
-      These are the tables declared by activationHubSurface. The run, its steps
-      and its evidence are the durable record of one activation attempt.
-      spine_activation_definitions (the reusable template) is owned by the
-      platform board surface and is intentionally not created here.
+      Activation state lives in the operational plane, never in canonical Spine
+      tables. SpineWorkspace does not own external accounts, credentials or
+      source records: a binding is a governed reference (provider key,
+      authorization state, health, scope, evidence), recorded as evidence.
+      platform_hydration_plans holds one row per (run, domain) with
+      coverage_state (covered|unmet|unknown), freshness_at (owner-reported),
+      context_hash, expires_at and confidence. Stale is derived at read time
+      from expires_at and is never stored. spine_activation_definitions (the
+      reusable template) is owned by the platform board surface and is
+      intentionally not created here.
     migration_applied: false
     proof: not_applied
 
@@ -87,7 +99,7 @@ operations:
     proxy: apps/activation/app/api/activation/[...path]/route.ts
     handler: services/gateway/src/activation-run.ts#startRun
     binding: env.DB (D1)
-    state_writer: INSERT spine_activation_runs + 7 × INSERT spine_activation_steps
+    state_writer: INSERT platform_activation_runs + 7 × INSERT platform_activation_steps
     permissions:
       resolved_on: server
       rule: membership role ∈ {owner, admin}
@@ -123,15 +135,22 @@ operations:
     handler: services/gateway/src/activation-run.ts#executeRunStep
     binding: env.DB (D1)
     state_writer: >-
-      UPDATE spine_activation_steps (status/attempt/detail/failure),
-      INSERT spine_activation_evidence, UPDATE spine_activation_runs
+      UPDATE platform_activation_steps (status/attempt/detail/failure),
+      INSERT platform_activation_evidence, UPSERT platform_hydration_plans
+      (hydration and verification re-evaluation), UPDATE platform_activation_runs
       (status/current_step/plan_hash/config_version)
     permissions:
       resolved_on: server
-      rule: membership role ∈ {owner, admin}; step must equal run.current_step
+      rule: >-
+        membership role ∈ {owner, admin}; step must be the run's next action
+        (a lapsed ready run may re-enter hydration/projection/verification)
       denial: 403 activation_forbidden / 409 activation_step_out_of_order / 409 activation_run_closed
+      input_policy: >-
+        Request bodies may not carry credentials or provider handles; they are
+        rejected, not stored. Binding and hydration take no browser-supplied
+        identifiers: the Gateway resolves them server-side.
     events: none
-    response: "200 { run } on success; 409 { run } on awaiting_input | blocked | failed"
+    response: "200 { run } on success; 409 { run } on awaiting_input | blocked | partial | failed"
     failure_shape: "409 carries the full run so the partial state is actionable"
     cache_invalidation: none
     proof: unit_tested
@@ -142,7 +161,7 @@ operations:
     route: POST /api/activation/runs/:id/resume
     handler: services/gateway/src/activation-run.ts#resumeRun
     binding: env.DB (D1)
-    state_writer: UPDATE spine_activation_runs (status → in_progress, current_step → first unfinished)
+    state_writer: UPDATE platform_activation_runs (status → in_progress, current_step → first unfinished)
     permissions:
       resolved_on: server
       rule: membership role ∈ {owner, admin}
@@ -160,9 +179,9 @@ operations:
     handler: services/gateway/src/activation-run.ts#rollbackRun
     binding: env.DB (D1) + env.CONTEXT_FETCH (invalidation hop)
     state_writer: >-
-      UPDATE spine_activation_steps (succeeded → rolled_back, reverse ordinal),
-      INSERT spine_activation_evidence (kind=rollback, kind=rollback_invalidation),
-      UPDATE spine_activation_runs (status → rolled_back)
+      UPDATE platform_activation_steps (succeeded → rolled_back, reverse ordinal),
+      INSERT platform_activation_evidence (kind=rollback, kind=rollback_invalidation),
+      UPDATE platform_activation_runs (status → rolled_back)
     permissions:
       resolved_on: server
       rule: membership role ∈ {owner, admin}
@@ -183,8 +202,15 @@ steps:
   - id: discovery
     kind: read
     reads: services/gateway/src/connected-ecosystem.ts#resolveConnectedEcosystemEvidence
-    evidence: discovered_source (one row per authorized connection)
-    awaiting_input_when: no connection is authorized for ingestion
+    evidence: >-
+      discovered_source (id, name, authorization, health, scope). Every
+      discovered connection is reported with its real authorization and health;
+      none is promoted to executable authority.
+    note: >-
+      Discovery is automatic; access is never assumed. A discovered connector
+      is a context hint. Capability resolution re-checks authorization, health,
+      binding, policy and approval at use time.
+    awaiting_input_when: no connection is discovered
     blocked_when: the connected-ecosystem read is unavailable
     proof: unit_tested
 
@@ -207,20 +233,33 @@ steps:
     proof: unit_tested
 
   - id: binding
-    kind: write
-    writes: spine_activation_bindings
-    evidence: binding (connectorBindingId, spineConnectionId, credentialRefPresent)
-    note: The credential reference is custody metadata; the credential itself is never stored or echoed.
+    kind: record
+    writes: platform_activation_evidence (governed reference only)
+    requires: >-
+      Server-side re-check of the consented source: authorization, health and
+      the activated capability. Nothing is accepted from the browser.
+    evidence: binding (provider key, authorization state, health, scope)
+    note: >-
+      The binding is a governed reference. SpineWorkspace does not own the
+      account, credential or source record, stores no credential, and hands the
+      UI no provider handle.
+    blocked_when: the source is unauthorized, unhealthy or its capability is not activated
     proof: unit_tested
 
   - id: hydration
-    kind: record
-    requires: hydrationRef reported by the owning service (Loader / marketplace-installation)
-    evidence: hydration (hydrationRef)
-    awaiting_input_when: no hydration has been reported
+    kind: readback
+    writes: platform_hydration_plans (one row per required domain)
+    contract: ACCOUNT_360_COVERAGE_CONTRACT (packages/context-contracts)
+    evidence: hydration_coverage (per-domain coverage_state, freshness_at, context_hash, expires_at, confidence)
+    outcomes:
+      covered: owner reports coverage with freshness, context_hash and expires_at
+      unmet: no source substantiates the domain; confidence 0; no hash, no expiry, no score
+      unknown: an owner is reachable but did not report the domain
+      partial: required domains remain unmet, unknown or stale
     note: >-
-      This step records reported hydration. It does not dispatch a hydration and
-      does not infer one from a queued job.
+      Hydration produces coverage, not quality. Values are copied from the
+      owner's readback; activation never computes a score. This step does not
+      dispatch a hydration and does not infer one from a queued job.
     proof: unit_tested
 
   - id: projection
@@ -234,12 +273,17 @@ steps:
     kind: readback
     reads: workspace_activations latest (tenant + workspace scoped)
     compares: persisted content_hash vs run.plan_hash
-    also_requires: a recorded binding for this run
-    evidence: readback (version, matchesPlan)
+    also_requires: >-
+      a recorded binding, and every required domain covered and current when
+      evaluated at verification time
+    evidence: readback (version, matchesPlan, coverage)
     failed_when: no plan hash, no persisted record, no binding, or hash mismatch
+    partial_when: a required domain is unmet, unknown or past its expiry
     invariant: >-
       This is the only transition to ready. Provider acknowledgement, a saved
-      configuration, or an HTTP 200 are not completion.
+      configuration, or an HTTP 200 are not completion. A covered domain past
+      its expires_at reads stale and does not count toward ready; a ready run
+      whose coverage later lapses is reported partial, never healthy.
     proof: unit_tested
 
 # ---------------------------------------------------------------------------
@@ -301,10 +345,33 @@ gaps:
 
   - id: hydration-owner-handoff
     detail: >-
-      The hydration step records a reference reported by the owning service.
-      The Loader / marketplace-installation handoff that produces that reference
-      is not wired to this run yet; until it is, the step reports awaiting_input.
-    blocked_by: services/marketplace-installation owner
+      Per-domain coverage is read from owner-reported data through the
+      coverage dependency. Until the Spine Store / Projections owner and
+      services/marketplace-installation report freshness_at, context_hash and
+      expires_at for a domain, that domain is recorded as unmet (confidence 0)
+      or unknown and the run stays partial. No score is invented to fill it.
+    blocked_by: Spine Store / Projections chat (packages/projection-contracts), services/marketplace-installation owner
+
+  - id: coverage-shape-alignment
+    detail: >-
+      The per-domain row is aligned to the shape in packages/projection-contracts.
+      If that package changes field names, the platform_hydration_plans columns
+      and the HydrationDomainView type must follow it rather than diverge.
+    blocked_by: Spine Store / Projections chat
+
+  - id: platform-board-consumer
+    detail: >-
+      The Platform Board reads coverage from the discovery response. That
+      response must carry the per-domain fields above; the board stays
+      Unverified for any domain it does not receive.
+    blocked_by: Platform Board lane
+
+  - id: promotion-queue-divergence
+    detail: >-
+      Activation writes no promotion candidates. The Neon spine.promotion_queue
+      is a recorded divergence from the D1 operational queue in the state model
+      and is not read or written here.
+    blocked_by: owner decision on the authoritative queue
 
   - id: definitions-table
     detail: >-
