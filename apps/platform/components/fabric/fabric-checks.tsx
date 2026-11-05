@@ -1,6 +1,6 @@
 import { CheckCircle2, XCircle } from "lucide-react";
 
-import { Badge } from "@spineworkspace/design-system/components/ui/badge";
+import { Badge } from "@spineworkspace/design-system";
 
 import type { FabricLaneArtifact } from "@/lib/fabric-artifact";
 

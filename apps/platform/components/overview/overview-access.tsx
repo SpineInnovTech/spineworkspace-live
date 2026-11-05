@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { ArrowRight, KeyRound, ShieldCheck } from "lucide-react";
-import { Button } from "@spineworkspace/design-system/components/ui/button";
 import {
+  Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@spineworkspace/design-system/components/ui/card";
+} from "@spineworkspace/design-system";
 
 import type { ApiKeySummary } from "@/lib/api-client";
 

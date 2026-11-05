@@ -15,3 +15,11 @@ export function activeFabricLane(): string {
 export function loadFabricReadModel(lane?: string | null): FabricReadModel {
   return readFabricArtifact(artifact, lane ?? activeFabricLane());
 }
+
+export async function loadFabricFromSearchParams(
+  searchParams: Promise<{ lane?: string | string[] }>
+): Promise<FabricReadModel> {
+  const params = await searchParams;
+  const raw = params?.lane;
+  return loadFabricReadModel(Array.isArray(raw) ? raw[0] : raw);
+}

@@ -1,7 +1,7 @@
 "use client";
 import { X } from "lucide-react";
 import { useEffect } from "react";
-import { Button } from "@spineworkspace/design-system/components/ui/button";
+import { Button } from "@spineworkspace/design-system";
 interface DetailDrawerProps { open: boolean; onClose: () => void; title: string; children: React.ReactNode; }
 export function DetailDrawer({ open, onClose, title, children }: DetailDrawerProps) {
   useEffect(() => { if (!open) return; const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); }; document.addEventListener("keydown", handler); return () => document.removeEventListener("keydown", handler); }, [open, onClose]);
