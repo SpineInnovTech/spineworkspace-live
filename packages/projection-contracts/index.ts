@@ -18,6 +18,7 @@ export * from "./invalidation";
 // Promotion queue, triage outcomes, raw-capture receipt and the gate that
 // decides whether a candidate may reach canonical truth.
 export * from "./promotion";
+export * from "./access-tier";
 
 // ---------------------------------------------------------------------------
 // Projection events

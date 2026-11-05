@@ -12,7 +12,8 @@
   "files": [
     "index.ts",
     "invalidation.ts",
-    "promotion.ts"
+    "promotion.ts",
+    "access-tier.ts"
   ],
   "scripts": {
     "test": "vitest run"
