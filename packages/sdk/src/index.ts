@@ -12,17 +12,31 @@ export type {
   CapabilityRisk,
   ConnectedEcosystemResponse,
   SpineWorkspaceClientConfig,
+  PlatformBehaviorKind,
   PlatformCatalogue,
   PlatformEndpointDescriptor,
+  PlatformEndpointsQuery,
   PlatformEndpointsResponse,
+  PlatformOperationAsync,
+  PlatformOperationContract,
   PlatformPackagesResponse,
   PlatformServiceDescriptor,
   PlatformServicesResponse,
+  PlatformStability,
   PublicPlatformPackage,
   PreparedCapabilityPlan,
   WorkbenchCapability,
 } from "./platform-types.js";
 export type { ListWorkOptions } from "./governed/work.js";
+export type {
+  KnowledgeSearchOptions,
+  RegisterConnectorInput,
+  WorkspaceEntitiesOptions,
+} from "./governed/workspace.js";
+export type {
+  HostConnectionReport,
+  McpServerRegistration,
+} from "./governed/integrations.js";
 export type {
   ConnectorCatalogEntry,
   ContinuityStatus,
