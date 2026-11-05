@@ -1,0 +1,570 @@
+{
+  "generatedBy": "scripts/fabric-compile.ts",
+  "lanes": {
+    "test": {
+      "environment": "test",
+      "provenance": {
+        "codeSha": "ccc8b7daaa8df6e90e71d559207f98b90e9fcd5e",
+        "envConfigSha": "2d3bccb26bfdc5c1bf5b763f3d5f92f2efe2f486aa0148925c76a288be1ead42",
+        "hostDiscoverySha": "3a929b50ec35b68c9828845535e9023ec1c67294101c230914017d82f5e9cdff",
+        "effectiveConfigSha": "7c9915bf3608187bc8211288a2f3610b89e1f7fbeac8059a615f7a947e91b2a6",
+        "compilerVersion": "fabric-0.2.0",
+        "environment": "test",
+        "layers": [
+          "config/base.yaml",
+          "config/config.yaml",
+          "config/environments/test.yaml",
+          "config/deployments/cloudflare-test.yaml",
+          "config/platform-bindings.yaml",
+          "config/public-sites.yaml",
+          "config/fabric/manifests:Capability/crm.account.read",
+          "config/fabric/manifests:Deployment/cloudflare-test",
+          "config/fabric/manifests:Environment/test",
+          "config/fabric/manifests:Host/cursor",
+          "config/fabric/manifests:Policy/crm-read",
+          "config/fabric/manifests:Policy/host-default",
+          "config/fabric/manifests:Route/gateway-api",
+          "config/fabric/manifests:Service/gateway",
+          "config/fabric/manifests:Service/web"
+        ],
+        "sourceDefinitions": [
+          {
+            "kind": "Capability",
+            "id": "crm.account.read",
+            "version": "1.0.0"
+          },
+          {
+            "kind": "Deployment",
+            "id": "cloudflare-test",
+            "version": "1.0.0"
+          },
+          {
+            "kind": "Environment",
+            "id": "test",
+            "version": "1.0.0"
+          },
+          {
+            "kind": "Host",
+            "id": "cursor",
+            "version": "1.0.0"
+          },
+          {
+            "kind": "Policy",
+            "id": "crm-read",
+            "version": "1.0.0"
+          },
+          {
+            "kind": "Policy",
+            "id": "host-default",
+            "version": "1.0.0"
+          },
+          {
+            "kind": "Route",
+            "id": "gateway-api",
+            "version": "1.0.0"
+          },
+          {
+            "kind": "Service",
+            "id": "gateway",
+            "version": "1.0.0"
+          },
+          {
+            "kind": "Service",
+            "id": "web",
+            "version": "1.0.0"
+          }
+        ]
+      },
+      "layers": [
+        "config/base.yaml",
+        "config/config.yaml",
+        "config/environments/test.yaml",
+        "config/deployments/cloudflare-test.yaml",
+        "config/platform-bindings.yaml",
+        "config/public-sites.yaml"
+      ],
+      "manifests": [
+        {
+          "kind": "Capability",
+          "id": "crm.account.read",
+          "version": "1.0.0",
+          "owner": "platform"
+        },
+        {
+          "kind": "Deployment",
+          "id": "cloudflare-test",
+          "version": "1.0.0",
+          "owner": "platform"
+        },
+        {
+          "kind": "Environment",
+          "id": "test",
+          "version": "1.0.0",
+          "owner": "platform"
+        },
+        {
+          "kind": "Host",
+          "id": "cursor",
+          "version": "1.0.0",
+          "owner": "platform"
+        },
+        {
+          "kind": "Policy",
+          "id": "crm-read",
+          "version": "1.0.0",
+          "owner": "platform"
+        },
+        {
+          "kind": "Policy",
+          "id": "host-default",
+          "version": "1.0.0",
+          "owner": "platform"
+        },
+        {
+          "kind": "Route",
+          "id": "gateway-api",
+          "version": "1.0.0",
+          "owner": "platform"
+        },
+        {
+          "kind": "Service",
+          "id": "gateway",
+          "version": "1.0.0",
+          "owner": "platform"
+        },
+        {
+          "kind": "Service",
+          "id": "web",
+          "version": "1.0.0",
+          "owner": "platform"
+        }
+      ],
+      "lenses": {
+        "sales": {
+          "label": "sales",
+          "projectionId": "sales",
+          "hostTemplate": "sales.spineworkspace.com",
+          "descopeFlowRef": "lens-sales"
+        },
+        "service": {
+          "label": "service",
+          "projectionId": "service",
+          "hostTemplate": "service.spineworkspace.com",
+          "descopeFlowRef": "lens-service"
+        },
+        "support": {
+          "label": "support",
+          "projectionId": "support",
+          "hostTemplate": "support.spineworkspace.com",
+          "descopeFlowRef": "lens-support"
+        }
+      },
+      "deploymentVarNames": [
+        "AGENT_GATEWAY_URL",
+        "AUTH_ORIGIN",
+        "CONTEXT_FETCH_URL",
+        "DESCOPE_PROJECT_ID",
+        "ENVIRONMENT",
+        "GATEWAY_URL",
+        "HERMES_SERVICE_URL",
+        "INTELLIGENCE_SERVICE_URL",
+        "IW_GATEWAY_URL",
+        "IW_MCP_URL",
+        "MCP_GATEWAY_URL",
+        "NEXT_PUBLIC_AUTH_ORIGIN",
+        "NEXT_PUBLIC_DESCOPE_PROJECT_ID",
+        "NEXT_PUBLIC_GATEWAY_URL",
+        "NEXT_PUBLIC_IW_API_URL",
+        "NEXT_PUBLIC_MCP_GATEWAY_URL",
+        "NEXT_PUBLIC_PLATFORM_ORIGIN",
+        "NEXT_PUBLIC_PLATFORM_URL",
+        "NEXT_PUBLIC_SPINE_INNOVLABS_CANONICAL_URL",
+        "NEXT_PUBLIC_SPINE_INNOVLABS_SITE",
+        "NEXT_PUBLIC_SPINE_WORKSPACE_APEX",
+        "NEXT_PUBLIC_WEB_URL",
+        "PIPELINE_SERVICE_URL",
+        "PLATFORM_API_BASE_URL",
+        "PLATFORM_ORIGIN",
+        "SPINE_ENV",
+        "SPINE_INNOVLABS_CANONICAL_URL",
+        "SPINE_INNOVLABS_SITE",
+        "SPINE_PUBLIC_SITES_ENV",
+        "SPINE_SERVICE_URL",
+        "SPINE_WORKSPACE_APEX",
+        "WEB_APP_URL"
+      ],
+      "effectiveSections": [
+        "agents",
+        "api_endpoints",
+        "bindings",
+        "connectors",
+        "context",
+        "continuity",
+        "data",
+        "deployment",
+        "domain",
+        "env",
+        "environmental_variables",
+        "features",
+        "govern",
+        "identity",
+        "infra_tool_wiring",
+        "mcp",
+        "models",
+        "object_mappings",
+        "platform",
+        "plugins",
+        "projections",
+        "resource_types",
+        "routes",
+        "runtime",
+        "secrets",
+        "secure_property_bindings",
+        "service",
+        "service_endpoints",
+        "services",
+        "skills",
+        "surfaces",
+        "tools",
+        "traits",
+        "vault",
+        "version",
+        "visibility",
+        "workers",
+        "workflows"
+      ],
+      "bootstrap": {
+        "spineEnv": "test",
+        "deployment": "cloudflare-test"
+      },
+      "equivalence": {
+        "result": "PASS",
+        "comparisons": [
+          {
+            "key": "environment.identity",
+            "compiled": "test",
+            "runtimeAuthority": "test",
+            "authoritySource": "services/gateway/wrangler.toml [env.test.vars].ENVIRONMENT",
+            "equal": true
+          },
+          {
+            "key": "domain.root",
+            "compiled": "spineworkspace.com",
+            "runtimeAuthority": "spineworkspace.com",
+            "authoritySource": "config/base.yaml domain.root (spineworkspace.com)",
+            "equal": true
+          },
+          {
+            "key": "gateway.workerName",
+            "compiled": "gateway-test",
+            "runtimeAuthority": "gateway-test",
+            "authoritySource": "services/gateway/wrangler.toml [env.test].name (cross-check config/deployments/cloudflare-test.yaml workers.gateway)",
+            "equal": true
+          },
+          {
+            "key": "gateway.hostname",
+            "compiled": "gateway.test.spineworkspace.com",
+            "runtimeAuthority": "gateway.test.spineworkspace.com",
+            "authoritySource": "services/gateway/wrangler.toml [env.test].routes (gateway.test.spineworkspace.com)",
+            "equal": true
+          },
+          {
+            "key": "gateway.baseUrl",
+            "compiled": "https://gateway.test.spineworkspace.com",
+            "runtimeAuthority": "https://gateway.test.spineworkspace.com",
+            "authoritySource": "derived from gateway hostname (https)",
+            "equal": true
+          },
+          {
+            "key": "web.workerName",
+            "compiled": "spineworkspace-web-test",
+            "runtimeAuthority": "spineworkspace-web-test",
+            "authoritySource": "apps/web/wrangler.jsonc env.test.name (cross-check config/deployments/cloudflare-test.yaml workers.web)",
+            "equal": true
+          },
+          {
+            "key": "web.gatewayUrl",
+            "compiled": "https://gateway.test.spineworkspace.com",
+            "runtimeAuthority": "https://gateway.test.spineworkspace.com",
+            "authoritySource": "apps/web/wrangler.jsonc env.test.vars.GATEWAY_URL",
+            "equal": true
+          },
+          {
+            "key": "identity.descope.projectId",
+            "compiled": "P3KImUawqbaEhUX8Ihoep2ojGTNt",
+            "runtimeAuthority": "P3KImUawqbaEhUX8Ihoep2ojGTNt",
+            "authoritySource": "config/environments/test.yaml identity.descope.projectId (cross-check gateway + web wrangler vars)",
+            "equal": true
+          }
+        ]
+      },
+      "capabilityParity": {
+        "result": "PASS",
+        "registryPath": "/vercel/share/v0-project/config/capabilities/capability-registry.json",
+        "rows": [
+          {
+            "capabilityId": "crm.account.read",
+            "inBootstrapFabric": true,
+            "inLegacyRegistry": true,
+            "policyRef": "governance/crm-read",
+            "equal": true
+          }
+        ]
+      }
+    },
+    "prod": {
+      "environment": "prod",
+      "provenance": {
+        "codeSha": "ccc8b7daaa8df6e90e71d559207f98b90e9fcd5e",
+        "envConfigSha": "2406a735370cc7267437b389ba6a7889fe38807a9f416bfb962d34f980b0aa76",
+        "hostDiscoverySha": "3a929b50ec35b68c9828845535e9023ec1c67294101c230914017d82f5e9cdff",
+        "effectiveConfigSha": "17932c664b64b98fff19eb089e7264a46c44b41ae1f5248918377ebe9d77c41c",
+        "compilerVersion": "fabric-0.2.0",
+        "environment": "prod",
+        "layers": [
+          "config/base.yaml",
+          "config/config.yaml",
+          "config/environments/prod.yaml",
+          "config/deployments/cloudflare-prod.yaml",
+          "config/platform-bindings.yaml",
+          "config/public-sites.yaml",
+          "config/fabric/manifests:Capability/crm.account.read",
+          "config/fabric/manifests:Deployment/cloudflare-test",
+          "config/fabric/manifests:Environment/test",
+          "config/fabric/manifests:Host/cursor",
+          "config/fabric/manifests:Policy/crm-read",
+          "config/fabric/manifests:Policy/host-default",
+          "config/fabric/manifests:Route/gateway-api",
+          "config/fabric/manifests:Service/gateway",
+          "config/fabric/manifests:Service/web"
+        ],
+        "sourceDefinitions": [
+          {
+            "kind": "Capability",
+            "id": "crm.account.read",
+            "version": "1.0.0"
+          },
+          {
+            "kind": "Deployment",
+            "id": "cloudflare-test",
+            "version": "1.0.0"
+          },
+          {
+            "kind": "Environment",
+            "id": "test",
+            "version": "1.0.0"
+          },
+          {
+            "kind": "Host",
+            "id": "cursor",
+            "version": "1.0.0"
+          },
+          {
+            "kind": "Policy",
+            "id": "crm-read",
+            "version": "1.0.0"
+          },
+          {
+            "kind": "Policy",
+            "id": "host-default",
+            "version": "1.0.0"
+          },
+          {
+            "kind": "Route",
+            "id": "gateway-api",
+            "version": "1.0.0"
+          },
+          {
+            "kind": "Service",
+            "id": "gateway",
+            "version": "1.0.0"
+          },
+          {
+            "kind": "Service",
+            "id": "web",
+            "version": "1.0.0"
+          }
+        ]
+      },
+      "layers": [
+        "config/base.yaml",
+        "config/config.yaml",
+        "config/environments/prod.yaml",
+        "config/deployments/cloudflare-prod.yaml",
+        "config/platform-bindings.yaml",
+        "config/public-sites.yaml"
+      ],
+      "manifests": [
+        {
+          "kind": "Capability",
+          "id": "crm.account.read",
+          "version": "1.0.0",
+          "owner": "platform"
+        },
+        {
+          "kind": "Deployment",
+          "id": "cloudflare-test",
+          "version": "1.0.0",
+          "owner": "platform"
+        },
+        {
+          "kind": "Environment",
+          "id": "test",
+          "version": "1.0.0",
+          "owner": "platform"
+        },
+        {
+          "kind": "Host",
+          "id": "cursor",
+          "version": "1.0.0",
+          "owner": "platform"
+        },
+        {
+          "kind": "Policy",
+          "id": "crm-read",
+          "version": "1.0.0",
+          "owner": "platform"
+        },
+        {
+          "kind": "Policy",
+          "id": "host-default",
+          "version": "1.0.0",
+          "owner": "platform"
+        },
+        {
+          "kind": "Route",
+          "id": "gateway-api",
+          "version": "1.0.0",
+          "owner": "platform"
+        },
+        {
+          "kind": "Service",
+          "id": "gateway",
+          "version": "1.0.0",
+          "owner": "platform"
+        },
+        {
+          "kind": "Service",
+          "id": "web",
+          "version": "1.0.0",
+          "owner": "platform"
+        }
+      ],
+      "lenses": {
+        "sales": {
+          "label": "sales",
+          "projectionId": "sales",
+          "hostTemplate": "sales.spineworkspace.com",
+          "descopeFlowRef": "lens-sales"
+        },
+        "service": {
+          "label": "service",
+          "projectionId": "service",
+          "hostTemplate": "service.spineworkspace.com",
+          "descopeFlowRef": "lens-service"
+        },
+        "support": {
+          "label": "support",
+          "projectionId": "support",
+          "hostTemplate": "support.spineworkspace.com",
+          "descopeFlowRef": "lens-support"
+        }
+      },
+      "deploymentVarNames": [
+        "AGENT_GATEWAY_URL",
+        "AUTH_ORIGIN",
+        "CONTEXT_FETCH_URL",
+        "DESCOPE_PROJECT_ID",
+        "ENVIRONMENT",
+        "GATEWAY_URL",
+        "HERMES_SERVICE_URL",
+        "INTELLIGENCE_SERVICE_URL",
+        "IW_GATEWAY_URL",
+        "IW_MCP_URL",
+        "MCP_GATEWAY_URL",
+        "NEXT_PUBLIC_AUTH_ORIGIN",
+        "NEXT_PUBLIC_DESCOPE_PROJECT_ID",
+        "NEXT_PUBLIC_GATEWAY_URL",
+        "NEXT_PUBLIC_IW_API_URL",
+        "NEXT_PUBLIC_MCP_GATEWAY_URL",
+        "NEXT_PUBLIC_PLATFORM_ORIGIN",
+        "NEXT_PUBLIC_PLATFORM_URL",
+        "NEXT_PUBLIC_SPINE_INNOVLABS_CANONICAL_URL",
+        "NEXT_PUBLIC_SPINE_INNOVLABS_SITE",
+        "NEXT_PUBLIC_SPINE_WORKSPACE_APEX",
+        "NEXT_PUBLIC_WEB_URL",
+        "PIPELINE_SERVICE_URL",
+        "PLATFORM_API_BASE_URL",
+        "PLATFORM_ORIGIN",
+        "SPINE_ENV",
+        "SPINE_INNOVLABS_CANONICAL_URL",
+        "SPINE_INNOVLABS_SITE",
+        "SPINE_PUBLIC_SITES_ENV",
+        "SPINE_SERVICE_URL",
+        "SPINE_WORKSPACE_APEX",
+        "WEB_APP_URL"
+      ],
+      "effectiveSections": [
+        "agents",
+        "api_endpoints",
+        "bindings",
+        "connectors",
+        "context",
+        "continuity",
+        "deployment",
+        "domain",
+        "env",
+        "environmental_variables",
+        "features",
+        "govern",
+        "identity",
+        "infra_tool_wiring",
+        "mcp",
+        "models",
+        "object_mappings",
+        "platform",
+        "plugins",
+        "projections",
+        "resource_types",
+        "routes",
+        "runtime",
+        "secrets",
+        "secure_property_bindings",
+        "service",
+        "service_endpoints",
+        "services",
+        "skills",
+        "surfaces",
+        "tools",
+        "traits",
+        "vault",
+        "version",
+        "visibility",
+        "workers",
+        "workflows"
+      ],
+      "bootstrap": {
+        "spineEnv": "prod",
+        "deployment": "cloudflare-prod"
+      },
+      "equivalence": {
+        "result": "NOT_EVALUATED",
+        "note": "Equivalence is proven against the runtime authority of the lane being compiled. Run `SPINE_ENV=<lane> pnpm fabric:compile` to evaluate this lane.",
+        "comparisons": []
+      },
+      "capabilityParity": {
+        "result": "PASS",
+        "registryPath": "/vercel/share/v0-project/config/capabilities/capability-registry.json",
+        "rows": [
+          {
+            "capabilityId": "crm.account.read",
+            "inBootstrapFabric": true,
+            "inLegacyRegistry": true,
+            "policyRef": "governance/crm-read",
+            "equal": true
+          }
+        ]
+      }
+    }
+  }
+}
