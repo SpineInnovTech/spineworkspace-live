@@ -4,8 +4,17 @@ import { canonicalJsonString } from "./canonical-json.ts";
 import { CONFIGURATION_VIEW_LANE_VERSION } from "./constants.ts";
 import type {
   ConfigurationViewLevel,
-  LoadedConfigurationView,
+  ConfigurationViewManifest,
 } from "./load-configuration-views.ts";
+import {
+  VIEW_LOCKS_KEY,
+  levelPermissionViolations,
+  pathsCollide,
+  writtenPaths,
+} from "./view-policy.ts";
+
+/** Loader-free input: a runtime holding only compiled manifests can resolve a scope. */
+export type ConfigurationViewSource = { manifest: ConfigurationViewManifest };
 
 export type ConfigurationViewScope = {
   organizationId?: string;
@@ -14,8 +23,10 @@ export type ConfigurationViewScope = {
 
 export type ResolvedConfigurationView = {
   scope: ConfigurationViewScope;
-  /** Merged view body (spec minus scope) — what this scope will see. */
+  /** Merged view body (spec minus scope and locks) — what this scope will see. */
   view: Record<string, unknown>;
+  /** Paths no later layer may write, and the view that locked each. */
+  locks: Array<{ path: string; lockedBy: string }>;
   layers: string[];
   contributingViews: Array<{ id: string; version?: string; level: ConfigurationViewLevel }>;
   /** Hash of this resolved scope view. Distinct from the lane hash `tenantViewSha`. */
@@ -47,17 +58,17 @@ function deepMerge(
 }
 
 function expandExtendsChain(
-  view: LoadedConfigurationView,
-  byId: Map<string, LoadedConfigurationView>,
+  view: ConfigurationViewSource,
+  byId: Map<string, ConfigurationViewSource>,
   visiting: Set<string>
-): LoadedConfigurationView[] {
+): ConfigurationViewSource[] {
   const id = view.manifest.metadata.id;
   if (visiting.has(id)) {
     throw new ConfigurationViewResolutionError(`cyclic extends at view: ${id}`);
   }
   visiting.add(id);
 
-  const chain: LoadedConfigurationView[] = [];
+  const chain: ConfigurationViewSource[] = [];
   for (const ext of view.manifest.extends ?? []) {
     const parent = byId.get(ext);
     if (!parent) {
@@ -76,9 +87,9 @@ function sha256Hex(payload: unknown): string {
 }
 
 function selectSingle(
-  candidates: LoadedConfigurationView[],
+  candidates: ConfigurationViewSource[],
   describe: string
-): LoadedConfigurationView | undefined {
+): ConfigurationViewSource | undefined {
   if (candidates.length > 1) {
     const ids = candidates.map((c) => c.manifest.metadata.id).join(", ");
     throw new ConfigurationViewResolutionError(
@@ -93,7 +104,7 @@ function selectSingle(
  * Later layers win. An empty view set resolves to an empty view with a stable hash.
  */
 export function resolveConfigurationView(input: {
-  views: LoadedConfigurationView[];
+  views: ConfigurationViewSource[];
   scope: ConfigurationViewScope;
 }): ResolvedConfigurationView {
   const { views, scope } = input;
@@ -127,9 +138,9 @@ export function resolveConfigurationView(input: {
         )
       : undefined;
 
-  const ordered: LoadedConfigurationView[] = [];
+  const ordered: ConfigurationViewSource[] = [];
   const applied = new Set<string>();
-  const apply = (view: LoadedConfigurationView): void => {
+  const apply = (view: ConfigurationViewSource): void => {
     for (const item of expandExtendsChain(view, byId, new Set())) {
       const id = item.manifest.metadata.id;
       if (applied.has(id)) continue;
@@ -143,10 +154,37 @@ export function resolveConfigurationView(input: {
   if (userView) apply(userView);
 
   let merged: Record<string, unknown> = {};
+  const locked = new Map<string, string>();
   for (const view of ordered) {
-    const { scope: _scope, ...body } = view.manifest.spec;
+    const id = view.manifest.metadata.id;
+    const level = view.manifest.spec.scope.level;
+    const { scope: _scope, [VIEW_LOCKS_KEY]: declaredLocks, ...body } = view.manifest.spec;
+
+    for (const path of levelPermissionViolations(level, body)) {
+      throw new ConfigurationViewResolutionError(
+        `view ${id} (${level}) writes ${path}, which a ${level} view is not permitted to write`
+      );
+    }
+    for (const path of writtenPaths(body)) {
+      for (const [lockedPath, lockedBy] of locked) {
+        if (pathsCollide(path, lockedPath)) {
+          throw new ConfigurationViewResolutionError(
+            `view ${id} (${level}) writes ${path}, which overlaps ${lockedPath} locked by ${lockedBy}`
+          );
+        }
+      }
+    }
+
     merged = deepMerge(merged, body);
+    if (Array.isArray(declaredLocks)) {
+      for (const path of declaredLocks as string[]) {
+        if (!locked.has(path)) locked.set(path, id);
+      }
+    }
   }
+  const locks = [...locked.entries()]
+    .map(([path, lockedBy]) => ({ path, lockedBy }))
+    .sort((a, b) => a.path.localeCompare(b.path));
 
   const contributingViews = ordered.map((v) => ({
     id: v.manifest.metadata.id,
@@ -159,12 +197,14 @@ export function resolveConfigurationView(input: {
     fabric: "tenant-views",
     scope,
     view: merged,
+    locks,
     contributingViews,
   });
 
   return {
     scope,
     view: merged,
+    locks,
     layers: ordered.map((v) => `config/fabric/views:${v.manifest.metadata.id}`),
     contributingViews,
     resolvedViewSha,

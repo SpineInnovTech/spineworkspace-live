@@ -102,9 +102,10 @@ describe("resolveConfigurationView", () => {
   it("does not apply a user view belonging to another organization", () => {
     const views = load(
       view("view.base", { scope: { level: "base" }, features: { a: true } }),
+      view("org.other", { scope: { level: "organization", organizationId: "org_other" } }),
       view("user.other", {
         scope: { level: "user", organizationId: "org_other", userId: "usr_analyst" },
-        features: { a: false },
+        preferences: { density: "compact" },
       })
     );
 

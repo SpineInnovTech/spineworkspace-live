@@ -5,6 +5,13 @@ import { parse as parseYaml } from "yaml";
 import { z } from "zod";
 
 import { FabricValidationError, type FabricValidationIssue } from "./errors.ts";
+import {
+  USER_PERMITTED_PATHS,
+  VIEW_LOCKS_KEY,
+  findSecretViolations,
+  isValidConfigPath,
+  levelPermissionViolations,
+} from "./view-policy.ts";
 
 export const CONFIGURATION_VIEW_LEVELS = ["base", "organization", "user"] as const;
 
@@ -154,6 +161,53 @@ function validateScope(
   }
 }
 
+function validatePolicy(
+  manifest: ConfigurationViewManifest,
+  file: string,
+  issues: FabricValidationIssue[]
+): void {
+  const id = manifest.metadata.id;
+  const { level } = manifest.spec.scope;
+  const { scope: _scope, [VIEW_LOCKS_KEY]: locks, ...body } = manifest.spec;
+
+  if (locks !== undefined) {
+    if (level === "user") {
+      issues.push({
+        file,
+        kind: "ConfigurationView",
+        id,
+        path: `spec.${VIEW_LOCKS_KEY}`,
+        reason: "a user view may not declare locks; locks are set by the platform or the organization",
+      });
+    } else if (
+      !Array.isArray(locks) ||
+      locks.some((p) => typeof p !== "string" || !isValidConfigPath(p))
+    ) {
+      issues.push({
+        file,
+        kind: "ConfigurationView",
+        id,
+        path: `spec.${VIEW_LOCKS_KEY}`,
+        reason: "locks must be an array of dotted config paths, e.g. deployment.failClosed",
+      });
+    }
+  }
+
+  for (const path of levelPermissionViolations(level, body)) {
+    issues.push({
+      file,
+      kind: "ConfigurationView",
+      id,
+      path: `spec.${path}`,
+      reason: `a ${level} view may not write this path; permitted: ${USER_PERMITTED_PATHS.join(", ")}`,
+    });
+  }
+
+  for (const violation of findSecretViolations(body, "spec")) {
+    issues.push({ file, kind: "ConfigurationView", id, path: violation.path, reason: violation.reason });
+  }
+}
+
 function detectExtendsCycles(
   graph: Map<string, string[]>,
   issues: FabricValidationIssue[]
@@ -213,7 +267,26 @@ export function validateConfigurationViews(
       manifest.metadata.id,
       issues
     );
+    validatePolicy(manifest, entry.relativePath, issues);
     parsed.push({ file: entry.file, relativePath: entry.relativePath, manifest });
+  }
+
+  const orgIdsWithView = new Set(
+    parsed
+      .filter((p) => p.manifest.spec.scope.level === "organization")
+      .map((p) => p.manifest.spec.scope.organizationId)
+  );
+  for (const { relativePath, manifest } of parsed) {
+    const { level, organizationId } = manifest.spec.scope;
+    if (level === "user" && !orgIdsWithView.has(organizationId)) {
+      issues.push({
+        file: relativePath,
+        kind: "ConfigurationView",
+        id: manifest.metadata.id,
+        path: "spec.scope.organizationId",
+        reason: `user view references organization ${organizationId} which has no organization view`,
+      });
+    }
   }
 
   const idIndex = new Map<string, string>();

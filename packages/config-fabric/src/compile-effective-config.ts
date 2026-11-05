@@ -15,6 +15,7 @@ import {
   CONFIGURATION_VIEW_LANE_VERSION,
   DEPLOYMENT_BY_SPINE_ENV,
 } from "./constants.ts";
+import { compileViewLane, type CompiledViewLane } from "./compiled-view-lane.ts";
 import { loadConfigurationViewFiles, type LoadedConfigurationView } from "./load-configuration-views.ts";
 import { loadDiscoveryManifestFiles } from "./load-discovery-manifests.ts";
 import { lensIndexFromManifests, loadLensManifestFiles } from "./load-lens-manifests.ts";
@@ -38,6 +39,8 @@ export type EffectiveConfigBundle = {
   lenses: Record<string, LensIndexEntry>;
   /** Tenant view lane — base / organization / user composition (ADR-2026-11-05-01). */
   views: LoadedConfigurationView[];
+  /** Compiled, self-verifying lane. Sessions resolve from this; they never recompile. */
+  viewLane: CompiledViewLane;
   provenance: {
     codeSha?: string;
     envConfigSha: string;
@@ -117,16 +120,8 @@ export function compileEffectiveConfig(input: CompileEffectiveConfigInput = {}):
   });
 
   const views = loadConfigurationViewFiles(configRoot);
-  const tenantViewSha = sha256Hex({
-    laneVersion: CONFIGURATION_VIEW_LANE_VERSION,
-    fabric: "tenant-views",
-    views: views.map((v) => ({
-      id: v.manifest.metadata.id,
-      version: v.manifest.metadata.version,
-      extends: v.manifest.extends ?? [],
-      spec: v.manifest.spec,
-    })),
-  });
+  const viewLane = compileViewLane(views);
+  const tenantViewSha = viewLane.tenantViewSha;
 
   const effectiveConfigSha = sha256Hex({
     compilerVersion: COMPILER_VERSION,
@@ -149,6 +144,7 @@ export function compileEffectiveConfig(input: CompileEffectiveConfigInput = {}):
     discoveryManifestCount: discoveryLoaded.length,
     lenses,
     views,
+    viewLane,
     provenance: {
       codeSha: input.codeSha ?? gitSha(),
       envConfigSha,

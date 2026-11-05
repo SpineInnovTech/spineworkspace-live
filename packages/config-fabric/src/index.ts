@@ -21,6 +21,27 @@ export {
   type ConfigurationViewScope,
   type ResolvedConfigurationView,
 } from "./resolve-configuration-view.ts";
+export {
+  compileViewLane,
+  computeTenantViewSha,
+  resolveSessionConfiguration,
+  type CompiledViewLane,
+} from "./compiled-view-lane.ts";
+export {
+  USER_PERMITTED_PATHS,
+  VIEW_LOCKS_KEY,
+  findSecretViolations,
+  pathsCollide,
+  writtenPaths,
+  type ViewLevel,
+} from "./view-policy.ts";
+export {
+  assessConfigurationState,
+  type ActiveConfiguration,
+  type ConfigurationStateAssessment,
+  type DesiredConfiguration,
+  type ObservedReadiness,
+} from "./configuration-state.ts";
 export { canonicalJsonString, canonicalize } from "./canonical-json.ts";
 export {
   FabricValidationError,
