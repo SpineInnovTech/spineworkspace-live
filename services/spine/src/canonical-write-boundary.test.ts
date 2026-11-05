@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   CANONICAL_WRITE_SCOPE,
   type FieldContribution,
+  type PromotionCandidate,
   type ProjectionInvalidationEvent,
   type SourceConflict,
   type TruthWriteActor,
@@ -108,6 +109,39 @@ function fakeWriter(result: CanonicalWriterResult = writerResult()) {
   return { port, write };
 }
 
+function promotion(overrides: Partial<PromotionCandidate> = {}): PromotionCandidate {
+  return {
+    promotionId: "prm_1",
+    tenantId: TENANT,
+    scope: "organizational",
+    candidateType: "fact",
+    sourceRef: "salesforce:001",
+    entityRefs: [CANONICAL_ID],
+    workRefs: [],
+    candidateRef: "cand_1",
+    evidenceRefs: ["ev_1"],
+    confidence: 0.9,
+    freshness: "current",
+    contradictionState: "no_contradiction",
+    classification: "internal",
+    authorityRequired: null,
+    state: "approved",
+    authorityBasis: "human",
+    authorityRef: "reviewer-1",
+    capture: {
+      captureId: "cap_1",
+      payloadHash: "a".repeat(64),
+      sourceEventId: "evt_1",
+      idempotencyKey: "idem_1",
+      capturedAt: "2026-11-05T11:00:00.000Z",
+    },
+    identity: { traceId: "trace-1", correlationId: "corr-1", causationId: "cause-1", workId: "work-1" },
+    createdAt: "2026-11-05T11:00:00.000Z",
+    updatedAt: "2026-11-05T11:30:00.000Z",
+    ...overrides,
+  };
+}
+
 function request(overrides: Partial<CanonicalWriteRequest> = {}): CanonicalWriteRequest {
   return {
     actor: serviceActor(),
@@ -115,6 +149,7 @@ function request(overrides: Partial<CanonicalWriteRequest> = {}): CanonicalWrite
     canonicalId: CANONICAL_ID,
     correlationId: "corr-1",
     traceId: "trace-1",
+    promotion: promotion(),
     workspaceId: "ws-1",
     now: NOW,
     ...overrides,
@@ -361,5 +396,37 @@ describe("CanonicalWriteBoundary — writer refusal", () => {
     expect(outcome.status).toBe("rejected");
     if (outcome.status !== "rejected") throw new Error("expected rejection");
     expect(outcome.code).toBe("UNMAPPED_TYPE");
+  });
+});
+
+describe("CanonicalWriteBoundary — promotion gate", () => {
+  it.each([
+    ["a human-scope candidate", { scope: "human" as const }, "SCOPE_NOT_ORGANIZATIONAL"],
+    ["an AI-scope candidate", { scope: "ai" as const }, "SCOPE_NOT_ORGANIZATIONAL"],
+    ["a candidate still awaiting review", { state: "awaiting_review" as const }, "STATE_NOT_PROMOTABLE"],
+    ["a candidate nobody approved", { authorityBasis: "none" as const, authorityRef: null }, "AUTHORITY_NOT_GRANTED"],
+    ["a candidate with no evidence", { evidenceRefs: [] }, "EVIDENCE_MISSING"],
+    ["a contradicted candidate", { contradictionState: "contradicted" as const }, "CONTRADICTED"],
+    ["a candidate with no raw capture hash", { capture: { ...promotion().capture, payloadHash: "" } }, "CAPTURE_PAYLOAD_HASH_INVALID"],
+    ["a candidate with no causation id", { identity: { ...promotion().identity, causationId: "" } }, "IDENTITY_INCOMPLETE"],
+    ["another tenant's candidate", { tenantId: "tenant-b" }, "TENANT_MISMATCH"],
+  ])("does not write %s even for a granted service", async (_label, override, code) => {
+    const { port, write } = fakeWriter();
+    const boundary = new CanonicalWriteBoundary({ writer: port });
+
+    const outcome = await boundary.commit(request({ promotion: promotion(override) }));
+
+    expect(outcome.status).toBe("not_promoted");
+    if (outcome.status !== "not_promoted") throw new Error("expected not_promoted");
+    expect(outcome.code).toBe(code);
+    expect(write).not.toHaveBeenCalled();
+  });
+
+  it("writes an approved organizational candidate", async () => {
+    const { port, write } = fakeWriter();
+    const boundary = new CanonicalWriteBoundary({ writer: port });
+    const outcome = await boundary.commit(request());
+    expect(outcome.status).toBe("committed");
+    expect(write).toHaveBeenCalledOnce();
   });
 });

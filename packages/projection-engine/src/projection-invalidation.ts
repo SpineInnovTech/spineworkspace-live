@@ -34,6 +34,19 @@ export interface ProjectionDescriptor {
   ttlMs: number | null;
 }
 
+/**
+ * The rebuildable snapshot a projection was last composed into. Mirrors the
+ * canon `projection_snapshots` columns; a snapshot is cache, never truth.
+ */
+export interface ProjectionSnapshotMeta {
+  projectionVersionId: string;
+  /** Hash of the inputs the snapshot was composed from. */
+  contextHash: string;
+  /** Per-domain coverage; an unmet domain is reported `unmet`, never scored. */
+  coverage: Record<string, "met" | "partial" | "unmet">;
+  expiresAt: string | null;
+}
+
 export interface ProjectionStateRecord {
   descriptor: ProjectionDescriptor;
   /** Instant the projection's content was last composed from canonical truth. */
@@ -42,6 +55,7 @@ export interface ProjectionStateRecord {
   /** Invalidations recorded since registration, newest last. */
   invalidations: ProjectionInvalidationEvent[];
   refreshedAt: string | null;
+  snapshot?: ProjectionSnapshotMeta | null;
 }
 
 export interface ProjectionStateStore {
@@ -141,6 +155,7 @@ export interface ProjectionFreshnessReport {
 export interface MarkRefreshedInput {
   composedAt: string;
   lineage: ProjectionLineage | null;
+  snapshot?: ProjectionSnapshotMeta | null;
 }
 
 export class ProjectionInvalidationCoordinator {

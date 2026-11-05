@@ -25,8 +25,11 @@ import {
   detectSourceConflicts,
   conflictsFromMappingResolutions,
   evaluateTruthWriteAuthority,
+  evaluatePromotionForCanonicalWrite,
   type FieldContribution,
   type MappingFieldResolutionInput,
+  type PromotionCandidate,
+  type PromotionGateCode,
   type ProjectionInvalidationEvent,
   type ProjectionLineage,
   type ProjectionLineageEvidence,
@@ -120,6 +123,12 @@ export interface CanonicalWriteRequest {
   canonicalId: string;
   correlationId: string;
   traceId: string;
+  /**
+   * The approved promotion candidate this write realizes. A service grant alone
+   * is not enough: only an organizational candidate that a human or policy
+   * approved, with evidence and a raw capture, may reach canonical truth.
+   */
+  promotion: PromotionCandidate;
   workspaceId?: string;
   /** Every source's claim about the record's canonical fields. */
   contributions?: readonly FieldContribution[];
@@ -149,6 +158,12 @@ export type CanonicalCommitOutcome =
   | {
       status: "denied";
       code: TruthWriteDenialCode;
+      reason: string;
+      traceId: string;
+    }
+  | {
+      status: "not_promoted";
+      code: PromotionGateCode;
       reason: string;
       traceId: string;
     }
@@ -243,6 +258,18 @@ export class CanonicalWriteBoundary {
         status: "denied",
         code: authority.code ?? "ACTOR_NOT_PERMITTED",
         reason: authority.reason,
+        traceId,
+      };
+    }
+
+    // 1b. Promotion — authority to write is not authority to promote. Raw
+    // capture, execution identity, scope, approval and evidence must all hold.
+    const gate = evaluatePromotionForCanonicalWrite(request.promotion, record.tenant_id);
+    if (!gate.allowed) {
+      return {
+        status: "not_promoted",
+        code: gate.code ?? "STATE_NOT_PROMOTABLE",
+        reason: gate.reason,
         traceId,
       };
     }
