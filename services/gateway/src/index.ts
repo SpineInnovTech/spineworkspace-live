@@ -41,6 +41,8 @@ import {
 import { proxyContinuityRunRead } from "./continuity-run-proxy";
 import { handleOnboardingSchema } from "./onboarding-schema";
 import { handleOnboardingActivation } from "./onboarding-activation";
+import { handleActivationRunRequest } from "./activation-run";
+import { hopContextInvalidation } from "./context-invalidate";
 import { routeWorkspaceHttp } from "./workspace-http";
 import { neonAuthBaseUrlFromEnv, SQL_PRINCIPAL_MATCH } from "@spineworkspace/types";
 import {
@@ -77,7 +79,10 @@ import {
   getActivatedWorkbenchRuntimeEvidence,
   routeWorkbenchCapabilityRequest,
 } from "./workbench-capabilities";
-import { routeConnectedEcosystemRequest } from "./connected-ecosystem";
+import {
+  resolveConnectedEcosystemEvidence,
+  routeConnectedEcosystemRequest,
+} from "./connected-ecosystem";
 import { routeWorkbenchMcpPoolRequest } from "./workbench-mcp-pool";
 import { routeTemplateInstanceRequest } from "./template-instances";
 import { gatewayResolutionBoundary } from "./canonical-resolution";
@@ -2909,6 +2914,80 @@ const handler = {
               .bind(tenantId, actorId, actorId)
               .first<{ metadata: string | null }>();
             return workProfileFromMetadata(row?.metadata ?? null)?.role ?? null;
+          },
+        },
+        corsOrigin
+      );
+    }
+
+    if (
+      url.pathname === "/api/v1/activation/runs" ||
+      url.pathname.startsWith("/api/v1/activation/runs/")
+    ) {
+      const db = env.DB;
+      return handleActivationRunRequest(
+        request,
+        { tenantId: profileTenantId, actorId: user.id, membershipRole: profile?.role ?? null },
+        {
+          db,
+          resolveWorkspaceId: async (tenantId) => {
+            if (!db) throw new Error("workspace_store_unavailable");
+            return ensurePrimaryWorkspace(db, tenantId, new Date().toISOString());
+          },
+          loadWorkRole: async (tenantId, actorId) => {
+            if (!db) return null;
+            const row = await db
+              .prepare(
+                `SELECT metadata FROM tenant_users
+                  WHERE tenant_id = ? AND ${SQL_PRINCIPAL_MATCH} AND status = 'active'
+                  LIMIT 1`
+              )
+              .bind(tenantId, actorId, actorId)
+              .first<{ metadata: string | null }>();
+            return workProfileFromMetadata(row?.metadata ?? null)?.role ?? null;
+          },
+          // Discovery reads the connections this tenant already holds. It never
+          // assumes host-private access and never invents a source.
+          discoverSources: async (tenantId, actorId) => {
+            const evidence = await resolveConnectedEcosystemEvidence(
+              { DB: db, MCP_POOL: env.MCP_POOL },
+              { tenantId, userId: actorId }
+            );
+            return evidence.integrations.map((integration) => ({
+              id: integration.provider,
+              name: integration.provider,
+              kind: "provider",
+              via: "connected_ecosystem",
+              status: "available" as const,
+            }));
+          },
+          readPersistedActivation: async (tenantId, workspaceId) => {
+            if (!db) return null;
+            const row = await db
+              .prepare(
+                `SELECT version, content_hash FROM workspace_activations
+                  WHERE tenant_id = ? AND workspace_id = ?
+                  ORDER BY version DESC LIMIT 1`
+              )
+              .bind(tenantId, workspaceId)
+              .first<{ version: number; content_hash: string }>();
+            return row ? { version: row.version, contentHash: row.content_hash } : null;
+          },
+          invalidateProjections: async ({ tenantId, workspaceId, configSha }) => {
+            const result = await hopContextInvalidation(
+              env,
+              {
+                tenantId,
+                principalId: user.id,
+                sessionId: user.id,
+                workspaceId,
+                roles: profile?.role ? [profile.role] : [],
+                permissions: ["context:read"],
+              },
+              { tenantId, cause: "config", workspaceId, configSha }
+            );
+            if ("skipped" in result) return { ok: false as const, reason: result.skipped };
+            return { ok: true as const, keys: result.keys };
           },
         },
         corsOrigin

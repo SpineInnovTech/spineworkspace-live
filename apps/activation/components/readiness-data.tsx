@@ -93,9 +93,9 @@ export function ReadinessStageList({ stages }: { stages: ReadinessStage[] }) {
               "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold",
               r.status === "complete" && "border-primary bg-primary text-primary-foreground",
               r.status === "in-progress" &&
-                "border-[color:var(--oa-info)] text-[color:var(--oa-info)]",
+                "border-[color:var(--iw-info)] text-[color:var(--iw-info)]",
               r.status === "blocked" &&
-                "border-[color:var(--oa-destructive)] text-[color:var(--oa-destructive)]",
+                "border-[color:var(--iw-danger)] text-[color:var(--iw-danger)]",
               r.status === "pending" && "border-border text-muted-foreground"
             )}
           >
@@ -161,9 +161,9 @@ export function DiscoveredSourceList({ sources }: { sources: DiscoveredSource[] 
               "rounded-md border px-2 py-0.5 text-xs font-medium",
               s.status === "inherited" && "border-primary/40 bg-primary/10 text-primary",
               s.status === "available" &&
-                "border-[color:var(--oa-success)]/40 bg-[color:var(--oa-success)]/10 text-[color:var(--oa-success)]",
+                "border-[color:var(--iw-success)]/40 bg-[color:var(--iw-success)]/10 text-[color:var(--iw-success)]",
               s.status === "requires-auth" &&
-                "border-[color:var(--oa-warning)]/40 bg-[color:var(--oa-warning)]/10 text-[color:var(--oa-warning)]"
+                "border-[color:var(--iw-warning)]/40 bg-[color:var(--iw-warning)]/10 text-[color:var(--iw-warning)]"
             )}
           >
             {s.status === "inherited"

@@ -1,0 +1,320 @@
+# Activation — service map
+#
+# Owner: activation lane (apps/activation, services/marketplace-installation,
+# Gateway onboarding/activation modules, packages/config-fabric,
+# packages/workbench-config, projection refresh triggered by activation).
+#
+# Every entry below is source-evidenced. `proof` records what was actually
+# executed, not what is expected to work. Nothing here is a production-readiness
+# claim: no live deployment probe was run in this change.
+
+meta:
+  generated: 2026-11-05
+  branch: main
+  base_commit: 94e93a1
+  deployment_status: not_deployed
+  live_probes: none_run
+  note: >-
+    Source-only verification. Type checks and unit tests are recorded per entry;
+    no Gateway deployment, no D1 migration application, and no live tenant
+    activation were performed.
+
+# ---------------------------------------------------------------------------
+# Storage ownership
+# ---------------------------------------------------------------------------
+
+storage:
+  - id: activation-runs
+    engine: cloudflare-d1
+    binding: DB
+    database: spineworkspace-spine-cache
+    migration: services/tenants/migrations/0013_activation_runs.sql
+    tables:
+      - spine_activation_runs
+      - spine_activation_steps
+      - spine_activation_evidence
+      - spine_activation_bindings
+    contract_anchor: packages/contracts/src/surfaces/platform.ts#activationHubSurface
+    notes: >-
+      These are the tables declared by activationHubSurface. The run, its steps
+      and its evidence are the durable record of one activation attempt.
+      spine_activation_definitions (the reusable template) is owned by the
+      platform board surface and is intentionally not created here.
+    migration_applied: false
+    proof: not_applied
+
+  - id: activation-config
+    engine: cloudflare-d1
+    binding: DB
+    database: spineworkspace-spine-cache
+    migration: services/tenants/migrations/0012_workspace_activations.sql
+    tables: [workspace_activations]
+    owner: services/gateway/src/onboarding-activation.ts
+    notes: >-
+      Append-only, versioned activation configuration. Reused, not duplicated:
+      the configuration step writes through the existing
+      validateActivationConfig / hashActivationConfig / planActivationWrite
+      functions. Rollback supersedes intent; it never deletes a version.
+    proof: pre-existing
+
+# ---------------------------------------------------------------------------
+# Operations
+# ---------------------------------------------------------------------------
+
+operations:
+  - id: activation.list
+    surface: /activation
+    frontend: apps/activation/app/activation/page.tsx (RSC read)
+    route: GET /api/v1/activation/runs
+    handler: services/gateway/src/activation-run.ts#listRuns
+    gateway_dispatch: services/gateway/src/index.ts (pathname === "/api/v1/activation/runs")
+    binding: env.DB (D1)
+    state_writer: none (read)
+    permissions:
+      resolved_on: server
+      rule: verified session + active tenant membership (any role)
+      denial: 403 activation_forbidden / 409 tenant_required
+    events: none
+    response: "{ runs: ActivationRunSummary[] }"
+    failure_shape: "{ error, retryable? }"
+    cache_invalidation: none (Cache-Control no-store)
+    proof: unit_tested
+
+  - id: activation.start
+    surface: /activation (start form)
+    frontend: apps/activation/components/run-list.tsx#StartRunForm
+    route: POST /api/activation/runs → POST /api/v1/activation/runs
+    proxy: apps/activation/app/api/activation/[...path]/route.ts
+    handler: services/gateway/src/activation-run.ts#startRun
+    binding: env.DB (D1)
+    state_writer: INSERT spine_activation_runs + 7 × INSERT spine_activation_steps
+    permissions:
+      resolved_on: server
+      rule: membership role ∈ {owner, admin}
+      denial: 403 activation_forbidden
+    events: none (run creation is not a business outcome)
+    response: "201 { run: ActivationRunView }"
+    failure_shape: "422 activation_invalid { issues } / 403 / 409 tenant_required / 503 retryable"
+    cache_invalidation: none
+    proof: unit_tested
+
+  - id: activation.read
+    surface: /activation/runs/:id
+    frontend: apps/activation/app/activation/runs/[id]/page.tsx (RSC read)
+    route: GET /api/v1/activation/runs/:id
+    handler: services/gateway/src/activation-run.ts#getRun
+    binding: env.DB (D1)
+    state_writer: none (read)
+    permissions:
+      resolved_on: server
+      rule: verified session + active tenant membership; every statement filters tenant_id
+      denial: 404 activation_run_not_found (a foreign run is indistinguishable from a missing one)
+    events: none
+    response: "{ run: ActivationRunView } with steps[] and per-step evidence[]"
+    failure_shape: "{ error }"
+    cache_invalidation: none (Cache-Control no-store)
+    proof: unit_tested
+
+  - id: activation.step.execute
+    surface: /activation/runs/:id (step form)
+    frontend: apps/activation/components/run-detail.tsx#StepForm
+    route: POST /api/activation/runs/:id/steps/:step → POST /api/v1/activation/runs/:id/steps/:step
+    proxy: apps/activation/app/api/activation/[...path]/route.ts
+    handler: services/gateway/src/activation-run.ts#executeRunStep
+    binding: env.DB (D1)
+    state_writer: >-
+      UPDATE spine_activation_steps (status/attempt/detail/failure),
+      INSERT spine_activation_evidence, UPDATE spine_activation_runs
+      (status/current_step/plan_hash/config_version)
+    permissions:
+      resolved_on: server
+      rule: membership role ∈ {owner, admin}; step must equal run.current_step
+      denial: 403 activation_forbidden / 409 activation_step_out_of_order / 409 activation_run_closed
+    events: none
+    response: "200 { run } on success; 409 { run } on awaiting_input | blocked | failed"
+    failure_shape: "409 carries the full run so the partial state is actionable"
+    cache_invalidation: none
+    proof: unit_tested
+
+  - id: activation.resume
+    surface: /activation/runs/:id (Resume)
+    frontend: apps/activation/components/run-detail.tsx#RunDetail
+    route: POST /api/activation/runs/:id/resume
+    handler: services/gateway/src/activation-run.ts#resumeRun
+    binding: env.DB (D1)
+    state_writer: UPDATE spine_activation_runs (status → in_progress, current_step → first unfinished)
+    permissions:
+      resolved_on: server
+      rule: membership role ∈ {owner, admin}
+      denial: 403 / 409 activation_run_closed
+    events: none
+    response: "{ run }"
+    failure_shape: "{ error }"
+    cache_invalidation: none
+    proof: unit_tested
+
+  - id: activation.rollback
+    surface: /activation/runs/:id (Roll back)
+    frontend: apps/activation/components/run-detail.tsx#RunDetail
+    route: POST /api/activation/runs/:id/rollback
+    handler: services/gateway/src/activation-run.ts#rollbackRun
+    binding: env.DB (D1) + env.CONTEXT_FETCH (invalidation hop)
+    state_writer: >-
+      UPDATE spine_activation_steps (succeeded → rolled_back, reverse ordinal),
+      INSERT spine_activation_evidence (kind=rollback, kind=rollback_invalidation),
+      UPDATE spine_activation_runs (status → rolled_back)
+    permissions:
+      resolved_on: server
+      rule: membership role ∈ {owner, admin}
+      denial: 403 / 409 activation_run_closed
+    events: context:invalidate (cause=config) via CONTEXT_FETCH
+    response: "{ run }"
+    failure_shape: >-
+      Rollback always completes; an unavailable invalidation hop is recorded as
+      evidence { ok: false, reason } rather than failing the rollback.
+    cache_invalidation: context:invalidate (cause=config, workspace-scoped)
+    proof: unit_tested
+
+# ---------------------------------------------------------------------------
+# Step semantics
+# ---------------------------------------------------------------------------
+
+steps:
+  - id: discovery
+    kind: read
+    reads: services/gateway/src/connected-ecosystem.ts#resolveConnectedEcosystemEvidence
+    evidence: discovered_source (one row per authorized connection)
+    awaiting_input_when: no connection is authorized for ingestion
+    blocked_when: the connected-ecosystem read is unavailable
+    proof: unit_tested
+
+  - id: consent
+    kind: write
+    requires: sourceId present in this run's discovery evidence
+    evidence: consent (sourceId, grantedScopes, consentPayloadKeys)
+    awaiting_input_when: no source selected, or no scope granted
+    failed_when: sourceId was not reported by discovery
+    proof: unit_tested
+
+  - id: configuration
+    kind: write
+    writes: workspace_activations (append-only version)
+    reuses: validateActivationConfig, hashActivationConfig, planActivationWrite, authorizeActivationAgents
+    evidence: configuration (version, contentHash, idempotent, posture, depth, agentCount)
+    invariant: >-
+      Success leaves the run in_progress. Saving configuration never displays
+      active; only verification can move a run to ready.
+    proof: unit_tested
+
+  - id: binding
+    kind: write
+    writes: spine_activation_bindings
+    evidence: binding (connectorBindingId, spineConnectionId, credentialRefPresent)
+    note: The credential reference is custody metadata; the credential itself is never stored or echoed.
+    proof: unit_tested
+
+  - id: hydration
+    kind: record
+    requires: hydrationRef reported by the owning service (Loader / marketplace-installation)
+    evidence: hydration (hydrationRef)
+    awaiting_input_when: no hydration has been reported
+    note: >-
+      This step records reported hydration. It does not dispatch a hydration and
+      does not infer one from a queued job.
+    proof: unit_tested
+
+  - id: projection
+    kind: side_effect
+    calls: services/gateway/src/context-invalidate.ts#hopContextInvalidation (cause=config)
+    evidence: projection_invalidation ({ ok, keys } | { ok: false, reason })
+    blocked_when: CONTEXT_FETCH binding or assertion secret is unavailable
+    proof: unit_tested
+
+  - id: verification
+    kind: readback
+    reads: workspace_activations latest (tenant + workspace scoped)
+    compares: persisted content_hash vs run.plan_hash
+    also_requires: a recorded binding for this run
+    evidence: readback (version, matchesPlan)
+    failed_when: no plan hash, no persisted record, no binding, or hash mismatch
+    invariant: >-
+      This is the only transition to ready. Provider acknowledgement, a saved
+      configuration, or an HTTP 200 are not completion.
+    proof: unit_tested
+
+# ---------------------------------------------------------------------------
+# Reused existing implementation (no duplicate platform)
+# ---------------------------------------------------------------------------
+
+reused:
+  - path: services/gateway/src/onboarding-activation.ts
+    use: configuration validation, hashing, version planning, agent authorization, write roles
+  - path: services/gateway/src/connected-ecosystem.ts
+    use: discovery read of authorized connections
+  - path: services/gateway/src/context-invalidate.ts
+    use: projection invalidation hop
+  - path: services/gateway/src/external-workspace.ts
+    use: ensurePrimaryWorkspace for workspace resolution
+  - path: packages/workbench-config/src/agent-activation-policy.ts
+    use: role → authorized agent ids
+  - path: packages/design-system
+    use: OneAccessHeader, PageHeader, Panel, Banner, PlatformBadge, Button, EmptyState
+  - path: apps/activation/app/api/readiness/route.ts
+    use: retained unchanged; readiness projection forwarder
+
+# ---------------------------------------------------------------------------
+# Retired / redirected
+# ---------------------------------------------------------------------------
+
+retired:
+  - path: apps/activation/components/journey.tsx
+    reason: >-
+      Fixture-driven 10-step wizard with no persistence, no evidence and a
+      hardcoded tenant. Replaced by the run surface, which reads real state.
+    redirect: /activation
+  - path: apps/activation/lib/fixtures.ts (DEFAULT_CONTEXT, ACTIVATION_STEPS)
+    reason: Hardcoded tenant/workspace and a step list that did not match the run model.
+    redirect: tenant and workspace now resolve from the Gateway session
+  - path: apps/activation/app/complete/page.tsx
+    reason: Rendered a hardcoded "Acme Corp · Production" success state.
+    redirect: /activation (completion is a run status, not a page)
+
+# ---------------------------------------------------------------------------
+# Known gaps
+# ---------------------------------------------------------------------------
+
+gaps:
+  - id: migration-not-applied
+    detail: >-
+      services/tenants/migrations/0013_activation_runs.sql has not been applied
+      to any D1 database. Until it is, every activation run route returns
+      503 activation_store_unavailable.
+    blocked_by: change control (destructive-adjacent DDL on a shared D1 database)
+
+  - id: no-live-tenant-activation
+    detail: >-
+      The acceptance path (a customer admin activates one real connection) has
+      not been exercised against a live tenant. Unit tests cover the state
+      machine, tenant isolation and the failure/resume path with an isolated
+      D1 double.
+    blocked_by: authorized live probe
+
+  - id: hydration-owner-handoff
+    detail: >-
+      The hydration step records a reference reported by the owning service.
+      The Loader / marketplace-installation handoff that produces that reference
+      is not wired to this run yet; until it is, the step reports awaiting_input.
+    blocked_by: services/marketplace-installation owner
+
+  - id: definitions-table
+    detail: >-
+      spine_activation_definitions is declared by activationHubSurface but not
+      created here. The platform board surface owns it.
+    blocked_by: platform board lane
+
+  - id: browser-verification
+    detail: >-
+      The activation UI was not exercised in a browser in this change; the app
+      requires a live Gateway and a session to render anything but the
+      signed-out state.
+    blocked_by: live Gateway + session
