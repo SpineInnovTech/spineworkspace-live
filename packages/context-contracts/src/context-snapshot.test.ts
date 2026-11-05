@@ -141,6 +141,42 @@ describe("buildAuthorizedContextSnapshot", () => {
     expect(validateAuthorizedContextSnapshot(tight)).toEqual([]);
   });
 
+  it("admits memory by class and scope, never by the service that wrote it", async () => {
+    const memory = (id: string, classification: NonNullable<ActiveContextBundle["memory"]["user"][number]["classification"]>) => ({
+      memoryId: id,
+      summary: id,
+      sourceRefs: [`mem:${id}`],
+      observedAt: ISSUED_AT,
+      governanceState: "approved" as const,
+      approvalId: "ap-1",
+      classification,
+    });
+    const snapshot = await assembled({
+      scope: { ...scope, agentId: "agent-a" },
+      bundle: bundle({
+        memory: {
+          session: [],
+          work: [],
+          entity: [],
+          user: [
+            memory("own-user", { scope: { class: "user", tenantId: "tenant-a", principalId: "principal-a" }, category: "preference", sensitivity: "internal", origin: "service-x" }),
+            memory("other-user", { scope: { class: "user", tenantId: "tenant-a", principalId: "principal-b" }, category: "preference", sensitivity: "internal" }),
+          ],
+          organization: [
+            memory("org", { scope: { class: "organizational", tenantId: "tenant-a" }, category: "decision", sensitivity: "internal" }),
+            memory("other-tenant-org", { scope: { class: "organizational", tenantId: "tenant-b" }, category: "decision", sensitivity: "internal" }),
+            memory("restricted-org", { scope: { class: "organizational", tenantId: "tenant-a" }, category: "decision", sensitivity: "restricted" }),
+            memory("own-agent", { scope: { class: "agentic", tenantId: "tenant-a", agentId: "agent-a" }, category: "lesson", sensitivity: "internal" }),
+            memory("other-agent", { scope: { class: "agentic", tenantId: "tenant-a", agentId: "agent-b" }, category: "lesson", sensitivity: "internal" }),
+          ],
+        },
+      }),
+    });
+    const ids = snapshot.items.filter((item) => item.kind === "memory").map((item) => item.itemId).sort();
+    expect(ids).toEqual(["item:memory:org", "item:memory:own-agent", "item:memory:own-user"]);
+    expect(snapshot.selection.exclusions.length).toBe(4);
+  });
+
   it("denies when required sections alone exceed the budget", async () => {
     const result = await buildAuthorizedContextSnapshot(input({ maxEstimatedTokens: 10 }));
     expect(result).toMatchObject({ status: "denied", reason: "budget_unsatisfiable" });
