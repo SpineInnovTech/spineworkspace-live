@@ -1,124 +1,119 @@
-/* SpineWorkspace Design Language v1 — platform console (operator, compact density).
-   All tokens come from the design-system foundation; this surface defines none. */
+/* SpineWorkspace Design Language v2 — Platform Console.
+   Operator surface, compact density. Every token comes from the design-system
+   foundation; this file maps the shadcn aliases the primitives expect and adds
+   nothing of its own beyond density utilities. */
+
 @import "@spineworkspace/design-system/styles.css";
 
-@layer components {
-  /* Page container */
-  .page-container {
-    @apply flex flex-col gap-6 p-6;
-  }
+@theme inline {
+  --font-sans: var(--font-atkinson), system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 
-  /* Section heading */
-  .section-title {
-    @apply text-2xl font-semibold text-[var(--iw-text-primary)];
-  }
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 
-  /* Badge variants */
-  .badge {
-    @apply inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium;
-  }
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 4px);
+}
 
-  .badge-success {
-    @apply bg-[var(--iw-success-soft)] text-[var(--iw-success)];
-  }
+:root {
+  --background: var(--iw-bg-primary);
+  --foreground: var(--iw-text-primary);
+  --card: var(--iw-bg-card);
+  --card-foreground: var(--iw-text-primary);
+  --popover: var(--iw-bg-elevated);
+  --popover-foreground: var(--iw-text-primary);
+  --primary: var(--iw-primary);
+  --primary-foreground: var(--iw-primary-foreground);
+  --secondary: var(--iw-bg-secondary);
+  --secondary-foreground: var(--iw-text-secondary);
+  --muted: var(--iw-bg-sunken);
+  --muted-foreground: var(--iw-text-muted);
+  --accent: var(--iw-primary-soft);
+  --accent-foreground: var(--iw-primary);
+  --destructive: var(--iw-danger);
+  --destructive-foreground: #ffffff;
+  --success: var(--iw-success);
+  --warning: var(--iw-warning);
+  --info: var(--iw-info);
+  --border: var(--iw-border);
+  --input: var(--iw-border);
+  --ring: var(--iw-ring);
+  --radius: 0.5rem;
+}
 
-  .badge-warning {
-    @apply bg-[var(--iw-warning-soft)] text-[var(--iw-warning)];
-  }
+.dark {
+  --background: var(--iw-bg-primary);
+  --foreground: var(--iw-text-primary);
+  --card: var(--iw-bg-card);
+  --card-foreground: var(--iw-text-primary);
+  --popover: var(--iw-bg-elevated);
+  --popover-foreground: var(--iw-text-primary);
+  --secondary: var(--iw-bg-secondary);
+  --secondary-foreground: var(--iw-text-secondary);
+  --muted: var(--iw-bg-sunken);
+  --muted-foreground: var(--iw-text-muted);
+  --border: var(--iw-border);
+  --input: var(--iw-border);
+}
 
-  .badge-danger {
-    @apply bg-[var(--iw-danger-soft)] text-[var(--iw-danger)];
-  }
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
 
-  .badge-info {
-    @apply bg-[var(--iw-info-soft)] text-[var(--iw-info)];
-  }
+::selection {
+  background: color-mix(in srgb, var(--primary) 30%, transparent);
+}
 
-  /* Card */
-  .card {
-    @apply rounded-lg border border-[var(--iw-border)] bg-[var(--iw-bg-card)] p-4;
-  }
-
-  /* Buttons */
-  .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 font-medium transition-opacity hover:opacity-85;
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--iw-ring)] focus-visible:ring-offset-2;
-  }
-
-  .btn-primary {
-    @apply bg-[var(--iw-primary)] text-[var(--iw-primary-foreground)] hover:bg-[var(--iw-primary-hover)];
-  }
-
-  .btn-secondary {
-    @apply border border-[var(--iw-border)] bg-[var(--iw-bg-card)] text-[var(--iw-text-primary)] hover:bg-[var(--iw-bg-hover)];
-  }
-
-  /* Tabs */
-  .tab-list {
-    @apply flex gap-1 border-b border-[var(--iw-border)];
-  }
-
-  .tab-trigger {
-    @apply px-4 py-3 font-medium text-[var(--iw-text-muted)] border-b-2 border-transparent hover:text-[var(--iw-text-primary)] cursor-pointer transition-colors;
-  }
-
-  .tab-trigger[data-state="active"] {
-    @apply text-[var(--iw-primary)] border-b-2 border-[var(--iw-primary)];
-  }
-
-  /* Input */
-  .input {
-    @apply rounded-lg border border-[var(--iw-border)] bg-[var(--iw-bg-card)] px-3 py-2 text-[var(--iw-text-primary)] placeholder-[var(--iw-text-muted)];
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--iw-ring)] focus-visible:ring-offset-1;
-  }
-
-  /* Table */
-  .table-head {
-    @apply bg-[var(--iw-bg-secondary)] text-xs font-semibold uppercase text-[var(--iw-text-muted)];
-  }
-
-  .table-cell {
-    @apply px-4 py-3 text-sm text-[var(--iw-text-primary)];
-  }
-
-  .table-row {
-    @apply border-b border-[var(--iw-border)] hover:bg-[var(--iw-bg-hover)]/50;
-  }
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
 }
 
 @layer utilities {
-  /* Status indicators — semantic colors carry meaning everywhere (contract §3.1):
-     excellent/good → success (one green), fair/poor → warning, critical → danger. */
-  .indicator-excellent {
-    @apply inline-block w-2 h-2 rounded-full bg-[var(--iw-success)];
+  /* Operator density: tables and field lists read tighter than product surfaces. */
+  .console-table {
+    @apply w-full border-collapse text-sm;
   }
 
-  .indicator-good {
-    @apply inline-block w-2 h-2 rounded-full bg-[var(--iw-success)];
+  .console-table thead th {
+    @apply border-b border-border bg-muted/60 px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground;
   }
 
-  .indicator-fair {
-    @apply inline-block w-2 h-2 rounded-full bg-[var(--iw-warning)];
+  .console-table tbody td {
+    @apply border-b border-border/60 px-3 py-2 align-top text-foreground;
   }
 
-  .indicator-poor {
-    @apply inline-block w-2 h-2 rounded-full bg-[var(--iw-warning)];
+  .console-table tbody tr:last-child td {
+    @apply border-b-0;
   }
 
-  .indicator-critical {
-    @apply inline-block w-2 h-2 rounded-full bg-[var(--iw-danger)];
-  }
-
-  /* Text utilities */
-  .text-subtle {
-    @apply text-[var(--iw-text-muted)];
-  }
-
-  .text-faint {
-    @apply text-[var(--iw-text-muted)];
-  }
-
-  .text-accent {
-    @apply text-[var(--iw-primary)];
+  .console-table tbody tr:hover {
+    @apply bg-muted/40;
   }
 }
