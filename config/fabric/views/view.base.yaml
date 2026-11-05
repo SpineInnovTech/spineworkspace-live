@@ -12,6 +12,10 @@ spec:
   scope:
     level: base
 
+  # Paths no later layer may write. Declarative composition only; authority stays in Spine.
+  locks:
+    - deployment.failClosed
+
   surfaces:
     - workbench/my-work
     - workbench/account-360
