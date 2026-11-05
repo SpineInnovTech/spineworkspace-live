@@ -189,7 +189,7 @@ export function AuthorizedSidebar({
               Sign in to see your workspace navigation.
             </p>
             <Button asChild size="sm">
-              <a href={workspaceLoginHref()}>Sign in</a>
+              <a href={workspaceLoginHref(pathname)}>Sign in</a>
             </Button>
           </div>
         ) : discoveryState === "no-membership" ? (
