@@ -23,6 +23,8 @@
 import { Hono } from "hono";
 import { z } from "zod";
 
+import { connectionsApp, ensureConnectionSchema } from "./connections";
+
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
@@ -295,6 +297,11 @@ async function updateInstallationStatus(
 const app = new Hono<{ Bindings: Bindings }>();
 
 app.get("/health", (c) => c.json({ ok: true, service: "marketplace-installation" }));
+
+// Connector marketplace connection lifecycle (connect / revoke / consumers /
+// readback / projection-invalidation outbox). Same worker, same D1 home as the
+// installation state machine — one connection estate, not two.
+app.route("/", connectionsApp);
 
 // ---------------------------------------------------------------------------
 // POST /api/v1/marketplace/installations — start installation
@@ -688,53 +695,57 @@ app.post("/api/v1/marketplace/installations/:id/hydration-complete", async (c) =
 
 let bootstrapped = false;
 
+// D1 `exec()` splits its input on newlines, so multi-line DDL must be sent as
+// individual statements. Sending the whole block as one string fails with
+// "incomplete input" and leaves the table uncreated.
+const INSTALLATION_SCHEMA_STATEMENTS: string[] = [
+  `CREATE TABLE IF NOT EXISTS marketplace_installations (
+    installation_id TEXT PRIMARY KEY,
+    installation_attempt_id TEXT NOT NULL,
+    channel TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'initiated',
+    external_installation_id TEXT NOT NULL,
+    external_account_id TEXT,
+    external_team_id TEXT,
+    tenant_id TEXT NOT NULL,
+    workspace_id TEXT NOT NULL DEFAULT '',
+    spine_network_id TEXT NOT NULL DEFAULT '',
+    connector_binding_id TEXT,
+    spine_connection_id TEXT,
+    credential_ref TEXT,
+    hydration_ref TEXT,
+    granted_scopes TEXT NOT NULL DEFAULT '[]',
+    requested_scopes TEXT NOT NULL DEFAULT '[]',
+    consent_payload TEXT NOT NULL DEFAULT '{}',
+    return_url TEXT,
+    continue_url TEXT,
+    redirect_url TEXT,
+    error_code TEXT,
+    error_message TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    activated_at TEXT,
+    expires_at TEXT
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_installations_tenant
+    ON marketplace_installations(tenant_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_installations_status
+    ON marketplace_installations(tenant_id, status)`,
+  `CREATE INDEX IF NOT EXISTS idx_installations_external
+    ON marketplace_installations(external_installation_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_installations_attempt
+    ON marketplace_installations(installation_attempt_id)`,
+];
+
 async function ensureSchema(db: D1Database): Promise<void> {
   if (bootstrapped) return;
 
-  await db.exec(`
-    CREATE TABLE IF NOT EXISTS marketplace_installations (
-      installation_id TEXT PRIMARY KEY,
-      installation_attempt_id TEXT NOT NULL,
-      channel TEXT NOT NULL,
-      status TEXT NOT NULL DEFAULT 'initiated',
-      external_installation_id TEXT NOT NULL,
-      external_account_id TEXT,
-      external_team_id TEXT,
-      tenant_id TEXT NOT NULL,
-      workspace_id TEXT NOT NULL DEFAULT '',
-      spine_network_id TEXT NOT NULL DEFAULT '',
-      connector_binding_id TEXT,
-      spine_connection_id TEXT,
-      credential_ref TEXT,
-      hydration_ref TEXT,
-      granted_scopes TEXT NOT NULL DEFAULT '[]',
-      requested_scopes TEXT NOT NULL DEFAULT '[]',
-      consent_payload TEXT NOT NULL DEFAULT '{}',
-      return_url TEXT,
-      continue_url TEXT,
-      redirect_url TEXT,
-      error_code TEXT,
-      error_message TEXT,
-      created_at TEXT NOT NULL,
-      updated_at TEXT NOT NULL,
-      activated_at TEXT,
-      expires_at TEXT
-    );
-
-    CREATE INDEX IF NOT EXISTS idx_installations_tenant
-      ON marketplace_installations(tenant_id);
-    CREATE INDEX IF NOT EXISTS idx_installations_status
-      ON marketplace_installations(tenant_id, status);
-    CREATE INDEX IF NOT EXISTS idx_installations_external
-      ON marketplace_installations(external_installation_id);
-    CREATE INDEX IF NOT EXISTS idx_installations_attempt
-      ON marketplace_installations(installation_attempt_id);
-  `);
+  await db.batch(INSTALLATION_SCHEMA_STATEMENTS.map((sql) => db.prepare(sql)));
 
   // Additive column for pre-existing tables — CREATE TABLE IF NOT EXISTS does
   // not retro-fit columns onto an existing table.
   try {
-    await db.exec("ALTER TABLE marketplace_installations ADD COLUMN hydration_ref TEXT");
+    await db.prepare("ALTER TABLE marketplace_installations ADD COLUMN hydration_ref TEXT").run();
   } catch {
     // hydration_ref already present
   }
@@ -746,10 +757,21 @@ async function ensureSchema(db: D1Database): Promise<void> {
 // Default export — Cloudflare Worker entry point
 // ---------------------------------------------------------------------------
 
+async function bootstrapSchema(db: D1Database): Promise<void> {
+  try {
+    await ensureSchema(db);
+    await ensureConnectionSchema(db);
+  } catch (error) {
+    // A bootstrap failure must be visible, not an unhandled rejection. The
+    // request still runs; the affected route reports its own error.
+    console.error("[marketplace-installation] schema bootstrap failed", error);
+  }
+}
+
 const worker: ExportedHandler<Bindings> = {
   async fetch(request, env, ctx): Promise<Response> {
     // Bootstrap D1 schema on first request
-    ctx.waitUntil(ensureSchema(env.DB));
+    ctx.waitUntil(bootstrapSchema(env.DB));
 
     return app.fetch(request, env, ctx);
   },
