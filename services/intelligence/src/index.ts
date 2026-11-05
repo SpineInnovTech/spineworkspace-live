@@ -22,8 +22,14 @@ import { createSignalAnalyzer, SignalAnalyzeRequest } from "@spineworkspace/type
 import { routeActionLoop } from "./action-loop";
 import { handleGetHandoffState } from "./handoff/routes";
 import { modelAuthorityFromRequest } from "./lib/model-principal";
-import { PUBLISHED_ROUTES, buildOpenApiDocument } from "./lib/route-registry";
+import { PUBLISHED_ROUTES, buildOpenApiDocument, isPublicPath } from "./lib/route-registry";
 import { isServiceAuthorized } from "./lib/service-auth";
+import {
+  authorizeTenantRequest,
+  bearerToken,
+  isFlagEnabled,
+  parseApiKeys,
+} from "./lib/api-keys";
 
 // Export Durable Object for Cloudflare registration
 export { HandoffTimeoutDO } from "./handoff/timeout-do";
@@ -183,6 +189,33 @@ export default {
           "Cache-Control": "public, max-age=300",
         },
       });
+    }
+
+    // External API authentication. The tenant header is self-asserted, so on its
+    // own it lets any client read any organization's data. An API key binds a
+    // credential to one tenant and becomes authoritative when presented.
+    if (!isPublicPath(url.pathname)) {
+      const decision = authorizeTenantRequest({
+        requireKey: isFlagEnabled((env as any).SPINE_REQUIRE_API_KEY),
+        keys: parseApiKeys((env as any).SPINE_API_KEYS),
+        presentedKey:
+          request.headers.get("x-api-key") ??
+          bearerToken(request.headers.get("authorization")),
+        claimedTenant: request.headers.get("x-tenant-id"),
+      });
+
+      if (!decision.ok) {
+        return new Response(JSON.stringify({ error: decision.error }), {
+          status: decision.status,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      if (decision.source === "api-key") {
+        const headers = new Headers(request.headers);
+        headers.set("x-tenant-id", decision.tenantId);
+        request = new Request(request, { headers });
+      }
     }
 
     // Service authentication guard for internal test and agent endpoints

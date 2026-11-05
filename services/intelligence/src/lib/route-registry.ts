@@ -219,6 +219,15 @@ function pathParameters(path: string): Array<Record<string, unknown>> {
 }
 
 /** OpenAPI 3.1 document for the published surface. */
+const PUBLIC_PATHS = new Set(
+  PUBLISHED_ROUTES.filter((route) => route.auth === "public").map((route) => route.path)
+);
+
+/** Routes a client may reach before it holds any credential. */
+export function isPublicPath(pathname: string): boolean {
+  return PUBLIC_PATHS.has(pathname);
+}
+
 export function buildOpenApiDocument(): Record<string, unknown> {
   const paths: Record<string, Record<string, unknown>> = {};
 
@@ -258,11 +267,19 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     tags: OPENAPI_TAGS.map((name) => ({ name })),
     components: {
       securitySchemes: {
+        apiKey: {
+          type: "apiKey",
+          in: "header",
+          name: "x-api-key",
+          description:
+            "Organization credential. Binds the request to exactly one tenant. When presented it is authoritative: a request claiming a different tenant is rejected with 403.",
+        },
         tenant: {
           type: "apiKey",
           in: "header",
           name: "x-tenant-id",
-          description: "Tenant scope. Required by every route marked tenant-scoped.",
+          description:
+            "Tenant scope selector, not a credential. Required by every route marked tenant-scoped, and must match the tenant bound to the API key.",
         },
         principal: {
           type: "apiKey",
