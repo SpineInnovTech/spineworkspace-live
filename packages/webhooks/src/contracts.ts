@@ -13,6 +13,32 @@
 export type IngressSourceKind = "webhook" | "connector_sync" | "host_push" | "loader";
 
 /**
+ * The four flows that classify all traffic (ADR-2026-09-04-14).
+ *   A structured records · B documents and communications ·
+ *   C AI output and governed memory · D identity, tenancy, consent, connector binding.
+ *
+ * Flow D arms first: no A/B/C delivery is handed off for a tenant and provider
+ * whose binding is not armed. The loader routes by flow; it never assigns meaning.
+ */
+export type IngressFlow = "A" | "B" | "C" | "D";
+
+/**
+ * What the delivery is, as declared by the source configuration.
+ *
+ * `outcome_event` is a provider or tool reporting that something happened after
+ * a governed action. It is evidence that an effect was *claimed*, never a
+ * verified outcome: closure needs re-ingestion, verification, reconciliation and
+ * a governed canonical commit, none of which ingress performs.
+ */
+export type IngressEventClass = "evidence" | "outcome_event";
+
+/**
+ * How far a delivery has travelled toward truth. Ingress can only ever emit the
+ * first two states; `verified` and `committed` belong to downstream owners.
+ */
+export type IngressClosureState = "evidence_captured" | "outcome_event_unverified";
+
+/**
  * What actually happened to a delivery.
  *
  * `unknown` is a first-class outcome: the record was accepted locally but the
@@ -40,7 +66,13 @@ export type IngressReasonCode =
   | "handoff_unconfirmed"
   | "store_unavailable"
   | "replay_window_empty"
-  | "duplicate_delivery";
+  | "duplicate_delivery"
+  | "source_flow_unresolved"
+  | "binding_not_armed"
+  | "binding_unverifiable"
+  | "work_link_missing"
+  | "retry_exhausted"
+  | "raw_capture_mismatch";
 
 /** Provenance stamped onto a delivery that was re-driven from a checkpoint. */
 export interface IngressReplayProvenance {
@@ -61,6 +93,24 @@ export interface IngressEnvelope {
   headers: Record<string, string>;
   received_at: string;
   trace_id: string;
+  /**
+   * Execution lineage. `correlation_id` groups one logical journey and defaults
+   * to the trace id; `causation_id` names the event that caused this one and
+   * defaults to the provider delivery id. `work_id` links the delivery to the
+   * Work item it belongs to — required for an outcome event, absent for plain
+   * provider evidence.
+   */
+  correlation_id?: string;
+  causation_id?: string;
+  work_id?: string | null;
+  event_class?: IngressEventClass;
+  /**
+   * Stamped by ingress at claim time from the source descriptor and runtime
+   * environment, so a replay rebuilds the handoff from what was captured rather
+   * than from whatever the configuration says later.
+   */
+  flow?: IngressFlow;
+  environment?: string;
   replay?: IngressReplayProvenance;
 }
 
@@ -185,6 +235,13 @@ export interface IngressSourceDescriptor {
   provider: string;
   source_kind: IngressSourceKind;
   enabled: boolean;
+  /**
+   * Which of the four flows this source belongs to. Required: a source with no
+   * declared flow is refused rather than silently defaulted to structured data.
+   */
+  flow: IngressFlow;
+  /** Defaults to plain evidence. Set `outcome_event` for execution-result feeds. */
+  event_class?: IngressEventClass;
   auth: IngressAuthDescriptor | IngressAuthDescriptor[];
 }
 
@@ -202,7 +259,9 @@ export type DeliveryStatus =
   | "enqueued"
   | "quarantined"
   | "rejected"
-  | "failed";
+  | "failed"
+  /** Retries exhausted. Raw capture is retained and replayable by an operator. */
+  | "dead_lettered";
 
 /**
  * One row per delivery identity. The primary key is the delivery key, so a
@@ -245,6 +304,11 @@ export interface IngressProvenance {
   remote_ip?: string;
   user_agent?: string;
   content_type?: string;
+  flow?: IngressFlow;
+  environment?: string;
+  correlation_id?: string;
+  causation_id?: string;
+  work_id?: string | null;
   replay?: IngressReplayProvenance;
 }
 
@@ -309,10 +373,29 @@ export interface PipelineHandoff {
   payload: Record<string, unknown>;
   metadata: {
     trace_id: string;
+    correlation_id: string;
+    causation_id: string;
+    /** Null for provider evidence; set for any delivery tied to a Work item. */
+    work_id: string | null;
     attempt: number;
     received_at: string;
     delivery_key: string;
     payload_digest: string;
+    flow: IngressFlow;
+    environment: string;
+    event_class: IngressEventClass;
+    /**
+     * Where the delivery sits on the road to truth. Ingress emits only
+     * `evidence_captured` or `outcome_event_unverified`; it cannot emit a
+     * verified or committed state because it does not verify or commit.
+     */
+    closure_state: IngressClosureState;
+    /**
+     * What the consumer may do with this. Always staging: the handoff is evidence
+     * for normalize → triage → govern → promote, never a canonical write.
+     * An outcome event re-enters as a versioned memory candidate.
+     */
+    intent: "staging_evidence" | "versioned_memory_candidate";
     replay?: IngressReplayProvenance;
   };
 }

@@ -9,22 +9,34 @@
  */
 
 import type {
+  DeliveryStatus,
   IngressCheckpoint,
   IngressOutcome,
   IngressSourceKind,
   PipelineHandoff,
 } from "./contracts";
+import { digestPayload } from "./delivery-key";
 import { buildHandoff, digestHandoff, type IngressDeps } from "./ingress";
 
 export interface ReplayPlan {
   checkpoint: IngressCheckpoint;
   deliveries: Array<{
     delivery_key: string;
+    /** Ledger status at planning time; a dead-lettered redrive is closed out on success. */
+    status: DeliveryStatus;
     handoff: PipelineHandoff;
     handoff_digest: string;
     /** True when the rebuilt handoff matches the digest recorded at first ingest. */
     identical_to_original: boolean;
   }>;
+  /**
+   * Deliveries whose retained raw capture no longer hashes to the digest taken at
+   * capture. They are never re-driven: replaying altered bytes would manufacture
+   * a record the source never sent.
+   */
+  capture_mismatches: Array<{ delivery_key: string; expected: string; actual: string }>;
+  /** Deliveries whose captured envelope cannot be rebuilt (no flow/environment stamp). */
+  unrebuildable: Array<{ delivery_key: string; reason: string }>;
 }
 
 export interface ReplayResult {
@@ -33,6 +45,8 @@ export interface ReplayResult {
   identical: number;
   diverged: number;
   failed: number;
+  skipped_capture_mismatch: number;
+  skipped_unrebuildable: number;
   outcomes: IngressOutcome[];
 }
 
@@ -43,6 +57,8 @@ export async function planReplay(
     provider: string;
     source_kind: IngressSourceKind;
     checkpoint_id?: string;
+    /** Set to redrive dead-lettered deliveries after the downstream fault is fixed. */
+    include_dead_lettered?: boolean;
   }
 ): Promise<ReplayPlan> {
   const checkpoint = input.checkpoint_id
@@ -66,27 +82,56 @@ export async function planReplay(
   });
 
   const planned: ReplayPlan["deliveries"] = [];
+  const captureMismatches: ReplayPlan["capture_mismatches"] = [];
+  const unrebuildable: ReplayPlan["unrebuildable"] = [];
+
   for (const delivery of deliveries) {
     if (!delivery.envelope) continue;
-    if (delivery.status !== "enqueued") continue;
+    const replayable =
+      delivery.status === "enqueued" ||
+      (input.include_dead_lettered === true && delivery.status === "dead_lettered");
+    if (!replayable) continue;
 
-    const handoff = buildHandoff(
-      delivery.envelope,
-      JSON.parse(delivery.envelope.raw_body) as Record<string, unknown>,
-      delivery.delivery_key,
-      delivery.payload_digest
-    );
-    const handoffDigest = await digestHandoff(handoff);
-    planned.push({
-      delivery_key: delivery.delivery_key,
-      handoff,
-      handoff_digest: handoffDigest,
-      identical_to_original:
-        delivery.handoff_digest === undefined || delivery.handoff_digest === handoffDigest,
-    });
+    const actualDigest = await digestPayload(delivery.envelope.raw_body);
+    if (actualDigest !== delivery.payload_digest) {
+      captureMismatches.push({
+        delivery_key: delivery.delivery_key,
+        expected: delivery.payload_digest,
+        actual: actualDigest,
+      });
+      continue;
+    }
+
+    try {
+      const handoff = buildHandoff(
+        delivery.envelope,
+        JSON.parse(delivery.envelope.raw_body) as Record<string, unknown>,
+        delivery.delivery_key,
+        delivery.payload_digest
+      );
+      const handoffDigest = await digestHandoff(handoff);
+      planned.push({
+        delivery_key: delivery.delivery_key,
+        status: delivery.status,
+        handoff,
+        handoff_digest: handoffDigest,
+        identical_to_original:
+          delivery.handoff_digest === undefined || delivery.handoff_digest === handoffDigest,
+      });
+    } catch (error) {
+      unrebuildable.push({
+        delivery_key: delivery.delivery_key,
+        reason: error instanceof Error ? error.message : "handoff could not be rebuilt",
+      });
+    }
   }
 
-  return { checkpoint, deliveries: planned };
+  return {
+    checkpoint,
+    deliveries: planned,
+    capture_mismatches: captureMismatches,
+    unrebuildable,
+  };
 }
 
 export async function executeReplay(
@@ -117,6 +162,15 @@ export async function executeReplay(
 
     try {
       await deps.enqueue(handoff);
+      if (delivery.status === "dead_lettered") {
+        await deps.ledger.complete(delivery.delivery_key, {
+          status: "enqueued",
+          outcome: "accepted",
+          outcome_detail: `redriven from dead letter at checkpoint ${plan.checkpoint.id}`,
+          handoff_digest: delivery.handoff_digest,
+          updated_at: replayedAt,
+        });
+      }
       outcomes.push({
         disposition: "accepted",
         delivery_key: delivery.delivery_key,
@@ -160,6 +214,8 @@ export async function executeReplay(
     identical,
     diverged,
     failed,
+    skipped_capture_mismatch: plan.capture_mismatches.length,
+    skipped_unrebuildable: plan.unrebuildable.length,
     outcomes,
   };
 }

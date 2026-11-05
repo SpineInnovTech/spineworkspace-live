@@ -18,8 +18,11 @@ export type {
   IngressAuthMode,
   IngressCheckpoint,
   IngressCheckpointStatus,
+  IngressClosureState,
   IngressDisposition,
   IngressEnvelope,
+  IngressEventClass,
+  IngressFlow,
   IngressOutcome,
   IngressProvenance,
   IngressQuarantineEntry,
@@ -63,9 +66,12 @@ export {
 export {
   authorizeRequest,
   buildHandoff,
+  DEFAULT_MAX_ATTEMPTS,
   digestHandoff,
   ingest,
   summarizeOutcomes,
+  type BindingDecision,
+  type BindingQuery,
   type IngressDeps,
 } from "./ingress";
 

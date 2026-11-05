@@ -23,6 +23,12 @@ export interface DeliveryLedger {
       >
     >
   ): Promise<void>;
+  /**
+   * Atomically move a `failed` delivery back to `claimed`. Exactly one caller
+   * wins, so two concurrent retries cannot both re-drive the same delivery.
+   * The attempt count survives, which is what lets retries be exhausted.
+   */
+  reclaim(deliveryKey: string, updatedAt: string): Promise<boolean>;
   release(deliveryKey: string): Promise<void>;
   get(deliveryKey: string): Promise<DeliveryRecord | null>;
   list(filter: {
@@ -48,6 +54,12 @@ export function createMemoryDeliveryLedger(): DeliveryLedger {
       const existing = rows.get(deliveryKey);
       if (!existing) return;
       rows.set(deliveryKey, { ...existing, ...patch });
+    },
+    async reclaim(deliveryKey, updatedAt) {
+      const existing = rows.get(deliveryKey);
+      if (!existing || existing.status !== "failed") return false;
+      rows.set(deliveryKey, { ...existing, status: "claimed", updated_at: updatedAt });
+      return true;
     },
     async release(deliveryKey) {
       rows.delete(deliveryKey);
@@ -173,6 +185,17 @@ export function createD1DeliveryLedger(db: D1Like): DeliveryLedger {
         .prepare(`UPDATE ingress_deliveries SET ${columns.join(", ")} WHERE delivery_key = ?`)
         .bind(...values, deliveryKey)
         .run();
+    },
+
+    async reclaim(deliveryKey, updatedAt) {
+      const result = await db
+        .prepare(
+          `UPDATE ingress_deliveries SET status = 'claimed', updated_at = ?
+           WHERE delivery_key = ? AND status = 'failed'`
+        )
+        .bind(updatedAt, deliveryKey)
+        .run();
+      return (result.meta?.changes ?? 0) === 1;
     },
 
     async release(deliveryKey) {
