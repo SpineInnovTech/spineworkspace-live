@@ -23,6 +23,7 @@ export * from "./access-tier";
 // Per-domain coverage, owner-reported freshness, context_hash, expires_at and
 // confidence: the one response shape the Platform Board and Activation Hub read.
 export * from "./domain-projection";
+export * from "./coverage-readiness";
 
 // ---------------------------------------------------------------------------
 // Projection events

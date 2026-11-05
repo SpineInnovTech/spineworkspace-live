@@ -31,7 +31,9 @@ export type DomainReasonCode =
   | "no_freshness_window"
   | "expires_at_unparseable"
   | "expired"
-  | "superseded_by_invalidation";
+  | "superseded_by_invalidation"
+  | "contract_violation"
+  | "snapshot_unusable";
 
 export interface DomainFreshness {
   state: DomainFreshnessState;
@@ -261,9 +263,16 @@ export function domainDisplayState(
   if (domain.coverage === "unmet") return "unmet";
   if (domain.coverage === "unknown") return "unknown";
 
+  const nowMs = now.getTime();
   const expiresMs = parseInstant(domain.expiresAt);
+  const ownerMs = parseInstant(domain.freshness.ownerReportedAt);
+  const windowMs = domain.freshness.windowMs;
+
   if (domain.freshness.state === "stale") return "stale";
-  if (expiresMs !== null && now.getTime() > expiresMs) return "stale";
+  if (expiresMs !== null && nowMs > expiresMs) return "stale";
+  if (ownerMs !== null && windowMs !== null && windowMs > 0 && nowMs - ownerMs > windowMs) {
+    return "stale";
+  }
   if (domain.freshness.state === "current" && expiresMs !== null) return "current";
   return "unknown";
 }
@@ -284,6 +293,7 @@ export function validateDomainProjection(domain: DomainProjection): string[] {
     if (domain.confidence !== 0) violations.push(`${domain.coverage} domain must have confidence 0`);
     if (domain.score !== null) violations.push(`${domain.coverage} domain must have no score`);
     if (domain.contextHash !== null) violations.push(`${domain.coverage} domain must have no contextHash`);
+    if (domain.expiresAt !== null) violations.push(`${domain.coverage} domain must have no expiresAt`);
     if (domain.freshness.state !== "unknown") {
       violations.push(`${domain.coverage} domain must have unknown freshness`);
     }

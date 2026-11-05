@@ -14,7 +14,8 @@
     "invalidation.ts",
     "promotion.ts",
     "access-tier.ts",
-    "domain-projection.ts"
+    "domain-projection.ts",
+    "coverage-readiness.ts"
   ],
   "scripts": {
     "test": "vitest run"
