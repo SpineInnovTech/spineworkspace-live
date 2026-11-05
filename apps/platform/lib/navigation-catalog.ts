@@ -88,10 +88,10 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
       },
       {
         id: "capabilities",
-        label: "Capabilities",
+        label: "Runtime layers",
         route: "/capabilities",
         roles: [],
-        description: "Runtime layers probed just now",
+        description: "Layer probes, not authorized capabilities",
       },
       {
         id: "extensions",

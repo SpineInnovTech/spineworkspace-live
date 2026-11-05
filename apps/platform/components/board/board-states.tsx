@@ -167,6 +167,70 @@ export function SurfaceFacts({ surface }: { surface: BoardSurface }) {
   );
 }
 
+const RESOLUTION_LABELS = [
+  ["role", "Role"],
+  ["department", "Department"],
+  ["industry", "Industry"],
+  ["connectorCategory", "Connector category"],
+  ["activeContext", "Active context"],
+  ["policy", "Policy"],
+] as const;
+
+/**
+ * Shows how the surface was resolved and which snapshot backs it. An
+ * unresolved input is stated as unresolved, and an expired snapshot is called
+ * out, so the reader never mistakes a cache for current truth.
+ */
+export function ProjectionProvenance({ surface }: { surface: BoardSurface }) {
+  const projection = surface.projection;
+  if (!projection) return null;
+  const { snapshot, resolution } = projection;
+  return (
+    <section aria-label="Projection provenance" className="space-y-3 rounded-md border border-border bg-muted/40 p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className="text-xs font-medium text-foreground">Projection provenance</h3>
+        <StatusPill tone={snapshot.expired ? "danger" : "neutral"}>
+          {snapshot.expired ? "Snapshot expired" : "Rebuildable snapshot"}
+        </StatusPill>
+      </div>
+      <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+        {RESOLUTION_LABELS.map(([key, label]) => {
+          const input = resolution[key];
+          return (
+            <div key={key} className="min-w-0">
+              <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</dt>
+              <dd
+                className={cn(
+                  "font-mono text-xs",
+                  input.status === "resolved" ? "text-foreground" : "text-muted-foreground"
+                )}
+              >
+                {input.status === "resolved" ? input.value : "unresolved"}
+              </dd>
+            </div>
+          );
+        })}
+        <div className="min-w-0">
+          <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Context hash</dt>
+          <dd className="truncate font-mono text-xs text-foreground">{snapshot.contextHash ?? "not reported"}</dd>
+        </div>
+        <div className="min-w-0">
+          <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Freshness at</dt>
+          <dd className="font-mono text-xs text-foreground">
+            {snapshot.freshnessAt ? formatStamp(snapshot.freshnessAt) : "not reported"}
+          </dd>
+        </div>
+        <div className="min-w-0">
+          <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Expires at</dt>
+          <dd className="font-mono text-xs text-foreground">
+            {snapshot.expiresAt ? formatStamp(snapshot.expiresAt) : "not reported"}
+          </dd>
+        </div>
+      </dl>
+    </section>
+  );
+}
+
 export function SurfaceSkeleton({ rows = 4 }: { rows?: number }) {
   return (
     <div className="space-y-2" aria-hidden>

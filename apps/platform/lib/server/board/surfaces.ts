@@ -3,7 +3,9 @@ import "server-only";
 import { permissionsForRole, BOARD_POLICY_VERSION } from "./authority";
 import { listAudit } from "./audit";
 import { getActiveVersion, listVersions } from "./config";
+import { evaluateContextTrust, readSnapshotReport, type ContextTrust } from "./context-trust";
 import { BoardStoreUnavailableError } from "./db";
+import { buildProjectionMeta } from "./projection-meta";
 import type {
   BoardActor,
   BoardColumn,
@@ -100,8 +102,9 @@ export const SURFACE_DEFINITIONS: Record<string, SurfaceDefinition> = {
   },
   capabilities: {
     id: "capabilities",
-    title: "Capabilities",
-    description: "Runtime layers probed with a real round trip just now.",
+    title: "Runtime layers",
+    description:
+      "Runtime layers probed with a real round trip just now. These are layer probes, not authorized capabilities: a capability is resolved per piece of Work and re-checked for authorization, health, binding, policy and approval at use time.",
     permission: "board.read",
     source: "Gateway capability status",
     columns: [
@@ -126,7 +129,8 @@ export const SURFACE_DEFINITIONS: Record<string, SurfaceDefinition> = {
   context: {
     id: "context",
     title: "Business Context",
-    description: "Freshness of the business context the runtime last hydrated.",
+    description:
+      "The projection snapshot behind this workspace: its coverage, quality, freshness, expiry and context hash. The snapshot is a rebuildable cache, not truth.",
     permission: "board.read",
     source: "Gateway workspace discovery",
     columns: [
@@ -161,7 +165,8 @@ export const SURFACE_DEFINITIONS: Record<string, SurfaceDefinition> = {
   "context/quality": {
     id: "context/quality",
     title: "Context Quality",
-    description: "Whether the context the runtime holds is current enough to act on.",
+    description:
+      "Coverage and quality are reported separately. Covered but stale is stale; unmet coverage reports unmet with low confidence and no score.",
     permission: "board.read",
     source: "Gateway workspace discovery",
     columns: [
@@ -184,7 +189,8 @@ export const SURFACE_DEFINITIONS: Record<string, SurfaceDefinition> = {
   memory: {
     id: "memory",
     title: "Memory",
-    description: "Published memory promotions and continuity state.",
+    description:
+      "Memory candidates and published promotions, by their reported state. A candidate enters ingestion, triage and the Promotion Queue; it is not canonical until the governed promotion completes. The Board does not promote.",
     permission: "board.read",
     source: "Gateway memory service",
     columns: [
@@ -328,7 +334,8 @@ export const SURFACE_DEFINITIONS: Record<string, SurfaceDefinition> = {
   connections: {
     id: "connections",
     title: "Connections",
-    description: "Managed connections for this tenant, as reported by the connector marketplace.",
+    description:
+      "Governed references to connections for this tenant, as reported by the connector marketplace. A connection is a discovery hint, not execution authority: authorization, health, binding, policy and approval are re-checked each time a capability is used. The Board holds no credentials.",
     permission: "board.read",
     source: "Connector marketplace contract",
     columns: [
@@ -341,7 +348,8 @@ export const SURFACE_DEFINITIONS: Record<string, SurfaceDefinition> = {
   hosts: {
     id: "hosts",
     title: "Hosts",
-    description: "Host clients that can reach this tenant's connections.",
+    description:
+      "Host clients that can reach this tenant's connections. Listing a host grants no access: discovered host connections are reused only where authorized, and are never copied or assumed.",
     permission: "board.read",
     source: "Connector marketplace contract",
     columns: [
@@ -723,76 +731,130 @@ async function loadWorkspaces(ctx: SurfaceContext): Promise<BoardSurface> {
   });
 }
 
-async function loadContextSurface(ctx: SurfaceContext): Promise<BoardSurface> {
-  const definition = SURFACE_DEFINITIONS.context;
+type ContextTrustLoad =
+  | { ok: true; trust: ContextTrust; asOf: string }
+  | { ok: false; surface: BoardSurface };
+
+/**
+ * Both context surfaces read the same projection snapshot report and run it
+ * through one evaluator, so the headline and the drilldown cannot disagree and
+ * neither can upgrade what the owner did not evidence.
+ */
+async function loadContextTrust(
+  ctx: SurfaceContext,
+  definition: SurfaceDefinition
+): Promise<ContextTrustLoad> {
   const outcome = await callGateway<unknown>(
     ctx.request,
     ctx.actor,
     "/api/v1/workspace/discovery"
   );
   if (!outcome.ok) {
-    return baseSurface(definition, outcome.state, outcome.asOf, ctx.actor.traceId, {
-      reason: outcome.reason,
-    });
+    return {
+      ok: false,
+      surface: baseSurface(definition, outcome.state, outcome.asOf, ctx.actor.traceId, {
+        reason: outcome.reason,
+      }),
+    };
   }
   const envelope = asRecord(outcome.data) ?? {};
   const data = asRecord(envelope.data) ?? envelope;
   const continuity = asRecord(data.continuity);
   if (!continuity) {
-    return baseSurface(definition, "unavailable", outcome.asOf, ctx.actor.traceId, {
-      reason: "The discovery projection did not report continuity state.",
-    });
+    return {
+      ok: false,
+      surface: baseSurface(definition, "unavailable", outcome.asOf, ctx.actor.traceId, {
+        reason: "The discovery projection did not report continuity state.",
+      }),
+    };
   }
+  return {
+    ok: true,
+    trust: evaluateContextTrust(readSnapshotReport(continuity)),
+    asOf: outcome.asOf,
+  };
+}
+
+function trustTone(state: BoardSurfaceState): BoardRow["tone"] {
+  if (state === "ready") return "success";
+  if (state === "partial") return "warning";
+  return "neutral";
+}
+
+const SNAPSHOT_FACT = {
+  label: "Snapshot",
+  value: "Rebuildable cache of canonical state — never truth",
+} as const;
+
+async function loadContextSurface(ctx: SurfaceContext): Promise<BoardSurface> {
+  const definition = SURFACE_DEFINITIONS.context;
+  const loaded = await loadContextTrust(ctx, definition);
+  if (!loaded.ok) return loaded.surface;
+  const { trust } = loaded;
   const rows: BoardRow[] = [
-    { id: "freshness", cells: { field: "Freshness", value: text(continuity.freshness, "unknown") } },
+    { id: "coverage", cells: { field: "Coverage", value: trust.coverage } },
+    { id: "quality", cells: { field: "Quality", value: trust.quality } },
     {
-      id: "hydrated",
-      cells: { field: "Last hydrated", value: text(continuity.lastHydratedAt, "not reported") },
+      id: "freshness-at",
+      cells: { field: "Freshness at", value: trust.snapshot.freshnessAt ?? "not reported" },
     },
     {
-      id: "available",
+      id: "expires-at",
       cells: {
-        field: "Context available",
-        value: continuity.contextAvailable === true ? "yes" : "no",
+        field: "Expires at",
+        value: trust.snapshot.expiresAt
+          ? `${trust.snapshot.expiresAt}${trust.snapshot.expired ? " (expired)" : ""}`
+          : "not reported",
       },
     },
+    {
+      id: "context-hash",
+      cells: { field: "Context hash", value: trust.snapshot.contextHash ?? "not reported" },
+    },
   ];
-  return baseSurface(definition, "ready", outcome.asOf, ctx.actor.traceId, { rows });
+  return baseSurface(definition, trust.state, loaded.asOf, ctx.actor.traceId, {
+    rows,
+    reason: trust.state === "ready" ? undefined : trust.reasons.join(" ") || undefined,
+    facts: [SNAPSHOT_FACT],
+    projection: buildProjectionMeta(definition.id, ctx.actor, trust),
+  });
 }
 
 async function loadContextQuality(ctx: SurfaceContext): Promise<BoardSurface> {
   const definition = SURFACE_DEFINITIONS["context/quality"];
-  const outcome = await callGateway<unknown>(
-    ctx.request,
-    ctx.actor,
-    "/api/v1/workspace/discovery"
-  );
-  if (!outcome.ok) {
-    return baseSurface(definition, outcome.state, outcome.asOf, ctx.actor.traceId, {
-      reason: outcome.reason,
-    });
-  }
-  const envelope = asRecord(outcome.data) ?? {};
-  const data = asRecord(envelope.data) ?? envelope;
-  const continuity = asRecord(data.continuity);
-  if (!continuity) {
-    return baseSurface(definition, "unavailable", outcome.asOf, ctx.actor.traceId, {
-      reason: "The discovery projection did not report continuity state.",
-    });
-  }
-  const freshness = text(continuity.freshness, "unknown");
-  const usable = continuity.contextAvailable === true && freshness !== "stale";
-  return baseSurface(definition, usable ? "ready" : "partial", outcome.asOf, ctx.actor.traceId, {
-    rows: [
-      { id: "freshness", cells: { field: "Freshness", value: freshness } },
-      {
-        id: "usable",
-        cells: { field: "Usable for decisions", value: usable ? "yes" : "no" },
-      },
-    ],
-    reason: usable
-      ? undefined
-      : "Business context is not current enough to treat as verified for decisions.",
+  const loaded = await loadContextTrust(ctx, definition);
+  if (!loaded.ok) return loaded.surface;
+  const { trust } = loaded;
+  const rows: BoardRow[] = [
+    {
+      id: "verdict",
+      cells: { field: "Verdict", value: trust.verdict },
+      tone: trustTone(trust.state),
+    },
+    { id: "coverage", cells: { field: "Coverage", value: trust.coverage } },
+    { id: "quality", cells: { field: "Quality", value: trust.quality } },
+    { id: "confidence", cells: { field: "Confidence", value: trust.confidenceLabel } },
+    {
+      id: "usable",
+      cells: { field: "Usable for decisions", value: trust.usableForDecisions ? "yes" : "no" },
+      tone: trust.usableForDecisions ? "success" : "warning",
+    },
+    ...trust.domains.map(
+      (domain): BoardRow => ({
+        id: `domain-${domain.domain}`,
+        cells: {
+          field: `Domain: ${domain.domain}`,
+          value: `${domain.coverage} · ${domain.quality}${domain.message ? ` — ${domain.message}` : ""}`,
+        },
+        tone: domain.coverage === "met" && domain.quality === "current" ? "success" : "warning",
+      })
+    ),
+  ];
+  return baseSurface(definition, trust.state, loaded.asOf, ctx.actor.traceId, {
+    rows,
+    reason: trust.state === "ready" ? undefined : trust.reasons.join(" ") || undefined,
+    facts: [SNAPSHOT_FACT],
+    projection: buildProjectionMeta(definition.id, ctx.actor, trust),
   });
 }
 
@@ -1039,15 +1101,19 @@ export async function loadSurface(ctx: SurfaceContext, id: string): Promise<Boar
       return loadGatewayList(ctx, definition, {
         path: "/api/v1/cognitive/memories",
         listKeys: ["memories", "items", "data"],
-        mapRow: (entry, index) => ({
-          id: text(entry.id, `memory-${index}`),
-          cells: {
-            memory: text(entry.summary, text(entry.title, text(entry.id, `Memory ${index + 1}`))),
-            scope: text(entry.scope, "unknown"),
-            status: text(entry.status, "reported"),
-          },
-          tone: "neutral",
-        }),
+        mapRow: (entry, index) => {
+          const status = text(entry.status, "unverified").toLowerCase();
+          const promoted = status === "promoted" || status === "published";
+          return {
+            id: text(entry.id, `memory-${index}`),
+            cells: {
+              memory: text(entry.summary, text(entry.title, text(entry.id, `Memory ${index + 1}`))),
+              scope: text(entry.scope, "unknown"),
+              status,
+            },
+            tone: promoted ? "success" : "neutral",
+          };
+        },
       });
     case "automations":
       return loadGatewayList(ctx, definition, {

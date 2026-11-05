@@ -73,6 +73,40 @@ export interface BoardRow {
   tone?: "neutral" | "success" | "warning" | "danger" | "info";
 }
 
+/**
+ * A resolution input. `unresolved` means the Projection Engine did not supply
+ * it; the Board never fills it in from a guess or a default.
+ */
+export type ResolutionInput = { status: "resolved"; value: string } | { status: "unresolved" };
+
+/**
+ * How a projection was resolved and what snapshot backs it.
+ *
+ * Resolution is `Role x Department x Industry x Connector Category x Active
+ * Context x Policy` (ADR-2026-09-04-12). The snapshot is a rebuildable cache,
+ * never truth: `expired` means it must be rebuilt before it can read current.
+ */
+export interface BoardProjectionMeta {
+  projectionId: string;
+  resolution: {
+    role: ResolutionInput;
+    department: ResolutionInput;
+    industry: ResolutionInput;
+    connectorCategory: ResolutionInput;
+    activeContext: ResolutionInput;
+    policy: ResolutionInput;
+  };
+  snapshot: {
+    contextHash: string | null;
+    freshnessAt: string | null;
+    expiresAt: string | null;
+    expired: boolean;
+  };
+  coverage: string;
+  quality: string;
+  confidence: number | null;
+}
+
 export interface BoardSurface {
   surface: string;
   title: string;
@@ -88,6 +122,8 @@ export interface BoardSurface {
   rows: BoardRow[];
   /** Free-form facts rendered above the table (counts, limits, freshness). */
   facts?: { label: string; value: string; tone?: BoardRow["tone"] }[];
+  /** Present when the surface is backed by a projection snapshot. */
+  projection?: BoardProjectionMeta;
   traceId: string;
 }
 

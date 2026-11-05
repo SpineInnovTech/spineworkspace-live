@@ -7,6 +7,7 @@ import { Banner, Button, PageHeader, Panel, StatusPill } from "@spineworkspace/d
 import { useBoardSurface, type BoardApiError } from "@/lib/board-client";
 import {
   AsOfStamp,
+  ProjectionProvenance,
   SurfaceFacts,
   SurfaceSkeleton,
   SurfaceStateNotice,
@@ -81,6 +82,8 @@ export function BoardSurfaceView({
             </div>
 
             <SurfaceStateNotice surface={data} />
+
+            <ProjectionProvenance surface={data} />
 
             {data.rows.length > 0 ? (
               <Panel title={data.title} description={data.description}>

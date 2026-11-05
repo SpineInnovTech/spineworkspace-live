@@ -151,27 +151,27 @@ export async function buildOverview(ctx: SurfaceContext): Promise<BoardOverview>
       }),
       surfaceSummary(ctx, {
         id: "capabilities",
-        label: "Usable capabilities",
+        label: "Runtime layers",
         surface: "capabilities",
-        drilldown: { href: "/capabilities", label: "Open capabilities" },
+        drilldown: { href: "/capabilities", label: "Open runtime layers" },
         value: (surface) => {
           if (surface.state !== "ready" && surface.state !== "partial") return "";
           const healthy = surface.rows.filter((row) => row.cells.status === "healthy").length;
           return `${healthy} of ${surface.rows.length}`;
         },
-        detail: (surface) => `${surface.rows.length} runtime layer(s) probed.`,
+        detail: (surface) =>
+          `${surface.rows.length} runtime layer(s) probed. Capabilities are resolved per Work item, not counted here.`,
       }),
       surfaceSummary(ctx, {
         id: "context-freshness",
         label: "Business context",
         surface: "context/quality",
         drilldown: { href: "/context/quality", label: "Open context quality" },
-        value: (surface) => {
-          if (surface.state !== "ready" && surface.state !== "partial") return "";
-          const freshness = surface.rows.find((row) => row.id === "freshness");
-          return freshness?.cells.value ?? "";
-        },
-        detail: (surface) => `${surface.rows.length} context fact(s) reported.`,
+        value: (surface) => surface.rows.find((row) => row.id === "verdict")?.cells.value ?? "",
+        detail: (surface) =>
+          surface.rows.find((row) => row.id === "coverage")
+            ? `Coverage ${surface.rows.find((row) => row.id === "coverage")?.cells.value}, quality ${surface.rows.find((row) => row.id === "quality")?.cells.value}.`
+            : "Coverage and quality were not reported.",
       }),
       surfaceSummary(ctx, {
         id: "pending-decisions",
