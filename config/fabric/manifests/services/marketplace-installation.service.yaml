@@ -43,7 +43,8 @@ spec:
     - method: POST
       path: /api/v1/marketplace/connections/{id}/capability-resolution
       effect: attest-capability-routes
-      note: Routes are enabled only on Capability Fabric attestation.
+      callers: [service-principal]
+      note: Routes are enabled only on Capability Fabric attestation; a tenant browser is refused.
     - method: POST
       path: /api/v1/marketplace/connections/{id}/consumers
       effect: authorize-consumer
