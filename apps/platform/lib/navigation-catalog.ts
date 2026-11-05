@@ -16,31 +16,121 @@ export interface NavGroup {
   defaultOpen: boolean;
 }
 
+/**
+ * Customer navigation for the Platform Board.
+ *
+ * Every destination maps to a route that reads its data from an authority on
+ * the server. `roles` here only controls what the sidebar offers — the server
+ * enforces the same permission on the API, so hiding a link is never the
+ * control.
+ */
 export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
   {
     id: "overview",
     label: "Overview",
     defaultOpen: true,
-    destinations: [{ id: "overview", label: "Overview", route: "/platform", roles: [], description: "Workspace health, recent activity, and quick actions" }],
+    destinations: [
+      {
+        id: "overview",
+        label: "Overview",
+        route: "/overview",
+        roles: [],
+        description: "Readiness, connections, capabilities, context, decisions and usage",
+      },
+    ],
   },
   {
     id: "ecosystem",
     label: "Ecosystem",
     defaultOpen: true,
     destinations: [
-      { id: "connector-marketplace", label: "Connected Ecosystem", route: "/platform/connector-marketplace", roles: [], description: "Browse and connect capabilities" },
-      { id: "integration-manager", label: "Integration Manager", route: "/platform/integration-manager", roles: ["admin", "operator", "integrator"], description: "Manage active integrations and credentials" },
-      { id: "activation-hub", label: "Activation Hub", route: "/platform/activation-hub", roles: [], description: "Activate and configure workspace features" },
+      {
+        id: "connections",
+        label: "Connections",
+        route: "/connections",
+        roles: [],
+        description: "Managed connections for this tenant",
+      },
+      {
+        id: "marketplace",
+        label: "Marketplace",
+        route: "/marketplace",
+        roles: [],
+        description: "Connectors available to install",
+      },
+      {
+        id: "hosts",
+        label: "Hosts",
+        route: "/hosts",
+        roles: [],
+        description: "Host clients that can reach your connections",
+      },
+      {
+        id: "activation",
+        label: "Activation",
+        route: "/activation",
+        roles: [],
+        description: "Activation stages and readiness",
+      },
     ],
   },
   {
-    id: "spine",
-    label: "Spine",
+    id: "configuration",
+    label: "Configuration",
     defaultOpen: true,
     destinations: [
-      { id: "knowledge", label: "Knowledge", route: "/platform/knowledge", roles: [], description: "Curated knowledge base and documents" },
-      { id: "memory-continuity", label: "Memory & Continuity", route: "/platform/memory-continuity", roles: [], description: "Conversation history and continuity threads" },
-      { id: "context-assembly", label: "Context Assembly", route: "/platform/context-assembly", roles: ["admin", "operator", "integrator"], description: "How Twin assembles context for each turn" },
+      {
+        id: "configuration",
+        label: "Configuration",
+        route: "/configuration",
+        roles: [],
+        description: "Versioned workspace configuration",
+      },
+      {
+        id: "capabilities",
+        label: "Capabilities",
+        route: "/capabilities",
+        roles: [],
+        description: "Runtime layers probed just now",
+      },
+      {
+        id: "extensions",
+        label: "Extensions",
+        route: "/extensions",
+        roles: [],
+        description: "Connector catalog entries",
+      },
+    ],
+  },
+  {
+    id: "context",
+    label: "Business Context",
+    defaultOpen: false,
+    destinations: [
+      { id: "context", label: "Context", route: "/context", roles: [], description: "Context freshness" },
+      {
+        id: "context-sources",
+        label: "Sources",
+        route: "/context/sources",
+        roles: [],
+        description: "Source systems",
+      },
+      {
+        id: "context-mappings",
+        label: "Mappings",
+        route: "/context/mappings",
+        roles: [],
+        description: "Field mappings into the Spine schema",
+      },
+      {
+        id: "context-quality",
+        label: "Quality",
+        route: "/context/quality",
+        roles: [],
+        description: "Whether context is current enough to act on",
+      },
+      { id: "knowledge", label: "Knowledge", route: "/knowledge", roles: [], description: "Published knowledge" },
+      { id: "memory", label: "Memory", route: "/memory", roles: [], description: "Memory promotions" },
     ],
   },
   {
@@ -48,11 +138,9 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     label: "Runtime",
     defaultOpen: false,
     destinations: [
-      { id: "capability-manager", label: "Capability Manager", route: "/platform/capability-manager", roles: ["admin", "operator", "integrator"], description: "Capabilities available to agents and workflows" },
-      { id: "mcp-pool", label: "MCP Pool", route: "/platform/mcp-pool", roles: ["admin", "operator", "integrator"], description: "MCP servers and tool registrations" },
-      { id: "ai-models", label: "AI Models", route: "/platform/ai-models", roles: ["admin", "operator"], description: "Model routing and gateway configuration" },
-      { id: "automation", label: "Automation", route: "/platform/automation", roles: ["admin", "operator", "integrator"], description: "Workflows, schedules, and triggers" },
-      { id: "pipelines", label: "Pipelines", route: "/platform/pipelines", roles: ["admin", "operator", "integrator"], description: "Data sync pipelines and lineage" },
+      { id: "automations", label: "Automations", route: "/automations", roles: [], description: "Workflows and triggers" },
+      { id: "pipelines", label: "Pipelines", route: "/pipelines", roles: [], description: "Data pipelines" },
+      { id: "runs", label: "Runs", route: "/runs", roles: [], description: "Recent runs" },
     ],
   },
   {
@@ -60,9 +148,20 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     label: "Governance",
     defaultOpen: false,
     destinations: [
-      { id: "approvals", label: "Approvals", route: "/platform/governance", roles: ["admin", "operator"], description: "Pending approvals and decisions", badgeKey: "pendingApprovals" },
-      { id: "audit", label: "Audit Log", route: "/platform/audit", roles: ["admin", "operator"], description: "Immutable audit trail of all actions" },
-      { id: "policies", label: "Policies", route: "/platform/policies", roles: ["admin"], description: "Governance policies and guardrails" },
+      {
+        id: "governance",
+        label: "Decisions",
+        route: "/governance",
+        roles: [],
+        description: "Decisions awaiting a human",
+      },
+      {
+        id: "audit",
+        label: "Audit",
+        route: "/audit",
+        roles: ["admin", "operator", "integrator"],
+        description: "Append-only Board audit trail",
+      },
     ],
   },
   {
@@ -70,13 +169,65 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     label: "Administration",
     defaultOpen: false,
     destinations: [
-      { id: "organizations", label: "Organizations", route: "/platform/organizations", roles: ["admin"], description: "Manage organizations and tenants" },
-      { id: "users", label: "Users", route: "/platform/users", roles: ["admin"], description: "Members, invites, and access" },
-      { id: "roles", label: "Roles & Permissions", route: "/platform/roles", roles: ["admin"], description: "Role definitions and permission matrix" },
-      { id: "billing", label: "Billing", route: "/platform/billing", roles: ["admin"], description: "Usage, invoices, and plan" },
-      { id: "deployments", label: "Deployments", route: "/platform/deployments", roles: ["admin"], description: "Environment deployments and releases" },
-      { id: "api-keys", label: "API Keys", route: "/platform/api-keys", roles: ["admin", "integrator"], description: "Programmatic access credentials" },
-      { id: "security", label: "Security", route: "/platform/security", roles: ["admin"], description: "Security posture and compliance" },
+      {
+        id: "organization",
+        label: "Organization",
+        route: "/organization",
+        roles: ["admin", "operator", "integrator"],
+        description: "Tenant, plan and your role",
+      },
+      {
+        id: "workspaces",
+        label: "Workspaces",
+        route: "/workspaces",
+        roles: ["admin", "operator", "integrator"],
+        description: "Workspace scope and configuration",
+      },
+      {
+        id: "members",
+        label: "Members",
+        route: "/members",
+        roles: ["admin", "operator"],
+        description: "People with access",
+      },
+      {
+        id: "roles",
+        label: "Roles & Permissions",
+        route: "/roles",
+        roles: ["admin", "operator"],
+        description: "Enforced role policy",
+      },
+      {
+        id: "security",
+        label: "Security",
+        route: "/security",
+        roles: ["admin", "operator"],
+        description: "Session provenance and denials",
+      },
+      {
+        id: "settings",
+        label: "Settings",
+        route: "/settings",
+        roles: ["admin", "operator", "integrator"],
+        description: "Shared workspace settings",
+      },
+      {
+        id: "developer",
+        label: "Developer",
+        route: "/developer",
+        roles: ["admin", "operator", "integrator"],
+        description: "Programmatic access and bindings",
+      },
+      { id: "usage", label: "Usage", route: "/usage", roles: [], description: "Metered usage" },
+      {
+        id: "billing",
+        label: "Billing",
+        route: "/billing",
+        roles: ["admin"],
+        description: "Plan and subscription",
+      },
+      { id: "adaptation", label: "Adaptation", route: "/adaptation", roles: [], description: "Continuity state" },
+      { id: "health", label: "Health", route: "/health", roles: [], description: "Observed readiness" },
     ],
   },
 ];

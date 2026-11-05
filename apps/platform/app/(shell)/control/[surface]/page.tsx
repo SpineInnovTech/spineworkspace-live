@@ -1,17 +1,15 @@
-import { notFound } from "next/navigation";
-import { adminSurfaces, isAdminSurfaceId } from "@/lib/admin-data";
-import { PlatformConsole } from "@/components/admin/platform-console";
+import { OperatorOnlyNotice } from "@/components/board/operator-only-notice";
 
-interface ControlSurfacePageProps {
+/**
+ * Control surfaces are operator surfaces. See the admin layout for the
+ * rationale: a customer session carries no operator identity, so the Board
+ * denies rather than guessing.
+ */
+export default async function ControlSurfacePage({
+  params,
+}: {
   params: Promise<{ surface: string }>;
-}
-
-export default async function ControlSurfacePage({ params }: ControlSurfacePageProps) {
+}) {
   const { surface } = await params;
-
-  if (!isAdminSurfaceId(surface)) {
-    notFound();
-  }
-
-  return <PlatformConsole view={adminSurfaces[surface]} />;
+  return <OperatorOnlyNotice surface={`The "${surface}" control surface`} />;
 }

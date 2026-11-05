@@ -1,0 +1,274 @@
+import "server-only";
+
+import { appendAudit, listAuditForTarget } from "./audit";
+import {
+  BoardAuthorizationError,
+  requirePermission,
+  resolveBoardActor,
+} from "./authority";
+import {
+  activateVersion,
+  BoardBlockedError,
+  BoardConflictError,
+  BoardNotFoundError,
+  createDraft,
+  getVersion,
+  listVersions,
+  observeActive,
+  previewImpact,
+  rollbackTo,
+  validateVersion,
+} from "./config";
+import { BoardStoreUnavailableError } from "./db";
+import { buildOverview } from "./overview";
+import { matchBoardRoute, type BoardAction } from "./route-permissions";
+import { loadSurface, SURFACE_DEFINITIONS } from "./surfaces";
+import type { BoardActor } from "./types";
+import { asRecord, callGateway, CONTRACT_PATHS, text } from "./upstream";
+
+/**
+ * Single server-side enforcement point for the Platform Board API.
+ *
+ * Order of operations, always:
+ *   1. resolve the actor from the verified session (401 if none)
+ *   2. match the route (404 if none)
+ *   3. check the permission the route declares (403 if missing)
+ *   4. run the handler
+ *
+ * A handler cannot be reached without step 3, because the check happens here
+ * rather than inside each handler.
+ */
+
+export interface BoardApiResult {
+  status: number;
+  body: unknown;
+  headers?: Record<string, string>;
+}
+
+const NO_STORE = {
+  "Cache-Control": "private, no-store",
+  Vary: "Cookie",
+} as const;
+
+function ok(data: unknown, traceId: string, status = 200): BoardApiResult {
+  return { status, body: { ok: true, data, traceId }, headers: NO_STORE };
+}
+
+function fail(
+  status: number,
+  code: string,
+  message: string,
+  traceId: string,
+  extra: Record<string, unknown> = {}
+): BoardApiResult {
+  return {
+    status,
+    body: { ok: false, error: { code, message, ...extra }, traceId },
+    headers: NO_STORE,
+  };
+}
+
+async function readJson(request: Request): Promise<Record<string, unknown> | null> {
+  try {
+    return asRecord(await request.json());
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Record a denied attempt. A denial is evidence, so it belongs in the trail —
+ * but a store failure must never turn a 403 into a 500.
+ */
+async function recordDenial(actor: BoardActor, action: string, target: string, reason: string) {
+  try {
+    await appendAudit(actor, {
+      action,
+      targetType: "board_route",
+      targetId: target,
+      outcome: "denied",
+      detail: { reason },
+    });
+  } catch {
+    // The denial itself is still enforced; only the evidence write failed.
+  }
+}
+
+interface HandlerInput {
+  actor: BoardActor;
+  request: Request;
+  params: string[];
+}
+
+type Handler = (input: HandlerInput) => Promise<BoardApiResult>;
+
+const handlers: Record<BoardAction, Handler> = {
+  "overview.read": async ({ actor, request }) => {
+    const overview = await buildOverview({ actor, request });
+    return ok(overview, actor.traceId);
+  },
+
+  "surface.read": async ({ actor, request, params }) => {
+    const id = params[0];
+    const definition = SURFACE_DEFINITIONS[id];
+    if (!definition) {
+      return fail(404, "unknown_surface", `No Board surface is registered as "${id}".`, actor.traceId);
+    }
+    // A surface may require more than the route's baseline `board.read`.
+    requirePermission(actor, definition.permission);
+    const surface = await loadSurface({ actor, request }, id);
+    if (!surface) {
+      return fail(404, "unknown_surface", `No Board surface is registered as "${id}".`, actor.traceId);
+    }
+    return ok(surface, actor.traceId);
+  },
+
+  "configuration.list": async ({ actor }) => {
+    const versions = await listVersions(actor);
+    return ok(
+      { workspaceId: actor.workspaceId, asOf: new Date().toISOString(), versions },
+      actor.traceId
+    );
+  },
+
+  "configuration.draft.create": async ({ actor, request }) => {
+    const body = await readJson(request);
+    if (!body || !asRecord(body.payload)) {
+      return fail(400, "invalid_payload", "A JSON object under `payload` is required.", actor.traceId);
+    }
+    const version = await createDraft(actor, body.payload as Record<string, unknown>);
+    return ok({ version }, actor.traceId, 201);
+  },
+
+  "configuration.version.read": async ({ actor, params }) => {
+    const version = await getVersion(actor, params[0]);
+    if (!version) {
+      return fail(404, "not_found", "Configuration version not found.", actor.traceId);
+    }
+    return ok({ version }, actor.traceId);
+  },
+
+  "configuration.version.audit": async ({ actor, params }) => {
+    const events = await listAuditForTarget(actor, "config_version", params[0]);
+    return ok({ events }, actor.traceId);
+  },
+
+  "configuration.version.validate": async ({ actor, params }) => {
+    const result = await validateVersion(actor, params[0]);
+    return ok(result, actor.traceId);
+  },
+
+  "configuration.version.impact": async ({ actor, params }) => {
+    const preview = await previewImpact(actor, params[0]);
+    return ok({ preview }, actor.traceId);
+  },
+
+  "configuration.version.activate": async ({ actor, params }) => {
+    const result = await activateVersion(actor, params[0]);
+    return ok(result, actor.traceId);
+  },
+
+  "configuration.version.rollback": async ({ actor, params }) => {
+    const version = await rollbackTo(actor, params[0]);
+    return ok({ version }, actor.traceId, 201);
+  },
+
+  "configuration.observe": async ({ actor }) => {
+    const result = await observeActive(actor);
+    return ok(result, actor.traceId);
+  },
+
+  "connection.read": async ({ actor, request, params }) => {
+    const id = decodeURIComponent(params[0]);
+    const outcome = await callGateway<unknown>(request, actor, CONTRACT_PATHS.connection(id));
+    if (!outcome.ok) {
+      return fail(
+        outcome.state === "denied" ? 403 : outcome.state === "not_configured" ? 503 : 502,
+        outcome.state,
+        outcome.reason,
+        actor.traceId
+      );
+    }
+    const record = asRecord(outcome.data) ?? {};
+    const connection = asRecord(record.connection) ?? record;
+    return ok(
+      {
+        connection: {
+          id: text(connection.id, id),
+          provider: text(connection.provider, "unknown"),
+          status: text(connection.status, "unknown"),
+          grantedAt: text(connection.grantedAt, text(connection.connectedAt, "")),
+          scopes: Array.isArray(connection.scopes) ? connection.scopes : [],
+          detail: connection,
+        },
+        asOf: outcome.asOf,
+        source: "Connector marketplace contract",
+      },
+      actor.traceId
+    );
+  },
+};
+
+export async function dispatchBoardRequest(
+  request: Request,
+  segments: string[]
+): Promise<BoardApiResult> {
+  const path = segments.join("/");
+
+  const actor = await resolveBoardActor(request);
+  if (!actor) {
+    return fail(401, "unauthorized", "Sign in to use the Platform Board.", "unauthenticated");
+  }
+
+  const matched = matchBoardRoute(request.method, path);
+  if (!matched) {
+    return fail(
+      404,
+      "not_found",
+      `No Board route matches ${request.method} /${path}.`,
+      actor.traceId
+    );
+  }
+
+  try {
+    requirePermission(actor, matched.rule.permission);
+  } catch (error) {
+    if (error instanceof BoardAuthorizationError) {
+      await recordDenial(actor, matched.rule.action, path, error.message);
+    }
+    throw error;
+  }
+
+  try {
+    return await handlers[matched.rule.action]({
+      actor,
+      request,
+      params: matched.params,
+    });
+  } catch (error) {
+    if (error instanceof BoardAuthorizationError) {
+      await recordDenial(actor, matched.rule.action, path, error.message);
+      return fail(error.status, "forbidden", error.message, actor.traceId, {
+        requiredPermission: error.requiredPermission,
+      });
+    }
+    if (error instanceof BoardNotFoundError) {
+      return fail(404, "not_found", error.message, actor.traceId);
+    }
+    if (error instanceof BoardBlockedError) {
+      return fail(409, "blocked", error.message, actor.traceId, { reason: error.reason });
+    }
+    if (error instanceof BoardConflictError) {
+      return fail(409, "conflict", error.message, actor.traceId);
+    }
+    if (error instanceof BoardStoreUnavailableError) {
+      return fail(503, error.reason, error.message, actor.traceId);
+    }
+    return fail(
+      500,
+      "internal_error",
+      error instanceof Error ? error.message : "The Board could not complete this request.",
+      actor.traceId
+    );
+  }
+}
