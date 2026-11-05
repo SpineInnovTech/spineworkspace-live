@@ -3,8 +3,8 @@
 **Deployment Status**: IN PROGRESS (Building)  
 **Start Time**: Session 7, July 10, 2026  
 **Target Environment**: Vercel Production  
-**Vercel Project**: prj_3w0vtPSwFNncg3FLFKbHNePfj6e4  
-**Team**: team_pfVEFE73NjsjqL6PP69kAhO2  
+**Vercel Project**: prj_aphJ2tBFllAtmWD2TRH4wNbW3ozz  
+**Team**: team_tO80yAzA2FhGVFvXl0k3lSZL  
 **GitHub Branch**: v0/integratewi-a2d6d137
 
 ---

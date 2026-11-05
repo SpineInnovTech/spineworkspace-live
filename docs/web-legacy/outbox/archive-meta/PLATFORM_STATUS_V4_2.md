@@ -274,7 +274,7 @@ packages/core/
 - **Capabilities Dashboard**: /capabilities (auth required)
 - **Integration Manager**: /integrations (auth required)
 - **GitHub**: NirmalPrinceJ/spineworkspace-live (branch: v0/integratewi-a2d6d137)
-- **Vercel Project**: prj_3w0vtPSwFNncg3FLFKbHNePfj6e4
+- **Vercel Project**: prj_aphJ2tBFllAtmWD2TRH4wNbW3ozz
 
 ---
 

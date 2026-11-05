@@ -308,7 +308,7 @@ export function PlatformExplorer() {
                   </a>
                 </Button>
                 <Button variant="outline" className="w-full justify-start" asChild>
-                  <a href="https://github.com/NirmalPrinceJ/spineworkspace-live" target="_blank">
+                  <a href="https://github.com/SpineInnovTech/spineworkspace-live" target="_blank">
                     <Code2 className="w-4 h-4 mr-2" />
                     GitHub Repository
                     <ExternalLink className="w-3 h-3 ml-auto" />

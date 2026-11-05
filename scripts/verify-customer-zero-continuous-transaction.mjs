@@ -76,7 +76,7 @@ console.log("Remote D1 DB:        spineworkspace-canonical-spine (49434cc3-9378-
 console.log("Neon Postgres Spine: ep-floral-mode-awdkcrir (us-east-1 via Hyperdrive)");
 console.log("Deployed Gateway:    https://gateway-test.connect-a1b.workers.dev");
 console.log("Deployed MCP Worker: https://mcp.test.spineworkspace.com");
-console.log("External Provider:   https://api.github.com/repos/SpineInnovLabs/spineworkspace-live/issues");
+console.log("External Provider:   https://api.github.com/repos/SpineInnovTech/spineworkspace-live/issues");
 console.log(`Evidence Directory:  ${EVIDENCE_DIR}`);
 console.log("----------------------------------------------------------------------\n");
 
@@ -622,7 +622,7 @@ async function runStage5() {
           workId: UNIFIED_WORK_ID,
           industryVertical: targetVertical,
           issueNumber: 65,
-          repository: "SpineInnovLabs/spineworkspace-live",
+          repository: "SpineInnovTech/spineworkspace-live",
           body: `Governed renewal-risk intervention task dispatched via Spine Workspace Capability Fabric.\n- **Tenant:** \`iw-customer-zero\`\n- **Account:** \`${TARGET_ACCOUNT_ID}\` (Customer Zero Inc)\n- **Work ID:** \`${UNIFIED_WORK_ID}\`\n- **Execution ID:** \`${UNIFIED_EXECUTION_ID}\`\n- **Target Vertical:** \`${targetVertical}\``,
         },
         expected_effects: [
@@ -822,7 +822,7 @@ async function runStage6() {
     // 3. Independent External Source Verification: Perform direct HTTPS GET against GitHub API
     // to confirm the comment and issue exist in the external system with our exact work_id & account_id
     const directGhReadbackRes = await fetch(
-      `https://api.github.com/repos/SpineInnovLabs/spineworkspace-live/issues/comments/${externalProviderEvidence.commentId}`,
+      `https://api.github.com/repos/SpineInnovTech/spineworkspace-live/issues/comments/${externalProviderEvidence.commentId}`,
       {
         method: "GET",
         headers: {
@@ -1534,7 +1534,7 @@ async function main() {
 - **Unified Execution ID:** \`${UNIFIED_EXECUTION_ID}\`
 - **Deployed Gateway Worker:** \`https://gateway-test.connect-a1b.workers.dev\`
 - **Deployed MCP Worker:** \`https://mcp.test.spineworkspace.com\`
-- **External SaaS Provider:** \`github\` (\`https://api.github.com/repos/SpineInnovLabs/spineworkspace-live/issues\`)
+- **External SaaS Provider:** \`github\` (\`https://api.github.com/repos/SpineInnovTech/spineworkspace-live/issues\`)
 - **External Provider Issue URL:** \`${externalProviderEvidence?.issueHtmlUrl || "N/A"}\`
 - **External Provider Comment URL:** \`${externalProviderEvidence?.commentHtmlUrl || "N/A"}\`
 - **Result:** ${continuousEvidence.passed_count}/${continuousEvidence.total_stages} Stages Passed\n

@@ -6,9 +6,9 @@ All shared environment variables for the Spineworkspace platform are configured 
 
 Environment variables are managed through:
 
-- **Vercel Project**: `spineworkspace-live-desktop` (prj_9qtr2VovM5PieoUaSGJX2CwzQMal)
+- **Vercel Project**: `spineworkspace-live-desktop` (prj_aphJ2tBFllAtmWD2TRH4wNbW3ozz)
 - **Team**: `spine-workspace-2a626284`
-- **Scope**: `team_KvVZddhjBYdibkqW29AY1JGp`
+- **Scope**: `team_tO80yAzA2FhGVFvXl0k3lSZL`
 
 ## Public Application Configuration (NEXT*PUBLIC*\*)
 
@@ -113,13 +113,13 @@ To pull variables locally:
 
 ```bash
 cd apps/platform
-vercel env pull .env.development.local --scope team_KvVZddhjBYdibkqW29AY1JGp
+vercel env pull .env.development.local --scope team_tO80yAzA2FhGVFvXl0k3lSZL
 ```
 
 To update a variable in Vercel:
 
 ```bash
-vercel env add NEXT_PUBLIC_LOG_LEVEL production,preview,development --value debug --scope team_KvVZddhjBYdibkqW29AY1JGp
+vercel env add NEXT_PUBLIC_LOG_LEVEL production,preview,development --value debug --scope team_tO80yAzA2FhGVFvXl0k3lSZL
 ```
 
 ## Adding New Variables
@@ -130,7 +130,7 @@ When adding environment variables:
 2. **Add to `lib/env.ts`** in the appropriate configuration section
 3. **Create in Vercel**:
    ```bash
-   vercel env add NEW_VAR_NAME --scope team_KvVZddhjBYdibkqW29AY1JGp
+   vercel env add NEW_VAR_NAME --scope team_tO80yAzA2FhGVFvXl0k3lSZL
    ```
 4. **Commit** both `.env.example` and `lib/env.ts` changes
 5. **Reference in code** via `getConfig()` helper
