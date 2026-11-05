@@ -141,6 +141,7 @@ export async function resolveAuthority(
   let credentialExpiresAt = 0;
   let assertedTenantId: string | null = null;
   let verifiedEmail: string | null = null;
+  let credentialKind: "session" | "gateway_assertion" = "session";
 
   const assertion = request.headers.get(GATEWAY_ASSERTION_HEADER);
   const assertionSecret = env.CONTEXT_GATEWAY_ASSERTION_SECRET?.trim();
@@ -150,6 +151,7 @@ export async function resolveAuthority(
     if (!claim) return deny("credential_rejected", 401, "Gateway assertion rejected");
     principalId = claim.principalId;
     assertedTenantId = claim.tenantId;
+    credentialKind = "gateway_assertion";
     credentialExpiresAt =
       claim.expiresAt < 10_000_000_000 ? claim.expiresAt : Math.floor(claim.expiresAt / 1000);
   } else {
@@ -207,6 +209,7 @@ export async function resolveAuthority(
       email: verifiedEmail ?? "",
       policyVersion,
       credentialExpiresAt,
+      credentialKind,
       memberships: active.map(toSummary),
     };
   }
@@ -258,6 +261,7 @@ export async function resolveAuthority(
     email: selected.email ?? verifiedEmail ?? "",
     policyVersion,
     credentialExpiresAt,
+    credentialKind,
     memberships: active.map(toSummary),
   };
 }
