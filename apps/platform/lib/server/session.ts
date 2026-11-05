@@ -38,6 +38,16 @@ function secret(): string {
   return value;
 }
 
+/**
+ * Verification must fail closed, not throw. A deployment without the shared
+ * secret cannot verify any token, so every request is simply unauthenticated —
+ * a 500 here would leak that the secret is missing and turn a 401 into an
+ * outage.
+ */
+function verificationSecret(): string | null {
+  return process.env.AUTH_SHARED_SECRET || null;
+}
+
 function sign(data: string): string {
   return createHmac("sha256", secret()).update(data).digest("base64url");
 }
@@ -51,9 +61,12 @@ export function decodeSession(token: string): SessionPayload | null {
   const dot = token.lastIndexOf(".");
   if (dot === -1) return null;
 
+  const key = verificationSecret();
+  if (!key) return null;
+
   const body = token.slice(0, dot);
   const signature = token.slice(dot + 1);
-  const expected = sign(body);
+  const expected = createHmac("sha256", key).update(body).digest("base64url");
 
   const a = Buffer.from(signature);
   const b = Buffer.from(expected);

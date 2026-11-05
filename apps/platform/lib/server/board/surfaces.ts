@@ -1,0 +1,1272 @@
+import "server-only";
+
+import { permissionsForRole, BOARD_POLICY_VERSION } from "./authority";
+import { listAudit } from "./audit";
+import { getActiveVersion, listVersions } from "./config";
+import { evaluateContextTrust, readSnapshotReport, type ContextTrust } from "./context-trust";
+import { BoardStoreUnavailableError } from "./db";
+import { buildProjectionMeta } from "./projection-meta";
+import type {
+  BoardActor,
+  BoardColumn,
+  BoardPermission,
+  BoardRow,
+  BoardSurface,
+  BoardSurfaceState,
+} from "./types";
+import { asArray, asRecord, callGateway, CONTRACT_PATHS, text } from "./upstream";
+
+/**
+ * Read surfaces for the Platform Board.
+ *
+ * Each surface declares the permission it needs and the authority that owns
+ * its data. Board-owned surfaces read the Board's own durable records; every
+ * other surface reads its owner through the Gateway and reports the owner's
+ * answer, including "unavailable" and "denied".
+ */
+
+export interface SurfaceContext {
+  actor: BoardActor;
+  request: Request;
+}
+
+export interface SurfaceDefinition {
+  id: string;
+  title: string;
+  description: string;
+  permission: BoardPermission;
+  source: string;
+  columns: BoardColumn[];
+}
+
+const STATUS_COLUMN: BoardColumn = { key: "status", label: "Status", format: "status" };
+
+export const SURFACE_DEFINITIONS: Record<string, SurfaceDefinition> = {
+  organization: {
+    id: "organization",
+    title: "Organization",
+    description: "The tenant this session is bound to, its plan and your role in it.",
+    permission: "board.admin.read",
+    source: "Gateway workspace discovery",
+    columns: [
+      { key: "field", label: "Field" },
+      { key: "value", label: "Value", format: "mono" },
+    ],
+  },
+  workspaces: {
+    id: "workspaces",
+    title: "Workspaces",
+    description: "Workspace scope resolved for this session and the configuration bound to it.",
+    permission: "board.admin.read",
+    source: "Gateway workspace discovery + Board configuration",
+    columns: [
+      { key: "workspace", label: "Workspace", format: "mono" },
+      { key: "configuration", label: "Configuration" },
+      STATUS_COLUMN,
+    ],
+  },
+  members: {
+    id: "members",
+    title: "Members",
+    description: "People with access to this tenant.",
+    permission: "board.admin.read",
+    source: "Tenancy directory",
+    columns: [
+      { key: "member", label: "Member" },
+      { key: "role", label: "Role" },
+      STATUS_COLUMN,
+    ],
+  },
+  roles: {
+    id: "roles",
+    title: "Roles & Permissions",
+    description: "The role-to-permission policy the Board enforces on the server.",
+    permission: "board.admin.read",
+    source: "Board authority policy",
+    columns: [
+      { key: "role", label: "Role" },
+      { key: "permissions", label: "Permissions" },
+    ],
+  },
+  security: {
+    id: "security",
+    title: "Security",
+    description: "Session provenance, enforced policy version and recent denied actions.",
+    permission: "board.admin.read",
+    source: "Board authority policy + audit trail",
+    columns: [
+      { key: "control", label: "Control" },
+      { key: "value", label: "Value", format: "mono" },
+      STATUS_COLUMN,
+    ],
+  },
+  capabilities: {
+    id: "capabilities",
+    title: "Runtime layers",
+    description:
+      "Runtime layers probed with a real round trip just now. These are layer probes, not authorized capabilities: a capability is resolved per piece of Work and re-checked for authorization, health, binding, policy and approval at use time.",
+    permission: "board.read",
+    source: "Gateway capability status",
+    columns: [
+      { key: "layer", label: "Layer" },
+      { key: "configured", label: "Configured" },
+      { key: "latency", label: "Latency", format: "mono" },
+      STATUS_COLUMN,
+    ],
+  },
+  extensions: {
+    id: "extensions",
+    title: "Extensions",
+    description: "Connector catalog entries available to this tenant.",
+    permission: "board.read",
+    source: "Gateway connector catalog",
+    columns: [
+      { key: "extension", label: "Extension" },
+      { key: "category", label: "Category" },
+      STATUS_COLUMN,
+    ],
+  },
+  context: {
+    id: "context",
+    title: "Business Context",
+    description:
+      "The projection snapshot behind this workspace: its coverage, quality, freshness, expiry and context hash. The snapshot is a rebuildable cache, not truth.",
+    permission: "board.read",
+    source: "Gateway workspace discovery",
+    columns: [
+      { key: "field", label: "Field" },
+      { key: "value", label: "Value", format: "mono" },
+    ],
+  },
+  "context/sources": {
+    id: "context/sources",
+    title: "Context Sources",
+    description: "Source systems contributing to business context.",
+    permission: "board.read",
+    source: "Context service",
+    columns: [
+      { key: "source", label: "Source" },
+      { key: "state", label: "State" },
+      STATUS_COLUMN,
+    ],
+  },
+  "context/mappings": {
+    id: "context/mappings",
+    title: "Context Mappings",
+    description: "Field mappings from source systems into the Spine schema.",
+    permission: "board.read",
+    source: "Context service",
+    columns: [
+      { key: "mapping", label: "Mapping" },
+      { key: "target", label: "Target" },
+      STATUS_COLUMN,
+    ],
+  },
+  "context/quality": {
+    id: "context/quality",
+    title: "Context Quality",
+    description:
+      "Coverage and quality are reported separately. Covered but stale is stale; unmet coverage reports unmet with low confidence and no score.",
+    permission: "board.read",
+    source: "Gateway workspace discovery",
+    columns: [
+      { key: "field", label: "Field" },
+      { key: "value", label: "Value", format: "mono" },
+    ],
+  },
+  knowledge: {
+    id: "knowledge",
+    title: "Knowledge",
+    description: "Knowledge records published to this tenant.",
+    permission: "board.read",
+    source: "Gateway knowledge service",
+    columns: [
+      { key: "record", label: "Record" },
+      { key: "kind", label: "Kind" },
+      STATUS_COLUMN,
+    ],
+  },
+  memory: {
+    id: "memory",
+    title: "Memory",
+    description:
+      "Memory candidates and published promotions, by their reported state. A candidate enters ingestion, triage and the Promotion Queue; it is not canonical until the governed promotion completes. The Board does not promote.",
+    permission: "board.read",
+    source: "Gateway memory service",
+    columns: [
+      { key: "memory", label: "Memory" },
+      { key: "scope", label: "Scope" },
+      STATUS_COLUMN,
+    ],
+  },
+  automations: {
+    id: "automations",
+    title: "Automations",
+    description: "Workflows and triggers registered for this tenant.",
+    permission: "board.read",
+    source: "Gateway pipeline service",
+    columns: [
+      { key: "automation", label: "Automation" },
+      { key: "trigger", label: "Trigger" },
+      STATUS_COLUMN,
+    ],
+  },
+  pipelines: {
+    id: "pipelines",
+    title: "Pipelines",
+    description: "Data pipelines and their last known state.",
+    permission: "board.read",
+    source: "Gateway pipeline service",
+    columns: [
+      { key: "pipeline", label: "Pipeline" },
+      { key: "schedule", label: "Schedule" },
+      STATUS_COLUMN,
+    ],
+  },
+  runs: {
+    id: "runs",
+    title: "Runs",
+    description: "Recent pipeline and automation runs.",
+    permission: "board.read",
+    source: "Gateway pipeline service",
+    columns: [
+      { key: "run", label: "Run", format: "mono" },
+      { key: "started", label: "Started", format: "timestamp" },
+      STATUS_COLUMN,
+    ],
+  },
+  governance: {
+    id: "governance",
+    title: "Governance",
+    description: "Decisions awaiting a human, and the policy they are bound to.",
+    permission: "board.read",
+    source: "Gateway Govern service",
+    columns: [
+      { key: "decision", label: "Decision" },
+      { key: "requested", label: "Requested", format: "timestamp" },
+      STATUS_COLUMN,
+    ],
+  },
+  audit: {
+    id: "audit",
+    title: "Audit",
+    description: "Append-only record of every Board action in this tenant.",
+    permission: "board.audit.read",
+    source: "Board audit trail",
+    columns: [
+      { key: "action", label: "Action" },
+      { key: "actor", label: "Actor", format: "mono" },
+      { key: "target", label: "Target", format: "mono" },
+      { key: "outcome", label: "Outcome", format: "status" },
+      { key: "occurredAt", label: "When", format: "timestamp" },
+    ],
+  },
+  adaptation: {
+    id: "adaptation",
+    title: "Adaptation",
+    description: "Continuity and adaptation state reported by the runtime.",
+    permission: "board.read",
+    source: "Gateway continuity service",
+    columns: [
+      { key: "field", label: "Field" },
+      { key: "value", label: "Value", format: "mono" },
+    ],
+  },
+  health: {
+    id: "health",
+    title: "Health",
+    description: "Observed readiness of the layers this workspace depends on.",
+    permission: "board.read",
+    source: "Gateway capability status",
+    columns: [
+      { key: "layer", label: "Layer" },
+      { key: "detail", label: "Detail" },
+      STATUS_COLUMN,
+    ],
+  },
+  usage: {
+    id: "usage",
+    title: "Usage",
+    description: "Metered usage reported by the billing service.",
+    permission: "board.read",
+    source: "Gateway billing service",
+    columns: [
+      { key: "meter", label: "Meter" },
+      { key: "used", label: "Used", format: "mono" },
+      { key: "limit", label: "Limit", format: "mono" },
+    ],
+  },
+  billing: {
+    id: "billing",
+    title: "Billing",
+    description: "Plan and subscription as reported by the billing service.",
+    permission: "board.billing.read",
+    source: "Gateway billing service",
+    columns: [
+      { key: "field", label: "Field" },
+      { key: "value", label: "Value", format: "mono" },
+    ],
+  },
+  settings: {
+    id: "settings",
+    title: "Settings",
+    description: "Shared workspace settings and the configuration version that carries them.",
+    permission: "board.admin.read",
+    source: "Board configuration",
+    columns: [
+      { key: "setting", label: "Setting" },
+      { key: "value", label: "Value", format: "mono" },
+      STATUS_COLUMN,
+    ],
+  },
+  developer: {
+    id: "developer",
+    title: "Developer",
+    description: "Programmatic access and the ingress this deployment is bound to.",
+    permission: "board.developer.read",
+    source: "Board configuration + Gateway bindings",
+    columns: [
+      { key: "field", label: "Field" },
+      { key: "value", label: "Value", format: "mono" },
+      STATUS_COLUMN,
+    ],
+  },
+  connections: {
+    id: "connections",
+    title: "Connections",
+    description:
+      "Governed references to connections for this tenant, as reported by the connector marketplace. A connection is a discovery hint, not execution authority: authorization, health, binding, policy and approval are re-checked each time a capability is used. The Board holds no credentials.",
+    permission: "board.read",
+    source: "Connector marketplace contract",
+    columns: [
+      { key: "connection", label: "Connection" },
+      { key: "provider", label: "Provider" },
+      { key: "granted", label: "Granted", format: "timestamp" },
+      STATUS_COLUMN,
+    ],
+  },
+  hosts: {
+    id: "hosts",
+    title: "Hosts",
+    description:
+      "Host clients that can reach this tenant's connections. Listing a host grants no access: discovered host connections are reused only where authorized, and are never copied or assumed.",
+    permission: "board.read",
+    source: "Connector marketplace contract",
+    columns: [
+      { key: "host", label: "Host" },
+      { key: "client", label: "Client" },
+      STATUS_COLUMN,
+    ],
+  },
+  marketplace: {
+    id: "marketplace",
+    title: "Marketplace",
+    description: "Connectors available to install for this tenant.",
+    permission: "board.read",
+    source: "Connector marketplace contract",
+    columns: [
+      { key: "connector", label: "Connector" },
+      { key: "category", label: "Category" },
+      STATUS_COLUMN,
+    ],
+  },
+  activation: {
+    id: "activation",
+    title: "Activation",
+    description: "Activation stages reported by the activation service.",
+    permission: "board.read",
+    source: "Activation contract",
+    columns: [
+      { key: "stage", label: "Stage" },
+      { key: "detail", label: "Detail" },
+      STATUS_COLUMN,
+    ],
+  },
+};
+
+export const SURFACE_IDS = Object.keys(SURFACE_DEFINITIONS);
+
+function baseSurface(
+  definition: SurfaceDefinition,
+  state: BoardSurfaceState,
+  asOf: string,
+  traceId: string,
+  extra: Partial<BoardSurface> = {}
+): BoardSurface {
+  return {
+    surface: definition.id,
+    title: definition.title,
+    description: definition.description,
+    state,
+    asOf,
+    source: definition.source,
+    columns: definition.columns,
+    rows: [],
+    traceId,
+    ...extra,
+  };
+}
+
+function storeFailure(
+  definition: SurfaceDefinition,
+  error: unknown,
+  traceId: string
+): BoardSurface {
+  const asOf = new Date().toISOString();
+  if (error instanceof BoardStoreUnavailableError) {
+    return baseSurface(definition, error.reason === "not_configured" ? "not_configured" : "unavailable", asOf, traceId, {
+      reason: error.message,
+    });
+  }
+  return baseSurface(definition, "unavailable", asOf, traceId, {
+    reason: error instanceof Error ? error.message : "The Board store could not be read.",
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Board-owned surfaces
+// ---------------------------------------------------------------------------
+
+async function loadRoles(ctx: SurfaceContext): Promise<BoardSurface> {
+  const definition = SURFACE_DEFINITIONS.roles;
+  const asOf = new Date().toISOString();
+  const roles = ["owner", "admin", "operator", "member", "guest"] as const;
+  const rows: BoardRow[] = roles.map((role) => ({
+    id: role,
+    cells: {
+      role,
+      permissions: permissionsForRole(role).join(", "),
+    },
+    tone: role === ctx.actor.role ? "info" : "neutral",
+  }));
+  return baseSurface(definition, "ready", asOf, ctx.actor.traceId, {
+    rows,
+    facts: [
+      { label: "Policy version", value: BOARD_POLICY_VERSION },
+      { label: "Your role", value: ctx.actor.role, tone: "info" },
+    ],
+  });
+}
+
+async function loadSecurity(ctx: SurfaceContext): Promise<BoardSurface> {
+  const definition = SURFACE_DEFINITIONS.security;
+  const asOf = new Date().toISOString();
+  try {
+    const events = await listAudit(ctx.actor, 200);
+    const denied = events.filter((event) => event.outcome === "denied");
+    const failed = events.filter((event) => event.outcome === "failed");
+    const rows: BoardRow[] = [
+      {
+        id: "session-provenance",
+        cells: { control: "Session provenance", value: ctx.actor.via, status: "enforced" },
+        tone: "success",
+      },
+      {
+        id: "policy-version",
+        cells: { control: "Enforced policy", value: BOARD_POLICY_VERSION, status: "enforced" },
+        tone: "success",
+      },
+      {
+        id: "tenant-scope",
+        cells: { control: "Tenant scope", value: ctx.actor.tenantId, status: "enforced" },
+        tone: "success",
+      },
+      {
+        id: "denied-actions",
+        cells: {
+          control: "Denied actions (last 200 events)",
+          value: String(denied.length),
+          status: denied.length > 0 ? "review" : "clear",
+        },
+        tone: denied.length > 0 ? "warning" : "success",
+      },
+      {
+        id: "failed-actions",
+        cells: {
+          control: "Failed actions (last 200 events)",
+          value: String(failed.length),
+          status: failed.length > 0 ? "review" : "clear",
+        },
+        tone: failed.length > 0 ? "warning" : "success",
+      },
+    ];
+    return baseSurface(definition, "ready", asOf, ctx.actor.traceId, { rows });
+  } catch (error) {
+    return storeFailure(definition, error, ctx.actor.traceId);
+  }
+}
+
+async function loadSettings(ctx: SurfaceContext): Promise<BoardSurface> {
+  const definition = SURFACE_DEFINITIONS.settings;
+  const asOf = new Date().toISOString();
+  try {
+    const active = await getActiveVersion(ctx.actor);
+    const versions = await listVersions(ctx.actor);
+    const rows: BoardRow[] = [
+      {
+        id: "active-version",
+        cells: {
+          setting: "Active configuration version",
+          value: active ? `v${active.version}` : "none",
+          status: active ? active.status : "not configured",
+        },
+        href: active ? `/configuration/versions/${active.id}` : "/configuration",
+        tone: active ? "success" : "warning",
+      },
+      {
+        id: "version-count",
+        cells: {
+          setting: "Configuration versions",
+          value: String(versions.length),
+          status: versions.length > 0 ? "recorded" : "empty",
+        },
+        href: "/configuration",
+        tone: "neutral",
+      },
+      {
+        id: "workspace-scope",
+        cells: {
+          setting: "Workspace scope",
+          value: ctx.actor.workspaceId,
+          status: "resolved",
+        },
+        tone: "neutral",
+      },
+    ];
+    return baseSurface(definition, "ready", asOf, ctx.actor.traceId, { rows });
+  } catch (error) {
+    return storeFailure(definition, error, ctx.actor.traceId);
+  }
+}
+
+async function loadAuditSurface(ctx: SurfaceContext): Promise<BoardSurface> {
+  const definition = SURFACE_DEFINITIONS.audit;
+  const asOf = new Date().toISOString();
+  try {
+    const events = await listAudit(ctx.actor, 200);
+    const rows: BoardRow[] = events.map((event) => ({
+      id: event.id,
+      cells: {
+        action: event.action,
+        actor: event.actorId,
+        target: `${event.targetType}:${event.targetId}`,
+        outcome: event.outcome,
+        occurredAt: event.occurredAt,
+      },
+      tone:
+        event.outcome === "succeeded"
+          ? "success"
+          : event.outcome === "denied"
+            ? "danger"
+            : event.outcome === "failed"
+              ? "warning"
+              : "neutral",
+    }));
+    return baseSurface(definition, rows.length > 0 ? "ready" : "empty", asOf, ctx.actor.traceId, {
+      rows,
+      reason: rows.length === 0 ? "No Board actions have been recorded for this tenant yet." : undefined,
+      facts: [{ label: "Events", value: String(rows.length) }],
+    });
+  } catch (error) {
+    return storeFailure(definition, error, ctx.actor.traceId);
+  }
+}
+
+async function loadDeveloper(ctx: SurfaceContext): Promise<BoardSurface> {
+  const definition = SURFACE_DEFINITIONS.developer;
+  const asOf = new Date().toISOString();
+  const gateway = (process.env.IW_GATEWAY_URL ?? process.env.NEXT_PUBLIC_IW_API_URL ?? "").trim();
+  const rows: BoardRow[] = [
+    {
+      id: "gateway",
+      cells: {
+        field: "Gateway ingress",
+        value: gateway || "unbound",
+        status: gateway ? "bound" : "not configured",
+      },
+      tone: gateway ? "success" : "warning",
+    },
+    {
+      id: "store",
+      cells: {
+        field: "Board store",
+        value: process.env.DATABASE_URL ? "bound" : "unbound",
+        status: process.env.DATABASE_URL ? "bound" : "not configured",
+      },
+      tone: process.env.DATABASE_URL ? "success" : "warning",
+    },
+    {
+      id: "tenant",
+      cells: { field: "Tenant scope", value: ctx.actor.tenantId, status: "resolved" },
+      tone: "neutral",
+    },
+    {
+      id: "workspace",
+      cells: { field: "Workspace scope", value: ctx.actor.workspaceId, status: "resolved" },
+      tone: "neutral",
+    },
+  ];
+  return baseSurface(definition, "ready", asOf, ctx.actor.traceId, { rows });
+}
+
+// ---------------------------------------------------------------------------
+// Gateway-backed surfaces
+// ---------------------------------------------------------------------------
+
+function pickList(body: unknown, keys: string[]): unknown[] | null {
+  const record = asRecord(body);
+  if (!record) return asArray(body);
+  for (const key of keys) {
+    const value = asArray(record[key]);
+    if (value) return value;
+  }
+  return null;
+}
+
+interface GatewayListOptions {
+  path: string;
+  listKeys: string[];
+  mapRow: (entry: Record<string, unknown>, index: number) => BoardRow | null;
+  facts?: (body: unknown) => { label: string; value: string; tone?: BoardRow["tone"] }[];
+}
+
+async function loadGatewayList(
+  ctx: SurfaceContext,
+  definition: SurfaceDefinition,
+  options: GatewayListOptions
+): Promise<BoardSurface> {
+  const outcome = await callGateway<unknown>(ctx.request, ctx.actor, options.path);
+  if (!outcome.ok) {
+    return baseSurface(definition, outcome.state, outcome.asOf, ctx.actor.traceId, {
+      reason: outcome.reason,
+    });
+  }
+
+  const list = pickList(outcome.data, options.listKeys);
+  if (!list) {
+    return baseSurface(definition, "unavailable", outcome.asOf, ctx.actor.traceId, {
+      reason: `The upstream response for ${options.path} did not contain a list this surface can render.`,
+    });
+  }
+
+  const rows = list
+    .map((entry, index) => {
+      const record = asRecord(entry);
+      return record ? options.mapRow(record, index) : null;
+    })
+    .filter((row): row is BoardRow => row !== null);
+
+  return baseSurface(definition, rows.length > 0 ? "ready" : "empty", outcome.asOf, ctx.actor.traceId, {
+    rows,
+    reason: rows.length === 0 ? "The upstream returned no entries for this tenant." : undefined,
+    facts: options.facts ? options.facts(outcome.data) : undefined,
+  });
+}
+
+async function loadOrganization(ctx: SurfaceContext): Promise<BoardSurface> {
+  const definition = SURFACE_DEFINITIONS.organization;
+  const outcome = await callGateway<unknown>(
+    ctx.request,
+    ctx.actor,
+    "/api/v1/workspace/discovery"
+  );
+  if (!outcome.ok) {
+    return baseSurface(definition, outcome.state, outcome.asOf, ctx.actor.traceId, {
+      reason: outcome.reason,
+    });
+  }
+  const envelope = asRecord(outcome.data) ?? {};
+  const data = asRecord(envelope.data) ?? envelope;
+  const rows: BoardRow[] = [
+    { id: "tenant", cells: { field: "Tenant", value: text(envelope.tenantId ?? ctx.actor.tenantId) } },
+    { id: "workspace", cells: { field: "Workspace", value: text(envelope.workspaceId ?? ctx.actor.workspaceId) } },
+    { id: "role", cells: { field: "Your role", value: ctx.actor.role } },
+    { id: "state", cells: { field: "Discovery state", value: text(envelope.state, "unknown") } },
+  ];
+  const connectors = asRecord(data.connectors);
+  if (connectors) {
+    rows.push({
+      id: "connectors",
+      cells: {
+        field: "Connections",
+        value: `${text(connectors.connected, "0")} connected of ${text(connectors.available, "0")} available`,
+      },
+    });
+  }
+  return baseSurface(definition, "ready", outcome.asOf, ctx.actor.traceId, { rows });
+}
+
+async function loadWorkspaces(ctx: SurfaceContext): Promise<BoardSurface> {
+  const definition = SURFACE_DEFINITIONS.workspaces;
+  const asOf = new Date().toISOString();
+  let active: Awaited<ReturnType<typeof getActiveVersion>> = null;
+  let storeState: BoardSurfaceState = "ready";
+  let storeReason: string | undefined;
+  try {
+    active = await getActiveVersion(ctx.actor);
+  } catch (error) {
+    storeState = "unavailable";
+    storeReason =
+      error instanceof BoardStoreUnavailableError
+        ? error.message
+        : "The Board configuration store could not be read.";
+  }
+
+  const rows: BoardRow[] = [
+    {
+      id: ctx.actor.workspaceId,
+      cells: {
+        workspace: ctx.actor.workspaceId,
+        configuration: active ? `v${active.version} (${active.status})` : "none",
+        status: active ? active.status : "not configured",
+      },
+      href: active ? `/configuration/versions/${active.id}` : "/configuration",
+      tone: active ? "success" : "warning",
+    },
+  ];
+
+  return baseSurface(definition, storeState === "ready" ? "ready" : storeState, asOf, ctx.actor.traceId, {
+    rows,
+    reason: storeReason,
+  });
+}
+
+type ContextTrustLoad =
+  | { ok: true; trust: ContextTrust; asOf: string }
+  | { ok: false; surface: BoardSurface };
+
+/**
+ * Both context surfaces read the same projection snapshot report and run it
+ * through one evaluator, so the headline and the drilldown cannot disagree and
+ * neither can upgrade what the owner did not evidence.
+ */
+async function loadContextTrust(
+  ctx: SurfaceContext,
+  definition: SurfaceDefinition
+): Promise<ContextTrustLoad> {
+  const outcome = await callGateway<unknown>(
+    ctx.request,
+    ctx.actor,
+    "/api/v1/workspace/discovery"
+  );
+  if (!outcome.ok) {
+    return {
+      ok: false,
+      surface: baseSurface(definition, outcome.state, outcome.asOf, ctx.actor.traceId, {
+        reason: outcome.reason,
+      }),
+    };
+  }
+  const envelope = asRecord(outcome.data) ?? {};
+  const data = asRecord(envelope.data) ?? envelope;
+  const continuity = asRecord(data.continuity);
+  if (!continuity) {
+    return {
+      ok: false,
+      surface: baseSurface(definition, "unavailable", outcome.asOf, ctx.actor.traceId, {
+        reason: "The discovery projection did not report continuity state.",
+      }),
+    };
+  }
+  return {
+    ok: true,
+    trust: evaluateContextTrust(readSnapshotReport(continuity)),
+    asOf: outcome.asOf,
+  };
+}
+
+function trustTone(state: BoardSurfaceState): BoardRow["tone"] {
+  if (state === "ready") return "success";
+  if (state === "partial") return "warning";
+  return "neutral";
+}
+
+const SNAPSHOT_FACT = {
+  label: "Snapshot",
+  value: "Rebuildable cache of canonical state — never truth",
+} as const;
+
+async function loadContextSurface(ctx: SurfaceContext): Promise<BoardSurface> {
+  const definition = SURFACE_DEFINITIONS.context;
+  const loaded = await loadContextTrust(ctx, definition);
+  if (!loaded.ok) return loaded.surface;
+  const { trust } = loaded;
+  const rows: BoardRow[] = [
+    { id: "coverage", cells: { field: "Coverage", value: trust.coverage } },
+    { id: "quality", cells: { field: "Quality", value: trust.quality } },
+    {
+      id: "freshness-at",
+      cells: { field: "Freshness at", value: trust.snapshot.freshnessAt ?? "not reported" },
+    },
+    {
+      id: "expires-at",
+      cells: {
+        field: "Expires at",
+        value: trust.snapshot.expiresAt
+          ? `${trust.snapshot.expiresAt}${trust.snapshot.expired ? " (expired)" : ""}`
+          : "not reported",
+      },
+    },
+    {
+      id: "context-hash",
+      cells: { field: "Context hash", value: trust.snapshot.contextHash ?? "not reported" },
+    },
+  ];
+  return baseSurface(definition, trust.state, loaded.asOf, ctx.actor.traceId, {
+    rows,
+    reason: trust.state === "ready" ? undefined : trust.reasons.join(" ") || undefined,
+    facts: [SNAPSHOT_FACT],
+    projection: buildProjectionMeta(definition.id, ctx.actor, trust),
+  });
+}
+
+async function loadContextQuality(ctx: SurfaceContext): Promise<BoardSurface> {
+  const definition = SURFACE_DEFINITIONS["context/quality"];
+  const loaded = await loadContextTrust(ctx, definition);
+  if (!loaded.ok) return loaded.surface;
+  const { trust } = loaded;
+  const rows: BoardRow[] = [
+    {
+      id: "verdict",
+      cells: { field: "Verdict", value: trust.verdict },
+      tone: trustTone(trust.state),
+    },
+    { id: "coverage", cells: { field: "Coverage", value: trust.coverage } },
+    { id: "quality", cells: { field: "Quality", value: trust.quality } },
+    { id: "confidence", cells: { field: "Confidence", value: trust.confidenceLabel } },
+    {
+      id: "usable",
+      cells: { field: "Usable for decisions", value: trust.usableForDecisions ? "yes" : "no" },
+      tone: trust.usableForDecisions ? "success" : "warning",
+    },
+    ...trust.domains.map(
+      (domain): BoardRow => ({
+        id: `domain-${domain.domain}`,
+        cells: {
+          field: `Domain: ${domain.domain}`,
+          value: `${domain.coverage} · ${domain.quality}${domain.message ? ` — ${domain.message}` : ""}`,
+        },
+        tone: domain.coverage === "met" && domain.quality === "current" ? "success" : "warning",
+      })
+    ),
+  ];
+  return baseSurface(definition, trust.state, loaded.asOf, ctx.actor.traceId, {
+    rows,
+    reason: trust.state === "ready" ? undefined : trust.reasons.join(" ") || undefined,
+    facts: [SNAPSHOT_FACT],
+    projection: buildProjectionMeta(definition.id, ctx.actor, trust),
+  });
+}
+
+async function loadCapabilities(ctx: SurfaceContext): Promise<BoardSurface> {
+  const definition = SURFACE_DEFINITIONS.capabilities;
+  const outcome = await callGateway<unknown>(
+    ctx.request,
+    ctx.actor,
+    "/api/v1/capabilities/status"
+  );
+  if (!outcome.ok) {
+    return baseSurface(definition, outcome.state, outcome.asOf, ctx.actor.traceId, {
+      reason: outcome.reason,
+    });
+  }
+  const record = asRecord(outcome.data);
+  const layers = record ? asRecord(record.layers) : null;
+  if (!layers) {
+    return baseSurface(definition, "unavailable", outcome.asOf, ctx.actor.traceId, {
+      reason: "The capability status response did not include layer probes.",
+    });
+  }
+  const rows: BoardRow[] = Object.entries(layers).map(([layer, value]) => {
+    const probe = asRecord(value) ?? {};
+    const healthy = probe.healthy === true;
+    const configured = probe.configured === true;
+    return {
+      id: layer,
+      cells: {
+        layer,
+        configured: configured ? "yes" : "no",
+        latency: typeof probe.latencyMs === "number" ? `${probe.latencyMs} ms` : "—",
+        status: healthy ? "healthy" : configured ? "degraded" : "not configured",
+      },
+      tone: healthy ? "success" : configured ? "warning" : "neutral",
+    };
+  });
+  const healthyCount = rows.filter((row) => row.cells.status === "healthy").length;
+  return baseSurface(
+    definition,
+    healthyCount === rows.length ? "ready" : healthyCount > 0 ? "partial" : "unavailable",
+    outcome.asOf,
+    ctx.actor.traceId,
+    {
+      rows,
+      facts: [{ label: "Healthy layers", value: `${healthyCount} of ${rows.length}` }],
+      reason:
+        healthyCount === rows.length
+          ? undefined
+          : "At least one runtime layer did not complete a round trip.",
+    }
+  );
+}
+
+async function loadHealth(ctx: SurfaceContext): Promise<BoardSurface> {
+  const definition = SURFACE_DEFINITIONS.health;
+  const outcome = await callGateway<unknown>(
+    ctx.request,
+    ctx.actor,
+    "/api/v1/capabilities/status"
+  );
+  if (!outcome.ok) {
+    return baseSurface(definition, outcome.state, outcome.asOf, ctx.actor.traceId, {
+      reason: outcome.reason,
+    });
+  }
+  const record = asRecord(outcome.data);
+  const layers = record ? asRecord(record.layers) : null;
+  if (!layers) {
+    return baseSurface(definition, "unavailable", outcome.asOf, ctx.actor.traceId, {
+      reason: "The capability status response did not include layer probes.",
+    });
+  }
+  const rows: BoardRow[] = Object.entries(layers).map(([layer, value]) => {
+    const probe = asRecord(value) ?? {};
+    const healthy = probe.healthy === true;
+    const configured = probe.configured === true;
+    return {
+      id: layer,
+      cells: {
+        layer,
+        detail: text(probe.reason, healthy ? "round trip succeeded" : "no detail reported"),
+        status: healthy ? "healthy" : configured ? "degraded" : "not configured",
+      },
+      tone: healthy ? "success" : configured ? "warning" : "neutral",
+    };
+  });
+  const healthyCount = rows.filter((row) => row.cells.status === "healthy").length;
+  return baseSurface(
+    definition,
+    healthyCount === rows.length ? "ready" : healthyCount > 0 ? "partial" : "unavailable",
+    outcome.asOf,
+    ctx.actor.traceId,
+    {
+      rows,
+      facts: [{ label: "Healthy layers", value: `${healthyCount} of ${rows.length}` }],
+      reason:
+        healthyCount === rows.length
+          ? undefined
+          : "Readiness is partial: at least one layer failed its probe.",
+    }
+  );
+}
+
+async function loadActivation(ctx: SurfaceContext): Promise<BoardSurface> {
+  const definition = SURFACE_DEFINITIONS.activation;
+  const outcome = await callGateway<unknown>(
+    ctx.request,
+    ctx.actor,
+    CONTRACT_PATHS.activationReadiness
+  );
+  if (!outcome.ok) {
+    return baseSurface(definition, outcome.state, outcome.asOf, ctx.actor.traceId, {
+      reason: outcome.reason,
+    });
+  }
+  const record = asRecord(outcome.data);
+  const stages = record ? asArray(record.stages) : null;
+  if (!stages) {
+    return baseSurface(definition, "unavailable", outcome.asOf, ctx.actor.traceId, {
+      reason: "The activation contract did not return a stage list.",
+    });
+  }
+  const rows: BoardRow[] = stages.flatMap((entry, index) => {
+    const stage = asRecord(entry);
+    if (!stage) return [];
+    const status = text(stage.status, "unknown");
+    return [
+      {
+        id: text(stage.id, `stage-${index}`),
+        cells: {
+          stage: text(stage.label, text(stage.id, `Stage ${index + 1}`)),
+          detail: text(stage.detail, "—"),
+          status,
+        },
+        tone:
+          status === "complete" || status === "ready"
+            ? "success"
+            : status === "failed"
+              ? "danger"
+              : status === "pending"
+                ? "warning"
+                : "neutral",
+      },
+    ];
+  });
+  const complete = rows.filter((row) => row.cells.status === "complete" || row.cells.status === "ready").length;
+  return baseSurface(
+    definition,
+    complete === rows.length && rows.length > 0
+      ? "ready"
+      : complete > 0
+        ? "partial"
+        : "unavailable",
+    outcome.asOf,
+    ctx.actor.traceId,
+    {
+      rows,
+      facts: [
+        { label: "Stages complete", value: `${complete} of ${rows.length}` },
+        { label: "Reported by", value: text(record?.source, "activation service") },
+      ],
+      reason:
+        complete === rows.length && rows.length > 0
+          ? undefined
+          : "Activation is not complete; stages below are reported as they stand.",
+    }
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Dispatch
+// ---------------------------------------------------------------------------
+
+export async function loadSurface(ctx: SurfaceContext, id: string): Promise<BoardSurface | null> {
+  const definition = SURFACE_DEFINITIONS[id];
+  if (!definition) return null;
+
+  switch (id) {
+    case "roles":
+      return loadRoles(ctx);
+    case "security":
+      return loadSecurity(ctx);
+    case "settings":
+      return loadSettings(ctx);
+    case "audit":
+      return loadAuditSurface(ctx);
+    case "developer":
+      return loadDeveloper(ctx);
+    case "organization":
+      return loadOrganization(ctx);
+    case "workspaces":
+      return loadWorkspaces(ctx);
+    case "context":
+      return loadContextSurface(ctx);
+    case "context/quality":
+      return loadContextQuality(ctx);
+    case "capabilities":
+      return loadCapabilities(ctx);
+    case "health":
+      return loadHealth(ctx);
+    case "activation":
+      return loadActivation(ctx);
+    case "members":
+      return baseSurface(definition, "unavailable", new Date().toISOString(), ctx.actor.traceId, {
+        reason:
+          "No membership directory read contract is bound for this deployment. The Board will not infer a member list from session data.",
+      });
+    case "context/sources":
+    case "context/mappings":
+      return baseSurface(definition, "unavailable", new Date().toISOString(), ctx.actor.traceId, {
+        reason:
+          "No context service read contract is bound for this deployment, so sources and mappings cannot be evidenced.",
+      });
+    case "extensions":
+      return loadGatewayList(ctx, definition, {
+        path: "/api/v1/connectors/catalog",
+        listKeys: ["connectors", "catalog", "items", "data"],
+        mapRow: (entry, index) => ({
+          id: text(entry.id, text(entry.provider, `extension-${index}`)),
+          cells: {
+            extension: text(entry.name, text(entry.id, `Extension ${index + 1}`)),
+            category: text(entry.category, "uncategorised"),
+            status: entry.enabled === false ? "disabled" : "available",
+          },
+          tone: entry.enabled === false ? "neutral" : "success",
+        }),
+      });
+    case "knowledge":
+      return loadGatewayList(ctx, definition, {
+        path: "/api/v1/knowledge",
+        listKeys: ["records", "items", "knowledge", "data"],
+        mapRow: (entry, index) => ({
+          id: text(entry.id, `knowledge-${index}`),
+          cells: {
+            record: text(entry.title, text(entry.name, text(entry.id, `Record ${index + 1}`))),
+            kind: text(entry.kind, text(entry.type, "unknown")),
+            status: text(entry.status, "reported"),
+          },
+          tone: "neutral",
+        }),
+      });
+    case "memory":
+      return loadGatewayList(ctx, definition, {
+        path: "/api/v1/cognitive/memories",
+        listKeys: ["memories", "items", "data"],
+        mapRow: (entry, index) => {
+          const status = text(entry.status, "unverified").toLowerCase();
+          const promoted = status === "promoted" || status === "published";
+          return {
+            id: text(entry.id, `memory-${index}`),
+            cells: {
+              memory: text(entry.summary, text(entry.title, text(entry.id, `Memory ${index + 1}`))),
+              scope: text(entry.scope, "unknown"),
+              status,
+            },
+            tone: promoted ? "success" : "neutral",
+          };
+        },
+      });
+    case "automations":
+      return loadGatewayList(ctx, definition, {
+        path: "/api/v1/pipeline",
+        listKeys: ["workflows", "automations", "items", "data"],
+        mapRow: (entry, index) => ({
+          id: text(entry.id, `automation-${index}`),
+          cells: {
+            automation: text(entry.name, text(entry.id, `Automation ${index + 1}`)),
+            trigger: text(entry.trigger, text(entry.schedule, "not reported")),
+            status: text(entry.status, "reported"),
+          },
+          tone: "neutral",
+        }),
+      });
+    case "pipelines":
+      return loadGatewayList(ctx, definition, {
+        path: "/api/v1/pipeline",
+        listKeys: ["pipelines", "items", "data"],
+        mapRow: (entry, index) => ({
+          id: text(entry.id, `pipeline-${index}`),
+          cells: {
+            pipeline: text(entry.name, text(entry.id, `Pipeline ${index + 1}`)),
+            schedule: text(entry.schedule, "not reported"),
+            status: text(entry.status, "reported"),
+          },
+          tone: "neutral",
+        }),
+      });
+    case "runs":
+      return loadGatewayList(ctx, definition, {
+        path: "/api/v1/pipeline",
+        listKeys: ["runs", "items", "data"],
+        mapRow: (entry, index) => ({
+          id: text(entry.id, `run-${index}`),
+          cells: {
+            run: text(entry.id, `run-${index}`),
+            started: text(entry.startedAt, text(entry.createdAt, "not reported")),
+            status: text(entry.status, "reported"),
+          },
+          tone: "neutral",
+        }),
+      });
+    case "governance":
+      return loadGatewayList(ctx, definition, {
+        path: "/api/v1/cognitive/govern",
+        listKeys: ["decisions", "proposals", "pending", "items", "data"],
+        mapRow: (entry, index) => ({
+          id: text(entry.id, `decision-${index}`),
+          cells: {
+            decision: text(entry.title, text(entry.summary, text(entry.id, `Decision ${index + 1}`))),
+            requested: text(entry.requestedAt, text(entry.createdAt, "not reported")),
+            status: text(entry.status, "reported"),
+          },
+          tone: "warning",
+        }),
+      });
+    case "usage":
+      return loadGatewayList(ctx, definition, {
+        path: "/api/v1/billing/usage",
+        listKeys: ["meters", "usage", "items", "data"],
+        mapRow: (entry, index) => ({
+          id: text(entry.id, text(entry.meter, `meter-${index}`)),
+          cells: {
+            meter: text(entry.meter, text(entry.name, `Meter ${index + 1}`)),
+            used: text(entry.used, text(entry.quantity, "—")),
+            limit: text(entry.limit, text(entry.included, "—")),
+          },
+          tone: "neutral",
+        }),
+      });
+    case "billing":
+      return loadGatewayList(ctx, definition, {
+        path: "/api/v1/billing/subscriptions",
+        listKeys: ["subscriptions", "items", "data"],
+        mapRow: (entry, index) => ({
+          id: text(entry.id, `subscription-${index}`),
+          cells: {
+            field: text(entry.plan, text(entry.name, "Plan")),
+            value: text(entry.status, "not reported"),
+          },
+          tone: "neutral",
+        }),
+      });
+    case "adaptation":
+      return loadGatewayList(ctx, definition, {
+        path: "/api/v1/continuity",
+        listKeys: ["continuity", "items", "data"],
+        mapRow: (entry, index) => ({
+          id: text(entry.id, `continuity-${index}`),
+          cells: {
+            field: text(entry.field, text(entry.name, `Entry ${index + 1}`)),
+            value: text(entry.value, text(entry.status, "not reported")),
+          },
+          tone: "neutral",
+        }),
+      });
+    case "connections":
+      return loadGatewayList(ctx, definition, {
+        path: CONTRACT_PATHS.connections,
+        listKeys: ["connections", "items", "data"],
+        mapRow: (entry, index) => {
+          const id = text(entry.id, text(entry.provider, `connection-${index}`));
+          const status = text(entry.status, "unknown");
+          return {
+            id,
+            cells: {
+              connection: text(entry.name, id),
+              provider: text(entry.provider, "unknown"),
+              granted: text(entry.grantedAt, text(entry.connectedAt, "not reported")),
+              status,
+            },
+            href: `/connections/${encodeURIComponent(id)}`,
+            tone:
+              status === "connected" || status === "ready"
+                ? "success"
+                : status === "partial"
+                  ? "warning"
+                  : status === "revoked" || status === "failed"
+                    ? "danger"
+                    : "neutral",
+          };
+        },
+      });
+    case "hosts":
+      return loadGatewayList(ctx, definition, {
+        path: CONTRACT_PATHS.hosts,
+        listKeys: ["hosts", "items", "data"],
+        mapRow: (entry, index) => ({
+          id: text(entry.id, `host-${index}`),
+          cells: {
+            host: text(entry.name, text(entry.id, `Host ${index + 1}`)),
+            client: text(entry.client, text(entry.clientId, "not reported")),
+            status: text(entry.status, "unknown"),
+          },
+          tone: "neutral",
+        }),
+      });
+    case "marketplace":
+      return loadGatewayList(ctx, definition, {
+        path: CONTRACT_PATHS.marketplace,
+        listKeys: ["connectors", "catalog", "items", "data"],
+        mapRow: (entry, index) => ({
+          id: text(entry.id, text(entry.provider, `connector-${index}`)),
+          cells: {
+            connector: text(entry.name, text(entry.id, `Connector ${index + 1}`)),
+            category: text(entry.category, "uncategorised"),
+            status: entry.enabled === false ? "disabled" : "available",
+          },
+          tone: entry.enabled === false ? "neutral" : "success",
+        }),
+      });
+    default:
+      return null;
+  }
+}
