@@ -20,6 +20,7 @@ function hmacDescriptor(provider = "hubspot"): IngressSourceDescriptor {
     provider,
     source_kind: "webhook",
     enabled: true,
+    flow: "A",
     auth: {
       mode: "hmac_sha256",
       secret_ref: "HUBSPOT_WEBHOOK_SECRET",
@@ -66,6 +67,8 @@ function harness(overrides: Partial<IngressDeps> = {}): Harness {
       if (failEnqueue.value) throw new Error("queue unavailable");
       enqueued.push(handoff);
     },
+    resolveBinding: async () => ({ armed: true }),
+    maxAttempts: 5,
     environment: "test",
     now: () => "2026-11-05T00:00:00.000Z",
     newId: () => "00000000-0000-5000-8000-000000000000",
@@ -292,6 +295,7 @@ describe("ingress — unauthorized source", () => {
         provider: "internal",
         source_kind: "host_push",
         enabled: true,
+        flow: "A",
         auth: { mode: "none", allow_unauthenticated: true },
       }),
     });

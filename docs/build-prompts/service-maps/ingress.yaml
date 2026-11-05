@@ -299,6 +299,78 @@ services:
         proof_status: unit_tested
         proof: services/connector-sync/src/replay.test.ts
 
+  - name: gateway-webhook-door
+    entry: services/gateway/src/index.ts
+    seam: services/gateway/src/webhook-store-access.ts
+    owner_note: >
+      The Gateway is the enforcement point for external callers. This entry covers
+      only the inbound webhook door. Principal resolution and the access decision
+      belong to the store access contract (spine store chat, PR #789), which is
+      NOT on main, so the real authorizer is not implemented here.
+    deployment:
+      deployed: false
+      release_blocker: >
+        No authorizer is bound. resolveWebhookCaptureAuthorizer() returns a
+        fail-closed authorizer, so with this change every signed webhook that
+        reaches the Gateway is rejected 503 STORE_ACCESS_UNAVAILABLE until
+        resolveStorePrincipal() and the contract binding land. gateway.test.ts
+        mocks the authorizer to allow, so a green Gateway suite does NOT show
+        webhooks working end to end. Do not release this door before the binding.
+
+    operations:
+      - operation: Authorize inbound webhook capture (second decision after signature)
+        route: "POST /webhooks/:provider"
+        handler: services/gateway/src/index.ts (authorizeWebhookCapture call, ~line 2466)
+        binding: WEBHOOK_INGRESS (service binding; reached only after both checks pass)
+        state_writer: none at the Gateway; ingress kernel owns the ledger downstream
+        permissions: >
+          Provider signature (verifyWebhook) AND store-access decision evaluated as
+          an external principal writing capture. Both must pass.
+        events: none emitted by the door; rejection body carries the code only
+        request: provider-signed body, cloned for the authorizer
+        response: forwarded verbatim from webhook-ingress (202 accepted | 200 duplicate | 422 quarantined | 401 | 503)
+        failure_shape:
+          - "403 PRINCIPAL_UNRESOLVED — principal could not be resolved"
+          - "403 STORE_ACCESS_DENIED — decision is deny"
+          - "503 STORE_ACCESS_UNAVAILABLE — no authorizer bound, authorizer threw, or returned an unrecognized decision"
+          - "401 — signature invalid (authorizer is not consulted)"
+          - "404 — unknown provider (authorizer is not consulted)"
+        cache_invalidation: none
+        proof_status: unit_tested
+        proof: services/gateway/src/webhook-door-store-access.test.ts (7 tests)
+        proves: >
+          Fail-closed when unbound, deny rejects before forwarding, unresolved
+          principal rejects before forwarding, a throwing authorizer is treated as
+          unavailable, forward happens only when signature and decision both pass,
+          authorizer is not consulted for a bad signature or unknown provider.
+        does_not_prove: >
+          That the real authorizer exists, resolves a tenant-bound principal, or
+          evaluates the contract. The authorizer in these tests is a test double.
+
+      - operation: Resolve store principal and evaluate access (contract wiring)
+        route: all Gateway store-touching routes (webhook door first)
+        handler: resolveStorePrincipal() — NOT IMPLEMENTED
+        binding: spine_consent_grants lookup (grant source, issued by One Auth) — reachability from Gateway bindings NOT checked
+        state_writer: none (read-only decision)
+        permissions: >
+          Grant resolved server-side from principal and tenant; token claims are
+          never trusted. host-mcp is never a principal: human when the OAuth user
+          is the actor, agent with onBehalfOf when a registered agent acts.
+        failure_shape: contract denial codes, to be mapped once the contract is on main
+        proof_status: blocked
+        blocked_on: >
+          packages/projection-contracts access-tier.ts and promotion.ts are only on
+          v0/spine-store-retrieval-projections (66be92c); PR #789 is unmerged and
+          the four contract fixes (required expiresAt, fail-closed unparseable
+          expiry, reject empty id/tenant, tier derived from resource) have not
+          landed.
+        denial_tests:
+          status: todo_not_passing
+          file: services/gateway/src/store-access-denials.test.ts
+          note: >
+            Eleven it.todo entries. They are placeholders and prove nothing. They
+            become real tests only after resolveStorePrincipal() exists.
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Source registry
 # ─────────────────────────────────────────────────────────────────────────────
@@ -327,8 +399,13 @@ source_registry:
       secret_ref: SLACK_SIGNING_SECRET
     - provider: salesforce
       source_kind: webhook
-      schemes: shared_secret
+      schemes: "hmac_sha256 (hex, body)"
       secret_ref: SALESFORCE_WEBHOOK_SECRET
+      note: >
+        The Gateway door also accepts a base64 signature; the kernel descriptor
+        supports one encoding per source and is set to hex, so a base64-only
+        sender passes the door and is rejected 401 by ingress. Confirm the
+        Salesforce sender's encoding before release.
     - provider: nango
       source_kind: webhook
       schemes: "hmac_sha256 (hex, body)"
@@ -423,4 +500,44 @@ gaps:
       connector-sync's pre-existing routes (/api/sync, /api/status) have no
       route-level credential.
     impact: Unchanged by this work; flagged for the owner.
+    status: open
+
+  - id: ingress-6
+    summary: >
+      The Gateway webhook door has no bound authorizer, so it rejects every
+      signed webhook with 503 STORE_ACCESS_UNAVAILABLE.
+    impact: >
+      Releasing the Gateway as it stands stops all webhook ingestion through it.
+      Gateway tests mock the authorizer, so they do not show this.
+    status: blocked
+    blocked_on: store access contract on main, then resolveStorePrincipal()
+
+  - id: ingress-7
+    summary: >
+      The eleven store-access denial tests are it.todo placeholders.
+    impact: >
+      External canonical write, expired/revoked grant, cross-tenant, human-scope
+      cross-owner and non-service delete are NOT covered by passing tests.
+    status: blocked
+    blocked_on: store access contract on main
+
+  - id: ingress-8
+    summary: >
+      Ingress now quarantines a delivery unless an armed binding authority
+      (BINDING_AUTHORITY) is configured, per the canon's tenant and environment
+      binding requirement. No production binding authority is wired.
+    impact: >
+      Until one is bound, accepted deliveries quarantine with a binding reason
+      rather than hand off. This is intentional fail-closed behavior.
+    status: open
+    recommendation: Bind to the One Auth consent/binding source once its interface is confirmed.
+
+  - id: ingress-9
+    summary: >
+      The test suites that did not pass in this sandbox are environmental, not
+      caused by this work: services/gateway src/mcp-endpoint-metadata.test.ts
+      (missing @modelcontextprotocol/sdk) and Gateway tsc errors from apps/web,
+      packages/model-gateway and services/admin (unresolved workspace modules).
+      packages/webhooks tsc still reports errors in the legacy worker.ts (ingress-2).
+    impact: Gateway typecheck is not clean in this sandbox; not attributable to the touched files.
     status: open

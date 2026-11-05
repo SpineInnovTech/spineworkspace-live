@@ -12,13 +12,17 @@
  */
 
 import {
+  DEFAULT_MAX_ATTEMPTS,
   createD1CheckpointStore,
   createD1DeliveryLedger,
   createD1Quarantine,
   ingest,
   summarizeOutcomes,
+  type BindingDecision,
+  type BindingQuery,
   type IngressDeps,
   type IngressEnvelope,
+  type IngressFlow,
   type IngressOutcome,
   type D1Like,
   type IngressSourceDescriptor,
@@ -27,11 +31,27 @@ import {
   type SourceAuthorizationDecision,
 } from "spineworkspace-webhooks";
 
+const INGRESS_FLOWS: readonly IngressFlow[] = ["A", "B", "C", "D"];
+
+/**
+ * The Flow D owner's decision port: is this tenant and provider armed?
+ *
+ * Ingress asks and never decides. The managed-connection / One Access owner
+ * answers. Bind it as a service binding that exposes this one method.
+ */
+export interface BindingAuthority {
+  resolveBinding(query: BindingQuery): Promise<BindingDecision>;
+}
+
 export interface IngressEnv {
   /** Durable delivery ledger, quarantine and checkpoints. */
   INGRESS_DB?: D1Like;
   /** JSON array of source descriptors. Overrides the built-in registry. */
   INGRESS_SOURCE_REGISTRY?: string;
+  /** Flow D gate. Absent means nothing is armed, so A/B/C deliveries are quarantined. */
+  BINDING_AUTHORITY?: BindingAuthority;
+  /** Failed attempts before dead-letter. Falls back to the kernel policy default. */
+  INGRESS_MAX_ATTEMPTS?: string;
   PIPELINE_QUEUE: { send(message: PipelineHandoff): Promise<void> };
   ENVIRONMENT?: string;
 }
@@ -51,6 +71,7 @@ const DEFAULT_SOURCE_REGISTRY: IngressSourceDescriptor[] = [
     provider: "hubspot",
     source_kind: "webhook",
     enabled: true,
+    flow: "A",
     auth: [
       {
         mode: "hmac_sha256",
@@ -74,6 +95,7 @@ const DEFAULT_SOURCE_REGISTRY: IngressSourceDescriptor[] = [
     provider: "stripe",
     source_kind: "webhook",
     enabled: true,
+    flow: "A",
     auth: {
       mode: "stripe_signature",
       secret_ref: "STRIPE_WEBHOOK_SECRET",
@@ -85,6 +107,7 @@ const DEFAULT_SOURCE_REGISTRY: IngressSourceDescriptor[] = [
     provider: "github",
     source_kind: "webhook",
     enabled: true,
+    flow: "A",
     auth: {
       mode: "hmac_sha256",
       secret_ref: "GITHUB_WEBHOOK_SECRET",
@@ -98,6 +121,7 @@ const DEFAULT_SOURCE_REGISTRY: IngressSourceDescriptor[] = [
     provider: "slack",
     source_kind: "webhook",
     enabled: true,
+    flow: "B",
     auth: {
       mode: "slack_signature",
       secret_ref: "SLACK_SIGNING_SECRET",
@@ -110,16 +134,20 @@ const DEFAULT_SOURCE_REGISTRY: IngressSourceDescriptor[] = [
     provider: "salesforce",
     source_kind: "webhook",
     enabled: true,
+    flow: "A",
     auth: {
-      mode: "shared_secret",
+      mode: "hmac_sha256",
       secret_ref: "SALESFORCE_WEBHOOK_SECRET",
       header: "x-salesforce-signature",
+      encoding: "hex",
+      signed_payload: "body",
     },
   },
   {
     provider: "nango",
     source_kind: "webhook",
     enabled: true,
+    flow: "D",
     auth: {
       mode: "hmac_sha256",
       secret_ref: "NANGO_WEBHOOK_SECRET",
@@ -132,6 +160,7 @@ const DEFAULT_SOURCE_REGISTRY: IngressSourceDescriptor[] = [
     provider: "folder-monitor",
     source_kind: "host_push",
     enabled: true,
+    flow: "B",
     auth: {
       mode: "shared_secret",
       secret_ref: "SERVICE_SECRET",
@@ -150,10 +179,14 @@ function parseRegistry(raw: string | undefined): IngressSourceDescriptor[] | nul
       if (!entry || typeof entry !== "object") continue;
       const candidate = entry as Partial<IngressSourceDescriptor>;
       if (typeof candidate.provider !== "string" || !candidate.auth) continue;
+      // A source with no valid flow is left unregistered, not guessed into Flow A.
+      if (!candidate.flow || !INGRESS_FLOWS.includes(candidate.flow)) continue;
       descriptors.push({
         provider: candidate.provider,
         source_kind: (candidate.source_kind ?? "webhook") as IngressSourceKind,
         enabled: candidate.enabled !== false,
+        flow: candidate.flow,
+        event_class: candidate.event_class,
         auth: candidate.auth,
       });
     }
@@ -161,6 +194,11 @@ function parseRegistry(raw: string | undefined): IngressSourceDescriptor[] | nul
   } catch {
     return null;
   }
+}
+
+function parseMaxAttempts(raw: string | undefined): number {
+  const value = Number.parseInt(raw ?? "", 10);
+  return Number.isInteger(value) && value > 0 ? value : DEFAULT_MAX_ATTEMPTS;
 }
 
 export interface IngressRuntime {
@@ -204,9 +242,19 @@ export function createIngressRuntime(
           const value = lookupSecret(ref);
           return value && value.length > 0 ? value : undefined;
         },
+        resolveBinding: async (query) => {
+          if (!env.BINDING_AUTHORITY) {
+            return {
+              armed: false,
+              reason: "No connector binding authority is configured for this deployment.",
+            };
+          }
+          return env.BINDING_AUTHORITY.resolveBinding(query);
+        },
         enqueue: async (handoff) => {
           await env.PIPELINE_QUEUE.send(handoff);
         },
+        maxAttempts: parseMaxAttempts(env.INGRESS_MAX_ATTEMPTS),
         environment: env.ENVIRONMENT ?? "unknown",
       }
     : null;

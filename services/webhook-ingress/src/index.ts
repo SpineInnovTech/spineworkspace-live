@@ -366,14 +366,21 @@ async function resolveSalesforceTenant(
     string,
     unknown
   >;
+  const nestedEvent = (event.event ?? {}) as Record<string, unknown>;
   const orgId =
-    event.organization_id ??
-    event.organizationId ??
-    event.org_id ??
-    event.orgId ??
-    payload.organization_id ??
-    payload.organizationId ??
-    changeHeader.organizationId ??
+    event.organization_id ||
+    event.organizationId ||
+    event.org_id ||
+    event.orgId ||
+    nestedEvent.organization_id ||
+    nestedEvent.organizationId ||
+    nestedEvent.org_id ||
+    nestedEvent.orgId ||
+    payload.organization_id ||
+    payload.organizationId ||
+    payload.org_id ||
+    payload.orgId ||
+    changeHeader.organizationId ||
     changeHeader.organization_id;
 
   if (orgId) {

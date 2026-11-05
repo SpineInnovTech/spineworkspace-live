@@ -140,6 +140,11 @@ import {
 import { persistManualWorkCanonical } from "./canonical-registration";
 import { scheduleCanonicalTenantRegistration } from "./canonical-registration-intent";
 import { handleContinuityStatus } from "./continuity-status";
+import {
+  authorizeWebhookCapture,
+  resolveWebhookCaptureAuthorizer,
+  webhookCaptureRejection,
+} from "./webhook-store-access";
 import { isManagedConnectionIntentPath, routeManagedConnectionIntents } from "./managed-connection-intents";
 import {
   injectTraceContextToHeaders,
@@ -2455,6 +2460,24 @@ const handler = {
         });
       }
       logGatewayEvent("webhook_verified", { provider, path: url.pathname });
+
+      // A valid signature proves the sender, not the sender's right to write a
+      // capture. Both must pass before anything is forwarded to ingress.
+      const captureDecision = await authorizeWebhookCapture(resolveWebhookCaptureAuthorizer(env), {
+        provider,
+        request: request.clone(),
+      });
+      if (!captureDecision.allowed) {
+        logGatewayEvent("webhook_capture_rejected", {
+          provider,
+          path: url.pathname,
+          code: captureDecision.code,
+          reason: captureDecision.reason,
+        });
+        return webhookCaptureRejection(captureDecision, {
+          "Access-Control-Allow-Origin": corsOrigin,
+        });
+      }
 
       // Route verified webhooks to WEBHOOK_INGRESS (real-time + pipeline). Falls back to CONNECTOR if not deployed.
       return routeWebhookIngressRequest(request, env);

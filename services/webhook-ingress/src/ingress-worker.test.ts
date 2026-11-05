@@ -1,169 +1,15 @@
 /**
  * End-to-end ingress tests against the real Hono worker.
  *
- * The D1 shim below executes the exact statements the adapters issue, so these
- * tests cover the SQL as well as the orchestration. It is a test fixture, not a
- * production store.
+ * The D1 shim (test-support/fake-d1.ts) executes the exact statements the
+ * adapters issue, so these tests cover the SQL as well as the orchestration.
+ * It is a test fixture, not a production store.
  */
 
 import { describe, expect, it } from "vitest";
 
 import app from "./index";
-
-// ─── D1 shim ────────────────────────────────────────────────────────────────
-
-type Row = Record<string, unknown>;
-
-function normalize(sql: string): string {
-  return sql.replace(/\s+/g, " ").trim();
-}
-
-class FakeD1 {
-  readonly tables = new Map<string, Row[]>();
-
-  table(name: string): Row[] {
-    let rows = this.tables.get(name);
-    if (!rows) {
-      rows = [];
-      this.tables.set(name, rows);
-    }
-    return rows;
-  }
-
-  prepare(sql: string) {
-    const statement = normalize(sql);
-    const self = this;
-
-    const execute = (params: unknown[]) => {
-      const insert = statement.match(
-        /^INSERT (?:OR IGNORE |OR REPLACE )?INTO (\w+) \(([^)]+)\) VALUES \(([^)]+)\)$/
-      );
-      if (insert) {
-        const [, table, columnList] = insert;
-        const columns = columnList.split(",").map((c) => c.trim());
-        const rows = self.table(table);
-        const row: Row = {};
-        columns.forEach((column, index) => {
-          row[column] = params[index] ?? null;
-        });
-        const key = columns[0];
-        const existingIndex = rows.findIndex((r) => r[key] === row[key]);
-        if (existingIndex >= 0) {
-          if (statement.startsWith("INSERT OR IGNORE")) return { meta: { changes: 0 } };
-          rows[existingIndex] = row;
-          return { meta: { changes: 1 } };
-        }
-        rows.push(row);
-        return { meta: { changes: 1 } };
-      }
-
-      const update = statement.match(/^UPDATE (\w+) SET (.+?) WHERE (\w+) = \?$/);
-      if (update) {
-        const [, table, setClause, whereColumn] = update;
-        const assignments = setClause.split(",").map((part) => part.trim().split(" = ")[0]);
-        const whereValue = params[params.length - 1];
-        const rows = self.table(table);
-        let changes = 0;
-        for (const row of rows) {
-          if (row[whereColumn] !== whereValue) continue;
-          assignments.forEach((column, index) => {
-            row[column] = params[index];
-          });
-          changes += 1;
-        }
-        return { meta: { changes } };
-      }
-
-      const remove = statement.match(/^DELETE FROM (\w+) WHERE (\w+) = \?$/);
-      if (remove) {
-        const [, table, whereColumn] = remove;
-        const rows = self.table(table);
-        const before = rows.length;
-        const kept = rows.filter((row) => row[whereColumn] !== params[0]);
-        self.tables.set(table, kept);
-        return { meta: { changes: before - kept.length } };
-      }
-
-      throw new Error(`FakeD1: unsupported statement: ${statement}`);
-    };
-
-    const select = (params: unknown[]): Row[] => {
-      let remainder = statement;
-      const hasParamLimit = / LIMIT \?$/.test(remainder);
-      remainder = remainder.replace(/ LIMIT (?:\?|\d+)$/, "");
-
-      let orderColumn: string | undefined;
-      let direction: string | undefined;
-      const orderMatch = remainder.match(/ ORDER BY (\w+) (ASC|DESC)$/);
-      if (orderMatch) {
-        orderColumn = orderMatch[1];
-        direction = orderMatch[2];
-        remainder = remainder.slice(0, orderMatch.index);
-      }
-
-      const match = remainder.match(/^SELECT \* FROM (\w+)(?: WHERE (.+))?$/);
-      if (!match) throw new Error(`FakeD1: unsupported select: ${statement}`);
-      const [, table, whereClause] = match;
-
-      let rows = [...self.table(table)];
-      if (whereClause) {
-        const conditions = whereClause.split(" AND ").map((part) => part.trim());
-        conditions.forEach((condition, index) => {
-          const match = condition.match(/^(\w+)\s*(>=|<=|=|>|<)\s*\?$/);
-          if (!match) throw new Error(`FakeD1: unsupported condition: ${condition}`);
-          const [, column, operator] = match;
-          const expected = params[index];
-          rows = rows.filter((row) => {
-            const actual = row[column];
-            switch (operator) {
-              case "=":
-                return actual === expected;
-              case ">=":
-                return String(actual ?? "") >= String(expected ?? "");
-              case "<=":
-                return String(actual ?? "") <= String(expected ?? "");
-              case ">":
-                return String(actual ?? "") > String(expected ?? "");
-              case "<":
-                return String(actual ?? "") < String(expected ?? "");
-              default:
-                return false;
-            }
-          });
-        });
-      }
-      if (orderColumn) {
-        rows.sort((a, b) => {
-          const left = String(a[orderColumn] ?? "");
-          const right = String(b[orderColumn] ?? "");
-          return direction === "DESC" ? right.localeCompare(left) : left.localeCompare(right);
-        });
-      }
-      if (hasParamLimit) {
-        const limit = Number(params[params.length - 1]);
-        rows = rows.slice(0, limit);
-      }
-      return rows;
-    };
-
-    return {
-      bind(...values: unknown[]) {
-        return {
-          async run() {
-            return execute(values);
-          },
-          async first<T = Row>() {
-            const rows = select(values);
-            return (rows[0] as T) ?? null;
-          },
-          async all<T = Row>() {
-            return { results: select(values) as T[] };
-          },
-        };
-      },
-    };
-  }
-}
+import { FakeD1 } from "./test-support/fake-d1";
 
 // ─── Environment ────────────────────────────────────────────────────────────
 
@@ -196,6 +42,7 @@ function harness(overrides: Record<string, unknown> = {}): Harness {
 
   const env: Record<string, unknown> = {
     INGRESS_DB: db,
+    BINDING_AUTHORITY: { resolveBinding: async () => ({ armed: true }) },
     PIPELINE_QUEUE: {
       send: async (message: Record<string, unknown>) => {
         sent.push(message);
@@ -261,6 +108,66 @@ describe("webhook-ingress — accepted delivery", () => {
     expect(handoff.tenant_id).toBe("tenant-alpha");
     expect(handoff.payload._webhook_event_type).toBe("contact.creation");
     expect(handoff.metadata.delivery_key).toBe("webhook:hubspot:id:evt-1");
+  });
+});
+
+describe("webhook-ingress — Flow D binding gate", () => {
+  const body = JSON.stringify([{ eventId: "evt-bind", eventType: "contact.creation", objectId: 7 }]);
+
+  it("quarantines instead of handing off when no binding authority is configured", async () => {
+    const h = harness({ BINDING_AUTHORITY: undefined });
+
+    const response = await postHubSpot(h, body);
+
+    expect(response.status).toBe(422);
+    expect(h.sent).toHaveLength(0);
+  });
+
+  it("quarantines when the authority reports the tenant is not armed", async () => {
+    const h = harness({
+      BINDING_AUTHORITY: {
+        resolveBinding: async () => ({ armed: false, reason: "consent not granted" }),
+      },
+    });
+
+    const response = await postHubSpot(h, body);
+
+    expect(response.status).toBe(422);
+    expect(h.sent).toHaveLength(0);
+  });
+
+  it("never treats an unverifiable binding as armed", async () => {
+    const h = harness({
+      BINDING_AUTHORITY: {
+        resolveBinding: async () => {
+          throw new Error("authority unreachable");
+        },
+      },
+    });
+
+    const response = await postHubSpot(h, body);
+
+    expect(response.status).not.toBe(202);
+    expect(h.sent).toHaveLength(0);
+  });
+
+  it("passes the tenant, provider, flow and environment to the authority", async () => {
+    const queries: Array<Record<string, unknown>> = [];
+    const h = harness({
+      BINDING_AUTHORITY: {
+        resolveBinding: async (query: Record<string, unknown>) => {
+          queries.push(query);
+          return { armed: true };
+        },
+      },
+    });
+
+    const response = await postHubSpot(h, body);
+
+    expect(response.status).toBe(202);
+    expect(queries).toEqual([
+      { tenant_id: "tenant-alpha", provider: "hubspot", flow: "A", environment: "test" },
+    ]);
   });
 });
 
