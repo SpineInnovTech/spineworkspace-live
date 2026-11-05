@@ -192,13 +192,19 @@ operations:
     route: POST /v1/consent
     handler: services/tenants/src/index.ts
     binding: resolveAuthority
-    state_writer: host_consent_records + membership_audit
+    state_writer: host_consent_records (append-only; decision=revoked also stamps revoked_at on earlier grants for the client) + membership_audit
+    schema: services/tenants/migrations/0014_consent_revocation.sql (adds revoked_at; not applied to any database in this change)
     permissions: active membership
     events: membership_audit row (action=consent.granted | consent.denied | consent.revoked)
     response_shape:
-      ok: "{ consent: { id, tenantId, principalId, clientId, host, scopes[], decision, policyVersion, createdAt }, auditId }"
+      ok: "{ consent: { id, tenantId, principalId, clientId, host, scopes[], decision, policyVersion, redirectUri, expiresAt, revokedAt, correlationId, createdAt }, auditId }"
       scopes_required: 400
-    cache_invalidation: none
+      invalid_expires_at: 400 (an unparseable expiry is rejected, never stored as unbounded)
+    cache_invalidation: >-
+      A revoked consent must stop an agent or host acting on continuity. The decision
+      route below reads effective consent on every call, so revocation takes effect
+      there immediately. Downstream caches and queued runs are owned by Govern and
+      the Projection Engine and are NOT invalidated here.
     proof: unit_tested
 
   - surface: host consent read
@@ -209,7 +215,32 @@ operations:
     state_writer: read-only (host_consent_records)
     permissions: active membership
     events: none
-    response_shape: "{ consents: [...] }"
+    response_shape: "{ records: [{ id, tenantId, principalId, clientId, host, scopes[], decision, policyVersion, redirectUri, expiresAt, revokedAt, effective, correlationId, createdAt }] }"
+    effective_rule: >-
+      effective = latest decision for that client AND decision is a grant AND not
+      revoked AND not expired. An unparseable expiry counts as expired.
+    cache_invalidation: none
+    proof: unit_tested
+
+  - surface: continuity scope decision
+    frontend_operation: ask whether the verified actor may read, write or promote a record in one continuity scope
+    route: POST /v1/continuity/decide
+    handler: services/tenants/src/index.ts -> services/tenants/src/continuity-access.ts :: decideContinuityAccess
+    binding: resolveAuthority (tenant, principal and credential kind come from the server, never the body)
+    state_writer: membership_audit only. This route decides; it persists no continuity record. Govern owns approval and the canonical Spine writer owns persistence.
+    permissions: active membership
+    events: membership_audit row (action=continuity.decided), written for every outcome including denials
+    request_shape: "{ scope: org|human|ai, operation: read|write|promote, recordTenantId, subjectPrincipalId?, agentId?, workspaceId?, classification? }"
+    response_shape:
+      body: "{ outcome: allowed|approval_required|blocked|indeterminate, reason, scope, operation, policyVersion, tenantId, principalId, approvalBinding? }"
+      status: "200 allowed; 403 for every other outcome; 503 with outcome=indeterminate if the audit write fails"
+    rules:
+      - any record in another tenant is blocked (stop-ship); no approval path is offered
+      - missing or unknown scope, operation, tenant or owner is indeterminate and fails closed
+      - org read is allowed by membership in the record's tenant; org write and workspace or classification narrowing are indeterminate until Govern supplies a role policy
+      - human is private by default; only the owning principal, or a host acting for them under an effective consent grant (continuity:human), is allowed; another member is blocked whatever their role
+      - ai is never exposed to a signed-in person; a host or agent needs an effective consent grant for that exact agent (continuity:ai:<agentId>) or the outcome is approval_required
+      - promote never succeeds implicitly; it returns approval_required with a binding naming capability, target, payload, evidence, user, delegation_chain, policy_version and run
     cache_invalidation: none
     proof: unit_tested
 
@@ -250,7 +281,8 @@ handoffs:
   - to: console owner (apps/one-access-console)
     contract: >-
       Read membership and consent through GET /v1/memberships and GET /v1/consent.
-      Do not read tenant_users or host_consent_records directly.
+      Do not read tenant_users or host_consent_records directly. Revoke through
+      POST /v1/consent with decision=revoked; never edit a consent row.
     status: contract_defined
 
   - to: projection engine owner
@@ -258,6 +290,26 @@ handoffs:
       Consume membership_audit rows to invalidate affected projections and queued
       execution eligibility on membership revocation.
     status: not_implemented
+
+  - to: Spine store owner (canonical Spine writer)
+    contract: >-
+      Every continuity read and write must call POST /v1/continuity/decide, or
+      import decideContinuityAccess, before touching a record, and enforce the
+      returned outcome: only `allowed` proceeds. `indeterminate` fails closed. Every
+      record carries tenant_id and every read and mutation filters by it. Tenant
+      scoping in the writer is the writer's own duty; this service cannot enforce it
+      for a store it does not own. Secrets are never stored in Spine tables, only
+      vault references.
+    status: contract_defined; enforcement in the writer is not verified from this scope
+
+  - to: Govern owner
+    contract: >-
+      Receives approval_required with an approvalBinding. Govern owns approval and
+      must bind it to the exact capability, target, payload, evidence, user,
+      delegation chain, policy version and run, and revalidate before execution.
+      Auth supplies the verified user and policy version only; it does not mint approvals.
+      Org write decisions are indeterminate until Govern supplies a role policy.
+    status: contract_defined
 
   - to: govern owner
     contract: >-
@@ -277,13 +329,28 @@ handoffs:
 proof:
   unit_tests:
     command: "cd services/tenants && pnpm exec vitest run"
-    result: "4 files, 31 tests passed"
+    result: "6 files, 62 tests passed"
     suites:
       - src/membership-authority.test.ts (16) — negative authorization
       - src/invitations.test.ts (7) — accept decision and audit
       - src/tenant-users-invitations.test.ts (5) — invite route against real SQLite
       - src/tenant-users-list.test.ts (3) — member list contract
+      - src/continuity-access.test.ts (25) — scope separation, promotion, effective consent
+      - src/consent-revocation.test.ts (6) — revocation write path and decision route
     negative_cases_covered:
+      - record in another tenant is blocked in all three scopes, and no approval path is offered
+      - record with no tenant id is indeterminate
+      - unknown scope or operation is indeterminate
+      - another member of the same tenant, even an owner, is blocked from a human's continuity
+      - a signed-in person, even an owner, is blocked from AI continuity
+      - a grant for one agent does not open another agent's continuity
+      - a host with no consent grant gets approval_required, not allowed
+      - a later revocation overrides an earlier grant for the same client
+      - revoked, expired, denied and unparseable-expiry consent is not effective
+      - promotion returns approval_required with a binding; it never succeeds implicitly
+      - the decision route takes the tenant from the verified authority, not the body
+      - the decision route audits a cross-tenant denial
+      - an unparseable consent expiry is rejed with 400 and nothing is written
       - second tenant's member cannot read the first tenant's membership (403 tenant_mismatch)
       - forged x-tenant-id header rejected (403 tenant_mismatch)
       - forged x-user-id header rejected (403 principal_mismatch)
@@ -351,6 +418,33 @@ blockers:
       tenant CRUD, workspaces, onboarding, sso, usage, connectors.
       They are the next tranche of this scope.
     owner: one-auth
+
+  - id: migration-0014-not-applied
+    detail: >-
+      services/tenants/migrations/0014_consent_revocation.sql adds
+      host_consent_records.revoked_at. It was exercised only against test doubles and
+      has not been applied to any database. Applying it needs separately authorized
+      change control. Until it is applied, the revocation and decision routes will
+      fail against a real database, and the decision route then decides with no
+      consent, so nothing is granted by consent.
+    owner: one-auth, with change control
+
+  - id: canon-vs-service-schema
+    detail: >-
+      The canon names spine_consent_grants (scopes_jsonb, expires_at, revoked_at) in
+      the Spine schema (migrations/035). This service keeps its own
+      host_consent_records, which holds the same facts. Converging them is a
+      decision for the Spine store owner and the project owner; this change does
+      not write to spine_consent_grants.
+    owner: Spine store, project owner
+
+  - id: unresolved-actor-dimensions
+    detail: >-
+      Workspace, classification, delegation chain, device posture and entitlement
+      are not resolved by this service. The canon expects One Auth to resolve them.
+      They are decided indeterminate rather than guessed, so the scope is
+      fail-closed but incomplete against the canon.
+    owner: one-auth, with Govern and the console owner
 
   - id: projection-invalidation
     detail: >-

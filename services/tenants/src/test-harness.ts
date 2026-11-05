@@ -72,6 +72,8 @@ export function createDb(state: MockState) {
             state.audit.push(args);
           } else if (normalized.startsWith("INSERT INTO host_consent_records")) {
             state.consentInserts.push(args);
+          } else if (normalized.startsWith("UPDATE host_consent_records")) {
+            state.updates.push({ sql: normalized, args });
           } else if (normalized.startsWith("UPDATE tenant_users")) {
             state.updates.push({ sql: normalized, args });
           }

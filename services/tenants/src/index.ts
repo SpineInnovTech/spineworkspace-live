@@ -24,6 +24,9 @@ import type { Plan, WorkspaceType } from "./types";
 import { OAUTH_REGISTRY, OAUTH_STATS } from "./oauth-configs";
 import { correlationIdFrom, resolveAuthority, writeMembershipAudit } from "./authority";
 import { acceptInvitation } from "./invitations";
+import { decideContinuityAccess } from "./continuity-access";
+import { effectiveConsentScopes, isConsentEffective } from "./consent";
+import type { ContinuityAccessRequest } from "@spineworkspace/types";
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -714,12 +717,17 @@ app.post("/v1/consent", async (c) => {
   const id = `con_${crypto.randomUUID()}`;
   const createdAt = new Date().toISOString();
 
+  if (expiresAt !== null && Number.isNaN(Date.parse(expiresAt))) {
+    return c.json({ error: "invalid_expires_at" }, 400);
+  }
+  const revokedAt = decision === "revoked" ? createdAt : null;
+
   try {
     await c.env.DB.prepare(
       `INSERT INTO host_consent_records
          (id, tenant_id, principal_id, client_id, host, scopes_json, decision,
-          policy_version, redirect_uri, expires_at, correlation_id, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          policy_version, redirect_uri, expires_at, revoked_at, correlation_id, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
       .bind(
         id,
@@ -732,16 +740,28 @@ app.post("/v1/consent", async (c) => {
         authority.policyVersion,
         redirectUri,
         expiresAt,
+        revokedAt,
         correlationId,
         createdAt
       )
       .run();
 
+    if (decision === "revoked") {
+      await c.env.DB.prepare(
+        `UPDATE host_consent_records
+            SET revoked_at = ?
+          WHERE tenant_id = ? AND principal_id = ? AND client_id = ?
+            AND decision = 'granted' AND revoked_at IS NULL`
+      )
+        .bind(createdAt, authority.tenantId, authority.principalId, clientId)
+        .run();
+    }
+
     const auditId = await writeMembershipAudit(c.env.DB, {
       tenantId: authority.tenantId,
       principalId: authority.principalId,
       actorId: authority.principalId,
-      action: "consent.recorded",
+      action: decision === "revoked" ? "consent.revoked" : "consent.recorded",
       subjectId: clientId,
       decision: decision === "granted" ? "allowed" : "denied",
       reason: decision,
@@ -764,6 +784,7 @@ app.post("/v1/consent", async (c) => {
           policyVersion: authority.policyVersion,
           redirectUri,
           expiresAt,
+          revokedAt,
           correlationId,
           createdAt,
         },
@@ -789,7 +810,7 @@ app.get("/v1/consent", async (c) => {
   try {
     const { results } = await c.env.DB.prepare(
       `SELECT id, tenant_id, principal_id, client_id, host, scopes_json, decision,
-              policy_version, redirect_uri, expires_at, correlation_id, created_at
+              policy_version, redirect_uri, expires_at, revoked_at, correlation_id, created_at
          FROM host_consent_records
         WHERE tenant_id = ? AND principal_id = ?
         ORDER BY created_at DESC`
@@ -797,25 +818,95 @@ app.get("/v1/consent", async (c) => {
       .bind(authority.tenantId, authority.principalId)
       .all<Record<string, string | null>>();
 
-    const records = (results ?? []).map((row) => ({
-      id: row.id,
-      tenantId: row.tenant_id,
-      principalId: row.principal_id,
-      clientId: row.client_id,
-      host: row.host,
-      scopes: row.scopes_json ? (JSON.parse(row.scopes_json) as string[]) : [],
-      decision: row.decision,
-      policyVersion: row.policy_version,
-      redirectUri: row.redirect_uri,
-      expiresAt: row.expires_at,
-      correlationId: row.correlation_id,
-      createdAt: row.created_at,
-    }));
+    const now = new Date();
+    const newestPerClient = new Set<string>();
+    const records = (results ?? []).map((row) => {
+      const client = row.client_id ?? "";
+      const isNewest = !newestPerClient.has(client);
+      newestPerClient.add(client);
+      return {
+        id: row.id,
+        tenantId: row.tenant_id,
+        principalId: row.principal_id,
+        clientId: row.client_id,
+        host: row.host,
+        scopes: row.scopes_json ? (JSON.parse(row.scopes_json) as string[]) : [],
+        decision: row.decision,
+        policyVersion: row.policy_version,
+        redirectUri: row.redirect_uri,
+        expiresAt: row.expires_at,
+        revokedAt: row.revoked_at ?? null,
+        effective: isNewest && isConsentEffective(row as never, now),
+        correlationId: row.correlation_id,
+        createdAt: row.created_at,
+      };
+    });
 
     return c.json({ records });
   } catch (error: any) {
     return c.json({ error: error.message }, 500);
   }
+});
+
+/**
+ * POST /v1/continuity/decide
+ *
+ * Decide whether the verified actor may touch one continuity scope (org, human
+ * or ai). The tenant, principal and credential kind come from the server-side
+ * authority, never from the body. The response uses Govern's vocabulary and
+ * `indeterminate` fails closed. Every decision is audited, including denials.
+ */
+app.post("/v1/continuity/decide", async (c) => {
+  const authority = await resolveAuthority(c.req.raw, c.env, {});
+  if (!authority.ok) {
+    return c.json({ error: authority.code, message: authority.message }, authority.status);
+  }
+
+  const body = (await c.req.json().catch(() => null)) as Partial<ContinuityAccessRequest> | null;
+  if (!body || typeof body !== "object") {
+    return c.json({ error: "invalid_body" }, 400);
+  }
+
+  let consentScopes: Set<string>;
+  try {
+    const { results } = await c.env.DB.prepare(
+      `SELECT client_id, scopes_json, decision, expires_at, revoked_at
+         FROM host_consent_records
+        WHERE tenant_id = ? AND principal_id = ?
+        ORDER BY created_at DESC`
+    )
+      .bind(authority.tenantId, authority.principalId)
+      .all<Record<string, string | null>>();
+    consentScopes = effectiveConsentScopes((results ?? []) as never);
+  } catch {
+    // Consent facts are unreadable: decide with none, so nothing is granted by them.
+    consentScopes = new Set();
+  }
+
+  const decision = decideContinuityAccess(authority, body as ContinuityAccessRequest, consentScopes);
+
+  try {
+    await writeMembershipAudit(c.env.DB, {
+      tenantId: authority.tenantId,
+      principalId: authority.principalId,
+      actorId: authority.principalId,
+      action: "continuity.decided",
+      subjectId: `${decision.scope}:${decision.operation}`,
+      decision: decision.outcome === "allowed" ? "allowed" : "denied",
+      reason: `${decision.outcome}: ${decision.reason}`,
+      policyVersion: authority.policyVersion,
+      correlationId: correlationIdFrom(c.req.raw),
+      evidence: { scope: decision.scope, operation: decision.operation, outcome: decision.outcome },
+    });
+  } catch {
+    // An unauditable decision is not a decision: fail closed.
+    return c.json(
+      { ...decision, outcome: "indeterminate", reason: "Decision could not be audited" },
+      503
+    );
+  }
+
+  return c.json(decision, decision.outcome === "allowed" ? 200 : 403);
 });
 
 /**
