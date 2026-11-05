@@ -25,9 +25,16 @@ export interface RelationDescriptor {
   /** Columns the console is allowed to project. */
   columns: readonly string[];
   orderBy?: string;
-  /** Migration that introduced the relation, for provenance. */
-  provenance: string;
+  /**
+   * Migration(s) that create the relation, as repo paths separated by ";".
+   * `null` means no applied migration is on record, and `unrecorded` must say why.
+   */
+  provenance: string | null;
+  unrecorded?: string;
 }
+
+const SYNC_DRAFT_ONLY =
+  "No applied migration is on record for this relation. Its only definition is the unnumbered draft sql-migrations/xxx_sync_entitlements_and_paywall.sql, which no migration runner applies, so it is treated as not configured until a numbered migration creates it.";
 
 export const CONSOLE_RELATIONS = {
   tenants: {
@@ -164,7 +171,8 @@ export const CONSOLE_RELATIONS = {
       "reprocessed_at",
     ],
     orderBy: "failed_at desc",
-    provenance: "sql-migrations/xxx_sync_entitlements_and_paywall.sql",
+    provenance: null,
+    unrecorded: SYNC_DRAFT_ONLY,
   },
   approvalQueue: {
     key: "approvalQueue",
@@ -472,7 +480,8 @@ export const CONSOLE_RELATIONS = {
       "last_sync_reset_at",
     ],
     orderBy: "tenant_name asc",
-    provenance: "sql-migrations/xxx_sync_entitlements_and_paywall.sql",
+    provenance: null,
+    unrecorded: SYNC_DRAFT_ONLY,
   },
   supportTickets: {
     key: "supportTickets",
@@ -538,7 +547,7 @@ export interface RelationStatus {
   state: RelationState;
   rowCount: number | null;
   detail?: string;
-  provenance: string;
+  provenance: string | null;
 }
 
 export interface RelationPage {
@@ -580,6 +589,9 @@ export async function getRelationStatus(key: RelationKey): Promise<RelationStatu
     return { ...base, state: "unavailable", rowCount: null, detail: presence.error };
   }
   if (presence.rows[0]?.present !== true) {
+    if (descriptor.unrecorded) {
+      return { ...base, state: "not-configured", rowCount: null, detail: descriptor.unrecorded };
+    }
     return { ...base, state: "absent", rowCount: null, detail: "Relation is not present in this database." };
   }
 
@@ -595,6 +607,7 @@ export async function getRelationStatus(key: RelationKey): Promise<RelationStatu
     ...base,
     state: rowCount > 0 ? "populated" : "empty",
     rowCount: Number.isFinite(rowCount) ? rowCount : null,
+    detail: descriptor.unrecorded,
   };
 }
 
