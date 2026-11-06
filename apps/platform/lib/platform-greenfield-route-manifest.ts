@@ -20,7 +20,7 @@ export const platformGreenfieldRouteManifest = [
   },
   {
     id: "ai-home",
-    label: "AI Home",
+    label: "AI Home / Twin Workbench",
     path: "/ai-home",
     role: "shared",
     archetype: "Twin workbench",
@@ -28,7 +28,7 @@ export const platformGreenfieldRouteManifest = [
   },
   {
     id: "work",
-    label: "Work & Outcomes",
+    label: "Work Surface",
     path: "/work",
     role: "shared",
     archetype: "Work queue",
@@ -67,12 +67,44 @@ export const platformGreenfieldRouteManifest = [
     description: "Connectors, auth bindings, capability routes, freshness, source read-back, and diagnostics.",
   },
   {
-    id: "memory",
-    label: "Memory & Continuity",
-    path: "/memory",
+    id: "memory-user",
+    label: "User Memory",
+    path: "/memory/user",
     role: "shared",
-    archetype: "Ownership ledger",
-    description: "User, organizational, and agentic memory by classification, audience, review, and promotion path.",
+    archetype: "Memory ownership",
+    description: "Private user memory with classification, audience, evidence, and opt-in promotion review.",
+  },
+  {
+    id: "memory-organizational",
+    label: "Organizational Memory",
+    path: "/memory/organizational",
+    role: "shared",
+    archetype: "Memory ownership",
+    description: "Approved organizational memory, publication state, audience, and Spine truth binding.",
+  },
+  {
+    id: "memory-agentic",
+    label: "Agentic Memory",
+    path: "/memory/agentic",
+    role: "shared",
+    archetype: "Memory ownership",
+    description: "Agent working memory subordinate to Spine truth with review and promotion controls.",
+  },
+  {
+    id: "governance",
+    label: "Governance",
+    path: "/governance",
+    role: "shared",
+    archetype: "Approval workflow",
+    description: "Proposal diff, approval, separate dispatch, readback, and verification receipt.",
+  },
+  {
+    id: "ingress",
+    label: "One Ingress",
+    path: "/ingress",
+    role: "shared",
+    archetype: "Pipeline surface",
+    description: "Admission, sync, normalization, provenance, deduplication, quarantine, and writer handoff.",
   },
   {
     id: "developers",
@@ -92,12 +124,20 @@ export const platformGreenfieldRouteManifest = [
   },
 ] satisfies PlatformRouteManifestItem[];
 
+export type PlatformScreenId = (typeof platformGreenfieldRouteManifest)[number]["id"];
+
 export const platformPageArchetypes = [
   "Customer board",
   "Twin workbench",
   "Work queue",
   "Configuration lifecycle",
   "Access flow",
+  "Activation workflow",
+  "Operational table",
+  "Memory ownership",
+  "Approval workflow",
+  "Pipeline surface",
+  "Published contract",
   "Operator cockpit",
 ] as const;
 
@@ -110,3 +150,15 @@ export const oneIngressStages = [
   "quarantine",
   "canonical-writer handoff",
 ] as const;
+
+export const developerContractRoutes = [
+  "/api/v1/platform",
+  "/packages",
+  "/services",
+  "/endpoints",
+  "/openapi.json",
+] as const;
+
+export const platformRouteById = Object.fromEntries(
+  platformGreenfieldRouteManifest.map((route) => [route.id, route])
+) as Record<PlatformScreenId, PlatformRouteManifestItem>;
