@@ -1,4 +1,4 @@
-// Apply only the reviewed, additive personal connection-intent tables.
+// Apply only the reviewed, additive personal connection intent and grant tables.
 // This never migrates provider credentials or alters legacy connection records.
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -10,9 +10,18 @@ import { cloudflareClient } from "./frontend-routes.mjs";
 
 export const DATABASE_ID = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a";
 const ACCOUNT = "3b815e3cd31a7ce892c2c65ea8873387";
-const SOURCE = "sql-migrations/d1/031_managed_connection_intents.sql";
-const TABLE_NAMES = ["managed_connection_flows", "managed_connection_intents"];
-const INVENTORY_SQL = "SELECT type, name, tbl_name, sql FROM sqlite_master WHERE type IN ('table','index') AND tbl_name IN ('managed_connection_intents','managed_connection_flows') ORDER BY type, name";
+const SOURCES = [
+  "sql-migrations/d1/031_managed_connection_intents.sql",
+  "sql-migrations/d1/033_personal_hubspot_company_grants.sql",
+];
+const TABLE_NAMES = ["managed_connection_flows", "managed_connection_intents", "personal_hubspot_company_grants"];
+const INVENTORY_SQL = `SELECT type, name, tbl_name, sql FROM sqlite_master
+  WHERE type IN ('table','index') AND tbl_name IN ('${TABLE_NAMES.join("','")}') ORDER BY type, name`;
+const CONNECTION_COLUMNS_SQL = "SELECT name FROM pragma_table_info('tenant_connections')";
+const REQUIRED_CONNECTION_COLUMNS = [
+  "id", "tenant_id", "workspace_id", "owner_actor_id", "provider", "connector_id", "connection_type",
+  "authorization_status", "status", "granted_scopes", "last_checked_at", "created_at", "updated_at",
+];
 
 function normalizeDdl(sql) {
   // Preserve literal case: uppercasing 'production' changes a CHECK contract.
@@ -20,9 +29,9 @@ function normalizeDdl(sql) {
 }
 
 export function managedConnectionsSchema(root = process.cwd()) {
-  const sql = readFileSync(resolve(root, SOURCE), "utf8");
+  const sql = SOURCES.map(source => readFileSync(resolve(root, source), "utf8")).join("\n");
   const statements = sql.replace(/--[^\n]*/g, "").split(";").map(s => s.trim()).filter(Boolean);
-  if (statements.some(s => !/^CREATE (?:TABLE|INDEX) IF NOT EXISTS /i.test(s)))
+  if (statements.some(s => !/^CREATE (?:TABLE|(?:UNIQUE )?INDEX) IF NOT EXISTS /i.test(s)))
     throw new Error("Managed connection schema must remain additive CREATE statements");
   const db = new DatabaseSync(":memory:");
   try {
@@ -66,26 +75,31 @@ export async function runManagedConnectionsSchema({ action, request, env = proce
   if (gateway.name !== "spineworkspace-gateway" || !gateway.d1_databases.some(binding => binding.binding === "DB" && binding.database_id === DATABASE_ID))
     throw new Error("Unexpected production Gateway database target");
   const endpoint = `/accounts/${ACCOUNT}/d1/database/${DATABASE_ID}/query`;
-  const inventory = async () => {
-    const result = await request("POST", endpoint, { sql: INVENTORY_SQL });
+  const readRows = async (sql) => {
+    const result = await request("POST", endpoint, { sql });
     if (!Array.isArray(result) || result.length !== 1 || result[0].success !== true || !Array.isArray(result[0].results))
       throw new Error("D1 managed connection schema inventory was not confirmed");
     return result[0].results;
   };
   const schema = managedConnectionsSchema(root);
-  const before = await inventory();
+  const before = await readRows(INVENTORY_SQL);
   const plan = reviewManagedConnectionsInventory(schema, before);
+  const columns = new Set((await readRows(CONNECTION_COLUMNS_SQL)).map(row => row.name));
+  const missingConnectionColumns = REQUIRED_CONNECTION_COLUMNS.filter(column => !columns.has(column));
+  if (missingConnectionColumns.length) {
+    throw new Error(`Personal HubSpot grants require the connection authorization schema. Missing tenant_connections columns: ${missingConnectionColumns.join(", ")}`);
+  }
   const needsApply = plan.missingTables.length > 0 || plan.missingIndices.length > 0;
   if (action === "apply" && needsApply) {
     const result = await request("POST", endpoint, { sql: schema.sql });
     if (!Array.isArray(result) || result.length === 0 || result.some(item => item.success !== true))
       throw new Error("D1 managed connection schema creation was not confirmed; re-inventory before retry");
-    const remaining = reviewManagedConnectionsInventory(schema, await inventory());
+    const remaining = reviewManagedConnectionsInventory(schema, await readRows(INVENTORY_SQL));
     if (remaining.missingTables.length || remaining.missingIndices.length) throw new Error("D1 managed connection schema readback incomplete");
   }
-  return { databaseId: DATABASE_ID, sourceFiles: [SOURCE], schemaSha256: schema.sha256, action, ...plan,
+  return { databaseId: DATABASE_ID, sourceFiles: SOURCES, schemaSha256: schema.sha256, action, ...plan,
     applied: action === "apply" && needsApply, before,
-    rollback: "Retain these additive tables and connection intents when rolling back the Gateway." };
+    rollback: "Retain the additive intent and grant tables when rolling back the Gateway." };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

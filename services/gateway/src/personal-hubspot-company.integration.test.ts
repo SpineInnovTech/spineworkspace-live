@@ -116,7 +116,8 @@ it("grants one personal company, ingests it, verifies a governed update and resu
     const broker = { connection_id: "fixture-broker-id", provider: "hubspot", provider_config_key: "hubspot-personal-test", tags, errors: [] };
     const providerCalls: string[] = [];
     let description = "Before";
-    let portal = 42;
+    let portal: number | undefined = 42;
+    let scopes = ["crm.objects.companies.read", "crm.objects.companies.write"];
     let misread = false;
     vi.stubGlobal("fetch", async (input: string, init?: RequestInit) => {
       const url = new URL(input);
@@ -130,7 +131,7 @@ it("grants one personal company, ingests it, verifies a governed update and resu
           ...broker,
           credentials: {
             access_token: "synthetic-hubspot-token",
-            raw: { hub_id: portal, scopes: ["crm.objects.companies.read", "crm.objects.companies.write"] },
+            raw: { hub_id: portal, scopes },
           },
         });
       }
@@ -185,6 +186,14 @@ it("grants one personal company, ingests it, verifies a governed update and resu
 
     expect((await call("", { companyId: company, actorId: "other" })).status).toBe(400);
     expect((await call("", { companyId: company }, { ...owner, actorId: "other" })).status).toBe(403);
+    portal = undefined;
+    expect((await call("", { companyId: company, allowUpdate: true })).status).toBe(503);
+    portal = 42;
+    scopes = ["crm.objects.companies.read"];
+    expect((await call("", { companyId: company, allowUpdate: true })).status).toBe(403);
+    expect(edge.prepare("SELECT count(*) AS count FROM personal_hubspot_company_grants").get()).toEqual({ count: 0 });
+    expect(providerCalls).toEqual([]);
+    scopes = [...scopes, "crm.objects.companies.write"];
     const created = await call("", { companyId: company, allowUpdate: true });
     expect(created.status, await created.clone().text()).toBe(201);
     const { grantId } = await created.json() as { grantId: string };

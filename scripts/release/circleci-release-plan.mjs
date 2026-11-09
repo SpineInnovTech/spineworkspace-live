@@ -200,7 +200,8 @@ export function selectTargets(changedPaths) {
 
   const targets = new Set();
   for (const name of paths) {
-    if (name === "sql-migrations/d1/031_managed_connection_intents.sql") {
+    if (name === "sql-migrations/d1/031_managed_connection_intents.sql" ||
+        name === "sql-migrations/d1/033_personal_hubspot_company_grants.sql") {
       targets.add("gateway");
       continue;
     }

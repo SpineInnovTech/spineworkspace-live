@@ -196,3 +196,29 @@ from OAuth token metadata. Keep the personal connection setting off until
 these checks and release approval are in place. An application rollback can
 retain the additive grant table.
 [HubSpot OAuth token metadata](https://developers.hubspot.com/changelog/additional-details-returned-when-generating-oauth-access-tokens)
+
+### Live test readiness inventory
+
+Read-only Cloudflare checks on November 9, 2026 found these conditions.
+
+| Boundary | Observed state |
+| --- | --- |
+| Test D1 | The `tenant_connections` prerequisites are present. Personal intent and flow tables from `031` and the company grant table and index from `033` are absent. |
+| Production edge D1 | `031` is present. The `tenant_connections.authorization_status` column from `014` and the `033` table and index are absent. Review the legacy authorization defaults before applying `014`. |
+| Worker fleet | The production Gateway, Connector, Loader, Govern, Hermes and Pipeline exist. The inventory contained no test or dev variants of these six Workers. |
+| Personal OAuth and execution | Deployed Worker configuration did not expose the personal environment or dedicated integration bindings. Connector and Loader had no visible `NANGO_SECRET_KEY` binding. The execution and approval service secrets also require deployment verification. |
+
+The protected Gateway schema preflight now inventories both `031` and
+`033`, checks the shared connection prerequisites and validates the exact
+grant table and partial unique index. The approved apply step re-reads the
+schema to confirm it. Tests apply the migrations to disposable databases,
+check repeated apply and reject missing prerequisites and index drift.
+
+The intended Nango integration uses the `hubspot` provider and a dedicated
+environment-scoped integration key. Verify the registered redirect URI and
+the company read and write scopes in the approved HubSpot OAuth app and in
+Nango. The Loader needs broker connection-read access for the granted user
+and derives the portal ID and scopes from the raw token metadata. Fixtures
+verify that missing portal metadata and missing write permission yield no
+grant and no company request. Live broker credentials and consent remain
+unverified. [Nango integration and connection API scopes](https://nango.dev/docs/reference/backend/http-api/api-keys) · [HubSpot OAuth metadata](https://developers.hubspot.com/changelog/additional-details-returned-when-generating-oauth-access-tokens)
