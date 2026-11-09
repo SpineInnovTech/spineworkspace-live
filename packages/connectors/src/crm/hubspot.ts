@@ -21,6 +21,7 @@ export class HubSpotConnector extends BaseConnector {
     this.client = axios.create({
       baseURL: config.baseUrl || "https://api.hubapi.com",
       timeout: 30000,
+      fetchOptions: { cache: "no-store" },
       headers: {
         Authorization: `Bearer ${this.config.accessToken}`,
         "Content-Type": "application/json",

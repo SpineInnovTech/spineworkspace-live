@@ -372,7 +372,8 @@ app.post("/nango/webhook", async (c) => {
       if (typeof connection.credentials?.access_token !== "string" || !connection.credentials.access_token.trim()) {
         return c.json({ error: "connection_confirmation_unavailable" }, 503);
       }
-      const scopes = connection.credentials.scopes ?? connection.granted_scopes;
+      const hubSpotTokenScopes = providerConfigKey === "hubspot" ? connection.credentials.raw?.scopes : undefined;
+      const scopes = hubSpotTokenScopes ?? connection.credentials.scopes ?? connection.granted_scopes;
       grantedScopes = Array.isArray(scopes)
         ? [...new Set(scopes.filter((scope) => typeof scope === "string" && scope.length > 0))].sort()
         : [];

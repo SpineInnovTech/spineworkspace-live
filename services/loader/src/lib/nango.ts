@@ -82,6 +82,7 @@ interface NangoConnection {
     type: string;
     access_token: string;
     scopes?: string[];
+    raw?: { scopes?: unknown };
     refresh_token?: string;
     expires_at?: string;
   };

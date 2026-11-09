@@ -129,6 +129,22 @@ it("does not promote a personal HubSpot webhook into a workspace-wide binding", 
   expect(f.sql.prepare("SELECT count(*) AS n FROM tenant_connections").get()).toMatchObject({ n: 0 });
 });
 
+it("records scopes from the HubSpot token response when admitting a workspace connection", async () => {
+  const f = fixture();
+  f.confirm.mockResolvedValueOnce(Response.json({
+    connection_id: "tenant-a",
+    provider_config_key: "hubspot",
+    credentials: {
+      access_token: "fixture",
+      raw: { scopes: ["crm.objects.companies.write", "crm.objects.companies.read"] },
+    },
+  }));
+  expect((await worker.fetch(f.request(), f.env)).status).toBe(200);
+  expect(f.sql.prepare("SELECT granted_scopes FROM tenant_connections").get()).toMatchObject({
+    granted_scopes: '["crm.objects.companies.read","crm.objects.companies.write"]',
+  });
+});
+
 it("ignores untagged events for the dedicated personal HubSpot integration", async () => {
   const f = fixture();
   f.env.HUBSPOT_PERSONAL_NANGO_INTEGRATION_ID = "hubspot-personal-test";
