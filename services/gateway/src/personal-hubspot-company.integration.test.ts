@@ -53,14 +53,35 @@ const edgeId = `hubspot:account:${owner.tenantId}:${encodeURIComponent(`hubspot:
 
 function database(raw: DatabaseSync) {
   function prepare(sql: string, values: SQLInputValue[] = []) {
+    function boundStatement() {
+      if (!/\?\d/.test(sql)) return { statement: raw.prepare(sql), params: values };
+      // D1 binds numbered placeholders positionally. Node 22 SQLite treats
+      // them as names, so keep their indexes when translating to bare placeholders.
+      let maxIndex = 0;
+      const params: SQLInputValue[] = [];
+      const text = sql.replace(/\?(\d+)?/g, (_, number: string | undefined) => {
+        const index = number === undefined ? maxIndex + 1 : Number(number);
+        maxIndex = Math.max(maxIndex, index);
+        if (index < 1 || index > values.length) throw new Error("Missing fixture bind value");
+        params.push(values[index - 1]);
+        return "?";
+      });
+      return { statement: raw.prepare(text), params };
+    }
     return {
       bind: (...args: SQLInputValue[]) => prepare(sql, args),
-      first: async () => raw.prepare(sql).get(...values) ?? null,
-      all: async () => ({ results: raw.prepare(sql).all(...values) }),
-      run: async () => ({
-        success: true,
-        meta: { changes: Number(raw.prepare(sql).run(...values).changes) },
-      }),
+      async first() {
+        const { statement, params } = boundStatement();
+        return statement.get(...params) ?? null;
+      },
+      async all() {
+        const { statement, params } = boundStatement();
+        return { results: statement.all(...params) };
+      },
+      async run() {
+        const { statement, params } = boundStatement();
+        return { success: true, meta: { changes: Number(statement.run(...params).changes) } };
+      },
     };
   }
   return {

@@ -9,3 +9,14 @@ The Loader smoke test used a Wrangler dry-run bundle with the service's compatib
 The Gateway, Connector and Loader integration suites passed 36 tests. The revenue connector suite passed seven tests. The personal fixture verified intake, Govern approval, a separate provider readback and the same Work ID. The lint task passed with existing connector warnings. Loader's typecheck passed with declaration emit and composite mode disabled, while the project-default check reported Hono declaration portability errors in untouched handlers.
 
 The hosted test database was read-only during verification. Work resumption was exercised in the cross-service fixture. Hosted execution requires an admitted test workspace binding and a nonproduction runtime. The current legacy workspace connector path supports intake, while the personal fixture covers the governed company update.
+
+## Node 22 CI fixture
+
+CircleCI's active-package test step on `6350ff582` found that the personal
+company fixture's SQLite adapter rejected the numbered D1 parameters during
+the final intake stage. Reproduced the failure on Node 22.19.0. The adapter
+now retains D1 parameter indexes when preparing SQLite statements. The same
+fixture passed on Node 22.19.0, including governed approval, independent
+readback and Work resumption. The full Gateway suite on Node 22.19.0 passed
+1,180 tests across 106 files. Five tests were skipped and 11 remained todo.
+The change is confined to the local fixture and evidence.
