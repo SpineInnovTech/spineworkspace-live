@@ -13,15 +13,14 @@ import {
   CoreTableHeader,
   CoreTableRow,
   Input,
-  Progress,
   Separator,
+  TwinInvocation,
   TwinMark,
 } from "@spineworkspace/design-system";
 import {
   Activity,
   AlertTriangle,
   ArrowRight,
-  Bell,
   Braces,
   CheckCircle2,
   ChevronRight,
@@ -31,7 +30,6 @@ import {
   FileCheck2,
   GitBranch,
   KeyRound,
-  LayoutDashboard,
   LockKeyhole,
   Network,
   PlayCircle,
@@ -47,17 +45,7 @@ import {
 import { pipelineDefinition, platformRoutes, routesFor, stateModel, type PlatformState, type RouteItem } from "@/lib/platform-console/manifest";
 
 type Surface = "home" | "integrate" | "configure" | "intelligence" | "twin" | "account";
-
 type Tone = "success" | "warning" | "danger" | "info" | "neutral" | "primary";
-
-const navItems = [
-  { label: "Platform Home", href: "/", icon: LayoutDashboard, surface: "home" },
-  { label: "Twin Home", href: "/intelligence/twin", icon: Sparkles, surface: "twin" },
-  { label: "Integrate", href: "/integrate", icon: Network, surface: "integrate" },
-  { label: "Configure", href: "/configure", icon: SlidersHorizontal, surface: "configure" },
-  { label: "Intelligence", href: "/intelligence", icon: Braces, surface: "intelligence" },
-  { label: "Personal Account", href: "/account", icon: UserCircle2, surface: "account" },
-] as const;
 
 const stateIcon: Record<PlatformState, typeof CheckCircle2> = {
   Loading: Clock3,
@@ -79,7 +67,7 @@ const surfaceCopy: Record<Surface, { eyebrow: string; title: string; description
   home: {
     eyebrow: "Platform Console / Platform Board",
     title: "Platform Home",
-    description: "Exceptions-first summary of customer platform readiness, connected state, relevant context, decisions and usage.",
+    description: "Exceptions-first customer platform readiness, connected state, relevant context, decisions and usage. Platform Home explains the state of the platform.",
     primary: "Review readiness",
     source: "readiness projection rev ready_2026_11_05_17",
   },
@@ -145,7 +133,7 @@ const accountRows = [
   { label: "Verified identities", value: "email, passkey, device assurance", state: "Ready with records" as PlatformState },
   { label: "Memberships", value: "SpineWorkspace Customer Zero · Platform admin", state: "Ready with records" as PlatformState },
   { label: "Delegated grants", value: "3 active · 1 pending renewal consent", state: "Partial" as PlatformState },
-  { label: "Sessions", value: "Current browser expires in 42 minutes", state: "Session expired" as PlatformState },
+  { label: "Sessions", value: "Current browser expires in 42 minutes; reauthentication path is One Auth / One Access", state: "Session expired" as PlatformState },
 ];
 
 function StateBadge({ state }: { state: PlatformState }) {
@@ -154,90 +142,12 @@ function StateBadge({ state }: { state: PlatformState }) {
 
 function SourceStamp({ source }: { source: string }) {
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs text-muted-foreground">
       <FileCheck2 className="size-3.5 text-primary" />
       <span>Source: {source}</span>
       <span>As of 6 Nov 2026, 09:42 IST</span>
       <Badge tone="info">partial-aware</Badge>
     </div>
-  );
-}
-
-function EnterpriseTopBar({ copy }: { copy: (typeof surfaceCopy)[Surface] }) {
-  return (
-    <header className="flex min-h-12 items-center justify-between gap-4 border-b border-border bg-background px-4">
-      <div className="flex min-w-0 items-center gap-3">
-        <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-          <Network className="size-4" />
-        </div>
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-foreground">SpineWorkspace · Customer Zero</p>
-          <p className="truncate text-xs text-muted-foreground">Production environment · Acme workspace · One Access resolved</p>
-        </div>
-      </div>
-      <div className="hidden flex-1 items-center justify-center px-4 lg:flex">
-        <label className="sr-only" htmlFor="platform-search">Search permitted platform records</label>
-        <div className="relative w-full max-w-xl">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input id="platform-search" className="h-9 pl-9" placeholder="Search permitted pages, records and work" />
-        </div>
-      </div>
-      <div className="flex items-center gap-2">
-        <Button variant="outline" size="sm" asChild>
-          <Link href="/intelligence/twin" className="gap-2">
-            <TwinMark size="sm" />
-            Twin
-          </Link>
-        </Button>
-        <Button variant="ghost" size="icon" aria-label="Notifications">
-          <Bell className="size-4" />
-        </Button>
-        <div className="hidden rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground md:block">{copy.eyebrow}</div>
-      </div>
-    </header>
-  );
-}
-
-function Sidebar({ surface }: { surface: Surface }) {
-  return (
-    <aside className="hidden w-60 shrink-0 border-r border-border bg-card/60 lg:block">
-      <div className="p-3">
-        <p className="px-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Customer navigation</p>
-        <nav className="mt-3 grid gap-1" aria-label="Platform Console">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = item.surface === surface;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
-              >
-                <Icon className="size-4" />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
-      <Separator />
-      <div className="p-3">
-        <p className="px-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Later management areas</p>
-        {[
-          "Capabilities & Extensions",
-          "Context & Memory",
-          "Pipelines & Automation",
-          "Govern & Observe",
-          "Developers",
-          "Administration",
-        ].map((item) => (
-          <div key={item} className="mt-1 flex items-center justify-between rounded-lg px-3 py-2 text-xs text-muted-foreground">
-            <span>{item}</span>
-            <Badge tone="neutral">later</Badge>
-          </div>
-        ))}
-      </div>
-    </aside>
   );
 }
 
@@ -247,13 +157,13 @@ function RouteManifest({ area }: { area: RouteItem["area"] }) {
       <CardHeader className="pb-3">
         <CardTitle className="text-sm">Route manifest · {area}</CardTitle>
       </CardHeader>
-      <CardContent className="p-0">
+      <CardContent className="overflow-x-auto p-0">
         <CoreTable>
           <CoreTableHeader>
             <CoreTableRow>
               <CoreTableHead>Route</CoreTableHead>
               <CoreTableHead>Archetype</CoreTableHead>
-              <CoreTableHead>Authority boundary</CoreTableHead>
+              <CoreTableHead>Screen requirement</CoreTableHead>
             </CoreTableRow>
           </CoreTableHeader>
           <CoreTableBody>
@@ -261,10 +171,10 @@ function RouteManifest({ area }: { area: RouteItem["area"] }) {
               <CoreTableRow key={route.id}>
                 <CoreTableCell>
                   <div className="font-medium text-foreground">{route.title}</div>
-                  <div className="text-xs text-muted-foreground">{route.path} · {route.id}</div>
+                  <div className="font-mono text-xs text-muted-foreground">{route.path} · {route.id}</div>
                 </CoreTableCell>
                 <CoreTableCell><Badge tone="primary">{route.archetype}</Badge></CoreTableCell>
-                <CoreTableCell className="max-w-sm text-xs text-muted-foreground">{route.requirement}</CoreTableCell>
+                <CoreTableCell className="min-w-72 text-xs leading-5 text-muted-foreground">{route.requirement}</CoreTableCell>
               </CoreTableRow>
             ))}
           </CoreTableBody>
@@ -304,7 +214,7 @@ function OperationalTable() {
       <CardHeader className="pb-3">
         <CardTitle className="text-sm">Operational records</CardTitle>
       </CardHeader>
-      <CardContent className="p-0">
+      <CardContent className="overflow-x-auto p-0">
         <CoreTable>
           <CoreTableHeader>
             <CoreTableRow>
@@ -344,11 +254,11 @@ function PipelineRail() {
       </CardHeader>
       <CardContent className="grid gap-3">
         {pipelineDefinition.stages.map((stage, index) => (
-          <div key={stage.key} className="grid gap-3 rounded-lg border border-border bg-background p-3 md:grid-cols-[auto_1fr_auto] md:items-center">
+          <div key={stage.key} className="grid gap-3 rounded-lg border border-border bg-background p-3 sm:grid-cols-[auto_1fr_auto] sm:items-center">
             <div className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">{index + 1}</div>
             <div>
               <p className="text-sm font-medium text-foreground">{stage.label}</p>
-              <p className="text-xs text-muted-foreground">{stage.owner} · {stage.evidence}</p>
+              <p className="text-xs leading-5 text-muted-foreground">{stage.owner} · {stage.evidence}</p>
             </div>
             <StateBadge state={stage.state} />
           </div>
@@ -363,7 +273,7 @@ function TwinHomeContent() {
     <div className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
       <Card className="border-primary/30 bg-primary/[0.03]">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg"><TwinMark size="md" /> Start something with Twin</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-lg"><TwinMark /> Start something with Twin</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4">
           <div className="rounded-xl border border-border bg-background p-4">
@@ -380,16 +290,19 @@ function TwinHomeContent() {
                 </div>
               ))}
             </div>
+            <div className="mt-3">
+              <TwinInvocation contextLabel="current permitted work" onAsk={() => undefined} onAssign={() => undefined} />
+            </div>
           </div>
           <label className="sr-only" htmlFor="twin-objective">State an objective for Twin</label>
           <div className="flex flex-col gap-3 rounded-xl border border-border bg-background p-3 md:flex-row">
-            <Input id="twin-objective" placeholder="Ask Twin to investigate, prepare a proposal or explain relevant context" />
+            <Input id="twin-objective" placeholder="Describe the authorized work to start or resume" />
             <Button className="gap-2"><PlayCircle className="size-4" /> Start</Button>
           </div>
         </CardContent>
       </Card>
       <Card>
-        <CardHeader><CardTitle className="text-sm">Needs your attention</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-sm">Continue where we stopped</CardTitle></CardHeader>
         <CardContent className="grid gap-3">
           {twinWork.map((item) => (
             <div key={item.title} className="rounded-lg border border-border bg-background p-3">
@@ -424,7 +337,7 @@ function TwinHomeContent() {
         <CardContent className="grid gap-3">
           {[
             ["Verified outcome", "Renewal-risk summary delivered to Work W-1042 with receipt vr_772."],
-            ["Partial result", "NetSuite payable route tested for 8 of 12 mapped fields; 4 await policy decision."],
+            ["Relevant context and changes", "NetSuite payable route tested for 8 of 12 mapped fields; 4 await policy decision."],
             ["Next continuation", "Resume from accepted context and unresolved approval, not a fresh chat."],
           ].map(([label, detail]) => (
             <div key={label} className="rounded-lg bg-muted/50 p-3">
@@ -458,9 +371,9 @@ function AccountContent() {
         <CardHeader><CardTitle className="text-sm">Personal Account routes</CardTitle></CardHeader>
         <CardContent className="grid gap-2 md:grid-cols-4">
           {routesFor("Personal Account").map((route) => (
-            <Link key={route.id} href={route.path.replace("/access", "")} className="rounded-lg border border-border bg-background p-3 text-sm hover:bg-muted">
+            <Link key={route.id} href="/account" className="rounded-lg border border-border bg-background p-3 text-sm hover:bg-muted">
               <span className="font-medium text-foreground">{route.title}</span>
-              <span className="mt-1 block text-xs text-muted-foreground">{route.archetype} · {route.id}</span>
+              <span className="mt-1 block font-mono text-xs text-muted-foreground">{route.archetype} · {route.id}</span>
             </Link>
           ))}
         </CardContent>
@@ -498,10 +411,10 @@ function Metrics({ surface }: { surface: Surface }) {
 }
 
 function Inspector({ surface }: { surface: Surface }) {
-  const selectedRoute = surface === "twin" ? platformRoutes.find((route) => route.id === "UI-022") : platformRoutes[0];
+  const selectedRoute = surface === "twin" ? platformRoutes.find((route) => route.id === "UI-022") : platformRoutes.find((route) => route.area === surfaceArea(surface));
   return (
-    <aside className="hidden w-96 shrink-0 border-l border-border bg-card/70 xl:block">
-      <div className="sticky top-0 grid gap-4 p-4">
+    <aside className="hidden xl:block">
+      <div className="grid gap-4">
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-sm">Inspector</CardTitle>
@@ -512,6 +425,7 @@ function Inspector({ surface }: { surface: Surface }) {
               <p className="mt-1 font-medium text-foreground">{selectedRoute?.title}</p>
               <p className="font-mono text-xs text-muted-foreground">{selectedRoute?.path}</p>
             </div>
+            <Separator />
             <div>
               <p className="text-xs uppercase tracking-wide text-muted-foreground">Effective authority</p>
               <p className="mt-1 text-muted-foreground">Current user-scoped decisions from One Access. Navigation visibility is not enforcement.</p>
@@ -525,37 +439,43 @@ function Inspector({ surface }: { surface: Surface }) {
   );
 }
 
+function surfaceArea(surface: Surface): RouteItem["area"] {
+  if (surface === "integrate") return "Integrate";
+  if (surface === "configure") return "Configure";
+  if (surface === "intelligence" || surface === "twin") return "Intelligence";
+  if (surface === "account") return "Personal Account";
+  return "Platform Home";
+}
+
 export function PlatformConsoleScreen({ surface = "home" }: { surface?: Surface }) {
   const copy = surfaceCopy[surface];
   return (
-    <div className="min-h-screen overflow-hidden rounded-xl border border-border bg-background text-foreground shadow-sm">
-      <EnterpriseTopBar copy={copy} />
-      <div className="flex min-h-[calc(100vh-3rem)]">
-        <Sidebar surface={surface} />
-        <main className="min-w-0 flex-1 overflow-auto">
-          <div className="grid gap-5 p-4 lg:p-6">
-            <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-start">
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{copy.eyebrow}</p>
-                  <Badge tone="primary">seven archetypes</Badge>
-                  <Badge tone="neutral">/api/v1/platform/*</Badge>
-                </div>
-                <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground text-balance">{copy.title}</h1>
-                <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground text-pretty">{copy.description}</p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Button variant="outline" className="gap-2"><ShieldCheck className="size-4" /> View authority</Button>
-                <Button className="gap-2">{copy.primary}<ChevronRight className="size-4" /></Button>
-              </div>
+    <div className="grid gap-5 p-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:p-6">
+      <div className="min-w-0 space-y-5">
+        <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-start">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{copy.eyebrow}</p>
+              <Badge tone="primary">seven archetypes</Badge>
+              <Badge tone="neutral">/api/v1/platform/*</Badge>
             </div>
-            <SourceStamp source={copy.source} />
-            <Metrics surface={surface} />
-            <MainContent surface={surface} />
+            <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-foreground text-balance">{copy.title}</h1>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground text-pretty">{copy.description}</p>
           </div>
-        </main>
-        <Inspector surface={surface} />
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" className="gap-2"><ShieldCheck className="size-4" /> View authority</Button>
+            <Button className="gap-2">{copy.primary}<ChevronRight className="size-4" /></Button>
+          </div>
+        </div>
+        <SourceStamp source={copy.source} />
+        <div className="flex items-center gap-2 rounded-lg border border-border bg-card p-2 lg:hidden">
+          <Search className="size-4 shrink-0 text-muted-foreground" />
+          <Input aria-label="Search permitted platform records" placeholder="Search permitted records" className="border-0 bg-transparent shadow-none" />
+        </div>
+        <Metrics surface={surface} />
+        <MainContent surface={surface} />
       </div>
+      <Inspector surface={surface} />
     </div>
   );
 }
