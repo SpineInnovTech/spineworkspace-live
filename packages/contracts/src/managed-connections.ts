@@ -4,7 +4,7 @@ export const MANAGED_CONNECTION_PROVIDERS = {
   hubspot: { configurationVersion: "hubspot-nango-personal-v1" },
 } as const;
 
-export type ManagedConnectionProviderKey = keyof typeof MANAGED_CONNECTION_PROVIDERS;
+export type ManagedConnectionProviderKey = keyof typeof MANAGED_CONNECTION_PROVIDERS | `nango:${string}`;
 export type ManagedConnectionEnvironment = "production" | "preview" | "development";
 
 export interface ManagedConnectionIntent {

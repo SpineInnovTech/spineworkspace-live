@@ -11,9 +11,11 @@ import { z } from "zod";
 import type { Env } from "../types";
 import { createConnectSession, deleteNangoConnection, toNangoIntegrationId } from "../lib/nango";
 import personalHubSpot from "./personal-hubspot";
+import managedProvider from "./managed-provider";
 
 const app = new Hono<{ Bindings: Env }>();
 app.route("/", personalHubSpot);
+app.route("/", managedProvider);
 
 /**
  * Whether an error is a D1/SQLite "no such column" failure — the only case for

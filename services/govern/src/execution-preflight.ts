@@ -140,4 +140,17 @@ export async function assertFreshExecutionAuthority(input: {
     fresh.decision.policySnapshotHash !== decision.policySnapshotHash
   )
     return deny("execution_policy_changed");
+  if (plan.toolCapabilityId === PERSONAL_HUBSPOT_UPDATE_TOOL) {
+    // Read after awaited policy/binding resolution. A formerly active Work may
+    // have completed or moved since the browser review and token issuance.
+    const work = plan.workId && await connectionsDb.prepare(`SELECT e.entity_spine_id
+      FROM entity_spine e JOIN spine_entities w
+        ON w.id = e.entity_spine_id AND w.tenant_id = e.tenant_id AND w.entity_type = 'work'
+      WHERE e.entity_spine_id = ? AND e.tenant_id = ? AND e.primary_workspace_id = ? AND e.owner_user_id = ?
+        AND e.canonical_type = 'work' AND e.deleted_at IS NULL AND e.lifecycle_state = 'active' AND w.status = 'active'
+        AND json_extract(CASE WHEN json_valid(w.metadata) THEN w.metadata ELSE '{}' END, '$.owner_user_id') = e.owner_user_id
+        AND json_extract(CASE WHEN json_valid(w.metadata) THEN w.metadata ELSE '{}' END, '$.workspaceId') = e.primary_workspace_id`)
+      .bind(plan.workId, plan.tenantId, plan.workspaceId, plan.actorId).first();
+    if (!work) return deny("work_authority_changed");
+  }
 }

@@ -1357,7 +1357,7 @@ export async function loadSurface(ctx: SurfaceContext, id: string): Promise<Boar
       });
     case "marketplace":
       return loadGatewayList(ctx, definition, {
-        path: CONTRACT_PATHS.marketplace,
+        path: `${CONTRACT_PATHS.marketplace}?view=marketplace`,
         listKeys: ["connectors", "catalog", "items", "data"],
         mapRow: (entry, index) => ({
           id: text(entry.id, text(entry.provider, `connector-${index}`)),
@@ -1365,9 +1365,15 @@ export async function loadSurface(ctx: SurfaceContext, id: string): Promise<Boar
             connector: text(entry.name, text(entry.id, `Connector ${index + 1}`)),
             category: text(entry.category, "uncategorised"),
             method: text(entry.connectionMethod, "not reported"),
-            status: text(entry.status, entry.enabled === false ? "disabled" : "available"),
+            status: text(entry.status, entry.enabled === false ? "disabled" : "unverified"),
+            authorizationReady: entry.authorizationReady === true ? "true" : "false",
+            connectionScope: entry.connectionScope === "personal" || entry.connectionScope === "workspace" ? entry.connectionScope : "unverified",
+            entities: Array.isArray(entry.supportedEntities) ? entry.supportedEntities.filter((value): value is string => typeof value === "string").join(", ") : "",
+            authType: text(entry.authType),
+            description: text(entry.description),
+            departments: Array.isArray(entry.departments) ? entry.departments.filter((value): value is string => typeof value === "string").join(", ") : "",
           },
-          tone: entry.enabled === false ? "neutral" : "success",
+          tone: "neutral",
         }),
       });
     default:

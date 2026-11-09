@@ -1,4 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { BOARD_SCOPE_HEADER, boardScopeKey } from "@/lib/board-scope";
+
+const actor = { userId: "person-a", tenantId: "tenant-a", workspaceId: "workspace-a", profile: "member", via: "session" };
 
 const { resolveActor, getGatewaySessionCredential, gatewayBase } = vi.hoisted(() => ({
   resolveActor: vi.fn(),
@@ -21,6 +24,7 @@ function request(method = "GET", body?: unknown, origin = "https://platform.test
       "content-type": "application/json",
       "x-tenant-id": "forged-tenant",
       "x-user-id": "forged-person",
+      [BOARD_SCOPE_HEADER]: boardScopeKey(actor),
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
@@ -28,9 +32,7 @@ function request(method = "GET", body?: unknown, origin = "https://platform.test
 
 beforeEach(() => {
   vi.resetAllMocks();
-  resolveActor.mockResolvedValue({
-    userId: "person-a", tenantId: "tenant-a", workspaceId: "workspace-a", profile: "member", via: "session",
-  });
+  resolveActor.mockResolvedValue(actor);
   getGatewaySessionCredential.mockResolvedValue("verified-session");
   gatewayBase.mockReturnValue("https://gateway.test");
 });
@@ -49,6 +51,7 @@ it("returns a private authorization state without leaking broker fields", async 
   const forwarded = new Headers(init.headers);
   expect(forwarded.get("authorization")).toBe("Bearer verified-session");
   expect(forwarded.get("x-tenant-id")).toBe("tenant-a");
+  expect(forwarded.get("x-expected-workspace-id")).toBe("workspace-a");
   expect(forwarded.get("x-user-id")).toBeNull();
 });
 
@@ -65,7 +68,7 @@ it("recovers the public host only when the browser confirms same-origin", async 
   vi.stubGlobal("fetch", gateway);
   const submit = (site: string) => POST(new Request("http://local-listener:3002/api/v1/integration-manager/hubspot-authorization", {
     method: "POST", body: "{}",
-    headers: { origin: "https://platform.test", host: "platform.test", "sec-fetch-site": site },
+    headers: { origin: "https://platform.test", host: "platform.test", "sec-fetch-site": site, [BOARD_SCOPE_HEADER]: boardScopeKey(actor) },
   }));
   expect((await submit("same-site")).status).toBe(403);
   expect((await submit("same-origin")).status).toBe(200);
@@ -77,5 +80,26 @@ it("requires an interactive workspace session", async () => {
   const gateway = vi.fn();
   vi.stubGlobal("fetch", gateway);
   expect((await GET(request())).status).toBe(403);
+  expect(gateway).not.toHaveBeenCalled();
+});
+
+it.each(["userId", "tenantId", "workspaceId"])("rejects a stale tab after %s changes before contacting Gateway", async (field) => {
+  const gateway = vi.fn();
+  vi.stubGlobal("fetch", gateway);
+  resolveActor.mockResolvedValue({ ...actor, [field]: "new-selection" });
+  expect((await GET(request())).status).toBe(409);
+  expect((await POST(request("POST", {}))).status).toBe(409);
+  expect(getGatewaySessionCredential).not.toHaveBeenCalled();
+  expect(gateway).not.toHaveBeenCalled();
+});
+
+it("requires displayed scope on both authorization reads and session creation", async () => {
+  const gateway = vi.fn();
+  vi.stubGlobal("fetch", gateway);
+  for (const method of ["GET", "POST"]) {
+    const input = request(method, method === "POST" ? {} : undefined);
+    input.headers.delete(BOARD_SCOPE_HEADER);
+    expect((await (method === "GET" ? GET(input) : POST(input))).status).toBe(409);
+  }
   expect(gateway).not.toHaveBeenCalled();
 });

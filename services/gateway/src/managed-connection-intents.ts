@@ -55,7 +55,7 @@ async function readIntent(
 async function createIntent(
   db: Pick<D1Database, "prepare">,
   owner: string[],
-  provider: ManagedConnectionProviderKey,
+  provider: keyof typeof MANAGED_CONNECTION_PROVIDERS,
   environment: string,
   timestamp: string
 ) {
@@ -100,7 +100,7 @@ function toIntent(row: IntentRow): ManagedConnectionIntent {
 
 function isCurrentConfiguration(row: IntentRow): boolean {
   return Object.hasOwn(MANAGED_CONNECTION_PROVIDERS, row.provider_key) &&
-    MANAGED_CONNECTION_PROVIDERS[row.provider_key].configurationVersion === row.configuration_version;
+    MANAGED_CONNECTION_PROVIDERS[row.provider_key as keyof typeof MANAGED_CONNECTION_PROVIDERS].configurationVersion === row.configuration_version;
 }
 
 /** Reject injected identity/credentials/scopes rather than silently accepting them. */
@@ -172,7 +172,7 @@ export async function routeManagedConnectionIntents(
       const body = await bodyWithKeys(request, ["providerKey", "environment"]);
       if (!body || typeof body.providerKey !== "string" || !Object.hasOwn(MANAGED_CONNECTION_PROVIDERS, body.providerKey) ||
         typeof body.environment !== "string" || !ENVIRONMENTS.has(body.environment)) return error("invalid_request", 400);
-      const providerKey = body.providerKey as ManagedConnectionProviderKey;
+      const providerKey = body.providerKey as keyof typeof MANAGED_CONNECTION_PROVIDERS;
       const inserted = await createIntent(db, owner, providerKey, body.environment, timestamp);
       const row = inserted ?? await readIntent(db, owner, providerKey, body.environment);
       if (!row) return error("managed_connection_store_unavailable", 503);
@@ -191,6 +191,9 @@ export async function routeManagedConnectionIntents(
     if (!action) {
       return request.method === "GET" ? json({ intent: toIntent(row) }) : error("method_not_allowed", 405);
     }
+    // Generic personal providers have their own deployment-bound, version-CAS
+    // lifecycle. Legacy empty-body commands cannot mutate their newer rows.
+    if (row.provider_key.startsWith("nango:")) return error("personal_provider_route_required", 409);
     if (request.method !== "POST") return error("method_not_allowed", 405);
     // Always allow disabling an owned historical configuration. Re-enabling or
     // minting a flow must not silently attach it to a new connector definition.

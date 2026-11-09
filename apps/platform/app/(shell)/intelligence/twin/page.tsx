@@ -5,6 +5,7 @@ import { TwinHomeClient } from "@/components/twin/twin-home-client";
 import type { ViewerFacts } from "@/components/shell/console-shell";
 import { CUSTOMER_NAV_GROUPS, visibleGroupsForRole } from "@/lib/navigation-catalog";
 import { canReadConsoleData, getViewer } from "@/lib/server/viewer";
+import { boardScopeKey } from "@/lib/board-scope";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +51,7 @@ export default async function TwinPage({ searchParams }: {
         breadcrumb={<nav aria-label="Breadcrumb"><Link href="/" className="hover:text-foreground">Platform</Link><span aria-hidden="true"> / </span><span>Twin Home</span></nav>} />
       <div className="flex-1 px-4 py-5 lg:px-6">
         {canReadConsoleData(viewer) && workReference ? (
-          <HubSpotWorkReadback key={scope} scope={scope} reference={workReference} />
+          <HubSpotWorkReadback key={scope} scope={boardScopeKey(viewer)} reference={workReference} />
         ) : null}
         {hasWorkReference && !workReference ? (
           <Banner variant="warning" title="Work link is incomplete">

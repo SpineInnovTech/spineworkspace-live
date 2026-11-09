@@ -64,7 +64,7 @@ app.post("/internal/nango/personal/:action", async (c) => {
     for (const [key, value] of Object.entries(tags)) url.searchParams.set(`tags[${key}]`, value);
     const response = await fetch(url.toString(), {
       headers: { authorization: `Bearer ${nangoSecret}`, accept: "application/json" },
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(6_000),
     });
     if (!response.ok) return c.json({ error: "personal_hubspot_unavailable" }, 502);

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  Button,
   EventItem,
   EventTimeline,
   hasData,
@@ -62,8 +63,24 @@ export default async function OverviewPage() {
       description={`${viewer.tenantId} · ${viewer.environment}`}
     >
       <div className="flex flex-col gap-6">
+        <Panel
+          title="Connect your tools"
+          description="Browse the connector marketplace, authorize your own accounts, and review what Spine can access."
+        >
+          <div className="flex flex-wrap gap-3">
+            <Button asChild>
+              <Link href="/integrate">Open integrations</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/integrate/marketplace">Browse marketplace</Link>
+            </Button>
+          </div>
+        </Panel>
         <section aria-labelledby="exceptions-heading" className="flex flex-col gap-3">
-          <h2 id="exceptions-heading" className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+          <h2
+            id="exceptions-heading"
+            className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground"
+          >
             Exceptions
           </h2>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -127,7 +144,10 @@ export default async function OverviewPage() {
               title="Recent activity"
               description="Continuity runs for this tenant, newest first."
               actions={
-                <Link href="/context/continuity" className="text-xs font-medium text-primary hover:underline">
+                <Link
+                  href="/context/continuity"
+                  className="text-xs font-medium text-primary hover:underline"
+                >
                   All runs
                 </Link>
               }
@@ -135,7 +155,10 @@ export default async function OverviewPage() {
               <StateSurface
                 state={continuity}
                 bindAction={
-                  <Link href="/developers" className="text-xs font-medium text-primary hover:underline">
+                  <Link
+                    href="/developers"
+                    className="text-xs font-medium text-primary hover:underline"
+                  >
                     See contract
                   </Link>
                 }
@@ -153,9 +176,13 @@ export default async function OverviewPage() {
                         >
                           <div className="flex flex-wrap items-center gap-2 text-[11px]">
                             <StatusPill tone={runTone[run.status]}>{run.status}</StatusPill>
-                            <span className="font-mono text-muted-foreground">{run.id.slice(0, 8)}</span>
+                            <span className="font-mono text-muted-foreground">
+                              {run.id.slice(0, 8)}
+                            </span>
                             {run.workId ? (
-                              <span className="font-mono text-muted-foreground">work {run.workId}</span>
+                              <span className="font-mono text-muted-foreground">
+                                work {run.workId}
+                              </span>
                             ) : null}
                             {run.failureReason ? (
                               <span className="text-destructive">{run.failureReason}</span>
@@ -164,7 +191,14 @@ export default async function OverviewPage() {
                         </EventItem>
                       ))}
                     </EventTimeline>
-                    <SourceStamp source={continuity.kind === "stale" || continuity.kind === "ok" ? continuity.source : { name: "spine.continuity_runs" }} stale={stale} />
+                    <SourceStamp
+                      source={
+                        continuity.kind === "stale" || continuity.kind === "ok"
+                          ? continuity.source
+                          : { name: "spine.continuity_runs" }
+                      }
+                      stale={stale}
+                    />
                   </div>
                 )}
               </StateSurface>

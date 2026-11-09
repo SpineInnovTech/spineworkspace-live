@@ -1,4 +1,5 @@
 import { PERSONAL_HUBSPOT_COMPANY_GRANTS_PATH } from "@spineworkspace/contracts";
+import { BOARD_SCOPE_HEADER, boardScopeKey } from "@/lib/board-scope";
 
 import { isSameOriginMutation } from "@/lib/server/request-origin";
 import { gatewayBase } from "@/lib/server/board/upstream";
@@ -28,6 +29,9 @@ async function forward(request: Request, route: Route) {
   if (actor.via !== "session" || !actor.workspaceId || actor.profile === "guest") {
     return reply({ error: "A verified workspace session is required." }, 403);
   }
+  if (request.headers.get(BOARD_SCOPE_HEADER) !== boardScopeKey({ ...actor, workspaceId: actor.workspaceId })) {
+    return reply({ error: "Your workspace or session changed. Refresh before continuing." }, 409);
+  }
   const base = gatewayBase();
   if (!base) return reply({ error: "HubSpot company grants are unavailable." }, 503);
   const session = await getGatewaySessionCredential();
@@ -39,7 +43,7 @@ async function forward(request: Request, route: Route) {
     if (body && body.length > 4096) return reply({ error: "Company grant request is too large." }, 400);
     const response = await fetch(`${base}${PERSONAL_HUBSPOT_COMPANY_GRANTS_PATH}${suffix ? "/" + suffix : ""}${url.search}`, {
       method: request.method,
-      headers: { authorization, "x-tenant-id": actor.tenantId, "content-type": "application/json" },
+      headers: { authorization, "x-tenant-id": actor.tenantId, "x-expected-workspace-id": actor.workspaceId, "content-type": "application/json" },
       body, redirect: "error", cache: "no-store", signal: AbortSignal.timeout(28_000),
     });
     return reply(await response.json(), response.status);

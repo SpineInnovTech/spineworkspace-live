@@ -106,7 +106,7 @@ export default {
         return Response.json({ error: "forbidden" }, { status: 403 });
       }
       if (request.method !== "POST" ||
-          !/^\/internal\/personal-hubspot\/grants(?:\/[a-f0-9-]{36}\/(?:intake|revoke))?$/.test(pathname)) {
+          !/^\/internal\/personal-hubspot\/(?:grants(?:\/[a-f0-9-]{36}\/(?:intake|revoke))?|adoptions\/(?:adopt|status))$/.test(pathname)) {
         return Response.json({ error: "not_found" }, { status: 404 });
       }
       if (!env.LOADER) return Response.json({ error: "loader_unavailable" }, { status: 503 });

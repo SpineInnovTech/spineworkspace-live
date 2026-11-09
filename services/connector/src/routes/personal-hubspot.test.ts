@@ -34,6 +34,7 @@ it("mints the token for one provider and one opaque owner and version", async ()
   expect(await response.json()).toEqual({ token: "short-session", expiresAt: "2099-01-01T00:00:00Z" });
   expect(fetcher).toHaveBeenCalledWith("https://nango.fixture/connect/sessions", expect.objectContaining({
     body: JSON.stringify({ allowed_integrations: ["hubspot-personal-test"], tags }),
+    redirect: "manual",
   }));
 });
 
@@ -52,7 +53,8 @@ it("reports authorization for one matching error-free broker connection without 
   vi.stubGlobal("fetch", fetcher);
   const response = await call("status");
   expect(await response.json()).toEqual({ state: "authorized" });
-  const [url] = (fetcher.mock.calls as unknown[][])[0];
+  const [url, options] = (fetcher.mock.calls as unknown[][])[0];
+  expect(options).toMatchObject({ redirect: "manual" });
   expect(new URL(String(url)).searchParams.get("tags[end_user_id]")).toBe(subject);
   expect(new URL(String(url)).searchParams.get("tags[spine_intent_version]")).toBe("3");
 });

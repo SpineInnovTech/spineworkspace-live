@@ -1,5 +1,9 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-11-09 Integration Console and personal provider lifecycle
+
+**Proven locally** for the provider-neutral Console, scoped personal OAuth owner contracts, versioned removal, immutable approved HubSpot adoption, Work authority checks and fixture readback. **Demonstrated** for the actual local Connector reading Nango configuration and additive hosted test D1 schema verification. [Integration evidence](evidence/2026-11-09/integration-console-personal-providers.md). **In progress** for browser provider consent, canonical data intake, real governed execution and same-Work resumption; the manual Work path still requires the typed canonical Work owner. Production remains untouched.
+
 ## 2026-11-09 Authenticated Platform Console entry
 
 **Proven locally** for safe signup errors, fixed Console destinations, authoritative membership verification and preservation of explicit frontend destinations. [Auth handoff evidence](evidence/2026-11-09/signup-console-handoff.md). The user reported successful test sign-in; cross-host browser acceptance and provider consent remain **In progress**. No production configuration or deployment changed.

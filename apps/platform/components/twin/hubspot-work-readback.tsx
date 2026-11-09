@@ -3,6 +3,7 @@
 import Link from "next/link";
 import useSWR from "swr";
 import { Banner, Button, Panel, PlatformBadge } from "@spineworkspace/design-system";
+import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 
 export interface HubSpotWorkReference {
   grantId: string;
@@ -19,11 +20,11 @@ interface Readback {
   continuityRunId: string | null;
 }
 
-async function readWork(reference: HubSpotWorkReference): Promise<Readback> {
+async function readWork(reference: HubSpotWorkReference, scope: string): Promise<Readback> {
   const query = new URLSearchParams({ workId: reference.workId, planId: reference.planId });
   const response = await fetch(
     `/api/v1/integration-manager/hubspot-company-grants/${reference.grantId}/resume?${query}`,
-    { cache: "no-store" }
+    { cache: "no-store", headers: { [BOARD_SCOPE_HEADER]: scope } }
   );
   if (!response.ok) {
     const denied = [401, 403, 404].includes(response.status);
@@ -43,7 +44,7 @@ async function readWork(reference: HubSpotWorkReference): Promise<Readback> {
 export function HubSpotWorkReadback({ reference, scope }: { reference: HubSpotWorkReference; scope: string }) {
   const { data, error, isLoading, isValidating, mutate } = useSWR(
     ["twin-hubspot-work", scope, reference.grantId, reference.workId, reference.planId],
-    () => readWork(reference),
+    () => readWork(reference, scope),
     { shouldRetryOnError: false }
   );
 

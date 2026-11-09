@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Banner, Button } from "@spineworkspace/design-system";
+import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 
 interface WorkPlan {
   work: { id: string; title: string };
@@ -11,11 +12,11 @@ interface WorkPlan {
   description: string;
 }
 
-async function request<T>(path: string, body: Record<string, string>): Promise<T> {
+async function request<T>(path: string, scope: string, body: Record<string, string>): Promise<T> {
   const response = await fetch(path, {
     method: "POST",
     cache: "no-store",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", [BOARD_SCOPE_HEADER]: scope },
     body: JSON.stringify(body),
   });
   const payload = await response.json();
@@ -40,8 +41,9 @@ async function request<T>(path: string, body: Record<string, string>): Promise<T
   }
 }
 
-export function PersonalHubSpotCompanyWork({ path, grantId, companyId, portalId }: {
+export function PersonalHubSpotCompanyWork({ path, scope, grantId, companyId, portalId }: {
   path: string;
+  scope: string;
   grantId: string;
   companyId: string;
   portalId: string;
@@ -66,7 +68,7 @@ export function PersonalHubSpotCompanyWork({ path, grantId, companyId, portalId 
     setPlan(null);
     try {
       const input = { workId: workId.trim(), description: description.trim() };
-      const result = await request<Partial<WorkPlan> & { state?: string; companyId?: string }>(`${path}/prepare`, input);
+      const result = await request<Partial<WorkPlan> & { state?: string; companyId?: string }>(`${path}/prepare`, scope, input);
       if (
         result?.state !== "approval_required" || result.companyId !== companyId ||
         result.work?.id !== input.workId || typeof result.work.title !== "string" ||
@@ -98,7 +100,7 @@ export function PersonalHubSpotCompanyWork({ path, grantId, companyId, portalId 
     setFeedback(null);
     setReview(false);
     try {
-      const result = await request<{ planId?: string; complete?: boolean; state?: string }>(`${path}/approve`, {
+      const result = await request<{ planId?: string; complete?: boolean; state?: string }>(`${path}/approve`, scope, {
         workId: plan.work.id, planId: plan.planId, decisionId: plan.decisionId,
       });
       setFeedback(result?.planId === plan.planId && result.complete === true && result.state === "reconciled"

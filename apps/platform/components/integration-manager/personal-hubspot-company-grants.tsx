@@ -5,6 +5,7 @@ import useSWR from "swr";
 import { Button, Panel } from "@spineworkspace/design-system";
 
 import { PersonalHubSpotCompanyWork } from "./personal-hubspot-company-work";
+import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 
 const grantsUrl = "/api/v1/integration-manager/hubspot-company-grants";
 
@@ -15,14 +16,14 @@ interface Grant {
   allowUpdate: boolean;
 }
 
-async function readGrants(): Promise<{ grants: Grant[] }> {
-  const response = await fetch(grantsUrl, { cache: "no-store" });
+async function readGrants(scope: string): Promise<{ grants: Grant[] }> {
+  const response = await fetch(grantsUrl, { cache: "no-store", headers: { [BOARD_SCOPE_HEADER]: scope } });
   if (!response.ok) throw new Error("Company grants could not be loaded.");
   return response.json();
 }
 
 export function PersonalHubSpotCompanyGrants({ scope, authorized }: { scope: string; authorized: boolean }) {
-  const grants = useSWR(["personal-hubspot-company-grants", scope], readGrants, { shouldRetryOnError: false });
+  const grants = useSWR(["personal-hubspot-company-grants", scope], () => readGrants(scope), { shouldRetryOnError: false });
   const [companyId, setCompanyId] = useState("");
   const [allowUpdate, setAllowUpdate] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -37,7 +38,7 @@ export function PersonalHubSpotCompanyGrants({ scope, authorized }: { scope: str
     setFeedback(null);
     try {
       const response = await fetch(grantsUrl + path, {
-        method: "POST", cache: "no-store", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+        method: "POST", cache: "no-store", headers: { "content-type": "application/json", [BOARD_SCOPE_HEADER]: scope }, body: JSON.stringify(body),
       });
       if (!response.ok) {
         const failure = await response.json().catch(() => null) as { error?: string } | null;
@@ -127,7 +128,7 @@ export function PersonalHubSpotCompanyGrants({ scope, authorized }: { scope: str
                   </div>
                 ) : null}
                 {authorized && grant.allowUpdate && revokingId !== grant.grantId ? (
-                  <PersonalHubSpotCompanyWork path={grantsUrl + suffix} grantId={grant.grantId}
+                  <PersonalHubSpotCompanyWork path={grantsUrl + suffix} scope={scope} grantId={grant.grantId}
                     companyId={grant.companyId} portalId={grant.portalId} />
                 ) : null}
               </li>

@@ -71,7 +71,7 @@ export async function createConnectSession(
       ? { allowed_integrations: [params.integrationId], tags: params.tags }
       : { end_user: { id: params.connectionId }, allowed_integrations: [params.integrationId] }
     ),
-    ...("tags" in params ? { redirect: "error", signal: AbortSignal.timeout(6_000) } : {}),
+    ...("tags" in params ? { redirect: "manual", signal: AbortSignal.timeout(6_000) } : {}),
   });
 
   if (!res.ok) {

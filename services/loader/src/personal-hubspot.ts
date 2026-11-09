@@ -8,6 +8,7 @@ import {
 import type { PipelineQueueMessage } from "@spineworkspace/types";
 
 import type { Env } from "./types";
+import { adoptedHubSpotCredential, adoptedHubSpotRoutes, PersonalHubSpotDenied as Denied } from "./adopted-hubspot";
 
 const READ = "crm.objects.companies.read";
 const WRITE = "crm.objects.companies.write";
@@ -44,9 +45,9 @@ const company = z.object({
   properties: z.record(z.string().nullable()),
 });
 
-class Denied extends Error {}
-
-async function getCredential(env: Env, intent: z.infer<typeof subject>, write: boolean) {
+async function getCredential(env: Env, intent: z.infer<typeof subject>, write: boolean, scope: PersonalHubSpotScope) {
+  const adopted = await adoptedHubSpotCredential(env, intent, scope, write);
+  if (adopted) return adopted;
   const integration = env.HUBSPOT_PERSONAL_NANGO_INTEGRATION_ID?.trim();
   if (!integration || /^hubspot(?:-marketing)?$/i.test(integration) || !env.NANGO_SECRET_KEY) {
     throw new Error("personal_hubspot_unconfigured");
@@ -65,7 +66,7 @@ async function getCredential(env: Env, intent: z.infer<typeof subject>, write: b
   for (const [key, value] of Object.entries(tags)) listUrl.searchParams.set(`tags[${key}]`, value);
   const options: RequestInit = {
     headers: { authorization: `Bearer ${env.NANGO_SECRET_KEY}` },
-    redirect: "error", signal: AbortSignal.timeout(8_000),
+    redirect: "manual", signal: AbortSignal.timeout(8_000),
   };
   const list = await fetch(listUrl.toString(), options);
   if (!list.ok) throw new Error("broker_unavailable");
@@ -88,17 +89,20 @@ async function getCredential(env: Env, intent: z.infer<typeof subject>, write: b
   return { token: detail.credentials.access_token, portalId: String(detail.credentials.raw.hub_id) };
 }
 
-async function hubspotCompany(token: string, companyId: string, properties?: { description: string }) {
-  const url = new URL(`https://api.hubapi.com/crm/v3/objects/companies/${companyId}`);
+async function hubspotCompany(env: Env, credential: Awaited<ReturnType<typeof getCredential>>, companyId: string, properties?: { description: string }) {
+  const proxy = "proxy" in credential ? credential.proxy : null;
+  const base = proxy ? `${(env.NANGO_BASE_URL || "https://api.nango.dev").replace(/\/+$/, "")}/proxy` : "https://api.hubapi.com";
+  const url = new URL(`${base}/crm/v3/objects/companies/${companyId}`);
   if (!properties) {
     url.searchParams.set("properties", "name,domain,website,industry,numberofemployees,description");
     url.searchParams.set("archived", "false");
   }
   const response = await fetch(url.toString(), {
     method: properties ? "PATCH" : "GET",
-    headers: { authorization: `Bearer ${token}`, "content-type": "application/json", "cache-control": "no-cache" },
+    headers: { authorization: `Bearer ${proxy ? env.NANGO_SECRET_KEY : "token" in credential ? credential.token : ""}`, "content-type": "application/json", "cache-control": "no-cache",
+      ...(proxy ? { "Provider-Config-Key": proxy.integrationId, "Connection-Id": proxy.connectionId } : {}) },
     ...(properties ? { body: JSON.stringify({ properties }) } : {}),
-    cf: { cacheTtl: 0 }, redirect: "error", signal: AbortSignal.timeout(10_000),
+    cf: { cacheTtl: 0 }, redirect: "manual", signal: AbortSignal.timeout(10_000),
   });
   if ([401, 403, 404].includes(response.status)) throw new Denied("hubspot_company_unavailable");
   if (!response.ok) throw new Error("hubspot_company_request_failed");
@@ -127,6 +131,7 @@ export function personalHubSpotRoutes(
   app.onError((error, c) => error instanceof Denied
     ? c.json({ error: error.message }, 403)
     : c.json({ error: "personal_company_service_unavailable" }, 503));
+  app.route("/", adoptedHubSpotRoutes());
 
   app.post("/internal/personal-hubspot/grants", async (c) => {
     const scope = scopeFor(c.req.raw.headers);
@@ -141,7 +146,7 @@ export function personalHubSpotRoutes(
     if (!await db.prepare(`SELECT id FROM managed_connection_intents WHERE ${ownedIntent}`).bind(...owner).first()) {
       throw new Denied("personal_intent_unavailable");
     }
-    const credential = await getCredential(c.env, { id, version }, allowUpdate);
+    const credential = await getCredential(c.env, { id, version }, allowUpdate, scope);
     const grantId = crypto.randomUUID();
     const now = new Date().toISOString();
     await db.batch([
@@ -191,11 +196,11 @@ export function personalHubSpotRoutes(
         (action === "observe" && c.req.header("x-provider-reference") !== grant.company_id)) {
       throw new Denied("company_grant_mismatch");
     }
-    const credential = await getCredential(c.env, { id: grant.intent_id, version: grant.intent_version }, action !== "intake");
+    const credential = await getCredential(c.env, { id: grant.intent_id, version: grant.intent_version }, action !== "intake", scope);
     if (credential.portalId !== grant.portal_id || !await loadPersonalHubSpotGrant(db, scope, grant.id)) {
       throw new Denied("company_grant_changed");
     }
-    const record = await hubspotCompany(credential.token, grant.company_id, input?.success ? input.data.fields : undefined);
+    const record = await hubspotCompany(c.env, credential, grant.company_id, input?.success ? input.data.fields : undefined);
     if (writing) return c.json({ acknowledged: true, provider_reference: record.id });
 
     if (action === "observe") return c.json({

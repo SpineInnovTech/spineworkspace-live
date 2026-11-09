@@ -146,6 +146,7 @@ import {
   type AuthorityOk,
 } from "./request-authority";
 import { persistManualWorkCanonical } from "./canonical-registration";
+import { MANAGED_PROVIDER_PATH, routeManagedProviders } from "./managed-provider-connections";
 import { scheduleCanonicalTenantRegistration } from "./canonical-registration-intent";
 import { handleContinuityStatus } from "./continuity-status";
 import {
@@ -155,6 +156,7 @@ import {
 } from "./webhook-store-access";
 import { isManagedConnectionIntentPath, routeManagedConnectionIntents } from "./managed-connection-intents";
 import { PERSONAL_HUBSPOT_GRANTS, routePersonalHubSpotCompany } from "./personal-hubspot-company";
+import { HUBSPOT_ADOPTION_PATH, routeHubSpotAdoption } from "./hubspot-adoption";
 import {
   injectTraceContextToHeaders,
   resolveMultiTenantTraceContext,
@@ -290,6 +292,8 @@ export interface Env {
   /** Shared with mcp-connector to authenticate Gateway-forwarded identity headers. */
   GATEWAY_CONNECTOR_AUTH_SECRET?: string;
   HUBSPOT_PERSONAL_CONNECTION_ENVIRONMENT?: string;
+  MANAGED_CONNECTION_ENVIRONMENT?: string;
+  HUBSPOT_APPROVED_CONNECTIONS?: string;
   /** Context-only HMAC key; never shared with MCP or other Gateway routes. */
   CONTEXT_FETCH_ASSERTION_SECRET?: string | { get(): Promise<string> };
   ENVIRONMENT?: string;
@@ -1622,7 +1626,7 @@ const handler = {
     // which makes this a non-simple CORS request, so the missing header caused the
     // browser to block the response outright — surfacing as "Unable to load
     // connectors" in the onboarding connectors step.
-    if (path === "/api/v1/connectors/catalog" && request.method === "GET") {
+    if (path === "/api/v1/connectors/catalog" && request.method === "GET" && url.searchParams.get("view") !== "marketplace") {
       const catalogResponse = await getConnectorCatalog(env as Env & { DB: D1Database });
       const catalogAllowedOrigins = parseAllowedOrigins(env.ALLOWED_ORIGINS);
       const corsResponse = new Response(catalogResponse.body, catalogResponse);
@@ -3368,6 +3372,15 @@ const handler = {
       );
     }
 
+    if (path === "/api/v1/connectors/catalog" && request.method === "GET" && url.searchParams.get("view") === "marketplace") {
+      const catalogResponse = await getConnectorCatalog(env as Env & { DB: D1Database }, undefined, {
+        marketplace: true,
+        managedProviders: { environment: env.MANAGED_CONNECTION_ENVIRONMENT, connector: env.CONNECTOR,
+          secret: await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET).catch(() => "") },
+      });
+      return withAllowlistedCors(catalogResponse, request, allowedOrigins);
+    }
+
     if (isManagedConnectionIntentPath(url.pathname)) {
       if (!verifiedProductUserId || verifiedProductUserId !== user.id) {
         return withAllowlistedCors(Response.json({ error: "product_session_required" }, {
@@ -3379,6 +3392,24 @@ const handler = {
       }
       const managedWorkspaceId = await resolveWorkspaceScope();
       if (!managedWorkspaceId) return workspaceUnresolvedResponse();
+      const expectedWorkspaceId = request.headers.get("x-expected-workspace-id");
+      if (expectedWorkspaceId !== null && expectedWorkspaceId !== managedWorkspaceId) {
+        return withAllowlistedCors(Response.json({ error: "integration_workspace_changed" }, {
+          status: 409, headers: { "cache-control": "private, no-store" },
+        }), request, allowedOrigins);
+      }
+      if (url.pathname === MANAGED_PROVIDER_PATH || url.pathname.startsWith(`${MANAGED_PROVIDER_PATH}/`)) {
+        return withAllowlistedCors(await routeManagedProviders(enrichedRequest, env.DB, {
+          actorType: "human", actorId: user.id, tenantId, workspaceId: managedWorkspaceId,
+        }, { environment: env.MANAGED_CONNECTION_ENVIRONMENT, connector: env.CONNECTOR,
+          secret: await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET).catch(() => "") }), request, allowedOrigins);
+      }
+      if (url.pathname === HUBSPOT_ADOPTION_PATH) {
+        const serviceSecret = await resolveSecretString(env.SERVICE_SECRET).catch(() => "");
+        return withAllowlistedCors(await routeHubSpotAdoption(enrichedRequest, env, {
+          tenantId, workspaceId: managedWorkspaceId, actorId: user.id,
+        }, profile?.role || "member", serviceSecret), request, allowedOrigins);
+      }
       if (url.pathname === PERSONAL_HUBSPOT_GRANTS || url.pathname.startsWith(`${PERSONAL_HUBSPOT_GRANTS}/`)) {
         const serviceSecret = await resolveSecretString(env.SERVICE_SECRET).catch(() => "");
         return withAllowlistedCors(await routePersonalHubSpotCompany(enrichedRequest, env, {
@@ -3596,9 +3627,20 @@ const handler = {
       request.method === "POST"
     ) {
       try {
-        const body: any = await request.clone().json();
-        const connectorId = body.connector_id || body.integration_id;
-        if (!connectorId) {
+        const expectedWorkspaceId = request.headers.get("x-expected-workspace-id");
+        if (expectedWorkspaceId !== null) {
+          const workspaceId = await resolveWorkspaceScope();
+          if (!workspaceId) return workspaceUnresolvedResponse();
+          if (expectedWorkspaceId !== workspaceId) {
+            return withAllowlistedCors(Response.json({ error: "integration_workspace_changed" }, {
+              status: 409, headers: { "cache-control": "private, no-store" },
+            }), request, allowedOrigins);
+          }
+        }
+        const body: unknown = await enrichedRequest.clone().json();
+        const record = body && typeof body === "object" && !Array.isArray(body) ? body as Record<string, unknown> : {};
+        const connectorId = record.connector_id || record.integration_id;
+        if (typeof connectorId !== "string" || !connectorId) {
           return new Response(JSON.stringify({ error: "Missing connector_id" }), {
             status: 400,
             headers: {

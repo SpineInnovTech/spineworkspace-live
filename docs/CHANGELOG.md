@@ -2,6 +2,8 @@
 
 ## 2026-11-09 — Platform Console continuation on PR #794
 
+- Replace the HubSpot-first landing panel with a provider-neutral connector marketplace, searchable categories, provider details, personal connections, and activity/permissions. Generic personal OAuth uses verified membership, actual broker configuration, versioned intents and independent status; existing HubSpot adoption stays company-scoped. Hosted test D1 received additive projections/broker-reference schemas. Console 272+42, Gateway 1,246, Connector 19, eight browser fixture groups, Console build and strict architecture passed. Production and real intake/Work acceptance remain unverified. [Integration Console evidence](evidence/2026-11-09/integration-console-personal-providers.md).
+
 - Repair signup diagnostics without exposing provider messages or submitted credentials. Console sign-in now returns through an authenticated fixed destination, and onboarding links to the full Integration Console while preserving separate workbench destinations. Auth/onboarding tests, both app typechecks and browser diagnostics passed. [Auth handoff evidence](evidence/2026-11-09/signup-console-handoff.md).
 
 - Populate Context, capability/network/MCP and Configure main panels with scoped owner evidence and explicitly labelled definitions. MCP registrations independently read back their stable identity; Context freshness expires while the page remains open. Schemas expose 32 canonical objects, Routes 57 public contracts, and Mappings/Policies distinguish declarations from activated workspace state.

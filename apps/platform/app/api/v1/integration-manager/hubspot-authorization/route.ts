@@ -1,4 +1,5 @@
 import { PERSONAL_HUBSPOT_AUTHORIZATION_PATH } from "@spineworkspace/contracts";
+import { BOARD_SCOPE_HEADER, boardScopeKey } from "@/lib/board-scope";
 
 import { isSameOriginMutation } from "@/lib/server/request-origin";
 import { gatewayBase } from "@/lib/server/board/upstream";
@@ -16,6 +17,9 @@ async function forward(request: Request) {
   if (actor.via !== "session" || !actor.workspaceId || actor.profile === "guest") {
     return json({ error: "A verified workspace session is required." }, 403);
   }
+  if (request.headers.get(BOARD_SCOPE_HEADER) !== boardScopeKey({ ...actor, workspaceId: actor.workspaceId })) {
+    return json({ error: "Your workspace or session changed. Refresh before continuing." }, 409);
+  }
 
   const base = gatewayBase();
   if (!base) return json({ error: "Personal HubSpot authorization is not configured." }, 503);
@@ -27,7 +31,7 @@ async function forward(request: Request) {
   try {
     const response = await fetch(`${base}${PERSONAL_HUBSPOT_AUTHORIZATION_PATH}`, {
       method: request.method,
-      headers: { authorization, "x-tenant-id": actor.tenantId, "content-type": "application/json" },
+      headers: { authorization, "x-tenant-id": actor.tenantId, "x-expected-workspace-id": actor.workspaceId, "content-type": "application/json" },
       ...(starting ? { body: "{}" } : {}),
       cache: "no-store",
       redirect: "error",

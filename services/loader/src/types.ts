@@ -48,6 +48,7 @@ export interface Env {
   NANGO_SECRET_KEY?: string;
   NANGO_WEBHOOK_SECRET?: string;
   HUBSPOT_PERSONAL_NANGO_INTEGRATION_ID?: string;
+  HUBSPOT_APPROVED_CONNECTIONS?: string;
   NANGO_BASE_URL?: string;
 }
 

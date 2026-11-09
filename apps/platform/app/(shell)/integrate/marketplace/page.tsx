@@ -1,8 +1,6 @@
-import Link from "next/link";
-import { Button } from "@spineworkspace/design-system";
-
 import { ConsolePage } from "@/components/console/module-page";
-import { SourcePanel } from "@/components/integration-manager/source-panel";
+import { IntegrationManager } from "@/components/integration-manager/integration-manager";
+import { boardScopeKey } from "@/lib/board-scope";
 import { getViewer } from "@/lib/server/viewer";
 
 export const metadata = { title: "Connector Marketplace — SpineWorkspace Platform" };
@@ -10,22 +8,18 @@ export const metadata = { title: "Connector Marketplace — SpineWorkspace Platf
 export default async function MarketplacePage() {
   const viewer = await getViewer();
   if (!viewer) return null;
-  const scope = JSON.stringify([viewer.environment, viewer.tenantId, viewer.workspaceId, viewer.userId]);
-
+  const scope = boardScopeKey(viewer);
   return (
     <ConsolePage
       route="/integrate/marketplace"
-      actions={viewer.profile !== "guest" ? (
-        <Button asChild variant="outline" size="sm">
-          <Link href="/integrate#connect-provider">Connect a provider</Link>
-        </Button>
-      ) : null}
+      title="Connector Marketplace"
+      description="Find tools for your workspace and review their connection options."
     >
-      <SourcePanel
-        surfaceId="marketplace"
-        title="Provider catalog"
+      <IntegrationManager
+        key={scope}
         scope={scope}
-        description="Provider availability from Gateway. Open Integration Manager for accounts and authorization in your workspace."
+        canInspectSync={viewer.profile === "admin"}
+        canConnect={viewer.profile !== "guest"}
       />
     </ConsolePage>
   );
