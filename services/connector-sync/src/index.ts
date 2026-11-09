@@ -789,7 +789,11 @@ async function processSyncJob(job: SyncQueueMessage, env: Bindings): Promise<voi
     const response = await env.CONNECTOR.fetch(
       new Request(`http://connector/api/v1/connector/sync/${provider}/${entityType}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-tenant-id": tenantId },
+        headers: {
+          "Content-Type": "application/json",
+          "x-tenant-id": tenantId,
+          ...(env.SERVICE_SECRET ? { "x-service-secret": env.SERVICE_SECRET } : {}),
+        },
         body: JSON.stringify({
           phase,
           connection_id: job.connection_id,

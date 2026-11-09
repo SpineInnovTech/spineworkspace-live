@@ -507,6 +507,7 @@ export interface ActivationConnectionSource extends Omit<DiscoveredSource, "heal
   health: "healthy";
   grantedScopes: string[];
   grantIds: string[];
+  hydrationBinding?: { id: string; confirmedAt: string };
 }
 
 export interface ActivationRunDeps {
@@ -526,6 +527,7 @@ export interface ActivationRunDeps {
     tenantId: string;
     workspaceId: string;
     sourceId: string;
+    connection?: ActivationConnectionSource;
   }) => Promise<HydrationCoverageReport>;
   /** Independent readback of the persisted activation config. */
   readPersistedActivation: (
@@ -572,7 +574,7 @@ type StepOutcome =
       evidence: EvidenceInput[];
       patch?: { planHash?: string; configVersion?: number };
     }
-  | { status: "partial"; detail: string; evidence: EvidenceInput[] }
+  | { status: "partial"; detail: string; evidence: EvidenceInput[]; clearCoverage?: boolean }
   | { status: "awaiting_input"; detail: string; evidence?: EvidenceInput[] }
   | { status: "blocked"; detail: string; code: string; evidence?: EvidenceInput[] }
   | { status: "failed"; detail: string; code: string; evidence?: EvidenceInput[] };
@@ -995,9 +997,11 @@ async function runBindingStep(ctx: StepContext): Promise<StepOutcome> {
 }
 
 async function runHydrationStep(ctx: StepContext): Promise<StepOutcome> {
+  let connection: ActivationConnectionSource | undefined;
   if (ctx.run.source_kind === "connection") {
     const current = await recheckConsentedSource(ctx);
     if (!current.ok) return current.outcome;
+    if ("grantedScopes" in current.source) connection = current.source;
   }
   const sourceId = consentedSourceId(ctx);
   if (!sourceId) {
@@ -1012,6 +1016,7 @@ async function runHydrationStep(ctx: StepContext): Promise<StepOutcome> {
       tenantId: ctx.run.tenant_id,
       workspaceId: ctx.run.workspace_id,
       sourceId,
+      connection,
     });
   } catch {
     return blocked(
@@ -1224,6 +1229,42 @@ async function runVerificationStep(ctx: StepContext): Promise<StepOutcome> {
       `Configuration readback matches, but required coverage is ${coverage.overall} at verification: ${r.covered} current, ${r.stale} stale, ${r.unknown} unknown, ${r.unmet} unmet of ${r.total}.`,
       readbackEvidence
     );
+  }
+
+  if (ctx.run.source_kind === "connection" && "grantedScopes" in recheck.source) {
+    let report: HydrationCoverageReport;
+    try {
+      report = await ctx.deps.readHydrationCoverage({
+        tenantId: ctx.run.tenant_id,
+        workspaceId: ctx.run.workspace_id,
+        sourceId: recheck.sourceId,
+        connection: recheck.source,
+      });
+    } catch {
+      return blocked("The hydration owner could not recheck coverage.", "verification_coverage_unavailable");
+    }
+    const matches = plans.length === report.domains.length && plans.every((plan) => {
+      const domain = report.domains.find((item) => item.domain === plan.domain);
+      return domain?.requirement === plan.requirement &&
+        domain.contextHash === plan.context_hash &&
+        domain.freshnessAt === plan.freshness_at &&
+        domain.expiresAt === plan.expires_at &&
+        report.freshnessWindowSeconds === plan.freshness_window_seconds &&
+        JSON.stringify(domain.sourceIds) === plan.source_ids_json;
+    });
+    if (!matches) {
+      return {
+        status: "partial",
+        detail: "Hydration evidence changed during activation. Re-evaluate coverage before verifying.",
+        evidence: readbackEvidence,
+        clearCoverage: true,
+      };
+    }
+    readbackEvidence.push({
+      kind: "readback",
+      source: "hydration_coverage_owner",
+      payload: { matchesPlan: true, checkedDomains: plans.length, checkedAt: verifiedAt },
+    });
   }
 
   return succeeded(`Readback matches the plan at version ${persisted.version}.`, readbackEvidence);
@@ -1882,6 +1923,13 @@ async function executeRunStep(
   }
 
   if (outcome.status === "partial") {
+    if (outcome.clearCoverage) {
+      const clear = db.prepare(
+        "DELETE FROM platform_hydration_plans WHERE run_id = ? AND tenant_id = ? AND workspace_id = ?"
+      ).bind(run.run_id, run.tenant_id, run.workspace_id);
+      if (batch) batch.push(clear);
+      else await clear.run();
+    }
     const following = nextStepId(stepId);
     await updateStep(db, run, stepId, {
       status: "partial",

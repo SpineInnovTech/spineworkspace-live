@@ -53,6 +53,7 @@ async function enqueueExtracted(
     records: Array<Record<string, unknown>>;
     phase?: "creamy" | "delta" | "full";
     jobId?: string;
+    workspaceHydration?: PipelineQueueMessage["metadata"]["workspace_hydration"];
   }
 ): Promise<number> {
   const now = new Date().toISOString();
@@ -77,6 +78,7 @@ async function enqueueExtracted(
         extracted_at: now,
         loader_job_id: input.jobId,
         phase: input.phase,
+        ...(input.workspaceHydration ? { workspace_hydration: input.workspaceHydration } : {}),
       },
     });
   }
@@ -930,11 +932,17 @@ app.post("/api/v1/connector/sync/:provider/:entityType", async (c) => {
 
     let accessToken: string | null = null;
     let metadata: Record<string, unknown> = {};
+    let workspaceHydration: PipelineQueueMessage["metadata"]["workspace_hydration"];
     if (body.connection_id) {
       try {
         const bound = await resolveBoundSync(c.env, { tenantId, provider,
           connectionId: body.connection_id, workspaceId: body.workspace_id || "" });
-        accessToken = bound.accessToken; metadata = bound.metadata;
+        accessToken = bound.accessToken;
+        metadata = bound.metadata;
+        if (entityType === "account" && c.env.SERVICE_SECRET &&
+            c.req.header("x-service-secret") === c.env.SERVICE_SECRET) {
+          workspaceHydration = bound.workspaceHydration;
+        }
       } catch (error) { return c.json({ error: "sync_binding_unavailable" }, error instanceof SyncBindingDenied ? 403 : 503); }
     } else {
     // Resolve connection: token (Nango → legacy) + metadata row.
@@ -995,6 +1003,7 @@ app.post("/api/v1/connector/sync/:provider/:entityType", async (c) => {
           tenantId,
           source: provider,
           sourceType: "connector_sync",
+          workspaceHydration,
           phase:
             body.phase === "creamy" || body.phase === "delta" || body.phase === "full"
               ? body.phase

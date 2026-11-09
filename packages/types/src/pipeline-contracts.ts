@@ -199,6 +199,12 @@ export interface PipelineQueueMessage {
     synced_at?: string;
     /** Record identity for dedup */
     identity?: RecordIdentity;
+    /** Issued by Loader after an authenticated workspace connection read. */
+    workspace_hydration?: {
+      workspaceId: string;
+      bindingId: string;
+      bindingRevision: string;
+    };
   };
 }
 

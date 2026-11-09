@@ -69,3 +69,24 @@ it("keeps outages retryable instead of treating them as revoked permission", asy
     resolveBoundSync({ ...env, NANGO_SECRET_KEY: undefined }, scope)
   ).rejects.not.toBeInstanceOf(SyncBindingDenied);
 });
+
+it("attests only the exact workspace binding with read scope in both the registry and token", async () => {
+  const revision = "2026-11-09T00:00:00.000Z";
+  const credentials = {
+    access_token: "fixture",
+    raw: { scopes: ["crm.objects.companies.read"] },
+  };
+  const details = { connection_id: scope.tenantId, provider_config_key: "hubspot", credentials };
+  broker.mockResolvedValue(details);
+  first.mockResolvedValue({ company_read: 1, binding_revision: revision });
+  expect((await resolveBoundSync(env, scope)).workspaceHydration).toEqual({
+    workspaceId: scope.workspaceId, bindingId: scope.connectionId, bindingRevision: revision,
+  });
+  broker.mockResolvedValue({ ...details, credentials: { ...credentials, raw: { scopes: [] } } });
+  expect((await resolveBoundSync(env, scope)).workspaceHydration).toBeUndefined();
+  broker.mockResolvedValue(details);
+  first.mockResolvedValue({ company_read: 0, binding_revision: revision });
+  expect((await resolveBoundSync(env, scope)).workspaceHydration).toBeUndefined();
+  broker.mockResolvedValue({ ...details, tags: { spine_connection_mode: "personal" } });
+  await expect(resolveBoundSync(env, scope)).rejects.toBeInstanceOf(SyncBindingDenied);
+});

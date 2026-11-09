@@ -13,6 +13,7 @@
 - Twin Home selects owned business records from the verified workspace, rechecks Context Fetch authorization at submission, and shows source observation separately from assembly time.
 - Govern lists pending plans for workspace administrators. A personal HubSpot plan remains private to its grant owner for review and approval.
 - Activation Hub uses the Gateway run owner to review existing connection grants, persist checkpoints, resume, and verify the saved version and hash. Successful hydration used fixtures. [Workspace workflow evidence](evidence/2026-11-09/platform-console-owner-flows.md).
+- Activation reads Pipeline evidence for a normalized HubSpot company in the exact authorized workspace. Verification checks the saved configuration and reads coverage again. If the evidence changes, the same run can return to hydration. [Test D1 evidence](evidence/2026-11-09/activation-hydration-test-d1.md).
 - Local Platform build, Gateway and connector verification and the remaining provider proof are recorded in the [Platform integration ledger](../apps/platform/docs/FRONTEND-INTEGRATION.md).
 
 ## 2026-11-04 — PR #785 CI reconciliation fixes (fixture aud, GATE-04, resource audiences)

@@ -43,6 +43,7 @@ import { handleOnboardingSchema } from "./onboarding-schema";
 import { handleOnboardingActivation } from "./onboarding-activation";
 import { ACTIVATION_SOURCES_PATH, handleActivationRunRequest } from "./activation-run";
 import { activationConnectionPorts } from "./activation-sources";
+import { readActivationHydrationCoverage } from "./activation-hydration";
 import { hopContextInvalidation } from "./context-invalidate";
 import { routeWorkspaceHttp } from "./workspace-http";
 import { neonAuthBaseUrlFromEnv, SQL_PRINCIPAL_MATCH } from "@spineworkspace/types";
@@ -2998,12 +2999,9 @@ const handler = {
               capabilityIds: [...integration.activatedCapabilityIds],
             }));
           },
-          // No owning service reports per-domain coverage to the Gateway yet.
-          // Throwing makes activation block with `hydration_coverage_unavailable`
-          // instead of claiming coverage nobody reported.
-          readHydrationCoverage: async () => {
-            throw new Error("hydration_coverage_source_not_connected");
-          },
+          readHydrationCoverage: async (input) => readActivationHydrationCoverage(
+            env.PIPELINE, await resolveSecretString(env.SERVICE_SECRET), input,
+          ),
           readPersistedActivation: async (tenantId, workspaceId) => {
             if (!db) return null;
             const row = await db

@@ -49,7 +49,8 @@ import {
   type EntityFieldPolicy,
 } from "@spineworkspace/types";
 
-import type { QuarantineReasonCode, RecordIdentity } from "@spineworkspace/types";
+import type { PipelineQueueMessage, QuarantineReasonCode, RecordIdentity } from "@spineworkspace/types";
+import { prepareWorkspaceHydrationEvidence } from "../hydration-coverage";
 import {
   CanonicalSpineWriter,
   resolveDatabaseUrl,
@@ -152,6 +153,7 @@ export interface PipelineMessage {
     synced_at?: string;
     /** Record identity for dedup (from PipelineQueueMessage) */
     identity?: RecordIdentity;
+    workspace_hydration?: PipelineQueueMessage["metadata"]["workspace_hydration"];
     flow_type?: string;
     actor_id?: string;
     workspace_id?: string;
@@ -1456,6 +1458,20 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
       throw new Error("CACHE_DB/CACHE bindings required for sectorize write");
     }
     const { writeToEntityCache } = await import("../index");
+    const updatedAt = new Date().toISOString();
+    const provenance = msg.metadata.workspace_hydration;
+    const observedAt = msg.metadata.extracted_at;
+    const receipt = provenance && observedAt && hubSpotCompany && !portal &&
+      msg.payload._source_id === sourceId
+      ? await prepareWorkspaceHydrationEvidence(env.CACHE_DB, provenance, {
+          tenantId: msg.tenant_id,
+          id: spineEntityId,
+          sourceId,
+          observedAt,
+          updatedAt,
+          data: JSON.stringify(spinePayload),
+        })
+      : null;
     await writeToEntityCache(env.CACHE_DB, env.CACHE, {
       id: spineEntityId,
       tenant_id: msg.tenant_id,
@@ -1464,9 +1480,9 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
       source_id: entities[0].source_id,
       data: spinePayload,
       created_at: msg.metadata.extracted_at || new Date().toISOString(),
-      updated_at: new Date().toISOString(),
+      updated_at: updatedAt,
       version: Number(msg.payload.version || 1),
-    });
+    }, receipt ? [receipt] : undefined);
     writeOk = true;
   } catch (err) {
     writeError = err instanceof Error ? err.message : String(err);

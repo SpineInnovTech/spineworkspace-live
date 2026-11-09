@@ -6,6 +6,12 @@ const connection = z.object({
   tenantId: z.string(),
   workspaceId: z.string(),
   displayName: z.string(),
+  provider: z.string().optional(),
+  authority: z.object({
+    kind: z.string().nullable(),
+    evidenceRef: z.string().optional(),
+    confirmedAt: z.string().nullable(),
+  }).optional(),
   owner: z.object({ kind: z.string() }),
   health: z.string(),
   authorizationStatus: z.string(),
@@ -49,6 +55,18 @@ function eligibleSource(value: unknown, scope: Scope, now: number): ActivationCo
   const grantedScopes = [...new Set(grants.flatMap((grant) => grant.scopes).filter(Boolean))].sort();
   if (grantedScopes.length === 0) return null;
 
+  // Only the connection owner may attest which Loader binding backs this
+  // Marketplace connection. An identical provider name cannot establish it.
+  const bindingId = `nango:hubspot:${scope.tenantId}`;
+  const authority = item.authority;
+  const hydrationBinding = item.provider === "hubspot" &&
+    grantedScopes.includes("crm.objects.companies.read") &&
+    authority?.kind === "integration-manager" &&
+    authority.evidenceRef === bindingId && authority.confirmedAt &&
+    Date.parse(authority.confirmedAt) <= now
+      ? { id: bindingId, confirmedAt: authority.confirmedAt }
+      : undefined;
+
   return {
     id: item.connectionId,
     name: item.displayName,
@@ -58,6 +76,7 @@ function eligibleSource(value: unknown, scope: Scope, now: number): ActivationCo
     health: item.health,
     grantedScopes,
     grantIds: grants.map((grant) => grant.grantId).sort(),
+    ...(hydrationBinding ? { hydrationBinding } : {}),
     capabilityIds: item.facts.executable.state === "yes"
       ? [...new Set(item.capabilityRoutes
         .filter((route) => route.enabled && route.connectionId === item.connectionId)

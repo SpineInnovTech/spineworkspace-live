@@ -44,6 +44,8 @@ at token issuance and execution preflight for personal HubSpot plans.
 
 ## Runtime activation
 
+The [hydration follow-up](activation-hydration-test-d1.md) records the Pipeline evidence feed and test D1 verification.
+
 Activation Hub uses Gateway's existing durable run over the activation
 migrations `0012` and `0013`. The new source mode requires a tenant-owned
 MarketplaceInstallation reference in the verified workspace. It shows the

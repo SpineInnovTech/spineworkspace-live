@@ -1,3 +1,4 @@
+import { HubSpotConnector } from "@spineworkspace/connectors";
 import { DatabaseSync } from "node:sqlite";
 import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -8,6 +9,7 @@ const databases: DatabaseSync[] = [];
 afterEach(() => {
   databases.splice(0).forEach((db) => db.close());
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 function fixture() {
   const sql = new DatabaseSync(":memory:");
@@ -328,4 +330,39 @@ it("preserves retryable broker errors at the real bound-sync HTTP boundary", asy
   f.sql.exec("UPDATE tenant_connections SET authorization_status='revoked'");
   expect((await worker.fetch(request(), f.env)).status).toBe(403);
   expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it("stamps workspace provenance only on service-authenticated bound company intake", async () => {
+  const f = fixture();
+  f.env.SERVICE_SECRET = "fixture-service";
+  const broker = {
+    connection_id: "tenant-a",
+    provider_config_key: "hubspot",
+    credentials: {
+      access_token: "fixture",
+      raw: { scopes: ["crm.objects.companies.read"] },
+    },
+  };
+  vi.stubGlobal("fetch", async (input: string | URL | Request) => {
+    expect(new URL(String(input)).origin).toBe("https://nango.test");
+    return Response.json(broker);
+  });
+  vi.spyOn(HubSpotConnector.prototype, "getCompanies").mockResolvedValue({
+    results: [{ id: "42", properties: { name: "Fixture company" } }],
+  });
+  expect((await worker.fetch(f.request(), f.env)).status).toBe(200);
+  const request = (secret?: string) => new Request("https://loader/api/v1/connector/sync/hubspot/account", {
+    method: "POST",
+    headers: { "x-tenant-id": "tenant-a", ...(secret ? { "x-service-secret": secret } : {}) },
+    body: JSON.stringify({
+      connection_id: "nango:hubspot:tenant-a", workspace_id: "workspace-a", phase: "creamy",
+      workspace_hydration: { workspaceId: "forged-workspace" },
+    }),
+  });
+  expect((await worker.fetch(request(), f.env)).status).toBe(200);
+  expect(f.enqueue.mock.lastCall?.[0].metadata.workspace_hydration).toBeUndefined();
+  expect((await worker.fetch(request(f.env.SERVICE_SECRET), f.env)).status).toBe(200);
+  expect(f.enqueue.mock.lastCall?.[0].metadata.workspace_hydration).toEqual({
+    bindingId: "nango:hubspot:tenant-a", workspaceId: "workspace-a", bindingRevision: expect.any(String),
+  });
 });

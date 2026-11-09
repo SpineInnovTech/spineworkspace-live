@@ -1,7 +1,11 @@
 import { readFileSync } from "node:fs";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { URL as NodeURL } from "node:url";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { PipelineQueueMessage } from "@spineworkspace/types";
+import { RecordingKv } from "../../conformance/src/lib/chain-harness";
+import pipeline from "../../pipeline/src/index";
+import { readActivationHydrationCoverage } from "./activation-hydration";
 import {
   handleActivationRunRequest,
   type ActivationRunDeps,
@@ -41,10 +45,17 @@ function fixture() {
       return {
         bind(...args: SQLInputValue[]) {
           const stmt = raw.prepare(sql);
-          const execute = () => ({ success: true, meta: { changes: Number(stmt.run(...args).changes) } });
+          const numbered = [...sql.matchAll(/\?(\d+)/g)];
+          const named = numbered.length > 0
+            ? Object.fromEntries(numbered.map(([key, index]) => [key, args[Number(index) - 1]]))
+            : null;
+          const execute = () => {
+            const result = named ? stmt.run(named) : stmt.run(...args);
+            return { success: true, meta: { changes: Number(result.changes) } };
+          };
           return {
-            first: async () => stmt.get(...args) ?? null,
-            all: async () => ({ results: stmt.all(...args) }),
+            first: async () => (named ? stmt.get(named) : stmt.get(...args)) ?? null,
+            all: async () => ({ results: named ? stmt.all(named) : stmt.all(...args) }),
             run: async () => execute(),
             execute,
           };
@@ -111,7 +122,7 @@ function fixture() {
       ...body,
     });
   return {
-    call, start, step,
+    call, start, step, raw, db,
     allowCoverage: (domain = "customer") => { coverageObservedAt = time; coverageDomain = domain; },
     setTime: (value: string) => { time = value; },
     selectWorkspace: (value: string) => { workspace = value; },
@@ -171,6 +182,29 @@ describe("workspace activation against the durable owner", () => {
     expect(persisted.steps.at(-1)?.evidence[0]?.payload.matchesPlan).toBe(true);
   });
 
+  it("resumes the same activation when independent readback finds changed coverage", async () => {
+    const f = fixture();
+    let run = await runFrom(await f.start(), 201);
+    const id = run.runId;
+    run = await runFrom(await f.step(run, "discovery"));
+    run = await runFrom(await f.step(run, "consent", { confirm: true }));
+    run = await runFrom(await f.step(run, "configuration", { config }));
+    f.allowCoverage();
+    for (const name of ["binding", "hydration", "projection"]) run = await runFrom(await f.step(run, name));
+    f.setTime("2026-11-09T08:03:00.000Z");
+    f.allowCoverage();
+    run = await runFrom(await f.step(run, "verification"));
+    expect(run.status).toBe("partial");
+    expect(run.coverage).toBeNull();
+    expect(run.nextAction.stepId).toBe("hydration");
+    for (const name of ["hydration", "projection", "verification"]) run = await runFrom(await f.step(run, name));
+    expect(run.runId).toBe(id);
+    expect(run.status).toBe("ready");
+    expect(run.steps.at(-1)?.evidence).toContainEqual(
+      expect.objectContaining({ source: "hydration_coverage_owner", payload: expect.objectContaining({ matchesPlan: true }) }),
+    );
+  });
+
   it("replaces lapsed coverage with the owner's current set before verification", async () => {
     const f = fixture();
     let run = await runFrom(await f.start(), 201);
@@ -226,4 +260,91 @@ describe("workspace activation against the durable owner", () => {
       expect((await f.call(BASE, {}, { ...admin, membershipRole })).status).toBe(403);
     }
   });
+});
+
+it("reads only authenticated, current-scope evidence for a persisted company", async () => {
+  const f = fixture();
+  const migration = (file: string) => readFileSync(new NodeURL(`../../../${file}`, import.meta.url), "utf8");
+  for (const path of [
+    "sql-migrations/d1/017_tenant_connections_single_home.sql",
+    "sql-migrations/d1/014_connection_binding_authorization_status.sql",
+    "services/pipeline/migrations/0003_entity_spine.sql",
+    "services/pipeline/migrations/0013_domain_data_tenant_id.sql",
+    "services/pipeline/migrations/0016_workspace_hydration_evidence.sql",
+  ]) f.raw.exec(migration(path));
+  const tenantId = "tenant-a";
+  const workspaceId = "workspace-a";
+  const bindingId = `nango:hubspot:${tenantId}`;
+  const record = {
+    tenantId, id: "hubspot:account:tenant-a:42", sourceId: "42",
+    observedAt: new Date().toISOString(),
+  };
+  const revision = new Date(Date.parse(record.observedAt) - 1000).toISOString();
+  f.raw.prepare(`INSERT INTO tenant_connections
+    (id, tenant_id, workspace_id, connector_id, connection_type, provider, granted_scopes, status,
+     authorization_status, last_checked_at, created_at, updated_at)
+    VALUES (?, ?, ?, 'hubspot', 'oauth2', 'hubspot', '["crm.objects.companies.read"]',
+            'healthy', 'active', ?, ?, ?)`).run(bindingId, tenantId, workspaceId, revision, revision, revision);
+
+  const secret = "fixture-shared-secret";
+  const fetcher = {
+    fetch: (request: Request) => pipeline.fetch(request, {
+      CACHE_DB: f.db, SERVICE_SECRET: secret,
+    } as Parameters<typeof pipeline.fetch>[1], {} as ExecutionContext),
+  } as Fetcher;
+  const connection = { ...source, hydrationBinding: { id: bindingId, confirmedAt: revision } };
+  const args = { tenantId, workspaceId, sourceId: source.id, connection };
+  const read = async (scope = args) =>
+    (await readActivationHydrationCoverage(fetcher, secret, scope)).domains[0];
+  await expect(readActivationHydrationCoverage(fetcher, "wrong-secret", args)).rejects.toThrow(
+    "hydration_coverage_source_unavailable",
+  );
+  const messages: PipelineQueueMessage[] = [{
+    message_version: 1, stage: "analyze", source: "hubspot", source_type: "connector_sync", tenant_id: tenantId,
+    payload: {
+      _entity_type: "account", _source_id: record.sourceId, _tenant_id: tenantId,
+      source_id: record.sourceId, name: "Fixture company", data: { domain: "fixture.example" },
+    },
+    metadata: {
+      trace_id: "workspace-hydration", attempt: 0, received_at: record.observedAt, extracted_at: record.observedAt,
+      workspace_hydration: { workspaceId, bindingId, bindingRevision: revision },
+    },
+  }];
+  expect((await read())?.contextHash).toBeNull();
+  const ack = vi.fn();
+  const retry = vi.fn();
+  const env = {
+    CACHE_DB: f.db, CACHE: new RecordingKv(),
+    PIPELINE_QUEUE: { async send(message: PipelineQueueMessage) { messages.push(message); } },
+    INTELLIGENCE_QUEUE: { async send() {} }, ACCELERATOR_QUEUE: { async send() {} }, ENABLE_SIGNALS: "false",
+  } as unknown as Parameters<typeof pipeline.queue>[1];
+  for (let stage = 0; stage < 8 && messages.length; stage++) {
+    const body = messages.shift()!;
+    await pipeline.queue({
+      queue: "pipeline-process",
+      metadata: { metrics: { backlogCount: 0, backlogBytes: 0 } },
+      messages: [{ id: body.metadata.trace_id, timestamp: new Date(), attempts: 1, body, ack, retry }],
+      ackAll: ack,
+      retryAll: retry,
+    }, env);
+  }
+  expect(ack).toHaveBeenCalledTimes(8);
+  expect(retry).not.toHaveBeenCalled();
+  expect(await read()).toMatchObject({
+    domain: "account", freshnessAt: record.observedAt, contextHash: expect.stringMatching(/^[a-f0-9]{64}$/),
+  });
+  expect((await read({ ...args, workspaceId: "different-workspace" }))?.contextHash).toBeNull();
+  expect((await read({
+    ...args, connection: { ...connection, hydrationBinding: { id: bindingId, confirmedAt: "2099-01-01T00:00:00.000Z" } },
+  }))?.contextHash).toBeNull();
+  const saved = f.raw.prepare("SELECT data FROM grow_data WHERE id = ?").get(record.id);
+  expect(saved?.data).toEqual(expect.stringContaining("fixture.example"));
+  f.raw.prepare("UPDATE grow_data SET data = '{}' WHERE id = ?").run(record.id);
+  expect((await read())?.contextHash).toBeNull();
+  f.raw.prepare("UPDATE grow_data SET data = ? WHERE id = ?").run(saved?.data ?? null, record.id);
+  f.raw.prepare("UPDATE tenant_connections SET authorization_status = 'revoked' WHERE id = ?").run(bindingId);
+  expect((await read())?.contextHash).toBeNull();
+  f.raw.prepare("UPDATE tenant_connections SET authorization_status = 'active', last_checked_at = ? WHERE id = ?")
+    .run(new Date().toISOString(), bindingId);
+  expect((await read())?.contextHash).toBeNull();
 });

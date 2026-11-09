@@ -58,6 +58,7 @@ import {
   type PromotionEnvelopeInput,
 } from "./promotion/execution-outcome";
 import { normalizeGatewayPipelinePath } from "./gateway-path-normalize";
+import { handleHydrationCoverage } from "./hydration-coverage";
 
 // Canonical ContinuityRun stage vocabulary (Canon 6.1 §19 — mirrors
 // packages/spine-schema/src/work.ts ContinuityRunStage).
@@ -1611,6 +1612,10 @@ export default {
         }),
         { headers: { "Content-Type": "application/json" } }
       );
+    }
+
+    if (url.pathname === "/internal/activation/hydration-coverage") {
+      return handleHydrationCoverage(request, env.CACHE_DB, env.SERVICE_SECRET);
     }
 
     // ── SERVICE AUTH GATE ──

@@ -42,3 +42,27 @@ describe("activation Marketplace owner adapter", () => {
     await expect(activationConnectionPorts(undefined).listConnectionSources(tenantId, workspaceId, "actor-a")).rejects.toThrow("activation_sources_unavailable");
   });
 });
+
+it("accepts only an explicit authority attestation for the workspace HubSpot binding", async () => {
+  const authority = {
+    kind: "integration-manager",
+    evidenceRef: `nango:hubspot:${tenantId}`,
+    confirmedAt: "2026-01-01T00:00:00.000Z",
+  };
+  const fetch = vi.fn(async () => Response.json({ data: { ...connection, provider: "hubspot", authority } }));
+  const owner = activationConnectionPorts({ fetch } as unknown as Fetcher);
+  const read = () => owner.readConnectionSource(tenantId, workspaceId, "actor-a", id);
+  expect((await read())?.hydrationBinding).toEqual({
+    id: authority.evidenceRef, confirmedAt: authority.confirmedAt,
+  });
+  for (const mismatch of [
+    { evidenceRef: "nango:hubspot:other-tenant" },
+    { kind: "host" },
+    { confirmedAt: "2099-01-01T00:00:00.000Z" },
+  ]) {
+    fetch.mockResolvedValueOnce(Response.json({
+      data: { ...connection, provider: "hubspot", authority: { ...authority, ...mismatch } },
+    }));
+    expect((await read())?.hydrationBinding).toBeUndefined();
+  }
+});
