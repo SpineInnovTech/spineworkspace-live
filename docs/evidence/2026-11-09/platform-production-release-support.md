@@ -30,6 +30,7 @@ Generic provider authorization is per user, workspace, intent version and enviro
 - Full Connector **70 passed** and typecheck passed. Four actual-router regressions prove both legacy aliases refuse production broker access even when a key is present.
 - Loader callback/bound-sync fixtures **24 passed**. No live callback acceptance is claimed.
 - Release/bootstrap/route/version/schema/security regression suite **178 passed** on the final source, including the manual Connector rollback receipt check. Production shell syntax and no-push publication policy passed.
+- CircleCI exposed a legacy Loader alias mismatch: `production` retained the eight unbound Secrets Store declarations removed from `prod`. Both aliases now preserve the same reviewed binding inventory; the existing equality regression remains unchanged. The regular CI gate also includes the new bootstrap, candidate-secret and credential-source suites. Its complete contract command passed **250 tests** locally on Node 22.19.0 after the repair. Fresh remote CI is still required.
 - Required broad `npm run lint` was attempted and failed on unchanged design-system `react-hooks/exhaustive-deps` rule configuration and existing model-gateway lint errors. Required broad `npm run typecheck` was attempted and failed on the unchanged agent-registry missing `process` type. Affected service/app checks above passed; these baseline failures are not reported as green.
 
 ## Credential containment

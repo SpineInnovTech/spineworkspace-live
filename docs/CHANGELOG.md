@@ -2,6 +2,8 @@
 
 ## 2026-11-09 — Platform Console continuation on PR #794
 
+- Keep both Loader production aliases on the reviewed live binding inventory and include the new production bootstrap/credential tests in the regular CI gate. The complete CI contract command passed 250 tests on Node 22.19.0; remote gate rerun remains pending. [Release evidence](evidence/2026-11-09/platform-production-release-support.md).
+
 - Add a separate protected Cloudflare Console release, exact Platform host transfer/rollback, inert first-install preparation and shared Web sign-in settings. Stage personal-provider broker credentials with the new Connector version, deny legacy shared OAuth in production, and repair missing connection authorization as pending. Preserve verified signed webhook dispatch and unbound production data paths. Local Worker artifact, Platform 273+42, Gateway 1,248, Connector 70, Loader 24 and release regressions passed; publication and live consent remain unverified. [Production release evidence](evidence/2026-11-09/platform-production-release-support.md).
 
 - Replace the HubSpot-first landing panel with a provider-neutral connector marketplace, searchable categories, provider details, personal connections, and activity/permissions. Generic personal OAuth uses verified membership, actual broker configuration, versioned intents and independent status; existing HubSpot adoption stays company-scoped. Hosted test D1 received additive projections/broker-reference schemas. Console 272+42, Gateway 1,246, Connector 19, eight browser fixture groups, Console build and strict architecture passed. Production and real intake/Work acceptance remain unverified. [Integration Console evidence](evidence/2026-11-09/integration-console-personal-providers.md).

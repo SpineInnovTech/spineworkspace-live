@@ -2,6 +2,8 @@
 
 ## 2026-11-09 Platform production release preparation
 
+The production alias repair preserves the existing binding-equality regression, and the regular CI contract suite now covers bootstrap and credential staging (250 local checks passed). Exact-source remote CI remains the promotion gate.
+
 **Proven locally** for the separate Console Worker artifact, protected first-install preparation, exact host transfer/rollback, production personal-authorization boundaries, staged candidate secrets and fail-closed schema repair. [Release evidence](evidence/2026-11-09/platform-production-release-support.md). **In progress** for protected publication, authenticated cross-host sign-in and real provider consent/readback. Source ownership declarations and fixture checks do not establish a live release or business-data activation.
 
 ## 2026-11-09 Integration Console and personal provider lifecycle
