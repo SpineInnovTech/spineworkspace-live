@@ -3,8 +3,9 @@
  *
  * The artifact this parses is produced by `pnpm fabric:compile`
  * (`scripts/fabric-compile.ts`) from the same `compileEffectiveConfig()` output
- * the Gateway boots from. The console is a consumer: it never recompiles and
- * never re-derives a hash, so what it shows is what the runtime loaded.
+ * the Gateway can boot from. The console is a consumer: it never recompiles or
+ * re-derives a hash. A bundled artifact identifies compiled definitions; it
+ * does not prove what a running service loaded or its current readiness.
  *
  * The artifact is external data, so it is parsed defensively. A shape change
  * surfaces as an honest "unavailable" state instead of a half-rendered page.

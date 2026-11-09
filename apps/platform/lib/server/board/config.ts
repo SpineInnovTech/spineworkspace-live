@@ -11,9 +11,11 @@ import {
   newEntries,
   validatePayload,
 } from "./config-rules";
-import { query } from "./db";
+import { query, transaction } from "./db";
+import { getGatewaySessionCredential } from "../session";
 import type {
   BoardActor,
+  ConfigActivationInput,
   ConfigImpactPreview,
   ConfigObservation,
   ConfigValidation,
@@ -125,94 +127,99 @@ export async function createDraft(
   payload: Record<string, unknown>,
   options: { rollbackOf?: string } = {}
 ): Promise<ConfigVersion> {
-  const nextRows = await query<{ next: number }>(
-    `SELECT COALESCE(MAX(version), 0) + 1 AS next
+  return transaction(JSON.stringify([actor.tenantId, actor.workspaceId]), async () => {
+    const nextRows = await query<{ next: number }>(
+      `SELECT COALESCE(MAX(version), 0) + 1 AS next
        FROM platform_board.config_versions
       WHERE tenant_id = $1 AND workspace_id = $2`,
-    [actor.tenantId, actor.workspaceId]
-  );
-  const version = Number(nextRows[0]?.next ?? 1);
-  const id = createRuntimeId("cfg");
+      [actor.tenantId, actor.workspaceId]
+    );
+    const version = Number(nextRows[0]?.next ?? 1);
+    const id = createRuntimeId("cfg");
 
-  const rows = await query<ConfigRow>(
-    `INSERT INTO platform_board.config_versions
+    const rows = await query<ConfigRow>(
+      `INSERT INTO platform_board.config_versions
        (id, tenant_id, workspace_id, version, status, payload, payload_hash,
         created_by, rollback_of)
      VALUES ($1, $2, $3, $4, 'draft', $5::jsonb, $6, $7, $8)
      RETURNING *`,
-    [
-      id,
-      actor.tenantId,
-      actor.workspaceId,
-      version,
-      JSON.stringify(payload),
-      hashPayload(payload),
-      actor.userId,
-      options.rollbackOf ?? null,
-    ]
-  );
+      [
+        id,
+        actor.tenantId,
+        actor.workspaceId,
+        version,
+        JSON.stringify(payload),
+        hashPayload(payload),
+        actor.userId,
+        options.rollbackOf ?? null,
+      ]
+    );
 
-  await appendAudit(actor, {
-    action: options.rollbackOf ? "configuration.rollback.draft" : "configuration.draft.create",
-    targetType: "config_version",
-    targetId: id,
-    outcome: "succeeded",
-    detail: { version, rollbackOf: options.rollbackOf ?? null },
+    await appendAudit(actor, {
+      action: options.rollbackOf ? "configuration.rollback.draft" : "configuration.draft.create",
+      targetType: "config_version",
+      targetId: id,
+      outcome: "succeeded",
+      detail: { version, rollbackOf: options.rollbackOf ?? null },
+    });
+
+    return toVersion(rows[0]);
   });
-
-  return toVersion(rows[0]);
 }
 
 export async function validateVersion(
   actor: BoardActor,
   id: string
 ): Promise<{ version: ConfigVersion; validation: ConfigValidation }> {
-  const current = await getVersion(actor, id);
-  if (!current) throw new BoardNotFoundError("Configuration version not found.");
-  if (current.status !== "draft") {
-    throw new BoardConflictError(
-      `Only a draft can be validated; this version is ${current.status}.`
-    );
-  }
+  return transaction(JSON.stringify([actor.tenantId, actor.workspaceId]), async () => {
+    const current = await getVersion(actor, id);
+    if (!current) throw new BoardNotFoundError("Configuration version not found.");
+    if (current.status !== "draft") {
+      throw new BoardConflictError(
+        `Only a draft can be validated; this version is ${current.status}.`
+      );
+    }
 
-  const issues = validatePayload(current.payload);
-  const validation: ConfigValidation = {
-    valid: isValid(issues),
-    issues,
-    validatedAt: new Date().toISOString(),
-    validatedBy: actor.userId,
-  };
+    const issues = validatePayload(current.payload);
+    const validation: ConfigValidation = {
+      valid: isValid(issues),
+      issues,
+      validatedAt: new Date().toISOString(),
+      validatedBy: actor.userId,
+    };
 
-  const rows = await query<ConfigRow>(
-    `UPDATE platform_board.config_versions
+    const rows = await query<ConfigRow>(
+      `UPDATE platform_board.config_versions
         SET status = $1, validation = $2::jsonb, validated_at = now(),
             payload_hash = $3
       WHERE tenant_id = $4 AND workspace_id = $5 AND id = $6
       RETURNING *`,
-    [
-      validation.valid ? "validated" : "rejected",
-      JSON.stringify(validation),
-      hashPayload(current.payload),
-      actor.tenantId,
-      actor.workspaceId,
-      id,
-    ]
-  );
+      [
+        validation.valid ? "validated" : "rejected",
+        JSON.stringify(validation),
+        hashPayload(current.payload),
+        actor.tenantId,
+        actor.workspaceId,
+        id,
+      ]
+    );
 
-  await appendAudit(actor, {
-    action: "configuration.validate",
-    targetType: "config_version",
-    targetId: id,
-    outcome: validation.valid ? "succeeded" : "failed",
-    detail: { issues: issues.length, valid: validation.valid },
+    await appendAudit(actor, {
+      action: "configuration.validate",
+      targetType: "config_version",
+      targetId: id,
+      outcome: validation.valid ? "succeeded" : "failed",
+      detail: { issues: issues.length, valid: validation.valid },
+    });
+
+    return { version: toVersion(rows[0]), validation };
   });
-
-  return { version: toVersion(rows[0]), validation };
 }
 
 export async function previewImpact(
   actor: BoardActor,
-  id: string
+  id: string,
+  request?: Request
 ): Promise<ConfigImpactPreview> {
   const target = await getVersion(actor, id);
   if (!target) throw new BoardNotFoundError("Configuration version not found.");
@@ -221,15 +228,28 @@ export async function previewImpact(
   const before = active?.payload ?? {};
   const after = target.payload;
   const changes = diffPayloads(before, after);
+  const blockers = activationBlockers(target);
+  if (!["owner", "admin"].includes(actor.role))
+    blockers.push("Workspace metadata apply requires owner or admin membership.");
+  let runtimeRevision: string | null = null;
+  try {
+    runtimeRevision = (await readOwner(actor, request)).revision;
+  } catch {
+    blockers.push(
+      "The workspace owner could not provide a current baseline. Refresh before applying."
+    );
+  }
 
   return {
     versionId: target.id,
     payloadHash: hashPayload(target.payload),
+    activeVersionId: active?.id ?? null,
+    runtimeRevision,
     changes,
     affectedCapabilities: newEntries(before.capabilities, after.capabilities),
     affectedConnections: newEntries(before.connections, after.connections),
     requiresActivation: changes.length > 0,
-    blockers: activationBlockers(target),
+    blockers,
   };
 }
 
@@ -264,274 +284,262 @@ export class BoardBlockedError extends Error {
 // Activation
 // ---------------------------------------------------------------------------
 
-interface ApplyResult {
-  applied: boolean;
-  detail: string;
-  observation?: ConfigObservation;
+interface OwnerObservation {
+  tenantId: string;
+  workspaceId: string;
+  source: "tenants.workspace";
+  revision: string;
+  payloadHash: string;
+  payload: Record<string, unknown>;
+  state: "verified" | "drifted" | "unmanaged";
+  observedAt: string;
+  configuration: { versionId: string; version: number; payloadHash: string } | null;
 }
 
-/**
- * Ask the runtime to apply a configuration version.
- *
- * The Board does not apply configuration itself — the runtime owns execution.
- * When the applier binding is absent the activation is *blocked*, not faked:
- * the version stays `validated` and the UI must show it as not active.
- */
-async function applyToRuntime(
+function object(value: unknown): Record<string, unknown> | null {
+  return value !== null && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+async function ownerRequest(
   actor: BoardActor,
-  version: ConfigVersion
-): Promise<ApplyResult> {
-  const base = (process.env.IW_GATEWAY_URL ?? process.env.NEXT_PUBLIC_IW_API_URL ?? "").trim();
-  if (!base) {
-    return {
-      applied: false,
-      detail:
-        "No runtime applier is bound for this deployment (IW_GATEWAY_URL is unset), so the configuration cannot be applied.",
-    };
-  }
-
-  try {
-    const response = await fetch(
-      `${base.replace(/\/+$/, "")}/api/v1/workspace/configuration/apply`,
-      {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "x-tenant-id": actor.tenantId,
-          "x-user-id": actor.userId,
-          "x-actor-access": actor.role === "member" || actor.role === "guest" ? "read" : "admin",
-          "x-trace-id": actor.traceId,
-        },
-        body: JSON.stringify({
-          tenantId: actor.tenantId,
-          workspaceId: actor.workspaceId,
-          versionId: version.id,
-          version: version.version,
-          payloadHash: version.payloadHash,
-          payload: version.payload,
-        }),
-        cache: "no-store",
-        signal: AbortSignal.timeout(15_000),
-      }
+  operation: "apply" | "observed",
+  body?: unknown,
+  request?: Request
+): Promise<Record<string, unknown>> {
+  const base = (process.env.IW_GATEWAY_URL ?? process.env.NEXT_PUBLIC_IW_API_URL ?? "")
+    .trim()
+    .replace(/\/+$/, "");
+  const credential = await getGatewaySessionCredential();
+  // The Board actor has already been verified. Local API keys are not Gateway
+  // session credentials, even when the request also carries a browser cookie.
+  const authorization = credential ? `Bearer ${credential}` : request?.headers.get("authorization");
+  if (actor.via !== "session" || !base || !authorization?.startsWith("Bearer "))
+    throw new BoardBlockedError(
+      "A configured Gateway and current session are required.",
+      "owner_unavailable"
     );
-
-    if (response.status === 404 || response.status === 501) {
-      return {
-        applied: false,
-        detail: `The runtime applier is not available at this deployment (HTTP ${response.status}).`,
-      };
-    }
-    if (!response.ok) {
-      return {
-        applied: false,
-        detail: `The runtime rejected the configuration (HTTP ${response.status}).`,
-      };
-    }
-
-    const body = (await response.json().catch(() => null)) as
-      | { applied?: unknown; detail?: unknown; observed?: unknown }
-      | null;
-
-    if (body?.applied !== true) {
-      return {
-        applied: false,
-        detail:
-          typeof body?.detail === "string"
-            ? body.detail
-            : "The runtime did not confirm the configuration was applied.",
-      };
-    }
-
-    return {
-      applied: true,
-      detail: typeof body.detail === "string" ? body.detail : "Runtime confirmed the apply.",
-    };
-  } catch (error) {
-    return {
-      applied: false,
-      detail:
-        error instanceof Error
-          ? `The runtime applier could not be reached: ${error.message}`
-          : "The runtime applier could not be reached.",
-    };
+  const path = `/api/v1/tenants/v1/tenants/${encodeURIComponent(actor.tenantId)}/workspaces/${encodeURIComponent(actor.workspaceId)}/configuration/${operation}`;
+  const response = await fetch(`${base}${path}`, {
+    method: body === undefined ? "GET" : "POST",
+    headers: {
+      accept: "application/json",
+      "content-type": "application/json",
+      authorization,
+      "x-tenant-id": actor.tenantId,
+      "x-user-id": actor.userId,
+      "x-trace-id": actor.traceId,
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    cache: "no-store",
+    redirect: "error",
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!response.ok)
+    throw new BoardBlockedError(
+      `Workspace owner rejected ${operation} (HTTP ${response.status}). Refresh the impact preview before retrying.`,
+      "owner_rejected"
+    );
+  const result = object(await response.json());
+  if (
+    !result ||
+    result.tenantId !== actor.tenantId ||
+    result.workspaceId !== actor.workspaceId ||
+    result.source !== "tenants.workspace"
+  ) {
+    throw new BoardBlockedError(
+      "Workspace owner returned a mismatched scope or source.",
+      "owner_evidence_invalid"
+    );
   }
+  return result;
+}
+
+async function readOwner(actor: BoardActor, request?: Request): Promise<OwnerObservation> {
+  const body = await ownerRequest(actor, "observed", undefined, request);
+  const payload = object(body.payload);
+  const configuration = body.configuration === null ? null : object(body.configuration);
+  const observedAt = typeof body.observedAt === "string" ? Date.parse(body.observedAt) : NaN;
+  if (
+    typeof body.revision !== "string" ||
+    !/^[a-f0-9]{64}$/.test(body.revision) ||
+    !payload ||
+    hashPayload(payload) !== body.payloadHash ||
+    !["verified", "drifted", "unmanaged"].includes(String(body.state)) ||
+    !Number.isFinite(observedAt) ||
+    observedAt > Date.now() + 10_000 ||
+    Date.now() - observedAt > 60_000 ||
+    (body.configuration !== null &&
+      (!configuration ||
+        typeof configuration.versionId !== "string" ||
+        !Number.isSafeInteger(configuration.version) ||
+        typeof configuration.payloadHash !== "string"))
+  ) {
+    throw new BoardBlockedError(
+      "Workspace owner returned invalid or stale readback evidence.",
+      "owner_evidence_invalid"
+    );
+  }
+  return body as unknown as OwnerObservation;
 }
 
 export async function activateVersion(
   actor: BoardActor,
-  id: string
+  id: string,
+  input: ConfigActivationInput,
+  request?: Request
 ): Promise<{ version: ConfigVersion; applied: boolean; detail: string }> {
-  const target = await getVersion(actor, id);
-  if (!target) throw new BoardNotFoundError("Configuration version not found.");
-
-  if (target.status !== "validated") {
-    throw new BoardConflictError(
-      `Only a validated version can be activated; this version is ${target.status}.`
-    );
-  }
-
-  // Bind the activation to the exact document that was validated.
-  if (hashPayload(target.payload) !== target.payloadHash) {
-    throw new BoardConflictError(
-      "The payload no longer matches the validated hash. Re-validate before activating."
-    );
-  }
-
-  const result = await applyToRuntime(actor, target);
-
-  if (!result.applied) {
+  try {
+    return await transaction(JSON.stringify([actor.tenantId, actor.workspaceId]), async () => {
+      const target = await getVersion(actor, id);
+      if (!target) throw new BoardNotFoundError("Configuration version not found.");
+      const blockers = activationBlockers(target);
+      if (blockers.length) throw new BoardConflictError(blockers.join(" "));
+      const active = await getActiveVersion(actor);
+      if (
+        target.payloadHash !== input.payloadHash ||
+        (active?.id ?? null) !== input.expectedActiveVersionId ||
+        !/^[a-f0-9]{64}$/.test(input.expectedRuntimeRevision)
+      ) {
+        throw new BoardConflictError(
+          "The reviewed version or active baseline changed. Refresh the impact preview."
+        );
+      }
+      if (!["owner", "admin"].includes(actor.role))
+        throw new BoardBlockedError(
+          "Workspace metadata apply requires owner or admin membership.",
+          "role_denied"
+        );
+      const result = await ownerRequest(
+        actor,
+        "apply",
+        {
+          versionId: target.id,
+          version: target.version,
+          payloadHash: target.payloadHash,
+          payload: target.payload,
+          expectedRevision: input.expectedRuntimeRevision,
+        },
+        request
+      );
+      const receipt = object(result.configuration);
+      if (
+        result.applied !== true ||
+        result.payloadHash !== target.payloadHash ||
+        receipt?.versionId !== target.id ||
+        receipt.version !== target.version ||
+        receipt.payloadHash !== target.payloadHash
+      ) {
+        throw new BoardBlockedError(
+          "Workspace owner did not confirm this exact version and hash.",
+          "owner_evidence_invalid"
+        );
+      }
+      await query(
+        `UPDATE platform_board.config_versions SET status = 'superseded', superseded_at = now()
+        WHERE tenant_id = $1 AND workspace_id = $2 AND status IN ('active', 'observed') AND id <> $3`,
+        [actor.tenantId, actor.workspaceId, id]
+      );
+      const rows = await query<ConfigRow>(
+        `UPDATE platform_board.config_versions SET status = 'active', activated_at = now(), observation = NULL
+        WHERE tenant_id = $1 AND workspace_id = $2 AND id = $3 AND status = 'validated' AND payload_hash = $4 RETURNING *`,
+        [actor.tenantId, actor.workspaceId, id, target.payloadHash]
+      );
+      if (!rows[0])
+        throw new BoardConflictError(
+          "Configuration changed during apply. Refresh before retrying."
+        );
+      await appendAudit(actor, {
+        action: "configuration.activate",
+        targetType: "config_version",
+        targetId: id,
+        outcome: "succeeded",
+        detail: {
+          payloadHash: target.payloadHash,
+          version: target.version,
+          owner: "tenants.workspace",
+          expectedRevision: input.expectedRuntimeRevision,
+        },
+      });
+      return {
+        version: toVersion(rows[0]),
+        applied: true,
+        detail:
+          "Workspace name applied. Independent readback is still required; this does not activate connections or establish runtime readiness.",
+      };
+    });
+  } catch (error) {
     await appendAudit(actor, {
       action: "configuration.activate",
       targetType: "config_version",
       targetId: id,
       outcome: "failed",
-      detail: { reason: result.detail, payloadHash: target.payloadHash },
+      detail: { reason: error instanceof Error ? error.message : "Apply could not be confirmed" },
     });
-    throw new BoardBlockedError(result.detail, "runtime_apply_failed");
+    throw error;
   }
-
-  // Supersede the previous active version, then promote this one. Both writes
-  // are scoped by tenant and workspace so a cross-tenant id cannot be touched.
-  await query(
-    `UPDATE platform_board.config_versions
-        SET status = 'superseded', superseded_at = now()
-      WHERE tenant_id = $1 AND workspace_id = $2
-        AND status IN ('active', 'observed') AND id <> $3`,
-    [actor.tenantId, actor.workspaceId, id]
-  );
-
-  const rows = await query<ConfigRow>(
-    `UPDATE platform_board.config_versions
-        SET status = 'active', activated_at = now()
-      WHERE tenant_id = $1 AND workspace_id = $2 AND id = $3
-      RETURNING *`,
-    [actor.tenantId, actor.workspaceId, id]
-  );
-
-  await appendAudit(actor, {
-    action: "configuration.activate",
-    targetType: "config_version",
-    targetId: id,
-    outcome: "succeeded",
-    detail: { payloadHash: target.payloadHash, version: target.version },
-  });
-
-  return { version: toVersion(rows[0]), applied: true, detail: result.detail };
 }
 
-/**
- * Record an independent readback of the active configuration.
- *
- * `observed` is written only from this path, and only when the readback
- * actually returned evidence. A readback that cannot be performed leaves the
- * version `active` with an `unverified` observation — never `observed`.
- */
+/** Independent owner readback; an acknowledgement or stored desired hash cannot satisfy it. */
 export async function observeActive(
-  actor: BoardActor
+  actor: BoardActor,
+  request?: Request
 ): Promise<{ version: ConfigVersion | null; observation: ConfigObservation }> {
-  const active = await getActiveVersion(actor);
-  if (!active) {
-    throw new BoardNotFoundError("There is no active configuration to observe.");
-  }
-
-  const base = (process.env.IW_GATEWAY_URL ?? process.env.NEXT_PUBLIC_IW_API_URL ?? "").trim();
-  let observation: ConfigObservation;
-
-  if (!base) {
-    observation = {
-      state: "unverified",
-      detail: "No runtime readback binding is configured for this deployment.",
-      observedAt: new Date().toISOString(),
-      source: "unbound",
-    };
-  } else {
+  return transaction(JSON.stringify([actor.tenantId, actor.workspaceId]), async () => {
+    const active = await getActiveVersion(actor);
+    if (!active) throw new BoardNotFoundError("There is no active configuration to observe.");
+    let observation: ConfigObservation;
     try {
-      const response = await fetch(
-        `${base.replace(/\/+$/, "")}/api/v1/workspace/configuration/observed`,
-        {
-          headers: {
-            "x-tenant-id": actor.tenantId,
-            "x-user-id": actor.userId,
-            "x-trace-id": actor.traceId,
-          },
-          cache: "no-store",
-          signal: AbortSignal.timeout(10_000),
-        }
-      );
-      if (!response.ok) {
-        observation = {
-          state: "unverified",
-          detail: `The runtime readback returned HTTP ${response.status}.`,
-          observedAt: new Date().toISOString(),
-          source: "gateway",
-        };
-      } else {
-        const body = (await response.json().catch(() => null)) as
-          | { payloadHash?: unknown; state?: unknown; detail?: unknown }
-          | null;
-        const matches = body?.payloadHash === active.payloadHash;
-        observation = {
-          state: matches ? "verified" : "partial",
-          detail: matches
-            ? "The runtime reports the active payload hash."
-            : "The runtime reports a different payload hash than the active version.",
-          observedAt: new Date().toISOString(),
-          source: "gateway",
-        };
-      }
-    } catch (error) {
+      const observed = await readOwner(actor, request);
+      const matches =
+        observed.state === "verified" &&
+        observed.payloadHash === active.payloadHash &&
+        observed.configuration?.versionId === active.id &&
+        observed.configuration.version === active.version &&
+        observed.configuration.payloadHash === active.payloadHash;
+      observation = {
+        state: matches ? "verified" : "partial",
+        source: observed.source,
+        observedAt: observed.observedAt,
+        detail: matches
+          ? "The workspace owner independently read the applied workspace name and exact version. Runtime readiness is not assessed."
+          : "Current workspace metadata or owner version differs from the active Board version.",
+      };
+    } catch {
       observation = {
         state: "unverified",
-        detail:
-          error instanceof Error
-            ? `The runtime readback could not be reached: ${error.message}`
-            : "The runtime readback could not be reached.",
+        source: "tenants.workspace",
         observedAt: new Date().toISOString(),
-        source: "gateway",
+        detail:
+          "Current scoped workspace metadata could not be independently verified. Refresh and observe again.",
       };
     }
-  }
-
-  const rows = await query<ConfigRow>(
-    `UPDATE platform_board.config_versions
-        SET observation = $1::jsonb,
-            status = CASE WHEN $2 = 'verified' THEN 'observed' ELSE status END
-      WHERE tenant_id = $3 AND workspace_id = $4 AND id = $5
-      RETURNING *`,
-    [
-      JSON.stringify(observation),
-      observation.state,
-      actor.tenantId,
-      actor.workspaceId,
-      active.id,
-    ]
-  );
-
-  await appendAudit(actor, {
-    action: "configuration.observe",
-    targetType: "config_version",
-    targetId: active.id,
-    outcome: observation.state === "verified" ? "succeeded" : "blocked",
-    detail: { state: observation.state, detail: observation.detail },
+    const rows = await query<ConfigRow>(
+      `UPDATE platform_board.config_versions SET observation = $1::jsonb,
+      status = CASE WHEN $2 = 'verified' THEN 'observed' ELSE 'active' END
+      WHERE tenant_id = $3 AND workspace_id = $4 AND id = $5 AND status IN ('active', 'observed') RETURNING *`,
+      [JSON.stringify(observation), observation.state, actor.tenantId, actor.workspaceId, active.id]
+    );
+    if (!rows[0]) throw new BoardConflictError("Active configuration changed during observation.");
+    await appendAudit(actor, {
+      action: "configuration.observe",
+      targetType: "config_version",
+      targetId: active.id,
+      outcome: observation.state === "verified" ? "succeeded" : "blocked",
+      detail: { state: observation.state, detail: observation.detail },
+    });
+    return { version: toVersion(rows[0]), observation };
   });
-
-  return { version: rows[0] ? toVersion(rows[0]) : null, observation };
 }
 
-/**
- * Roll back by creating a new draft from a historical version. History is
- * never rewritten: the old version keeps its status and timestamps.
- */
-export async function rollbackTo(
-  actor: BoardActor,
-  id: string
-): Promise<ConfigVersion> {
+/** Rollback is a new draft that must be validated, reviewed and applied anew. */
+export async function rollbackTo(actor: BoardActor, id: string): Promise<ConfigVersion> {
   const source = await getVersion(actor, id);
   if (!source) throw new BoardNotFoundError("Configuration version not found.");
-  if (source.status === "draft" || source.status === "rejected") {
+  if (!source.activatedAt)
     throw new BoardConflictError(
-      `Only a version that was once validated can be rolled back to; this version is ${source.status}.`
+      "Only a previously applied version can be restored as a rollback draft."
     );
-  }
   return createDraft(actor, source.payload, { rollbackOf: source.id });
 }

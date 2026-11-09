@@ -181,13 +181,21 @@ const handlers: Record<BoardAction, Handler> = {
     return ok(result, actor.traceId);
   },
 
-  "configuration.version.impact": async ({ actor, params }) => {
-    const preview = await previewImpact(actor, params[0]);
+  "configuration.version.impact": async ({ actor, params, request }) => {
+    const preview = await previewImpact(actor, params[0], request);
     return ok({ preview }, actor.traceId);
   },
 
-  "configuration.version.activate": async ({ actor, params }) => {
-    const result = await activateVersion(actor, params[0]);
+  "configuration.version.activate": async ({ actor, params, request }) => {
+    const body = await readJson(request);
+    if (!body || typeof body.payloadHash !== "string" || typeof body.expectedRuntimeRevision !== "string" ||
+        !(body.expectedActiveVersionId === null || typeof body.expectedActiveVersionId === "string")) {
+      return fail(400, "invalid_preview", "The exact hash and reviewed workspace baseline are required.", actor.traceId);
+    }
+    const result = await activateVersion(actor, params[0], {
+      payloadHash: body.payloadHash, expectedRuntimeRevision: body.expectedRuntimeRevision,
+      expectedActiveVersionId: body.expectedActiveVersionId,
+    }, request);
     return ok(result, actor.traceId);
   },
 
@@ -196,8 +204,8 @@ const handlers: Record<BoardAction, Handler> = {
     return ok({ version }, actor.traceId, 201);
   },
 
-  "configuration.observe": async ({ actor }) => {
-    const result = await observeActive(actor);
+  "configuration.observe": async ({ actor, request }) => {
+    const result = await observeActive(actor, request);
     return ok(result, actor.traceId);
   },
 

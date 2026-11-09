@@ -3,7 +3,8 @@ import "server-only";
 import { permissionsForRole, BOARD_POLICY_VERSION } from "./authority";
 import { listAudit } from "./audit";
 import { getActiveVersion, listVersions } from "./config";
-import { evaluateContextTrust, readSnapshotReport, type ContextTrust } from "./context-trust";
+import { type ContextTrust } from "./context-trust";
+import { readContextEvidence } from "../../context-snapshot";
 import { BoardStoreUnavailableError } from "./db";
 import { buildProjectionMeta } from "./projection-meta";
 import type {
@@ -293,7 +294,7 @@ export const SURFACE_DEFINITIONS: Record<string, SurfaceDefinition> = {
     columns: [
       { key: "meter", label: "Meter" },
       { key: "used", label: "Used", format: "mono" },
-      { key: "limit", label: "Limit", format: "mono" },
+      { key: "count", label: "Recorded events", format: "mono" },
     ],
   },
   billing: {
@@ -793,20 +794,18 @@ async function loadContextTrust(
       }),
     };
   }
-  const envelope = asRecord(outcome.data) ?? {};
-  const data = asRecord(envelope.data) ?? envelope;
-  const continuity = asRecord(data.continuity);
-  if (!continuity) {
+  const evidence = readContextEvidence(outcome.data, ctx.actor);
+  if (!evidence) {
     return {
       ok: false,
       surface: baseSurface(definition, "unavailable", outcome.asOf, ctx.actor.traceId, {
-        reason: "The discovery projection did not report continuity state.",
+        reason: "The context owner did not return a valid projection snapshot for this workspace.",
       }),
     };
   }
   return {
     ok: true,
-    trust: evaluateContextTrust(readSnapshotReport(continuity)),
+    trust: evidence.trust,
     asOf: outcome.asOf,
   };
 }
@@ -1209,14 +1208,14 @@ export async function loadSurface(ctx: SurfaceContext, id: string): Promise<Boar
       });
     case "usage":
       return loadGatewayList(ctx, definition, {
-        path: "/api/v1/billing/usage",
-        listKeys: ["meters", "usage", "items", "data"],
+        path: `/api/v1/billing/usage/${encodeURIComponent(ctx.actor.tenantId)}`,
+        listKeys: ["usage"],
         mapRow: (entry, index) => ({
-          id: text(entry.id, text(entry.meter, `meter-${index}`)),
+          id: text(entry.metric_key, `meter-${index}`),
           cells: {
-            meter: text(entry.meter, text(entry.name, `Meter ${index + 1}`)),
-            used: text(entry.used, text(entry.quantity, "—")),
-            limit: text(entry.limit, text(entry.included, "—")),
+            meter: text(entry.metric_key, `Meter ${index + 1}`),
+            used: text(entry.total, "not reported"),
+            count: text(entry.count, "not reported"),
           },
           tone: "neutral",
         }),

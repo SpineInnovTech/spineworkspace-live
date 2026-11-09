@@ -1,9 +1,20 @@
-import { ConsolePage, ModuleUnbound } from "@/components/console/module-page";
+import { ConsolePage } from "@/components/console/module-page";
+import { CapabilityPanel } from "@/components/console/capability-panel";
+import { boardScopeKey } from "@/lib/board-scope";
+import { getViewer } from "@/lib/server/viewer";
 
-export default function Page() {
+export default async function Page() {
+  const viewer = await getViewer();
+  if (!viewer) return null;
+  const scope = boardScopeKey(viewer);
   return (
-    <ConsolePage route="/capabilities/assets">
-      <ModuleUnbound route="/capabilities/assets" />
+    <ConsolePage
+      route="/capabilities/assets"
+      title="Asset inventory"
+      description="Inspect provider assets contributing to the activated runtime."
+      binding="bound"
+    >
+      <CapabilityPanel key={scope} scope={scope} mode="assets" />
     </ConsolePage>
   );
 }

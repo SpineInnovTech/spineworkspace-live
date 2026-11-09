@@ -232,10 +232,16 @@ async function handleRegisterMcpServer(
   auth: AuthContext,
   request: Request
 ): Promise<Response> {
-  const body = (await request.json().catch(() => null)) as { name?: string; url?: string } | null;
-  const name = body?.name?.trim();
-  const url = body?.url?.trim();
-  if (!name || !url) return json({ error: "name and url are required" }, 400);
+  const body: unknown = await request.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body) ||
+    Object.keys(body).some((key) => key !== "name" && key !== "url") ||
+    !("name" in body) || typeof body.name !== "string" ||
+    !("url" in body) || typeof body.url !== "string") {
+    return json({ error: "name and url are required" }, 400);
+  }
+  const name = body.name.trim();
+  const url = body.url.trim();
+  if (!name || name.length > 120 || !url || url.length > 2048) return json({ error: "Invalid server name or URL" }, 400);
   let parsed: URL;
   try {
     parsed = new URL(url);
@@ -243,6 +249,9 @@ async function handleRegisterMcpServer(
     return json({ error: "A valid MCP server URL is required" }, 400);
   }
   if (parsed.protocol !== "https:") return json({ error: "MCP servers must use HTTPS" }, 400);
+  if (parsed.username || parsed.password || parsed.search || parsed.hash) {
+    return json({ error: "MCP endpoint URLs must not contain credentials, query parameters, or fragments" }, 400);
+  }
   if (!env.DB) return json({ error: "Integration store unavailable" }, 503);
 
   await env.DB.prepare(
@@ -252,21 +261,20 @@ async function handleRegisterMcpServer(
       UNIQUE(tenant_id, server_url)
     )`
   ).run();
-  const id = crypto.randomUUID();
   const now = new Date().toISOString();
   const existing = await env.DB.prepare(
-    `SELECT id, status FROM tenant_mcp_servers WHERE tenant_id = ? AND server_url = ? LIMIT 1`
+    `SELECT id, name, server_url, status FROM tenant_mcp_servers WHERE tenant_id = ? AND server_url = ? LIMIT 1`
   )
     .bind(auth.tenantId, parsed.toString())
-    .first<{ id: string; status: string }>();
+    .first<{ id: string; name: string; server_url: string; status: string }>();
 
   if (existing && existing.status !== "revoked") {
     return json(
       {
         reuse: true,
         id: existing.id,
-        name,
-        url: parsed.toString(),
+        name: existing.name,
+        url: existing.server_url,
         status: existing.status,
         resolution_path: "mcp_pool",
         message:
@@ -276,22 +284,33 @@ async function handleRegisterMcpServer(
     );
   }
 
+  const id = existing?.id ?? crypto.randomUUID();
   await env.DB.prepare(
     `INSERT INTO tenant_mcp_servers (id, tenant_id, name, server_url, status, created_by, created_at, updated_at)
      VALUES (?, ?, ?, ?, 'pending_discovery', ?, ?, ?)
-     ON CONFLICT(tenant_id, server_url) DO UPDATE SET name = excluded.name, status = 'pending_discovery', updated_at = excluded.updated_at`
+     ON CONFLICT(tenant_id, server_url) DO UPDATE SET name = excluded.name, status = 'pending_discovery', updated_at = excluded.updated_at
+     WHERE tenant_mcp_servers.status = 'revoked'`
   )
     .bind(id, auth.tenantId, name, parsed.toString(), auth.userId, now, now)
     .run();
+  // A concurrent registration may have won the unique tenant/URL key. Return
+  // its persisted identity and status, never the losing candidate ID.
+  const persisted = await env.DB.prepare(
+    `SELECT id, name, server_url, status FROM tenant_mcp_servers WHERE tenant_id = ? AND server_url = ? LIMIT 1`
+  )
+    .bind(auth.tenantId, parsed.toString())
+    .first<{ id: string; name: string; server_url: string; status: string }>();
+  if (!persisted) return json({ error: "MCP registration readback unavailable" }, 503);
   await auditLog(env.DB, auth.tenantId, auth.userId, "mcp.server.register", `mcp:${parsed.host}`, {
     name,
     url: parsed.origin,
   });
-  return json({ id, name, url: parsed.toString(), status: "pending_discovery" }, 201);
+  const reuse = persisted.id !== id || persisted.status !== "pending_discovery";
+  return json({ id: persisted.id, name: persisted.name, url: persisted.server_url, status: persisted.status, reuse }, reuse ? 200 : 201);
 }
 
 async function handleListMcpServers(env: Env, auth: AuthContext): Promise<Response> {
-  if (!env.DB) return json({ servers: [] });
+  if (!env.DB) return json({ error: "Integration store unavailable" }, 503);
   await env.DB.prepare(
     `CREATE TABLE IF NOT EXISTS tenant_mcp_servers (
       id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, name TEXT NOT NULL, server_url TEXT NOT NULL,

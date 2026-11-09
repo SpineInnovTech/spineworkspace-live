@@ -181,11 +181,20 @@ export interface ConfigVersion {
 export interface ConfigImpactPreview {
   versionId: string;
   payloadHash: string;
+  activeVersionId: string | null;
+  runtimeRevision: string | null;
   changes: { path: string; before: string; after: string }[];
   affectedCapabilities: string[];
   affectedConnections: string[];
   requiresActivation: boolean;
   blockers: string[];
+}
+
+/** Approval is bound to both the desired document and the reviewed owner state. */
+export interface ConfigActivationInput {
+  payloadHash: string;
+  expectedActiveVersionId: string | null;
+  expectedRuntimeRevision: string;
 }
 
 // ---------------------------------------------------------------------------

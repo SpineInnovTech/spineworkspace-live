@@ -658,6 +658,9 @@ importers:
       '@spineworkspace/projection-contracts':
         specifier: workspace:*
         version: link:../../packages/projection-contracts
+      '@spineworkspace/spine-schema':
+        specifier: workspace:*
+        version: link:../../packages/spine-schema
       clsx:
         specifier: ^2.1.1
         version: 2.1.1

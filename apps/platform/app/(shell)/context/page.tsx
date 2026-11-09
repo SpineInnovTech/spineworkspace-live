@@ -1,19 +1,20 @@
-import { Banner } from "@spineworkspace/design-system";
-import { ConsolePage, ModuleUnbound } from "@/components/console/module-page";
+import { ConsolePage } from "@/components/console/module-page";
+import { ContextPanel } from "@/components/console/context-panel";
+import { boardScopeKey } from "@/lib/board-scope";
+import { getViewer } from "@/lib/server/viewer";
 
-export default function SpineFabricPage() {
+export default async function Page() {
+  const viewer = await getViewer();
+  if (!viewer) return null;
+  const scope = boardScopeKey(viewer);
   return (
-    <ConsolePage route="/context" description="The single source of truth for business context.">
-      <ModuleUnbound
-        route="/context"
-        extra={
-          <Banner variant="policy" title="Memory is subordinate to Spine truth">
-            A retrieved or generated item shows <span className="font-mono">provenance: retrieved</span>{" "}
-            and cannot be promoted to canonical truth from this surface. The{" "}
-            <span className="font-mono">spine.memory_*</span> family is dark and is never read.
-          </Banner>
-        }
-      />
+    <ConsolePage
+      route="/context"
+      title="Business context"
+      description="Inspect the coverage, freshness, and source evidence behind this workspace."
+      binding="bound"
+    >
+      <ContextPanel key={scope} scope={scope} workspaceId={viewer.workspaceId} />
     </ConsolePage>
   );
 }

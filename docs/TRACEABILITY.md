@@ -1,5 +1,10 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-11-09 Platform Console main panels
+
+**Proven locally** for the supported workspace metadata lifecycle, context/capability/MCP panels, definition catalogues, scoped queue count and recorded fixture browser checks. [Main-panel evidence](evidence/2026-11-09/platform-console-main-panels.md). **In progress** for full Platform Console closure: exact-plan queue recovery and durable rejection, mapping/policy management, full MCP activation, remaining operational screens and independent frontend boundary. Production and live-provider acceptance are not established by this increment.
+
+
 ## 2026-11-03 AUTH-01 acceptance matrix
 
 [AUTH-01 acceptance matrix](evidence/2026-11-03/auth-01-acceptance-matrix.md):

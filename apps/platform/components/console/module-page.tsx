@@ -13,12 +13,14 @@ export function ConsolePage({
   title,
   description,
   actions,
+  binding,
   children,
 }: {
   route: string;
   title?: string;
   description?: string;
   actions?: ReactNode;
+  binding?: Binding;
   children: ReactNode;
 }) {
   const match = findDestination(route);
@@ -54,7 +56,7 @@ export function ConsolePage({
         }
         actions={
           <>
-            {dest ? <BindingBadge binding={dest.binding} /> : null}
+            {dest ? <BindingBadge binding={binding ?? dest.binding} /> : null}
             {actions}
           </>
         }
@@ -66,7 +68,8 @@ export function ConsolePage({
 
 export function BindingBadge({ binding }: { binding: Binding }) {
   if (binding === "bound") return <PlatformBadge variant="success">bound</PlatformBadge>;
-  if (binding === "contract") return <PlatformBadge variant="unbound">needs contract</PlatformBadge>;
+  if (binding === "contract")
+    return <PlatformBadge variant="unbound">needs contract</PlatformBadge>;
   return <PlatformBadge variant="neutral">unsupported</PlatformBadge>;
 }
 
@@ -91,7 +94,9 @@ export function ModuleUnbound({ route, extra }: { route: string; extra?: ReactNo
         state={state}
         bindAction={
           contract ? (
-            <span className="font-mono text-[11px] text-muted-foreground">contract: {contract}</span>
+            <span className="font-mono text-[11px] text-muted-foreground">
+              contract: {contract}
+            </span>
           ) : undefined
         }
       >

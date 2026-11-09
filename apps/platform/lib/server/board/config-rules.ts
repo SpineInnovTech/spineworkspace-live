@@ -154,5 +154,18 @@ export function activationBlockers(version: ConfigVersion): string[] {
   if (hashPayload(version.payload) !== version.payloadHash) {
     blockers.push("Payload changed after validation; re-validate before activating.");
   }
+  const workspace = version.payload.workspace;
+  if (
+    Object.keys(version.payload).length !== 1 ||
+    !isPlainObject(workspace) ||
+    Object.keys(workspace).length !== 1 ||
+    typeof workspace.name !== "string" ||
+    !workspace.name.trim() ||
+    workspace.name.length > 200
+  ) {
+    blockers.push(
+      "Only workspace.name (up to 200 characters) can be applied here. Other sections require their owning runtime controls."
+    );
+  }
   return blockers;
 }

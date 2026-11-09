@@ -1,19 +1,20 @@
-import { BoardSurfaceView } from "@/components/board/board-surface-view";
+import { ConsolePage } from "@/components/console/module-page";
+import { ContextPanel } from "@/components/console/context-panel";
+import { boardScopeKey } from "@/lib/board-scope";
+import { getViewer } from "@/lib/server/viewer";
 
-export const metadata = {
-  title: "Context Quality — SpineWorkspace Platform",
-};
-
-export default function ContextQualityPage() {
+export default async function Page() {
+  const viewer = await getViewer();
+  if (!viewer) return null;
+  const scope = boardScopeKey(viewer);
   return (
-    <BoardSurfaceView
-      surfaceId="context/quality"
-      title="Context Quality"
-      description="Whether the context the runtime holds is current enough to act on."
-      drilldowns={[
-        { href: "/context", label: "Business context" },
-        { href: "/health", label: "Health" },
-      ]}
-    />
+    <ConsolePage
+      route="/context/quality"
+      title="Context quality"
+      description="Review domain coverage and freshness before using context for decisions."
+      binding="bound"
+    >
+      <ContextPanel key={scope} scope={scope} workspaceId={viewer.workspaceId} />
+    </ConsolePage>
   );
 }

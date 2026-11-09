@@ -26,6 +26,7 @@ import { correlationIdFrom, resolveAuthority, writeMembershipAudit } from "./aut
 import { acceptInvitation } from "./invitations";
 import { decideContinuityAccess } from "./continuity-access";
 import { effectiveConsentScopes, isConsentEffective } from "./consent";
+import { workspaceConfiguration } from "./workspace-configuration";
 import type { ContinuityAccessRequest } from "@spineworkspace/types";
 
 const app = new Hono<{ Bindings: Env }>();
@@ -76,6 +77,8 @@ async function initializeD1Buffer(tenantId: string, provider: string, _env: Env)
 
 // CORS middleware
 app.use("*", cors());
+
+app.route("/v1/tenants/:tenantId/workspaces/:workspaceId/configuration", workspaceConfiguration);
 
 // Health check
 app.get("/health", (c) => {

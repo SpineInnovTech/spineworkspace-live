@@ -87,6 +87,18 @@ describe("impact preview", () => {
 });
 
 describe("activation invariants", () => {
+  it("blocks configuration fields that have no workspace metadata runtime consumer", () => {
+    for (const payload of [
+      { workspace: { name: "Alpha" }, connections: [] },
+      { workspace: { name: "Alpha", description: "Unsupported field" } },
+      { workspace: { name: "x".repeat(201) } },
+    ]) {
+      expect(activationBlockers(version({ payload, status: "validated" })).join(" ")).toContain(
+        "Only workspace.name"
+      );
+    }
+  });
+
   it("blocks a draft from being activated", () => {
     const blockers = activationBlockers(version({ status: "draft" }));
     expect(blockers).toContain("Version has not been validated.");

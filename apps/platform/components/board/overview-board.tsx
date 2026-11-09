@@ -64,7 +64,7 @@ export function OverviewBoard() {
     <div className="flex min-h-full flex-col">
       <PageHeader
         title="Overview"
-        description="Readiness, connections, capabilities, business context, decisions and usage for this workspace."
+        description="Workspace metadata, connections, capabilities, business context, decisions and usage for this workspace."
         actions={
           <Button variant="outline" size="sm" onClick={() => void mutate()} disabled={isLoading}>
             <RefreshCw className="mr-1.5 size-3.5" aria-hidden />

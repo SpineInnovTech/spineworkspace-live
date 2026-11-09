@@ -1,6 +1,7 @@
 import "server-only";
 
-import { Pool } from "pg";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { Pool, type PoolClient } from "pg";
 
 /**
  * Durable store for Platform Board records.
@@ -25,6 +26,7 @@ type GlobalWithBoardPool = typeof globalThis & {
 };
 
 const globalRef = globalThis as GlobalWithBoardPool;
+const transactionClient = new AsyncLocalStorage<PoolClient>();
 
 export function boardDatabaseConfigured(): boolean {
   return Boolean(process.env.DATABASE_URL?.trim());
@@ -123,10 +125,7 @@ export class BoardStoreUnavailableError extends Error {
   }
 }
 
-export async function query<R>(
-  sql: string,
-  params: unknown[] = []
-): Promise<R[]> {
+export async function query<R>(sql: string, params: unknown[] = []): Promise<R[]> {
   if (!boardDatabaseConfigured()) {
     throw new BoardStoreUnavailableError(
       "DATABASE_URL is not configured for this deployment.",
@@ -134,7 +133,7 @@ export async function query<R>(
     );
   }
   try {
-    const pool = await ready();
+    const pool = transactionClient.getStore() ?? (await ready());
     const result = await pool.query<R>(sql, params);
     return result.rows;
   } catch (error) {
@@ -143,6 +142,29 @@ export async function query<R>(
       error instanceof Error ? error.message : "Board store is unreachable.",
       "unreachable"
     );
+  }
+}
+
+/** Serialize one workspace lifecycle and its audit in a single transaction.
+ * The owner applies independently and idempotently, so a lost acknowledgement
+ * can be retried after a Board rollback without claiming observation.
+ */
+export async function transaction<T>(scope: string, action: () => Promise<T>): Promise<T> {
+  if (transactionClient.getStore()) return action();
+  if (!boardDatabaseConfigured())
+    throw new BoardStoreUnavailableError("DATABASE_URL is not configured.", "not_configured");
+  const client = await (await ready()).connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [scope]);
+    const result = await transactionClient.run(client, action);
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
   }
 }
 

@@ -20,6 +20,7 @@
     "@spineworkspace/model-gateway": "workspace:*",
     "@spineworkspace/omni-router": "workspace:*",
     "@spineworkspace/projection-contracts": "workspace:*",
+    "@spineworkspace/spine-schema": "workspace:*",
     "clsx": "^2.1.1",
     "lucide-react": "^0.487.0",
     "next": "16.4.1",

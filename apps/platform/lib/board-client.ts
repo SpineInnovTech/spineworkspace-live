@@ -208,10 +208,12 @@ export async function validateConfigVersion(scope: BoardScope, id: string) {
   return result;
 }
 
-export async function activateConfigVersion(scope: BoardScope, id: string) {
+export async function activateConfigVersion(scope: BoardScope, id: string, preview: ConfigImpactPreview) {
   const result = await request<{ version: ConfigVersion; applied: boolean; detail: string }>(
     `/configuration/versions/${id}/activate`,
-    { method: "POST", headers: { [BOARD_SCOPE_HEADER]: boardScopeKey(scope) } }
+    { method: "POST", headers: { [BOARD_SCOPE_HEADER]: boardScopeKey(scope) },
+      body: JSON.stringify({ payloadHash: preview.payloadHash, expectedActiveVersionId: preview.activeVersionId,
+        expectedRuntimeRevision: preview.runtimeRevision }) }
   );
   await refreshConfiguration(scope);
   return result;

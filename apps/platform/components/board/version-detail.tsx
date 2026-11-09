@@ -103,8 +103,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
   const canRollback =
     mayActivate &&
     version !== undefined &&
-    version.status !== "draft" &&
-    version.status !== "rejected";
+    version.activatedAt !== null;
   const canObserve =
     mayActivate && (version?.status === "active" || version?.status === "observed");
 
@@ -112,7 +111,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
     <div className="flex min-h-full flex-col">
       <PageHeader
         title={version ? `Configuration v${version.version}` : "Configuration version"}
-        description="Review the saved workspace document, structural validation, and independent runtime readback."
+        description="Review saved configuration, apply supported workspace metadata, and independently read it back."
         breadcrumb={
           <Link href="/configuration" className="inline-flex items-center gap-1 hover:underline">
             <ArrowLeft className="size-3" aria-hidden />
@@ -310,7 +309,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                 </Banner>
               ) : null}
               <p className="mb-3 text-sm text-muted-foreground">
-                This version records a Board document. Use the{" "}
+                Apply supports workspace.name only; other sections are blocked. This does not establish runtime readiness. Use the{" "}
                 <Link href="/integrate/activate" className="font-medium text-primary hover:underline">Activation Hub</Link>
                 {" "}for supported runtime settings, checkpoints, and independent verification.
               </p>
@@ -334,14 +333,15 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                   size="sm"
                   onClick={() =>
                     void run("Activate", async () => {
-                      const result = await activateConfigVersion(scope, version.id);
+                      if (!preview) throw new Error("Refresh the impact preview before applying.");
+                      const result = await activateConfigVersion(scope, version.id, preview);
                       return { kind: result.applied ? "done" : "attention", message: result.detail };
                     })
                   }
                   disabled={!canActivate || action.kind === "busy"}
                 >
                   <CheckCircle2 className="mr-1.5 size-4" aria-hidden />
-                  Activate
+                  Apply workspace name
                 </Button>
                 <Button
                   size="sm"

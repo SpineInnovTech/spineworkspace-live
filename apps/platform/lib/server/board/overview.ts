@@ -3,6 +3,7 @@ import "server-only";
 import { getActiveVersion, listVersions } from "./config";
 import { BoardStoreUnavailableError } from "./db";
 import { loadSurface, type SurfaceContext } from "./surfaces";
+import { readApprovalQueue } from "../console/approvals";
 import type { BoardOverview, BoardSummary, BoardSurface, BoardSurfaceState } from "./types";
 
 /**
@@ -27,16 +28,16 @@ async function readinessSummary(ctx: SurfaceContext): Promise<BoardSummary> {
     if (!active) {
       return {
         id: "readiness",
-        label: "Readiness",
-        value: "Not activated",
+        label: "Workspace metadata",
+        value: "Not applied",
         state: "not_configured",
         asOf,
         detail:
           versions.length > 0
-            ? `${versions.length} configuration version(s) recorded, none active.`
-            : "No configuration has been saved for this workspace yet.",
+            ? `${versions.length} configuration version(s) recorded, no workspace metadata applied.`
+            : "No workspace metadata has been applied. Runtime readiness is assessed in Activation Hub.",
         drilldown: { href: "/configuration", label: "Open configuration" },
-        source: "Board configuration",
+        source: "Board workspace metadata",
       };
     }
 
@@ -44,13 +45,13 @@ async function readinessSummary(ctx: SurfaceContext): Promise<BoardSummary> {
     if (!observation) {
       return {
         id: "readiness",
-        label: "Readiness",
+        label: "Workspace metadata",
         value: "Unverified",
         state: "unverified",
         asOf,
-        detail: `v${active.version} is active but has not been read back from the runtime.`,
+        detail: `v${active.version} workspace metadata is applied but has not been independently read back.`,
         drilldown: { href: `/configuration/versions/${active.id}`, label: "Inspect version" },
-        source: "Board configuration",
+        source: "Board workspace metadata",
       };
     }
 
@@ -65,32 +66,32 @@ async function readinessSummary(ctx: SurfaceContext): Promise<BoardSummary> {
 
     return {
       id: "readiness",
-      label: "Readiness",
+      label: "Workspace metadata",
       value:
         observation.state === "verified"
-          ? "Ready"
+          ? "Observed"
           : observation.state === "partial"
-            ? "Partial"
+            ? "Drifted"
             : observation.state === "failed"
               ? "Failed"
               : "Unverified",
       state,
       asOf: observation.observedAt,
-      detail: observation.detail,
+      detail: `${observation.detail} Runtime readiness is assessed separately in Activation Hub.`,
       drilldown: { href: `/configuration/versions/${active.id}`, label: "Inspect version" },
       source: observation.source,
     };
   } catch (error) {
     return {
       id: "readiness",
-      label: "Readiness",
+      label: "Workspace metadata",
       value: "—",
       state: error instanceof BoardStoreUnavailableError ? "not_configured" : "unavailable",
       asOf,
       detail:
         error instanceof Error ? error.message : "The Board configuration store could not be read.",
       drilldown: { href: "/configuration", label: "Open configuration" },
-      source: "Board configuration",
+      source: "Board workspace metadata",
     };
   }
 }
@@ -131,6 +132,38 @@ async function surfaceSummary(
   };
 }
 
+async function approvalQueueSummary(ctx: SurfaceContext): Promise<BoardSummary> {
+  const queue = await readApprovalQueue(ctx.actor, ctx.request);
+  const ready = queue.state === "ready";
+  const state: BoardSurfaceState = ready
+    ? queue.truncated
+      ? "partial"
+      : queue.approvals.length
+        ? "ready"
+        : "empty"
+    : queue.state === "unbound"
+      ? "not_configured"
+      : queue.state;
+  return {
+    id: "pending-decisions",
+    label: "Pending decisions",
+    value: ready ? `${queue.approvals.length}${queue.truncated ? "+" : ""}` : "—",
+    state,
+    asOf: new Date().toISOString(),
+    detail: ready
+      ? queue.truncated
+        ? `Showing the newest ${queue.approvals.length} plans; more pending plans exist.`
+        : `${queue.approvals.length} unexpired plan(s) awaiting review in this workspace without a recorded dispatch.`
+      : queue.state === "denied"
+        ? "This session cannot read the workspace approval queue."
+        : queue.state === "unbound"
+          ? "The approval queue is not connected."
+          : "The workspace approval queue could not be loaded.",
+    drilldown: { href: "/govern/approvals", label: "Open approval queue" },
+    source: "Govern workspace approval queue",
+  };
+}
+
 export async function buildOverview(ctx: SurfaceContext): Promise<BoardOverview> {
   const [readiness, connections, capabilities, contextFreshness, pendingDecisions, usage] =
     await Promise.all([
@@ -153,7 +186,7 @@ export async function buildOverview(ctx: SurfaceContext): Promise<BoardOverview>
         id: "capabilities",
         label: "Runtime layers",
         surface: "capabilities",
-        drilldown: { href: "/capabilities", label: "Open runtime layers" },
+        drilldown: { href: "/health", label: "Open runtime health" },
         value: (surface) => {
           if (surface.state !== "ready" && surface.state !== "partial") return "";
           const healthy = surface.rows.filter((row) => row.cells.status === "healthy").length;
@@ -173,17 +206,7 @@ export async function buildOverview(ctx: SurfaceContext): Promise<BoardOverview>
             ? `Coverage ${surface.rows.find((row) => row.id === "coverage")?.cells.value}, quality ${surface.rows.find((row) => row.id === "quality")?.cells.value}.`
             : "Coverage and quality were not reported.",
       }),
-      surfaceSummary(ctx, {
-        id: "pending-decisions",
-        label: "Pending decisions",
-        surface: "governance",
-        drilldown: { href: "/governance", label: "Open governance" },
-        value: (surface) => {
-          if (surface.state !== "ready" && surface.state !== "empty") return "";
-          return String(surface.rows.length);
-        },
-        detail: (surface) => `${surface.rows.length} decision(s) awaiting a human.`,
-      }),
+      approvalQueueSummary(ctx),
       surfaceSummary(ctx, {
         id: "usage",
         label: "Usage & plan",
@@ -202,14 +225,7 @@ export async function buildOverview(ctx: SurfaceContext): Promise<BoardOverview>
     tenantId: ctx.actor.tenantId,
     workspaceId: ctx.actor.workspaceId,
     role: ctx.actor.role,
-    summaries: [
-      readiness,
-      connections,
-      capabilities,
-      contextFreshness,
-      pendingDecisions,
-      usage,
-    ],
+    summaries: [readiness, connections, capabilities, contextFreshness, pendingDecisions, usage],
     traceId: ctx.actor.traceId,
   };
 }
