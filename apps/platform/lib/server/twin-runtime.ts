@@ -21,6 +21,7 @@ import {
 
 import type { RequestActor } from "./session";
 import { getProviderCredential, listConnections } from "./store";
+import { ownsTwinRun, selectOwnTwinRuns } from "../twin-home-model";
 
 /**
  * Server-side wiring for the shared Twin.
@@ -196,7 +197,11 @@ export async function listTwinRuns(
   actor: RequestActor
 ): Promise<{ runs: IntelligenceRunRecord[]; durability: "durable" | "ephemeral" }> {
   const store = await runLedger();
-  const runs = await store.list(actor.tenantId, RUN_HISTORY_LIMIT);
+  // The existing ledger returns a bounded tenant window. Personal Home may only
+  // release this principal's records; an admin profile is not a sharing grant.
+  // The UI labels this incomplete window rather than claiming all user history.
+  const recentWindow = await store.list(actor.tenantId, RUN_HISTORY_LIMIT);
+  const runs = selectOwnTwinRuns(actor, recentWindow);
   return { runs, durability: store.durable ? "durable" : "ephemeral" };
 }
 
@@ -206,5 +211,5 @@ export async function getTwinRun(
 ): Promise<{ run: IntelligenceRunRecord | null; durability: "durable" | "ephemeral" }> {
   const store = await runLedger();
   const run = await store.get(actor.tenantId, runId);
-  return { run, durability: store.durable ? "durable" : "ephemeral" };
+  return { run: ownsTwinRun(actor, run) ? run : null, durability: store.durable ? "durable" : "ephemeral" };
 }

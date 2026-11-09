@@ -1,60 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import {
-  ActingAs,
-  Inspector,
-  InspectorSection,
-  PlatformBadge,
-  StateSurface,
-  unbound,
-} from "@spineworkspace/design-system";
+import { ActingAs, Inspector, InspectorSection } from "@spineworkspace/design-system";
 import type { ViewerFacts } from "./console-shell";
 
-/**
- * The console's one conversational surface. The Twin runs as a delegate of the
- * viewer's claims; the rail shows those claims before anything else. Until the
- * `twin.session` contract is bound, the body is an honest `unbound` state.
- */
+/** A contextual entry into the same Twin Home, not a second session store. */
 export function TwinRail({ viewer, onClose }: { viewer: ViewerFacts; onClose: () => void }) {
-  const state = unbound<never>(
-    "Twin session",
-    "No authorized twin.session contract is bound to this console. The Twin opens here once the gateway exposes a tenant-scoped session that runs as your claims."
-  );
-
   return (
-    <div id="console-twin" className="hidden w-80 shrink-0 lg:block xl:w-96">
-      <Inspector
-        title="Twin"
-        subtitle="runs-as: your One Access claims"
-        badge={<PlatformBadge variant="unbound">unbound</PlatformBadge>}
-        onClose={onClose}
-      >
-        <InspectorSection kind="identity" title="Acting as">
-          <ActingAs
-            principal={viewer.userId}
-            role={viewer.profile}
-            tenant={viewer.tenantId}
-            environment={viewer.environment}
-            className="w-full"
-          />
-          <p className="mt-2 text-[11px] leading-4 text-muted-foreground">
-            Twin ≤ User. Authority flows down and narrows; the Twin never holds a role of its
-            own.
-          </p>
+    <div id="console-twin" className="fixed inset-y-12 right-0 z-30 w-full max-w-sm overflow-y-auto border-l border-border bg-background shadow-lg lg:static lg:w-80 lg:shrink-0 lg:shadow-none xl:w-96">
+      <Inspector title="Twin" subtitle="The same Twin, wherever you work" onClose={onClose}>
+        <InspectorSection kind="identity" title="Acting context">
+          <ActingAs principal={viewer.userId} role={viewer.profile} tenant={viewer.tenantId} environment={viewer.environment} className="w-full" />
+          <p className="mt-3 text-xs leading-5 text-muted-foreground">Requests use your verified session. The Twin cannot expand your permissions.</p>
         </InspectorSection>
-        <InspectorSection kind="state" title="Session">
-          <StateSurface
-            state={state}
-            compact
-            bindAction={
-              <Link href="/intelligence/twin" className="text-xs font-medium text-primary hover:underline">
-                Open Twin surface
-              </Link>
-            }
-          >
-            {() => null}
-          </StateSurface>
+        <InspectorSection kind="state" title="Start or inspect an objective">
+          <p className="text-sm leading-6">Twin Home brings objectives, recent runs and evidence together. Model responses are not external actions.</p>
+          <Link href="/intelligence/twin" onClick={onClose} className="mt-4 inline-flex rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground">Open Twin Home</Link>
+          <p className="mt-4 text-xs leading-5 text-muted-foreground">Automatic attachment of the selected page or record is not yet bound. No page content is sent from this rail.</p>
         </InspectorSection>
       </Inspector>
     </div>
