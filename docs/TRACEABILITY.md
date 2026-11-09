@@ -1,5 +1,9 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-11-09 Authenticated Platform Console entry
+
+**Proven locally** for safe signup errors, fixed Console destinations, authoritative membership verification and preservation of explicit frontend destinations. [Auth handoff evidence](evidence/2026-11-09/signup-console-handoff.md). The user reported successful test sign-in; cross-host browser acceptance and provider consent remain **In progress**. No production configuration or deployment changed.
+
 ## 2026-11-09 Platform Console main panels
 
 **Proven locally** for the supported workspace metadata lifecycle, context/capability/MCP panels, definition catalogues, scoped queue count and recorded fixture browser checks. [Main-panel evidence](evidence/2026-11-09/platform-console-main-panels.md). **In progress** for full Platform Console closure: exact-plan queue recovery and durable rejection, mapping/policy management, full MCP activation, remaining operational screens and independent frontend boundary. Production and live-provider acceptance are not established by this increment.

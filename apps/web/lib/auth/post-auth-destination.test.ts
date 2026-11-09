@@ -33,6 +33,15 @@ describe("verified identity to workspace entry", () => {
   });
   afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
+  it("enters Console without inventing a completed business profile", async () => {
+    gateway.fetch.mockResolvedValue(Response.json({ user: { id: "principal" }, tenant_id: "tenant", needs_work_profile: true, work_profile: null }));
+    const next = "/auth/platform?target=marketplace";
+    const entry = resolveMarketingAuthEntry(new URLSearchParams({ next }));
+    const result = await resolvePostAuthDestination("Bearer verified", entry.next);
+    expect(result).toMatchObject({ returnTo: next, tenantId: "tenant", needsWorkProfile: true, workProfile: null });
+    expect(gateway.fetch).toHaveBeenCalledTimes(1);
+  });
+
   it.each(WORKSPACE_LENS_DOORS)("retains $hostLabel through generic login/signup returns and new-user onboarding", async (solution) => {
     gateway.fetch.mockImplementation(async () => Response.json({
       user: { id: "verified-principal" }, tenant_id: "verified-tenant", needs_work_profile: true,

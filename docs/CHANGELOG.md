@@ -2,6 +2,8 @@
 
 ## 2026-11-09 — Platform Console continuation on PR #794
 
+- Repair signup diagnostics without exposing provider messages or submitted credentials. Console sign-in now returns through an authenticated fixed destination, and onboarding links to the full Integration Console while preserving separate workbench destinations. Auth/onboarding tests, both app typechecks and browser diagnostics passed. [Auth handoff evidence](evidence/2026-11-09/signup-console-handoff.md).
+
 - Populate Context, capability/network/MCP and Configure main panels with scoped owner evidence and explicitly labelled definitions. MCP registrations independently read back their stable identity; Context freshness expires while the page remains open. Schemas expose 32 canonical objects, Routes 57 public contracts, and Mappings/Policies distinguish declarations from activated workspace state.
 - Workspace name configuration now applies through Tenants with an exact reviewed revision, transactional Board audit and independent actual-row readback. Verified bearer sessions and cookie sessions share the owner flow; unsupported runtime configuration stays blocked. Overview counts the same scoped Govern queue as its approval page.
 - Proof: Platform 223+42, Gateway 1,224, Tenants 72, root MCP 21; 16 typecheck tasks, Platform build, strict architecture, and 17 browser fixture checks passed. Changed-source lint passed apart from unchanged owner diagnostics; broad lint hits existing Portfolio dependency resolution. Full platform closure and live provider acceptance remain In progress. [Main-panel evidence](evidence/2026-11-09/platform-console-main-panels.md).
