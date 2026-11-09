@@ -1,0 +1,68 @@
+import { PERSONAL_HUBSPOT_AUTHORIZATION_PATH } from "@spineworkspace/contracts";
+
+import { gatewayBase } from "@/lib/server/board/upstream";
+import { getGatewaySessionCredential, resolveActor } from "@/lib/server/session";
+
+export const dynamic = "force-dynamic";
+
+const NO_STORE = { "Cache-Control": "private, no-store", Vary: "Cookie, Authorization" };
+const STATES = new Set(["not_connected", "authorized", "reauthorization_required", "disabled", "unavailable"]);
+const json = (body: unknown, status = 200) => Response.json(body, { status, headers: NO_STORE });
+
+async function forward(request: Request) {
+  const actor = await resolveActor(request);
+  if (!actor) return json({ error: "Sign in to manage your HubSpot connection." }, 401);
+  if (actor.via !== "session" || !actor.workspaceId || actor.profile === "guest") {
+    return json({ error: "A verified workspace session is required." }, 403);
+  }
+
+  const base = gatewayBase();
+  if (!base) return json({ error: "Personal HubSpot authorization is not configured." }, 503);
+  const session = await getGatewaySessionCredential();
+  const authorization = session ? `Bearer ${session}` : request.headers.get("authorization");
+  if (!authorization?.startsWith("Bearer ")) return json({ error: "Sign in again to continue." }, 401);
+  const starting = request.method === "POST";
+
+  try {
+    const response = await fetch(`${base}${PERSONAL_HUBSPOT_AUTHORIZATION_PATH}`, {
+      method: request.method,
+      headers: { authorization, "x-tenant-id": actor.tenantId, "content-type": "application/json" },
+      ...(starting ? { body: "{}" } : {}),
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (response.status === 401 || response.status === 403) {
+      return json({ error: "The workspace did not authorize this request." }, response.status);
+    }
+    if (response.status === 503) return json({ error: "Personal HubSpot authorization is unavailable in this environment." }, 503);
+    if (response.status === 409) return json({ error: "Your connection settings changed. Refresh and try again." }, 409);
+    if (!response.ok) return json({ error: "The personal connection service did not respond." }, 502);
+
+    const data = await response.json() as { token?: unknown; expiresAt?: unknown; state?: unknown } | null;
+    if (starting && typeof data?.token === "string" && data.token &&
+        typeof data.expiresAt === "string" && Date.parse(data.expiresAt) > Date.now()) {
+      return json({ token: data.token, expiresAt: data.expiresAt });
+    }
+    if (!starting && typeof data?.state === "string" && STATES.has(data.state)) return json({ state: data.state });
+    return json({ error: "The personal connection service returned an invalid response." }, 502);
+  } catch {
+    return json({ error: "The personal connection service could not be reached." }, 502);
+  }
+}
+
+export async function GET(request: Request) {
+  return forward(request);
+}
+
+export async function POST(request: Request) {
+  if (request.headers.get("origin") !== new URL(request.url).origin ||
+      request.headers.get("sec-fetch-site") === "cross-site") {
+    return json({ error: "Request origin was rejected." }, 403);
+  }
+  const body: unknown = await request.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).length !== 0) {
+    return json({ error: "Invalid request body." }, 400);
+  }
+  return forward(request);
+}

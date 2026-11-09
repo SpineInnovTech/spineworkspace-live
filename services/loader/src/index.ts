@@ -329,10 +329,18 @@ app.post("/nango/webhook", async (c) => {
     return c.json({ error: "Invalid JSON" }, 400);
   }
 
+  const tags = event.tags;
+  const providerConfigKey = event.providerConfigKey ?? event.provider_config_key;
+  const personalIntegration = c.env.HUBSPOT_PERSONAL_NANGO_INTEGRATION_ID?.trim();
+  if ((personalIntegration && providerConfigKey === personalIntegration) ||
+      (tags && typeof tags === "object" &&
+       "spine_connection_mode" in tags && tags.spine_connection_mode === "personal")) {
+    return c.json({ received: true, skipped: "personal authorization" });
+  }
+
   const eventType = event.type;
   // This route recognizes legacy connections whose broker ID is the tenant ID.
   const tenantId = event.connectionId ?? event.connection_id;
-  const providerConfigKey = event.providerConfigKey ?? event.provider_config_key;
 
   if (typeof tenantId !== "string" || !tenantId ||
       typeof providerConfigKey !== "string" || !providerConfigKey) {
@@ -355,6 +363,9 @@ app.post("/nango/webhook", async (c) => {
       );
       if (connection?.connection_id !== tenantId || connection.provider_config_key !== providerConfigKey) {
         return c.json({ error: "connection_confirmation_mismatch" }, 409);
+      }
+      if (connection.tags?.spine_connection_mode === "personal") {
+        return c.json({ received: true, skipped: "personal authorization" });
       }
       if (typeof connection.credentials?.access_token !== "string" || !connection.credentials.access_token.trim()) {
         return c.json({ error: "connection_confirmation_unavailable" }, 503);

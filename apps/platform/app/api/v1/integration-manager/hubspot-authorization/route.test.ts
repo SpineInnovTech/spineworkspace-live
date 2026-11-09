@@ -1,0 +1,69 @@
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+
+const { resolveActor, getGatewaySessionCredential, gatewayBase } = vi.hoisted(() => ({
+  resolveActor: vi.fn(),
+  getGatewaySessionCredential: vi.fn(),
+  gatewayBase: vi.fn(),
+}));
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/server/session", () => ({ resolveActor, getGatewaySessionCredential }));
+vi.mock("@/lib/server/board/upstream", () => ({ gatewayBase }));
+
+import { GET, POST } from "./route";
+
+function request(method = "GET", body?: unknown, origin = "https://platform.test") {
+  return new Request("https://platform.test/api/v1/integration-manager/hubspot-authorization", {
+    method,
+    headers: {
+      origin,
+      authorization: "Bearer unverified-browser-token",
+      "content-type": "application/json",
+      "x-tenant-id": "forged-tenant",
+      "x-user-id": "forged-person",
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+}
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  resolveActor.mockResolvedValue({
+    userId: "person-a", tenantId: "tenant-a", workspaceId: "workspace-a", profile: "member", via: "session",
+  });
+  getGatewaySessionCredential.mockResolvedValue("verified-session");
+  gatewayBase.mockReturnValue("https://gateway.test");
+});
+afterEach(() => vi.unstubAllGlobals());
+
+it("returns a private authorization state without leaking broker fields", async () => {
+  const gateway = vi.fn(async (_url: string, _init: RequestInit) => Response.json({
+    state: "authorized", brokerId: "private", accessToken: "private",
+  }));
+  vi.stubGlobal("fetch", gateway);
+  const response = await GET(request());
+  expect(await response.json()).toEqual({ state: "authorized" });
+  expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+  const [url, init] = gateway.mock.calls[0];
+  expect(url).toBe("https://gateway.test/api/v1/managed-connection-intents/hubspot/authorization");
+  const forwarded = new Headers(init.headers);
+  expect(forwarded.get("authorization")).toBe("Bearer verified-session");
+  expect(forwarded.get("x-tenant-id")).toBe("tenant-a");
+  expect(forwarded.get("x-user-id")).toBeNull();
+});
+
+it("rejects a cross-origin request or injected identity before Gateway", async () => {
+  const gateway = vi.fn();
+  vi.stubGlobal("fetch", gateway);
+  expect((await POST(request("POST", {}, "https://other.test"))).status).toBe(403);
+  expect((await POST(request("POST", { subject: "another-user" }))).status).toBe(400);
+  expect(gateway).not.toHaveBeenCalled();
+});
+
+it("requires an interactive workspace session", async () => {
+  resolveActor.mockResolvedValue({ userId: "key:1", tenantId: "tenant-a", profile: "integrator", via: "api-key" });
+  const gateway = vi.fn();
+  vi.stubGlobal("fetch", gateway);
+  expect((await GET(request())).status).toBe(403);
+  expect(gateway).not.toHaveBeenCalled();
+});

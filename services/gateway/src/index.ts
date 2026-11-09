@@ -284,6 +284,7 @@ export interface Env {
   OAUTH_PUBLIC_JWK?: string;
   /** Shared with mcp-connector to authenticate Gateway-forwarded identity headers. */
   GATEWAY_CONNECTOR_AUTH_SECRET?: string;
+  HUBSPOT_PERSONAL_CONNECTION_ENVIRONMENT?: string;
   /** Context-only HMAC key; never shared with MCP or other Gateway routes. */
   CONTEXT_FETCH_ASSERTION_SECRET?: string | { get(): Promise<string> };
   ENVIRONMENT?: string;
@@ -3377,6 +3378,14 @@ const handler = {
         actorId: user.id,
         tenantId,
         workspaceId: managedWorkspaceId,
+      }, {
+        personalHubSpot: {
+          environment: env.HUBSPOT_PERSONAL_CONNECTION_ENVIRONMENT,
+          connector: env.CONNECTOR,
+          gatewaySecret: env.HUBSPOT_PERSONAL_CONNECTION_ENVIRONMENT
+            ? await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET).catch(() => "")
+            : undefined,
+        },
       }), request, allowedOrigins);
     }
 

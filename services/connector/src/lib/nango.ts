@@ -36,20 +36,16 @@ export interface NangoEnv {
   NANGO_BASE_URL?: string; // for nango dev: e.g. http://localhost:3003 ; defaults to prod
 }
 
-const getNangoBaseUrl = (env: NangoEnv): string => {
+export const getNangoBaseUrl = (env: NangoEnv): string => {
   return env.NANGO_BASE_URL || "https://api.nango.dev";
 };
 
 // ─── Connect Session ─────────────────────────────────────────────────────────
 
-interface ConnectSessionParams {
-  /** Nango integration ID — e.g. "slack", "jira", "notion" */
-  integrationId: string;
-  /** Our tenant ID — used as Nango's connectionId */
-  connectionId: string;
-  /** Optional: prefill metadata stored on the Nango connection */
-  metadata?: Record<string, string>;
-}
+type ConnectSessionParams = { integrationId: string } & (
+  | { connectionId: string; metadata?: Record<string, string> }
+  | { tags: Record<string, string> }
+);
 
 interface ConnectSessionResponse {
   token: string;
@@ -71,12 +67,11 @@ export async function createConnectSession(
       Authorization: `Bearer ${env.NANGO_SECRET_KEY}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      end_user: {
-        id: params.connectionId,
-      },
-      allowed_integrations: [params.integrationId],
-    }),
+    body: JSON.stringify("tags" in params
+      ? { allowed_integrations: [params.integrationId], tags: params.tags }
+      : { end_user: { id: params.connectionId }, allowed_integrations: [params.integrationId] }
+    ),
+    ...("tags" in params ? { redirect: "error", signal: AbortSignal.timeout(6_000) } : {}),
   });
 
   if (!res.ok) {

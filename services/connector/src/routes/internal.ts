@@ -10,8 +10,10 @@ import { Hono } from "hono";
 import { z } from "zod";
 import type { Env } from "../types";
 import { createConnectSession, deleteNangoConnection, toNangoIntegrationId } from "../lib/nango";
+import personalHubSpot from "./personal-hubspot";
 
 const app = new Hono<{ Bindings: Env }>();
+app.route("/", personalHubSpot);
 
 /**
  * Whether an error is a D1/SQLite "no such column" failure — the only case for
@@ -58,6 +60,9 @@ app.post("/internal/nango/session", async (c) => {
     const body = await c.req.json();
     const { integration_id } = NangoSessionSchema.parse(body);
     const nangoIntegrationId = toNangoIntegrationId(integration_id);
+    if (nangoIntegrationId === c.env.HUBSPOT_PERSONAL_NANGO_INTEGRATION_ID?.trim()) {
+      return c.json({ error: "personal_connection_required" }, 409);
+    }
 
     const session = await createConnectSession(
       {
@@ -115,6 +120,9 @@ app.post("/internal/nango/disconnect", async (c) => {
     const body = await c.req.json();
     const { integration_id } = NangoDisconnectSchema.parse(body);
     const nangoIntegrationId = toNangoIntegrationId(integration_id);
+    if (nangoIntegrationId === c.env.HUBSPOT_PERSONAL_NANGO_INTEGRATION_ID?.trim()) {
+      return c.json({ error: "personal_connection_required" }, 409);
+    }
 
     // Delete from Nango
     await deleteNangoConnection(

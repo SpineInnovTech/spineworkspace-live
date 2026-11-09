@@ -27,6 +27,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Choose a valid provider." }, { status: 400, headers: NO_STORE });
   }
 
+  if (/^hubspot(?:-marketing)?$/i.test(connectorId)) {
+    return NextResponse.json({ error: "Connect HubSpot through your personal connection." }, { status: 409, headers: NO_STORE });
+  }
+
   const base = gatewayBase();
   if (!base) {
     return NextResponse.json({ error: "Gateway is not configured for this deployment." }, { status: 503, headers: NO_STORE });

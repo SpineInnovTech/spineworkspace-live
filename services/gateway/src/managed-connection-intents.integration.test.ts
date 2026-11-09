@@ -89,6 +89,70 @@ async function fixture() {
 }
 
 describe("managed connection intent HTTP authority", () => {
+  it("authorizes a different broker subject for each verified person in one workspace", async () => {
+    const f = await fixture();
+    const requests: { subject: string; version: number }[] = [];
+    let disableDuringRead = false;
+    const connector = {
+      async fetch(request: Request) {
+        const path = new URL(request.url).pathname;
+        expect(request.headers.get("x-iw-gateway-auth")).toBe("gateway-fixture");
+        const input = await request.json() as { subject?: string; version?: number };
+        if (path === "/internal/nango/personal/status") {
+          if (disableDuringRead) {
+            f.raw.prepare("UPDATE managed_connection_intents SET enabled = 0, version = version + 1 WHERE id = ?")
+              .run(input.subject ?? "");
+          }
+          return Response.json({ state: input.subject === requests[0]?.subject && input.subject
+            ? "authorized" : "not_connected" });
+        }
+        expect(path).toBe("/internal/nango/personal/authorize");
+        expect(input).toMatchObject({ subject: expect.any(String), version: 1 });
+        requests.push(input as { subject: string; version: number });
+        return Response.json({ token: "session-for-" + input.subject, expiresAt: "2099-01-01T00:00:00Z" });
+      },
+    };
+    const environmentOverrides = {
+      CONNECTOR: connector,
+      GATEWAY_CONNECTOR_AUTH_SECRET: "gateway-fixture",
+      HUBSPOT_PERSONAL_CONNECTION_ENVIRONMENT: "development",
+    };
+    const path = "/hubspot/authorization";
+    expect((await f.send(path, await f.token("person-a"), {
+      method: "POST", body: { ownerActorId: "person-b" }, environmentOverrides,
+    })).status).toBe(400);
+    for (const person of ["person-a", "person-b"]) {
+      const response = await f.send(path, await f.token(person), {
+        method: "POST", body: {}, environmentOverrides, headers: { "x-workspace-id": "workspace-b" },
+      });
+      expect(response.status, await response.clone().text()).toBe(200);
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+    }
+    const rows = f.raw.prepare("SELECT id, workspace_id, owner_actor_id FROM managed_connection_intents WHERE provider_key = 'hubspot' ORDER BY owner_actor_id").all();
+    expect(rows).toEqual([
+      { id: requests[0].subject, workspace_id: "workspace-a", owner_actor_id: "person-a" },
+      { id: requests[1].subject, workspace_id: "workspace-a", owner_actor_id: "person-b" },
+    ]);
+    expect(requests[0].subject).not.toBe(requests[1].subject);
+    const first = await f.send(path, await f.token("person-a"), { environmentOverrides });
+    const second = await f.send(path, await f.token("person-b"), { environmentOverrides });
+    expect(await first.json()).toEqual({ state: "authorized" });
+    expect(await second.json()).toEqual({ state: "not_connected" });
+    disableDuringRead = true;
+    const invalidated = await f.send(path, await f.token("person-a"), { environmentOverrides });
+    expect(invalidated.status).toBe(409);
+    expect(await invalidated.json()).toEqual({ error: "connection_intent_changed" });
+    expect(await f.send(path, await f.token("person-h"), { method: "POST", body: {}, environmentOverrides }))
+      .toHaveProperty("status", 403);
+  });
+
+  it("keeps the per-user HubSpot flow closed without a configured deployment", async () => {
+    const f = await fixture();
+    const response = await f.send("/hubspot/authorization", await f.token(), { method: "POST", body: {} });
+    expect(response.status).toBe(503);
+    expect(f.raw.prepare("SELECT COUNT(*) AS n FROM managed_connection_intents").get()).toEqual({ n: 0 });
+  });
+
   it("uses verified Neon membership and workspace instead of spoofed identity headers", async () => {
     const f = await fixture();
     const bearer = await f.token();

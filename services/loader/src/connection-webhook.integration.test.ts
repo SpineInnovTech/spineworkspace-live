@@ -71,7 +71,8 @@ function fixture() {
     signature = true,
     tenantId = "tenant-a",
     provider = "hubspot",
-    success = true
+    success = true,
+    tags?: Record<string, string>
   ) => {
     const body = JSON.stringify({
       type,
@@ -79,6 +80,7 @@ function fixture() {
       operation: "creation",
       connectionId: tenantId,
       providerConfigKey: provider,
+      tags,
     });
     return new Request("https://loader/nango/webhook", {
       method: "POST",
@@ -117,6 +119,39 @@ it("registers a signed connection once with workspace authority, without a paral
   expect(f.sync).not.toHaveBeenCalled();
   expect(f.enqueue).not.toHaveBeenCalled();
 });
+it("does not promote a personal HubSpot webhook into a workspace-wide binding", async () => {
+  const f = fixture();
+  const response = await worker.fetch(f.request("auth", true, "tenant-a", "hubspot", true, {
+    end_user_id: "personal-subject", spine_connection_mode: "personal",
+  }), f.env);
+  expect(response.status).toBe(200);
+  expect(f.confirm).not.toHaveBeenCalled();
+  expect(f.sql.prepare("SELECT count(*) AS n FROM tenant_connections").get()).toMatchObject({ n: 0 });
+});
+
+it("ignores untagged events for the dedicated personal HubSpot integration", async () => {
+  const f = fixture();
+  f.env.HUBSPOT_PERSONAL_NANGO_INTEGRATION_ID = "hubspot-personal-test";
+  const response = await worker.fetch(f.request("auth", true, "tenant-a", "hubspot-personal-test"), f.env);
+  expect(response.status).toBe(200);
+  expect(f.confirm).not.toHaveBeenCalled();
+  expect(f.sql.prepare("SELECT count(*) AS n FROM tenant_connections").get()).toMatchObject({ n: 0 });
+});
+
+it("checks broker-confirmed tags before registering a workspace binding", async () => {
+  const f = fixture();
+  f.confirm.mockResolvedValue(Response.json({
+    connection_id: "tenant-a",
+    provider_config_key: "hubspot",
+    credentials: { access_token: "fixture" },
+    tags: { spine_connection_mode: "personal" },
+  }));
+  const response = await worker.fetch(f.request(), f.env);
+  expect(response.status).toBe(200);
+  expect(f.confirm).toHaveBeenCalledOnce();
+  expect(f.sql.prepare("SELECT count(*) AS n FROM tenant_connections").get()).toMatchObject({ n: 0 });
+});
+
 it("does not activate a failed authorization event", async () => {
   const f = fixture();
   const response = await worker.fetch(f.request("auth", true, "tenant-a", "hubspot", false), f.env);

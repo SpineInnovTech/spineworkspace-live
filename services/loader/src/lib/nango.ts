@@ -86,6 +86,7 @@ interface NangoConnection {
     expires_at?: string;
   };
   metadata?: Record<string, unknown>;
+  tags?: Record<string, unknown>;
 }
 
 /**
