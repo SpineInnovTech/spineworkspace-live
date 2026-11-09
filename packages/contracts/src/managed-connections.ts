@@ -75,3 +75,6 @@ export type PersonalHubSpotAuthorizationState =
 export interface PersonalHubSpotAuthorization {
   readonly state: PersonalHubSpotAuthorizationState;
 }
+
+export const PERSONAL_HUBSPOT_COMPANY_GRANTS_PATH =
+  `${MANAGED_CONNECTION_INTENT_PATH}/hubspot/company-grants`;

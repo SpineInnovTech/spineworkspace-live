@@ -5,6 +5,7 @@
 - Workspace admins can inspect sync status through the verified Gateway workspace and Connector Sync. Legacy Nango authorization now requires broker confirmation, and replay can repair a failed projection without replacing the binding.
 - Twin Home can inspect paginated personal runs in the verified workspace. The contributor route requires customer admin access and reports the missing scoped registry contract.
 - The Integration Manager supports per-user HubSpot authorization through a dedicated broker configuration. The HubSpot company intake fixture preserves its source ID, website and industry through normalization and canvas readback.
+- Personal HubSpot grants pin a company to its user, workspace and provider account. The fixture exercises intake, Govern approval, independent provider readback and resumption of the same Work item.
 - Local Platform build, Gateway and connector verification and the remaining provider proof are recorded in the [Platform integration ledger](../apps/platform/docs/FRONTEND-INTEGRATION.md).
 
 ## 2026-11-04 — PR #785 CI reconciliation fixes (fixture aud, GATE-04, resource audiences)

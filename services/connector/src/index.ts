@@ -74,6 +74,7 @@ function createForwardRequest(url: string, request: Request): Request {
     method: request.method,
     headers: request.headers,
     body: request.method !== "GET" && request.method !== "HEAD" ? request.body : undefined,
+    ...({ duplex: "half" } as object),
   });
 }
 
@@ -100,6 +101,18 @@ export default {
       return capabilityRoutes.fetch(request, env as any, ctx);
     }
 
+    if (pathname.startsWith("/internal/personal-hubspot/")) {
+      if (!env.SERVICE_SECRET || request.headers.get("x-service-secret") !== env.SERVICE_SECRET) {
+        return Response.json({ error: "forbidden" }, { status: 403 });
+      }
+      if (request.method !== "POST" ||
+          !/^\/internal\/personal-hubspot\/grants(?:\/[a-f0-9-]{36}\/(?:intake|revoke))?$/.test(pathname)) {
+        return Response.json({ error: "not_found" }, { status: 404 });
+      }
+      if (!env.LOADER) return Response.json({ error: "loader_unavailable" }, { status: 503 });
+      return env.LOADER.fetch(createForwardRequest(`https://loader${pathname}`, request));
+    }
+
     if (pathname.startsWith("/internal/")) {
       return internalRoutes.fetch(request, env as any, ctx);
     }
@@ -122,6 +135,13 @@ export default {
         });
       }
       const loaderPath = pathname.replace(/^\/api\/v1\/loader/, "/internal") || "/internal";
+      try {
+        if (decodeURIComponent(loaderPath).startsWith("/internal/personal-hubspot")) {
+          return Response.json({ error: "not_found" }, { status: 404 });
+        }
+      } catch {
+        return Response.json({ error: "invalid_loader_path" }, { status: 400 });
+      }
       const loaderUrl = new URL(`http://loader${loaderPath}`);
       return env.LOADER.fetch(createForwardRequest(loaderUrl.toString(), request));
     }

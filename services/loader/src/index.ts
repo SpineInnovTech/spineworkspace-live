@@ -1,3 +1,4 @@
+import { personalHubSpotRoutes } from "./personal-hubspot";
 /**
  * Loader Service - Schema-Driven Extraction
  *
@@ -286,6 +287,7 @@ async function getSchemaEntityTypes(
 // ───────────────────────────────────────────────────────────────────────
 
 const app = new Hono<{ Bindings: LoaderEnv }>();
+app.route("/", personalHubSpotRoutes(enqueuePipelineMessage));
 
 app.use("/internal/connections/*", async (c, next) => {
   if (!c.env.SERVICE_SECRET || c.req.header("x-service-secret") !== c.env.SERVICE_SECRET) {

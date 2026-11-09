@@ -52,3 +52,5 @@ export interface CapabilityBinding {
   endpoint: string;
   requiresGovernance: boolean;
 }
+
+export * from "./personal-hubspot-grant";

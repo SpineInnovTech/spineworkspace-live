@@ -152,9 +152,47 @@ personal connection mode when an approved environment is ready.
   simulated. Spine retained the HubSpot company ID, website and industry.
   The edge cache key includes the tenant and provider to separate identical
   source IDs across tenants.
-- Personal authorization is ready for an isolated OAuth check once configured.
-  A resource-scoped grant and provider account identity are still needed to
-  admit personal company intake. The HubSpot governed execution and independent
-  provider readback adapters still need wiring before the same Work item can
-  be resumed with a verified result. The local Salesforce governed path and
-  continuity suites exercise those mechanisms with fixtures.
+- The initial authorization increment verified ownership with fixtures. The
+  fixture journey below adds the company grant, governed execution, readback,
+  and resumption. Live OAuth and provider behavior still require acceptance.
+
+### Fixture journey from grant to Work resumption
+
+The Integration Manager can now grant import access to one HubSpot company.
+The grant pins the owner, workspace, personal intent revision, HubSpot account,
+and company ID. An optional permission lets an authorized user propose a
+description update. Provider access is checked again at intake, dispatch and
+readback. Imported company fields become workspace context. Revocation stops
+future use of the grant.
+
+Use the Console's same-origin `/api/v1/integration-manager/hubspot-company-grants`
+endpoint or the verified Gateway route
+`/api/v1/managed-connection-intents/hubspot/company-grants`.
+
+| Request | Result |
+| --- | --- |
+| `POST` with `{ companyId, allowUpdate }` | Records one grant under the signed-in user and confirms the provider account and required scopes. |
+| `GET` | Lists the current user's grants in the verified workspace. |
+| `POST /{grantId}/intake` with `{}` | Reads the exact company and queues normalized intake. It reports queued until the company materializes. |
+| `POST /{grantId}/prepare` with `{ workId, description }` | Requires the imported company and the user's active Work item. Returns the exact plan and Govern decision IDs for review. |
+| `POST /{grantId}/approve` with `{ workId, planId, decisionId }` | The signed-in owner needs the approval role. Hermes dispatches through Connector and reconciles a fresh, independent provider read. |
+| `GET /{grantId}/resume?workId=…&planId=…` | Reloads the same owned Work and reconciliation receipt. The continuity run ID appears after Pipeline persists the matching run. |
+| `POST /{grantId}/revoke` with `{}` | Revokes the grant and its capability binding. |
+
+The cross-service fixture uses SQLite for grant, approval, execution and receipt
+authority, the actual normalization and promotion handlers, and a simulated
+HubSpot, Nango, and canonical database. It proves that a different user,
+workspace, or HubSpot account cannot use the grant. An independent provider read
+that disagrees with the approved change produces an incomplete outcome. The
+matching case resumes the original Work with its stored receipt and continuity
+run. Resuming and repeating approval issue no further provider writes.
+
+Live enablement requires the reviewed additive migration
+`033_personal_hubspot_company_grants.sql` in the shared edge database, after
+`031` and the connection authorization schema. Confirm the existing
+Gateway, Govern, Connector, Loader, Hermes and Pipeline bindings, and verify the
+dedicated Nango integration exposes the HubSpot account ID and granted scopes
+from OAuth token metadata. Keep the personal connection setting off until
+these checks and release approval are in place. An application rollback can
+retain the additive grant table.
+[HubSpot OAuth token metadata](https://developers.hubspot.com/changelog/additional-details-returned-when-generating-oauth-access-tokens)

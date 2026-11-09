@@ -5,6 +5,7 @@ import useSWR from "swr";
 import type { PersonalHubSpotAuthorization } from "@spineworkspace/contracts";
 import { Banner, Button, Panel, StatusPill } from "@spineworkspace/design-system";
 
+import { PersonalHubSpotCompanyGrants } from "./personal-hubspot-company-grants";
 import { useBoardSurface, type BoardApiError } from "@/lib/board-client";
 import {
   AsOfStamp,
@@ -162,6 +163,10 @@ export function IntegrationManager({ scope, canInspectSync }: { scope: string; c
         {feedback?.mode === "personal" && feedback.error ? <p role="alert" className="mt-2 text-xs text-destructive">{feedback.error}</p> : null}
         {feedback?.mode === "personal" && feedback.notice ? <p role="status" className="mt-2 text-xs text-muted-foreground">{feedback.notice}</p> : null}
       </Panel>
+
+      {personal.data && !personal.error ? (
+        <PersonalHubSpotCompanyGrants scope={scope} authorized={personal.data.state === "authorized"} />
+      ) : null}
 
       <Panel title="Connect a provider" description="Start Nango authorization for an OAuth provider in the Gateway catalog. A successful popup does not imply that a capability can run or data has landed.">
         <div className="flex flex-wrap items-end gap-2">

@@ -296,6 +296,7 @@ export class CanonicalSpineWriter {
     options: {
       correlation_id?: string;
       create_relationships?: boolean;
+      identitySourceId?: string;
       /** Skip D1 edge cache write (e.g., when D1 is unavailable) */
       skipD1?: boolean;
     } = {}
@@ -394,7 +395,7 @@ export class CanonicalSpineWriter {
       // 2. Generate stable canonical_id
       const canonical_id = generateCanonicalId(
         record.type,
-        record.source_id ?? record.id,
+        options.identitySourceId ?? record.source_id ?? record.id,
         record.tenant_id
       );
 

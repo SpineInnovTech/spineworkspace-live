@@ -13,7 +13,7 @@
 import { Hono } from "hono";
 import { z } from "zod";
 
-import type { ObservedEffect, ToolCapability } from "@spineworkspace/capability";
+import { PERSONAL_HUBSPOT_UPDATE_TOOL, type ObservedEffect, type ToolCapability } from "@spineworkspace/capability";
 import {
   getDurableTool,
   listDurableTools,
@@ -379,21 +379,27 @@ app.post("/internal/capability/dispatch", async (c) => {
 
   // The operation is rehydrated by exact versioned tool id from the durable
   // registry, never accepted from the caller and never re-selected here.
+  const personal = tool.id === PERSONAL_HUBSPOT_UPDATE_TOOL;
+  const connectionPath = encodeURIComponent(connection.id);
+  const dispatchPath = personal
+    ? `/internal/personal-hubspot/grants/${connectionPath}/update`
+    : `/internal/connections/${connectionPath}/operations/${encodeURIComponent(tool.operation)}`;
   const res = await c.env.LOADER.fetch(
     new Request(
-      `https://loader/internal/connections/${encodeURIComponent(connection.id)}/operations/${encodeURIComponent(tool.operation)}`,
+      `https://loader${dispatchPath}`,
       {
         method: "POST",
         headers: {
           "content-type": "application/json",
           "x-service-secret": c.env.SERVICE_SECRET!,
           "x-tool-capability-id": tool.id,
+          "x-actor-id": c.req.header("x-actor-id") ?? "",
           "x-tenant-id": tenantId,
           "x-workspace-id": connection.workspace_id,
           "x-idempotency-key": parsed.data.idempotency_key,
           "x-correlation-id": c.req.header("x-correlation-id") ?? crypto.randomUUID(),
         },
-        body: JSON.stringify({
+        body: JSON.stringify(personal ? parsed.data.input : {
           provider: tool.provider,
           operation: tool.operation,
           input: parsed.data.input,
@@ -479,14 +485,21 @@ app.post("/internal/capability/observe", async (c) => {
 
   if (!c.env.LOADER) return c.json({ observed_effects: [] });
   const requestedAt = Date.now();
+  const personal = tool.id === PERSONAL_HUBSPOT_UPDATE_TOOL;
+  const connectionPath = encodeURIComponent(connection.id);
+  const observePath = personal
+    ? `/internal/personal-hubspot/grants/${connectionPath}/observe`
+    : `/internal/connections/${connectionPath}/records/${encodeURIComponent(parsed.data.provider_reference)}`;
   const res = await c.env.LOADER.fetch(
     new Request(
-      `https://loader/internal/connections/${encodeURIComponent(connection.id)}/records/${encodeURIComponent(parsed.data.provider_reference)}`,
+      `https://loader${observePath}`,
       {
-        method: "GET",
+        method: personal ? "POST" : "GET",
         headers: {
+          ...(personal ? { "x-provider-reference": parsed.data.provider_reference } : {}),
           "x-service-secret": c.env.SERVICE_SECRET!,
           "x-tool-capability-id": tool.id,
+          "x-actor-id": c.req.header("x-actor-id") ?? "",
           "x-tenant-id": tenantId,
           "x-workspace-id": connection.workspace_id,
           "x-correlation-id": c.req.header("x-correlation-id") ?? crypto.randomUUID(),

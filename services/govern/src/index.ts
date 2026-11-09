@@ -18,6 +18,8 @@ import { z } from "zod";
 import {
   ApprovalError,
   BINDING_AUTHORIZATION,
+  loadPersonalHubSpotGrant,
+  PERSONAL_HUBSPOT_UPDATE_TOOL,
   CapabilityFabric,
   D1ApprovalReplayStore,
   D1AuthorityStore,
@@ -412,6 +414,16 @@ app.post("/v1/capability/prepare", async (c) => {
 
   const { plan, decision, resolved, binding, resolution } = prepared.data;
 
+  if (plan.toolCapabilityId === PERSONAL_HUBSPOT_UPDATE_TOOL) {
+    if (!c.env.CONNECTIONS_DB) return c.json({ error: "connection_store_unavailable" }, 503);
+    const grant = await loadPersonalHubSpotGrant(c.env.CONNECTIONS_DB, actor, plan.connectionId);
+    if (!grant?.allow_update || grant.company_id !== plan.normalizedInput.accountId ||
+        !plan.workId || plan.expectedEffects.length !== 1 ||
+        plan.expectedEffects[0].targetId !== grant.company_id ||
+        JSON.stringify(plan.expectedEffects[0].assertions) !== JSON.stringify(plan.normalizedInput.fields)) {
+      return c.json({ error: "company_grant_required" }, 403);
+    }
+  }
   const store = new D1AuthorityStore(c.env.DB);
   await store.putExecutionPlan(plan);
   await store.putGovernanceDecision(decision);
@@ -644,6 +656,15 @@ app.get("/v1/capability/plans/:planId", async (c) => {
     return c.json({ found: false, plan: null }, 404);
   }
 
+  if (plan.toolCapabilityId === PERSONAL_HUBSPOT_UPDATE_TOOL) {
+    if (plan.actorId !== actor.actorId) return c.json({ found: false }, 404);
+    const receipt = await c.env.DB.prepare(
+      `SELECT id, state, execution_id, reconciled_at FROM execution_reconciliations
+       WHERE tenant_id = ? AND workspace_id = ? AND execution_plan_id = ?
+       ORDER BY reconciled_at DESC, id DESC LIMIT 1`
+    ).bind(plan.tenantId, plan.workspaceId, plan.id).first();
+    return c.json({ found: true, plan, receipt });
+  }
   return c.json({ found: true, plan });
 });
 

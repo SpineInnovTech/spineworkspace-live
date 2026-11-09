@@ -3,6 +3,8 @@ import {
   canApprove,
   capabilityPermissionsForRole,
   isHealthy,
+  loadPersonalHubSpotGrant,
+  PERSONAL_HUBSPOT_UPDATE_TOOL,
   normalizeGovernanceRole,
   verifyPlanIntegrity,
   hashPolicySnapshot,
@@ -79,6 +81,12 @@ export async function assertFreshExecutionAuthority(input: {
     if (!input.approvedBy) return deny("current_approver_required");
     if (!canApprove(await member(connectionsDb, plan, input.approvedBy), policy))
       return deny("approver_authority_revoked");
+  }
+  if (plan.toolCapabilityId === PERSONAL_HUBSPOT_UPDATE_TOOL) {
+    const grant = await loadPersonalHubSpotGrant(connectionsDb, actor, plan.connectionId);
+    if (!grant?.allow_update || grant.company_id !== plan.normalizedInput.accountId) {
+      return deny("company_grant_revoked_or_changed");
+    }
   }
   const boundary = await new D1ResolutionBoundaryLookup(connectionsDb).boundaryFor({
     tenantId: plan.tenantId,

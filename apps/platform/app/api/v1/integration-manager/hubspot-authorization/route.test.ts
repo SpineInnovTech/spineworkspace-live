@@ -60,6 +60,18 @@ it("rejects a cross-origin request or injected identity before Gateway", async (
   expect(gateway).not.toHaveBeenCalled();
 });
 
+it("recovers the public host only when the browser confirms same-origin", async () => {
+  const gateway = vi.fn(async () => Response.json({ token: "fixture-session", expiresAt: "2099-01-01T00:00:00Z" }));
+  vi.stubGlobal("fetch", gateway);
+  const submit = (site: string) => POST(new Request("http://local-listener:3002/api/v1/integration-manager/hubspot-authorization", {
+    method: "POST", body: "{}",
+    headers: { origin: "https://platform.test", host: "platform.test", "sec-fetch-site": site },
+  }));
+  expect((await submit("same-site")).status).toBe(403);
+  expect((await submit("same-origin")).status).toBe(200);
+  expect(gateway).toHaveBeenCalledOnce();
+});
+
 it("requires an interactive workspace session", async () => {
   resolveActor.mockResolvedValue({ userId: "key:1", tenantId: "tenant-a", profile: "integrator", via: "api-key" });
   const gateway = vi.fn();

@@ -153,6 +153,33 @@ describe("managed connection intent HTTP authority", () => {
     expect(f.raw.prepare("SELECT COUNT(*) AS n FROM managed_connection_intents").get()).toEqual({ n: 0 });
   });
 
+  it("forwards company consent using the verified personal owner, never browser identity", async () => {
+    const f = await fixture();
+    const intentId = "11111111-1111-4111-8111-111111111111";
+    f.raw.prepare(`INSERT INTO managed_connection_intents VALUES (
+      ?, 'tenant-a', 'workspace-a', 'person-a', 'hubspot', 'hubspot-nango-personal-v1',
+      'development', 1, 1, '2026-01-01', '2026-01-01')`).run(intentId);
+    const fetch = vi.fn(async (request: Request) => {
+      expect(new URL(request.url).pathname).toBe("/internal/personal-hubspot/grants");
+      expect(request.headers.get("x-service-secret")).toBe("service-fixture");
+      expect(request.headers.get("x-actor-id")).toBe("person-a");
+      expect(request.headers.get("x-workspace-id")).toBe("workspace-a");
+      expect(await request.json()).toEqual({ companyId: "71021", allowUpdate: false, id: intentId, version: 1 });
+      return Response.json({ grantId: "fixture-grant" }, { status: 201 });
+    });
+    const path = "/hubspot/company-grants";
+    const options = {
+      method: "POST", body: { companyId: "71021" },
+      headers: { "x-workspace-id": "workspace-b", "x-actor-id": "person-b" },
+      environmentOverrides: {
+        CONNECTOR: { fetch }, HUBSPOT_PERSONAL_CONNECTION_ENVIRONMENT: "development", SERVICE_SECRET: "service-fixture",
+      },
+    };
+    expect((await f.send(path, await f.token("person-b"), options)).status).toBe(403);
+    expect((await f.send(path, await f.token("person-a"), options)).status).toBe(201);
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
   it("uses verified Neon membership and workspace instead of spoofed identity headers", async () => {
     const f = await fixture();
     const bearer = await f.token();

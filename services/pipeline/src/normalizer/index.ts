@@ -1,3 +1,4 @@
+import { hubSpotCompanyCacheId, personalHubSpotCompanySourceKey } from "@spineworkspace/capability";
 import { createCanonicalSql, hasCanonicalDatabase } from "../canonical/sql-client";
 /**
  * Normalizer Service - 8-Stage Pipeline (KT Note §7)
@@ -371,7 +372,13 @@ export default {
           headers: { "Content-Type": "application/json" },
         });
       }
-      const runs = await readContinuityRuns(_env, tenantId);
+      const workId = url.searchParams.get("work_id");
+      const reconciliationId = url.searchParams.get("reconciliation_id");
+      if ((workId !== null || reconciliationId !== null) &&
+          (!expected || presented !== expected || !workId || workId.length > 240 || !reconciliationId || reconciliationId.length > 240)) {
+        return Response.json({ error: "invalid_continuity_scope" }, { status: 403 });
+      }
+      const runs = await readContinuityRuns(_env, tenantId, workId && reconciliationId ? { workId, reconciliationId } : undefined);
       return new Response(JSON.stringify({ tenant_id: tenantId, runs }), {
         headers: { "Content-Type": "application/json" },
       });
@@ -1361,6 +1368,7 @@ export interface SectorizedCanonicalInput {
   extractedAt?: string;
   version?: number;
   traceId: string;
+  identitySourceId?: string;
 }
 
 export async function writeSectorizedCanonical(
@@ -1385,6 +1393,7 @@ export async function writeSectorizedCanonical(
   return writer.write(record, {
     correlation_id: input.traceId,
     create_relationships: true,
+    identitySourceId: input.identitySourceId,
   });
 }
 
@@ -1433,8 +1442,12 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
   const sourceId = entities[0]?.source_id || crypto.randomUUID();
   // Domain cache rows are keyed by id across tenants. Preserve the raw company
   // ID as source_id while giving the cache a provider- and tenant-scoped key.
-  const spineEntityId = isHubSpotCompanySync(msg)
-    ? `hubspot:account:${encodeURIComponent(msg.tenant_id)}:${encodeURIComponent(sourceId)}`
+  const hubSpotCompany = isHubSpotCompanySync(msg);
+  const portal = hubSpotCompany && typeof msg.payload._hubspot_portal_id === "string" &&
+    /^[1-9][0-9]{0,19}$/.test(msg.payload._hubspot_portal_id) ? msg.payload._hubspot_portal_id : undefined;
+  const identitySourceId = portal ? personalHubSpotCompanySourceKey(portal, sourceId) : undefined;
+  const spineEntityId = hubSpotCompany
+    ? hubSpotCompanyCacheId(msg.tenant_id, identitySourceId ?? sourceId)
     : sourceId;
   let writeOk = false;
   let writeError = "";
@@ -1525,6 +1538,7 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
           tenantId: msg.tenant_id,
           entityType,
           spineId,
+          identitySourceId,
           payload: spinePayload,
           source: msg.source,
           extractedAt: msg.metadata.extracted_at,

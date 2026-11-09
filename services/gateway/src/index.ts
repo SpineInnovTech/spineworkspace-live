@@ -151,6 +151,7 @@ import {
   webhookCaptureRejection,
 } from "./webhook-store-access";
 import { isManagedConnectionIntentPath, routeManagedConnectionIntents } from "./managed-connection-intents";
+import { PERSONAL_HUBSPOT_GRANTS, routePersonalHubSpotCompany } from "./personal-hubspot-company";
 import {
   injectTraceContextToHeaders,
   resolveMultiTenantTraceContext,
@@ -264,6 +265,7 @@ export interface Env {
    */
   PROJECTION_INLINE_RESOLVERS?: string;
   // Orchestration and infrastructure services
+  GOVERN?: Fetcher;
   HERMES?: Fetcher;
   AGENT_REGISTRY?: Fetcher;
   CONTINUITY?: Fetcher;
@@ -3373,6 +3375,12 @@ const handler = {
       }
       const managedWorkspaceId = await resolveWorkspaceScope();
       if (!managedWorkspaceId) return workspaceUnresolvedResponse();
+      if (url.pathname === PERSONAL_HUBSPOT_GRANTS || url.pathname.startsWith(`${PERSONAL_HUBSPOT_GRANTS}/`)) {
+        const serviceSecret = await resolveSecretString(env.SERVICE_SECRET).catch(() => "");
+        return withAllowlistedCors(await routePersonalHubSpotCompany(enrichedRequest, env, {
+          tenantId, workspaceId: managedWorkspaceId, actorId: user.id,
+        }, profile?.role || "member", serviceSecret), request, allowedOrigins);
+      }
       return withAllowlistedCors(await routeManagedConnectionIntents(enrichedRequest, env.DB, {
         actorType: "human",
         actorId: user.id,

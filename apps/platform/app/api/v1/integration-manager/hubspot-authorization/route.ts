@@ -1,5 +1,6 @@
 import { PERSONAL_HUBSPOT_AUTHORIZATION_PATH } from "@spineworkspace/contracts";
 
+import { isSameOriginMutation } from "@/lib/server/request-origin";
 import { gatewayBase } from "@/lib/server/board/upstream";
 import { getGatewaySessionCredential, resolveActor } from "@/lib/server/session";
 
@@ -56,8 +57,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (request.headers.get("origin") !== new URL(request.url).origin ||
-      request.headers.get("sec-fetch-site") === "cross-site") {
+  if (!isSameOriginMutation(request)) {
     return json({ error: "Request origin was rejected." }, 403);
   }
   const body: unknown = await request.json().catch(() => null);
