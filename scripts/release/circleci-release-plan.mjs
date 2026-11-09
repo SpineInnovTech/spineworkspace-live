@@ -26,7 +26,7 @@ export const BACKEND_SERVICES = [
   "mcp-gateway",
   "gateway",
 ];
-export const SERVICES = [...BACKEND_SERVICES, "marketing", "web"];
+export const SERVICES = [...BACKEND_SERVICES, "marketing", "web", "platform"];
 
 // A binding to a newly introduced named entrypoint cannot be uploaded until
 // its provider is live. These edges order the explicitly reviewed batch only;
@@ -36,6 +36,9 @@ export const RELEASE_DEPENDENCIES = Object.freeze({
   "context-fetch": ["pipeline"],
   web: ["pipeline", "gateway"],
   marketing: ["web"],
+  platform: ["gateway"],
+  gateway: ["connector"],
+  connector: ["loader"],
 });
 
 export function releaseDeploymentTargets(targets) {
@@ -52,7 +55,7 @@ export function releaseDeploymentTargets(targets) {
     visited.add(target);
     ordered.push(target);
   };
-  for (const target of [...BACKEND_SERVICES, "web", "marketing"]) visit(target);
+  for (const target of [...BACKEND_SERVICES, "web", "marketing", "platform"]) visit(target);
   return ordered;
 }
 
@@ -74,7 +77,7 @@ export function releaseTarget(target) {
   if (BACKEND_SERVICES.includes(target)) {
     return { type: "backend", config: `services/${target}/wrangler.toml` };
   }
-  if (target === "web" || target === "marketing") {
+  if (["web", "marketing", "platform"].includes(target)) {
     return { type: "frontend", config: `apps/${target}/wrangler.jsonc` };
   }
   throw new Error(`Unsupported release target: ${target}`);
@@ -201,12 +204,17 @@ export function selectTargets(changedPaths) {
   const targets = new Set();
   for (const name of paths) {
     if (name === "sql-migrations/d1/031_managed_connection_intents.sql" ||
-        name === "sql-migrations/d1/033_personal_hubspot_company_grants.sql") {
+        name === "sql-migrations/d1/033_personal_hubspot_company_grants.sql" ||
+        name === "sql-migrations/d1/036_connection_authorization_fail_closed.sql") {
       targets.add("gateway");
       continue;
     }
     if (name.startsWith("apps/web/")) {
       targets.add("web");
+      continue;
+    }
+    if (name.startsWith("apps/platform/")) {
+      targets.add("platform");
       continue;
     }
     if (name.startsWith("apps/marketing/")) {
@@ -255,8 +263,8 @@ export function explicitReleaseTargets(value) {
 export function releaseBuildTargets(targets) {
   // Build Marketing first among the frontends, independently of activation order.
   return [
-    ...targets.filter(service => service !== "web" && service !== "marketing"),
-    ...["marketing", "web"].filter(service => targets.includes(service)),
+    ...targets.filter(service => !["web", "marketing", "platform"].includes(service)),
+    ...["marketing", "web", "platform"].filter(service => targets.includes(service)),
   ];
 }
 

@@ -30,7 +30,7 @@ fi
 
 config_for() {
   case "$1" in
-    web|marketing) echo "apps/$1/wrangler.jsonc" ;;
+    web|marketing|platform) echo "apps/$1/wrangler.jsonc" ;;
     mcp-gateway) echo "apps/mcp-servers/wrangler.toml" ;;
     *) echo "services/$1/wrangler.toml" ;;
   esac
@@ -40,7 +40,7 @@ verify_live() {
   if [[ "$1" == gateway ]]; then
     curl --fail --silent --show-error --retry 5 --retry-delay 3 --max-time 20 \
       https://gateway.spineworkspace.com/health >/dev/null
-  elif [[ "$1" == web || "$1" == marketing ]]; then
+  elif [[ "$1" == web || "$1" == marketing || "$1" == platform ]]; then
     node scripts/circleci/frontend-smoke.mjs "$1" prod
   elif [[ "$1" == mcp-gateway ]]; then
     curl --fail --silent --show-error --retry 5 --retry-delay 3 --max-time 20 \
@@ -58,6 +58,12 @@ rollback_service() {
   local config env
   config="$(config_for "$service")"
   env="$(deployment_env "$service")"
+  if [[ "$service" == connector ]]; then
+    [[ -n "$version" ]] || return 1
+    # Never let Wrangler rollback force-copy newly introduced secrets onto old code.
+    pnpm exec wrangler versions deploy "$version@100%" -c "$config" --env "$env" --yes
+    return
+  fi
   if [[ -n "$version" ]]; then
     pnpm exec wrangler rollback "$version" -c "$config" --env "$env" --yes
   else
@@ -67,7 +73,7 @@ rollback_service() {
 
 worker_name() {
   local service="$1"
-  if [[ "$service" == web || "$service" == marketing ]]; then echo "spineworkspace-$service"; return; fi
+  if [[ "$service" == web || "$service" == marketing || "$service" == platform ]]; then echo "spineworkspace-$service"; return; fi
   local env
   env="$(deployment_env "$service")"
   awk -v lane="$env" '
@@ -138,14 +144,25 @@ if [[ "$MODE" == rollback ]]; then
   node -e 'const p=require("./package.json");process.stdout.write(p.packageManager)' >/dev/null
   SERVICE="${RELEASE_SERVICE:?Service required for rollback}"
   node --input-type=module -e 'import {SERVICES} from "./scripts/release/circleci-release-plan.mjs"; if (!SERVICES.includes(process.argv[1])) process.exit(2)' "$SERVICE" || fail "Unmapped rollback service"
-  if [[ "$SERVICE" == web || "$SERVICE" == marketing ]]; then
+  if [[ "$SERVICE" == web || "$SERVICE" == marketing || "$SERVICE" == platform ]]; then
     [[ -f "${ROLLBACK_ROUTE_SNAPSHOT:-}" ]] || fail "Frontend rollback requires the original frontend-routes.json release artifact in ROLLBACK_ROUTE_SNAPSHOT"
     node scripts/release/frontend-routes.mjs validate "$ROLLBACK_ROUTE_SNAPSHOT" "$SERVICE"
   fi
+  if [[ "$SERVICE" == connector ]]; then
+    [[ -f "${ROLLBACK_SECRET_SNAPSHOT:-}" ]] || fail "Connector rollback requires its original connector-previous-bindings.json artifact"
+    node scripts/release/connector-candidate.mjs validate-snapshot "$ROLLBACK_VERSION_ID" "$ROLLBACK_SECRET_SNAPSHOT"
+  fi
   rollback_service "$SERVICE" "$ROLLBACK_VERSION_ID"
   [[ "$(active_version "$SERVICE")" == "$ROLLBACK_VERSION_ID" ]] || fail "Rollback version mismatch"
-  if [[ "$SERVICE" == web || "$SERVICE" == marketing ]]; then
-    node scripts/release/frontend-routes.mjs restore "$ROLLBACK_ROUTE_SNAPSHOT"
+  if [[ "$SERVICE" == connector ]]; then
+    node scripts/release/connector-candidate.mjs verify-rollback "$ROLLBACK_VERSION_ID" "$ROLLBACK_SECRET_SNAPSHOT"
+  fi
+  if [[ "$SERVICE" == web || "$SERVICE" == marketing || "$SERVICE" == platform ]]; then
+    if [[ "$SERVICE" == platform ]]; then
+      node scripts/release/frontend-routes.mjs restore "$ROLLBACK_ROUTE_SNAPSHOT" platform
+    else
+      node scripts/release/frontend-routes.mjs restore "$ROLLBACK_ROUTE_SNAPSHOT"
+    fi
   else
     verify_live "$SERVICE"
   fi
@@ -174,9 +191,14 @@ fi
 if [[ " ${TARGETS[*]} " == *" gateway "* ]]; then
   node scripts/release/production-managed-connections-schema.mjs preflight "$REPORT_DIR/managed-connections-schema-preflight.json"
 fi
+for integration_owner in gateway connector; do
+  if [[ " ${TARGETS[*]} " == *" $integration_owner "* ]]; then
+    node scripts/release/managed-integrations-version.mjs "$integration_owner" preflight
+  fi
+done
 FRONTENDS=()
 for service in "${TARGETS[@]}"; do
-  if [[ "$service" == web || "$service" == marketing ]]; then FRONTENDS+=("$service"); fi
+  if [[ "$service" == web || "$service" == marketing || "$service" == platform ]]; then FRONTENDS+=("$service"); fi
 done
 if [[ "${#FRONTENDS[@]}" -gt 0 ]]; then
   node scripts/circleci/frontend-smoke.mjs --preflight prod
@@ -186,7 +208,7 @@ if [[ "${#FRONTENDS[@]}" -gt 0 ]]; then
 fi
 pnpm run test:deployment-policy
 pnpm run check:deployment-policy
-node --test scripts/release/circleci-release-plan.test.mjs scripts/release/github-production.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/production-memory-schema.test.mjs scripts/release/production-managed-connections-schema.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/gateway-version.test.mjs scripts/release/mcp-gateway-version.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/opennext-preview-props.test.mjs scripts/circleci/frontend-theme.test.mjs scripts/release/push-release-tag.test.mjs
+node --test scripts/release/circleci-release-plan.test.mjs scripts/release/github-production.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/production-memory-schema.test.mjs scripts/release/production-managed-connections-schema.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/managed-integrations-version.test.mjs scripts/release/connector-candidate.test.mjs scripts/release/source-credentials.test.mjs scripts/release/platform-bootstrap.test.mjs scripts/release/bootstrap-platform-production.test.mjs scripts/release/gateway-version.test.mjs scripts/release/mcp-gateway-version.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/opennext-preview-props.test.mjs scripts/circleci/frontend-theme.test.mjs scripts/release/push-release-tag.test.mjs
 pnpm run check:architecture
 node --test scripts/check-governed-wiring-bindings.test.mjs
 pnpm run check:governed-wiring-bindings
@@ -204,7 +226,7 @@ for service in "${BUILD_TARGETS[@]}"; do
     node scripts/release/mcp-connector-version.mjs source
   fi
   case "$service" in
-    web|marketing)
+    web|marketing|platform)
       if [[ "$service" == marketing ]]; then pnpm --filter @spineworkspace/marketing test; fi
       pnpm --filter "@spineworkspace/$service" build:cf:prod
       pnpm exec wrangler deploy -c "apps/$service/wrangler.jsonc" --env prod --dry-run
@@ -258,6 +280,9 @@ declare -a PUBLISHED=()
 declare -A PREVIOUS_VERSION=()
 for service in "${TARGETS[@]}"; do
   PREVIOUS_VERSION["$service"]="$(active_version "$service")"
+  if [[ "$service" == connector ]]; then
+    node scripts/release/connector-candidate.mjs snapshot "${PREVIOUS_VERSION[$service]}" "$REPORT_DIR/connector-previous-bindings.json"
+  fi
 done
 declare -A FRONTEND_VERSION=()
 MARKER_PLANNED=false
@@ -271,6 +296,9 @@ rollback_published() {
       rollback_service "${PUBLISHED[$i]}" "${PREVIOUS_VERSION[${PUBLISHED[$i]}]}" || rollback_failed=1
       version="$(active_version "${PUBLISHED[$i]}")" || rollback_failed=1
       [[ -n "${version:-}" && "$version" == "${PREVIOUS_VERSION[${PUBLISHED[$i]}]}" ]] || rollback_failed=1
+      if [[ "${PUBLISHED[$i]}" == connector ]]; then
+        node scripts/release/connector-candidate.mjs verify-rollback "${PREVIOUS_VERSION[connector]}" "$REPORT_DIR/connector-previous-bindings.json" || rollback_failed=1
+      fi
     done
     if [[ -f "$REPORT_DIR/frontend-routes.json" ]]; then
       node scripts/release/frontend-routes.mjs restore "$REPORT_DIR/frontend-routes.json" || rollback_failed=1
@@ -328,7 +356,7 @@ FRONTEND_MESSAGE="$(node scripts/release/frontend-version.mjs message "$SHA")"
 FRONTENDS_UPLOADED=false
 
 for service in "${TARGETS[@]}"; do
-  if [[ ( "$service" == web || "$service" == marketing ) && "$FRONTENDS_UPLOADED" != true ]]; then
+  if [[ ( "$service" == web || "$service" == marketing || "$service" == platform ) && "$FRONTENDS_UPLOADED" != true ]]; then
     for frontend in "${FRONTENDS[@]}"; do
       [[ "$(active_version "$frontend")" == "${PREVIOUS_VERSION[$frontend]}" ]] || fail "Concurrent frontend version change"
       pnpm --filter "@spineworkspace/$frontend" exec opennextjs-cloudflare upload --env prod \
@@ -337,8 +365,13 @@ for service in "${TARGETS[@]}"; do
     done
     FRONTENDS_UPLOADED=true
   fi
+  if [[ "$service" == connector ]]; then
+    [[ "$(active_version connector)" == "${PREVIOUS_VERSION[connector]}" ]] || fail "Concurrent Connector version change"
+    CONNECTOR_VERSION="$(node scripts/release/connector-candidate.mjs "$FRONTEND_TAG" "$SHA")"
+    [[ "$(active_version connector)" == "${PREVIOUS_VERSION[connector]}" ]] || fail "Concurrent Connector version change after candidate upload"
+  fi
   echo "DEPLOY $service"
-  if [[ "$service" == web || "$service" == marketing ]]; then
+  if [[ "$service" == web || "$service" == marketing || "$service" == platform ]]; then
     [[ "$(active_version "$service")" == "${PREVIOUS_VERSION[$service]}" ]] || fail "Concurrent frontend version change"
   elif [[ "$service" == mcp-gateway ]]; then
     [[ "$(active_version "$service")" == "${PREVIOUS_VERSION[$service]}" ]] || fail "Concurrent public MCP gateway version change"
@@ -348,7 +381,10 @@ for service in "${TARGETS[@]}"; do
   # subsequently return failure, so the rollback must still include it.
   PUBLISHED+=("$service")
   case "$service" in
-    web|marketing)
+    connector)
+      pnpm exec wrangler versions deploy "${CONNECTOR_VERSION}@100%" -c services/connector/wrangler.toml --env prod --yes
+      ;;
+    web|marketing|platform)
       pnpm --filter "@spineworkspace/$service" exec wrangler versions deploy "${FRONTEND_VERSION[$service]}@100%" --env prod --yes
       ;;
     context-fetch)
@@ -361,6 +397,9 @@ for service in "${TARGETS[@]}"; do
       pnpm run release:deploy -- --environment prod --service "$service" --confirm-production
       ;;
   esac
+  if [[ "$service" == gateway || "$service" == connector ]]; then
+    node scripts/release/managed-integrations-version.mjs "$service" "$(active_version "$service")"
+  fi
   # The Gateway health route can succeed without its Neon Auth issuer.
   if [[ "$service" == gateway ]]; then
     node scripts/release/gateway-version.mjs "$(active_version gateway)"
@@ -370,7 +409,7 @@ for service in "${TARGETS[@]}"; do
     node scripts/release/mcp-connector-version.mjs "$(active_version mcp-connector)"
   fi
   # Solution doors cannot be checked until both compatible frontends own their routes.
-  if [[ "$service" != marketing ]]; then verify_live "$service"; fi
+  if [[ "$service" != marketing && "$service" != platform ]]; then verify_live "$service"; fi
 done
 if [[ -f "$REPORT_DIR/frontend-routes.json" ]]; then
   node scripts/release/frontend-routes.mjs apply "$REPORT_DIR/frontend-routes.json"
@@ -409,8 +448,8 @@ const deployments = targets.map((s) => ({
   service: s,
   previousVersionId: prevVersions[s] || null,
   deployedVersionId: depVersions[s] || null,
-  liveSmokeCheck: ["gateway", "mcp-gateway", "web", "marketing"].includes(s) ? "PASS" : "NOT_RUN",
-  bindingCheck: ["gateway", "mcp-gateway", "mcp-connector"].includes(s) ? "PASS" : "NOT_RUN",
+  liveSmokeCheck: ["gateway", "mcp-gateway", "web", "marketing", "platform"].includes(s) ? "PASS" : "NOT_RUN",
+  bindingCheck: ["gateway", "connector", "mcp-gateway", "mcp-connector", "web", "marketing", "platform"].includes(s) ? "PASS" : "NOT_RUN",
 }));
 
 const rollbackManifest = {};
@@ -425,7 +464,7 @@ const receipt = {
   sourceCommitSha: sha,
   mode,
   candidateEvidenceReference: process.env.RELEASE_CANDIDATE_EVIDENCE || null,
-  frontendRouteSnapshot: targets.some(s => ["web", "marketing"].includes(s)) ? "frontend-routes.json" : null,
+  frontendRouteSnapshot: targets.some(s => ["web", "marketing", "platform"].includes(s)) ? "frontend-routes.json" : null,
   baselineTag: plan.baselineTag || null,
   baselineCommitSha: plan.baseline || null,
   deployedAt: new Date().toISOString(),

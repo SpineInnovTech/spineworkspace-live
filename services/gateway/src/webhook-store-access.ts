@@ -1,5 +1,7 @@
 /**
- * Store-access decision for the inbound webhook door.
+ * Deferred store-access contract for the inbound webhook door.
+ * Not mounted in Gateway until the canonical consent-grant owner and resolver
+ * are implemented and verified; the production door retains signed dispatch.
  *
  * A valid provider signature proves who sent the bytes. It does not decide
  * whether that sender may put a capture into a tenant's store. The door asks

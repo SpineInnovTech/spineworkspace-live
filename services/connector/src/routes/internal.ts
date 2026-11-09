@@ -44,6 +44,8 @@ const NangoSessionSchema = z.object({
  * tenant+integration pair.
  */
 app.post("/internal/nango/session", async (c) => {
+  if (c.env.MANAGED_CONNECTION_ENVIRONMENT === "production")
+    return c.json({ error: "personal_connection_required" }, 409);
   const tenantId = c.req.header("x-tenant-id");
   const correlationId = c.req.header("x-correlation-id") || crypto.randomUUID();
 
@@ -106,6 +108,8 @@ const NangoDisconnectSchema = z.object({
  * Deletes the Nango connection and marks the connector as disconnected in D1 (CF-only store).
  */
 app.post("/internal/nango/disconnect", async (c) => {
+  if (c.env.MANAGED_CONNECTION_ENVIRONMENT === "production")
+    return c.json({ error: "personal_connection_required" }, 409);
   const tenantId = c.req.header("x-tenant-id");
   if (!tenantId) return c.json({ error: "Missing tenant ID" }, 400);
   if (!c.env.NANGO_SECRET_KEY) {

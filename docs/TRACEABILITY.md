@@ -1,5 +1,9 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-11-09 Platform production release preparation
+
+**Proven locally** for the separate Console Worker artifact, protected first-install preparation, exact host transfer/rollback, production personal-authorization boundaries, staged candidate secrets and fail-closed schema repair. [Release evidence](evidence/2026-11-09/platform-production-release-support.md). **In progress** for protected publication, authenticated cross-host sign-in and real provider consent/readback. Source ownership declarations and fixture checks do not establish a live release or business-data activation.
+
 ## 2026-11-09 Integration Console and personal provider lifecycle
 
 **Proven locally** for the provider-neutral Console, scoped personal OAuth owner contracts, versioned removal, immutable approved HubSpot adoption, Work authority checks and fixture readback. **Demonstrated** for the actual local Connector reading Nango configuration and additive hosted test D1 schema verification. [Integration evidence](evidence/2026-11-09/integration-console-personal-providers.md). **In progress** for browser provider consent, canonical data intake, real governed execution and same-Work resumption; the manual Work path still requires the typed canonical Work owner. Production remains untouched.

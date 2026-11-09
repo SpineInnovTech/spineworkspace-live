@@ -29,7 +29,10 @@ const globalRef = globalThis as GlobalWithBoardPool;
 const transactionClient = new AsyncLocalStorage<PoolClient>();
 
 export function boardDatabaseConfigured(): boolean {
-  return Boolean(process.env.DATABASE_URL?.trim());
+  // The Node pool is not request-safe in Workers. Keep configuration writes
+  // closed there until a separately verified request-scoped adapter is installed.
+  return process.env.PLATFORM_BOARD_PERSISTENCE !== "disabled" &&
+    Boolean(process.env.DATABASE_URL?.trim());
 }
 
 function getPool(): Pool {

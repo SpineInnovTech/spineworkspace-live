@@ -1,5 +1,6 @@
 // Apply only the reviewed, additive personal connection intent and grant tables.
-// This never migrates provider credentials or alters legacy connection records.
+// No provider credentials move. A missing authorization column is added with
+// a pending default; existing records never gain consent through schema repair.
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -14,6 +15,7 @@ const SOURCES = [
   "sql-migrations/d1/031_managed_connection_intents.sql",
   "sql-migrations/d1/033_personal_hubspot_company_grants.sql",
 ];
+const AUTHORIZATION_REPAIR = "sql-migrations/d1/036_connection_authorization_fail_closed.sql";
 const TABLE_NAMES = ["managed_connection_flows", "managed_connection_intents", "personal_hubspot_company_grants"];
 const INVENTORY_SQL = `SELECT type, name, tbl_name, sql FROM sqlite_master
   WHERE type IN ('table','index') AND tbl_name IN ('${TABLE_NAMES.join("','")}') ORDER BY type, name`;
@@ -85,19 +87,27 @@ export async function runManagedConnectionsSchema({ action, request, env = proce
   const before = await readRows(INVENTORY_SQL);
   const plan = reviewManagedConnectionsInventory(schema, before);
   const columns = new Set((await readRows(CONNECTION_COLUMNS_SQL)).map(row => row.name));
-  const missingConnectionColumns = REQUIRED_CONNECTION_COLUMNS.filter(column => !columns.has(column));
+  const authorizationRepairRequired = !columns.has("authorization_status");
+  const missingConnectionColumns = REQUIRED_CONNECTION_COLUMNS.filter(column => column !== "authorization_status" && !columns.has(column));
   if (missingConnectionColumns.length) {
     throw new Error(`Personal HubSpot grants require the connection authorization schema. Missing tenant_connections columns: ${missingConnectionColumns.join(", ")}`);
   }
-  const needsApply = plan.missingTables.length > 0 || plan.missingIndices.length > 0;
+  const repairSql = readFileSync(resolve(root, AUTHORIZATION_REPAIR), "utf8");
+  if (repairSql.replace(/--[^\n]*/g, "").replace(/\s+/g, " ").trim() !==
+      "ALTER TABLE tenant_connections ADD COLUMN authorization_status TEXT NOT NULL DEFAULT 'pending';")
+    throw new Error("Connection authorization repair must only add a fail-closed pending column");
+  const needsApply = authorizationRepairRequired || plan.missingTables.length > 0 || plan.missingIndices.length > 0;
   if (action === "apply" && needsApply) {
-    const result = await request("POST", endpoint, { sql: schema.sql });
+    const result = await request("POST", endpoint, { sql: (authorizationRepairRequired ? `${repairSql}\n` : "") + schema.sql });
     if (!Array.isArray(result) || result.length === 0 || result.some(item => item.success !== true))
       throw new Error("D1 managed connection schema creation was not confirmed; re-inventory before retry");
+    const repairedColumns = await readRows(CONNECTION_COLUMNS_SQL);
+    if (!repairedColumns.some(row => row.name === "authorization_status")) throw new Error("Connection authorization repair readback incomplete");
     const remaining = reviewManagedConnectionsInventory(schema, await readRows(INVENTORY_SQL));
     if (remaining.missingTables.length || remaining.missingIndices.length) throw new Error("D1 managed connection schema readback incomplete");
   }
-  return { databaseId: DATABASE_ID, sourceFiles: SOURCES, schemaSha256: schema.sha256, action, ...plan,
+  return { databaseId: DATABASE_ID, sourceFiles: [...SOURCES, AUTHORIZATION_REPAIR],
+    authorizationRepairRequired, authorizationRepairSha256: createHash("sha256").update(repairSql).digest("hex"), schemaSha256: schema.sha256, action, ...plan,
     applied: action === "apply" && needsApply, before,
     rollback: "Retain the additive intent and grant tables when rolling back the Gateway." };
 }

@@ -1,0 +1,57 @@
+// Published only through the protected production release.
+// IW_ONBOARDING_SECRET must match Web; never put its value here.
+// Board configuration writes remain disabled until a request-safe database adapter is verified.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "spineworkspace-platform-local",
+  "main": ".open-next/worker.js",
+  "keep_names": false,
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true
+  },
+  "account_id": "3b815e3cd31a7ce892c2c65ea8873387",
+  "env": {
+    "prod": {
+      "name": "spineworkspace-platform",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [
+        {
+          "pattern": "platform.spineworkspace.com",
+          "custom_domain": true
+        }
+      ],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "IW_GATEWAY_URL": "https://gateway.spineworkspace.com",
+        "ONE_ACCESS_LOGIN_URL": "https://app.spineworkspace.com/login",
+        "AUTH_COOKIE_DOMAIN": "spineworkspace.com",
+        "PLATFORM_BOARD_PERSISTENCE": "disabled"
+      }
+    },
+    "test": {
+      "name": "spineworkspace-platform-test",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [],
+      "vars": {
+        "ENVIRONMENT": "test",
+        "IW_GATEWAY_URL": "https://gateway.test.spineworkspace.com",
+        "ONE_ACCESS_LOGIN_URL": "https://app.test.spineworkspace.com/login",
+        "AUTH_COOKIE_DOMAIN": "test.spineworkspace.com",
+        "PLATFORM_BOARD_PERSISTENCE": "disabled"
+      }
+    }
+  }
+}

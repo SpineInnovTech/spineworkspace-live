@@ -161,39 +161,9 @@ binding = "EDGE_DB"
 database_name = "spineworkspace-spine-cache"
 database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
-# secrets_store_secrets is NOT inherited by environments — redeclare for prod.
-[[env.prod.secrets_store_secrets]]
-binding = "FORTRESS_DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "FORTRESS_DATABASE_URL"
-[[env.prod.secrets_store_secrets]]
-binding = "FORTRESS_DATABASE_AUTH_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
-[[env.prod.secrets_store_secrets]]
-binding = "GITHUB_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GITHUB_TOKEN"
-[[env.prod.secrets_store_secrets]]
-binding = "OPENAI_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENAI_API_KEY"
-[[env.prod.secrets_store_secrets]]
-binding = "GOOGLE_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GOOGLE_API_KEY"
-[[env.prod.secrets_store_secrets]]
-binding = "XAI_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "XAI_API_KEY"
-[[env.prod.secrets_store_secrets]]
-binding = "OPENROUTER_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENROUTER_API_KEY"
-[[env.prod.secrets_store_secrets]]
-binding = "OPENCODE_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENCODE_API_KEY"
+# Preserve the verified production Loader binding inventory. The eight previously
+# declared Secrets Store entries were never bound; enabling them requires a separate review.
+# Nango callbacks remain unavailable until the actual webhook signing key is configured.
 
 # Legacy CLI aliases retain complete bindings; release scripts use test/prod.
 [env.staging]

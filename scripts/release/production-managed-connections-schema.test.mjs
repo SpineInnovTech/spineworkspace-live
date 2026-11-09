@@ -7,7 +7,7 @@ import { selectTargets } from "./circleci-release-plan.mjs";
 
 const env = { CI: "true", CIRCLE_BRANCH: "main", CIRCLE_WORKFLOW_ID: "fixture-workflow", RELEASE_MODE: "release", RELEASE_SCHEMA_PUBLISH: "true" };
 
-for (const migration of ["031_managed_connection_intents.sql", "033_personal_hubspot_company_grants.sql"]) {
+for (const migration of ["031_managed_connection_intents.sql", "033_personal_hubspot_company_grants.sql", "036_connection_authorization_fail_closed.sql"]) {
   test(`a standalone ${migration} migration selects its Gateway publication`, () => {
     assert.deepEqual(selectTargets([`sql-migrations/d1/${migration}`]), ["gateway"]);
   });
@@ -48,11 +48,30 @@ test("preflight is read-only; protected apply is additive and preserves existing
   } finally { f.db.close(); }
 });
 
-test("preflight refuses a target missing the connection authorization column", async () => {
+test("missing authorization column is repaired pending without granting existing records", async () => {
   const f = fixture();
   try {
     f.db.exec("ALTER TABLE tenant_connections DROP COLUMN authorization_status");
-    await assert.rejects(runManagedConnectionsSchema({ action: "apply", request: f.request, env }), /Missing tenant_connections columns: authorization_status/);
+    f.db.exec(`INSERT INTO tenant_connections
+      (id, tenant_id, workspace_id, connector_id, connection_type, provider, created_at, updated_at)
+      VALUES ('legacy', 'tenant', 'workspace', 'hubspot', 'oauth2', 'hubspot', 'before', 'before')`);
+    const preflight = await runManagedConnectionsSchema({ action: "preflight", request: f.request });
+    assert.equal(preflight.authorizationRepairRequired, true);
+    assert.ok(f.calls.every(sql => /^SELECT/.test(sql)));
+    const applied = await runManagedConnectionsSchema({ action: "apply", request: f.request, env });
+    assert.equal(applied.applied, true);
+    const row = f.db.prepare("SELECT authorization_status, updated_at FROM tenant_connections WHERE id='legacy'").get();
+    assert.equal(row.authorization_status, "pending");
+    assert.equal(row.updated_at, "before");
+    assert.equal((await runManagedConnectionsSchema({ action: "apply", request: f.request, env })).applied, false);
+  } finally { f.db.close(); }
+});
+
+test("unrelated connection schema drift still fails before mutations", async () => {
+  const f = fixture();
+  try {
+    f.db.exec("ALTER TABLE tenant_connections DROP COLUMN owner_actor_id");
+    await assert.rejects(runManagedConnectionsSchema({ action: "apply", request: f.request, env }), /owner_actor_id/);
     assert.ok(f.calls.every(sql => /^SELECT/.test(sql)));
   } finally { f.db.close(); }
 });

@@ -7,7 +7,8 @@
     "build": "next build --webpack",
     "start": "next start -p 3002",
     "test": "vitest run --config vitest.config.mts && node --experimental-strip-types --loader ./scripts/twin-home-loader.mjs --test ./scripts/verify-twin-home.mjs ./scripts/verify-twin-runtime.cjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:cf:prod": "opennextjs-cloudflare build --env prod"
   },
   "dependencies": {
     "@nangohq/frontend": "^0.72.3",
@@ -38,6 +39,8 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "tailwindcss": "^4.1.9",
-    "typescript": "^5.5.0"
+    "typescript": "^5.5.0",
+    "@opennextjs/cloudflare": "1.20.14",
+    "wrangler": "4.134.0"
   }
 }

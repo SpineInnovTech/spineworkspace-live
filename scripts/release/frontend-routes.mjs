@@ -5,15 +5,26 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const ACCOUNT = "3b815e3cd31a7ce892c2c65ea8873387";
-const OWNERS = new Set(["spineworkspace-web", "spineworkspace-marketing"]);
+const OWNERS = new Set(["spineworkspace-web", "spineworkspace-marketing", "spineworkspace-platform"]);
+function permittedTransfer(hostname, before, after) {
+  if (!before || before === after) return true;
+  if (before !== "spineworkspace-web") return false;
+  if (after === "spineworkspace-platform") return hostname === "platform.spineworkspace.com";
+  return after === "spineworkspace-marketing" &&
+    !["spineworkspace.com", "www.spineworkspace.com", "platform.spineworkspace.com"].includes(hostname);
+}
 export function routePlan(configs, current, targets) {
   const desired = new Map();
   for (const target of targets) {
     const config = configs[target];
-    if (!config || !OWNERS.has(config.name)) throw new Error("Unknown frontend owner");
+    if (!config || !["web", "marketing", "platform"].includes(target) || config.name !== `spineworkspace-${target}`) throw new Error("Unknown frontend owner");
     for (const route of config.routes || []) {
       if (!route.custom_domain || !/^(?:[a-z0-9-]+\.)?spineworkspace\.com$/.test(route.pattern))
         throw new Error("Unexpected production frontend route");
+      if (target === "platform" && route.pattern !== "platform.spineworkspace.com")
+        throw new Error("Platform may own only its dedicated host");
+      if (target !== "platform" && route.pattern === "platform.spineworkspace.com")
+        throw new Error("Platform host requires the dedicated Platform owner");
       if (desired.has(route.pattern)) throw new Error("Duplicate frontend route");
       desired.set(route.pattern, config.name);
     }
@@ -26,17 +37,24 @@ export function routePlan(configs, current, targets) {
     const before = current.find(domain => domain.hostname === hostname) || null;
     if (before && (!OWNERS.has(before.service) || before.environment !== "production"))
       throw new Error(`Unexpected route owner: ${hostname}`);
-    // Only the declared web -> marketing solution-door cutover is admitted.
+    // Admit the existing solution-door cutover and only the dedicated Platform host.
     const after = desired.get(hostname) || null;
     if (before && !after) throw new Error(`Route removal requires a coordinated frontend release: ${hostname}`);
-    if (before && after && before.service !== after
-      && !(before.service === "spineworkspace-web" && after === "spineworkspace-marketing"
-        && hostname !== "spineworkspace.com" && hostname !== "www.spineworkspace.com"))
+    if (!permittedTransfer(hostname, before?.service, after))
       throw new Error(`Unapproved route transfer: ${hostname}`);
+    if (targets.includes("platform") && hostname !== "platform.spineworkspace.com" &&
+      (!before || before.service !== after || before.enabled !== true || before.previews_enabled !== false))
+      throw new Error(`Platform release cannot change another frontend host: ${hostname}`);
     return { hostname, before, after };
   });
 }
 
+export class CloudflareHttpError extends Error {
+  constructor(status) {
+    super(`Cloudflare operation failed (HTTP ${status})`);
+    this.status = status;
+  }
+}
 export function cloudflareClient(env = process.env, fetchImpl = fetch) {
   if (env.CLOUDFLARE_ACCOUNT_ID !== ACCOUNT || !env.CLOUDFLARE_API_TOKEN)
     throw new Error("Expected production account authorization");
@@ -46,7 +64,7 @@ export function cloudflareClient(env = process.env, fetchImpl = fetch) {
       headers: { Authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}`, "Content-Type": "application/json" },
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
-    if (!response.ok) throw new Error(`Cloudflare route operation failed (HTTP ${response.status})`);
+    if (!response.ok) throw new CloudflareHttpError(response.status);
     const data = await response.json();
     if (!data.success) throw new Error("Cloudflare route operation rejected");
     return data.result;
@@ -102,8 +120,9 @@ export function validateSnapshot(snapshot, target) {
   if (snapshot?.schema !== "spineworkspace/frontend-routes/v1" || snapshot.account !== ACCOUNT
     || typeof snapshot.zone !== "string" || !snapshot.zone
     || !Array.isArray(snapshot.targets) || !snapshot.targets.length
-    || snapshot.targets.some(value => !["web", "marketing"].includes(value))
-    || (target && (snapshot.targets.length !== 1 || snapshot.targets[0] !== target))
+    || snapshot.targets.some(value => !["web", "marketing", "platform"].includes(value))
+    || (target && target !== "platform" && (snapshot.targets.length !== 1 || snapshot.targets[0] !== target))
+    || (target === "platform" && !snapshot.targets.includes("platform"))
     || !Array.isArray(snapshot.routes) || !snapshot.routes.length)
     throw new Error("Invalid frontend route snapshot");
   const seen = new Set();
@@ -111,12 +130,25 @@ export function validateSnapshot(snapshot, target) {
     if (!/^(?:[a-z0-9-]+\.)?spineworkspace\.com$/.test(route.hostname)
       || seen.has(route.hostname) || !OWNERS.has(route.after))
       throw new Error("Invalid frontend route snapshot record");
+    if (!snapshot.targets.includes(route.after.replace("spineworkspace-", "")) ||
+      (route.after === "spineworkspace-platform" && route.hostname !== "platform.spineworkspace.com") ||
+      (route.hostname === "platform.spineworkspace.com" && route.after !== "spineworkspace-platform") ||
+      !permittedTransfer(route.hostname, route.before?.service, route.after))
+      throw new Error("Unapproved snapshot route transfer");
+    if (snapshot.targets.includes("platform") && route.hostname !== "platform.spineworkspace.com" &&
+      (!route.before || route.before.service !== route.after || route.before.enabled !== true || route.before.previews_enabled !== false))
+      throw new Error("Platform snapshot includes an unrelated frontend change");
     seen.add(route.hostname);
     if (route.before !== null && (!route.before || !OWNERS.has(route.before.service)
       || route.before.hostname !== route.hostname || route.before.zone_id !== snapshot.zone
       || route.before.environment !== "production" || typeof route.before.enabled !== "boolean"
       || typeof route.before.previews_enabled !== "boolean"))
       throw new Error("Invalid original route owner");
+  }
+  if (target === "platform") {
+    const routes = snapshot.routes.filter(route => route.hostname === "platform.spineworkspace.com" && route.after === "spineworkspace-platform");
+    if (routes.length !== 1) throw new Error("Platform rollback requires its dedicated route evidence");
+    return { ...snapshot, targets: ["platform"], routes };
   }
   return snapshot;
 }
@@ -182,7 +214,7 @@ async function main() {
     // silent for callers that return an exact version/message on stdout.
     const { experimental_readRawConfig } = await import("wrangler");
     const configs = Object.fromEntries(targets.map(target => {
-      if (!["web", "marketing"].includes(target)) throw new Error("Unknown frontend target");
+      if (!["web", "marketing", "platform"].includes(target)) throw new Error("Unknown frontend target");
       return [target, experimental_readRawConfig({ config: `apps/${target}/wrangler.jsonc` }).rawConfig.env.prod];
     }));
     await writeFile(file, JSON.stringify(await snapshotRoutes(configs, targets, request), null, 2) + "\n");

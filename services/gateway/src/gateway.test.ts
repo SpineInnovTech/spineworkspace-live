@@ -26,17 +26,6 @@ const { mockAdminFetch, mockBillingFetch, mockTenantsFetch } = vi.hoisted(() => 
   mockTenantsFetch: vi.fn((_req?: Request) => new Response("tenants ok")),
 }));
 
-// The capture authorizer is unbound until the store access contract lands, and
-// the door fails closed without one. These suites test routing, so they bind an
-// explicit allow. The fail-closed default is covered in webhook-door-store-access.test.ts.
-vi.mock("./webhook-store-access", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("./webhook-store-access")>();
-  return {
-    ...actual,
-    resolveWebhookCaptureAuthorizer: () => async () => ({ allowed: true as const }),
-  };
-});
-
 import gateway from "./index";
 import { FakeD1 } from "../../webhook-ingress/src/test-support/fake-d1";
 import { internalOnlyProjectionIds } from "@spineworkspace/workbench-config";

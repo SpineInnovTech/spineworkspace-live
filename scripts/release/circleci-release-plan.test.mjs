@@ -641,8 +641,8 @@ test("MCP connector binding source check runs before its generic dry-run", async
   ]);
   assert.ok(source.indexOf('node scripts/release/mcp-connector-version.mjs "$(active_version mcp-connector)"')
     < source.indexOf('pnpm run release:verify'));
-  assert.match(source, /liveSmokeCheck: \["gateway", "mcp-gateway", "web", "marketing"\]/);
-  assert.match(source, /bindingCheck: \["gateway", "mcp-gateway", "mcp-connector"\]/);
+  assert.match(source, /liveSmokeCheck: \["gateway", "mcp-gateway", "web", "marketing", "platform"\]/);
+  assert.match(source, /bindingCheck: \["gateway", "connector", "mcp-gateway", "mcp-connector", "web", "marketing", "platform"\]/);
 });
 
 test("MCP gateway preflight checks ownership, typecheck, tests and dry-run in order", async (t) => {
@@ -792,4 +792,17 @@ test("validation-only exits without a marker; a planned failure emits FAILED", a
       assert.match(result.stderr, /persisted tag and receipt/);
     }
   }
+});
+
+
+test("Platform is independently selected and ordered after selected Gateway without breaking the Web pair", () => {
+  assert.deepEqual(selectTargets(["apps/platform/app/(console)/integrate/page.tsx"]), ["platform"]);
+  assert.deepEqual(releaseTarget("platform"), { type: "frontend", config: "apps/platform/wrangler.jsonc" });
+  assert.deepEqual(explicitReleaseTargets("platform"), ["platform"]);
+  assert.deepEqual(explicitReleaseTargets("platform,gateway,connector"), ["connector", "gateway", "platform"]);
+  assert.deepEqual(explicitReleaseTargets("platform,marketing,web"), ["web", "marketing", "platform"]);
+  for (const invalid of ["platform,web", "platform,marketing"]) assert.throws(() => explicitReleaseTargets(invalid), /coordinated release/);
+  const configs = readReleaseTargetConfigs(["web", "platform"], root);
+  assert.equal(configs.web.env.prod.routes.some(route => route.pattern === "platform.spineworkspace.com"), false);
+  assert.deepEqual(configs.platform.env.prod.routes, [{ pattern: "platform.spineworkspace.com", custom_domain: true }]);
 });

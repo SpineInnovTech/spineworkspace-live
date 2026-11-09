@@ -7,8 +7,8 @@ import { isSolutionActive } from "../../apps/marketing/lib/solution-availability
 
 const target = process.argv[2];
 const environment = process.argv[3] || "test";
-if (!["--preflight", "web", "marketing"].includes(target) || !["test", "prod"].includes(environment))
-  throw new Error("Expected --preflight|web|marketing [test|prod]");
+if (!["--preflight", "web", "marketing", "platform"].includes(target) || !["test", "prod"].includes(environment))
+  throw new Error("Expected --preflight|web|marketing|platform [test|prod]");
 const app = `https://app.${environment === "test" ? "test." : ""}spineworkspace.com`;
 const apex = environment === "test" ? "https://marketing-site.test.spineworkspace.com" : "https://spineworkspace.com";
 const browser = await chromium.launch(process.env.PLAYWRIGHT_EXECUTABLE_PATH
@@ -46,6 +46,20 @@ try {
       const guarded = new URL(page.url());
       if (guarded.pathname !== "/login" || guarded.searchParams.get("next") !== setup)
         throw new Error("Guided setup did not preserve its authenticated entry boundary");
+    } else if (target === "platform") {
+      const consoleOrigin = `https://platform.${environment === "test" ? "test." : ""}spineworkspace.com`;
+      for (const path of ["/overview", "/integrate", "/integrate/marketplace"]) {
+        const response = await page.goto(`${consoleOrigin}${path}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+        const failure = publicEntryFailure(`${consoleOrigin}${path}`, response?.status() ?? null, page.url());
+        if (failure) throw new Error(failure);
+        await page.getByText("Sign in required", { exact: true }).waitFor();
+        const href = await page.getByRole("link", { name: "Continue with One Access", exact: true }).getAttribute("href");
+        const login = new URL(href);
+        if (login.origin !== app || login.pathname !== "/login" || login.searchParams.get("next") !== "/auth/platform?target=integrations")
+          throw new Error("Platform entry did not preserve the verified Web sign-in handoff");
+      }
+      const denied = await page.request.get(`${consoleOrigin}/api/v1/integration-manager/providers`);
+      if (denied.status() !== 401) throw new Error("Platform integration API is not protected");
     } else {
       await visit(apex);
       if (environment === "prod") await visit("https://www.spineworkspace.com");
