@@ -126,3 +126,35 @@ This increment uses the current implementation and its package suites.
   An earlier application revision can use the previous columns while the
   new column and index remain in place. Production deployment is a separate
   release step.
+
+## HubSpot in personal connection mode
+
+The configured test database returned zero HubSpot rows in
+`tenant_connections` and `tenant_integrations`. The HubSpot journey will use
+personal connection mode when an approved environment is ready.
+
+- The Integration Manager starts authorization through the verified user's
+  tenant, workspace and environment. Gateway uses the existing
+  `031_managed_connection_intents.sql` store. Nango receives an opaque
+  intent ID and revision as tags. The Console checks Nango independently of
+  the popup and withholds confirmation when matching connections are ambiguous.
+  [Nango connection list contract](https://nango.dev/docs/reference/backend/http-api/connections/list)
+- To enable this path, configure `HUBSPOT_PERSONAL_CONNECTION_ENVIRONMENT` on
+  Gateway. Use the same dedicated `HUBSPOT_PERSONAL_NANGO_INTEGRATION_ID` on
+  Connector and Loader and provision the matching Gateway and Connector service
+  secret through `GATEWAY_CONNECTOR_AUTH_SECRET`. Connector also needs the
+  environment's Nango Worker secret, `NANGO_SECRET_KEY`. Loader excludes
+  personal broker events from workspace binding registration and revocation.
+  Clearing the Gateway environment setting closes the Console route. Broker
+  records can then be handled through the dedicated Nango integration.
+- A bound Loader fixture passed through all eight normalization stages and a
+  separate tenant-scoped canvas read. The test broker and storage were
+  simulated. Spine retained the HubSpot company ID, website and industry.
+  The edge cache key includes the tenant and provider to separate identical
+  source IDs across tenants.
+- Personal authorization is ready for an isolated OAuth check once configured.
+  A resource-scoped grant and provider account identity are still needed to
+  admit personal company intake. The HubSpot governed execution and independent
+  provider readback adapters still need wiring before the same Work item can
+  be resumed with a verified result. The local Salesforce governed path and
+  continuity suites exercise those mechanisms with fixtures.

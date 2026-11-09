@@ -725,6 +725,11 @@ export async function handleExecutionOutcome(msg: PipelineMessage, env: Env): Pr
   }
 }
 
+function isHubSpotCompanySync(message: PipelineMessage): boolean {
+  return message.source === "hubspot" && message.source_type === "connector_sync" &&
+    message.payload._entity_type === "account";
+}
+
 async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMessage | null> {
   switch (msg.stage) {
     case "analyze": {
@@ -850,6 +855,21 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
     case "refine": {
       // Stage 4: Normalize field names, currency conversion, field mapping
       const normalized = normalizeFields(msg.payload, msg.source);
+      if (isHubSpotCompanySync(msg)) {
+        // The Loader wraps the selected company fields under data. Map them
+        // before S5 pruning, keeping the provider ID from the trusted envelope.
+        const data: unknown = normalized.data;
+        if (data && typeof data === "object" && !Array.isArray(data)) {
+          const company = data as Record<string, unknown>;
+          normalized.industry_vertical ??= company.industry;
+          normalized.website ??= company.website ?? company.domain;
+          normalized.employee_count ??= company.employee_count;
+        }
+        if (typeof normalized._source_id === "string" && normalized._source_id) {
+          normalized.external_id = normalized._source_id;
+        }
+        delete normalized.data;
+      }
 
       // Apply canonical field mapping from EntityFieldPolicy
       const entityTypeForRefine = normalized._entity_type || normalized.type || "";
@@ -1410,7 +1430,12 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
   // not hold (observed: 401 Bearer token required / 401 internal-only).
   const entityType = entities[0]?.entity_type || "activity";
 
-  const spineEntityId = entities[0]?.source_id || crypto.randomUUID();
+  const sourceId = entities[0]?.source_id || crypto.randomUUID();
+  // Domain cache rows are keyed by id across tenants. Preserve the raw company
+  // ID as source_id while giving the cache a provider- and tenant-scoped key.
+  const spineEntityId = isHubSpotCompanySync(msg)
+    ? `hubspot:account:${encodeURIComponent(msg.tenant_id)}:${encodeURIComponent(sourceId)}`
+    : sourceId;
   let writeOk = false;
   let writeError = "";
   try {
