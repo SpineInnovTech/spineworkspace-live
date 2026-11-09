@@ -3,12 +3,12 @@ import { NextResponse } from "next/server";
 import type { WorkspaceDiscoveryProjection } from "@spineworkspace/projection-contracts";
 import { createTraceId } from "@spineworkspace/projection-contracts";
 
-import { resolveActor } from "@/lib/server/session";
+import { getGatewaySessionCredential, resolveActor } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-const NO_STORE = { "Cache-Control": "private, no-store", Vary: "Cookie" } as const;
+const NO_STORE = { "Cache-Control": "private, no-store", Vary: "Cookie, Authorization" } as const;
 
 /**
  * GET /api/v1/workspace/discovery
@@ -60,13 +60,13 @@ interface GatewayDiscoveryEnvelope {
 }
 
 function gatewayBaseUrl(): string | null {
-  const value = process.env.IW_GATEWAY_URL ?? process.env.NEXT_PUBLIC_IW_API_URL;
+  const value = process.env.IW_GATEWAY_URL ?? process.env.GATEWAY_URL ?? process.env.NEXT_PUBLIC_IW_API_URL;
   return value && value.trim().length > 0 ? value.trim().replace(/\/+$/, "") : null;
 }
 
 export async function GET(request: Request) {
   const actor = await resolveActor(request);
-  if (!actor) {
+  if (actor?.via !== "session" || !actor.workspaceId) {
     return NextResponse.json(
       { error: "Unauthorized", schemaVersion: "1.0" },
       { status: 401, headers: NO_STORE }
@@ -88,24 +88,25 @@ export async function GET(request: Request) {
     );
   }
 
+  const credential = await getGatewaySessionCredential();
+  const authorization = credential ? `Bearer ${credential}` : request.headers.get("authorization");
+  if (!authorization?.startsWith("Bearer ")) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE });
+  }
+
   let envelope: GatewayDiscoveryEnvelope;
   try {
     const upstream = await fetch(`${base}/api/v1/workspace/discovery`, {
-      headers: {
-        // Trusted identity headers, derived server-side from the verified
-        // session. Never taken from the client request.
-        "x-tenant-id": actor.tenantId,
-        "x-user-id": actor.userId,
-        "x-actor-access":
-          actor.profile === "admin" ? "admin" : actor.profile === "guest" ? "read" : "operate",
-      },
+      headers: { authorization, "x-tenant-id": actor.tenantId },
       cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(8_000),
     });
 
     if (!upstream.ok) {
       return NextResponse.json(
         { error: "discovery_unavailable", status: upstream.status, schemaVersion: "1.0" },
-        { status: upstream.status === 401 ? 401 : 502, headers: NO_STORE }
+        { status: upstream.status === 401 || upstream.status === 403 ? upstream.status : 502, headers: NO_STORE }
       );
     }
 
@@ -115,6 +116,18 @@ export async function GET(request: Request) {
       { error: "discovery_unreachable", schemaVersion: "1.0" },
       { status: 502, headers: NO_STORE }
     );
+  }
+
+  if (envelope?.tenantId !== actor.tenantId || envelope.workspaceId !== actor.workspaceId) {
+    return NextResponse.json(
+      { error: "Discovery did not match the current workspace.", schemaVersion: "1.0" },
+      { status: 502, headers: NO_STORE }
+    );
+  }
+
+  if (!Array.isArray(envelope.data?.navigation) || !Array.isArray(envelope.data.capabilities) ||
+      envelope.data.navigation.some((section) => !Array.isArray(section?.items))) {
+    return NextResponse.json({ error: "Discovery returned an incomplete projection." }, { status: 502, headers: NO_STORE });
   }
 
   const navigation = envelope.data.navigation.flatMap((section) =>

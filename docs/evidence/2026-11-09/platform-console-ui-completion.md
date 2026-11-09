@@ -44,11 +44,13 @@ customer organization, workspace, invitation, federation and entitlement
 reads, and operator readiness. It verified member and customer-admin access
 denials, canonical connection redirect and foreign-workspace withholding, the
 mobile Twin panel, and the objective form's blocked state. The objective
-response was intercepted in the browser to avoid model traffic.
+response was intercepted in the browser to avoid model traffic. A discovery
+fixture required the verified Gateway bearer and rejected a mismatched
+workspace projection.
 
 ## Automated checks
 
-- Platform Vitest passed 119 tests in 19 files.
+- Platform Vitest passed 121 tests in 20 files.
 - Gateway intake and connection intent fixtures passed 31 tests. Connector
   personal HubSpot fixtures passed eight and Loader webhook fixtures passed 15.
 - Platform TypeScript, Next.js build, ESLint on changed TypeScript files, and
