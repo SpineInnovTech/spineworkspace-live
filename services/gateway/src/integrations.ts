@@ -633,7 +633,7 @@ async function handleGetHostEstate(env: Env, auth: AuthContext): Promise<Respons
 
 async function handleListIntegrations(env: Env, auth: AuthContext): Promise<Response> {
   const db = env.DB;
-  if (!db) return json({ integrations: [] });
+  if (!db) return json({ error: "Integration store unavailable" }, 503);
 
   const result = await db
     .prepare(

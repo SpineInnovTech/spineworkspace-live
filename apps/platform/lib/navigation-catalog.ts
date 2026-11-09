@@ -74,13 +74,14 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     icon: "sliders",
     defaultOpen: false,
     destinations: [
-      { id: "environment", label: "Environment", route: "/configure", roles: MANAGE, binding: "bound", description: "Configuration Fabric — the customer's environment" },
+      { id: "environment", label: "Configuration Manager", route: "/configure", roles: MANAGE, binding: "bound", description: "Workspace drafts, compiled artifacts, and runtime observations" },
+      { id: "workspace-drafts", label: "Workspace Drafts", route: "/configuration", roles: MANAGE, binding: "bound", description: "Versioned workspace settings and activation evidence" },
       { id: "discovery", label: "Discovery", route: "/configure/discovery", roles: MANAGE, binding: "bound", description: "Findings and agent proposals" },
       { id: "schemas", label: "Schemas", route: "/configure/schemas", roles: MANAGE, binding: "contract", contractName: "configuration-fabric.schemas" },
       { id: "mappings", label: "Mappings", route: "/configure/mappings", roles: MANAGE, binding: "contract", contractName: "configuration-fabric.mappings" },
       { id: "routes", label: "Routes", route: "/configure/routes", roles: MANAGE, binding: "contract", contractName: "configuration-fabric.routes" },
       { id: "config-policies", label: "Policies", route: "/configure/policies", roles: MANAGE, binding: "contract", contractName: "govern.policies" },
-      { id: "versions", label: "Versions", route: "/configure/versions", roles: MANAGE, binding: "contract", contractName: "configuration-fabric.versions" },
+      { id: "versions", label: "Compiled Versions", route: "/configure/versions", roles: MANAGE, binding: "contract", contractName: "configuration-fabric.versions" },
     ],
   },
   {

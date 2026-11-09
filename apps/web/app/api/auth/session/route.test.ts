@@ -65,6 +65,18 @@ describe("platform session after workspace resolution", () => {
     expect(cookie).toContain("Secure");
   });
 
+  it("sets an owned shared-domain session and expires the old host-only one when configured", async () => {
+    vi.stubEnv("AUTH_COOKIE_DOMAIN", "test.spineworkspace.com");
+    dependencies.destination.mockResolvedValue({ returnTo: "/workspace/my-work", needsWorkProfile: false, tenantId: "tenant-a", workProfile: null });
+    const response = await POST(request());
+    expect(response.status).toBe(200);
+    expect(response.cookies.get("iw_session")?.domain).toBe("test.spineworkspace.com");
+    expect(response.cookies.get(TENANT_SELECTION_COOKIE)?.domain).toBe("test.spineworkspace.com");
+    expect(response.headers.get("set-cookie")).toContain("Domain=test.spineworkspace.com");
+    expect(response.headers.get("set-cookie")).toContain("iw_session=; Path=/; Max-Age=0");
+    expect(response.headers.get("set-cookie")).toContain(`${TENANT_SELECTION_COOKIE}=; Path=/; Max-Age=0`);
+  });
+
   it("returns a retryable configuration failure without either cookie when signing is unavailable", async () => {
     vi.stubEnv("IW_ONBOARDING_SECRET", "");
     dependencies.destination.mockResolvedValue("/workspace/my-work");
@@ -334,7 +346,7 @@ describe("platform session logout", () => {
   afterEach(() => vi.unstubAllEnvs());
 
   it("expires every current-host app credential and onboarding cookie at the root path", async () => {
-    const response = await DELETE();
+    const response = await DELETE(new NextRequest("https://app.test.spineworkspace.com/api/auth/session"));
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ ok: true });
     expect(response.cookies.getAll().map((cookie) => cookie.name).sort()).toEqual(
@@ -358,7 +370,7 @@ describe("platform session logout", () => {
       ["iw_onboarding", "fixture-progress"],
       [TENANT_SELECTION_COOKIE, "fixture-selection"],
     ]);
-    for (const cookie of (await DELETE()).cookies.getAll()) {
+    for (const cookie of (await DELETE(new NextRequest("https://app.test.spineworkspace.com/api/auth/session"))).cookies.getAll()) {
       if (cookie.maxAge === 0 && cookie.path === "/" && !cookie.domain) jar.delete(cookie.name);
     }
     const response = await GET(new NextRequest("https://app.test.spineworkspace.com/api/auth/session", {
@@ -370,8 +382,15 @@ describe("platform session logout", () => {
 
   it("clears the same cookies over local HTTP development", async () => {
     vi.stubEnv("NODE_ENV", "development");
-    const response = await DELETE();
+    const response = await DELETE(new NextRequest("http://localhost:3000/api/auth/session"));
     expect(response.cookies.getAll()).toHaveLength(5);
     for (const cookie of response.cookies.getAll()) expect(cookie.secure).toBe(false);
+  });
+
+  it("clears both shared-domain and old host-only sessions", async () => {
+    vi.stubEnv("AUTH_COOKIE_DOMAIN", "test.spineworkspace.com");
+    const response = await DELETE(new NextRequest("https://app.test.spineworkspace.com/api/auth/session"));
+    expect(response.cookies.get("iw_session")?.domain).toBe("test.spineworkspace.com");
+    expect(response.headers.get("set-cookie")).toContain("iw_session=; Path=/; Max-Age=0");
   });
 });

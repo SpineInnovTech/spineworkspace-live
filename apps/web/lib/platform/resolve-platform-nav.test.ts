@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { resolvePlatformSurface } from "./resolve-platform-nav";
+import { getControlPlaneUrl } from "./control-plane-origin";
 
 describe("resolvePlatformSurface", () => {
   it("marks planned surfaces inactive", () => {
@@ -51,5 +52,12 @@ describe("resolvePlatformSurface", () => {
       external: false,
       planned: false,
     });
+  });
+
+  it("rejects an invalid console origin before putting it in a link", () => {
+    const previous = process.env.NEXT_PUBLIC_PLATFORM_ORIGIN;
+    process.env.NEXT_PUBLIC_PLATFORM_ORIGIN = "javascript:alert(1)";
+    expect(getControlPlaneUrl("/integrate")).toBeNull();
+    process.env.NEXT_PUBLIC_PLATFORM_ORIGIN = previous;
   });
 });

@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import {
   Banner,
   CoreTable,
@@ -143,7 +145,13 @@ export function SurfaceTable({ surface }: { surface: BoardSurface }) {
           <CoreTableRow key={row.id}>
             {surface.columns.map((column, index) => (
               <CoreTableCell key={column.key} className={cn(index === 0 && "font-medium")}>
-                <Cell column={column} value={row.cells[column.key] ?? ""} tone={row.tone} />
+                {index === 0 && row.href ? (
+                  <Link href={row.href} className="text-primary hover:underline">
+                    <Cell column={column} value={row.cells[column.key] ?? ""} tone={row.tone} />
+                  </Link>
+                ) : (
+                  <Cell column={column} value={row.cells[column.key] ?? ""} tone={row.tone} />
+                )}
               </CoreTableCell>
             ))}
           </CoreTableRow>

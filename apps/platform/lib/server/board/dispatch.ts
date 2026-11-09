@@ -24,7 +24,7 @@ import { buildOverview } from "./overview";
 import { matchBoardRoute, type BoardAction } from "./route-permissions";
 import { loadSurface, SURFACE_DEFINITIONS } from "./surfaces";
 import type { BoardActor } from "./types";
-import { asRecord, callGateway, CONTRACT_PATHS, text } from "./upstream";
+import { asArray, asRecord, callGateway, CONTRACT_PATHS, text } from "./upstream";
 
 /**
  * Single server-side enforcement point for the Platform Board API.
@@ -210,20 +210,65 @@ const handlers: Record<BoardAction, Handler> = {
         actor.traceId
       );
     }
-    const record = asRecord(outcome.data) ?? {};
-    const connection = asRecord(record.connection) ?? record;
+    const record = asRecord(outcome.data);
+    const connection = asRecord(record?.data);
+    if (!connection || text(connection.connectionId) !== id) {
+      return fail(502, "invalid_upstream_response", "The connection owner returned no matching record.", actor.traceId);
+    }
+    const sourceFacts = asRecord(connection.facts);
+    const fact = (name: string) => {
+      const value = asRecord(sourceFacts?.[name]);
+      const state = value?.state;
+      const evidence = asRecord(value?.evidence);
+      return {
+        state: state === "yes" || state === "no" ? state : "unknown",
+        reason: text(value?.reason, "No reason reported"),
+        evidenceSource: text(evidence?.source),
+        observedAt: text(evidence?.observedAt),
+      };
+    };
+    const strings = (value: unknown) => (asArray(value) ?? []).filter((item): item is string => typeof item === "string");
+    const authority = asRecord(connection.authority);
     return ok(
       {
         connection: {
-          id: text(connection.id, id),
+          id,
+          displayName: text(connection.displayName, id),
           provider: text(connection.provider, "unknown"),
-          status: text(connection.status, "unknown"),
-          grantedAt: text(connection.grantedAt, text(connection.connectedAt, "")),
-          scopes: Array.isArray(connection.scopes) ? connection.scopes : [],
-          detail: connection,
+          authorizationStatus: text(connection.authorizationStatus, "unknown"),
+          health: text(connection.health, "unknown"),
+          kind: text(connection.kind, "unknown"),
+          transport: text(connection.transport, "unknown"),
+          custody: text(connection.custody, "unspecified"),
+          authorityConfirmedAt: text(authority?.confirmedAt),
+          requestedScopes: strings(connection.requestedScopes),
+          grantedScopes: strings(connection.grantedScopes),
+          facts: {
+            connected: fact("connected"),
+            executable: fact("executable"),
+            ingestible: fact("ingestible"),
+            persistent: fact("persistent"),
+          },
+          consumers: (asArray(connection.consumers) ?? []).flatMap((item) => {
+            const consumer = asRecord(item);
+            return consumer ? [{
+              label: text(consumer.label, "Unnamed consumer"),
+              kind: text(consumer.kind, "unknown"),
+              status: text(consumer.status, "unknown"),
+            }] : [];
+          }),
+          capabilityRoutes: (asArray(connection.capabilityRoutes) ?? []).flatMap((item) => {
+            const route = asRecord(item);
+            return route ? [{
+              capabilityId: text(route.capabilityId, "unknown"),
+              operation: text(route.operation, "unknown"),
+              enabled: route.enabled === true,
+              requiresApproval: route.requiresApproval === true,
+            }] : [];
+          }),
         },
         asOf: outcome.asOf,
-        source: "Connector marketplace contract",
+        source: "MarketplaceInstallation connection reference",
       },
       actor.traceId
     );

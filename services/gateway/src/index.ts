@@ -3955,6 +3955,37 @@ const handler = {
       return corsApps;
     }
 
+    // Connection facts are owned by MarketplaceInstallation. The console reads
+    // them through this authenticated ingress; no browser-supplied tenant or
+    // actor header is forwarded to the owner.
+    if (
+      request.method === "GET" &&
+      (url.pathname === "/api/v1/marketplace/connections" ||
+        url.pathname.startsWith("/api/v1/marketplace/connections/"))
+    ) {
+      if (!env.MARKETPLACE_INSTALLATION) {
+        return new Response(JSON.stringify({ error: "marketplace connection service unavailable" }), {
+          status: 503,
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+            Vary: "Origin",
+          },
+        });
+      }
+      const connectionsResponse = await routeServiceAliasRequest(
+        enrichedRequest,
+        env,
+        "MARKETPLACE_INSTALLATION",
+        url.pathname
+      );
+      const corsConnections = new Response(connectionsResponse.body, connectionsResponse);
+      corsConnections.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      corsConnections.headers.set("Access-Control-Allow-Credentials", "true");
+      corsConnections.headers.set("Vary", "Origin");
+      return corsConnections;
+    }
+
     // Installation state is owned by the MarketplaceInstallation state machine,
     // never by generic Spine table CRUD. Every entry channel — connected-tool
     // OAuth, MCP workbench, plugin host — enters the same governed sequence, so

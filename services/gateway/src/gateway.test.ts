@@ -293,6 +293,38 @@ describe("Gateway", () => {
     currentMockProfile = null;
   });
 
+  describe("governed connection reads", () => {
+    it("routes an authenticated tenant read to MarketplaceInstallation", async () => {
+      const marketplace = { fetch: vi.fn(async (_request: Request) => Response.json({ data: [], total: 0 })) };
+      const response = await gateway.fetch(
+        new Request("https://gateway.spineworkspace.com/api/v1/marketplace/connections", {
+          headers: { authorization: `Bearer ${validToken}`, "x-user-role": "admin" },
+        }),
+        createMockEnv({ MARKETPLACE_INSTALLATION: marketplace }),
+        createMockCtx()
+      );
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ data: [], total: 0 });
+      expect(marketplace.fetch).toHaveBeenCalledOnce();
+      const forwarded = marketplace.fetch.mock.calls[0]?.[0] as Request;
+      expect(new URL(forwarded.url).pathname).toBe("/api/v1/marketplace/connections");
+      expect(forwarded.headers.get("x-tenant-id")).toBe("t1");
+      expect(forwarded.headers.get("x-user-id")).toBe("user-1");
+      expect(forwarded.headers.get("x-user-role")).toBe("member");
+    });
+
+    it("fails closed when the MarketplaceInstallation binding is absent", async () => {
+      const response = await gateway.fetch(
+        new Request("https://gateway.spineworkspace.com/api/v1/marketplace/connections", {
+          headers: { authorization: `Bearer ${validToken}` },
+        }),
+        createMockEnv(),
+        createMockCtx()
+      );
+      expect(response.status).toBe(503);
+    });
+  });
+
   describe("trusted capability actor", () => {
     it("rejects a forged x-user-id that does not match the session principal", async () => {
       const response = await gateway.fetch(

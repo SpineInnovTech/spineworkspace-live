@@ -59,9 +59,8 @@ function resolvePlatformOwner(profile: UserProfile, tenantId: string): boolean {
 }
 
 /**
- * Resolve the viewer from the shared session cookie. Outside production, an
- * absent session resolves to a clearly-labelled preview viewer so local work
- * and sandbox previews render; the shell shows a banner when this happens.
+ * Resolve the viewer from the shared session cookie. Every environment fails
+ * closed when Gateway cannot verify the session.
  */
 export async function getViewer(): Promise<Viewer | null> {
   const session = await getSession().catch(() => null);

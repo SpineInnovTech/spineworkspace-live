@@ -21,7 +21,6 @@ const PAGES: ReadonlyArray<[path: string, area: string]> = [
   ["/communications", "Work"],
   ["/onboarding", "Work"],
   ["/marketplace", "Ecosystem"],
-  ["/platform/integration-manager", "Ecosystem"],
   ["/agents", "Ecosystem"],
   ["/network", "Ecosystem"],
   ["/network/mcp", "Runtime"],
@@ -46,6 +45,7 @@ const PAGES: ReadonlyArray<[path: string, area: string]> = [
   ["/configuration/versions/current", "Console"],
   ["/connections", "Console"],
   ["/connections/default", "Console"],
+  ["/integrate/connections/default", "Console"],
   ["/context/mappings", "Console"],
   ["/context/quality", "Console"],
   ["/context/sources", "Console"],
@@ -70,7 +70,8 @@ const PAGES: ReadonlyArray<[path: string, area: string]> = [
 
 const REDIRECTS: ReadonlyArray<[path: string, to: string]> = [
   ["/approvals", "/governance"],
-  ["/connectors", "/platform/integration-manager"],
+  ["/connectors", "/integrate"],
+  ["/platform/integration-manager", "/integrate"],
 ];
 
 /** Every concrete URL the Platform app serves, with dynamic segments expanded. */

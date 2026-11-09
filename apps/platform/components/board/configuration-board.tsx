@@ -92,8 +92,8 @@ export function ConfigurationBoard() {
   return (
     <div className="flex min-h-full flex-col">
       <PageHeader
-        title="Configuration"
-        description="Versioned workspace configuration. A saved draft is never active until it is validated and the runtime confirms the apply."
+        title="Workspace configuration drafts"
+        description="Versioned customer workspace settings. A saved draft is never active until it is validated and the runtime confirms the apply. This store is separate from the compiled deployment artifact."
         actions={
           <Button variant="outline" size="sm" onClick={() => void mutate()} disabled={isLoading}>
             <RefreshCw className="mr-1.5 size-3.5" aria-hidden />

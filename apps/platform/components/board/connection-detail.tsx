@@ -27,26 +27,26 @@ export function ConnectionDetail({ connectionId }: { connectionId: string }) {
   const connection = data?.connection;
 
   const tone =
-    connection?.status === "connected" || connection?.status === "ready"
+    connection?.authorizationStatus === "active"
       ? "success"
-      : connection?.status === "partial"
+      : connection?.authorizationStatus === "pending" || connection?.authorizationStatus === "degraded"
         ? "warning"
-        : connection?.status === "revoked" || connection?.status === "failed"
+        : connection?.authorizationStatus === "revoked" || connection?.authorizationStatus === "expired"
           ? "danger"
           : "neutral";
 
   return (
     <div className="flex min-h-full flex-col">
       <PageHeader
-        title={connection ? connection.provider : "Connection"}
-        description="Reported by the connector marketplace. The Board reads this state; it does not own it."
+        title={connection?.displayName ?? "Connection"}
+        description="Governed connection reference and independent facts reported by its owner."
         breadcrumb={
-          <Link href="/connections" className="inline-flex items-center gap-1 hover:underline">
+          <Link href="/integrate" className="inline-flex items-center gap-1 hover:underline">
             <ArrowLeft className="size-3" aria-hidden />
-            Connections
+            Integration Manager
           </Link>
         }
-        actions={connection ? <StatusPill tone={tone}>{connection.status}</StatusPill> : null}
+        actions={connection ? <StatusPill tone={tone}>{connection.authorizationStatus}</StatusPill> : null}
       />
 
       <div className="flex-1 space-y-4 p-4 lg:p-6">
@@ -67,20 +67,62 @@ export function ConnectionDetail({ connectionId }: { connectionId: string }) {
 
         {connection ? (
           <>
-            <Panel title="Connection facts" actions={data ? <AsOfStamp value={data.asOf} source={data.source} /> : null}>
+            <Panel title="Connection reference" actions={data ? <AsOfStamp value={data.asOf} source={data.source} /> : null}>
               <FieldGroup columns={3}>
                 <Field label="Connection id" value={connection.id} mono />
                 <Field label="Provider" value={connection.provider} mono />
-                <Field label="Status" value={<StatusPill tone={tone}>{connection.status}</StatusPill>} />
-                <Field label="Granted" value={connection.grantedAt || "not reported"} mono />
-                <Field label="Scopes" value={connection.scopes.length > 0 ? connection.scopes.join(", ") : "none reported"} mono />
+                <Field label="Authorization" value={<StatusPill tone={tone}>{connection.authorizationStatus}</StatusPill>} />
+                <Field label="Health" value={connection.health} />
+                <Field label="Transport" value={connection.transport} />
+                <Field label="Kind" value={connection.kind} />
+                <Field label="Credential custody" value={connection.custody} />
+                <Field label="Authority confirmed" value={connection.authorityConfirmedAt || "not confirmed"} mono />
+                <Field label="Requested scopes" value={connection.requestedScopes.length > 0 ? connection.requestedScopes.join(", ") : "none requested"} mono />
+                <Field label="Granted scopes" value={connection.grantedScopes.length > 0 ? connection.grantedScopes.join(", ") : "none granted"} mono />
               </FieldGroup>
             </Panel>
 
-            <Panel title="Raw contract payload" description="Shown verbatim so nothing is inferred.">
-              <pre className="max-h-80 overflow-auto rounded-md bg-muted p-3 font-mono text-xs text-foreground">
-                {JSON.stringify(connection.detail, null, 2)}
-              </pre>
+            <Panel title="Connection facts" description="Each fact needs its own evidence. Authorization alone does not prove execution or persistence.">
+              <dl className="grid gap-3 sm:grid-cols-2">
+                {Object.entries(connection.facts).map(([name, fact]) => (
+                  <div key={name} className="rounded-md border border-border p-3">
+                    <dt className="flex items-center justify-between gap-2 text-sm font-medium capitalize">
+                      {name}
+                      <StatusPill tone={fact.state === "yes" ? "success" : fact.state === "no" ? "danger" : "neutral"}>
+                        {fact.state}
+                      </StatusPill>
+                    </dt>
+                    <dd className="mt-1 text-xs text-muted-foreground">{fact.reason}</dd>
+                    {fact.evidenceSource ? <dd className="mt-1 font-mono text-[11px] text-muted-foreground">{fact.evidenceSource} · {fact.observedAt || "time not reported"}</dd> : null}
+                  </div>
+                ))}
+              </dl>
+            </Panel>
+
+            <Panel title="Authorized consumers" description="Consumers authorized for this connection reference.">
+              {connection.consumers.length > 0 ? (
+                <ul className="space-y-2 text-sm">
+                  {connection.consumers.map((consumer, index) => (
+                    <li key={`${consumer.kind}-${consumer.label}-${index}`} className="flex justify-between gap-3 rounded-md border border-border p-2">
+                      <span>{consumer.label} <span className="text-muted-foreground">· {consumer.kind}</span></span>
+                      <span>{consumer.status}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p className="text-sm text-muted-foreground">No authorized consumers reported.</p>}
+            </Panel>
+
+            <Panel title="Capability routes" description="A declared route can execute only after Capability Fabric enables it, with approval still checked at use time.">
+              {connection.capabilityRoutes.length > 0 ? (
+                <ul className="space-y-2 text-sm">
+                  {connection.capabilityRoutes.map((route, index) => (
+                    <li key={`${route.capabilityId}-${route.operation}-${index}`} className="flex justify-between gap-3 rounded-md border border-border p-2">
+                      <span>{route.capabilityId} <span className="text-muted-foreground">· {route.operation}</span></span>
+                      <span>{route.enabled ? "Enabled" : "Not enabled"}{route.requiresApproval ? " · approval required" : ""}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p className="text-sm text-muted-foreground">No capability routes reported.</p>}
             </Panel>
           </>
         ) : null}

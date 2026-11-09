@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getGatewaySessionCredential } from "../session";
 import type { BoardActor, BoardSurfaceState } from "./types";
 
 /**
@@ -25,8 +26,8 @@ export type UpstreamOutcome<T> =
  * the service map records the dependency.
  */
 export const CONTRACT_PATHS = {
-  connections: "/api/v1/connectors/connections",
-  connection: (id: string) => `/api/v1/connectors/connections/${encodeURIComponent(id)}`,
+  connections: "/api/v1/marketplace/connections",
+  connection: (id: string) => `/api/v1/marketplace/connections/${encodeURIComponent(id)}`,
   hosts: "/api/v1/connectors/hosts",
   marketplace: "/api/v1/connectors/catalog",
   activationReadiness: "/api/v1/activation/readiness",
@@ -37,14 +38,16 @@ export function gatewayBase(): string | null {
   return value.length > 0 ? value.replace(/\/+$/, "") : null;
 }
 
-function forwardedAuthHeaders(request: Request): Record<string, string> {
+async function forwardedAuthHeaders(request: Request, actor: BoardActor): Promise<Record<string, string>> {
   const headers: Record<string, string> = {};
+  const sessionCredential = await getGatewaySessionCredential();
   const authorization = request.headers.get("authorization");
-  if (authorization) headers.authorization = authorization;
-  const cfJwt = request.headers.get("cf-access-jwt-assertion");
-  if (cfJwt) headers["cf-access-jwt-assertion"] = cfJwt;
-  const cookie = request.headers.get("cookie");
-  if (cookie) headers.cookie = cookie;
+  if (sessionCredential) headers.authorization = `Bearer ${sessionCredential}`;
+  else if (actor.via === "session" && authorization?.startsWith("Bearer ")) {
+    // resolveBoardActor already verified this bearer with Gateway. API keys
+    // are local Board credentials and cannot be promoted to Gateway identity.
+    headers.authorization = authorization;
+  }
   return headers;
 }
 
@@ -66,6 +69,7 @@ export async function callGateway<T>(
   }
 
   try {
+    const authHeaders = await forwardedAuthHeaders(request, actor);
     const response = await fetch(`${base}${path}`, {
       headers: {
         accept: "application/json",
@@ -76,7 +80,7 @@ export async function callGateway<T>(
         "x-actor-access":
           actor.role === "member" || actor.role === "guest" ? "read" : "admin",
         "x-trace-id": actor.traceId,
-        ...forwardedAuthHeaders(request),
+        ...authHeaders,
       },
       cache: "no-store",
       signal: AbortSignal.timeout(10_000),

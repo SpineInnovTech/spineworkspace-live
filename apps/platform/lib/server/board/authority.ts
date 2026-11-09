@@ -7,7 +7,6 @@ import {
   BOARD_POLICY_VERSION,
   permissionsForRole,
   roleForProfile,
-  TENANT_WIDE_SCOPE,
 } from "./policy";
 import type { BoardActor } from "./types";
 
@@ -38,19 +37,14 @@ export async function resolveBoardActor(request: Request): Promise<BoardActor | 
   const actor = await resolveActor(request);
   if (!actor) return null;
 
+  // Local API keys have no Gateway-bound workspace or Board permission scope.
+  if (actor.via !== "session" || !actor.workspaceId) return null;
   const role = roleForProfile(actor.profile);
-  const requestedWorkspace = request.headers.get("x-workspace-id")?.trim();
 
   return {
     userId: actor.userId,
     tenantId: actor.tenantId,
-    // A workspace header is a *request*. It is only honoured as a scope
-    // selector inside the tenant the session already proved; it can never
-    // widen access, because every query is additionally filtered by tenant.
-    workspaceId:
-      requestedWorkspace && requestedWorkspace.length > 0
-        ? requestedWorkspace
-        : TENANT_WIDE_SCOPE,
+    workspaceId: actor.workspaceId,
     role,
     profile: actor.profile,
     via: actor.via,

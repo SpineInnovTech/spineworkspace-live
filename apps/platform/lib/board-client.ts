@@ -149,11 +149,24 @@ export function useConnectionDetail(id: string | null) {
   return useSWR<{
     connection: {
       id: string;
+      displayName: string;
       provider: string;
-      status: string;
-      grantedAt: string;
-      scopes: unknown[];
-      detail: Record<string, unknown>;
+      authorizationStatus: string;
+      health: string;
+      kind: string;
+      transport: string;
+      custody: string;
+      authorityConfirmedAt: string;
+      requestedScopes: string[];
+      grantedScopes: string[];
+      facts: Record<"connected" | "executable" | "ingestible" | "persistent", {
+        state: "yes" | "no" | "unknown";
+        reason: string;
+        evidenceSource: string;
+        observedAt: string;
+      }>;
+      consumers: { label: string; kind: string; status: string }[];
+      capabilityRoutes: { capabilityId: string; operation: string; enabled: boolean; requiresApproval: boolean }[];
     };
     asOf: string;
     source: string;

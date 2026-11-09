@@ -331,6 +331,20 @@ export const SURFACE_DEFINITIONS: Record<string, SurfaceDefinition> = {
       STATUS_COLUMN,
     ],
   },
+  "integration-projections": {
+    id: "integration-projections",
+    title: "Provider authorizations",
+    description:
+      "Nango and host-reported integration projections for this tenant. Active authorization is not proof that a capability executed or that data reached the Spine.",
+    permission: "board.read",
+    source: "Gateway tenant_integrations",
+    columns: [
+      { key: "provider", label: "Provider" },
+      { key: "origin", label: "Origin" },
+      STATUS_COLUMN,
+      { key: "updated", label: "Updated", format: "timestamp" },
+    ],
+  },
   connections: {
     id: "connections",
     title: "Connections",
@@ -341,8 +355,11 @@ export const SURFACE_DEFINITIONS: Record<string, SurfaceDefinition> = {
     columns: [
       { key: "connection", label: "Connection" },
       { key: "provider", label: "Provider" },
-      { key: "granted", label: "Granted", format: "timestamp" },
-      STATUS_COLUMN,
+      { key: "authorization", label: "Authorization", format: "status" },
+      { key: "connected", label: "Connected" },
+      { key: "executable", label: "Executable" },
+      { key: "ingestible", label: "Ingestible" },
+      { key: "persistent", label: "Persistent" },
     ],
   },
   hosts: {
@@ -367,6 +384,7 @@ export const SURFACE_DEFINITIONS: Record<string, SurfaceDefinition> = {
     columns: [
       { key: "connector", label: "Connector" },
       { key: "category", label: "Category" },
+      { key: "method", label: "Connection method" },
       STATUS_COLUMN,
     ],
   },
@@ -1211,28 +1229,51 @@ export async function loadSurface(ctx: SurfaceContext, id: string): Promise<Boar
           tone: "neutral",
         }),
       });
+    case "integration-projections":
+      return loadGatewayList(ctx, definition, {
+        path: "/api/v1/integrations",
+        listKeys: ["integrations"],
+        mapRow: (entry, index) => {
+          const metadata = asRecord(entry.metadata);
+          return {
+            id: text(entry.id, `integration-${index}`),
+            cells: {
+              provider: text(entry.provider, "unknown"),
+              origin: text(metadata?.origin, "not reported"),
+              status: text(entry.status, "unknown"),
+              updated: text(entry.updated_at),
+            },
+            tone: "neutral",
+          };
+        },
+      });
     case "connections":
       return loadGatewayList(ctx, definition, {
         path: CONTRACT_PATHS.connections,
-        listKeys: ["connections", "items", "data"],
+        listKeys: ["data"],
         mapRow: (entry, index) => {
-          const id = text(entry.id, text(entry.provider, `connection-${index}`));
-          const status = text(entry.status, "unknown");
+          const id = text(entry.connectionId, `connection-${index}`);
+          const status = text(entry.authorizationStatus, "unknown");
+          const facts = asRecord(entry.facts);
+          const fact = (name: string) => text(asRecord(facts?.[name])?.state, "unknown");
           return {
             id,
             cells: {
-              connection: text(entry.name, id),
+              connection: text(entry.displayName, id),
               provider: text(entry.provider, "unknown"),
-              granted: text(entry.grantedAt, text(entry.connectedAt, "not reported")),
-              status,
+              authorization: status,
+              connected: fact("connected"),
+              executable: fact("executable"),
+              ingestible: fact("ingestible"),
+              persistent: fact("persistent"),
             },
-            href: `/connections/${encodeURIComponent(id)}`,
+            href: `/integrate/connections/${encodeURIComponent(id)}`,
             tone:
-              status === "connected" || status === "ready"
+              fact("persistent") === "yes"
                 ? "success"
-                : status === "partial"
+                : fact("connected") === "yes"
                   ? "warning"
-                  : status === "revoked" || status === "failed"
+                  : status === "revoked" || status === "expired"
                     ? "danger"
                     : "neutral",
           };
@@ -1261,7 +1302,8 @@ export async function loadSurface(ctx: SurfaceContext, id: string): Promise<Boar
           cells: {
             connector: text(entry.name, text(entry.id, `Connector ${index + 1}`)),
             category: text(entry.category, "uncategorised"),
-            status: entry.enabled === false ? "disabled" : "available",
+            method: text(entry.connectionMethod, "not reported"),
+            status: text(entry.status, entry.enabled === false ? "disabled" : "available"),
           },
           tone: entry.enabled === false ? "neutral" : "success",
         }),

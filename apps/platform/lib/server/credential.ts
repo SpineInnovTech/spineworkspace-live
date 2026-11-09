@@ -8,9 +8,10 @@
  */
 
 import type { UserProfile } from "../env";
+import type { TenantSelectionHint } from "./tenant-selection";
 
 export type VerifyCredentialResult =
-  | { ok: true; userId: string; tenantId: string; profile: UserProfile }
+  | { ok: true; userId: string; tenantId: string; workspaceId: string; profile: UserProfile }
   | { ok: false; error: string; status?: number };
 
 function gatewayOrigin(): string {
@@ -31,7 +32,7 @@ export function profileFromGatewayRoles(roles: readonly unknown[]): UserProfile 
   return roles.some((role) => role === "owner" || role === "admin") ? "admin" : "member";
 }
 
-export async function verifyCredential(credential: string): Promise<VerifyCredentialResult> {
+export async function verifyCredential(credential: string, selection?: TenantSelectionHint | null): Promise<VerifyCredentialResult> {
   const gateway = gatewayOrigin();
   if (!gateway) {
     return { ok: false, error: "Identity authority is not configured", status: 503 };
@@ -40,8 +41,9 @@ export async function verifyCredential(credential: string): Promise<VerifyCreden
   let response: Response;
   try {
     response = await fetch(`${gateway}/api/v1/workbench/actor`, {
-      headers: { authorization },
+      headers: { authorization, ...(selection ? { "x-tenant-id": selection.tenantId } : {}) },
       cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
     });
   } catch {
     return { ok: false, error: "Identity authority is unreachable", status: 503 };
@@ -52,19 +54,27 @@ export async function verifyCredential(credential: string): Promise<VerifyCreden
   const actor = (await response.json().catch(() => null)) as {
     actor_id?: unknown;
     tenant_id?: unknown;
+    workspace_id?: unknown;
     roles?: unknown;
   } | null;
   if (!actor || typeof actor.actor_id !== "string" || !actor.actor_id) {
     return { ok: false, error: "Invalid or expired credential.", status: 401 };
   }
+  if (selection && (actor.actor_id !== selection.principalId || actor.tenant_id !== selection.tenantId)) {
+    return { ok: false, error: "Selected tenant was not verified", status: 403 };
+  }
   if (typeof actor.tenant_id !== "string" || !actor.tenant_id) {
     return { ok: false, error: "No tenant context", status: 403 };
+  }
+  if (typeof actor.workspace_id !== "string" || !actor.workspace_id) {
+    return { ok: false, error: "No workspace context", status: 403 };
   }
   const roles = Array.isArray(actor.roles) ? actor.roles : [];
   return {
     ok: true,
     userId: actor.actor_id,
     tenantId: actor.tenant_id,
+    workspaceId: actor.workspace_id,
     profile: profileFromGatewayRoles(roles),
   };
 }
