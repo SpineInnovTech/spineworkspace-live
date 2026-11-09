@@ -4,14 +4,19 @@ import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Banner, Button, Panel, PlatformBadge } from "@spineworkspace/design-system";
 import type { RunResult } from "@spineworkspace/cloudflare-adapters";
+import type { TwinContextRecordRef, TwinContextSummary } from "@/lib/twin/context-record";
+import { TwinContextPicker } from "./twin-context-picker";
+
+type ObjectiveResult = RunResult & { businessContext?: TwinContextSummary };
 
 export function TwinObjective() {
   const router = useRouter();
   const [question, setQuestion] = useState("");
   const [evidence, setEvidence] = useState("");
+  const [contextRecord, setContextRecord] = useState<TwinContextRecordRef | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<RunResult | null>(null);
+  const [result, setResult] = useState<ObjectiveResult | null>(null);
   const inFlight = useRef(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -27,12 +32,13 @@ export function TwinObjective() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           question: question.trim(),
+          ...(contextRecord ? { contextRecord } : {}),
           anchors: evidence.trim()
             ? [{ id: "user-context", label: "Your context", text: evidence.trim(), source: "user" }]
             : [],
         }),
       });
-      const body = (await response.json().catch(() => null)) as (RunResult & { error?: string }) | null;
+      const body = (await response.json().catch(() => null)) as (ObjectiveResult & { error?: string }) | null;
       if (!response.ok || !body?.record) {
         throw new Error(body?.error ?? "Twin could not run this objective.");
       }
@@ -47,7 +53,7 @@ export function TwinObjective() {
   }
 
   return (
-    <Panel title="Explore an objective" description="Ask Twin to reason over context you provide. This runs an evidence-based model request.">
+    <Panel title="Explore an objective" description="Ask Twin to reason over an authorized business record, context you enter, or both.">
       <form onSubmit={submit} className="space-y-3">
         <label className="block space-y-1 text-sm font-medium">
           <span>Objective</span>
@@ -60,7 +66,7 @@ export function TwinObjective() {
           <textarea maxLength={4000} rows={3} value={evidence} onChange={(event) => setEvidence(event.target.value)}
             className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
         </label>
-        <p className="text-xs text-muted-foreground">This panel uses the context you enter. Business-record selection requires a verified context session.</p>
+        <TwinContextPicker value={contextRecord} onChange={setContextRecord} disabled={pending} />
         <Button type="submit" disabled={pending || question.trim().length < 3}>
           {pending ? "Running objective…" : "Run objective"}
         </Button>
@@ -68,6 +74,19 @@ export function TwinObjective() {
       </form>
       <div className="mt-3" aria-live="polite">
         {error ? <Banner variant="warning" title="Objective unavailable">{error}</Banner> : null}
+        {result?.businessContext ? (
+          <div className="mb-2 space-y-1 rounded-md border border-border p-3 text-xs">
+            <p className="font-semibold">Authorized business context</p>
+            <p>{result.businessContext.label}</p>
+            <p className="text-muted-foreground">
+              Source observed <time dateTime={result.businessContext.observedAt}>{result.businessContext.observedAt}</time>
+              {" · "}{result.businessContext.freshness}
+            </p>
+            <p className="text-muted-foreground">
+              Context assembled <time dateTime={result.businessContext.assembledAt}>{result.businessContext.assembledAt}</time>
+            </p>
+          </div>
+        ) : null}
         {result?.blocked ? <Banner variant="info" title="Objective blocked">{result.blocked.message}</Banner> : null}
         {result?.record.result ? (
           <div className="space-y-2 rounded-md border border-border p-3 text-sm">
@@ -77,7 +96,7 @@ export function TwinObjective() {
             ) : null}
             <ul className="space-y-1 text-xs text-muted-foreground">
               {result.record.result.claims.map((claim, index) => (
-                <li key={index}>{claim.text} · Evidence {claim.evidenceIds.map((id) => id === "user-context" ? "your context" : id).join(", ")}</li>
+                <li key={index}>{claim.text} · Evidence {claim.evidenceIds.map((id) => id === "user-context" ? "your context" : id === "spine-context" ? "authorized business record" : id).join(", ")}</li>
               ))}
             </ul>
             {result.record.proposals.length ? (

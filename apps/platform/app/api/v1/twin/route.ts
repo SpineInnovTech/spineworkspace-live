@@ -2,6 +2,12 @@ import { NextResponse } from "next/server";
 
 import { resolveActor } from "@/lib/server/session";
 import { isSameOriginMutation } from "@/lib/server/request-origin";
+import {
+  parseTwinContextRecordRef,
+  readTwinBusinessContext,
+  SPINE_CONTEXT_ANCHOR_ID,
+  TwinContextError,
+} from "@/lib/server/twin-context";
 import { executeTwinIntent, getTwinRun, listTwinRuns } from "@/lib/server/twin-runtime";
 import type { EvidenceAnchor, RunIntent } from "@spineworkspace/cloudflare-adapters";
 
@@ -25,7 +31,7 @@ function parseAnchors(raw: unknown): EvidenceAnchor[] {
     const value = entry as Record<string, unknown>;
     const id = typeof value.id === "string" ? value.id.trim() : "";
     const label = typeof value.label === "string" ? value.label.trim() : "";
-    if (!id || !label) continue;
+    if (!id || !label || id.toLowerCase() === SPINE_CONTEXT_ANCHOR_ID) continue;
 
     anchors.push({
       id,
@@ -123,22 +129,32 @@ export async function POST(request: Request) {
     }
   }
 
+  const contextRecord = body.contextRecord === undefined ? null : parseTwinContextRecordRef(body.contextRecord);
+  if (body.contextRecord !== undefined && !contextRecord) {
+    return NextResponse.json({ error: "Choose a valid business record." }, { status: 400, headers: NO_STORE });
+  }
+
   try {
+    const context = contextRecord ? await readTwinBusinessContext(request, actor, contextRecord) : null;
+    const anchors = parseAnchors(body.anchors);
     const result = await executeTwinIntent(actor, {
       question,
       intent,
       ...(workId ? { workId } : {}),
-      anchors: parseAnchors(body.anchors),
+      anchors: context ? [context.anchor, ...anchors.slice(0, MAX_ANCHORS - 1)] : anchors,
       ...(typeof body.maxOutputTokens === "number" && Number.isFinite(body.maxOutputTokens)
         ? { maxOutputTokens: Math.min(Math.max(Math.trunc(body.maxOutputTokens), 128), 4_000) }
         : {}),
     });
 
     return NextResponse.json(
-      { ...result, durability: result.record.persistence },
+      { ...result, durability: result.record.persistence, ...(context ? { businessContext: context.summary } : {}) },
       { headers: NO_STORE }
     );
-  } catch {
+  } catch (error) {
+    if (error instanceof TwinContextError) {
+      return NextResponse.json({ error: error.message }, { status: error.status, headers: NO_STORE });
+    }
     return NextResponse.json({ error: "Twin runtime unavailable" }, { status: 503, headers: NO_STORE });
   }
 }

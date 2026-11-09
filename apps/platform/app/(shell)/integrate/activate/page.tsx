@@ -1,26 +1,24 @@
 import Link from "next/link";
+import { RuntimeActivation } from "@/components/activation/runtime-activation";
 import { ConsolePage } from "@/components/console/module-page";
-import { ReadinessClient } from "@/components/overview/readiness-client";
+import { boardScopeKey } from "@/lib/board-scope";
 import { getViewer } from "@/lib/server/viewer";
 
-export default async function ActivationHubPage() {
-  const viewer = await getViewer();
+export default async function ActivationHubPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ run?: string }>;
+}) {
+  const [viewer, { run }] = await Promise.all([getViewer(), searchParams]);
   if (!viewer) return null;
+  const scope = boardScopeKey(viewer);
   return (
     <ConsolePage
       route="/integrate/activate"
-      actions={
-        <Link
-          href="/onboarding"
-          className="inline-flex h-8 items-center rounded-md border border-border bg-card px-3 text-xs font-medium hover:bg-accent"
-        >
-          First-run onboarding
-        </Link>
-      }
+      description="Start or resume a workspace activation run and inspect the evidence from each step."
+      actions={<Link href="/readiness" className="text-sm font-medium text-primary hover:underline">Workspace readiness</Link>}
     >
-      <div className="max-w-3xl">
-        <ReadinessClient scope={viewer} full />
-      </div>
+      <RuntimeActivation key={scope} scope={scope} workspaceId={viewer.workspaceId} runId={typeof run === "string" ? run : undefined} canManage={viewer.profile === "admin"} />
     </ConsolePage>
   );
 }

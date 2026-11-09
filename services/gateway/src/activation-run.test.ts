@@ -34,8 +34,8 @@ function fakeDb(state: FakeState) {
         },
         async first<T>() {
           if (normalized.startsWith("SELECT * FROM platform_activation_runs WHERE run_id")) {
-            const [runId, tenantId] = args;
-            return (state.runs.find((r) => r.run_id === runId && r.tenant_id === tenantId) ??
+            const [runId, tenantId, workspaceId] = args;
+            return (state.runs.find((r) => r.run_id === runId && r.tenant_id === tenantId && r.workspace_id === workspaceId) ??
               null) as T | null;
           }
           if (normalized.includes("FROM workspace_activations")) {
@@ -49,9 +49,9 @@ function fakeDb(state: FakeState) {
         },
         async all<T>() {
           if (normalized.startsWith("SELECT * FROM platform_activation_runs WHERE tenant_id")) {
-            const [tenantId, limit] = args;
+            const [tenantId, workspaceId, limit] = args;
             const rows = state.runs
-              .filter((r) => r.tenant_id === tenantId)
+              .filter((r) => r.tenant_id === tenantId && r.workspace_id === workspaceId)
               .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
               .slice(0, Number(limit));
             return { results: rows as T[] };

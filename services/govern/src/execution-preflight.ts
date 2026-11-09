@@ -79,6 +79,8 @@ export async function assertFreshExecutionAuthority(input: {
     return deny("policy_authority_changed");
   if (decision.decision === "approval_required") {
     if (!input.approvedBy) return deny("current_approver_required");
+    if (plan.toolCapabilityId === PERSONAL_HUBSPOT_UPDATE_TOOL && input.approvedBy !== plan.actorId)
+      return deny("personal_grant_owner_required");
     if (!canApprove(await member(connectionsDb, plan, input.approvedBy), policy))
       return deny("approver_authority_revoked");
   }

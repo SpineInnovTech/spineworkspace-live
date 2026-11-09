@@ -12,11 +12,14 @@ export default async function ConfigureEnvironmentPage() {
   const bindings = viewer.platformOwner ? loadPlatformUrlBindingsSnapshot() : null;
 
   return (
-    <ConsolePage route="/configure" title="Configuration Manager" description="Review workspace drafts, the compiled deployment artifact, and configuration readback.">
+    <ConsolePage route="/configure" title="Configuration Manager" description="Review workspace drafts, runtime activation runs, and the compiled deployment artifact.">
       <div className="flex flex-col gap-4">
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           <Panel title="Workspace configuration" description="Create and validate versioned workspace documents. Review the applied version and its latest recorded runtime readback.">
             <Link href="/configuration" className="text-sm font-medium text-primary hover:underline">Open workspace versions →</Link>
+          </Panel>
+          <Panel title="Runtime activation" description="Configure supported runtime settings through a workspace activation run. Review the run checkpoints and independent verification in the Activation Hub.">
+            <Link href="/integrate/activate" className="text-sm font-medium text-primary hover:underline">Open Activation Hub →</Link>
           </Panel>
           <Panel title="Compiled Configuration Fabric" description="Inspect the compiled artifact bundled for the current deployment lane. The release owner manages the source definitions in Git.">
             <Link href="/configure/versions" className="text-sm font-medium text-primary hover:underline">Open compiled version →</Link>

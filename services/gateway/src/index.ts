@@ -41,7 +41,8 @@ import {
 import { proxyContinuityRunRead } from "./continuity-run-proxy";
 import { handleOnboardingSchema } from "./onboarding-schema";
 import { handleOnboardingActivation } from "./onboarding-activation";
-import { handleActivationRunRequest } from "./activation-run";
+import { ACTIVATION_SOURCES_PATH, handleActivationRunRequest } from "./activation-run";
+import { activationConnectionPorts } from "./activation-sources";
 import { hopContextInvalidation } from "./context-invalidate";
 import { routeWorkspaceHttp } from "./workspace-http";
 import { neonAuthBaseUrlFromEnv, SQL_PRINCIPAL_MATCH } from "@spineworkspace/types";
@@ -2947,6 +2948,7 @@ const handler = {
     }
 
     if (
+      url.pathname === ACTIVATION_SOURCES_PATH ||
       url.pathname === "/api/v1/activation/runs" ||
       url.pathname.startsWith("/api/v1/activation/runs/")
     ) {
@@ -2958,8 +2960,11 @@ const handler = {
           db,
           resolveWorkspaceId: async (tenantId) => {
             if (!db) throw new Error("workspace_store_unavailable");
-            return ensurePrimaryWorkspace(db, tenantId, new Date().toISOString());
+            const workspaceId = profileTeamId || profileOrgId || await findTenantPrimaryWorkspaceId(db, tenantId);
+            if (!workspaceId) throw new Error("workspace_unavailable");
+            return workspaceId;
           },
+          ...activationConnectionPorts(env.MARKETPLACE_INSTALLATION),
           loadWorkRole: async (tenantId, actorId) => {
             if (!db) return null;
             const row = await db
@@ -3395,6 +3400,43 @@ const handler = {
             : undefined,
         },
       }), request, allowedOrigins);
+    }
+
+    if (path === "/api/v1/govern/approvals") {
+      const response = (body: unknown, status: number) =>
+        withAllowlistedCors(Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } }),
+          request, allowedOrigins);
+      if (request.method !== "GET") return response({ error: "method_not_allowed" }, 405);
+      if (url.search) return response({ error: "invalid_request" }, 400);
+      if (!verifiedProductUserId || verifiedProductUserId !== user.id) {
+        return response({ error: "product_session_required" }, 401);
+      }
+      const role = profile?.role?.toLowerCase();
+      if (role !== "owner" && role !== "admin") return response({ error: "workspace_approval_read_forbidden" }, 403);
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      try {
+        const serviceSecret = await resolveSecretString(env.SERVICE_SECRET);
+        if (!env.GOVERN || !serviceSecret) return response({ error: "workspace_approval_queue_unavailable" }, 503);
+        const upstream = await env.GOVERN.fetch(new Request("https://govern/v1/approvals/workspace-queue", {
+          headers: {
+            "x-service-secret": serviceSecret,
+            "x-actor-id": user.id,
+            "x-actor-type": "human",
+            "x-actor-roles": role,
+            "x-tenant-id": tenantId,
+            "x-workspace-id": workspaceId,
+          },
+        }));
+        if (!upstream.ok) {
+          return upstream.status === 403
+            ? response({ error: "workspace_approval_read_forbidden" }, 403)
+            : response({ error: "workspace_approval_queue_unavailable" }, 503);
+        }
+        return response(await upstream.json(), 200);
+      } catch {
+        return response({ error: "workspace_approval_queue_unavailable" }, 503);
+      }
     }
 
     // Continuity status (bare collection path; the continuity service only

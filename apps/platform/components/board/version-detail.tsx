@@ -309,6 +309,11 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                   server rejects those actions from your role regardless of what this page shows.
                 </Banner>
               ) : null}
+              <p className="mb-3 text-sm text-muted-foreground">
+                This version records a Board document. Use the{" "}
+                <Link href="/integrate/activate" className="font-medium text-primary hover:underline">Activation Hub</Link>
+                {" "}for supported runtime settings, checkpoints, and independent verification.
+              </p>
               <div className="flex flex-wrap items-center gap-2">
                 <Button
                   size="sm"

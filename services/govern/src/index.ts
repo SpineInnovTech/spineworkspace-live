@@ -49,6 +49,7 @@ import {
   type PolicySnapshot,
   type ReconciliationResult,
 } from "@spineworkspace/capability";
+import { readWorkspaceApprovalQueue } from "./approval-queue";
 import { assertFreshExecutionAuthority, ExecutionPreflightDenied } from "./execution-preflight";
 import { IntegrationManagementRegistryClient } from "./integration-management-client";
 
@@ -487,6 +488,10 @@ app.post("/v1/approvals", async (c) => {
   const plan = await store.getExecutionPlan(approver.tenantId, parsed.data.execution_plan_id);
   if (!plan) return c.json({ error: "execution_plan_not_found" }, 404);
 
+  if (plan.toolCapabilityId === PERSONAL_HUBSPOT_UPDATE_TOOL && plan.actorId !== approver.actorId) {
+    return c.json({ error: "personal_grant_owner_required" }, 403);
+  }
+
   if (decision.executionPlanId !== plan.id || decision.planHash !== plan.planHash) {
     return c.json({ error: "decision_plan_mismatch" }, 409);
   }
@@ -524,6 +529,22 @@ app.post("/v1/approvals", async (c) => {
   }
 });
 
+app.get("/v1/approvals/workspace-queue", async (c) => {
+  c.header("Cache-Control", "private, no-store");
+  if (!(await isTrustedService(c.req.raw.headers, c.env))) return c.json({ error: "forbidden" }, 403);
+  const actor = resolveActor(c.req.raw.headers);
+  if (!actor) return c.json({ error: "unauthorized" }, 401);
+  if (actor.actorType !== "human" || !actor.roles.some((role) => ["owner", "admin"].includes(role.toLowerCase()))) {
+    return c.json({ error: "workspace_approval_read_forbidden" }, 403);
+  }
+  if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
+  try {
+    return c.json(await readWorkspaceApprovalQueue(c.env.DB, actor));
+  } catch {
+    return c.json({ error: "workspace_approval_queue_unavailable" }, 503);
+  }
+});
+
 app.get("/v1/approvals", async (c) => {
   if (!(await isTrustedService(c.req.raw.headers, c.env))) {
     return c.json({ error: "forbidden" }, 403);
@@ -548,11 +569,13 @@ app.get("/v1/approvals", async (c) => {
               p.capability_id, p.tool_capability_id, p.connection_id, p.risk_class, p.reversibility, p.created_at
        FROM governance_decisions d
        JOIN execution_plans p ON d.execution_plan_id = p.id AND d.tenant_id = p.tenant_id
-       WHERE d.tenant_id = ? AND d.decision = ?
+         AND d.workspace_id = p.workspace_id AND d.actor_id = p.actor_id AND d.plan_hash = p.plan_hash
+       WHERE d.tenant_id = ? AND d.workspace_id = ? AND d.decision = ?
+         AND (p.tool_capability_id <> ? OR p.actor_id = ?)
        ORDER BY d.issued_at DESC
        LIMIT 50`
     )
-      .bind(actor.tenantId, targetDecision)
+      .bind(actor.tenantId, actor.workspaceId, targetDecision, PERSONAL_HUBSPOT_UPDATE_TOOL, actor.actorId)
       .all();
 
     return c.json({ approvals: results ?? [] });
@@ -601,6 +624,9 @@ app.post("/v1/approvals/:approvalId/decide", async (c) => {
 
   if (!governanceDecision || !plan) {
     return c.json({ error: "governance_decision_not_found" }, 404);
+  }
+  if (plan.toolCapabilityId === PERSONAL_HUBSPOT_UPDATE_TOOL && plan.actorId !== approver.actorId) {
+    return c.json({ error: "personal_grant_owner_required" }, 403);
   }
 
   const secret = await secretString(c.env.APPROVAL_SIGNING_SECRET);

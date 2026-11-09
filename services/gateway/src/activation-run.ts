@@ -503,6 +503,12 @@ export type ProjectionInvalidationOutcome =
   | { ok: true; keys: string[] }
   | { ok: false; reason: string };
 
+export interface ActivationConnectionSource extends Omit<DiscoveredSource, "health"> {
+  health: "healthy";
+  grantedScopes: string[];
+  grantIds: string[];
+}
+
 export interface ActivationRunDeps {
   db?: D1Database;
   resolveWorkspaceId: (tenantId: string) => Promise<string>;
@@ -510,6 +516,8 @@ export interface ActivationRunDeps {
   loadWorkRole: (tenantId: string, actorId: string) => Promise<string | null>;
   /** Authorized connections this tenant already holds. */
   discoverSources: (tenantId: string, actorId: string) => Promise<DiscoveredSource[]>;
+  listConnectionSources?: (tenantId: string, workspaceId: string, actorId: string) => Promise<ActivationConnectionSource[]>;
+  readConnectionSource?: (tenantId: string, workspaceId: string, actorId: string, id: string) => Promise<ActivationConnectionSource | null>;
   /**
    * Per-domain facts from the owning services. Throws when they are
    * unavailable; activation then blocks rather than inventing coverage.
@@ -543,7 +551,7 @@ export interface ActivationRunScope {
 
 /** Any active membership may read a run; only workspace authorities may write. */
 export function canReadActivation(membershipRole: string | null): boolean {
-  return typeof membershipRole === "string" && membershipRole.length > 0;
+  return typeof membershipRole === "string" && membershipRole.length > 0 && membershipRole.toLowerCase() !== "host";
 }
 
 // ---------------------------------------------------------------------------
@@ -645,9 +653,35 @@ function parseEvidencePayload(row: ActivationEvidenceRow): Record<string, unknow
   }
 }
 
+async function readExactSource(ctx: StepContext): Promise<ActivationConnectionSource | null> {
+  if (!ctx.deps.readConnectionSource) throw new Error("activation_sources_unavailable");
+  return ctx.deps.readConnectionSource(ctx.run.tenant_id, ctx.run.workspace_id, ctx.scope.actorId, ctx.run.source_ref);
+}
+
+function exactGrantsMatch(recorded: Record<string, unknown> | undefined, source: ActivationConnectionSource): boolean {
+  const sameSet = (left: unknown, right: string[]) =>
+    Array.isArray(left) && JSON.stringify([...left].sort()) === JSON.stringify([...right].sort());
+  return sameSet(recorded?.grantIds, source.grantIds) && sameSet(recorded?.grantedScopes, source.grantedScopes);
+}
+
+function unavailableSource(): StepOutcome {
+  return blocked("The connection owner no longer confirms this workspace connection and its grants.", "activation_connection_unavailable");
+}
+
 async function runDiscoveryStep(ctx: StepContext): Promise<StepOutcome> {
   let sources: DiscoveredSource[];
   try {
+    if (ctx.run.source_kind === "connection") {
+      const source = await readExactSource(ctx);
+      if (!source) return unavailableSource();
+      return succeeded("The connection owner confirmed this exact workspace connection.", [{
+        kind: "discovered_source", source: source.via,
+        payload: {
+          id: source.id, name: source.name, health: source.health, authorization: source.authorization,
+          grantIds: source.grantIds, grantedScopes: source.grantedScopes,
+        },
+      }]);
+    }
     sources = await ctx.deps.discoverSources(ctx.run.tenant_id, ctx.scope.actorId);
   } catch {
     return blocked(
@@ -713,7 +747,26 @@ function redactCredentialFields(payload: Record<string, unknown>): Record<string
   );
 }
 
-function runConsentStep(ctx: StepContext): StepOutcome {
+async function runConsentStep(ctx: StepContext): Promise<StepOutcome> {
+  if (ctx.run.source_kind === "connection") {
+    if (ctx.body.confirm !== true) return awaitingInput("Confirm use of the existing workspace connection and its current grants.");
+    let source: ActivationConnectionSource | null;
+    try {
+      source = await readExactSource(ctx);
+    } catch {
+      return blocked("Current grants could not be read from the connection owner.", "activation_sources_unavailable");
+    }
+    if (!source) return unavailableSource();
+    const discovered = evidenceFor("discovery", ctx.evidence).map(parseEvidencePayload).pop();
+    if (discovered?.id !== source.id || !exactGrantsMatch(discovered, source)) {
+      return blocked("The owner grants changed since discovery. Start a new activation run to review the current grants.", "activation_connection_grants_changed");
+    }
+    return succeeded("Confirmed use of the workspace connection’s existing owner grants.", [{
+      kind: "consent", source: source.via,
+      payload: { sourceId: source.id, grantedScopes: source.grantedScopes, grantIds: source.grantIds },
+    }]);
+  }
+
   const sourceId = trimmedString(ctx.body.sourceId);
   const grantedScopes = stringList(ctx.body.grantedScopes);
   if (!sourceId) return awaitingInput("Select the source this activation consents to.");
@@ -756,6 +809,10 @@ function runConsentStep(ctx: StepContext): StepOutcome {
 }
 
 async function runConfigurationStep(ctx: StepContext): Promise<StepOutcome> {
+  if (ctx.run.source_kind === "connection") {
+    const current = await recheckConsentedSource(ctx, false);
+    if (!current.ok) return current.outcome;
+  }
   const validation = validateActivationConfig(ctx.body.config);
   if (!validation.ok) {
     return failed(validation.issues.join("; "), "configuration_invalid");
@@ -837,9 +894,10 @@ async function runConfigurationStep(ctx: StepContext): Promise<StepOutcome> {
  * nothing here — no binding id, no connection id, no credential.
  */
 async function recheckConsentedSource(
-  ctx: StepContext
+  ctx: StepContext,
+  requireCapability = true,
 ): Promise<
-  | { ok: true; source: DiscoveredSource; sourceId: string }
+  | { ok: true; source: DiscoveredSource | ActivationConnectionSource; sourceId: string }
   | { ok: false; outcome: StepOutcome }
 > {
   const sourceId = consentedSourceId(ctx);
@@ -849,6 +907,24 @@ async function recheckConsentedSource(
       outcome: failed("No consent is recorded for this run, so there is no source to bind.", "binding_no_consent"),
     };
   }
+  if (ctx.run.source_kind === "connection") {
+    let source: ActivationConnectionSource | null;
+    try {
+      source = await readExactSource(ctx);
+    } catch {
+      return { ok: false, outcome: blocked("The connection owner could not recheck current grants.", "activation_sources_unavailable") };
+    }
+    if (!source || source.id !== sourceId) return { ok: false, outcome: unavailableSource() };
+    const consent = evidenceFor("consent", ctx.evidence).map(parseEvidencePayload).pop();
+    if (!exactGrantsMatch(consent, source)) {
+      return { ok: false, outcome: blocked("The connection grants changed after consent. Start a new activation run for the current grants.", "activation_connection_grants_changed") };
+    }
+    if (requireCapability && !source.capabilityIds.length) {
+      return { ok: false, outcome: blocked("The owner has not confirmed a resolved capability on this connection.", "binding_no_activated_capability") };
+    }
+    return { ok: true, source, sourceId };
+  }
+
   let sources: DiscoveredSource[];
   try {
     sources = await ctx.deps.discoverSources(ctx.run.tenant_id, ctx.scope.actorId);
@@ -919,6 +995,10 @@ async function runBindingStep(ctx: StepContext): Promise<StepOutcome> {
 }
 
 async function runHydrationStep(ctx: StepContext): Promise<StepOutcome> {
+  if (ctx.run.source_kind === "connection") {
+    const current = await recheckConsentedSource(ctx);
+    if (!current.ok) return current.outcome;
+  }
   const sourceId = consentedSourceId(ctx);
   if (!sourceId) {
     return failed("No consent is recorded for this run.", "hydration_no_consent");
@@ -960,32 +1040,39 @@ async function runHydrationStep(ctx: StepContext): Promise<StepOutcome> {
     };
   });
 
-  for (const view of views) {
-    await db
-      .prepare(
-        `INSERT OR REPLACE INTO platform_hydration_plans
-           (run_id, tenant_id, workspace_id, domain, requirement, coverage_state,
-            freshness_at, context_hash, expires_at, confidence, freshness_window_seconds,
-            source_ids_json, basis, evaluated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      )
-      .bind(
-        ctx.run.run_id,
-        ctx.run.tenant_id,
-        ctx.run.workspace_id,
-        view.domain,
-        view.requirement,
-        view.coverageState,
-        view.freshnessAt,
-        view.contextHash,
-        view.expiresAt,
-        view.confidence,
-        view.freshnessWindowSeconds,
-        JSON.stringify(view.sourceIds),
-        view.basis,
-        view.evaluatedAt
-      )
-      .run();
+  const writes = views.map((view) => db
+    .prepare(
+      `INSERT OR REPLACE INTO platform_hydration_plans
+         (run_id, tenant_id, workspace_id, domain, requirement, coverage_state,
+          freshness_at, context_hash, expires_at, confidence, freshness_window_seconds,
+          source_ids_json, basis, evaluated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .bind(
+      ctx.run.run_id,
+      ctx.run.tenant_id,
+      ctx.run.workspace_id,
+      view.domain,
+      view.requirement,
+      view.coverageState,
+      view.freshnessAt,
+      view.contextHash,
+      view.expiresAt,
+      view.confidence,
+      view.freshnessWindowSeconds,
+      JSON.stringify(view.sourceIds),
+      view.basis,
+      view.evaluatedAt
+    ));
+  if (ctx.run.source_kind === "connection") {
+    // The owner reports the full current domain set. A refresh must remove
+    // previously covered domains that are absent from the new report.
+    const clear = db.prepare(
+      "DELETE FROM platform_hydration_plans WHERE run_id = ? AND tenant_id = ? AND workspace_id = ?"
+    ).bind(ctx.run.run_id, ctx.run.tenant_id, ctx.run.workspace_id);
+    await db.batch([clear, ...writes]);
+  } else {
+    for (const write of writes) await write.run();
   }
 
   const summary = summarizeCoverage(views);
@@ -1016,6 +1103,10 @@ async function runHydrationStep(ctx: StepContext): Promise<StepOutcome> {
 }
 
 async function runProjectionStep(ctx: StepContext): Promise<StepOutcome> {
+  if (ctx.run.source_kind === "connection") {
+    const current = await recheckConsentedSource(ctx);
+    if (!current.ok) return current.outcome;
+  }
   const outcome = await ctx.deps.invalidateProjections({
     tenantId: ctx.run.tenant_id,
     workspaceId: ctx.run.workspace_id,
@@ -1078,9 +1169,9 @@ async function runVerificationStep(ctx: StepContext): Promise<StepOutcome> {
     );
   }
 
-  if (persisted.contentHash !== ctx.run.plan_hash) {
+  if (persisted.contentHash !== ctx.run.plan_hash || persisted.version !== ctx.run.config_version) {
     return failed(
-      `Readback hash ${persisted.contentHash.slice(0, 12)} does not match the planned ${ctx.run.plan_hash.slice(0, 12)}.`,
+      `Readback version ${persisted.version} and hash ${persisted.contentHash.slice(0, 12)} do not match planned version ${ctx.run.config_version} and hash ${ctx.run.plan_hash.slice(0, 12)}.`,
       "verification_mismatch",
       [
         {
@@ -1327,11 +1418,12 @@ export function deriveNextAction(
 async function readRun(
   db: D1Database,
   tenantId: string,
+  workspaceId: string,
   runId: string
 ): Promise<ActivationRunRow | null> {
   return db
-    .prepare(`SELECT * FROM platform_activation_runs WHERE run_id = ? AND tenant_id = ?`)
-    .bind(runId, tenantId)
+    .prepare(`SELECT * FROM platform_activation_runs WHERE run_id = ? AND tenant_id = ? AND workspace_id = ?`)
+    .bind(runId, tenantId, workspaceId)
     .first<ActivationRunRow>();
 }
 
@@ -1380,16 +1472,22 @@ async function readEvidence(
   return result.results ?? [];
 }
 
+async function writeActivationStatement(statement: D1PreparedStatement, batch?: D1PreparedStatement[]) {
+  if (batch) batch.push(statement);
+  else await statement.run();
+}
+
 async function writeEvidence(
   db: D1Database,
   run: ActivationRunRow,
   stepId: ActivationStepId,
   items: EvidenceInput[],
   now: string,
-  newId: () => string
+  newId: () => string,
+  batch?: D1PreparedStatement[],
 ): Promise<void> {
   for (const item of items) {
-    await db
+    const statement = db
       .prepare(
         `INSERT INTO platform_activation_evidence
            (evidence_id, run_id, tenant_id, step_id, kind, source, digest, payload_json, recorded_at)
@@ -1405,8 +1503,8 @@ async function writeEvidence(
         item.digest ?? null,
         JSON.stringify(item.payload),
         now
-      )
-      .run();
+      );
+    await writeActivationStatement(statement, batch);
   }
 }
 
@@ -1422,9 +1520,10 @@ async function updateStep(
     failureMessage?: string | null;
     startedAt?: string | null;
     finishedAt?: string | null;
-  }
+  },
+  batch?: D1PreparedStatement[],
 ): Promise<void> {
-  await db
+  const statement = db
     .prepare(
       `UPDATE platform_activation_steps
           SET status = ?, attempt = ?, detail = ?, failure_code = ?, failure_message = ?,
@@ -1442,8 +1541,8 @@ async function updateStep(
       run.run_id,
       run.tenant_id,
       stepId
-    )
-    .run();
+    );
+  await writeActivationStatement(statement, batch);
 }
 
 async function updateRun(
@@ -1458,9 +1557,10 @@ async function updateRun(
     failureMessage?: string | null;
     completedAt?: string | null;
     updatedAt: string;
-  }
+  },
+  batch?: D1PreparedStatement[],
 ): Promise<void> {
-  await db
+  const statement = db
     .prepare(
       `UPDATE platform_activation_runs
           SET status = ?, current_step = ?,
@@ -1481,19 +1581,28 @@ async function updateRun(
       patch.updatedAt,
       run.run_id,
       run.tenant_id
-    )
-    .run();
+    );
+  await writeActivationStatement(statement, batch);
 }
 
 // ---------------------------------------------------------------------------
 // Operations
 // ---------------------------------------------------------------------------
 
-const SOURCE_KINDS = ["connector", "host", "provider"] as const;
+const SOURCE_KINDS = ["connector", "host", "provider", "connection"] as const;
+const CONNECTION_ID = /^[a-z0-9_-]{1,256}$/i;
+const OPERATION_ID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+type WorkspaceActivationScope = ActivationRunScope & { tenantId: string; workspaceId: string };
+
+async function exactRunId(scope: WorkspaceActivationScope, operationId: string): Promise<string> {
+  const bytes = new TextEncoder().encode(JSON.stringify([scope.tenantId, scope.workspaceId, scope.actorId, operationId.toLowerCase()]));
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
 
 async function startRun(
   request: Request,
-  scope: ActivationRunScope,
+  scope: WorkspaceActivationScope,
   deps: ActivationRunDeps,
   corsOrigin: string
 ): Promise<Response> {
@@ -1517,21 +1626,31 @@ async function startRun(
     return respond({ error: "activation_invalid", issues: ["sourceRef is required"] }, 422, corsOrigin);
   }
 
-  let workspaceId: string;
-  try {
-    workspaceId = await deps.resolveWorkspaceId(scope.tenantId as string);
-  } catch {
-    return respond({ error: "workspace_unavailable", retryable: true }, 503, corsOrigin);
+  const exact = sourceKind === "connection";
+  const operationId = trimmedString(body.operationId, 36);
+  if (exact && (!operationId || !OPERATION_ID.test(operationId) || !CONNECTION_ID.test(sourceRef) ||
+      Object.keys(body).some((key) => !["sourceKind", "sourceRef", "operationId"].includes(key)))) {
+    return respond({ error: "activation_invalid" }, 422, corsOrigin);
   }
 
   const now = (deps.now ?? (() => new Date().toISOString()))();
   const newId = deps.newId ?? (() => crypto.randomUUID());
-  const runId = newId();
+  const runId = exact && operationId ? await exactRunId(scope, operationId) : newId();
+  if (exact) {
+    const existing = await readRun(db, scope.tenantId, scope.workspaceId, runId);
+    if (existing) {
+      if (existing.source_ref !== sourceRef) return respond({ error: "activation_operation_conflict" }, 409, corsOrigin);
+      return getRun(scope, deps, runId, corsOrigin);
+    }
+    if (!deps.readConnectionSource) return respond({ error: "activation_sources_unavailable", retryable: true }, 503, corsOrigin);
+    const source = await deps.readConnectionSource(scope.tenantId, scope.workspaceId, scope.actorId, sourceRef);
+    if (!source) return respond({ error: "activation_connection_unavailable" }, 404, corsOrigin);
+  }
 
   const run: ActivationRunRow = {
     run_id: runId,
-    tenant_id: scope.tenantId as string,
-    workspace_id: workspaceId,
+    tenant_id: scope.tenantId,
+    workspace_id: scope.workspaceId,
     actor_id: scope.actorId,
     source_kind: sourceKind,
     source_ref: sourceRef,
@@ -1546,9 +1665,10 @@ async function startRun(
     completed_at: null,
   };
 
-  await db
+  const insert = exact ? "INSERT OR IGNORE INTO" : "INSERT INTO";
+  const insertRun = db
     .prepare(
-      `INSERT INTO platform_activation_runs
+      `${insert} platform_activation_runs
          (run_id, tenant_id, workspace_id, actor_id, source_kind, source_ref, status,
           current_step, plan_hash, config_version, failure_code, failure_message,
           created_at, updated_at, completed_at)
@@ -1570,19 +1690,26 @@ async function startRun(
       run.created_at,
       run.updated_at,
       null
-    )
-    .run();
+    );
 
-  for (const definition of ACTIVATION_STEP_DEFINITIONS) {
-    await db
-      .prepare(
-        `INSERT INTO platform_activation_steps
-           (run_id, tenant_id, step_id, ordinal, status, attempt, detail,
-            failure_code, failure_message, started_at, finished_at)
-         VALUES (?, ?, ?, ?, 'pending', 0, NULL, NULL, NULL, NULL, NULL)`
-      )
-      .bind(run.run_id, run.tenant_id, definition.id, definition.ordinal)
-      .run();
+  const insertSteps = ACTIVATION_STEP_DEFINITIONS.map((definition) => db
+    .prepare(
+      `${insert} platform_activation_steps
+         (run_id, tenant_id, step_id, ordinal, status, attempt, detail,
+          failure_code, failure_message, started_at, finished_at)
+       VALUES (?, ?, ?, ?, 'pending', 0, NULL, NULL, NULL, NULL, NULL)`
+    )
+    .bind(run.run_id, run.tenant_id, definition.id, definition.ordinal));
+  if (exact) {
+    const [created] = await db.batch([insertRun, ...insertSteps]);
+    if (created.meta.changes === 0) {
+      const existing = await readRun(db, scope.tenantId, scope.workspaceId, runId);
+      if (existing?.source_ref !== sourceRef) return respond({ error: "activation_operation_conflict" }, 409, corsOrigin);
+      return getRun(scope, deps, runId, corsOrigin);
+    }
+  } else {
+    await insertRun.run();
+    for (const statement of insertSteps) await statement.run();
   }
 
   const steps = await readSteps(db, run.tenant_id, run.run_id);
@@ -1591,7 +1718,7 @@ async function startRun(
 
 async function listRuns(
   request: Request,
-  scope: ActivationRunScope,
+  scope: WorkspaceActivationScope,
   deps: ActivationRunDeps,
   corsOrigin: string
 ): Promise<Response> {
@@ -1605,9 +1732,9 @@ async function listRuns(
   const result = await db
     .prepare(
       `SELECT * FROM platform_activation_runs
-        WHERE tenant_id = ? ORDER BY created_at DESC LIMIT ?`
+        WHERE tenant_id = ? AND workspace_id = ? ORDER BY created_at DESC LIMIT ?`
     )
-    .bind(scope.tenantId as string, limit)
+    .bind(scope.tenantId, scope.workspaceId, limit)
     .all<ActivationRunRow>();
 
   const runs = result.results ?? [];
@@ -1636,7 +1763,7 @@ async function listRuns(
 }
 
 async function getRun(
-  scope: ActivationRunScope,
+  scope: WorkspaceActivationScope,
   deps: ActivationRunDeps,
   runId: string,
   corsOrigin: string
@@ -1644,7 +1771,7 @@ async function getRun(
   const db = deps.db;
   if (!db) return respond({ error: "activation_store_unavailable", retryable: true }, 503, corsOrigin);
 
-  const run = await readRun(db, scope.tenantId as string, runId);
+  const run = await readRun(db, scope.tenantId, scope.workspaceId, runId);
   // A run belonging to another tenant is indistinguishable from a missing run.
   if (!run) return respond({ error: "activation_run_not_found" }, 404, corsOrigin);
 
@@ -1659,7 +1786,7 @@ async function getRun(
 
 async function executeRunStep(
   request: Request,
-  scope: ActivationRunScope,
+  scope: WorkspaceActivationScope,
   deps: ActivationRunDeps,
   runId: string,
   stepId: string,
@@ -1674,7 +1801,7 @@ async function executeRunStep(
   const db = deps.db;
   if (!db) return respond({ error: "activation_store_unavailable", retryable: true }, 503, corsOrigin);
 
-  const run = await readRun(db, scope.tenantId as string, runId);
+  const run = await readRun(db, scope.tenantId, scope.workspaceId, runId);
   if (!run) return respond({ error: "activation_run_not_found" }, 404, corsOrigin);
   const now = (deps.now ?? (() => new Date().toISOString()))();
   // A verified run whose required coverage has since lapsed may re-evaluate
@@ -1720,12 +1847,25 @@ async function executeRunStep(
   const attempt = stepRow.attempt + 1;
   const hydrationWasPartial = steps.find((s) => s.step_id === "hydration")?.status === "partial";
 
-  await updateStep(db, run, stepId, {
-    status: "in_progress",
-    attempt,
-    detail: stepRow.detail,
-    startedAt: now,
-  });
+  if (run.source_kind === "connection") {
+    const inputKeys = ["expectedAttempt", ...(stepId === "consent" ? ["confirm"] : stepId === "configuration" ? ["config"] : [])];
+    if (!Number.isInteger(body.expectedAttempt) || Object.keys(body).some((key) => !inputKeys.includes(key))) {
+      return respond({ error: "activation_invalid_step_input" }, 422, corsOrigin);
+    }
+    if (body.expectedAttempt !== stepRow.attempt) return respond({ error: "activation_step_changed" }, 409, corsOrigin);
+    const claim = await db.prepare(
+      `UPDATE platform_activation_steps SET status = 'in_progress', attempt = ?, started_at = ?, finished_at = NULL
+       WHERE run_id = ? AND tenant_id = ? AND step_id = ? AND attempt = ?
+         AND status <> 'in_progress'
+         AND EXISTS (SELECT 1 FROM platform_activation_runs
+           WHERE run_id = ? AND tenant_id = ? AND workspace_id = ? AND current_step = ? AND status = ? AND updated_at = ?)
+         AND NOT EXISTS (SELECT 1 FROM platform_activation_steps WHERE run_id = ? AND status = 'in_progress')`,
+    ).bind(attempt, now, runId, run.tenant_id, stepId, stepRow.attempt,
+      runId, run.tenant_id, run.workspace_id, run.current_step, run.status, run.updated_at, runId).run();
+    if (claim.meta.changes !== 1) return respond({ error: "activation_step_changed" }, 409, corsOrigin);
+  } else {
+    await updateStep(db, run, stepId, { status: "in_progress", attempt, detail: stepRow.detail, startedAt: now });
+  }
 
   let outcome: StepOutcome;
   try {
@@ -1734,8 +1874,11 @@ async function executeRunStep(
     outcome = failed("The step failed before it could report a result.", "activation_step_error");
   }
 
+  // Close the claim together with its evidence and run transition. Readers never
+  // see the step reopened while the previous attempt is still committing.
+  const batch = run.source_kind === "connection" ? [] as D1PreparedStatement[] : undefined;
   if (outcome.evidence && outcome.evidence.length > 0) {
-    await writeEvidence(db, run, stepId, outcome.evidence, now, newId);
+    await writeEvidence(db, run, stepId, outcome.evidence, now, newId, batch);
   }
 
   if (outcome.status === "partial") {
@@ -1747,7 +1890,7 @@ async function executeRunStep(
       failureCode: null,
       failureMessage: null,
       finishedAt: now,
-    });
+    }, batch);
     await updateRun(db, run, {
       status: "partial",
       currentStep: following ?? stepId,
@@ -1755,7 +1898,7 @@ async function executeRunStep(
       failureMessage: null,
       completedAt: null,
       updatedAt: now,
-    });
+    }, batch);
   } else if (outcome.status === "succeeded") {
     const following = nextStepId(stepId);
     // Only verification can reach `ready`, and only when every required domain
@@ -1777,7 +1920,7 @@ async function executeRunStep(
       failureCode: null,
       failureMessage: null,
       finishedAt: now,
-    });
+    }, batch);
     if (stepId === "hydration" && reevaluatingCoverage) {
       // Coverage changed, so the projection refresh and verification no longer
       // describe the current state. Reopen them.
@@ -1787,7 +1930,7 @@ async function executeRunStep(
           status: "pending",
           attempt: row?.attempt ?? 0,
           detail: null,
-        });
+        }, batch);
       }
     }
     await updateRun(db, run, {
@@ -1799,7 +1942,7 @@ async function executeRunStep(
       failureMessage: null,
       completedAt: runStatus === "ready" ? now : null,
       updatedAt: now,
-    });
+    }, batch);
   } else {
     const runStatus: ActivationRunStatus =
       outcome.status === "awaiting_input"
@@ -1814,7 +1957,7 @@ async function executeRunStep(
       failureCode: outcome.status === "awaiting_input" ? null : outcome.code,
       failureMessage: outcome.status === "awaiting_input" ? null : outcome.detail,
       finishedAt: now,
-    });
+    }, batch);
     await updateRun(db, run, {
       status: runStatus,
       // The run stays on the step that did not close, so resume re-enters here.
@@ -1822,11 +1965,13 @@ async function executeRunStep(
       failureCode: outcome.status === "awaiting_input" ? null : outcome.code,
       failureMessage: outcome.status === "awaiting_input" ? null : outcome.detail,
       updatedAt: now,
-    });
+    }, batch);
   }
 
+  if (batch) await db.batch(batch);
+
   const [freshRun, freshSteps, freshEvidence, freshPlans] = await Promise.all([
-    readRun(db, run.tenant_id, run.run_id),
+    readRun(db, run.tenant_id, run.workspace_id, run.run_id),
     readSteps(db, run.tenant_id, run.run_id),
     readEvidence(db, run.tenant_id, run.run_id),
     readPlans(db, run.tenant_id, run.run_id),
@@ -1839,7 +1984,7 @@ async function executeRunStep(
 }
 
 async function resumeRun(
-  scope: ActivationRunScope,
+  scope: WorkspaceActivationScope,
   deps: ActivationRunDeps,
   runId: string,
   corsOrigin: string
@@ -1850,7 +1995,7 @@ async function resumeRun(
   const db = deps.db;
   if (!db) return respond({ error: "activation_store_unavailable", retryable: true }, 503, corsOrigin);
 
-  const run = await readRun(db, scope.tenantId as string, runId);
+  const run = await readRun(db, scope.tenantId, scope.workspaceId, runId);
   if (!run) return respond({ error: "activation_run_not_found" }, 404, corsOrigin);
   if (!isAdvanceableRun(run.status)) {
     return respond({ error: "activation_run_closed", status: run.status }, 409, corsOrigin);
@@ -1866,16 +2011,20 @@ async function resumeRun(
   }
 
   const now = (deps.now ?? (() => new Date().toISOString()))();
-  await updateRun(db, run, {
-    status: "in_progress",
-    currentStep: firstOpen,
-    failureCode: null,
-    failureMessage: null,
-    updatedAt: now,
-  });
+  if (run.source_kind === "connection") {
+    const result = await db.prepare(
+      `UPDATE platform_activation_runs SET status = 'in_progress', current_step = ?,
+           failure_code = NULL, failure_message = NULL, updated_at = ?
+       WHERE run_id = ? AND tenant_id = ? AND workspace_id = ? AND current_step = ? AND status = ? AND updated_at = ?
+         AND NOT EXISTS (SELECT 1 FROM platform_activation_steps WHERE run_id = ? AND status = 'in_progress')`,
+    ).bind(firstOpen, now, runId, run.tenant_id, run.workspace_id, run.current_step, run.status, run.updated_at, runId).run();
+    if (result.meta.changes !== 1) return respond({ error: "activation_step_in_progress_or_changed" }, 409, corsOrigin);
+  } else {
+    await updateRun(db, run, { status: "in_progress", currentStep: firstOpen, failureCode: null, failureMessage: null, updatedAt: now });
+  }
 
   const [freshRun, freshSteps, freshEvidence] = await Promise.all([
-    readRun(db, run.tenant_id, run.run_id),
+    readRun(db, run.tenant_id, run.workspace_id, run.run_id),
     readSteps(db, run.tenant_id, run.run_id),
     readEvidence(db, run.tenant_id, run.run_id),
   ]);
@@ -1883,7 +2032,7 @@ async function resumeRun(
 }
 
 async function rollbackRun(
-  scope: ActivationRunScope,
+  scope: WorkspaceActivationScope,
   deps: ActivationRunDeps,
   runId: string,
   corsOrigin: string
@@ -1894,8 +2043,9 @@ async function rollbackRun(
   const db = deps.db;
   if (!db) return respond({ error: "activation_store_unavailable", retryable: true }, 503, corsOrigin);
 
-  const run = await readRun(db, scope.tenantId as string, runId);
+  const run = await readRun(db, scope.tenantId, scope.workspaceId, runId);
   if (!run) return respond({ error: "activation_run_not_found" }, 404, corsOrigin);
+  if (run.source_kind === "connection") return respond({ error: "activation_rollback_unavailable" }, 409, corsOrigin);
   if (run.status === "rolled_back") {
     return respond({ error: "activation_run_closed", status: run.status }, 409, corsOrigin);
   }
@@ -1972,7 +2122,7 @@ async function rollbackRun(
   });
 
   const [freshRun, freshSteps, freshEvidence] = await Promise.all([
-    readRun(db, run.tenant_id, run.run_id),
+    readRun(db, run.tenant_id, run.workspace_id, run.run_id),
     readSteps(db, run.tenant_id, run.run_id),
     readEvidence(db, run.tenant_id, run.run_id),
   ]);
@@ -1984,6 +2134,7 @@ async function rollbackRun(
 // ---------------------------------------------------------------------------
 
 const RUNS_PATH = "/api/v1/activation/runs";
+export const ACTIVATION_SOURCES_PATH = "/api/v1/activation/sources";
 
 export async function handleActivationRunRequest(
   request: Request,
@@ -1996,14 +2147,38 @@ export async function handleActivationRunRequest(
     return respond({ error: "activation_forbidden" }, 403, corsOrigin);
   }
 
+  if (!deps.db) return respond({ error: "activation_store_unavailable", retryable: true }, 503, corsOrigin);
+  let workspaceId: string;
+  try {
+    workspaceId = await deps.resolveWorkspaceId(scope.tenantId);
+  } catch {
+    return respond({ error: "workspace_unavailable", retryable: true }, 503, corsOrigin);
+  }
+  const expectedWorkspace = request.headers.get("x-expected-workspace-id");
+  if (expectedWorkspace !== null && expectedWorkspace !== workspaceId) {
+    return respond({ error: "activation_workspace_changed" }, 409, corsOrigin);
+  }
+  const resolvedScope = { ...scope, tenantId: scope.tenantId, workspaceId };
   const path = new URL(request.url).pathname;
+  if (path === ACTIVATION_SOURCES_PATH) {
+    if (request.method !== "GET") return respond({ error: "method_not_allowed" }, 405, corsOrigin);
+    if (!canWriteActivation(scope.membershipRole)) return respond({ error: "activation_forbidden" }, 403, corsOrigin);
+    if (!deps.listConnectionSources) return respond({ error: "activation_sources_unavailable", retryable: true }, 503, corsOrigin);
+    try {
+      const sources = await deps.listConnectionSources(resolvedScope.tenantId, workspaceId, scope.actorId);
+      return respond({ sources: sources.map(({ id, name, health }) => ({ id, name, health })) }, 200, corsOrigin);
+    } catch {
+      return respond({ error: "activation_sources_unavailable", retryable: true }, 503, corsOrigin);
+    }
+  }
+
   const rest = path.slice(RUNS_PATH.length).replace(/^\/+|\/+$/g, "");
   const segments = rest.length > 0 ? rest.split("/") : [];
 
   try {
     if (segments.length === 0) {
-      if (request.method === "GET") return await listRuns(request, scope, deps, corsOrigin);
-      if (request.method === "POST") return await startRun(request, scope, deps, corsOrigin);
+      if (request.method === "GET") return await listRuns(request, resolvedScope, deps, corsOrigin);
+      if (request.method === "POST") return await startRun(request, resolvedScope, deps, corsOrigin);
       return respond({ error: "method_not_allowed" }, 405, corsOrigin);
     }
 
@@ -2011,19 +2186,19 @@ export async function handleActivationRunRequest(
 
     if (segments.length === 1) {
       if (request.method !== "GET") return respond({ error: "method_not_allowed" }, 405, corsOrigin);
-      return await getRun(scope, deps, runId, corsOrigin);
+      return await getRun(resolvedScope, deps, runId, corsOrigin);
     }
 
     if (request.method !== "POST") return respond({ error: "method_not_allowed" }, 405, corsOrigin);
 
     if (action === "steps" && stepId) {
-      return await executeRunStep(request, scope, deps, runId, stepId, corsOrigin);
+      return await executeRunStep(request, resolvedScope, deps, runId, stepId, corsOrigin);
     }
     if (action === "resume" && segments.length === 2) {
-      return await resumeRun(scope, deps, runId, corsOrigin);
+      return await resumeRun(resolvedScope, deps, runId, corsOrigin);
     }
     if (action === "rollback" && segments.length === 2) {
-      return await rollbackRun(scope, deps, runId, corsOrigin);
+      return await rollbackRun(resolvedScope, deps, runId, corsOrigin);
     }
     return respond({ error: "activation_route_unknown" }, 404, corsOrigin);
   } catch {

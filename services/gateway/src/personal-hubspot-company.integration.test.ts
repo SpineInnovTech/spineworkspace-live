@@ -185,6 +185,16 @@ it("grants one personal company, ingests it, verifies a governed update and resu
       DB: auth, CONNECTIONS_DB: db, SERVICE_SECRET: secret, APPROVAL_SIGNING_SECRET: "fixture-approval",
       ENVIRONMENT: "test",
     } as never, ctx) };
+    const readWorkspaceApprovals = (actor = owner, role = "Owner") => govern.fetch(
+      new Request("https://govern/v1/approvals/workspace-queue", { headers: {
+        "x-service-secret": secret,
+        "x-actor-id": actor.actorId,
+        "x-actor-type": "human",
+        "x-actor-roles": role,
+        "x-tenant-id": actor.tenantId,
+        "x-workspace-id": actor.workspaceId,
+      } }),
+    );
     const pipelinePort = { fetch: (request: Request) => pipeline.fetch(request, {
       SERVICE_SECRET: secret, CACHE: new RecordingKv(), DATABASE_URL: "postgres://fixture.invalid/spine",
       PIPELINE_QUEUE: { async send(message: PipelineQueueMessage) { promotionMessages.push(message); } },
@@ -254,6 +264,23 @@ it("grants one personal company, ingests it, verifies a governed update and resu
     const { planId, decisionId } = await prepared.json() as { planId: string; decisionId: string };
     const approve = { workId: work, planId, decisionId };
     const resume = `${prefix}/resume?workId=${work}&planId=${planId}`;
+    const ownQueue = await readWorkspaceApprovals();
+    expect(ownQueue.status).toBe(200);
+    expect(await ownQueue.json()).toMatchObject({
+      scope: { tenantId: owner.tenantId, workspaceId: owner.workspaceId },
+      approvals: [{ kind: "personal_hubspot", work: { grantId, workId: work, planId } }],
+      truncated: false,
+    });
+    const otherAdminQueue = await readWorkspaceApprovals({ ...owner, actorId: "other-admin" }, "Admin");
+    expect(otherAdminQueue.status).toBe(200);
+    const redactedQueue = await otherAdminQueue.json() as { approvals: Array<Record<string, unknown>> };
+    expect(redactedQueue.approvals).toHaveLength(1);
+    expect(Object.keys(redactedQueue.approvals[0]).sort()).toEqual(["expiresAt", "issuedAt", "kind"]);
+    expect(redactedQueue.approvals[0].kind).toBe("personal_hubspot");
+    const foreignQueue = await readWorkspaceApprovals({ ...owner, workspaceId: "other-workspace" });
+    expect(await foreignQueue.json()).toMatchObject({ approvals: [] });
+    expect((await readWorkspaceApprovals(owner, "Member")).status).toBe(403);
+
     expect(await (await call(resume)).json()).toMatchObject({ work: { id: work }, state: "pending", receipt: null });
     expect((await call(`${prefix}/approve`, approve, owner, "Member")).status).toBe(403);
     expect(providerCalls).toEqual(["GET"]);
@@ -263,6 +290,9 @@ it("grants one personal company, ingests it, verifies a governed update and resu
     const { receiptId } = await result.json() as { receiptId: string };
     expect((await waits.settled()).every(result => result.status === "fulfilled")).toBe(true);
     expect(providerCalls).toEqual(["GET", "PATCH", "GET"]);
+    const executedQueue = await readWorkspaceApprovals();
+    expect(executedQueue.status).toBe(200);
+    expect(await executedQueue.json()).toMatchObject({ approvals: [] });
     expect(promotionMessages[0]).toMatchObject({ payload: { chain: { workId: work, reconciliationId: receiptId } } });
 
     const pendingResume = await call(resume);

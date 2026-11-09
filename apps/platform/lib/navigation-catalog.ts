@@ -65,7 +65,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
       { id: "integration-manager", label: "Integration Manager", route: "/integrate", roles: [], binding: "bound", description: "Active integrations and their state" },
       { id: "marketplace", label: "Connector Marketplace", route: "/integrate/marketplace", roles: [], binding: "bound", description: "Browse and connect providers" },
       { id: "hosts", label: "Connected Hosts", route: "/integrate/hosts", roles: [], binding: "bound", description: "Configured hosts and owner-reported connections" },
-      { id: "activate", label: "Activation Hub", route: "/integrate/activate", roles: [], binding: "bound", description: "Workspace readiness and first-run onboarding" },
+      { id: "activate", label: "Activation Hub", route: "/integrate/activate", roles: [], binding: "bound", description: "Runtime activation runs, checkpoints, and verification" },
     ],
   },
   {
@@ -92,7 +92,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     icon: "sparkles",
     defaultOpen: false,
     destinations: [
-      { id: "twin", label: "Twin Home", route: "/intelligence/twin", roles: [], binding: "bound", description: "Explore objectives and read saved runs and Work receipts" },
+      { id: "twin", label: "Twin Home", route: "/intelligence/twin", roles: [], binding: "bound", description: "Select business records, explore objectives, and resume Work" },
       { id: "twin-agents", label: "Twin › Contributors", route: "/intelligence/twin/agents", roles: ["admin"], binding: "contract", contractName: "agent-registry.tenant-contributors", description: "Organization admin inspection of Twin contributors" },
       { id: "domains", label: "Domain Intelligence", route: "/intelligence/domains", roles: [], binding: "contract", contractName: "one-access.domain-roles", description: "13 canonical packs" },
       { id: "models", label: "Models & Providers", route: "/intelligence/models", roles: MANAGE, binding: "bound", description: "Published model capabilities" },
@@ -148,7 +148,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     icon: "shield",
     defaultOpen: false,
     destinations: [
-      { id: "approvals", label: "Approvals", route: "/govern/approvals", roles: ["admin", "operator"], binding: "contract", contractName: "govern.approvals", description: "Exact Work review and workspace queue availability" },
+      { id: "approvals", label: "Approvals", route: "/govern/approvals", roles: ADMIN, binding: "bound", description: "Plans awaiting approval in the current workspace" },
       { id: "policies", label: "Policies", route: "/govern/policies", roles: ADMIN, binding: "contract", contractName: "govern.policies" },
       { id: "executions", label: "Hermes Execution", route: "/govern/executions", roles: MANAGE, binding: "contract", contractName: "hermes.executions" },
       { id: "audit", label: "Audit", route: "/govern/audit", roles: ["admin", "operator"], binding: "contract", contractName: "govern.audit" },

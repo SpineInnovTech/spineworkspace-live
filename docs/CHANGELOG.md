@@ -10,6 +10,9 @@
 - Platform Console now reviews and approves an exact HubSpot company Work plan, resumes its independently read receipt in Twin, edits and compares workspace configuration drafts, and separates personal access, customer administration and operator readiness. [UI completion evidence](evidence/2026-11-09/platform-console-ui-completion.md).
 - Readiness authenticates its Gateway request and withholds a discovery projection for a different workspace. The legacy discovery owner still needs to publish the verified workspace identifier.
 - The HubSpot end-to-end fixture binds numbered D1 parameters on CI’s Node 22.19 SQLite. The full Gateway suite passed on that version. [Evidence](evidence/2026-11-09/hubspot-nonproduction-runtime.md#node-22-ci-fixture).
+- Twin Home selects owned business records from the verified workspace, rechecks Context Fetch authorization at submission, and shows source observation separately from assembly time.
+- Govern lists pending plans for workspace administrators. A personal HubSpot plan remains private to its grant owner for review and approval.
+- Activation Hub uses the Gateway run owner to review existing connection grants, persist checkpoints, resume, and verify the saved version and hash. Successful hydration used fixtures. [Workspace workflow evidence](evidence/2026-11-09/platform-console-owner-flows.md).
 - Local Platform build, Gateway and connector verification and the remaining provider proof are recorded in the [Platform integration ledger](../apps/platform/docs/FRONTEND-INTEGRATION.md).
 
 ## 2026-11-04 — PR #785 CI reconciliation fixes (fixture aud, GATE-04, resource audiences)

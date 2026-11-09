@@ -62,8 +62,8 @@ async function fixture() {
     RATE_LIMITS: { get: async () => "0", put: async () => undefined },
     ALLOWED_ORIGINS: "https://app.example.test",
   };
-  async function send(path: string, bearer: string | null, options: { method?: string; body?: unknown; tenant?: string; headers?: Record<string, string>; environmentOverrides?: Record<string, unknown> } = {}) {
-    const request = new Request(`https://gateway.example.test${BASE}${path}`, {
+  async function send(path: string, bearer: string | null, options: { endpoint?: string; method?: string; body?: unknown; tenant?: string; headers?: Record<string, string>; environmentOverrides?: Record<string, unknown> } = {}) {
+    const request = new Request(`https://gateway.example.test${options.endpoint ?? BASE}${path}`, {
       method: options.method ?? "GET",
       headers: {
         "content-type": "application/json", "x-tenant-id": options.tenant ?? "tenant-a",
@@ -87,6 +87,41 @@ async function fixture() {
   }
   return { raw, token, send, cloudflareTokens };
 }
+
+describe("workspace approval queue HTTP authority", () => {
+  it("forwards only verified human admin workspace authority and never accepts queue mutations", async () => {
+    const f = await fixture();
+    const endpoint = "/api/v1/govern/approvals";
+    const fetch = vi.fn(async (request: Request) => {
+      expect(new URL(request.url).pathname).toBe("/v1/approvals/workspace-queue");
+      expect(request.method).toBe("GET");
+      expect(request.headers.get("x-service-secret")).toBe("govern-fixture");
+      expect(request.headers.get("x-actor-id")).toBe("person-a");
+      expect(request.headers.get("x-actor-roles")).toBe("admin");
+      expect(request.headers.get("x-actor-type")).toBe("human");
+      expect(request.headers.get("x-tenant-id")).toBe("tenant-a");
+      expect(request.headers.get("x-workspace-id")).toBe("workspace-a");
+      expect(request.headers.has("authorization")).toBe(false);
+      return Response.json({ scope: { tenantId: "tenant-a", workspaceId: "workspace-a" }, approvals: [], truncated: false });
+    });
+    const options = {
+      endpoint, environmentOverrides: { GOVERN: { fetch }, SERVICE_SECRET: "govern-fixture" },
+      headers: { "x-actor-id": "person-b", "x-actor-roles": "owner", "x-workspace-id": "workspace-b", "x-service-secret": "forged" },
+    };
+    const bearer = await f.token();
+    expect((await f.send("", bearer, options)).status).toBe(403);
+    expect(fetch).not.toHaveBeenCalled();
+    f.raw.exec("UPDATE tenant_users SET role='admin' WHERE principal_id='person-a'");
+    const response = await f.send("", bearer, options);
+    expect(response.status, await response.clone().text()).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(await response.json()).toMatchObject({ scope: { tenantId: "tenant-a", workspaceId: "workspace-a" } });
+    expect((await f.send("?tenantId=tenant-b", bearer, options)).status).toBe(400);
+    expect((await f.send("", bearer, { ...options, method: "POST", body: {} })).status).toBe(405);
+    expect((await f.send("", bearer, { ...options, environmentOverrides: {} })).status).toBe(503);
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+});
 
 describe("managed connection intent HTTP authority", () => {
   it("authorizes a different broker subject for each verified person in one workspace", async () => {

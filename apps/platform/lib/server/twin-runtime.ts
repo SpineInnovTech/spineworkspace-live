@@ -96,16 +96,6 @@ function verifiedConnections(actor: IntelligenceActor): VerifiedModelConnection[
 }
 
 async function loadRoutes(actor: IntelligenceActor): Promise<RouteLoadResult> {
-  const catalog = await loadModelsDevCatalog();
-  if (!catalog) {
-    return {
-      ok: false,
-      routes: [],
-      reason: "catalog_unavailable",
-      message: "The models.dev catalogue could not be reached, so model capabilities cannot be verified.",
-    };
-  }
-
   const connections = verifiedConnections(actor);
   if (connections.length === 0) {
     return {
@@ -122,6 +112,16 @@ async function loadRoutes(actor: IntelligenceActor): Promise<RouteLoadResult> {
       routes: [],
       reason: "credential_unavailable",
       message: "A provider is connected but has no stored server credential. Reconnect it to restore access.",
+    };
+  }
+
+  const catalog = await loadModelsDevCatalog();
+  if (!catalog) {
+    return {
+      ok: false,
+      routes: [],
+      reason: "catalog_unavailable",
+      message: "The models.dev catalogue could not be reached, so model capabilities cannot be verified.",
     };
   }
 
