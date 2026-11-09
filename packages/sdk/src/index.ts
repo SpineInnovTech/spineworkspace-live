@@ -3,6 +3,9 @@ export { ApiError } from "./errors.js";
 export { createPlatformClient, SpineWorkspace } from "./platform-client.js";
 export type {
   AccessTokenProvider,
+  RequestContext,
+  RequestContextProvider,
+  ReadOptions,
   ActiveWorkbenchContext,
   ApprovedCapabilityPlan,
   CapabilityCategory,
@@ -67,3 +70,4 @@ export type {
   WorkListResponse,
   WorkProfile,
 } from "./workbench-types.js";
+export type * from "./workspace-types.js";

@@ -21,6 +21,11 @@
       "types": "./dist/rules.d.ts",
       "import": "./dist/rules.js",
       "require": "./dist/rules.cjs"
+    },
+    "./neon-auth": {
+      "types": "./dist/neon-auth.d.ts",
+      "import": "./dist/neon-auth.js",
+      "require": "./dist/neon-auth.cjs"
     }
   },
   "files": [
@@ -35,7 +40,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsup src/index.ts src/contracts.ts src/rules.ts --format esm,cjs --dts --clean --tsconfig tsconfig.build.json",
+    "build": "tsup src/index.ts src/contracts.ts src/rules.ts src/neon-auth.ts --format esm,cjs --dts --clean --tsconfig tsconfig.build.json",
     "pack:check": "pnpm run build && npm pack --dry-run --cache ../../.npm-cache",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"

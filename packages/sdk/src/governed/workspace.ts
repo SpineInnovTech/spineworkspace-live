@@ -1,4 +1,10 @@
 import { pathSegment, requireValue, type GovernedTransport } from "../transport.js";
+import type { ReadOptions } from "../platform-types.js";
+import type {
+  ContextFetchInput, ContextFetchResponse, Entity360Response, ProjectionComposeResponse,
+  ProjectionProfileResponse, ProjectionQuery, WorkspaceCanvasInput, WorkspaceCanvasResponse,
+  WorkspaceDiscoveryResponse,
+} from "../workspace-types.js";
 
 export interface WorkspaceEntitiesOptions {
   type?: string;
@@ -7,7 +13,9 @@ export interface WorkspaceEntitiesOptions {
 
 export interface RegisterConnectorInput {
   connector: string;
+  /** @deprecated Entity types are resolved by the server; this field is ignored. */
   entityTypes?: string[];
+  flowType?: "A" | "B" | "C";
 }
 
 export interface KnowledgeSearchOptions {
@@ -23,11 +31,46 @@ export interface KnowledgeSearchOptions {
  */
 export function createWorkspaceApi(transport: GovernedTransport) {
   return {
-    /** A role-appropriate Workbench projection for one department. */
+    /** Legacy Workflow projection, preserved for existing callers. Use compose for canonical projections. */
     projection: (department: string) =>
       transport.request<Record<string, unknown>>(
         `/api/v1/workspace/projection/${pathSegment(department, "department")}`
       ),
+
+    discovery: (options?: ReadOptions) =>
+      transport.request<WorkspaceDiscoveryResponse>("/api/v1/workspace/discovery", options),
+
+    profile: (query: ProjectionQuery = {}, options?: ReadOptions) =>
+      transport.request<ProjectionProfileResponse>("/api/v1/projections/profile", {
+        query: { projection: query.projection, view: query.view }, signal: options?.signal,
+      }),
+
+    compose: (department: string, query: ProjectionQuery = {}, options?: ReadOptions) =>
+      transport.request<ProjectionComposeResponse>(
+        `/api/v1/projections/compose/${pathSegment(department, "department")}`,
+        { query: { projection: query.projection, view: query.view }, signal: options?.signal }
+      ),
+
+    entity360: (entityId: string, query: ProjectionQuery = {}, options?: ReadOptions) =>
+      transport.request<Entity360Response>(
+        `/api/v1/projections/entity360/${pathSegment(entityId, "entityId")}`,
+        { query: { projection: query.projection, view: query.view }, signal: options?.signal }
+      ),
+
+    canvas: (input: WorkspaceCanvasInput = {}, options?: ReadOptions) =>
+      transport.request<WorkspaceCanvasResponse>("/api/v1/workspace/canvas", {
+        method: "POST", signal: options?.signal,
+        body: {
+          op: "canvas",
+          canvas: {
+            viewPath: input.viewPath, projectionId: input.projectionId,
+            ...(input.scope ? { scope: {
+              scope: input.scope.scope,
+              ...(input.scope.scope === "team" ? { teamId: input.scope.teamId } : {}),
+            } } : {}),
+          },
+        },
+      }),
 
     /** Canonical entities available to the authenticated tenant. */
     entities: (options: WorkspaceEntitiesOptions = {}) =>
@@ -44,8 +87,29 @@ export function createWorkspaceApi(transport: GovernedTransport) {
       transport.request<Record<string, unknown>>("/api/v1/workspace/register-connector", {
         method: "POST",
         body: {
-          connector: requireValue(input.connector, "connector"),
-          ...(input.entityTypes ? { entityTypes: input.entityTypes } : {}),
+          provider: requireValue(input.connector, "connector"),
+          ...(input.flowType ? { flowType: input.flowType } : {}),
+        },
+      }),
+  };
+}
+
+/** Bounded context assembly through Gateway; request data cannot assert identity. */
+export function createContextApi(transport: GovernedTransport) {
+  return {
+    fetch: (input: ContextFetchInput, options?: ReadOptions) =>
+      transport.request<ContextFetchResponse>("/api/v1/context:fetch", {
+        method: "POST", signal: options?.signal,
+        body: {
+          projection: { projectionId: input.projection.projectionId, viewId: input.projection.viewId },
+          selection: { entityId: input.selection.entityId, entityType: input.selection.entityType },
+          requestedScopes: input.requestedScopes,
+          relationshipDepth: input.relationshipDepth,
+          returnState: input.returnState,
+          purpose: input.purpose,
+          workId: input.workId,
+          intendedCapability: input.intendedCapability,
+          temporalScope: input.temporalScope,
         },
       }),
   };

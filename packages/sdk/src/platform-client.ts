@@ -10,6 +10,7 @@ import { createTwinApi } from "./governed/twin.js";
 import { createWorkApi } from "./governed/work.js";
 import {
   createKnowledgeApi,
+  createContextApi,
   createSpineNetworkApi,
   createWorkspaceApi,
 } from "./governed/workspace.js";
@@ -30,7 +31,7 @@ import { createTransport, pathSegment, type JsonBody } from "./transport.js";
 /**
  * Browser- and server-safe client for the governed Workbench API.
  *
- * It never accepts a provider endpoint, connection id, tenant identity, or
+ * It never accepts a provider endpoint, connection id, asserted identity, or
  * direct execute instruction. The Gateway derives identity from the session,
  * resolves a server-owned capability manifest, prepares an immutable plan,
  * and performs a side effect only when the user explicitly approves it.
@@ -65,6 +66,7 @@ export class SpineWorkspace {
   readonly connectors: ReturnType<typeof createConnectorsApi>;
   readonly integrations: ReturnType<typeof createIntegrationsApi>;
   readonly workspace: ReturnType<typeof createWorkspaceApi>;
+  readonly context: ReturnType<typeof createContextApi>;
   readonly knowledge: ReturnType<typeof createKnowledgeApi>;
   readonly spineNetwork: ReturnType<typeof createSpineNetworkApi>;
   readonly mcp: ReturnType<typeof createMcpApi>;
@@ -117,6 +119,7 @@ export class SpineWorkspace {
     this.connectors = createConnectorsApi(transport);
     this.integrations = createIntegrationsApi(transport);
     this.workspace = createWorkspaceApi(transport);
+    this.context = createContextApi(transport);
     this.knowledge = createKnowledgeApi(transport);
     this.spineNetwork = createSpineNetworkApi(transport);
     this.mcp = createMcpApi(transport);

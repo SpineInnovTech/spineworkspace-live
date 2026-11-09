@@ -46,6 +46,7 @@ import { activationConnectionPorts } from "./activation-sources";
 import { readActivationHydrationCoverage } from "./activation-hydration";
 import { hopContextInvalidation } from "./context-invalidate";
 import { routeWorkspaceHttp } from "./workspace-http";
+import { configuredProjectionAudience } from "./projection-audience";
 import { neonAuthBaseUrlFromEnv, SQL_PRINCIPAL_MATCH } from "@spineworkspace/types";
 import {
   findTenantPrimaryWorkspaceId,
@@ -754,7 +755,7 @@ export function projectionAuthorityPorts(
   const resolve = async (binding: Fetcher | undefined, path: string, identity: object) => {
     if (!binding) return null;
     const headers: Record<string, string> = { "Content-Type": "application/json" };
-    if (requestOrigin) headers["x-request-origin"] = requestOrigin;
+    if (requestOrigin !== undefined) headers["x-request-origin"] = requestOrigin;
     const response = await binding.fetch(`https://projection-authority.internal${path}`, {
       method: "POST",
       headers,
@@ -4172,7 +4173,7 @@ const handler = {
               principalId: user.id,
             },
             requestOrigin,
-            projectionAuthorityPorts(env, requestOrigin, ctx)
+            projectionAuthorityPorts(env, request.headers.get("Origin") ?? undefined, ctx)
           );
           if (resolution.status !== "ok") {
             const status = resolution.status === "forbidden" ? 403 : 503;
@@ -4242,17 +4243,6 @@ interface AuthorityResolveRequest {
   workspaceId: string;
   principalId: string;
 }
-
-/** Trusted audience allowlist — not derived from request hostname. */
-const TRUSTED_AUDIENCES = new Set([
-  "localhost",
-  "gateway.spineworkspace.com",
-  "gateway.spineworkspace.com",
-  "gateway.spineworkspace.com",
-  "mcp.spineworkspace.com",
-  "mcp.spineworkspace.com",
-  "app.spineworkspace.com",
-]);
 
 /** Empty grant — no privileges until real membership is resolved. */
 const DENY_GRANT = null;
@@ -4508,25 +4498,10 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
 export class AudienceResolver extends WorkerEntrypoint<Env> {
   async fetch(request: Request): Promise<Response> {
     try {
-      const body = (await request.json()) as {
-        tenantId?: string;
-        workspaceId?: string;
-        principalId?: string;
-      };
+      await request.json();
 
-      // Derive hostname from the request origin header passed by the gateway.
-      // When no origin is present (server-side fetch), use the gateway's own hostname.
-      const requestOrigin = request.headers.get("x-request-origin");
-      let hostname = "gateway.spineworkspace.com";
-      if (requestOrigin) {
-        try {
-          hostname = new URL(requestOrigin).hostname;
-        } catch {
-          // Invalid origin — keep default
-        }
-      }
-
-      return new Response(JSON.stringify({ hostname }), {
+      const audience = configuredProjectionAudience(request.headers.get("x-request-origin"), this.env);
+      return new Response(JSON.stringify(audience), {
         status: 200,
         headers: { "Content-Type": "application/json" },
       });

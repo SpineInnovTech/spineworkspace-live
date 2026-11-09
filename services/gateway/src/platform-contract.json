@@ -92,9 +92,126 @@
     }
   ],
   "schemas": {
+    "EntryResponse": {
+      "type": "object",
+      "required": ["identity", "memberships", "active_tenant", "active_workspace", "decision", "workbench_state", "next_actions"],
+      "properties": {
+        "identity": { "type": "object", "required": ["principal_id", "kind"], "properties": { "principal_id": { "type": "string" }, "email": { "type": ["string", "null"] }, "kind": { "enum": ["human", "host"] }, "host_adapter": { "type": ["string", "null"] } } },
+        "memberships": { "type": "array", "items": { "type": "object", "required": ["tenant_id", "role", "status", "matched_by"], "properties": { "tenant_id": { "type": "string" }, "role": { "type": "string" }, "status": { "type": "string" }, "matched_by": { "enum": ["principal", "email"] } } } },
+        "active_tenant": { "type": ["string", "null"] },
+        "active_workspace": { "type": ["string", "null"] },
+        "role": { "type": ["string", "null"] },
+        "allowed_domains": { "type": "array", "items": { "type": "string" } },
+        "requested_domain": { "type": ["string", "null"] },
+        "requested_domain_class": { "type": ["string", "null"] },
+        "requested_domain_permitted": { "type": ["boolean", "null"] },
+        "decision": { "enum": ["onboard", "resume"] },
+        "workbench_state": { "type": ["string", "null"] },
+        "connections_count": { "type": "integer" },
+        "activation_state": { "type": ["object", "null"], "properties": { "activated": { "type": "boolean" }, "manifest_version": { "type": ["string", "null"] } } },
+        "base_workbench": { "type": "object", "additionalProperties": true },
+        "continuity": { "type": ["object", "null"], "properties": { "active_work_id": { "type": ["string", "null"] }, "active_entity_id": { "type": ["string", "null"] }, "route": { "type": ["string", "null"] }, "updated_at": { "type": ["string", "null"] } } },
+        "next_actions": { "type": "array", "items": { "type": "string" } },
+        "onboard": { "type": "object", "properties": { "method": { "type": "string" }, "path": { "type": "string" } } }
+      },
+      "additionalProperties": true
+    },
+    "WorkspaceDiscoveryResponse": {
+      "type": "object",
+      "required": ["contractVersion", "traceId", "tenantId", "workspaceId", "generatedAt", "freshness", "state", "data"],
+      "properties": {
+        "contractVersion": { "type": "string", "const": "workspace-discovery.v1" },
+        "traceId": { "type": "string" }, "tenantId": { "type": "string" }, "workspaceId": { "type": "string" },
+        "generatedAt": { "type": "string" }, "freshness": { "type": "string" },
+        "state": { "enum": ["ready", "partial", "degraded", "pending"] },
+        "errors": { "type": "object", "additionalProperties": { "type": "string" } },
+        "data": {
+          "type": "object",
+          "required": ["navigation", "projections", "connectors", "connectedTools", "capabilities", "approvals", "continuity", "projectionSnapshot", "health"],
+          "properties": {
+            "navigation": { "type": "array", "items": { "type": "object", "required": ["id", "label", "items"], "properties": { "id": { "type": "string" }, "label": { "type": "string" }, "items": { "type": "array", "items": { "type": "object", "required": ["id", "label", "route", "visibility", "access"], "properties": { "id": { "type": "string" }, "label": { "type": "string" }, "route": { "type": "string" }, "visibility": { "enum": ["visible", "hidden", "disabled"] }, "access": { "enum": ["read", "operate", "admin"] } }, "additionalProperties": true } } } } },
+            "projections": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "string" }, "route": { "type": "string" }, "state": { "type": "string" } } } },
+            "connectors": { "type": "object", "additionalProperties": { "type": "number" } },
+            "connectedTools": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+            "capabilities": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+            "approvals": { "type": "object", "properties": { "pending": { "type": "integer" }, "urgent": { "type": "integer" } } },
+            "continuity": { "type": "object", "properties": { "freshness": { "type": "string" }, "lastHydratedAt": { "type": "string" }, "contextAvailable": { "type": "boolean" } } },
+            "projectionSnapshot": { "type": "object", "description": "Owner-reported projection coverage and freshness; the continuity timestamp is not hydration proof.", "additionalProperties": true },
+            "health": { "type": "object", "additionalProperties": { "enum": ["healthy", "degraded", "unavailable"] } }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "ProjectionProfileResponse": {
+      "type": "object", "required": ["profile", "workbench_state"],
+      "properties": {
+        "profile": { "type": "object", "required": ["status", "projectionId", "dimensions", "navigation", "selectedView"], "properties": { "status": { "enum": ["configured", "invalid_view", "forbidden_view", "shared_surface", "unconfigured"] }, "projectionId": { "type": ["string", "null"] }, "dimensions": { "type": "object", "additionalProperties": true }, "navigation": { "type": "object", "additionalProperties": true }, "selectedView": { "type": ["object", "null"], "additionalProperties": true }, "emptyState": { "type": "object", "additionalProperties": true } }, "additionalProperties": true },
+        "workbench_state": { "type": ["string", "null"] },
+        "next_actions": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": true
+    },
+    "ProjectionComposeResponse": {
+      "type": "object", "required": ["workbench", "metadata", "workbench_state"],
+      "properties": {
+        "workbench": { "type": "object", "description": "Authorized canonical projection. Domain documents and visible fields are owned by the projection contract.", "properties": { "workspace_id": { "type": "string" }, "tenant_id": { "type": "string" }, "projection_id": { "type": "string" }, "entities": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "object", "additionalProperties": true } } }, "tasks": { "type": "array", "items": { "type": "object", "additionalProperties": true } }, "profile": { "type": "object", "additionalProperties": true } }, "additionalProperties": true },
+        "metadata": { "type": "object", "additionalProperties": true },
+        "workbench_state": { "type": ["string", "null"] },
+        "next_actions": { "type": "array", "items": { "type": "string" } },
+        "empty_state": { "type": "object", "additionalProperties": true }
+      },
+      "additionalProperties": true
+    },
+    "Entity360Response": {
+      "type": "object", "required": ["spine", "memory", "signals", "twinInsight", "assembledAt"],
+      "properties": {
+        "spine": { "type": "object", "required": ["id"], "description": "Projected entity, or {id, status: not_found}; a missing entity is a 200 result.", "properties": { "id": { "type": "string" }, "status": { "type": "string" } }, "additionalProperties": true },
+        "memory": { "type": "array", "items": {} }, "signals": { "type": "array", "items": {} },
+        "twinInsight": { "type": "null" }, "assembledAt": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "WorkspaceCanvasRequest": {
+      "type": "object", "required": ["op"],
+      "description": "Portable SDK canvas operation. Authority is resolved from the bearer session and current membership, not from this body.",
+      "properties": {
+        "op": { "type": "string", "const": "canvas" },
+        "canvas": { "type": "object", "properties": { "viewPath": { "type": "string", "minLength": 1, "maxLength": 2048 }, "projectionId": { "type": "string", "minLength": 1, "maxLength": 2048 }, "scope": { "oneOf": [{ "type": "object", "required": ["scope"], "properties": { "scope": { "enum": ["personal", "organization"] } } }, { "type": "object", "required": ["scope", "teamId"], "properties": { "scope": { "const": "team" }, "teamId": { "type": "string", "minLength": 1, "maxLength": 2048 } } }] } } }
+      },
+      "additionalProperties": false
+    },
+    "WorkspaceCanvasResponse": {
+      "type": "object", "required": ["status", "body"],
+      "properties": {
+        "status": { "type": "integer", "const": 200 },
+        "body": { "type": "object", "required": ["profile", "payload", "activeContext", "activeContextState"], "properties": { "profile": { "$ref": "ProjectionProfileResponse" }, "payload": { "anyOf": [{ "$ref": "ProjectionComposeResponse" }, { "type": "null" }] }, "activeContext": { "anyOf": [{ "$ref": "ContextFetchResponse" }, { "type": "null" }] }, "activeContextState": { "enum": ["available", "not_requested", "unavailable"] }, "activeScope": { "enum": ["personal", "team", "organization"] }, "activeTeamId": { "type": "string" }, "scopeAccess": { "type": "object", "properties": { "personal": { "const": true }, "teamIds": { "type": "array", "items": { "type": "string" } }, "organization": { "type": "boolean" } } }, "navigationSummary": { "type": ["object", "null"], "additionalProperties": true }, "meta": { "type": "object", "additionalProperties": true } }, "additionalProperties": true }
+      }
+    },
+    "ContextFetchRequest": {
+      "type": "object", "required": ["projection", "selection", "requestedScopes", "relationshipDepth", "returnState"],
+      "properties": {
+        "projection": { "type": "object", "required": ["projectionId"], "properties": { "projectionId": { "type": "string" }, "viewId": { "type": "string" } } },
+        "selection": { "type": "object", "required": ["entityId"], "properties": { "entityId": { "type": "string" }, "entityType": { "type": "string" } } },
+        "requestedScopes": { "type": "array", "items": { "enum": ["entity", "relationships", "knowledge", "memory", "evidence", "capabilities", "entity360", "ai_output"] } },
+        "relationshipDepth": { "type": "number", "description": "Requested traversal depth; the server applies the current policy limit." },
+        "returnState": { "type": "object", "required": ["route"], "properties": { "route": { "type": "string" }, "projectionId": { "type": "string" }, "selectionId": { "type": "string" }, "scrollOffset": { "type": "number" } }, "additionalProperties": true },
+        "purpose": { "type": "string" }, "workId": { "type": "string" }, "intendedCapability": { "type": "string" },
+        "temporalScope": { "type": "object", "properties": { "from": { "type": "string" }, "to": { "type": "string" }, "lookbackDays": { "type": "number" } } }
+      },
+      "additionalProperties": false
+    },
+    "ContextFetchResponse": {
+      "oneOf": [
+        { "type": "object", "required": ["contextId", "tenantId", "principal", "projection", "selection", "policy", "freshness", "returnState", "receipt", "expiresAt"], "properties": { "contextId": { "type": "string" }, "tenantId": { "type": "string" }, "principal": { "type": "object", "additionalProperties": true }, "projection": { "type": "object", "additionalProperties": true }, "selection": { "type": "object", "additionalProperties": true }, "policy": { "type": "object", "additionalProperties": true }, "freshness": { "type": "object", "additionalProperties": true }, "returnState": { "type": "object", "additionalProperties": true }, "receipt": { "type": "object", "additionalProperties": true }, "expiresAt": { "type": "string" } }, "additionalProperties": true },
+        { "type": "object", "required": ["empty", "contextId", "state", "workbench_state", "reason", "next_actions"], "properties": { "empty": { "const": true }, "contextId": { "type": "null" }, "state": { "type": "string" }, "workbench_state": { "type": "string" }, "reason": { "type": "string" }, "entity": { "type": "null" }, "relatedEntities": { "type": "array", "items": {} }, "evidence": { "type": "array", "items": {} }, "next_actions": { "type": "array", "items": { "type": "string" } } }, "additionalProperties": true }
+      ],
+      "description": "A governed context bundle or explicit empty context. Policy denials remain errors. Optional owner documents are not substituted with fabricated defaults."
+    },
     "Error": {
       "type": "object",
-      "description": "Every non-2xx Gateway response uses this envelope.",
+      "description": "Default Gateway error envelope. Operation-specific responses can differ: canvas resolution may return {status,body:{error}}, and an unconfigured projection profile returns its profile envelope with HTTP 404.",
       "required": ["error"],
       "properties": {
         "error": { "type": "string", "description": "Stable machine-readable code." },
@@ -826,20 +943,22 @@
     },
     "RegisterConnectorRequest": {
       "type": "object",
-      "required": ["connector"],
+      "required": ["provider"],
       "properties": {
-        "connector": { "type": "string" },
-        "entityTypes": { "type": "array", "items": { "type": "string" } }
+        "provider": { "type": "string" },
+        "flowType": { "type": "string", "enum": ["A", "B", "C"], "default": "A" }
       },
       "additionalProperties": true
     },
     "RegisterConnectorResponse": {
       "type": "object",
-      "required": ["connector", "registered"],
+      "required": ["success", "provider", "flowType", "connectedConnectors", "syncJob"],
       "properties": {
-        "connector": { "type": "string" },
-        "registered": { "type": "boolean" },
-        "entityTypes": { "type": "array", "items": { "type": "string" } }
+        "success": { "type": "boolean", "const": true },
+        "provider": { "type": "string" },
+        "flowType": { "type": "string" },
+        "connectedConnectors": { "type": "array", "items": { "type": "string" } },
+        "syncJob": { "type": ["object", "null"], "additionalProperties": true }
       },
       "additionalProperties": true
     },
@@ -909,6 +1028,548 @@
     }
   },
   "operations": [
+    {
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true,
+        "notes": "Identity and authority are server-derived. Optional x-tenant-id selects a current verified membership; it does not grant access."
+      },
+      "request": {},
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "write",
+        "idempotency": "idempotent registration reconciliation; response reflects current state",
+        "approval": "none",
+        "notes": "Alongside the entry read, an active human membership can schedule persistent canonical tenant registration. This does not authorize a provider action."
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "operationId": "session_entry",
+      "serviceId": "gateway",
+      "path": "/api/v1/entry",
+      "summary": "Read memberships and the server's onboard or resume decision.",
+      "description": "Includes the active tenant/workspace, domain requests and grants, activation evidence, Work continuity and next actions. A signed-in user without a selected membership can receive an onboard decision.",
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "EntryResponse"
+        },
+        "errors": [
+          {
+            "status": 401,
+            "code": "authentication_required"
+          },
+          {
+            "status": 403,
+            "code": "membership_required"
+          },
+          {
+            "status": 503,
+            "code": "workspace_store_unavailable"
+          }
+        ]
+      },
+      "evidence": {
+        "handler": "services/gateway/src/index.ts#/api/v1/entry",
+        "owner": "one-access",
+        "stateWriter": "idempotent canonical tenant registration scheduled for active human membership",
+        "readback": "GET /api/v1/entry",
+        "projection": "entry decision and Work continuity"
+      },
+      "sdk": {
+        "namespace": "session",
+        "method": "entry"
+      }
+    },
+    {
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true,
+        "notes": "Identity and authority are server-derived. Optional x-tenant-id selects a current verified membership; it does not grant access."
+      },
+      "request": {},
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "read",
+        "idempotency": "safe",
+        "approval": "none"
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "operationId": "workspace_discovery",
+      "serviceId": "spine",
+      "path": "/api/v1/workspace/discovery",
+      "summary": "Discover authorized workspace navigation and available capabilities.",
+      "description": "Returns a platform envelope with ready, partial or degraded state, connector and approval summaries, and owner-reported projection coverage. Continuity hydration time alone is not source freshness proof.",
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "WorkspaceDiscoveryResponse"
+        },
+        "errors": [
+          {
+            "status": 401,
+            "code": "unresolved_principal"
+          },
+          {
+            "status": 403,
+            "code": "workspace_unresolved"
+          }
+        ]
+      },
+      "evidence": {
+        "handler": "services/gateway/src/platform-discovery.ts#handleWorkspaceDiscovery",
+        "owner": "spine",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/workspace/discovery",
+        "projection": "workspace navigation and owner evidence"
+      },
+      "sdk": {
+        "namespace": "workspace",
+        "method": "discovery"
+      }
+    },
+    {
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true,
+        "notes": "Identity and authority are server-derived. Optional x-tenant-id selects a current verified membership; it does not grant access."
+      },
+      "request": {
+        "query": {
+          "projection": {
+            "type": "string"
+          },
+          "view": {
+            "type": "string"
+          }
+        }
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "read",
+        "idempotency": "safe",
+        "approval": "none"
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "operationId": "projection_profile",
+      "serviceId": "spine",
+      "path": "/api/v1/projections/profile",
+      "summary": "Resolve the current user's permitted projection profile and view.",
+      "description": "Projection and view query values request a selection; existing domain, role and capability grants remain authoritative. An unconfigured profile is returned with HTTP 404 and profile.status=unconfigured.",
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "ProjectionProfileResponse"
+        },
+        "errors": [
+          {
+            "status": 401,
+            "code": "unauthorized"
+          },
+          {
+            "status": 403,
+            "code": "DOMAIN_NOT_PERMITTED"
+          },
+          {
+            "status": 403,
+            "code": "PROJECTION_AUDIENCE_MISMATCH"
+          },
+          {
+            "status": 503,
+            "code": "PROJECTION_AUTHORITY_UNAVAILABLE"
+          },
+          {
+            "status": 404,
+            "code": "unconfigured",
+            "description": "The response contains the profile envelope with profile.status=unconfigured, not a generic Error."
+          }
+        ]
+      },
+      "evidence": {
+        "handler": "services/gateway/src/projections.ts#routeProjectionRequest",
+        "owner": "spine",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/projections/profile",
+        "projection": "authorized profile, navigation and field visibility"
+      },
+      "sdk": {
+        "namespace": "workspace",
+        "method": "profile"
+      }
+    },
+    {
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true,
+        "notes": "Identity and authority are server-derived. Optional x-tenant-id selects a current verified membership; it does not grant access."
+      },
+      "request": {
+        "pathParams": {
+          "department": {
+            "type": "string"
+          }
+        },
+        "query": {
+          "projection": {
+            "type": "string"
+          },
+          "view": {
+            "type": "string"
+          }
+        }
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "read",
+        "idempotency": "safe",
+        "approval": "none"
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "operationId": "projection_compose",
+      "serviceId": "spine",
+      "path": "/api/v1/projections/compose/{department}",
+      "summary": "Compose a permitted department view from canonical Spine projections.",
+      "description": "The department path is checked against trusted grants. Projection/view selection and field visibility are applied by the projection owner; this is distinct from the legacy workspace.projection response.",
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "ProjectionComposeResponse"
+        },
+        "errors": [
+          {
+            "status": 401,
+            "code": "unauthorized"
+          },
+          {
+            "status": 403,
+            "code": "DOMAIN_NOT_PERMITTED"
+          },
+          {
+            "status": 403,
+            "code": "PROJECTION_AUDIENCE_MISMATCH"
+          },
+          {
+            "status": 503,
+            "code": "PROJECTION_AUTHORITY_UNAVAILABLE"
+          },
+          {
+            "status": 400,
+            "code": "PROJECTION_INVALID_VIEW"
+          },
+          {
+            "status": 403,
+            "code": "DEPARTMENT_NOT_PERMITTED"
+          },
+          {
+            "status": 403,
+            "code": "PROJECTION_FORBIDDEN_VIEW"
+          },
+          {
+            "status": 404,
+            "code": "PROJECTION_UNCONFIGURED"
+          },
+          {
+            "status": 404,
+            "code": "PROJECTION_SHARED_SURFACE"
+          },
+          {
+            "status": 413,
+            "code": "PROJECTION_CONTEXT_BUDGET_EXCEEDED"
+          },
+          {
+            "status": 504,
+            "code": "PROJECTION_TIMEOUT"
+          }
+        ]
+      },
+      "evidence": {
+        "handler": "services/gateway/src/projections.ts#routeProjectionRequest",
+        "owner": "spine",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/projections/compose/{department}",
+        "projection": "canonical department workbench"
+      },
+      "sdk": {
+        "namespace": "workspace",
+        "method": "compose"
+      }
+    },
+    {
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true,
+        "notes": "Identity and authority are server-derived. Optional x-tenant-id selects a current verified membership; it does not grant access."
+      },
+      "request": {
+        "pathParams": {
+          "entityId": {
+            "type": "string"
+          }
+        },
+        "query": {
+          "projection": {
+            "type": "string"
+          },
+          "view": {
+            "type": "string"
+          }
+        }
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "read",
+        "idempotency": "safe",
+        "approval": "none"
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "operationId": "projection_entity360",
+      "serviceId": "spine",
+      "path": "/api/v1/projections/entity360/{entityId}",
+      "summary": "Read an entity and its associated memory and signals through the projection owner.",
+      "description": "A missing entity returns HTTP 200 with spine={id,status:not_found}; no entity or Twin insight is fabricated.",
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "Entity360Response"
+        },
+        "errors": [
+          {
+            "status": 401,
+            "code": "unauthorized"
+          },
+          {
+            "status": 403,
+            "code": "DOMAIN_NOT_PERMITTED"
+          },
+          {
+            "status": 403,
+            "code": "PROJECTION_AUDIENCE_MISMATCH"
+          },
+          {
+            "status": 503,
+            "code": "PROJECTION_AUTHORITY_UNAVAILABLE"
+          }
+        ]
+      },
+      "evidence": {
+        "handler": "services/gateway/src/projections.ts#routeProjectionRequest",
+        "owner": "spine",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/projections/entity360/{entityId}",
+        "projection": "entity context"
+      },
+      "sdk": {
+        "namespace": "workspace",
+        "method": "entity360"
+      }
+    },
+    {
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "POST",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true,
+        "notes": "Identity and authority are server-derived. Optional x-tenant-id selects a current verified membership; it does not grant access."
+      },
+      "request": {
+        "contentType": "application/json",
+        "body": {
+          "$ref": "WorkspaceCanvasRequest"
+        }
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "read",
+        "idempotency": "safe",
+        "approval": "none"
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "operationId": "workspace_canvas",
+      "serviceId": "spine",
+      "path": "/api/v1/workspace/canvas",
+      "summary": "Read the authorized canvas, scope and active-context state over HTTP.",
+      "description": "The portable SDK sends op=canvas. Requires a registered frontend Origin, or x-request-origin for an authenticated server caller. The response preserves {status,body}; payload can be null. Team scope requires recorded membership and organization scope requires visibility authority. Transport validation errors use Error; canvas resolution failures may use {status,body:{error}}.",
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "WorkspaceCanvasResponse"
+        },
+        "errors": [
+          {
+            "status": 400,
+            "code": "invalid_canvas_query"
+          },
+          {
+            "status": 401,
+            "code": "authentication_required"
+          },
+          {
+            "status": 403,
+            "code": "canvas_origin_required"
+          },
+          {
+            "status": 403,
+            "code": "CANVAS_SESSION_DENIED"
+          },
+          {
+            "status": 403,
+            "code": "WORK_SCOPE_DENIED"
+          },
+          {
+            "status": 413,
+            "code": "request_too_large"
+          },
+          {
+            "status": 415,
+            "code": "json_required"
+          },
+          {
+            "status": 503,
+            "code": "PROJECTION_AUTHORITY_UNAVAILABLE"
+          }
+        ]
+      },
+      "evidence": {
+        "handler": "services/gateway/src/workspace-http.ts#routeWorkspaceHttp",
+        "owner": "spine",
+        "stateWriter": "none (read)",
+        "readback": "POST /api/v1/workspace/canvas",
+        "projection": "scoped workspace canvas"
+      },
+      "sdk": {
+        "namespace": "workspace",
+        "method": "canvas"
+      }
+    },
+    {
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "POST",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true,
+        "notes": "Identity and authority are server-derived. Optional x-tenant-id selects a current verified membership; it does not grant access."
+      },
+      "request": {
+        "contentType": "application/json",
+        "body": {
+          "$ref": "ContextFetchRequest"
+        }
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "read",
+        "idempotency": "safe",
+        "approval": "none"
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "operationId": "context_fetch",
+      "serviceId": "knowledge",
+      "path": "/api/v1/context:fetch",
+      "summary": "Assemble bounded context for a selected entity and permitted projection.",
+      "description": "The Gateway injects verified identity and applies scope permissions. The owner returns evidence, freshness, policy, receipt and return state, or explicit empty context. Existing policy denials remain errors. The operation does not execute provider actions.",
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "ContextFetchResponse"
+        },
+        "errors": [
+          {
+            "status": 400,
+            "code": "INVALID_REQUEST"
+          },
+          {
+            "status": 400,
+            "code": "DIRECT_STORE_ACCESS_REJECTED"
+          },
+          {
+            "status": 401,
+            "code": "unauthorized"
+          },
+          {
+            "status": 403,
+            "code": "TENANT_MISMATCH"
+          },
+          {
+            "status": 403,
+            "code": "CONTEXT_SCOPE_FORBIDDEN"
+          },
+          {
+            "status": 403,
+            "code": "PROJECTION_FORBIDDEN"
+          },
+          {
+            "status": 503,
+            "code": "CONTEXT_FETCH_UNAVAILABLE"
+          },
+          {
+            "status": 503,
+            "code": "CONTEXT_FETCH_AUTH_UNAVAILABLE"
+          }
+        ]
+      },
+      "evidence": {
+        "handler": "services/gateway/src/context-fetch.ts#routeContextFetchRequest",
+        "owner": "knowledge",
+        "stateWriter": "context owner assembly receipts and traces",
+        "readback": "POST /api/v1/context:fetch",
+        "projection": "bounded active context and return navigation"
+      },
+      "sdk": {
+        "namespace": "context",
+        "method": "fetch"
+      }
+    },
     {
       "operationId": "platform_catalogue",
       "serviceId": "gateway",
@@ -2501,6 +3162,55 @@
     }
   ],
   "verification": {
+    "session_entry": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Serving handler and SDK fixture tests inspected; live frontend integration and deployment not verified."
+    },
+    "workspace_discovery": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Serving handler and SDK fixture tests inspected; live frontend integration and deployment not verified."
+    },
+    "projection_profile": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Serving handler and SDK fixture tests inspected; live frontend integration and deployment not verified."
+    },
+    "projection_compose": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Serving handler and SDK fixture tests inspected; live frontend integration and deployment not verified."
+    },
+    "projection_entity360": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Serving handler and SDK fixture tests inspected; live frontend integration and deployment not verified."
+    },
+    "workspace_canvas": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Serving handler and SDK fixture tests inspected; live frontend integration and deployment not verified."
+    },
+    "context_fetch": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Serving handler and SDK fixture tests inspected; live frontend integration and deployment not verified."
+    },
     "platform_catalogue": { "implementation": "verified", "integration": "verified", "deployment": "unverified", "runtime": "unverified", "evidence": "local handler test + local HTTP probe" },
     "platform_packages": { "implementation": "verified", "integration": "verified", "deployment": "unverified", "runtime": "unverified", "evidence": "local handler test + local HTTP probe" },
     "platform_services": { "implementation": "verified", "integration": "verified", "deployment": "unverified", "runtime": "unverified", "evidence": "local handler test + local HTTP probe" },

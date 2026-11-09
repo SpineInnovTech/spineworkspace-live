@@ -245,13 +245,30 @@ export type AccessTokenProvider = () =>
   | undefined
   | Promise<string | null | undefined>;
 
+/** One coherent identity/selection snapshot for a single Gateway request. */
+export interface RequestContext {
+  readonly accessToken: string | null | undefined;
+  /** Selection hint only. The Gateway must verify an active membership. */
+  readonly requestedTenantId?: string | null;
+}
+
+/** Capture the selected tenant before awaiting token refresh; never cache a token here. */
+export type RequestContextProvider = () => RequestContext | Promise<RequestContext>;
+
+export interface ReadOptions {
+  /** Cancel stale reads when the signed-in user, workspace, or selection changes. */
+  signal?: AbortSignal;
+}
+
 export interface SpineWorkspaceClientConfig {
   /** Absolute URL of the SpineWorkspace Gateway; no service URLs are exposed. */
   baseUrl: string;
-  /** Supplies a short-lived session token, for example from Clerk. Required for governed operations. */
+  /** Supplies a short-lived Gateway-verifiable user JWT. Mutually exclusive with getRequestContext. */
   getAccessToken?: AccessTokenProvider;
+  /** Supplies token and tenant selection together. The Gateway remains the authority. */
+  getRequestContext?: RequestContextProvider;
   /** Optional fetch implementation for server runtimes and tests. */
   fetch?: typeof globalThis.fetch;
   /** Defaults to `include` to support the Gateway's authenticated browser flow. */
-  credentials?: RequestCredentials;
+  credentials?: "omit" | "same-origin" | "include";
 }

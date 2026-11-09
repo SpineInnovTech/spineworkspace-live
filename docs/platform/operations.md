@@ -9,7 +9,7 @@ operation that is published but missing here fails the build.
 
 - Contract version: `spineworkspace-platform-contract.v2`
 - API version: `v1`
-- Operations: 50
+- Operations: 57
 
 ## How to read a row
 
@@ -51,10 +51,17 @@ unhealthy. Do not gate client traffic on it.
 |---|---|---|---|---|---|---|---|
 | `session_me` | GET | `/api/v1/auth/me` | workbench | bearer | stable | sync | `session.me()` |
 | `session_actor` | GET | `/api/v1/workbench/actor` | workbench | bearer | stable | sync | `session.actor()` |
+| `session_entry` | GET | `/api/v1/entry` | workbench | bearer | additive | sync | `session.entry()` |
 
-The Gateway derives tenant and principal from the session. A client never
-supplies either. `session_actor` refuses a host session: governed execution
-always runs as a human principal.
+The Gateway verifies principal identity and current membership. A client's
+optional `x-tenant-id` selects a membership; it does not assert authority.
+`session_actor` refuses a host session: governed execution always runs as a
+human principal. `session_entry` reports memberships, the selected workspace,
+domain permissions, activation evidence, Work continuity and an `onboard` or
+`resume` decision. No selected membership is a valid onboarding state. For an
+active human membership it can also schedule persistent, idempotent canonical
+tenant registration; the catalogue therefore classifies its side effects as
+write even though its HTTP method is GET. It does not authorize provider actions.
 
 ## Work
 
@@ -144,6 +151,41 @@ connections. Connect the tool in the AI host and report the projection through
 | `workspace_entities` | GET | `/api/v1/workspace/entities` | workbench | bearer | additive | sync | `workspace.entities()` |
 | `workspace_connectors` | GET | `/api/v1/workspace/connectors` | workbench | bearer | additive | sync | `workspace.connectors()` |
 | `workspace_register_connector` | POST | `/api/v1/workspace/register-connector` | workbench | bearer | additive | sync | `workspace.registerConnector()` |
+| `workspace_discovery` | GET | `/api/v1/workspace/discovery` | workbench | bearer | additive | sync | `workspace.discovery()` |
+| `projection_profile` | GET | `/api/v1/projections/profile` | workbench | bearer | additive | sync | `workspace.profile()` |
+| `projection_compose` | GET | `/api/v1/projections/compose/{department}` | workbench | bearer | additive | sync | `workspace.compose()` |
+| `projection_entity360` | GET | `/api/v1/projections/entity360/{entityId}` | workbench | bearer | additive | sync | `workspace.entity360()` |
+| `workspace_canvas` | POST | `/api/v1/workspace/canvas` | workbench | bearer | additive | sync | `workspace.canvas()` |
+
+Discovery returns a platform envelope with navigation, available capabilities,
+connector and approval summaries, and explicit partial/degraded state. Read
+`data.projectionSnapshot` for owner-reported coverage and freshness; the
+continuity timestamp alone does not prove hydration.
+
+Profile, compose and entity360 accept optional `projection` and `view` query
+parameters. These request a selection within server-owned grants. Profile can
+return HTTP 404 with `profile.status: "unconfigured"`. Entity360 reports a
+missing entity as HTTP 200 with `spine: {id, status: "not_found"}`.
+`workspace.compose()` uses the canonical projection response;
+`workspace.projection()` retains its legacy Workflow response.
+
+The portable canvas request is
+`{op:"canvas", canvas:{projectionId?, viewPath?, scope?}}`, with scope
+`{scope:"personal"}`, `{scope:"organization"}`, or `{scope:"team", teamId}`.
+Use an explicitly registered frontend origin. Browser requests provide
+`Origin`; authenticated server callers can supply `x-request-origin`.
+Organization scope requires visibility authority and team scope requires a
+recorded team membership. The response preserves `{status, body}`; its body
+contains profile, nullable payload, and active context with an explicit
+availability state. Canvas resolution errors may use `{status,body:{error}}`,
+while HTTP transport errors use the default error envelope.
+
+Connector registration's HTTP body uses `provider` and optional `flowType`.
+The SDK preserves its `connector` input and maps it to `provider`; the old
+`entityTypes` input is ignored because entity types are server-owned. The
+response contains `success`, `provider`, `flowType`, `connectedConnectors` and
+`syncJob`. Registration does not prove that a managed provider connection or
+per-user grant is ready.
 
 ## Knowledge and continuity
 
@@ -152,9 +194,23 @@ connections. Connect the tool in the AI host and report the projection through
 | `knowledge_search` | GET | `/api/v1/knowledge/search` | workbench | bearer | additive | sync | `knowledge.search()` |
 | `continuity_status` | GET | `/api/v1/continuity` | workbench | bearer | additive | sync | `continuity.status()` |
 | `spine_network_operation` | POST | `/api/v1/spine-network/{operation}` | workbench | bearer | additive | sync | `spineNetwork.call()` |
+| `context_fetch` | POST | `/api/v1/context:fetch` | workbench | bearer | additive | sync | `context.fetch()` |
 
 `spine_network_operation` validates the operation name before forwarding, so a
 caller cannot reach a storage tool by inventing a path.
+
+`context_fetch` accepts projection and entity selection, requested scopes,
+relationship depth, return state, and optional purpose, Work and temporal
+intent. The Gateway supplies identity and checks scope permissions; traversal
+depth is bounded by current policy. The result contains governed context and
+its evidence, freshness, policy and receipt, or explicit empty context for an
+unprovisioned view or unavailable selection. Permission denials remain errors.
+It performs no provider action.
+
+The seven portable read bindings above have source and fixture coverage.
+Their catalogue verification records keep integration, deployment and runtime
+unverified until the target frontend and nonproduction environment are tested.
+They do not imply a live HubSpot connection or production rollout.
 
 ## MCP and webhooks
 
