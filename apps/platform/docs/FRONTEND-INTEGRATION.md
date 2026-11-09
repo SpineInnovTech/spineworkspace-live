@@ -90,15 +90,18 @@ This increment uses the current implementation and its package suites.
 | --- | --- | --- |
 | Workspace admin inspects sync | `/integrate` → Board surface `integration-sync` → authenticated Gateway `GET /api/v1/integrations/sync-status` → edge workspace connection bindings and Connector Sync status | Gateway resolves the current role and workspace. A provider, binding, workspace or observation-time mismatch withholds status evidence. Empty, revoked, unsupported, unverified and unavailable sources remain distinct. The panel reports extraction and delivery, while accepted Spine records require separate verification. |
 | Legacy broker authorization | Signed `/nango/webhook` → Loader → broker connection lookup → edge `tenant_connections` → connector and discovery projections | Failed authorization, identity mismatch, missing confirmation and workspace conflicts cannot activate a binding. The same confirmed binding and projection can be replayed after a partial failure without replacing the projection ID or changing the binding revision. Existing admission and queue ownership remain with the workspace and Connector Sync. |
+| Personal Twin run inspection | Twin Home and `GET /api/v1/twin` → verified One Access actor → model runtime ledger → Postgres | Tenant, principal and workspace constrain list, cursor and detail queries before results are returned. Runs with tied start times paginate by run ID. Older records without a workspace stay in their original unscoped ledger partition. A temporary response is labelled ephemeral. |
 
 ### Verification and remaining work
 
 - The existing Platform, Gateway, model gateway and affected connector suites
   ran against this increment. Platform typecheck and production build and
   Gateway typecheck ran locally.
-- Chromium exercised the real Integration Manager in the local Next.js build
-  with a test Gateway. It checked workspace admin and member access, a true
-  empty result and an unavailable owner.
+- A disposable PostgreSQL database exercised migrations 111 and 112, existing
+  rows, cross-user, cross-tenant and cross-workspace access, cursor isolation
+  and durable readback over a new database connection. The local Chromium
+  check used the actual Next.js pages and a test Gateway, including an admin
+  session, a member session and empty and unavailable owner responses.
 - A representative live test requires a One Access test workspace with an
   already authorized provider binding and an approved source resource. The
   first supported legacy binding to exercise is HubSpot company intake through
@@ -110,4 +113,16 @@ This increment uses the current implementation and its package suites.
   selection, resource-scoped durable sync permission, normalized source
   readback and reconnect versus replacement semantics still need proof.
   [Nango connection lifecycle](https://nango.dev/blog/how-to-trigger-ai-agents-on-salesforce-webhooks/)
-- Production deployment is a separate release step.
+- Twin Home can inspect personal runs. Starting Work with selected business
+  context requires a resource-authorized Twin session. The legacy cognitive
+  chat handler uses a tenant-level entity lookup. The standalone approval,
+  provider execution, independent readback and resumable Work journey
+  remain open, along with the remaining customer and operator modules.
+  The contributor route now enforces customer admin access and reports the
+  missing tenant-scoped registry contract in place of simulated fleet and
+  execution data.
+- Apply `112_intelligence_run_scope.sql` after migration 111 in an approved
+  environment before enabling durable scoped reads. The change is additive.
+  An earlier application revision can use the previous columns while the
+  new column and index remain in place. Production deployment is a separate
+  release step.

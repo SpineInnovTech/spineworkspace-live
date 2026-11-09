@@ -3,6 +3,7 @@
 ## 2026-11-09 — Platform Console continuation on PR #794
 
 - Workspace admins can inspect sync status through the verified Gateway workspace and Connector Sync. Legacy Nango authorization now requires broker confirmation, and replay can repair a failed projection without replacing the binding.
+- Twin Home can inspect paginated personal runs in the verified workspace. The contributor route requires customer admin access and reports the missing scoped registry contract.
 - Local Platform build, Gateway and connector verification and the remaining provider proof are recorded in the [Platform integration ledger](../apps/platform/docs/FRONTEND-INTEGRATION.md).
 
 ## 2026-11-04 — PR #785 CI reconciliation fixes (fixture aud, GATE-04, resource audiences)

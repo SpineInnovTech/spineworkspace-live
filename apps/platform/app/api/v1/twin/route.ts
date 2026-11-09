@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
 
 import { resolveActor } from "@/lib/server/session";
-import { executeTwinIntent, listTwinRuns } from "@/lib/server/twin-runtime";
+import { executeTwinIntent, getTwinRun, listTwinRuns } from "@/lib/server/twin-runtime";
 import type { EvidenceAnchor, RunIntent } from "@spineworkspace/cloudflare-adapters";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-const NO_STORE = { "Cache-Control": "private, no-store", Vary: "Cookie" } as const;
+const NO_STORE = { "Cache-Control": "private, no-store", Vary: "Cookie, Authorization" } as const;
 
+const RUN_ID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const MAX_QUESTION_CHARS = 2_000;
 const MAX_ANCHORS = 24;
 const INTENTS = new Set<RunIntent>(["chat", "reasoning", "summarization", "extraction", "triage"]);
@@ -37,7 +38,7 @@ function parseAnchors(raw: unknown): EvidenceAnchor[] {
 }
 
 /**
- * GET — durable run history for the current actor's tenant.
+ * GET — run history within the verified principal's current workspace.
  */
 export async function GET(request: Request) {
   const actor = await resolveActor(request);
@@ -45,8 +46,16 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE });
   }
 
-  const { runs, durability } = await listTwinRuns(actor);
-  return NextResponse.json({ runs, durability }, { headers: NO_STORE });
+  const cursor = new URL(request.url).searchParams.get("cursor");
+  if (cursor !== null && !RUN_ID.test(cursor)) {
+    return NextResponse.json({ error: "Invalid history cursor" }, { status: 400, headers: NO_STORE });
+  }
+
+  try {
+    return NextResponse.json(await listTwinRuns(actor, cursor?.toLowerCase()), { headers: NO_STORE });
+  } catch {
+    return NextResponse.json({ error: "Run history unavailable" }, { status: 503, headers: NO_STORE });
+  }
 }
 
 /**
@@ -69,6 +78,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400, headers: NO_STORE });
   }
 
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400, headers: NO_STORE });
+  }
+
   const question = typeof body.question === "string" ? body.question.trim() : "";
   if (question.length < 3) {
     return NextResponse.json(
@@ -88,18 +101,37 @@ export async function POST(request: Request) {
       ? (body.intent as RunIntent)
       : "chat";
 
-  const result = await executeTwinIntent(actor, {
-    question,
-    intent,
-    ...(typeof body.workId === "string" && body.workId.trim() ? { workId: body.workId.trim() } : {}),
-    anchors: parseAnchors(body.anchors),
-    ...(typeof body.maxOutputTokens === "number" && Number.isFinite(body.maxOutputTokens)
-      ? { maxOutputTokens: Math.min(Math.max(Math.trunc(body.maxOutputTokens), 128), 4_000) }
-      : {}),
-  });
+  const workId = typeof body.workId === "string" ? body.workId.trim().toLowerCase() : "";
+  if (workId) {
+    if (!RUN_ID.test(workId)) {
+      return NextResponse.json({ error: "Work reference not found" }, { status: 404, headers: NO_STORE });
+    }
+    try {
+      const { run } = await getTwinRun(actor, workId);
+      if (run?.workId !== workId) {
+        return NextResponse.json({ error: "Work reference not found" }, { status: 404, headers: NO_STORE });
+      }
+    } catch {
+      return NextResponse.json({ error: "Run history unavailable" }, { status: 503, headers: NO_STORE });
+    }
+  }
 
-  return NextResponse.json(
-    { ...result, durability: result.record.persistence },
-    { headers: NO_STORE }
-  );
+  try {
+    const result = await executeTwinIntent(actor, {
+      question,
+      intent,
+      ...(workId ? { workId } : {}),
+      anchors: parseAnchors(body.anchors),
+      ...(typeof body.maxOutputTokens === "number" && Number.isFinite(body.maxOutputTokens)
+        ? { maxOutputTokens: Math.min(Math.max(Math.trunc(body.maxOutputTokens), 128), 4_000) }
+        : {}),
+    });
+
+    return NextResponse.json(
+      { ...result, durability: result.record.persistence },
+      { headers: NO_STORE }
+    );
+  } catch {
+    return NextResponse.json({ error: "Twin runtime unavailable" }, { status: 503, headers: NO_STORE });
+  }
 }

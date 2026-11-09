@@ -6,12 +6,13 @@ import { getTwinRun } from "@/lib/server/twin-runtime";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-const NO_STORE = { "Cache-Control": "private, no-store", Vary: "Cookie" } as const;
+const NO_STORE = { "Cache-Control": "private, no-store", Vary: "Cookie, Authorization" } as const;
+const RUN_ID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
 /**
- * GET — one run, scoped to the caller's tenant.
+ * GET — one run in the caller's verified principal and workspace scope.
  *
- * A run id from another tenant resolves to 404, not to a record.
+ * A run outside that scope resolves to 404.
  */
 export async function GET(
   request: Request,
@@ -23,10 +24,17 @@ export async function GET(
   }
 
   const { runId } = await context.params;
-  const { run, durability } = await getTwinRun(actor, runId);
-  if (!run) {
+  if (!RUN_ID.test(runId)) {
     return NextResponse.json({ error: "Run not found" }, { status: 404, headers: NO_STORE });
   }
 
-  return NextResponse.json({ run, durability }, { headers: NO_STORE });
+  try {
+    const { run, durability } = await getTwinRun(actor, runId.toLowerCase());
+    if (!run) {
+      return NextResponse.json({ error: "Run not found" }, { status: 404, headers: NO_STORE });
+    }
+    return NextResponse.json({ run, durability }, { headers: NO_STORE });
+  } catch {
+    return NextResponse.json({ error: "Run history unavailable" }, { status: 503, headers: NO_STORE });
+  }
 }

@@ -254,7 +254,25 @@ describe("runIntelligence — accepted answer", () => {
     expect(result.record.persistence).toBe("ephemeral");
   });
 
-  it("persists the run so it can be read back by tenant", async () => {
+  it("paginates the caller's records after isolating tenant, principal, and workspace", async () => {
+    const ledger = new InMemoryRunLedger();
+    const result = await runIntelligence(deps({ ledger }), { question: "What is the renewal risk?" });
+    const first = { ...result.record, createdAt: "2099-01-01T00:00:00.000Z", runId: "00000000-0000-4000-8000-000000000002" };
+    const second = { ...first, runId: "00000000-0000-4000-8000-000000000001" };
+    const foreign = { ...first, runId: "00000000-0000-4000-8000-000000000003", principalId: "other-user" };
+    await ledger.save(first);
+    await ledger.save(second);
+    await ledger.save(foreign);
+    await ledger.save({ ...foreign, runId: "00000000-0000-4000-8000-000000000004", principalId: actor.principalId, workspaceId: "other-workspace" });
+
+    expect((await ledger.list(actor, 1)).map((run) => run.runId)).toEqual([first.runId]);
+    expect((await ledger.list(actor, 1, first.runId)).map((run) => run.runId)).toEqual([second.runId]);
+    expect(await ledger.list(actor, 1, foreign.runId)).toEqual([]);
+    await expect(ledger.save({ ...first, principalId: "other-user" })).rejects.toThrow();
+    expect((await ledger.get(actor, first.runId))?.principalId).toBe(actor.principalId);
+  });
+
+  it("stores UUID work references so a run can be read back by its owner", async () => {
     generateMock.mockResolvedValue({ content: answer(), model: "gpt-test", provider: "openai" });
     const ledger = new InMemoryRunLedger();
 
@@ -263,8 +281,11 @@ describe("runIntelligence — accepted answer", () => {
       anchors,
     });
 
-    const stored: IntelligenceRunRecord | null = await ledger.get(actor.tenantId, result.record.runId);
+    const stored: IntelligenceRunRecord | null = await ledger.get(actor, result.record.runId);
     expect(stored?.runId).toBe(result.record.runId);
-    expect(await ledger.get("tenant-2", result.record.runId)).toBeNull();
+    expect(stored?.workId).toMatch(/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i);
+    expect(await ledger.get({ ...actor, tenantId: "tenant-2" }, result.record.runId)).toBeNull();
+    expect(await ledger.get({ ...actor, principalId: "different-user" }, result.record.runId)).toBeNull();
+    expect(await ledger.get({ ...actor, workspaceId: "different-workspace" }, result.record.runId)).toBeNull();
   });
 });

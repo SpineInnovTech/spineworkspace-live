@@ -132,6 +132,7 @@ export interface IntelligenceRunRecord {
   workId: string;
   tenantId: string;
   principalId: string;
+  workspaceId?: string;
   intent: string;
   question: string;
   state: RunState;
@@ -154,11 +155,13 @@ export interface IntelligenceRunRecord {
   completedAt?: string;
 }
 
+export type RunHistoryScope = Pick<IntelligenceActor, "tenantId" | "principalId" | "workspaceId">;
+
 export interface RunLedger {
   readonly durable: boolean;
   save(record: IntelligenceRunRecord): Promise<void>;
-  get(tenantId: string, runId: string): Promise<IntelligenceRunRecord | null>;
-  list(tenantId: string, limit?: number): Promise<IntelligenceRunRecord[]>;
+  get(scope: RunHistoryScope, runId: string): Promise<IntelligenceRunRecord | null>;
+  list(scope: RunHistoryScope, limit?: number, afterRunId?: string): Promise<IntelligenceRunRecord[]>;
 }
 
 export const PROMPT_VERSION = "twin-grounded-answer/1";

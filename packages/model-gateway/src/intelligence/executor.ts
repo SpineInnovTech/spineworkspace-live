@@ -125,9 +125,10 @@ export async function runIntelligence(deps: RunDeps, input: RunInput): Promise<R
 
   const base: IntelligenceRunRecord = {
     runId,
-    workId: input.workId?.trim() || `work_${runId}`,
+    workId: input.workId?.trim() || runId,
     tenantId: deps.actor.tenantId,
     principalId: deps.actor.principalId,
+    workspaceId: deps.actor.workspaceId,
     intent,
     question: input.question,
     state: "accepted",

@@ -12,6 +12,9 @@ import {
 } from "@spineworkspace/design-system";
 import { ConsolePage } from "@/components/console/module-page";
 import { getViewer } from "@/lib/server/viewer";
+import { listTwinRuns } from "@/lib/server/twin-runtime";
+
+const RUN_ID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
 const ACTIONS = [
   { id: "read", label: "Read context" },
@@ -25,9 +28,19 @@ const ACTIONS = [
  * (`one-access.domain-roles`), not from this console; until that claim shape
  * is published every cell reads "not configured" and no role is editable here.
  */
-export default async function TwinPage() {
+export default async function TwinPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ cursor?: string | string[] }>;
+}) {
   const viewer = await getViewer();
   if (!viewer) return null;
+
+  const { cursor } = await searchParams;
+  const validCursor = cursor === undefined || (typeof cursor === "string" && RUN_ID.test(cursor));
+  const history = validCursor
+    ? await listTwinRuns(viewer, cursor?.toLowerCase()).catch(() => null)
+    : null;
 
   const rows: RoleMatrixRow[] = CANONICAL_DOMAINS.map((d) => ({
     id: d.id,
@@ -38,11 +51,11 @@ export default async function TwinPage() {
 
   const session = unbound<never>(
     "Twin session",
-    "No authorized twin.session contract is bound. The Twin conversation opens here — and in the top-bar Twin rail — once the gateway exposes a tenant-scoped session that runs as your claims."
+    "Starting or resuming Work requires a Twin session that can verify your access to the selected context."
   );
 
   return (
-    <ConsolePage route="/intelligence/twin" description="One Twin. Agents appear only as provenance.">
+    <ConsolePage route="/intelligence/twin" title="Twin Home" description="Review your Twin runs, current authority and workspace access.">
       <div className="flex flex-col gap-4">
         <ActingAs
           principal={viewer.userId}
@@ -53,7 +66,51 @@ export default async function TwinPage() {
 
         <div className="grid gap-4 lg:grid-cols-5">
           <div className="flex flex-col gap-4 lg:col-span-3">
-            <Panel title="Session" description="Conversation surface">
+            <Panel title="Your runs" description="Saved intelligence runs for your current workspace.">
+              {!history ? (
+                <Banner variant="warning" title="Run history unavailable">
+                  {validCursor ? "The run store could not be read." : "This history link has an invalid cursor."}
+                </Banner>
+              ) : history.durability === "ephemeral" ? (
+                <Banner variant="info" title="Run history is not configured">
+                  This environment has no durable run store. Temporary runs are available only in their original response.
+                </Banner>
+              ) : history.runs.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  {cursor ? "No further runs in this workspace." : "You have no saved runs in this workspace."}
+                </p>
+              ) : (
+                <ul className="space-y-2">
+                  {history.runs.map((run) => (
+                    <li key={run.runId}>
+                      <details className="rounded-md border border-border p-3 text-sm">
+                        <summary className="cursor-pointer">
+                          {run.question} <span className="text-muted-foreground">· {run.state.replaceAll("_", " ")}</span>
+                        </summary>
+                        <dl className="mt-2 space-y-1 text-xs text-muted-foreground">
+                          <div><dt className="inline font-medium">Run </dt><dd className="inline font-mono">{run.runId}</dd></div>
+                          <div><dt className="inline font-medium">Started </dt><dd className="inline"><time dateTime={run.createdAt}>{run.createdAt}</time></dd></div>
+                          <div><dt className="inline font-medium">Outcome </dt><dd className="inline">{run.outcome.replaceAll("_", " ")}</dd></div>
+                        </dl>
+                        {run.message ? <p className="mt-2">{run.message}</p> : null}
+                      </details>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {cursor || history?.nextCursor ? (
+                <div className="mt-3 flex gap-4 text-sm text-primary">
+                  {cursor ? <Link href="/intelligence/twin" className="hover:underline">Newest runs</Link> : null}
+                  {history?.nextCursor ? (
+                    <Link href={{ pathname: "/intelligence/twin", query: { cursor: history.nextCursor } }} className="hover:underline">
+                      Older runs
+                    </Link>
+                  ) : null}
+                </div>
+              ) : null}
+            </Panel>
+
+            <Panel title="Session" description="Start or continue Work">
               <StateSurface
                 state={session}
                 bindAction={
@@ -95,9 +152,11 @@ export default async function TwinPage() {
               approval; it never escalates to a service role. Service-principal reads are badged{" "}
               <span className="font-mono">machine</span> and limited to Observe/Orient.
             </Banner>
-            <Link href="/intelligence/twin/agents" className="text-xs font-medium text-primary hover:underline">
-              Admin: inspect the Twin&apos;s agents
-            </Link>
+            {viewer.profile === "admin" ? (
+              <Link href="/intelligence/twin/agents" className="text-xs font-medium text-primary hover:underline">
+                Inspect the Twin&apos;s agents
+              </Link>
+            ) : null}
           </div>
         </div>
       </div>

@@ -52,29 +52,22 @@ async function runLedger(): Promise<RunLedger> {
   if (!connectionString) return new InMemoryRunLedger();
   if (ledger) return ledger;
 
-  try {
-    const { neon } = await import("@neondatabase/serverless");
-    const sql = neon(connectionString);
-    const client: SqlQueryClient = {
-      async query(statement, params) {
-        const rows = (await sql(statement as unknown as TemplateStringsArray, ...(params ?? []))) as Record<
-          string,
-          unknown
-        >[];
-        return { rows: Array.isArray(rows) ? rows : [] };
-      },
-    };
-    ledger = new PostgresRunLedger(client);
-    return ledger;
-  } catch {
-    return new InMemoryRunLedger();
-  }
+  const { neon } = await import("@neondatabase/serverless");
+  const sql = neon(connectionString);
+  const client: SqlQueryClient = {
+    async query(statement, params) {
+      return { rows: await sql(statement, params) };
+    },
+  };
+  ledger = new PostgresRunLedger(client);
+  return ledger;
 }
 
 function toIntelligenceActor(actor: RequestActor): IntelligenceActor {
   return {
     principalId: actor.userId,
     tenantId: actor.tenantId,
+    workspaceId: actor.workspaceId,
     profile: actor.profile,
     roles: [actor.profile],
     via: actor.via === "api-key" ? "api-key" : "session",
@@ -192,12 +185,19 @@ export async function executeTwinIntent(
   );
 }
 
-export async function listTwinRuns(
-  actor: RequestActor
-): Promise<{ runs: IntelligenceRunRecord[]; durability: "durable" | "ephemeral" }> {
+export async function listTwinRuns(actor: RequestActor, afterRunId?: string): Promise<{
+  runs: IntelligenceRunRecord[];
+  nextCursor: string | null;
+  durability: "durable" | "ephemeral";
+}> {
   const store = await runLedger();
-  const runs = await store.list(actor.tenantId, RUN_HISTORY_LIMIT);
-  return { runs, durability: store.durable ? "durable" : "ephemeral" };
+  const page = await store.list(toIntelligenceActor(actor), RUN_HISTORY_LIMIT + 1, afterRunId);
+  const runs = page.slice(0, RUN_HISTORY_LIMIT);
+  return {
+    runs,
+    nextCursor: page.length > RUN_HISTORY_LIMIT ? runs[RUN_HISTORY_LIMIT - 1].runId : null,
+    durability: store.durable ? "durable" : "ephemeral",
+  };
 }
 
 export async function getTwinRun(
@@ -205,6 +205,6 @@ export async function getTwinRun(
   runId: string
 ): Promise<{ run: IntelligenceRunRecord | null; durability: "durable" | "ephemeral" }> {
   const store = await runLedger();
-  const run = await store.get(actor.tenantId, runId);
+  const run = await store.get(toIntelligenceActor(actor), runId);
   return { run, durability: store.durable ? "durable" : "ephemeral" };
 }

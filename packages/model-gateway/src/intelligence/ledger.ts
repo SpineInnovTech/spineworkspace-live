@@ -1,4 +1,4 @@
-import type { IntelligenceRunRecord, RunLedger } from "./contract";
+import type { IntelligenceRunRecord, RunHistoryScope, RunLedger } from "./contract";
 
 export interface SqlQueryClient {
   query(statement: string, params?: unknown[]): Promise<{ rows: Record<string, unknown>[] }>;
@@ -9,7 +9,7 @@ export interface SqlQueryClient {
  * awaited against the system of record; a failed write throws and the executor
  * downgrades the record to `ephemeral`.
  *
- * Requires `sql-migrations/111_intelligence_runs.sql`.
+ * Requires the intelligence run ledger and scoped history migrations.
  */
 export class PostgresRunLedger implements RunLedger {
   readonly durable = true;
@@ -17,12 +17,12 @@ export class PostgresRunLedger implements RunLedger {
   constructor(private readonly client: SqlQueryClient) {}
 
   async save(record: IntelligenceRunRecord): Promise<void> {
-    await this.client.query(
+    const { rows } = await this.client.query(
       `insert into spine.intelligence_runs
          (run_id, work_id, tenant_id, principal_id, intent, question, state, outcome,
           blocked_reason, message, route, context_version, anchor_ids, attempts, result,
-          proposals, prompt_version, policy_version, persistence, created_at, completed_at)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
+          proposals, prompt_version, policy_version, persistence, created_at, completed_at, workspace_id)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)
        on conflict (tenant_id, run_id) do update set
          state = excluded.state,
          outcome = excluded.outcome,
@@ -35,7 +35,10 @@ export class PostgresRunLedger implements RunLedger {
          result = excluded.result,
          proposals = excluded.proposals,
          persistence = excluded.persistence,
-         completed_at = excluded.completed_at`,
+         completed_at = excluded.completed_at
+       where intelligence_runs.principal_id = excluded.principal_id
+         and intelligence_runs.workspace_id is not distinct from excluded.workspace_id
+       returning run_id`,
       [
         record.runId,
         record.workId,
@@ -58,22 +61,33 @@ export class PostgresRunLedger implements RunLedger {
         record.persistence,
         record.createdAt,
         record.completedAt ?? null,
+        record.workspaceId ?? null,
       ]
     );
+    if (rows.length !== 1) throw new Error("Run belongs to a different scope");
   }
 
-  async get(tenantId: string, runId: string): Promise<IntelligenceRunRecord | null> {
+  async get(scope: RunHistoryScope, runId: string): Promise<IntelligenceRunRecord | null> {
     const { rows } = await this.client.query(
-      `select * from spine.intelligence_runs where tenant_id = $1 and run_id = $2 limit 1`,
-      [tenantId, runId]
+      `select * from spine.intelligence_runs
+       where tenant_id = $1 and principal_id = $2 and workspace_id is not distinct from $3::text
+         and run_id = $4`,
+      [scope.tenantId, scope.principalId, scope.workspaceId ?? null, runId]
     );
     return rows[0] ? rowToRecord(rows[0]) : null;
   }
 
-  async list(tenantId: string, limit = 20): Promise<IntelligenceRunRecord[]> {
+  async list(scope: RunHistoryScope, limit = 20, afterRunId?: string): Promise<IntelligenceRunRecord[]> {
     const { rows } = await this.client.query(
-      `select * from spine.intelligence_runs where tenant_id = $1 order by created_at desc limit $2`,
-      [tenantId, limit]
+      `select * from spine.intelligence_runs
+       where tenant_id = $1 and principal_id = $2 and workspace_id is not distinct from $3::text
+         and ($4::uuid is null or (created_at, run_id) < (
+           select created_at, run_id from spine.intelligence_runs
+           where tenant_id = $1 and principal_id = $2 and workspace_id is not distinct from $3::text
+             and run_id = $4
+         ))
+       order by created_at desc, run_id desc limit $5`,
+      [scope.tenantId, scope.principalId, scope.workspaceId ?? null, afterRunId ?? null, limit]
     );
     return rows.map(rowToRecord);
   }
@@ -97,6 +111,7 @@ function rowToRecord(row: Record<string, unknown>): IntelligenceRunRecord {
     workId: String(row.work_id),
     tenantId: String(row.tenant_id),
     principalId: String(row.principal_id),
+    workspaceId: typeof row.workspace_id === "string" ? row.workspace_id : undefined,
     intent: String(row.intent),
     question: String(row.question),
     state: row.state as IntelligenceRunRecord["state"],
@@ -123,17 +138,27 @@ export class InMemoryRunLedger implements RunLedger {
   private readonly rows = new Map<string, IntelligenceRunRecord>();
 
   async save(record: IntelligenceRunRecord): Promise<void> {
-    this.rows.set(`${record.tenantId}:${record.runId}`, structuredClone(record));
+    const key = `${record.tenantId}:${record.runId}`;
+    const existing = this.rows.get(key);
+    if (existing && !sameScope(existing, record)) throw new Error("Run belongs to a different scope");
+    this.rows.set(key, structuredClone(record));
   }
 
-  async get(tenantId: string, runId: string): Promise<IntelligenceRunRecord | null> {
-    return this.rows.get(`${tenantId}:${runId}`) ?? null;
+  async get(scope: RunHistoryScope, runId: string): Promise<IntelligenceRunRecord | null> {
+    const record = this.rows.get(`${scope.tenantId}:${runId}`);
+    return record && sameScope(record, scope) ? record : null;
   }
 
-  async list(tenantId: string, limit = 20): Promise<IntelligenceRunRecord[]> {
-    return [...this.rows.values()]
-      .filter((r) => r.tenantId === tenantId)
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-      .slice(0, limit);
+  async list(scope: RunHistoryScope, limit = 20, afterRunId?: string): Promise<IntelligenceRunRecord[]> {
+    const rows = [...this.rows.values()]
+      .filter((record) => sameScope(record, scope))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.runId.localeCompare(a.runId));
+    const offset = afterRunId ? rows.findIndex((record) => record.runId === afterRunId) + 1 : 0;
+    return afterRunId && offset === 0 ? [] : rows.slice(offset, offset + limit);
   }
+}
+
+function sameScope(record: IntelligenceRunRecord, scope: RunHistoryScope): boolean {
+  return record.tenantId === scope.tenantId &&
+    record.principalId === scope.principalId && record.workspaceId === scope.workspaceId;
 }

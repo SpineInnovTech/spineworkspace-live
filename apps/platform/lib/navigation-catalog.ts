@@ -92,7 +92,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     defaultOpen: false,
     destinations: [
       { id: "twin", label: "Twin", route: "/intelligence/twin", roles: [], binding: "contract", contractName: "twin.session", description: "The one intelligence you address" },
-      { id: "twin-agents", label: "Twin › Agents", route: "/intelligence/twin/agents", roles: MANAGE, binding: "bound", description: "Admin inspection of the Twin's team" },
+      { id: "twin-agents", label: "Twin › Contributors", route: "/intelligence/twin/agents", roles: ["admin"], binding: "contract", contractName: "agent-registry.tenant-contributors", description: "Organization admin inspection of Twin contributors" },
       { id: "domains", label: "Domain Intelligence", route: "/intelligence/domains", roles: [], binding: "contract", contractName: "one-access.domain-roles", description: "13 canonical packs" },
       { id: "models", label: "Models & Providers", route: "/intelligence/models", roles: MANAGE, binding: "bound", description: "Published model capabilities" },
       { id: "routing", label: "Model Router", route: "/intelligence/routing", roles: MANAGE, binding: "contract", contractName: "model-gateway.routes" },
