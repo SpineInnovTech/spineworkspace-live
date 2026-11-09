@@ -1,5 +1,7 @@
 import "server-only";
 
+import { BOARD_SCOPE_HEADER, boardScopeKey } from "../../board-scope";
+import { isSameOriginMutation } from "../request-origin";
 import { appendAudit, listAuditForTarget } from "./audit";
 import {
   BoardAuthorizationError,
@@ -200,9 +202,15 @@ const handlers: Record<BoardAction, Handler> = {
   },
 
   "connection.read": async ({ actor, request, params }) => {
-    const id = decodeURIComponent(params[0]);
+    const id = params[0];
+    if (!/^[a-z0-9_-]{1,256}$/i.test(id)) {
+      return fail(404, "connection_not_found", "No matching connection is available in this workspace.", actor.traceId);
+    }
     const outcome = await callGateway<unknown>(request, actor, CONTRACT_PATHS.connection(id));
     if (!outcome.ok) {
+      if (outcome.status === 404) {
+        return fail(404, "connection_not_found", "No matching connection is available in this workspace.", actor.traceId);
+      }
       return fail(
         outcome.state === "denied" ? 403 : outcome.state === "not_configured" ? 503 : 502,
         outcome.state,
@@ -212,8 +220,11 @@ const handlers: Record<BoardAction, Handler> = {
     }
     const record = asRecord(outcome.data);
     const connection = asRecord(record?.data);
-    if (!connection || text(connection.connectionId) !== id) {
+    if (!connection || connection.connectionId !== id) {
       return fail(502, "invalid_upstream_response", "The connection owner returned no matching record.", actor.traceId);
+    }
+    if (connection.tenantId !== actor.tenantId || connection.workspaceId !== actor.workspaceId) {
+      return fail(404, "connection_not_found", "No matching connection is available in this workspace.", actor.traceId);
     }
     const sourceFacts = asRecord(connection.facts);
     const fact = (name: string) => {
@@ -229,6 +240,8 @@ const handlers: Record<BoardAction, Handler> = {
     };
     const strings = (value: unknown) => (asArray(value) ?? []).filter((item): item is string => typeof item === "string");
     const authority = asRecord(connection.authority);
+    const owner = asRecord(connection.owner);
+    const provenance = asRecord(connection.provenance);
     return ok(
       {
         connection: {
@@ -240,6 +253,15 @@ const handlers: Record<BoardAction, Handler> = {
           kind: text(connection.kind, "unknown"),
           transport: text(connection.transport, "unknown"),
           custody: text(connection.custody, "unspecified"),
+          workspaceId: actor.workspaceId,
+          ownerId: text(owner?.actorId),
+          ownerKind: text(owner?.kind),
+          provenanceSource: text(provenance?.source),
+          discoveredAt: text(provenance?.discoveredAt),
+          authorityKind: text(authority?.kind),
+          capabilityVersion: text(connection.capabilityVersion),
+          updatedAt: text(connection.updatedAt),
+          revokedAt: text(connection.revokedAt),
           authorityConfirmedAt: text(authority?.confirmedAt),
           requestedScopes: strings(connection.requestedScopes),
           grantedScopes: strings(connection.grantedScopes),
@@ -249,17 +271,36 @@ const handlers: Record<BoardAction, Handler> = {
             ingestible: fact("ingestible"),
             persistent: fact("persistent"),
           },
+          grants: (asArray(connection.grants) ?? []).flatMap((item) => {
+            const grant = asRecord(item);
+            const grantId = text(grant?.grantId);
+            return grant && grantId && grant.connectionId === id && grant.tenantId === actor.tenantId ? [{
+              id: grantId,
+              status: text(grant.status, "unknown"),
+              scopes: strings(grant.scopes),
+              grantedAt: text(grant.grantedAt),
+              expiresAt: text(grant.expiresAt),
+              revokedAt: text(grant.revokedAt),
+            }] : [];
+          }),
           consumers: (asArray(connection.consumers) ?? []).flatMap((item) => {
             const consumer = asRecord(item);
-            return consumer ? [{
+            const consumerId = text(consumer?.consumerId);
+            return consumer && consumerId && consumer.connectionId === id ? [{
+              id: consumerId,
               label: text(consumer.label, "Unnamed consumer"),
               kind: text(consumer.kind, "unknown"),
               status: text(consumer.status, "unknown"),
+              addedAt: text(consumer.addedAt),
+              revokedAt: text(consumer.revokedAt),
             }] : [];
           }),
           capabilityRoutes: (asArray(connection.capabilityRoutes) ?? []).flatMap((item) => {
             const route = asRecord(item);
-            return route ? [{
+            const routeId = text(route?.routeId);
+            return route && routeId && route.connectionId === id ? [{
+              id: routeId,
+              riskClass: text(route.riskClass, "unknown"),
               capabilityId: text(route.capabilityId, "unknown"),
               operation: text(route.operation, "unknown"),
               enabled: route.enabled === true,
@@ -294,6 +335,16 @@ export async function dispatchBoardRequest(
       `No Board route matches ${request.method} /${path}.`,
       actor.traceId
     );
+  }
+
+  if (request.method === "POST") {
+    if (request.headers.has("cookie") && !isSameOriginMutation(request)) {
+      return fail(403, "origin_rejected", "Request origin was rejected.", actor.traceId);
+    }
+    const expectedScope = request.headers.get(BOARD_SCOPE_HEADER);
+    if (expectedScope !== null && expectedScope !== boardScopeKey(actor)) {
+      return fail(409, "scope_changed", "Your workspace or session changed. Refresh the page before continuing.", actor.traceId);
+    }
   }
 
   try {

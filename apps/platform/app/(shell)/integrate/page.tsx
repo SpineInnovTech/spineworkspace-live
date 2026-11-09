@@ -13,7 +13,7 @@ export default async function IntegrationManagerPage() {
   const scope = JSON.stringify([viewer.environment, viewer.tenantId, viewer.workspaceId, viewer.userId]);
   return (
     <ConsolePage route="/integrate" description="Connect providers and inspect authorization, consumers, and independent connection facts.">
-      <IntegrationManager key={scope} scope={scope} canInspectSync={viewer.profile === "admin"} />
+      <IntegrationManager key={scope} scope={scope} canInspectSync={viewer.profile === "admin"} canConnect={viewer.profile !== "guest"} />
     </ConsolePage>
   );
 }

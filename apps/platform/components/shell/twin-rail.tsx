@@ -5,29 +5,15 @@ import {
   ActingAs,
   Inspector,
   InspectorSection,
-  PlatformBadge,
-  StateSurface,
-  unbound,
 } from "@spineworkspace/design-system";
 import type { ViewerFacts } from "./console-shell";
 
-/**
- * The console's one conversational surface. The Twin runs as a delegate of the
- * viewer's claims; the rail shows those claims before anything else. Until the
- * `twin.session` contract is bound, the body is an honest `unbound` state.
- */
 export function TwinRail({ viewer, onClose }: { viewer: ViewerFacts; onClose: () => void }) {
-  const state = unbound<never>(
-    "Twin session",
-    "No authorized twin.session contract is bound to this console. The Twin opens here once the gateway exposes a tenant-scoped session that runs as your claims."
-  );
-
   return (
-    <div id="console-twin" className="hidden w-80 shrink-0 lg:block xl:w-96">
+    <div id="console-twin" className="fixed inset-y-12 right-0 z-30 w-full max-w-sm shadow-xl lg:static lg:w-80 lg:shrink-0 lg:shadow-none xl:w-96">
       <Inspector
         title="Twin"
         subtitle="runs-as: your One Access claims"
-        badge={<PlatformBadge variant="unbound">unbound</PlatformBadge>}
         onClose={onClose}
       >
         <InspectorSection kind="identity" title="Acting as">
@@ -43,18 +29,11 @@ export function TwinRail({ viewer, onClose }: { viewer: ViewerFacts; onClose: ()
             own.
           </p>
         </InspectorSection>
-        <InspectorSection kind="state" title="Session">
-          <StateSurface
-            state={state}
-            compact
-            bindAction={
-              <Link href="/intelligence/twin" className="text-xs font-medium text-primary hover:underline">
-                Open Twin surface
-              </Link>
-            }
-          >
-            {() => null}
-          </StateSurface>
+        <InspectorSection kind="actions" title="Twin Home">
+          <p className="text-xs text-muted-foreground">Explore an objective and inspect your saved runs in this workspace.</p>
+          <Link href="/intelligence/twin" onClick={onClose} className="mt-2 inline-block text-xs font-medium text-primary hover:underline">
+            Open Twin Home
+          </Link>
         </InspectorSection>
       </Inspector>
     </div>

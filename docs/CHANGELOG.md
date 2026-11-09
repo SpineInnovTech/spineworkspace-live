@@ -7,6 +7,7 @@
 - The Integration Manager supports per-user HubSpot authorization through a dedicated broker configuration. The HubSpot company intake fixture preserves its source ID, website and industry through normalization and canvas readback.
 - Personal HubSpot grants pin a company to its user, workspace and provider account. The fixture exercises intake, Govern approval, independent provider readback and resumption of the same Work item.
 - The workspace HubSpot intake path preserves scopes from the broker's HubSpot token response and uses an uncached provider fetch in Workers. A local Loader run with the test D1 schema confirmed workspace admission, scope persistence and company enqueue. Hosted Work readiness is pending. [Evidence](evidence/2026-11-09/hubspot-nonproduction-runtime.md).
+- Platform Console now reviews and approves an exact HubSpot company Work plan, resumes its independently read receipt in Twin, edits and compares workspace configuration drafts, and separates personal access, customer administration and operator readiness. [UI completion evidence](evidence/2026-11-09/platform-console-ui-completion.md).
 - Local Platform build, Gateway and connector verification and the remaining provider proof are recorded in the [Platform integration ledger](../apps/platform/docs/FRONTEND-INTEGRATION.md).
 
 ## 2026-11-04 — PR #785 CI reconciliation fixes (fixture aud, GATE-04, resource audiences)

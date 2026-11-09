@@ -83,13 +83,16 @@ export function ConsoleHeader({
         <Menu className="h-4 w-4" />
       </button>
 
-      <div className="hidden md:flex">
+      <div className="hidden items-center gap-2 md:flex">
         <OrgEnvSwitcher
           organizations={[{ id: viewer.tenantId, name: viewer.tenantId }]}
           organizationId={viewer.tenantId}
           environment={viewer.environment}
           environments={[viewer.environment]}
         />
+        <span className="hidden max-w-40 truncate text-xs text-muted-foreground xl:block" title={viewer.workspaceId}>
+          Workspace {viewer.workspaceId}
+        </span>
       </div>
 
       {surface === "control" ? <PlatformBadge variant="primary">Control Board</PlatformBadge> : null}
@@ -117,11 +120,11 @@ export function ConsoleHeader({
       ) : null}
 
       <div className="flex shrink-0 items-center gap-0.5 md:ml-1">
-        <button
+        {surface === "console" ? <button
           type="button"
           onClick={onTwinClick}
           aria-label="Toggle Twin"
-          aria-pressed={twinOpen}
+          aria-expanded={twinOpen}
           aria-controls="console-twin"
           className={`flex h-8 items-center gap-1.5 rounded-md px-2 text-xs font-medium ${
             twinOpen ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -129,7 +132,7 @@ export function ConsoleHeader({
         >
           <Bot className="h-4 w-4" />
           <span className="hidden lg:inline">Twin</span>
-        </button>
+        </button> : null}
         <a
           href="https://docs.spineworkspace.com"
           target="_blank"
@@ -156,12 +159,13 @@ export function ConsoleHeader({
                 <p className="truncate font-mono text-[11px] text-muted-foreground">
                   {viewer.profile} · {viewer.tenantId} · {viewer.environment}
                 </p>
+                <p className="truncate text-xs text-muted-foreground">Workspace {viewer.workspaceId}</p>
                 <p className="mt-1 text-[10px] text-muted-foreground">
                   via {viewer.via === "session" ? "One Access session" : "preview default (non-production)"}
                 </p>
               </div>
               <Link
-                href="/admin/access"
+                href="/account"
                 onClick={() => setUserMenuOpen(false)}
                 className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-accent"
               >

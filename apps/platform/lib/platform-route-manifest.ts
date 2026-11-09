@@ -44,7 +44,6 @@ const PAGES: ReadonlyArray<[path: string, area: string]> = [
   ["/configuration", "Console"],
   ["/configuration/versions/current", "Console"],
   ["/connections", "Console"],
-  ["/connections/default", "Console"],
   ["/integrate/connections/default", "Console"],
   ["/context/mappings", "Console"],
   ["/context/quality", "Console"],
@@ -63,12 +62,14 @@ const PAGES: ReadonlyArray<[path: string, area: string]> = [
   ["/roles", "Console"],
   ["/runs", "Console"],
   ["/security", "Console"],
-  ["/twin", "Console"],
   ["/usage", "Console"],
   ["/workspaces", "Console"],
 ];
 
 const REDIRECTS: ReadonlyArray<[path: string, to: string]> = [
+  ["/twin", "/intelligence/twin"],
+  ["/admin/access", "/account"],
+  ["/connections/default", "/integrate/connections/default"],
   ["/approvals", "/governance"],
   ["/connectors", "/integrate"],
   ["/platform/integration-manager", "/integrate"],

@@ -19,8 +19,21 @@ async function fetcher<T>(url: string): Promise<T> {
   }
   return res.json() as Promise<T>;
 }
-export function useDiscovery(): UseDiscoveryResult {
-  const { data, error, mutate, isLoading } = useSWR<WorkspaceDiscoveryProjection>("/api/v1/workspace/discovery", fetcher, { shouldRetryOnError: false, revalidateOnFocus: false, dedupingInterval: 5 * 60 * 1000 });
+export type DiscoveryScope = Pick<WorkspaceDiscoveryProjection, "tenantId" | "workspaceId" | "userId">;
+
+export function useDiscovery(scope: DiscoveryScope): UseDiscoveryResult {
+  const { tenantId, workspaceId, userId } = scope;
+  const { data, error, mutate, isLoading } = useSWR<WorkspaceDiscoveryProjection>(
+    ["/api/v1/workspace/discovery", tenantId, workspaceId, userId],
+    async ([url]: [string, string, string, string]) => {
+      const projection = await fetcher<WorkspaceDiscoveryProjection>(url);
+      if (projection.tenantId !== tenantId || projection.workspaceId !== workspaceId || projection.userId !== userId) {
+        throw new Error("Discovery did not match the current workspace.");
+      }
+      return projection;
+    },
+    { shouldRetryOnError: false, revalidateOnFocus: false }
+  );
   let state: DiscoveryState = "loading";
   if (!isLoading) {
     if (error) {

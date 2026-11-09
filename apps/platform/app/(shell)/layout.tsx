@@ -19,6 +19,7 @@ export default async function ShellLayout({ children }: { children: React.ReactN
   const facts: ViewerFacts = {
     userId: viewer.userId,
     tenantId: viewer.tenantId,
+    workspaceId: viewer.workspaceId,
     profile: viewer.profile,
     platformOwner: viewer.platformOwner,
     environment: viewer.environment,
@@ -27,6 +28,7 @@ export default async function ShellLayout({ children }: { children: React.ReactN
 
   return (
     <ConsoleShell
+      key={JSON.stringify([viewer.tenantId, viewer.workspaceId, viewer.userId])}
       viewer={facts}
       groups={visibleGroupsForRole(CUSTOMER_NAV_GROUPS, viewer.profile)}
       controlGroup={viewer.platformOwner ? CONTROL_NAV_GROUP : null}

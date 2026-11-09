@@ -1,9 +1,37 @@
-import { ConsolePage, ModuleUnbound } from "@/components/console/module-page";
+import { Panel, PlatformBadge } from "@spineworkspace/design-system";
+import { AccessData, AccessTable } from "@/components/access/access-data";
+import { getAdministrationViewer, readEntitlements } from "@/components/access/owner-api";
+import { ConsolePage } from "@/components/console/module-page";
 
-export default function Page() {
+const formatNumber = new Intl.NumberFormat("en");
+
+export default async function BillingPage() {
+  const viewer = await getAdministrationViewer();
+  if (!viewer) return null;
+
+  const entitlements = await readEntitlements(viewer);
   return (
-    <ConsolePage route="/admin/billing">
-      <ModuleUnbound route="/admin/billing" />
+    <ConsolePage route="/admin/billing" title="Billing & Entitlements" description="Review the effective plan and recorded usage returned by Billing.">
+      <Panel title="Effective entitlements" className="max-w-4xl">
+        <AccessData state={entitlements}>
+          {(data) => (
+            <div className="space-y-5">
+              <p className="text-sm">Effective plan <PlatformBadge variant="primary">{data.plan}</PlatformBadge></p>
+              <AccessTable
+                headers={["Plan limit", "Value"]}
+                empty="Billing reported no numeric limits."
+                rows={data.limits.map(([name, value]) => ({ id: name, cells: [name, formatNumber.format(value)] }))}
+              />
+              <AccessTable
+                headers={["Usage meter (last 30 days)", "Recorded quantity"]}
+                empty="Billing returned no recorded usage for the last 30 days."
+                rows={data.usage.map(([name, value]) => ({ id: name, cells: [name, formatNumber.format(value)] }))}
+              />
+              <p className="text-sm text-muted-foreground">Included features {data.features.join(", ") || "Unreported"}</p>
+            </div>
+          )}
+        </AccessData>
+      </Panel>
     </ConsolePage>
   );
 }

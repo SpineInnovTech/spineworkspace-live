@@ -50,6 +50,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     defaultOpen: true,
     destinations: [
       { id: "overview", label: "Overview", route: "/", roles: [], binding: "bound", description: "Exceptions, readiness, recent activity" },
+      { id: "access", label: "One Access", route: "/account", roles: [], binding: "bound", description: "Your workspace access, memberships and session" },
       { id: "readiness", label: "Readiness", route: "/readiness", roles: [], binding: "bound", description: "Workspace discovery and activation checklist" },
       { id: "activity", label: "Activity", route: "/activity", roles: [], binding: "contract", contractName: "governed-events", description: "Governed event timeline" },
     ],
@@ -63,8 +64,8 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     destinations: [
       { id: "integration-manager", label: "Integration Manager", route: "/integrate", roles: [], binding: "bound", description: "Active integrations and their state" },
       { id: "marketplace", label: "Connector Marketplace", route: "/integrate/marketplace", roles: [], binding: "bound", description: "Browse and connect providers" },
-      { id: "hosts", label: "Connected Hosts", route: "/integrate/hosts", roles: [], binding: "bound", description: "Hosts and clients with access" },
-      { id: "activate", label: "Activation Hub", route: "/integrate/activate", roles: [], binding: "bound", description: "Activate workspace features" },
+      { id: "hosts", label: "Connected Hosts", route: "/integrate/hosts", roles: [], binding: "bound", description: "Configured hosts and owner-reported connections" },
+      { id: "activate", label: "Activation Hub", route: "/integrate/activate", roles: [], binding: "bound", description: "Workspace readiness and first-run onboarding" },
     ],
   },
   {
@@ -76,12 +77,12 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     destinations: [
       { id: "environment", label: "Configuration Manager", route: "/configure", roles: MANAGE, binding: "bound", description: "Workspace drafts, compiled artifacts, and runtime observations" },
       { id: "workspace-drafts", label: "Workspace Drafts", route: "/configuration", roles: MANAGE, binding: "bound", description: "Versioned workspace settings and activation evidence" },
-      { id: "discovery", label: "Discovery", route: "/configure/discovery", roles: MANAGE, binding: "bound", description: "Findings and agent proposals" },
+      { id: "discovery", label: "Discovery", route: "/configure/discovery", roles: MANAGE, binding: "bound", description: "Gateway navigation and capability findings" },
       { id: "schemas", label: "Schemas", route: "/configure/schemas", roles: MANAGE, binding: "contract", contractName: "configuration-fabric.schemas" },
       { id: "mappings", label: "Mappings", route: "/configure/mappings", roles: MANAGE, binding: "contract", contractName: "configuration-fabric.mappings" },
       { id: "routes", label: "Routes", route: "/configure/routes", roles: MANAGE, binding: "contract", contractName: "configuration-fabric.routes" },
       { id: "config-policies", label: "Policies", route: "/configure/policies", roles: MANAGE, binding: "contract", contractName: "govern.policies" },
-      { id: "versions", label: "Compiled Versions", route: "/configure/versions", roles: MANAGE, binding: "contract", contractName: "configuration-fabric.versions" },
+      { id: "versions", label: "Compiled Versions", route: "/configure/versions", roles: MANAGE, binding: "bound", description: "Bundled artifact and effective deployment values" },
     ],
   },
   {
@@ -91,7 +92,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     icon: "sparkles",
     defaultOpen: false,
     destinations: [
-      { id: "twin", label: "Twin", route: "/intelligence/twin", roles: [], binding: "contract", contractName: "twin.session", description: "The one intelligence you address" },
+      { id: "twin", label: "Twin Home", route: "/intelligence/twin", roles: [], binding: "bound", description: "Explore objectives and read saved runs and Work receipts" },
       { id: "twin-agents", label: "Twin › Contributors", route: "/intelligence/twin/agents", roles: ["admin"], binding: "contract", contractName: "agent-registry.tenant-contributors", description: "Organization admin inspection of Twin contributors" },
       { id: "domains", label: "Domain Intelligence", route: "/intelligence/domains", roles: [], binding: "contract", contractName: "one-access.domain-roles", description: "13 canonical packs" },
       { id: "models", label: "Models & Providers", route: "/intelligence/models", roles: MANAGE, binding: "bound", description: "Published model capabilities" },
@@ -147,7 +148,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     icon: "shield",
     defaultOpen: false,
     destinations: [
-      { id: "approvals", label: "Approvals", route: "/govern/approvals", roles: ["admin", "operator"], binding: "unsupported", description: "No authoritative approval source yet" },
+      { id: "approvals", label: "Approvals", route: "/govern/approvals", roles: ["admin", "operator"], binding: "contract", contractName: "govern.approvals", description: "Exact Work review and workspace queue availability" },
       { id: "policies", label: "Policies", route: "/govern/policies", roles: ADMIN, binding: "contract", contractName: "govern.policies" },
       { id: "executions", label: "Hermes Execution", route: "/govern/executions", roles: MANAGE, binding: "contract", contractName: "hermes.executions" },
       { id: "audit", label: "Audit", route: "/govern/audit", roles: ["admin", "operator"], binding: "contract", contractName: "govern.audit" },
@@ -177,11 +178,10 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     icon: "settings",
     defaultOpen: false,
     destinations: [
-      { id: "access", label: "One Access", route: "/admin/access", roles: [], binding: "bound", description: "Your profile, session and claims" },
-      { id: "organizations", label: "Organizations", route: "/admin/organizations", roles: ADMIN, binding: "contract", contractName: "one-auth.organizations" },
-      { id: "members", label: "Members & Roles", route: "/admin/members", roles: ADMIN, binding: "contract", contractName: "one-access.members" },
-      { id: "security", label: "Security", route: "/admin/security", roles: ADMIN, binding: "contract", contractName: "one-auth.security" },
-      { id: "billing", label: "Billing", route: "/admin/billing", roles: ADMIN, binding: "contract", contractName: "tenancy.entitlements" },
+      { id: "organizations", label: "Organizations", route: "/admin/organizations", roles: ADMIN, binding: "bound" },
+      { id: "members", label: "Members & Roles", route: "/admin/members", roles: ADMIN, binding: "bound" },
+      { id: "security", label: "Security", route: "/admin/security", roles: ADMIN, binding: "bound" },
+      { id: "billing", label: "Billing", route: "/admin/billing", roles: ADMIN, binding: "bound" },
     ],
   },
 ];
@@ -194,8 +194,8 @@ export const CONTROL_NAV_GROUP: NavGroup = {
   icon: "terminal",
   defaultOpen: true,
   destinations: [
-    { id: "fleet", label: "Fleet", route: "/control/fleet", roles: [], binding: "contract", contractName: "fleet.health" },
-    { id: "tenants", label: "Tenants", route: "/control/tenants", roles: [], binding: "bound" },
+    { id: "fleet", label: "Fleet", route: "/control/fleet", roles: [], binding: "bound" },
+    { id: "tenants", label: "Tenants", route: "/control/tenants", roles: [], binding: "contract", contractName: "tenancy.operator-directory" },
     { id: "releases", label: "Releases", route: "/control/releases", roles: [], binding: "contract", contractName: "releases.ledger" },
     { id: "registries", label: "Registries", route: "/control/registries", roles: [], binding: "contract", contractName: "d1.agent_registry×3" },
     { id: "incidents", label: "Drift & Incidents", route: "/control/incidents", roles: [], binding: "contract", contractName: "incidents.ledger" },

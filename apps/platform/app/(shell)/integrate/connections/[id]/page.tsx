@@ -1,8 +1,12 @@
 import { ConnectionDetail } from "@/components/board/connection-detail";
+import { getViewer } from "@/lib/server/viewer";
 
 export const metadata = { title: "Connection — SpineWorkspace Platform" };
 
 export default async function ConnectionPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  return <ConnectionDetail connectionId={id} />;
+  const [viewer, { id }] = await Promise.all([getViewer(), params]);
+  if (!viewer) return null;
+
+  const scope = JSON.stringify([viewer.environment, viewer.tenantId, viewer.workspaceId, viewer.userId, viewer.profile]);
+  return <ConnectionDetail connectionId={id} scope={scope} canInspectSync={viewer.profile === "admin"} />;
 }

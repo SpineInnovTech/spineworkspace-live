@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { resolveActor } from "@/lib/server/session";
+import { isSameOriginMutation } from "@/lib/server/request-origin";
 import { executeTwinIntent, getTwinRun, listTwinRuns } from "@/lib/server/twin-runtime";
 import type { EvidenceAnchor, RunIntent } from "@spineworkspace/cloudflare-adapters";
 
@@ -12,6 +13,7 @@ const NO_STORE = { "Cache-Control": "private, no-store", Vary: "Cookie, Authoriz
 const RUN_ID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const MAX_QUESTION_CHARS = 2_000;
 const MAX_ANCHORS = 24;
+const MAX_ANCHOR_TEXT_CHARS = 4000;
 const INTENTS = new Set<RunIntent>(["chat", "reasoning", "summarization", "extraction", "triage"]);
 
 function parseAnchors(raw: unknown): EvidenceAnchor[] {
@@ -28,9 +30,8 @@ function parseAnchors(raw: unknown): EvidenceAnchor[] {
     anchors.push({
       id,
       label,
-      text: typeof value.text === "string" ? value.text : "",
-      source: typeof value.source === "string" && value.source.trim() ? value.source.trim() : "operator",
-      ...(typeof value.observedAt === "string" ? { observedAt: value.observedAt } : {}),
+      text: typeof value.text === "string" ? value.text.slice(0, MAX_ANCHOR_TEXT_CHARS) : "",
+      source: "user",
     });
   }
 
@@ -66,9 +67,15 @@ export async function GET(request: Request) {
  * resolved on the server from the verified session and the tenant's connections.
  */
 export async function POST(request: Request) {
+  if (request.headers.has("cookie") && !isSameOriginMutation(request)) {
+    return NextResponse.json({ error: "Request origin was rejected." }, { status: 403, headers: NO_STORE });
+  }
   const actor = await resolveActor(request);
   if (!actor) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE });
+  }
+  if (actor.profile === "guest") {
+    return NextResponse.json({ error: "This session cannot run Twin objectives." }, { status: 403, headers: NO_STORE });
   }
 
   let body: Record<string, unknown>;

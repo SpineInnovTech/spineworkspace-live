@@ -1,7 +1,7 @@
 "use client";
 
 import { Banner, DataTable, PlatformBadge, SourceStamp, type DataTableColumn } from "@spineworkspace/design-system";
-import { useDiscovery } from "@/lib/hooks/use-discovery";
+import { useDiscovery, type DiscoveryScope } from "@/lib/hooks/use-discovery";
 
 interface Finding {
   id: string;
@@ -23,8 +23,8 @@ const columns: Array<DataTableColumn<Finding>> = [
  * will appear here as proposals (ProposalDiff) once the discovery agent output
  * contract is bound; nothing here is applied state.
  */
-export function DiscoveryFindings() {
-  const { discovery, state } = useDiscovery();
+export function DiscoveryFindings({ scope }: { scope: DiscoveryScope }) {
+  const { discovery, state } = useDiscovery(scope);
 
   if (state === "loading") return <div className="h-32 animate-pulse rounded-lg bg-muted" aria-busy="true" />;
   if (state !== "ready" || !discovery) {
@@ -60,7 +60,6 @@ export function DiscoveryFindings() {
         source={{
           name: "gateway /api/v1/workspace/discovery",
           contract: `trace ${discovery.traceId}`,
-          verifiedAt: new Date().toISOString(),
         }}
       />
     </div>

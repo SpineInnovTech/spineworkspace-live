@@ -15,7 +15,7 @@ import { POST } from "./route";
 function connectRequest(connectorId = "slack", headers: Record<string, string> = {}) {
   return new Request("https://platform.test/api/v1/integration-manager/nango-session", {
     method: "POST",
-    headers: { "content-type": "application/json", ...headers },
+    headers: { "content-type": "application/json", origin: "https://platform.test", ...headers },
     body: JSON.stringify({ connectorId }),
   });
 }
@@ -41,8 +41,22 @@ describe("Nango Connect session boundary", () => {
     vi.unstubAllGlobals();
   });
 
-  it("forwards only a verified session credential and a validated provider", async () => {
+  it("rejects a cross-origin request before resolving the caller", async () => {
+    const response = await POST(connectRequest("slack", {
+      origin: "https://untrusted.test", "sec-fetch-site": "cross-site",
+    }));
+    expect(response.status).toBe(403);
+    expect(resolveActor).not.toHaveBeenCalled();
+  });
+
+  it("rejects a session without a verified workspace", async () => {
     resolveActor.mockResolvedValue({ userId: "user-1", tenantId: "tenant-a", profile: "admin", via: "session" });
+    expect((await POST(connectRequest())).status).toBe(403);
+    expect(getGatewaySessionCredential).not.toHaveBeenCalled();
+  });
+
+  it("forwards only a verified session credential and a validated provider", async () => {
+    resolveActor.mockResolvedValue({ userId: "user-1", tenantId: "tenant-a", workspaceId: "workspace-a", profile: "admin", via: "session" });
     const fetcher = vi.fn().mockResolvedValue(Response.json({
       session_token: "short-lived-token", integration_id: "slack", expires_at: "2026-11-09T09:00:00Z",
     }));
@@ -81,7 +95,7 @@ describe("Nango Connect session boundary", () => {
     vi.stubGlobal("fetch", fetcher);
     resolveActor.mockResolvedValue({ userId: "key:1", tenantId: "tenant-a", profile: "integrator", via: "api-key" });
     expect((await POST(connectRequest())).status).toBe(403);
-    resolveActor.mockResolvedValue({ userId: "user-1", tenantId: "tenant-a", profile: "admin", via: "session" });
+    resolveActor.mockResolvedValue({ userId: "user-1", tenantId: "tenant-a", workspaceId: "workspace-a", profile: "admin", via: "session" });
     expect((await POST(connectRequest("../../internal"))).status).toBe(400);
     expect(fetcher).not.toHaveBeenCalled();
     vi.unstubAllGlobals();

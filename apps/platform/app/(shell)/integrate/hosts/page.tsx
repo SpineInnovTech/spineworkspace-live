@@ -7,35 +7,41 @@ import {
   CoreTableHeader,
   CoreTableRow,
   PlatformBadge,
-  SourceStamp,
 } from "@spineworkspace/design-system";
 import { ConsolePage } from "@/components/console/module-page";
 import { getHostRegistry } from "@/lib/host-projections";
+import { getViewer } from "@/lib/server/viewer";
+import { SourcePanel } from "@/components/integration-manager/source-panel";
 
-/**
- * Connected Hosts — the host registry the platform projects connectors from.
- * The registry is configuration; live reachability is not verified on this
- * page, and the status column says so.
- */
-export default function ConnectedHostsPage() {
+export default async function ConnectedHostsPage() {
+  const viewer = await getViewer();
+  if (!viewer) return null;
+  const scope = JSON.stringify([viewer.environment, viewer.tenantId, viewer.workspaceId, viewer.userId]);
   const registry = getHostRegistry();
   const hosts = Object.values(registry.hosts ?? {});
 
   return (
     <ConsolePage route="/integrate/hosts">
       <div className="flex flex-col gap-3">
-        <Banner variant="info" title="Registry view">
-          Hosts listed from the platform host registry. Connection health is not verified here;
-          run a host check from the host detail to confirm reachability.
-        </Banner>
-        <div className="rounded-lg border border-border bg-card">
+        <SourcePanel
+          surfaceId="hosts"
+          title="Tenant host inventory"
+          scope={scope}
+          description="Clients reported by the host inventory contract. Access and reachability are checked independently."
+        />
+        <details className="space-y-3 rounded-lg border border-border bg-card p-4">
+          <summary className="cursor-pointer text-sm font-medium">Declared hosts</summary>
+          <Banner variant="info" title="Registry configuration">
+            These are the discovery paths declared in this build. The registry supplies neither observed client access nor health.
+          </Banner>
           <CoreTable>
             <CoreTableHeader>
               <CoreTableRow>
                 <CoreTableHead>Host</CoreTableHead>
                 <CoreTableHead>Type</CoreTableHead>
                 <CoreTableHead>Endpoint</CoreTableHead>
-                <CoreTableHead>API</CoreTableHead>
+                <CoreTableHead>API version</CoreTableHead>
+                <CoreTableHead>Discovery path</CoreTableHead>
                 <CoreTableHead>Registry status</CoreTableHead>
               </CoreTableRow>
             </CoreTableHeader>
@@ -48,6 +54,7 @@ export default function ConnectedHostsPage() {
                   </CoreTableCell>
                   <CoreTableCell className="font-mono text-[11px] text-muted-foreground">{h.endpoint}</CoreTableCell>
                   <CoreTableCell className="font-mono text-[11px] text-muted-foreground">{h.apiVersion}</CoreTableCell>
+                  <CoreTableCell className="font-mono text-[11px] text-muted-foreground">{h.discoveryUrl}</CoreTableCell>
                   <CoreTableCell>
                     <PlatformBadge variant="unbound">{h.status} · unverified</PlatformBadge>
                   </CoreTableCell>
@@ -55,14 +62,7 @@ export default function ConnectedHostsPage() {
               ))}
             </CoreTableBody>
           </CoreTable>
-        </div>
-        <SourceStamp
-          source={{
-            name: "lib/host-projections · CONNECTOR_HOSTS",
-            contract: "static registry · no liveness check",
-            verifiedAt: new Date().toISOString(),
-          }}
-        />
+        </details>
       </div>
     </ConsolePage>
   );

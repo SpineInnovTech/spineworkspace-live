@@ -1,17 +1,21 @@
 import { NextResponse } from "next/server";
 
 import { gatewayBase } from "@/lib/server/board/upstream";
+import { isSameOriginMutation } from "@/lib/server/request-origin";
 import { getGatewaySessionCredential, resolveActor } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
 
-const NO_STORE = { "Cache-Control": "private, no-store" };
+const NO_STORE = { "Cache-Control": "private, no-store", Vary: "Cookie, Authorization" };
 
 /** A short-lived Connect session. Tenant and user are verified again by Gateway. */
 export async function POST(request: Request) {
+  if (!isSameOriginMutation(request)) {
+    return NextResponse.json({ error: "Request origin was rejected." }, { status: 403, headers: NO_STORE });
+  }
   const actor = await resolveActor(request);
   if (!actor) return NextResponse.json({ error: "Sign in to connect a provider." }, { status: 401, headers: NO_STORE });
-  if (actor.profile === "guest" || actor.via !== "session") {
+  if (actor.profile === "guest" || actor.via !== "session" || !actor.workspaceId) {
     return NextResponse.json({ error: "Your role cannot connect providers." }, { status: 403, headers: NO_STORE });
   }
 
@@ -41,7 +45,10 @@ export async function POST(request: Request) {
   const authorization = sessionCredential
     ? `Bearer ${sessionCredential}`
     : request.headers.get("authorization");
-  if (authorization) headers.set("authorization", authorization);
+  if (!authorization?.startsWith("Bearer ")) {
+    return NextResponse.json({ error: "Sign in again to continue." }, { status: 401, headers: NO_STORE });
+  }
+  headers.set("authorization", authorization);
   // This hint comes from the verified actor. Gateway checks membership again.
   headers.set("x-tenant-id", actor.tenantId);
 
@@ -51,6 +58,7 @@ export async function POST(request: Request) {
       headers,
       body: JSON.stringify({ connector_id: connectorId }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) {

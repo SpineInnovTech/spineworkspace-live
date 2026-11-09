@@ -12,7 +12,7 @@ import {
   unbound,
   type OperationalState,
 } from "@spineworkspace/design-system";
-import { useDiscovery } from "@/lib/hooks/use-discovery";
+import { useDiscovery, type DiscoveryScope } from "@/lib/hooks/use-discovery";
 import type { WorkspaceDiscoveryProjection } from "@spineworkspace/projection-contracts";
 
 interface ReadinessItem {
@@ -31,7 +31,6 @@ function toState(
   const src = {
     name: "gateway /api/v1/workspace/discovery",
     contract: "WorkspaceDiscoveryProjection v1.0",
-    verifiedAt: new Date().toISOString(),
   };
   if (status === "loading") return "loading";
   if (status === "unauthenticated") return denied(src, "session");
@@ -57,7 +56,7 @@ function deriveItems(d: WorkspaceDiscoveryProjection): ReadinessItem[] {
       label: "Identity resolved",
       state: d.userId ? "ready" : "blocked",
       detail: d.userId ? `${d.userId} · ${d.role}` : "No principal in projection",
-      href: "/admin/access",
+      href: "/account",
     },
     {
       id: "tenant",
@@ -90,8 +89,8 @@ function deriveItems(d: WorkspaceDiscoveryProjection): ReadinessItem[] {
 
 const tone = { ready: "success", pending: "warning", blocked: "danger" } as const;
 
-export function ReadinessClient({ full = false }: { full?: boolean }) {
-  const { discovery, state: status, error } = useDiscovery();
+export function ReadinessClient({ scope, full = false }: { scope: DiscoveryScope; full?: boolean }) {
+  const { discovery, state: status, error } = useDiscovery(scope);
   const state = toState(discovery, status, error);
 
   return (
@@ -146,7 +145,6 @@ export function ReadinessClient({ full = false }: { full?: boolean }) {
                   source={{
                     name: "gateway /api/v1/workspace/discovery",
                     contract: `trace ${d.traceId}`,
-                    verifiedAt: new Date().toISOString(),
                   }}
                 />
               </div>

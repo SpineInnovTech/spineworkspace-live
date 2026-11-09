@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react";
 import { AuthorizedSidebar } from "@/components/platform/authorized-sidebar";
 import { PlatformHeader } from "@/components/platform/platform-header";
-import { useDiscovery } from "@/lib/hooks/use-discovery";
+import { useDiscovery, type DiscoveryScope } from "@/lib/hooks/use-discovery";
 
-export function AppShell({ children }: { children: React.ReactNode }) {
-  const { discovery, state } = useDiscovery();
+export function AppShell({ children, scope }: { children: React.ReactNode; scope: DiscoveryScope }) {
+  const { discovery, state } = useDiscovery(scope);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 

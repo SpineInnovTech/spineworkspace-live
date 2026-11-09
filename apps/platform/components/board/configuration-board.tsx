@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ArrowRight, FilePlus2, RefreshCw } from "lucide-react";
+import { ArrowRight, RefreshCw } from "lucide-react";
 import {
   Banner,
   Button,
@@ -14,28 +13,23 @@ import {
   CoreTableHeader,
   CoreTableRow,
   EmptyState,
+  Field,
+  FieldGroup,
   Label,
   PageHeader,
   Panel,
   StatusPill,
-  Textarea,
 } from "@spineworkspace/design-system";
-
 import {
   BoardApiError,
-  saveDraft,
   useBoardActor,
   useConfigurationVersions,
   type ConfigVersion,
 } from "@/lib/board-client";
+import { compareWorkspaceDocuments, WorkspaceConfigDiff } from "@/components/configuration/workspace-config-diff";
+import { isScopeActor, sameWorkspace, type WorkspaceConfigScope } from "@/components/configuration/workspace-config-scope";
+import { WorkspaceDraftEditor } from "@/components/configuration/workspace-draft-editor";
 import { AsOfStamp, SurfaceSkeleton, formatStamp } from "./board-states";
-
-const DRAFT_TEMPLATE = `{
-  "workspace": { "name": "" },
-  "capabilities": [],
-  "connections": [],
-  "context": { "sources": [] }
-}`;
 
 const STATUS_TONE: Record<ConfigVersion["status"], "success" | "warning" | "danger" | "info" | "neutral"> = {
   draft: "neutral",
@@ -46,56 +40,82 @@ const STATUS_TONE: Record<ConfigVersion["status"], "success" | "warning" | "dang
   rejected: "danger",
 };
 
-export function ConfigurationBoard() {
-  const router = useRouter();
-  const { data, error, isLoading, mutate } = useConfigurationVersions();
-  const { data: actor } = useBoardActor();
-  const canConfigure = actor?.permissions.includes("board.configure") ?? false;
-  const [payloadText, setPayloadText] = useState(DRAFT_TEMPLATE);
-  const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [saved, setSaved] = useState<ConfigVersion | null>(null);
+function VersionLink({ version }: { version: ConfigVersion }) {
+  return (
+    <Link
+      href={`/configuration/versions/${version.id}`}
+      className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline"
+    >
+      v{version.version}
+      <ArrowRight className="size-3.5" aria-hidden />
+    </Link>
+  );
+}
 
-  const apiError = error as BoardApiError | undefined;
+function CompareVersions({ versions }: { versions: ConfigVersion[] }) {
+  const [beforeId, setBeforeId] = useState("");
+  const [afterId, setAfterId] = useState("");
+  const before = versions.find((version) => version.id === beforeId);
+  const after = versions.find((version) => version.id === afterId);
 
-  async function onSave() {
-    setFormError(null);
-    setSaved(null);
+  return (
+    <Panel title="Compare workspace versions" description="Inspect exact saved documents from this workspace. Runtime impact is available from each version.">
+      <div className="space-y-3">
+        <div className="grid gap-3 sm:grid-cols-2">
+          {[
+            { id: "compare-before", label: "Baseline version", value: beforeId, update: setBeforeId },
+            { id: "compare-after", label: "Comparison version", value: afterId, update: setAfterId },
+          ].map(({ id, label, value, update }) => (
+            <div key={id} className="space-y-1">
+              <Label htmlFor={id}>{label}</Label>
+              <select
+                id={id}
+                className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                value={versions.some((version) => version.id === value) ? value : ""}
+                onChange={(event) => update(event.target.value)}
+              >
+                <option value="">Select a version</option>
+                {versions.map((version) => (
+                  <option key={version.id} value={version.id}>v{version.version} · {version.status}</option>
+                ))}
+              </select>
+            </div>
+          ))}
+        </div>
+        {before && after ? (
+          <>
+            <FieldGroup columns={2} className="grid-cols-1 [&>div]:min-w-0 [&>div]:flex-col [&>div]:items-start [&>div]:gap-1 [&>div>span:last-child]:max-w-full [&>div>span:last-child]:whitespace-normal">
+              <Field label={`v${before.version} payload hash`} value={<span className="break-all">{before.payloadHash}</span>} mono />
+              <Field label={`v${after.version} payload hash`} value={<span className="break-all">{after.payloadHash}</span>} mono />
+            </FieldGroup>
+            <WorkspaceConfigDiff title={`v${before.version} → v${after.version}`} changes={compareWorkspaceDocuments(before.payload, after.payload)} />
+          </>
+        ) : null}
+      </div>
+    </Panel>
+  );
+}
 
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(payloadText);
-    } catch {
-      setFormError("The configuration is not valid JSON.");
-      return;
-    }
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      setFormError("The configuration must be a JSON object.");
-      return;
-    }
-
-    setSaving(true);
-    try {
-      const version = await saveDraft(parsed as Record<string, unknown>);
-      setSaved(version);
-      await mutate();
-      router.push(`/configuration/versions/${version.id}`);
-    } catch (caught) {
-      setFormError(
-        caught instanceof BoardApiError ? caught.message : "The draft could not be saved."
-      );
-    } finally {
-      setSaving(false);
-    }
-  }
+export function ConfigurationBoard({ scope }: { scope: WorkspaceConfigScope }) {
+  const { data, error, isLoading, isValidating, mutate } = useConfigurationVersions(scope);
+  const { data: actor, error: actorError, isLoading: actorLoading, mutate: refreshActor } = useBoardActor(scope);
+  const requestError = error ?? actorError;
+  const scopeMatches = isScopeActor(scope, actor) && data?.workspaceId === scope.workspaceId &&
+    data.versions.every((version) => sameWorkspace(scope, version));
+  const versions = scopeMatches && !requestError ? data.versions : null;
+  const canConfigure = scope.permissions.includes("board.configure") &&
+    (actor?.permissions.includes("board.configure") ?? false);
+  const latestDesired = versions?.find((version) => version.status === "draft" || version.status === "validated");
+  const active = versions?.find((version) => version.status === "active" || version.status === "observed");
 
   return (
     <div className="flex min-h-full flex-col">
       <PageHeader
-        title="Workspace configuration drafts"
-        description="Versioned customer workspace settings. A saved draft is never active until it is validated and the runtime confirms the apply. This store is separate from the compiled deployment artifact."
+        title="Workspace configuration"
+        description="Draft and compare saved workspace documents, review validation and inspect runtime readback."
+        breadcrumb={<Link href="/configure" className="hover:underline">Configuration Manager</Link>}
         actions={
-          <Button variant="outline" size="sm" onClick={() => void mutate()} disabled={isLoading}>
+          <Button variant="outline" size="sm" onClick={() => void Promise.allSettled([mutate(), refreshActor()])} disabled={isValidating || actorLoading}>
             <RefreshCw className="mr-1.5 size-3.5" aria-hidden />
             Refresh
           </Button>
@@ -103,127 +123,95 @@ export function ConfigurationBoard() {
       />
 
       <div className="flex-1 space-y-4 p-4 lg:p-6">
-        {apiError ? (
+        {requestError ? (
           <Banner
-            variant={apiError.status === 403 ? "destructive" : "warning"}
-            title={apiError.status === 403 ? "Denied" : "Configuration could not be read"}
+            variant={requestError instanceof BoardApiError && [401, 403].includes(requestError.status) ? "destructive" : "warning"}
+            title="Configuration could not be read"
           >
-            {apiError.message}
+            {requestError instanceof BoardApiError ? requestError.message : "The Board store could not be reached."}
           </Banner>
         ) : null}
 
-        {saved ? (
-          <Banner variant="info" title={`Draft v${saved.version} saved`}>
-            The draft is not active. Validate it, review the impact, then activate.
-          </Banner>
+        {!scopeMatches && data && actor && !requestError ? (
+          <Banner variant="warning" title="Workspace scope changed">Refresh configuration before continuing.</Banner>
         ) : null}
 
-        <Panel
-          title="Versions"
-          description="Every version is retained. Activating a new version supersedes the previous one without deleting it."
-          actions={data ? <AsOfStamp value={data.asOf} /> : null}
-        >
-          {isLoading && !data ? <SurfaceSkeleton /> : null}
-          {data && data.versions.length === 0 ? (
-            <EmptyState
-              title="No configuration yet"
-              description="Save a draft below to create the first version for this workspace."
-            />
-          ) : null}
-          {data && data.versions.length > 0 ? (
-            <CoreTable>
-              <CoreTableHeader>
-                <CoreTableRow>
-                  <CoreTableHead scope="col">Version</CoreTableHead>
-                  <CoreTableHead scope="col">Status</CoreTableHead>
-                  <CoreTableHead scope="col">Created</CoreTableHead>
-                  <CoreTableHead scope="col">Activated</CoreTableHead>
-                </CoreTableRow>
-              </CoreTableHeader>
-              <CoreTableBody>
-                {data.versions.map((version) => (
-                  <CoreTableRow key={version.id}>
-                    <CoreTableCell>
-                      <Link
-                        href={`/configuration/versions/${version.id}`}
-                        className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline"
-                      >
-                        v{version.version}
-                        <ArrowRight className="size-3.5" aria-hidden />
-                      </Link>
-                    </CoreTableCell>
-                    <CoreTableCell>
-                      <StatusPill tone={STATUS_TONE[version.status]}>{version.status}</StatusPill>
-                    </CoreTableCell>
-                    <CoreTableCell>
-                      <span className="font-mono text-xs text-muted-foreground">
-                        {formatStamp(version.createdAt)}
-                      </span>
-                    </CoreTableCell>
-                    <CoreTableCell>
-                      <span className="font-mono text-xs text-muted-foreground">
-                        {formatStamp(version.activatedAt)}
-                      </span>
-                    </CoreTableCell>
-                  </CoreTableRow>
-                ))}
-              </CoreTableBody>
-            </CoreTable>
-          ) : null}
-        </Panel>
+        {!versions && !requestError && (isLoading || actorLoading) ? <SurfaceSkeleton /> : null}
 
-        {actor && !canConfigure ? (
-          <Panel
-            title="Read-only"
-            description="Your role can read configuration but not change it."
-          >
-            <Banner variant="warning" title="Drafting requires board.configure">
-              Ask a workspace administrator to grant you the configure permission. The server
-              rejects draft creation from your role regardless of what this page shows.
-            </Banner>
-          </Panel>
-        ) : null}
-
-        {canConfigure ? (
-        <Panel
-          title="New draft"
-          description="Saving creates a draft version. It cannot become active from this action."
-        >
-          <div className="space-y-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="config-payload">Configuration document (JSON)</Label>
-              <Textarea
-                id="config-payload"
-                value={payloadText}
-                onChange={(event) => setPayloadText(event.target.value)}
-                rows={12}
-                spellCheck={false}
-                className="font-mono text-xs"
-                aria-describedby="config-payload-help"
-              />
-              <p id="config-payload-help" className="text-xs text-muted-foreground">
-                Known sections: workspace, capabilities, connections, context, automations,
-                governance, retention.
+        {versions && data ? (
+          <>
+            <Panel
+              title="Workspace lifecycle"
+              description={`Workspace ${data.workspaceId} · Platform Board records`}
+              actions={<AsOfStamp value={data.asOf} />}
+            >
+              <FieldGroup columns={3} className="grid-cols-1 [&>div]:min-w-0 [&>div]:flex-col [&>div]:items-start [&>div]:gap-1 [&>div>span:last-child]:max-w-full [&>div>span:last-child]:whitespace-normal">
+                <Field label="Latest draft or validated version" value={latestDesired
+                  ? <><VersionLink version={latestDesired} /> <span className="text-muted-foreground">· {latestDesired.status}</span></>
+                  : "No draft or validated version in this history"} />
+                <Field label="Applied version" value={active ? <VersionLink version={active} /> : "No active version in this history"} />
+                <Field label="Latest readback of applied version" value={active?.observation
+                  ? `${active.observation.state} · ${formatStamp(active.observation.observedAt)}`
+                  : "No recorded readback"} />
+              </FieldGroup>
+              <p className="mt-3 text-xs text-muted-foreground">
+                The <Link className="text-primary underline" href="/configure/versions">compiled deployment artifact</Link> has its own release identity.
               </p>
-            </div>
+            </Panel>
 
-            {formError ? (
-              <Banner variant="destructive" title="Draft not saved">
-                {formError}
+            <Panel title="Version history" description="The Board returns up to 200 versions for this workspace.">
+              {versions.length === 0 ? (
+                <EmptyState
+                  title="No configuration versions"
+                  description={canConfigure ? "Save a draft to create this workspace’s first version." : "A workspace administrator can create the first version."}
+                />
+              ) : (
+                <CoreTable>
+                  <CoreTableHeader>
+                    <CoreTableRow>
+                      <CoreTableHead scope="col">Version</CoreTableHead>
+                      <CoreTableHead scope="col">Status</CoreTableHead>
+                      <CoreTableHead scope="col">Created</CoreTableHead>
+                      <CoreTableHead scope="col">Applied</CoreTableHead>
+                    </CoreTableRow>
+                  </CoreTableHeader>
+                  <CoreTableBody>
+                    {versions.map((version) => (
+                      <CoreTableRow key={version.id}>
+                        <CoreTableCell><VersionLink version={version} /></CoreTableCell>
+                        <CoreTableCell>
+                          <StatusPill tone={STATUS_TONE[version.status]}>{version.status}</StatusPill>
+                        </CoreTableCell>
+                        <CoreTableCell className="font-mono text-xs text-muted-foreground">{formatStamp(version.createdAt)}</CoreTableCell>
+                        <CoreTableCell className="font-mono text-xs text-muted-foreground">{formatStamp(version.activatedAt)}</CoreTableCell>
+                      </CoreTableRow>
+                    ))}
+                  </CoreTableBody>
+                </CoreTable>
+              )}
+            </Panel>
+
+            {canConfigure ? (
+              <>
+                {versions.length > 1 ? <CompareVersions versions={versions} /> : null}
+                <WorkspaceDraftEditor
+                  scope={scope}
+                  versions={versions}
+                  refreshVersions={async () => {
+                    const [refreshed, currentActor] = await Promise.all([mutate(), refreshActor()]);
+                    return isScopeActor(scope, currentActor) && currentActor.permissions.includes("board.configure") &&
+                      refreshed?.workspaceId === scope.workspaceId && refreshed.versions.every((version) => sameWorkspace(scope, version))
+                      ? refreshed
+                      : undefined;
+                  }}
+                />
+              </>
+            ) : (
+              <Banner variant="info" title="Read-only configuration">
+                Workspace administrators can create drafts and compare full documents.
               </Banner>
-            ) : null}
-
-            <div className="flex items-center gap-2">
-              <Button onClick={() => void onSave()} disabled={saving}>
-                <FilePlus2 className="mr-1.5 size-4" aria-hidden />
-                {saving ? "Saving draft" : "Save draft"}
-              </Button>
-              <Button variant="ghost" onClick={() => setPayloadText(DRAFT_TEMPLATE)} disabled={saving}>
-                Reset
-              </Button>
-            </div>
-          </div>
-        </Panel>
+            )}
+          </>
         ) : null}
       </div>
     </div>

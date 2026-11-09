@@ -222,3 +222,29 @@ and derives the portal ID and scopes from the raw token metadata. Fixtures
 verify that missing portal metadata and missing write permission yield no
 grant and no company request. Live broker credentials and consent remain
 unverified. [Nango integration and connection API scopes](https://nango.dev/docs/reference/backend/http-api/api-keys) · [HubSpot OAuth metadata](https://developers.hubspot.com/changelog/additional-details-returned-when-generating-oauth-access-tokens)
+
+## Platform Console UI comparison for PR #794
+
+The Continuation Prompt and Continue Build Prompt set the HubSpot-to-Work
+sequence. The visual screens, UI plan, UI Completion Addendum, architecture
+summaries, Console Plan and both implementation audits supply the product
+boundaries and remaining surface requirements. The PR already had the ten
+customer areas, a separate Control Board, the Integration Manager and personal
+Twin run history. The comparison below tracks the gaps against that baseline.
+
+| Area | Console behavior now | Remaining owner work |
+| --- | --- | --- |
+| Overview and activation | Readiness uses the Gateway projection for the verified tenant, workspace and principal. Overview keeps unknown exception counts distinct from zero. The Activation Hub links to first-run onboarding. | A durable activation run with step-level evidence, retry and cancellation, plus a unified governed activity feed. |
+| Integrate | Workspace-scoped governed references show authorization, capability, sync and persistence separately. Detail exposes the reported owner, scopes, grant lifecycle, consumers and capability routes. Marketplace and Connected Hosts separate provider catalog, configured hosts and owner-reported connections. HubSpot personal grants support company intake, exact plan review and revocation. | Owner-backed host discovery and heartbeat, connection reuse and reconnect, sync scheduling, pause and replay, and durable activation checkpoints. |
+| Configure | A guided editor and JSON view edit the same versioned Board document. The version inspector compares payloads and displays validation, impact, activation and independent observation. Compiled deployment artifacts have a separate read view. | Published schema, mapping, topology and routing projections, runtime apply and observed state endpoints, and a compiler and release writer for customer configuration. The Board draft API still needs an atomic expected-base check for concurrent edits. |
+| Intelligence | One Twin Home exposes personal run history, an objective form with user-supplied evidence, and exact Work and receipt readback from a scoped link. | Resource-authorized business context selection, the One Access domain-role projection and a tenant-scoped contributor registry. |
+| Context, Capabilities and Pipelines | Existing Continuity and Reconciliation pages remain available as owner-backed views. The HubSpot Work receipt links the first representative workflow to continuity by run ID. | Scoped entity and graph inspection, knowledge and memory lifecycle, the full Capability Fabric inventory, pipeline and workflow scheduling and a durable run ledger. |
+| Govern and Developers | The approvals page links to exact HubSpot company Work review. Approval targets the prepared plan and decision. Independent receipt retrieval uses the same Work ID and performs no execution. Existing API reference and key management remain available. | Workspace-wide approval and audit queries, governed execution and policy inspection, and scoped traces, developer logs, usage and webhook controls. |
+| Customer Admin and One Access | Personal account shows the current session, memberships and host consent. Customer admins can inspect organization, workspaces, members, existing invitations, federation and entitlements. | Invitation acceptance for unaffiliated users, administrative mutations, and linked identity, session and token management contracts. |
+| Platform Control | Operators see Gateway readiness probes. The tenant directory shows its missing contract and links to reconciliation. Customer admin access alone grants no operator access. | Operator tenant inventory and provisioning, release and registry lifecycle, incident controls and One Access diagnostics. |
+
+Connection preparation accepts an exact active Work ID entered by its owner.
+Gateway authorizes that Work, grant and provider account before preparing the
+plan. The Console never infers workspace persistence from the intake queue
+response. The fixture proof and its boundary are recorded in the
+[UI completion evidence](../../../docs/evidence/2026-11-09/platform-console-ui-completion.md).

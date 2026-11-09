@@ -11,6 +11,7 @@ import { TwinRail } from "./twin-rail";
 export interface ViewerFacts {
   userId: string;
   tenantId: string;
+  workspaceId: string;
   profile: string;
   platformOwner: boolean;
   environment: "development" | "production";
@@ -87,7 +88,7 @@ export function ConsoleShell({
           <main id="console-main" className="min-w-0 flex-1 overflow-y-auto">
             {children}
           </main>
-          {twinOpen ? <TwinRail viewer={viewer} onClose={() => setTwinOpen(false)} /> : null}
+          {surface === "console" && twinOpen ? <TwinRail viewer={viewer} onClose={() => setTwinOpen(false)} /> : null}
         </div>
       </div>
     </div>

@@ -1,11 +1,14 @@
 import { ConsolePage } from "@/components/console/module-page";
 import { ReadinessClient } from "@/components/overview/readiness-client";
+import { getViewer } from "@/lib/server/viewer";
 
-export default function ReadinessPage() {
+export default async function ReadinessPage() {
+  const viewer = await getViewer();
+  if (!viewer) return null;
   return (
     <ConsolePage route="/readiness">
       <div className="max-w-3xl">
-        <ReadinessClient full />
+        <ReadinessClient scope={viewer} full />
       </div>
     </ConsolePage>
   );

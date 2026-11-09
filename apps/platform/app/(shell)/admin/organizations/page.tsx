@@ -1,9 +1,49 @@
-import { ConsolePage, ModuleUnbound } from "@/components/console/module-page";
+import { InspectorField, InspectorFields, Panel, PlatformBadge } from "@spineworkspace/design-system";
+import { AccessData, AccessTable } from "@/components/access/access-data";
+import { getAdministrationViewer, readIdentity, readWorkspaces } from "@/components/access/owner-api";
+import { ConsolePage } from "@/components/console/module-page";
 
-export default function Page() {
+export default async function OrganizationsPage() {
+  const viewer = await getAdministrationViewer();
+  if (!viewer) return null;
+
+  const [identity, workspaces] = await Promise.all([readIdentity(viewer), readWorkspaces(viewer)]);
   return (
-    <ConsolePage route="/admin/organizations">
-      <ModuleUnbound route="/admin/organizations" />
+    <ConsolePage route="/admin/organizations" description="Inspect the current organization and its workspace directory.">
+      <div className="max-w-5xl space-y-4">
+        <Panel title="Current organization">
+          <AccessData state={identity}>
+            {(data) => (
+              <InspectorFields>
+                <InspectorField label="Name" value={data.organization ?? "Unreported"} />
+                <InspectorField label="Organization ID" value={viewer.tenantId} mono />
+                <InspectorField label="Slug" value={data.organizationSlug ?? "Unreported"} mono />
+                <InspectorField label="Tenancy plan" value={data.plan ?? "Unreported"} />
+                <InspectorField label="Your role" value={data.role ?? "Unreported"} />
+              </InspectorFields>
+            )}
+          </AccessData>
+        </Panel>
+        <Panel title="Workspaces">
+          <AccessData state={workspaces}>
+            {(records) => (
+              <AccessTable
+                headers={["Workspace", "Workspace ID", "Type", "Session"]}
+                empty="Tenancy returned no workspaces for this organization."
+                rows={records.map((workspace) => ({
+                  id: workspace.id,
+                  cells: [
+                    workspace.name,
+                    <code key="id">{workspace.id}</code>,
+                    workspace.type ?? "Unreported",
+                    workspace.id === viewer.workspaceId ? <PlatformBadge variant="primary">Current workspace</PlatformBadge> : null,
+                  ],
+                }))}
+              />
+            )}
+          </AccessData>
+        </Panel>
+      </div>
     </ConsolePage>
   );
 }

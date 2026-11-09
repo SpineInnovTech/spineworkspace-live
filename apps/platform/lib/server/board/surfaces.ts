@@ -366,11 +366,12 @@ export const SURFACE_DEFINITIONS: Record<string, SurfaceDefinition> = {
     id: "connections",
     title: "Connections",
     description:
-      "Governed references to connections for this tenant, as reported by the connector marketplace. A connection is a discovery hint, not execution authority: authorization, health, binding, policy and approval are re-checked each time a capability is used. The Board holds no credentials.",
+      "Governed references to connections for this workspace, as reported by the connector marketplace. A connection is a discovery hint, not execution authority: authorization, health, binding, policy and approval are re-checked each time a capability is used. The Board holds no credentials.",
     permission: "board.read",
     source: "Connector marketplace contract",
     columns: [
       { key: "connection", label: "Connection" },
+      { key: "reference", label: "Reference ID", format: "mono" },
       { key: "provider", label: "Provider" },
       { key: "authorization", label: "Authorization", format: "status" },
       { key: "connected", label: "Connected" },
@@ -1312,8 +1313,12 @@ export async function loadSurface(ctx: SurfaceContext, id: string): Promise<Boar
       return loadGatewayList(ctx, definition, {
         path: CONTRACT_PATHS.connections,
         listKeys: ["data"],
-        mapRow: (entry, index) => {
-          const id = text(entry.connectionId, `connection-${index}`);
+        mapRow: (entry) => {
+          const id = entry.connectionId;
+          if (typeof id !== "string" || !/^[a-z0-9_-]{1,256}$/i.test(id) ||
+              entry.tenantId !== ctx.actor.tenantId || entry.workspaceId !== ctx.actor.workspaceId) {
+            return null;
+          }
           const status = text(entry.authorizationStatus, "unknown");
           const facts = asRecord(entry.facts);
           const fact = (name: string) => text(asRecord(facts?.[name])?.state, "unknown");
@@ -1321,6 +1326,7 @@ export async function loadSurface(ctx: SurfaceContext, id: string): Promise<Boar
             id,
             cells: {
               connection: text(entry.displayName, id),
+              reference: id,
               provider: text(entry.provider, "unknown"),
               authorization: status,
               connected: fact("connected"),
@@ -1329,14 +1335,10 @@ export async function loadSurface(ctx: SurfaceContext, id: string): Promise<Boar
               persistent: fact("persistent"),
             },
             href: `/integrate/connections/${encodeURIComponent(id)}`,
-            tone:
-              fact("persistent") === "yes"
-                ? "success"
-                : fact("connected") === "yes"
-                  ? "warning"
-                  : status === "revoked" || status === "expired"
-                    ? "danger"
-                    : "neutral",
+            tone: status === "active" ? "success"
+              : status === "revoked" || status === "expired" ? "danger"
+              : status === "pending" || status === "degraded" ? "warning"
+              : "neutral",
           };
         },
       });

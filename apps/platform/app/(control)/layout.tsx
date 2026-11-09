@@ -17,6 +17,7 @@ export default async function ControlLayout({ children }: { children: React.Reac
   const facts: ViewerFacts = {
     userId: viewer.userId,
     tenantId: viewer.tenantId,
+    workspaceId: viewer.workspaceId,
     profile: viewer.profile,
     platformOwner: true,
     environment: viewer.environment,
@@ -25,6 +26,7 @@ export default async function ControlLayout({ children }: { children: React.Reac
 
   return (
     <ConsoleShell
+      key={JSON.stringify([viewer.tenantId, viewer.workspaceId, viewer.userId])}
       viewer={facts}
       groups={visibleGroupsForRole(CUSTOMER_NAV_GROUPS, viewer.profile)}
       controlGroup={CONTROL_NAV_GROUP}

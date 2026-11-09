@@ -9,7 +9,11 @@ import { ConsolePage, ModuleUnbound } from "@/components/console/module-page";
  */
 export default function ApprovalsPage() {
   return (
-    <ConsolePage route="/govern/approvals" description="Proposals come from the Twin; each card shows the full authority chain.">
+    <ConsolePage
+      route="/govern/approvals"
+      description="Review an exact plan in its owning workflow."
+      actions={<Link href="/integrate" className="text-sm font-medium text-primary hover:underline">Review HubSpot plans</Link>}
+    >
       <ModuleUnbound
         route="/govern/approvals"
         extra={

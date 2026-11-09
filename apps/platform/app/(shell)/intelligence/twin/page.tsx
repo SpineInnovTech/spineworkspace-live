@@ -6,15 +6,16 @@ import {
   CANONICAL_DOMAINS,
   Panel,
   RoleMatrix,
-  StateSurface,
-  unbound,
   type RoleMatrixRow,
 } from "@spineworkspace/design-system";
 import { ConsolePage } from "@/components/console/module-page";
+import { HubSpotWorkReadback } from "@/components/twin/hubspot-work-readback";
+import { TwinObjective } from "@/components/twin/twin-objective";
 import { getViewer } from "@/lib/server/viewer";
 import { listTwinRuns } from "@/lib/server/twin-runtime";
 
 const RUN_ID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+const PLAN_ID = /^xpl_[\w-]{1,150}$/;
 
 const ACTIONS = [
   { id: "read", label: "Read context" },
@@ -31,12 +32,19 @@ const ACTIONS = [
 export default async function TwinPage({
   searchParams,
 }: {
-  searchParams: Promise<{ cursor?: string | string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const viewer = await getViewer();
   if (!viewer) return null;
 
-  const { cursor } = await searchParams;
+  const { cursor, grantId, workId, planId } = await searchParams;
+  const scope = JSON.stringify([viewer.tenantId, viewer.workspaceId, viewer.userId]);
+  const workReference = typeof grantId === "string" && RUN_ID.test(grantId) &&
+    typeof workId === "string" && workId.length > 0 && workId.length <= 240 &&
+    typeof planId === "string" && PLAN_ID.test(planId)
+    ? { grantId: grantId.toLowerCase(), workId, planId }
+    : null;
+  const hasWorkReference = grantId !== undefined || workId !== undefined || planId !== undefined;
   const validCursor = cursor === undefined || (typeof cursor === "string" && RUN_ID.test(cursor));
   const history = validCursor
     ? await listTwinRuns(viewer, cursor?.toLowerCase()).catch(() => null)
@@ -49,13 +57,8 @@ export default async function TwinPage({
     cells: { read: "not-configured", propose: "not-configured", execute: "not-configured" },
   }));
 
-  const session = unbound<never>(
-    "Twin session",
-    "Starting or resuming Work requires a Twin session that can verify your access to the selected context."
-  );
-
   return (
-    <ConsolePage route="/intelligence/twin" title="Twin Home" description="Review your Twin runs, current authority and workspace access.">
+    <ConsolePage route="/intelligence/twin" title="Twin Home" description="Explore an objective, resume Work and review your workspace authority.">
       <div className="flex flex-col gap-4">
         <ActingAs
           principal={viewer.userId}
@@ -64,8 +67,15 @@ export default async function TwinPage({
           environment={viewer.environment}
         />
 
-        <div className="grid gap-4 lg:grid-cols-5">
-          <div className="flex flex-col gap-4 lg:col-span-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+          <div className="flex min-w-0 flex-col gap-4 lg:col-span-3">
+            {workReference ? <HubSpotWorkReadback scope={scope} reference={workReference} /> : null}
+            {hasWorkReference && !workReference ? (
+              <Banner variant="warning" title="Work link is incomplete">
+                Open the saved plan from <Link href="/integrate" className="underline">Integration Manager</Link>.
+              </Banner>
+            ) : null}
+            {viewer.profile !== "guest" ? <TwinObjective key={scope} /> : null}
             <Panel title="Your runs" description="Saved intelligence runs for your current workspace.">
               {!history ? (
                 <Banner variant="warning" title="Run history unavailable">
@@ -84,7 +94,7 @@ export default async function TwinPage({
                   {history.runs.map((run) => (
                     <li key={run.runId}>
                       <details className="rounded-md border border-border p-3 text-sm">
-                        <summary className="cursor-pointer">
+                        <summary className="cursor-pointer break-words">
                           {run.question} <span className="text-muted-foreground">· {run.state.replaceAll("_", " ")}</span>
                         </summary>
                         <dl className="mt-2 space-y-1 text-xs text-muted-foreground">
@@ -110,19 +120,6 @@ export default async function TwinPage({
               ) : null}
             </Panel>
 
-            <Panel title="Session" description="Start or continue Work">
-              <StateSurface
-                state={session}
-                bindAction={
-                  <Link href="/developers" className="text-xs font-medium text-primary hover:underline">
-                    Published contract
-                  </Link>
-                }
-              >
-                {() => null}
-              </StateSurface>
-            </Panel>
-
             <Panel
               title="Role matrix"
               description="13 canonical domains × read / propose / execute. Derived from One Access; read-only."
@@ -135,7 +132,7 @@ export default async function TwinPage({
             </Panel>
           </div>
 
-          <div className="flex flex-col gap-4 lg:col-span-2">
+          <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
             <Panel title="Authority chain" description="Authority flows down and narrows.">
               <AuthorityChain
                 compact

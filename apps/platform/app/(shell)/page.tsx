@@ -112,14 +112,14 @@ export default async function OverviewPage() {
               })}
             />
           </div>
-          {failedRuns === 0 && openMismatches === 0 && (awaitingAuthority ?? 0) === 0 ? (
+          {failedRuns === 0 && openMismatches === 0 && awaitingAuthority === 0 ? (
             <p className="text-xs text-muted-foreground">No exceptions in bound sources.</p>
           ) : null}
         </section>
 
         <div className="grid gap-4 lg:grid-cols-5">
           <div className="lg:col-span-2">
-            <ReadinessClient />
+            <ReadinessClient scope={viewer} />
           </div>
 
           <div className="lg:col-span-3">

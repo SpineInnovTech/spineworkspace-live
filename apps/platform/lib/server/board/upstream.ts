@@ -15,7 +15,7 @@ import type { BoardActor, BoardSurfaceState } from "./types";
 
 export type UpstreamOutcome<T> =
   | { ok: true; data: T; asOf: string }
-  | { ok: false; state: Extract<BoardSurfaceState, "not_configured" | "unavailable" | "denied">; reason: string; asOf: string };
+  | { ok: false; state: Extract<BoardSurfaceState, "not_configured" | "unavailable" | "denied">; reason: string; asOf: string; status?: number };
 
 /**
  * Handoff contract paths.
@@ -100,6 +100,7 @@ export async function callGateway<T>(
         ok: false,
         state: "unavailable",
         reason: `The Gateway returned HTTP ${response.status} for ${path}.`,
+        status: response.status,
         asOf,
       };
     }

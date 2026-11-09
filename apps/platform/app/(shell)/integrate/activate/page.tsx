@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { ConsolePage } from "@/components/console/module-page";
 import { ReadinessClient } from "@/components/overview/readiness-client";
+import { getViewer } from "@/lib/server/viewer";
 
-export default function ActivationHubPage() {
+export default async function ActivationHubPage() {
+  const viewer = await getViewer();
+  if (!viewer) return null;
   return (
     <ConsolePage
       route="/integrate/activate"
@@ -16,7 +19,7 @@ export default function ActivationHubPage() {
       }
     >
       <div className="max-w-3xl">
-        <ReadinessClient full />
+        <ReadinessClient scope={viewer} full />
       </div>
     </ConsolePage>
   );

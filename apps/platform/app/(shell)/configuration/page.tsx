@@ -1,9 +1,21 @@
 import { ConfigurationBoard } from "@/components/board/configuration-board";
+import { permissionsForRole, roleForProfile } from "@/lib/server/board/policy";
+import { getViewer } from "@/lib/server/viewer";
 
 export const metadata = {
   title: "Configuration — SpineWorkspace Platform",
 };
 
-export default function ConfigurationPage() {
-  return <ConfigurationBoard />;
+export default async function ConfigurationPage() {
+  const viewer = await getViewer();
+  if (!viewer) return null;
+
+  const { userId, tenantId, workspaceId, profile } = viewer;
+  const permissions = permissionsForRole(roleForProfile(profile));
+  return (
+    <ConfigurationBoard
+      key={JSON.stringify([userId, tenantId, workspaceId])}
+      scope={{ userId, tenantId, workspaceId, permissions }}
+    />
+  );
 }
