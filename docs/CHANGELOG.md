@@ -2,6 +2,7 @@
 
 ## 2026-11-09 — Platform Console continuation on PR #794
 
+- Reconcile the incoming Twin Home with authorized business context selection, one composer, workspace-scoped cursor history and the existing Work readback panel. The repeatable Platform test command now includes Twin regressions. [Merge verification](evidence/2026-11-09/twin-home-merge.md).
 - Workspace admins can inspect sync status through the verified Gateway workspace and Connector Sync. Legacy Nango authorization now requires broker confirmation, and replay can repair a failed projection without replacing the binding.
 - Twin Home can inspect paginated personal runs in the verified workspace. The contributor route requires customer admin access and reports the missing scoped registry contract.
 - The Integration Manager supports per-user HubSpot authorization through a dedicated broker configuration. The HubSpot company intake fixture preserves its source ID, website and industry through normalization and canvas readback.

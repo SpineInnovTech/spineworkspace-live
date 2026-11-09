@@ -21,6 +21,7 @@ import {
 
 import type { RequestActor } from "./session";
 import { getProviderCredential, listConnections } from "./store";
+import { ownsTwinRun, selectOwnTwinRuns } from "../twin-home-model";
 
 /**
  * Server-side wiring for the shared Twin.
@@ -43,7 +44,7 @@ const PLATFORM_TWIN_POLICY = { policyId: "platform-twin-default", policyRevision
 let ledger: RunLedger | null = null;
 
 /**
- * Durable when DATABASE_URL is configured, process-scoped otherwise. The chosen
+ * Durable when DATABASE_URL is configured, request-scoped otherwise. The chosen
  * durability is reported to the caller so the surface can say which one it is
  * instead of implying persistence it does not have.
  */
@@ -191,7 +192,7 @@ export async function listTwinRuns(actor: RequestActor, afterRunId?: string): Pr
   durability: "durable" | "ephemeral";
 }> {
   const store = await runLedger();
-  const page = await store.list(toIntelligenceActor(actor), RUN_HISTORY_LIMIT + 1, afterRunId);
+  const page = selectOwnTwinRuns(actor, await store.list(toIntelligenceActor(actor), RUN_HISTORY_LIMIT + 1, afterRunId));
   const runs = page.slice(0, RUN_HISTORY_LIMIT);
   return {
     runs,
@@ -206,5 +207,5 @@ export async function getTwinRun(
 ): Promise<{ run: IntelligenceRunRecord | null; durability: "durable" | "ephemeral" }> {
   const store = await runLedger();
   const run = await store.get(toIntelligenceActor(actor), runId);
-  return { run, durability: store.durable ? "durable" : "ephemeral" };
+  return { run: ownsTwinRun(actor, run) ? run : null, durability: store.durable ? "durable" : "ephemeral" };
 }
