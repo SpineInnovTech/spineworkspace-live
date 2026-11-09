@@ -27,6 +27,7 @@ export type UpstreamOutcome<T> =
  */
 export const CONTRACT_PATHS = {
   connections: "/api/v1/marketplace/connections",
+  syncStatus: "/api/v1/integrations/sync-status",
   connection: (id: string) => `/api/v1/marketplace/connections/${encodeURIComponent(id)}`,
   hosts: "/api/v1/connectors/hosts",
   marketplace: "/api/v1/connectors/catalog",

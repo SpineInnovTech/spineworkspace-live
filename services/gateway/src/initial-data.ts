@@ -20,9 +20,10 @@ const active = (status: string) =>
 export async function routeInitialData(
   request: Request,
   env: Pick<Env, "DB" | "CONNECTOR_SYNC">,
-  actor: { tenantId: string; workspaceId: string; userId: string }
+  actor: { tenantId: string; workspaceId: string; userId: string },
+  view: "onboarding" | "inspect" = "onboarding"
 ): Promise<Response> {
-  if (!["GET", "POST"].includes(request.method)) return json({ error: "method_not_allowed" }, 405);
+  if (view === "inspect" ? request.method !== "GET" : !["GET", "POST"].includes(request.method)) return json({ error: "method_not_allowed" }, 405);
   if (!actor.tenantId || !actor.workspaceId || !actor.userId)
     return json({ error: "membership_required" }, 403);
   if (!env.DB) return json({ error: "connection_store_unavailable" }, 503);
@@ -45,6 +46,7 @@ export async function routeInitialData(
         if (
           connection.workspace_id !== actor.workspaceId &&
           !(
+            view === "onboarding" &&
             connection.workspace_id === actor.tenantId &&
             /^(managed:|host:)/.test(connection.connector_id)
           )
@@ -84,7 +86,7 @@ export async function routeInitialData(
           request.method === "POST"
             ? `/api/sync/${encodeURIComponent(actor.tenantId)}`
             : `/api/status/${encodeURIComponent(actor.tenantId)}/${encodeURIComponent(connection.provider)}`;
-        const revisionBytes = await crypto.subtle.digest(
+        const revisionBytes = request.method === "POST" ? await crypto.subtle.digest(
           "SHA-256",
           new TextEncoder().encode(
             JSON.stringify([
@@ -95,8 +97,8 @@ export async function routeInitialData(
               connection.granted_scopes,
             ])
           )
-        );
-        const revision = Array.from(new Uint8Array(revisionBytes), (byte) =>
+        ) : null;
+        const revision = revisionBytes && Array.from(new Uint8Array(revisionBytes), (byte) =>
           byte.toString(16).padStart(2, "0")
         ).join("");
         // Each provider is independent. A failed status read must not hide the
@@ -133,6 +135,27 @@ export async function routeInitialData(
             )
           )
             throw new Error("invalid_sync_status");
+          if (view === "inspect" && response.ok) {
+            const absent = status.status === "not_configured" &&
+              status.connectionId === undefined && status.workspaceId === undefined;
+            const bindingUpdatedAt = Date.parse(connection.updated_at);
+            const currentObservation = (value: unknown) =>
+              typeof value === "string" && Date.parse(value) >= bindingUpdatedAt ? value : undefined;
+            if (status.provider !== connection.provider ||
+                (!absent && (status.connectionId !== connection.id ||
+                  status.workspaceId !== actor.workspaceId || !currentObservation(status.lastSyncStarted)))) {
+              return [{ ...base, state: "status_unverified" }];
+            }
+            if (absent) return [{ ...base, state: "not_configured" }];
+            return [{
+              ...base,
+              state: status.status,
+              phase: status.phase === "creamy" || status.phase === "full" || status.phase === "delta" ? status.phase : undefined,
+              lastCreamyAt: currentObservation(status.last_creamy_at),
+              lastFullSyncAt: currentObservation(status.last_full_sync_at),
+              coverage: status.syncCoverage === "bounded" ? "bounded" : undefined,
+            }];
+          }
           providers.push({
             ...base,
             state: response.ok

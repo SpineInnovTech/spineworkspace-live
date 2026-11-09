@@ -293,6 +293,25 @@ describe("Gateway", () => {
     currentMockProfile = null;
   });
 
+  describe("workspace sync inspection", () => {
+    it("rejects a member who supplies administrator headers", async () => {
+      const sync = { fetch: vi.fn() };
+      const response = await gateway.fetch(
+        new Request("https://gateway.spineworkspace.com/api/v1/integrations/sync-status", {
+          headers: {
+            authorization: `Bearer ${validToken}`,
+            "x-user-role": "admin",
+            "x-actor-access": "admin",
+          },
+        }),
+        createMockEnv({ CONNECTOR_SYNC: sync }),
+        createMockCtx()
+      );
+      expect(response.status).toBe(403);
+      expect(sync.fetch).not.toHaveBeenCalled();
+    });
+  });
+
   describe("governed connection reads", () => {
     it("routes an authenticated tenant read to MarketplaceInstallation", async () => {
       const marketplace = { fetch: vi.fn(async (_request: Request) => Response.json({ data: [], total: 0 })) };

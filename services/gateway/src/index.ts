@@ -3479,16 +3479,28 @@ const handler = {
       return corsTraces;
     }
 
-    if (url.pathname === "/api/v1/workspace/initial-data") {
+    const inspectingSync = url.pathname === "/api/v1/integrations/sync-status";
+    if (inspectingSync || url.pathname === "/api/v1/workspace/initial-data") {
+      if (inspectingSync && (resolvedHostAdapter || !["owner", "admin"].includes(profile?.role ?? ""))) {
+        return Response.json({ error: "workspace_admin_required" }, {
+          status: 403,
+          headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": corsOrigin },
+        });
+      }
       const workspaceId = await resolveWorkspaceScope();
       if (!workspaceId) return workspaceUnresolvedResponse();
       // Return visits resume a durable pending registration without delaying
       // authorized edge data on a PostgreSQL connection.
-      if (!resolvedHostAdapter) await scheduleCanonicalTenantRegistration(
+      if (!inspectingSync && !resolvedHostAdapter) await scheduleCanonicalTenantRegistration(
         env.DB, env.HYPERDRIVE, tenantId, env.CANONICAL_REGISTRATION_TARGET,
         typeof ctx?.waitUntil === "function" ? (work) => ctx.waitUntil(work) : undefined
       );
-      const response = await routeInitialData(enrichedRequest, env, { tenantId, workspaceId, userId: user.id });
+      const response = await routeInitialData(
+        enrichedRequest,
+        env,
+        { tenantId, workspaceId, userId: user.id },
+        inspectingSync ? "inspect" : "onboarding"
+      );
       const corsResponse = new Response(response.body, response);
       corsResponse.headers.set("Access-Control-Allow-Origin", corsOrigin);
       corsResponse.headers.set("Access-Control-Allow-Credentials", "true");

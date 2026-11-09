@@ -18,6 +18,7 @@ export type ConsoleEnvironment = "development" | "production";
 export interface Viewer {
   userId: string;
   tenantId: string;
+  workspaceId: string;
   profile: UserProfile;
   /**
    * Explicit platform-owner claim. True only for an `admin` profile on a tenant
@@ -70,6 +71,7 @@ export async function getViewer(): Promise<Viewer | null> {
     return {
       userId: session.userId,
       tenantId: session.tenantId,
+      workspaceId: session.workspaceId,
       profile: session.profile,
       platformOwner: resolvePlatformOwner(session.profile, session.tenantId),
       environment,

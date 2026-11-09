@@ -81,6 +81,7 @@ interface NangoConnection {
   credentials: {
     type: string;
     access_token: string;
+    scopes?: string[];
     refresh_token?: string;
     expires_at?: string;
   };
@@ -117,11 +118,12 @@ export async function getConnectionDetails(
   connectionId: string
 ): Promise<NangoConnection & { granted_scopes?: string[] }> {
   const res = await fetch(
-    `${getNangoBaseUrl(env)}/connection/${connectionId}?provider_config_key=${integrationId}`,
+    `${getNangoBaseUrl(env)}/connection/${encodeURIComponent(connectionId)}?provider_config_key=${encodeURIComponent(integrationId)}`,
     {
       headers: {
         Authorization: `Bearer ${env.NANGO_SECRET_KEY}`,
       },
+      signal: AbortSignal.timeout(8_000),
     }
   );
 

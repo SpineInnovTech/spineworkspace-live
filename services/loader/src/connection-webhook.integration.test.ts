@@ -21,10 +21,10 @@ function fixture() {
       readFileSync(new URL(`../../../sql-migrations/d1/${migration}`, import.meta.url), "utf8")
     );
   }
+  sql.exec(readFileSync(new URL("../../tenants/migrations/0006_connectors.sql", import.meta.url), "utf8"));
   sql.exec(`CREATE TABLE workspaces(id TEXT,tenant_id TEXT); INSERT INTO workspaces VALUES('workspace-a','tenant-a');
     CREATE TABLE tenant_spine_config(tenant_id TEXT,connector_configs TEXT,allowed_entity_types TEXT,connected_connectors TEXT,updated_at TEXT);
-    INSERT INTO tenant_spine_config VALUES('tenant-a','{}','["account"]','[]','');
-    CREATE TABLE connectors(id TEXT PRIMARY KEY,user_id TEXT,tenant_id TEXT,provider TEXT,status TEXT,sync_enabled INTEGER,created_at TEXT,updated_at TEXT,metadata TEXT);`);
+    INSERT INTO tenant_spine_config VALUES('tenant-a','{}','["account"]','[]','');`);
   const db = {
     prepare(query: string) {
       let values: unknown[] = [];
@@ -52,17 +52,30 @@ function fixture() {
   const env = {
     EDGE_DB: db,
     NANGO_WEBHOOK_SECRET: "fixture-signing-key",
+    NANGO_SECRET_KEY: "fixture-broker",
+    NANGO_BASE_URL: "https://nango.test",
     CONNECTOR_SYNC: { fetch: sync },
     PIPELINE_QUEUE: { send: enqueue },
   } as unknown as Env;
+  const confirm = vi.fn(async (input: string | URL | Request) => {
+    const url = new URL(String(input));
+    return Response.json({
+      connection_id: url.pathname.split("/").at(-1),
+      provider_config_key: url.searchParams.get("provider_config_key"),
+      credentials: { type: "OAUTH2", access_token: "fixture-access", scopes: ["read"] },
+    });
+  });
+  vi.stubGlobal("fetch", confirm);
   const request = (
     type = "auth",
     signature = true,
     tenantId = "tenant-a",
-    provider = "hubspot"
+    provider = "hubspot",
+    success = true
   ) => {
     const body = JSON.stringify({
       type,
+      success,
       operation: "creation",
       connectionId: tenantId,
       providerConfigKey: provider,
@@ -77,12 +90,18 @@ function fixture() {
       },
     });
   };
-  return { sql, env, sync, enqueue, request };
+  return { sql, env, sync, enqueue, request, confirm };
 }
 it("registers a signed connection once with workspace authority, without a parallel unbound extraction", async () => {
   const f = fixture();
   expect((await worker.fetch(f.request(), f.env)).status).toBe(200);
+  const firstProjection = f.sql.prepare("SELECT id FROM connectors").get();
+  f.sql.exec("UPDATE tenant_connections SET updated_at='2026-10-01T00:00:00Z'");
   expect((await worker.fetch(f.request(), f.env)).status).toBe(200);
+  expect(f.sql.prepare("SELECT id FROM connectors").all()).toEqual([firstProjection]);
+  expect(f.sql.prepare("SELECT updated_at FROM tenant_connections").get()).toMatchObject({
+    updated_at: "2026-10-01T00:00:00Z",
+  });
   expect(
     f.sql
       .prepare("SELECT id,workspace_id,authorization_status,owner_actor_id FROM tenant_connections")
@@ -98,6 +117,63 @@ it("registers a signed connection once with workspace authority, without a paral
   expect(f.sync).not.toHaveBeenCalled();
   expect(f.enqueue).not.toHaveBeenCalled();
 });
+it("does not activate a failed authorization event", async () => {
+  const f = fixture();
+  const response = await worker.fetch(f.request("auth", true, "tenant-a", "hubspot", false), f.env);
+  expect(response.status).toBe(200);
+  expect(f.confirm).not.toHaveBeenCalled();
+  expect(f.sql.prepare("SELECT count(*) AS n FROM tenant_connections").get()).toMatchObject({ n: 0 });
+});
+
+it.each([
+  { connection_id: "tenant-b", provider_config_key: "hubspot" },
+  { connection_id: "tenant-a", provider_config_key: "salesforce" },
+])("withholds binding and projection writes when the broker identity does not match %j", async (connection) => {
+  const f = fixture();
+  f.confirm.mockResolvedValue(Response.json({ ...connection, credentials: { access_token: "fixture" } }));
+  const response = await worker.fetch(f.request(), f.env);
+  expect(response.status).toBe(409);
+  expect(f.sql.prepare("SELECT count(*) AS n FROM tenant_connections").get()).toMatchObject({ n: 0 });
+  expect(f.sql.prepare("SELECT count(*) AS n FROM connectors").get()).toMatchObject({ n: 0 });
+});
+
+it("leaves an unconfirmed connection inactive and allows delivery retry", async () => {
+  const f = fixture();
+  f.confirm.mockResolvedValueOnce(new Response("broker payload", { status: 503 }));
+  const failed = await worker.fetch(f.request(), f.env);
+  expect(failed.status).toBe(503);
+  expect(await failed.json()).toEqual({ error: "connection_confirmation_unavailable" });
+  expect(f.sql.prepare("SELECT count(*) AS n FROM tenant_connections").get()).toMatchObject({ n: 0 });
+  const retried = await worker.fetch(f.request(), f.env);
+  expect(retried.status).toBe(200);
+  expect(f.sql.prepare("SELECT granted_scopes FROM tenant_connections").get()).toMatchObject({ granted_scopes: '["read"]' });
+});
+
+it("retries an interrupted projection write without re-registering the binding", async () => {
+  const f = fixture();
+  f.sql.exec(`CREATE TRIGGER projection_unavailable BEFORE INSERT ON connectors
+    BEGIN SELECT RAISE(ABORT, 'fixture projection unavailable'); END`);
+  const interrupted = await worker.fetch(f.request(), f.env);
+  expect(interrupted.status).toBe(503);
+  expect(await interrupted.json()).toEqual({ error: "connection_projection_unavailable" });
+  const binding = f.sql.prepare("SELECT id, updated_at FROM tenant_connections").get();
+
+  f.sql.exec("DROP TRIGGER projection_unavailable");
+  expect((await worker.fetch(f.request(), f.env)).status).toBe(200);
+  expect(f.sql.prepare("SELECT id, updated_at FROM tenant_connections").all()).toEqual([binding]);
+  expect(f.sql.prepare("SELECT count(*) AS n FROM connectors").get()).toMatchObject({ n: 1 });
+});
+
+it("never moves a registered connection into another workspace on replay", async () => {
+  const f = fixture();
+  expect((await worker.fetch(f.request(), f.env)).status).toBe(200);
+  f.sql.exec("UPDATE workspaces SET id='workspace-b' WHERE tenant_id='tenant-a'");
+  const replay = await worker.fetch(f.request(), f.env);
+  expect(replay.status).toBe(409);
+  expect(await replay.json()).toEqual({ error: "connection_binding_conflict" });
+  expect(f.sql.prepare("SELECT workspace_id FROM tenant_connections").get()).toMatchObject({ workspace_id: "workspace-a" });
+});
+
 it.each(["auth.revoked", "auth.deleted"])(
   "%s persists revocation, denies bound sync and tolerates replay without affecting other connections",
   async (eventType) => {

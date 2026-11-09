@@ -24,14 +24,15 @@ function fixture(rows: ReturnType<typeof connection>[]) {
     DB: { prepare: vi.fn(() => ({ bind })) },
     CONNECTOR_SYNC: { fetch },
   } as unknown as Parameters<typeof routeInitialData>[1];
-  const run = (method = "GET", body?: string) =>
+  const run = (method = "GET", body?: string, view?: "inspect") =>
     routeInitialData(
       new Request("https://gateway.test/api/v1/workspace/initial-data", {
         method,
         ...(body ? { body } : {}),
       }),
       env,
-      actor
+      actor,
+      view
     );
   return { run, fetch, bind };
 }
@@ -128,6 +129,74 @@ describe("independent authorized initial data", () => {
     ]);
     expect(f.fetch).not.toHaveBeenCalled();
   });
+  it.each([
+    { workspaceId: "workspace-b", connectionId: "nango:hubspot:tenant-a" },
+    { workspaceId: "workspace-a", connectionId: "a-different-account" },
+    { workspaceId: "workspace-a", connectionId: "nango:hubspot:tenant-a", lastSyncStarted: "2026-10-01T00:00:00Z" },
+    {},
+  ])("withholds inspection evidence for a mismatched or unscoped sync record %j", async (scope) => {
+    const f = fixture([connection("hubspot")]);
+    f.fetch.mockResolvedValue(Response.json({
+      ...scope,
+      provider: "hubspot",
+      status: "healthy",
+      last_creamy_at: "2026-11-09T01:00:00Z",
+      error: "provider payload",
+    }));
+    expect((await payload(await f.run("GET", undefined, "inspect"))).providers).toEqual([
+      { provider: "hubspot", connectionId: "nango:hubspot:tenant-a", state: "status_unverified" },
+    ]);
+  });
+
+  it("reports scoped sync status without forwarding payloads or cursors", async () => {
+    const f = fixture([connection("hubspot")]);
+    f.fetch.mockResolvedValue(Response.json({
+      workspaceId: actor.workspaceId,
+      connectionId: "nango:hubspot:tenant-a",
+      provider: "hubspot",
+      status: "error",
+      phase: "creamy",
+      last_creamy_at: "2026-11-09T01:00:00Z",
+      syncCoverage: "bounded",
+      lastSyncStarted: "2026-11-09T00:00:00Z",
+      last_full_sync_at: "2026-10-01T00:00:00Z",
+      error: "provider payload",
+      entity_cursors: { account: "opaque cursor" },
+    }));
+    expect((await payload(await f.run("GET", undefined, "inspect"))).providers).toEqual([
+      {
+        provider: "hubspot", connectionId: "nango:hubspot:tenant-a", state: "error",
+        phase: "creamy", lastCreamyAt: "2026-11-09T01:00:00Z", coverage: "bounded",
+      },
+    ]);
+    expect(f.fetch.mock.calls[0][0].method).toBe("GET");
+  });
+
+  it("does not inspect either of two active bindings for a tenant-provider", async () => {
+    const f = fixture([
+      connection("hubspot"),
+      connection("hubspot", { id: "a-second-account", workspace_id: "workspace-b" }),
+    ]);
+    expect((await payload(await f.run("GET", undefined, "inspect"))).providers).toEqual([
+      { provider: "hubspot", connectionId: "nango:hubspot:tenant-a", state: "adapter_required" },
+    ]);
+    expect(f.fetch).not.toHaveBeenCalled();
+  });
+
+  it("keeps a true absence of sync history distinct from an unverified scope", async () => {
+    const f = fixture([connection("hubspot")]);
+    f.fetch.mockResolvedValue(Response.json({ provider: "hubspot", status: "not_configured" }));
+    expect((await payload(await f.run("GET", undefined, "inspect"))).providers[0]).toMatchObject({
+      state: "not_configured",
+    });
+  });
+
+  it("rejects sync commands through the inspection contract", async () => {
+    const f = fixture([connection("hubspot")]);
+    expect((await f.run("POST", "{}", "inspect")).status).toBe(405);
+    expect(f.fetch).not.toHaveBeenCalled();
+  });
+
   it("does not accept caller-supplied provider or identity choices", async () => {
     const f = fixture([]);
     expect(

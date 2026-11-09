@@ -13,8 +13,8 @@ import {
   stateTone,
 } from "@/components/board/board-states";
 
-function SourcePanel({ surfaceId, title }: { surfaceId: string; title: string }) {
-  const { data, error, isLoading, mutate } = useBoardSurface(surfaceId);
+function SourcePanel({ surfaceId, title, scope }: { surfaceId: string; title: string; scope: string }) {
+  const { data, error, isLoading, mutate } = useBoardSurface(surfaceId, scope);
   const apiError = error as BoardApiError | undefined;
 
   return (
@@ -29,12 +29,12 @@ function SourcePanel({ surfaceId, title }: { surfaceId: string; title: string })
     >
       <div className="space-y-3">
         {apiError ? (
-          <Banner variant={apiError.status === 403 ? "destructive" : "warning"} title="Source unavailable">
+          <Banner variant={apiError.status === 403 ? "destructive" : "warning"} title={apiError.status === 401 ? "Session expired" : apiError.status === 403 ? "Denied" : "Source unavailable"}>
             {apiError.message}
           </Banner>
         ) : null}
         {isLoading && !data ? <SurfaceSkeleton rows={2} /> : null}
-        {data ? (
+        {data && !apiError ? (
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -52,10 +52,11 @@ function SourcePanel({ surfaceId, title }: { surfaceId: string; title: string })
   );
 }
 
-export function IntegrationManager() {
-  const catalog = useBoardSurface("marketplace");
-  const projections = useBoardSurface("integration-projections");
-  const references = useBoardSurface("connections");
+export function IntegrationManager({ scope, canInspectSync }: { scope: string; canInspectSync: boolean }) {
+  const catalog = useBoardSurface("marketplace", scope);
+  const projections = useBoardSurface("integration-projections", scope);
+  const references = useBoardSurface("connections", scope);
+  const sync = useBoardSurface(canInspectSync ? "integration-sync" : null, scope);
   const [connectorId, setConnectorId] = useState("");
   const [connecting, setConnecting] = useState(false);
   const [connectError, setConnectError] = useState<string | null>(null);
@@ -90,7 +91,7 @@ export function IntegrationManager() {
         onEvent: async (event) => {
           if (event.type === "connect") {
             setConnectNotice("Authorization completed. The connection will appear when its owner confirms and reports it.");
-            await Promise.allSettled([projections.mutate(), references.mutate()]);
+            await Promise.allSettled([projections.mutate(), references.mutate(), sync.mutate()]);
             setConnecting(false);
           } else if (event.type === "error") {
             setConnectError(event.payload.errorMessage || "Provider authorization failed.");
@@ -139,8 +140,9 @@ export function IntegrationManager() {
         {connectNotice ? <p role="status" className="mt-2 text-xs text-muted-foreground">{connectNotice}</p> : null}
       </Panel>
 
-      <SourcePanel surfaceId="integration-projections" title="Provider authorization projections" />
-      <SourcePanel surfaceId="connections" title="Governed connection references" />
+      {canInspectSync ? <SourcePanel surfaceId="integration-sync" title="Sync activity" scope={scope} /> : null}
+      <SourcePanel surfaceId="integration-projections" title="Provider authorization projections" scope={scope} />
+      <SourcePanel surfaceId="connections" title="Governed connection references" scope={scope} />
     </div>
   );
 }

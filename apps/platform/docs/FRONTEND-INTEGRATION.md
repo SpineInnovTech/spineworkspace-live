@@ -78,3 +78,36 @@ this app can consume the shared Platform safely, it needs a deliberate identity
 exchange and a server-side Gateway adapter, then a migration from its separate
 account store to authorized Spine projections. This source review is not a
 claim that the submitted Lovable deployment is wired or has real provider data.
+
+## 2026-11-09 continuation on PR #794
+
+The current branch has the assembled Integration Manager and the canonical
+`/intelligence/twin` page. The historical Increment 01 SHA, evidence file and
+standalone verification scripts in the handoff were absent from this checkout.
+This increment uses the current implementation and its package suites.
+
+| Journey | Owner path | Evidence |
+| --- | --- | --- |
+| Workspace admin inspects sync | `/integrate` → Board surface `integration-sync` → authenticated Gateway `GET /api/v1/integrations/sync-status` → edge workspace connection bindings and Connector Sync status | Gateway resolves the current role and workspace. A provider, binding, workspace or observation-time mismatch withholds status evidence. Empty, revoked, unsupported, unverified and unavailable sources remain distinct. The panel reports extraction and delivery, while accepted Spine records require separate verification. |
+| Legacy broker authorization | Signed `/nango/webhook` → Loader → broker connection lookup → edge `tenant_connections` → connector and discovery projections | Failed authorization, identity mismatch, missing confirmation and workspace conflicts cannot activate a binding. The same confirmed binding and projection can be replayed after a partial failure without replacing the projection ID or changing the binding revision. Existing admission and queue ownership remain with the workspace and Connector Sync. |
+
+### Verification and remaining work
+
+- The existing Platform, Gateway, model gateway and affected connector suites
+  ran against this increment. Platform typecheck and production build and
+  Gateway typecheck ran locally.
+- Chromium exercised the real Integration Manager in the local Next.js build
+  with a test Gateway. It checked workspace admin and member access, a true
+  empty result and an unavailable owner.
+- A representative live test requires a One Access test workspace with an
+  already authorized provider binding and an approved source resource. The
+  first supported legacy binding to exercise is HubSpot company intake through
+  the existing Loader adapter. This choice has no effect on default domains.
+- New broker-generated connection IDs need a server-owned mapping to the
+  verified tenant, workspace, external account and current grant. The
+  legacy route handles the existing tenant-keyed broker ID, and the sync
+  projection conservatively withholds ambiguous bindings. Multi-account
+  selection, resource-scoped durable sync permission, normalized source
+  readback and reconnect versus replacement semantics still need proof.
+  [Nango connection lifecycle](https://nango.dev/blog/how-to-trigger-ai-agents-on-salesforce-webhooks/)
+- Production deployment is a separate release step.

@@ -331,6 +331,23 @@ export const SURFACE_DEFINITIONS: Record<string, SurfaceDefinition> = {
       STATUS_COLUMN,
     ],
   },
+  "integration-sync": {
+    id: "integration-sync",
+    title: "Sync activity",
+    description:
+      "Connector Sync reports extraction and delivery progress for the active workspace. Materialization in Spine is tracked separately.",
+    permission: "board.admin.read",
+    source: "Gateway workspace bindings · Connector Sync",
+    columns: [
+      { key: "provider", label: "Provider" },
+      { key: "connection", label: "Binding", format: "mono" },
+      STATUS_COLUMN,
+      { key: "phase", label: "Phase" },
+      { key: "coverage", label: "Coverage" },
+      { key: "lastSample", label: "Last initial sample", format: "timestamp" },
+      { key: "lastFull", label: "Last full sync", format: "timestamp" },
+    ],
+  },
   "integration-projections": {
     id: "integration-projections",
     title: "Provider authorizations",
@@ -1229,6 +1246,50 @@ export async function loadSurface(ctx: SurfaceContext, id: string): Promise<Boar
           tone: "neutral",
         }),
       });
+    case "integration-sync": {
+      const statuses: Record<string, { label: string; tone: BoardRow["tone"] }> = {
+        healthy: { label: "Healthy", tone: "success" },
+        syncing: { label: "Syncing", tone: "info" },
+        error: { label: "Sync failed", tone: "danger" },
+        needs_reauth: { label: "Reauthorization required", tone: "warning" },
+        authorization_required: { label: "Authorization required", tone: "warning" },
+        awaiting_host_data: { label: "Awaiting host data", tone: "neutral" },
+        adapter_required: { label: "Binding requires a supported adapter", tone: "warning" },
+        not_configured: { label: "No sync recorded", tone: "neutral" },
+        status_unverified: { label: "Sync scope unverified", tone: "warning" },
+        unavailable: { label: "Status unavailable", tone: "danger" },
+      };
+      const surface = await loadGatewayList(ctx, definition, {
+        path: CONTRACT_PATHS.syncStatus,
+        listKeys: ["providers"],
+        mapRow: (entry) => {
+          const id = text(entry.connectionId);
+          if (!id) return null;
+          const state = text(entry.state);
+          const status = Object.hasOwn(statuses, state) ? statuses[state] : undefined;
+          return {
+            id,
+            cells: {
+              provider: text(entry.provider, "Unknown"),
+              connection: id,
+              status: status?.label ?? "Unknown",
+              phase: text(entry.phase),
+              coverage: entry.coverage === "bounded" ? "Bounded" : "",
+              lastSample: text(entry.lastCreamyAt),
+              lastFull: text(entry.lastFullSyncAt),
+            },
+            tone: status?.tone ?? "neutral",
+          };
+        },
+      });
+      if (surface.state === "empty") {
+        return { ...surface, reason: "The connection owner reported no sync bindings for this workspace." };
+      }
+      if (surface.rows.some((row) => row.tone === "warning" || row.tone === "danger")) {
+        return { ...surface, state: "partial", reason: "Some bindings need attention. See each binding's status below." };
+      }
+      return surface;
+    }
     case "integration-projections":
       return loadGatewayList(ctx, definition, {
         path: "/api/v1/integrations",

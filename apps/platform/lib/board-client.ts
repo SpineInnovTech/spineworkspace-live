@@ -88,8 +88,11 @@ export function useBoardOverview() {
   });
 }
 
-export function useBoardSurface(id: string | null) {
-  return useSWR<BoardSurface>(id ? `/surfaces/${id}` : null, fetcher, {
+export function useBoardSurface(id: string | null, scope?: string) {
+  const path = id ? `/surfaces/${id}` : null;
+  const key = path && scope ? [path, scope] as const : path;
+  return useSWR<BoardSurface>(key, (key: string | readonly [string, string]) =>
+    fetcher(typeof key === "string" ? key : key[0]), {
     shouldRetryOnError: false,
     revalidateOnFocus: false,
   });

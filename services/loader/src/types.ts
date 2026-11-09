@@ -46,6 +46,7 @@ export interface Env {
 
   /** Nango managed-connection credentials (token resolution) */
   NANGO_SECRET_KEY?: string;
+  NANGO_WEBHOOK_SECRET?: string;
   NANGO_BASE_URL?: string;
 }
 
