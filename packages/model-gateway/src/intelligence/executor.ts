@@ -175,7 +175,7 @@ export async function runIntelligence(deps: RunDeps, input: RunInput): Promise<R
   });
 
   const policy = authorizeRun(deps.actor);
-  if (!policy.allowed) {
+  if (policy.allowed === false) {
     return finish(blockedRecord(policy.reason, policy.message), {
       reason: policy.reason,
       message: policy.message,
@@ -348,7 +348,7 @@ export async function runIntelligence(deps: RunDeps, input: RunInput): Promise<R
   }
 
   const grounding = verifyGrounding(answer.data, context.anchors);
-  if (!grounding.ok) {
+  if (grounding.ok === false) {
     return finish(
       blockedRecord("unsupported_citation", grounding.message, {
         contextVersion: context.version,
