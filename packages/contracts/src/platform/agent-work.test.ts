@@ -39,7 +39,7 @@ describe("Agent Work & Platform Contracts Validation", () => {
       evidenceRefs: ["ev_telemetry_01"],
       requiredCapabilities: ["crm.account.read", "crm.account.update"],
       policyRef: "dec_approve_24m_renewal",
-      status: "in_progress" as any,
+      status: "running",
       version: 1,
       createdAt: "2026-10-14T10:00:00Z",
       updatedAt: "2026-10-14T10:02:00Z",

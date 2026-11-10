@@ -1,5 +1,43 @@
 # Changelog
 
+## 2026-11-10 — Platform Console review repairs
+
+- Keep activation replacements pending until verification, preserve the last active configuration and make retry recovery atomic. Reject header-only identity in the standalone legacy Connector; align MCP SDK/schema registration fields. Extend protected schema publication with the five empty operational activation tables found missing in production. Gateway 1,259, Web 1,401, SDK 60 and Connector identity 6 tests passed; affected typechecks passed. Fresh CI and production acceptance remain pending. [Evidence](evidence/2026-11-09/platform-production-release-support.md).
+
+## 2026-11-10 — Platform Console release gate repair
+
+- Preserve all 24 frontend hosts in the route assertions, verify both generated Fabric outputs against the exact release SHA, and include their hashes in the release receipt. Synchronize GitHub/CircleCI coverage and isolate shell fixtures from local startup configuration. Marketing 510, release contracts 293, Web authority 1,401 and local storage 80 passed. Remote CI and production publication remain pending. [Evidence](evidence/2026-11-09/platform-production-release-support.md).
+
+## 2026-11-09 — Platform Console continuation on PR #794
+
+- Keep both Loader production aliases on the reviewed live binding inventory and include the new production bootstrap/credential tests in the regular CI gate. The complete CI contract command passed 250 tests on Node 22.19.0; remote gate rerun remains pending. [Release evidence](evidence/2026-11-09/platform-production-release-support.md).
+
+- Add a separate protected Cloudflare Console release, exact Platform host transfer/rollback, inert first-install preparation and shared Web sign-in settings. Stage personal-provider broker credentials with the new Connector version, deny legacy shared OAuth in production, and repair missing connection authorization as pending. Preserve verified signed webhook dispatch and unbound production data paths. Local Worker artifact, Platform 273+42, Gateway 1,248, Connector 70, Loader 24 and release regressions passed; publication and live consent remain unverified. [Production release evidence](evidence/2026-11-09/platform-production-release-support.md).
+
+- Replace the HubSpot-first landing panel with a provider-neutral connector marketplace, searchable categories, provider details, personal connections, and activity/permissions. Generic personal OAuth uses verified membership, actual broker configuration, versioned intents and independent status; existing HubSpot adoption stays company-scoped. Hosted test D1 received additive projections/broker-reference schemas. Console 272+42, Gateway 1,246, Connector 19, eight browser fixture groups, Console build and strict architecture passed. Production and real intake/Work acceptance remain unverified. [Integration Console evidence](evidence/2026-11-09/integration-console-personal-providers.md).
+
+- Repair signup diagnostics without exposing provider messages or submitted credentials. Console sign-in now returns through an authenticated fixed destination, and onboarding links to the full Integration Console while preserving separate workbench destinations. Auth/onboarding tests, both app typechecks and browser diagnostics passed. [Auth handoff evidence](evidence/2026-11-09/signup-console-handoff.md).
+
+- Populate Context, capability/network/MCP and Configure main panels with scoped owner evidence and explicitly labelled definitions. MCP registrations independently read back their stable identity; Context freshness expires while the page remains open. Schemas expose 32 canonical objects, Routes 57 public contracts, and Mappings/Policies distinguish declarations from activated workspace state.
+- Workspace name configuration now applies through Tenants with an exact reviewed revision, transactional Board audit and independent actual-row readback. Verified bearer sessions and cookie sessions share the owner flow; unsupported runtime configuration stays blocked. Overview counts the same scoped Govern queue as its approval page.
+- Proof: Platform 223+42, Gateway 1,224, Tenants 72, root MCP 21; 16 typecheck tasks, Platform build, strict architecture, and 17 browser fixture checks passed. Changed-source lint passed apart from unchanged owner diagnostics; broad lint hits existing Portfolio dependency resolution. Full platform closure and live provider acceptance remain In progress. [Main-panel evidence](evidence/2026-11-09/platform-console-main-panels.md).
+
+- Reconcile the incoming Twin Home with authorized business context selection, one composer, workspace-scoped cursor history and the existing Work readback panel. The repeatable Platform test command now includes Twin regressions. [Merge verification](evidence/2026-11-09/twin-home-merge.md).
+- Add per-user Neon token acquisition and typed, cancellable SDK entry, discovery and canonical account reads for separate CS/TAM frontends. Projection audiences require an exact configured origin. Hosted test D1 activation resumes the same run through verified fixture intake and cleanup; live frontend integration remains unverified. [Integration evidence](evidence/2026-11-09/cs-tam-platform-integration.md).
+- Workspace admins can inspect sync status through the verified Gateway workspace and Connector Sync. Legacy Nango authorization now requires broker confirmation, and replay can repair a failed projection without replacing the binding.
+- Twin Home can inspect paginated personal runs in the verified workspace. The contributor route requires customer admin access and reports the missing scoped registry contract.
+- The Integration Manager supports per-user HubSpot authorization through a dedicated broker configuration. The HubSpot company intake fixture preserves its source ID, website and industry through normalization and canvas readback.
+- Personal HubSpot grants pin a company to its user, workspace and provider account. The fixture exercises intake, Govern approval, independent provider readback and resumption of the same Work item.
+- The workspace HubSpot intake path preserves scopes from the broker's HubSpot token response and uses an uncached provider fetch in Workers. A local Loader run with the test D1 schema confirmed workspace admission, scope persistence and company enqueue. Hosted Work readiness is pending. [Evidence](evidence/2026-11-09/hubspot-nonproduction-runtime.md).
+- Platform Console now reviews and approves an exact HubSpot company Work plan, resumes its independently read receipt in Twin, edits and compares workspace configuration drafts, and separates personal access, customer administration and operator readiness. [UI completion evidence](evidence/2026-11-09/platform-console-ui-completion.md).
+- Readiness authenticates its Gateway request and withholds a discovery projection for a different workspace. The legacy discovery owner still needs to publish the verified workspace identifier.
+- The HubSpot end-to-end fixture binds numbered D1 parameters on CI’s Node 22.19 SQLite. The full Gateway suite passed on that version. [Evidence](evidence/2026-11-09/hubspot-nonproduction-runtime.md#node-22-ci-fixture).
+- Twin Home selects owned business records from the verified workspace, rechecks Context Fetch authorization at submission, and shows source observation separately from assembly time.
+- Govern lists pending plans for workspace administrators. A personal HubSpot plan remains private to its grant owner for review and approval.
+- Activation Hub uses the Gateway run owner to review existing connection grants, persist checkpoints, resume, and verify the saved version and hash. Successful hydration used fixtures. [Workspace workflow evidence](evidence/2026-11-09/platform-console-owner-flows.md).
+- Activation reads Pipeline evidence for a normalized HubSpot company in the exact authorized workspace. Verification checks the saved configuration and reads coverage again. If the evidence changes, the same run can return to hydration. [Test D1 evidence](evidence/2026-11-09/activation-hydration-test-d1.md).
+- Local Platform build, Gateway and connector verification and the remaining provider proof are recorded in the [Platform integration ledger](../apps/platform/docs/FRONTEND-INTEGRATION.md).
+
 ## 2026-11-04 — PR #785 CI reconciliation fixes (fixture aud, GATE-04, resource audiences)
 
 - Fix the consolidation's CI regressions (code in `96cdee51`): Neon Auth

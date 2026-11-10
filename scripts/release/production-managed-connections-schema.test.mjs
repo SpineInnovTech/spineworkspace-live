@@ -7,12 +7,23 @@ import { selectTargets } from "./circleci-release-plan.mjs";
 
 const env = { CI: "true", CIRCLE_BRANCH: "main", CIRCLE_WORKFLOW_ID: "fixture-workflow", RELEASE_MODE: "release", RELEASE_SCHEMA_PUBLISH: "true" };
 
-test("a standalone managed-connection migration selects its Gateway publication", () => {
-  assert.deepEqual(selectTargets(["sql-migrations/d1/031_managed_connection_intents.sql"]), ["gateway"]);
-});
+for (const migration of ["031_managed_connection_intents.sql", "033_personal_hubspot_company_grants.sql", "036_connection_authorization_fail_closed.sql"]) {
+  test(`a standalone ${migration} migration selects its Gateway publication`, () => {
+    assert.deepEqual(selectTargets([`sql-migrations/d1/${migration}`]), ["gateway"]);
+  });
+}
+
+for (const migration of ["0012_workspace_activations.sql", "0013_activation_runs.sql"]) {
+  test(`the operational ${migration} migration selects its Gateway publication`, () => {
+    assert.deepEqual(selectTargets([`services/tenants/migrations/${migration}`]), ["gateway"]);
+  });
+}
 
 function fixture() {
   const db = new DatabaseSync(":memory:"), calls = [];
+  for (const file of ["013_capability_fabric_authority.sql", "014_connection_binding_authorization_status.sql"]) {
+    db.exec(readFileSync(new URL(`../../sql-migrations/d1/${file}`, import.meta.url), "utf8"));
+  }
   const request = async (method, path, body) => {
     assert.equal(method, "POST");
     assert.ok(path.endsWith(`/d1/database/${DATABASE_ID}/query`));
@@ -27,16 +38,93 @@ function fixture() {
 test("preflight is read-only; protected apply is additive and preserves existing intents", async () => {
   const f = fixture();
   try {
-    f.db.exec("CREATE TABLE tenant_connections (id TEXT PRIMARY KEY, sensitive_reference TEXT); INSERT INTO tenant_connections VALUES ('existing', 'leave-alone')");
+    f.db.exec(`INSERT INTO tenant_connections
+      (id, tenant_id, workspace_id, connector_id, connection_type, provider, created_at, updated_at)
+      VALUES ('existing', 'tenant', 'workspace', 'legacy', 'oauth2', 'legacy', 'now', 'now')`);
     const plan = await runManagedConnectionsSchema({ action: "preflight", request: f.request });
-    assert.deepEqual(plan.missingTables, ["managed_connection_flows", "managed_connection_intents"]);
+    assert.deepEqual(plan.missingTables, [
+      "managed_connection_flows", "managed_connection_intents", "personal_hubspot_company_grants",
+      "platform_activation_evidence", "platform_activation_runs", "platform_activation_steps",
+      "platform_hydration_plans", "workspace_activations",
+    ]);
     assert.equal(plan.applied, false);
     assert.ok(f.calls.every(sql => /^SELECT/.test(sql)));
     assert.equal((await runManagedConnectionsSchema({ action: "apply", request: f.request, env })).applied, true);
     f.db.exec("INSERT INTO managed_connection_intents(id,tenant_id,workspace_id,owner_actor_id,provider_key,configuration_version,environment,created_at,updated_at) VALUES('keep','tenant','workspace','owner','notion','notion-mcp-v1','production','now','now')");
     assert.equal((await runManagedConnectionsSchema({ action: "apply", request: f.request, env })).applied, false);
     assert.equal(f.db.prepare("SELECT COUNT(*) AS n FROM managed_connection_intents").get().n, 1);
-    assert.equal(f.db.prepare("SELECT sensitive_reference FROM tenant_connections WHERE id='existing'").get().sensitive_reference, "leave-alone");
+    assert.equal(f.db.prepare("SELECT provider FROM tenant_connections WHERE id='existing'").get().provider, "legacy");
+    assert.equal(f.db.prepare("SELECT COUNT(*) AS n FROM personal_hubspot_company_grants").get().n, 0);
+    assert.equal(f.db.prepare("SELECT COUNT(*) AS n FROM platform_activation_runs").get().n, 0);
+    assert.equal(f.db.prepare("SELECT COUNT(*) AS n FROM workspace_activations").get().n, 0);
+  } finally { f.db.close(); }
+});
+
+test("missing authorization column is repaired pending without granting existing records", async () => {
+  const f = fixture();
+  try {
+    f.db.exec("ALTER TABLE tenant_connections DROP COLUMN authorization_status");
+    f.db.exec(`INSERT INTO tenant_connections
+      (id, tenant_id, workspace_id, connector_id, connection_type, provider, created_at, updated_at)
+      VALUES ('legacy', 'tenant', 'workspace', 'hubspot', 'oauth2', 'hubspot', 'before', 'before')`);
+    const preflight = await runManagedConnectionsSchema({ action: "preflight", request: f.request });
+    assert.equal(preflight.authorizationRepairRequired, true);
+    assert.ok(f.calls.every(sql => /^SELECT/.test(sql)));
+    const applied = await runManagedConnectionsSchema({ action: "apply", request: f.request, env });
+    assert.equal(applied.applied, true);
+    const row = f.db.prepare("SELECT authorization_status, updated_at FROM tenant_connections WHERE id='legacy'").get();
+    assert.equal(row.authorization_status, "pending");
+    assert.equal(row.updated_at, "before");
+    assert.equal((await runManagedConnectionsSchema({ action: "apply", request: f.request, env })).applied, false);
+  } finally { f.db.close(); }
+});
+
+test("unrelated connection schema drift still fails before mutations", async () => {
+  const f = fixture();
+  try {
+    f.db.exec("ALTER TABLE tenant_connections DROP COLUMN owner_actor_id");
+    await assert.rejects(runManagedConnectionsSchema({ action: "apply", request: f.request, env }), /owner_actor_id/);
+    assert.ok(f.calls.every(sql => /^SELECT/.test(sql)));
+  } finally { f.db.close(); }
+});
+
+test("activation schema drift fails before any production mutation", async () => {
+  const f = fixture();
+  try {
+    f.db.exec(managedConnectionsSchema().sql.replace("PRIMARY KEY (run_id, step_id)", "PRIMARY KEY (step_id)"));
+    await assert.rejects(runManagedConnectionsSchema({ action: "apply", request: f.request, env }), /platform_activation_steps.*explicit drift repair/);
+    assert.ok(f.calls.every(sql => /^SELECT/.test(sql)));
+  } finally { f.db.close(); }
+});
+
+test("repeat schema application preserves existing activation configuration and run evidence", async () => {
+  const f = fixture();
+  try {
+    await runManagedConnectionsSchema({ action: "apply", request: f.request, env });
+    f.db.exec(`
+      INSERT INTO workspace_activations VALUES ('workspace', 1, 'tenant', 'actor', '{}', 'digest', 'before');
+      INSERT INTO platform_activation_runs
+        (run_id, tenant_id, workspace_id, actor_id, source_kind, source_ref, status, current_step, created_at, updated_at)
+        VALUES ('run', 'tenant', 'workspace', 'actor', 'host', 'host-ref', 'awaiting_input', 'consent', 'before', 'before');
+      INSERT INTO platform_activation_steps (run_id, tenant_id, step_id, ordinal, status)
+        VALUES ('run', 'tenant', 'consent', 1, 'awaiting_input');
+      INSERT INTO platform_activation_evidence
+        (evidence_id, run_id, tenant_id, step_id, kind, source, payload_json, recorded_at)
+        VALUES ('evidence', 'run', 'tenant', 'discovery', 'source', 'host-estate', '{}', 'before');
+    `);
+    const tables = ['workspace_activations', 'platform_activation_runs', 'platform_activation_steps', 'platform_activation_evidence'];
+    const before = tables.map(table => f.db.prepare(`SELECT * FROM ${table}`).all());
+    assert.equal((await runManagedConnectionsSchema({ action: "apply", request: f.request, env })).applied, false);
+    assert.deepEqual(tables.map(table => f.db.prepare(`SELECT * FROM ${table}`).all()), before);
+  } finally { f.db.close(); }
+});
+
+test("preflight rejects a grant index that no longer permits a new grant after revocation", async () => {
+  const f = fixture();
+  try {
+    f.db.exec(managedConnectionsSchema().sql.replace("WHERE revoked_at IS NULL", "WHERE revoked_at IS NOT NULL"));
+    await assert.rejects(runManagedConnectionsSchema({ action: "preflight", request: f.request }), /personal_hubspot_company_active.*explicit drift repair/);
+    assert.ok(f.calls.every(sql => /^SELECT/.test(sql)));
   } finally { f.db.close(); }
 });
 

@@ -934,7 +934,7 @@ async function runStage5() {
         subject: `[Customer Zero S7 Verification] Renewal Intervention ${UNIFIED_WORK_ID}`,
         priority: "high",
         dueDate: "2026-10-31",
-        repository: "SpineInnovLabs/spineworkspace-live",
+        repository: "SpineInnovTech/spineworkspace-live",
       },
       expected_effects: [
         {
@@ -942,7 +942,7 @@ async function runStage5() {
           targetId: TARGET_ACCOUNT_ID,
           assertions: {
             accountId: TARGET_ACCOUNT_ID,
-            repository: "SpineInnovLabs/spineworkspace-live",
+            repository: "SpineInnovTech/spineworkspace-live",
             verifiedInSourceProvider: true,
           },
         },
@@ -1072,7 +1072,7 @@ async function runStage5() {
     };
 
     const readbackRes = await fetch(
-      `https://api.github.com/repos/SpineInnovLabs/spineworkspace-live/issues/comments/${ghCommentId}`,
+      `https://api.github.com/repos/SpineInnovTech/spineworkspace-live/issues/comments/${ghCommentId}`,
       { headers: readbackHeaders }
     );
     if (!readbackRes.ok) {

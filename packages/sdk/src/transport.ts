@@ -1,11 +1,11 @@
 import { ApiError } from "./errors.js";
-import type { AccessTokenProvider, SpineWorkspaceClientConfig } from "./platform-types.js";
+import type { ReadOptions, RequestContext, SpineWorkspaceClientConfig } from "./platform-types.js";
 
-export type HttpMethod = "GET" | "POST";
+export type HttpMethod = "GET" | "POST" | "DELETE";
 export type JsonBody = Record<string, unknown>;
 export type QueryParams = Record<string, string | number | undefined>;
 
-export interface RequestOptions {
+export interface RequestOptions extends ReadOptions {
   method?: HttpMethod;
   body?: JsonBody;
   query?: QueryParams;
@@ -14,7 +14,8 @@ export interface RequestOptions {
 /**
  * The single network seam every governed module uses. It always talks to the
  * Gateway origin, always requires a session token, and never lets a caller
- * supply tenant, workspace, or principal identity — the Gateway derives those.
+ * assert workspace, role, or principal identity. A requested tenant is only a
+ * selection hint; the Gateway verifies membership before resolving authority.
  */
 export interface GovernedTransport {
   request<T>(path: string, options?: RequestOptions): Promise<T>;
@@ -23,7 +24,12 @@ export interface GovernedTransport {
 
 export function createTransport(config: SpineWorkspaceClientConfig): GovernedTransport {
   const baseUrl = normalizeBaseUrl(config.baseUrl);
-  const getAccessToken: AccessTokenProvider = config.getAccessToken ?? (() => undefined);
+  if (config.getAccessToken && config.getRequestContext) {
+    throw new Error("Use either getAccessToken or getRequestContext, not both.");
+  }
+  const getRequestContext = config.getRequestContext ?? (async () => ({
+    accessToken: await config.getAccessToken?.(),
+  }));
   const fetchImplementation = config.fetch ?? globalThis.fetch;
   const credentials = config.credentials ?? "include";
 
@@ -34,7 +40,16 @@ export function createTransport(config: SpineWorkspaceClientConfig): GovernedTra
   return {
     async request<T>(path: string, options: RequestOptions = {}): Promise<T> {
       const method = options.method ?? "GET";
-      const token = await getAccessToken();
+      options.signal?.throwIfAborted();
+      // Freeze request input before token refresh can yield to a changed UI selection.
+      const url = withQuery(`${baseUrl}${path}`, options.query);
+      const body = options.body ? JSON.stringify(options.body) : undefined;
+      const supplied = getRequestContext();
+      const snapshot = "then" in supplied
+        ? Promise.resolve(supplied).then(copyRequestContext)
+        : Promise.resolve(copyRequestContext(supplied));
+      const { accessToken: token, requestedTenantId } = await withAbort(snapshot, options.signal);
+      options.signal?.throwIfAborted();
       if (!token) {
         throw new ApiError(
           "An authenticated SpineWorkspace session is required.",
@@ -44,27 +59,40 @@ export function createTransport(config: SpineWorkspaceClientConfig): GovernedTra
       }
 
       const headers = new Headers({ Accept: "application/json", Authorization: `Bearer ${token}` });
-      if (options.body) headers.set("Content-Type", "application/json");
+      if (requestedTenantId != null) {
+        const tenant = requireValue(requestedTenantId, "requestedTenantId");
+        if (tenant.length > 200 || /[\r\n]/.test(tenant)) {
+          throw new Error("requestedTenantId must be a nonempty header value of at most 200 characters.");
+        }
+        headers.set("x-tenant-id", tenant);
+      }
+      if (body !== undefined) headers.set("Content-Type", "application/json");
 
-      const response = await fetchImplementation(withQuery(`${baseUrl}${path}`, options.query), {
+      // Infer this shape rather than requiring browser-only RequestCredentials
+      // in Worker runtimes, which accept the extra browser option structurally.
+      const init = {
         method,
         headers,
         credentials,
-        ...(options.body ? { body: JSON.stringify(options.body) } : {}),
-      });
+        ...(body !== undefined ? { body } : {}),
+        ...(options.signal ? { signal: options.signal } : {}),
+      };
+      const response = await fetchImplementation(url, init);
       const payload = await readJson(response);
+      options.signal?.throwIfAborted();
       if (!response.ok) throw toApiError(response.status, payload, "Gateway request failed");
       return payload as T;
     },
 
     async requestPublic<T>(path: string): Promise<T> {
-      const response = await fetchImplementation(`${baseUrl}${path}`, {
+      const init = {
         method: "GET",
         headers: { Accept: "application/json" },
         // These catalogue endpoints are intentionally public and cacheable, so
         // do not send browser credentials that would constrain their CORS use.
-        credentials: "omit",
-      });
+        credentials: "omit" as const,
+      };
+      const response = await fetchImplementation(`${baseUrl}${path}`, init);
       const payload = await readJson(response);
       if (!response.ok) throw toApiError(response.status, payload, "Platform catalogue request failed");
       return payload as T;
@@ -83,13 +111,33 @@ export function pathSegment(value: string, label: string): string {
 }
 
 function toApiError(status: number, payload: unknown, fallback: string): ApiError {
-  const error = isRecord(payload) ? payload : {};
+  // Canvas deliberately preserves its {status, body} envelope, including errors.
+  const envelope = isRecord(payload) ? payload : {};
+  const error = typeof envelope.status === "number" && isRecord(envelope.body)
+    ? envelope.body : envelope;
   return new ApiError(
     typeof error.message === "string" ? error.message : `${fallback} (${status}).`,
     status,
     typeof error.error === "string" ? error.error : undefined,
     payload
   );
+}
+
+function copyRequestContext(context: RequestContext): RequestContext {
+  return { accessToken: context.accessToken, requestedTenantId: context.requestedTenantId };
+}
+
+function withAbort<T>(pending: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return pending;
+  return new Promise<T>((resolve, reject) => {
+    const abort = () => reject(signal.reason ?? new DOMException("The request was aborted.", "AbortError"));
+    signal.addEventListener("abort", abort, { once: true });
+    pending.then(
+      (value) => { signal.removeEventListener("abort", abort); resolve(value); },
+      (error: unknown) => { signal.removeEventListener("abort", abort); reject(error); }
+    );
+    if (signal.aborted) { signal.removeEventListener("abort", abort); abort(); }
+  });
 }
 
 function withQuery(url: string, query?: QueryParams): string {

@@ -359,6 +359,9 @@ check("R10", "Connector credentials never reach a client bundle", () => {
       // Server-only surfaces inside the app are allowed to name server secrets.
       if (/(^|\/)(api|server|route)\.[jt]sx?$/.test(rel) || rel.includes("/app/api/")) return;
       const content = readFileSync(file, "utf-8");
+      // A module that begins with `import "server-only"` cannot be bundled for
+      // the client: Next.js fails the build if a client component reaches it.
+      if (/^\s*import\s+["']server-only["']\s*;?\s*$/m.test(content)) return;
       content.split("\n").forEach((line, index) => {
         for (const secret of secretNames) {
           // Naming a secret in a catalogue entry is documentation; reading its

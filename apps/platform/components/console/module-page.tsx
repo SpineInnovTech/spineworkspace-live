@@ -1,0 +1,108 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { PageHeader, PlatformBadge, StateSurface, unbound } from "@spineworkspace/design-system";
+import { CONTROL_NAV_GROUP, findDestination, type Binding } from "@/lib/navigation-catalog";
+
+/**
+ * Page chrome shared by every console module: breadcrumb, title, binding badge,
+ * actions. Pages compose their body underneath; modules without a bound source
+ * use `ModuleUnbound` so the empty state is truthful and names the contract.
+ */
+export function ConsolePage({
+  route,
+  title,
+  description,
+  actions,
+  binding,
+  children,
+}: {
+  route: string;
+  title?: string;
+  description?: string;
+  actions?: ReactNode;
+  binding?: Binding;
+  children: ReactNode;
+}) {
+  const match = findDestination(route);
+  const group = match?.group;
+  const dest = match?.destination;
+  const isControl = group?.id === CONTROL_NAV_GROUP.id;
+
+  return (
+    <div className="flex min-h-full flex-col">
+      <PageHeader
+        title={title ?? dest?.label ?? "Console"}
+        description={description ?? dest?.description}
+        breadcrumb={
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5">
+            <Link href={isControl ? "/control" : "/"} className="hover:text-foreground">
+              {isControl ? "Control Board" : "Console"}
+            </Link>
+            {group && group.route !== "/" ? (
+              <>
+                <span aria-hidden>›</span>
+                <Link href={group.route} className="hover:text-foreground">
+                  {group.label}
+                </Link>
+              </>
+            ) : null}
+            {dest && dest.route !== group?.route ? (
+              <>
+                <span aria-hidden>›</span>
+                <span className="text-foreground">{dest.label}</span>
+              </>
+            ) : null}
+          </nav>
+        }
+        actions={
+          <>
+            {dest ? <BindingBadge binding={binding ?? dest.binding} /> : null}
+            {actions}
+          </>
+        }
+      />
+      <div className="flex-1 px-4 py-4 lg:px-6">{children}</div>
+    </div>
+  );
+}
+
+export function BindingBadge({ binding }: { binding: Binding }) {
+  if (binding === "bound") return <PlatformBadge variant="success">bound</PlatformBadge>;
+  if (binding === "contract")
+    return <PlatformBadge variant="unbound">needs contract</PlatformBadge>;
+  return <PlatformBadge variant="neutral">unsupported</PlatformBadge>;
+}
+
+/** Truthful body for a module whose source is not yet bound. */
+export function ModuleUnbound({ route, extra }: { route: string; extra?: ReactNode }) {
+  const dest = findDestination(route)?.destination;
+  const contract = dest?.contractName;
+  const unsupported = dest?.binding === "unsupported";
+
+  const state = unbound<never>(
+    dest?.label ?? route,
+    unsupported
+      ? "No authoritative backend source exists for this module. It renders no values until an owner names the contract."
+      : contract
+        ? `Requires the authorized read contract "${contract}". No values are shown until it is bound.`
+        : "No live source is bound to this module."
+  );
+
+  return (
+    <div className="flex max-w-2xl flex-col gap-4">
+      <StateSurface
+        state={state}
+        bindAction={
+          contract ? (
+            <span className="font-mono text-[11px] text-muted-foreground">
+              contract: {contract}
+            </span>
+          ) : undefined
+        }
+      >
+        {() => null}
+      </StateSurface>
+      {extra}
+    </div>
+  );
+}

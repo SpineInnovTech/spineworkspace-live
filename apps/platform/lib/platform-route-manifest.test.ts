@@ -1,0 +1,93 @@
+import { readdirSync, statSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+import { allCustomerRoutes } from "./navigation-catalog";
+import { platformRouteManifest } from "./platform-route-manifest";
+import { resolvePlatformSection } from "./platform-sections";
+
+const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../app");
+
+function pagePatterns(dir: string, segments: string[] = []): string[] {
+  const patterns: string[] = [];
+  for (const name of readdirSync(dir)) {
+    const full = path.join(dir, name);
+    if (statSync(full).isDirectory()) {
+      const isGroup = name.startsWith("(") && name.endsWith(")");
+      if (name === "api") continue;
+      patterns.push(...pagePatterns(full, isGroup ? segments : [...segments, name]));
+    } else if (name === "page.tsx") {
+      patterns.push(`/${segments.join("/")}`);
+    }
+  }
+  return patterns;
+}
+
+function toMatcher(pattern: string): RegExp {
+  const source = pattern
+    .split("/")
+    .map((segment) => (/^\[.+\]$/.test(segment) ? "[^/]+" : segment.replace(/[.*+?^${}()|\\]/g, "\\$&")))
+    .join("/");
+  return new RegExp(`^${source}$`);
+}
+
+describe("platform route manifest", () => {
+  const manifest = platformRouteManifest();
+  const patterns = pagePatterns(appDir);
+  const pageEntries = manifest.filter((entry) => entry.kind === "page");
+
+  it("covers every page file in app/ with at least one concrete URL", () => {
+    const uncovered = patterns.filter(
+      (pattern) => !manifest.some((entry) => toMatcher(pattern).test(entry.path))
+    );
+    expect(uncovered).toEqual([]);
+  });
+
+  it("lists no URL that no page file serves", () => {
+    const orphans = manifest.filter(
+      (entry) => !patterns.some((pattern) => toMatcher(pattern).test(entry.path))
+    );
+    expect(orphans.map((entry) => entry.path)).toEqual([]);
+  });
+
+  it("never lists the same URL twice", () => {
+    const paths = manifest.map((entry) => entry.path);
+    expect(new Set(paths).size).toBe(paths.length);
+  });
+
+  it("sends every redirect to a URL that renders a page", () => {
+    const pagePaths = new Set(pageEntries.map((entry) => entry.path));
+    for (const entry of manifest.filter((item) => item.kind === "redirect")) {
+      expect(pagePaths.has(entry.redirectsTo ?? ""), `${entry.path} -> ${entry.redirectsTo}`).toBe(true);
+    }
+  });
+});
+
+describe("navigation catalog", () => {
+  const manifest = platformRouteManifest();
+  const byPath = new Map(manifest.map((entry) => [entry.path, entry]));
+
+  it("points every destination at a URL that renders a page, never a redirect or unknown slug", () => {
+    for (const route of allCustomerRoutes()) {
+      const entry = byPath.get(route);
+      expect(entry, `${route} is not in the route manifest`).toBeDefined();
+      expect(entry?.kind, `${route} is a redirect, link to ${entry?.redirectsTo} instead`).toBe("page");
+    }
+  });
+
+  it("does not link the same route twice", () => {
+    const routes = allCustomerRoutes();
+    expect(new Set(routes).size).toBe(routes.length);
+  });
+
+  it("only treats a /platform/<slug> destination as a page when the slug is a known section", () => {
+    for (const route of allCustomerRoutes()) {
+      const slug = route.match(/^\/platform\/([^/]+)$/)?.[1];
+      const dedicated = ["integration-manager", "api-keys", "configuration-fabric"];
+      if (slug && !dedicated.includes(slug)) {
+        expect(resolvePlatformSection(slug), `${route} resolves to no section`).not.toBeNull();
+      }
+    }
+  });
+});

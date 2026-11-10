@@ -168,6 +168,12 @@ export function isVerifiedModelRoute(route: ModelRoute): boolean {
   if (route.source_kind === "host") return !!route.host_adapter && route.execution_mode === "host_execution";
   if (route.source_kind === "tenant_provider") return !!route.host_adapter && route.execution_mode === "direct_inference" &&
     route.execution_transport !== "workers_ai_binding";
-  return (route.source_kind === "platform_managed" || route.source_kind === "platform_provider") &&
+  // `platform_free` is a contract-valid source kind for a zero-cost platform
+  // model. Omitting it made every free catalog route structurally unverifiable.
+  // Admitting it here grants no authority: `resolveConnectedModelRoute` still
+  // requires an explicit platform policy grant for every non-host, non-tenant
+  // route.
+  return (route.source_kind === "platform_managed" || route.source_kind === "platform_provider" ||
+    route.source_kind === "platform_free") &&
     (route.execution_mode === "direct_inference" || route.execution_mode === "platform_gateway");
 }

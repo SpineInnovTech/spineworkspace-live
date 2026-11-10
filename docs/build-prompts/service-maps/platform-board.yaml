@@ -1,0 +1,111 @@
+# Platform Board service map
+#
+# The Board is a tenant-scoped management application over the shared runtime.
+# It receives projections only. It never reads persistence models, holds
+# credentials or provider access, executes through MCP, computes KPIs, emits
+# signals or promotes memory.
+#
+# Canon: ADR-2026-09-04-12 (Projection Engine is the sole composer),
+#        ADR-2026-09-15-01 invariants 5 and 8, PROJECTION-COVERAGE-CANON,
+#        UI-DOCTRINE.
+#
+# proof status vocabulary:
+#   source-evidenced  - read from code; not exercised against a live runtime
+#   unit-tested       - covered by an isolated test in apps/platform
+#   not-tested        - no evidence in this change
+#   blocked           - cannot proceed until the named owner delivers
+
+boundary:
+  enforced_by: apps/platform/lib/server/board/board-boundaries.test.ts
+  proof: unit-tested
+  rules:
+    - store clients (pg and similar) are imported only by lib/server/board/db.ts
+    - only config.ts and audit.ts query the Board's own store
+    - SQL touches only the platform_board schema
+    - no credential, secret or provider token is read
+    - no MCP execution authority
+    - no KPI computation or signal emission
+    - no memory promotion or canonical write
+    - browser components never import lib/server
+
+projection_resolution:
+  formula: Role x Department x Industry x Connector Category x Active Context x Policy
+  resolved_by_board:
+    role: actor.role (server-derived from verified session)
+    policy: actor.policyVersion
+  unresolved_until_projection_engine_reports:
+    - department
+    - industry
+    - connector_category
+    - active_context
+  snapshot_fields: [context_hash, freshness_at, coverage_jsonb, expires_at]
+  snapshot_semantics: rebuildable cache, never truth; expired reads stale
+  evaluator: apps/platform/lib/server/board/context-trust.ts
+  proof: unit-tested
+  rules:
+    - coverage and quality are reported separately
+    - covered but stale is stale
+    - unmet coverage reports unmet, confidence 0, no score
+    - current freshness requires a reported freshness timestamp
+    - expired snapshot is stale even if it claims current
+    - confidence is reported by the owner, never computed by the Board
+
+operations:
+  - surface: /overview
+    summaries:
+      readiness: {owner: Board configuration, writer: Board, proof: source-evidenced}
+      connections: {owner: connector marketplace contract, proof: source-evidenced}
+      runtime_layers: {owner: Gateway capability status, note: layer probes, not authorized capabilities, proof: source-evidenced}
+      business_context: {owner: Projection Engine via Gateway discovery, evaluator: context-trust, proof: unit-tested}
+      pending_decisions: {owner: Govern, proof: source-evidenced}
+      usage: {owner: billing service, proof: source-evidenced}
+
+  - surface: /context, /context/quality
+    route: GET /api/v1/workspace/discovery (continuity block)
+    writer: none
+    permission: board.read
+    shows: [coverage, quality, freshness_at, expires_at, context_hash, per-domain coverage, projection provenance]
+    proof: unit-tested
+    blocked_on: Projection Engine must report per-domain coverage, context_hash and expires_at; until then coverage reads unresolved and the verdict reads Unverified
+
+  - surface: /memory
+    route: GET /api/v1/cognitive/memories
+    writer: none
+    shows: candidate vs promoted by reported state; only promoted or published is success
+    promotion: governed Promotion Queue owns it; the Board does not promote
+    proof: source-evidenced
+
+  - surface: /connections, /hosts, /marketplace, /activation
+    routes: [/api/v1/connectors/connections, /api/v1/connectors/hosts, /api/v1/connectors/catalog, /api/v1/activation/readiness]
+    writer: none (owners write)
+    semantics: connections are discovery hints, not execution authority; authorization, health, binding, policy and approval re-checked at use time
+    proof: source-evidenced
+    blocked_on: owner confirmation of contract paths (declared in lib/server/board/upstream.ts CONTRACT_PATHS)
+
+  - surface: /configuration, /configuration/versions/:id
+    writer: Board (platform_board.config_versions)
+    lifecycle: draft -> validated -> active -> observed; rollback creates a new version
+    proof: unit-tested (config rules), source-evidenced (persistence)
+    open: placement of platform_board records is not in the ADR-2026-09-15-01 storage map
+
+  - surface: /audit, /security
+    writer: Board (platform_board.audit_events)
+    permission: board.audit.read, board.admin.read
+    proof: source-evidenced
+    open: audit evidence should also reach the Fortress decision trace
+
+not_in_board:
+  - KPI computation and signal generation (Spine / pipeline)
+  - Work persistence and Twin runtime (Workbench, apps/web)
+  - Twin: click-triggered, reads evidence, proposes, never writes truth or self-approves
+  - Store in Spine: submits a candidate to ingestion, triage and the Promotion Queue; not immediate promotion
+  - capability resolution and execution (Capability Fabric, Govern, Hermes)
+
+open_decisions:
+  - id: board-record-placement
+    question: platform_board config_versions and audit_events are created by runtime DDL and are absent from the ADR-2026-09-15-01 record-to-store map
+    options: [move into platform.* control plane with audit to Fortress, record platform_board as a new placement in the ADR]
+    owner: ADR-2026-09-15-01 owner
+  - id: sidebar-grammar
+    question: Board navigation does not follow the UI Doctrine Platform grammar (Ecosystem, Spine, Runtime)
+    owner: UI Doctrine owner

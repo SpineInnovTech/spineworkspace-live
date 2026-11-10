@@ -170,3 +170,47 @@ test("invalid snapshots fail before any route mutation", async () => {
     assert.equal(api.writes.length, 0);
   }
 });
+
+
+const platform = "spineworkspace-platform";
+const platformConfig = { platform: { name: platform, routes: [{ pattern: "platform.spineworkspace.com", custom_domain: true }] } };
+test("Platform takes only its Web-owned host and restores Web ownership on rollback", async () => {
+  const original = [...before, domain("platform.spineworkspace.com", web), domain("outside.example.net", web)];
+  const api = fakeApi(original);
+  const snapshot = await snapshotRoutes(platformConfig, ["platform"], api.request);
+  assert.equal(snapshot.routes.length, 1);
+  await applyRoutes(snapshot, api.request);
+  let current = await api.request("GET", "/domains");
+  assert.equal(current.find(d => d.hostname === "platform.spineworkspace.com").service, platform);
+  for (const old of original.filter(d => d.hostname !== "platform.spineworkspace.com"))
+    assert.deepEqual(current.find(d => d.hostname === old.hostname), old);
+  await restoreRoutes(snapshot, api.request);
+  current = await api.request("GET", "/domains");
+  for (const old of original) assert.deepEqual(current.find(d => d.hostname === old.hostname), old);
+});
+test("Platform rejects other hosts, foreign owners, and edited rollback snapshots", async () => {
+  assert.throws(() => routePlan({ platform: { name: platform, routes: [{ pattern: "app.spineworkspace.com", custom_domain: true }] } }, before, ["platform"]), /only its dedicated host/);
+  for (const owner of [marketing, "foreign"])
+    assert.throws(() => routePlan(platformConfig, [domain("platform.spineworkspace.com", owner)], ["platform"]), /route transfer|route owner/);
+  const snapshot = await snapshotRoutes(platformConfig, ["platform"], fakeApi([domain("platform.spineworkspace.com", web)]).request);
+  assert.throws(() => validateSnapshot({ ...snapshot, routes: [{ ...snapshot.routes[0], hostname: "app.spineworkspace.com", before: domain("app.spineworkspace.com", web) }] }), /snapshot route transfer/);
+  assert.throws(() => validateSnapshot({ ...snapshot, targets: ["web"] }), /snapshot route transfer/);
+  const drifted = fakeApi([domain("platform.spineworkspace.com", marketing)]);
+  await assert.rejects(applyRoutes(snapshot, drifted.request), /ownership mismatch/);
+  assert.equal(drifted.writes.length, 0);
+});
+
+test("Platform batches cannot move another host and a single Platform rollback preserves the paired frontend routes", async () => {
+  const combined = { ...configs, ...platformConfig };
+  assert.throws(() => routePlan(combined, [...before, domain("platform.spineworkspace.com", web)], ["web", "marketing", "platform"]), /cannot change another frontend host/);
+  const baseline = [domain("app.spineworkspace.com", web), ...["spineworkspace.com", "sales.spineworkspace.com", "revops.spineworkspace.com"].map(host => domain(host, marketing)), domain("platform.spineworkspace.com", web)];
+  const api = fakeApi(baseline);
+  const snapshot = await snapshotRoutes(combined, ["web", "marketing", "platform"], api.request);
+  await applyRoutes(snapshot, api.request);
+  const narrowed = validateSnapshot(snapshot, "platform");
+  assert.deepEqual(narrowed.targets, ["platform"]);
+  assert.equal(narrowed.routes.length, 1);
+  await restoreRoutes(narrowed, api.request);
+  const current = await api.request("GET", "/domains");
+  for (const original of baseline) assert.deepEqual(current.find(d => d.hostname === original.hostname), original);
+});

@@ -13,8 +13,9 @@ vi.mock("./identity-principal", () => ({
 }));
 
 import { resetEffectiveConfigBootForTests } from "./effective-config-boot";
-import type { Env } from "./index";
+import gateway, { type Env } from "./index";
 import { ProjectionCanvas } from "./projection-canvas";
+import { createPlatformClient } from "../../../packages/sdk/src/index";
 
 /**
  * Fixture verified Neon identity only, without a tenant claim. The canvas
@@ -152,6 +153,7 @@ describe("op:canvas returns the ingested tenant Spine row", () => {
     const env = {
       DB: edgeStore(),
       ENVIRONMENT: "test",
+      ALLOWED_ORIGINS: "https://app.spineworkspace.com",
       PROJECTION_INLINE_RESOLVERS: "true",
       NEON_AUTH_URL: "https://fixture.neonauth.example/auth",
     } as unknown as Env;
@@ -184,5 +186,36 @@ describe("op:canvas returns the ingested tenant Spine row", () => {
     });
     expect(JSON.stringify(body)).not.toContain("Other Co");
     expect(JSON.stringify(body)).not.toContain("Old Acme");
+  });
+
+  it("serves the canonical account to separately configured CS and TAM frontends through the SDK", async () => {
+    const origins = ["https://cs.preview.example", "https://tam.preview.example"];
+    const env = {
+      DB: edgeStore(), ENVIRONMENT: "test", PROJECTION_INLINE_RESOLVERS: "true",
+      ALLOWED_ORIGINS: origins.join(","), NEON_AUTH_URL: "https://fixture.neonauth.example/auth",
+      RATE_LIMITS: { get: async () => "0", put: async () => {} },
+    } as unknown as Env;
+    const ctx = { waitUntil() {}, passThroughOnException() {} } as unknown as ExecutionContext;
+    for (const origin of origins) {
+      const client = createPlatformClient({
+        baseUrl: "https://gateway.fixture", credentials: "omit",
+        getRequestContext: () => ({ accessToken: "fixture-session-token", requestedTenantId: TENANT }),
+        fetch: async (input, init) => {
+          const headers = new Headers(init?.headers);
+          headers.set("Origin", origin);
+          const response = await gateway.fetch(new Request(input, { ...init, headers }), env, ctx);
+          expect(response.headers.get("access-control-allow-origin")).toBe(origin);
+          return response;
+        },
+      });
+      const result = await client.workspace.canvas({ viewPath: "accounts", projectionId: "account-success" });
+      expect(result.status).toBe(200);
+      const workbench = result.body.payload?.workbench;
+      expect(workbench?.tenant_id).toBe(TENANT);
+      const accounts = Object.values(workbench?.entities ?? {}).flat();
+      expect(accounts).toHaveLength(1);
+      expect(accounts[0]).toMatchObject({ id: "acct-acme", name: "Acme", source_tool: "hubspot", metadata: { arr: 42000 } });
+      expect(JSON.stringify(result)).not.toMatch(/Other Co|Old Acme/);
+    }
   });
 });

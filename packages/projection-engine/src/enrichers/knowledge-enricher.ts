@@ -1,4 +1,4 @@
-import type { LegacyProjectionRequest, SpineEntity, Signal } from "../types";
+import type { LegacyProjectionRequest } from "../types";
 
 /**
  * Knowledge Enricher — Augments Spine entities with organizational intelligence from IQ Hub.
@@ -10,7 +10,7 @@ import type { LegacyProjectionRequest, SpineEntity, Signal } from "../types";
  * - brain_decisions (recorded decisions)
  */
 export class KnowledgeEnricher {
-  constructor(private env: any = {}) {}
+  constructor(_env: any = {}) {}
 
   async enrich(
     entities: any[],

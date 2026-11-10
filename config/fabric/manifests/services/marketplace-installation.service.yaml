@@ -1,0 +1,87 @@
+apiVersion: spineworkspace.io/v1
+kind: Service
+metadata:
+  id: marketplace-installation
+  version: 1.0.0
+  owner: platform
+spec:
+  hostTemplate: marketplace.${env.deploy}.${domain.root}
+  bindingName: MARKETPLACE_INSTALLATION
+  workerName: spineworkspace-marketplace-installation
+  dependencies:
+    - bindingName: DB
+      kind: d1
+      databaseName: spineworkspace-spine-cache
+    - bindingName: LOADER
+      kind: service
+      service: spineworkspace-loader
+  stores:
+    # Governed references only: provider key, authorization state, health,
+    # scope, evidence. No credentials, tokens or reusable handles.
+    - connector_connections
+    - connector_grants
+    - connector_consumers
+    - connector_capability_routes
+    - connector_connection_events
+    - connector_projection_invalidations
+  endpoints:
+    - method: GET
+      path: /api/v1/marketplace/connections
+      effect: read
+    - method: POST
+      path: /api/v1/marketplace/connections
+      effect: records-pending-reference
+      note: Creates no grant, no granted scope and no enabled route.
+    - method: GET
+      path: /api/v1/marketplace/connections/{id}
+      effect: read
+    - method: POST
+      path: /api/v1/marketplace/connections/{id}/authorization
+      effect: attest-authorization
+      callers: [service-principal]
+      note: Only the authorizing system can move a connection to connected; a tenant browser is refused.
+    - method: POST
+      path: /api/v1/marketplace/connections/{id}/capability-resolution
+      effect: attest-capability-routes
+      callers: [service-principal]
+      note: Routes are enabled only on Capability Fabric attestation; a tenant browser is refused.
+    - method: POST
+      path: /api/v1/marketplace/connections/{id}/consumers
+      effect: authorize-consumer
+      note: Grants no capability; use-time resolution re-checks authorization, health, binding, policy and approval.
+    - method: DELETE
+      path: /api/v1/marketplace/connections/{id}/consumers/{consumerId}
+      effect: withdraw-consumer
+    - method: GET
+      path: /api/v1/marketplace/connections/{id}/events
+      effect: read
+    - method: GET
+      path: /api/v1/marketplace/projection-invalidations
+      effect: read
+    - method: POST
+      path: /api/v1/marketplace/projection-invalidations/{id}/consume
+      effect: acknowledge-invalidation
+    - method: POST
+      path: /api/v1/marketplace/connections/{id}/revoke
+      effect: withdraw-reference
+      note: Withdraws this service's own reference and queues a projection invalidation. Does not revoke anything upstream.
+    - method: POST
+      path: /api/v1/marketplace/connections/{id}/readback
+      effect: attest-persistence
+      callers: [service-principal]
+  authority:
+    owns:
+      - connector reference and its four independent facts (connected, ingestible, executable, persistent)
+    doesNotOwn:
+      - external accounts, credentials, provider connections, source records
+      - capability routing (Capability Fabric)
+      - Spine writes (connector -> Loader -> raw capture -> governed writer -> Spine)
+  constraints:
+    - Discovery is automatic; access is never assumed; action is never automatic.
+    - A marketplace listing never implies granted access.
+    - Every read and write is tenant-scoped; another tenant's connection is not visible.
+  canon:
+    - docs/canonical/adr/ADR-2026-09-15-01-physical-storage-authority.md
+    - docs/canonical/adr/ADR-2026-09-04-06-external-systems-remain-authoritative.md
+    - docs/canonical/33-SPINE-NETWORK-MCP-CATALOG-MODEL.md
+    - docs/canonical/adr/ADR-2026-10-10-01-spine-network-unified-marketplace.md

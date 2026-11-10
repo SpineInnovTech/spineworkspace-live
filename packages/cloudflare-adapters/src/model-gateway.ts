@@ -46,8 +46,12 @@ export interface CloudflareModelGatewayConfig {
   aiSearch?: AiSearchBinding;
   availableRoutes?: ModelRoute[];
   authority?: ModelRoutingAuthority;
+  /** Deployment environment used to resolve provider credentials and endpoints. */
+  env?: Record<string, unknown>;
   credentialsByProvider?: Record<string, ResolvedModelCredential>;
-  resolveCredential?: (route: ModelRoute) => Promise<ResolvedModelCredential | undefined>;
+  resolveCredential?: (
+    route: ModelRoute
+  ) => Promise<ResolvedModelCredential | undefined> | ResolvedModelCredential | undefined;
   /** Designated server intent, never taken from request metadata. */
   intent?: string;
 }
@@ -87,13 +91,13 @@ async function augmentWithRetrieval(
 export function createCloudflareModelGateway(config: CloudflareModelGatewayConfig): ModelGateway {
   const gateway = createTenantModelGateway({
     tenantId: config.authority?.tenantId || "",
-    principalId: config.authority?.principalId,
+    principalId: config.authority?.principalId || "",
     workspaceId: config.authority?.workspaceId,
     activeHost: config.authority?.activeHost,
     platformRouteAuthorization: config.authority?.platformRouteAuthorization,
     intent: config.intent,
     availableRoutes: config.availableRoutes,
-    env: {},
+    env: config.env ?? {},
     credentialsByProvider: config.credentialsByProvider,
     resolveCredential: config.resolveCredential,
     // A Workers binding is a transport, not evidence that any model is admitted.

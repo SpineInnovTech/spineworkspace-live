@@ -1,0 +1,188 @@
+/**
+ * Contract generation consistency.
+ *
+ * The catalogue, the OpenAPI document and the SDK bindings are three views of
+ * one registry. These tests assert they describe the same operation set, so a
+ * change to one cannot silently diverge from the others.
+ *
+ * Cross-file drift (handler existence, SDK route literals, public exposure) is
+ * covered by `scripts/check-platform-contract.mjs`.
+ */
+
+import { describe, expect, it } from "vitest";
+import {
+  CONTRACT_VERSION,
+  INTERNAL_OPERATIONS,
+  PUBLIC_OPERATIONS,
+  createOpenApi,
+  filterPublicOperations,
+} from "./platform-contract";
+import { routePlatformDiscoveryRequest } from "./platform-catalog";
+
+const ORIGIN = "https://gateway.spineworkspace.com";
+
+function discovery(path: string): Promise<Response> {
+  const response = routePlatformDiscoveryRequest(new Request(`${ORIGIN}${path}`));
+  if (!response) throw new Error(`no discovery handler for ${path}`);
+  return Promise.resolve(response);
+}
+
+describe("Platform contract generation", () => {
+  it("publishes the strict MCP endpoint registration shape accepted by the handler", () => {
+    const spec = createOpenApi(ORIGIN) as { components: { schemas: Record<string, unknown> } };
+    expect(spec.components.schemas.McpServerRegistrationRequest).toEqual({
+      type: "object", required: ["name", "url"], additionalProperties: false,
+      properties: {
+        name: { type: "string", minLength: 1, maxLength: 120 },
+        url: { type: "string", format: "uri", minLength: 1, maxLength: 2048,
+          description: "HTTPS endpoint without credentials, query parameters or fragments." },
+      },
+    });
+  });
+
+  it("publishes every registry operation exactly once", () => {
+    const ids = INTERNAL_OPERATIONS.map((operation) => operation.operationId);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(PUBLIC_OPERATIONS).toHaveLength(INTERNAL_OPERATIONS.length);
+  });
+
+  it("describes the same operation set in OpenAPI and in the catalogue", async () => {
+    const spec = createOpenApi(ORIGIN) as {
+      paths: Record<string, Record<string, { operationId: string }>>;
+    };
+    const openApiIds = new Set<string>();
+    for (const pathItem of Object.values(spec.paths)) {
+      for (const operation of Object.values(pathItem)) {
+        openApiIds.add(operation.operationId);
+      }
+    }
+
+    const body = (await (await discovery("/api/v1/platform/endpoints")).json()) as {
+      operations: { operationId: string }[];
+    };
+    const catalogueIds = new Set(body.operations.map((operation) => operation.operationId));
+
+    expect([...openApiIds].sort()).toEqual([...catalogueIds].sort());
+    expect(openApiIds.size).toBe(INTERNAL_OPERATIONS.length);
+  });
+
+  it("keeps method, path and security identical between the registry and OpenAPI", () => {
+    const spec = createOpenApi(ORIGIN) as {
+      paths: Record<string, Record<string, { security: unknown[] }>>;
+    };
+
+    for (const operation of INTERNAL_OPERATIONS) {
+      const entry = spec.paths[operation.path]?.[operation.method.toLowerCase()];
+      expect(entry, `${operation.operationId} missing from OpenAPI`).toBeDefined();
+
+      const expectedSecurity =
+        operation.access.authentication === "bearer"
+          ? [{ bearerAuth: [] }]
+          : operation.access.authentication === "oauth"
+            ? [{ oauth2: [] }]
+            : [];
+      expect(entry.security, `${operation.operationId} security mismatch`).toEqual(
+        expectedSecurity
+      );
+    }
+  });
+
+  it("carries the async command contract into OpenAPI", () => {
+    const spec = createOpenApi(ORIGIN) as {
+      paths: Record<string, Record<string, { "x-async"?: Record<string, unknown> }>>;
+    };
+
+    for (const operation of INTERNAL_OPERATIONS.filter((entry) => entry.async)) {
+      const entry = spec.paths[operation.path]?.[operation.method.toLowerCase()];
+      const asyncBlock = entry?.["x-async"] as
+        | { acceptance: { operationIdField: string }; terminalStates: string[] }
+        | undefined;
+
+      expect(asyncBlock, `${operation.operationId} lost its async block`).toBeDefined();
+      expect(asyncBlock?.acceptance.operationIdField).toBe(
+        operation.async?.acceptance.operationIdField
+      );
+      expect(asyncBlock?.terminalStates).toEqual(operation.async?.terminalStates);
+    }
+  });
+
+  it("never serves the handler path or the state writer", async () => {
+    const body = await (await discovery("/api/v1/platform/endpoints")).text();
+
+    for (const operation of INTERNAL_OPERATIONS) {
+      expect(body).not.toContain(operation.evidence.handler);
+    }
+    // The state writer is a storage substrate, not a contract field. Assert the
+    // public evidence object carries exactly the client-safe keys.
+    const parsed = JSON.parse(body) as {
+      operations: { evidence: Record<string, unknown> }[];
+    };
+    for (const operation of parsed.operations) {
+      expect(Object.keys(operation.evidence).sort()).toEqual([
+        "handlerVerified",
+        "owner",
+        "projection",
+        "readback",
+      ]);
+    }
+    expect(body).not.toContain("workers.dev");
+    expect(body).not.toContain("postgres://");
+  });
+
+  it("filters by audience, service, stability and operationId", async () => {
+    const publicOnly = filterPublicOperations({ audience: "public" });
+    expect(publicOnly.length).toBeGreaterThan(0);
+    expect(publicOnly.every((operation) => operation.audience === "public")).toBe(true);
+
+    const single = (await (
+      await discovery("/api/v1/platform/endpoints?operationId=execution_prepare")
+    ).json()) as { operationCount: number; operations: { operationId: string }[] };
+    expect(single.operationCount).toBe(1);
+    expect(single.operations[0]?.operationId).toBe("execution_prepare");
+
+    const missing = await discovery("/api/v1/platform/endpoints?operationId=does_not_exist");
+    expect(missing.status).toBe(404);
+  });
+
+  it("keeps the compact descriptor list in step with the full contracts", async () => {
+    const body = (await (await discovery("/api/v1/platform/endpoints")).json()) as {
+      operations: { operationId: string; method: string; path: string }[];
+      endpoints: { id: string; methods: string[]; path: string }[];
+    };
+
+    expect(body.endpoints).toHaveLength(body.operations.length);
+    for (const [index, operation] of body.operations.entries()) {
+      expect(body.endpoints[index]?.id).toBe(operation.operationId);
+      expect(body.endpoints[index]?.methods).toEqual([operation.method]);
+      expect(body.endpoints[index]?.path).toBe(operation.path);
+    }
+  });
+
+  it("reports the contract version and operation count on the catalogue", async () => {
+    const body = (await (await discovery("/api/v1/platform")).json()) as {
+      version: string;
+      contractVersion: string;
+      operationCount: number;
+      resources: Record<string, string>;
+    };
+
+    expect(body.version).toBe("spineworkspace-platform-catalog.v1");
+    expect(body.contractVersion).toBe(CONTRACT_VERSION);
+    expect(body.operationCount).toBe(INTERNAL_OPERATIONS.length);
+    expect(body.resources.endpoints).toBe("/api/v1/platform/endpoints");
+  });
+
+  it("serves the OpenAPI document with the contract version attached", async () => {
+    const response = await discovery("/api/v1/platform/openapi.json");
+    const spec = (await response.json()) as {
+      openapi: string;
+      info: Record<string, string>;
+      components: { schemas: Record<string, unknown> };
+    };
+
+    expect(response.headers.get("Content-Type")).toContain("openapi+json");
+    expect(spec.openapi).toBe("3.1.0");
+    expect(spec.info["x-contract-version"]).toBe(CONTRACT_VERSION);
+    expect(Object.keys(spec.components.schemas).length).toBeGreaterThan(20);
+  });
+});

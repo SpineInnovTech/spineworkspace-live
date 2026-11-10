@@ -6,7 +6,7 @@ import { Check, Copy, KeyRound, Loader2, Plus, Trash2 } from "lucide-react";
 import { createKey, revokeKey, useApiKeys } from "@/lib/api-client";
 
 export function ApiKeysPanel() {
-  const { data, isLoading } = useApiKeys();
+  const { data, isLoading, error: loadError } = useApiKeys();
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
   const [selectedScopes, setSelectedScopes] = useState<string[]>(["gateway:read"]);
@@ -180,7 +180,12 @@ export function ApiKeysPanel() {
 
       <div className="mt-3 flex flex-col gap-2">
         {isLoading && <p className="text-xs text-muted-foreground">Loading keys…</p>}
-        {!isLoading && activeKeys.length === 0 && (
+        {!isLoading && loadError && (
+          <p role="alert" className="text-xs text-destructive">
+            {loadError instanceof Error ? loadError.message : "Could not load API keys."}
+          </p>
+        )}
+        {!isLoading && !loadError && activeKeys.length === 0 && (
           <p className="text-xs text-muted-foreground">
             No API keys yet. Create one to call the gateway from another app or service.
           </p>

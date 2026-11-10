@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
-export default function ConnectorsPage() {
-  redirect("/platform/integration-manager");
+/** Route moved in the console IA migration. Stub kept for one release. */
+export default function Page() {
+  redirect("/integrate");
 }

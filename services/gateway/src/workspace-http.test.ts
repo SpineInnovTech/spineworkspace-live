@@ -4,13 +4,15 @@ import gateway, { type Env } from "./index";
 import { ProjectionCanvas } from "./projection-canvas";
 import { resetEffectiveConfigBootForTests } from "./effective-config-boot";
 import { handleMemoryReview } from "../../pipeline/src/memory-review";
+import { createPlatformClient } from "../../../packages/sdk/src/index";
 
 const seam = vi.hoisted(() => ({ identity: vi.fn(), projection: vi.fn() }));
 vi.mock("./identity-principal", () => ({ resolveIdentityPrincipal: seam.identity }));
 vi.mock("./projections", async (original) => ({
   ...await original<typeof import("./projections")>(),
   resolveAuthenticatedProjectionContext: async (identity: unknown, origin: string) =>
-    origin === "https://app.spineworkspace.com" ? { status: "ok", context: identity } : { status: "forbidden" },
+    ["https://app.spineworkspace.com", "https://cs.preview.example", "https://tam.preview.example"].includes(origin)
+      ? { status: "ok", context: identity } : { status: "forbidden" },
   routeProjectionRequest: seam.projection,
 }));
 
@@ -53,7 +55,7 @@ describe("authenticated HTTP adapters for Web", () => {
     review = vi.fn(async (request: Request) => handleMemoryReview(request, { CACHE_DB: db }));
     env = {
       ENVIRONMENT: "test", DB: db,
-      ALLOWED_ORIGINS: APP,
+      ALLOWED_ORIGINS: `${APP},https://cs.preview.example,https://tam.preview.example`,
       RATE_LIMITS: { get: vi.fn(async () => "0"), put: vi.fn(async () => {}) },
       PIPELINE_MEMORY_REVIEW: { fetch: review },
     } as unknown as Env;
@@ -69,7 +71,7 @@ describe("authenticated HTTP adapters for Web", () => {
         { id: "team-row", metadata: { team_id: "team-a" } },
         { id: "other-team", metadata: { team_id: "team-b" } },
         { id: "other-private", metadata: { visibility: "private", owner_id: "person-b" } },
-      ] }, tasks: [], signals: [] }, context }));
+      ], account: [{ id: `${(context as { tenantId: string }).tenantId}:account-1`, name: "Fixture company" }] }, tasks: [], signals: [] }, context }));
   });
   afterEach(() => { raw.close(); vi.clearAllMocks(); });
 
@@ -79,6 +81,42 @@ describe("authenticated HTTP adapters for Web", () => {
       headers: { authorization: "Bearer verified-user-jwt", origin: APP, "content-type": "application/json", ...options.headers },
       ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
     }), env, ctx);
+
+  const frontend = (origin: string, requestedTenantId: string) => createPlatformClient({
+    baseUrl: "https://gateway.spineworkspace.com",
+    getRequestContext: () => ({ accessToken: "verified-user-jwt", requestedTenantId }),
+    credentials: "omit",
+    fetch: async (input, init) => {
+      const headers = new Headers(init?.headers);
+      headers.set("Origin", origin);
+      return gateway.fetch(new Request(input, { ...init, headers }), env, ctx);
+    },
+  });
+
+  it("serves the same authorized account through independent CS and TAM SDK clients", async () => {
+    raw.exec("UPDATE tenant_users SET role='owner'");
+    const query = { projectionId: "account-success", viewPath: "accounts", scope: { scope: "organization" as const } };
+    const cs = await frontend("https://cs.preview.example", "tenant-a").workspace.canvas(query);
+    const tam = await frontend("https://tam.preview.example", "tenant-a").workspace.canvas(query);
+    expect(cs.body.payload).toEqual(tam.body.payload);
+    expect(cs).toMatchObject({ status: 200, body: { payload: {
+      context: { tenantId: "tenant-a", workspaceId: "workspace-a", principalId: "person-a" },
+      workbench: { entities: { account: [{ id: "tenant-a:account-1", name: "Fixture company" }] } },
+    } } });
+  });
+
+  it("rechecks selected organization membership on each frontend SDK read", async () => {
+    raw.exec("INSERT INTO tenant_users VALUES('m-b','person-a','tenant-b','owner','active','{}')");
+    const client = frontend("https://tam.preview.example", "tenant-b");
+    const query = { scope: { scope: "organization" as const } };
+    expect(await client.workspace.canvas(query)).toMatchObject({ status: 200, body: { payload: {
+      context: { tenantId: "tenant-b", workspaceId: "workspace-b" },
+      workbench: { entities: { account: [{ id: "tenant-b:account-1" }] } },
+    } } });
+    raw.exec("UPDATE tenant_users SET status='revoked' WHERE tenant_id='tenant-b'");
+    await expect(client.workspace.canvas(query)).rejects.toMatchObject({ status: 403 });
+    await expect(frontend("https://cs.preview.example", "foreign").workspace.canvas(query)).rejects.toMatchObject({ status: 403 });
+  });
 
   it.each([CANVAS, MEMORY + "pending"])("requires Authorization bearer on %s; cookies/trust headers cannot substitute", async (path) => {
     const response = await call(path, { ...(path === CANVAS ? { body: { op: "canvas" } } : {}), headers: {

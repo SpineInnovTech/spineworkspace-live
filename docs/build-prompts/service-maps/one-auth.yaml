@@ -1,0 +1,460 @@
+# One Access — verified identity, session and membership
+#
+# Owner scope: apps/auth, packages/auth, packages/auth-onboarding-mfe,
+# packages/auth-connectors-mfe, services/one-access, services/tenants,
+# apps/one-access.
+#
+# Evidence basis: source read of the paths below on branch
+# v0/one-auth-f7e1a1ef. Anything marked `not_tested` was not exercised against a
+# live deployment in this change and must not be read as a verified outcome.
+
+meta:
+  owner: one-auth
+  branch: v0/one-auth-f7e1a1ef
+  date: 2026-11-05
+  identity_authority: Neon Auth (workspace app)
+  policy_version_default: membership.v1
+  policy_version_source: env MEMBERSHIP_POLICY_VERSION
+
+# ---------------------------------------------------------------------------
+# Deployment routing — verified from the repository's own deployment config
+# ---------------------------------------------------------------------------
+deployment_routing:
+  evidence: vercel.json (root) rewrites
+  findings:
+    - host_regex: "^(app|auth|onboarding|activation|platform|marketplace|connector|mcp|admin)\\.spineworkspace\\.com$"
+      destination_service: web
+      consequence: >-
+        auth.spineworkspace.com is served by apps/web. The live sign-in surface is
+        apps/web /login (Neon Auth), not apps/auth.
+    - apps_auth_referenced_in_root_config: false
+      consequence: >-
+        apps/auth is not a deployed service. It is an entry and explanation
+        surface. It must not be treated as a second identity stack, and a route
+        added only there is not reachable in production.
+  migration_recorded:
+    - from: apps/auth Descope sign-in (minted a Descope session token)
+      to: delegation to the platform's Neon Auth sign-in with a validated return path
+      reason: >-
+        apps/web verifies Neon Auth sessions and rejected the Descope token, so the
+        portal produced a credential the platform could not accept. The portal now
+        forwards instead of minting.
+      retired: apps/auth/components/sign-in-flow.tsx, apps/auth/components/providers.tsx
+      dependency_removed: "@descope/react-sdk"
+
+# ---------------------------------------------------------------------------
+# Authority model — resolved on the server, never from the browser
+# ---------------------------------------------------------------------------
+authority_model:
+  resolver: services/tenants/src/authority.ts :: resolveAuthority
+  credential_precedence:
+    - x-iw-gateway-assertion (HMAC-SHA256, secret CONTEXT_GATEWAY_ASSERTION_SECRET)
+    - "Authorization: Bearer <jwt> (Neon Auth JWKS via NEON_AUTH_URL)"
+  browser_supplied_are_requests_not_grants:
+    - x-tenant-id
+    - x-user-id
+    - role names in a request body
+  resolution_order:
+    - verify credential
+    - load active memberships for the verified principal
+    - select tenant (asserted tenant, else requested tenant, else sole membership)
+    - require the selected tenant to be in the active membership set
+    - derive role from the membership row, not from the request
+  failure_shape:
+    identity_not_configured: { status: 503, when: "no credential and no identity authority bound" }
+    unauthenticated: { status: 401, when: "no credential and identity authority bound" }
+    credential_rejected: { status: 401, when: "bad signature, expired, or unverifiable token" }
+    membership_required: { status: 403, when: "verified principal has no active membership" }
+    tenant_mismatch: { status: 403, when: "requested/asserted tenant not in active memberships" }
+    principal_mismatch: { status: 403, when: "x-user-id disagrees with the verified principal" }
+    tenant_selection_required: { status: 403, when: "several memberships and no selection" }
+    insufficient_role: { status: 403, when: "membership role below the route requirement" }
+
+# ---------------------------------------------------------------------------
+# Operation ledger
+# ---------------------------------------------------------------------------
+operations:
+  - surface: apps/auth /login, /signup, /
+    frontend_operation: choose to sign in or sign up
+    route: apps/auth/app/{login,signup,page}.tsx
+    handler: apps/auth/components/platform-handoff-sign-in.tsx (server component)
+    binding: apps/auth/lib/platform-entry.ts :: identityAuthorityState, platformSignInUrl, platformSignUpUrl
+    state_writer: none — the portal holds no session and writes nothing
+    permissions: none
+    events: none
+    response_shape:
+      configured: "Continue to verified sign-in" link to the platform with a validated next
+      not_configured: "Sign-in is not configured in this environment" + the missing setting names
+    cache_invalidation: none (force-dynamic, no cache)
+    proof: verified_in_browser
+
+  - surface: apps/auth /invitations/accept
+    frontend_operation: open an invitation link
+    route: apps/auth/app/invitations/accept/page.tsx
+    handler: server component; forwards to the platform with the token preserved
+    binding: platform-entry.ts :: platformInvitationUrl
+    state_writer: none — acceptance is a server decision, never a client one
+    permissions: none at this surface
+    events: none
+    response_shape:
+      missing_token: destructive banner
+      not_configured: warning banner, no forward
+      configured: forward to the platform accept surface
+    cache_invalidation: none
+    proof: verified_in_browser
+    handoff: >-
+      The platform must serve /invitations/accept?token=&next=. Verified absent
+      from apps/web in this change — see blockers.
+
+  - surface: apps/auth /consent
+    frontend_operation: understand and reach host consent
+    route: apps/auth/app/consent/page.tsx
+    handler: server component; explains the record shape, forwards to the platform
+    binding: platform-entry.ts :: platformConsentUrl
+    state_writer: none
+    permissions: none at this surface
+    events: none
+    response_shape:
+      configured: link to the workspace consent surface
+      not_configured: warning banner, no consent history shown
+    cache_invalidation: none
+    proof: verified_in_browser
+    note: >-
+      Replaced a fixture consent table. The portal holds no session, so it does not
+      render consent history it cannot read.
+
+  - surface: membership read (console / platform)
+    frontend_operation: resolve the effective actor, tenant, role and policy version
+    route: GET /v1/memberships
+    handler: services/tenants/src/index.ts
+    binding: resolveAuthority
+    state_writer: read-only (tenant_users)
+    permissions: verified identity; no membership required
+    events: none
+    response_shape:
+      ok: "{ principalId, tenantId, membershipId, role, status, policyVersion, memberships[] }"
+      failure: authority_model.failure_shape
+    cache_invalidation: none
+    proof: unit_tested
+
+  - surface: member list
+    frontend_operation: list the members of the active tenant
+    route: GET /v1/tenants/:tenantId/users
+    handler: services/tenants/src/index.ts
+    binding: resolveAuthority({ requestedTenantId })
+    state_writer: read-only (tenant_users)
+    permissions: active membership in :tenantId
+    events: none
+    response_shape: "{ users: [{ id, tenantId, principalId, email, name, avatarUrl, role, status, metadata, createdAt }] }"
+    cache_invalidation: none
+    proof: unit_tested
+
+  - surface: invitation create
+    frontend_operation: invite a person to the tenant
+    route: POST /v1/tenants/:tenantId/invitations
+    handler: services/tenants/src/index.ts
+    binding: resolveAuthority({ requestedTenantId }) + role >= admin + plan seat limit
+    state_writer: tenant_users (status=invited, invitation_token, invitation_expires_at) + membership_audit
+    permissions: owner or admin membership in :tenantId
+    events: membership_audit row (action=invitation.created)
+    response_shape:
+      ok: "{ ok: true, invitation: { id, email, role, expiresAt }, auditId }"
+      duplicate: 409
+      seat_limit: 403
+    cache_invalidation: none
+    proof: unit_tested
+
+  - surface: invitation accept
+    frontend_operation: accept an invitation as a verified person
+    route: POST /v1/invitations/accept
+    handler: services/tenants/src/index.ts -> services/tenants/src/invitations.ts :: acceptInvitation
+    binding: resolveAuthority (verified identity, membership not required)
+    state_writer: tenant_users (status=active, principal rebound to the verified id, token cleared) + membership_audit
+    permissions: verified identity whose email matches the invited address
+    events: membership_audit row (action=invitation.accepted | invitation.rejected)
+    response_shape:
+      ok: "{ ok: true, membership: { id, tenantId, principalId, email, role, status }, auditId }"
+      invitation_not_found: 404
+      invitation_email_mismatch: 403
+      invitation_expired: 410
+      unauthenticated: 401
+    cache_invalidation: none
+    proof: unit_tested
+    invariants:
+      - the token alone is never authority
+      - the invited email must equal the verified email (case-insensitive)
+      - the placeholder principal id is replaced by the verified principal id
+      - the token and expiry are cleared so the link cannot be replayed
+      - a mismatch writes a denied audit row before returning
+
+  - surface: host consent record
+    frontend_operation: record a consent decision for a client and scope set
+    route: POST /v1/consent
+    handler: services/tenants/src/index.ts
+    binding: resolveAuthority
+    state_writer: host_consent_records (append-only; decision=revoked also stamps revoked_at on earlier grants for the client) + membership_audit
+    schema: services/tenants/migrations/0014_consent_revocation.sql (adds revoked_at; not applied to any database in this change)
+    permissions: active membership
+    events: membership_audit row (action=consent.granted | consent.denied | consent.revoked)
+    response_shape:
+      ok: "{ consent: { id, tenantId, principalId, clientId, host, scopes[], decision, policyVersion, redirectUri, expiresAt, revokedAt, correlationId, createdAt }, auditId }"
+      scopes_required: 400
+      invalid_expires_at: 400 (an unparseable expiry is rejected, never stored as unbounded)
+    cache_invalidation: >-
+      A revoked consent must stop an agent or host acting on continuity. The decision
+      route below reads effective consent on every call, so revocation takes effect
+      there immediately. Downstream caches and queued runs are owned by Govern and
+      the Projection Engine and are NOT invalidated here.
+    proof: unit_tested
+
+  - surface: host consent read
+    frontend_operation: review consent decisions
+    route: GET /v1/consent
+    handler: services/tenants/src/index.ts
+    binding: resolveAuthority
+    state_writer: read-only (host_consent_records)
+    permissions: active membership
+    events: none
+    response_shape: "{ records: [{ id, tenantId, principalId, clientId, host, scopes[], decision, policyVersion, redirectUri, expiresAt, revokedAt, effective, correlationId, createdAt }] }"
+    effective_rule: >-
+      effective = latest decision for that client AND decision is a grant AND not
+      revoked AND not expired. An unparseable expiry counts as expired.
+    cache_invalidation: none
+    proof: unit_tested
+
+  - surface: continuity scope decision
+    frontend_operation: ask whether the verified actor may read, write or promote a record in one continuity scope
+    route: POST /v1/continuity/decide
+    handler: services/tenants/src/index.ts -> services/tenants/src/continuity-access.ts :: decideContinuityAccess
+    binding: resolveAuthority (tenant, principal and credential kind come from the server, never the body)
+    state_writer: membership_audit only. This route decides; it persists no continuity record. Govern owns approval and the canonical Spine writer owns persistence.
+    permissions: active membership
+    events: membership_audit row (action=continuity.decided), written for every outcome including denials
+    request_shape: "{ scope: org|human|ai, operation: read|write|promote, recordTenantId, subjectPrincipalId?, agentId?, workspaceId?, classification? }"
+    response_shape:
+      body: "{ outcome: allowed|approval_required|blocked|indeterminate, reason, scope, operation, policyVersion, tenantId, principalId, approvalBinding? }"
+      status: "200 allowed; 403 for every other outcome; 503 with outcome=indeterminate if the audit write fails"
+    rules:
+      - any record in another tenant is blocked (stop-ship); no approval path is offered
+      - missing or unknown scope, operation, tenant or owner is indeterminate and fails closed
+      - org read is allowed by membership in the record's tenant; org write and workspace or classification narrowing are indeterminate until Govern supplies a role policy
+      - human is private by default; only the owning principal, or a host acting for them under an effective consent grant (continuity:human), is allowed; another member is blocked whatever their role
+      - ai is never exposed to a signed-in person; a host or agent needs an effective consent grant for that exact agent (continuity:ai:<agentId>) or the outcome is approval_required
+      - promote never succeeds implicitly; it returns approval_required with a binding naming capability, target, payload, evidence, user, delegation_chain, policy_version and run
+    cache_invalidation: none
+    proof: unit_tested
+
+  - surface: member removal
+    frontend_operation: remove a member from the tenant
+    route: DELETE /v1/tenants/:tenantId/users/:userId
+    handler: services/tenants/src/index.ts
+    binding: resolveAuthority({ requestedTenantId }) + role >= admin
+    state_writer: tenant_users (status=revoked) + membership_audit
+    permissions: owner or admin membership in :tenantId
+    events: membership_audit row
+    response_shape: "{ ok: true, auditId }"
+    cache_invalidation: >-
+      A revoked membership must invalidate the affected projections and queued
+      execution eligibility. That invalidation is owned by the Projection Engine
+      and is NOT implemented here — see blockers.
+    proof: unit_tested
+
+# ---------------------------------------------------------------------------
+# Handoff contracts to other owners
+# ---------------------------------------------------------------------------
+handoffs:
+  - to: platform shell (apps/web)
+    contract: >-
+      Serve /invitations/accept?token=&next= and /one-access/consent. Both must
+      require a verified session, call the tenants service with the session bearer,
+      and render the returned decision. The token is a lookup key, never authority.
+    status: missing — verified absent from apps/web in this change
+
+  - to: gateway owner
+    contract: >-
+      Sign x-iw-gateway-assertion with CONTEXT_GATEWAY_ASSERTION_SECRET and forward
+      it to the tenants service. Do not forward browser-supplied x-tenant-id or
+      x-user-id as authority; the service treats them as requests and rejects a
+      disagreement with the assertion.
+    status: contract_defined
+
+  - to: console owner (apps/one-access-console)
+    contract: >-
+      Read membership and consent through GET /v1/memberships and GET /v1/consent.
+      Do not read tenant_users or host_consent_records directly. Revoke through
+      POST /v1/consent with decision=revoked; never edit a consent row.
+    status: contract_defined
+
+  - to: projection engine owner
+    contract: >-
+      Consume membership_audit rows to invalidate affected projections and queued
+      execution eligibility on membership revocation.
+    status: not_implemented
+
+  - to: Spine store owner (canonical Spine writer)
+    contract: >-
+      Every continuity read and write must call POST /v1/continuity/decide, or
+      import decideContinuityAccess, before touching a record, and enforce the
+      returned outcome: only `allowed` proceeds. `indeterminate` fails closed. Every
+      record carries tenant_id and every read and mutation filters by it. Tenant
+      scoping in the writer is the writer's own duty; this service cannot enforce it
+      for a store it does not own. Secrets are never stored in Spine tables, only
+      vault references.
+    status: contract_defined; enforcement in the writer is not verified from this scope
+
+  - to: Govern owner
+    contract: >-
+      Receives approval_required with an approvalBinding. Govern owns approval and
+      must bind it to the exact capability, target, payload, evidence, user,
+      delegation chain, policy version and run, and revalidate before execution.
+      Auth supplies the verified user and policy version only; it does not mint approvals.
+      Org write decisions are indeterminate until Govern supplies a role policy.
+    status: contract_defined
+
+  - to: govern owner
+    contract: >-
+      packages/types/src/tenant-authority.ts declares ContinuityScope,
+      ContinuityOperation, GovernanceOutcome, ContinuityAccessRequest and
+      ContinuityAccessDecision, plus EffectiveActor.credentialKind and
+      HostConsentRecord.revokedAt. Auth supplies the verified actor and consent
+      facts and returns a decision in Govern's vocabulary, where `indeterminate`
+      fails closed. Auth does not own Govern.
+    status: >-
+      types_declared_only — no resolver implements these yet, and nothing consumes
+      them. Do not read the declaration as working continuity enforcement.
+
+# ---------------------------------------------------------------------------
+# Proof
+# ---------------------------------------------------------------------------
+proof:
+  unit_tests:
+    command: "cd services/tenants && pnpm exec vitest run"
+    result: "6 files, 62 tests passed"
+    suites:
+      - src/membership-authority.test.ts (16) — negative authorization
+      - src/invitations.test.ts (7) — accept decision and audit
+      - src/tenant-users-invitations.test.ts (5) — invite route against real SQLite
+      - src/tenant-users-list.test.ts (3) — member list contract
+      - src/continuity-access.test.ts (25) — scope separation, promotion, effective consent
+      - src/consent-revocation.test.ts (6) — revocation write path and decision route
+    negative_cases_covered:
+      - record in another tenant is blocked in all three scopes, and no approval path is offered
+      - record with no tenant id is indeterminate
+      - unknown scope or operation is indeterminate
+      - another member of the same tenant, even an owner, is blocked from a human's continuity
+      - a signed-in person, even an owner, is blocked from AI continuity
+      - a grant for one agent does not open another agent's continuity
+      - a host with no consent grant gets approval_required, not allowed
+      - a later revocation overrides an earlier grant for the same client
+      - revoked, expired, denied and unparseable-expiry consent is not effective
+      - promotion returns approval_required with a binding; it never succeeds implicitly
+      - the decision route takes the tenant from the verified authority, not the body
+      - the decision route audits a cross-tenant denial
+      - an unparseable consent expiry is rejed with 400 and nothing is written
+      - second tenant's member cannot read the first tenant's membership (403 tenant_mismatch)
+      - forged x-tenant-id header rejected (403 tenant_mismatch)
+      - forged x-user-id header rejected (403 principal_mismatch)
+      - assertion signed with the wrong secret rejected (401 credential_rejected)
+      - expired assertion rejected despite a valid signature (401 credential_rejected)
+      - no credential and no identity authority reports 503 identity_not_configured
+      - no credential with identity authority bound reports 401 unauthenticated
+      - revoked membership denied (403 membership_required)
+      - member (non-admin) cannot invite (403 insufficient_role)
+      - invitation email mismatch denied and audited
+      - expired invitation rejected (410)
+      - unknown invitation token rejected (404)
+      - consent with no scopes rejected (400) and nothing written
+      - the shared assertion secret never appears in a response body
+
+  type_checks:
+    - { target: services/tenants, command: "pnpm exec tsc --noEmit", result: pass }
+    - { target: apps/auth, command: "pnpm exec tsc --noEmit", result: pass }
+
+  browser_checks:
+    - target: apps/auth /login with the project environment
+      result: renders "Continue to verified sign-in"
+      screenshot: /tmp/agent-browser/auth-login-configured.png
+      note: >-
+        NEON_AUTH_URL and NEXT_PUBLIC_NEON_AUTH_URL are bound and non-empty in this
+        project, so the configured branch is the correct one here. The team memory
+        note that they are empty for Development is stale for the current project.
+    - target: apps/auth /login with NEON_AUTH_URL, NEON_AUTH_BASE_URL and NEXT_PUBLIC_NEON_AUTH_URL blanked
+      result: renders "Sign-in is not configured in this environment" and lists the three settings
+      screenshot: /tmp/agent-browser/auth-login-unconfigured.png
+      note: no sign-in widget is rendered, so no submit can fail silently
+    - target: apps/auth /consent
+      result: HTTP 200, honest state rendered, no fixture consent table
+      screenshot: /tmp/agent-browser/auth-consent.png
+    - target: apps/auth /invitations/accept?token=...
+      result: HTTP 200, forwards to the platform with the token preserved
+      screenshot: /tmp/agent-browser/auth-invitation.png
+
+  not_tested:
+    - Live Neon Auth sign-in with a real member. No user was seeded and no session
+      was stubbed; doing so would fabricate the outcome this change is meant to prove.
+    - Gateway assertion in a deployed environment (no deployed gateway in this change).
+    - Cross-tenant read against a live database (covered by unit tests only).
+    - Projection invalidation on membership revocation (not implemented).
+
+# ---------------------------------------------------------------------------
+# Blockers and remaining gaps
+# ---------------------------------------------------------------------------
+blockers:
+  - id: platform-invitation-route
+    detail: >-
+      apps/web does not serve /invitations/accept, so the forward from apps/auth
+      lands on a missing route. The service-side accept is implemented and tested;
+      the platform surface is not.
+    owner: platform shell
+
+  - id: platform-consent-route
+    detail: apps/web does not serve /one-access/consent.
+    owner: platform shell
+
+  - id: header-trusting-routes
+    detail: >-
+      These routes still resolve the tenant from x-tenant-id via
+      resolveTenantContext and are NOT behind verified membership authority:
+      tenant CRUD, workspaces, onboarding, sso, usage, connectors.
+      They are the next tranche of this scope.
+    owner: one-auth
+
+  - id: migration-0014-not-applied
+    detail: >-
+      services/tenants/migrations/0014_consent_revocation.sql adds
+      host_consent_records.revoked_at. It was exercised only against test doubles and
+      has not been applied to any database. Applying it needs separately authorized
+      change control. Until it is applied, the revocation and decision routes will
+      fail against a real database, and the decision route then decides with no
+      consent, so nothing is granted by consent.
+    owner: one-auth, with change control
+
+  - id: canon-vs-service-schema
+    detail: >-
+      The canon names spine_consent_grants (scopes_jsonb, expires_at, revoked_at) in
+      the Spine schema (migrations/035). This service keeps its own
+      host_consent_records, which holds the same facts. Converging them is a
+      decision for the Spine store owner and the project owner; this change does
+      not write to spine_consent_grants.
+    owner: Spine store, project owner
+
+  - id: unresolved-actor-dimensions
+    detail: >-
+      Workspace, classification, delegation chain, device posture and entitlement
+      are not resolved by this service. The canon expects One Auth to resolve them.
+      They are decided indeterminate rather than guessed, so the scope is
+      fail-closed but incomplete against the canon.
+    owner: one-auth, with Govern and the console owner
+
+  - id: projection-invalidation
+    detail: >-
+      Membership revocation writes an audit row but does not invalidate affected
+      projections or queued execution eligibility.
+    owner: projection engine
+
+  - id: apps-auth-not-deployed
+    detail: >-
+      apps/auth is not referenced by the root deployment config, so its surfaces are
+      reachable in local development only. Either route the auth host to it or retire
+      it in favour of the platform surfaces.
+    owner: platform shell

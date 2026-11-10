@@ -36,4 +36,14 @@ describe("sign-out public origin", () => {
     const response = await GET(new NextRequest("https://app.spineworkspace.com/api/auth/sign-out"));
     expect(response.headers.get("location")).toBe("https://app.spineworkspace.com/login");
   });
+
+  it("clears the shared-domain session when that scope is configured", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("AUTH_COOKIE_DOMAIN", "spineworkspace.com");
+    const response = await GET(new NextRequest("https://app.spineworkspace.com/api/auth/sign-out"));
+    expect(response.cookies.get("iw_session")?.domain).toBe("spineworkspace.com");
+    expect(response.cookies.get("iw_tenant_selection")?.domain).toBe("spineworkspace.com");
+    expect(response.headers.get("set-cookie")).toContain("iw_session=; Path=/; Max-Age=0");
+    expect(response.headers.get("set-cookie")).toContain("iw_tenant_selection=; Path=/; Max-Age=0");
+  });
 });

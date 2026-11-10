@@ -36,7 +36,6 @@ import type {
   WorkbenchRoute,
   DomainCoverage,
   ContextFreshness,
-  ActionLifecycleState,
   EntitySynthesisReadiness,
   ProjectionCoverageBlock,
 } from "@spineworkspace/contracts";
@@ -266,19 +265,6 @@ function mapEvidence(wb: SharedWorkbench): EvidenceViewModel[] {
     });
   }
   return out;
-}
-
-function mapEvidenceType(type: string | undefined): EvidenceViewModel["type"] {
-  switch (type) {
-    case "document":
-    case "record":
-    case "conversation":
-    case "metric":
-    case "event":
-      return type;
-    default:
-      return "record";
-  }
 }
 
 // ─── Action mapping ─────────────────────────────────────────────────────────

@@ -1,0 +1,66 @@
+import Link from "next/link";
+import { AssetTypeBadge, Banner, PlatformBadge, SourceStamp } from "@spineworkspace/design-system";
+import { ConsolePage } from "@/components/console/module-page";
+import { MCP_SERVERS } from "@/lib/mcp-server-registry";
+
+const statusTone = { active: "success", beta: "info", deprecated: "warning" } as const;
+
+/**
+ * MCP Marketplace — catalog of MCP servers from the committed registry.
+ */
+export default function McpMarketplacePage() {
+  const servers = Object.values(MCP_SERVERS);
+  return (
+    <ConsolePage
+      route="/capabilities/mcp-marketplace"
+      description={`${servers.length} servers in the registry`}
+    >
+      <div className="flex flex-col gap-3">
+        <Banner variant="info" title="Catalog">
+          Reference entries describe available servers.{" "}
+          <Link href="/capabilities/mcp-pool" className="underline">
+            Open the tenant registry
+          </Link>{" "}
+          to register an existing endpoint and inspect its discovery status. Registration does not
+          grant tool access.
+        </Banner>
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {servers.map((s) => (
+            <li
+              key={s.id}
+              className="flex flex-col gap-2 rounded-lg border border-border bg-card p-3"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">{s.name}</p>
+                  <p className="truncate font-mono text-[10px] text-muted-foreground">
+                    {s.id} · v{s.version} · {s.vendor}
+                  </p>
+                </div>
+                <PlatformBadge variant={statusTone[s.status]}>{s.status}</PlatformBadge>
+              </div>
+              <p className="line-clamp-2 text-xs leading-5 text-muted-foreground">
+                {s.description}
+              </p>
+              <div className="mt-auto flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+                <AssetTypeBadge type="mcp-server" />
+                <span>{s.tools.length} tools</span>
+                <span aria-hidden>·</span>
+                <span>{s.resources.length} resources</span>
+                <span aria-hidden>·</span>
+                <span className="font-mono">{s.authType}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <SourceStamp
+          source={{
+            name: "lib/mcp-server-registry · MCP_SERVERS",
+            contract: "committed registry",
+            verifiedAt: new Date().toISOString(),
+          }}
+        />
+      </div>
+    </ConsolePage>
+  );
+}

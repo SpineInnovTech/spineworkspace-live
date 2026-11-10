@@ -1,5 +1,32 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-11-10 Activation and integration review repairs
+
+**Proven locally** for verified activation readiness, atomic retry recovery, legacy Connector identity containment and MCP registration wire/schema agreement. **Demonstrated** for a read-only production inventory identifying the five missing operational activation tables; their protected additive publication is prepared, not applied. PR #794 is merged into dev after mandatory CircleCI success; this repair batch still needs fresh CI, main promotion and protected publication. [Evidence and deferred owner findings](evidence/2026-11-09/platform-production-release-support.md).
+
+## 2026-11-10 Production release gate repair
+
+**Proven locally** for the three-owner routing assertions, exact-source validation of both generated Fabric artifacts, release receipt hashes and shell fixture isolation. [Evidence](evidence/2026-11-09/platform-production-release-support.md). **In progress** for exact-SHA remote CI, source promotion, protected publication and authenticated integration acceptance.
+
+## 2026-11-09 Platform production release preparation
+
+The production alias repair preserves the existing binding-equality regression, and the regular CI contract suite now covers bootstrap and credential staging (250 local checks passed). Exact-source remote CI remains the promotion gate.
+
+**Proven locally** for the separate Console Worker artifact, protected first-install preparation, exact host transfer/rollback, production personal-authorization boundaries, staged candidate secrets and fail-closed schema repair. [Release evidence](evidence/2026-11-09/platform-production-release-support.md). **In progress** for protected publication, authenticated cross-host sign-in and real provider consent/readback. Source ownership declarations and fixture checks do not establish a live release or business-data activation.
+
+## 2026-11-09 Integration Console and personal provider lifecycle
+
+**Proven locally** for the provider-neutral Console, scoped personal OAuth owner contracts, versioned removal, immutable approved HubSpot adoption, Work authority checks and fixture readback. **Demonstrated** for the actual local Connector reading Nango configuration and additive hosted test D1 schema verification. [Integration evidence](evidence/2026-11-09/integration-console-personal-providers.md). **In progress** for browser provider consent, canonical data intake, real governed execution and same-Work resumption; the manual Work path still requires the typed canonical Work owner. Production remains untouched.
+
+## 2026-11-09 Authenticated Platform Console entry
+
+**Proven locally** for safe signup errors, fixed Console destinations, authoritative membership verification and preservation of explicit frontend destinations. [Auth handoff evidence](evidence/2026-11-09/signup-console-handoff.md). The user reported successful test sign-in; cross-host browser acceptance and provider consent remain **In progress**. No production configuration or deployment changed.
+
+## 2026-11-09 Platform Console main panels
+
+**Proven locally** for the supported workspace metadata lifecycle, context/capability/MCP panels, definition catalogues, scoped queue count and recorded fixture browser checks. [Main-panel evidence](evidence/2026-11-09/platform-console-main-panels.md). **In progress** for full Platform Console closure: exact-plan queue recovery and durable rejection, mapping/policy management, full MCP activation, remaining operational screens and independent frontend boundary. Production and live-provider acceptance are not established by this increment.
+
+
 ## 2026-11-03 AUTH-01 acceptance matrix
 
 [AUTH-01 acceptance matrix](evidence/2026-11-03/auth-01-acceptance-matrix.md):

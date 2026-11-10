@@ -1,0 +1,66 @@
+"use client";
+
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Banner } from "@spineworkspace/design-system";
+import type { NavGroup } from "@/lib/navigation-catalog";
+import { withTwinHomeShortcut } from "@/lib/console-navigation";
+import { ConsoleSidebar } from "./console-sidebar";
+import { ConsoleHeader } from "./console-header";
+import { TwinRail } from "./twin-rail";
+
+/** Serialisable facts resolved on the server. These are not client-editable grants. */
+export interface ViewerFacts {
+  userId: string;
+  tenantId: string;
+  workspaceId: string;
+  profile: string;
+  platformOwner: boolean;
+  environment: "development" | "production";
+  via: "session";
+}
+
+export function ConsoleShell({ viewer, groups, controlGroup, surface, children }: {
+  viewer: ViewerFacts;
+  groups: NavGroup[];
+  controlGroup: NavGroup | null;
+  surface: "console" | "control";
+  children: ReactNode;
+}) {
+  const [twinOpen, setTwinOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  // Presentation only: this moves an existing server-permitted destination.
+  const navigation = useMemo(() => withTwinHomeShortcut(groups), [groups]);
+  const closeSidebar = () => {
+    setSidebarOpen(false);
+    document.getElementById("console-navigation-toggle")?.focus();
+  };
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const dismiss = (event: KeyboardEvent) => { if (event.key === "Escape") closeSidebar(); };
+    document.addEventListener("keydown", dismiss);
+    return () => document.removeEventListener("keydown", dismiss);
+  }, [sidebarOpen]);
+
+  return (
+    <div className="flex h-dvh overflow-hidden bg-background text-foreground">
+      <a href="#console-main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-50 focus:rounded focus:bg-background focus:p-3">Skip to content</a>
+      {sidebarOpen ? <button type="button" className="fixed inset-0 z-30 bg-black/30 md:hidden" aria-label="Dismiss navigation" onClick={closeSidebar} /> : null}
+      <ConsoleSidebar viewer={viewer} groups={navigation} controlGroup={controlGroup} surface={surface}
+        isOpen={sidebarOpen} collapsed={collapsed} onToggleCollapsed={() => setCollapsed((value) => !value)} onClose={closeSidebar} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <ConsoleHeader viewer={viewer} groups={navigation} controlGroup={controlGroup} surface={surface}
+          navigationOpen={sidebarOpen} twinOpen={twinOpen} onMenuClick={() => setSidebarOpen((value) => !value)} onTwinClick={() => setTwinOpen((value) => !value)} />
+        <div className="flex min-h-0 flex-1">
+          <main id="console-main" tabIndex={-1} className="min-w-0 flex-1 overflow-y-auto">{children}</main>
+          {surface === "console" && twinOpen ? <TwinRail viewer={viewer} onClose={() => setTwinOpen(false)} /> : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function ControlBoundaryNotice() {
+  return <Banner variant="policy" title="Platform Control Board" className="mx-4 mt-4 lg:mx-6">Operator boundary. This surface is authorized server-side for a platform-owner principal and grants no access to customer business data.</Banner>;
+}

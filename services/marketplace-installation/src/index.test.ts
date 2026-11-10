@@ -38,7 +38,12 @@ function createDb(status = "binding") {
   return {
     row,
     exec: vi.fn(async () => undefined),
+    // Schema bootstrap sends DDL as a batch of single statements.
+    batch: vi.fn(async (statements: Array<{ run: () => Promise<unknown> }>) =>
+      Promise.all(statements.map((s) => s.run()))
+    ),
     prepare: vi.fn((sql: string) => ({
+      run: vi.fn(async () => ({ success: true })),
       bind: (...binds: Array<string | null>) => ({
         first: vi.fn(async () => ({ ...row })),
         run: vi.fn(async () => {

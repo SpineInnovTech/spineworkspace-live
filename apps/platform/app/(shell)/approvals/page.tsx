@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-// Approvals moved to /governance (canonical two-gate model)
-export default function ApprovalsPage() {
-  redirect("/governance");
+/** Route moved in the console IA migration. Stub kept for one release. */
+export default function Page() {
+  redirect("/govern/approvals");
 }

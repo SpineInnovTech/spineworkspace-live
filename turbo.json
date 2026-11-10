@@ -3,7 +3,7 @@
   "globalDependencies": [
     "**/.env.*local"
   ],
-  "concurrency": "50",
+  "concurrency": "4",
   "tasks": {
     "build": {
       "dependsOn": [

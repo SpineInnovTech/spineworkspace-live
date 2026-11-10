@@ -22,21 +22,6 @@ vi.mock("./workspace-initial-data", () => ({
   ),
 }));
 vi.mock("./discover-onboarding", () => ({ resolveDomainLabel: () => "Account Success" }));
-vi.mock("@/components/platform/connect-host-drawer", () => ({
-  ConnectHostDrawer: ({
-    open,
-    onOpenChange,
-  }: {
-    open: boolean;
-    onOpenChange: (value: boolean) => void;
-  }) =>
-    open ? (
-      <div role="dialog">
-        <button onClick={() => onOpenChange(false)}>Close connection instructions</button>
-      </div>
-    ) : null,
-  HostLogo: () => null,
-}));
 import { WorkspaceSetup } from "./workspace-setup";
 const profile = {
   role: "cs-manager" as const,
@@ -146,10 +131,17 @@ it("keeps shared profile editing with owners while members can reach connections
   await screen.findByText(/Ask your organization owner/);
   expect(screen.queryByRole("button", { name: "Save business profile" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Connect a source" }));
-  fireEvent.click(screen.getByRole("button", { name: "Connect a host" }));
-  expect(screen.getByRole("dialog")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Close connection instructions" }));
-  expect(mocks.refetch).toHaveBeenCalledOnce();
+  expect(
+    screen
+      .getByRole("link", { name: "Browse tools and connect your accounts" })
+      .getAttribute("href")
+  ).toBe("/auth/platform?target=marketplace");
+  expect(
+    screen.getByRole("link", { name: "Review existing connections" }).getAttribute("href")
+  ).toBe("/auth/platform?target=integrations");
+  expect(screen.getByRole("link", { name: /Explore the workbench/ }).getAttribute("href")).toBe(
+    props.nextPath
+  );
 });
 it("a verified host never claims records arrived or skips the data check", async () => {
   mocks.estate = { bindings: [{ status: "verified" }] };

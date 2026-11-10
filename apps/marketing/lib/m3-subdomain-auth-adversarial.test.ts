@@ -368,20 +368,25 @@ describe("Milestone 3 Empirical Adversarial Probes — Subdomain Routing & Subdo
       "founderops",
     ];
 
-    it("proves marketing and web routes are mutually disjoint and have no collisions", () => {
+    it("proves Marketing, Web and Platform own a complete disjoint set of routes", () => {
       const rootDir = path.resolve(__dirname, "../../..");
       const marketingRaw = readFileSync(path.join(rootDir, "apps/marketing/wrangler.jsonc"), "utf8");
       const webRaw = readFileSync(path.join(rootDir, "apps/web/wrangler.jsonc"), "utf8");
+      const platformRaw = readFileSync(path.join(rootDir, "apps/platform/wrangler.jsonc"), "utf8");
 
       const marketingConfig = ts.parseConfigFileTextToJson("marketing", marketingRaw).config;
       const webConfig = ts.parseConfigFileTextToJson("web", webRaw).config;
+      const platformConfig = ts.parseConfigFileTextToJson("platform", platformRaw).config;
 
-      const marketingRoutes: string[] = marketingConfig.env.prod.routes.map((r: any) => r.pattern);
-      const webRoutes: string[] = webConfig.env.prod.routes.map((r: any) => r.pattern);
+      const marketingRoutes: string[] = marketingConfig.env.prod.routes.map((r: { pattern: string }) => r.pattern);
+      const webRoutes: string[] = webConfig.env.prod.routes.map((r: { pattern: string }) => r.pattern);
 
-      // Verify counts
+      const platformRoutes: string[] = platformConfig.env.prod.routes.map((r: { pattern: string }) => r.pattern);
+
+      // Verify all three owners without dropping the dedicated Console host.
       expect(marketingRoutes.length).toBe(18);
-      expect(webRoutes.length).toBe(6);
+      expect(webRoutes.length).toBe(5);
+      expect(platformRoutes).toEqual(["platform.spineworkspace.com"]);
 
       // Verify marketing contains apex and www
       expect(marketingRoutes).toContain("spineworkspace.com");
@@ -395,20 +400,19 @@ describe("Milestone 3 Empirical Adversarial Probes — Subdomain Routing & Subdo
         ).toContain(`${d}.spineworkspace.com`);
       }
 
-      // Verify web contains exactly the 6 application hosts
+      // Verify Web retains exactly its five application hosts
       const expectedWebHosts = [
         "app.spineworkspace.com",
         "onboarding.spineworkspace.com",
         "activation.spineworkspace.com",
-        "platform.spineworkspace.com",
         "marketplace.spineworkspace.com",
         "connector.spineworkspace.com",
       ];
       expect(webRoutes.sort()).toEqual(expectedWebHosts.sort());
 
-      // Intersection must be strictly empty
-      const intersection = marketingRoutes.filter((r) => webRoutes.includes(r));
-      expect(intersection, "Marketing and Web routes must have zero overlap").toEqual([]);
+      const allRoutes = [...marketingRoutes, ...webRoutes, ...platformRoutes];
+      expect(allRoutes).toHaveLength(24);
+      expect(new Set(allRoutes).size, "Every frontend host must have exactly one owner").toBe(24);
     });
   });
 });

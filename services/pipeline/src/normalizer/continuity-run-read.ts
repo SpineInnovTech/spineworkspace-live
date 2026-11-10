@@ -17,12 +17,18 @@ export interface ContinuityRunRow {
 
 export async function readContinuityRuns(
   env: CanonicalDatabaseEnv,
-  tenantId: string
+  tenantId: string,
+  target?: { workId: string; reconciliationId: string }
 ): Promise<ContinuityRunRow[]> {
   const databaseUrl = await resolveDatabaseUrl(env);
   if (!databaseUrl || !tenantId) return [];
   const sql = await createCanonicalSql(env);
-  const rows = await sql`
+  const rows = target ? await sql`
+    SELECT run_id, tenant_id, work_id, capability_id, reconciliation_state, metadata
+    FROM spine.continuity_runs
+    WHERE tenant_id = ${tenantId} AND work_id = ${target.workId} AND reconciliation_id = ${target.reconciliationId}
+    ORDER BY reconciled_at DESC NULLS LAST, run_id LIMIT 1
+  ` : await sql`
     SELECT run_id, tenant_id, work_id, capability_id, reconciliation_state, metadata
     FROM spine.continuity_runs
     WHERE tenant_id = ${tenantId}

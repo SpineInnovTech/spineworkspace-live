@@ -4,10 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { WorkProfile } from "@spineworkspace/workbench-config";
 import { workProfileFromMetadata } from "@spineworkspace/workbench-config";
-import { ConnectHostDrawer } from "@/components/platform/connect-host-drawer";
 import { useConnectedEcosystem } from "@/lib/platform/connected-ecosystem-client";
 import { WorkspaceInitialData } from "./workspace-initial-data";
-import { ConnectorMarketplace } from "./connector-marketplace";
 import { resolveDomainLabel } from "./discover-onboarding";
 
 type Category = "product" | "services";
@@ -48,7 +46,6 @@ export function WorkspaceSetup({
   canManageProfile: boolean;
 }) {
   const ecosystem = useConnectedEcosystem();
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [step, setStep] = useState("profile");
   const [navigationReady, setNavigationReady] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -363,24 +360,16 @@ export function WorkspaceSetup({
           Connect a source for your work
         </h2>
         <p className="text-sm text-muted-foreground">
-          Use a host such as ChatGPT or Claude that already has access to your tools. Add
-          SpineWorkspace there, sign in, and approve the access you want to share. Your tools keep
-          their existing credentials.
+          Open the Integration Console to browse your tools, connect your own accounts, and review
+          permissions. You can also connect hosts such as ChatGPT or Claude from the Console.
         </p>
-        <ol className="list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
-          <li>Open the connection instructions and choose your host.</li>
-          <li>Complete sign-in and consent in that host.</li>
-          <li>
-            Return here to check the connection, then check whether your records have arrived.
-          </li>
-        </ol>
+        <a
+          href="/auth/platform?target=marketplace"
+          className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground"
+        >
+          Browse tools and connect your accounts
+        </a>
         <div className="flex flex-wrap gap-3">
-          <button
-            onClick={() => setDrawerOpen(true)}
-            className="min-h-11 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground"
-          >
-            Connect a host
-          </button>
           <button
             onClick={() => ecosystem.refetch()}
             className="min-h-11 rounded-lg border px-4 text-sm font-medium"
@@ -392,15 +381,14 @@ export function WorkspaceSetup({
           {ecosystem.loading
             ? "Checking your connections…"
             : !observed
-              ? "Connection status is unavailable. You can open the setup instructions and check again."
+              ? "Connection status is unavailable. Check again after setup."
               : verified
-                ? "A connection is verified. Check your first data in the next step before relying on dashboard metrics."
+                ? "A connection is verified. Check your first data before relying on dashboard metrics."
                 : "No verified connection has been reported yet."}
         </p>
-        <ConnectorMarketplace returnTo="/workspace/setup#setup-connection" />
         <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
           <Link
-            href="/workspace/ecosystem"
+            href="/auth/platform?target=integrations"
             className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4"
           >
             Review existing connections
@@ -423,15 +411,6 @@ export function WorkspaceSetup({
       >
         Explore the workbench and finish setup later
       </Link>
-      {drawerOpen && (
-        <ConnectHostDrawer
-          open
-          onOpenChange={(open) => {
-            setDrawerOpen(open);
-            if (!open) ecosystem.refetch();
-          }}
-        />
-      )}
     </div>
   );
 }

@@ -97,6 +97,7 @@ export interface ConnectedEcosystemResponse {
 /** Read-only discovery response served by the public Platform API catalogue. */
 export interface PlatformCatalogue {
   version: "spineworkspace-platform-catalog.v1";
+  contractVersion: string;
   apiVersion: "v1";
   gateway: {
     origin: string;
@@ -109,6 +110,11 @@ export interface PlatformCatalogue {
     endpoints: string;
     openapi: string;
   };
+  operationCount: number;
+  audiences: readonly string[];
+  stabilityTiers: readonly string[];
+  events: readonly string[];
+  mcpTools: readonly string[];
 }
 
 export interface PublicPlatformPackage {
@@ -139,18 +145,98 @@ export interface PlatformEndpointDescriptor {
 
 export interface PlatformPackagesResponse {
   version: "spineworkspace-platform-catalog.v1";
+  contractVersion: string;
   packages: readonly PublicPlatformPackage[];
 }
 
 export interface PlatformServicesResponse {
   version: "spineworkspace-platform-catalog.v1";
+  contractVersion: string;
   services: readonly PlatformServiceDescriptor[];
   notice: string;
 }
 
+export type PlatformStability = "stable" | "additive" | "deprecated" | "retired";
+export type PlatformBehaviorKind = "sync" | "async" | "stream" | "webhook";
+
+/**
+ * The async command contract. Present only when `behavior.kind` is `async` or
+ * `stream`. It names the acceptance response, the operation id field, the
+ * status retrieval, the cancellation limits and the verified terminal states.
+ */
+export interface PlatformOperationAsync {
+  acceptance: { status: number; operationIdField: string; schema?: string };
+  status: { method: string; path: string; operationIdParam: string };
+  stream: { method: string; path: string; mediaType: string } | null;
+  cancellation: { supported: boolean; method?: string; path?: string; limits: string };
+  terminalStates: readonly string[];
+  verificationStates?: readonly string[];
+}
+
+/** One published operation, as served by `platform.endpoints()`. */
+export interface PlatformOperationContract {
+  operationId: string;
+  serviceId: string;
+  audience: string;
+  stability: PlatformStability;
+  method: "GET" | "POST" | "DELETE";
+  path: string;
+  summary: string;
+  description?: string;
+  access: {
+    authentication: "none" | "bearer" | "oauth" | "signature";
+    tenantScoped: boolean;
+    permissions?: readonly string[];
+    notes?: string;
+  };
+  request: {
+    pathParams?: Record<string, unknown>;
+    query?: Record<string, unknown>;
+    body?: Record<string, unknown>;
+    contentType?: string;
+  };
+  response: {
+    success: { status: number; schema: string };
+    errors: readonly { status: number; code: string; description?: string }[];
+  };
+  behavior: {
+    kind: PlatformBehaviorKind;
+    sideEffects: "none" | "read" | "write" | "external";
+    idempotency?: string;
+    approval?: "none" | "required" | "auto_read";
+    notes?: string;
+  };
+  async?: PlatformOperationAsync;
+  compatibility: {
+    since: string;
+    deprecatedAt: string | null;
+    replacedBy: string | null;
+    breakingChangePolicy: string;
+  };
+  evidence: {
+    owner: string;
+    readback: string;
+    projection: string;
+    handlerVerified: true;
+  };
+  sdk: { namespace: string; method: string } | null;
+}
+
 export interface PlatformEndpointsResponse {
   version: "spineworkspace-platform-catalog.v1";
+  contractVersion: string;
+  operationCount: number;
+  totalOperationCount: number;
+  operations: readonly PlatformOperationContract[];
+  /** Compact descriptor list. Kept for callers written against 1.1.0. */
   endpoints: readonly PlatformEndpointDescriptor[];
+}
+
+export interface PlatformEndpointsQuery {
+  operationId?: string;
+  audience?: string;
+  service?: string;
+  stability?: PlatformStability;
 }
 
 export type AccessTokenProvider = () =>
@@ -159,13 +245,30 @@ export type AccessTokenProvider = () =>
   | undefined
   | Promise<string | null | undefined>;
 
+/** One coherent identity/selection snapshot for a single Gateway request. */
+export interface RequestContext {
+  readonly accessToken: string | null | undefined;
+  /** Selection hint only. The Gateway must verify an active membership. */
+  readonly requestedTenantId?: string | null;
+}
+
+/** Capture the selected tenant before awaiting token refresh; never cache a token here. */
+export type RequestContextProvider = () => RequestContext | Promise<RequestContext>;
+
+export interface ReadOptions {
+  /** Cancel stale reads when the signed-in user, workspace, or selection changes. */
+  signal?: AbortSignal;
+}
+
 export interface SpineWorkspaceClientConfig {
   /** Absolute URL of the SpineWorkspace Gateway; no service URLs are exposed. */
   baseUrl: string;
-  /** Supplies a short-lived session token, for example from Clerk. Required for governed operations. */
+  /** Supplies a short-lived Gateway-verifiable user JWT. Mutually exclusive with getRequestContext. */
   getAccessToken?: AccessTokenProvider;
+  /** Supplies token and tenant selection together. The Gateway remains the authority. */
+  getRequestContext?: RequestContextProvider;
   /** Optional fetch implementation for server runtimes and tests. */
   fetch?: typeof globalThis.fetch;
   /** Defaults to `include` to support the Gateway's authenticated browser flow. */
-  credentials?: RequestCredentials;
+  credentials?: "omit" | "same-origin" | "include";
 }

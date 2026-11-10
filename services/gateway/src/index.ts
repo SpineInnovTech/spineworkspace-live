@@ -41,7 +41,12 @@ import {
 import { proxyContinuityRunRead } from "./continuity-run-proxy";
 import { handleOnboardingSchema } from "./onboarding-schema";
 import { handleOnboardingActivation } from "./onboarding-activation";
+import { ACTIVATION_SOURCES_PATH, handleActivationRunRequest } from "./activation-run";
+import { activationConnectionPorts } from "./activation-sources";
+import { readActivationHydrationCoverage } from "./activation-hydration";
+import { hopContextInvalidation } from "./context-invalidate";
 import { routeWorkspaceHttp } from "./workspace-http";
+import { configuredProjectionAudience } from "./projection-audience";
 import { neonAuthBaseUrlFromEnv, SQL_PRINCIPAL_MATCH } from "@spineworkspace/types";
 import {
   findTenantPrimaryWorkspaceId,
@@ -77,7 +82,10 @@ import {
   getActivatedWorkbenchRuntimeEvidence,
   routeWorkbenchCapabilityRequest,
 } from "./workbench-capabilities";
-import { routeConnectedEcosystemRequest } from "./connected-ecosystem";
+import {
+  resolveConnectedEcosystemEvidence,
+  routeConnectedEcosystemRequest,
+} from "./connected-ecosystem";
 import { routeWorkbenchMcpPoolRequest } from "./workbench-mcp-pool";
 import { routeTemplateInstanceRequest } from "./template-instances";
 import { gatewayResolutionBoundary } from "./canonical-resolution";
@@ -138,9 +146,12 @@ import {
   type AuthorityOk,
 } from "./request-authority";
 import { persistManualWorkCanonical } from "./canonical-registration";
+import { MANAGED_PROVIDER_PATH, routeManagedProviders } from "./managed-provider-connections";
 import { scheduleCanonicalTenantRegistration } from "./canonical-registration-intent";
 import { handleContinuityStatus } from "./continuity-status";
 import { isManagedConnectionIntentPath, routeManagedConnectionIntents } from "./managed-connection-intents";
+import { PERSONAL_HUBSPOT_GRANTS, routePersonalHubSpotCompany } from "./personal-hubspot-company";
+import { HUBSPOT_ADOPTION_PATH, routeHubSpotAdoption } from "./hubspot-adoption";
 import {
   injectTraceContextToHeaders,
   resolveMultiTenantTraceContext,
@@ -254,6 +265,7 @@ export interface Env {
    */
   PROJECTION_INLINE_RESOLVERS?: string;
   // Orchestration and infrastructure services
+  GOVERN?: Fetcher;
   HERMES?: Fetcher;
   AGENT_REGISTRY?: Fetcher;
   CONTINUITY?: Fetcher;
@@ -274,6 +286,9 @@ export interface Env {
   OAUTH_PUBLIC_JWK?: string;
   /** Shared with mcp-connector to authenticate Gateway-forwarded identity headers. */
   GATEWAY_CONNECTOR_AUTH_SECRET?: string;
+  HUBSPOT_PERSONAL_CONNECTION_ENVIRONMENT?: string;
+  MANAGED_CONNECTION_ENVIRONMENT?: string;
+  HUBSPOT_APPROVED_CONNECTIONS?: string;
   /** Context-only HMAC key; never shared with MCP or other Gateway routes. */
   CONTEXT_FETCH_ASSERTION_SECRET?: string | { get(): Promise<string> };
   ENVIRONMENT?: string;
@@ -739,7 +754,7 @@ export function projectionAuthorityPorts(
   const resolve = async (binding: Fetcher | undefined, path: string, identity: object) => {
     if (!binding) return null;
     const headers: Record<string, string> = { "Content-Type": "application/json" };
-    if (requestOrigin) headers["x-request-origin"] = requestOrigin;
+    if (requestOrigin !== undefined) headers["x-request-origin"] = requestOrigin;
     const response = await binding.fetch(`https://projection-authority.internal${path}`, {
       method: "POST",
       headers,
@@ -1606,14 +1621,14 @@ const handler = {
     // which makes this a non-simple CORS request, so the missing header caused the
     // browser to block the response outright — surfacing as "Unable to load
     // connectors" in the onboarding connectors step.
-    if (path === "/api/v1/connectors/catalog" && request.method === "GET") {
+    if (path === "/api/v1/connectors/catalog" && request.method === "GET" && url.searchParams.get("view") !== "marketplace") {
       const catalogResponse = await getConnectorCatalog(env as Env & { DB: D1Database });
       const catalogAllowedOrigins = parseAllowedOrigins(env.ALLOWED_ORIGINS);
       const corsResponse = new Response(catalogResponse.body, catalogResponse);
       return applyCorsHeaders(corsResponse, request, catalogAllowedOrigins, { credentials: true });
     }
 
-    // ── Descope OAuth callback ────────────────────────────────────────────
+    // ── Descope OAuth callback ───────────────────────────────────────────
     if (path === "/api/v1/descope/callback" && request.method === "POST") {
       return descopeCallback(request, env);
     }
@@ -2915,6 +2930,93 @@ const handler = {
       );
     }
 
+    if (
+      url.pathname === ACTIVATION_SOURCES_PATH ||
+      url.pathname === "/api/v1/activation/runs" ||
+      url.pathname.startsWith("/api/v1/activation/runs/")
+    ) {
+      const db = env.DB;
+      return handleActivationRunRequest(
+        request,
+        { tenantId: profileTenantId, actorId: user.id, membershipRole: profile?.role ?? null },
+        {
+          db,
+          resolveWorkspaceId: async (tenantId) => {
+            if (!db) throw new Error("workspace_store_unavailable");
+            const workspaceId = profileTeamId || profileOrgId || await findTenantPrimaryWorkspaceId(db, tenantId);
+            if (!workspaceId) throw new Error("workspace_unavailable");
+            return workspaceId;
+          },
+          ...activationConnectionPorts(env.MARKETPLACE_INSTALLATION),
+          loadWorkRole: async (tenantId, actorId) => {
+            if (!db) return null;
+            const row = await db
+              .prepare(
+                `SELECT metadata FROM tenant_users
+                  WHERE tenant_id = ? AND ${SQL_PRINCIPAL_MATCH} AND status = 'active'
+                  LIMIT 1`
+              )
+              .bind(tenantId, actorId, actorId)
+              .first<{ metadata: string | null }>();
+            return workProfileFromMetadata(row?.metadata ?? null)?.role ?? null;
+          },
+          // Discovery reads the connections this tenant already holds. It never
+          // assumes host-private access and never invents a source.
+          discoverSources: async (tenantId, actorId) => {
+            const evidence = await resolveConnectedEcosystemEvidence(
+              { DB: db, MCP_POOL: env.MCP_POOL },
+              { tenantId, userId: actorId }
+            );
+            // Every integration here comes from the tenant's own registry, so
+            // it is authorized for this tenant. Health is reported, not
+            // assumed: `active` means a capability is activated, `connected`
+            // means the provider is linked but none is activated yet.
+            return evidence.integrations.map((integration) => ({
+              id: integration.provider,
+              name: integration.provider,
+              kind: "provider",
+              via: "connected_ecosystem",
+              authorization: "authorized" as const,
+              health: integration.health,
+              capabilityIds: [...integration.activatedCapabilityIds],
+            }));
+          },
+          readHydrationCoverage: async (input) => readActivationHydrationCoverage(
+            env.PIPELINE, await resolveSecretString(env.SERVICE_SECRET), input,
+          ),
+          readPersistedActivation: async (tenantId, workspaceId) => {
+            if (!db) return null;
+            const row = await db
+              .prepare(
+                `SELECT version, content_hash FROM workspace_activations
+                  WHERE tenant_id = ? AND workspace_id = ?
+                  ORDER BY version DESC LIMIT 1`
+              )
+              .bind(tenantId, workspaceId)
+              .first<{ version: number; content_hash: string }>();
+            return row ? { version: row.version, contentHash: row.content_hash } : null;
+          },
+          invalidateProjections: async ({ tenantId, workspaceId, configSha }) => {
+            const result = await hopContextInvalidation(
+              env,
+              {
+                tenantId,
+                principalId: user.id,
+                sessionId: user.id,
+                workspaceId,
+                roles: profile?.role ? [profile.role] : [],
+                permissions: ["context:read"],
+              },
+              { tenantId, cause: "config", workspaceId, configSha }
+            );
+            if ("skipped" in result) return { ok: false as const, reason: result.skipped };
+            return { ok: true as const, keys: result.keys };
+          },
+        },
+        corsOrigin
+      );
+    }
+
     if (url.pathname === "/api/v1/onboarding/workspace" && request.method === "POST") {
       if (!user?.id) {
         return new Response(JSON.stringify({ error: "authentication_required" }), {
@@ -3247,6 +3349,15 @@ const handler = {
       );
     }
 
+    if (path === "/api/v1/connectors/catalog" && request.method === "GET" && url.searchParams.get("view") === "marketplace") {
+      const catalogResponse = await getConnectorCatalog(env as Env & { DB: D1Database }, undefined, {
+        marketplace: true,
+        managedProviders: { environment: env.MANAGED_CONNECTION_ENVIRONMENT, connector: env.CONNECTOR,
+          secret: await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET).catch(() => "") },
+      });
+      return withAllowlistedCors(catalogResponse, request, allowedOrigins);
+    }
+
     if (isManagedConnectionIntentPath(url.pathname)) {
       if (!verifiedProductUserId || verifiedProductUserId !== user.id) {
         return withAllowlistedCors(Response.json({ error: "product_session_required" }, {
@@ -3258,12 +3369,81 @@ const handler = {
       }
       const managedWorkspaceId = await resolveWorkspaceScope();
       if (!managedWorkspaceId) return workspaceUnresolvedResponse();
+      const expectedWorkspaceId = request.headers.get("x-expected-workspace-id");
+      if (expectedWorkspaceId !== null && expectedWorkspaceId !== managedWorkspaceId) {
+        return withAllowlistedCors(Response.json({ error: "integration_workspace_changed" }, {
+          status: 409, headers: { "cache-control": "private, no-store" },
+        }), request, allowedOrigins);
+      }
+      if (url.pathname === MANAGED_PROVIDER_PATH || url.pathname.startsWith(`${MANAGED_PROVIDER_PATH}/`)) {
+        return withAllowlistedCors(await routeManagedProviders(enrichedRequest, env.DB, {
+          actorType: "human", actorId: user.id, tenantId, workspaceId: managedWorkspaceId,
+        }, { environment: env.MANAGED_CONNECTION_ENVIRONMENT, connector: env.CONNECTOR,
+          secret: await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET).catch(() => "") }), request, allowedOrigins);
+      }
+      if (url.pathname === HUBSPOT_ADOPTION_PATH) {
+        const serviceSecret = await resolveSecretString(env.SERVICE_SECRET).catch(() => "");
+        return withAllowlistedCors(await routeHubSpotAdoption(enrichedRequest, env, {
+          tenantId, workspaceId: managedWorkspaceId, actorId: user.id,
+        }, profile?.role || "member", serviceSecret), request, allowedOrigins);
+      }
+      if (url.pathname === PERSONAL_HUBSPOT_GRANTS || url.pathname.startsWith(`${PERSONAL_HUBSPOT_GRANTS}/`)) {
+        const serviceSecret = await resolveSecretString(env.SERVICE_SECRET).catch(() => "");
+        return withAllowlistedCors(await routePersonalHubSpotCompany(enrichedRequest, env, {
+          tenantId, workspaceId: managedWorkspaceId, actorId: user.id,
+        }, profile?.role || "member", serviceSecret), request, allowedOrigins);
+      }
       return withAllowlistedCors(await routeManagedConnectionIntents(enrichedRequest, env.DB, {
         actorType: "human",
         actorId: user.id,
         tenantId,
         workspaceId: managedWorkspaceId,
+      }, {
+        personalHubSpot: {
+          environment: env.HUBSPOT_PERSONAL_CONNECTION_ENVIRONMENT,
+          connector: env.CONNECTOR,
+          gatewaySecret: env.HUBSPOT_PERSONAL_CONNECTION_ENVIRONMENT
+            ? await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET).catch(() => "")
+            : undefined,
+        },
       }), request, allowedOrigins);
+    }
+
+    if (path === "/api/v1/govern/approvals") {
+      const response = (body: unknown, status: number) =>
+        withAllowlistedCors(Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } }),
+          request, allowedOrigins);
+      if (request.method !== "GET") return response({ error: "method_not_allowed" }, 405);
+      if (url.search) return response({ error: "invalid_request" }, 400);
+      if (!verifiedProductUserId || verifiedProductUserId !== user.id) {
+        return response({ error: "product_session_required" }, 401);
+      }
+      const role = profile?.role?.toLowerCase();
+      if (role !== "owner" && role !== "admin") return response({ error: "workspace_approval_read_forbidden" }, 403);
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      try {
+        const serviceSecret = await resolveSecretString(env.SERVICE_SECRET);
+        if (!env.GOVERN || !serviceSecret) return response({ error: "workspace_approval_queue_unavailable" }, 503);
+        const upstream = await env.GOVERN.fetch(new Request("https://govern/v1/approvals/workspace-queue", {
+          headers: {
+            "x-service-secret": serviceSecret,
+            "x-actor-id": user.id,
+            "x-actor-type": "human",
+            "x-actor-roles": role,
+            "x-tenant-id": tenantId,
+            "x-workspace-id": workspaceId,
+          },
+        }));
+        if (!upstream.ok) {
+          return upstream.status === 403
+            ? response({ error: "workspace_approval_read_forbidden" }, 403)
+            : response({ error: "workspace_approval_queue_unavailable" }, 503);
+        }
+        return response(await upstream.json(), 200);
+      } catch {
+        return response({ error: "workspace_approval_queue_unavailable" }, 503);
+      }
     }
 
     // Continuity status (bare collection path; the continuity service only
@@ -3365,16 +3545,28 @@ const handler = {
       return corsTraces;
     }
 
-    if (url.pathname === "/api/v1/workspace/initial-data") {
+    const inspectingSync = url.pathname === "/api/v1/integrations/sync-status";
+    if (inspectingSync || url.pathname === "/api/v1/workspace/initial-data") {
+      if (inspectingSync && (resolvedHostAdapter || !["owner", "admin"].includes(profile?.role ?? ""))) {
+        return Response.json({ error: "workspace_admin_required" }, {
+          status: 403,
+          headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": corsOrigin },
+        });
+      }
       const workspaceId = await resolveWorkspaceScope();
       if (!workspaceId) return workspaceUnresolvedResponse();
       // Return visits resume a durable pending registration without delaying
       // authorized edge data on a PostgreSQL connection.
-      if (!resolvedHostAdapter) await scheduleCanonicalTenantRegistration(
+      if (!inspectingSync && !resolvedHostAdapter) await scheduleCanonicalTenantRegistration(
         env.DB, env.HYPERDRIVE, tenantId, env.CANONICAL_REGISTRATION_TARGET,
         typeof ctx?.waitUntil === "function" ? (work) => ctx.waitUntil(work) : undefined
       );
-      const response = await routeInitialData(enrichedRequest, env, { tenantId, workspaceId, userId: user.id });
+      const response = await routeInitialData(
+        enrichedRequest,
+        env,
+        { tenantId, workspaceId, userId: user.id },
+        inspectingSync ? "inspect" : "onboarding"
+      );
       const corsResponse = new Response(response.body, response);
       corsResponse.headers.set("Access-Control-Allow-Origin", corsOrigin);
       corsResponse.headers.set("Access-Control-Allow-Credentials", "true");
@@ -3412,9 +3604,20 @@ const handler = {
       request.method === "POST"
     ) {
       try {
-        const body: any = await request.clone().json();
-        const connectorId = body.connector_id || body.integration_id;
-        if (!connectorId) {
+        const expectedWorkspaceId = request.headers.get("x-expected-workspace-id");
+        if (expectedWorkspaceId !== null) {
+          const workspaceId = await resolveWorkspaceScope();
+          if (!workspaceId) return workspaceUnresolvedResponse();
+          if (expectedWorkspaceId !== workspaceId) {
+            return withAllowlistedCors(Response.json({ error: "integration_workspace_changed" }, {
+              status: 409, headers: { "cache-control": "private, no-store" },
+            }), request, allowedOrigins);
+          }
+        }
+        const body: unknown = await enrichedRequest.clone().json();
+        const record = body && typeof body === "object" && !Array.isArray(body) ? body as Record<string, unknown> : {};
+        const connectorId = record.connector_id || record.integration_id;
+        if (typeof connectorId !== "string" || !connectorId) {
           return new Response(JSON.stringify({ error: "Missing connector_id" }), {
             status: 400,
             headers: {
@@ -3841,6 +4044,37 @@ const handler = {
       return corsApps;
     }
 
+    // Connection facts are owned by MarketplaceInstallation. The console reads
+    // them through this authenticated ingress; no browser-supplied tenant or
+    // actor header is forwarded to the owner.
+    if (
+      request.method === "GET" &&
+      (url.pathname === "/api/v1/marketplace/connections" ||
+        url.pathname.startsWith("/api/v1/marketplace/connections/"))
+    ) {
+      if (!env.MARKETPLACE_INSTALLATION) {
+        return new Response(JSON.stringify({ error: "marketplace connection service unavailable" }), {
+          status: 503,
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+            Vary: "Origin",
+          },
+        });
+      }
+      const connectionsResponse = await routeServiceAliasRequest(
+        enrichedRequest,
+        env,
+        "MARKETPLACE_INSTALLATION",
+        url.pathname
+      );
+      const corsConnections = new Response(connectionsResponse.body, connectionsResponse);
+      corsConnections.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      corsConnections.headers.set("Access-Control-Allow-Credentials", "true");
+      corsConnections.headers.set("Vary", "Origin");
+      return corsConnections;
+    }
+
     // Installation state is owned by the MarketplaceInstallation state machine,
     // never by generic Spine table CRUD. Every entry channel — connected-tool
     // OAuth, MCP workbench, plugin host — enters the same governed sequence, so
@@ -3958,7 +4192,7 @@ const handler = {
               principalId: user.id,
             },
             requestOrigin,
-            projectionAuthorityPorts(env, requestOrigin, ctx)
+            projectionAuthorityPorts(env, request.headers.get("Origin") ?? undefined, ctx)
           );
           if (resolution.status !== "ok") {
             const status = resolution.status === "forbidden" ? 403 : 503;
@@ -4028,17 +4262,6 @@ interface AuthorityResolveRequest {
   workspaceId: string;
   principalId: string;
 }
-
-/** Trusted audience allowlist — not derived from request hostname. */
-const TRUSTED_AUDIENCES = new Set([
-  "localhost",
-  "gateway.spineworkspace.com",
-  "gateway.spineworkspace.com",
-  "gateway.spineworkspace.com",
-  "mcp.spineworkspace.com",
-  "mcp.spineworkspace.com",
-  "app.spineworkspace.com",
-]);
 
 /** Empty grant — no privileges until real membership is resolved. */
 const DENY_GRANT = null;
@@ -4294,25 +4517,10 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
 export class AudienceResolver extends WorkerEntrypoint<Env> {
   async fetch(request: Request): Promise<Response> {
     try {
-      const body = (await request.json()) as {
-        tenantId?: string;
-        workspaceId?: string;
-        principalId?: string;
-      };
+      await request.json();
 
-      // Derive hostname from the request origin header passed by the gateway.
-      // When no origin is present (server-side fetch), use the gateway's own hostname.
-      const requestOrigin = request.headers.get("x-request-origin");
-      let hostname = "gateway.spineworkspace.com";
-      if (requestOrigin) {
-        try {
-          hostname = new URL(requestOrigin).hostname;
-        } catch {
-          // Invalid origin — keep default
-        }
-      }
-
-      return new Response(JSON.stringify({ hostname }), {
+      const audience = configuredProjectionAudience(request.headers.get("x-request-origin"), this.env);
+      return new Response(JSON.stringify(audience), {
         status: 200,
         headers: { "Content-Type": "application/json" },
       });

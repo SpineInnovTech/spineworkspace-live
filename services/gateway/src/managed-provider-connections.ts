@@ -1,0 +1,344 @@
+import { z } from "zod";
+import { getSerializableCatalog } from "@spineworkspace/connectors/catalog";
+import { SQL_PRINCIPAL_MATCH } from "@spineworkspace/types";
+import type { ManagedConnectionAuthority } from "./managed-connection-intents";
+
+export const MANAGED_PROVIDER_PATH = "/api/v1/managed-connection-intents/providers";
+const providerId = z.string().regex(/^[a-z0-9_-]{1,64}$/);
+const revision = z.string().regex(/^nango-personal-v1:[a-f0-9]{64}$/);
+const states = z.enum(["authorized", "not_connected", "reauthorization_required", "unavailable"]);
+const registryReply = z.object({
+  providers: z
+    .array(z.object({ id: providerId, configurationVersion: revision.optional() }))
+    .max(200),
+});
+interface Configuration {
+  id: string;
+  configurationVersion?: string;
+}
+export interface ManagedProviderRuntime {
+  environment?: string;
+  connector?: Pick<Fetcher, "fetch">;
+  secret?: string;
+}
+type Intent = {
+  id: string;
+  provider_key: string;
+  configuration_version: string;
+  environment: string;
+  enabled: number;
+  version: number;
+  created_at: string;
+  updated_at: string;
+};
+const OWNER = "tenant_id = ? AND workspace_id = ? AND owner_actor_id = ?";
+const CURRENT_AUTHORITY = `EXISTS (SELECT 1 FROM tenant_users m WHERE m.tenant_id = managed_connection_intents.tenant_id
+  AND (m.principal_id = managed_connection_intents.owner_actor_id OR
+    (m.id = managed_connection_intents.owner_actor_id AND COALESCE(m.principal_id, '') = ''))
+  AND m.status = 'active' AND lower(trim(m.role)) IN ('owner','admin','member','integrator'))
+  AND EXISTS (SELECT 1 FROM workspaces w WHERE w.id = managed_connection_intents.workspace_id AND w.tenant_id = managed_connection_intents.tenant_id)`;
+const json = (body: unknown, status = 200) =>
+  Response.json(body, { status, headers: { "cache-control": "private, no-store" } });
+const failure = (code: string, status: number) => json({ error: code }, status);
+const validRuntime = (config: ManagedProviderRuntime) =>
+  Boolean(
+    config.secret?.trim() &&
+    config.connector &&
+    ["development", "preview", "production"].includes(config.environment || "")
+  );
+const eligibleProviders = () =>
+  getSerializableCatalog().filter(
+    (item) => item.authType === "oauth" && !/^hubspot(?:-marketing)?$/.test(item.id)
+  );
+
+async function broker(
+  config: ManagedProviderRuntime,
+  action: string,
+  body: unknown
+): Promise<Response> {
+  if (!validRuntime(config)) throw new Error("personal_provider_unconfigured");
+  return config.connector!.fetch(
+    new Request(`https://connector.internal/internal/nango/managed/${action}`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-iw-gateway-auth": config.secret!.trim() },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(20_000),
+    })
+  );
+}
+
+/** Only sanitised readiness leaves the private Connector boundary. */
+export async function managedProviderConfigurations(
+  config: ManagedProviderRuntime
+): Promise<Configuration[]> {
+  const ids = eligibleProviders().map((item) => item.id);
+  const response = await broker(config, "catalog", {
+    providers: ids,
+    environment: config.environment,
+  });
+  if (!response.ok) throw new Error("personal_provider_unavailable");
+  const result = registryReply.parse(await response.json()).providers;
+  if (
+    new Set(result.map((item) => item.id)).size !== result.length ||
+    result.some((item) => !ids.includes(item.id))
+  ) {
+    throw new Error("invalid_provider_registry");
+  }
+  return result;
+}
+
+async function input<T>(request: Request, schema: z.ZodType<T>): Promise<T | null> {
+  if (
+    !request.headers.get("content-type")?.startsWith("application/json") ||
+    Number(request.headers.get("content-length") || 0) > 4096
+  )
+    return null;
+  try {
+    const body = await request.text();
+    if (body.length > 4096) return null;
+    const result = schema.safeParse(JSON.parse(body));
+    return result.success ? result.data : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Fresh durable membership and an owned workspace, never caller headers. */
+async function authorized(db: D1Database, actor: ManagedConnectionAuthority): Promise<boolean> {
+  const row = await db
+    .prepare(
+      `SELECT 1 AS allowed FROM tenant_users
+    WHERE tenant_id = ? AND ${SQL_PRINCIPAL_MATCH} AND status = 'active'
+      AND lower(trim(role)) IN ('owner','admin','member','integrator')
+      AND EXISTS (SELECT 1 FROM workspaces WHERE id = ? AND tenant_id = ?)`
+    )
+    .bind(actor.tenantId, actor.actorId, actor.actorId, actor.workspaceId, actor.tenantId)
+    .first();
+  return Boolean(row);
+}
+
+function account(row: Intent, state: string) {
+  const id = row.provider_key.slice("nango:".length);
+  return {
+    id: row.id,
+    providerId: id,
+    name: eligibleProviders().find((item) => item.id === id)?.name || id,
+    version: row.version,
+    enabled: row.enabled === 1,
+    state,
+    updatedAt: row.updated_at,
+    connectionScope: "personal",
+    authorizationOnly: true,
+  };
+}
+
+export async function routeManagedProviders(
+  request: Request,
+  db: D1Database,
+  actor: ManagedConnectionAuthority,
+  config: ManagedProviderRuntime
+): Promise<Response> {
+  const url = new URL(request.url);
+  if (url.search || !["GET", "POST"].includes(request.method))
+    return failure("invalid_request", 400);
+  if (actor.actorType !== "human" || !actor.actorId || !actor.tenantId || !actor.workspaceId)
+    return failure("human_workspace_required", 403);
+  if (!validRuntime(config)) return failure("personal_provider_unconfigured", 503);
+  const owner = [actor.tenantId, actor.workspaceId, actor.actorId];
+  const environment = config.environment!;
+  const read = (id: string) =>
+    db
+      .prepare(
+        `SELECT * FROM managed_connection_intents WHERE ${OWNER} AND environment = ? AND provider_key = ?`
+      )
+      .bind(...owner, environment, `nango:${id}`)
+      .first<Intent>();
+  try {
+    if (!(await authorized(db, actor))) return failure("membership_required", 403);
+    if (url.pathname === MANAGED_PROVIDER_PATH && request.method === "GET") {
+      const rows = await db
+        .prepare(
+          `SELECT * FROM managed_connection_intents WHERE ${OWNER} AND environment = ?
+        AND provider_key LIKE 'nango:%' ORDER BY created_at, id LIMIT 201`
+        )
+        .bind(...owner, environment)
+        .all<Intent>();
+      if (rows.results.length > 200) return failure("connection_list_too_large", 503);
+      if (rows.results.length === 0) return json({ accounts: [] });
+      const configurations = await managedProviderConfigurations(config);
+      const readAccount = async (row: Intent) => {
+        const id = row.provider_key.slice(6);
+        if (!row.enabled) return account(row, "disabled");
+        const current = configurations.find((item) => item.id === id);
+        if (
+          !current?.configurationVersion ||
+          current.configurationVersion !== row.configuration_version
+        )
+          return account(row, "configuration_required");
+        try {
+          const response = await broker(config, "status", {
+            providerId: id,
+            environment,
+            subject: row.id,
+            version: row.version,
+            configurationVersion: row.configuration_version,
+          });
+          const data = z
+            .object({ state: states, configurationVersion: revision })
+            .safeParse(await response.json());
+          const after = await read(id);
+          if (
+            !after ||
+            !after.enabled ||
+            after.id !== row.id ||
+            after.version !== row.version ||
+            after.configuration_version !== row.configuration_version
+          ) {
+            return account(after ?? row, after && !after.enabled ? "disabled" : "unavailable");
+          }
+          return account(
+            row,
+            response.ok &&
+              data.success &&
+              data.data.configurationVersion === row.configuration_version
+              ? data.data.state
+              : "unavailable"
+          );
+        } catch {
+          return account(row, "unavailable");
+        }
+      };
+      const accounts: ReturnType<typeof account>[] = [];
+      for (let index = 0; index < rows.results.length; index += 4) {
+        accounts.push(
+          ...(await Promise.all(rows.results.slice(index, index + 4).map(readAccount)))
+        );
+      }
+      for (const item of accounts) {
+        const latest = await read(item.providerId);
+        if (!latest || latest.version !== item.version || latest.enabled !== Number(item.enabled)) {
+          item.state = latest && !latest.enabled ? "disabled" : "unavailable";
+        }
+      }
+      if (!(await authorized(db, actor))) return failure("membership_required", 403);
+      return json({ accounts });
+    }
+
+    const match = new RegExp(
+      `^${MANAGED_PROVIDER_PATH}/([a-z0-9_-]{1,64})/(authorize|status|disable)$`
+    ).exec(url.pathname);
+    if (!match) return failure("not_found", 404);
+    const [, id, action] = match;
+    if (!eligibleProviders().some((item) => item.id === id))
+      return failure("provider_not_supported", 409);
+    if (request.method !== (action === "status" ? "GET" : "POST"))
+      return failure("method_not_allowed", 405);
+    if (action === "disable") {
+      const body = await input(
+        request,
+        z.object({ version: z.number().int().positive() }).strict()
+      );
+      if (!body) return failure("invalid_request", 400);
+      const updated = await db
+        .prepare(
+          `UPDATE managed_connection_intents SET enabled = 0, version = version + 1, updated_at = ?
+        WHERE ${OWNER} AND environment = ? AND provider_key = ? AND version = ? AND ${CURRENT_AUTHORITY} RETURNING *`
+        )
+        .bind(new Date().toISOString(), ...owner, environment, `nango:${id}`, body.version)
+        .first<Intent>();
+      if (!updated) return failure("connection_intent_changed", 409);
+      if (!(await authorized(db, actor))) return failure("membership_required", 403);
+      return json({ account: account(updated, "disabled") });
+    }
+    if (action === "authorize" && !(await input(request, z.object({}).strict())))
+      return failure("invalid_request", 400);
+    const current = (await managedProviderConfigurations(config)).find((item) => item.id === id);
+    if (!current?.configurationVersion) return failure("provider_configuration_required", 409);
+    if (!(await authorized(db, actor))) return failure("membership_required", 403);
+    let row = await read(id);
+    if (action === "authorize") {
+      const now = new Date().toISOString();
+      // Every new explicit authorization attempt invalidates earlier popup results.
+      row = await db
+        .prepare(
+          `INSERT INTO managed_connection_intents
+        (id, tenant_id, workspace_id, owner_actor_id, provider_key, configuration_version, environment, enabled, version, created_at, updated_at)
+        SELECT ?, ?, ?, ?, ?, ?, ?, 1, 1, ?, ?
+        WHERE EXISTS (SELECT 1 FROM tenant_users WHERE tenant_id = ? AND ${SQL_PRINCIPAL_MATCH}
+          AND status = 'active' AND lower(trim(role)) IN ('owner','admin','member','integrator'))
+          AND EXISTS (SELECT 1 FROM workspaces WHERE id = ? AND tenant_id = ?)
+        ON CONFLICT(tenant_id, workspace_id, owner_actor_id, provider_key, environment) DO UPDATE SET
+          configuration_version = excluded.configuration_version, enabled = 1,
+          version = managed_connection_intents.version + 1, updated_at = excluded.updated_at
+          WHERE ${CURRENT_AUTHORITY} RETURNING *`
+        )
+        .bind(
+          crypto.randomUUID(),
+          ...owner,
+          `nango:${id}`,
+          current.configurationVersion,
+          environment,
+          now,
+          now,
+          actor.tenantId,
+          actor.actorId,
+          actor.actorId,
+          actor.workspaceId,
+          actor.tenantId
+        )
+        .first<Intent>();
+      if (!row) return failure("managed_connection_store_unavailable", 503);
+    }
+    if (!row) return json({ state: "not_connected" });
+    if (!row.enabled) return json({ account: account(row, "disabled"), state: "disabled" });
+    if (row.configuration_version !== current.configurationVersion)
+      return failure("configuration_changed", 409);
+    const response = await broker(config, action, {
+      providerId: id,
+      environment,
+      subject: row.id,
+      version: row.version,
+      configurationVersion: row.configuration_version,
+    });
+    const afterConfiguration = (await managedProviderConfigurations(config)).find(
+      (item) => item.id === id
+    );
+    const after = await read(id);
+    if (!(await authorized(db, actor))) return failure("membership_required", 403);
+    if (
+      !after ||
+      !after.enabled ||
+      after.id !== row.id ||
+      after.version !== row.version ||
+      after.configuration_version !== row.configuration_version ||
+      afterConfiguration?.configurationVersion !== row.configuration_version
+    ) {
+      return failure("connection_intent_changed", 409);
+    }
+    if (!response.ok)
+      return failure(
+        response.status === 409 ? "configuration_changed" : "personal_provider_unavailable",
+        response.status === 409 ? 409 : 502
+      );
+    const data: unknown = await response.json();
+    if (action === "authorize") {
+      const result = z
+        .object({ token: z.string().min(1), expiresAt: z.string(), configurationVersion: revision })
+        .safeParse(data);
+      if (
+        !result.success ||
+        result.data.configurationVersion !== row.configuration_version ||
+        !(Date.parse(result.data.expiresAt) > Date.now())
+      ) {
+        return failure("personal_provider_unavailable", 502);
+      }
+      return json({ token: result.data.token, expiresAt: result.data.expiresAt });
+    }
+    const result = z.object({ state: states, configurationVersion: revision }).safeParse(data);
+    if (!result.success || result.data.configurationVersion !== row.configuration_version)
+      return failure("personal_provider_unavailable", 502);
+    return json({ state: result.data.state, account: account(row, result.data.state) });
+  } catch {
+    return failure("personal_provider_unavailable", 503);
+  }
+}

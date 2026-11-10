@@ -1,5 +1,8 @@
 # SpineWorkspace Platform Control (`apps/platform`)
 
+See [frontend integration](docs/FRONTEND-INTEGRATION.md) for the shared Gateway,
+Nango, configuration, and host handoff contract.
+
 **Package:** `@spineworkspace/platform`
 **Host Binding:** `platform.spineworkspace.com`
 

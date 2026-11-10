@@ -1,12 +1,10 @@
-/**
- * Personal provider-connection intent, not proof of provider authorization.
- * Connect credentials and live authorization status never enter this contract.
- */
+/** Provider definitions for the personal connection intent store. */
 export const MANAGED_CONNECTION_PROVIDERS = {
   notion: { configurationVersion: "notion-mcp-v1" },
+  hubspot: { configurationVersion: "hubspot-nango-personal-v1" },
 } as const;
 
-export type ManagedConnectionProviderKey = keyof typeof MANAGED_CONNECTION_PROVIDERS;
+export type ManagedConnectionProviderKey = keyof typeof MANAGED_CONNECTION_PROVIDERS | `nango:${string}`;
 export type ManagedConnectionEnvironment = "production" | "preview" | "development";
 
 export interface ManagedConnectionIntent {
@@ -63,3 +61,20 @@ export interface ConsumedManagedConnectionFlowResponse {
 
 export const MANAGED_CONNECTION_INTENT_PATH = "/api/v1/managed-connection-intents";
 export const MANAGED_CONNECTION_FLOW_TTL_MS = 10 * 60 * 1000;
+
+export const PERSONAL_HUBSPOT_AUTHORIZATION_PATH =
+  `${MANAGED_CONNECTION_INTENT_PATH}/hubspot/authorization`;
+
+export type PersonalHubSpotAuthorizationState =
+  | "not_connected"
+  | "authorized"
+  | "reauthorization_required"
+  | "disabled"
+  | "unavailable";
+
+export interface PersonalHubSpotAuthorization {
+  readonly state: PersonalHubSpotAuthorizationState;
+}
+
+export const PERSONAL_HUBSPOT_COMPANY_GRANTS_PATH =
+  `${MANAGED_CONNECTION_INTENT_PATH}/hubspot/company-grants`;

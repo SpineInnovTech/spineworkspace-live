@@ -1,3 +1,4 @@
+import { personalHubSpotRoutes } from "./personal-hubspot";
 /**
  * Loader Service - Schema-Driven Extraction
  *
@@ -19,7 +20,7 @@ import { z } from "zod";
 import type { Env as LoaderEnv, TenantSpineConfig } from "./types";
 import type { PipelineQueueMessage } from "@spineworkspace/types";
 import { getValidAccessToken, TokenExpiredError } from "./lib/token-refresh";
-import { getConnectionToken, verifyNangoWebhook, toNangoIntegrationId } from "./lib/nango";
+import { getConnectionDetails, getConnectionToken, verifyNangoWebhook, toNangoIntegrationId } from "./lib/nango";
 import {
   universalSync,
   createProviderConnector,
@@ -52,6 +53,7 @@ async function enqueueExtracted(
     records: Array<Record<string, unknown>>;
     phase?: "creamy" | "delta" | "full";
     jobId?: string;
+    workspaceHydration?: PipelineQueueMessage["metadata"]["workspace_hydration"];
   }
 ): Promise<number> {
   const now = new Date().toISOString();
@@ -76,6 +78,7 @@ async function enqueueExtracted(
         extracted_at: now,
         loader_job_id: input.jobId,
         phase: input.phase,
+        ...(input.workspaceHydration ? { workspace_hydration: input.workspaceHydration } : {}),
       },
     });
   }
@@ -286,6 +289,7 @@ async function getSchemaEntityTypes(
 // ───────────────────────────────────────────────────────────────────────
 
 const app = new Hono<{ Bindings: LoaderEnv }>();
+app.route("/", personalHubSpotRoutes(enqueuePipelineMessage));
 
 app.use("/internal/connections/*", async (c, next) => {
   if (!c.env.SERVICE_SECRET || c.req.header("x-service-secret") !== c.env.SERVICE_SECRET) {
@@ -311,168 +315,139 @@ app.use("/internal/connections/*", async (c, next) => {
 app.post("/nango/webhook", async (c) => {
   const rawBody = await c.req.text();
   const signature = c.req.header("x-nango-signature") || "";
-  const webhookSecret = (c.env as any).NANGO_WEBHOOK_SECRET as string | undefined;
+  const webhookSecret = c.env.NANGO_WEBHOOK_SECRET;
+  const db = c.env.EDGE_DB;
 
-  if (!webhookSecret || !c.env.EDGE_DB) return c.json({ error: "webhook_verification_unavailable" }, 503);
-  // A webhook may register execution authority only after signature verification.
-  if (webhookSecret) {
-    const valid = await verifyNangoWebhook(webhookSecret, rawBody, signature);
-    if (!valid) {
-      console.error("[Loader:Nango] Webhook signature mismatch");
-      return c.json({ error: "Invalid signature" }, 401);
-    }
+  if (!webhookSecret || !db) return c.json({ error: "webhook_verification_unavailable" }, 503);
+  if (!(await verifyNangoWebhook(webhookSecret, rawBody, signature))) {
+    return c.json({ error: "Invalid signature" }, 401);
   }
 
-  let event: Record<string, any>;
+  let event: Record<string, unknown>;
   try {
     event = JSON.parse(rawBody);
+    if (!event || typeof event !== "object" || Array.isArray(event)) {
+      return c.json({ error: "Invalid JSON event" }, 400);
+    }
   } catch {
     return c.json({ error: "Invalid JSON" }, 400);
   }
 
-  const eventType: string = event.type ?? "";
-  const connectionId: string = event.connectionId ?? event.connection_id ?? "";
-  const providerConfigKey: string = event.providerConfigKey ?? event.provider_config_key ?? "";
+  const tags = event.tags;
+  const providerConfigKey = event.providerConfigKey ?? event.provider_config_key;
+  const personalIntegration = c.env.HUBSPOT_PERSONAL_NANGO_INTEGRATION_ID?.trim();
+  if ((personalIntegration && providerConfigKey === personalIntegration) ||
+      (tags && typeof tags === "object" &&
+       "spine_connection_mode" in tags && tags.spine_connection_mode === "personal")) {
+    return c.json({ received: true, skipped: "personal authorization" });
+  }
 
-  // connectionId = our tenant_id (set at session creation)
-  const tenantId = connectionId;
+  const eventType = event.type;
+  // This route recognizes legacy connections whose broker ID is the tenant ID.
+  const tenantId = event.connectionId ?? event.connection_id;
 
-  if (!tenantId || !providerConfigKey) {
+  if (typeof tenantId !== "string" || !tenantId ||
+      typeof providerConfigKey !== "string" || !providerConfigKey) {
     return c.json({ received: true, skipped: "missing fields" });
   }
 
   if (eventType === "auth" && event.operation === "creation") {
-    // Cloudflare-only (DECISION 22): no Supabase. D1 status + schema + inline creamy.
-    const schemaEntityTypes = await getSchemaEntityTypes(c.env, tenantId, providerConfigKey);
-
-    // --- Register connection in tenant_connections (capability fabric) ---
-    if (c.env.EDGE_DB) {
-      try {
-        const db = c.env.EDGE_DB as D1Database;
-        const now = new Date().toISOString();
-
-        // Fetch granted scopes from Nango connection API
-        const nangoSecret = c.env.NANGO_SECRET_KEY as string | undefined;
-        let grantedScopes: string[] = [];
-        if (nangoSecret) {
-          try {
-            const nangoResp = await fetch(
-              `${(c.env as any).NANGO_BASE_URL || "https://api.nango.dev"}/connection/${tenantId}?provider_config_key=${providerConfigKey}`,
-              {
-                headers: {
-                  Authorization: `Bearer ${nangoSecret}`,
-                },
-              }
-            );
-            if (nangoResp.ok) {
-              const nangoData = await nangoResp.json();
-              grantedScopes = (nangoData as any)?.credentials?.scopes || [];
-            }
-          } catch (nangoErr) {
-            console.warn(`[Loader:Nango] Failed to fetch scopes from Nango API:`, nangoErr);
-          }
-        }
-
-        const workspaces = await db.prepare("SELECT id FROM workspaces WHERE tenant_id = ? LIMIT 2")
-          .bind(tenantId).all<{ id: string }>();
-        if (workspaces.results.length !== 1) return c.json({ error: "connection_workspace_ambiguous" }, 409);
-        // Stable, explicit Nango tenant/provider mapping; never a random capability ID.
-        await db
-          .prepare(
-            `
-          INSERT INTO tenant_connections
-            (id, tenant_id, workspace_id, connector_id, connection_type, provider,
-             granted_scopes, status, authorization_status, owner_actor_id, last_checked_at, created_at, updated_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?)
-          ON CONFLICT(id) DO UPDATE SET
-            workspace_id = excluded.workspace_id,
-            connector_id = excluded.connector_id,
-            connection_type = excluded.connection_type,
-            provider = excluded.provider,
-            granted_scopes = excluded.granted_scopes,
-            status = excluded.status,
-            authorization_status = 'active',
-            owner_actor_id = excluded.owner_actor_id,
-            last_checked_at = excluded.last_checked_at,
-            updated_at = excluded.updated_at
-        `
-          )
-          .bind(
-            `nango:${providerConfigKey}:${tenantId}`, // explicit credential mapping
-            tenantId, // tenant_id
-            workspaces.results[0].id, // verified single workspace
-            providerConfigKey, // connector_id
-            "oauth2", // connection_type
-            providerConfigKey, // provider
-            JSON.stringify(grantedScopes), // granted_scopes
-            "healthy", // status
-            null, // owner_actor_id
-            now, // last_checked_at
-            now, // created_at
-            now // updated_at
-          )
-          .run();
-
-        console.log(
-          `[Loader:Nango] Connection registered in tenant_connections for ${providerConfigKey}`
-        );
-      } catch (connErr) {
-        console.warn(`[Loader:Nango] Connection registration failed:`, connErr);
-        return c.json({ error: "connection_registration_unavailable" }, 503);
-      }
+    if (event.success !== undefined && event.success !== true) {
+      return c.json({ received: true, skipped: "authorization failed" });
     }
-    {
-      // --- D1-native status (Cloudflare product plane) ---
-      // Write to D1 tenant_spine_config.connected_connectors (what gateway/CZ/MCP projections read)
-      // and the D1 connectors table (token/status plane per migration 0006).
-      if ((c.env as any).EDGE_DB && schemaEntityTypes.length >= 0) {
-        try {
-          const db = (c.env as any).EDGE_DB as any;
-          const now = new Date().toISOString();
+    const nangoSecret = c.env.NANGO_SECRET_KEY;
+    if (!nangoSecret) return c.json({ error: "connection_confirmation_unavailable" }, 503);
 
-          // connected_connectors array (used by spine config projections)
-          const existing = await db
-            .prepare(`SELECT connected_connectors FROM tenant_spine_config WHERE tenant_id = ?`)
-            .bind(tenantId)
-            .first();
-          let connList: string[] = [];
-          if (existing?.connected_connectors) {
-            try {
-              connList = JSON.parse(existing.connected_connectors);
-            } catch {}
-          }
-          if (!connList.includes(providerConfigKey)) {
-            connList.push(providerConfigKey);
-            await db
-              .prepare(
-                `UPDATE tenant_spine_config SET connected_connectors = ?, updated_at = datetime('now') WHERE tenant_id = ?`
-              )
-              .bind(JSON.stringify(connList), tenantId)
-              .run();
-          }
-
-          // Minimal status row in D1 connectors (the CF token store)
-          await db
-            .prepare(
-              `INSERT OR REPLACE INTO connectors
-               (id, user_id, tenant_id, provider, status, sync_enabled, created_at, updated_at, metadata)
-               VALUES (?, ?, ?, ?, 'connected', 1, ?, ?, '{}')`
-            )
-            .bind(crypto.randomUUID(), tenantId, tenantId, providerConfigKey, now, now)
-            .run();
-
-          console.log(
-            `[Loader:Nango] D1 status updated (connected_connectors + connectors table) for ${providerConfigKey}`
-          );
-        } catch (d1Err) {
-          console.warn(`[Loader:Nango] D1 status write non-fatal:`, d1Err);
-        }
+    let grantedScopes: string[];
+    try {
+      const connection = await getConnectionDetails(
+        { NANGO_SECRET_KEY: nangoSecret, NANGO_BASE_URL: c.env.NANGO_BASE_URL },
+        providerConfigKey,
+        tenantId
+      );
+      if (connection?.connection_id !== tenantId || connection.provider_config_key !== providerConfigKey) {
+        return c.json({ error: "connection_confirmation_mismatch" }, 409);
       }
+      if (connection.tags?.spine_connection_mode === "personal") {
+        return c.json({ received: true, skipped: "personal authorization" });
+      }
+      if (typeof connection.credentials?.access_token !== "string" || !connection.credentials.access_token.trim()) {
+        return c.json({ error: "connection_confirmation_unavailable" }, 503);
+      }
+      const hubSpotTokenScopes = providerConfigKey === "hubspot" ? connection.credentials.raw?.scopes : undefined;
+      const scopes = hubSpotTokenScopes ?? connection.credentials.scopes ?? connection.granted_scopes;
+      grantedScopes = Array.isArray(scopes)
+        ? [...new Set(scopes.filter((scope) => typeof scope === "string" && scope.length > 0))].sort()
+        : [];
+    } catch {
+      return c.json({ error: "connection_confirmation_unavailable" }, 503);
+    }
 
-      // Verified workspace entry owns initial admission and deduplication.
-      // A webhook registers the connection; it must not race that coordinator
-      // with an unbound queue job or a second inline extraction.
+    const now = new Date().toISOString();
+    const bindingId = `nango:${providerConfigKey}:${tenantId}`;
+    try {
+      const workspaces = await db.prepare("SELECT id FROM workspaces WHERE tenant_id = ? LIMIT 2")
+        .bind(tenantId).all<{ id: string }>();
+      if (workspaces.results.length !== 1) return c.json({ error: "connection_workspace_ambiguous" }, 409);
+      const registered = await db.prepare(
+        `INSERT INTO tenant_connections
+           (id, tenant_id, workspace_id, connector_id, connection_type, provider,
+            granted_scopes, status, authorization_status, last_checked_at, created_at, updated_at)
+         VALUES (?, ?, ?, ?, 'oauth2', ?, ?, 'healthy', 'active', ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET
+           granted_scopes = excluded.granted_scopes,
+           status = 'healthy',
+           authorization_status = 'active',
+           last_checked_at = excluded.last_checked_at,
+           updated_at = CASE
+             WHEN tenant_connections.granted_scopes <> excluded.granted_scopes
+               OR tenant_connections.status <> 'healthy'
+               OR tenant_connections.authorization_status <> 'active'
+             THEN excluded.updated_at
+             ELSE tenant_connections.updated_at
+           END
+         WHERE tenant_connections.tenant_id = excluded.tenant_id
+           AND tenant_connections.workspace_id = excluded.workspace_id
+           AND tenant_connections.connection_type = 'oauth2'
+           AND tenant_connections.connector_id = excluded.connector_id
+           AND tenant_connections.provider = excluded.provider
+         RETURNING id`
+      ).bind(
+        bindingId, tenantId, workspaces.results[0].id, providerConfigKey, providerConfigKey,
+        JSON.stringify(grantedScopes), now, now, now
+      ).first<{ id: string }>();
+      if (!registered) return c.json({ error: "connection_binding_conflict" }, 409);
+    } catch {
+      return c.json({ error: "connection_registration_unavailable" }, 503);
+    }
 
+    try {
+      // Update the projections idempotently so a retry can repair a partial write.
+      // Workspace entry owns initial extraction.
+      await db.prepare(
+        `INSERT INTO connectors
+           (id, user_id, tenant_id, provider, status, sync_enabled, created_at, updated_at, metadata)
+         VALUES (?, ?, ?, ?, 'connected', 1, ?, ?, '{}')
+         ON CONFLICT(tenant_id, user_id, provider, provider_workspace_id) DO UPDATE SET
+           status = excluded.status, updated_at = excluded.updated_at`
+      ).bind(crypto.randomUUID(), tenantId, tenantId, providerConfigKey, now, now).run();
+
+      await db.prepare(
+        `UPDATE tenant_spine_config SET
+           connected_connectors = json_insert(
+             CASE WHEN json_valid(connected_connectors) THEN connected_connectors ELSE '[]' END,
+             '$[#]', ?
+           ),
+           updated_at = datetime('now')
+         WHERE tenant_id = ?
+           AND NOT EXISTS (
+             SELECT 1 FROM json_each(
+               CASE WHEN json_valid(connected_connectors) THEN connected_connectors ELSE '[]' END
+             ) WHERE value = ?
+           )`
+      ).bind(providerConfigKey, tenantId, providerConfigKey).run();
+    } catch {
+      return c.json({ error: "connection_projection_unavailable" }, 503);
     }
   } else if (eventType === "auth.revoked" || eventType === "auth.deleted") {
     // Cloudflare-only (DECISION 22): disconnect handled on D1 only.
@@ -957,11 +932,17 @@ app.post("/api/v1/connector/sync/:provider/:entityType", async (c) => {
 
     let accessToken: string | null = null;
     let metadata: Record<string, unknown> = {};
+    let workspaceHydration: PipelineQueueMessage["metadata"]["workspace_hydration"];
     if (body.connection_id) {
       try {
         const bound = await resolveBoundSync(c.env, { tenantId, provider,
           connectionId: body.connection_id, workspaceId: body.workspace_id || "" });
-        accessToken = bound.accessToken; metadata = bound.metadata;
+        accessToken = bound.accessToken;
+        metadata = bound.metadata;
+        if (entityType === "account" && c.env.SERVICE_SECRET &&
+            c.req.header("x-service-secret") === c.env.SERVICE_SECRET) {
+          workspaceHydration = bound.workspaceHydration;
+        }
       } catch (error) { return c.json({ error: "sync_binding_unavailable" }, error instanceof SyncBindingDenied ? 403 : 503); }
     } else {
     // Resolve connection: token (Nango → legacy) + metadata row.
@@ -1022,6 +1003,7 @@ app.post("/api/v1/connector/sync/:provider/:entityType", async (c) => {
           tenantId,
           source: provider,
           sourceType: "connector_sync",
+          workspaceHydration,
           phase:
             body.phase === "creamy" || body.phase === "delta" || body.phase === "full"
               ? body.phase

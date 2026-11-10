@@ -3,8 +3,8 @@
 ## Project: spineworkspace-live
 
 **Branch**: v0/integratewi-a2d6d137
-**Vercel Project ID**: prj_3w0vtPSwFNncg3FLFKbHNePfj6e4
-**Org**: team_pfVEFE73NjsjqL6PP69kAhO2
+**Vercel Project ID**: prj_aphJ2tBFllAtmWD2TRH4wNbW3ozz
+**Org**: team_tO80yAzA2FhGVFvXl0k3lSZL
 
 ## What's Ready to Deploy
 

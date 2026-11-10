@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { IAAppShell } from "./ia-app-shell";
 
-const route = vi.hoisted(() => ({ pathname: "/workspace/home", push: vi.fn(), domains: [] as string[] }));
+const route = vi.hoisted(() => ({ pathname: "/workspace/home", push: vi.fn(), domains: [] as string[], realSidebar: false }));
 
 vi.mock("@/lib/hooks/use-authenticated-user", async (original) => ({
   ...await original<typeof import("@/lib/hooks/use-authenticated-user")>(),
@@ -16,12 +16,16 @@ vi.mock("next/navigation", () => ({ usePathname: () => route.pathname, useRouter
 vi.mock("@/components/providers/department-provider", () => ({
   useDepartment: () => ({ department: null, profile: null }),
 }));
-vi.mock("./ia-sidebar", () => ({ IASidebar: () => <a href="/workspace/home">Home</a> }));
+vi.mock("./ia-sidebar", async (original) => {
+  const { IASidebar } = await original<typeof import("./ia-sidebar")>();
+  return { IASidebar: (props: Parameters<typeof IASidebar>[0]) =>
+    route.realSidebar ? <IASidebar {...props} /> : <a href="/workspace/home">Home</a> };
+});
 vi.mock("@/lib/twin-context", () => ({ TwinProvider: ({ children }: { children: ReactNode }) => children }));
 vi.mock("./teleport-switcher", () => ({ TeleportSwitcher: () => null }));
 vi.mock("@/lib/twin-handoff", () => ({ openAIWorkbench: vi.fn() }));
 
-afterEach(() => { cleanup(); route.pathname = "/workspace/home"; route.domains = []; route.push.mockClear(); });
+afterEach(() => { cleanup(); route.pathname = "/workspace/home"; route.domains = []; route.realSidebar = false; route.push.mockClear(); });
 
 describe("option-1 workspace shell", () => {
   it("prioritizes the work canvas without fabricated health claims", () => {
@@ -78,8 +82,10 @@ describe("option-1 workspace shell", () => {
   });
 
   it("uses product branding without presenting the workspace as illustrative", () => {
+    route.realSidebar = true;
     render(<IAAppShell><h1>Current work</h1></IAAppShell>);
-    expect(screen.getByText("SpineWorkspace")).toBeTruthy();
+    const desktopNavigation = screen.getByRole("navigation", { name: "Workspace", exact: true });
+    expect(within(desktopNavigation).getByRole("link", { name: "SpineWorkspace home" }).getAttribute("href")).toBe("/workspace");
     expect(screen.queryByText(/ILLUSTRATIVE INTERFACE|NO LIVE DATA/)).toBeNull();
   });
 });

@@ -14,6 +14,8 @@
  * Customer Zero is an ordinary tenant when it is a verified membership.
  */
 
+import type { GovernanceDecisionOutcome } from "@spineworkspace/capability";
+
 export const TENANT_HEADER_NAME = "x-tenant-id";
 export const PRINCIPAL_HEADER_NAME = "x-user-id";
 
@@ -259,4 +261,234 @@ export function requireBoundPrincipalId(value: unknown, label = "runtime"): stri
     throw new Error(`PRINCIPAL_REQUIRED: ${label} has no verified principal binding`);
   }
   return principalId;
+}
+
+// ---------------------------------------------------------------------------
+// Effective actor resolution
+//
+// The server resolves the effective actor. A browser may *request* a tenant,
+// workspace, role or host; it never grants one. Every field below is derived
+// from a verified credential plus the membership projection — never from a
+// request header, query parameter or cookie value on its own.
+// ---------------------------------------------------------------------------
+
+/** Why an authority resolution produced no actor. Fail closed on every code. */
+export type AuthorityDenialCode =
+  | "identity_not_configured"
+  | "unauthenticated"
+  | "credential_rejected"
+  | "membership_required"
+  | "tenant_selection_required"
+  | "tenant_mismatch"
+  | "principal_mismatch"
+  | "membership_inactive";
+
+export interface AuthorityDenial {
+  ok: false;
+  code: AuthorityDenialCode;
+  status: 401 | 403 | 503;
+  message: string;
+}
+
+/** One active membership the principal holds. */
+export interface MembershipSummary {
+  tenantId: string;
+  membershipId: string;
+  role: string;
+  status: string;
+}
+
+/**
+ * The effective actor for one request. `policyVersion` identifies the policy
+ * snapshot the decision was made under so a later change can invalidate it.
+ */
+export interface EffectiveActor {
+  ok: true;
+  principalId: string;
+  tenantId: string;
+  membershipId: string;
+  role: string;
+  email: string;
+  policyVersion: string;
+  /** Epoch seconds from the verified credential. */
+  credentialExpiresAt: number;
+  /**
+   * How the principal was verified. A `session` is a person signed in through
+   * the identity authority; a `gateway_assertion` is the Gateway vouching for a
+   * principal it already resolved, and may stand for a host or agent acting on
+   * someone's behalf. The distinction decides which continuity scopes are even
+   * askable — it is derived from the credential, never from a request field.
+   */
+  credentialKind: "session" | "gateway_assertion";
+  /** Every active membership, so a surface can offer a verified switch. */
+  memberships: MembershipSummary[];
+}
+
+export type AuthorityResult = EffectiveActor | AuthorityDenial;
+
+// ---------------------------------------------------------------------------
+// Invitation accept
+//
+// Accepting an invitation binds a *verified* principal to the invited
+// membership. The token alone is not authority: the accepting identity's
+// verified email must match the invited address, and the decision is audited.
+// ---------------------------------------------------------------------------
+
+export interface InvitationAcceptRequest {
+  token: string;
+  /** Optional display name; never used to select the membership. */
+  name?: string;
+}
+
+export type InvitationAcceptDenialCode =
+  | "invitation_not_found"
+  | "invitation_expired"
+  | "invitation_already_accepted"
+  | "invitation_email_mismatch"
+  | "identity_not_configured"
+  | "unauthenticated";
+
+export interface InvitationAcceptSuccess {
+  ok: true;
+  membership: {
+    id: string;
+    tenantId: string;
+    principalId: string;
+    email: string;
+    role: string;
+    status: "active";
+  };
+  auditId: string;
+}
+
+export interface InvitationAcceptFailure {
+  ok: false;
+  code: InvitationAcceptDenialCode;
+  status: 400 | 401 | 403 | 404 | 409 | 410 | 503;
+  message: string;
+}
+
+export type InvitationAcceptResult = InvitationAcceptSuccess | InvitationAcceptFailure;
+
+// ---------------------------------------------------------------------------
+// Host consent
+//
+// Consent is a recorded, auditable decision by a verified principal for one
+// client, one scope set and one policy version. It is not a session and it is
+// not a grant of provider credentials.
+// ---------------------------------------------------------------------------
+
+export type ConsentDecision = "granted" | "denied" | "revoked";
+
+export interface HostConsentRequest {
+  clientId: string;
+  host?: string;
+  scopes: string[];
+  decision: ConsentDecision;
+  redirectUri?: string;
+  /** Optional ISO-8601 expiry for the recorded decision. */
+  expiresAt?: string;
+}
+
+export interface HostConsentRecord {
+  id: string;
+  tenantId: string;
+  principalId: string;
+  clientId: string;
+  host: string | null;
+  scopes: string[];
+  decision: ConsentDecision;
+  policyVersion: string;
+  redirectUri: string | null;
+  expiresAt: string | null;
+  /** Set when the grant is revoked. A revoked grant is never effective. */
+  revokedAt: string | null;
+  correlationId: string | null;
+  createdAt: string;
+}
+
+// ---------------------------------------------------------------------------
+// Continuity access
+//
+// The three continuity scopes are governed scopes inside one Spine and auth is
+// what separates them (ADR-2026-08-31-02 / -03):
+//   org      shared by tenant, workspace, role, classification and policy
+//   human    private by default; shared or promoted only through a grant
+//   ai       exposed only to an authorized agent, host or run; never canonical
+//            truth by default
+//
+// Auth does not own Govern. It supplies the verified actor and consent facts and
+// returns a decision in Govern's vocabulary, where `indeterminate` fails closed.
+// ---------------------------------------------------------------------------
+
+export type ContinuityScope = "org" | "human" | "ai";
+
+export type ContinuityOperation = "read" | "write" | "promote";
+
+export type GovernanceOutcome =
+  | Exclude<GovernanceDecisionOutcome, "denied" | "bounded_delegation">
+  | "indeterminate";
+
+export interface ContinuityAccessRequest {
+  scope: ContinuityScope;
+  operation: ContinuityOperation;
+  /** Tenant the record belongs to. Every record carries one. */
+  recordTenantId: string | null | undefined;
+  /** Human scope: the principal that owns the record. */
+  subjectPrincipalId?: string | null;
+  /** AI scope: the agent or run whose continuity is addressed. */
+  agentId?: string | null;
+  /** Org scope: dimensions auth cannot resolve yet; supplying one fails closed. */
+  workspaceId?: string | null;
+  classification?: string | null;
+}
+
+export interface ContinuityAccessDecision {
+  outcome: GovernanceOutcome;
+  scope: ContinuityScope;
+  operation: ContinuityOperation;
+  reason: string;
+  policyVersion: string;
+  tenantId: string;
+  principalId: string;
+  /**
+   * Present only for `approval_required`. Names what the approval must bind to;
+   * it is a request to Govern, not an approval.
+   */
+  approvalBinding?: {
+    capability: string;
+    target: { scope: ContinuityScope; recordTenantId: string; agentId: string | null };
+    boundTo: string[];
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Membership audit
+//
+// Append-only. Every consequential membership or consent decision writes one
+// row so the decision can be reconstructed after the fact.
+// ---------------------------------------------------------------------------
+
+export type MembershipAuditAction =
+  | "invitation.accepted"
+  | "invitation.rejected"
+  | "membership.removed"
+  | "consent.recorded"
+  | "consent.revoked"
+  | "continuity.decided"
+  | "authority.denied";
+
+export interface MembershipAuditEvent {
+  id: string;
+  tenantId: string;
+  principalId: string;
+  actorId: string;
+  action: MembershipAuditAction;
+  subjectId: string | null;
+  decision: "allowed" | "denied";
+  reason: string | null;
+  policyVersion: string;
+  correlationId: string | null;
+  evidence: Record<string, unknown>;
+  createdAt: string;
 }

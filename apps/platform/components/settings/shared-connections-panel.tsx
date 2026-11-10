@@ -13,7 +13,7 @@ import { getConfig } from "@/lib/env";
  * never authorizes the same provider twice.
  */
 export function SharedConnectionsPanel() {
-  const { data, isLoading } = useSharedConnections();
+  const { data, isLoading, error: loadError } = useSharedConnections();
   const [busyProvider, setBusyProvider] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -71,7 +71,12 @@ export function SharedConnectionsPanel() {
 
       <div className="mt-3 flex flex-col gap-2">
         {isLoading && <p className="text-xs text-muted-foreground">Loading connections…</p>}
-        {!isLoading && connections.length === 0 && (
+        {!isLoading && loadError && (
+          <p role="alert" className="text-xs text-destructive">
+            {loadError instanceof Error ? loadError.message : "Could not load connections."}
+          </p>
+        )}
+        {!isLoading && !loadError && connections.length === 0 && (
           <p className="text-xs text-muted-foreground">
             Nothing connected yet. Connect a provider below to share it across all apps.
           </p>

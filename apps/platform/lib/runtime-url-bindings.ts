@@ -30,6 +30,18 @@ export const PLATFORM_ORIGIN = binding(
   binding("NEXT_PUBLIC_PLATFORM_URL", binding("NEXT_PUBLIC_PLATFORM_ORIGIN", `https://platform.${WORKSPACE_DOMAIN}`)),
 );
 
+/** Canonical workspace app that owns One Access and the shared session exchange. */
+export const WORKSPACE_APP_ORIGIN = binding(
+  "WEB_APP_URL",
+  binding("NEXT_PUBLIC_WEB_URL", `https://app.${WORKSPACE_DOMAIN}`),
+);
+
+/** Keep the post-auth destination on the workspace app; never accept an external return URL. */
+export function workspaceLoginHref(next = "/platform"): string {
+  const destination = next.startsWith("/") && !next.startsWith("//") ? next : "/platform";
+  return `${WORKSPACE_APP_ORIGIN.replace(/\/+$/, "")}/login?next=${encodeURIComponent(destination)}`;
+}
+
 /** Work lens hostname (e.g. sales.spineworkspace.com). */
 export function workLensHostname(hostLabel: string): string {
   return `${hostLabel.trim().toLowerCase()}.${WORKSPACE_DOMAIN}`;

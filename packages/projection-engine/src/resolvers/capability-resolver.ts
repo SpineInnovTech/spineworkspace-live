@@ -278,8 +278,6 @@ export class CapabilityResolver {
       spineEntityCounts: Record<string, number>;
     }
   ): Capability["status"] {
-    const { subscriptionTier, connectedConnectors, spineEntityCounts } = context;
-
     // Check subscription tier
     const tierOrder: Record<string, number> = { free: 0, pro: 1, enterprise: 2 };
     const requiredTier: string = catalog.subscription_tier_required || "free";

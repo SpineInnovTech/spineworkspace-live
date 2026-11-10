@@ -10,10 +10,14 @@ export {
   type AiSearchBinding,
 } from "./model-gateway";
 export {
+  bindProviderRoutes,
+  classifyModelGatewayError,
   convertOpenRouterCatalog,
   convertStandardProviderCatalog,
+  createProviderCredentialResolver,
   createTenantModelGateway,
   deriveHostModelRoutes,
+  deriveProviderRoutes,
   parseModelsDevCatalog,
   resolveConnectedModelRoute,
 } from "@spineworkspace/model-gateway";
@@ -24,6 +28,7 @@ export type {
   ModelRoutingAuthority,
   ModelsDevCatalog,
 } from "@spineworkspace/model-gateway";
+export * from "./model-runtime";
 export {
   createCloudflareR2ObjectStore,
   type R2BucketBinding,

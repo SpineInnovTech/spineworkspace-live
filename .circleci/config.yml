@@ -243,7 +243,7 @@ jobs:
             pnpm run check:infrastructure-config-fabric
             pnpm run test:component-value
             pnpm run audit:component-value
-            node --test --test-reporter=junit --test-reporter-destination=/tmp/circleci-test-results/release-plan.xml scripts/release/circleci-release-plan.test.mjs scripts/release/github-production.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/production-memory-schema.test.mjs scripts/release/production-managed-connections-schema.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/push-release-tag.test.mjs scripts/release/initial-data-bindings.test.mjs scripts/release/test-onboarding-schema.test.mjs scripts/release/mcp-gateway-version.test.mjs scripts/detect-deploy-targets.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/frontend-smoke-contract.test.mjs scripts/circleci/opennext-preview-props.test.mjs scripts/circleci/frontend-theme.test.mjs
+            node --test --test-reporter=junit --test-reporter-destination=/tmp/circleci-test-results/release-plan.xml scripts/release/circleci-release-plan.test.mjs scripts/release/github-production.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/production-memory-schema.test.mjs scripts/release/production-managed-connections-schema.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/bootstrap-platform-production.test.mjs scripts/release/connector-candidate.test.mjs scripts/release/managed-integrations-version.test.mjs scripts/release/platform-bootstrap.test.mjs scripts/release/source-credentials.test.mjs scripts/release/fabric-release-artifacts.test.mjs scripts/release/push-release-tag.test.mjs scripts/release/initial-data-bindings.test.mjs scripts/release/test-onboarding-schema.test.mjs scripts/release/mcp-gateway-version.test.mjs scripts/detect-deploy-targets.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/frontend-smoke-contract.test.mjs scripts/circleci/opennext-preview-props.test.mjs scripts/circleci/frontend-theme.test.mjs
       - run:
           name: Typecheck (non-blocking signal)
           no_output_timeout: 25m
@@ -584,12 +584,18 @@ jobs:
             git merge-base --is-ancestor 90061f58f65504a3563aff258bdc238c67001852 HEAD || fail "candidate lacks the fail-closed preview write guard (90061f5)"
             echo "Trusted source: ${CIRCLE_SHA1}"
       - run:
-          name: Vercel configuration guard (services preserved · Git deploys off)
+          name: Vercel configuration guard (services preserved · dev/main-only Git deploys)
           command: |
             node -e '
               const c = require("./vercel.json");
               const fail = (m) => { console.error("ERROR: " + m); process.exit(1); };
-              if (c.git?.deploymentEnabled !== false) fail("vercel.json must keep git.deploymentEnabled=false");
+              // Mirrors scripts/check-external-hosting-bindings.mjs. The policy is the
+              // per-branch map, not the legacy boolean: a bare `false` would disable the
+              // dev/main Git deployments that docs/operations/dev-main-branch-policy.md requires.
+              const d = c.git?.deploymentEnabled;
+              if (!d || typeof d !== "object" || Array.isArray(d) || Object.keys(d).length !== 3 ||
+                  d["**"] !== false || d.main !== true || d.dev !== true)
+                fail("vercel.json must keep git.deploymentEnabled = { \"**\": false, \"main\": true, \"dev\": true }");
               for (const s of ["web", "marketing", "gateway"]) if (!c.services?.[s]) fail("missing service: " + s);
               if (c.services.gateway.entrypoint !== "src/index.ts") fail("gateway entrypoint changed");
               for (const s of Object.values(c.services)) for (const k of ["buildCommand", "devCommand"]) if (/\bvercel\b/.test(s[k] || "")) fail(k + " must not invoke the Vercel CLI");
@@ -614,6 +620,7 @@ jobs:
     executor: node
     environment:
       EXPECTED_VERCEL_ORG_ID: team_tO80yAzA2FhGVFvXl0k3lSZL
+      VERCEL_ORG_SLUG: spineinnovtech-4270
       EXPECTED_VERCEL_PROJECT_ID: prj_aphJ2tBFllAtmWD2TRH4wNbW3ozz
       VERCEL_CLI_VERSION: "65.4.0"
     steps:
@@ -625,7 +632,17 @@ jobs:
             [ "${CIRCLE_BRANCH:-}" = "v0/vercel-preview-ignore" ] || fail "wrong branch"
             [ -z "${CIRCLE_PR_USERNAME:-}" ] || fail "fork pull requests cannot deploy"
             [ -n "${VERCEL_TOKEN:-}" ] || fail "VERCEL_TOKEN missing from the spineworkspace-vercel-dev context"
-            [ "${VERCEL_ORG_ID:-}" = "$EXPECTED_VERCEL_ORG_ID" ] || fail "VERCEL_ORG_ID does not match the SpineInnovTech team"
+            # Vercel accepts the team ID and the team slug interchangeably (both return
+            # 200 from /v9/projects), and the Vercel project env stores the slug. Accept
+            # either, then pin the ID so every later step targets the same team.
+            case "${VERCEL_ORG_ID:-}" in
+              "$EXPECTED_VERCEL_ORG_ID") ;;
+              "$VERCEL_ORG_SLUG")
+                VERCEL_ORG_ID="$EXPECTED_VERCEL_ORG_ID"
+                echo "export VERCEL_ORG_ID=$VERCEL_ORG_ID" >> "$BASH_ENV"
+                ;;
+              *) fail "VERCEL_ORG_ID must be the team ID (${EXPECTED_VERCEL_ORG_ID}) or the team slug (${VERCEL_ORG_SLUG}); got: ${VERCEL_ORG_ID:-<unset>}" ;;
+            esac
             [ "${VERCEL_PROJECT_ID:-}" = "$EXPECTED_VERCEL_PROJECT_ID" ] || fail "VERCEL_PROJECT_ID does not match spineworkspace-live"
             rm -rf .vercel/project.json
             echo "Target: team=${VERCEL_ORG_ID} project=${VERCEL_PROJECT_ID} environment=preview"
@@ -705,6 +722,7 @@ jobs:
     executor: node
     environment:
       EXPECTED_VERCEL_ORG_ID: team_tO80yAzA2FhGVFvXl0k3lSZL
+      VERCEL_ORG_SLUG: spineinnovtech-4270
       EXPECTED_VERCEL_PROJECT_ID: prj_aphJ2tBFllAtmWD2TRH4wNbW3ozz
       VERCEL_CLI_VERSION: "65.4.0"
       VERCEL_DEV_DOMAIN: dev.spineworkspace.com
@@ -715,7 +733,12 @@ jobs:
           name: Alias verified Preview to dev.spineworkspace.com (no DNS change)
           command: |
             set -euo pipefail
-            [ "${VERCEL_ORG_ID:-}" = "$EXPECTED_VERCEL_ORG_ID" ] && [ "${VERCEL_PROJECT_ID:-}" = "$EXPECTED_VERCEL_PROJECT_ID" ] || { echo "ERROR: Vercel target mismatch" >&2; exit 1; }
+            case "${VERCEL_ORG_ID:-}" in
+              "$EXPECTED_VERCEL_ORG_ID") ;;
+              "$VERCEL_ORG_SLUG") VERCEL_ORG_ID="$EXPECTED_VERCEL_ORG_ID" ;;
+              *) echo "ERROR: VERCEL_ORG_ID must be the team ID (${EXPECTED_VERCEL_ORG_ID}) or the team slug (${VERCEL_ORG_SLUG}); got: ${VERCEL_ORG_ID:-<unset>}" >&2; exit 1 ;;
+            esac
+            [ "${VERCEL_PROJECT_ID:-}" = "$EXPECTED_VERCEL_PROJECT_ID" ] || { echo "ERROR: VERCEL_PROJECT_ID does not match spineworkspace-live" >&2; exit 1; }
             url="$(cat /tmp/vercel-dev/deployment-url)"
             npx --yes "vercel@${VERCEL_CLI_VERSION}" alias set "$url" "$VERCEL_DEV_DOMAIN" \
               --scope "$VERCEL_ORG_ID" --token "$VERCEL_TOKEN"

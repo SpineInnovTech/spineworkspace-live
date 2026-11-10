@@ -1,10 +1,6 @@
-import { ActivationShell } from "../components/activation-shell";
-import { Journey } from "../components/journey";
+import { redirect } from "next/navigation";
 
-export default function ActivationPage() {
-  return (
-    <ActivationShell>
-      <Journey />
-    </ActivationShell>
-  );
+/** `/activation` is the canonical activation surface. */
+export default function ActivationRootPage() {
+  redirect("/activation");
 }

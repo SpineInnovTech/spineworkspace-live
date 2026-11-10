@@ -66,8 +66,20 @@ export function ProfileProvider({
   );
 }
 
+const UNPROVIDED: ProfileContextType = {
+  activeProfile: "dev",
+  profileConfig: null,
+  setProfile: async () => {},
+  isLoading: false,
+  error: null,
+};
+
+/**
+ * Deployment-profile context is a dev-only affordance. It is no longer mounted
+ * by the shell layout (authorization is server-resolved in
+ * `lib/server/viewer.ts`), so consumers receive an inert default when no
+ * provider is present instead of crashing.
+ */
 export function useProfile() {
-  const context = useContext(ProfileContext);
-  if (!context) throw new Error("useProfile must be used within ProfileProvider");
-  return context;
+  return useContext(ProfileContext) ?? UNPROVIDED;
 }

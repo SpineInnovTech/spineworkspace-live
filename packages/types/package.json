@@ -22,6 +22,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
+    "@spineworkspace/capability": "workspace:*",
     "zod": "^3.24.0"
   }
 }

@@ -1,7 +1,11 @@
 {
   "version": "2026-11-02",
   "note": "Source ownership, configured preview runtime, and configured production runtime are separate. This file declares routing ownership; it does not establish deployment status or move public hosts. Verify active versions and routes against release evidence.",
-  "previewServices": ["web", "marketing", "gateway"],
+  "previewServices": [
+    "web",
+    "marketing",
+    "gateway"
+  ],
   "excludedFromPreview": [
     "apps/auth",
     "apps/one-access",
@@ -42,12 +46,12 @@
     {
       "hostname": "platform.spineworkspace.com",
       "declaredOwner": "apps/platform",
-      "previewRuntime": "apps/web",
-      "productionRuntime": "spineworkspace-web",
+      "previewRuntime": "unmapped",
+      "productionRuntime": "spineworkspace-platform",
       "backend": "services/gateway",
       "releaseLane": "production",
       "authBoundary": "neon-auth-session",
-      "implementationStatus": "embedded",
+      "implementationStatus": "implemented",
       "publicEndpoint": true
     },
     {

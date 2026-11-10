@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { EntityAssembler } from "../../../../packages/projection-engine/src/assemblers/entity-assembler";
 import type { NeonSqlFunction } from "../canonical/canonical-writer";
-import worker, { writeSectorizedCanonical } from "./index";
+import worker, { writeSectorizedCanonical, type PipelineMessage } from "./index";
+import loader from "../../../loader/src/index";
+import { HubSpotConnector } from "../../../../packages/connectors/src/crm/hubspot";
 
 vi.mock("@neondatabase/serverless", () => ({
   neon: () => {
@@ -295,6 +297,74 @@ describe("sectorize canonical write → canvas read", () => {
       source_tool: "salesforce",
       source_id: "001xx",
     });
+  });
+
+  it("materializes HubSpot company fields and source identity from the bound Loader message", async () => {
+    const rows: SpineRow[] = [];
+    const db = cacheDb(rows);
+    const queue: PipelineMessage[] = [];
+    const put = vi.fn();
+    const send = async (message: PipelineMessage) => { queue.push(message); };
+    const broker = vi.fn(async () => Response.json({
+      connection_id: "tenant-from-principal", provider_config_key: "hubspot",
+      credentials: { access_token: "synthetic-provider-credential" },
+    }));
+    const source = vi.spyOn(HubSpotConnector.prototype, "getCompanies").mockResolvedValue({
+      results: [{ id: "71021", properties: { name: "Fixture Co", domain: "fixture.example", industry: "Manufacturing", city: "Pune" } }],
+    });
+    vi.stubGlobal("fetch", broker);
+    try {
+      const response = await loader.fetch(new Request("https://loader.test/api/v1/connector/sync/hubspot/account", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-tenant-id": "tenant-from-principal" },
+        body: JSON.stringify({ connection_id: "nango:hubspot:tenant-from-principal", workspace_id: "workspace-a", phase: "creamy" }),
+      }), {
+        EDGE_DB: { prepare: () => ({ bind: () => ({ first: async () => ({ id: "nango:hubspot:tenant-from-principal" }) }) }) },
+        NANGO_SECRET_KEY: "synthetic-broker-credential",
+        NANGO_BASE_URL: "https://broker.fixture",
+        PIPELINE_QUEUE: { send },
+      } as unknown as Parameters<typeof loader.fetch>[1]);
+      expect(response.status).toBe(200);
+      expect(source).toHaveBeenCalledOnce();
+      expect(queue[0]).toMatchObject({ stage: "analyze", source_type: "connector_sync", payload: { _source_id: "71021" } });
+
+      const env = {
+        CACHE_DB: db,
+        CACHE: { put },
+        CANONICAL_SPINE_DB: db,
+        DATABASE_URL: "postgres://fixture.invalid/spine",
+        ENABLE_SIGNALS: "false",
+        PIPELINE_QUEUE: { send },
+        INTELLIGENCE_QUEUE: { async send() {} },
+        ACCELERATOR_QUEUE: { async send() {} },
+      } as unknown as Parameters<typeof worker.queue>[1];
+      const ack = vi.fn();
+      const retry = vi.fn();
+      for (let stage = 0; stage < 8 && queue.length; stage++) {
+        const body = queue.shift()!;
+        await worker.queue({ messages: [{ body, ack, retry }] } as unknown as Parameters<typeof worker.queue>[0], env);
+      }
+      expect(queue).toHaveLength(0);
+      expect(retry).not.toHaveBeenCalled();
+      expect(ack).toHaveBeenCalledTimes(8);
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({ tenant_id: "tenant-from-principal", source_connector: "hubspot", source_record_id: "71021" });
+      expect(JSON.parse(rows[0].payload)).toMatchObject({
+        external_id: "71021", website: "fixture.example", industry_vertical: "Manufacturing",
+      });
+      expect(put).toHaveBeenCalledWith(
+        "entity:tenant-from-principal:account:hubspot:account:tenant-from-principal:71021",
+        expect.stringContaining('"source_id":"71021"'),
+        { expirationTtl: 300 }
+      );
+      const assembler = new EntityAssembler({ DB: db });
+      const entities = await assembler.assemble({ tenant_id: "tenant-from-principal", department: "sales" } as never);
+      expect(entities).toMatchObject([{ name: "Fixture Co", source_tool: "hubspot", source_id: "71021" }]);
+      expect(await assembler.assemble({ tenant_id: "tenant-other", department: "sales" } as never)).toEqual([]);
+    } finally {
+      vi.unstubAllGlobals();
+      source.mockRestore();
+    }
   });
 
   it("advances a Salesforce account from analyze through sectorize", async () => {
