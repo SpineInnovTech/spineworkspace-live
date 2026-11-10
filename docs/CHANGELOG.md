@@ -3,6 +3,7 @@
 ## 2026-11-10 — Local Platform audit and authority repairs
 
 - Audit all 59 navigation destinations and G01–G34 requirements; retain 22 unfinished panels and live acceptance as open work.
+- Repair lint matcher compatibility, typed fixtures, context budgets, Worker environment access and service-map YAML; adopt the narrow DOMPurify patch. Better Auth compatibility remains open.
 
 ## 2026-11-10 — Authenticated Console panels and connection readiness
 

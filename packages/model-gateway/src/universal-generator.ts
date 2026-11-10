@@ -34,7 +34,7 @@ export class UniversalAISDKGenerator {
     prompt?: string;
   } {
     let system = request.systemPrompt;
-    let messages = request.messages;
+    const messages = request.messages;
 
     if (messages && messages.length > 0) {
       const systemParts: string[] = [];
@@ -79,7 +79,7 @@ export class UniversalAISDKGenerator {
     const result = await generateText({
       model,
       system: prepared.system,
-      ...(prepared.messages ? { messages: prepared.messages as any } : { prompt: prepared.prompt! }),
+      ...(prepared.messages ? { messages: prepared.messages } : { prompt: prepared.prompt! }),
       maxOutputTokens: request.maxTokens,
       temperature: request.temperature,
       maxRetries: 0,
@@ -125,7 +125,7 @@ export class UniversalAISDKGenerator {
     const result = await streamText({
       model,
       system: prepared.system,
-      ...(prepared.messages ? { messages: prepared.messages as any } : { prompt: prepared.prompt! }),
+      ...(prepared.messages ? { messages: prepared.messages } : { prompt: prepared.prompt! }),
       maxOutputTokens: request.maxTokens,
       temperature: request.temperature,
       maxRetries: 0,
