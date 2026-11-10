@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-10 — Deterministic frontend font builds
+
+- Bundle the existing Inter, Fraunces, Atkinson Hyperlegible and IBM Plex Mono fonts with their licenses and pinned provenance. Web, Marketing and Platform now load them locally, avoiding the Google font URL parsing failure that stopped release 42767488543 before deployment. All three Cloudflare production builds/typechecks and 510 Marketing tests passed; emitted asset hashes and CSS variables were verified. Protected publication remains pending. [Evidence](evidence/2026-11-09/platform-production-release-support.md).
+
 ## 2026-11-10 — Connector version-upload compatibility
 
 - Use the pinned Wrangler's supported configuration field to preserve variables, and exercise the actual version-upload command with synthetic secrets before publication. Keep candidate credentials atomic and report only safe failure categories. Release 42760945448 applied and verified additive D1 schema, then restored Loader after Connector's rejected CLI argument; all six original versions and 24 routes were independently confirmed. Application publication remains pending. [Evidence](evidence/2026-11-09/platform-production-release-support.md).

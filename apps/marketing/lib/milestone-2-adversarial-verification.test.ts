@@ -11,9 +11,9 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-// Mock next/font/google
-vi.mock("next/font/google", () => ({
-  Inter: () => ({ variable: "--font-marketing" }),
+// Mock Next's build-time font loader for component rendering
+vi.mock("next/font/local", () => ({
+  default: () => ({ variable: "--font-marketing" }),
 }));
 
 // Mock next/headers

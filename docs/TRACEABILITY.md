@@ -1,5 +1,9 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-11-10 Local frontend font assets
+
+**Proven locally** for all three production frontend builds/typechecks, 510 Marketing tests and emitted font-byte/CSS-variable readback. **Verified** for seven original upstream font files and four OFL licenses against pinned commits and SHA-256 hashes. Release 42767488543 failed before publication while parsing an external Google font URL; current live versions and routes remain preserved. **In progress** for fresh CI and protected publication. [Evidence](evidence/2026-11-09/platform-production-release-support.md).
+
 ## 2026-11-10 Connector publication compatibility
 
 **Proven locally** for the pinned Wrangler version-upload dry run, supported variable preservation, private temporary synthetic credentials and safe diagnostic categories (300 release-contract tests). **Verified live** for the additive production schema and restoration of original versions/routes after release 42760945448 failed before Connector activation. **In progress** for fresh CI, protected application publication and authenticated integration acceptance. [Evidence](evidence/2026-11-09/platform-production-release-support.md).

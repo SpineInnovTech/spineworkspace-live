@@ -5,13 +5,35 @@ import { Toaster } from "@/components/ui/sonner";
 import { NeonAuthProvider } from "@/components/providers/descope-auth-provider";
 import "./globals.css";
 
-import { Inter, Fraunces, Atkinson_Hyperlegible } from "next/font/google";
+import localFont from "next/font/local";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const display = Fraunces({ subsets: ["latin"], variable: "--font-display" });
-const body = Atkinson_Hyperlegible({
-  subsets: ["latin"],
-  weight: ["400", "700"],
+const inter = localFont({
+  src: "../../../packages/design-system/fonts/inter/InterVariable.woff2",
+  weight: "100 900",
+  display: "swap",
+  variable: "--font-inter",
+});
+const display = localFont({
+  src: "../../../packages/design-system/fonts/fraunces/FrauncesVariable.ttf",
+  weight: "100 900",
+  adjustFontFallback: "Times New Roman",
+  display: "swap",
+  variable: "--font-display",
+});
+const body = localFont({
+  src: [
+    {
+      path: "../../../packages/design-system/fonts/atkinsonhyperlegible/AtkinsonHyperlegible-Regular.ttf",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../../../packages/design-system/fonts/atkinsonhyperlegible/AtkinsonHyperlegible-Bold.ttf",
+      weight: "700",
+      style: "normal",
+    },
+  ],
+  display: "swap",
   variable: "--font-body",
 });
 
