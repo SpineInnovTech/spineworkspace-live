@@ -55,6 +55,14 @@ export interface PreparedCapabilityPlan {
   plan: CapabilityPlan;
 }
 
+/** Selectors must match the caller's current, server-owned work context. */
+export interface PendingCapabilityPlansQuery {
+  capabilityId: string;
+  viewId: string;
+  entityId?: string;
+  cursor?: string;
+}
+
 export interface ApprovedCapabilityPlan {
   status: "executed";
   planId: string;
@@ -192,6 +200,7 @@ export interface PlatformOperationContract {
   request: {
     pathParams?: Record<string, unknown>;
     query?: Record<string, unknown>;
+    requiredQuery?: readonly string[];
     body?: Record<string, unknown>;
     contentType?: string;
   };

@@ -75,6 +75,73 @@ describe("@spineworkspace/sdk public capability client", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it("sends the explicit cancellation confirmation for the reviewed plan", async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(Response.json({ status: "cancelled" }));
+    const client = createPlatformClient({
+      baseUrl: "https://gateway.spineworkspace.com",
+      getAccessToken: () => "session-token",
+      fetch,
+    });
+
+    await client.capability.cancel("wcp_1");
+
+    expect(fetch).toHaveBeenCalledWith(
+      "https://gateway.spineworkspace.com/api/v1/workbench/capability-plans/wcp_1/cancel",
+      expect.objectContaining({ method: "POST", body: '{"confirmation":"cancel"}' })
+    );
+  });
+
+  it("reads saved plans with the required capability and current view selectors", async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>().mockImplementation(async () => Response.json({ plans: [] }));
+    const client = createPlatformClient({
+      baseUrl: "https://gateway.spineworkspace.com",
+      getAccessToken: () => "session-token",
+      fetch,
+    });
+    await client.capability.pending({ capabilityId: "slack.message.send", viewId: "sales" });
+    await client.capabilities.pending({
+      capabilityId: "slack.message.send", viewId: "sales", entityId: "account&1", cursor: "next+/=",
+    });
+
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+      "https://gateway.spineworkspace.com/api/v1/workbench/capability-plans?capabilityId=slack.message.send&viewId=sales",
+      "https://gateway.spineworkspace.com/api/v1/workbench/capability-plans?capabilityId=slack.message.send&viewId=sales&entityId=account%261&cursor=next%2B%2F%3D",
+    ]);
+    expect(fetch.mock.calls.every(([, init]) => init?.method === "GET" && init.body === undefined)).toBe(true);
+  });
+
+  it.each([
+    [undefined, "capabilityId"],
+    [null, "capabilityId"],
+    [{}, "capabilityId"],
+    [{ capabilityId: " " }, "capabilityId"],
+    [{ capabilityId: 12, viewId: "sales" }, "capabilityId"],
+    [{ capabilityId: "slack.message.send" }, "viewId"],
+    [{ capabilityId: "slack.message.send", viewId: " " }, "viewId"],
+  ])("rejects missing saved-plan selectors locally: %j", async (query, field) => {
+    const fetch = vi.fn<typeof globalThis.fetch>();
+    const getAccessToken = vi.fn(() => "session-token");
+    const client = createPlatformClient({ baseUrl: "https://gateway.spineworkspace.com", getAccessToken, fetch });
+
+    await expect(Reflect.apply(client.capability.pending, undefined, [query])).rejects.toThrow(`${field} is required.`);
+    expect(getAccessToken).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("does not forward caller-authored identity fields with saved-plan selectors", async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(Response.json({ plans: [] }));
+    const client = createPlatformClient({
+      baseUrl: "https://gateway.spineworkspace.com", getAccessToken: () => "session-token", fetch,
+    });
+    await Reflect.apply(client.capability.pending, undefined, [{
+      capabilityId: "slack.message.send", viewId: "sales", tenantId: "foreign-tenant", workspaceId: "foreign-workspace",
+    }]);
+    const [url, init] = fetch.mock.calls[0]!;
+    expect(String(url)).toBe("https://gateway.spineworkspace.com/api/v1/workbench/capability-plans?capabilityId=slack.message.send&viewId=sales");
+    expect(new Headers(init?.headers).has("x-tenant-id")).toBe(false);
+    expect(new Headers(init?.headers).has("x-workspace-id")).toBe(false);
+  });
+
   it("discovers the public Gateway contract without a session or browser credentials", async () => {
     const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(
       new Response(

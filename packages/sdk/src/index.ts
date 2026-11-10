@@ -27,6 +27,7 @@ export type {
   PlatformServicesResponse,
   PlatformStability,
   PublicPlatformPackage,
+  PendingCapabilityPlansQuery,
   PreparedCapabilityPlan,
   WorkbenchCapability,
 } from "./platform-types.js";

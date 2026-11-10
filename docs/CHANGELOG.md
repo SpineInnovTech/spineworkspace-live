@@ -8,6 +8,7 @@
 - Require verified current membership and bound assertions for tenant administration; exclude secrets, make last-workspace deletion atomic and independently read back writes.
 - Reconnect only exact owned broker records; recover interrupted activation claims without reopening committed success. Provider operations remain fixtures.
 - Partition Board caches by current actor and workspace and suppress stale evidence after denial or service failure.
+- Send cancellation confirmation and required pending-plan selectors through the SDK; reject invalid requests before credential or network access.
 
 ## 2026-11-10 — Authenticated Console panels and connection readiness
 
