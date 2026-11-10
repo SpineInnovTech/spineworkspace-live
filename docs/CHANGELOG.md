@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-10 — Production browser runner compatibility
+
+- Pin both protected release jobs to Ubuntu 24.04 after the first release stopped on Ubuntu 26.04 before any application/schema publication. Preserve the pinned browser, verification steps and approval boundaries. The inert Console predecessor is prepared; application publication remains pending. [Evidence](evidence/2026-11-09/platform-production-release-support.md).
+
 ## 2026-11-10 — Platform Console review repairs
 
 - Keep activation replacements pending until verification, preserve the last active configuration and make retry recovery atomic. Reject header-only identity in the standalone legacy Connector; align MCP SDK/schema registration fields. Extend protected schema publication with the five empty operational activation tables found missing in production. Gateway 1,259, Web 1,401, SDK 60 and Connector identity 6 tests passed; affected typechecks passed. Fresh CI and production acceptance remain pending. [Evidence](evidence/2026-11-09/platform-production-release-support.md).

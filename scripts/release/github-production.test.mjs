@@ -65,6 +65,10 @@ test("workflow exposes only manual protected serialized releases with retained f
   assert.equal(workflow.jobs.publish.env.RELEASE_VALIDATE_ONLY, "false");
   assert.equal(workflow.jobs.publish.needs, "validate");
   assert.equal(workflow.jobs.publish.if, "${{ !inputs.dry_run }}");
+  for (const job of [workflow.jobs.validate, workflow.jobs.publish]) {
+    assert.equal(job["runs-on"], "ubuntu-24.04", "the pinned verification browser must run on its supported OS");
+    assert.ok(job.steps.some(step => step.run === "pnpm exec playwright install --with-deps chromium"));
+  }
   const steps = workflow.jobs.publish.steps;
   assert.ok(steps.some(step => step.run === "bash scripts/release/circleci-production.sh"));
   assert.ok(steps.some(step => step.uses === "actions/upload-artifact@v4" && step.if === "always()"));

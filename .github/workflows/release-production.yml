@@ -38,7 +38,8 @@ permissions:
 jobs:
   validate:
     name: Validate production candidate
-    runs-on: ubuntu-latest
+    # Match the pinned Playwright browser's supported distribution.
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     # Validation uses repository credentials and must not create a production deployment.
     permissions:
@@ -106,7 +107,7 @@ jobs:
     name: Publish validated production candidate
     needs: validate
     if: ${{ !inputs.dry_run }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     environment: production
     permissions:
