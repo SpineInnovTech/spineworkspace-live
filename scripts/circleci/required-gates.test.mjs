@@ -25,7 +25,8 @@ for (const name of [
       for (const command of ["node", "pnpm", "bash"]) {
         writeFileSync(join(directory, command), "#!/bin/sh\nexit 23\n", { mode: 0o700 });
       }
-      const result = spawnSync("/bin/bash", ["-eo", "pipefail", "-c", step.run.command], {
+      const result = spawnSync("/bin/bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", step.run.command], {
+        timeout: 30000,
         env: { PATH: directory },
         encoding: "utf8",
       });

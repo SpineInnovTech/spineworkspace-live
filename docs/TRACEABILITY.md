@@ -1,5 +1,9 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-11-10 Production release gate repair
+
+**Proven locally** for the three-owner routing assertions, exact-source validation of both generated Fabric artifacts, release receipt hashes and shell fixture isolation. [Evidence](evidence/2026-11-09/platform-production-release-support.md). **In progress** for exact-SHA remote CI, source promotion, protected publication and authenticated integration acceptance.
+
 ## 2026-11-09 Platform production release preparation
 
 The production alias repair preserves the existing binding-equality regression, and the regular CI contract suite now covers bootstrap and credential staging (250 local checks passed). Exact-source remote CI remains the promotion gate.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-10 — Platform Console release gate repair
+
+- Preserve all 24 frontend hosts in the route assertions, verify both generated Fabric outputs against the exact release SHA, and include their hashes in the release receipt. Synchronize GitHub/CircleCI coverage and isolate shell fixtures from local startup configuration. Marketing 510, release contracts 293, Web authority 1,401 and local storage 80 passed. Remote CI and production publication remain pending. [Evidence](evidence/2026-11-09/platform-production-release-support.md).
+
 ## 2026-11-09 — Platform Console continuation on PR #794
 
 - Keep both Loader production aliases on the reviewed live binding inventory and include the new production bootstrap/credential tests in the regular CI gate. The complete CI contract command passed 250 tests on Node 22.19.0; remote gate rerun remains pending. [Release evidence](evidence/2026-11-09/platform-production-release-support.md).

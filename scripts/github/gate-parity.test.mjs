@@ -84,7 +84,8 @@ for (const step of githubSteps.filter((entry) => entry.name.endsWith("(hard gate
       for (const command of ["node", "pnpm", "bash"]) {
         writeFileSync(join(directory, command), "#!/bin/sh\nexit 23\n", { mode: 0o700 });
       }
-      const result = spawnSync("/bin/bash", ["-eo", "pipefail", "-c", step.run], {
+      const result = spawnSync("/bin/bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", step.run], {
+        timeout: 30000,
         env: { PATH: `${directory}:/usr/bin:/bin` },
         encoding: "utf8",
       });

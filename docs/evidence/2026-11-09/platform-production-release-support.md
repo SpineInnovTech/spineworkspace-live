@@ -33,6 +33,18 @@ Generic provider authorization is per user, workspace, intent version and enviro
 - CircleCI exposed a legacy Loader alias mismatch: `production` retained the eight unbound Secrets Store declarations removed from `prod`. Both aliases now preserve the same reviewed binding inventory; the existing equality regression remains unchanged. The regular CI gate also includes the new bootstrap, candidate-secret and credential-source suites. Its complete contract command passed **250 tests** locally on Node 22.19.0 after the repair. Fresh remote CI is still required.
 - Required broad `npm run lint` was attempted and failed on unchanged design-system `react-hooks/exhaustive-deps` rule configuration and existing model-gateway lint errors. Required broad `npm run typecheck` was attempted and failed on the unchanged agent-registry missing `process` type. Affected service/app checks above passed; these baseline failures are not reported as green.
 
+## Final CI repair — 2026-11-10
+
+The obsolete Marketing route assertions now account for the dedicated Console owner: Web has five hosts, Marketing eighteen, and Platform one. They require 24 unique hosts and exclusive ownership of the Platform hostname. The full Marketing suite passed **510 tests**.
+
+The protected release now admits exactly two compiler-owned output changes: the Gateway embedded bundle and the Console projection. It validates both test/prod lanes against the exact checkout SHA, shared provenance and the sanitized Console projection before any release mutation. A third tracked/untracked change, stale lane, mismatched projection or symbolic-link artifact fails closed. Both artifact hashes are included in the release receipt; runtime configuration values are not copied into it. **43** artifact regressions passed, and the expanded regular CI release-contract command passed **293 tests** on Node 22.19.0. GitHub and CircleCI use identical contract commands.
+
+The unfinished local batch was rerun: Web authority typecheck and **1,401 tests** passed; runtime identity/continuity checks passed including **80** actual isolated local PostgreSQL/SQLite tests with no skips. Signals typecheck also passed. These fixture checks did not call production providers or mutate production storage.
+
+Local shell-seam fixtures initially read this machine's Bash startup settings, replacing the fixture PATH and recursively invoking real validation. That owned test process was stopped. The six test files now use no-profile/no-rc shells and bounded timeouts; production commands and asserted failure statuses are unchanged. Evidence and gate-parity checks passed **264 tests** without a runtime monkeypatch; the evidence document contract also passed. The macOS temporary path is resolved before running the copied CLI fixture so its direct-entry check compares the same physical path.
+
+Required broad lint/typecheck were attempted again. Lint stops at the unchanged Portfolio ESLint dependency error (`expand is not a function`); typecheck stops at agent-registry's existing missing `process` type. Affected checks above pass. These broad signals remain separate from the mandatory release gates and are not described as green.
+
 ## Credential containment
 
 An extensionless tracked provider config contained a credential literal. It now references the existing environment secret, and a regression includes this previously missed source surface without printing credential values. The operator separately replaced the exact exposed key, verified vault readback and replacement success, and confirmed the old key returned 401 at 2026-11-09T16:27:21Z with its provider record absent. No history rewrite or unrelated credential rotation was performed.

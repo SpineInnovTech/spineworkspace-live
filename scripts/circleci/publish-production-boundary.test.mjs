@@ -50,10 +50,12 @@ function runPublisher(subject, environment, dryRun) {
     const result = spawnSync(
       "/bin/bash",
       [
+        "--noprofile", "--norc",
         join(scripts, subject.script),
         ...(subject.script === "publish-target.sh" ? [subject.target, environment, dryRun] : []),
       ],
       {
+        timeout: 30000,
         cwd: root,
         encoding: "utf8",
         env: {

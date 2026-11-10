@@ -208,7 +208,7 @@ if [[ "${#FRONTENDS[@]}" -gt 0 ]]; then
 fi
 pnpm run test:deployment-policy
 pnpm run check:deployment-policy
-node --test scripts/release/circleci-release-plan.test.mjs scripts/release/github-production.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/production-memory-schema.test.mjs scripts/release/production-managed-connections-schema.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/managed-integrations-version.test.mjs scripts/release/connector-candidate.test.mjs scripts/release/source-credentials.test.mjs scripts/release/platform-bootstrap.test.mjs scripts/release/bootstrap-platform-production.test.mjs scripts/release/gateway-version.test.mjs scripts/release/mcp-gateway-version.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/opennext-preview-props.test.mjs scripts/circleci/frontend-theme.test.mjs scripts/release/push-release-tag.test.mjs
+node --test scripts/release/circleci-release-plan.test.mjs scripts/release/github-production.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/production-memory-schema.test.mjs scripts/release/production-managed-connections-schema.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/managed-integrations-version.test.mjs scripts/release/connector-candidate.test.mjs scripts/release/source-credentials.test.mjs scripts/release/fabric-release-artifacts.test.mjs scripts/release/platform-bootstrap.test.mjs scripts/release/bootstrap-platform-production.test.mjs scripts/release/gateway-version.test.mjs scripts/release/mcp-gateway-version.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/opennext-preview-props.test.mjs scripts/circleci/frontend-theme.test.mjs scripts/release/push-release-tag.test.mjs
 pnpm run check:architecture
 node --test scripts/check-governed-wiring-bindings.test.mjs
 pnpm run check:governed-wiring-bindings
@@ -247,17 +247,10 @@ for service in "${BUILD_TARGETS[@]}"; do
       ;;
   esac
 done
-# Fabric compilation intentionally regenerates this bundle with HEAD provenance.
-# All other tracked inputs and untracked source must remain unchanged.
-[[ -z "$(git status --porcelain --untracked-files=all -- . ':!services/gateway/src/generated/effective-config-embedded.ts')" ]] || fail "Build changed release source"
-node --input-type=module - "$SHA" <<'NODE'
-import { EMBEDDED_EFFECTIVE_CONFIG_BY_ENV } from './services/gateway/src/generated/effective-config-embedded.ts';
-for (const lane of ['test', 'prod']) {
-  if (JSON.parse(EMBEDDED_EFFECTIVE_CONFIG_BY_ENV[lane]).provenance.codeSha !== process.argv[2])
-    throw new Error('Generated configuration source SHA mismatch');
-}
-NODE
-sha256sum services/gateway/src/generated/effective-config-embedded.ts > "$REPORT_DIR/generated-config.sha256"
+# Fabric compilation regenerates exactly these Gateway and Console artifacts.
+# Prove both lanes describe this SHA and the same sanitized projection, reject
+# every other source change, and retain hashes only before any release mutation.
+node scripts/release/fabric-release-artifacts.mjs "$SHA" "$REPORT_DIR"
 if [[ "${#FRONTENDS[@]}" -gt 0 ]]; then
   node scripts/release/frontend-routes.mjs snapshot "$REPORT_DIR/frontend-routes.json" "${FRONTENDS[@]}"
 fi
@@ -443,6 +436,7 @@ const mode = process.argv[7];
 const buildNum = process.argv[8] || "local";
 const workflowId = process.argv[9] || "local";
 const pipelineId = process.argv[10] || "local";
+const generatedConfig = JSON.parse(fs.readFileSync(process.argv[12], "utf8"));
 
 const deployments = targets.map((s) => ({
   service: s,
@@ -462,6 +456,7 @@ const receipt = {
   status: "SUCCESS",
   releaseTag: tag,
   sourceCommitSha: sha,
+  generatedConfig,
   mode,
   candidateEvidenceReference: process.env.RELEASE_CANDIDATE_EVIDENCE || null,
   frontendRouteSnapshot: targets.some(s => ["web", "marketing", "platform"].includes(s)) ? "frontend-routes.json" : null,
@@ -492,7 +487,7 @@ fs.writeFileSync(process.argv[11], JSON.stringify(receipt, null, 2) + "\n");
   "$(version_map_json PREVIOUS_VERSION)" \
   "$(version_map_json DEPLOYED_VERSION)" \
   "$TAG" "$SHA" "$MODE" "${CIRCLE_BUILD_NUM:-local}" "${CIRCLE_WORKFLOW_ID:-local}" "${CIRCLE_PIPELINE_ID:-local}" \
-  "$REPORT_DIR/release-receipt.json"
+  "$REPORT_DIR/release-receipt.json" "$REPORT_DIR/generated-config.json"
 
 push_release_tag origin "refs/tags/$TAG" || fail "Production tag could not be persisted"
 TAG_PERSISTED=true

@@ -35,7 +35,8 @@ exit 0
       // Fail at the requested real command without executing runtime code.
       // Any swallowed failure reaches this sentinel and fails differently.
       writeFileSync(join(directory, "node"), "#!/bin/sh\ncase \"$*\" in '--test scripts/release/memory-review-binding.test.mjs'|'--test scripts/release/continuity-memory-binding.test.mjs') exit 0 ;; esac\nexit 97\n", { mode: 0o700 });
-      const result = spawnSync("/bin/bash", [gate], {
+      const result = spawnSync("/bin/bash", ["--noprofile", "--norc", gate], {
+        timeout: 30000,
         env: { PATH: directory + ":/usr/bin:/bin", GATE_TEST_LOG: log, GATE_TEST_SERVICE: service, GATE_TEST_STEP: step },
         encoding: "utf8",
       });
@@ -69,7 +70,8 @@ exit 0
         script = join(directory, "scripts/check-runtime-boundaries.sh");
         copyFileSync(gate, script);
       }
-      const result = spawnSync("/bin/bash", [script], {
+      const result = spawnSync("/bin/bash", ["--noprofile", "--norc", script], {
+        timeout: 30000,
         env: { PATH: directory + ":/usr/bin:/bin", GATE_TEST_LOG: log },
         encoding: "utf8",
       });
@@ -115,7 +117,8 @@ exit 0
           }
         }
       }
-      const result = spawnSync("/bin/bash", [script], {
+      const result = spawnSync("/bin/bash", ["--noprofile", "--norc", script], {
+        timeout: 30000,
         env: { PATH: directory + ":/usr/bin:/bin", GATE_TEST_LOG: log },
         encoding: "utf8",
       });
@@ -164,7 +167,8 @@ exit 0
         mkdirSync(join(fullPath, ".."), { recursive: true });
         writeFileSync(fullPath, "// Presence fixture only: no runtime tests execute.\n");
       }
-      const result = spawnSync("/bin/bash", [script], {
+      const result = spawnSync("/bin/bash", ["--noprofile", "--norc", script], {
+        timeout: 30000,
         env: { PATH: bin + ":/usr/bin:/bin", GATE_TEST_LOG: log },
         encoding: "utf8",
       });

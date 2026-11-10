@@ -85,11 +85,10 @@ const EXPECTED_3_COMPATIBILITY_ALIASES = [
   "personal",
 ] as const;
 
-const EXPECTED_6_WEB_ROUTES = [
+const EXPECTED_5_WEB_ROUTES = [
   "app.spineworkspace.com",
   "onboarding.spineworkspace.com",
   "activation.spineworkspace.com",
-  "platform.spineworkspace.com",
   "marketplace.spineworkspace.com",
   "connector.spineworkspace.com",
 ] as const;
@@ -104,6 +103,7 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
 
     const marketingRoutes = parseRoutesFromWrangler(marketingWranglerPath);
     const webRoutes = parseRoutesFromWrangler(webWranglerPath);
+    const platformRoutes = parseRoutesFromWrangler(resolve(__dirname, "../../platform/wrangler.jsonc"));
 
     it("apps/marketing/wrangler.jsonc configures exactly 18 custom domain routes in env.prod", () => {
       expect(marketingRoutes).toHaveLength(18);
@@ -140,31 +140,25 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
       }
     });
 
-    it("apps/web/wrangler.jsonc configures exactly 6 common web routes in env.prod", () => {
-      expect(webRoutes).toHaveLength(6);
+    it("apps/web/wrangler.jsonc configures exactly 5 common web routes in env.prod", () => {
+      expect(webRoutes).toHaveLength(5);
       const patterns = webRoutes.map((r) => r.pattern);
-      expect(new Set(patterns).size).toBe(6);
+      expect(new Set(patterns).size).toBe(5);
       for (const route of webRoutes) {
         expect(route.custom_domain, `Web route ${route.pattern} must have custom_domain: true`).toBe(true);
       }
-      for (const expected of EXPECTED_6_WEB_ROUTES) {
+      for (const expected of EXPECTED_5_WEB_ROUTES) {
         expect(patterns).toContain(expected);
       }
     });
 
-    it("empirically proves ZERO route overlap/collisions between marketing and web workers", () => {
-      const marketingPatterns = new Set(marketingRoutes.map((r) => r.pattern));
-      const webPatterns = new Set(webRoutes.map((r) => r.pattern));
-
-      const collisions: string[] = [];
-      for (const pattern of marketingPatterns) {
-        if (webPatterns.has(pattern)) {
-          collisions.push(pattern);
-        }
-      }
-
-      expect(collisions, `Routing collisions detected between marketing and web: ${collisions.join(", ")}`).toEqual([]);
-      expect(marketingPatterns.size + webPatterns.size).toBe(24);
+    it("preserves all 24 hosts across three workers with exclusive Platform ownership", () => {
+      expect(platformRoutes).toEqual([{ pattern: "platform.spineworkspace.com", custom_domain: true }]);
+      const patterns = [...marketingRoutes, ...webRoutes, ...platformRoutes].map((route) => route.pattern);
+      expect(patterns).toHaveLength(24);
+      expect(new Set(patterns).size, "Every frontend host must have exactly one owner").toBe(24);
+      expect(webRoutes.map((route) => route.pattern)).not.toContain("platform.spineworkspace.com");
+      expect(marketingRoutes.map((route) => route.pattern)).not.toContain("platform.spineworkspace.com");
     });
 
     it("verifies that no domain door route from marketing is shadowed anywhere in apps/web/wrangler.jsonc", () => {
