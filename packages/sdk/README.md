@@ -177,8 +177,9 @@ const spine = createPlatformClient({
   getRequestContext: async () => {
     // Capture selection before renewal can yield to an account/workspace change.
     const requestedTenantId = workspaceState.selectedTenantId;
+    const expectedWorkspaceId = workspaceState.selectedWorkspaceId;
     const accessToken = await getAccessToken();
-    return { accessToken, requestedTenantId };
+    return { accessToken, requestedTenantId, expectedWorkspaceId };
   },
 });
 ```
@@ -209,3 +210,65 @@ Integration Manager; this adapter does not expose HubSpot or Nango credentials.
 
 The token endpoint contract is documented in
 [Neon's JWT plugin guide](https://neon.com/docs/auth/guides/plugins/jwt).
+
+## Same-site browser session owner
+
+`@spineworkspace/sdk/browser-session` is an explicit browser-only entry. It is
+not exported by the root package, so Worker/server consumers do not require DOM
+libraries. The SDK does not issue or receive credentials through this bridge.
+
+```ts
+import {
+  createBrowserSessionBridge,
+  createSessionRenewal,
+} from "@spineworkspace/sdk/browser-session";
+
+const bridge = createBrowserSessionBridge({
+  ownerOrigin: configuredAuthOrigin,
+  scope: verifiedCurrentScope, // { userId, tenantId, workspaceId } from the server
+  onSessionEnded: () => showSignInRecovery(),
+});
+const current = await bridge.status();
+const renewal = createSessionRenewal({
+  expiresAt: current.expiresAt ?? Math.floor(Date.now() / 1000) - 1,
+  renew: signal => bridge.renew(signal),
+  visible: () => document.visibilityState !== "hidden",
+  onStatus: status => renderSessionStatus(status),
+  onRenewed: wasExpired => { if (wasExpired) refreshReadModels(); },
+});
+renewal.start();
+// Invoke renewal.wake() on focus/visibility, renewal.stop() on teardown.
+// For logout, await bridge.logout() before discarding session UI.
+// Finally call bridge.close() when the owning frontend unmounts.
+```
+
+The configured Web owner must permit the exact frontend origin through
+`PLATFORM_CONSOLE_URL` or server-only `SESSION_BRIDGE_ALLOWED_ORIGINS`, and its
+shared cookie domain and Gateway authority must already be configured. The
+bridge pins `event.origin`, `event.source`, request ID, action and the exact
+scope; it carries only status and expiry. All renewal cookie writes and logout
+are serialized at the owner origin. The owner obtains a fresh issuer JWT and
+independently verifies the current Gateway workspace before setting a cookie.
+Work URLs and mounted state remain in the frontend; renewal never replays a
+write or executes an approval.
+
+This is for approved same-site frontends, including Account Success/TAM custom
+subdomains. A direct `lovable.dev` origin is cross-site and cannot assume access
+to the owner's SameSite=Lax cookies or storage. Use a same-site custom domain or
+an approved frontend BFF/identity handoff; do not weaken cookies or send tokens
+through messages/URLs. Browsers that deny coordination fail closed. Existing
+issuer JWTs may remain valid until expiry: browser logout is not an instant
+server-side revocation mechanism. Current Gateway membership checks remain
+mandatory. See [local fixture evidence](../../docs/evidence/2026-11-10/browser-session-readiness.md).
+
+
+Workspace Twin `ask`, `plan`, `signals` and `getPlan` require an
+`expectedWorkspaceId` snapshot in `getRequestContext`. The Gateway verifies
+that it still matches the current authorized workspace; this header is a
+mismatch guard, never authority. Capture it before awaiting token renewal.
+`plan({objective, requestKey})` creates a read-only reasoning proposal with no
+execution permission; retain `requestKey` to recover an identical completed
+request without another model call, then use `getPlan(planId)` for independent
+readback. An uncertain or failed inference is not automatically retried.
+`signals()` returns actual canonical-admission observations with explicit
+`source: "canonical_admission"`; it does not generate risk or business alerts.

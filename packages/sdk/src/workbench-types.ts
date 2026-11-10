@@ -97,26 +97,40 @@ export interface TwinAskInput {
   accountId?: string;
 }
 
+export interface TwinWorkspaceScope {
+  tenantId: string;
+  workspaceId: string;
+  principalId: string;
+}
+
 export interface TwinAskResponse {
-  response?: string;
-  message?: string;
-  /** Present only when the runtime reports it. Never default it. */
-  confidence?: number;
-  citations?: readonly string[];
-  proposal?: Record<string, unknown>;
-  [key: string]: unknown;
+  version: "workspace-twin-answer.v1";
+  scope: TwinWorkspaceScope;
+  response: string;
+  citations: readonly string[];
+  canonicalAuthority: false;
 }
 
 export interface TwinPlanInput {
+  /** Reuse this key when retrying one proposal request; uncertain inference is never repeated automatically. */
+  requestKey?: string;
   objective: string;
   focus?: TwinFocus;
 }
 
+/** A saved reasoning proposal; it neither creates Work nor authorizes execution. */
 export interface TwinPlanResponse {
-  planId?: string;
-  tasks?: ReadonlyArray<{ id: string; title: string; status: string }>;
-  proposal?: Record<string, unknown>;
-  [key: string]: unknown;
+  version: "workspace-twin-plan.v1";
+  scope: TwinWorkspaceScope;
+  planId: string;
+  createdAt: string;
+  policyRevision: number;
+  proposal: {
+    type: "read_only_plan";
+    text: string;
+    executionAuthorized: false;
+    canonicalAuthority: false;
+  };
 }
 
 export interface TwinEvidenceItem {
@@ -267,4 +281,15 @@ export interface ContinuityStatus {
     expires_at: string | null;
   } | null;
   links: Record<string, string>;
+}
+
+/** Actual canonical-admission observations, not generated business alerts. */
+export interface TwinAdmissionSignals {
+  version: "workspace-twin-signals.v1";
+  scope: TwinWorkspaceScope;
+  source: "canonical_admission";
+  observedAt: string;
+  inferencePerformed: false;
+  truncated: boolean;
+  signals: ReadonlyArray<{ id: string; entityId: string; label: string; entityType: string; version: number; admittedAt: string; evidenceRef: string }>;
 }

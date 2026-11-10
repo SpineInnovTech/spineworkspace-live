@@ -56,6 +56,8 @@ export type {
   SessionTenant,
   SessionUser,
   TwinApprovalPosture,
+  TwinWorkspaceScope,
+  TwinAdmissionSignals,
   TwinAskInput,
   TwinAskResponse,
   TwinEvidenceItem,

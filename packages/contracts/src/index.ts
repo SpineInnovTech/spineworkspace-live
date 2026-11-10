@@ -29,6 +29,8 @@ export * from "./capabilities";
 
 // Platform evidence + shell bindings
 export * from "./platform";
+export * from "./approval-workflow";
+export * from "./governance-console";
 
 // Tenant MCP Pool configuration
 export * from "./tenant-mcp-pool";
@@ -148,3 +150,16 @@ export * from "./infrastructure";
 
 // Role-to-Twin Capability Pairings & Workflow DAGs
 export * from "./platform/role-twin-pairing";
+export * from "./pipeline-console";
+
+export * from "./context-graph";
+
+export * from "./control-console";
+export * from "./developer-console";
+
+export * from "./intelligence-console";
+export * from "./configuration-lifecycle";
+export * from "./mcp-discovery";
+export * from "./personal-activation";
+export * from "./continuity-console";
+export * from "./operator-reconciliation";

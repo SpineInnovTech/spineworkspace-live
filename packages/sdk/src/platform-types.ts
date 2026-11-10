@@ -259,9 +259,11 @@ export interface RequestContext {
   readonly accessToken: string | null | undefined;
   /** Selection hint only. The Gateway must verify an active membership. */
   readonly requestedTenantId?: string | null;
+  /** Expected current workspace; a mismatch must fail, never select or authorize it. */
+  readonly expectedWorkspaceId?: string | null;
 }
 
-/** Capture the selected tenant before awaiting token refresh; never cache a token here. */
+/** Capture selected tenant and workspace before awaiting token refresh; never cache a token here. */
 export type RequestContextProvider = () => RequestContext | Promise<RequestContext>;
 
 export interface ReadOptions {
@@ -274,7 +276,7 @@ export interface SpineWorkspaceClientConfig {
   baseUrl: string;
   /** Supplies a short-lived Gateway-verifiable user JWT. Mutually exclusive with getRequestContext. */
   getAccessToken?: AccessTokenProvider;
-  /** Supplies token and tenant selection together. The Gateway remains the authority. */
+  /** Supplies token, tenant selection and expected workspace together. The Gateway remains the authority. */
   getRequestContext?: RequestContextProvider;
   /** Optional fetch implementation for server runtimes and tests. */
   fetch?: typeof globalThis.fetch;

@@ -191,6 +191,11 @@ export interface PipelineQueueMessage {
     received_at: string;
     /** When the record was extracted from the provider */
     extracted_at: string;
+    /** Verified personal intake provenance; not a shared workspace hydration grant. */
+    workspace_id?: string;
+    actor_id?: string;
+    binding_id?: string;
+    personal_intake?: { activationId:string; workId:string; grantId:string; intentId:string; intentVersion:number; portalId:string; companyId:string };
     /** Loader job ID */
     loader_job_id?: string;
     /** Sync phase */

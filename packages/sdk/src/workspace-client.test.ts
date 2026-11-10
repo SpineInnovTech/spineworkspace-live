@@ -220,3 +220,16 @@ describe("request identity and cancellation", () => {
     await expect(client.session.me({ signal: controller.signal })).rejects.toMatchObject({ name: "AbortError" });
   });
 });
+
+it("requires a snapshotted expected workspace for Twin workflows and never sends authority", async () => {
+  const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(json({}));
+  const context = { accessToken: "token-a", expectedWorkspaceId: "workspace-a" };
+  const client = createPlatformClient({ baseUrl, fetch, getRequestContext: () => context });
+  const response = client.twin.ask({ query: "Fixture" }); context.expectedWorkspaceId = "workspace-b"; await response;
+  const headers = new Headers(fetch.mock.calls[0][1]?.headers); expect(headers.get("x-expected-workspace-id")).toBe("workspace-a"); expect(headers.has("x-workspace-id")).toBe(false);
+  const missing = createPlatformClient({ baseUrl, fetch, getAccessToken: () => "token" }); await expect(missing.twin.ask({ query: "Fixture" })).rejects.toThrow("expectedWorkspaceId"); expect(fetch).toHaveBeenCalledOnce();
+});
+it.each(["", "workspace\r\nforged:role", "x".repeat(201)])("refuses invalid expected workspace %j", async expectedWorkspaceId => {
+  const fetch = vi.fn<typeof globalThis.fetch>(); const client = createPlatformClient({ baseUrl, fetch, getRequestContext: () => ({ accessToken: "token", expectedWorkspaceId }) });
+  await expect(client.twin.signals()).rejects.toThrow("expectedWorkspaceId"); expect(fetch).not.toHaveBeenCalled();
+});
