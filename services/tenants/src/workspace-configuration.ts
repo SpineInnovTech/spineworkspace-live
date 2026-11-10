@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { readBoundedTenantBody, resolveBoundTenantAuthority } from "./tenant-route-authority";
 import type { Env } from "./context";
+import { workspaceConfigurationLifecycle } from "./workspace-configuration-lifecycle";
 
 // This contract applies workspace metadata only. Connection, policy and runtime
 // activation remain owned by their existing services, not this document.
@@ -98,6 +99,7 @@ async function snapshot(row: WorkspaceRow, tenantId: string, workspaceId: string
 }
 
 export const workspaceConfiguration = new Hono<{ Bindings: Env }>();
+workspaceConfiguration.route("/lifecycle", workspaceConfigurationLifecycle);
 
 workspaceConfiguration.on(["GET", "POST"], "/:operation", async (c) => {
   const operation = c.req.param("operation");
