@@ -1,3 +1,4 @@
+import { SessionRecovery } from "@/components/shell/session-recovery";
 import { Panel, PlatformBadge } from "@spineworkspace/design-system";
 import { AccessData, AccessTable } from "@/components/access/access-data";
 import { getAdministrationViewer, readEntitlements } from "@/components/access/owner-api";
@@ -7,7 +8,7 @@ const formatNumber = new Intl.NumberFormat("en");
 
 export default async function BillingPage() {
   const viewer = await getAdministrationViewer();
-  if (!viewer) return null;
+  if (!viewer) return <SessionRecovery />;
 
   const entitlements = await readEntitlements(viewer);
   return (

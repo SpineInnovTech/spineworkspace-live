@@ -1,3 +1,4 @@
+import { SessionRecovery } from "@/components/shell/session-recovery";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Banner, Panel, PlatformBadge } from "@spineworkspace/design-system";
@@ -8,7 +9,7 @@ import { getViewer } from "@/lib/server/viewer";
 
 export default async function ApprovalsPage() {
   const viewer = await getViewer();
-  if (!viewer) return null;
+  if (!viewer) return <SessionRecovery />;
   if (viewer.profile !== "admin") notFound();
 
   const queue = await readApprovalQueue(viewer);

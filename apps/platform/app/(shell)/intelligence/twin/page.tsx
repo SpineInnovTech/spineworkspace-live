@@ -1,3 +1,4 @@
+import { SessionRecovery } from "@/components/shell/session-recovery";
 import Link from "next/link";
 import { AuthorityChain, Banner, CANONICAL_DOMAINS, PageHeader, Panel, RoleMatrix, type RoleMatrixRow } from "@spineworkspace/design-system";
 import { HubSpotWorkReadback } from "@/components/twin/hubspot-work-readback";
@@ -20,7 +21,7 @@ export default async function TwinPage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const viewer = await getViewer();
-  if (!viewer) return null;
+  if (!viewer) return <SessionRecovery />;
 
   const { cursor, grantId, workId, planId } = await searchParams;
   const historyCursor = typeof cursor === "string" && RUN_ID.test(cursor) ? cursor.toLowerCase() : null;

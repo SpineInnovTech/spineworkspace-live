@@ -1,3 +1,4 @@
+import { SessionRecovery } from "@/components/shell/session-recovery";
 import { InspectorField, InspectorFields, Panel, PlatformBadge } from "@spineworkspace/design-system";
 import { AccessData, AccessTable } from "@/components/access/access-data";
 import { getAdministrationViewer, readIdentity, readWorkspaces } from "@/components/access/owner-api";
@@ -5,7 +6,7 @@ import { ConsolePage } from "@/components/console/module-page";
 
 export default async function OrganizationsPage() {
   const viewer = await getAdministrationViewer();
-  if (!viewer) return null;
+  if (!viewer) return <SessionRecovery />;
 
   const [identity, workspaces] = await Promise.all([readIdentity(viewer), readWorkspaces(viewer)]);
   return (

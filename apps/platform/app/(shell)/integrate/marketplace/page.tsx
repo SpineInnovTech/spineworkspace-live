@@ -1,3 +1,4 @@
+import { SessionRecovery } from "@/components/shell/session-recovery";
 import { ConsolePage } from "@/components/console/module-page";
 import { IntegrationManager } from "@/components/integration-manager/integration-manager";
 import { boardScopeKey } from "@/lib/board-scope";
@@ -7,7 +8,7 @@ export const metadata = { title: "Connector Marketplace — SpineWorkspace Platf
 
 export default async function MarketplacePage() {
   const viewer = await getViewer();
-  if (!viewer) return null;
+  if (!viewer) return <SessionRecovery />;
   const scope = boardScopeKey(viewer);
   return (
     <ConsolePage

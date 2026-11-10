@@ -1,3 +1,4 @@
+import { SessionRecovery } from "@/components/shell/session-recovery";
 import Link from "next/link";
 import {
   Button,
@@ -42,7 +43,7 @@ const runTone: Record<ContinuityRunRow["status"], StatusTone> = {
  */
 export default async function OverviewPage() {
   const viewer = await getViewer();
-  if (!viewer) return null;
+  if (!viewer) return <SessionRecovery />;
 
   const [continuity, reconciliation, promotion] = await Promise.all([
     readContinuity(viewer).then((s) => withStaleness(s, STALE_AFTER_MS)),

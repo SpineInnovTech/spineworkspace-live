@@ -1,3 +1,4 @@
+import { SessionRecovery } from "@/components/shell/session-recovery";
 import { Banner } from "@spineworkspace/design-system";
 import { DiscoveryFindings } from "@/components/configure/discovery-findings";
 import { ConsolePage } from "@/components/console/module-page";
@@ -5,7 +6,7 @@ import { getViewer } from "@/lib/server/viewer";
 
 export default async function ConfigureDiscoveryPage() {
   const viewer = await getViewer();
-  if (!viewer) return null;
+  if (!viewer) return <SessionRecovery />;
   return (
     <ConsolePage route="/configure/discovery">
       <div className="flex flex-col gap-3">

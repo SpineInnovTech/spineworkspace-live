@@ -1,3 +1,4 @@
+import { SessionRecovery } from "@/components/shell/session-recovery";
 import { ConfigurationBoard } from "@/components/board/configuration-board";
 import { permissionsForRole, roleForProfile } from "@/lib/server/board/policy";
 import { getViewer } from "@/lib/server/viewer";
@@ -8,7 +9,7 @@ export const metadata = {
 
 export default async function ConfigurationPage() {
   const viewer = await getViewer();
-  if (!viewer) return null;
+  if (!viewer) return <SessionRecovery />;
 
   const { userId, tenantId, workspaceId, profile } = viewer;
   const permissions = permissionsForRole(roleForProfile(profile));

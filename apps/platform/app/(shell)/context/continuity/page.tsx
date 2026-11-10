@@ -1,3 +1,4 @@
+import { SessionRecovery } from "@/components/shell/session-recovery";
 import {
   Banner,
   CoreTable,
@@ -35,7 +36,7 @@ const runTone: Record<ContinuityRunRow["status"], StatusTone> = {
  */
 export default async function ContinuityPage() {
   const viewer = await getViewer();
-  if (!viewer) return null;
+  if (!viewer) return <SessionRecovery />;
 
   const [continuity, promotion] = await Promise.all([
     readContinuity(viewer).then((s) => withStaleness(s, STALE_AFTER_MS)),

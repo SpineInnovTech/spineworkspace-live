@@ -1,3 +1,4 @@
+import { SessionRecovery } from "@/components/shell/session-recovery";
 import { Banner, Panel, PlatformBadge } from "@spineworkspace/design-system";
 import { AccessData, AccessTable, formatAccessTime } from "@/components/access/access-data";
 import { getAdministrationViewer, readMembers } from "@/components/access/owner-api";
@@ -5,7 +6,7 @@ import { ConsolePage } from "@/components/console/module-page";
 
 export default async function MembersPage() {
   const viewer = await getAdministrationViewer();
-  if (!viewer) return null;
+  if (!viewer) return <SessionRecovery />;
 
   const members = await readMembers(viewer);
   return (

@@ -1,3 +1,4 @@
+import { SessionRecovery } from "@/components/shell/session-recovery";
 import Link from "next/link";
 import { RuntimeActivation } from "@/components/activation/runtime-activation";
 import { ConsolePage } from "@/components/console/module-page";
@@ -10,7 +11,7 @@ export default async function ActivationHubPage({
   searchParams: Promise<{ run?: string }>;
 }) {
   const [viewer, { run }] = await Promise.all([getViewer(), searchParams]);
-  if (!viewer) return null;
+  if (!viewer) return <SessionRecovery />;
   const scope = boardScopeKey(viewer);
   return (
     <ConsolePage

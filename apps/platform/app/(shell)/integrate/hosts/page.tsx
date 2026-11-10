@@ -1,3 +1,4 @@
+import { SessionRecovery } from "@/components/shell/session-recovery";
 import {
   Banner,
   CoreTable,
@@ -15,7 +16,7 @@ import { SourcePanel } from "@/components/integration-manager/source-panel";
 
 export default async function ConnectedHostsPage() {
   const viewer = await getViewer();
-  if (!viewer) return null;
+  if (!viewer) return <SessionRecovery />;
   const scope = JSON.stringify([viewer.environment, viewer.tenantId, viewer.workspaceId, viewer.userId]);
   const registry = getHostRegistry();
   const hosts = Object.values(registry.hosts ?? {});

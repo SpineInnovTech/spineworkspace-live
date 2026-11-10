@@ -1,3 +1,4 @@
+import { SessionRecovery } from "@/components/shell/session-recovery";
 import { Banner, InspectorField, InspectorFields, Panel, PlatformBadge, SourceStamp } from "@spineworkspace/design-system";
 import { AccessData, AccessTable, formatAccessTime } from "@/components/access/access-data";
 import { readConsent, readIdentity, readMemberships } from "@/components/access/owner-api";
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export default async function PersonalAccessPage() {
   const viewer = await getViewer();
-  if (!viewer) return null;
+  if (!viewer) return <SessionRecovery />;
 
   const [identity, memberships, consent] = await Promise.all([readIdentity(viewer), readMemberships(viewer), readConsent(viewer)]);
 
