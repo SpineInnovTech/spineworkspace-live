@@ -2,10 +2,12 @@
 
 ## 2026-11-10 — Authenticated Console panels and connection readiness
 
+- Reuse the original claim timestamps in the reordered Gateway assertion fixture after CI exposed a millisecond race. Runtime assertion signing and verification are unchanged.
+
 - Replace 32 empty page returns after failed session verification with a shared retry/sign-in panel. A browser test reproduced the sidebar-only screen and confirmed full-page retry restores content and preserves query parameters; affected tests/typechecks/build passed again. Publication remains pending.
 
 - Keep the verified actor and credential paired for each Console request after production telemetry showed redundant verification dropping authentication before a catalog read. Apply this to main panels, integration actions, activation and workspace discovery without weakening Gateway checks. Present ready connections first, separate provider setup and AI models, and report session/service failures explicitly.
-- Proof: Platform 272 tests and 42 Node checks, Gateway 15 tests, affected typechecks, Platform production build, and 21 isolated integration/main-panel browser scenario groups passed. Broad lint/typecheck and the separate Workbench visual gate retain documented unrelated failures. Exact-source CI and protected Gateway/Platform publication are pending; missing OAuth apps, live user consent and business-data activation remain unproven. [Evidence](evidence/2026-11-10/integration-connect-readiness.md).
+- Proof: Platform 272 tests and 42 Node checks, Gateway 15 tests, affected typechecks, Platform production build, and 22 isolated integration/main-panel browser scenario groups passed. Context-contracts tests passed 106/106 after the timing fixture repair. Broad lint/typecheck and the separate Workbench visual gate retain documented unrelated failures. Exact-source CI and protected Gateway/Platform publication are pending; missing OAuth apps, live user consent and business-data activation remain unproven. [Evidence](evidence/2026-11-10/integration-connect-readiness.md).
 
 ## 2026-11-10 — Deterministic frontend font builds
 
