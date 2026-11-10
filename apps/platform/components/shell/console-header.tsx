@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Bot, HelpCircle, LogOut, Menu, Search, UserRound } from "lucide-react";
+import { Bot, HelpCircle, Menu, Search, UserRound } from "lucide-react";
 import { CommandBar, OrgEnvSwitcher, PlatformBadge, type CommandItem } from "@spineworkspace/design-system";
+import { SignOutButton } from "@/components/access/sign-out-button";
 import type { NavGroup } from "@/lib/navigation-catalog";
 import type { ViewerFacts } from "./console-shell";
 
@@ -47,7 +48,10 @@ export function ConsoleHeader({
         e.preventDefault();
         setCommandOpen((v) => !v);
       }
-      if (e.key === "Escape") setCommandOpen(false);
+      if (e.key === "Escape") {
+        setCommandOpen(false);
+        setUserMenuOpen(false);
+      }
     };
     document.addEventListener("keydown", handler);
     return () => document.removeEventListener("keydown", handler);
@@ -161,7 +165,7 @@ export function ConsoleHeader({
                 </p>
                 <p className="truncate text-xs text-muted-foreground">Workspace {viewer.workspaceId}</p>
                 <p className="mt-1 text-[10px] text-muted-foreground">
-                  via {viewer.via === "session" ? "One Access session" : "preview default (non-production)"}
+                  via One Access session
                 </p>
               </div>
               <Link
@@ -171,18 +175,7 @@ export function ConsoleHeader({
               >
                 <UserRound className="h-4 w-4" /> One Access
               </Link>
-              <a
-                href="/api/v1/auth/session"
-                data-method="delete"
-                className="flex w-full items-center gap-2 px-3 py-2 text-sm text-destructive hover:bg-accent"
-                onClick={async (e) => {
-                  e.preventDefault();
-                  await fetch("/api/v1/auth/session", { method: "DELETE", credentials: "include" }).catch(() => null);
-                  window.location.assign("/");
-                }}
-              >
-                <LogOut className="h-4 w-4" /> Sign out
-              </a>
+              <SignOutButton compact />
             </div>
           ) : null}
         </div>

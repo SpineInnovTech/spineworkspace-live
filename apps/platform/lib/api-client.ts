@@ -11,7 +11,7 @@ export type { WorkspaceDiscoveryProjection } from "@spineworkspace/projection-co
  * Typed frontend client for the shared platform API.
  *
  * Every SpineWorkspace app talks to the same /api/v1 surface, authenticated by
- * the shared iw_session cookie (or a bearer API key for machine callers).
+ * the shared verified iw_session cookie. Legacy Console API keys are retired.
  * SWR deduplicates requests and keeps state in sync between components.
  */
 

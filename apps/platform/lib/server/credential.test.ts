@@ -77,6 +77,31 @@ describe("verifyCredential", () => {
     });
   });
 
+  it.each([
+    [401, 401, "Invalid or expired credential."],
+    [403, 403, "Workspace access was denied"],
+    [409, 409, "Workspace selection could not be resolved"],
+    [429, 429, "Identity checks are temporarily rate limited. Try again shortly."],
+    [500, 503, "Identity authority is temporarily unavailable"],
+    [503, 503, "Identity authority is temporarily unavailable"],
+    [404, 503, "Identity authority is temporarily unavailable"],
+  ])("keeps identity failure %s distinct from invalid credentials", async (upstream, status, error) => {
+    process.env.IW_GATEWAY_URL = "https://gateway.test";
+    const fetchMock = vi.fn(async () => Response.json({ detail: "private-provider-error" }, { status: Number(upstream) }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await verifyCredential("session-token")).toEqual({ ok: false, status, error });
+    expect(fetchMock).toHaveBeenCalledWith("https://gateway.test/api/v1/workbench/actor",
+      expect.objectContaining({ cache: "no-store", redirect: "error" }));
+  });
+
+  it.each(["not json", "null", "{}"])("rejects malformed authority success without expiring the session: %s", async (body) => {
+    process.env.IW_GATEWAY_URL = "https://gateway.test";
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(body)));
+    expect(await verifyCredential("session-token")).toEqual({
+      ok: false, status: 503, error: "Identity authority returned an invalid response",
+    });
+  });
+
   it("grants the admin profile only for owner or admin membership", async () => {
     process.env.IW_GATEWAY_URL = "https://gateway.test";
     const profileFor = async (roles: string[]): Promise<UserProfile> => {

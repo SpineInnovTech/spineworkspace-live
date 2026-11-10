@@ -91,9 +91,8 @@ export async function destroySession(): Promise<void> {
 }
 
 /**
- * Resolve the caller for an API route: One Auth session cookie first, then a
- * bearer credential, then a bearer API key whose tenant is bound on the key
- * record.
+ * Resolve the caller using a verified One Auth cookie or bearer credential.
+ * The legacy local API-key seam is closed until a durable key owner exists.
  */
 export interface RequestActor {
   userId: string;

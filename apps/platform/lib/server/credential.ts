@@ -43,13 +43,22 @@ export async function verifyCredential(credential: string, selection?: TenantSel
     response = await fetch(`${gateway}/api/v1/workbench/actor`, {
       headers: { authorization, ...(selection ? { "x-tenant-id": selection.tenantId } : {}) },
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(10_000),
     });
   } catch {
     return { ok: false, error: "Identity authority is unreachable", status: 503 };
   }
   if (!response.ok) {
-    return { ok: false, error: "Invalid or expired credential.", status: 401 };
+    if (response.status === 401)
+      return { ok: false, error: "Invalid or expired credential.", status: 401 };
+    if (response.status === 403)
+      return { ok: false, error: "Workspace access was denied", status: 403 };
+    if (response.status === 409)
+      return { ok: false, error: "Workspace selection could not be resolved", status: 409 };
+    if (response.status === 429)
+      return { ok: false, error: "Identity checks are temporarily rate limited. Try again shortly.", status: 429 };
+    return { ok: false, error: "Identity authority is temporarily unavailable", status: 503 };
   }
   const actor = (await response.json().catch(() => null)) as {
     actor_id?: unknown;
@@ -58,7 +67,7 @@ export async function verifyCredential(credential: string, selection?: TenantSel
     roles?: unknown;
   } | null;
   if (!actor || typeof actor.actor_id !== "string" || !actor.actor_id) {
-    return { ok: false, error: "Invalid or expired credential.", status: 401 };
+    return { ok: false, error: "Identity authority returned an invalid response", status: 503 };
   }
   if (selection && (actor.actor_id !== selection.principalId || actor.tenant_id !== selection.tenantId)) {
     return { ok: false, error: "Selected tenant was not verified", status: 403 };
