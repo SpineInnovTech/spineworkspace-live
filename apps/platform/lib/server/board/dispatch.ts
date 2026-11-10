@@ -349,10 +349,10 @@ export async function dispatchBoardRequest(
     if (request.headers.has("cookie") && !isSameOriginMutation(request)) {
       return fail(403, "origin_rejected", "Request origin was rejected.", actor.traceId);
     }
-    const expectedScope = request.headers.get(BOARD_SCOPE_HEADER);
-    if (expectedScope !== null && expectedScope !== boardScopeKey(actor)) {
-      return fail(409, "scope_changed", "Your workspace or session changed. Refresh the page before continuing.", actor.traceId);
-    }
+  }
+  const expectedScope = request.headers.get(BOARD_SCOPE_HEADER);
+  if (expectedScope !== null && expectedScope !== boardScopeKey(actor)) {
+    return fail(409, "scope_changed", "Your workspace or session changed. Refresh the page before continuing.", actor.traceId);
   }
 
   try {

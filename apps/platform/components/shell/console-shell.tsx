@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Banner } from "@spineworkspace/design-system";
 import type { NavGroup } from "@/lib/navigation-catalog";
 import { withTwinHomeShortcut } from "@/lib/console-navigation";
+import { BoardScopeProvider } from "@/lib/board-scope-context";
 import { ConsoleSidebar } from "./console-sidebar";
 import { ConsoleHeader } from "./console-header";
 import { TwinRail } from "./twin-rail";
@@ -44,6 +45,7 @@ export function ConsoleShell({ viewer, groups, controlGroup, surface, children }
   }, [sidebarOpen]);
 
   return (
+    <BoardScopeProvider scope={viewer}>
     <div className="flex h-dvh overflow-hidden bg-background text-foreground">
       <a href="#console-main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-50 focus:rounded focus:bg-background focus:p-3">Skip to content</a>
       {sidebarOpen ? <button type="button" className="fixed inset-0 z-30 bg-black/30 md:hidden" aria-label="Dismiss navigation" onClick={closeSidebar} /> : null}
@@ -58,6 +60,7 @@ export function ConsoleShell({ viewer, groups, controlGroup, surface, children }
         </div>
       </div>
     </div>
+    </BoardScopeProvider>
   );
 }
 

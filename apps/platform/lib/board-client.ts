@@ -80,27 +80,28 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return envelope.data as T;
 }
 
-const fetcher = <T>(path: string) => request<T>(path);
+const scopedFetcher = <T>(path: string, scope: string) => request<T>(path, {
+  headers: { [BOARD_SCOPE_HEADER]: scope },
+});
 
-export function useBoardOverview() {
-  return useSWR<BoardOverview>("/overview", fetcher, {
+export function useBoardOverview(scope: string | null) {
+  return useSWR<BoardOverview>(scope ? ["/overview", scope] as const : null, ([path, key]: readonly [string, string]) => scopedFetcher(path, key), {
     shouldRetryOnError: false,
-    revalidateOnFocus: false,
+    revalidateOnFocus: true,
   });
 }
 
-export function useBoardSurface(id: string | null, scope?: string) {
+export function useBoardSurface(id: string | null, scope: string | null) {
   const path = id ? `/surfaces/${id}` : null;
-  const key = path && scope ? [path, scope] as const : path;
-  return useSWR<BoardSurface>(key, (key: string | readonly [string, string]) =>
-    fetcher(typeof key === "string" ? key : key[0]), {
+  const key = path && scope ? [path, scope] as const : null;
+  return useSWR<BoardSurface>(key, ([url, expectedScope]: readonly [string, string]) => scopedFetcher(url, expectedScope), {
     shouldRetryOnError: false,
-    revalidateOnFocus: false,
+    revalidateOnFocus: true,
   });
 }
 
 function useScopedBoardRead<T>(path: string | null, scope: BoardScope) {
-  return useSWR<T>(path ? [path, boardScopeKey(scope)] as const : null, ([url]) => fetcher(url), {
+  return useSWR<T>(path ? [path, boardScopeKey(scope)] as const : null, ([url, key]: readonly [string, string]) => scopedFetcher(url, key), {
     shouldRetryOnError: false,
     revalidateOnFocus: false,
   });
@@ -175,7 +176,7 @@ export function useConnectionDetail(id: string, scope: string) {
     };
     asOf: string;
     source: string;
-  }>([`/connections/${encodeURIComponent(id)}`, scope] as const, ([path]) => fetcher(path), {
+  }>([`/connections/${encodeURIComponent(id)}`, scope] as const, ([path, key]: readonly [string, string]) => scopedFetcher(path, key), {
     shouldRetryOnError: false,
     revalidateOnFocus: true,
   });
@@ -184,8 +185,9 @@ export function useConnectionDetail(id: string, scope: string) {
 async function refreshConfiguration(scope: BoardScope) {
   await Promise.all([
     mutate(["/configuration", boardScopeKey(scope)]),
-    mutate("/overview"),
-    mutate((key) => typeof key === "string" && key.startsWith("/surfaces/")),
+    mutate(["/overview", boardScopeKey(scope)]),
+    mutate((key) => Array.isArray(key) && typeof key[0] === "string" &&
+      key[0].startsWith("/surfaces/") && key[1] === boardScopeKey(scope)),
   ]);
 }
 

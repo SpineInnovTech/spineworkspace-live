@@ -7,6 +7,7 @@
 - Retire false onboarding completion, mock One Access authentication and process-local API-key issuance; retain configured identity handoff and truthful error feedback.
 - Require verified current membership and bound assertions for tenant administration; exclude secrets, make last-workspace deletion atomic and independently read back writes.
 - Reconnect only exact owned broker records; recover interrupted activation claims without reopening committed success. Provider operations remain fixtures.
+- Partition Board caches by current actor and workspace and suppress stale evidence after denial or service failure.
 
 ## 2026-11-10 — Authenticated Console panels and connection readiness
 

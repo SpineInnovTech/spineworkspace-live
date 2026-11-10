@@ -5,6 +5,7 @@ import { ArrowRight, RefreshCw } from "lucide-react";
 import { Banner, Button, PageHeader, Panel, StatusPill } from "@spineworkspace/design-system";
 
 import { useBoardSurface, type BoardApiError } from "@/lib/board-client";
+import { useBoardScope } from "@/lib/board-scope-context";
 import {
   AsOfStamp,
   ProjectionProvenance,
@@ -34,7 +35,10 @@ export function BoardSurfaceView({
   description: string;
   drilldowns?: { href: string; label: string }[];
 }) {
-  const { data, error, isLoading, mutate } = useBoardSurface(surfaceId);
+  const scope = useBoardScope();
+  const { data: cached, error, isLoading, mutate } = useBoardSurface(surfaceId, scope);
+  const data = scope && !error ? cached : undefined;
+  const canShowEvidence = data && !["denied", "unavailable", "not_configured"].includes(data.state);
   const apiError = error as BoardApiError | undefined;
 
   return (
@@ -47,7 +51,7 @@ export function BoardSurfaceView({
             variant="outline"
             size="sm"
             onClick={() => void mutate()}
-            disabled={isLoading}
+            disabled={!scope || isLoading}
           >
             <RefreshCw className="mr-1.5 size-3.5" aria-hidden />
             Refresh
@@ -56,6 +60,7 @@ export function BoardSurfaceView({
       />
 
       <div className="flex-1 space-y-4 p-4 lg:p-6">
+        {!scope ? <Banner variant="warning" title="Workspace scope unavailable">Reload this page to verify your workspace before reading its records.</Banner> : null}
         {apiError ? (
           <Banner
             variant={apiError.status === 403 ? "destructive" : "warning"}
@@ -83,9 +88,9 @@ export function BoardSurfaceView({
 
             <SurfaceStateNotice surface={data} />
 
-            <ProjectionProvenance surface={data} />
+            {canShowEvidence ? <ProjectionProvenance surface={data} /> : null}
 
-            {data.rows.length > 0 ? (
+            {canShowEvidence && data.rows.length > 0 ? (
               <Panel title={data.title} description={data.description}>
                 <div className="space-y-4">
                   <SurfaceFacts surface={data} />
