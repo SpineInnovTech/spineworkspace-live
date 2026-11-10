@@ -21,7 +21,7 @@ import { LAUNCH_SOLUTIONS } from "./launch-solutions";
 
 const requestHeaders = vi.hoisted(() => ({ value: new Headers() }));
 vi.mock("next/headers", () => ({ headers: async () => requestHeaders.value }));
-vi.mock("next/font/google", () => ({ Inter: () => ({ variable: "--font-marketing" }) }));
+vi.mock("next/font/local", () => ({ default: () => ({ variable: "--font-marketing" }) }));
 
 afterEach(() => {
   vi.unstubAllEnvs();
