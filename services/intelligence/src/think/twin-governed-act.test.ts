@@ -27,9 +27,11 @@ const TENANT = "tenant-a";
 const WORKSPACE = "wsp_revenue";
 const ACCOUNT_REF = "001ABCDEF123456";
 
-function chain() {
+function chain(membershipRole = "Manager") {
   const chainDb = new ChainDb();
   chainDb.seedHumanAuthority(TENANT, WORKSPACE, ["user-a"]);
+  // Govern independently reads current membership; a role header is not authority.
+  for (const membership of chainDb.tables.tenant_users) membership.role = membershipRole;
   chainDb.seedConnection({ ...SALESFORCE_CONNECTION, tenant_id: TENANT, workspace_id: WORKSPACE });
   const provider = new ProviderTransport();
   provider.seedRecord(ACCOUNT_REF, { Id: ACCOUNT_REF, Status: "Prospect", Rating: "Warm" });
@@ -125,7 +127,9 @@ async function act(body: Record<string, unknown>, parts: ReturnType<typeof chain
     envFor(parts) as never,
     executionContext().ctx as never
   );
-  return { status: response.status, body: (await response.json()) as Record<string, any> };
+  return { status: response.status, body: (await response.json()) as {
+    executed?: boolean; reason?: string; governed?: { reconciliation_state?: string };
+  } };
 }
 
 describe("Twin act", () => {
@@ -148,7 +152,7 @@ describe("Twin act", () => {
 
     expect(result.status, JSON.stringify(result.body)).toBe(200);
     expect(result.body.executed).toBe(true);
-    expect(result.body.governed.reconciliation_state).toBe("reconciled");
+    expect(result.body.governed?.reconciliation_state).toBe("reconciled");
     expect(parts.provider.dispatches).toHaveLength(1);
     expect(parts.provider.dispatches[0]?.input).toMatchObject({
       accountId: ACCOUNT_REF,
@@ -158,8 +162,8 @@ describe("Twin act", () => {
     expect(parts.queue.messages.length).toBeGreaterThan(0);
   });
 
-  it("does not execute when the actor role cannot approve", async () => {
-    const parts = chain();
+  it.each(["member", "manager"])("does not execute for a current member even with a claimed %s role", async claimedRole => {
+    const parts = chain("Member");
     const result = await act(
       {
         action_key: "crm.account.update",
@@ -170,7 +174,7 @@ describe("Twin act", () => {
         },
       },
       parts,
-      "member"
+      claimedRole
     );
     expect(result.status).toBe(403);
     expect(result.body.reason).toBe("approval_not_issued");

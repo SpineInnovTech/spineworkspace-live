@@ -25,7 +25,10 @@ import {
   type ResolvedModelCredential,
 } from "@spineworkspace/cloudflare-adapters";
 
+import { readIntelligenceControl, restrictModelRoutes } from "../console/workspace-policy";
+
 export interface IntelligenceModelEnv {
+  D1?: D1Database;
   OPENROUTER_API_KEY?: string;
   OPENAI_API_KEY?: string;
   ANTHROPIC_API_KEY?: string;
@@ -127,7 +130,7 @@ export function providerCredentialBindings(
   return bindings;
 }
 
-export async function buildIntelligenceModelInventory(options: {
+export async function discoverIntelligenceModelInventory(options: {
   env: IntelligenceModelEnv;
   tenantId: string;
   principalId: string;
@@ -156,6 +159,14 @@ export async function buildIntelligenceModelInventory(options: {
     catalogState: state,
     providerCount: Object.keys(bindings).length,
   };
+}
+
+/** Workspace policy can only restrict routes already admitted by the server. */
+export async function buildIntelligenceModelInventory(options: Parameters<typeof discoverIntelligenceModelInventory>[0]): Promise<IntelligenceModelInventory> {
+  const inventory = await discoverIntelligenceModelInventory(options);
+  if (!options.workspaceId) return inventory; // Retained non-workspace service callers do not claim Console policy coverage.
+  const control = await readIntelligenceControl(options.env.D1, options.tenantId, options.workspaceId);
+  return { ...inventory, routes: restrictModelRoutes(inventory.routes, control.policy) };
 }
 
 export { resolveModelPrincipal } from "./model-principal";
