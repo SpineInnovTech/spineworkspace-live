@@ -407,6 +407,7 @@ export function buildGovernedGatewayEnv(
     OAUTH_PUBLIC_JWK: governedGatewayPublicJwk(),
     ALLOWED_ORIGINS: "https://app.spineworkspace.com,http://localhost:3000",
     CONNECTOR: { fetch: vi.fn(() => new Response("connector ok")) },
+    TENANT_RATE_LIMITER: { limit: async () => ({ success: true }) },
     RATE_LIMITS: { get: vi.fn(async () => "0"), put: vi.fn(async () => {}) },
     SESSIONS: { get: vi.fn(async () => null), put: vi.fn(async () => {}) },
   };

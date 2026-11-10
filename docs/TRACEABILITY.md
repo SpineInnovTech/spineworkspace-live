@@ -2,7 +2,7 @@
 
 ## 2026-11-10 Integration Connect readiness
 
-**Proven locally** for request-bound actor/credential forwarding, verified-first provider discovery, AI-model separation, explicit setup guidance, owner-outage handling and refresh recovery. Platform/Gateway typechecks, Platform production build and 22 isolated integration/main-panel/session-recovery browser scenario groups pass. **Verified live** for read-only GitHub readiness and the preceding successful Console release. **In progress** for this repair's exact-source CI, protected Gateway/Platform publication and signed-in provider consent. [Evidence and boundaries](evidence/2026-11-10/integration-connect-readiness.md).
+**Proven locally** for request-bound actor/credential forwarding, native authenticated traffic throttling, verified-first provider discovery, AI-model separation, explicit setup guidance, owner-outage handling and refresh recovery. Platform/Gateway typechecks, production builds/dry-run, 1,271 Gateway tests and 22 isolated integration/main-panel/session-recovery browser scenario groups pass. **Verified live** for read-only GitHub readiness and the preceding successful Console release. **In progress** for this repair's exact-source CI, protected Gateway/Platform publication and signed-in provider consent. [Evidence and boundaries](evidence/2026-11-10/integration-connect-readiness.md).
 
 ## 2026-11-10 Local frontend font assets
 

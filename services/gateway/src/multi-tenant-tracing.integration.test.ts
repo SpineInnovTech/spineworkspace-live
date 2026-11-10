@@ -76,6 +76,7 @@ describe("Multi-Tenant Distributed Tracing & W3C Baggage Ingress/Egress", () => 
       DESCOPE_MANAGEMENT_KEY: "fixture-management",
       ALLOWED_ORIGINS: "https://app.spineworkspace.com",
       DB: { prepare: (sql: string) => statement(sql) },
+      TENANT_RATE_LIMITER: { limit: async () => ({ success: true }) },
       RATE_LIMITS: { get: vi.fn(async () => "0"), put: vi.fn(async () => undefined) },
       HERMES: mockHermesFetcher,
     } as unknown as Env;

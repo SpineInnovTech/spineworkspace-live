@@ -48,6 +48,7 @@ describe("public auth/me selected-tenant first login", () => {
     env = {
       ENVIRONMENT: "test", DESCOPE_PROJECT_ID: "fixture-project", DESCOPE_MANAGEMENT_KEY: "fixture-management",
       ALLOWED_ORIGINS: "https://app.spineworkspace.com", DB: { prepare: (sql: string) => statement(sql) },
+      TENANT_RATE_LIMITER: { limit: async () => ({ success: true }) },
       RATE_LIMITS: { get: vi.fn(async () => "0"), put: vi.fn(async () => undefined) },
     } as unknown as Env;
     identity.resolve.mockResolvedValue({

@@ -2,6 +2,8 @@
 
 ## 2026-11-10 — Authenticated Console panels and connection readiness
 
+- Replace the tenant KV traffic counter after live limiter failures coincided with actor lookup 503s. Use native counters with isolated environments, verified tenant/user keys, 429 on exhaustion and fail-closed missing/error behavior. Publication and independent readback require the exact production binding. Gateway 1,271 tests, typecheck, production dry-run and 81 release contract checks passed.
+
 - Reuse the original claim timestamps in the reordered Gateway assertion fixture after CI exposed a millisecond race. Runtime assertion signing and verification are unchanged.
 
 - Replace 32 empty page returns after failed session verification with a shared retry/sign-in panel. A browser test reproduced the sidebar-only screen and confirmed full-page retry restores content and preserves query parameters; affected tests/typechecks/build passed again. Publication remains pending.

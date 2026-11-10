@@ -193,6 +193,7 @@ describe("op:canvas returns the ingested tenant Spine row", () => {
     const env = {
       DB: edgeStore(), ENVIRONMENT: "test", PROJECTION_INLINE_RESOLVERS: "true",
       ALLOWED_ORIGINS: origins.join(","), NEON_AUTH_URL: "https://fixture.neonauth.example/auth",
+      TENANT_RATE_LIMITER: { limit: async () => ({ success: true }) },
       RATE_LIMITS: { get: async () => "0", put: async () => {} },
     } as unknown as Env;
     const ctx = { waitUntil() {}, passThroughOnException() {} } as unknown as ExecutionContext;

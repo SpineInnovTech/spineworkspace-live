@@ -54,6 +54,7 @@ describe("selected organization through profile setup", () => {
     const env = { NEON_AUTH_URL: "https://auth.example.test/neondb/auth", DB: { prepare: (sql: string) => statement(sql) },
       ENVIRONMENT: "test", ALLOWED_ORIGINS: "https://app.example.test",
       RATE_LIMITS: { get: async () => "0", put: async () => undefined },
+      TENANT_RATE_LIMITER: { limit: async () => ({ success: true }) },
     } as unknown as Env;
     requests = [];
     actorReply = undefined;

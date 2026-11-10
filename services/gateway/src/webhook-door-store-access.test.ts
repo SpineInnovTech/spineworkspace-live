@@ -18,6 +18,7 @@ function fixture() {
   const env = {
     DB: { prepare: vi.fn(() => ({ bind: vi.fn().mockReturnThis(), first: vi.fn(async () => null) })) },
     WEBHOOK_INGRESS: { fetch: ingress }, BILLING: { fetch: billing },
+    TENANT_RATE_LIMITER: { limit: async () => ({ success: true }) },
     RATE_LIMITS: { get: vi.fn(async () => "0"), put: vi.fn(async () => undefined) },
     SESSIONS: { get: vi.fn(async () => null), put: vi.fn(async () => undefined) },
     GITHUB_WEBHOOK_SECRET: secret,

@@ -201,6 +201,7 @@ function createMockEnv(overrides: Record<string, unknown> = {}) {
       get: vi.fn(() => Promise.resolve("0")),
       put: vi.fn(() => Promise.resolve()),
     },
+    TENANT_RATE_LIMITER: { limit: vi.fn(async () => ({ success: true })) },
     SESSIONS: {
       get: vi.fn(() => Promise.resolve(null)),
       put: vi.fn(() => Promise.resolve()),
@@ -1506,6 +1507,56 @@ describe("Gateway", () => {
 
   // ─── Rate limiting ────────────────────────────────────────
   describe("Rate limiting", () => {
+    it.each(["/api/v1/workbench/actor", "/api/v1/connector/list"])("serves concurrent %s reads without writing a shared tenant KV counter", async path => {
+      const env = createMockEnv({ ENVIRONMENT: "prod", DB: createMockDb({ id: "workspace-1", tenantId: "t1" }) });
+      env.RATE_LIMITS.put.mockImplementation(async (key: string) => {
+        if (!key.startsWith("ip:")) throw new Error("KV same-key write limit");
+      });
+      const responses = await Promise.all(Array.from({ length: 8 }, () => gateway.fetch(
+        new Request(`https://gateway.spineworkspace.com${path}`, {
+          headers: { authorization: `Bearer ${validToken}` },
+        }), env, createMockCtx()
+      )));
+      expect(responses.map(response => response.status)).toEqual(Array(8).fill(200));
+      expect(env.TENANT_RATE_LIMITER.limit).toHaveBeenCalledTimes(8);
+      for (const [input] of env.TENANT_RATE_LIMITER.limit.mock.calls) {
+        expect(input).toEqual({ key: JSON.stringify(["t1", "user-1"]) });
+      }
+      expect(env.RATE_LIMITS.put.mock.calls.every(([key]: [string]) => key.startsWith("ip:"))).toBe(true);
+    });
+
+    it("denies an exhausted authenticated throttle before dispatch", async () => {
+      const env = createMockEnv({ TENANT_RATE_LIMITER: { limit: vi.fn(async () => ({ success: false })) } });
+      const response = await gateway.fetch(new Request("https://gateway.spineworkspace.com/api/v1/connector/list", {
+        headers: { authorization: `Bearer ${validToken}` },
+      }), env, createMockCtx());
+      expect(response.status).toBe(429);
+      expect(response.headers.get("retry-after")).toBe("60");
+      expect(env.CONNECTOR.fetch).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      undefined,
+      { limit: async () => { throw new Error("Unavailable"); } },
+      { limit: async () => ({ success: "yes" }) },
+    ])("fails closed when the production authenticated throttle is unavailable or invalid", async binding => {
+      const env = createMockEnv({ ENVIRONMENT: "prod", TENANT_RATE_LIMITER: binding });
+      const response = await gateway.fetch(new Request("https://gateway.spineworkspace.com/api/v1/connector/list", {
+        headers: { authorization: `Bearer ${validToken}` },
+      }), env, createMockCtx());
+      expect(response.status).toBe(503);
+      expect(env.CONNECTOR.fetch).not.toHaveBeenCalled();
+    });
+
+    it("never calls the authenticated throttle for an invalid identity", async () => {
+      const env = createMockEnv({ ENVIRONMENT: "prod" });
+      const response = await gateway.fetch(new Request("https://gateway.spineworkspace.com/api/v1/connector/list", {
+        headers: { authorization: "Bearer invalid-session" },
+      }), env, createMockCtx());
+      expect(response.status).toBe(401);
+      expect(env.TENANT_RATE_LIMITER.limit).not.toHaveBeenCalled();
+    });
+
     it("should rate limit IPs exceeding 100 req/min", async () => {
       const env = createMockEnv();
       (env.RATE_LIMITS.get as any).mockResolvedValue("101");

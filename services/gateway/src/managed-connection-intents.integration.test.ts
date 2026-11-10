@@ -60,6 +60,7 @@ async function fixture() {
   const env = {
     ENVIRONMENT: "test", NEON_AUTH_URL: ISSUER, DB: db,
     CF_ACCESS_TEAM_DOMAIN: "spine-test.cloudflareaccess.com",
+    TENANT_RATE_LIMITER: { limit: async () => ({ success: true }) },
     RATE_LIMITS: { get: async () => "0", put: async () => undefined },
     ALLOWED_ORIGINS: "https://app.example.test",
   };

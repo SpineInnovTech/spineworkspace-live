@@ -56,6 +56,7 @@ describe("authenticated HTTP adapters for Web", () => {
     env = {
       ENVIRONMENT: "test", DB: db,
       ALLOWED_ORIGINS: `${APP},https://cs.preview.example,https://tam.preview.example`,
+      TENANT_RATE_LIMITER: { limit: async () => ({ success: true }) },
       RATE_LIMITS: { get: vi.fn(async () => "0"), put: vi.fn(async () => {}) },
       PIPELINE_MEMORY_REVIEW: { fetch: review },
     } as unknown as Env;

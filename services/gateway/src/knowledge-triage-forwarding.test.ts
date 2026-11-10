@@ -33,6 +33,7 @@ describe("Gateway triage decision forwarding", () => {
     env = {
       ENVIRONMENT: "test", DESCOPE_PROJECT_ID: "fixture-project",
       DESCOPE_MANAGEMENT_KEY: "fixture-management", DB: { prepare: (sql: string) => stmt(sql) },
+      TENANT_RATE_LIMITER: { limit: async () => ({ success: true }) },
       RATE_LIMITS: { get: vi.fn(async () => "0"), put: vi.fn() },
       KNOWLEDGE: { fetch: target }, GATEWAY_CONNECTOR_AUTH_SECRET: "fixture-review-assertion",
     } as unknown as Env;

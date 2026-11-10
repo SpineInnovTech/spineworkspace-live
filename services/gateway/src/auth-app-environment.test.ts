@@ -58,6 +58,7 @@ describe("actual app signup/login token compatibility with Spine Network entry",
       ...vars, DB: db, OAUTH_HS256_SECRET: secret,
       MCP_EXTERNAL_OAUTH_ENABLED: "true", MCP_OAUTH_REQUIRED: "true",
       GATEWAY_CONNECTOR_AUTH_SECRET: "fixture-only-connector-assertion",
+      TENANT_RATE_LIMITER: { limit: async () => ({ success: true }) },
       RATE_LIMITS: { get: vi.fn(async () => "0"), put: vi.fn(async () => undefined) },
       MCP_CONNECTOR: { fetch: vi.fn(async (input: Request | string, init?: RequestInit) => {
         const headers = input instanceof Request ? input.headers : new Headers(init?.headers);

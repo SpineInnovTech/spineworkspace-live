@@ -43,6 +43,7 @@ function buildGatewayEnv() {
     INTELLIGENCE: { fetch: vi.fn(() => new Response("intelligence ok")) },
     KNOWLEDGE: { fetch: vi.fn(() => new Response("knowledge ok")) },
     BFF: { fetch: vi.fn(() => new Response("bff ok")) },
+    TENANT_RATE_LIMITER: { limit: async () => ({ success: true }) },
     RATE_LIMITS: {
       get: vi.fn(() => Promise.resolve("0")),
       put: vi.fn(() => Promise.resolve()),

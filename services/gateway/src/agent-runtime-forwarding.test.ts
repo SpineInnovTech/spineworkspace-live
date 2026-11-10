@@ -47,6 +47,7 @@ describe("Gateway authenticated Twin forwarding", () => {
       DESCOPE_MANAGEMENT_KEY: "fixture-management",
       ALLOWED_ORIGINS: "https://app.spineworkspace.com",
       DB: { prepare: (sql: string) => stmt(sql) },
+      TENANT_RATE_LIMITER: { limit: async () => ({ success: true }) },
       RATE_LIMITS: { get: vi.fn(async () => "0"), put: vi.fn() },
       AGENT_RUNTIME: { fetch: target },
       GATEWAY_CONNECTOR_AUTH_SECRET: "local-only-runtime-assertion",

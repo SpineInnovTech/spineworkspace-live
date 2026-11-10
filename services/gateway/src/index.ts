@@ -209,6 +209,8 @@ export interface Env {
   WEBHOOK_INGRESS?: Fetcher; // Webhook ingestion and real-time broadcasting
   // KV
   RATE_LIMITS: KVNamespace;
+  /** Authenticated traffic throttle; native counters tolerate concurrent panel reads. */
+  TENANT_RATE_LIMITER?: RateLimit;
   SESSIONS: KVNamespace;
   /** Connector install/runtime status + installation-id→tenant mappings (shared) */
   CONNECTOR_STATUS?: KVNamespace;
@@ -3259,22 +3261,26 @@ const handler = {
       );
     }
 
-    // Rate limit check
+    // KV allows only one write per key per second. Concurrent Console reads
+    // must use the native throttle, not a KV read/modify/write counter.
     try {
-      const rateLimitKey = `${tenantId}:${user.id}:${Math.floor(Date.now() / 60000)}`;
-      const count = parseInt((await env.RATE_LIMITS.get(rateLimitKey)) || "0");
-      if (count >= 100) {
+      if (!env.TENANT_RATE_LIMITER) throw new Error("Authenticated traffic throttle unavailable");
+      const result = await env.TENANT_RATE_LIMITER.limit({
+        key: JSON.stringify([tenantId, user.id]),
+      });
+      if (typeof result.success !== "boolean") throw new Error("Invalid throttle response");
+      if (!result.success) {
         return new Response(JSON.stringify({ error: "Rate limited" }), {
           status: 429,
           headers: {
             "Content-Type": "application/json",
             "Access-Control-Allow-Origin": corsOrigin,
+            "Retry-After": "60",
           },
         });
       }
-      await env.RATE_LIMITS.put(rateLimitKey, String(count + 1), { expirationTtl: 120 });
-    } catch (err) {
-      console.error("Tenant rate limiting check failed (denying for safety):", err);
+    } catch {
+      console.error("Tenant rate limiting check failed (denying for safety)");
       return new Response(JSON.stringify({ error: "Service temporarily unavailable" }), {
         status: 503,
         headers: {

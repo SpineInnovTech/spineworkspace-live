@@ -12,6 +12,8 @@ Platform verified the cookie once to resolve the Board actor and independently v
 
 The Gateway also swallowed connection-owner errors into an empty readiness list. That made an outage indistinguishable from missing provider setup.
 
+Safe aggregate telemetry also found three tenant-rate-limiter failure events at 08:41:55 UTC, coinciding with the actor 503. Actor traffic between 08:40 and 09:05 included 27 successes and one 503. Source writes the same tenant/user/minute KV key on every authenticated request. [Cloudflare limits same-key KV writes to one per second](https://developers.cloudflare.com/kv/platform/limits/); parallel panel reads can therefore cause this limiter to return 503. The underlying exception text was not available, so the precise KV failure is inferred from the source and timing, not asserted as directly observed.
+
 A further browser regression reproduced the user's sidebar-only report: after a valid Context page, failed session verification during client navigation to Capabilities left the main panel with zero characters while the layout persisted. Thirty-two page guards returned `null` on a missing viewer. They now retain the same authorization check and return a shared session-recovery section with a normal full-page retry and the validated One Access sign-in destination. No template or layout remount behavior changed.
 
 ## Change
@@ -23,12 +25,14 @@ A further browser regression reproduced the user's sidebar-only report: after a 
 - Explain provider setup, unsupported personal methods and disabled states separately. Administrators get a fixed Nango dashboard link; credentials remain in Nango.
 - Return HTTP 503 when marketplace readiness cannot be verified. The Console removes stale actions and offers refresh; the public catalog remains available independently.
 - Preserve existing user/workspace permissions, provider readiness requirements and server authority. No global connection is attached to a user.
+- Replace only the authenticated tenant counter with a native Workers rate-limit binding using a stable verified tenant/user tuple. Keep 100 requests per 60 seconds, denial on missing/error/malformed responses and 429 on exhaustion. Root/dev/test/prod use separate namespaces; all 55 active Worker settings had no native limiter bindings before this change. IP/AI controls are unchanged. [Native counters are local to each Cloudflare location and eventually consistent](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/), not a billing or exact global-quota authority. Production publication and independent metadata readback check the exact binding type, namespace and limits.
 
 ## Verification
 
 - Existing baseline: Platform integration/Board tests **11 passed**; Gateway managed-provider tests **14 passed**.
 - Updated Platform suite: **272 passed, 9 skipped**, plus **42 Node tests passed**. The skipped optional storage cases are not live acceptance.
 - Updated Gateway managed-provider tests: **15 passed**, including malformed/outage responses, refresh recovery and public-catalog independence.
+- After the tenant throttle repair, the full Gateway suite passed **1,271 tests** (5 skipped, 11 todo). Regressions exercise eight simultaneous actor reads and connector reads without tenant KV writes, 429 exhaustion, unavailable/invalid binding denial and unauthenticated denial. Gateway typecheck, isolated production Wrangler dry-run and **81 release contract checks** passed. The production build recognizes the native binding; no deployment was performed by that dry-run.
 - Platform and Gateway typechecks passed; Platform `build:cf:prod` passed on Node 22.19.0.
 - Identity regressions cover the observed actor-success/second-check-outage case, exact credential preservation, cookie precedence, legacy fallback, concurrent bearer resolution, request isolation and no upstream call without a verified credential. Approval-count tests retain denied/unavailable states instead of measured zeros.
 - CI on `ee603843a` exposed an existing timing race in the unchanged Context assertion fixture: reordered claims independently sampled the clock and differed only in their issue/expiry timestamps by 4–5 milliseconds. The fixture now reuses the original claim timestamps; runtime signing and verification are unchanged. The existing 26 Web failure identities otherwise match the prior production candidate.
