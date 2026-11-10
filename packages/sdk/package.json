@@ -26,6 +26,11 @@
       "types": "./dist/neon-auth.d.ts",
       "import": "./dist/neon-auth.js",
       "require": "./dist/neon-auth.cjs"
+    },
+    "./browser-session": {
+      "types": "./dist/browser-session.d.ts",
+      "import": "./dist/browser-session.js",
+      "require": "./dist/browser-session.cjs"
     }
   },
   "files": [
@@ -40,7 +45,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsup src/index.ts src/contracts.ts src/rules.ts src/neon-auth.ts --format esm,cjs --dts --clean --tsconfig tsconfig.build.json",
+    "build": "tsup src/index.ts src/contracts.ts src/rules.ts src/neon-auth.ts src/browser-session.ts --format esm,cjs --dts --clean --tsconfig tsconfig.build.json",
     "pack:check": "pnpm run build && npm pack --dry-run --cache ../../.npm-cache",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"

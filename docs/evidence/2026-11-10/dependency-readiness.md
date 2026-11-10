@@ -22,29 +22,42 @@ The dependency path is `packages/analytics → posthog-js@1.359.1 → dompurify`
 
 The installed PostHog product-tour helper sanitizes an HTML string with extra permitted tags/attributes. It does not enable the advisory's `SAFE_FOR_TEMPLATES` and DOM/shadow-root processing combination. Therefore this inventory finding does not establish an exploitable application path. PostHog's separately bundled product-tour assets identify an embedded DOMPurify `3.3.2`; updating the transitive lock does not replace vendor-bundled code. Those assets are outside the critical advisory's stated `3.4.4–3.4.16` range, but this review does not certify every vendored dependency as safe.
 
-## Better Auth: candidate not adopted
+## Better Auth: compatible client repair adopted locally
 
-The locked `better-auth@1.7.6` remains affected by [GHSA-965c-763c-88jm](https://github.com/advisories/GHSA-965c-763c-88jm). The [1.7.7 release](https://github.com/better-auth/better-auth/releases/tag/v1.7.7) fixes the critical Magic Link issue and the related OAuth Proxy issue. The exploit requires specific server-side plugin and verification-storage behavior; a client package being installed is not sufficient evidence.
+The previous `better-auth@1.7.6` lock was affected by [GHSA-965c-763c-88jm](https://github.com/advisories/GHSA-965c-763c-88jm). The [1.7.7 release](https://github.com/better-auth/better-auth/releases/tag/v1.7.7) fixed the critical Magic Link issue and the related OAuth Proxy issue. The exploit requires specific server-side plugin and verification-storage behavior; a client package being installed is not sufficient evidence of exploitation.
 
-Current Web code constructs a Neon browser client against the configured external identity URL in `apps/web/lib/auth/neon-client.ts`. Its session route verifies the external issuer's JWT/JWKS; it does not create a Better Auth server. No local Better Auth server, Magic Link server plugin, or OAuth-state verification store was found. The Vercel Connect integration uses the package's token/authorization entry point, not its Better Auth adapter. This limits the established local exposure, but it does not prove the hosted Neon service is patched. Updating local clients would not update that hosted service.
+Web constructs a managed Neon browser client against its configured identity URL. Its session route verifies the external issuer's JWT/JWKS; it does not create a Better Auth server. No local Better Auth server, Magic Link server plugin, or OAuth-state verification store was found. The Vercel Connect integration uses the token/authorization entry point, not its Better Auth adapter. This limits established local exposure and does not establish the hosted Neon server's patch state.
 
-Neon's latest published `neon-js@0.9.0-beta` / `auth@0.7.0-beta` still pin the older family. A scratch-only candidate evaluated these exact replacements:
+The first scratch candidate forced the existing combined `neon-js@0.9.0-beta` / `auth@0.7.0-beta` dependency graph. That graph conflicts with `auth-ui@0.4.0-beta`'s exact `auth@0.6.0-beta` peer and the wrapper UI's incompatible API-key/better-call pair. It was not adopted.
 
-| Dependency | Candidate | Reason |
+The reviewed candidate instead uses the standalone published Neon Auth client and retains its `BetterAuthReactAdapter`, managed OAuth flow and token/session behavior. Web does not use the removed combined package's Data API surface. The auth UI's exact client peer now matches. A scoped preceding UI wrapper minor preserves the public AuthUIProvider/AuthView/AccountView surface without adding incompatible server plugins.
+
+| Consumer / dependency | Adopted local resolution | Scope |
 | --- | --- | --- |
-| `better-auth`, `@better-auth/core`, `@better-auth/oauth-provider`, `@better-auth/passkey` at `1.7.6` | `1.7.14` | Same-minor patched family; matches already installed API-key plugin |
-| Neon auth/auth-ui's `better-call@1.4.0` | `1.4.4` | Exact family peer requirement |
-| Neon auth's `@better-fetch/fetch@1.3.2` | `1.3.3` | Exact family peer requirement |
-| Auth adapters/telemetry at `1.7.6` | `1.7.14` | Follow the server package's exact dependencies |
+| Web direct Neon client | `@neondatabase/auth@0.6.0-beta` | Replaces unused combined `neon-js` client; retains managed adapter |
+| `@neondatabase/auth-ui@0.4.0-beta` UI wrapper | `@daveyplate/better-auth-ui@3.3.15` | Parent-scoped override; published compatible UI peer |
+| `better-auth@1.7.6` and passkey family | `1.7.14` | Exact old-version overrides; core/adapters/telemetry follow exact family |
+| Neon auth-ui's `better-call` | `1.4.4` | Parent-scoped compatible family peer |
+| Neon auth's `@better-fetch/fetch` | `1.3.3` | Parent-scoped compatible family peer |
 
-All target versions exist in the [npm registry](https://registry.npmjs.org/better-auth/1.7.14). Lock-only resolution changed only this dependency family and its existing transitive edges. However, `@daveyplate/better-auth-ui@3.4.0` directly pins `better-call@2.0.2`, conflicting with its installed `@better-auth/api-key@1.7.14` peer requirement of `1.4.4`. The candidate resolves the old auth/core mismatch but leaves this separate exact-version conflict. Forcing the UI across a major version or inventing a package-extension dependency is outside this narrow repair. Peer checks were not weakened, and the candidate was not installed or adopted.
+Published artifacts were checked in the registry, including [Better Auth 1.7.14](https://registry.npmjs.org/better-auth/1.7.14), [Neon Auth 0.6.0-beta](https://registry.npmjs.org/@neondatabase/auth/0.6.0-beta) and [UI wrapper 3.3.15](https://registry.npmjs.org/@daveyplate/better-auth-ui/3.3.15). Scratch lock inspection found no unrelated upgrades. The adopted graph has no Neon/Better Auth peer mismatch; no peer checks were weakened. Frozen installation used scripts disabled. Removed transitive packages belong to the unused combined Data API and incompatible UI plugin graph.
 
-Remaining work: obtain a compatible upstream UI/auth family or review a bounded compatibility repair, then test the real Neon browser-client interface, signup/login/session exchange and renewal, Connect runtime/SDK wiring, Web types and production build. Verify hosted identity-service remediation independently. The critical Better Auth finding remains open until that work is complete.
+The existing auth/Connect baseline passed before edits. After adopting the standalone adapter, 276 auth/Connect tests, Web types and the Web production build passed. Subsequent renewal work has its own expanded proof in [Browser session readiness](./browser-session-readiness.md). This is a local client remediation, not a hosted identity-service update or publication.
 
 ## Local verification
 
 - Lock-only diff inspection and frozen installation with scripts disabled passed.
 - Analytics package build (ESM, CommonJS and declarations) and typecheck passed.
-- A fresh `pnpm audit --json` reports 1 critical, 56 high, 120 moderate and 26 low findings, down from 2/57/120/27. The three removed advisory identities all belong to DOMPurify; no advisory identity was added. Better Auth remains the sole critical finding. The audit still exits nonzero because unresolved findings remain.
+- The fresh audit after both bounded repairs reports **0 critical, 54 high, 120 moderate and 24 low** findings. The DOMPurify patch first removed three advisory identities. The compatible auth graph then removed four advisory/package identities (including the sole remaining critical Better Auth finding), with no newly added advisory identity. No Better Auth/better-call/better-fetch/Neon advisory remains in this audit. The audit still exits nonzero because other findings remain; zero critical does not mean dependency audit is fully clean.
 - Dependency audit and package manifests must be considered together: the audit's aggregate `devDependencies: 0` does not accurately classify this monorepo's runtime reachability.
-- Full workspace lint is not green; the unchanged Web findings above remain recorded separately.
+- The initial whole-workspace lint failure above is historical to the dependency repair. The parallel local Web lint cleanup subsequently removed its errors; final combined workspace validation is recorded by the parent cleanup checkpoint. The auth-specific changed paths pass lint without warnings.
+
+
+## Final compatible patch batch
+
+The follow-up compatible patch batch reduced the whole-lock inventory from **0 critical / 54 high / 120 moderate / 24 low** after the auth fix to **0 critical / 23 high / 98 moderate / 14 low**, with no new advisory/package identities. Frozen no-script installation and twelve importer/runtime probes passed. The final Vite6 release is 6.4.5, including a loopback regression for blocked private file queries. These counts represent vulnerable dependency occurrences, not proven production exposure.
+
+Whole-workspace lint now passes all 19 configured tasks; Web's 216 errors were removed without disabling rules. Existing warnings remain. Remaining high findings include legacy MCP/Zod3 consumers, Electron builder, Metro image-size, Terser3, jsondiffpatch, decode-uri-component, Prometheus exporter and Vite8. These require parent/API migration or targeted reachability review; the dependency audit remains nonzero. No paid CI or production upgrade occurred.
+
+
+The final existing-Zod4-only follow-up moved those consumers to 4.6.7 without migrating Zod3. Fresh inventory is now **0 critical / 20 high / 98 moderate / 14 low**, with no new advisory identities. Ten additional importer probes and Store 22 / Workflow 11 tests passed before and after. The Vercel CLI Config package bundles a Zod copy internally; changing its declared dependency does not certify that embedded copy. [Patch detail](zod4-compatible-patch-result.md).
