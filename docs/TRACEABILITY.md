@@ -1,5 +1,9 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-11-10 Connector publication compatibility
+
+**Proven locally** for the pinned Wrangler version-upload dry run, supported variable preservation, private temporary synthetic credentials and safe diagnostic categories (300 release-contract tests). **Verified live** for the additive production schema and restoration of original versions/routes after release 42760945448 failed before Connector activation. **In progress** for fresh CI, protected application publication and authenticated integration acceptance. [Evidence](evidence/2026-11-09/platform-production-release-support.md).
+
 ## 2026-11-10 Protected publication runner repair
 
 **Demonstrated** for the successful unrouted Console bootstrap and the unsupported-runner failure before application/schema publication. **In progress** for the Ubuntu 24.04 runner repair's fresh CI and protected publication. Browser checks remain enforced. [Evidence](evidence/2026-11-09/platform-production-release-support.md).

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-10 — Connector version-upload compatibility
+
+- Use the pinned Wrangler's supported configuration field to preserve variables, and exercise the actual version-upload command with synthetic secrets before publication. Keep candidate credentials atomic and report only safe failure categories. Release 42760945448 applied and verified additive D1 schema, then restored Loader after Connector's rejected CLI argument; all six original versions and 24 routes were independently confirmed. Application publication remains pending. [Evidence](evidence/2026-11-09/platform-production-release-support.md).
+
 ## 2026-11-10 — Production browser runner compatibility
 
 - Pin both protected release jobs to Ubuntu 24.04 after the first release stopped on Ubuntu 26.04 before any application/schema publication. Preserve the pinned browser, verification steps and approval boundaries. The inert Console predecessor is prepared; application publication remains pending. [Evidence](evidence/2026-11-09/platform-production-release-support.md).
