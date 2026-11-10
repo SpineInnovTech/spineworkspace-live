@@ -5,6 +5,8 @@ account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
+# Wrangler 4.76 versions upload reads this setting from config, not a CLI flag.
+keep_vars = true
 
 # Observability (see docs/WORKERS_OBSERVABILITY_OTLP.md)
 [observability]

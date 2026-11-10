@@ -242,6 +242,9 @@ for service in "${BUILD_TARGETS[@]}"; do
       ;;
     *)
       pnpm exec turbo run build --filter="./services/$service..."
+      if [[ "$service" == connector ]]; then
+        node scripts/release/connector-candidate.mjs preflight "$SHA"
+      fi
       pnpm run release:check -- --environment prod --service "$service"
       pnpm run release:deploy -- --environment prod --service "$service" --dry-run
       ;;
