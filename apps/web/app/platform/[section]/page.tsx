@@ -103,6 +103,7 @@ function PlatformSectionHeader({ title, description }: PlatformSectionCopy) {
 }
 
 function ConnectAppsCallout() {
+  const consoleUrl = getControlPlaneUrl("/integrate");
   return (
     <div className="mx-auto w-full max-w-6xl px-6 pt-6">
       <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
@@ -120,6 +121,7 @@ function ConnectAppsCallout() {
         <div className="flex flex-wrap gap-2 sm:shrink-0">
           <Button asChild><Link href="/platform/connector-marketplace">Connect apps</Link></Button>
           <Button asChild variant="outline"><Link href="/platform/connector-marketplace?view=mine">My connections</Link></Button>
+          {consoleUrl ? <Button asChild variant="outline"><a href={consoleUrl}>Open Platform console</a></Button> : null}
         </div>
       </div>
     </div>
@@ -308,9 +310,15 @@ export default function PlatformDynamicPage() {
   }
 
   if (sectionKey === "connector-marketplace") {
+    const consoleUrl = getControlPlaneUrl("/integrate/marketplace");
     return (
       <div className="mx-auto w-full max-w-6xl space-y-6 p-6">
         <PlatformSectionHeader {...config} />
+        {consoleUrl ? (
+          <a href={consoleUrl} className="inline-flex text-sm font-medium text-primary underline-offset-4 hover:underline">
+            Open the shared Platform marketplace
+          </a>
+        ) : null}
         <nav
           aria-label="Integration views"
           className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-border bg-card p-1 text-sm shadow-sm"

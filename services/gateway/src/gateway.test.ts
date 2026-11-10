@@ -27,6 +27,7 @@ const { mockAdminFetch, mockBillingFetch, mockTenantsFetch } = vi.hoisted(() => 
 }));
 
 import gateway from "./index";
+import { FakeD1 } from "../../webhook-ingress/src/test-support/fake-d1";
 import { internalOnlyProjectionIds } from "@spineworkspace/workbench-config";
 
 let validToken: string;
@@ -279,6 +280,57 @@ describe("Gateway", () => {
     globalThis.fetch = originalFetch;
     currentMockUser = null;
     currentMockProfile = null;
+  });
+
+  describe("workspace sync inspection", () => {
+    it("rejects a member who supplies administrator headers", async () => {
+      const sync = { fetch: vi.fn() };
+      const response = await gateway.fetch(
+        new Request("https://gateway.spineworkspace.com/api/v1/integrations/sync-status", {
+          headers: {
+            authorization: `Bearer ${validToken}`,
+            "x-user-role": "admin",
+            "x-actor-access": "admin",
+          },
+        }),
+        createMockEnv({ CONNECTOR_SYNC: sync }),
+        createMockCtx()
+      );
+      expect(response.status).toBe(403);
+      expect(sync.fetch).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("governed connection reads", () => {
+    it("routes an authenticated tenant read to MarketplaceInstallation", async () => {
+      const marketplace = { fetch: vi.fn(async (_request: Request) => Response.json({ data: [], total: 0 })) };
+      const response = await gateway.fetch(
+        new Request("https://gateway.spineworkspace.com/api/v1/marketplace/connections", {
+          headers: { authorization: `Bearer ${validToken}`, "x-user-role": "admin" },
+        }),
+        createMockEnv({ MARKETPLACE_INSTALLATION: marketplace }),
+        createMockCtx()
+      );
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ data: [], total: 0 });
+      expect(marketplace.fetch).toHaveBeenCalledOnce();
+      const forwarded = marketplace.fetch.mock.calls[0]?.[0] as Request;
+      expect(new URL(forwarded.url).pathname).toBe("/api/v1/marketplace/connections");
+      expect(forwarded.headers.get("x-tenant-id")).toBe("t1");
+      expect(forwarded.headers.get("x-user-id")).toBe("user-1");
+      expect(forwarded.headers.get("x-user-role")).toBe("member");
+    });
+
+    it("fails closed when the MarketplaceInstallation binding is absent", async () => {
+      const response = await gateway.fetch(
+        new Request("https://gateway.spineworkspace.com/api/v1/marketplace/connections", {
+          headers: { authorization: `Bearer ${validToken}` },
+        }),
+        createMockEnv(),
+        createMockCtx()
+      );
+      expect(response.status).toBe(503);
+    });
   });
 
   describe("trusted capability actor", () => {
@@ -773,7 +825,7 @@ describe("Gateway", () => {
     });
   });
 
-  // ─── Public Connector Catalog ─────────────────────────────
+  // ─── Public Connector Catalog ────────────────────────────
   describe("Public connector catalog", () => {
     it("carries CORS headers on the actual GET response, not just the preflight", async () => {
       // Regression: this route bypasses the auth gate entirely (onboarding runs
@@ -1736,6 +1788,8 @@ describe("Gateway", () => {
         WEBHOOK_LOG: webhookLog,
         GITHUB_WEBHOOK_SECRET: "github-secret",
         ENVIRONMENT: "production",
+        INGRESS_DB: new FakeD1(),
+        BINDING_AUTHORITY: { resolveBinding: async () => ({ armed: true }) },
       } as any;
 
       const env = createMockEnv({
@@ -1765,10 +1819,11 @@ describe("Gateway", () => {
         env,
         createMockCtx()
       );
-      expect(res1.status).toBe(200);
+      expect(res1.status).toBe(202);
       const body1 = (await res1.json()) as any;
-      expect(body1.tenantId).toBe("tenant-github");
-      expect(body1.success).toBe(true);
+      expect(body1.tenant_id).toBe("tenant-github");
+      expect(body1.status).toBe("accepted");
+      expect(body1.handoff_confirmed).toBe(true);
       expect(pipelineQueue.send).toHaveBeenCalledTimes(1);
 
       const res2 = await gateway.fetch(
@@ -1782,7 +1837,8 @@ describe("Gateway", () => {
       );
       expect(res2.status).toBe(200);
       const body2 = (await res2.json()) as any;
-      expect(body2.duplicate).toBe(true);
+      expect(body2.status).toBe("duplicate");
+      expect(body2.duplicates).toBe(1);
       expect(pipelineQueue.send).toHaveBeenCalledTimes(1);
     });
 
@@ -1803,6 +1859,8 @@ describe("Gateway", () => {
         WEBHOOK_LOG: createMockKv(),
         SALESFORCE_WEBHOOK_SECRET: "salesforce-secret",
         ENVIRONMENT: "production",
+        INGRESS_DB: new FakeD1(),
+        BINDING_AUTHORITY: { resolveBinding: async () => ({ armed: true }) },
       } as any;
 
       const env = createMockEnv({
@@ -1835,10 +1893,11 @@ describe("Gateway", () => {
         createMockCtx()
       );
 
-      expect(res.status).toBe(200);
+      expect(res.status).toBe(202);
       const body = (await res.json()) as any;
-      expect(body.tenantId).toBe("tenant-salesforce");
-      expect(body.success).toBe(true);
+      expect(body.tenant_id).toBe("tenant-salesforce");
+      expect(body.status).toBe("accepted");
+      expect(body.handoff_confirmed).toBe(true);
       expect(pipelineQueue.send).toHaveBeenCalledTimes(1);
     });
 

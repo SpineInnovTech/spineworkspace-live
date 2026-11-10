@@ -5,8 +5,9 @@ frontend. A workbench builds only its screens; session, Work, Twin, governed
 execution, connectors, MCP and continuity come from this package.
 
 It connects only to the Gateway. Internal services, provider URLs,
-credentials, and tenant identity are never exposed to or accepted from the
-caller — the Gateway derives them from the session.
+provider credentials are never exposed to the caller. The Gateway derives
+identity and authority from the verified user session and active membership.
+An optional requested tenant selects a membership; it cannot grant access.
 
 ```ts
 import { createPlatformClient } from "@spineworkspace/sdk";
@@ -22,7 +23,9 @@ const spine = createPlatformClient({
 
 | Module | Calls | Use it for |
 |---|---|---|
-| `session` | `me()`, `actor()` | Signed-in user, tenant, work profile, execution authority |
+| `session` | `me()`, `actor()`, `entry()` | Signed-in user, memberships, entry decision, execution authority |
+| `workspace` | `discovery()`, `profile()`, `compose(department)`, `entity360(id)`, `canvas(input)` | Authorized navigation, canonical projections and scoped canvas |
+| `context` | `fetch(input)` | Bounded context with evidence, policy, freshness and return state |
 | `work` | `list()`, `create()` | The Work record that every workbench and Twin anchors on |
 | `twin` | `ask()`, `plan()`, `signals()`, `propose(workId)`, `handoff()` | Twin observes, orients and proposes. It never executes. |
 | `execution` | `prepare(proposal)`, `approve(id)`, `reject(id)`, `state(id)` | Governed execution of a Twin proposal, with approval and verification |
@@ -72,7 +75,116 @@ decision ladder: `decisionStep`, `canPrepare`, `requiresHumanApproval`.
 
 ## Errors
 
-Every failed call rejects with `ApiError` (`status`, `code`, `details`).
+HTTP failures reject with `ApiError` (`status`, `code`, `details`). Network,
+token-provider and cancellation failures retain their original error.
 Calls without a session token reject with `401 unauthorized` before any
 request is sent. Optional response fields are optional because the Gateway
 omits them; don't substitute defaults such as a confidence score.
+
+## Portable workspace reads
+
+Use a configured nonproduction Gateway origin and a browser origin approved
+by its operator. The SDK does not register origins, provision membership, or
+implement a sign-in screen. Login stays with the configured identity provider.
+`getAccessToken` and `getRequestContext` are mutually exclusive; the latter
+captures a token and tenant selection together for each request.
+
+After login, `session.entry()` lists memberships and the server's active
+tenant/workspace. Select a returned active membership, then use
+`workspace.discovery()` for available navigation and `workspace.profile()`
+for the permitted domain/view. Changing tenant does not change account
+identity; changing either must cancel outstanding reads and clear cached data.
+Cache keys must include principal, tenant, projection and selection. Never
+display an old result after switching accounts or workspaces.
+
+```ts
+const controller = new AbortController();
+const entry = await spine.session.entry({ signal: controller.signal });
+const discovery = await spine.workspace.discovery({ signal: controller.signal });
+const canvas = await spine.workspace.canvas({
+  projectionId: "cs",
+  viewPath: "accounts",
+  scope: { scope: "personal" },
+}, { signal: controller.signal });
+
+// Canvas preserves the serving handler's {status, body} envelope.
+const { payload, activeContextState } = canvas.body;
+// payload can be null for an unconfigured view; unavailable context is explicit.
+```
+
+Projection IDs and view paths must come from the current user's discovery and
+profile responses; the sample values above must not be used as access grants.
+Team scope requires a recorded team membership. Organization scope requires
+the server's visibility entitlement. `workspace.projection(department)` still
+uses the legacy Workflow response for compatibility; use
+`workspace.compose(department, { projection, view })` for the canonical
+Projection Engine response.
+
+`context.fetch` accepts only projection, selection, scopes, traversal depth,
+return navigation and optional work/purpose fields. It returns either a context
+bundle or an explicit empty context. Re-fetch after an invalidation or a
+selection change; these methods do not promise a live subscription. All new
+read methods accept `{signal}`. An aborted token refresh never starts the
+Gateway fetch. No request is automatically retried, including governed writes.
+
+`workspace.registerConnector({connector})` preserves its existing call shape
+and sends the handler's `provider` field. The old `entityTypes` input is ignored:
+entity types are server-owned. Use Integration Manager connection/grant flows
+for managed authorization; registration does not prove a provider connection.
+
+## Direct Neon sign-in for a separate frontend
+
+Use the frontend's approved Neon client with the same issuer configured in the
+Gateway. Neon owns sign-in, session cookies, renewal and sign-out. Configure
+that client to send its own session credentials to its approved auth endpoint;
+the Gateway receives only the per-user bearer JWT. No Spine cookie sharing or
+new identity broker is required by this adapter.
+
+```ts
+import { createPlatformClient } from "@spineworkspace/sdk";
+import { createNeonAccessTokenProvider } from "@spineworkspace/sdk/neon-auth";
+
+// neon, authState and workspaceState belong to the frontend's existing setup.
+const getAccessToken = createNeonAccessTokenProvider({
+  token: () => neon.auth.token(), // Or the standalone authClient.token().
+  getExpectedPrincipalId: () => authState.currentUser?.id,
+});
+
+const spine = createPlatformClient({
+  baseUrl: gatewayOrigin, // The operator's configured nonproduction Gateway.
+  credentials: "omit",
+  getRequestContext: async () => {
+    // Capture selection before renewal can yield to an account/workspace change.
+    const requestedTenantId = workspaceState.selectedTenantId;
+    const accessToken = await getAccessToken();
+    return { accessToken, requestedTenantId };
+  },
+});
+```
+
+The adapter calls `token()` for each operation and expects its
+`{data: {token}, error}` response. Do not substitute the opaque session token
+from `getSession()`. The repository's pinned Neon SDK `getJWTToken()` wrapper
+reads that session token, so it is not used here. No Neon dependency or provider
+configuration is bundled in this SDK.
+
+An absent, malformed, expired or failed token response returns `null`, which
+prevents dispatch and becomes the SDK's `401 unauthorized` state. The adapter
+does not cache credentials, expose provider error details, or retry commands.
+Its format/expiry checks do not verify the token signature; the Gateway still
+verifies the issuer, signature, audience and current membership. Supplying
+`getExpectedPrincipalId` also discards a token if the visible user changes while
+it is being acquired. Return no principal until sign-in has resolved, and clear
+that state immediately on sign-out. Cancel outstanding reads and clear private
+UI caches on account/workspace changes or lost authentication; reauthentication
+must not automatically replay a governed write.
+
+Before browser acceptance testing, register the exact frontend origin with
+Neon and in the nonproduction Gateway's `ALLOWED_ORIGINS`, configure any required
+sign-in callback, and verify the target browser's session-cookie behavior.
+The adapter does not add those registrations, and fixture tests do not prove
+that a live frontend session can renew. Provider connections remain behind
+Integration Manager; this adapter does not expose HubSpot or Nango credentials.
+
+The token endpoint contract is documented in
+[Neon's JWT plugin guide](https://neon.com/docs/auth/guides/plugins/jwt).

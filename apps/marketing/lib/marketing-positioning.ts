@@ -30,6 +30,47 @@ export const MARKETING_POSITIONING = {
     "Source systems stay authoritative. Authority stays with people. Context stays with the work.",
   tagline:
     "Source systems stay authoritative. Authority stays with people. Context stays with the work.",
+  /** Spine Intelligence Platform — the platform layer beneath the workspace.
+   *  The workspace remains the first-party experience built on it; the platform
+   *  is consumable on its own through published contracts. */
+  platform: {
+    heading: "Spine Intelligence Platform",
+    headline: "Shared business context. Governed intelligence. Any authorized frontend.",
+    supporting:
+      "Connect your existing business tools, assemble continuous context, and power human–AI work through one governed platform. Use domain applications, AI Home, or supported AI hosts to access the same permitted context, Work and continuity—through explicit APIs and shared controls.",
+    loop: [
+      "Connect",
+      "Assemble context",
+      "Reason and prepare",
+      "Approve where required",
+      "Execute",
+      "Verify",
+      "Continue",
+    ],
+    pillars: [
+      {
+        term: "Spine",
+        body: "The connected foundation of business entities, relationships, evidence, Work and memory. Context remains continuous across the systems and applications your organization uses.",
+      },
+      {
+        term: "Intelligence",
+        body: "Models, agents and one role-aware Twin that use permitted context to investigate, explain and prepare work. Consequential actions follow policy, required approval and verification.",
+      },
+      {
+        term: "Platform",
+        body: "A configuration-driven foundation with identity, integrations, pipelines, retrieval, projections and operational controls—available through versioned APIs, SDKs and supported MCP interfaces.",
+      },
+      {
+        term: "Memory",
+        body: "User, organizational and agentic memory, classified by ownership and lifecycle—not trapped inside a service or model. Sharing and recall remain governed by current access.",
+      },
+      {
+        term: "Configuration",
+        body: "Configuration Fabric assembles the environment and its permitted variations. Spine Fabric supplies the governed business context at runtime.",
+      },
+    ],
+    closingLine: "Context is continuous. Intelligence is governed. The Platform is shared.",
+  },
   /** Homepage hero — section 01, verbatim. */
   hero: {
     eyebrow: "SPINEWORKSPACE",

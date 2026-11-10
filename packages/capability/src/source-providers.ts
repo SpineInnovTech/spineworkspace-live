@@ -3,6 +3,7 @@ import {
   bindingAuthorityFromHostBinding,
   bindingAuthorityFromSpineNative,
 } from "./binding-authority";
+import { PERSONAL_HUBSPOT_UPDATE_TOOL } from "./personal-hubspot-grant";
 import type {
   ActorContext,
   CapabilityRouteDescriptor,
@@ -477,6 +478,8 @@ async function discoverOperationalConnections(
       if (toolSource !== source) continue;
       if (tool.provider !== connection.provider) continue;
       if (tool.connectionType !== connection.connectionType) continue;
+      if (tool.id === PERSONAL_HUBSPOT_UPDATE_TOOL && connection.ownerActorId &&
+          (connection.ownerActorId !== input.actor.actorId || input.intent.connectionId !== connection.id)) continue;
 
       discoveries.push({
         source,

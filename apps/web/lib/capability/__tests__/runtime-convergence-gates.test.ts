@@ -296,7 +296,7 @@ describe("PR-04 & PR-06: Cryptographic Receipt Integrity & Tamper Resistance (Ga
       },
       externalProviderEvidence: {
         provider: "github",
-        repository: "SpineInnovLabs/spineworkspace-live",
+        repository: "SpineInnovTech/spineworkspace-live",
         issueNumber: 65,
         commentId: 999888,
       },

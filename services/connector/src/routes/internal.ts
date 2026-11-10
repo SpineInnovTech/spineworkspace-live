@@ -10,8 +10,12 @@ import { Hono } from "hono";
 import { z } from "zod";
 import type { Env } from "../types";
 import { createConnectSession, deleteNangoConnection, toNangoIntegrationId } from "../lib/nango";
+import personalHubSpot from "./personal-hubspot";
+import managedProvider from "./managed-provider";
 
 const app = new Hono<{ Bindings: Env }>();
+app.route("/", personalHubSpot);
+app.route("/", managedProvider);
 
 /**
  * Whether an error is a D1/SQLite "no such column" failure — the only case for
@@ -40,6 +44,8 @@ const NangoSessionSchema = z.object({
  * tenant+integration pair.
  */
 app.post("/internal/nango/session", async (c) => {
+  if (c.env.MANAGED_CONNECTION_ENVIRONMENT === "production")
+    return c.json({ error: "personal_connection_required" }, 409);
   const tenantId = c.req.header("x-tenant-id");
   const correlationId = c.req.header("x-correlation-id") || crypto.randomUUID();
 
@@ -58,6 +64,9 @@ app.post("/internal/nango/session", async (c) => {
     const body = await c.req.json();
     const { integration_id } = NangoSessionSchema.parse(body);
     const nangoIntegrationId = toNangoIntegrationId(integration_id);
+    if (nangoIntegrationId === c.env.HUBSPOT_PERSONAL_NANGO_INTEGRATION_ID?.trim()) {
+      return c.json({ error: "personal_connection_required" }, 409);
+    }
 
     const session = await createConnectSession(
       {
@@ -99,6 +108,8 @@ const NangoDisconnectSchema = z.object({
  * Deletes the Nango connection and marks the connector as disconnected in D1 (CF-only store).
  */
 app.post("/internal/nango/disconnect", async (c) => {
+  if (c.env.MANAGED_CONNECTION_ENVIRONMENT === "production")
+    return c.json({ error: "personal_connection_required" }, 409);
   const tenantId = c.req.header("x-tenant-id");
   if (!tenantId) return c.json({ error: "Missing tenant ID" }, 400);
   if (!c.env.NANGO_SECRET_KEY) {
@@ -115,6 +126,9 @@ app.post("/internal/nango/disconnect", async (c) => {
     const body = await c.req.json();
     const { integration_id } = NangoDisconnectSchema.parse(body);
     const nangoIntegrationId = toNangoIntegrationId(integration_id);
+    if (nangoIntegrationId === c.env.HUBSPOT_PERSONAL_NANGO_INTEGRATION_ID?.trim()) {
+      return c.json({ error: "personal_connection_required" }, 409);
+    }
 
     // Delete from Nango
     await deleteNangoConnection(

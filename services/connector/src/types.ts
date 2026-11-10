@@ -11,6 +11,9 @@ export interface Env {
   FORTRESS_DATABASE_AUTH_TOKEN?: string;
   TOKEN_ENCRYPTION_KEY?: string;
   NANGO_SECRET_KEY?: string;
+  GATEWAY_CONNECTOR_AUTH_SECRET?: string;
+  HUBSPOT_PERSONAL_NANGO_INTEGRATION_ID?: string;
+  MANAGED_CONNECTION_ENVIRONMENT?: string;
   NANGO_WEBHOOK_SECRET?: string;
   NANGO_BASE_URL?: string; // for nango dev local server
   PIPELINE_QUEUE: Queue;

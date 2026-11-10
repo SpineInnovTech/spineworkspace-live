@@ -1,0 +1,58 @@
+name: Prepare unrouted Platform production Worker
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_sha:
+        description: Reviewed immutable main source SHA
+        required: true
+        type: string
+      candidate_evidence:
+        description: Reviewed build and test evidence
+        required: true
+        type: string
+      confirm_production:
+        description: Create only the inert unrouted Platform Worker
+        required: true
+        default: false
+        type: boolean
+concurrency:
+  group: spine-production
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    env:
+      RELEASE_EXPECTED_SHA: ${{ inputs.candidate_sha }}
+      RELEASE_CANDIDATE_EVIDENCE: ${{ inputs.candidate_evidence }}
+      CONFIRM_PRODUCTION: ${{ inputs.confirm_production }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
+      - name: Verify the protected immutable main candidate
+        run: node scripts/release/github-production.mjs guard "$(git rev-parse HEAD)"
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: node --test scripts/release/platform-bootstrap.test.mjs scripts/release/bootstrap-platform-production.test.mjs
+      - name: Prepare only the unrouted Platform Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          IW_ONBOARDING_SECRET: ${{ secrets.IW_ONBOARDING_SECRET }}
+        run: |
+          mkdir -p /tmp/spine-platform-bootstrap-evidence
+          node scripts/release/bootstrap-platform-production.mjs /tmp/spine-platform-bootstrap-evidence/bootstrap.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: platform-bootstrap-${{ github.run_id }}-${{ github.run_attempt }}
+          path: /tmp/spine-platform-bootstrap-evidence
+          if-no-files-found: warn

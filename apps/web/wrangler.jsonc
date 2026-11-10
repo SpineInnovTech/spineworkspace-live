@@ -88,18 +88,19 @@
       "name": "spineworkspace-web",
       "workers_dev": false,
       "preview_urls": false,
-      // Web-served common application hosts (app, onboarding, activation, platform, marketplace, connector).
+      // Web-served common application hosts (app, onboarding, activation, marketplace, connector).
       // Domain doors are served by spineworkspace-marketing.
       "routes": [
         { "pattern": "app.spineworkspace.com", "custom_domain": true },
         { "pattern": "onboarding.spineworkspace.com", "custom_domain": true },
         { "pattern": "activation.spineworkspace.com", "custom_domain": true },
-        { "pattern": "platform.spineworkspace.com", "custom_domain": true },
         { "pattern": "marketplace.spineworkspace.com", "custom_domain": true },
         { "pattern": "connector.spineworkspace.com", "custom_domain": true }
       ],
       "vars": {
         "ENVIRONMENT": "production",
+        "AUTH_COOKIE_DOMAIN": "spineworkspace.com",
+        "PLATFORM_CONSOLE_URL": "https://platform.spineworkspace.com",
         "NEXT_PUBLIC_GATEWAY_URL": "https://gateway.spineworkspace.com",
         "NEXT_PUBLIC_MCP_GATEWAY_URL": "https://mcp.spineworkspace.com/mcp",
         "IW_GATEWAY_URL": "https://gateway.spineworkspace.com",

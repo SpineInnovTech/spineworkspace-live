@@ -133,7 +133,7 @@ describe("Milestone 4 Empirical Challenge: Returning Users with Work Profiles", 
       if (url !== `${neonBase}/.well-known/jwks.json`) throw new Error("Unexpected external request in cookie fixture");
       return Response.json({ keys: [publicKey] });
     }));
-    credential = await signFixture({ iss: neonBase, sub: randomUUID(), exp: Math.floor(Date.now() / 1000) + 3600 });
+    credential = await signFixture({ iss: neonBase, aud: neonBase, sub: randomUUID(), exp: Math.floor(Date.now() / 1000) + 3600 });
   });
 
   afterEach(() => {
@@ -143,13 +143,16 @@ describe("Milestone 4 Empirical Challenge: Returning Users with Work Profiles", 
     clearNeonAuthJwksCache();
   });
 
-  it.each(["unsigned", "tampered", "expired"])("rejects a %s credential before Gateway resolution or cookie minting", async (kind) => {
+  it.each(["unsigned", "tampered", "expired", "missing audience"])("rejects a %s credential before Gateway resolution or cookie minting", async (kind) => {
     const claims = JSON.parse(Buffer.from(credential.split(".")[1], "base64url").toString());
     let rejectedCredential: string;
     if (kind === "unsigned") {
       rejectedCredential = `fixture.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.fixture`;
     } else if (kind === "expired") {
       rejectedCredential = await signFixture({ ...claims, exp: Math.floor(Date.now() / 1000) - 1 });
+    } else if (kind === "missing audience") {
+      const { aud: _aud, ...withoutAudience } = claims;
+      rejectedCredential = await signFixture(withoutAudience);
     } else {
       const parts = credential.split(".");
       parts[1] = Buffer.from(JSON.stringify({ ...claims, sub: "unverified-person" })).toString("base64url");
@@ -484,7 +487,7 @@ describe("Milestone 4 Empirical Challenge: Start-Workspace Route Cookie Minting"
 
   it("expires onboarding, session, tenant selection, and legacy cookies on DELETE /api/auth/session with root path and secure flag", async () => {
     vi.stubEnv("NODE_ENV", "production");
-    const res = await sessionDELETE();
+    const res = await sessionDELETE(new NextRequest("https://app.spineworkspace.com/api/auth/session", { method: "DELETE" }));
     expect(res.status).toBe(200);
 
     const cookieNames = res.cookies.getAll().map((c) => c.name).sort();

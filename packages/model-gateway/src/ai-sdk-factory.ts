@@ -17,6 +17,7 @@ export interface ResolvedModelCredential {
  * If route.base_url or credential.baseUrl is set, it takes precedence.
  */
 export const DEFAULT_PROVIDER_BASE_URLS: Record<string, string> = {
+  vercel: "https://ai-gateway.vercel.sh/v1",
   openrouter: "https://openrouter.ai/api/v1",
   deepseek: "https://api.deepseek.com",
   xai: "https://api.x.ai/v1",

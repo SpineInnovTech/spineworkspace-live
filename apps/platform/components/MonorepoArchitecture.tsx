@@ -43,36 +43,36 @@ export default function MonorepoArchitecture() {
           name: "Platform",
           logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/nextjs/default.svg",
           description: "Core Dashboard & Workspace",
-          tech: ["Next.js 16", "React 18", "TypeScript", "Tailwind CSS"],
-          color: "bg-blue-50 border-blue-200",
+          tech: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS"],
+          color: "bg-muted border-border",
         },
         {
           name: "Web",
           logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/nextjs/default.svg",
           description: "Marketing & Public Site",
           tech: ["Next.js", "React", "SEO"],
-          color: "bg-green-50 border-green-200",
+          color: "bg-muted border-border",
         },
         {
           name: "Desktop",
           logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/electron/default.svg",
           description: "Electron Desktop Application",
           tech: ["Electron", "React", "IPC"],
-          color: "bg-purple-50 border-purple-200",
+          color: "bg-muted border-border",
         },
         {
           name: "Mobile",
           logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/react/default.svg",
           description: "React Native Mobile App",
           tech: ["React Native", "Expo", "iOS", "Android"],
-          color: "bg-orange-50 border-orange-200",
+          color: "bg-muted border-border",
         },
         {
           name: "One-Access",
           logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/authjs/default.svg",
           description: "SSO & Identity Management",
           tech: ["OAuth", "SAML", "RBAC"],
-          color: "bg-red-50 border-red-200",
+          color: "bg-muted border-border",
         },
       ],
     },
@@ -93,28 +93,28 @@ export default function MonorepoArchitecture() {
           logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/typescript/default.svg",
           description: "Core Business Logic",
           tech: ["TypeScript", "Utilities"],
-          color: "bg-blue-50 border-blue-200",
+          color: "bg-muted border-border",
         },
         {
           name: "Connectors",
           logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/plugs/default.svg",
           description: "SaaS Integration Framework",
           tech: ["API", "OAuth", "REST"],
-          color: "bg-indigo-50 border-indigo-200",
+          color: "bg-muted border-border",
         },
         {
           name: "DB",
           logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/postgresql/default.svg",
           description: "Database Abstractions",
           tech: ["PostgreSQL", "ORM"],
-          color: "bg-cyan-50 border-cyan-200",
+          color: "bg-muted border-border",
         },
         {
           name: "Auth",
           logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/authjs/default.svg",
           description: "Authentication & Security",
           tech: ["Auth.js", "JWT", "OAuth"],
-          color: "bg-yellow-50 border-yellow-200",
+          color: "bg-muted border-border",
         },
       ],
     },
@@ -128,35 +128,35 @@ export default function MonorepoArchitecture() {
           logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/cloudflare/default.svg",
           description: "API Gateway & Routing",
           tech: ["Hono", "Edge Computing", "Rate Limiting"],
-          color: "bg-orange-50 border-orange-200",
+          color: "bg-muted border-border",
         },
         {
           name: "SPINE",
           logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/database/default.svg",
           description: "Unified Data Schema",
           tech: ["PostgreSQL", "Schema Registry"],
-          color: "bg-purple-50 border-purple-200",
+          color: "bg-muted border-border",
         },
         {
           name: "Intelligence",
           logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/openai/default.svg",
           description: "AI/LLM Operations",
           tech: ["OpenAI", "Anthropic", "Embeddings"],
-          color: "bg-green-50 border-green-200",
+          color: "bg-muted border-border",
         },
         {
           name: "Pipeline",
           logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/pipe/default.svg",
           description: "ETL & Data Processing",
           tech: ["Durable Objects", "Streaming"],
-          color: "bg-blue-50 border-blue-200",
+          color: "bg-muted border-border",
         },
         {
           name: "Hermes",
           logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/redis/default.svg",
           description: "Event Queue & Messaging",
           tech: ["Redis", "Pub/Sub"],
-          color: "bg-red-50 border-red-200",
+          color: "bg-muted border-border",
         },
       ],
     },
@@ -170,21 +170,21 @@ export default function MonorepoArchitecture() {
           logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/salesforce/default.svg",
           description: "Salesforce, HubSpot, Pipedrive",
           tech: ["REST API", "OAuth"],
-          color: "bg-cyan-50 border-cyan-200",
+          color: "bg-muted border-border",
         },
         {
           name: "Communication",
           logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/slack/default.svg",
           description: "Slack, Teams, Discord",
           tech: ["Webhooks", "Bot SDK"],
-          color: "bg-indigo-50 border-indigo-200",
+          color: "bg-muted border-border",
         },
         {
           name: "Cloud Providers",
           logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/amazonaws/default.svg",
           description: "AWS, Google Cloud, Azure",
           tech: ["API", "IAM"],
-          color: "bg-yellow-50 border-yellow-200",
+          color: "bg-muted border-border",
         },
         {
           name: "AI Models",
@@ -198,19 +198,19 @@ export default function MonorepoArchitecture() {
           logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/stripe/default.svg",
           description: "Stripe, PayPal, Square",
           tech: ["Payment API", "Webhooks"],
-          color: "bg-purple-50 border-purple-200",
+          color: "bg-muted border-border",
         },
       ],
     },
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto p-6 bg-white rounded-lg shadow-lg">
+    <div className="w-full max-w-6xl mx-auto p-6 bg-card rounded-lg shadow-lg">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">
+        <h1 className="text-3xl font-bold text-foreground mb-2">
           SpineWorkspace Monorepo Architecture
         </h1>
-        <p className="text-gray-600">
+        <p className="text-muted-foreground">
           Complete mapping of all services, packages, and integrations with CDN logos
         </p>
       </div>
@@ -218,7 +218,7 @@ export default function MonorepoArchitecture() {
       {/* Layer Groups */}
       <div className="space-y-6">
         {Object.entries(layers).map(([key, layer]) => (
-          <div key={key} className="border border-gray-200 rounded-lg overflow-hidden">
+          <div key={key} className="border border-border rounded-lg overflow-hidden">
             {/* Layer Header */}
             <button
               onClick={() => toggleLayer(key)}
@@ -227,14 +227,14 @@ export default function MonorepoArchitecture() {
               <div className="flex items-center gap-3">
                 <span className="text-2xl">{layer.icon}</span>
                 <div className="text-left">
-                  <h2 className="text-lg font-semibold text-gray-900">{layer.name}</h2>
-                  <p className="text-sm text-gray-600">{layer.services.length} items</p>
+                  <h2 className="text-lg font-semibold text-foreground">{layer.name}</h2>
+                  <p className="text-sm text-muted-foreground">{layer.services.length} items</p>
                 </div>
               </div>
               {layer.expanded ? (
-                <ChevronUp className="w-5 h-5 text-gray-600" />
+                <ChevronUp className="w-5 h-5 text-muted-foreground" />
               ) : (
-                <ChevronDown className="w-5 h-5 text-gray-600" />
+                <ChevronDown className="w-5 h-5 text-muted-foreground" />
               )}
             </button>
 
@@ -259,17 +259,17 @@ export default function MonorepoArchitecture() {
                     </div>
 
                     {/* Service Name */}
-                    <h3 className="font-semibold text-gray-900 mb-1">{service.name}</h3>
+                    <h3 className="font-semibold text-foreground mb-1">{service.name}</h3>
 
                     {/* Description */}
-                    <p className="text-sm text-gray-700 mb-3">{service.description}</p>
+                    <p className="text-sm text-muted-foreground mb-3">{service.description}</p>
 
                     {/* Tech Stack */}
                     <div className="flex flex-wrap gap-2">
                       {service.tech.map((tech) => (
                         <span
                           key={tech}
-                          className="text-xs px-2 py-1 bg-white bg-opacity-60 text-gray-700 rounded-full border border-gray-300"
+                          className="text-xs px-2 py-1 bg-card bg-opacity-60 text-muted-foreground rounded-full border border-border"
                         >
                           {tech}
                         </span>
@@ -285,27 +285,27 @@ export default function MonorepoArchitecture() {
 
       {/* Summary Statistics */}
       <div className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-          <div className="text-2xl font-bold text-blue-900">9</div>
-          <div className="text-sm text-blue-700">Applications</div>
+        <div className="p-4 bg-muted border border-border rounded-lg">
+          <div className="text-2xl font-bold text-foreground">9</div>
+          <div className="text-sm text-muted-foreground">Applications</div>
         </div>
-        <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
-          <div className="text-2xl font-bold text-green-900">45+</div>
-          <div className="text-sm text-green-700">Shared Packages</div>
+        <div className="p-4 bg-muted border border-border rounded-lg">
+          <div className="text-2xl font-bold text-foreground">45+</div>
+          <div className="text-sm text-muted-foreground">Shared Packages</div>
         </div>
-        <div className="p-4 bg-purple-50 border border-purple-200 rounded-lg">
-          <div className="text-2xl font-bold text-purple-900">30+</div>
-          <div className="text-sm text-purple-700">Microservices</div>
+        <div className="p-4 bg-muted border border-border rounded-lg">
+          <div className="text-2xl font-bold text-foreground">30+</div>
+          <div className="text-sm text-muted-foreground">Microservices</div>
         </div>
-        <div className="p-4 bg-orange-50 border border-orange-200 rounded-lg">
-          <div className="text-2xl font-bold text-orange-900">50+</div>
-          <div className="text-sm text-orange-700">Integrations</div>
+        <div className="p-4 bg-muted border border-border rounded-lg">
+          <div className="text-2xl font-bold text-foreground">50+</div>
+          <div className="text-sm text-muted-foreground">Integrations</div>
         </div>
       </div>
 
       {/* Technology Stack Legend */}
-      <div className="mt-8 p-6 bg-gray-50 rounded-lg border border-gray-200">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Core Technology Stack</h3>
+      <div className="mt-8 p-6 bg-muted rounded-lg border border-border">
+        <h3 className="text-lg font-semibold text-foreground mb-4">Core Technology Stack</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div>
             <img
@@ -313,8 +313,8 @@ export default function MonorepoArchitecture() {
               alt="Next.js"
               className="w-10 h-10 mb-2"
             />
-            <p className="text-sm font-medium text-gray-900">Next.js 16</p>
-            <p className="text-xs text-gray-600">Frontend Framework</p>
+            <p className="text-sm font-medium text-foreground">Next.js 16</p>
+            <p className="text-xs text-muted-foreground">Frontend Framework</p>
           </div>
           <div>
             <img
@@ -322,8 +322,8 @@ export default function MonorepoArchitecture() {
               alt="Cloudflare"
               className="w-10 h-10 mb-2"
             />
-            <p className="text-sm font-medium text-gray-900">Cloudflare Workers</p>
-            <p className="text-xs text-gray-600">Edge Compute</p>
+            <p className="text-sm font-medium text-foreground">Cloudflare Workers</p>
+            <p className="text-xs text-muted-foreground">Edge Compute</p>
           </div>
           <div>
             <img
@@ -331,8 +331,8 @@ export default function MonorepoArchitecture() {
               alt="PostgreSQL"
               className="w-10 h-10 mb-2"
             />
-            <p className="text-sm font-medium text-gray-900">PostgreSQL</p>
-            <p className="text-xs text-gray-600">Database</p>
+            <p className="text-sm font-medium text-foreground">PostgreSQL</p>
+            <p className="text-xs text-muted-foreground">Database</p>
           </div>
           <div>
             <img
@@ -340,19 +340,19 @@ export default function MonorepoArchitecture() {
               alt="TypeScript"
               className="w-10 h-10 mb-2"
             />
-            <p className="text-sm font-medium text-gray-900">TypeScript</p>
-            <p className="text-xs text-gray-600">Type Safety</p>
+            <p className="text-sm font-medium text-foreground">TypeScript</p>
+            <p className="text-xs text-muted-foreground">Type Safety</p>
           </div>
         </div>
       </div>
 
       {/* Footer */}
-      <div className="mt-8 pt-6 border-t border-gray-200 text-center text-sm text-gray-600">
+      <div className="mt-8 pt-6 border-t border-border text-center text-sm text-muted-foreground">
         <p>SpineWorkspace Monorepo Architecture Map v1.0</p>
         <p>Last updated: August 6, 2026</p>
-        <p className="mt-2 text-xs text-gray-500">
+        <p className="mt-2 text-xs text-muted-foreground">
           All logos sourced from{" "}
-          <a href="https://thesvg.org" className="text-blue-600 hover:underline">
+          <a href="https://thesvg.org" className="text-primary hover:underline">
             theSVG.org
           </a>
         </p>

@@ -16,9 +16,7 @@ import type {
   ProjectionResponse,
   SharedWorkbench,
   SpineEntity,
-  Signal,
   WorkbenchProvenance,
-  WorkbenchUser,
   TimelineEvent,
   MemoryRecord,
   KnowledgeContext,
@@ -137,7 +135,7 @@ export class ProjectionEngine {
       const relationships = await this.relationshipResolver.resolve(entities, dataRequest);
 
       // 2.5 AI PROJECTION — Enrich entities with AI insights
-      const aiProjections = await this.aiProjectionEnricher.enrich(entities, dataRequest);
+      await this.aiProjectionEnricher.enrich(entities, dataRequest);
 
       // 2.6 BUSINESS CONTEXT — Semantic foundation: objectives, goals, KPIs, priorities
       const businessContext = await this.businessContextEnricher.enrich(entities, dataRequest);

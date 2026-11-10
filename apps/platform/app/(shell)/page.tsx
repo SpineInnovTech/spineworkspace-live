@@ -1,170 +1,211 @@
-"use client";
-
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Circle, Database, Network, PlugZap, Sparkles, Users } from "lucide-react";
-import { Button } from "@spineworkspace/design-system/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@spineworkspace/design-system/components/ui/card";
+import {
+  Button,
+  EventItem,
+  EventTimeline,
+  hasData,
+  Panel,
+  SourceStamp,
+  StateSurface,
+  StatusPill,
+  withStaleness,
+  type StatusTone,
+} from "@spineworkspace/design-system";
+import { ConsolePage } from "@/components/console/module-page";
+import { ReadinessClient } from "@/components/overview/readiness-client";
+import { SummaryTile } from "@/components/overview/summary-tile";
+import {
+  readContinuity,
+  readPromotion,
+  readReconciliation,
+  STALE_AFTER_MS,
+  type ContinuityRunRow,
+} from "@/lib/server/console/contracts";
+import { getViewer } from "@/lib/server/viewer";
 
-import { OverviewAccess } from "@/components/overview/overview-access";
-import { OverviewCapabilities } from "@/components/overview/overview-capabilities";
-import { OverviewConnections } from "@/components/overview/overview-connections";
-import { OverviewStats } from "@/components/overview/overview-stats";
-import { useApiKeys, useSharedConnections } from "@/lib/api-client";
-import { useDiscovery } from "@/lib/hooks/use-discovery";
+export const dynamic = "force-dynamic";
 
-function QuickAction({
-  label,
-  description,
-  href,
-  icon: Icon,
-}: {
-  label: string;
-  description: string;
-  href: string;
-  icon: React.ComponentType<{ className?: string }>;
-}) {
+const runTone: Record<ContinuityRunRow["status"], StatusTone> = {
+  running: "info",
+  verifying: "info",
+  reconciling: "warning",
+  complete: "success",
+  failed: "danger",
+};
+
+/**
+ * Overview — Summary archetype. Exceptions first, then readiness, then recent
+ * activity. Every tile is stamped with the source and the verification time.
+ * Sources: spine.continuity_runs, spine.reconciliation_records,
+ * spine.promotion_queue — read tenant-scoped through the console aggregation
+ * layer. Nothing on this page is computed locally or seeded.
+ */
+export default async function OverviewPage() {
+  const viewer = await getViewer();
+  if (!viewer) return null;
+
+  const [continuity, reconciliation, promotion] = await Promise.all([
+    readContinuity(viewer).then((s) => withStaleness(s, STALE_AFTER_MS)),
+    readReconciliation(viewer).then((s) => withStaleness(s, STALE_AFTER_MS)),
+    readPromotion(viewer).then((s) => withStaleness(s, STALE_AFTER_MS)),
+  ]);
+
+  const failedRuns = hasData(continuity) ? continuity.data.counts.failed : null;
+  const openMismatches = hasData(reconciliation) ? reconciliation.data.byState.mismatch : null;
+  const awaitingAuthority = hasData(promotion)
+    ? promotion.data.recent.filter((p) => p.authorityRequired && p.state === "candidate").length
+    : null;
+
   return (
-    <Link
-      href={href}
-      className="flex items-center gap-3 rounded-lg border border-border bg-card p-4 transition-colors hover:bg-accent"
+    <ConsolePage
+      route="/"
+      title="Overview"
+      description={`${viewer.tenantId} · ${viewer.environment}`}
     >
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
-        <Icon className="size-4" aria-hidden />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="text-sm font-medium text-foreground">{label}</span>
-        <span className="block text-xs text-muted-foreground">{description}</span>
-      </span>
-      <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-    </Link>
-  );
-}
-
-function GettingStartedStep({
-  step,
-  title,
-  description,
-  href,
-  cta,
-  done,
-  primary,
-}: {
-  step: number;
-  title: string;
-  description: string;
-  href: string;
-  cta: string;
-  done: boolean | null;
-  primary?: boolean;
-}) {
-  return (
-    <div className="rounded-lg border border-border bg-card p-4">
-      <div className="flex items-center justify-between">
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Step {step}</p>
-        {done === null ? null : done ? (
-          <CheckCircle2 className="size-4 text-success" aria-label="Complete" />
-        ) : (
-          <Circle className="size-4 text-muted-foreground" aria-label="Not started" />
-        )}
-      </div>
-      <p className="mt-1 text-sm font-medium">{title}</p>
-      <p className="mt-1 text-xs leading-5 text-muted-foreground">{description}</p>
-      <Button size="sm" variant={primary && !done ? "default" : "outline"} className="mt-3" asChild>
-        <Link href={href}>{cta}</Link>
-      </Button>
-    </div>
-  );
-}
-
-export default function PlatformOverviewPage() {
-  const { discovery, state: discoveryState } = useDiscovery();
-  const connectionsQuery = useSharedConnections();
-  const keysQuery = useApiKeys();
-
-  const connections = connectionsQuery.data?.connections ?? [];
-  const connectionsKnown = !connectionsQuery.isLoading && !connectionsQuery.error;
-  const keys = keysQuery.data?.keys ?? [];
-  const keysKnown = !keysQuery.isLoading && !keysQuery.error;
-
-  const hasConnection = connectionsKnown ? connections.some((c) => c.status === "connected") : null;
-  const hasActiveKey = keysKnown ? keys.some((k) => !k.revokedAt) : null;
-
-  return (
-    <div className="space-y-6 p-6">
-      <div>
-        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Platform</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">Overview</h1>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
-          Workspace identity, resolved capabilities, shared connections, and access for your organization.
-        </p>
-      </div>
-
-      <OverviewStats
-        discovery={discovery}
-        discoveryState={discoveryState}
-        connections={connectionsKnown ? connections : null}
-        connectionsLoading={connectionsQuery.isLoading}
-        connectionsError={Boolean(connectionsQuery.error)}
-      />
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <OverviewConnections
-          connections={connections}
-          isLoading={connectionsQuery.isLoading}
-          error={connectionsQuery.error ?? null}
-        />
-
-        <div className="space-y-3">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Quick actions</h2>
-          <QuickAction label="Connect a capability" description="Browse the ecosystem" href="/platform/connector-marketplace" icon={Network} />
-          <QuickAction label="Manage integrations" description="Credentials & sync status" href="/platform/integration-manager" icon={PlugZap} />
-          <QuickAction label="Explore knowledge" description="Documents & context" href="/platform/knowledge" icon={Database} />
-          <QuickAction label="Invite members" description="Users & roles" href="/platform/users" icon={Users} />
-        </div>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <OverviewCapabilities discovery={discovery} discoveryState={discoveryState} />
-        <OverviewAccess keys={keys} isLoading={keysQuery.isLoading} error={keysQuery.error ?? null} />
-      </div>
-
-      <Card className="border-primary/20 bg-primary/[0.02]">
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-sm">
-            <Sparkles className="size-4 text-primary" aria-hidden />
-            Getting started
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <GettingStartedStep
-              step={1}
-              title="Connect your first provider"
-              description="Authorize a connector once; every SpineWorkspace app reuses the grant."
-              href="/platform/connector-marketplace"
-              cta="Browse ecosystem"
-              done={hasConnection}
-              primary
+      <div className="flex flex-col gap-6">
+        <Panel
+          title="Connect your tools"
+          description="Browse the connector marketplace, authorize your own accounts, and review what Spine can access."
+        >
+          <div className="flex flex-wrap gap-3">
+            <Button asChild>
+              <Link href="/integrate">Open integrations</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/integrate/marketplace">Browse marketplace</Link>
+            </Button>
+          </div>
+        </Panel>
+        <section aria-labelledby="exceptions-heading" className="flex flex-col gap-3">
+          <h2
+            id="exceptions-heading"
+            className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground"
+          >
+            Exceptions
+          </h2>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <SummaryTile
+              label="Failed continuity runs"
+              state={continuity}
+              href="/context/continuity"
+              bindHref="/developers"
+              render={(d) => ({
+                value: String(d.counts.failed),
+                tone: d.counts.failed > 0 ? "danger" : "success",
+                detail: `${d.total} runs · ${d.counts.running + d.counts.verifying + d.counts.reconciling} in flight`,
+              })}
             />
-            <GettingStartedStep
-              step={2}
-              title="Issue an API key"
-              description="Give agents and services scoped, revocable access to this workspace."
-              href="/platform/api-keys"
-              cta="Manage API keys"
-              done={hasActiveKey}
+            <SummaryTile
+              label="Open reconciliation mismatches"
+              state={reconciliation}
+              href="/pipelines/reconciliation"
+              bindHref="/developers"
+              render={(d) => ({
+                value: String(d.byState.mismatch),
+                tone: d.byState.mismatch > 0 ? "warning" : "success",
+                detail: `${d.byState.pending} pending · ${d.byState.matched} matched · ${d.byState.resolved} resolved`,
+              })}
             />
-            <GettingStartedStep
-              step={3}
-              title="Review the configuration fabric"
-              description="Confirm which manifests bind this deployment and where each value comes from."
-              href="/platform/configuration-fabric"
-              cta="Open fabric"
-              done={null}
+            <SummaryTile
+              label="Promotion candidates needing authority"
+              state={promotion}
+              href="/context/continuity#promotion"
+              bindHref="/developers"
+              render={(d) => ({
+                value: String(
+                  d.recent.filter((p) => p.authorityRequired && p.state === "candidate").length
+                ),
+                tone: "info",
+                detail: (
+                  <>
+                    {Object.entries(d.byState)
+                      .map(([k, v]) => `${v} ${k}`)
+                      .join(" · ")}
+                    <span className="block text-[10px]">
+                      promotion state only — not an approval queue
+                    </span>
+                  </>
+                ),
+              })}
             />
           </div>
-        </CardContent>
-      </Card>
-    </div>
+          {failedRuns === 0 && openMismatches === 0 && awaitingAuthority === 0 ? (
+            <p className="text-xs text-muted-foreground">No exceptions in bound sources.</p>
+          ) : null}
+        </section>
+
+        <div className="grid gap-4 lg:grid-cols-5">
+          <div className="lg:col-span-2">
+            <ReadinessClient scope={viewer} />
+          </div>
+
+          <div className="lg:col-span-3">
+            <Panel
+              title="Recent activity"
+              description="Continuity runs for this tenant, newest first."
+              actions={
+                <Link
+                  href="/context/continuity"
+                  className="text-xs font-medium text-primary hover:underline"
+                >
+                  All runs
+                </Link>
+              }
+            >
+              <StateSurface
+                state={continuity}
+                bindAction={
+                  <Link
+                    href="/developers"
+                    className="text-xs font-medium text-primary hover:underline"
+                  >
+                    See contract
+                  </Link>
+                }
+              >
+                {(d, stale) => (
+                  <div className="flex flex-col gap-3">
+                    <EventTimeline>
+                      {d.recent.map((run) => (
+                        <EventItem
+                          key={run.id}
+                          title={run.capabilityId ?? "Continuity run"}
+                          timestamp={new Date(run.startedAt).toLocaleString()}
+                          source={run.initiatingPrincipal}
+                          tone={runTone[run.status]}
+                        >
+                          <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                            <StatusPill tone={runTone[run.status]}>{run.status}</StatusPill>
+                            <span className="font-mono text-muted-foreground">
+                              {run.id.slice(0, 8)}
+                            </span>
+                            {run.workId ? (
+                              <span className="font-mono text-muted-foreground">
+                                work {run.workId}
+                              </span>
+                            ) : null}
+                            {run.failureReason ? (
+                              <span className="text-destructive">{run.failureReason}</span>
+                            ) : null}
+                          </div>
+                        </EventItem>
+                      ))}
+                    </EventTimeline>
+                    <SourceStamp
+                      source={
+                        continuity.kind === "stale" || continuity.kind === "ok"
+                          ? continuity.source
+                          : { name: "spine.continuity_runs" }
+                      }
+                      stale={stale}
+                    />
+                  </div>
+                )}
+              </StateSurface>
+            </Panel>
+          </div>
+        </div>
+      </div>
+    </ConsolePage>
   );
 }

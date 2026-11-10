@@ -304,7 +304,7 @@ describe("Neon Auth sign-in", () => {
       name: "Test User",
       email: "test@example.com",
       password: "strong-password-123",
-    });
+    }, { customFetchImpl: expect.any(Function) });
     fireEvent.change(screen.getByLabelText("Verification code"), { target: { value: "123456" } });
     fireEvent.click(screen.getByRole("button", { name: "Verify email and continue" }));
 

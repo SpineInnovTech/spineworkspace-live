@@ -16,6 +16,7 @@
  */
 
 import type { Env } from "./index";
+import { managedProviderConfigurations, type ManagedProviderRuntime } from "./managed-provider-connections";
 import { resolveSpineSchema, type Identity } from "./spine-schema";
 // Import real connector catalog from workspace package (browser-safe scoped exports already defined)
 import { CONNECTOR_CATALOG, getSerializableCatalog } from "@spineworkspace/connectors/catalog";
@@ -1440,7 +1441,8 @@ async function fetchNangoProviders(env: WorkspaceEnvNango): Promise<NangoProvide
  */
 export async function getConnectorCatalog(
   env: WorkspaceEnv,
-  tenantId?: string | null
+  tenantId?: string | null,
+  options: { marketplace?: boolean; managedProviders?: ManagedProviderRuntime } = {},
 ): Promise<Response> {
   const e = env as WorkspaceEnvNango;
   let connected: string[] = [];
@@ -1495,7 +1497,9 @@ export async function getConnectorCatalog(
   // Domain-relevant filter; popular-first ordering; cap the tray sensibly.
   let relevant = activeDomain ? entries.filter((c) => c.domains.includes(activeDomain)) : entries;
   relevant.sort((a, b) => Number(b.popular) - Number(a.popular) || a.name.localeCompare(b.name));
-  const capped = relevant.slice(0, 50); // Larger cap since we're the source of truth
+  const capped = options.marketplace ? relevant : relevant.slice(0, 50);
+  const ready = options.marketplace && options.managedProviders
+    ? await managedProviderConfigurations(options.managedProviders).catch(() => []) : [];
 
   const connectors = capped.map((c) => ({
     id: c.id,
@@ -1504,6 +1508,8 @@ export async function getConnectorCatalog(
     flowType: c.flowType,
     connectionMethod: c.connectionMethod,
     status: connected.includes(c.id) ? "connected" : "available",
+    authorizationReady: ready.some(item => item.id === c.id && Boolean(item.configurationVersion)),
+    connectionScope: "personal",
     connectedAt: null,
     capabilities: c.capabilities,
     supportedCapabilities: c.capabilities,

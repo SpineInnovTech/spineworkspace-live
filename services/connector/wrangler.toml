@@ -259,6 +259,12 @@ service = "spineworkspace-integration-management-mcp-test"
 name = "spineworkspace-connector"
 account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
+[env.prod.vars]
+MANAGED_CONNECTION_ENVIRONMENT = "production"
+NANGO_BASE_URL = "https://api.nango.dev"
+# NANGO_SECRET_KEY and GATEWAY_CONNECTOR_AUTH_SECRET are vault-backed secret_text bindings.
+# Personal HubSpot intake remains disabled until its production data authority is verified.
+
 [[env.prod.d1_databases]]
 binding = "EDGE_DB"
 database_name = "spineworkspace-spine-cache"

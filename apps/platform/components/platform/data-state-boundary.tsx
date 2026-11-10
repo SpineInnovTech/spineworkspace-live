@@ -1,20 +1,20 @@
 "use client";
 import { AlertTriangle, Ban, Clock, FileQuestion, Loader2, Lock, PlugZap, SearchX, WifiOff } from "lucide-react";
-import { Button } from "@spineworkspace/design-system/components/ui/button";
+import { Button } from "@spineworkspace/design-system";
 export type DataState = "loading" | "checking-session" | "unauthenticated" | "no-membership" | "denied" | "empty" | "auth-required" | "not-found" | "unavailable" | "partial" | "stale" | "ready" | "catalog" | "unbound";
 interface DataStateBoundaryProps { state: DataState; notice?: string; onRetry?: () => void; onSignIn?: () => void; children?: React.ReactNode; emptyAction?: React.ReactNode; timestamp?: string; diagnosticRef?: string; }
 const stateConfig: Record<DataState, { icon: React.ComponentType<{ className?: string }>; title: string; tone: string }> = {
   loading: { icon: Loader2, title: "Loading", tone: "text-muted-foreground" },
   "checking-session": { icon: Loader2, title: "Checking session", tone: "text-muted-foreground" },
-  unauthenticated: { icon: Lock, title: "Sign in required", tone: "text-amber-600" },
+  unauthenticated: { icon: Lock, title: "Sign in required", tone: "text-warning" },
   "no-membership": { icon: FileQuestion, title: "No workspace access", tone: "text-muted-foreground" },
   denied: { icon: Ban, title: "Access denied", tone: "text-destructive" },
   empty: { icon: SearchX, title: "No records yet", tone: "text-muted-foreground" },
-  "auth-required": { icon: PlugZap, title: "Authorization required", tone: "text-amber-600" },
+  "auth-required": { icon: PlugZap, title: "Authorization required", tone: "text-warning" },
   "not-found": { icon: FileQuestion, title: "Not found", tone: "text-muted-foreground" },
   unavailable: { icon: WifiOff, title: "Service unavailable", tone: "text-destructive" },
-  partial: { icon: AlertTriangle, title: "Partial data", tone: "text-amber-600" },
-  stale: { icon: Clock, title: "Stale data", tone: "text-amber-600" },
+  partial: { icon: AlertTriangle, title: "Partial data", tone: "text-warning" },
+  stale: { icon: Clock, title: "Stale data", tone: "text-warning" },
   ready: { icon: Loader2, title: "", tone: "" },
   catalog: { icon: Loader2, title: "", tone: "" },
   unbound: { icon: PlugZap, title: "Not connected", tone: "text-muted-foreground" },

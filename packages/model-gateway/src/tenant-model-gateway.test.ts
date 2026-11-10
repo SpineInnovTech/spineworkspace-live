@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createTenantModelGateway, HostModelHandoffRequiredError } from "./tenant-model-gateway";
+import {
+  classifyModelGatewayError,
+  createTenantModelGateway,
+  HostModelHandoffRequiredError,
+} from "./tenant-model-gateway";
 import type { ModelRoute } from "@spineworkspace/contracts/infrastructure";
 const { generate, stream, constructor } = vi.hoisted(() => ({ generate: vi.fn(), stream: vi.fn(), constructor: vi.fn() }));
 vi.mock("./universal-generator", () => ({ UniversalAISDKGenerator: class {
@@ -39,10 +43,31 @@ async function consume(gateway: ReturnType<typeof createTenantModelGateway>) {
 }
 describe("tenant gateway execution boundary", () => {
   beforeEach(() => { vi.clearAllMocks(); generate.mockResolvedValue({ content: "admitted response" }); stream.mockImplementation(async function* () { yield { content: "admitted stream", done: true }; }); });
-  it.each([undefined, []])("does not turn environment keys or empty inventory into models", async availableRoutes => {
-    const gateway = createTenantModelGateway({ ...options, availableRoutes });
+  it("does not turn environment keys or empty inventory into models", async () => {
+    const gateway = createTenantModelGateway({ ...options, availableRoutes: [] });
     await expect(gateway.generate({ prompt: "hello" })).rejects.toThrow(/Activation required/);
     await expect(consume(gateway)).rejects.toThrow(/Activation required/);
+    expect(constructor).not.toHaveBeenCalled();
+  });
+  it("fails closed with a typed error when no route inventory is supplied", async () => {
+    const gateway = createTenantModelGateway(options);
+    await expect(gateway.generate({ prompt: "hello" })).rejects.toMatchObject({ code: "route_inventory_missing" });
+    expect(constructor).not.toHaveBeenCalled();
+  });
+  it("reports an unreachable inventory source instead of treating it as no models", async () => {
+    const gateway = createTenantModelGateway({ ...options, resolveRoutes: () => { throw new Error("down"); } });
+    await expect(gateway.generate({ prompt: "hello" })).rejects.toMatchObject({ code: "route_inventory_unavailable" });
+  });
+  it.each(["", "  "])("rejects a blank principal %j rather than defaulting it", async principalId => {
+    const gateway = createTenantModelGateway({ ...options, principalId, availableRoutes: [route] });
+    await expect(gateway.generate({ prompt: "hello" })).rejects.toMatchObject({ code: "actor_untrusted" });
+    expect(constructor).not.toHaveBeenCalled();
+  });
+  it("resolves inventory for the trusted actor and denies another principal's route", async () => {
+    const resolveRoutes = vi.fn().mockResolvedValue([route]);
+    const gateway = createTenantModelGateway({ ...options, principalId: "someone-else", membershipId: "m", resolveRoutes });
+    await expect(gateway.generate({ prompt: "hello" })).rejects.toThrow();
+    expect(resolveRoutes).toHaveBeenCalledWith(expect.objectContaining({ tenantId: "t", principalId: "someone-else", membershipId: "m" }));
     expect(constructor).not.toHaveBeenCalled();
   });
   it("uses the exact admitted model and connection for generation and streaming", async () => {
@@ -88,6 +113,41 @@ describe("tenant gateway execution boundary", () => {
     expect(constructor).toHaveBeenCalledWith({ route: admittedRoute, credential });
   });
 
+  it("derives the platform inference endpoint from the account and gateway identifiers", async () => {
+    const gateway = createTenantModelGateway({
+      ...platformOptions,
+      env: {
+        AI_GATEWAY_ACCOUNT_ID: "acct",
+        AI_GATEWAY_ID: "gw",
+        CLOUDFLARE_GATEWAY_URL: "https://gateway.spineworkspace.com",
+      },
+      resolveCredential: () => ({ apiKey: "scoped-gateway-key" }),
+    });
+
+    await gateway.generate({ prompt: "hello" });
+    expect(constructor).toHaveBeenCalledWith({
+      route: platformRoute,
+      credential: {
+        apiKey: "scoped-gateway-key",
+        baseUrl: "https://gateway.ai.cloudflare.com/v1/acct/gw/compat",
+      },
+    });
+  });
+
+  it("never uses the product API gateway origin as an inference endpoint", async () => {
+    const gateway = createTenantModelGateway({
+      ...platformOptions,
+      env: { CLOUDFLARE_GATEWAY_URL: "https://gateway.spineworkspace.com" },
+      resolveCredential: () => ({ apiKey: "scoped-gateway-key" }),
+    });
+
+    await gateway.generate({ prompt: "hello" });
+    expect(constructor).toHaveBeenCalledWith({
+      route: platformRoute,
+      credential: { apiKey: "scoped-gateway-key" },
+    });
+  });
+
   it("does not apply platform inference defaults to tenant provider routes", async () => {
     const credential = { apiKey: "tenant-key" };
     const gateway = createTenantModelGateway({
@@ -119,6 +179,22 @@ describe("tenant gateway execution boundary", () => {
     const gateway = createTenantModelGateway({ ...options, availableRoutes: [{ ...route, authorization_state: "revoked" }], resolveCredential });
     await expect(gateway.generate({ prompt: "hello", model: route.model_id })).rejects.toThrow(/unavailable/);
     expect(resolveCredential).not.toHaveBeenCalled();
+  });
+});
+
+describe("blocked state classification", () => {
+  it.each([
+    ["Activation required: no routes", "activation_required"],
+    ["Authorization denied: no principal", "authorization_denied"],
+    ["Model route unavailable: stale", "unavailable"],
+    ["provider returned 500", "failed"],
+  ])("reports %s as %s", (message, state) => {
+    expect(classifyModelGatewayError(new Error(message))).toEqual({ state, reason: message });
+  });
+
+  it("reports host handoff as its own state", () => {
+    const error = new HostModelHandoffRequiredError(route);
+    expect(classifyModelGatewayError(error).state).toBe("host_handoff_required");
   });
 });
 

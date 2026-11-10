@@ -39,6 +39,7 @@ async function fixture() {
         return {
           async first() { return raw.prepare(sql).get(...args) ?? null; },
           async all() { return { results: raw.prepare(sql).all(...args) }; },
+          async run() { return { success: true, meta: { changes: Number(raw.prepare(sql).run(...args).changes) } }; },
         };
       } };
     },
@@ -62,8 +63,8 @@ async function fixture() {
     RATE_LIMITS: { get: async () => "0", put: async () => undefined },
     ALLOWED_ORIGINS: "https://app.example.test",
   };
-  async function send(path: string, bearer: string | null, options: { method?: string; body?: unknown; tenant?: string; headers?: Record<string, string>; environmentOverrides?: Record<string, unknown> } = {}) {
-    const request = new Request(`https://gateway.example.test${BASE}${path}`, {
+  async function send(path: string, bearer: string | null, options: { endpoint?: string; method?: string; body?: unknown; tenant?: string; headers?: Record<string, string>; environmentOverrides?: Record<string, unknown> } = {}) {
+    const request = new Request(`https://gateway.example.test${options.endpoint ?? BASE}${path}`, {
       method: options.method ?? "GET",
       headers: {
         "content-type": "application/json", "x-tenant-id": options.tenant ?? "tenant-a",
@@ -88,7 +89,218 @@ async function fixture() {
   return { raw, token, send, cloudflareTokens };
 }
 
+describe("workspace approval queue HTTP authority", () => {
+  it("forwards only verified human admin workspace authority and never accepts queue mutations", async () => {
+    const f = await fixture();
+    const endpoint = "/api/v1/govern/approvals";
+    const fetch = vi.fn(async (request: Request) => {
+      expect(new URL(request.url).pathname).toBe("/v1/approvals/workspace-queue");
+      expect(request.method).toBe("GET");
+      expect(request.headers.get("x-service-secret")).toBe("govern-fixture");
+      expect(request.headers.get("x-actor-id")).toBe("person-a");
+      expect(request.headers.get("x-actor-roles")).toBe("admin");
+      expect(request.headers.get("x-actor-type")).toBe("human");
+      expect(request.headers.get("x-tenant-id")).toBe("tenant-a");
+      expect(request.headers.get("x-workspace-id")).toBe("workspace-a");
+      expect(request.headers.has("authorization")).toBe(false);
+      return Response.json({ scope: { tenantId: "tenant-a", workspaceId: "workspace-a" }, approvals: [], truncated: false });
+    });
+    const options = {
+      endpoint, environmentOverrides: { GOVERN: { fetch }, SERVICE_SECRET: "govern-fixture" },
+      headers: { "x-actor-id": "person-b", "x-actor-roles": "owner", "x-workspace-id": "workspace-b", "x-service-secret": "forged" },
+    };
+    const bearer = await f.token();
+    expect((await f.send("", bearer, options)).status).toBe(403);
+    expect(fetch).not.toHaveBeenCalled();
+    f.raw.exec("UPDATE tenant_users SET role='admin' WHERE principal_id='person-a'");
+    const response = await f.send("", bearer, options);
+    expect(response.status, await response.clone().text()).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(await response.json()).toMatchObject({ scope: { tenantId: "tenant-a", workspaceId: "workspace-a" } });
+    expect((await f.send("?tenantId=tenant-b", bearer, options)).status).toBe(400);
+    expect((await f.send("", bearer, { ...options, method: "POST", body: {} })).status).toBe(405);
+    expect((await f.send("", bearer, { ...options, environmentOverrides: {} })).status).toBe(503);
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+});
+
 describe("managed connection intent HTTP authority", () => {
+  it("requires verified workspace owner approval and never accepts browser broker references for adoption", async () => {
+    const f = await fixture();
+    const bearer = await f.token();
+    const source = { reference: "approved-source", revision: "1", label: "Approved fixture", portalId: "42",
+      tenantId: "tenant-a", workspaceId: "workspace-a", actorId: "person-a", integrationId: "hubspot", connectionId: "private-broker-id" };
+    const publicSource = { reference: source.reference, revision: source.revision, label: source.label, portalId: source.portalId };
+    const fetch = vi.fn(async (request: Request) => {
+      expect(new URL(request.url).pathname).toBe("/internal/personal-hubspot/adoptions/adopt");
+      expect(request.headers.get("x-actor-id")).toBe("person-a");
+      expect(request.headers.get("x-actor-roles")).toBe("Owner");
+      expect(request.headers.get("x-workspace-id")).toBe("workspace-a");
+      expect(await request.json()).toEqual({ id: expect.any(String), version: 1, reference: source.reference, revision: source.revision });
+      return Response.json({ adopted: { ...publicSource, state: "authorized" } }, { status: 201 });
+    });
+    const options = { headers: { "x-expected-workspace-id": "workspace-a", "x-actor-id": "forged-owner", "x-user-role": "Owner" },
+      environmentOverrides: { CONNECTOR: { fetch }, SERVICE_SECRET: "fixture-service", HUBSPOT_PERSONAL_CONNECTION_ENVIRONMENT: "development", HUBSPOT_APPROVED_CONNECTIONS: JSON.stringify([source]) } };
+    const body = { reference: source.reference, revision: source.revision };
+    expect((await f.send("/hubspot/adoption", bearer, { ...options, method: "POST", body })).status).toBe(403);
+    expect(fetch).not.toHaveBeenCalled();
+    f.raw.prepare("UPDATE tenant_users SET role='Owner' WHERE principal_id=?").run("person-a");
+    const list = await f.send("/hubspot/adoption", bearer, options);
+    expect(await list.json()).toEqual({ available: [publicSource], adopted: null });
+    expect((await f.send("/hubspot/adoption", bearer, { ...options, method: "POST", body: { ...body, connectionId: source.connectionId } })).status).toBe(400);
+    const response = await f.send("/hubspot/adoption", bearer, { ...options, method: "POST", body });
+    expect(response.status, await response.clone().text()).toBe(201);
+    expect(await response.json()).toEqual({ available: [publicSource], adopted: { ...publicSource, state: "authorized" } });
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it("rejects authorization and company operations when the verified workspace changes after Console rendered", async () => {
+    const f = await fixture();
+    const bearer = await f.token();
+    const fetch = vi.fn(async () => Response.json({ state: "not_connected" }));
+    const options = {
+      headers: { "x-expected-workspace-id": "workspace-a" },
+      environmentOverrides: {
+        CONNECTOR: { fetch }, GATEWAY_CONNECTOR_AUTH_SECRET: "gateway-fixture",
+        HUBSPOT_PERSONAL_CONNECTION_ENVIRONMENT: "development", SERVICE_SECRET: "service-fixture",
+      },
+    };
+    expect((await f.send("/hubspot/authorization", bearer, options)).status).toBe(200);
+    fetch.mockClear();
+    f.raw.exec("UPDATE workspaces SET id='workspace-new' WHERE id='workspace-a'");
+    const grant = "/hubspot/company-grants/11111111-1111-4111-8111-111111111111";
+    for (const [method, path] of [
+      ["GET", "/hubspot/authorization"], ["POST", "/hubspot/authorization"],
+      ["GET", "/hubspot/adoption"], ["POST", "/hubspot/adoption"],
+      ["GET", "/hubspot/company-grants"], ["POST", "/hubspot/company-grants"],
+      ["POST", `${grant}/intake`], ["POST", `${grant}/revoke`],
+      ["POST", `${grant}/prepare`], ["POST", `${grant}/approve`],
+      ["GET", `${grant}/resume?workId=work-a&planId=xpl_a`],
+    ]) {
+      const response = await f.send(path, bearer, {
+        ...options, method, ...(method === "POST" ? { body: {} } : {}),
+      });
+      expect(response.status, path).toBe(409);
+      expect(await response.json()).toEqual({ error: "integration_workspace_changed" });
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+    }
+    expect(fetch).not.toHaveBeenCalled();
+    expect(f.raw.prepare("SELECT COUNT(*) AS n FROM managed_connection_intents").get()).toEqual({ n: 0 });
+  });
+
+  it("does not create a generic provider session for a stale expected workspace", async () => {
+    const f = await fixture();
+    const bearer = await f.token();
+    const fetch = vi.fn(async (request: Request) => {
+      expect(new URL(request.url).pathname).toBe("/internal/nango/session");
+      expect(await request.json()).toEqual({ integration_id: "slack" });
+      return Response.json({ session_token: "fixture-session" });
+    });
+    const options = {
+      endpoint: "/api/v1/workspace/connectors/nango-session", method: "POST", body: { connector_id: "slack" },
+      headers: { "x-expected-workspace-id": "workspace-a" },
+      environmentOverrides: { CONNECTOR: { fetch }, GATEWAY_CONNECTOR_AUTH_SECRET: "gateway-fixture" },
+    };
+    expect((await f.send("", bearer, options)).status).toBe(200);
+    fetch.mockClear();
+    f.raw.exec("UPDATE workspaces SET id='workspace-new' WHERE id='workspace-a'");
+    const response = await f.send("", bearer, options);
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: "integration_workspace_changed" });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("authorizes a different broker subject for each verified person in one workspace", async () => {
+    const f = await fixture();
+    const requests: { subject: string; version: number }[] = [];
+    let disableDuringRead = false;
+    const connector = {
+      async fetch(request: Request) {
+        const path = new URL(request.url).pathname;
+        expect(request.headers.get("x-iw-gateway-auth")).toBe("gateway-fixture");
+        const input = await request.json() as { subject?: string; version?: number };
+        if (path === "/internal/nango/personal/status") {
+          if (disableDuringRead) {
+            f.raw.prepare("UPDATE managed_connection_intents SET enabled = 0, version = version + 1 WHERE id = ?")
+              .run(input.subject ?? "");
+          }
+          return Response.json({ state: input.subject === requests[0]?.subject && input.subject
+            ? "authorized" : "not_connected" });
+        }
+        expect(path).toBe("/internal/nango/personal/authorize");
+        expect(input).toMatchObject({ subject: expect.any(String), version: 1 });
+        requests.push(input as { subject: string; version: number });
+        return Response.json({ token: "session-for-" + input.subject, expiresAt: "2099-01-01T00:00:00Z" });
+      },
+    };
+    const environmentOverrides = {
+      CONNECTOR: connector,
+      GATEWAY_CONNECTOR_AUTH_SECRET: "gateway-fixture",
+      HUBSPOT_PERSONAL_CONNECTION_ENVIRONMENT: "development",
+    };
+    const path = "/hubspot/authorization";
+    expect((await f.send(path, await f.token("person-a"), {
+      method: "POST", body: { ownerActorId: "person-b" }, environmentOverrides,
+    })).status).toBe(400);
+    for (const person of ["person-a", "person-b"]) {
+      const response = await f.send(path, await f.token(person), {
+        method: "POST", body: {}, environmentOverrides, headers: { "x-workspace-id": "workspace-b" },
+      });
+      expect(response.status, await response.clone().text()).toBe(200);
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+    }
+    const rows = f.raw.prepare("SELECT id, workspace_id, owner_actor_id FROM managed_connection_intents WHERE provider_key = 'hubspot' ORDER BY owner_actor_id").all();
+    expect(rows).toEqual([
+      { id: requests[0].subject, workspace_id: "workspace-a", owner_actor_id: "person-a" },
+      { id: requests[1].subject, workspace_id: "workspace-a", owner_actor_id: "person-b" },
+    ]);
+    expect(requests[0].subject).not.toBe(requests[1].subject);
+    const first = await f.send(path, await f.token("person-a"), { environmentOverrides });
+    const second = await f.send(path, await f.token("person-b"), { environmentOverrides });
+    expect(await first.json()).toEqual({ state: "authorized" });
+    expect(await second.json()).toEqual({ state: "not_connected" });
+    disableDuringRead = true;
+    const invalidated = await f.send(path, await f.token("person-a"), { environmentOverrides });
+    expect(invalidated.status).toBe(409);
+    expect(await invalidated.json()).toEqual({ error: "connection_intent_changed" });
+    expect(await f.send(path, await f.token("person-h"), { method: "POST", body: {}, environmentOverrides }))
+      .toHaveProperty("status", 403);
+  });
+
+  it("keeps the per-user HubSpot flow closed without a configured deployment", async () => {
+    const f = await fixture();
+    const response = await f.send("/hubspot/authorization", await f.token(), { method: "POST", body: {} });
+    expect(response.status).toBe(503);
+    expect(f.raw.prepare("SELECT COUNT(*) AS n FROM managed_connection_intents").get()).toEqual({ n: 0 });
+  });
+
+  it("forwards company consent using the verified personal owner, never browser identity", async () => {
+    const f = await fixture();
+    const intentId = "11111111-1111-4111-8111-111111111111";
+    f.raw.prepare(`INSERT INTO managed_connection_intents VALUES (
+      ?, 'tenant-a', 'workspace-a', 'person-a', 'hubspot', 'hubspot-nango-personal-v1',
+      'development', 1, 1, '2026-01-01', '2026-01-01')`).run(intentId);
+    const fetch = vi.fn(async (request: Request) => {
+      expect(new URL(request.url).pathname).toBe("/internal/personal-hubspot/grants");
+      expect(request.headers.get("x-service-secret")).toBe("service-fixture");
+      expect(request.headers.get("x-actor-id")).toBe("person-a");
+      expect(request.headers.get("x-workspace-id")).toBe("workspace-a");
+      expect(await request.json()).toEqual({ companyId: "71021", allowUpdate: false, id: intentId, version: 1 });
+      return Response.json({ grantId: "fixture-grant" }, { status: 201 });
+    });
+    const path = "/hubspot/company-grants";
+    const options = {
+      method: "POST", body: { companyId: "71021" },
+      headers: { "x-workspace-id": "workspace-b", "x-actor-id": "person-b" },
+      environmentOverrides: {
+        CONNECTOR: { fetch }, HUBSPOT_PERSONAL_CONNECTION_ENVIRONMENT: "development", SERVICE_SECRET: "service-fixture",
+      },
+    };
+    expect((await f.send(path, await f.token("person-b"), options)).status).toBe(403);
+    expect((await f.send(path, await f.token("person-a"), options)).status).toBe(201);
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
   it("uses verified Neon membership and workspace instead of spoofed identity headers", async () => {
     const f = await fixture();
     const bearer = await f.token();
@@ -173,5 +385,42 @@ describe("managed connection intent HTTP authority", () => {
     expect(response.status).toBe(409);
     expect(await response.json()).toMatchObject({ code: "WORKSPACE_UNRESOLVED" });
     expect(f.raw.prepare("SELECT COUNT(*) AS n FROM managed_connection_intents").get()).toEqual({ n: 0 });
+  });
+});
+
+
+describe("generic personal provider HTTP ingress", () => {
+  it("keeps configured marketplace readiness behind a verified session", async () => {
+    const f = await fixture();
+    const connector = { fetch: vi.fn() };
+    const response = await f.send("", null, { endpoint: "/api/v1/connectors/catalog?view=marketplace", environmentOverrides: { CONNECTOR: connector } });
+    expect(response.status).toBe(401); expect(connector.fetch).not.toHaveBeenCalled();
+  });
+  it("uses the verified principal/workspace and rejects a stale workspace before broker calls", async () => {
+    const f = await fixture();
+    const revision = `nango-personal-v1:${"a".repeat(64)}`;
+    const broker = vi.fn(async (request: Request) => {
+      const path = new URL(request.url).pathname;
+      const body = await request.json() as Record<string, unknown>;
+      expect(request.headers.get("x-iw-gateway-auth")).toBe("gateway-test");
+      if (path.endsWith("/catalog")) return Response.json({ providers: [{ id: "github", configurationVersion: revision }] });
+      expect(body).toMatchObject({ providerId: "github", environment: "development", configurationVersion: revision, version: 1 });
+      expect(body).not.toHaveProperty("actorId");
+      return Response.json({ token: "transient-session", expiresAt: "2099-01-01T00:00:00Z", configurationVersion: revision });
+    });
+    const overrides = { MANAGED_CONNECTION_ENVIRONMENT: "development", GATEWAY_CONNECTOR_AUTH_SECRET: "gateway-test", CONNECTOR: { fetch: broker } };
+    const token = await f.token();
+    expect((await f.send("/providers/github/authorize", token, { method: "POST", body: {}, headers: { "x-expected-workspace-id": "workspace-b" }, environmentOverrides: overrides })).status).toBe(409);
+    expect(broker).not.toHaveBeenCalled();
+    const response = await f.send("/providers/github/authorize", token, { method: "POST", body: {}, environmentOverrides: overrides });
+    expect(response.status).toBe(200);
+    expect(f.raw.prepare("SELECT owner_actor_id,tenant_id,workspace_id FROM managed_connection_intents WHERE provider_key='nango:github'").get()).toEqual({ owner_actor_id: "person-a", tenant_id: "tenant-a", workspace_id: "workspace-a" });
+    const intent = f.raw.prepare("SELECT id FROM managed_connection_intents WHERE provider_key='nango:github'").get() as { id: string };
+    f.raw.prepare("UPDATE managed_connection_intents SET version=2 WHERE id=?").run(intent.id);
+    for (const action of ["disable", "enable", "flows"]) {
+      expect((await f.send(`/${intent.id}/${action}`, token, { method: "POST", body: {}, environmentOverrides: overrides })).status).toBe(409);
+    }
+    expect(f.raw.prepare("SELECT version,enabled FROM managed_connection_intents WHERE id=?").get(intent.id)).toEqual({ version: 2, enabled: 1 });
+    expect(await (await f.send("/providers", await f.token("person-b"), { environmentOverrides: overrides })).json()).toEqual({ accounts: [] });
   });
 });

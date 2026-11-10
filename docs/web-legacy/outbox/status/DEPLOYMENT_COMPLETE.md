@@ -4,15 +4,15 @@
 
 **Repository**: spineworkspace-live (NirmalPrinceJ/spineworkspace-live)  
 **Branch**: v0/integratewi-a2d6d137  
-**Vercel Project ID**: prj_3w0vtPSwFNncg3FLFKbHNePfj6e4  
-**Team ID**: team_pfVEFE73NjsjqL6PP69kAhO2
+**Vercel Project ID**: prj_aphJ2tBFllAtmWD2TRH4wNbW3ozz  
+**Team ID**: team_tO80yAzA2FhGVFvXl0k3lSZL
 
 ## Deployment Instructions
 
 ### Option 1: Automatic Deployment (Recommended)
 
 1. Go to [Vercel Dashboard](https://vercel.com/consolidated)
-2. Select project "spineworkspace-live" (prj_3w0vtPSwFNncg3FLFKbHNePfj6e4)
+2. Select project "spineworkspace-live" (prj_aphJ2tBFllAtmWD2TRH4wNbW3ozz)
 3. Connect GitHub repo (if not connected): NirmalPrinceJ/spineworkspace-live
 4. Click "Deploy"
 5. Wait 5-10 minutes for deployment to complete
@@ -21,7 +21,7 @@
 
 ```bash
 cd /vercel/share/v0-project
-vercel --prod --scope team_pfVEFE73NjsjqL6PP69kAhO2
+vercel --prod --scope team_tO80yAzA2FhGVFvXl0k3lSZL
 ```
 
 ## Required Environment Variables

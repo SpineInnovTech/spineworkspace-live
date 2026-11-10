@@ -618,6 +618,7 @@ CANONICAL_REGISTRATION_TARGET = "hyperdrive:41b0649f6f274b589bccc9d2e6690637:pla
 OAUTH_ISSUER = "https://auth.spineworkspace.com"
 OAUTH_RESOURCE = "https://mcp.spineworkspace.com"
 ENVIRONMENT = "prod"
+MANAGED_CONNECTION_ENVIRONMENT = "production"
 TENANT_HEADER = "x-tenant-id"
 AI_GATEWAY_ID = "spineworkspace-ai-gateway"
 AI_GATEWAY_ACCOUNT_ID = "3b815e3cd31a7ce892c2c65ea8873387"
@@ -627,7 +628,7 @@ ENABLE_SIGNALS = "true"
 # CORS allowlist — frontend origins that may call the gateway cross-origin.
 # Without this, the gateway sends no Access-Control-Allow-Origin, so the
 # browser blocks even 401 responses as a NetworkError (e.g. "Unable to Load Connectors").
-ALLOWED_ORIGINS = "https://app.spineworkspace.com,https://app.spineworkspace.com,https://preview.spineworkspace.com,https://gateway.spineworkspace.com,http://localhost:3099,http://localhost:5173,http://localhost:8786"
+ALLOWED_ORIGINS = "https://platform.spineworkspace.com,https://app.spineworkspace.com,https://app.spineworkspace.com,https://preview.spineworkspace.com,https://gateway.spineworkspace.com,http://localhost:3099,http://localhost:5173,http://localhost:8786"
 
 # PUBLIC_FORM_ORIGINS (PROD) — the marketing website's real production hosts
 # ONLY (apex + www, per apps/marketing/wrangler.jsonc env.prod routes). These

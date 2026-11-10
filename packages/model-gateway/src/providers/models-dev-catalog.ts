@@ -26,9 +26,16 @@ export interface ModelsDevModelInfo {
   cost?: {
     input?: number;
     output?: number;
+    cache_read?: number;
+    cache_write?: number;
     currency?: string;
   };
   canonical_model_id?: string;
+  open_weights?: boolean;
+  knowledge?: string;
+  release_date?: string;
+  last_updated?: string;
+  status?: string;
 }
 
 export interface ModelsDevProviderInfo {
@@ -37,6 +44,7 @@ export interface ModelsDevProviderInfo {
   env?: string[];
   npm?: string;
   api?: string;
+  doc?: string;
   models?: Record<string, ModelsDevModelInfo>;
 }
 
@@ -97,6 +105,8 @@ export function parseModelsDevCatalog(raw: unknown): ModelsDevCatalog {
           cost = {
             input: typeof c.input === "number" ? c.input : undefined,
             output: typeof c.output === "number" ? c.output : undefined,
+            cache_read: typeof c.cache_read === "number" ? c.cache_read : undefined,
+            cache_write: typeof c.cache_write === "number" ? c.cache_write : undefined,
             currency: typeof c.currency === "string" ? c.currency : "USD",
           };
         }
@@ -127,6 +137,11 @@ export function parseModelsDevCatalog(raw: unknown): ModelsDevCatalog {
           modalities,
           canonical_model_id:
             typeof m.canonical_model_id === "string" ? m.canonical_model_id : undefined,
+          open_weights: typeof m.open_weights === "boolean" ? m.open_weights : undefined,
+          knowledge: typeof m.knowledge === "string" ? m.knowledge : undefined,
+          release_date: typeof m.release_date === "string" ? m.release_date : undefined,
+          last_updated: typeof m.last_updated === "string" ? m.last_updated : undefined,
+          status: typeof m.status === "string" ? m.status : undefined,
         };
       }
     }
@@ -137,6 +152,7 @@ export function parseModelsDevCatalog(raw: unknown): ModelsDevCatalog {
       env,
       npm,
       api,
+      doc: typeof p.doc === "string" ? p.doc.trim() : undefined,
       models,
     };
   }
@@ -155,6 +171,8 @@ const SUPPORTED_DRIVERS: Record<string, ModelDriverType> = {
   "@ai-sdk/perplexity": "openai-compatible",
   "@openrouter/ai-sdk-provider": "openai-compatible",
   "@ai-sdk/openai-compatible": "openai-compatible",
+  // Vercel AI Gateway exposes an OpenAI-compatible surface at ai-gateway.vercel.sh/v1.
+  "@ai-sdk/gateway": "openai-compatible",
 };
 
 /**

@@ -62,7 +62,7 @@ describe("verifyCredential", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
-        Response.json({ actor_id: "user-1", tenant_id: "tenant-from-membership", roles: ["member"] })
+        Response.json({ actor_id: "user-1", tenant_id: "tenant-from-membership", workspace_id: "workspace-from-membership", roles: ["member"] })
       )
     );
 
@@ -72,6 +72,7 @@ describe("verifyCredential", () => {
       ok: true,
       userId: "user-1",
       tenantId: "tenant-from-membership",
+      workspaceId: "workspace-from-membership",
       profile: "member",
     });
   });
@@ -81,7 +82,7 @@ describe("verifyCredential", () => {
     const profileFor = async (roles: string[]): Promise<UserProfile> => {
       vi.stubGlobal(
         "fetch",
-        vi.fn(async () => Response.json({ actor_id: "user-1", tenant_id: "tenant-a", roles }))
+        vi.fn(async () => Response.json({ actor_id: "user-1", tenant_id: "tenant-a", workspace_id: "workspace-a", roles }))
       );
       const result = await verifyCredential("t");
       if (!result.ok) throw new Error("expected verified credential");
@@ -91,5 +92,25 @@ describe("verifyCredential", () => {
     expect(await profileFor(["admin"])).toBe("admin");
     expect(await profileFor(["member"])).toBe("member");
     expect(await profileFor([])).toBe("member");
+  });
+
+  it("rejects identity without a Gateway-resolved workspace", async () => {
+    process.env.IW_GATEWAY_URL = "https://gateway.test";
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ actor_id: "user-1", tenant_id: "tenant-a", roles: ["admin"] })));
+    expect(await verifyCredential("session-token")).toEqual({ ok: false, error: "No workspace context", status: 403 });
+  });
+
+  it("forwards only a verified selection and checks the Gateway actor matches it", async () => {
+    process.env.IW_GATEWAY_URL = "https://gateway.test";
+    const fetchMock = vi.fn(async () => Response.json({ actor_id: "user-1", tenant_id: "tenant-b", workspace_id: "workspace-b", roles: ["member"] }));
+    vi.stubGlobal("fetch", fetchMock);
+    const selection = { principalId: "user-1", tenantId: "tenant-b" };
+    expect(await verifyCredential("session-token", selection)).toMatchObject({ ok: true, tenantId: "tenant-b" });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://gateway.test/api/v1/workbench/actor",
+      expect.objectContaining({ headers: { authorization: "Bearer session-token", "x-tenant-id": "tenant-b" } })
+    );
+    expect(await verifyCredential("session-token", { principalId: "another-user", tenantId: "tenant-b" }))
+      .toEqual({ ok: false, error: "Selected tenant was not verified", status: 403 });
   });
 });

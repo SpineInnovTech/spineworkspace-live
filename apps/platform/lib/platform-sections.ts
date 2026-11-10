@@ -17,6 +17,16 @@ export const PLATFORM_SECTIONS = [
   "pipelines",
   "governance",
   "observability",
+  "context-assembly",
+  "audit",
+  "policies",
+  "organizations",
+  "users",
+  "roles",
+  "billing",
+  "deployments",
+  "security",
+  "settings",
 ] as const;
 
 export type PlatformSectionId = (typeof PLATFORM_SECTIONS)[number];
@@ -28,6 +38,8 @@ export type PlatformSectionCopy = {
   title: string;
   description: string;
   source: PlatformSectionSource;
+  /** Real screen that owns this section; the catch-all route redirects there instead of rendering an empty view. */
+  redirectTo?: string;
 };
 
 const SECTIONS: Record<PlatformSectionId, PlatformSectionCopy> = {
@@ -42,6 +54,7 @@ const SECTIONS: Record<PlatformSectionId, PlatformSectionCopy> = {
     title: "Connector Marketplace",
     description: "Connection discovery and permissions are not available in this view yet.",
     source: "unbound",
+    redirectTo: "/marketplace",
   },
   "activation-hub": {
     id: "activation-hub",
@@ -54,6 +67,7 @@ const SECTIONS: Record<PlatformSectionId, PlatformSectionCopy> = {
     title: "Capability Manager",
     description: "No live capability source is bound on this surface.",
     source: "unbound",
+    redirectTo: "/admin/capabilities",
   },
   "mcp-pool": {
     id: "mcp-pool",
@@ -67,6 +81,7 @@ const SECTIONS: Record<PlatformSectionId, PlatformSectionCopy> = {
     title: "AI Models",
     description: "No live model source is bound on this surface.",
     source: "unbound",
+    redirectTo: "/admin/brain",
   },
   knowledge: {
     id: "knowledge",
@@ -97,12 +112,75 @@ const SECTIONS: Record<PlatformSectionId, PlatformSectionCopy> = {
     title: "Governance",
     description: "No live governance queue is bound on this surface.",
     source: "unbound",
+    redirectTo: "/governance",
   },
   observability: {
     id: "observability",
     title: "Observability",
     description: "No live observability source is bound on this surface.",
     source: "unbound",
+  },
+  "context-assembly": {
+    id: "context-assembly",
+    title: "Context Assembly",
+    description: "No live context-assembly trace is bound on this surface.",
+    source: "unbound",
+  },
+  audit: {
+    id: "audit",
+    title: "Audit Log",
+    description: "No live audit projection is bound on this surface.",
+    source: "unbound",
+  },
+  policies: {
+    id: "policies",
+    title: "Policies",
+    description: "No live policy projection is bound on this surface.",
+    source: "unbound",
+  },
+  organizations: {
+    id: "organizations",
+    title: "Organizations",
+    description: "No live organization projection is bound on this surface.",
+    source: "unbound",
+    redirectTo: "/tenants",
+  },
+  users: {
+    id: "users",
+    title: "Users",
+    description: "No live member or invitation projection is bound on this surface.",
+    source: "unbound",
+  },
+  roles: {
+    id: "roles",
+    title: "Roles & Permissions",
+    description: "No live role or permission projection is bound on this surface.",
+    source: "unbound",
+  },
+  billing: {
+    id: "billing",
+    title: "Billing",
+    description: "No live subscription or invoice projection is bound on this surface.",
+    source: "unbound",
+  },
+  deployments: {
+    id: "deployments",
+    title: "Deployments",
+    description: "No live deployment or release projection is bound on this surface.",
+    source: "unbound",
+  },
+  security: {
+    id: "security",
+    title: "Security",
+    description: "No live security posture projection is bound on this surface.",
+    source: "unbound",
+  },
+  settings: {
+    id: "settings",
+    title: "Platform Settings",
+    description: "No live platform settings projection is bound on this surface.",
+    source: "unbound",
+    redirectTo: "/settings",
   },
 };
 

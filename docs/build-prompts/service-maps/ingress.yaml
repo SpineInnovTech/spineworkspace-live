@@ -1,0 +1,543 @@
+# Ingress service map
+#
+# Scope: the inbound data path up to the canonical writer.
+#   services/webhook-ingress, services/connector-sync, services/loader,
+#   services/normalizer, services/pipeline, packages/webhooks, packages/loader,
+#   packages/normalizer
+#
+# Boundary: ingress produces a normalized handoff for the pipeline queue. It does
+# NOT write canonical truth. spine_entities / spine_relationships / spine_timeline
+# are owned by the canonical Spine writer
+# (services/pipeline/src/canonical/canonical-writer.ts) and are not duplicated here.
+#
+# proof_status values:
+#   unit_tested      — covered by a passing vitest suite in this repo
+#   source_verified  — read from source, not exercised at runtime
+#   not_tested       — no evidence; do not treat as working
+#   blocked          — cannot be verified in this environment
+
+version: 1
+owner: ingress
+last_updated: "2026-11-05"
+branch: main
+base_commit: 94e93a1
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Shared kernel
+# ─────────────────────────────────────────────────────────────────────────────
+
+kernel:
+  package: packages/webhooks
+  entry: packages/webhooks/src/index.ts
+  purpose: >
+    One envelope, one order of operations (authorize → claim → parse → hand off →
+    record outcome) for every inbound path, so idempotency, quarantine,
+    checkpoints and provenance behave identically regardless of the door.
+  modules:
+    - path: packages/webhooks/src/contracts.ts
+      role: Envelope, outcome, disposition, reason codes, source descriptor, handoff
+    - path: packages/webhooks/src/delivery-key.ts
+      role: >
+        Deterministic delivery key. Derived only from facts a provider repeats on
+        retry (source kind, provider, delivery id or body digest) — never from
+        receive time or a generated trace id, so retries and replays collide by
+        design.
+    - path: packages/webhooks/src/source-authorization.ts
+      role: >
+        Fail-closed authorization. Schemes: hmac_sha256, stripe_signature,
+        slack_signature, shared_secret, none. A source with no configured
+        credential is rejected; an unset secret is never treated as "allow".
+    - path: packages/webhooks/src/idempotency-ledger.ts
+      role: >
+        Delivery ledger port plus memory and D1 adapters. The claim is a single
+        atomic INSERT OR IGNORE; meta.changes decides the winner. A claim is a
+        lease — released when the handoff fails so a retry can re-claim.
+    - path: packages/webhooks/src/quarantine.ts
+      role: Quarantine sink port plus memory and D1 adapters. Retains the raw body verbatim with provenance.
+    - path: packages/webhooks/src/checkpoint.ts
+      role: Checkpoint store port plus memory and D1 adapters. Replay anchor.
+    - path: packages/webhooks/src/ingress.ts
+      role: Orchestrator (ingest, authorizeRequest, buildHandoff, summarizeOutcomes).
+    - path: packages/webhooks/src/replay.ts
+      role: >
+        Checkpoint replay. Rebuilds each handoff from the stored envelope and
+        compares it to the digest recorded at first ingest — equality is the
+        proof that replay reproduced the same normalized result.
+    - path: packages/webhooks/src/stable-id.ts
+      role: Deterministic UUID-shaped ids so replay is reproducible.
+
+  invariants:
+    - A duplicate delivery cannot create a second record (delivery_key is the ledger primary key).
+    - An unauthorized source persists no payload; only a rejection audit row.
+    - A malformed payload is quarantined with provenance, never dropped.
+    - An unconfirmed handoff is reported as unknown with HTTP 503, never as success.
+    - Replay reproduces a byte-identical handoff (verified by digest comparison).
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Services
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+  - name: webhook-ingress
+    worker_name: spineworkspace-webhook-ingress
+    entry: services/webhook-ingress/src/index.ts
+    runtime_adapter: services/webhook-ingress/src/ingress-runtime.ts
+    migrations: services/webhook-ingress/d1_migrations/0001_ingress_ledger.sql
+    deployment:
+      dev_route: ingress.dev.spineworkspace.com
+      test_worker: webhook-ingress-test
+      prod_worker: spineworkspace-webhook-ingress
+      deployed: false
+      note: >
+        Config and code are in place; no deploy was performed in this change.
+        Release remains behind the existing CI/CD gate.
+
+    bindings:
+      - name: INGRESS_DB
+        type: d1
+        database: spineworkspace-spine-cache
+        purpose: Delivery ledger, quarantine, checkpoints
+        required: true
+        on_missing: >
+          The worker refuses deliveries with 503 store_unavailable. It does not
+          fall back to accepting without durable dedupe.
+      - name: PIPELINE_QUEUE
+        type: queue_producer
+        queue: pipeline-process
+        purpose: Canonical handoff
+      - name: CONNECTOR_STATUS
+        type: kv
+        purpose: Tenant resolution and connector activity (non-authoritative)
+      - name: BFF
+        type: service_binding
+        service: spineworkspace-workflow
+        purpose: Real-time broadcast after acceptance
+      - name: FOLDER_WATCHER
+        type: service_binding
+        optional: true
+        purpose: Host-push downstream forward
+      - name: INGRESS_SOURCE_REGISTRY
+        type: var
+        optional: true
+        purpose: >
+          JSON array of source descriptors. Overrides the built-in registry. This
+          is the configuration surface for which sources exist and how each
+          proves itself.
+      - name: INGRESS_PUBLIC_BASE_URL
+        type: var
+        optional: true
+        purpose: >
+          Base URL used to render provider configuration. When unset,
+          /config/{provider} returns 503 not_configured rather than inventing a
+          hostname.
+      - name: SERVICE_SECRET
+        type: secret
+        purpose: Guards the operator surface (/admin/*)
+        on_missing: Operator surface returns 503 not_configured
+
+    operations:
+      - operation: health
+        route: "GET /health"
+        handler: services/webhook-ingress/src/index.ts
+        state_writer: none
+        permissions: public
+        response: "{ status, service, version, durable_store, durable_store_detail }"
+        failure: "status=degraded when INGRESS_DB is unbound"
+        proof_status: unit_tested
+
+      - operation: provider_webhook_ingest
+        route: "POST /webhooks/{provider}"
+        routes:
+          - "POST /webhooks/hubspot"
+          - "POST /webhooks/stripe"
+          - "POST /webhooks/github"
+          - "POST /webhooks/salesforce"
+          - "POST /webhooks/slack-workflow"
+          - "POST /webhooks/slack/interactivity"
+          - "POST /webhooks/nango"
+        handler: handleProviderDelivery (services/webhook-ingress/src/index.ts)
+        kernel: packages/webhooks/src/ingress.ts#ingest
+        state_writer:
+          - ingress_deliveries (claim, outcome, handoff_digest, envelope)
+          - ingress_quarantine (malformed or unattributable payloads)
+        permissions: >
+          Source must be registered in the source registry AND present a valid
+          credential. Unregistered, disabled, unconfigured-secret and
+          bad-signature sources are rejected before any payload is persisted.
+        events: PIPELINE_QUEUE.send(PipelineHandoff)
+        response: >
+          { status, delivery_key, trace_id, provider, source_kind, tenant_id,
+          accepted, duplicates, quarantined, rejected, handoff_confirmed,
+          reason_code, reason_detail }
+        failure_shape:
+          - "401 rejected — unauthorized_source | source_not_registered | source_disabled | signature_missing | signature_invalid | secret_unavailable"
+          - "400 quarantined — malformed_payload | payload_not_object"
+          - "422 quarantined — tenant_unresolved"
+          - "503 unknown — handoff_unconfirmed | store_unavailable"
+          - "200 duplicate — duplicate_delivery (no second record)"
+          - "202 accepted — handoff_confirmed=true"
+        cache_invalidation: >
+          None at ingress. Downstream projection invalidation is owned by the
+          projection engine, triggered by the canonical writer's outbox.
+        proof_status: unit_tested
+        proof: services/webhook-ingress/src/ingress-worker.test.ts
+
+      - operation: host_push_ingest
+        route: "POST /webhooks/folder-monitor"
+        handler: services/webhook-ingress/src/index.ts
+        kernel: packages/webhooks/src/ingress.ts#ingest
+        source_kind: host_push
+        state_writer: ingress_deliveries, ingress_quarantine
+        permissions: shared_secret on the Authorization header (SERVICE_SECRET)
+        events: PIPELINE_QUEUE.send; optional FOLDER_WATCHER forward after acceptance
+        response: same outcome shape as provider_webhook_ingest
+        proof_status: source_verified
+        note: >
+          The forward to FOLDER_WATCHER runs only after the delivery is accepted,
+          and a forward failure does not downgrade an accepted delivery.
+
+      - operation: quarantine_inspection
+        route: "GET /admin/quarantine"
+        handler: services/webhook-ingress/src/index.ts
+        state_reader: ingress_quarantine
+        permissions: x-service-secret must equal SERVICE_SECRET
+        response: "{ count, entries[] }"
+        failure: "401 without secret; 503 when SERVICE_SECRET is unset"
+        proof_status: unit_tested
+
+      - operation: quarantine_resolution
+        route: "POST /admin/quarantine/{id}/resolve"
+        handler: services/webhook-ingress/src/index.ts
+        state_writer: ingress_quarantine (resolution, reviewed_at)
+        permissions: x-service-secret
+        response: "{ status: resolved, id, resolution }"
+        failure: "400 for an unknown resolution value"
+        proof_status: source_verified
+
+      - operation: delivery_inspection
+        route: "GET /admin/deliveries"
+        handler: services/webhook-ingress/src/index.ts
+        state_reader: ingress_deliveries
+        permissions: x-service-secret
+        response: "{ count, deliveries[] }"
+        proof_status: source_verified
+
+      - operation: checkpoint_replay
+        route: "POST /admin/replay"
+        handler: services/webhook-ingress/src/index.ts
+        kernel: packages/webhooks/src/replay.ts
+        state_reader: ingress_checkpoints, ingress_deliveries
+        state_writer: none (re-enqueues; the canonical writer dedupes by canonical_id)
+        permissions: x-service-secret
+        request: "{ tenant_id, provider, source_kind?, checkpoint_id? }"
+        response: "{ status, checkpoint_id, replayed, identical, diverged, failed }"
+        failure_shape:
+          - "404 replay_window_empty — no checkpoint recorded"
+          - "400 rejected — tenant_id or provider missing"
+          - "500 failed — replay error"
+        proof_status: unit_tested
+        proof: services/webhook-ingress/src/ingress-worker.test.ts
+
+      - operation: provider_configuration
+        route: "GET /config/{provider}"
+        handler: services/webhook-ingress/src/index.ts
+        state_writer: none
+        permissions: public
+        response: "{ provider, tenantId, targetUrl|endpoint|url, subscriptions|events }"
+        failure: "503 not_configured when INGRESS_PUBLIC_BASE_URL is unset; 404 for an unknown provider"
+        proof_status: source_verified
+
+  - name: connector-sync
+    worker_name: spineworkspace-connector-sync
+    entry: services/connector-sync/src/index.ts
+    migrations: services/connector-sync/d1_migrations/0001_sync_checkpoints.sql
+    deployment:
+      deployed: false
+      note: Config and code in place; no deploy performed in this change.
+
+    operations:
+      - operation: sync_trigger
+        route: "POST /api/sync/{tenantId}"
+        handler: services/connector-sync/src/index.ts
+        state_writer: CONNECTOR_STATUS (KV), SYNC_QUEUE
+        permissions: >
+          Pre-existing: no route-level credential. Connection authorization is
+          enforced per job in processSyncJob via authorizedSyncConnection.
+        proof_status: unit_tested
+        proof: services/connector-sync/src/readiness.test.ts
+
+      - operation: sync_status
+        route: "GET /api/status/{tenantId}[/{provider}]"
+        handler: services/connector-sync/src/index.ts
+        state_reader: CONNECTOR_STATUS
+        permissions: pre-existing, none
+        proof_status: unit_tested
+
+      - operation: checkpoint_inspection
+        route: "GET /api/checkpoints/{tenantId}/{provider}"
+        handler: services/connector-sync/src/index.ts
+        state_reader: sync_checkpoints (D1)
+        permissions: x-service-secret must equal SERVICE_SECRET
+        response: "{ count, checkpoints[] }"
+        failure: "401 without secret; 503 when SERVICE_SECRET is unset or DB unbound"
+        proof_status: unit_tested
+        proof: services/connector-sync/src/replay.test.ts
+
+      - operation: checkpoint_replay
+        route: "POST /api/replay/{tenantId}"
+        handler: services/connector-sync/src/index.ts
+        state_reader: sync_checkpoints, CONNECTOR_STATUS
+        state_writer: CONNECTOR_STATUS, SYNC_QUEUE
+        permissions: x-service-secret
+        request: "{ provider, checkpoint_id? }"
+        response: "{ status: replayed, checkpoint_id, entity_type, phase, cursor, jobId }"
+        failure_shape:
+          - "404 replay_window_empty — no checkpoint for tenant+provider"
+          - "409 rejected — a sync is already in progress"
+          - "400 rejected — provider missing or unsupported"
+          - "503 unknown — handoff_unconfirmed | store_unavailable"
+        proof_status: unit_tested
+        proof: services/connector-sync/src/replay.test.ts
+
+  - name: gateway-webhook-door
+    entry: services/gateway/src/index.ts
+    seam: services/gateway/src/webhook-store-access.ts
+    owner_note: >
+      The Gateway is the enforcement point for external callers. This entry covers
+      only the inbound webhook door. Principal resolution and the access decision
+      belong to the store access contract (spine store chat, PR #789), which is
+      NOT on main, so the real authorizer is not implemented here.
+    deployment:
+      deployed: false
+      release_blocker: >
+        No authorizer is bound. resolveWebhookCaptureAuthorizer() returns a
+        fail-closed authorizer, so with this change every signed webhook that
+        reaches the Gateway is rejected 503 STORE_ACCESS_UNAVAILABLE until
+        resolveStorePrincipal() and the contract binding land. gateway.test.ts
+        mocks the authorizer to allow, so a green Gateway suite does NOT show
+        webhooks working end to end. Do not release this door before the binding.
+
+    operations:
+      - operation: Authorize inbound webhook capture (second decision after signature)
+        route: "POST /webhooks/:provider"
+        handler: services/gateway/src/index.ts (authorizeWebhookCapture call, ~line 2466)
+        binding: WEBHOOK_INGRESS (service binding; reached only after both checks pass)
+        state_writer: none at the Gateway; ingress kernel owns the ledger downstream
+        permissions: >
+          Provider signature (verifyWebhook) AND store-access decision evaluated as
+          an external principal writing capture. Both must pass.
+        events: none emitted by the door; rejection body carries the code only
+        request: provider-signed body, cloned for the authorizer
+        response: forwarded verbatim from webhook-ingress (202 accepted | 200 duplicate | 422 quarantined | 401 | 503)
+        failure_shape:
+          - "403 PRINCIPAL_UNRESOLVED — principal could not be resolved"
+          - "403 STORE_ACCESS_DENIED — decision is deny"
+          - "503 STORE_ACCESS_UNAVAILABLE — no authorizer bound, authorizer threw, or returned an unrecognized decision"
+          - "401 — signature invalid (authorizer is not consulted)"
+          - "404 — unknown provider (authorizer is not consulted)"
+        cache_invalidation: none
+        proof_status: unit_tested
+        proof: services/gateway/src/webhook-door-store-access.test.ts (7 tests)
+        proves: >
+          Fail-closed when unbound, deny rejects before forwarding, unresolved
+          principal rejects before forwarding, a throwing authorizer is treated as
+          unavailable, forward happens only when signature and decision both pass,
+          authorizer is not consulted for a bad signature or unknown provider.
+        does_not_prove: >
+          That the real authorizer exists, resolves a tenant-bound principal, or
+          evaluates the contract. The authorizer in these tests is a test double.
+
+      - operation: Resolve store principal and evaluate access (contract wiring)
+        route: all Gateway store-touching routes (webhook door first)
+        handler: resolveStorePrincipal() — NOT IMPLEMENTED
+        binding: spine_consent_grants lookup (grant source, issued by One Auth) — reachability from Gateway bindings NOT checked
+        state_writer: none (read-only decision)
+        permissions: >
+          Grant resolved server-side from principal and tenant; token claims are
+          never trusted. host-mcp is never a principal: human when the OAuth user
+          is the actor, agent with onBehalfOf when a registered agent acts.
+        failure_shape: contract denial codes, to be mapped once the contract is on main
+        proof_status: blocked
+        blocked_on: >
+          packages/projection-contracts access-tier.ts and promotion.ts are only on
+          v0/spine-store-retrieval-projections (66be92c); PR #789 is unmerged and
+          the four contract fixes (required expiresAt, fail-closed unparseable
+          expiry, reject empty id/tenant, tier derived from resource) have not
+          landed.
+        denial_tests:
+          status: todo_not_passing
+          file: services/gateway/src/store-access-denials.test.ts
+          note: >
+            Eleven it.todo entries. They are placeholders and prove nothing. They
+            become real tests only after resolveStorePrincipal() exists.
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Source registry
+# ─────────────────────────────────────────────────────────────────────────────
+
+source_registry:
+  resolution: >
+    INGRESS_SOURCE_REGISTRY (validated JSON) when present, otherwise the built-in
+    default registry. secret_ref values are existing configuration binding names —
+    audit anchors, not new literals.
+  defaults:
+    - provider: hubspot
+      source_kind: webhook
+      schemes: "hmac_sha256 v3 (base64, method+url+body+timestamp); hmac_sha256 legacy (hex, body)"
+      secret_ref: HUBSPOT_WEBHOOK_SECRET
+    - provider: stripe
+      source_kind: webhook
+      schemes: stripe_signature
+      secret_ref: STRIPE_WEBHOOK_SECRET
+    - provider: github
+      source_kind: webhook
+      schemes: "hmac_sha256 (hex, body, prefix sha256=)"
+      secret_ref: GITHUB_WEBHOOK_SECRET
+    - provider: slack
+      source_kind: webhook
+      schemes: slack_signature
+      secret_ref: SLACK_SIGNING_SECRET
+    - provider: salesforce
+      source_kind: webhook
+      schemes: "hmac_sha256 (hex, body)"
+      secret_ref: SALESFORCE_WEBHOOK_SECRET
+      note: >
+        The Gateway door also accepts a base64 signature; the kernel descriptor
+        supports one encoding per source and is set to hex, so a base64-only
+        sender passes the door and is rejected 401 by ingress. Confirm the
+        Salesforce sender's encoding before release.
+    - provider: nango
+      source_kind: webhook
+      schemes: "hmac_sha256 (hex, body)"
+      secret_ref: NANGO_WEBHOOK_SECRET
+    - provider: folder-monitor
+      source_kind: host_push
+      schemes: shared_secret
+      secret_ref: SERVICE_SECRET
+
+  behaviour_change:
+    summary: >
+      Signature verification is now mandatory. Previously each handler verified
+      only when the corresponding secret happened to be configured, so an unset
+      secret left the endpoint open. Sources whose secret is not configured are
+      now rejected with 401 secret_unavailable.
+    affected:
+      - hubspot
+      - stripe
+      - github
+      - slack
+      - salesforce
+      - nango
+      - folder-monitor
+    action_required: >
+      Confirm each provider secret is set in the target environment before
+      deploying, or the provider will receive 401 and its deliveries will not be
+      ingested. Salesforce previously had no verification at all and now requires
+      SALESFORCE_WEBHOOK_SECRET.
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Handoff to the canonical writer (owned elsewhere)
+# ─────────────────────────────────────────────────────────────────────────────
+
+handoff:
+  producer: packages/webhooks/src/ingress.ts#buildHandoff
+  message: PipelineHandoff
+  compatible_with: packages/types/src/pipeline-contracts.ts#PipelineQueueMessage
+  queue: pipeline-process
+  consumer: services/pipeline/src/normalizer/index.ts (8-stage pipeline)
+  canonical_writer:
+    owner: spine store
+    path: services/pipeline/src/canonical/canonical-writer.ts
+    note: >
+      Ingress does not write spine_entities, spine_relationships or
+      spine_timeline. The writer's canonical_id derivation is what makes a
+      replayed handoff idempotent at the canonical layer.
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Known gaps
+# ─────────────────────────────────────────────────────────────────────────────
+
+gaps:
+  - id: ingress-1
+    summary: >
+      services/loader and services/normalizer still use their own idempotency
+      helpers (services/loader/src/lib/idempotency.ts,
+      services/pipeline/src/normalizer/idempotency.ts) rather than the shared
+      kernel. They are not yet routed through packages/webhooks.
+    impact: Loader and pipeline-stage dedupe remain on the older path.
+    status: open
+
+  - id: ingress-2
+    summary: >
+      packages/webhooks/src/worker.ts (the separate spineworkspace-webhooks
+      worker) still uses its own events_log dedupe and per-provider verification,
+      including verify = async () => true for several providers.
+    impact: >
+      That worker is a second ingress surface with weaker guarantees. It should
+      either be retired with a recorded redirect or routed through the kernel.
+    status: open
+    recommendation: Retire or redirect; do not extend.
+
+  - id: ingress-3
+    summary: >
+      packages/normalizer's normalize() still mints random ids for id and
+      lineage event_id, so its output is not byte-reproducible.
+    impact: >
+      Replay determinism is proven at the ingress handoff boundary, not inside
+      that normalizer. stableId exists in the kernel for the fix.
+    status: open
+
+  - id: ingress-4
+    summary: >
+      No live probe was run. No Cloudflare deploy, no D1 migration application,
+      no provider round-trip.
+    impact: All proof in this map is unit-level.
+    status: blocked
+    reason: Deployment and credential rotation require separate change control.
+
+  - id: ingress-5
+    summary: >
+      connector-sync's pre-existing routes (/api/sync, /api/status) have no
+      route-level credential.
+    impact: Unchanged by this work; flagged for the owner.
+    status: open
+
+  - id: ingress-6
+    summary: >
+      The Gateway webhook door has no bound authorizer, so it rejects every
+      signed webhook with 503 STORE_ACCESS_UNAVAILABLE.
+    impact: >
+      Releasing the Gateway as it stands stops all webhook ingestion through it.
+      Gateway tests mock the authorizer, so they do not show this.
+    status: blocked
+    blocked_on: store access contract on main, then resolveStorePrincipal()
+
+  - id: ingress-7
+    summary: >
+      The eleven store-access denial tests are it.todo placeholders.
+    impact: >
+      External canonical write, expired/revoked grant, cross-tenant, human-scope
+      cross-owner and non-service delete are NOT covered by passing tests.
+    status: blocked
+    blocked_on: store access contract on main
+
+  - id: ingress-8
+    summary: >
+      Ingress now quarantines a delivery unless an armed binding authority
+      (BINDING_AUTHORITY) is configured, per the canon's tenant and environment
+      binding requirement. No production binding authority is wired.
+    impact: >
+      Until one is bound, accepted deliveries quarantine with a binding reason
+      rather than hand off. This is intentional fail-closed behavior.
+    status: open
+    recommendation: Bind to the One Auth consent/binding source once its interface is confirmed.
+
+  - id: ingress-9
+    summary: >
+      The test suites that did not pass in this sandbox are environmental, not
+      caused by this work: services/gateway src/mcp-endpoint-metadata.test.ts
+      (missing @modelcontextprotocol/sdk) and Gateway tsc errors from apps/web,
+      packages/model-gateway and services/admin (unresolved workspace modules).
+      packages/webhooks tsc still reports errors in the legacy worker.ts (ingress-2).
+    impact: Gateway typecheck is not clean in this sandbox; not attributable to the touched files.
+    status: open

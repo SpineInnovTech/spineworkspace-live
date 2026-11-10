@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { DeploymentProfile, ProfileConfig } from "@/lib/contexts/profile-context";
+import { resolveActor } from "@/lib/server/session";
 
 const PROFILE_CONFIGS: Record<DeploymentProfile, ProfileConfig> = {
   dev: {
@@ -32,6 +33,11 @@ const PROFILE_CONFIGS: Record<DeploymentProfile, ProfileConfig> = {
 };
 
 export async function GET(request: Request, { params }: { params: Promise<{ profile: string }> }) {
+  const actor = await resolveActor(request);
+  if (!actor) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const { profile } = await params;
   const config = PROFILE_CONFIGS[profile as DeploymentProfile];
 

@@ -1,0 +1,239 @@
+# Spine store, retrieval and projections — service map
+#
+# Scope: canonical truth and its read models.
+#   services/spine, services/store, services/context, services/context-fetch,
+#   services/projection, packages/spine-entities, packages/spine-schema,
+#   packages/projection-engine, packages/projection-contracts, packages/context
+#
+# Every entry records the operation, the route that actually exists, the handler,
+# the binding it needs, the state it writes, the permission decision, the events
+# it emits, its response and failure shape, what it invalidates, and how far the
+# behaviour is proven. `proof` is deliberately conservative: a passing unit test
+# is not a verified business outcome, and a route that has never been exercised
+# against a live binding is `not-tested`, not `working`.
+
+version: 1
+generated: 2026-11-05
+owner_scope: spine-store-retrieval-projections
+
+# ---------------------------------------------------------------------------
+# Canonical write boundary — the only door into canonical truth
+# ---------------------------------------------------------------------------
+
+canonical_write:
+  operation: Commit a normalized record to canonical truth
+  surface: in-process module (no HTTP route)
+  handler: services/spine/src/canonical-write-boundary.ts :: CanonicalWriteBoundary.commit
+  route: null
+  binding: none — the writer port is injected by the caller
+  state_writer:
+    delegated_to: services/pipeline/src/canonical/canonical-writer.ts :: CanonicalSpineWriter.write
+    primary: Neon PostgreSQL — spine_entities, spine_timeline, spine_relationships
+    secondary: D1 edge cache (best-effort, non-fatal)
+    note: >-
+      This boundary adds authority, conflict, lineage and invalidation
+      guarantees around the existing writer. It does not re-implement the write.
+  permissions:
+    decision: packages/projection-contracts/invalidation.ts :: evaluateTruthWriteAuthority
+    rule: >-
+      Only a `service` actor holding an unexpired `spine:canonical:write` grant
+      may write. `browser`, `model`, `agent`, `host-mcp` and `unknown` actors are
+      denied by name with ACTOR_NOT_PERMITTED.
+    denial_codes: [ACTOR_NOT_PERMITTED, GRANT_REQUIRED, GRANT_EXPIRED, GRANT_SCOPE_MISMATCH]
+  events:
+    emits: ProjectionInvalidationEvent (cause: canonical-write)
+    keys: packages/projection-contracts/invalidation.ts :: deriveProjectionInvalidationKeys
+  response_shape:
+    committed: '{ status: committed, lineage, invalidation, result, traceId }'
+    conflict: '{ status: conflict, code: SOURCE_CONFLICT, conflicts[], traceId }'
+    denied: '{ status: denied, code, reason, traceId }'
+    rejected: '{ status: rejected, code, reason, traceId }'
+  failure_semantics:
+    - A detected source conflict refuses the write; nothing is overwritten.
+    - A conflict that cannot be persisted refuses the write (CONFLICT_STORE_UNAVAILABLE / CONFLICT_STORE_FAILED).
+    - A committed write whose invalidation could not be delivered reports `invalidation.skipped`; it never claims a refreshed projection.
+  invalidates:
+    - projection:<tenant>:entity:<canonicalId>
+    - projection:<tenant>:type:<entityType>
+    - projection:<tenant>:workspace:<workspaceId>
+  proof:
+    status: unit-tested
+    evidence: services/spine/src/canonical-write-boundary.test.ts — 12 tests
+    covers:
+      - negative authorization for browser, model, agent, host-mcp
+      - conflict surfaced instead of overwritten (writer never called)
+      - committed write returns lineage and marks the projection stale with an as-of stamp
+      - skipped and failed invalidation reported honestly
+    not_covered:
+      - no live route; no caller in services/pipeline wired yet
+      - no Neon/D1 binding exercised
+
+# ---------------------------------------------------------------------------
+# Projection state — invalidation, freshness, queued execution eligibility
+# ---------------------------------------------------------------------------
+
+projection_state:
+  service: services/projection
+  worker: spineworkspace-projection-worker
+  auth:
+    header: x-iw-projection-assertion
+    binding: PROJECTION_ASSERTION_SECRET
+    rule: >-
+      Constant-time comparison against the bound secret. An unbound secret fails
+      closed with 503 projection_assertion_not_configured — the surface is never
+      opened by omission.
+  state_writer:
+    adapter: services/projection/src/projection-state-store.ts :: D1ProjectionStateStore
+    table: projection_state
+    migration: services/projection/migrations/0001_projection_state.sql
+    migration_status: NOT APPLIED — requires an authorized D1 migration run
+    missing_table_behaviour: 503 projection_state_store_unavailable (never an empty, "fresh" answer)
+
+  operations:
+    - operation: Register a projection so invalidations can find it
+      route: POST /v1/projections/register
+      handler: services/projection/src/invalidation-routes.ts :: routeProjectionState
+      engine: packages/projection-engine/src/projection-invalidation.ts :: ProjectionInvalidationCoordinator.register
+      response: '{ success: true, projection }'
+      failure: 400 invalid_request | 401 projection_assertion_invalid | 503 projection_state_store_unavailable
+      proof: unit-tested (coordinator)
+
+    - operation: Record an invalidation and mark affected projections stale
+      route: POST /v1/projections/invalidate
+      handler: services/projection/src/invalidation-routes.ts :: routeProjectionState
+      engine: ProjectionInvalidationCoordinator.invalidate
+      response: '{ success: true, invalidation: { eventId, keys, affectedProjectionIds, affectedCount, occurredAt } }'
+      failure: 400 invalid_request | 401 | 503
+      invalidates: derived keys, plus every affected projection's freshness state
+      proof: unit-tested (coordinator)
+
+    - operation: Read a projection's freshness with its as-of stamp
+      route: GET /v1/projections/:projectionId/freshness
+      handler: services/projection/src/invalidation-routes.ts :: routeProjectionState
+      engine: ProjectionInvalidationCoordinator.freshness
+      response: '{ success: true, projectionId, freshness: { state, asOf, freshUntil, invalidatedAt, invalidatedBy, reason, lineage } }'
+      failure: 401 | 503
+      proof: unit-tested (coordinator)
+
+    - operation: Record that a projection was recomposed from canonical truth
+      route: POST /v1/projections/:projectionId/refresh
+      handler: services/projection/src/invalidation-routes.ts :: routeProjectionState
+      engine: ProjectionInvalidationCoordinator.markRefreshed
+      response: '{ success: true, projectionId, freshness }'
+      failure: 400 invalid_request | 401 | 404 projection_not_registered | 503
+      proof: unit-tested (coordinator)
+
+    - operation: List every non-fresh projection in a tenant
+      route: GET /v1/projections/stale?tenantId=
+      handler: services/projection/src/invalidation-routes.ts :: routeProjectionState
+      engine: ProjectionInvalidationCoordinator.listStale
+      response: '{ success: true, tenantId, stale[], count }'
+      failure: 400 invalid_request | 401 | 503
+      proof: unit-tested (coordinator)
+
+    - operation: Re-evaluate queued execution eligibility
+      route: POST /v1/projections/execution-eligibility
+      handler: services/projection/src/invalidation-routes.ts :: routeProjectionState
+      engine: packages/projection-engine/src/projection-invalidation.ts :: evaluateQueuedExecutionEligibility
+      response: '{ success: true, decisions: [{ executionId, state, reasons[], staleProjectionIds[], evaluatedAt }] }'
+      failure: 400 invalid_request | 401 | 503
+      rule: >-
+        A queued plan bound to a stale or unknown projection is blocked. A plan
+        bound to no projection is blocked (NO_PROJECTION_BOUND) — it cannot be
+        proven current.
+      proof: unit-tested (coordinator)
+
+  proof:
+    status: unit-tested
+    evidence: packages/projection-engine/src/projection-invalidation.test.ts — 14 tests
+    not_covered:
+      - routes never exercised against a live D1 binding
+      - migration 0001 not applied
+      - PROJECTION_ASSERTION_SECRET not bound in any environment
+
+# ---------------------------------------------------------------------------
+# Retrieval and context quality
+# ---------------------------------------------------------------------------
+
+context_quality:
+  operation: Grade a retrieved context bundle
+  surface: package contract (no route)
+  handler: packages/context/src/context-quality.ts :: evaluateContextQuality
+  route: null
+  binding: none — pure function
+  reports:
+    - entity mappings (mappingState, mappingVersionId)
+    - lineage (ProjectionLineage per entity)
+    - coverage (requested vs present context domains, ratio)
+    - freshness (per-entity as-of, stale flags, stale metrics)
+    - field availability (requested vs available canonical fields)
+    - metric availability (available, unavailable, stale)
+    - open source conflicts touching the bundle
+  state_precedence: [unavailable, conflicted, stale, partial, complete]
+  response_shape: ContextQualityReport
+  proof:
+    status: unit-tested
+    evidence: packages/context/src/context-quality.test.ts — 7 tests
+    not_covered:
+      - not yet consumed by services/context-fetch; the bundle producer does not emit this report
+
+# ---------------------------------------------------------------------------
+# Existing surfaces reused (not modified by this scope)
+# ---------------------------------------------------------------------------
+
+reused:
+  - operation: Workbench projection composition
+    route: GET /api/v1/projections
+    gateway_binding: INTERNAL_PROJECTIONS
+    handler: services/gateway/src/projections.ts
+    note: ProjectionEngine remains the sole SharedWorkbench composer.
+
+  - operation: Spine entity reads
+    route: /api/v1/spine/*
+    gateway_binding: SPINE
+    handler: services/gateway/src/spine-postgres.ts, services/spine/src/neon-workbench.ts
+
+  - operation: Context invalidation hop
+    route: POST /v1/tenants/:tenantId/context:invalidate
+    handler: services/context-fetch/src/index.ts
+    caller: services/gateway/src/context-invalidate.ts :: hopContextInvalidation
+    note: >-
+      Internal hop only; the browser never receives a context:invalidate
+      surface. This is the existing context-cache invalidation path and is
+      distinct from projection invalidation.
+
+  - operation: Workspace discovery projection
+    route: GET /api/v1/workspace/discovery
+    handler: apps/platform/app/api/v1/workspace/discovery/route.ts
+    contract: packages/projection-contracts/index.ts :: WorkspaceDiscoveryProjection
+
+# ---------------------------------------------------------------------------
+# Open blockers
+# ---------------------------------------------------------------------------
+
+blockers:
+  - id: projection-state-migration
+    detail: >-
+      services/projection/migrations/0001_projection_state.sql is written but
+      not applied. Until it is, every projection state route returns 503
+      projection_state_store_unavailable.
+    requires: authorized D1 migration run against the projection worker's database
+
+  - id: projection-assertion-secret
+    detail: >-
+      PROJECTION_ASSERTION_SECRET is not bound in any environment. The state
+      surface fails closed until it is.
+    requires: environment binding through the project's validated configuration
+
+  - id: canonical-writer-caller
+    detail: >-
+      CanonicalWriteBoundary is not yet called by services/pipeline. The
+      existing CanonicalSpineWriter path still writes without emitting
+      projection invalidation.
+    requires: pipeline adoption of the boundary (cross-scope handoff)
+
+  - id: context-quality-consumer
+    detail: >-
+      evaluateContextQuality is not yet called by services/context-fetch, so no
+      bundle currently carries a quality report.
+    requires: context-fetch adoption (cross-scope handoff)

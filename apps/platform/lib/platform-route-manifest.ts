@@ -1,0 +1,116 @@
+import { FABRIC_SCREENS } from "./fabric-screens";
+import { allCustomerRoutes, CONTROL_NAV_GROUP } from "./navigation-catalog";
+import { PLATFORM_SECTIONS, resolvePlatformSection } from "./platform-sections";
+
+export type PlatformRouteKind = "page" | "redirect";
+
+export type PlatformRouteEntry = {
+  path: string;
+  kind: PlatformRouteKind;
+  /** Present when kind is "redirect": where a request to `path` ends up. */
+  redirectsTo?: string;
+  area: string;
+};
+
+const PAGES: ReadonlyArray<[path: string, area: string]> = [
+  ["/", "Overview"],
+  ["/platform", "Overview"],
+  ["/my-work", "Work"],
+  ["/workspace", "Work"],
+  ["/workbench", "Work"],
+  ["/communications", "Work"],
+  ["/onboarding", "Work"],
+  ["/marketplace", "Ecosystem"],
+  ["/agents", "Ecosystem"],
+  ["/network", "Ecosystem"],
+  ["/network/mcp", "Runtime"],
+  ["/environment", "Runtime"],
+  ["/governance", "Governance"],
+  ["/tenants", "Administration"],
+  ["/settings", "Administration"],
+  ["/platform/api-keys", "Administration"],
+  ["/admin", "Control Board"],
+  ["/admin/tenants", "Control Board"],
+  ["/admin/agents", "Control Board"],
+  ["/admin/brain", "Control Board"],
+  ["/admin/capabilities", "Control Board"],
+  ["/architecture", "Documentation"],
+  ["/tailadmin-architecture", "Documentation"],
+  ["/adaptation", "Console"],
+  ["/audit", "Console"],
+  ["/automations", "Console"],
+  ["/billing", "Console"],
+  ["/configuration", "Console"],
+  ["/configuration/versions/current", "Console"],
+  ["/connections", "Console"],
+  ["/integrate/connections/default", "Console"],
+  ["/context/mappings", "Console"],
+  ["/context/quality", "Console"],
+  ["/context/sources", "Console"],
+  ["/developer", "Console"],
+  ["/extensions", "Console"],
+  ["/govern", "Console"],
+  ["/health", "Console"],
+  ["/hosts", "Console"],
+  ["/intelligence", "Console"],
+  ["/knowledge", "Console"],
+  ["/members", "Console"],
+  ["/memory", "Console"],
+  ["/organization", "Console"],
+  ["/overview", "Console"],
+  ["/roles", "Console"],
+  ["/runs", "Console"],
+  ["/security", "Console"],
+  ["/usage", "Console"],
+  ["/workspaces", "Console"],
+];
+
+const REDIRECTS: ReadonlyArray<[path: string, to: string]> = [
+  ["/twin", "/intelligence/twin"],
+  ["/admin/access", "/account"],
+  ["/connections/default", "/integrate/connections/default"],
+  ["/approvals", "/govern/approvals"],
+  ["/activation", "/integrate/activate"],
+  ["/connectors", "/integrate"],
+  ["/platform/integration-manager", "/integrate"],
+];
+
+/** Every concrete URL the Platform app serves, with dynamic segments expanded. */
+export function platformRouteManifest(): PlatformRouteEntry[] {
+  const entries: PlatformRouteEntry[] = [];
+
+  for (const [path, area] of PAGES) entries.push({ path, kind: "page", area });
+
+  for (const [path, redirectsTo] of REDIRECTS) {
+    entries.push({ path, kind: "redirect", redirectsTo, area: "Redirects" });
+  }
+
+  for (const screen of FABRIC_SCREENS) {
+    entries.push({ path: screen.path, kind: "page", area: "Configuration Fabric" });
+  }
+
+  for (const id of PLATFORM_SECTIONS) {
+    const redirectsTo = resolvePlatformSection(id)?.redirectTo;
+    entries.push(
+      redirectsTo
+        ? { path: `/platform/${id}`, kind: "redirect", redirectsTo, area: "Platform sections" }
+        : { path: `/platform/${id}`, kind: "page", area: "Platform sections" }
+    );
+  }
+
+  for (const route of allCustomerRoutes()) {
+    entries.push({ path: route, kind: "page", area: "Console" });
+  }
+
+  entries.push({ path: CONTROL_NAV_GROUP.route, kind: "page", area: "Control surfaces" });
+  for (const destination of CONTROL_NAV_GROUP.destinations) {
+    entries.push({ path: destination.route, kind: "page", area: "Control surfaces" });
+  }
+
+  const seen = new Set<string>();
+  return entries.filter((entry) => {
+    if (seen.has(entry.path)) return false;
+    seen.add(entry.path);
+    return true;
+  });
+}

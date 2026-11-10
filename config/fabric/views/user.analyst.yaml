@@ -1,0 +1,24 @@
+apiVersion: spineworkspace.io/v1
+kind: ConfigurationView
+
+metadata:
+  id: user.analyst
+  version: 1.0.0
+  owner: tenant
+  labels:
+    lane: tenant-views
+
+spec:
+  scope:
+    level: user
+    organizationId: org_acme
+    userId: usr_analyst
+
+  navigation:
+    order:
+      - my-work
+      - renewal-risk
+      - accounts
+
+  development:
+    logLevel: debug

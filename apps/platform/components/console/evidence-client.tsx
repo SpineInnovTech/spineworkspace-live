@@ -1,0 +1,112 @@
+"use client";
+
+import Link from "next/link";
+import useSWR from "swr";
+import { Banner, Button, Panel } from "@spineworkspace/design-system";
+import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
+
+const messages: Record<string, string> = {
+  authentication_required: "Sign in again to read this workspace.",
+  forbidden: "Your current role does not allow this operation.",
+  workspace_changed: "Your active workspace changed. Reload this page to continue.",
+  owner_invalid_response:
+    "The owner returned incomplete or mismatched evidence. Refresh to try again.",
+  registration_invalid:
+    "Enter a name and an HTTPS URL without credentials, query parameters, or a fragment.",
+  owner_unavailable: "The service could not provide this evidence. Refresh to check again.",
+  gateway_unavailable: "The workspace connection is unavailable. Refresh to check again.",
+};
+
+export async function evidenceRequest<T>(
+  scope: string,
+  resource: string,
+  body?: Record<string, unknown>
+): Promise<T> {
+  const response = await fetch(`/api/v1/console/${resource}`, {
+    method: body ? "POST" : "GET",
+    cache: "no-store",
+    headers: { [BOARD_SCOPE_HEADER]: scope, "content-type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const payload = await response.json().catch(() => null);
+  if (!response.ok || !payload || payload.scope !== scope) {
+    throw new Error(
+      messages[payload?.error] ?? "The operation could not be confirmed. Refresh before retrying."
+    );
+  }
+  return (body ? payload : payload.data) as T;
+}
+
+export function useConsoleEvidence<T>(scope: string, resource: string) {
+  return useSWR(
+    ["console-evidence", scope, resource],
+    ([, key, path]) => evidenceRequest<T>(key, path),
+    {
+      shouldRetryOnError: false,
+      revalidateOnFocus: true,
+    }
+  );
+}
+
+export function EvidenceStatus({ error, loading }: { error: unknown; loading: boolean }) {
+  if (error)
+    return (
+      <Banner variant="warning" title="Evidence could not be loaded">
+        {error instanceof Error ? error.message : "Refresh to check the owner again."}
+      </Banner>
+    );
+  if (loading)
+    return (
+      <p
+        role="status"
+        className="rounded-lg border border-border p-6 text-sm text-muted-foreground"
+      >
+        Reading workspace evidence…
+      </p>
+    );
+  return null;
+}
+
+export function RefreshEvidence({ refresh, pending }: { refresh: () => void; pending: boolean }) {
+  return (
+    <Button variant="outline" size="sm" disabled={pending} onClick={refresh}>
+      {pending ? "Refreshing…" : "Refresh evidence"}
+    </Button>
+  );
+}
+
+export function Metric({
+  label,
+  value,
+  detail,
+}: {
+  label: string;
+  value: string | number;
+  detail: string;
+}) {
+  return (
+    <Panel>
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="mt-2 text-2xl font-semibold">{value}</p>
+      <p className="mt-1 text-xs leading-5 text-muted-foreground">{detail}</p>
+    </Panel>
+  );
+}
+
+export function EvidenceLinks() {
+  return (
+    <nav aria-label="Continue in the platform" className="flex flex-wrap gap-3 text-sm">
+      <Link href="/integrate" className="font-medium text-primary hover:underline">
+        Manage connections
+      </Link>
+      <Link href="/integrate/activate" className="font-medium text-primary hover:underline">
+        Open activation runs
+      </Link>
+      <Link href="/" className="font-medium text-primary hover:underline">
+        Continue with Twin
+      </Link>
+    </nav>
+  );
+}
+
+export const label = (value: string) => value.replaceAll("_", " ").replaceAll("-", " ");

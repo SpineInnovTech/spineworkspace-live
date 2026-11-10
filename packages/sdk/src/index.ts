@@ -3,6 +3,9 @@ export { ApiError } from "./errors.js";
 export { createPlatformClient, SpineWorkspace } from "./platform-client.js";
 export type {
   AccessTokenProvider,
+  RequestContext,
+  RequestContextProvider,
+  ReadOptions,
   ActiveWorkbenchContext,
   ApprovedCapabilityPlan,
   CapabilityCategory,
@@ -12,17 +15,31 @@ export type {
   CapabilityRisk,
   ConnectedEcosystemResponse,
   SpineWorkspaceClientConfig,
+  PlatformBehaviorKind,
   PlatformCatalogue,
   PlatformEndpointDescriptor,
+  PlatformEndpointsQuery,
   PlatformEndpointsResponse,
+  PlatformOperationAsync,
+  PlatformOperationContract,
   PlatformPackagesResponse,
   PlatformServiceDescriptor,
   PlatformServicesResponse,
+  PlatformStability,
   PublicPlatformPackage,
   PreparedCapabilityPlan,
   WorkbenchCapability,
 } from "./platform-types.js";
 export type { ListWorkOptions } from "./governed/work.js";
+export type {
+  KnowledgeSearchOptions,
+  RegisterConnectorInput,
+  WorkspaceEntitiesOptions,
+} from "./governed/workspace.js";
+export type {
+  HostConnectionReport,
+  McpServerRegistration,
+} from "./governed/integrations.js";
 export type {
   ConnectorCatalogEntry,
   ContinuityStatus,
@@ -53,3 +70,4 @@ export type {
   WorkListResponse,
   WorkProfile,
 } from "./workbench-types.js";
+export type * from "./workspace-types.js";

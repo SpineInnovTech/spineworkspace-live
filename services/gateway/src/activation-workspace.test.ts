@@ -1,0 +1,350 @@
+import { readFileSync } from "node:fs";
+import { DatabaseSync, type SQLInputValue } from "node:sqlite";
+import { URL as NodeURL } from "node:url";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { PipelineQueueMessage } from "@spineworkspace/types";
+import { RecordingKv } from "../../conformance/src/lib/chain-harness";
+import pipeline from "../../pipeline/src/index";
+import { readActivationHydrationCoverage } from "./activation-hydration";
+import {
+  handleActivationRunRequest,
+  type ActivationRunDeps,
+  type ActivationRunScope,
+  type ActivationRunView,
+} from "./activation-run";
+
+const BASE = "/api/v1/activation/runs";
+const source = {
+  id: "connection-hubspot-fixture",
+  name: "HubSpot fixture",
+  kind: "connector",
+  via: "marketplace-installation",
+  authorization: "authorized" as const,
+  health: "healthy" as const,
+  capabilityIds: ["crm.account.read"],
+  grantedScopes: ["crm.objects.companies.read"],
+  grantIds: ["grant-current"],
+};
+const admin = { tenantId: "tenant-a", actorId: "admin-a", membershipRole: "admin" };
+const databases: DatabaseSync[] = [];
+afterEach(() => databases.splice(0).forEach((db) => db.close()));
+
+function fixture() {
+  const raw = new DatabaseSync(":memory:");
+  databases.push(raw);
+  for (const file of ["0012_workspace_activations.sql", "0013_activation_runs.sql"]) {
+    raw.exec(readFileSync(new NodeURL(`../../tenants/migrations/${file}`, import.meta.url), "utf8"));
+  }
+  let workspace = "workspace-a";
+  let currentSource: typeof source | null = source;
+  let coverageObservedAt: string | null = null;
+  let coverageDomain = "customer";
+  let time = "2026-11-09T08:01:00.000Z";
+  const db = {
+    prepare(sql: string) {
+      return {
+        bind(...args: SQLInputValue[]) {
+          const stmt = raw.prepare(sql);
+          const numbered = [...sql.matchAll(/\?(\d+)/g)];
+          const named = numbered.length > 0
+            ? Object.fromEntries(numbered.map(([key, index]) => [key, args[Number(index) - 1]]))
+            : null;
+          const execute = () => {
+            const result = named ? stmt.run(named) : stmt.run(...args);
+            return { success: true, meta: { changes: Number(result.changes) } };
+          };
+          return {
+            first: async () => (named ? stmt.get(named) : stmt.get(...args)) ?? null,
+            all: async () => ({ results: named ? stmt.all(named) : stmt.all(...args) }),
+            run: async () => execute(),
+            execute,
+          };
+        },
+      };
+    },
+    async batch(statements: { execute: () => unknown }[]) {
+      raw.exec("BEGIN");
+      try {
+        const results = statements.map((statement) => statement.execute());
+        raw.exec("COMMIT");
+        return results;
+      } catch (error) {
+        raw.exec("ROLLBACK");
+        throw error;
+      }
+    },
+  } as unknown as NonNullable<ActivationRunDeps["db"]>;
+  const deps = {
+    db,
+    resolveWorkspaceId: async () => workspace,
+    loadWorkRole: async () => null,
+    discoverSources: async () => [],
+    listConnectionSources: async () => currentSource ? [currentSource] : [],
+    readConnectionSource: async (_tenant: string, _workspace: string, _actor: string, id: string) =>
+      currentSource?.id === id ? currentSource : null,
+    readHydrationCoverage: async () => {
+      if (!coverageObservedAt) throw new Error("coverage owner unavailable");
+      return {
+        domains: [{
+          domain: coverageDomain, requirement: "required" as const, sourceIds: [source.id],
+          freshnessAt: coverageObservedAt, contextHash: "fixture-context",
+          expiresAt: new Date(Date.parse(coverageObservedAt) + 86400_000).toISOString(), confidence: null,
+        }],
+        freshnessWindowSeconds: 86400,
+      };
+    },
+    readPersistedActivation: async (tenantId: string, workspaceId: string) => {
+      const row = raw.prepare(
+        "SELECT version, content_hash FROM workspace_activations WHERE tenant_id = ? AND workspace_id = ? ORDER BY version DESC LIMIT 1",
+      ).get(tenantId, workspaceId) as { version: number; content_hash: string } | undefined;
+      return row ? { version: row.version, contentHash: row.content_hash } : null;
+    },
+    invalidateProjections: async () => ({ ok: true as const, keys: ["customer"] }),
+    now: () => time,
+  };
+  const call = (
+    path = BASE,
+    body?: unknown,
+    scope: ActivationRunScope = admin,
+    expectedWorkspace?: string,
+  ) => handleActivationRunRequest(new Request(`https://gateway.fixture${path}`, {
+    method: body === undefined ? "GET" : "POST",
+    headers: expectedWorkspace ? { "x-expected-workspace-id": expectedWorkspace } : {},
+    body: body === undefined ? undefined : JSON.stringify(body),
+  }), scope, deps, "https://platform.fixture");
+  const start = (overrides: Record<string, unknown> = {}) => call(BASE, {
+    sourceKind: "connection", sourceRef: source.id,
+    operationId: "98512c90-c19a-45e8-bda2-c88e3045ef11", ...overrides,
+  });
+  const step = (run: ActivationRunView, name: string, body: Record<string, unknown> = {}) =>
+    call(`${BASE}/${run.runId}/steps/${name}`, {
+      expectedAttempt: run.steps.find((entry) => entry.stepId === name)?.attempt ?? 0,
+      ...body,
+    });
+  return {
+    call, start, step, raw, db,
+    allowCoverage: (domain = "customer") => { coverageObservedAt = time; coverageDomain = domain; },
+    setTime: (value: string) => { time = value; },
+    selectWorkspace: (value: string) => { workspace = value; },
+    revoke: () => { currentSource = null; },
+    renewGrant: () => { currentSource = { ...source, grantIds: ["grant-renewed"] }; },
+  };
+}
+
+const config = {
+  governancePosture: "standard", projectionDepth: "standard", agents: ["spine-twin"],
+  memory: {
+    personalMemory: true, workingMemoryRetentionDays: 7,
+    organizationalPromotion: { mode: "review_required", approver: "reviewer" },
+  },
+};
+
+async function runFrom(response: Response, status = 200): Promise<ActivationRunView> {
+  const body = await response.json() as { run: ActivationRunView };
+  expect(response.status, JSON.stringify(body)).toBe(status);
+  return body.run;
+}
+
+describe("workspace activation against the durable owner", () => {
+  it("persists one run per start operation and hides it from another workspace in the same tenant", async () => {
+    const f = fixture();
+    const [first, second] = await Promise.all([f.start(), f.start()]);
+    const runs = await Promise.all([runFrom(first, 201), runFrom(second, 200)]);
+    expect(runs[0]?.runId).toBe(runs[1]?.runId);
+    expect(runs[0]?.steps).toHaveLength(7);
+    f.selectWorkspace("workspace-b");
+    expect((await f.call(`${BASE}/${runs[0]?.runId}`)).status).toBe(404);
+    expect(await (await f.call()).json()).toEqual({ runs: [] });
+    expect((await f.call(BASE, undefined, admin, "workspace-a")).status).toBe(409);
+  });
+
+  it("only verifies after an independent config readback and current fixture coverage", async () => {
+    const f = fixture();
+    let run = await runFrom(await f.start(), 201);
+    const double = await Promise.all([f.step(run, "discovery"), f.step(run, "discovery")]);
+    expect(double.map((response) => response.status).sort()).toEqual([200, 409]);
+    run = await runFrom(double.find((response) => response.ok)!);
+    expect((await f.step(run, "consent", { confirm: true, grantedScopes: ["forged"] })).status).toBe(422);
+    run = await runFrom(await f.step(run, "consent", { confirm: true }));
+    const recorded = run.steps.find((entry) => entry.stepId === "consent");
+    expect(recorded?.evidence[0]?.payload.grantedScopes).toEqual(source.grantedScopes);
+    run = await runFrom(await f.step(run, "configuration", { config }));
+    expect(run.status).toBe("in_progress");
+    run = await runFrom(await f.step(run, "binding"));
+    run = await runFrom(await f.step(run, "hydration"), 409);
+    expect(run.failure?.code).toBe("hydration_coverage_unavailable");
+    run = await runFrom(await f.call(`${BASE}/${run.runId}/resume`, {}));
+    f.allowCoverage();
+    for (const name of ["hydration", "projection", "verification"]) run = await runFrom(await f.step(run, name));
+    expect(run.status).toBe("ready");
+    const persisted = await runFrom(await f.call(`${BASE}/${run.runId}`));
+    expect(persisted.planHash).toBe(run.planHash);
+    expect(persisted.steps.at(-1)?.evidence[0]?.payload.matchesPlan).toBe(true);
+  });
+
+  it("resumes the same activation when independent readback finds changed coverage", async () => {
+    const f = fixture();
+    let run = await runFrom(await f.start(), 201);
+    const id = run.runId;
+    run = await runFrom(await f.step(run, "discovery"));
+    run = await runFrom(await f.step(run, "consent", { confirm: true }));
+    run = await runFrom(await f.step(run, "configuration", { config }));
+    f.allowCoverage();
+    for (const name of ["binding", "hydration", "projection"]) run = await runFrom(await f.step(run, name));
+    f.setTime("2026-11-09T08:03:00.000Z");
+    f.allowCoverage();
+    run = await runFrom(await f.step(run, "verification"));
+    expect(run.status).toBe("partial");
+    expect(run.coverage).toBeNull();
+    expect(run.nextAction.stepId).toBe("hydration");
+    for (const name of ["hydration", "projection", "verification"]) run = await runFrom(await f.step(run, name));
+    expect(run.runId).toBe(id);
+    expect(run.status).toBe("ready");
+    expect(run.steps.at(-1)?.evidence).toContainEqual(
+      expect.objectContaining({ source: "hydration_coverage_owner", payload: expect.objectContaining({ matchesPlan: true }) }),
+    );
+  });
+
+  it("replaces lapsed coverage with the owner's current set before verification", async () => {
+    const f = fixture();
+    let run = await runFrom(await f.start(), 201);
+    run = await runFrom(await f.step(run, "discovery"));
+    run = await runFrom(await f.step(run, "consent", { confirm: true }));
+    run = await runFrom(await f.step(run, "configuration", { config }));
+    f.allowCoverage();
+    for (const name of ["binding", "hydration", "projection", "verification"]) run = await runFrom(await f.step(run, name));
+    expect(run.coverage?.domains.map((entry) => entry.domain)).toEqual(["customer"]);
+    f.setTime("2026-11-11T08:01:00.000Z");
+    run = await runFrom(await f.call(`${BASE}/${run.runId}`));
+    expect(run.status).toBe("partial");
+    f.allowCoverage("support");
+    for (const name of ["hydration", "projection", "verification"]) run = await runFrom(await f.step(run, name));
+    expect(run.coverage?.domains.map((entry) => entry.domain)).toEqual(["support"]);
+    expect(run.status).toBe("ready");
+  });
+
+  it("does not let stale discovery consent for a revoked source", async () => {
+    const f = fixture();
+    let run = await runFrom(await f.start(), 201);
+    run = await runFrom(await f.step(run, "discovery"));
+    f.revoke();
+    run = await runFrom(await f.step(run, "consent", { confirm: true }), 409);
+    expect(run.status).toBe("blocked");
+    expect(run.failure?.code).toBe("activation_connection_unavailable");
+  });
+
+  it("requires reviewing the current grants before recording consent", async () => {
+    const f = fixture();
+    let run = await runFrom(await f.start(), 201);
+    run = await runFrom(await f.step(run, "discovery"));
+    expect(run.steps[0]?.evidence[0]?.payload.grantedScopes).toEqual(source.grantedScopes);
+    f.renewGrant();
+    run = await runFrom(await f.step(run, "consent", { confirm: true }), 409);
+    expect(run.failure?.code).toBe("activation_connection_grants_changed");
+  });
+
+  it("does not write activation settings after the owner revokes a consented connection", async () => {
+    const f = fixture();
+    let run = await runFrom(await f.start(), 201);
+    run = await runFrom(await f.step(run, "discovery"));
+    run = await runFrom(await f.step(run, "consent", { confirm: true }));
+    f.revoke();
+    run = await runFrom(await f.step(run, "configuration", { config }), 409);
+    expect(run.failure?.code).toBe("activation_connection_unavailable");
+    expect(run.configVersion).toBeNull();
+  });
+
+  it("denies a member or host attempting to start a run", async () => {
+    const f = fixture();
+    for (const membershipRole of ["member", "host"]) {
+      expect((await f.call(BASE, {}, { ...admin, membershipRole })).status).toBe(403);
+    }
+  });
+});
+
+it("reads only authenticated, current-scope evidence for a persisted company", async () => {
+  const f = fixture();
+  const migration = (file: string) => readFileSync(new NodeURL(`../../../${file}`, import.meta.url), "utf8");
+  for (const path of [
+    "sql-migrations/d1/017_tenant_connections_single_home.sql",
+    "sql-migrations/d1/014_connection_binding_authorization_status.sql",
+    "services/pipeline/migrations/0003_entity_spine.sql",
+    "services/pipeline/migrations/0013_domain_data_tenant_id.sql",
+    "services/pipeline/migrations/0016_workspace_hydration_evidence.sql",
+  ]) f.raw.exec(migration(path));
+  const tenantId = "tenant-a";
+  const workspaceId = "workspace-a";
+  const bindingId = `nango:hubspot:${tenantId}`;
+  const record = {
+    tenantId, id: "hubspot:account:tenant-a:42", sourceId: "42",
+    observedAt: new Date().toISOString(),
+  };
+  const revision = new Date(Date.parse(record.observedAt) - 1000).toISOString();
+  f.raw.prepare(`INSERT INTO tenant_connections
+    (id, tenant_id, workspace_id, connector_id, connection_type, provider, granted_scopes, status,
+     authorization_status, last_checked_at, created_at, updated_at)
+    VALUES (?, ?, ?, 'hubspot', 'oauth2', 'hubspot', '["crm.objects.companies.read"]',
+            'healthy', 'active', ?, ?, ?)`).run(bindingId, tenantId, workspaceId, revision, revision, revision);
+
+  const secret = "fixture-shared-secret";
+  const fetcher = {
+    fetch: (request: Request) => pipeline.fetch(request, {
+      CACHE_DB: f.db, SERVICE_SECRET: secret,
+    } as Parameters<typeof pipeline.fetch>[1], {} as ExecutionContext),
+  } as Fetcher;
+  const connection = { ...source, hydrationBinding: { id: bindingId, confirmedAt: revision } };
+  const args = { tenantId, workspaceId, sourceId: source.id, connection };
+  const read = async (scope = args) =>
+    (await readActivationHydrationCoverage(fetcher, secret, scope)).domains[0];
+  await expect(readActivationHydrationCoverage(fetcher, "wrong-secret", args)).rejects.toThrow(
+    "hydration_coverage_source_unavailable",
+  );
+  const messages: PipelineQueueMessage[] = [{
+    message_version: 1, stage: "analyze", source: "hubspot", source_type: "connector_sync", tenant_id: tenantId,
+    payload: {
+      _entity_type: "account", _source_id: record.sourceId, _tenant_id: tenantId,
+      source_id: record.sourceId, name: "Fixture company", data: { domain: "fixture.example" },
+    },
+    metadata: {
+      trace_id: "workspace-hydration", attempt: 0, received_at: record.observedAt, extracted_at: record.observedAt,
+      workspace_hydration: { workspaceId, bindingId, bindingRevision: revision },
+    },
+  }];
+  expect((await read())?.contextHash).toBeNull();
+  const ack = vi.fn();
+  const retry = vi.fn();
+  const env = {
+    CACHE_DB: f.db, CACHE: new RecordingKv(),
+    PIPELINE_QUEUE: { async send(message: PipelineQueueMessage) { messages.push(message); } },
+    INTELLIGENCE_QUEUE: { async send() {} }, ACCELERATOR_QUEUE: { async send() {} }, ENABLE_SIGNALS: "false",
+  } as unknown as Parameters<typeof pipeline.queue>[1];
+  for (let stage = 0; stage < 8 && messages.length; stage++) {
+    const body = messages.shift()!;
+    await pipeline.queue({
+      queue: "pipeline-process",
+      metadata: { metrics: { backlogCount: 0, backlogBytes: 0 } },
+      messages: [{ id: body.metadata.trace_id, timestamp: new Date(), attempts: 1, body, ack, retry }],
+      ackAll: ack,
+      retryAll: retry,
+    }, env);
+  }
+  expect(ack).toHaveBeenCalledTimes(8);
+  expect(retry).not.toHaveBeenCalled();
+  expect(await read()).toMatchObject({
+    domain: "account", freshnessAt: record.observedAt, contextHash: expect.stringMatching(/^[a-f0-9]{64}$/),
+  });
+  expect((await read({ ...args, workspaceId: "different-workspace" }))?.contextHash).toBeNull();
+  expect((await read({
+    ...args, connection: { ...connection, hydrationBinding: { id: bindingId, confirmedAt: "2099-01-01T00:00:00.000Z" } },
+  }))?.contextHash).toBeNull();
+  const saved = f.raw.prepare("SELECT data FROM grow_data WHERE id = ?").get(record.id);
+  expect(saved?.data).toEqual(expect.stringContaining("fixture.example"));
+  f.raw.prepare("UPDATE grow_data SET data = '{}' WHERE id = ?").run(record.id);
+  expect((await read())?.contextHash).toBeNull();
+  f.raw.prepare("UPDATE grow_data SET data = ? WHERE id = ?").run(saved?.data ?? null, record.id);
+  f.raw.prepare("UPDATE tenant_connections SET authorization_status = 'revoked' WHERE id = ?").run(bindingId);
+  expect((await read())?.contextHash).toBeNull();
+  f.raw.prepare("UPDATE tenant_connections SET authorization_status = 'active', last_checked_at = ? WHERE id = ?")
+    .run(new Date().toISOString(), bindingId);
+  expect((await read())?.contextHash).toBeNull();
+});

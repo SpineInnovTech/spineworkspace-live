@@ -1,0 +1,198 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Banner, Button, Panel, StatusPill } from "@spineworkspace/design-system";
+import {
+  evaluateSnapshotTrust,
+  subscribeContextExpiry,
+  type ContextEvidence,
+} from "@/lib/context-snapshot";
+import {
+  EvidenceLinks,
+  EvidenceStatus,
+  Metric,
+  RefreshEvidence,
+  label,
+  useConsoleEvidence,
+} from "./evidence-client";
+
+export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceId: string }) {
+  const read = useConsoleEvidence<ContextEvidence>(scope, "context");
+  const [gapsOnly, setGapsOnly] = useState(false);
+  const [, setClockTick] = useState(0);
+  const snapshot = read.error ? undefined : read.data?.snapshot;
+  const evidence = snapshot ? { snapshot, trust: evaluateSnapshotTrust(snapshot) } : undefined;
+  useEffect(() => {
+    if (!snapshot) return;
+    return subscribeContextExpiry(snapshot, () => setClockTick((tick) => tick + 1));
+  }, [snapshot]);
+  const domains = evidence?.snapshot.domains ?? [];
+  const current =
+    evidence?.trust.domains.filter(
+      (domain) => domain.coverage === "met" && domain.quality === "current"
+    ).length ?? 0;
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <EvidenceLinks />
+        <RefreshEvidence refresh={() => void read.mutate()} pending={read.isValidating} />
+      </div>
+      <EvidenceStatus error={read.error} loading={read.isLoading} />
+      {evidence ? (
+        <>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Metric
+              label="Context domains"
+              value={`${current} / ${domains.length}`}
+              detail="Covered and current according to owner evidence"
+            />
+            <Metric
+              label="Coverage gaps"
+              value={domains.filter((domain) => domain.coverage !== "covered").length}
+              detail="Unmet or unresolved source coverage"
+            />
+            <Metric
+              label="Freshness"
+              value={label(evidence.trust.quality)}
+              detail={
+                evidence.trust.snapshot.expired
+                  ? "The snapshot has expired"
+                  : `Snapshot expires ${evidence.snapshot.expiresAt}`
+              }
+            />
+          </div>
+          {!evidence.trust.usableForDecisions ? (
+            <Banner variant="warning" title="Context needs attention">
+              {evidence.trust.reasons.join(" ") ||
+                "Review domain coverage and freshness before relying on this context."}{" "}
+              Use activation runs to inspect source and hydration evidence.
+            </Banner>
+          ) : null}
+          <Panel
+            title="Business context domains"
+            description={`Owner evidence for workspace ${workspaceId}. Coverage and freshness are evaluated separately.`}
+            actions={
+              <Button
+                variant="outline"
+                size="sm"
+                aria-pressed={gapsOnly}
+                onClick={() => setGapsOnly(!gapsOnly)}
+              >
+                {gapsOnly ? "Show all domains" : "Show gaps only"}
+              </Button>
+            }
+          >
+            {domains.length ? (
+              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                {domains.map((domain, index) => {
+                  const trust = evidence.trust.domains[index];
+                  const ready = trust?.coverage === "met" && trust.quality === "current";
+                  if (gapsOnly && ready) return null;
+                  return (
+                    <article key={domain.domain} className="rounded-lg border border-border p-4">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="font-medium capitalize">{label(domain.domain)}</h3>
+                        <StatusPill tone={ready ? "success" : "warning"}>
+                          {domain.coverage === "covered"
+                            ? (trust?.quality ?? "unknown")
+                            : domain.coverage}
+                        </StatusPill>
+                      </div>
+                      <dl className="mt-3 space-y-2 text-xs">
+                        <div className="flex justify-between gap-3">
+                          <dt className="text-muted-foreground">Coverage</dt>
+                          <dd>{domain.coverage}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-muted-foreground">Source reported</dt>
+                          <dd className="mt-1 break-all">
+                            {domain.freshness.ownerReportedAt ?? "Not reported"}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-muted-foreground">Valid until</dt>
+                          <dd className="mt-1 break-all">{domain.expiresAt ?? "Not reported"}</dd>
+                        </div>
+                      </dl>
+                      {domain.reasons.length ? (
+                        <ul className="mt-3 space-y-1 text-xs text-muted-foreground">
+                          {domain.reasons.map((reason) => (
+                            <li key={reason}>{label(reason)}</li>
+                          ))}
+                        </ul>
+                      ) : null}
+                      <details className="mt-3 text-xs">
+                        <summary className="cursor-pointer text-primary">Inspect evidence</summary>
+                        <dl className="mt-2 space-y-2 break-all">
+                          <div>
+                            <dt className="text-muted-foreground">Context hash</dt>
+                            <dd>{domain.contextHash ?? "None"}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-muted-foreground">Owner confidence</dt>
+                            <dd>
+                              {domain.coverage === "covered"
+                                ? `${Math.round(domain.confidence * 100)}%`
+                                : "No score — coverage not established"}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-muted-foreground">Evaluated</dt>
+                            <dd>{domain.freshness.evaluatedAt}</dd>
+                          </div>
+                        </dl>
+                      </details>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                The owner has not reported any context domains. Open activation runs to inspect the
+                source and hydration steps.
+              </p>
+            )}
+            {gapsOnly && domains.length > 0 && current === domains.length ? (
+              <p className="text-sm">No coverage or freshness gaps in this snapshot.</p>
+            ) : null}
+          </Panel>
+          <Panel
+            title="Snapshot provenance"
+            description="A rebuildable view of canonical state. Memory and retrieved content do not become canonical facts here."
+          >
+            <dl className="grid gap-3 text-xs sm:grid-cols-2">
+              <div>
+                <dt className="text-muted-foreground">Snapshot</dt>
+                <dd className="mt-1 break-all">{evidence.snapshot.snapshotId}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">State version</dt>
+                <dd className="mt-1">{evidence.snapshot.stateVersion}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Composed</dt>
+                <dd className="mt-1">{evidence.snapshot.generatedAt}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Context hash</dt>
+                <dd className="mt-1 break-all font-mono">{evidence.snapshot.contextHash}</dd>
+              </div>
+            </dl>
+          </Panel>
+        </>
+      ) : null}
+      {!evidence && !read.isLoading ? (
+        <Panel
+          title="Connect context to this workspace"
+          description="Context arrives through authorized connections and verified activation runs."
+        >
+          <ol className="list-inside list-decimal space-y-2 text-sm text-muted-foreground">
+            <li>Review your available connections in Integration Manager.</li>
+            <li>Open an activation run to inspect hydration and coverage.</li>
+            <li>Return here to review domain evidence, then continue in Twin.</li>
+          </ol>
+        </Panel>
+      ) : null}
+    </div>
+  );
+}

@@ -5,6 +5,7 @@
 // Human selects entity → Workbench resolves role-specific View → context:fetch assembles bundle →
 // Twin reasons → governed capability acts → receipt returns → Spine updated → next user/tool continues.
 
+import type { MemoryClassification } from "./memory-classification";
 import type {
   Entity360FormationAssessment,
   Entity360Projection,
@@ -116,6 +117,8 @@ export interface MemoryItem {
   writeAuthority?: string;
   /** Governance approval that promoted this entry, when present. */
   approvalId?: string;
+  /** Memory kind (user, organizational, agentic) and scope. Never a service name. */
+  classification?: MemoryClassification;
 }
 
 export interface MemoryScopes {

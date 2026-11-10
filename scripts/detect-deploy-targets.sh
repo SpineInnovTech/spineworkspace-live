@@ -65,7 +65,7 @@ touches_gateway() {
       return 0 ;;
     packages/adk/*|packages/capability/*|packages/connector-contracts/*|packages/connector-utils/*|packages/connectors/*|packages/context-contracts/*|packages/contracts/*|packages/projection-engine/*|packages/sdk/*|packages/types/*|packages/workbench-config/*)
       return 0 ;;
-    sql-migrations/d1/031_managed_connection_intents.sql)
+    sql-migrations/d1/031_managed_connection_intents.sql|sql-migrations/d1/033_personal_hubspot_company_grants.sql)
       return 0 ;;
     sql-migrations/*[Gg]ateway*)
       return 0 ;;

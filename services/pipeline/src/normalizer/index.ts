@@ -1,3 +1,4 @@
+import { hubSpotCompanyCacheId, personalHubSpotCompanySourceKey } from "@spineworkspace/capability";
 import { createCanonicalSql, hasCanonicalDatabase } from "../canonical/sql-client";
 /**
  * Normalizer Service - 8-Stage Pipeline (KT Note §7)
@@ -48,7 +49,8 @@ import {
   type EntityFieldPolicy,
 } from "@spineworkspace/types";
 
-import type { QuarantineReasonCode, RecordIdentity } from "@spineworkspace/types";
+import type { PipelineQueueMessage, QuarantineReasonCode, RecordIdentity } from "@spineworkspace/types";
+import { prepareWorkspaceHydrationEvidence } from "../hydration-coverage";
 import {
   CanonicalSpineWriter,
   resolveDatabaseUrl,
@@ -151,6 +153,7 @@ export interface PipelineMessage {
     synced_at?: string;
     /** Record identity for dedup (from PipelineQueueMessage) */
     identity?: RecordIdentity;
+    workspace_hydration?: PipelineQueueMessage["metadata"]["workspace_hydration"];
     flow_type?: string;
     actor_id?: string;
     workspace_id?: string;
@@ -371,7 +374,13 @@ export default {
           headers: { "Content-Type": "application/json" },
         });
       }
-      const runs = await readContinuityRuns(_env, tenantId);
+      const workId = url.searchParams.get("work_id");
+      const reconciliationId = url.searchParams.get("reconciliation_id");
+      if ((workId !== null || reconciliationId !== null) &&
+          (!expected || presented !== expected || !workId || workId.length > 240 || !reconciliationId || reconciliationId.length > 240)) {
+        return Response.json({ error: "invalid_continuity_scope" }, { status: 403 });
+      }
+      const runs = await readContinuityRuns(_env, tenantId, workId && reconciliationId ? { workId, reconciliationId } : undefined);
       return new Response(JSON.stringify({ tenant_id: tenantId, runs }), {
         headers: { "Content-Type": "application/json" },
       });
@@ -725,6 +734,11 @@ export async function handleExecutionOutcome(msg: PipelineMessage, env: Env): Pr
   }
 }
 
+function isHubSpotCompanySync(message: PipelineMessage): boolean {
+  return message.source === "hubspot" && message.source_type === "connector_sync" &&
+    message.payload._entity_type === "account";
+}
+
 async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMessage | null> {
   switch (msg.stage) {
     case "analyze": {
@@ -850,6 +864,21 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
     case "refine": {
       // Stage 4: Normalize field names, currency conversion, field mapping
       const normalized = normalizeFields(msg.payload, msg.source);
+      if (isHubSpotCompanySync(msg)) {
+        // The Loader wraps the selected company fields under data. Map them
+        // before S5 pruning, keeping the provider ID from the trusted envelope.
+        const data: unknown = normalized.data;
+        if (data && typeof data === "object" && !Array.isArray(data)) {
+          const company = data as Record<string, unknown>;
+          normalized.industry_vertical ??= company.industry;
+          normalized.website ??= company.website ?? company.domain;
+          normalized.employee_count ??= company.employee_count;
+        }
+        if (typeof normalized._source_id === "string" && normalized._source_id) {
+          normalized.external_id = normalized._source_id;
+        }
+        delete normalized.data;
+      }
 
       // Apply canonical field mapping from EntityFieldPolicy
       const entityTypeForRefine = normalized._entity_type || normalized.type || "";
@@ -1341,6 +1370,7 @@ export interface SectorizedCanonicalInput {
   extractedAt?: string;
   version?: number;
   traceId: string;
+  identitySourceId?: string;
 }
 
 export async function writeSectorizedCanonical(
@@ -1365,6 +1395,7 @@ export async function writeSectorizedCanonical(
   return writer.write(record, {
     correlation_id: input.traceId,
     create_relationships: true,
+    identitySourceId: input.identitySourceId,
   });
 }
 
@@ -1410,7 +1441,16 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
   // not hold (observed: 401 Bearer token required / 401 internal-only).
   const entityType = entities[0]?.entity_type || "activity";
 
-  const spineEntityId = entities[0]?.source_id || crypto.randomUUID();
+  const sourceId = entities[0]?.source_id || crypto.randomUUID();
+  // Domain cache rows are keyed by id across tenants. Preserve the raw company
+  // ID as source_id while giving the cache a provider- and tenant-scoped key.
+  const hubSpotCompany = isHubSpotCompanySync(msg);
+  const portal = hubSpotCompany && typeof msg.payload._hubspot_portal_id === "string" &&
+    /^[1-9][0-9]{0,19}$/.test(msg.payload._hubspot_portal_id) ? msg.payload._hubspot_portal_id : undefined;
+  const identitySourceId = portal ? personalHubSpotCompanySourceKey(portal, sourceId) : undefined;
+  const spineEntityId = hubSpotCompany
+    ? hubSpotCompanyCacheId(msg.tenant_id, identitySourceId ?? sourceId)
+    : sourceId;
   let writeOk = false;
   let writeError = "";
   try {
@@ -1418,6 +1458,20 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
       throw new Error("CACHE_DB/CACHE bindings required for sectorize write");
     }
     const { writeToEntityCache } = await import("../index");
+    const updatedAt = new Date().toISOString();
+    const provenance = msg.metadata.workspace_hydration;
+    const observedAt = msg.metadata.extracted_at;
+    const receipt = provenance && observedAt && hubSpotCompany && !portal &&
+      msg.payload._source_id === sourceId
+      ? await prepareWorkspaceHydrationEvidence(env.CACHE_DB, provenance, {
+          tenantId: msg.tenant_id,
+          id: spineEntityId,
+          sourceId,
+          observedAt,
+          updatedAt,
+          data: JSON.stringify(spinePayload),
+        })
+      : null;
     await writeToEntityCache(env.CACHE_DB, env.CACHE, {
       id: spineEntityId,
       tenant_id: msg.tenant_id,
@@ -1426,9 +1480,9 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
       source_id: entities[0].source_id,
       data: spinePayload,
       created_at: msg.metadata.extracted_at || new Date().toISOString(),
-      updated_at: new Date().toISOString(),
+      updated_at: updatedAt,
       version: Number(msg.payload.version || 1),
-    });
+    }, receipt ? [receipt] : undefined);
     writeOk = true;
   } catch (err) {
     writeError = err instanceof Error ? err.message : String(err);
@@ -1500,6 +1554,7 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
           tenantId: msg.tenant_id,
           entityType,
           spineId,
+          identitySourceId,
           payload: spinePayload,
           source: msg.source,
           extractedAt: msg.metadata.extracted_at,

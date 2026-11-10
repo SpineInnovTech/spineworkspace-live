@@ -26,7 +26,8 @@ exit 0
 `,
         { mode: 0o700 }
       );
-      const result = spawnSync("/bin/bash", [gate], {
+      const result = spawnSync("/bin/bash", ["--noprofile", "--norc", gate], {
+        timeout: 30000,
         encoding: "utf8",
         env: {
           PATH: directory + ":/usr/bin:/bin",
@@ -67,7 +68,8 @@ test("a missing required suite stops before Vitest can silently ignore its filte
     writeFileSync(join(bin, "pnpm"), '#!/bin/sh\nprintf \'%s\\n\' "$*" >> "$WEB_GATE_TEST_LOG"\n', {
       mode: 0o700,
     });
-    const result = spawnSync("/bin/bash", [join(scripts, "check-web-authority.sh")], {
+    const result = spawnSync("/bin/bash", ["--noprofile", "--norc", join(scripts, "check-web-authority.sh")], {
+        timeout: 30000,
       encoding: "utf8",
       env: { PATH: bin + ":/usr/bin:/bin", WEB_GATE_TEST_LOG: log },
     });

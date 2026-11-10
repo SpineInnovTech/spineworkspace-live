@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
-import { assertFrontendVersionBindings, frontendReleaseMessage, uploadedFrontendVersion } from "./frontend-version.mjs";
+import { assertFrontendVersionBindings, frontendReleaseMessage, uploadedFrontendVersion, preflightFrontend } from "./frontend-version.mjs";
 
 test("activation selects only the version uploaded for the immutable candidate", () => {
   const sha = "a".repeat(40), tag = "release-attempt";
@@ -23,13 +23,15 @@ test("uploaded frontend versions carry the auth and route bindings before activa
     {name:"IW_ONBOARDING_SECRET",type:"secret_text"},
     {name:"NEON_AUTH_URL",type:"plain_text"},
     {name:"NEXT_PUBLIC_NEON_AUTH_URL",type:"plain_text"},
+    {name:"AUTH_COOKIE_DOMAIN",type:"plain_text",text:"spineworkspace.com"},
+    {name:"PLATFORM_CONSOLE_URL",type:"plain_text",text:"https://platform.spineworkspace.com"},
   ];
   assert.doesNotThrow(() => assertFrontendVersionBindings("web", {resources:{bindings}}));
   for (const binding of bindings) {
     const without = bindings.filter(item => item.name !== binding.name);
     assert.throws(() => assertFrontendVersionBindings("web", {resources:{bindings:without}}), new RegExp(binding.name));
   }
-  assert.throws(() => assertFrontendVersionBindings("web", {resources:{bindings:[...bindings.slice(0,-1),{name:"NEXT_PUBLIC_NEON_AUTH_URL",type:"secret_text"}]}}), /NEXT_PUBLIC_NEON_AUTH_URL/);
+  assert.throws(() => assertFrontendVersionBindings("web", {resources:{bindings:[...bindings.filter(binding => binding.name !== "NEXT_PUBLIC_NEON_AUTH_URL"),{name:"NEXT_PUBLIC_NEON_AUTH_URL",type:"secret_text"}]}}), /NEXT_PUBLIC_NEON_AUTH_URL/);
   for (const override of [{entrypoint:undefined}, {entrypoint:"default"}, {service:"pipeline-test"}]) {
     assert.throws(() => assertFrontendVersionBindings("web", {resources:{bindings:bindings.map(binding => binding.name === "PIPELINE" ? {...binding,...override} : binding)}}), /private MemoryReviewService/);
   }
@@ -58,4 +60,33 @@ test("the release annotation survives the pinned OpenNext shell passthrough as o
     const version = {id:"12345678-1234-1234-1234-123456789012", annotations:{"workers/tag":"release-attempt","workers/message":message}};
     assert.equal(uploadedFrontendVersion({items:[version]}, "release-attempt", sha), version.id);
   } finally { rmSync(directory, {recursive:true, force:true}); }
+});
+
+const platformBindings = [
+  { name: "IW_ONBOARDING_SECRET", type: "secret_text" },
+  ...Object.entries({ ENVIRONMENT: "production", IW_GATEWAY_URL: "https://gateway.spineworkspace.com",
+    ONE_ACCESS_LOGIN_URL: "https://app.spineworkspace.com/login", AUTH_COOKIE_DOMAIN: "spineworkspace.com",
+    PLATFORM_BOARD_PERSISTENCE: "disabled" }).map(([name, text]) => ({ name, text, type: "plain_text" })),
+];
+test("Platform activation requires the production handoff and rejects unverified persistence", () => {
+  assert.doesNotThrow(() => assertFrontendVersionBindings("platform", { resources: { bindings: platformBindings } }));
+  for (const binding of platformBindings) {
+    assert.throws(() => assertFrontendVersionBindings("platform", { resources: { bindings: platformBindings.filter(b => b !== binding) } }), new RegExp(binding.name));
+    if (binding.type === "plain_text") assert.throws(() => assertFrontendVersionBindings("platform", { resources: { bindings: platformBindings.map(b => b === binding ? { ...b, text: "other" } : b) } }), new RegExp(binding.name));
+  }
+  assert.throws(() => assertFrontendVersionBindings("platform", { resources: { bindings: [...platformBindings, { name: "DATABASE_URL", type: "secret_text" }] } }), /separately verified persistence/);
+});
+test("Platform first-install is an explicit prerequisite, never a permission or network-error fallback", async () => {
+  const { CloudflareHttpError } = await import("./frontend-routes.mjs");
+  await assert.rejects(preflightFrontend("platform", async () => { throw new CloudflareHttpError(404); }, "account"), /reviewed unrouted bootstrap/);
+  for (const error of [new CloudflareHttpError(403), new Error("network unavailable")])
+    await assert.rejects(preflightFrontend("platform", async () => { throw error; }, "account"), candidate => candidate === error);
+  await assert.rejects(preflightFrontend("web", async () => { throw new CloudflareHttpError(404); }, "account"), /HTTP 404/);
+});
+test("Platform bootstrap must retain shared sign-in and no public preview routes", async () => {
+  const request = async (_method, path) => path.endsWith("/settings") ? { bindings: platformBindings } : { enabled: false, previews_enabled: false };
+  await preflightFrontend("platform", request, "account");
+  await assert.rejects(preflightFrontend("platform", async (_method, path) => path.endsWith("/settings") ? { bindings: [] } : {}, "account"), /IW_ONBOARDING_SECRET/);
+  for (const flags of [{ enabled: true, previews_enabled: false }, { enabled: false, previews_enabled: true }, {}])
+    await assert.rejects(preflightFrontend("platform", async (method, path) => path.endsWith("/subdomain") ? flags : request(method, path), "account"), /must be disabled/);
 });

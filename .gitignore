@@ -157,6 +157,7 @@ apps/marketing-sites/
 
 # Build artifacts
 releases/
+!apps/platform/app/(control)/control/releases/
 .gstack/
 
 # AI Runtime State — NEVER commit

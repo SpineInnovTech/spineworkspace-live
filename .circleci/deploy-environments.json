@@ -47,6 +47,6 @@
   ],
   "ui": {
     "org_deploys_environments": "https://app.circleci.com/deploys/environments",
-    "project_deploys_settings": "https://app.circleci.com/settings/project/gh/SpineInnovLabs/spineworkspace-live/deploys"
+    "project_deploys_settings": "https://app.circleci.com/settings/project/gh/SpineInnovTech/spineworkspace-live/deploys"
   }
 }

@@ -4,15 +4,23 @@ import {
   createContinuityApi,
   createMcpApi,
 } from "./governed/ecosystem.js";
+import { createIntegrationsApi } from "./governed/integrations.js";
 import { createSessionApi } from "./governed/session.js";
 import { createTwinApi } from "./governed/twin.js";
 import { createWorkApi } from "./governed/work.js";
+import {
+  createKnowledgeApi,
+  createContextApi,
+  createSpineNetworkApi,
+  createWorkspaceApi,
+} from "./governed/workspace.js";
 import type {
   ApprovedCapabilityPlan,
   CapabilityManifest,
   ConnectedEcosystemResponse,
   SpineWorkspaceClientConfig,
   PlatformCatalogue,
+  PlatformEndpointsQuery,
   PlatformEndpointsResponse,
   PlatformPackagesResponse,
   PlatformServicesResponse,
@@ -23,16 +31,21 @@ import { createTransport, pathSegment, type JsonBody } from "./transport.js";
 /**
  * Browser- and server-safe client for the governed Workbench API.
  *
- * It never accepts a provider endpoint, connection id, tenant identity, or
+ * It never accepts a provider endpoint, connection id, asserted identity, or
  * direct execute instruction. The Gateway derives identity from the session,
  * resolves a server-owned capability manifest, prepares an immutable plan,
  * and performs a side effect only when the user explicitly approves it.
+ *
+ * Every method here maps to a published operation in the Platform contract.
+ * `pnpm run check:platform-contract` fails the build if that stops being true.
  */
 export class SpineWorkspace {
   readonly capability: {
     resolve: () => Promise<CapabilityManifest>;
     prepare: (capabilityId: string, input: JsonBody) => Promise<PreparedCapabilityPlan>;
     approve: (planId: string) => Promise<ApprovedCapabilityPlan>;
+    cancel: (planId: string) => Promise<Record<string, unknown>>;
+    pending: () => Promise<Record<string, unknown>>;
   };
 
   /** Alias kept for natural plural call sites. */
@@ -51,6 +64,11 @@ export class SpineWorkspace {
   /** Governed execution of Twin proposals, with approval and verification. */
   readonly execution: ReturnType<typeof createExecutionApi>;
   readonly connectors: ReturnType<typeof createConnectorsApi>;
+  readonly integrations: ReturnType<typeof createIntegrationsApi>;
+  readonly workspace: ReturnType<typeof createWorkspaceApi>;
+  readonly context: ReturnType<typeof createContextApi>;
+  readonly knowledge: ReturnType<typeof createKnowledgeApi>;
+  readonly spineNetwork: ReturnType<typeof createSpineNetworkApi>;
   readonly mcp: ReturnType<typeof createMcpApi>;
   readonly continuity: ReturnType<typeof createContinuityApi>;
 
@@ -59,7 +77,7 @@ export class SpineWorkspace {
     catalogue: () => Promise<PlatformCatalogue>;
     packages: () => Promise<PlatformPackagesResponse>;
     services: () => Promise<PlatformServicesResponse>;
-    endpoints: () => Promise<PlatformEndpointsResponse>;
+    endpoints: (query?: PlatformEndpointsQuery) => Promise<PlatformEndpointsResponse>;
     openApi: () => Promise<Record<string, unknown>>;
   };
 
@@ -81,6 +99,13 @@ export class SpineWorkspace {
           `/api/v1/workbench/capability-plans/${pathSegment(planId, "planId")}/approve`,
           { method: "POST", body: { confirmation: "approve" } }
         ),
+      cancel: (planId) =>
+        transport.request<Record<string, unknown>>(
+          `/api/v1/workbench/capability-plans/${pathSegment(planId, "planId")}/cancel`,
+          { method: "POST" }
+        ),
+      pending: () =>
+        transport.request<Record<string, unknown>>("/api/v1/workbench/capability-plans"),
     };
     this.capabilities = this.capability;
     this.workbench = {
@@ -92,16 +117,33 @@ export class SpineWorkspace {
     this.twin = createTwinApi(transport);
     this.execution = createExecutionApi(transport);
     this.connectors = createConnectorsApi(transport);
+    this.integrations = createIntegrationsApi(transport);
+    this.workspace = createWorkspaceApi(transport);
+    this.context = createContextApi(transport);
+    this.knowledge = createKnowledgeApi(transport);
+    this.spineNetwork = createSpineNetworkApi(transport);
     this.mcp = createMcpApi(transport);
     this.continuity = createContinuityApi(transport);
     this.platform = {
       catalogue: () => transport.requestPublic<PlatformCatalogue>("/api/v1/platform"),
       packages: () => transport.requestPublic<PlatformPackagesResponse>("/api/v1/platform/packages"),
       services: () => transport.requestPublic<PlatformServicesResponse>("/api/v1/platform/services"),
-      endpoints: () => transport.requestPublic<PlatformEndpointsResponse>("/api/v1/platform/endpoints"),
+      endpoints: (query = {}) =>
+        transport.requestPublic<PlatformEndpointsResponse>(
+          withQuery("/api/v1/platform/endpoints", query)
+        ),
       openApi: () => transport.requestPublic<Record<string, unknown>>("/api/v1/platform/openapi.json"),
     };
   }
+}
+
+function withQuery(path: string, query: PlatformEndpointsQuery): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== null && value !== "") params.set(key, String(value));
+  }
+  const serialized = params.toString();
+  return serialized ? `${path}?${serialized}` : path;
 }
 
 export function createPlatformClient(config: SpineWorkspaceClientConfig): SpineWorkspace {

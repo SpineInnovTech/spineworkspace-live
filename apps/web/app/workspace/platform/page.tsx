@@ -6,6 +6,7 @@ import { HostEnvironmentsView } from "@/components/platform/host-environments-vi
 import { SpineNetworkView } from "@/components/platform/spine-network-view";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { getControlPlaneUrl } from "@/lib/platform/control-plane-origin";
 import {
   BarChart3,
   BookOpen,
@@ -73,6 +74,8 @@ export default function WorkspacePlatformPage() {
       : activeTab === "spine-network"
         ? SpineNetworkView
         : PLATFORM_VIEWS[activeTab] ?? PLATFORM_VIEWS["connected-ecosystem"];
+  const integrationConsoleUrl = getControlPlaneUrl("/integrate");
+  const configurationConsoleUrl = getControlPlaneUrl("/configure");
 
   return (
     <div className="flex flex-col h-full bg-background overflow-auto" data-testid="workspace-platform-hub">
@@ -136,6 +139,12 @@ export default function WorkspacePlatformPage() {
       </div>
 
       <div className="p-6 max-w-7xl w-full mx-auto space-y-6">
+        {integrationConsoleUrl && configurationConsoleUrl ? (
+          <nav aria-label="Shared Platform console" className="flex flex-wrap gap-3 rounded-xl border border-border bg-card p-4 text-sm">
+            <a href={integrationConsoleUrl} className="font-medium text-primary hover:underline">Integration Manager</a>
+            <a href={configurationConsoleUrl} className="font-medium text-primary hover:underline">Configuration Manager</a>
+          </nav>
+        ) : null}
         <ActiveViewComponent />
       </div>
     </div>

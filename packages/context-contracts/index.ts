@@ -4,6 +4,8 @@ export * from "./src/goals-canvas";
 export * from "./src/gateway-assertion";
 export * from "./src/context-invalidation";
 export * from "./src/context-assembly-trace";
+export * from "./src/context-snapshot";
+export * from "./src/memory-classification";
 export * from "./src/multi-tenant-tracing";
 export {
   ACCOUNT_360_COVERAGE_CONTRACT,

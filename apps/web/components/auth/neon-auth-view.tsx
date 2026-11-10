@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AuthView, AccountView, NeonAuthUIProvider } from "@neondatabase/neon-js/auth/react/ui";
 import { completeSessionNavigation } from "@/lib/auth/complete-session-navigation";
 import { withSessionMutation } from "@/lib/auth/session-mutation";
+import { signupErrorMessage } from "@/lib/auth/signup-error";
 import { getNeonAuthClient, neonAuthConfigured, neonAuthPublicUrl } from "@/lib/auth/neon-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -174,8 +175,13 @@ function NeonEmailSignUp({ client, next, initialEmail = "", onStageChange }: {
         name: name.trim(),
         email: signupEmail,
         password,
+      }, {
+        // Neon auth 0.7 normalizes unrecognized provider codes to validation_failed.
+        // Keep Better Auth's request/session hooks, but let its fetch layer return
+        // the original error. signupErrorMessage exposes only our fixed messages.
+        customFetchImpl: (input, init) => fetch(input, init),
       });
-      if (result.error) throw new Error("signup_rejected");
+      if (result.error) { setError(signupErrorMessage(result.error)); return; }
       created = true;
       // Keep verification tied to the account that received this code even if
       // the input changed while the signup request was in flight.
@@ -189,10 +195,10 @@ function NeonEmailSignUp({ client, next, initialEmail = "", onStageChange }: {
         setResendSeconds(30);
         setNotice("We sent a verification code to your email.");
       }
-    } catch {
+    } catch (failure) {
       setError(created
         ? "Account created, but your workspace is unavailable. Try opening it again."
-        : "Could not create your account. Check the details and try again.");
+        : signupErrorMessage(failure));
     } finally {
       setPending(false);
     }

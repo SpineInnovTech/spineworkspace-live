@@ -4,7 +4,7 @@
     "test": {
       "environment": "test",
       "provenance": {
-        "codeSha": "ccc8b7daaa8df6e90e71d559207f98b90e9fcd5e",
+        "codeSha": "f8abeb6c4e226d1b003bddc56e0f754d9a351eb0",
         "envConfigSha": "2d3bccb26bfdc5c1bf5b763f3d5f92f2efe2f486aa0148925c76a288be1ead42",
         "hostDiscoverySha": "3a929b50ec35b68c9828845535e9023ec1c67294101c230914017d82f5e9cdff",
         "effectiveConfigSha": "7c9915bf3608187bc8211288a2f3610b89e1f7fbeac8059a615f7a947e91b2a6",
@@ -25,7 +25,10 @@
           "config/fabric/manifests:Policy/host-default",
           "config/fabric/manifests:Route/gateway-api",
           "config/fabric/manifests:Service/gateway",
-          "config/fabric/manifests:Service/web"
+          "config/fabric/manifests:Service/web",
+          "config/fabric/views:org.acme",
+          "config/fabric/views:user.analyst",
+          "config/fabric/views:view.base"
         ],
         "sourceDefinitions": [
           {
@@ -315,7 +318,7 @@
     "prod": {
       "environment": "prod",
       "provenance": {
-        "codeSha": "ccc8b7daaa8df6e90e71d559207f98b90e9fcd5e",
+        "codeSha": "f8abeb6c4e226d1b003bddc56e0f754d9a351eb0",
         "envConfigSha": "2406a735370cc7267437b389ba6a7889fe38807a9f416bfb962d34f980b0aa76",
         "hostDiscoverySha": "3a929b50ec35b68c9828845535e9023ec1c67294101c230914017d82f5e9cdff",
         "effectiveConfigSha": "17932c664b64b98fff19eb089e7264a46c44b41ae1f5248918377ebe9d77c41c",
@@ -336,7 +339,10 @@
           "config/fabric/manifests:Policy/host-default",
           "config/fabric/manifests:Route/gateway-api",
           "config/fabric/manifests:Service/gateway",
-          "config/fabric/manifests:Service/web"
+          "config/fabric/manifests:Service/web",
+          "config/fabric/views:org.acme",
+          "config/fabric/views:user.analyst",
+          "config/fabric/views:view.base"
         ],
         "sourceDefinitions": [
           {

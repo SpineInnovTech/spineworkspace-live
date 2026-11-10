@@ -18,6 +18,7 @@ import { neonAuthBaseUrlFromEnv, verifyNeonAuthJwt } from "@spineworkspace/types
 import { NextRequest, NextResponse } from "next/server";
 import { publicRequestOrigin } from "@/lib/public-request-origin";
 import { PLATFORM_SESSION_COOKIE, readCookieValue } from "@/lib/session";
+import { hostOnlySessionExpiry, sharedSessionCookieDomain } from "@/lib/auth/shared-session-cookie";
 import { ONBOARDING_COOKIE, OnboardingConfigurationError, assertOnboardingConfigured, encodeOnboardingState, onboardingCookieOptions } from "@/lib/onboarding/server-state";
 import { resolvePostAuthDestination, WorkspaceEntryError } from "@/lib/auth/post-auth-destination";
 
@@ -183,31 +184,47 @@ export async function POST(request: NextRequest) {
     ? Math.min(validated.expiresAt - Math.floor(Date.now() / 1000), MAX_COOKIE_AGE_SECONDS)
     : maxAge;
   if (cookieAge <= 0) return NextResponse.json({ error: "credential_rejected" }, { status: 401 });
+  const sharedDomain = sharedSessionCookieDomain(expectedOrigin);
   response.cookies.set(PLATFORM_SESSION_COOKIE, credential, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
+    ...(sharedDomain ? { domain: sharedDomain } : {}),
     maxAge: cookieAge,
   });
 
   // Replace progress on every sign-in, including a new identity on a browser
   // that still carries another organization's old completion cookie.
   response.cookies.set(ONBOARDING_COOKIE, onboardingCookieValue, onboardingCookieOptions(cookieAge));
-  response.cookies.set(TENANT_SELECTION_COOKIE, selectionCookieValue, onboardingCookieOptions(selectionCookieValue ? cookieAge : 0));
+  response.cookies.set(TENANT_SELECTION_COOKIE, selectionCookieValue, {
+    ...onboardingCookieOptions(selectionCookieValue ? cookieAge : 0),
+    ...(sharedDomain ? { domain: sharedDomain } : {}),
+  });
+  if (sharedDomain) {
+    response.headers.append("Set-Cookie", hostOnlySessionExpiry(process.env.NODE_ENV === "production"));
+    response.headers.append("Set-Cookie", hostOnlySessionExpiry(process.env.NODE_ENV === "production", TENANT_SELECTION_COOKIE));
+  }
 
   return response;
 }
 
-export async function DELETE() {
+export async function DELETE(request: NextRequest) {
   const response = NextResponse.json({ ok: true });
+  const publicOrigin = publicRequestOrigin(request.headers, request.url);
+  const sharedDomain = publicOrigin ? sharedSessionCookieDomain(publicOrigin) : undefined;
   for (const name of [PLATFORM_SESSION_COOKIE, "DS", "DSR", "iw_onboarding", TENANT_SELECTION_COOKIE]) response.cookies.set(name, "", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
     maxAge: 0,
+    ...((name === PLATFORM_SESSION_COOKIE || name === TENANT_SELECTION_COOKIE) && sharedDomain ? { domain: sharedDomain } : {}),
   });
+  if (sharedDomain) {
+    response.headers.append("Set-Cookie", hostOnlySessionExpiry(process.env.NODE_ENV === "production"));
+    response.headers.append("Set-Cookie", hostOnlySessionExpiry(process.env.NODE_ENV === "production", TENANT_SELECTION_COOKIE));
+  }
   return response;
 }
 

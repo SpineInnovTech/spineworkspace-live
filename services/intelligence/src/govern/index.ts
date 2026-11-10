@@ -4,6 +4,7 @@ import { logger } from "hono/logger";
 import { secureHeaders } from "hono/secure-headers";
 import { z } from "zod";
 import type { Env } from "./types";
+import { isServiceAuthorized } from "../lib/service-auth";
 import {
   CreatePolicySchema,
   UpdatePolicySchema,
@@ -92,9 +93,13 @@ const internalAuth = () => {
     }
 
     const serviceAuth = c.req.header("x-service-auth");
-    const isDevelopment = c.env.ENVIRONMENT === "development" || !c.env.ENVIRONMENT;
+    const authorized = isServiceAuthorized({
+      environment: c.env.ENVIRONMENT,
+      configuredSecret: c.env.SERVICE_SECRET,
+      presentedSecret: serviceAuth,
+    });
 
-    if (!isDevelopment && c.env.SERVICE_SECRET && serviceAuth !== c.env.SERVICE_SECRET) {
+    if (!authorized) {
       logWithContext("security-violation", "warn", "Unauthorized service-to-service call", {
         path: c.req.path,
         ip: c.req.header("cf-connecting-ip"),

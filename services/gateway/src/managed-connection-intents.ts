@@ -2,6 +2,7 @@ import {
   MANAGED_CONNECTION_FLOW_TTL_MS,
   MANAGED_CONNECTION_INTENT_PATH,
   MANAGED_CONNECTION_PROVIDERS,
+  PERSONAL_HUBSPOT_AUTHORIZATION_PATH,
   type ManagedConnectionEnvironment,
   type ManagedConnectionIntent,
   type ManagedConnectionProviderKey,
@@ -29,7 +30,46 @@ type IntentRow = {
   updated_at: string;
 };
 
-const ENVIRONMENTS = new Set(["production", "preview", "development"]);
+const ENVIRONMENTS: ReadonlySet<string> = new Set<ManagedConnectionEnvironment>([
+  "production", "preview", "development",
+]);
+const HUBSPOT_STATUS = new Set(["not_connected", "authorized", "reauthorization_required", "unavailable"]);
+
+interface PersonalHubSpotConfig {
+  environment?: string;
+  connector?: Pick<Fetcher, "fetch">;
+  gatewaySecret?: string;
+}
+
+async function readIntent(
+  db: Pick<D1Database, "prepare">,
+  owner: string[],
+  provider: ManagedConnectionProviderKey,
+  environment: string
+) {
+  return db.prepare(
+    `SELECT * FROM managed_connection_intents WHERE ${OWNER_WHERE} AND provider_key = ? AND environment = ?`
+  ).bind(...owner, provider, environment).first<IntentRow>();
+}
+
+async function createIntent(
+  db: Pick<D1Database, "prepare">,
+  owner: string[],
+  provider: keyof typeof MANAGED_CONNECTION_PROVIDERS,
+  environment: string,
+  timestamp: string
+) {
+  return db.prepare(
+    `INSERT INTO managed_connection_intents
+       (id, tenant_id, workspace_id, owner_actor_id, provider_key, configuration_version, environment, enabled, version, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 1, 1, ?, ?)
+     ON CONFLICT (tenant_id, workspace_id, owner_actor_id, provider_key, environment) DO NOTHING
+     RETURNING *`
+  ).bind(
+    crypto.randomUUID(), ...owner, provider, MANAGED_CONNECTION_PROVIDERS[provider].configurationVersion,
+    environment, timestamp, timestamp
+  ).first<IntentRow>();
+}
 const ID = "[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}";
 const ITEM_ROUTE = new RegExp(`^${MANAGED_CONNECTION_INTENT_PATH}/(${ID})(?:/(enable|disable|flows)(?:/(${ID})/(consume))?)?/?$`);
 const OWNER_WHERE = "tenant_id = ? AND workspace_id = ? AND owner_actor_id = ?";
@@ -60,7 +100,7 @@ function toIntent(row: IntentRow): ManagedConnectionIntent {
 
 function isCurrentConfiguration(row: IntentRow): boolean {
   return Object.hasOwn(MANAGED_CONNECTION_PROVIDERS, row.provider_key) &&
-    MANAGED_CONNECTION_PROVIDERS[row.provider_key].configurationVersion === row.configuration_version;
+    MANAGED_CONNECTION_PROVIDERS[row.provider_key as keyof typeof MANAGED_CONNECTION_PROVIDERS].configurationVersion === row.configuration_version;
 }
 
 /** Reject injected identity/credentials/scopes rather than silently accepting them. */
@@ -104,7 +144,7 @@ export async function routeManagedConnectionIntents(
   request: Request,
   db: Pick<D1Database, "prepare">,
   authority: ManagedConnectionAuthority,
-  options: { now?: () => number } = {},
+  options: { now?: () => number; personalHubSpot?: PersonalHubSpotConfig } = {},
 ): Promise<Response> {
   if (authority.actorType !== "human" || !authority.actorId || !authority.tenantId || !authority.workspaceId) {
     return error("human_workspace_required", 403);
@@ -115,6 +155,9 @@ export async function routeManagedConnectionIntents(
   const timestamp = new Date(clock()).toISOString();
 
   try {
+    if (url.pathname === PERSONAL_HUBSPOT_AUTHORIZATION_PATH) {
+      return await routePersonalHubSpot(request, db, owner, clock, options.personalHubSpot);
+    }
     if (url.pathname.replace(/\/$/, "") === MANAGED_CONNECTION_INTENT_PATH) {
       if (request.method === "GET") {
         const environment = url.searchParams.get("environment");
@@ -129,18 +172,9 @@ export async function routeManagedConnectionIntents(
       const body = await bodyWithKeys(request, ["providerKey", "environment"]);
       if (!body || typeof body.providerKey !== "string" || !Object.hasOwn(MANAGED_CONNECTION_PROVIDERS, body.providerKey) ||
         typeof body.environment !== "string" || !ENVIRONMENTS.has(body.environment)) return error("invalid_request", 400);
-      const providerKey = body.providerKey as ManagedConnectionProviderKey;
-      const configurationVersion = MANAGED_CONNECTION_PROVIDERS[providerKey].configurationVersion;
-      const inserted = await db.prepare(
-        `INSERT INTO managed_connection_intents
-         (id, tenant_id, workspace_id, owner_actor_id, provider_key, configuration_version, environment, enabled, version, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, 1, 1, ?, ?)
-         ON CONFLICT (tenant_id, workspace_id, owner_actor_id, provider_key, environment) DO NOTHING
-         RETURNING *`,
-      ).bind(crypto.randomUUID(), ...owner, providerKey, configurationVersion, body.environment, timestamp, timestamp).first<IntentRow>();
-      const row = inserted ?? await db.prepare(
-        `SELECT * FROM managed_connection_intents WHERE ${OWNER_WHERE} AND provider_key = ? AND environment = ?`,
-      ).bind(...owner, providerKey, body.environment).first<IntentRow>();
+      const providerKey = body.providerKey as keyof typeof MANAGED_CONNECTION_PROVIDERS;
+      const inserted = await createIntent(db, owner, providerKey, body.environment, timestamp);
+      const row = inserted ?? await readIntent(db, owner, providerKey, body.environment);
       if (!row) return error("managed_connection_store_unavailable", 503);
       if (!isCurrentConfiguration(row)) return error("configuration_changed", 409);
       return json({ intent: toIntent(row) }, inserted ? 201 : 200);
@@ -157,6 +191,9 @@ export async function routeManagedConnectionIntents(
     if (!action) {
       return request.method === "GET" ? json({ intent: toIntent(row) }) : error("method_not_allowed", 405);
     }
+    // Generic personal providers have their own deployment-bound, version-CAS
+    // lifecycle. Legacy empty-body commands cannot mutate their newer rows.
+    if (row.provider_key.startsWith("nango:")) return error("personal_provider_route_required", 409);
     if (request.method !== "POST") return error("method_not_allowed", 405);
     // Always allow disabling an owned historical configuration. Re-enabling or
     // minting a flow must not silently attach it to a new connector definition.
@@ -222,5 +259,70 @@ export async function routeManagedConnectionIntents(
     // Schema absence, outages and database errors are never treated as an empty
     // account or repaired with request-time DDL. Do not leak SQL or credentials.
     return error("managed_connection_store_unavailable", 503);
+  }
+}
+
+/** Personal authorization is broker-reported. It grants neither intake nor execution. */
+async function routePersonalHubSpot(
+  request: Request,
+  db: Pick<D1Database, "prepare">,
+  owner: string[],
+  clock: () => number,
+  config?: PersonalHubSpotConfig
+): Promise<Response> {
+  const starting = request.method === "POST";
+  if (!starting && request.method !== "GET") return error("method_not_allowed", 405);
+  if (new URL(request.url).search || (starting && !await bodyWithKeys(request, []))) {
+    return error("invalid_request", 400);
+  }
+  const environment = config?.environment;
+  const secret = config?.gatewaySecret?.trim();
+  const connector = config?.connector;
+  if (!environment || !ENVIRONMENTS.has(environment) || !secret || !connector) {
+    return error("personal_hubspot_unconfigured", 503);
+  }
+
+  const created = starting
+    ? await createIntent(db, owner, "hubspot", environment, new Date(clock()).toISOString())
+    : null;
+  const intent = created ?? await readIntent(db, owner, "hubspot", environment);
+  if (starting && !intent) return error("managed_connection_store_unavailable", 503);
+  if (intent && !isCurrentConfiguration(intent)) return error("configuration_changed", 409);
+  if (intent && !intent.enabled) return starting ? error("intent_disabled", 409) : json({ state: "disabled" });
+
+  try {
+    const action = starting ? "authorize" : "status";
+    const broker = await connector.fetch(new Request(`https://connector.internal/internal/nango/personal/${action}`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-iw-gateway-auth": secret },
+      body: JSON.stringify(intent ? { subject: intent.id, version: intent.version } : {}),
+      signal: AbortSignal.timeout(8_000),
+    }));
+    if (broker.status === 503) {
+      return error("personal_hubspot_unconfigured", 503);
+    }
+    if (!broker.ok) return error("personal_hubspot_unavailable", 502);
+
+    // A disable or version change during broker I/O invalidates the result.
+    if (intent) {
+      const current = await readIntent(db, owner, "hubspot", environment);
+      if (!current || current.id !== intent.id || !current.enabled || current.version !== intent.version ||
+          !isCurrentConfiguration(current)) return error("connection_intent_changed", 409);
+    }
+    const result = await broker.json() as { token?: unknown; expiresAt?: unknown; state?: unknown } | null;
+    if (starting) {
+      if (typeof result?.token !== "string" || !result.token ||
+          typeof result.expiresAt !== "string" || !(Date.parse(result.expiresAt) > clock())) {
+        return error("personal_hubspot_unavailable", 502);
+      }
+      return json({ token: result.token, expiresAt: result.expiresAt });
+    }
+    if (typeof result?.state !== "string" || !HUBSPOT_STATUS.has(result.state)) {
+      return error("personal_hubspot_unavailable", 502);
+    }
+    if (!intent && result.state !== "not_connected") return error("personal_hubspot_unavailable", 502);
+    return json({ state: result.state });
+  } catch {
+    return error("personal_hubspot_unavailable", 502);
   }
 }

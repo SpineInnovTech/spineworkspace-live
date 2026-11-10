@@ -19,3 +19,18 @@ export interface ContextFrame {
 
 // Re-export canonical bundle for convenience
 export type { ActiveContextBundle } from "@spineworkspace/context-contracts";
+
+// Retrieval quality: entity mappings, lineage, coverage, freshness, field and
+// metric availability, and open source conflicts for a retrieved bundle.
+export {
+  evaluateContextQuality,
+  type ContextQualityState,
+  type ContextMappingState,
+  type ContextEntityQualityInput,
+  type ContextMetricQualityInput,
+  type ContextQualityInput,
+  type ContextEntityQuality,
+  type ContextCoverage,
+  type ContextMetricQuality,
+  type ContextQualityReport,
+} from "./context-quality";

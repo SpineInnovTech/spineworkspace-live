@@ -345,7 +345,8 @@ for (const [name, command] of [
   test(`${name} actual shell command propagates verification failure`, (t) => {
     const f = fixture(t);
     writeFileSync(join(f.output, "node"), "#!/bin/sh\nexit 23\n", { mode: 0o700 });
-    const result = spawnSync("/bin/bash", ["-eo", "pipefail", "-c", command], {
+    const result = spawnSync("/bin/bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", command], {
+      timeout: 30000,
       env: { PATH: f.output, VERIFICATION_SCOPE: "candidate-fixtures" },
       encoding: "utf8",
     });
