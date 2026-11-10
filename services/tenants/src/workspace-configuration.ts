@@ -1,9 +1,5 @@
 import { Hono } from "hono";
-import {
-  digestContextRequestBody,
-  verifyContextGatewayAssertion,
-} from "@spineworkspace/context-contracts";
-import { GATEWAY_ASSERTION_HEADER, resolveAuthority } from "./authority";
+import { readBoundedTenantBody, resolveBoundTenantAuthority } from "./tenant-route-authority";
 import type { Env } from "./context";
 
 // This contract applies workspace metadata only. Connection, policy and runtime
@@ -103,34 +99,6 @@ async function snapshot(row: WorkspaceRow, tenantId: string, workspaceId: string
 
 export const workspaceConfiguration = new Hono<{ Bindings: Env }>();
 
-async function boundedBody(request: Request): Promise<string | null> {
-  const reader = request.body?.getReader();
-  if (!reader) return "";
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  try {
-    while (true) {
-      const next = await reader.read();
-      if (next.done) break;
-      size += next.value.byteLength;
-      if (size > 16_384) {
-        await reader.cancel();
-        return null;
-      }
-      chunks.push(next.value);
-    }
-    const bytes = new Uint8Array(size);
-    let offset = 0;
-    for (const chunk of chunks) {
-      bytes.set(chunk, offset);
-      offset += chunk.length;
-    }
-    return new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(bytes);
-  } finally {
-    reader.releaseLock();
-  }
-}
-
 workspaceConfiguration.on(["GET", "POST"], "/:operation", async (c) => {
   const operation = c.req.param("operation");
   if (
@@ -144,24 +112,9 @@ workspaceConfiguration.on(["GET", "POST"], "/:operation", async (c) => {
   const workspaceId = c.req.param("workspaceId")!;
   c.header("Cache-Control", "no-store");
   try {
-    const rawBody = c.req.method === "POST" ? await boundedBody(c.req.raw) : "";
+    const rawBody = c.req.method === "POST" ? await readBoundedTenantBody(c.req.raw) : "";
     if (rawBody === null) return c.json({ error: "Configuration request exceeds 16 KiB" }, 413);
-    // resolveAuthority verifies identity and membership. Bind service assertions
-    // to this exact request too; a read assertion cannot authorize a write.
-    const assertion = c.req.header(GATEWAY_ASSERTION_HEADER);
-    if (assertion) {
-      const secret = c.env.CONTEXT_GATEWAY_ASSERTION_SECRET?.trim();
-      const claim = secret ? await verifyContextGatewayAssertion(secret, assertion) : null;
-      if (
-        !claim ||
-        claim.method !== c.req.method ||
-        claim.path !== new URL(c.req.url).pathname ||
-        claim.bodyDigest !== (await digestContextRequestBody(rawBody))
-      ) {
-        return c.json({ error: "Request assertion rejected" }, 401);
-      }
-    }
-    const authority = await resolveAuthority(c.req.raw, c.env, { requestedTenantId: tenantId });
+    const authority = await resolveBoundTenantAuthority(c.req.raw, c.env, tenantId, rawBody);
     if (!authority.ok)
       return c.json({ error: authority.message, code: authority.code }, authority.status);
     if (operation === "apply" && !["owner", "admin"].includes(authority.role.toLowerCase())) {

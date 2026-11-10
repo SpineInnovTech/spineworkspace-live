@@ -8,7 +8,7 @@
  * Connector OAuth tokens remain in Supabase (connectors table).
  */
 
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { cors } from "hono/cors";
 import { getSerializableCatalog } from "@spineworkspace/connectors";
 import {
@@ -27,12 +27,72 @@ import { acceptInvitation } from "./invitations";
 import { decideContinuityAccess } from "./continuity-access";
 import { effectiveConsentScopes, isConsentEffective } from "./consent";
 import { workspaceConfiguration } from "./workspace-configuration";
+import { readBoundedTenantBody, resolveBoundTenantAuthority } from "./tenant-route-authority";
 import type { ContinuityAccessRequest } from "@spineworkspace/types";
 
 const app = new Hono<{ Bindings: Env }>();
 
 /** Roles that may change tenant membership. Resolved from the membership row. */
 const MEMBERSHIP_ADMIN_ROLES = new Set(["owner", "admin"]);
+
+async function authorizeTenantRoute(
+  c: Context<{ Bindings: Env }>,
+  tenantId: string,
+  write = false,
+): Promise<Response | null> {
+  c.header("Cache-Control", "private, no-store");
+  const authority = await resolveBoundTenantAuthority(c.req.raw, c.env, tenantId);
+  if (!authority.ok) {
+    return c.json({ error: authority.code, message: authority.message }, authority.status);
+  }
+  if (write && !MEMBERSHIP_ADMIN_ROLES.has(authority.role.toLowerCase())) {
+    return c.json({ error: "admin_membership_required", message: "Shared tenant settings require owner or admin membership" }, 403);
+  }
+  return null;
+}
+
+async function tenantObjectBody(request: Request): Promise<
+  | { ok: true; value: Record<string, unknown> }
+  | { ok: false; error: string; status: 400 | 413 }
+> {
+  try {
+    const text = await readBoundedTenantBody(request);
+    if (text === null) return { ok: false, error: "Request exceeds 16 KiB", status: 413 };
+    const value: unknown = JSON.parse(text);
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
+      return { ok: false, error: "A JSON object is required", status: 400 };
+    }
+    return { ok: true, value: value as Record<string, unknown> };
+  } catch {
+    return { ok: false, error: "Invalid JSON", status: 400 };
+  }
+}
+
+// Tenant settings and metadata may contain provider/SSO credentials. Neither
+// is part of the member-readable tenant identity response, including on PATCH.
+const TENANT_PUBLIC_COLUMNS = "id, name, slug, plan, status, created_at, updated_at";
+
+async function verifiedTenantPlan(env: Env, tenantId: string): Promise<Plan | null> {
+  const row = await env.DB.prepare("SELECT plan FROM tenants WHERE id = ?")
+    .bind(tenantId).first<{ plan: string }>();
+  if (!row) return null;
+  if (!["personal", "team", "org", "enterprise"].includes(row.plan)) {
+    throw new Error("Tenant plan is unavailable");
+  }
+  return row.plan as Plan;
+}
+
+function publicSsoConfiguration(value: unknown): Record<string, string | boolean> {
+  const source = value && typeof value === "object" && !Array.isArray(value)
+    ? value as Record<string, unknown> : {};
+  const result: Record<string, string | boolean> = { enabled: source.enabled === true };
+  for (const key of ["provider", "domain", "client_id", "issuer_url", "metadata_url", "configured_at"]) {
+    if (typeof source[key] === "string") result[key] = source[key];
+  }
+  if (typeof source.enforce === "boolean") result.enforce = source.enforce;
+  if (typeof source.client_secret === "string" && source.client_secret) result.client_secret = "********";
+  return result;
+}
 
 /** Consent decisions this service records. */
 const CONSENT_DECISIONS = new Set(["granted", "denied", "revoked"]);
@@ -94,11 +154,30 @@ app.get("/health", (c) => {
  * Get tenant context for current request
  */
 app.get("/context", async (c) => {
+  c.header("Cache-Control", "private, no-store");
+  const authority = await resolveBoundTenantAuthority(c.req.raw, c.env, c.req.header("x-tenant-id"));
+  if (!authority.ok) return c.json({ error: authority.code, message: authority.message }, authority.status);
   try {
-    const context = await resolveTenantContext(c.req.raw, c.env);
-    return c.json(context);
-  } catch (error: any) {
-    return c.json({ error: error.message }, 400);
+    // Workspace headers are selection hints too. Require an actual workspace
+    // owned by the verified tenant; never return the legacy "default" sentinel.
+    const requestedWorkspace = c.req.header("x-workspace-id");
+    const workspace = requestedWorkspace
+      ? await c.env.DB.prepare("SELECT id FROM workspaces WHERE tenant_id = ? AND id = ?")
+        .bind(authority.tenantId, requestedWorkspace).first<{ id: string }>()
+      : await c.env.DB.prepare("SELECT id FROM workspaces WHERE tenant_id = ? ORDER BY created_at, id LIMIT 1")
+        .bind(authority.tenantId).first<{ id: string }>();
+    if (!workspace) return c.json({ error: "workspace_not_available" }, 403);
+    const scoped = new Request(c.req.url, { headers: {
+      "x-tenant-id": authority.tenantId, "x-workspace-id": workspace.id,
+    } });
+    const context = await resolveTenantContext(scoped, c.env);
+    return c.json({
+      tenantId: authority.tenantId, workspaceId: workspace.id,
+      plan: context.plan, limits: context.limits,
+      features: Array.isArray(context.features) ? context.features.filter((value) => typeof value === "string") : [],
+    });
+  } catch {
+    return c.json({ error: "tenant_context_unavailable" }, 503);
   }
 });
 
@@ -142,77 +221,27 @@ app.get("/limits/:plan", (c) => {
 // TENANT CRUD (D1)
 // ============================================================================
 
-/**
- * POST /v1/tenants
- * Create a new tenant (signup flow — CF edge creates user first per D-011)
- */
-app.post("/v1/tenants", async (c) => {
-  const body = await c.req.json();
-  const { name, slug, plan = "personal", email } = body;
-
-  if (!name || !slug || !email) {
-    return c.json({ error: "name, slug, and email are required" }, 400);
-  }
-
-  // Check slug uniqueness
-  const existing = await c.env.DB.prepare(`SELECT id FROM tenants WHERE slug = ?`)
-    .bind(slug)
-    .first();
-
-  if (existing) {
-    return c.json({ error: "Slug already taken" }, 409);
-  }
-
-  const tenantId = crypto.randomUUID();
-  const userId = crypto.randomUUID();
-  const workspaceId = crypto.randomUUID();
-  const now = new Date().toISOString();
-
-  // Batch: create tenant + owner user + default workspace atomically
-  const batch = [
-    c.env.DB.prepare(
-      `INSERT INTO tenants (id, name, slug, plan, status, settings, metadata, created_at, updated_at)
-       VALUES (?, ?, ?, ?, 'active', '{}', '{}', ?, ?)`
-    ).bind(tenantId, name, slug, plan, now, now),
-
-    c.env.DB.prepare(
-      `INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, status, metadata, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, 'owner', 'active', '{}', ?, ?)`
-    ).bind(`mem:${tenantId}:${userId}`, tenantId, userId, email, name, now, now),
-
-    c.env.DB.prepare(
-      `INSERT INTO workspaces (id, tenant_id, name, type, settings, created_at, updated_at)
-       VALUES (?, ?, 'Default', 'production', '{}', ?, ?)`
-    ).bind(workspaceId, tenantId, now, now),
-  ];
-
-  await c.env.DB.batch(batch);
-
-  return c.json(
-    {
-      success: true,
-      tenant: { id: tenantId, name, slug, plan, status: "active" },
-      user: { id: userId, email, role: "owner" },
-      workspace: { id: workspaceId, name: "Default", type: "production" },
-    },
-    201
-  );
+/** Legacy creation cannot bind a supplied email to the authenticated principal. */
+app.post("/v1/tenants", (c) => {
+  c.header("Cache-Control", "no-store");
+  return c.json({
+    error: "tenant_creation_unsupported",
+    message: "Use the authenticated Gateway workspace provisioning endpoint to create or enter your workspace.",
+    endpoint: "/api/v1/onboarding/workspace",
+  }, 410);
 });
 
 /**
  * GET /v1/tenants/:tenantId
- * Get full tenant details
+ * Get tenant identity details; credentials and arbitrary configuration stay private.
  */
 app.get("/v1/tenants/:tenantId", async (c) => {
   const tenantId = c.req.param("tenantId");
-  const requestingTenantId = c.req.header("x-tenant-id");
-
-  if (requestingTenantId && requestingTenantId !== tenantId) {
-    return c.json({ error: "Access denied" }, 403);
-  }
+  const denied = await authorizeTenantRoute(c, tenantId);
+  if (denied) return denied;
 
   try {
-    const tenant = await c.env.DB.prepare(`SELECT * FROM tenants WHERE id = ?`)
+    const tenant = await c.env.DB.prepare(`SELECT ${TENANT_PUBLIC_COLUMNS} FROM tenants WHERE id = ?`)
       .bind(tenantId)
       .first();
 
@@ -220,13 +249,7 @@ app.get("/v1/tenants/:tenantId", async (c) => {
       return c.json({ error: "Tenant not found" }, 404);
     }
 
-    return c.json({
-      tenant: {
-        ...tenant,
-        settings: tenant.settings ? JSON.parse(tenant.settings as string) : {},
-        metadata: tenant.metadata ? JSON.parse(tenant.metadata as string) : {},
-      },
-    });
+    return c.json({ tenant });
   } catch (error: any) {
     return c.json({ error: error.message }, 500);
   }
@@ -238,19 +261,25 @@ app.get("/v1/tenants/:tenantId", async (c) => {
  */
 app.patch("/v1/tenants/:tenantId", async (c) => {
   const tenantId = c.req.param("tenantId");
-  const requestingTenantId = c.req.header("x-tenant-id");
-  const body = await c.req.json();
-
-  if (requestingTenantId !== tenantId) {
-    return c.json({ error: "Access denied" }, 403);
-  }
+  const denied = await authorizeTenantRoute(c, tenantId, true);
+  if (denied) return denied;
+  const parsed = await tenantObjectBody(c.req.raw);
+  if (!parsed.ok) return c.json({ error: parsed.error }, parsed.status);
+  const body = parsed.value;
 
   const allowedFields = ["name", "settings", "metadata"];
   const setClauses: string[] = [];
-  const values: any[] = [];
+  const values: unknown[] = [];
 
   for (const [key, value] of Object.entries(body)) {
     if (allowedFields.includes(key)) {
+      if (key === "name" && (typeof value !== "string" || !value.trim())) {
+        return c.json({ error: "name must be a nonempty string" }, 400);
+      }
+      if ((key === "settings" || key === "metadata") &&
+          (!value || typeof value !== "object" || Array.isArray(value))) {
+        return c.json({ error: `${key} must be an object` }, 400);
+      }
       setClauses.push(`${key} = ?`);
       values.push(key === "settings" || key === "metadata" ? JSON.stringify(value) : value);
     }
@@ -265,13 +294,16 @@ app.patch("/v1/tenants/:tenantId", async (c) => {
   values.push(tenantId);
 
   try {
-    await c.env.DB.prepare(`UPDATE tenants SET ${setClauses.join(", ")} WHERE id = ?`)
+    const result = await c.env.DB.prepare(`UPDATE tenants SET ${setClauses.join(", ")} WHERE id = ?`)
       .bind(...values)
       .run();
 
-    const updated = await c.env.DB.prepare(`SELECT * FROM tenants WHERE id = ?`)
+    const updated = await c.env.DB.prepare(`SELECT ${TENANT_PUBLIC_COLUMNS} FROM tenants WHERE id = ?`)
       .bind(tenantId)
       .first();
+
+    if (!updated || result.meta.changes === 0) return c.json({ error: "Tenant not found" }, 404);
+    if (result.meta.changes !== 1) return c.json({ error: "tenant_update_unverified" }, 503);
 
     return c.json({ success: true, tenant: updated });
   } catch (error: any) {
@@ -289,11 +321,8 @@ app.patch("/v1/tenants/:tenantId", async (c) => {
  */
 app.get("/v1/tenants/:tenantId/workspaces", async (c) => {
   const tenantId = c.req.param("tenantId");
-  const requestingTenantId = c.req.header("x-tenant-id");
-
-  if (requestingTenantId !== tenantId) {
-    return c.json({ error: "Access denied" }, 403);
-  }
+  const denied = await authorizeTenantRoute(c, tenantId);
+  if (denied) return denied;
 
   try {
     const { results } = await c.env.DB.prepare(
@@ -315,11 +344,8 @@ app.get("/v1/tenants/:tenantId/workspaces", async (c) => {
  */
 app.get("/v1/tenants/:tenantId/onboarding", async (c) => {
   const tenantId = c.req.param("tenantId");
-  const requestingTenantId = c.req.header("x-tenant-id");
-
-  if (requestingTenantId && requestingTenantId !== tenantId) {
-    return c.json({ error: "Access denied" }, 403);
-  }
+  const denied = await authorizeTenantRoute(c, tenantId);
+  if (denied) return denied;
 
   try {
     const tenant = await c.env.DB.prepare(`SELECT metadata FROM tenants WHERE id = ?`)
@@ -352,15 +378,14 @@ app.get("/v1/tenants/:tenantId/onboarding", async (c) => {
  */
 app.put("/v1/tenants/:tenantId/onboarding", async (c) => {
   const tenantId = c.req.param("tenantId");
-  const requestingTenantId = c.req.header("x-tenant-id");
-  const body = await c.req.json();
-
-  if (requestingTenantId && requestingTenantId !== tenantId) {
-    return c.json({ error: "Access denied" }, 403);
-  }
+  const denied = await authorizeTenantRoute(c, tenantId, true);
+  if (denied) return denied;
+  const parsed = await tenantObjectBody(c.req.raw);
+  if (!parsed.ok) return c.json({ error: parsed.error }, parsed.status);
+  const body = parsed.value;
 
   const { steps, completed = false, profile } = body ?? {};
-  if (typeof steps !== "object" || steps === null) {
+  if (typeof steps !== "object" || steps === null || Array.isArray(steps)) {
     return c.json({ error: "steps object is required" }, 400);
   }
   if (typeof completed !== "boolean") {
@@ -408,17 +433,20 @@ app.put("/v1/tenants/:tenantId/onboarding", async (c) => {
  */
 app.post("/v1/tenants/:tenantId/workspaces", async (c) => {
   const tenantId = c.req.param("tenantId");
-  const requestingTenantId = c.req.header("x-tenant-id");
-  const body = await c.req.json();
-
-  if (requestingTenantId !== tenantId) {
-    return c.json({ error: "Access denied" }, 403);
-  }
+  const denied = await authorizeTenantRoute(c, tenantId, true);
+  if (denied) return denied;
+  const parsed = await tenantObjectBody(c.req.raw);
+  if (!parsed.ok) return c.json({ error: parsed.error }, parsed.status);
+  const body = parsed.value;
 
   const { name, type = "production" as WorkspaceType, settings = {} } = body;
 
-  if (!name) {
+  if (typeof name !== "string" || !name.trim()) {
     return c.json({ error: "name is required" }, 400);
+  }
+  if (!["production", "staging", "development"].includes(String(type)) ||
+      !settings || typeof settings !== "object" || Array.isArray(settings)) {
+    return c.json({ error: "Invalid workspace type or settings" }, 400);
   }
 
   try {
@@ -451,26 +479,32 @@ app.post("/v1/tenants/:tenantId/workspaces", async (c) => {
 app.delete("/v1/tenants/:tenantId/workspaces/:workspaceId", async (c) => {
   const tenantId = c.req.param("tenantId");
   const workspaceId = c.req.param("workspaceId");
-  const requestingTenantId = c.req.header("x-tenant-id");
-
-  if (requestingTenantId !== tenantId) {
-    return c.json({ error: "Access denied" }, 403);
-  }
+  const denied = await authorizeTenantRoute(c, tenantId, true);
+  if (denied) return denied;
 
   try {
-    const count = await c.env.DB.prepare(
-      `SELECT COUNT(*) as total FROM workspaces WHERE tenant_id = ?`
+    const workspace = await c.env.DB.prepare(
+      "SELECT id FROM workspaces WHERE id = ? AND tenant_id = ?"
+    ).bind(workspaceId, tenantId).first();
+    if (!workspace) return c.json({ error: "Workspace not found" }, 404);
+
+    // Check the tenant count in the write itself. Two requests may both have
+    // observed two workspaces, but the second write must preserve the survivor.
+    const result = await c.env.DB.prepare(
+      `DELETE FROM workspaces WHERE id = ? AND tenant_id = ?
+       AND (SELECT COUNT(*) FROM workspaces WHERE tenant_id = ?) > 1`
     )
-      .bind(tenantId)
-      .first<{ total: number }>();
-
-    if ((count?.total ?? 0) <= 1) {
-      return c.json({ error: "Cannot delete the only workspace" }, 400);
-    }
-
-    await c.env.DB.prepare(`DELETE FROM workspaces WHERE id = ? AND tenant_id = ?`)
-      .bind(workspaceId, tenantId)
+      .bind(workspaceId, tenantId, tenantId)
       .run();
+    if (result.meta.changes === 0) {
+      const remaining = await c.env.DB.prepare(
+        "SELECT id FROM workspaces WHERE id = ? AND tenant_id = ?"
+      ).bind(workspaceId, tenantId).first();
+      return remaining
+        ? c.json({ error: "Cannot delete the only workspace" }, 400)
+        : c.json({ error: "Workspace not found" }, 404);
+    }
+    if (result.meta.changes !== 1) return c.json({ error: "workspace_deletion_unverified" }, 503);
 
     return c.json({ success: true, deleted: true });
   } catch (error: any) {
@@ -984,11 +1018,8 @@ app.delete("/v1/tenants/:tenantId/users/:userId", async (c) => {
  */
 app.get("/v1/tenants/:tenantId/sso", async (c) => {
   const tenantId = c.req.param("tenantId");
-  const requestingTenantId = c.req.header("x-tenant-id");
-
-  if (requestingTenantId !== tenantId) {
-    return c.json({ error: "Access denied" }, 403);
-  }
+  const denied = await authorizeTenantRoute(c, tenantId, true);
+  if (denied) return denied;
 
   try {
     const row = await c.env.DB.prepare(`SELECT settings FROM tenants WHERE id = ?`)
@@ -1000,16 +1031,9 @@ app.get("/v1/tenants/:tenantId/sso", async (c) => {
     }
 
     const settings = row.settings ? JSON.parse(row.settings) : {};
-    const sso = settings.sso || { enabled: false };
-
-    // Mask sensitive data
-    if (sso.client_secret) {
-      sso.client_secret = "********";
-    }
-
-    return c.json({ sso });
-  } catch (error: any) {
-    return c.json({ error: error.message }, 500);
+    return c.json({ sso: publicSsoConfiguration(settings.sso) });
+  } catch {
+    return c.json({ error: "tenant_settings_unavailable" }, 503);
   }
 });
 
@@ -1019,17 +1043,17 @@ app.get("/v1/tenants/:tenantId/sso", async (c) => {
  */
 app.put("/v1/tenants/:tenantId/sso", async (c) => {
   const tenantId = c.req.param("tenantId");
-  const requestingTenantId = c.req.header("x-tenant-id");
-  const body = await c.req.json();
-
-  if (requestingTenantId !== tenantId) {
-    return c.json({ error: "Access denied" }, 403);
-  }
+  const denied = await authorizeTenantRoute(c, tenantId, true);
+  if (denied) return denied;
+  const parsed = await tenantObjectBody(c.req.raw);
+  if (!parsed.ok) return c.json({ error: parsed.error }, parsed.status);
+  const body = parsed.value;
 
   // Check if plan supports SSO
   try {
-    const context = await resolveTenantContext(c.req.raw, c.env);
-    if (context.plan !== "enterprise" && context.plan !== "org") {
+    const plan = await verifiedTenantPlan(c.env, tenantId);
+    if (!plan) return c.json({ error: "Tenant not found" }, 404);
+    if (plan !== "enterprise" && plan !== "org") {
       return c.json(
         {
           error: "SSO is available on Org and Enterprise plans",
@@ -1039,7 +1063,7 @@ app.put("/v1/tenants/:tenantId/sso", async (c) => {
       );
     }
   } catch {
-    return c.json({ error: "Could not verify plan" }, 500);
+    return c.json({ error: "tenant_plan_unavailable" }, 503);
   }
 
   const {
@@ -1052,6 +1076,12 @@ app.put("/v1/tenants/:tenantId/sso", async (c) => {
     metadata_url,
     enforce = false,
   } = body;
+
+  if (typeof enabled !== "boolean" || typeof enforce !== "boolean" ||
+      [provider, domain, client_id, client_secret, issuer_url, metadata_url]
+        .some((value) => value !== undefined && typeof value !== "string")) {
+    return c.json({ error: "Invalid SSO configuration" }, 400);
+  }
 
   const ssoConfig = {
     enabled,
@@ -1071,19 +1101,29 @@ app.put("/v1/tenants/:tenantId/sso", async (c) => {
       .bind(tenantId)
       .first<{ settings: string }>();
 
-    const settings = row?.settings ? JSON.parse(row.settings) : {};
+    if (!row) return c.json({ error: "Tenant not found" }, 404);
+    const settings = row.settings ? JSON.parse(row.settings) : {};
     settings.sso = ssoConfig;
 
     const now = new Date().toISOString();
-    await c.env.DB.prepare(`UPDATE tenants SET settings = ?, updated_at = ? WHERE id = ?`)
+    const result = await c.env.DB.prepare(`UPDATE tenants SET settings = ?, updated_at = ? WHERE id = ?`)
       .bind(JSON.stringify(settings), now, tenantId)
       .run();
 
-    // Mask secret in response
-    const responseConfig = { ...ssoConfig, client_secret: "********" };
+    if (result.meta.changes === 0) return c.json({ error: "Tenant not found" }, 404);
+    if (result.meta.changes !== 1) return c.json({ error: "sso_update_unverified" }, 503);
+    const observed = await c.env.DB.prepare("SELECT settings FROM tenants WHERE id = ?")
+      .bind(tenantId).first<{ settings: string }>();
+    if (!observed) return c.json({ error: "Tenant not found" }, 404);
+    const observedSso: unknown = JSON.parse(observed.settings).sso;
+    if (JSON.stringify(observedSso) !== JSON.stringify(ssoConfig)) {
+      return c.json({ error: "sso_configuration_changed" }, 409);
+    }
+    // Report the independently observed configuration, masking credentials.
+    const responseConfig = publicSsoConfiguration(observedSso);
     return c.json({ success: true, sso: responseConfig });
-  } catch (error: any) {
-    return c.json({ error: error.message }, 500);
+  } catch {
+    return c.json({ error: "tenant_settings_unavailable" }, 503);
   }
 });
 
@@ -1097,14 +1137,13 @@ app.put("/v1/tenants/:tenantId/sso", async (c) => {
  */
 app.get("/v1/tenants/:tenantId/usage", async (c) => {
   const tenantId = c.req.param("tenantId");
-  const requestingTenantId = c.req.header("x-tenant-id");
-
-  if (requestingTenantId !== tenantId) {
-    return c.json({ error: "Access denied" }, 403);
-  }
+  const denied = await authorizeTenantRoute(c, tenantId);
+  if (denied) return denied;
 
   try {
-    const context = await resolveTenantContext(c.req.raw, c.env);
+    const plan = await verifiedTenantPlan(c.env, tenantId);
+    if (!plan) return c.json({ error: "Tenant not found" }, 404);
+    const limits = getPlanLimits(plan);
 
     const userCount = await c.env.DB.prepare(
       `SELECT COUNT(*) as total FROM tenant_users WHERE tenant_id = ? AND status = 'active'`
@@ -1115,18 +1154,18 @@ app.get("/v1/tenants/:tenantId/usage", async (c) => {
     const users = userCount?.total ?? 0;
 
     return c.json({
-      plan: context.plan,
-      limits: context.limits,
+      plan: plan,
+      limits: limits,
       usage: {
         users: {
           current: users,
-          limit: context.limits.users,
-          percentage: Math.round((users / context.limits.users) * 100),
+          limit: limits.users,
+          percentage: Math.round((users / limits.users) * 100),
         },
       },
     });
-  } catch (error: any) {
-    return c.json({ error: error.message }, 500);
+  } catch {
+    return c.json({ error: "tenant_settings_unavailable" }, 503);
   }
 });
 
