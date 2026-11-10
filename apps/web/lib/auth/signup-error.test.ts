@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { createClient } from "@neondatabase/neon-js";
-import { BetterAuthReactAdapter } from "@neondatabase/neon-js/auth/react/adapters";
+import { createAuthClient } from "@neondatabase/auth";
+import { BetterAuthReactAdapter } from "@neondatabase/auth/react/adapters";
 import { signupErrorMessage } from "./signup-error";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -25,7 +25,7 @@ it.each([
 ])("classifies the installed Neon's normalized %s signup error", async (providerCode, message, reference) => {
   const fetcher = vi.fn(async () => Response.json({ code: providerCode, message: "private upstream details" }, { status: 422 }));
   vi.stubGlobal("fetch", fetcher);
-  const client = createClient({ auth: { url: "https://identity.fixture.test/neondb/auth", adapter: BetterAuthReactAdapter() }, dataApi: { url: "https://identity.fixture.test" } });
+  const client = { auth: createAuthClient("https://identity.fixture.test/neondb/auth", { adapter: BetterAuthReactAdapter() }) };
   let failure: unknown;
   try {
     const result = await client.auth.signUp.email({ name: "Fixture", email: "fixture@example.test", password: "fixture-only-password" });
@@ -55,7 +55,7 @@ it.each([
 ])("preserves safe signup guidance for raw %s through the installed SDK", async (providerCode, message, reference) => {
   const fetcher = vi.fn(async () => Response.json({ code: providerCode, message: "private upstream details" }, { status: 422 }));
   vi.stubGlobal("fetch", fetcher);
-  const client = createClient({ auth: { url: "https://identity.fixture.test/neondb/auth", adapter: BetterAuthReactAdapter() }, dataApi: { url: "https://identity.fixture.test" } });
+  const client = { auth: createAuthClient("https://identity.fixture.test/neondb/auth", { adapter: BetterAuthReactAdapter() }) };
   const result = await client.auth.signUp.email({ name: "Fixture", email: "fixture@example.test", password: "fixture-only-password" }, {
     customFetchImpl: (input, init) => fetch(input, init),
   });
@@ -73,7 +73,7 @@ it("retains SDK success hooks and credentials on the signup-only fetch override"
   });
   vi.stubGlobal("fetch", fetcher);
   const onSuccess = vi.fn();
-  const client = createClient({ auth: { url: "https://identity.fixture.test/neondb/auth", adapter: BetterAuthReactAdapter({ fetchOptions: { credentials: "include", onSuccess } }) }, dataApi: { url: "https://identity.fixture.test" } });
+  const client = { auth: createAuthClient("https://identity.fixture.test/neondb/auth", { adapter: BetterAuthReactAdapter({ fetchOptions: { credentials: "include", onSuccess } }) }) };
   const result = await client.auth.signUp.email({ name: "Fixture", email: "fixture@example.test", password: "fixture-only-password" }, {
     customFetchImpl: (input, init) => fetch(input, init),
   });

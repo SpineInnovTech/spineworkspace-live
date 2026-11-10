@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, cleanup, within } from "@testing-library/react";
+import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { TeleportSwitcher, TELEPORT_DOMAINS } from "./teleport-switcher";
 import ProfilePage from "@/app/workspace/profile/page";
 import { SettingsSurface } from "@/components/settings/settings-surface";

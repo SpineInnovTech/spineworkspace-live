@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import React from "react";
 import { CANONICAL_DOMAIN_SHELL_IDS } from "@spineworkspace/workbench-config";
-import { EditableDomainView, CLIENT_EDITABLE_STATUSES } from "./editable-domain-view";
+import { EditableDomainView } from "./editable-domain-view";
 
 let mockHydrationState = {
   data: null as any,
@@ -410,7 +410,7 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
       status: { state: "live", message: "Ready", isPreview: false },
     };
 
-    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
       const u = String(url);
       if (u.includes("/invoke")) {
         return {

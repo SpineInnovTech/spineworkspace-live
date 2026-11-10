@@ -24,14 +24,10 @@ import {
   Search,
   CheckCircle2,
   XCircle,
-  ShieldAlert,
-  BookOpen,
   ChevronRight,
   ChevronDown,
-  Layers,
-  Sparkles,
 } from "lucide-react";
-import { CANONICAL_29_MCP_TOOLS } from "@/lib/agents/role-domain-provisioner";
+import "@/lib/agents/role-domain-provisioner";
 
 export interface McpToolParameter {
   name: string;
@@ -357,11 +353,11 @@ export function TwinToolDrawer({
   className,
 }: TwinToolDrawerProps) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [selectedCategory] = useState<string>("all");
   const [selectedType, setSelectedType] = useState<"all" | "read" | "write">("all");
   const [expandedTool, setExpandedTool] = useState<string | null>(null);
 
-  const categories = useMemo(() => {
+  useMemo(() => {
     const set = new Set<string>();
     for (const tool of MCP_29_TOOLS_CATALOG) {
       set.add(tool.category);

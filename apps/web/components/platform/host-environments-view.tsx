@@ -3,16 +3,10 @@
 import { useState, useMemo, useRef } from "react";
 import {
   AlertCircle,
-  ArrowRight,
   Boxes,
-  CheckCircle2,
-  Clock,
   Cpu,
   Database,
-  ExternalLink,
-  Filter,
   Globe,
-  Layers,
   Play,
   RefreshCw,
   Search,
@@ -23,7 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import "@/components/ui/badge";
 import { useConnectedEcosystem } from "@/lib/platform/connected-ecosystem-client";
 import {
   proposeWorkbenchCapability,
@@ -61,7 +55,7 @@ function nonBlank(value: unknown): value is string { return typeof value === "st
 export function HostEnvironmentsView() {
   const ecosystem = useConnectedEcosystem();
   const [selectedClassification, setSelectedClassification] = useState<string>("all");
-  const [selectedHost, setSelectedHost] = useState<string>("all");
+  const [selectedHost] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [testing, setTesting] = useState(false);
   const probeBusy = useRef(false);

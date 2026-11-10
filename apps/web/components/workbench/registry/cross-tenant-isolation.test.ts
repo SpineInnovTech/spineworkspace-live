@@ -7,7 +7,6 @@ import {
 } from "./role-domain-resolver";
 import {
   verifyAuthorizedCommand,
-  executeGoverned,
   AuthorityError,
   InMemoryIdempotencyStore,
   InMemoryReplayStore,
@@ -394,6 +393,13 @@ describe("Multi-Tenant Isolation Conformance (SQL, Hermes, API Routes, Vector, R
     });
 
     it("allows intra-tenant work queries and rejects cross-tenant reads with HTTP 403", async () => {
+      const fetchOwner = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+        const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
+        expect(url.pathname).toBe("/api/v1/spine/work");
+        expect(url.searchParams.get("tenant_id")).toBe("tenant_alpha_101");
+        return Response.json({ tenant_id: "tenant_alpha_101", data: [] });
+      });
+      try {
       // 1. Legitimate intra-tenant GET
       const legitimateGet = new NextRequest(
         "https://app.spineworkspace.com/api/twin/work?tenantId=tenant_alpha_101",
@@ -419,6 +425,9 @@ describe("Multi-Tenant Isolation Conformance (SQL, Hermes, API Routes, Vector, R
       expect(crossRes.status).toBe(403);
       const crossData = await crossRes.json();
       expect(crossData.error).toBe("cross_tenant_access_denied");
+        expect(fetchOwner).toHaveBeenCalledTimes(1);
+      } finally { fetchOwner.mockRestore(); }
+
     });
 
     it("fails closed with HTTP 401 when request has no verified actor session", async () => {

@@ -26,18 +26,18 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
 const tick = (time = 0) => act(async () => { await vi.advanceTimersByTimeAsync(time); });
-const props = () => ({ userId: "person-a", tenantId: "selected-tenant", expiresAt: seconds() + 30 });
+const props = () => ({ userId: "person-a", tenantId: "selected-tenant", workspaceId: "workspace-selected", expiresAt: seconds() + 30 });
 
 describe("workspace session renewal surface", () => {
   it("renews in place and recovers identity/server views after sleep without changing the selected workspace", async () => {
     const fetcher = vi.fn().mockResolvedValueOnce(Response.json({ token: "fixture.payload.signature" }))
-      .mockResolvedValueOnce(Response.json({ authenticated: true, userId: "person-a", tenantId: "selected-tenant", expiresAt: seconds() + 900 }));
+      .mockResolvedValueOnce(Response.json({ authenticated: true, userId: "person-a", tenantId: "selected-tenant", workspaceId: "workspace-selected", expiresAt: seconds() + 900 }));
     vi.stubGlobal("fetch", fetcher);
     render(<WorkspaceSessionRenewal {...props()} expiresAt={seconds() - 1} />);
     await tick();
     expect(screen.queryByRole("alert")).toBeNull();
     expect(state.refreshIdentity).toHaveBeenCalledOnce(); expect(state.router.refresh).toHaveBeenCalledOnce();
-    expect(JSON.parse(fetcher.mock.calls[1][1].body)).toMatchObject({ expectedUserId: "person-a", requestedTenantId: "selected-tenant", returnTo: "/workspace/work/sales/dashboard?filter=mine#today" });
+    expect(JSON.parse(fetcher.mock.calls[1][1].body)).toMatchObject({ expectedUserId: "person-a", requestedTenantId: "selected-tenant", expectedWorkspaceId: "workspace-selected", returnTo: "/workspace/work/sales/dashboard?filter=mine#today" });
     expect(window.location.pathname).toBe("/workspace/work/sales/dashboard");
   });
   it("shows one recovery banner for an outage and preserves the destination in its sign-in link", async () => {

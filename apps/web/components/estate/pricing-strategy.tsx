@@ -3,14 +3,6 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 
-// Pricing model: pay for flow, not connectors
-const FLOW_UNITS = [
-  { id: "records", label: "Records synced", unit: "1k records", price: 0.5, desc: "Contacts, deals, tickets, invoices — any entity synced to Spine" },
-  { id: "events", label: "Events processed", unit: "1k events", price: 0.3, desc: "Webhooks, state changes, signals — every event through Hermes" },
-  { id: "ai", label: "AI invocations", unit: "1k calls", price: 2.0, desc: "Twin, agents, cognitive capabilities — every AI action" },
-  { id: "actions", label: "Governed actions", unit: "1k actions", price: 1.0, desc: "Writes back to source systems — approved execution" },
-];
-
 const TIERS = [
   {
     id: "starter",

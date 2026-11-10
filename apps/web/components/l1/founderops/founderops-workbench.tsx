@@ -11,27 +11,17 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
-  ArrowRight,
-  Briefcase,
-  Calendar,
-  Check,
-  CheckCircle2,
-  ChevronDown,
   Clock,
   ExternalLink,
-  FileCheck,
   FileText,
-  Filter,
   Layers,
   Lock,
-  MoreHorizontal,
   Pencil,
   Plus,
   Search,
   Sparkles,
   Target,
   Trash2,
-  User,
   X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -58,14 +48,6 @@ import {
 } from "@/lib/workbench/governed-capability-flow";
 import { cn } from "@/lib/utils";
 
-function formatDate(v?: string | null) {
-  if (!v) return "No due date";
-  const d = new Date(v);
-  return Number.isNaN(d.getTime())
-    ? v
-    : new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(d);
-}
-
 const OWNERS = ["Nirmal", "Sarah", "Alex", "Spine Twin"];
 // Only non-consequential statuses are selectable directly via dropdown.
 // Consequential statuses (APPROVED, EXECUTED, VERIFIED) require governed capability execution.
@@ -78,7 +60,7 @@ const STATUS_OPTIONS: { id: DecisionState; label: string; badgeClass: string }[]
 export function FounderOpsWorkbench() {
   const router = useRouter();
   const { capabilities: activatedCapabilities } = useActivatedCapabilities();
-  const { decisions, isLoading, pendingSync, updateDecision, createDecision, deleteDecision, refetch } =
+  const { decisions, pendingSync, updateDecision, createDecision, deleteDecision, refetch } =
     useDecisions();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -105,7 +87,7 @@ export function FounderOpsWorkbench() {
   const [newOwner, setNewOwner] = useState("Nirmal");
   const [newDueDate, setNewDueDate] = useState("2026-10-05");
   const [newGoal, setNewGoal] = useState("Launch the customer pilot");
-  const [newBusinessArea, setNewBusinessArea] = useState("Customer Growth");
+  const [newBusinessArea] = useState("Customer Growth");
 
   const { publishContext } = useActiveContext();
 

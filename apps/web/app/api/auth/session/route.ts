@@ -8,7 +8,7 @@
  *
  *   POST { credential, returnTo? } → { authenticated, userId, returnTo }
  *   DELETE → clears the session cookie
- *   GET    → { authenticated: boolean } (presence check, not validation)
+ *   GET    → currently verified identity/workspace and advisory expiry (no credential)
  */
 
 import { encodeTenantSelection, signedTenantSelection, TENANT_SELECTION_COOKIE } from "@/lib/auth/tenant-selection";
@@ -17,10 +17,12 @@ import { verifiedOnboardingProgress } from "@/lib/onboarding/verified-progress";
 import { neonAuthBaseUrlFromEnv, verifyNeonAuthJwt } from "@spineworkspace/types";
 import { NextRequest, NextResponse } from "next/server";
 import { publicRequestOrigin } from "@/lib/public-request-origin";
-import { PLATFORM_SESSION_COOKIE, readCookieValue } from "@/lib/session";
+import { PLATFORM_SESSION_COOKIE, bearerFromRequestHeaders, sessionExpiryFromHeaders } from "@/lib/session";
 import { hostOnlySessionExpiry, sharedSessionCookieDomain } from "@/lib/auth/shared-session-cookie";
 import { ONBOARDING_COOKIE, OnboardingConfigurationError, assertOnboardingConfigured, encodeOnboardingState, onboardingCookieOptions } from "@/lib/onboarding/server-state";
 import { resolvePostAuthDestination, WorkspaceEntryError } from "@/lib/auth/post-auth-destination";
+import { verifyRenewalScope } from "@/lib/auth/renewal-scope";
+import { readWorkspaceIdentity } from "@/lib/server/workspace-identity";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +35,7 @@ interface SessionCredentialBody {
   requestedTenantId?: string;
   intent?: "renewal";
   expectedUserId?: string;
+  expectedWorkspaceId?: string;
 }
 
 async function validateCredential(
@@ -89,7 +92,8 @@ export async function POST(request: NextRequest) {
   }
   const renewal = body.intent === "renewal";
   if (renewal && (typeof body.expectedUserId !== "string" || !body.expectedUserId.trim()
-    || body.expectedUserId.length > 200 || !body.requestedTenantId)) {
+    || body.expectedUserId.length > 200 || !body.requestedTenantId
+    || typeof body.expectedWorkspaceId !== "string" || !body.expectedWorkspaceId.trim() || body.expectedWorkspaceId.length > 200)) {
     return NextResponse.json({ error: "invalid_renewal" }, { status: 400 });
   }
   const credential = body.credential;
@@ -108,6 +112,9 @@ export async function POST(request: NextRequest) {
   }
 
   const currentSelection = await signedTenantSelection(request.headers);
+  if (renewal && !currentSelection) {
+    return NextResponse.json({ error: "renewal_session_ended" }, { status: 401, headers: { "cache-control": "private, no-store" } });
+  }
   const selectedTenantId = currentSelection?.principalId === validated.userId ? currentSelection?.tenantId : null;
   // A stale tab must not restore its old workspace after another tab selects a
   // different one. The signed browser preference constrains background renewal;
@@ -156,6 +163,12 @@ export async function POST(request: NextRequest) {
   if (renewal && destResult.tenantId !== requestedTenantId) {
     return NextResponse.json({ error: "renewal_membership_changed" }, { status: 403 });
   }
+  if (renewal) {
+    const scope = await verifyRenewalScope(credential, { userId: validated.userId!, tenantId: requestedTenantId!, workspaceId: body.expectedWorkspaceId!.trim() });
+    if (scope.ok === false) return NextResponse.json({ error: scope.status === 503 ? "renewal_authority_unavailable" : "renewal_scope_changed" }, {
+      status: scope.status, headers: { "cache-control": "private, no-store" },
+    });
+  }
 
   let onboardingCookieValue: string;
   let selectionCookieValue: string;
@@ -178,8 +191,8 @@ export async function POST(request: NextRequest) {
     authenticated: true,
     userId: validated.userId,
     returnTo: destResult.returnTo,
-    ...(renewal ? { expiresAt: validated.expiresAt, tenantId: destResult.tenantId } : {}),
-  });
+    ...(renewal ? { expiresAt: validated.expiresAt, tenantId: destResult.tenantId, workspaceId: body.expectedWorkspaceId!.trim() } : {}),
+  }, { headers: { "cache-control": "private, no-store", vary: "Cookie" } });
   const cookieAge = validated.expiresAt
     ? Math.min(validated.expiresAt - Math.floor(Date.now() / 1000), MAX_COOKIE_AGE_SECONDS)
     : maxAge;
@@ -198,7 +211,9 @@ export async function POST(request: NextRequest) {
   // that still carries another organization's old completion cookie.
   response.cookies.set(ONBOARDING_COOKIE, onboardingCookieValue, onboardingCookieOptions(cookieAge));
   response.cookies.set(TENANT_SELECTION_COOKIE, selectionCookieValue, {
-    ...onboardingCookieOptions(selectionCookieValue ? cookieAge : 0),
+    // This signed preference constrains renewal after a sleeping tab's JWT
+    // expires. It grants no identity or membership and logout always clears it.
+    ...onboardingCookieOptions(selectionCookieValue ? MAX_COOKIE_AGE_SECONDS : 0),
     ...(sharedDomain ? { domain: sharedDomain } : {}),
   });
   if (sharedDomain) {
@@ -210,8 +225,12 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const response = NextResponse.json({ ok: true });
   const publicOrigin = publicRequestOrigin(request.headers, request.url);
+  if (!publicOrigin || (request.headers.has("origin") && request.headers.get("origin") !== publicOrigin)
+    || request.headers.get("sec-fetch-site") === "cross-site") {
+    return NextResponse.json({ error: "origin_rejected" }, { status: 403, headers: { "cache-control": "private, no-store" } });
+  }
+  const response = NextResponse.json({ ok: true }, { headers: { "cache-control": "private, no-store", vary: "Cookie" } });
   const sharedDomain = publicOrigin ? sharedSessionCookieDomain(publicOrigin) : undefined;
   for (const name of [PLATFORM_SESSION_COOKIE, "DS", "DSR", "iw_onboarding", TENANT_SELECTION_COOKIE]) response.cookies.set(name, "", {
     httpOnly: true,
@@ -229,9 +248,14 @@ export async function DELETE(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
-  const cookieHeader = request.headers.get("cookie");
-  const authenticated =
-    Boolean(readCookieValue(cookieHeader, PLATFORM_SESSION_COOKIE)) ||
-    Boolean(request.headers.get("authorization"));
-  return NextResponse.json({ authenticated });
+  const headers = { "cache-control": "private, no-store", vary: "Cookie" };
+  if (!bearerFromRequestHeaders(request.headers)) return NextResponse.json({ authenticated: false }, { status: 401, headers });
+  const identity = await readWorkspaceIdentity(request.headers);
+  if (identity.status !== 200 || !identity.user?.userId || !identity.user.tenantId || !identity.user.workspaceId) {
+    return NextResponse.json({ authenticated: false }, { status: identity.status === 401 || identity.status === 403 ? identity.status : 503, headers });
+  }
+  const expiresAt = sessionExpiryFromHeaders(request.headers);
+  if (!expiresAt || expiresAt <= Math.floor(Date.now() / 1000)) return NextResponse.json({ authenticated: false }, { status: 401, headers });
+  return NextResponse.json({ authenticated: true, userId: identity.user.userId, tenantId: identity.user.tenantId,
+    workspaceId: identity.user.workspaceId, expiresAt }, { headers });
 }

@@ -3,7 +3,6 @@ import {
   resolveRoleDomainTriad,
   normalizeDomainAndRole,
   BUSINESS_WORKFLOW_DAGS,
-  CANONICAL_29_MCP_TOOLS,
   type WorkflowDagDefinition,
 } from "./role-domain-provisioner";
 

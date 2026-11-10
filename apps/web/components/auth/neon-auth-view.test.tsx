@@ -22,7 +22,7 @@ vi.mock("next/navigation", () => {
   const router = { replace: authMock.replace, push: authMock.push };
   return { useRouter: () => router };
 });
-vi.mock("@neondatabase/neon-js/auth/react/ui", () => ({
+vi.mock("@neondatabase/auth/react/ui", () => ({
   NeonAuthUIProvider: ({ children, navigate, viewPaths }: { children: React.ReactNode; navigate?: (href: string) => void; viewPaths?: Record<string, string> }) => {
     authMock.navigate = navigate || null;
     authMock.viewPaths = viewPaths || null;

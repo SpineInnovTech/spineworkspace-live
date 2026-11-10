@@ -78,6 +78,30 @@ describe("pending action authority on resume", () => {
     await waitFor(() => expect(hook.result.current.plans).toEqual([]));
     expect(api.mock.calls[0][1].signal.aborted).toBe(true);
   });
+  it("retains the current read when an equivalent scope is recreated in a different property order", async () => {
+    api.mockResolvedValue(result());
+    const hook = renderHook(({ current }) => usePendingCapabilityPlans(current), { initialProps: { current: scope } });
+    await waitFor(() => expect(hook.result.current.state).toBe("ready"));
+    hook.rerender({ current: {
+      entityId: scope.entityId, viewId: scope.viewId, capabilityId: scope.capabilityId,
+      principalId: scope.principalId, workspaceId: scope.workspaceId, tenantId: scope.tenantId,
+    } });
+    expect(api).toHaveBeenCalledTimes(1);
+    expect(api.mock.calls[0][1].signal.aborted).toBe(false);
+    expect(hook.result.current.plans[0].id).toBe("saved-1");
+  });
+  it.each(["tenantId", "workspaceId", "principalId", "capabilityId", "viewId", "entityId"] as const)(
+    "clears saved review and aborts the prior read when %s changes", async (field) => {
+      api.mockResolvedValueOnce(result()).mockImplementationOnce(() => new Promise(() => {}));
+      const hook = renderHook(({ current }) => usePendingCapabilityPlans(current), { initialProps: { current: scope } });
+      await waitFor(() => expect(hook.result.current.state).toBe("ready"));
+      hook.rerender({ current: { ...scope, [field]: `${scope[field]}-new` } });
+      expect(hook.result.current.state).toBe("loading");
+      expect(hook.result.current.plans).toEqual([]);
+      expect(api).toHaveBeenCalledTimes(2);
+      expect(api.mock.calls[0][1].signal.aborted).toBe(true);
+    },
+  );
   it("continues past a page of reconciled history before returning older pending work", async () => {
     api.mockResolvedValueOnce({ ...result(), plans: [], truncated: true, nextCursor: "next-page" }).mockResolvedValueOnce(result());
     expect((await readPendingCapabilityPlans(scope)).plans.map(plan => plan.id)).toEqual(["saved-1"]);

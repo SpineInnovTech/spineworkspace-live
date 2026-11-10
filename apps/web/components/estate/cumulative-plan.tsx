@@ -2,17 +2,6 @@
 
 import Link from "next/link";
 
-// ── Verified 2026-11-04 via gh + vercel CLI (team spineinnovtech-4270) ──
-// FOCUS: spineworkspace-live is the product. The other 58 repos are archive/reference.
-// Do not harvest them — it delays workbench completion. Build in one place.
-const ORG_STATS = {
-  githubRepos: 59,
-  vercelProjects: 71,
-  totalDisk: "~1.4 GB",
-  mainRepo: { name: "spineworkspace-live", size: "355 MB", commits: 5390, prs: 680, activeDays: 229, streak: 52 },
-  window: "Dec 2025 → Nov 2026",
-};
-
 const MONTHS = [
   { m: "Dec", c: 63 }, { m: "Jan", c: 8 }, { m: "Feb", c: 45 }, { m: "Mar", c: 313 },
   { m: "Apr", c: 637 }, { m: "May", c: 124 }, { m: "Jun", c: 588 }, { m: "Jul", c: 526 },

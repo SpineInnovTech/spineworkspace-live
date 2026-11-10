@@ -95,7 +95,7 @@ describe("Session-BFF Tool Proxy (/api/workbench/tool/[tool])", () => {
     expect(json.items[0].linkedEntities[0].name).toBe("Apex Corp");
 
     // Assert that the first fetch sent JSON-RPC 2.0 to MCP
-    const [url, init] = fetchMock.mock.calls[0];
+    const [, init] = fetchMock.mock.calls[0];
     expect(init.method).toBe("POST");
     const sentBody = JSON.parse(init.body);
     expect(sentBody.jsonrpc).toBe("2.0");

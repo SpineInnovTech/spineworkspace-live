@@ -8,7 +8,6 @@ import {
   LEGACY_TABS,
   LEGACY_TAB_TO_CANONICAL_FACET,
   type CanonicalFacet,
-  type TwinTab,
 } from "@/components/projections/twin-projection-surface";
 import { IASidebar } from "@/components/shell/ia-sidebar";
 import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
@@ -39,6 +38,7 @@ vi.mock("@/lib/hooks/use-authenticated-user", () => ({
       email: "challenger@spineworkspace.com",
       name: "Empirical Challenger M5-1",
       tenantId: "tenant-spine-test",
+      membershipRole: "admin", // All-facet accessibility fixture; work role is not membership authority.
       roles: ["sales-rep"],
       workProfile: {
         role: "sales-rep",

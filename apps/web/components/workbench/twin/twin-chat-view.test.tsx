@@ -208,7 +208,7 @@ describe("TwinChatView (Open WebUI-Grade Interaction Plane)", () => {
   });
 
   it.each(["discovered", "revoked", undefined])("never sends through a route whose readiness is %s", async (status) => {
-    fetchMock.mockImplementation((url: string) => Promise.resolve({ ok: true, json: async () => ({ models: [{ ...mockModels[0], status }] }) }));
+    fetchMock.mockImplementation(() => Promise.resolve({ ok: true, json: async () => ({ models: [{ ...mockModels[0], status }] }) }));
     render(<TwinChatView />);
     await screen.findByTestId("twin-model-selector");
     fireEvent.change(screen.getByTestId("composer-input"), { target: { value: "Review the work" } });

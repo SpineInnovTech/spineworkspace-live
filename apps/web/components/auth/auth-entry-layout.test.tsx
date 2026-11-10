@@ -25,7 +25,7 @@ describe("November 2 reviewed auth entry layout", () => {
     const layout = container.querySelector("[data-auth-layout]");
     expect(layout).not.toBeNull();
     expect(layout?.className).toContain("lg:flex-row");
-    expect(container.querySelector("aside")?.className).toContain("lg:w-1/2");
+    expect(container.querySelector("aside")?.className).toContain("lg:w-[44%]");
     const card = container.querySelector("[data-auth-card]");
     expect(card?.className).toContain("auth-entry-surface");
     expect(card?.className).toContain("rounded-2xl");

@@ -330,6 +330,30 @@ describe("Capability Execute BFF", () => {
     expect(urls.filter((u) => u.includes("hermes.test/execute"))).toHaveLength(1);
   });
 
+  it("keeps an unreadable Hermes response unverified without a fallback provider dispatch", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(Response.json(planResponse()))
+      .mockResolvedValueOnce(Response.json(decisionResponse("allowed")))
+      .mockResolvedValueOnce(new Response("{unreadable response", { status: 200 }));
+    installActorGatewayDouble(fetchMock);
+    const response = await POST(new Request("https://app.spineworkspace.com/api/capability/execute", {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie: await onboardingCookie() },
+      body: JSON.stringify({ execution_plan_id: "xpl_1", governance_decision_id: "gdc_1" }),
+    }));
+    expect(response.status).toBe(502);
+    const body = await response.json();
+    expect(body.error).toBe("hermes_execution_failed");
+    expect(body.complete).not.toBe(true);
+    expect(body.reconciled).not.toBe(true);
+    expect(body.execution_receipt).toBeUndefined();
+    const executionCalls = fetchMock.mock.calls.filter(([url]) => String(url).endsWith("/execute"));
+    expect(executionCalls).toHaveLength(1);
+    expect(executionCalls[0][0]).toBe("https://hermes.test/execute");
+    expect(JSON.parse(String(executionCalls[0][1].body)).idempotency_key).toBe("idem_1");
+    expect(fetchMock.mock.calls).toHaveLength(3);
+  });
+
   it("FI-02: returns 503 and executes nothing when HERMES_URL is not configured", async () => {
     const saved = process.env.HERMES_URL;
     delete process.env.HERMES_URL;

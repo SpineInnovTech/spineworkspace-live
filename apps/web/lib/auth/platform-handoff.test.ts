@@ -39,3 +39,19 @@ it("requires a valid configured origin and limits plain HTTP to nonproduction lo
     "http://localhost:3013/integrate"
   );
 });
+
+it("resumes an exact Work review path and query only on the configured Console origin", () => {
+  const path = "/govern/approvals/xpl_fixture?work=w1&filter=mine#review";
+  const handoff = `/auth/platform?${new URLSearchParams({ target: "resume", path })}`;
+  expect(platformHandoffPath(handoff)).toBe(handoff);
+  expect(platformConsoleDestination(handoff, "https://console.fixture.test", true)).toBe(`https://console.fixture.test${path}`);
+});
+it("keeps customer administration on the configured Console and rejects credential-bearing returns", () => {
+  const handoff = `/auth/platform?${new URLSearchParams({ target: "resume", path: "/admin" })}`;
+  expect(platformConsoleDestination(handoff, "https://console.fixture.test", true)).toBe("https://console.fixture.test/admin");
+  expect(platformHandoffPath(`/auth/platform?${new URLSearchParams({ target: "resume", path: "/admin?token=private" })}`)).toBeNull();
+});
+it.each(["//evil.test", "/\\evil.test", "/api/auth/logout", "/auth/platform", "/govern/../auth/logout", "/govern/%2e%2e/auth", "/govern?token=secret", "/govern?credential=secret", "/govern#token=secret", "/govern\n"])("rejects unsafe resumed destination %s", path => {
+  const handoff = `/auth/platform?${new URLSearchParams({ target: "resume", path })}`;
+  expect(platformHandoffPath(handoff)).toBeNull();
+});

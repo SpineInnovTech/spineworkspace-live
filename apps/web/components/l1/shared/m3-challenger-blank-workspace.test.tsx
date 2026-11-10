@@ -40,7 +40,7 @@ let mockHydrationState = {
   },
 };
 
-let mockAuthUserState = {
+const mockAuthUserState = {
   user: {
     userId: "usr-challenger-1",
     email: "challenger@spineworkspace.com",
@@ -531,7 +531,7 @@ describe("M3 Challenger: Blank-First Workspace & Fallback Resolution Harness", (
     ];
 
     describe("Probe A: ProjectionRouteRuntime Error Fallback Resolution", () => {
-      CANONICAL_DOMAINS.forEach(({ id, label, unmappedView }) => {
+      CANONICAL_DOMAINS.forEach(({ id, unmappedView }) => {
         it(`resolves error fallback to EditableDomainView with mode bar for domain '${id}'`, () => {
           render(
             <ProjectionRouteRuntime

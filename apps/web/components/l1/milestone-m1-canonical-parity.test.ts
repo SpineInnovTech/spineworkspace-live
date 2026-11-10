@@ -2,16 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   CANONICAL_DOMAIN_SHELL_IDS,
   DOMAIN_SHELL_WORK_MENUS,
-  type CanonicalDomainShellId,
 } from "@spineworkspace/workbench-config";
 import {
   hasRuntimeDomainView,
-  L1_VIEW_KEYS,
-  SSOT_VIEW_KEYS,
 } from "./domain-view-runtime-index";
 import {
   isValidDomainRoute,
-  domainRouteManifest,
 } from "./domain-route-manifest";
 import { TELEPORT_DOMAINS } from "../shell/teleport-switcher";
 
@@ -21,13 +17,11 @@ describe("Milestone M1 — Canonical 13-Domain Parity & IA Route Resolution", ()
   });
 
   describe("1. Verify all 298 My Work views across all 13 domains", () => {
-    let totalMyWorkCount = 0;
 
     for (const domainId of CANONICAL_DOMAIN_SHELL_IDS) {
       const menu = DOMAIN_SHELL_WORK_MENUS[domainId];
 
       it(`resolves all ${menu.myWork.length} My Work views for ${domainId}`, () => {
-        totalMyWorkCount += menu.myWork.length;
         for (const view of menu.myWork) {
           expect(
             hasRuntimeDomainView(domainId, view.id),
@@ -51,13 +45,11 @@ describe("Milestone M1 — Canonical 13-Domain Parity & IA Route Resolution", ()
   });
 
   describe("2. Verify all 65 My Team views across all 13 domains", () => {
-    let totalTeamCount = 0;
 
     for (const domainId of CANONICAL_DOMAIN_SHELL_IDS) {
       const menu = DOMAIN_SHELL_WORK_MENUS[domainId];
 
       it(`resolves all ${menu.myTeam.length} My Team views (flat, team/*, and bare team) for ${domainId}`, () => {
-        totalTeamCount += menu.myTeam.length;
         // Bare "team"
         expect(hasRuntimeDomainView(domainId, "team")).toBe(true);
         expect(isValidDomainRoute(domainId, "team")).toBe(true);

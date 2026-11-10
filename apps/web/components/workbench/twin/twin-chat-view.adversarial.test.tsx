@@ -3,8 +3,8 @@
 import { cleanup, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TwinChatView } from "./twin-chat-view";
-import { TwinToolDrawer, MCP_29_TOOLS_CATALOG } from "./twin-tool-drawer";
-import { TwinIntentComposer, type ContextItemOption } from "./twin-intent-composer";
+import { MCP_29_TOOLS_CATALOG } from "./twin-tool-drawer";
+import { type ContextItemOption } from "./twin-intent-composer";
 import { CANONICAL_29_MCP_TOOLS } from "@/lib/agents/role-domain-provisioner";
 
 vi.mock("@/lib/hooks/use-authenticated-user", () => ({

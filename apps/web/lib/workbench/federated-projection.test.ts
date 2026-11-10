@@ -4,7 +4,6 @@ import {
   executeFederatedProjection,
   coordinateParallelWork,
   planGovernedExecutionRoute,
-  DUAL_PATH_CAPABILITY_ROUTES,
 } from "./federated-projection";
 import type {
   ProjectionRequest,

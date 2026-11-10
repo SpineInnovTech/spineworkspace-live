@@ -1,7 +1,7 @@
 "use client";
 
-import { createClient } from "@neondatabase/neon-js";
-import { BetterAuthReactAdapter } from "@neondatabase/neon-js/auth/react/adapters";
+import { createAuthClient } from "@neondatabase/auth";
+import { BetterAuthReactAdapter } from "@neondatabase/auth/react/adapters";
 
 export function neonAuthPublicUrl(): string | null {
   const value = process.env.NEXT_PUBLIC_NEON_AUTH_URL?.trim();
@@ -24,14 +24,8 @@ type NeonBrowserClient = ReturnType<typeof createNeonBrowserClient>;
 let browserClient: NeonBrowserClient | null = null;
 
 function createNeonBrowserClient(url: string) {
-  return createClient({
-    auth: {
-      url,
-      adapter: BetterAuthReactAdapter(),
-    },
-    // Auth-only. Workspace reads stay on Cloudflare; this URL is never queried.
-    dataApi: { url },
-  });
+  // Keep Neon's managed session adapter; workspace data stays behind Gateway.
+  return { auth: createAuthClient(url, { adapter: BetterAuthReactAdapter() }) };
 }
 
 export function getNeonAuthClient(): NeonBrowserClient | null {
