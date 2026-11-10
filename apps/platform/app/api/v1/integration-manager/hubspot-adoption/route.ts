@@ -35,8 +35,8 @@ async function forward(request: Request) {
   }
   const base = gatewayBase();
   if (!base) return reply({ error: "Existing HubSpot connections are unavailable." }, 503);
-  const credential = await getGatewaySessionCredential();
-  const authorization = credential ? `Bearer ${credential}` : request.headers.get("authorization");
+  const credential = await getGatewaySessionCredential(request);
+  const authorization = credential ? `Bearer ${credential}` : null;
   if (!authorization?.startsWith("Bearer ")) return reply({ error: "Sign in again to continue." }, 401);
   try {
     const response = await fetch(`${base}${MANAGED_CONNECTION_INTENT_PATH}/hubspot/adoption`, {

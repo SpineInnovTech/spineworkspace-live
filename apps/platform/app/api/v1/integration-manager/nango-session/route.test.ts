@@ -101,6 +101,7 @@ describe("Nango Connect session boundary", () => {
       })
     );
     expect(response.status).toBe(200);
+    expect(getGatewaySessionCredential).toHaveBeenCalledWith(resolveActor.mock.calls[0][0]);
     expect(response.headers.get("Cache-Control")).toBe("private, no-store");
     expect(await response.json()).toMatchObject({
       token: "short-lived-token",

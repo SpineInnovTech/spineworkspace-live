@@ -35,8 +35,8 @@ async function forward(request: Request, route: Route) {
     return reply({ error: "workspace_changed" }, 409);
   const base = gatewayBase() || process.env.GATEWAY_URL?.trim().replace(/\/+$/, "");
   if (!base) return reply({ error: "gateway_unavailable" }, 503);
-  const credential = await getGatewaySessionCredential();
-  const authorization = credential ? `Bearer ${credential}` : request.headers.get("authorization");
+  const credential = await getGatewaySessionCredential(request);
+  const authorization = credential ? `Bearer ${credential}` : null;
   if (!authorization?.startsWith("Bearer "))
     return reply({ error: "authentication_required" }, 401);
   try {

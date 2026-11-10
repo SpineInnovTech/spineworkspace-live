@@ -39,19 +39,6 @@ export function gatewayBase(): string | null {
   return value.length > 0 ? value.replace(/\/+$/, "") : null;
 }
 
-async function forwardedAuthHeaders(request: Request, actor: BoardActor): Promise<Record<string, string>> {
-  const headers: Record<string, string> = {};
-  const sessionCredential = await getGatewaySessionCredential();
-  const authorization = request.headers.get("authorization");
-  if (sessionCredential) headers.authorization = `Bearer ${sessionCredential}`;
-  else if (actor.via === "session" && authorization?.startsWith("Bearer ")) {
-    // resolveBoardActor already verified this bearer with Gateway. API keys
-    // are local Board credentials and cannot be promoted to Gateway identity.
-    headers.authorization = authorization;
-  }
-  return headers;
-}
-
 export async function callGateway<T>(
   request: Request,
   actor: BoardActor,
@@ -70,7 +57,10 @@ export async function callGateway<T>(
   }
 
   try {
-    const authHeaders = await forwardedAuthHeaders(request, actor);
+    const credential = actor.via === "session" ? await getGatewaySessionCredential(request) : null;
+    if (!credential) {
+      return { ok: false, state: "denied", reason: "A verified session is required. Sign in again to continue.", status: 401, asOf };
+    }
     const response = await fetch(`${base}${path}`, {
       headers: {
         accept: "application/json",
@@ -81,7 +71,7 @@ export async function callGateway<T>(
         "x-actor-access":
           actor.role === "member" || actor.role === "guest" ? "read" : "admin",
         "x-trace-id": actor.traceId,
-        ...authHeaders,
+        authorization: `Bearer ${credential}`,
       },
       cache: "no-store",
       signal: AbortSignal.timeout(10_000),

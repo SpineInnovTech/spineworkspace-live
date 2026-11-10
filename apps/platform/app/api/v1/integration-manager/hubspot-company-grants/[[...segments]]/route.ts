@@ -34,8 +34,8 @@ async function forward(request: Request, route: Route) {
   }
   const base = gatewayBase();
   if (!base) return reply({ error: "HubSpot company grants are unavailable." }, 503);
-  const session = await getGatewaySessionCredential();
-  const authorization = session ? `Bearer ${session}` : request.headers.get("authorization");
+  const session = await getGatewaySessionCredential(request);
+  const authorization = session ? `Bearer ${session}` : null;
   if (!authorization?.startsWith("Bearer ")) return reply({ error: "Sign in again to continue." }, 401);
 
   try {

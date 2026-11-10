@@ -23,8 +23,8 @@ async function forward(request: Request) {
 
   const base = gatewayBase();
   if (!base) return json({ error: "Personal HubSpot authorization is not configured." }, 503);
-  const session = await getGatewaySessionCredential();
-  const authorization = session ? `Bearer ${session}` : request.headers.get("authorization");
+  const session = await getGatewaySessionCredential(request);
+  const authorization = session ? `Bearer ${session}` : null;
   if (!authorization?.startsWith("Bearer ")) return json({ error: "Sign in again to continue." }, 401);
   const starting = request.method === "POST";
 

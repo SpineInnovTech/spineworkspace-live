@@ -60,6 +60,27 @@ export function isHubSpot(providerId: string): boolean {
   return /^hubspot(?:-marketing)?$/i.test(providerId);
 }
 
+export function isBusinessProvider(provider: CatalogProvider): boolean {
+  return (
+    !["llm", "ai", "ai_model"].includes(provider.category.toLowerCase()) &&
+    !["ai_provider", "mcp"].includes(provider.method)
+  );
+}
+
+/** Readiness comes from the connection owner, not alphabetical placement or catalog status. */
+export function groupProviders(providers: readonly CatalogProvider[]) {
+  const ready: CatalogProvider[] = [];
+  const accountReview: CatalogProvider[] = [];
+  const setup: CatalogProvider[] = [];
+  for (const provider of providers) {
+    if (!isBusinessProvider(provider)) continue;
+    if (personalProviderRequest(provider, true)) ready.push(provider);
+    else if (isHubSpot(provider.id) && provider.status !== "disabled") accountReview.push(provider);
+    else setup.push(provider);
+  }
+  return { ready, accountReview, setup };
+}
+
 /** The legacy workspace-shared session must never masquerade as a personal grant. */
 export function personalProviderRequest(
   provider: CatalogProvider | undefined,
@@ -81,6 +102,15 @@ export function personalProviderRequest(
 export function providerAvailability(provider: CatalogProvider): string {
   if (provider.status === "disabled") return "Disabled";
   if (isHubSpot(provider.id)) return "Check your account";
-  if (personalProviderRequest(provider, true)) return "Personal sign-in available";
+  if (personalProviderRequest(provider, true)) return "Ready to connect";
   return provider.connectionScope === "workspace" ? "Workspace setup only" : "Setup required";
+}
+
+export function providerSetupMessage(provider: CatalogProvider): string {
+  if (provider.status === "disabled") return "This tool is disabled for this environment.";
+  if (provider.connectionScope === "workspace")
+    return "This tool supports a workspace connection. Personal sign-in is not available here.";
+  if (provider.method !== "nango")
+    return `${provider.name} is listed in the catalog, but personal sign-in is not supported by this connection method yet.`;
+  return `${provider.name} is listed in the catalog, but its sign-in setup has not been confirmed by the connection service. Complete provider setup before connecting your account.`;
 }

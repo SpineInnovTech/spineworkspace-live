@@ -79,10 +79,10 @@ export async function POST(request: Request) {
   }
 
   const headers = new Headers({ "content-type": "application/json", accept: "application/json" });
-  const sessionCredential = await getGatewaySessionCredential();
+  const sessionCredential = await getGatewaySessionCredential(request);
   const authorization = sessionCredential
     ? `Bearer ${sessionCredential}`
-    : request.headers.get("authorization");
+    : null;
   if (!authorization?.startsWith("Bearer ")) {
     return NextResponse.json(
       { error: "Sign in again to continue." },

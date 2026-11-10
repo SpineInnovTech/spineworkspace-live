@@ -13,15 +13,19 @@ import {
   usePersonalProviderAccounts,
 } from "./personal-provider-accounts";
 import { SourcePanel } from "./source-panel";
-import { useBoardSurface } from "@/lib/board-client";
+import { BoardApiError, useBoardSurface } from "@/lib/board-client";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { openProviderConnect } from "./open-provider-connect";
 import {
   catalogProviders,
   filterProviders,
+  groupProviders,
+  isBusinessProvider,
   isHubSpot,
   personalProviderRequest,
   providerAvailability,
+  providerSetupMessage,
+  type CatalogProvider,
 } from "./provider-catalog";
 
 const PERSONAL_HUBSPOT = "/api/v1/integration-manager/hubspot-authorization";
@@ -131,28 +135,26 @@ export function IntegrationManager({
 
   const providers =
     !catalog.error && (catalog.data?.state === "ready" || catalog.data?.state === "partial")
-      ? catalogProviders(catalog.data.rows)
+      ? catalogProviders(catalog.data.rows).filter(isBusinessProvider)
       : [];
   const selectedProvider = providers.find((provider) => provider.id === connectorId);
   const connectRequest = personalProviderRequest(selectedProvider, canConnect);
+  const providerReady = Boolean(personalProviderRequest(selectedProvider, true));
   const replacingAuthorization =
     !providerAccounts.error &&
     providerAccounts.data?.accounts.some(
       (account) =>
         account.providerId === connectorId && account.enabled && account.state === "authorized"
     );
-  const businessProviders = providers.filter(
-    (provider) =>
-      provider.category !== "llm" &&
-      provider.category !== "ai" &&
-      provider.method !== "ai_provider" &&
-      provider.method !== "mcp"
-  );
-  const visibleProviders = filterProviders(businessProviders, query, category);
-  const categories = [...new Set(businessProviders.map((provider) => provider.category))].sort();
+  const visibleProviders = filterProviders(providers, query, category);
+  const providerGroups = groupProviders(visibleProviders);
+  const categories = [...new Set(providers.map((provider) => provider.category))].sort();
   const catalogUnavailable = Boolean(
     catalog.error || (catalog.data && !["ready", "partial", "empty"].includes(catalog.data.state))
   );
+  const catalogDenied =
+    catalog.data?.state === "denied" ||
+    (catalog.error instanceof BoardApiError && [401, 403].includes(catalog.error.status));
   const connectionsUnavailable = Boolean(
     references.error ||
     (references.data && !["ready", "partial", "empty"].includes(references.data.state))
@@ -344,9 +346,13 @@ export function IntegrationManager({
       {view === "browse" ? (
         <>
           {catalogUnavailable ? (
-            <Banner variant="warning" title="Tool catalog unavailable">
-              We could not check available tools. Refresh to try again; no connection state has been
-              assumed.
+            <Banner
+              variant="warning"
+              title={catalogDenied ? "Session check failed" : "Connection check unavailable"}
+            >
+              {catalogDenied
+                ? "Your session could not be verified for this view. Refresh the page to try again. If it still fails, sign in again."
+                : "We could not check which tools are ready to connect. Refresh connections to try again."}
             </Banner>
           ) : null}
           {catalog.isLoading && !catalog.data ? (
@@ -373,15 +379,15 @@ export function IntegrationManager({
               >
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="max-w-2xl space-y-2">
-                    <StatusPill tone={connectRequest ? "info" : "neutral"}>
+                    <StatusPill tone={providerReady ? "info" : "neutral"}>
                       {providerAvailability(selectedProvider)}
                     </StatusPill>
                     <p className="text-sm text-muted-foreground">
                       {hubspotSelected
                         ? "Choose an approved account or authorize your own. Access to company data and approved actions is managed separately below."
-                        : connectRequest
+                        : providerReady
                           ? "Sign in to your own provider account. Spine will check the authorization after you return. Data imports and actions need separate permissions."
-                          : "Personal sign-in has not been confirmed for this tool in this environment. Your workspace administrator needs to complete setup before you can connect."}
+                          : providerSetupMessage(selectedProvider)}
                     </p>
                   </div>
                   {!hubspotSelected ? (
@@ -395,6 +401,46 @@ export function IntegrationManager({
                     </Button>
                   ) : null}
                 </div>
+                {!hubspotSelected && !providerReady && selectedProvider.status !== "disabled" ? (
+                  <div className="mt-4 rounded-lg border border-border bg-muted/30 p-4 text-sm">
+                    <h3 className="font-medium">Set up {selectedProvider.name}</h3>
+                    {selectedProvider.method === "nango" &&
+                    selectedProvider.connectionScope !== "workspace" ? (
+                      <>
+                        <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted-foreground">
+                          <li>
+                            A platform operator configures {selectedProvider.name} sign-in in Nango,
+                            in the environment connected to Spine.
+                          </li>
+                          <li>
+                            Keep the provider credentials in Nango and choose the permissions this
+                            tool needs.
+                          </li>
+                          <li>
+                            Return here and refresh connections. Connect becomes available after
+                            setup is verified.
+                          </li>
+                        </ol>
+                        {canInspectSync ? (
+                          <a
+                            href="https://app.nango.dev"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-3 inline-flex items-center gap-1 font-medium text-primary"
+                          >
+                            Open connection settings <ArrowUpRight className="size-3.5" />
+                          </a>
+                        ) : null}
+                      </>
+                    ) : (
+                      <p className="mt-2 text-muted-foreground">
+                        This catalog entry needs a supported workspace connection before account
+                        access can be enabled. Ask your platform operator to review its connection
+                        method.
+                      </p>
+                    )}
+                  </div>
+                ) : null}
                 {replacingAuthorization ? (
                   <p className="mt-3 text-sm text-muted-foreground">
                     Reconnecting replaces Spine's current authorization. If you close sign-in before
@@ -591,43 +637,47 @@ export function IntegrationManager({
               </div>
               {catalog.data && !catalogUnavailable ? (
                 <p role="status" className="text-sm text-muted-foreground">
-                  {visibleProviders.length} tools shown · Listed tools may need setup before you can
-                  sign in.
+                  {providerGroups.ready.length} ready to connect ·{" "}
+                  {providerGroups.accountReview.length} to review · {providerGroups.setup.length}{" "}
+                  need setup
                 </p>
               ) : null}
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {visibleProviders.map((provider) => (
-                  <button
-                    type="button"
-                    key={provider.id}
-                    onClick={() => chooseProvider(provider.id)}
-                    className="group flex flex-col rounded-xl border border-border bg-card p-5 text-left transition-colors hover:border-primary/50 hover:bg-muted/30 focus-visible:outline-2 focus-visible:outline-primary"
-                    aria-label={`View ${provider.name}`}
-                  >
-                    <div className="mb-4 flex w-full items-start justify-between gap-3">
-                      <span
-                        aria-hidden
-                        className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-lg font-semibold text-primary"
-                      >
-                        {provider.name.slice(0, 2).toUpperCase()}
-                      </span>
-                      <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-primary" />
-                    </div>
-                    <h3 className="font-semibold">{provider.name}</h3>
-                    <p className="mt-1 text-xs text-muted-foreground">{provider.category}</p>
-                    <p className="my-4 line-clamp-2 flex-1 text-sm leading-6 text-muted-foreground">
-                      {provider.description ||
-                        (provider.entities
-                          ? `Connect ${provider.entities} to your work.`
-                          : `Review ${provider.name} account access and connection options.`)}
-                    </p>
-                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                      <Link2 className="size-3.5" />
-                      {providerAvailability(provider)}
-                    </span>
-                  </button>
-                ))}
-              </div>
+              {providerGroups.ready.length > 0 ? (
+                <section className="space-y-3" aria-label="Ready to connect">
+                  <h2 className="text-lg font-semibold">Ready to connect</h2>
+                  <p className="text-sm text-muted-foreground">
+                    Sign-in setup is verified. Choose a tool to authorize your own account.
+                  </p>
+                  <ProviderGrid providers={providerGroups.ready} onSelect={chooseProvider} />
+                </section>
+              ) : null}
+              {providerGroups.accountReview.length > 0 ? (
+                <section className="space-y-3" aria-label="Review account access">
+                  <h2 className="text-lg font-semibold">Review account access</h2>
+                  <p className="text-sm text-muted-foreground">
+                    These tools have a separate authorization and permissions check.
+                  </p>
+                  <ProviderGrid
+                    providers={providerGroups.accountReview}
+                    onSelect={chooseProvider}
+                  />
+                </section>
+              ) : null}
+              {providerGroups.setup.length > 0 ? (
+                <details
+                  className="space-y-4 rounded-xl border border-border p-5"
+                  open={Boolean(query || category !== "all") || undefined}
+                >
+                  <summary className="cursor-pointer font-semibold">
+                    More tools · setup required ({providerGroups.setup.length})
+                  </summary>
+                  <p className="text-sm text-muted-foreground">
+                    These are catalog entries. Open a tool to see what is needed before you can
+                    connect.
+                  </p>
+                  <ProviderGrid providers={providerGroups.setup} onSelect={chooseProvider} />
+                </details>
+              ) : null}
               <div className="flex flex-wrap gap-4 rounded-xl bg-muted/40 p-4 text-sm">
                 <span className="text-muted-foreground">
                   Looking for a different kind of connection?
@@ -811,6 +861,50 @@ export function IntegrationManager({
           />
         </section>
       ) : null}
+    </div>
+  );
+}
+
+function ProviderGrid({
+  providers,
+  onSelect,
+}: {
+  providers: readonly CatalogProvider[];
+  onSelect: (id: string) => void;
+}) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {providers.map((provider) => (
+        <button
+          type="button"
+          key={provider.id}
+          onClick={() => onSelect(provider.id)}
+          className="group flex flex-col rounded-xl border border-border bg-card p-5 text-left transition-colors hover:border-primary/50 hover:bg-muted/30 focus-visible:outline-2 focus-visible:outline-primary"
+          aria-label={`View ${provider.name}`}
+        >
+          <div className="mb-4 flex w-full items-start justify-between gap-3">
+            <span
+              aria-hidden
+              className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-lg font-semibold text-primary"
+            >
+              {provider.name.slice(0, 2).toUpperCase()}
+            </span>
+            <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-primary" />
+          </div>
+          <h3 className="font-semibold">{provider.name}</h3>
+          <p className="mt-1 text-xs text-muted-foreground">{provider.category}</p>
+          <p className="my-4 line-clamp-2 flex-1 text-sm leading-6 text-muted-foreground">
+            {provider.description ||
+              (provider.entities
+                ? `Connect ${provider.entities} to your work.`
+                : `Review ${provider.name} account access and connection options.`)}
+          </p>
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <Link2 className="size-3.5" />
+            {providerAvailability(provider)}
+          </span>
+        </button>
+      ))}
     </div>
   );
 }

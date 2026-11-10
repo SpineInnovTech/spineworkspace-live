@@ -101,8 +101,8 @@ async function dispatch(request: Request, context: Context) {
   }
   const base = gatewayBase();
   if (!base) return reply({ error: "Connection service unavailable." }, 503);
-  const credential = await getGatewaySessionCredential();
-  const authorization = credential ? `Bearer ${credential}` : request.headers.get("authorization");
+  const credential = await getGatewaySessionCredential(request);
+  const authorization = credential ? `Bearer ${credential}` : null;
   if (!authorization?.startsWith("Bearer "))
     return reply({ error: "Sign in again to continue." }, 401);
   const response = await fetch(

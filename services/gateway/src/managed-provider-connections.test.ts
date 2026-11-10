@@ -258,10 +258,43 @@ describe("personal provider intent authority", () => {
       body.connectors.filter((item) => item.authorizationReady).map((item) => item.id)
     ).toEqual(["github"]);
     expect(body.connectors.every((item) => item.connectionScope === "personal")).toBe(true);
-    const unconfigured = (await (
-      await getConnectorCatalog({ DB: f.db } as never, undefined, { marketplace: true })
-    ).json()) as typeof body;
-    expect(unconfigured.connectors.some((item) => item.authorizationReady)).toBe(false);
+    const unavailable = await getConnectorCatalog({ DB: f.db } as never, undefined, {
+      marketplace: true,
+    });
+    expect(unavailable.status).toBe(503);
+  });
+  it("reports readiness service failures instead of claiming that every tool needs setup, and recovers on refresh", async () => {
+    const f = fixture();
+    for (const response of [
+      Response.json({}, { status: 503 }),
+      Response.json({ providers: "invalid" }),
+    ]) {
+      const unavailable = await getConnectorCatalog({ DB: f.db } as never, undefined, {
+        marketplace: true,
+        managedProviders: {
+          ...f.config,
+          connector: { fetch: async () => response } as unknown as Fetcher,
+        },
+      });
+      expect(unavailable.status).toBe(503);
+      expect(await unavailable.json()).toEqual({
+        error: "Connection availability could not be checked. Refresh to try again.",
+      });
+    }
+    const recovered = await getConnectorCatalog({ DB: f.db } as never, undefined, {
+      marketplace: true,
+      managedProviders: f.config,
+    });
+    expect(recovered.status).toBe(200);
+    expect(
+      (
+        (await recovered.json()) as {
+          connectors: Array<{ id: string; authorizationReady: boolean }>;
+        }
+      ).connectors.find((item) => item.id === "github")?.authorizationReady
+    ).toBe(true);
+    const publicCatalog = await getConnectorCatalog({ DB: f.db } as never);
+    expect(publicCatalog.status).toBe(200);
   });
   it("bounds independent account checks to four concurrent broker requests", async () => {
     const f = fixture();

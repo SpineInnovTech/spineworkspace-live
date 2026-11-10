@@ -311,10 +311,10 @@ async function ownerRequest(
   const base = (process.env.IW_GATEWAY_URL ?? process.env.NEXT_PUBLIC_IW_API_URL ?? "")
     .trim()
     .replace(/\/+$/, "");
-  const credential = await getGatewaySessionCredential();
+  const credential = await getGatewaySessionCredential(request);
   // The Board actor has already been verified. Local API keys are not Gateway
   // session credentials, even when the request also carries a browser cookie.
-  const authorization = credential ? `Bearer ${credential}` : request?.headers.get("authorization");
+  const authorization = credential ? `Bearer ${credential}` : null;
   if (actor.via !== "session" || !base || !authorization?.startsWith("Bearer "))
     throw new BoardBlockedError(
       "A configured Gateway and current session are required.",

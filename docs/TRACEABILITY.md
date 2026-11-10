@@ -1,5 +1,9 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-11-10 Integration Connect readiness
+
+**Proven locally** for request-bound actor/credential forwarding, verified-first provider discovery, AI-model separation, explicit setup guidance, owner-outage handling and refresh recovery. Platform/Gateway typechecks, Platform production build and 21 isolated integration/main-panel browser scenario groups pass. **Verified live** for read-only GitHub readiness and the preceding successful Console release. **In progress** for this repair's exact-source CI, protected Gateway/Platform publication and signed-in provider consent. [Evidence and boundaries](evidence/2026-11-10/integration-connect-readiness.md).
+
 ## 2026-11-10 Local frontend font assets
 
 **Proven locally** for all three production frontend builds/typechecks, 510 Marketing tests and emitted font-byte/CSS-variable readback. **Verified** for seven original upstream font files and four OFL licenses against pinned commits and SHA-256 hashes. Release 42767488543 failed before publication while parsing an external Google font URL; current live versions and routes remain preserved. **In progress** for fresh CI and protected publication. [Evidence](evidence/2026-11-09/platform-production-release-support.md).

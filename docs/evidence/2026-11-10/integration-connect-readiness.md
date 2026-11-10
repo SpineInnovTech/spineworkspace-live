@@ -1,0 +1,44 @@
+# Integration connection readiness
+
+Status: **Proven locally**; fresh CI and protected publication are pending.
+
+## Problem and evidence
+
+The production Integration Manager showed an alphabetical catalog with setup-only entries ahead of configured tools. The reported Airtable page had a disabled Connect control. Claude and Cohere also appeared as business tools because the filter omitted the canonical `ai_model` category.
+
+Read-only checks on 2026-11-10 confirmed that Nango Prod has a configured GitHub OAuth integration. The live Connector returned HTTP 200 with a GitHub configuration revision and no Airtable/Slack revision. Cloudflare telemetry also recorded HTTP 200 for the Gateway-to-Connector catalog request. Source inspection and the Board-to-Connect regression show that GitHub's readiness survives serialization. No evidence established a universal Connect failure or a credential mismatch. The user then reported that the direct GitHub page showed “Tool catalog unavailable.” A subsequent read-only telemetry check at 08:41:55 UTC found an actor-verification HTTP 503 followed by a catalog HTTP 401. The catalog request had **no Authorization header** (only header names were inspected). This establishes a concrete credential-forwarding failure in addition to the discovery defects.
+
+Platform verified the cookie once to resolve the Board actor and independently verified it again before forwarding. React’s Server Component cache does not memoize route-handler calls; a failed second verification dropped the credential, and Board still sent an anonymous upstream request. The same forwarding pattern affected multiple Console panels and integration actions.
+
+The Gateway also swallowed connection-owner errors into an empty readiness list. That made an outage indistinguishable from missing provider setup.
+
+## Change
+
+- Resolve the verified actor and exact credential together once per Request, using a private request-keyed Promise. Reuse that credential in Board, Console, integration, activation, workspace discovery and Twin-context forwarding. Never serialize it, reuse it across Requests, forward anonymously or substitute an unverified raw bearer. Gateway still verifies the actual operation independently.
+
+- Present verified providers first under **Ready to connect**. Keep HubSpot's separate account review and company grants. Group catalog-only entries under an expandable setup section; searching opens matching setup entries.
+- Exclude `ai_model` from business discovery and direct provider selection while preserving business API-key entries.
+- Explain provider setup, unsupported personal methods and disabled states separately. Administrators get a fixed Nango dashboard link; credentials remain in Nango.
+- Return HTTP 503 when marketplace readiness cannot be verified. The Console removes stale actions and offers refresh; the public catalog remains available independently.
+- Preserve existing user/workspace permissions, provider readiness requirements and server authority. No global connection is attached to a user.
+
+## Verification
+
+- Existing baseline: Platform integration/Board tests **11 passed**; Gateway managed-provider tests **14 passed**.
+- Updated Platform suite: **272 passed, 9 skipped**, plus **42 Node tests passed**. The skipped optional storage cases are not live acceptance.
+- Updated Gateway managed-provider tests: **15 passed**, including malformed/outage responses, refresh recovery and public-catalog independence.
+- Platform and Gateway typechecks passed; Platform `build:cf:prod` passed on Node 22.19.0.
+- Identity regressions cover the observed actor-success/second-check-outage case, exact credential preservation, cookie precedence, legacy fallback, concurrent bearer resolution, request isolation and no upstream call without a verified credential. Approval-count tests retain denied/unavailable states instead of measured zeros.
+- Local browser fixture: **9 scenario groups passed**, no page errors, zero live provider requests. Verified enabled Connect GitHub, exact selected-provider/scoped dispatch, missing-setup explanation, AI-model/category exclusion, direct-model-link rejection, scoped removal/readback, HubSpot fixture adoption, outage/refresh recovery and 390px layout. Desktop/mobile screenshots were visually inspected.
+- Main-panel browser fixtures: **7 panel scenarios and 5 Configure scenarios passed** through actual BFF requests to an authentication-enforcing local Gateway. Context, capabilities/assets/network, MCP registration/readback, 32 schema definitions, 57 route contracts, mapping and policy content rendered. Wrong-workspace/cross-origin writes and member registration were denied; mobile layouts fit. These checks prove populated fixture panels, not production tenant data.
+- `npm run lint` and `npm run typecheck` were attempted. Existing Portfolio/model-gateway lint findings and agent-registry's missing Node `process` typing remain outside the changed files. The separate Account Workbench visual gate still fails on existing Web tests, its ESM configuration and absent Workbench screenshot artifacts; it is not claimed as passed. This change does not publish Web or Marketing.
+
+The local browser harness and screenshots are in the session workspace under `work/check-connect-readiness-browser.mjs` and `outputs/connect-readiness-*`. No credentials or personal production data are recorded in them.
+
+## Publication and boundaries
+
+The preceding Console release [42775674565](https://github.com/SpineInnovTech/spineworkspace-live/actions/runs/42775674565) succeeded at source `16f2b60937c2f88d375a48fc4198c520bb593c2f`. Independent readback at 08:40 UTC confirmed its six active versions and unchanged routes. This repair requires only **Gateway and Platform** publication through the protected workflow after exact-source CI.
+
+Rollback predecessors: Gateway `4985c026-d455-4ac6-8515-0032ab707444`; Platform `bf20ebd6-b2d6-44dd-aeb0-96ec49dc0c07`. Capture fresh preflight state before activation and independently compare the receipt, active versions and domain ownership afterward.
+
+This repair neither configures missing third-party OAuth apps nor proves user consent, business intake, governed execution or same-Work resumption. HubSpot remains fixture-tested. Nango configuration, provider credentials and business records are unchanged.

@@ -32,33 +32,46 @@ export interface SessionPayload {
   profile: UserProfile;
 }
 
-const resolveSessionCredential = cache(async (credential: string, selectionCookie?: string): Promise<SessionPayload | null> => {
-  const selection = await tenantSelectionHint(selectionCookie, credential);
-  const verified = await verifyCredential(credential, selection);
-  if (!verified.ok) return null;
-  return { userId: verified.userId, tenantId: verified.tenantId, workspaceId: verified.workspaceId, profile: verified.profile };
-});
+const resolveSessionCredential = cache(
+  async (credential: string, selectionCookie?: string): Promise<SessionPayload | null> => {
+    const selection = await tenantSelectionHint(selectionCookie, credential);
+    const verified = await verifyCredential(credential, selection);
+    if (!verified.ok) return null;
+    return {
+      userId: verified.userId,
+      tenantId: verified.tenantId,
+      workspaceId: verified.workspaceId,
+      profile: verified.profile,
+    };
+  }
+);
 
-export async function getSession(): Promise<SessionPayload | null> {
+async function getVerifiedCookieSession(): Promise<{
+  session: SessionPayload;
+  credential: string;
+} | null> {
   const jar = await cookies();
   for (const name of SESSION_COOKIE_CANDIDATES) {
     const credential = jar.get(name)?.value;
     if (credential) {
-      const session = await resolveSessionCredential(credential, jar.get(TENANT_SELECTION_COOKIE)?.value);
-      if (session) return session;
+      const session = await resolveSessionCredential(
+        credential,
+        jar.get(TENANT_SELECTION_COOKIE)?.value
+      );
+      if (session) return { session, credential };
     }
   }
   return null;
 }
 
+export async function getSession(): Promise<SessionPayload | null> {
+  return (await getVerifiedCookieSession())?.session ?? null;
+}
+
 /** Forward only a credential that Gateway itself has verified. */
-export async function getGatewaySessionCredential(): Promise<string | null> {
-  const jar = await cookies();
-  for (const name of SESSION_COOKIE_CANDIDATES) {
-    const credential = jar.get(name)?.value;
-    if (credential && await resolveSessionCredential(credential, jar.get(TENANT_SELECTION_COOKIE)?.value)) return credential;
-  }
-  return null;
+export async function getGatewaySessionCredential(request?: Request): Promise<string | null> {
+  if (request) return (await resolvedRequest(request))?.credential ?? null;
+  return (await getVerifiedCookieSession())?.credential ?? null;
 }
 
 /** Clear the shared browser credential when the customer signs out here. */
@@ -91,10 +104,28 @@ export interface RequestActor {
   scopes?: readonly string[];
 }
 
+type VerifiedRequest = { actor: RequestActor; credential: string | null };
+// Route handlers do not share React's Server Component cache. Keep the exact
+// verified actor/credential pair for this Request only, including failures.
+// The credential never becomes part of a serialized actor or viewer.
+const requestResolutions = new WeakMap<Request, Promise<VerifiedRequest | null>>();
+
+function resolvedRequest(request: Request): Promise<VerifiedRequest | null> {
+  const existing = requestResolutions.get(request);
+  if (existing) return existing;
+  const pending = verifyRequest(request);
+  requestResolutions.set(request, pending);
+  return pending;
+}
+
 export async function resolveActor(request: Request): Promise<RequestActor | null> {
-  const session = await getSession();
-  if (session) {
-    return { ...session, via: "session" };
+  return (await resolvedRequest(request))?.actor ?? null;
+}
+
+async function verifyRequest(request: Request): Promise<VerifiedRequest | null> {
+  const verified = await getVerifiedCookieSession();
+  if (verified) {
+    return { actor: { ...verified.session, via: "session" }, credential: verified.credential };
   }
 
   const auth = request.headers.get("authorization");
@@ -105,16 +136,22 @@ export async function resolveActor(request: Request): Promise<RequestActor | nul
       const verified = verifyApiKeyBySecret(token);
       if (verified) {
         return {
-          userId: `key:${verified.keyId}`,
-          tenantId: verified.tenantId,
-          profile: "integrator",
-          via: "api-key",
-          scopes: verified.scopes,
+          actor: {
+            userId: `key:${verified.keyId}`,
+            tenantId: verified.tenantId,
+            profile: "integrator",
+            via: "api-key",
+            scopes: verified.scopes,
+          },
+          credential: null,
         };
       }
     } else if (token) {
-      const bearer = await resolveSessionCredential(token, (await cookies()).get(TENANT_SELECTION_COOKIE)?.value);
-      if (bearer) return { ...bearer, via: "session" };
+      const bearer = await resolveSessionCredential(
+        token,
+        (await cookies()).get(TENANT_SELECTION_COOKIE)?.value
+      );
+      if (bearer) return { actor: { ...bearer, via: "session" }, credential: token };
     }
   }
 
