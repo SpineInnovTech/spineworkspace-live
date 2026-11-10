@@ -1,5 +1,9 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-11-10 Activation and integration review repairs
+
+**Proven locally** for verified activation readiness, atomic retry recovery, legacy Connector identity containment and MCP registration wire/schema agreement. **Demonstrated** for a read-only production inventory identifying the five missing operational activation tables; their protected additive publication is prepared, not applied. PR #794 is merged into dev after mandatory CircleCI success; this repair batch still needs fresh CI, main promotion and protected publication. [Evidence and deferred owner findings](evidence/2026-11-09/platform-production-release-support.md).
+
 ## 2026-11-10 Production release gate repair
 
 **Proven locally** for the three-owner routing assertions, exact-source validation of both generated Fabric artifacts, release receipt hashes and shell fixture isolation. [Evidence](evidence/2026-11-09/platform-production-release-support.md). **In progress** for exact-SHA remote CI, source promotion, protected publication and authenticated integration acceptance.

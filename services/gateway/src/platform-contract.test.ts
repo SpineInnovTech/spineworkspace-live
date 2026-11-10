@@ -28,6 +28,18 @@ function discovery(path: string): Promise<Response> {
 }
 
 describe("Platform contract generation", () => {
+  it("publishes the strict MCP endpoint registration shape accepted by the handler", () => {
+    const spec = createOpenApi(ORIGIN) as { components: { schemas: Record<string, unknown> } };
+    expect(spec.components.schemas.McpServerRegistrationRequest).toEqual({
+      type: "object", required: ["name", "url"], additionalProperties: false,
+      properties: {
+        name: { type: "string", minLength: 1, maxLength: 120 },
+        url: { type: "string", format: "uri", minLength: 1, maxLength: 2048,
+          description: "HTTPS endpoint without credentials, query parameters or fragments." },
+      },
+    });
+  });
+
   it("publishes every registry operation exactly once", () => {
     const ids = INTERNAL_OPERATIONS.map((operation) => operation.operationId);
     expect(new Set(ids).size).toBe(ids.length);

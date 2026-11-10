@@ -115,3 +115,7 @@ for file in "${tests[@]}"; do
   [[ -f "apps/web/$file" ]] || { echo "Missing required Web authority suite: $file" >&2; exit 1; }
 done
 pnpm --filter @spineworkspace/web exec vitest run "${tests[@]}"
+
+connector_suite='lib/server/marketplace.test.ts'
+[[ -f "apps/connector/$connector_suite" ]] || { echo "Missing required Connector identity suite: $connector_suite" >&2; exit 1; }
+pnpm --filter @spineworkspace/one-access-connector exec vitest run "$connector_suite"

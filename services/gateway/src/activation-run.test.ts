@@ -24,6 +24,11 @@ interface FakeState {
 
 function fakeDb(state: FakeState) {
   return {
+    async batch(statements: { run: () => Promise<unknown> }[]) {
+      const results = [];
+      for (const statement of statements) results.push(await statement.run());
+      return results;
+    },
     prepare(sql: string) {
       const normalized = sql.replace(/\s+/g, " ").trim();
       let args: unknown[] = [];

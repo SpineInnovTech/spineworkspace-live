@@ -99,6 +99,10 @@ function seed(raw: DatabaseSync, status: string) {
 
 describe("tenant MCP registration", () => {
   it.each([
+    { name: "Tools" },
+    { name: "Tools", url: "https://tools.fixture", transport: "http" },
+    { name: "Tools", url: "https://tools.fixture", transport: "sse" },
+    { name: "Tools", url: "https://tools.fixture", transport: "stdio" },
     { name: 7, url: "https://tools.fixture" },
     { name: "Tools", url: 7 },
     { name: "Tools", url: "https://user:private@tools.fixture" },

@@ -901,13 +901,12 @@
     },
     "McpServerRegistrationRequest": {
       "type": "object",
-      "required": ["name"],
+      "required": ["name", "url"],
       "properties": {
-        "name": { "type": "string" },
-        "transport": { "type": "string", "enum": ["http", "sse", "stdio"] },
-        "url": { "type": "string", "format": "uri" }
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "url": { "type": "string", "format": "uri", "minLength": 1, "maxLength": 2048, "description": "HTTPS endpoint without credentials, query parameters or fragments." }
       },
-      "additionalProperties": true
+      "additionalProperties": false
     },
     "McpServerListResponse": {
       "type": "object",

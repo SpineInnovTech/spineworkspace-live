@@ -5,10 +5,9 @@
  *   - connection state  → marketplace-installation service (durable writer)
  *   - connector catalog → Gateway (canonical connector catalog)
  *
- * The browser never talks to either directly. Identity is never minted here:
- * the tenant and actor come from the platform shell's verified session headers.
- * When they are absent the surface reports `unauthenticated` rather than
- * inventing a tenant.
+ * This legacy surface has no production session verifier. Request headers do
+ * not establish identity. Production connections use the shared Platform
+ * Console; only explicit local development fixtures can use this adapter.
  */
 
 import type {
@@ -59,22 +58,13 @@ function firstHeader(headers: Headers, name: string): string | null {
 /**
  * Resolve the effective identity for a request.
  *
- * Production: only the platform shell's verified session headers are accepted.
- * Development: an explicit env override may stand in so the surface can be
- * exercised locally without a shell. The override is refused in production and
- * is surfaced in the UI so it can never be mistaken for a real session.
+ * Refuse all public identity claims. Only an explicit development environment
+ * and fixture identity enable local exercises; test, production and unset
+ * environments remain closed. The UI identifies this development override.
  */
 export function resolveIdentity(headers: Headers): RequestIdentity | null {
-  const tenantId = firstHeader(headers, TENANT_HEADER);
-  const actorId = firstHeader(headers, ACTOR_HEADER);
-  const workspaceId = firstHeader(headers, WORKSPACE_HEADER) ?? undefined;
   const traceId = firstHeader(headers, TRACE_HEADER) ?? undefined;
-
-  if (tenantId && actorId) {
-    return { tenantId, actorId, workspaceId, traceId, developmentOverride: false };
-  }
-
-  if (process.env.NODE_ENV !== "production") {
+  if (process.env.NODE_ENV === "development") {
     const devTenant = process.env.CONNECTOR_DEV_TENANT_ID?.trim();
     const devActor = process.env.CONNECTOR_DEV_ACTOR_ID?.trim();
     if (devTenant && devActor) {

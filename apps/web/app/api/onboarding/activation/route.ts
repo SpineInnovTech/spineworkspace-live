@@ -18,7 +18,7 @@ export const runtime = "nodejs";
 export interface ActivationRecord {
   activationId: string;
   version: number;
-  status: "active";
+  status: "active" | "configured";
   contentHash: string;
   config: {
     governancePosture: string;
@@ -50,7 +50,7 @@ export async function GET(request: NextRequest) {
   if (!auth.ok || !auth.bearer) {
     return NextResponse.json({ ok: false, error: auth.error }, { status: auth.status ?? 401 });
   }
-  const result = await gatewayFetchJson<{ record: ActivationRecord }>(
+  const result = await gatewayFetchJson<{ record: ActivationRecord; candidate?: ActivationRecord }>(
     auth.bearer,
     auth.tenantId,
     "/api/v1/onboarding/activation",
@@ -59,7 +59,11 @@ export async function GET(request: NextRequest) {
   if (!result.ok || !result.data?.record) {
     return NextResponse.json({ ok: false, error: result.error }, { status: result.status });
   }
-  return NextResponse.json({ ok: true, record: result.data.record });
+  return NextResponse.json({
+    ok: true,
+    record: result.data.record,
+    ...(result.data.candidate ? { candidate: result.data.candidate } : {}),
+  });
 }
 
 export async function POST(request: NextRequest) {

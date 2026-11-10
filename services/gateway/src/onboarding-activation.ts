@@ -40,7 +40,7 @@ export interface ActivationConfig {
 export interface ActivationRecord {
   activationId: string;
   version: number;
-  status: "active";
+  status: "active" | "configured";
   contentHash: string;
   config: ActivationConfig;
   createdAt: string;
@@ -131,13 +131,14 @@ interface ActivationRow {
   config_json: string;
   content_hash: string;
   created_at: string;
+  status: ActivationRecord["status"];
 }
 
 function toRecord(row: ActivationRow): ActivationRecord {
   return {
     activationId: `${row.workspace_id}:v${row.version}`,
     version: row.version,
-    status: "active",
+    status: row.status,
     contentHash: row.content_hash,
     config: JSON.parse(row.config_json) as ActivationConfig,
     createdAt: row.created_at,
@@ -147,13 +148,33 @@ function toRecord(row: ActivationRow): ActivationRecord {
 async function readLatest(
   db: D1Database,
   tenantId: string,
-  workspaceId: string
+  workspaceId: string,
+  activeOnly = false,
 ): Promise<ActivationRow | null> {
+  // Only rows created by a run require that run's verification contract.
+  // Reusing an older direct activation must not revoke its existing status.
   return db
     .prepare(
-      `SELECT workspace_id, version, config_json, content_hash, created_at
-         FROM workspace_activations
-        WHERE tenant_id = ? AND workspace_id = ?
+      `WITH scoped_activations AS (
+         SELECT a.workspace_id, a.version, a.config_json, a.content_hash, a.created_at,
+           CASE WHEN EXISTS (
+             SELECT 1 FROM platform_activation_runs r
+             JOIN platform_activation_evidence e ON e.run_id = r.run_id AND e.tenant_id = r.tenant_id
+              WHERE r.tenant_id = a.tenant_id AND r.workspace_id = a.workspace_id
+                AND r.config_version = a.version
+                AND e.step_id = 'configuration' AND e.kind = 'configuration'
+                AND e.source = 'workspace_activations' AND json_extract(e.payload_json, '$.idempotent') = 0
+           ) AND NOT EXISTS (
+             SELECT 1 FROM platform_activation_runs r
+             JOIN platform_activation_steps s ON s.run_id = r.run_id AND s.tenant_id = r.tenant_id
+              WHERE r.tenant_id = a.tenant_id AND r.workspace_id = a.workspace_id
+                AND r.config_version = a.version AND r.plan_hash = a.content_hash
+                AND r.status = 'ready' AND s.step_id = 'verification' AND s.status = 'succeeded'
+           ) THEN 'configured' ELSE 'active' END AS status
+         FROM workspace_activations a
+        WHERE a.tenant_id = ? AND a.workspace_id = ?
+       ) SELECT * FROM scoped_activations
+        ${activeOnly ? "WHERE status = 'active'" : ""}
         ORDER BY version DESC
         LIMIT 1`
     )
@@ -213,6 +234,12 @@ export async function handleOnboardingActivation(
     if (request.method === "GET") {
       const latest = await readLatest(deps.db, scope.tenantId, workspaceId);
       if (!latest) return respond({ error: "activation_not_found" }, 404, corsOrigin);
+      // A new attempt must not replace the last verified configuration. Keep
+      // its candidate visible for review without advertising it as active.
+      if (latest.status === "configured") {
+        const active = await readLatest(deps.db, scope.tenantId, workspaceId, true);
+        if (active) return respond({ record: toRecord(active), candidate: toRecord(latest) }, 200, corsOrigin);
+      }
       return respond({ record: toRecord(latest) }, 200, corsOrigin);
     }
 
@@ -244,6 +271,9 @@ export async function handleOnboardingActivation(
       contentHash
     );
     if (plan.kind === "reuse" && latest) {
+      if (latest.status !== "active") {
+        return respond({ error: "activation_verification_required", idempotent: true, record: toRecord(latest) }, 409, corsOrigin);
+      }
       return respond({ idempotent: true, record: toRecord(latest) }, 200, corsOrigin);
     }
 
@@ -253,6 +283,7 @@ export async function handleOnboardingActivation(
       config_json: JSON.stringify(validation.config),
       content_hash: contentHash,
       created_at: (deps.now ?? (() => new Date().toISOString()))(),
+      status: "active",
     };
     await deps.db
       .prepare(

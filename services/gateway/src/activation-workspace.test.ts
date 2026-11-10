@@ -6,6 +6,7 @@ import type { PipelineQueueMessage } from "@spineworkspace/types";
 import { RecordingKv } from "../../conformance/src/lib/chain-harness";
 import pipeline from "../../pipeline/src/index";
 import { readActivationHydrationCoverage } from "./activation-hydration";
+import { handleOnboardingActivation } from "./onboarding-activation";
 import {
   handleActivationRunRequest,
   type ActivationRunDeps,
@@ -40,6 +41,7 @@ function fixture() {
   let coverageObservedAt: string | null = null;
   let coverageDomain = "customer";
   let time = "2026-11-09T08:01:00.000Z";
+  let afterWrite: (() => Promise<void>) | undefined;
   const db = {
     prepare(sql: string) {
       return {
@@ -56,7 +58,11 @@ function fixture() {
           return {
             first: async () => (named ? stmt.get(named) : stmt.get(...args)) ?? null,
             all: async () => ({ results: named ? stmt.all(named) : stmt.all(...args) }),
-            run: async () => execute(),
+            run: async () => {
+              const result = execute();
+              await afterWrite?.();
+              return result;
+            },
             execute,
           };
         },
@@ -64,21 +70,23 @@ function fixture() {
     },
     async batch(statements: { execute: () => unknown }[]) {
       raw.exec("BEGIN");
+      let results: unknown[];
       try {
-        const results = statements.map((statement) => statement.execute());
+        results = statements.map((statement) => statement.execute());
         raw.exec("COMMIT");
-        return results;
       } catch (error) {
         raw.exec("ROLLBACK");
         throw error;
       }
+      await afterWrite?.();
+      return results;
     },
   } as unknown as NonNullable<ActivationRunDeps["db"]>;
   const deps = {
     db,
     resolveWorkspaceId: async () => workspace,
     loadWorkRole: async () => null,
-    discoverSources: async () => [],
+    discoverSources: async () => currentSource ? [{ ...currentSource, health: "active" as const }] : [],
     listConnectionSources: async () => currentSource ? [currentSource] : [],
     readConnectionSource: async (_tenant: string, _workspace: string, _actor: string, id: string) =>
       currentSource?.id === id ? currentSource : null,
@@ -121,8 +129,15 @@ function fixture() {
       expectedAttempt: run.steps.find((entry) => entry.stepId === name)?.attempt ?? 0,
       ...body,
     });
+  const activation = (body?: unknown, scope: ActivationRunScope = admin) => handleOnboardingActivation(
+    new Request("https://gateway.fixture/api/v1/onboarding/activation", {
+      method: body === undefined ? "GET" : "POST",
+      body: body === undefined ? undefined : JSON.stringify(body),
+    }), scope, deps, "https://platform.fixture",
+  );
   return {
-    call, start, step, raw, db,
+    call, start, step, activation, raw, db,
+    afterWrite: (observer?: () => Promise<void>) => { afterWrite = observer; },
     allowCoverage: (domain = "customer") => { coverageObservedAt = time; coverageDomain = domain; },
     setTime: (value: string) => { time = value; },
     selectWorkspace: (value: string) => { workspace = value; },
@@ -146,6 +161,129 @@ async function runFrom(response: Response, status = 200): Promise<ActivationRunV
 }
 
 describe("workspace activation against the durable owner", () => {
+  it("keeps pending and blocked candidates out of active readiness, including idempotent saves", async () => {
+    const f = fixture();
+    let run = await runFrom(await f.start(), 201);
+    run = await runFrom(await f.step(run, "discovery"));
+    run = await runFrom(await f.step(run, "consent", { confirm: true }));
+    run = await runFrom(await f.step(run, "configuration", { config }));
+    expect(await (await f.activation()).json()).toMatchObject({
+      record: { status: "configured", version: 1, contentHash: run.planHash,
+        config: { ...config, agents: expect.arrayContaining(config.agents) } },
+    });
+    const saved = await f.activation({ config });
+    expect(saved.status).toBe(409);
+    expect(await saved.json()).toMatchObject({
+      error: "activation_verification_required", idempotent: true, record: { status: "configured", version: 1 },
+    });
+    f.revoke();
+    run = await runFrom(await f.step(run, "binding"), 409);
+    expect(run.status).toBe("blocked");
+    expect(await (await f.activation()).json()).toMatchObject({ record: { status: "configured" } });
+    expect((await f.activation(undefined, { ...admin, tenantId: "tenant-b" })).status).toBe(404);
+    f.selectWorkspace("workspace-b");
+    expect((await f.activation()).status).toBe(404);
+  });
+
+  it("retains the last verified configuration while a replacement is pending, fails and rolls back", async () => {
+    const f = fixture();
+    let ready = await runFrom(await f.start(), 201);
+    ready = await runFrom(await f.step(ready, "discovery"));
+    ready = await runFrom(await f.step(ready, "consent", { confirm: true }));
+    ready = await runFrom(await f.step(ready, "configuration", { config }));
+    f.allowCoverage();
+    for (const name of ["binding", "hydration", "projection", "verification"]) {
+      ready = await runFrom(await f.step(ready, name));
+    }
+    expect(ready.status).toBe("ready");
+    expect(await (await f.activation()).json()).toMatchObject({ record: { status: "active", version: 1 } });
+
+    let candidate = await runFrom(await f.start({ sourceKind: "host" }), 201);
+    candidate = await runFrom(await f.step(candidate, "discovery"));
+    candidate = await runFrom(await f.step(candidate, "consent", { sourceId: source.id, grantedScopes: source.grantedScopes }));
+    candidate = await runFrom(await f.step(candidate, "configuration", { config: { ...config, projectionDepth: "deep" } }));
+    const retained = {
+      record: { status: "active", version: 1, contentHash: ready.planHash },
+      candidate: { status: "configured", version: 2, contentHash: candidate.planHash, config: { projectionDepth: "deep" } },
+    };
+    expect(await (await f.activation()).json()).toMatchObject(retained);
+    // A disappeared source fails binding without changing the active record.
+    f.revoke();
+    candidate = await runFrom(await f.step(candidate, "binding"), 409);
+    expect(candidate.status).toBe("failed");
+    expect(await (await f.activation()).json()).toMatchObject(retained);
+    candidate = await runFrom(await f.call(`${BASE}/${candidate.runId}/rollback`, {}));
+    expect(candidate.status).toBe("rolled_back");
+    expect(await (await f.activation()).json()).toMatchObject(retained);
+  });
+
+  it("keeps a legacy active configuration active when a run reuses it", async () => {
+    const f = fixture();
+    expect((await f.activation({ config })).status).toBe(201);
+    let run = await runFrom(await f.start(), 201);
+    run = await runFrom(await f.step(run, "discovery"));
+    run = await runFrom(await f.step(run, "consent", { confirm: true }));
+    run = await runFrom(await f.step(run, "configuration", { config }));
+    expect(run.configVersion).toBe(1);
+    expect(await (await f.activation()).json()).toMatchObject({ record: { status: "active", version: 1 } });
+  });
+
+  it.each(["connection", "host"])("keeps a failed %s configuration close atomic and retryable", async (sourceKind) => {
+    const f = fixture();
+    let run = await runFrom(await f.start({ sourceKind }), 201);
+    run = await runFrom(await f.step(run, "discovery"));
+    run = await runFrom(await f.step(run, "consent", sourceKind === "connection"
+      ? { confirm: true } : { sourceId: source.id, grantedScopes: source.grantedScopes }));
+    f.raw.exec(`CREATE TRIGGER fail_configuration_evidence BEFORE INSERT ON platform_activation_evidence
+      WHEN NEW.kind = 'configuration' BEGIN SELECT RAISE(ABORT, 'fixture close failure'); END`);
+    expect((await f.step(run, "configuration", { config })).status).toBe(503);
+    expect(f.raw.prepare("SELECT COUNT(*) AS total FROM workspace_activations").get()).toMatchObject({ total: 0 });
+    expect((await f.activation()).status).toBe(404);
+    expect(f.raw.prepare("SELECT config_version FROM platform_activation_runs WHERE run_id = ?").get(run.runId))
+      .toMatchObject({ config_version: null });
+    run = await runFrom(await f.call(`${BASE}/${run.runId}`));
+    expect(run.status).toBe("failed");
+    f.raw.exec("DROP TRIGGER fail_configuration_evidence");
+    const retried = await runFrom(await f.step(run, "configuration", { config }));
+    expect(retried.runId).toBe(run.runId);
+    expect(retried.currentStep).toBe("binding");
+    expect(await (await f.activation()).json()).toMatchObject({ record: { status: "configured", version: 1 } });
+  });
+
+  it("cannot overwrite a concurrent successful retry after releasing a failed configuration claim", async () => {
+    const f = fixture();
+    let run = await runFrom(await f.start(), 201);
+    run = await runFrom(await f.step(run, "discovery"));
+    run = await runFrom(await f.step(run, "consent", { confirm: true }));
+    f.raw.exec(`CREATE TRIGGER fail_configuration_evidence BEFORE INSERT ON platform_activation_evidence
+      WHEN NEW.kind = 'configuration' BEGIN SELECT RAISE(ABORT, 'fixture close failure'); END`);
+
+    let retryCompleted = false;
+    // Another request retries at the first committed boundary that releases
+    // the claim. It cannot see intermediate statements inside a D1 batch.
+    f.afterWrite(async () => {
+      const step = f.raw.prepare(
+        "SELECT status FROM platform_activation_steps WHERE run_id = ? AND step_id = 'configuration'",
+      ).get(run.runId);
+      if (step?.status !== "failed") return;
+      f.afterWrite();
+      f.raw.exec("DROP TRIGGER fail_configuration_evidence");
+      const failed = await runFrom(await f.call(`${BASE}/${run.runId}`));
+      const retried = await runFrom(await f.step(failed, "configuration", { config }));
+      expect(retried.currentStep).toBe("binding");
+      retryCompleted = true;
+    });
+
+    expect((await f.step(run, "configuration", { config })).status).toBe(503);
+    expect(retryCompleted).toBe(true);
+    const persisted = await runFrom(await f.call(`${BASE}/${run.runId}`));
+    expect(persisted.status).toBe("in_progress");
+    expect(persisted.currentStep).toBe("binding");
+    expect(persisted.failure).toBeNull();
+    expect(persisted.steps.find((step) => step.stepId === "configuration"))
+      .toMatchObject({ status: "succeeded", attempt: 2 });
+  });
+
   it("persists one run per start operation and hides it from another workspace in the same tenant", async () => {
     const f = fixture();
     const [first, second] = await Promise.all([f.start(), f.start()]);

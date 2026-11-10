@@ -7,8 +7,7 @@ export interface HostConnectionReport {
 
 export interface McpServerRegistration {
   name: string;
-  transport?: "http" | "sse" | "stdio";
-  url?: string;
+  url: string;
 }
 
 /**
@@ -71,8 +70,7 @@ export function createIntegrationsApi(transport: GovernedTransport) {
         method: "POST",
         body: {
           name: requireValue(server.name, "name"),
-          ...(server.transport ? { transport: server.transport } : {}),
-          ...(server.url ? { url: server.url } : {}),
+          url: requireValue(server.url, "url"),
         },
       }),
   };

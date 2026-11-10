@@ -1,4 +1,4 @@
-// Apply only the reviewed, additive personal connection intent and grant tables.
+// Apply only reviewed, additive connection and activation operational tables.
 // No provider credentials move. A missing authorization column is added with
 // a pending default; existing records never gain consent through schema repair.
 import { createHash } from "node:crypto";
@@ -14,9 +14,15 @@ const ACCOUNT = "3b815e3cd31a7ce892c2c65ea8873387";
 const SOURCES = [
   "sql-migrations/d1/031_managed_connection_intents.sql",
   "sql-migrations/d1/033_personal_hubspot_company_grants.sql",
+  "services/tenants/migrations/0012_workspace_activations.sql",
+  "services/tenants/migrations/0013_activation_runs.sql",
 ];
 const AUTHORIZATION_REPAIR = "sql-migrations/d1/036_connection_authorization_fail_closed.sql";
-const TABLE_NAMES = ["managed_connection_flows", "managed_connection_intents", "personal_hubspot_company_grants"];
+const TABLE_NAMES = [
+  "managed_connection_flows", "managed_connection_intents", "personal_hubspot_company_grants",
+  "platform_activation_evidence", "platform_activation_runs", "platform_activation_steps",
+  "platform_hydration_plans", "workspace_activations",
+];
 const INVENTORY_SQL = `SELECT type, name, tbl_name, sql FROM sqlite_master
   WHERE type IN ('table','index') AND tbl_name IN ('${TABLE_NAMES.join("','")}') ORDER BY type, name`;
 const CONNECTION_COLUMNS_SQL = "SELECT name FROM pragma_table_info('tenant_connections')";
@@ -109,7 +115,7 @@ export async function runManagedConnectionsSchema({ action, request, env = proce
   return { databaseId: DATABASE_ID, sourceFiles: [...SOURCES, AUTHORIZATION_REPAIR],
     authorizationRepairRequired, authorizationRepairSha256: createHash("sha256").update(repairSql).digest("hex"), schemaSha256: schema.sha256, action, ...plan,
     applied: action === "apply" && needsApply, before,
-    rollback: "Retain the additive intent and grant tables when rolling back the Gateway." };
+    rollback: "Retain the additive connection and activation tables when rolling back the Gateway." };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

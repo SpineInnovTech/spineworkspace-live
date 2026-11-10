@@ -573,6 +573,7 @@ type StepOutcome =
       detail: string;
       evidence: EvidenceInput[];
       patch?: { planHash?: string; configVersion?: number };
+      statements?: D1PreparedStatement[];
     }
   | { status: "partial"; detail: string; evidence: EvidenceInput[]; clearCoverage?: boolean }
   | { status: "awaiting_input"; detail: string; evidence?: EvidenceInput[] }
@@ -582,9 +583,10 @@ type StepOutcome =
 function succeeded(
   detail: string,
   evidence: EvidenceInput[],
-  patch?: { planHash?: string; configVersion?: number }
+  patch?: { planHash?: string; configVersion?: number },
+  statements?: D1PreparedStatement[],
 ): StepOutcome {
-  return { status: "succeeded", detail, evidence, ...(patch ? { patch } : {}) };
+  return { status: "succeeded", detail, evidence, ...(patch ? { patch } : {}), ...(statements ? { statements } : {}) };
 }
 
 function partial(detail: string, evidence: EvidenceInput[]): StepOutcome {
@@ -848,8 +850,9 @@ async function runConfigurationStep(ctx: StepContext): Promise<StepOutcome> {
     contentHash
   );
 
+  const statements: D1PreparedStatement[] = [];
   if (plan.kind === "insert") {
-    await db
+    statements.push(db
       .prepare(
         `INSERT INTO workspace_activations
            (workspace_id, version, tenant_id, actor_id, config_json, content_hash, created_at)
@@ -863,8 +866,7 @@ async function runConfigurationStep(ctx: StepContext): Promise<StepOutcome> {
         JSON.stringify(config),
         contentHash,
         (ctx.deps.now ?? (() => new Date().toISOString()))()
-      )
-      .run();
+      ));
   }
 
   return succeeded(
@@ -886,7 +888,8 @@ async function runConfigurationStep(ctx: StepContext): Promise<StepOutcome> {
         },
       },
     ],
-    { planHash: contentHash, configVersion: plan.version }
+    { planHash: contentHash, configVersion: plan.version },
+    statements,
   );
 }
 
@@ -1917,7 +1920,11 @@ async function executeRunStep(
 
   // Close the claim together with its evidence and run transition. Readers never
   // see the step reopened while the previous attempt is still committing.
-  const batch = run.source_kind === "connection" ? [] as D1PreparedStatement[] : undefined;
+  // Publish the candidate and its run ownership together. Otherwise legacy
+  // readers can briefly mistake an unlinked configuration for an active one.
+  const batch = run.source_kind === "connection" || stepId === "configuration"
+    ? [] as D1PreparedStatement[] : undefined;
+  if (outcome.status === "succeeded" && outcome.statements) batch?.push(...outcome.statements);
   if (outcome.evidence && outcome.evidence.length > 0) {
     await writeEvidence(db, run, stepId, outcome.evidence, now, newId, batch);
   }
@@ -2016,7 +2023,29 @@ async function executeRunStep(
     }, batch);
   }
 
-  if (batch) await db.batch(batch);
+  if (batch) {
+    try {
+      await db.batch(batch);
+    } catch (error) {
+      if (stepId === "configuration") {
+        // The transaction left no candidate behind. Release the claimed step
+        // as failed so this same run can retry when the store recovers.
+        const failureCode = "configuration_persist_failed";
+        const failureMessage = "Configuration could not be saved. Retry this step.";
+        const recovery: D1PreparedStatement[] = [];
+        await updateStep(db, run, stepId, {
+          status: "failed", attempt, detail: failureMessage, failureCode, failureMessage, finishedAt: now,
+        }, recovery);
+        await updateRun(db, run, {
+          status: "failed", currentStep: stepId, failureCode, failureMessage, updatedAt: now,
+        }, recovery);
+        // Release the claim with its run status, so a concurrent retry cannot
+        // finish between recovery writes and have its success overwritten.
+        await db.batch(recovery);
+      }
+      throw error;
+    }
+  }
 
   const [freshRun, freshSteps, freshEvidence, freshPlans] = await Promise.all([
     readRun(db, run.tenant_id, run.workspace_id, run.run_id),

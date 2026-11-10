@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-10 — Platform Console review repairs
+
+- Keep activation replacements pending until verification, preserve the last active configuration and make retry recovery atomic. Reject header-only identity in the standalone legacy Connector; align MCP SDK/schema registration fields. Extend protected schema publication with the five empty operational activation tables found missing in production. Gateway 1,259, Web 1,401, SDK 60 and Connector identity 6 tests passed; affected typechecks passed. Fresh CI and production acceptance remain pending. [Evidence](evidence/2026-11-09/platform-production-release-support.md).
+
 ## 2026-11-10 — Platform Console release gate repair
 
 - Preserve all 24 frontend hosts in the route assertions, verify both generated Fabric outputs against the exact release SHA, and include their hashes in the release receipt. Synchronize GitHub/CircleCI coverage and isolate shell fixtures from local startup configuration. Marketing 510, release contracts 293, Web authority 1,401 and local storage 80 passed. Remote CI and production publication remain pending. [Evidence](evidence/2026-11-09/platform-production-release-support.md).

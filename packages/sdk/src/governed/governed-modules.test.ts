@@ -38,6 +38,26 @@ const executableProposal: TwinProposal = {
 };
 
 describe("governed Workbench modules", () => {
+  it("registers an MCP endpoint using only the Gateway's accepted fields", async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(jsonResponse({}, 201));
+    // Historical callers may still carry an extra transport field at runtime.
+    const server = { name: "Tools", url: "https://tools.fixture/mcp", transport: "sse" };
+    await clientWith(fetch).integrations.registerMcpServer(server);
+    expect(fetch.mock.calls[0]?.[0]).toBe(`${GATEWAY}/api/v1/integrations/mcp/servers`);
+    expect(fetch.mock.calls[0]?.[1]?.method).toBe("POST");
+    expect(new Headers(fetch.mock.calls[0]?.[1]?.headers).get("authorization")).toBe("Bearer session-token");
+    expect(sentBody(fetch)).toEqual({ name: "Tools", url: "https://tools.fixture/mcp" });
+  });
+
+  it("requires an MCP endpoint URL before making a request", () => {
+    const fetch = vi.fn<typeof globalThis.fetch>();
+    const client = clientWith(fetch);
+    // @ts-expect-error The endpoint URL is required by the public SDK contract.
+    expect(() => client.integrations.registerMcpServer({ name: "Tools" })).toThrow("url is required.");
+    expect(() => client.integrations.registerMcpServer({ name: "Tools", url: " " })).toThrow("url is required.");
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it("calls only Gateway routes and never sends tenant or user identity", async () => {
     const fetch = vi.fn<typeof globalThis.fetch>().mockImplementation(async () => jsonResponse({}));
     const client = clientWith(fetch);

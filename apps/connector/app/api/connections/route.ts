@@ -1,9 +1,9 @@
 /**
  * BFF: connector connections.
  *
- * Forwards the platform shell's verified identity to the marketplace service.
- * It never mints a session, never defaults a tenant, and never fabricates a
- * connection — an unauthenticated caller gets 401, not sample data.
+ * This legacy adapter only forwards explicit local development fixtures.
+ * Public request headers never establish identity. Production connections
+ * use the shared Platform Console and its verified per-user authorization.
  */
 
 import { NextResponse } from "next/server";

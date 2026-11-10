@@ -21,7 +21,7 @@ export default async function ConnectionsPage() {
         <StateNotice
           kind="unauthenticated"
           title="No verified session"
-          reason="This surface reads connection state for a specific tenant and actor. Open it from the platform shell so the verified session headers are present. No sample connections are shown."
+          reason="Manage your connections in the Platform Console. This standalone development surface does not accept signed-in sessions."
         />
       </ConnectorSubpage>
     );

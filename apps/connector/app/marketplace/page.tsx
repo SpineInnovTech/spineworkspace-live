@@ -94,7 +94,7 @@ function CatalogCard({
           />
         ) : (
           <p className="text-[11px] leading-4 text-muted-foreground">
-            Connecting requires a workspace scope. Open this surface from the platform shell.
+            Connecting locally requires an explicit development workspace.
           </p>
         )}
         {executable.length > 0 ? (
@@ -122,7 +122,7 @@ export default async function MarketplacePage() {
         <StateNotice
           kind="unauthenticated"
           title="No verified session"
-          reason="The catalog and connection state are read for a specific tenant. Open this surface from the platform shell so the verified session headers are present."
+          reason="Browse and connect tools in the Platform Console. This standalone development surface does not accept signed-in sessions."
         />
       </ConnectorSubpage>
     );

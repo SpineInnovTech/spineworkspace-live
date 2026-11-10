@@ -84,7 +84,7 @@ function fakeDb() {
             if (rows.some((r) => r.workspace_id === workspace_id && r.version === version)) {
               throw new Error("UNIQUE constraint failed");
             }
-            rows.push({ workspace_id, version, tenant_id, actor_id, config_json, content_hash, created_at });
+            rows.push({ workspace_id, version, tenant_id, actor_id, config_json, content_hash, created_at, status: "active" });
           }
           return { meta: { changes: 1 } };
         },

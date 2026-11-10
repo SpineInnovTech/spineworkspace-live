@@ -165,6 +165,14 @@ const CONSERVATIVE_SHARED_FILES = new Set([
   ".node-version",
 ]);
 
+const GATEWAY_OPERATIONAL_MIGRATIONS = new Set([
+  "sql-migrations/d1/031_managed_connection_intents.sql",
+  "sql-migrations/d1/033_personal_hubspot_company_grants.sql",
+  "sql-migrations/d1/036_connection_authorization_fail_closed.sql",
+  "services/tenants/migrations/0012_workspace_activations.sql",
+  "services/tenants/migrations/0013_activation_runs.sql",
+]);
+
 export function selectTargets(changedPaths) {
   const paths = [
     ...new Set(changedPaths.map((name) => name.trim()).filter(Boolean)),
@@ -181,6 +189,7 @@ export function selectTargets(changedPaths) {
   });
 
   const unmapped = paths.filter((name) => {
+    if (GATEWAY_OPERATIONAL_MIGRATIONS.has(name)) return false;
     const match = name.match(/^services\/([^/]+)\//);
     if (!match) return false;
     const svc = match[1];
@@ -203,9 +212,7 @@ export function selectTargets(changedPaths) {
 
   const targets = new Set();
   for (const name of paths) {
-    if (name === "sql-migrations/d1/031_managed_connection_intents.sql" ||
-        name === "sql-migrations/d1/033_personal_hubspot_company_grants.sql" ||
-        name === "sql-migrations/d1/036_connection_authorization_fail_closed.sql") {
+    if (GATEWAY_OPERATIONAL_MIGRATIONS.has(name)) {
       targets.add("gateway");
       continue;
     }
