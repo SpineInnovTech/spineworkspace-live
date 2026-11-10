@@ -53,6 +53,7 @@ export interface OperationAccess {
 export interface OperationRequest {
   pathParams?: Record<string, unknown>;
   query?: Record<string, unknown>;
+  requiredQuery?: readonly string[];
   body?: Record<string, unknown>;
   contentType?: string;
 }
@@ -284,7 +285,7 @@ function parametersFor(operation: OperationContract): Record<string, unknown>[] 
     parameters.push({ name, in: "path", required: true, schema });
   }
   for (const [name, schema] of Object.entries(operation.request.query ?? {})) {
-    parameters.push({ name, in: "query", required: false, schema });
+    parameters.push({ name, in: "query", required: operation.request.requiredQuery?.includes(name) ?? false, schema });
   }
   return parameters;
 }

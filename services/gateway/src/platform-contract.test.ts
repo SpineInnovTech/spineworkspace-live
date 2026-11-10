@@ -28,6 +28,64 @@ function discovery(path: string): Promise<Response> {
 }
 
 describe("Platform contract generation", () => {
+  it("documents the Knowledge owner's envelope and the required bounded search query", () => {
+    const spec = createOpenApi(ORIGIN) as {
+      paths: Record<string, { get: { parameters: unknown[] } }>;
+      components: { schemas: Record<string, unknown> };
+    };
+    expect(spec.paths["/api/v1/knowledge/search"].get.parameters).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: "q", required: true,
+          schema: expect.objectContaining({ type: "string", minLength: 1, maxLength: 1000 }) }),
+        expect.objectContaining({ name: "limit", required: false,
+          schema: { type: "integer", minimum: 1, maximum: 100 } }),
+      ])
+    );
+    expect(spec.components.schemas.KnowledgeSearchResponse).toMatchObject({
+      required: ["success", "data", "correlation_id"],
+      properties: {
+        success: { const: true },
+        data: { required: ["query", "results", "totalResults", "searchType", "processingTimeMs"],
+          properties: { totalResults: { type: "integer", minimum: 0 } } },
+      },
+    });
+  });
+
+  it("publishes approval summaries as scoped read-only projections without an SDK decision binding", () => {
+    const operation = INTERNAL_OPERATIONS.find((entry) => entry.operationId === "workspace_approval_review");
+    expect(operation).toMatchObject({ method: "GET", path: "/api/v1/govern/approvals/{planId}", sdk: null,
+      behavior: { sideEffects: "read", approval: "none" },
+      response: { success: { schema: "WorkspaceApprovalReviewResponse" } } });
+    const spec = createOpenApi(ORIGIN) as { components: { schemas: Record<string, { properties: Record<string, { properties: Record<string, unknown> }> }> } };
+    const schema = spec.components.schemas.WorkspaceApprovalReviewResponse;
+    expect(schema.properties.mode).toMatchObject({ const: "review_only" });
+    expect(Object.keys(schema.properties.review.properties).sort()).toEqual([
+      "capabilityId", "createdAt", "effects", "planHash", "planId", "reversibility", "risk", "toolCapabilityId",
+    ]);
+    const planId = schema.properties.review.properties.planId as { pattern: string };
+    expect(new RegExp(planId.pattern).test("xpl_review-123")).toBe(true);
+    expect(new RegExp(planId.pattern).test("wcp_review-123")).toBe(false);
+    expect(schema.properties.review.properties.effects).toMatchObject({
+      items: { properties: { description: { minLength: 1, maxLength: 2000 } } },
+    });
+  });
+
+  it("publishes the required pending selectors and cancellation confirmation accepted by the owner", () => {
+    const spec = createOpenApi(ORIGIN) as {
+      paths: Record<string, Record<string, { parameters: { name: string; required: boolean }[]; requestBody?: unknown }>>;
+      components: { schemas: Record<string, unknown> };
+    };
+    expect(spec.paths["/api/v1/workbench/capability-plans"].get.parameters.map(({ name, required }) => ({ name, required }))).toEqual([
+      { name: "capabilityId", required: true }, { name: "viewId", required: true },
+      { name: "entityId", required: false }, { name: "cursor", required: false },
+    ]);
+    expect(spec.paths["/api/v1/workbench/capability-plans/{planId}/cancel"].post.requestBody).toMatchObject({
+      required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/CapabilityCancelRequest" } } },
+    });
+    expect(spec.components.schemas.CapabilityCancelRequest).toEqual({ type: "object", required: ["confirmation"],
+      properties: { confirmation: { type: "string", const: "cancel" } }, additionalProperties: false });
+  });
+
   it("publishes the strict MCP endpoint registration shape accepted by the handler", () => {
     const spec = createOpenApi(ORIGIN) as { components: { schemas: Record<string, unknown> } };
     expect(spec.components.schemas.McpServerRegistrationRequest).toEqual({

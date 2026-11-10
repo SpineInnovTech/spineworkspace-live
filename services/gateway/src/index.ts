@@ -149,6 +149,8 @@ import { persistManualWorkCanonical } from "./canonical-registration";
 import { MANAGED_PROVIDER_PATH, routeManagedProviders } from "./managed-provider-connections";
 import { scheduleCanonicalTenantRegistration } from "./canonical-registration-intent";
 import { handleContinuityStatus } from "./continuity-status";
+import { knowledgeSearchRequest } from "./knowledge-search-request";
+import { handleWorkspaceApprovalReview } from "./workspace-approval-review";
 import { isManagedConnectionIntentPath, routeManagedConnectionIntents } from "./managed-connection-intents";
 import { PERSONAL_HUBSPOT_GRANTS, routePersonalHubSpotCompany } from "./personal-hubspot-company";
 import { HUBSPOT_ADOPTION_PATH, routeHubSpotAdoption } from "./hubspot-adoption";
@@ -1529,6 +1531,11 @@ async function routeKnowledgeRequest(request: Request, env: Env): Promise<Respon
   }
   request = createForwardRequest(request.url, request, internalHeaders);
   const url = new URL(request.url);
+  if (url.pathname === "/api/v1/knowledge/search" && request.method === "GET") {
+    const searchRequest = knowledgeSearchRequest(request);
+    if (searchRequest instanceof Response) return searchRequest;
+    return resilientFetch("spineworkspace-knowledge", env.KNOWLEDGE, searchRequest, getTenantId(request));
+  }
   let rewrittenPath = url.pathname;
 
   // Gateway /api/v1/knowledge/* compatibility for knowledge worker path contracts.
@@ -3314,10 +3321,17 @@ const handler = {
     }
     // Workspace scope is server-resolved (same rule as /workbench/actor). A
     // caller-supplied x-workspace-id is only a signal that scope is needed.
-    if (request.headers.has("x-workspace-id") || profileTeamId || profileOrgId ||
-      (ROUTES.find(([prefix]) => url.pathname.startsWith(prefix))?.[1] === "KNOWLEDGE")) {
+    const knowledgeRoute = ROUTES.find(([prefix]) => url.pathname.startsWith(prefix))?.[1] === "KNOWLEDGE";
+    if (request.headers.has("x-workspace-id") || profileTeamId || profileOrgId || knowledgeRoute) {
       const workspaceId = await resolveWorkspaceScope();
       if (!workspaceId) return workspaceUnresolvedResponse();
+      const expectedWorkspace = request.headers.get("x-expected-workspace-id");
+      if (knowledgeRoute && expectedWorkspace !== null && expectedWorkspace !== workspaceId) {
+        return withAllowlistedCors(Response.json({ error: "workspace_changed" }, {
+          status: 409,
+          headers: { "cache-control": "private, no-store" },
+        }), request, allowedOrigins);
+      }
       enrichedHeaders.set("x-workspace-id", workspaceId);
     }
 
@@ -3413,6 +3427,20 @@ const handler = {
             : undefined,
         },
       }), request, allowedOrigins);
+    }
+
+    if (path.startsWith("/api/v1/govern/approvals/")) {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const result = await handleWorkspaceApprovalReview(request, {
+        tenantId, workspaceId, actorId: user.id,
+        membershipRole: profile?.role || "member",
+        productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+      }, {
+        govern: env.GOVERN,
+        serviceSecret: await resolveSecretString(env.SERVICE_SECRET).catch(() => ""),
+      });
+      return withAllowlistedCors(result, request, allowedOrigins);
     }
 
     if (path === "/api/v1/govern/approvals") {

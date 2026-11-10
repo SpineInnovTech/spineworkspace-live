@@ -24,7 +24,7 @@ export default async function ApprovalsPage() {
         {queue.state === "unbound" ? <Banner title="Approval queue is unavailable">Gateway ingress is required to reach Govern.</Banner> : null}
         {queue.state === "unavailable" ? <Banner variant="warning" title="Approval queue could not be loaded">Refresh to check Govern again.</Banner> : null}
         {queue.state === "ready" ? (
-          <Panel title="Workspace approval queue" description="Review an exact plan in the workflow that prepared it.">
+          <Panel title="Workspace approval queue" description="Read a saved plan summary here. Make decisions in the workflow that prepared it.">
             <AccessTable
               headers={["Request", "Plan", "Requested", "Expires", "Review"]}
               empty="Govern returned no unexpired plans requiring approval without a dispatch record."
@@ -36,7 +36,8 @@ export default async function ApprovalsPage() {
                   formatAccessTime(row.issuedAt),
                   formatAccessTime(row.expiresAt),
                   row.kind === "workspace"
-                    ? <span key="workflow">Originating workflow <span className="text-muted-foreground">· {row.risk} risk</span></span>
+                    ? <Link key="review" href={`/govern/approvals/${encodeURIComponent(row.planId)}`} prefetch={false}
+                        className="font-medium text-primary underline underline-offset-4">Review summary · {row.risk} risk</Link>
                     : row.work
                       ? <Link
                           key="work"

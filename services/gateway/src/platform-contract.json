@@ -792,6 +792,12 @@
       },
       "additionalProperties": true
     },
+    "CapabilityCancelRequest": {
+      "type": "object",
+      "required": ["confirmation"],
+      "properties": { "confirmation": { "type": "string", "const": "cancel" } },
+      "additionalProperties": false
+    },
     "CapabilityPlanCancelResult": {
       "type": "object",
       "required": ["status", "planId"],
@@ -808,6 +814,44 @@
         "plans": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
       },
       "additionalProperties": true
+    },
+    "WorkspaceApprovalReviewResponse": {
+      "type": "object",
+      "required": ["mode", "scope", "review"],
+      "additionalProperties": false,
+      "description": "Read-only saved-plan summary. Complete action inputs, approval decisions and execution status are not exposed by this operation.",
+      "properties": {
+        "mode": { "type": "string", "const": "review_only" },
+        "scope": {
+          "type": "object", "required": ["tenantId", "workspaceId"], "additionalProperties": false,
+          "properties": { "tenantId": { "type": "string" }, "workspaceId": { "type": "string" } }
+        },
+        "review": {
+          "type": "object", "additionalProperties": false,
+          "required": ["planId", "planHash", "capabilityId", "toolCapabilityId", "risk", "reversibility", "createdAt", "effects"],
+          "properties": {
+            "planId": { "type": "string", "pattern": "^xpl_[A-Za-z0-9_-]{1,150}$" },
+            "planHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "capabilityId": { "type": "string", "minLength": 1, "maxLength": 1000 },
+            "toolCapabilityId": { "type": "string", "minLength": 1, "maxLength": 1000 },
+            "risk": { "type": "string", "enum": ["read", "low", "medium", "high", "critical"] },
+            "reversibility": { "type": "string", "enum": ["reversible", "compensatable", "irreversible"] },
+            "createdAt": { "type": "string", "format": "date-time" },
+            "effects": {
+              "type": "array", "maxItems": 100,
+              "items": {
+                "type": "object", "required": ["operation", "targetType", "description"], "additionalProperties": false,
+                "properties": {
+                  "operation": { "type": "string", "enum": ["create", "update", "delete", "send", "transition", "read"] },
+                  "targetType": { "type": "string", "minLength": 1, "maxLength": 1000 },
+                  "targetId": { "type": "string", "minLength": 1, "maxLength": 1000 },
+                  "description": { "type": "string", "minLength": 1, "maxLength": 2000 }
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "ConnectedEcosystemResponse": {
       "type": "object",
@@ -963,9 +1007,34 @@
     },
     "KnowledgeSearchResponse": {
       "type": "object",
+      "required": ["success", "data", "correlation_id"],
       "properties": {
-        "results": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
-        "total": { "type": "integer" }
+        "success": { "type": "boolean", "const": true },
+        "correlation_id": { "type": "string" },
+        "data": {
+          "type": "object",
+          "required": ["query", "results", "totalResults", "searchType", "processingTimeMs"],
+          "properties": {
+            "query": { "type": "string" },
+            "results": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["chunkId", "content", "sourceType"],
+                "properties": {
+                  "chunkId": { "type": "string" },
+                  "content": { "type": "string" },
+                  "sourceType": { "type": "string" }
+                },
+                "additionalProperties": true
+              }
+            },
+            "totalResults": { "type": "integer", "minimum": 0 },
+            "searchType": { "type": "string", "enum": ["vector", "keyword", "hybrid"] },
+            "processingTimeMs": { "type": "number", "minimum": 0 }
+          },
+          "additionalProperties": true
+        }
       },
       "additionalProperties": true
     },
@@ -2359,21 +2428,27 @@
       "path": "/api/v1/workbench/capability-plans/{planId}/cancel",
       "summary": "Cancel a capability plan that has not been approved.",
       "access": { "authentication": "bearer", "tenantScoped": true },
-      "request": { "pathParams": { "planId": { "type": "string" } } },
+      "request": {
+        "pathParams": { "planId": { "type": "string" } },
+        "contentType": "application/json",
+        "body": { "$ref": "CapabilityCancelRequest" }
+      },
       "response": {
         "success": { "status": 200, "schema": "CapabilityPlanCancelResult" },
         "errors": [
+          { "status": 400, "code": "cancellation_confirmation_required" },
           { "status": 401, "code": "unauthorized" },
+          { "status": 403, "code": "plan_access_denied" },
           { "status": 404, "code": "plan_not_found" },
-          { "status": 409, "code": "plan_not_cancellable" }
+          { "status": 409, "code": "plan_not_pending" }
         ]
       },
-      "behavior": { "kind": "sync", "sideEffects": "write", "idempotency": "safe; a repeated cancel of a cancelled plan is a no-op", "approval": "none" },
+      "behavior": { "kind": "sync", "sideEffects": "write", "idempotency": "only an unsubmitted pending plan may transition; repeated cancellation is refused", "approval": "none" },
       "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
       "evidence": {
         "handler": "services/gateway/src/workbench-capabilities.ts#routeWorkbenchCapabilityRequest",
         "owner": "capabilities",
-        "stateWriter": "D1 capability_plans",
+        "stateWriter": "D1 action_proposals + action_audit",
         "readback": "GET /api/v1/workbench/capability-plans",
         "projection": "workbench approval queue"
       },
@@ -2387,14 +2462,25 @@
       "method": "GET",
       "path": "/api/v1/workbench/capability-plans",
       "summary": "List capability plans awaiting a decision.",
-      "description": "The status retrieval surface for capability_prepare.",
+      "description": "Read the caller's saved plans for the current capability and work context. Required capabilityId and viewId must match the server-owned active context; this is not a workspace-wide approval queue.",
       "access": { "authentication": "bearer", "tenantScoped": true },
-      "request": {},
+      "request": {
+        "query": {
+          "capabilityId": { "type": "string", "minLength": 1, "description": "Required capability selector." },
+          "viewId": { "type": "string", "minLength": 1, "description": "Required current work view." },
+          "entityId": { "type": "string", "description": "When supplied, must match the active entity." },
+          "cursor": { "type": "string", "maxLength": 1024, "description": "Opaque nextCursor from the previous response." }
+        },
+        "requiredQuery": ["capabilityId", "viewId"]
+      },
       "response": {
         "success": { "status": 200, "schema": "PendingPlansResponse" },
         "errors": [
+          { "status": 400, "code": "invalid_request" },
           { "status": 401, "code": "unauthorized" },
-          { "status": 403, "code": "workspace_unresolved" }
+          { "status": 403, "code": "plan_access_denied" },
+          { "status": 409, "code": "active_context_changed" },
+          { "status": 409, "code": "workspace_scope_required" }
         ]
       },
       "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
@@ -2407,6 +2493,39 @@
         "projection": "workbench approval queue"
       },
       "sdk": { "namespace": "capability", "method": "pending" }
+    },
+    {
+      "operationId": "workspace_approval_review",
+      "serviceId": "capabilities",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/govern/approvals/{planId}",
+      "summary": "Read a saved Govern plan summary in the current workspace.",
+      "description": "Current product-session owners and admins may read an integrity-checked summary of the exact xpl plan. Personal grants remain restricted to their owner. This is not full input review, approval, rejection or execution status; decisions stay in the originating workflow. An optional x-expected-workspace-id header rejects a stale workspace selection.",
+      "access": { "authentication": "bearer", "tenantScoped": true, "notes": "Verified product user session with current owner or admin membership and resolved workspace. Host and API-key authority is not accepted." },
+      "request": { "pathParams": { "planId": { "type": "string", "pattern": "^xpl_[A-Za-z0-9_-]{1,150}$" } } },
+      "response": {
+        "success": { "status": 200, "schema": "WorkspaceApprovalReviewResponse" },
+        "errors": [
+          { "status": 400, "code": "invalid_approval_review_request" },
+          { "status": 401, "code": "product_session_required" },
+          { "status": 403, "code": "workspace_approval_read_forbidden" },
+          { "status": 404, "code": "approval_plan_not_found" },
+          { "status": 409, "code": "workspace_scope_changed" },
+          { "status": 503, "code": "approval_review_unavailable" }
+        ]
+      },
+      "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
+      "compatibility": { "since": "1.2.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
+      "evidence": {
+        "handler": "services/gateway/src/workspace-approval-review.ts#handleWorkspaceApprovalReview",
+        "owner": "capabilities",
+        "stateWriter": "none (read of Govern execution_plans)",
+        "readback": "GET /api/v1/govern/approvals/{planId}",
+        "projection": "read-only saved-plan summary; no decision or execution claim"
+      },
+      "sdk": null
     },
     {
       "operationId": "workbench_connected_ecosystem",
@@ -2942,8 +3061,9 @@
       "summary": "Search tenant knowledge and evidence through the Gateway.",
       "access": { "authentication": "bearer", "tenantScoped": true },
       "request": {
+        "requiredQuery": ["q"],
         "query": {
-          "q": { "type": "string", "description": "Search text." },
+          "q": { "type": "string", "minLength": 1, "maxLength": 1000, "description": "Search text; whitespace-only text is rejected." },
           "limit": { "type": "integer", "minimum": 1, "maximum": 100 }
         }
       },
@@ -2957,7 +3077,7 @@
       "behavior": { "kind": "sync", "sideEffects": "read", "idempotency": "safe", "approval": "none" },
       "compatibility": { "since": "1.0.0", "deprecatedAt": null, "replacedBy": null, "breakingChangePolicy": "Additive only within apiVersion v1." },
       "evidence": {
-        "handler": "services/gateway/src/index.ts#fetch (knowledge route rewrite)",
+        "handler": "services/gateway/src/index.ts#fetch (knowledgeSearchRequest GET-to-POST adapter)",
         "owner": "knowledge",
         "stateWriter": "none (read)",
         "readback": "GET /api/v1/knowledge/search",
@@ -3237,6 +3357,7 @@
     "capability_approve": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "handler + SDK test" },
     "capability_cancel": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "handler" },
     "capability_plans_pending": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "handler" },
+    "workspace_approval_review": { "implementation": "verified", "integration": "verified", "deployment": "unverified", "runtime": "unverified", "evidence": "workspace-approval-review.test.ts + managed-connection-intents.integration.test.ts (local fixtures)" },
     "workbench_connected_ecosystem": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "connected-ecosystem.test.ts" },
     "workbench_mcp_pool": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "handler" },
     "connector_catalog": { "implementation": "verified", "integration": "unverified", "deployment": "unverified", "runtime": "unverified", "evidence": "handler" },

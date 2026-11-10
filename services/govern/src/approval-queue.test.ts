@@ -121,3 +121,32 @@ it("does not let generic approval issuers authorize another actor's personal gra
   expect(generic.status).toBe(403);
   expect(await generic.json()).toEqual({ error: "personal_grant_owner_required" });
 });
+
+it.each(["reject", "deny"])("does not claim a durable %s decision when rejection authority is unavailable", async (decision) => {
+  seed("xpl_pending");
+  const before = raw.prepare("SELECT * FROM governance_decisions").all();
+  const queueBefore = await (await request()).json();
+
+  for (const approvalId of ["xpl_pending", "decision-xpl_pending", "xpl_missing"]) {
+    const response = await request(`/v1/approvals/${approvalId}/decide`, {}, { decision });
+    expect(response.status).toBe(501);
+    expect(await response.json()).toEqual({
+      error: "approval_rejection_unsupported",
+      message: "Rejection is unavailable because this approval lifecycle has no durable rejection authority. The plan remains unchanged.",
+    });
+  }
+
+  expect(raw.prepare("SELECT * FROM governance_decisions").all()).toEqual(before);
+  expect(await (await request()).json()).toEqual(queueBefore);
+  expect(raw.prepare("SELECT * FROM approval_token_uses").all()).toEqual([]);
+  expect(raw.prepare("SELECT * FROM execution_idempotency").all()).toEqual([]);
+  expect(raw.prepare("SELECT * FROM execution_reconciliations").all()).toEqual([]);
+});
+
+it("preserves trusted actor checks before reporting unsupported rejection", async () => {
+  const path = "/v1/approvals/xpl_missing/decide";
+  expect((await request(path, { "x-service-secret": "forged" }, { decision: "reject" })).status).toBe(403);
+  expect((await request(path, { "x-actor-id": "" }, { decision: "reject" })).status).toBe(401);
+  env.DB = undefined;
+  expect((await request(path, {}, { decision: "reject" })).status).toBe(503);
+});

@@ -4,6 +4,7 @@ import { URL as NodeURL } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { clearNeonAuthJwksCache } from "@spineworkspace/types";
 import { MANAGED_CONNECTION_INTENT_PATH as BASE } from "@spineworkspace/contracts";
+import { contentHash } from "@spineworkspace/capability";
 import gateway from "./index";
 import { signJWT } from "./lib/jwt";
 
@@ -122,6 +123,73 @@ describe("workspace approval queue HTTP authority", () => {
     expect((await f.send("", bearer, { ...options, method: "POST", body: {} })).status).toBe(405);
     expect((await f.send("", bearer, { ...options, environmentOverrides: {} })).status).toBe(503);
     expect(fetch).toHaveBeenCalledOnce();
+  });
+});
+
+describe("workspace approval summary HTTP authority", () => {
+  const endpoint = "/api/v1/govern/approvals/xpl_review";
+  const options = (fetch: (request: Request) => Promise<Response>) => ({
+    endpoint, environmentOverrides: { GOVERN: { fetch }, SERVICE_SECRET: "review-fixture" },
+  });
+
+  it("reads only under current verified admin membership and ignores forged authority headers", async () => {
+    const f = await fixture();
+    const contents = { tenantId: "tenant-a", workspaceId: "workspace-a", actorId: "person-b",
+      capabilityId: "ticket.create", toolCapabilityId: "jira.ticket.create", riskClass: "medium", reversibility: "reversible",
+      createdAt: "2026-11-10T00:00:00Z", expectedEffects: [{ operation: "create", targetType: "ticket", description: "A reviewed ticket" }] };
+    const plan = { id: "xpl_review", ...contents, planHash: await contentHash(contents) };
+    const fetch = vi.fn(async (request: Request) => {
+      expect(new URL(request.url).pathname).toBe("/v1/capability/plans/xpl_review");
+      expect(request.method).toBe("GET");
+      expect(request.headers.get("x-service-secret")).toBe("review-fixture");
+      expect(request.headers.get("x-actor-id")).toBe("person-a");
+      expect(request.headers.get("x-actor-roles")).toBe("admin");
+      expect(request.headers.get("x-workspace-id")).toBe("workspace-a");
+      expect(request.headers.get("x-tenant-id")).toBe("tenant-a");
+      return Response.json({ found: true, plan });
+    });
+    const bearer = await f.token();
+    const requestOptions = { ...options(fetch), headers: { "x-actor-id": "person-b", "x-actor-roles": "owner", "x-workspace-id": "workspace-b" } };
+    expect((await f.send("", bearer, requestOptions)).status).toBe(403);
+    f.raw.exec("UPDATE tenant_users SET role='admin' WHERE principal_id='person-a'");
+    const response = await f.send("", bearer, requestOptions);
+    expect(response.status, await response.clone().text()).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(await response.json()).toMatchObject({ mode: "review_only", scope: { tenantId: "tenant-a", workspaceId: "workspace-a" }, review: { planId: "xpl_review" } });
+    f.raw.exec("UPDATE tenant_users SET status='revoked' WHERE principal_id='person-a'");
+    expect((await f.send("", bearer, requestOptions)).status).toBe(403);
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it("refuses unverified, host and non-product sessions before consulting the owner", async () => {
+    const f = await fixture();
+    f.raw.exec("UPDATE tenant_users SET role='admin' WHERE principal_id='person-a'");
+    const fetch = vi.fn(async () => Response.json({ found: false }));
+    for (const bearer of [null, "invalid-session"]) {
+      expect((await f.send("", bearer, options(fetch))).status).toBe(401);
+    }
+    expect((await f.send("", await f.token("person-h"), options(fetch))).status).toBe(403);
+    const secret = "local-review-fixture-secret-".repeat(3);
+    const bearer = await signJWT({ iss: "https://auth.test.spineworkspace.com", aud: "https://app.test.spineworkspace.com", sub: "person-a",
+      email: "alice@a.example", scope: "full", exp: Math.floor(Date.now() / 1000) + 600 }, undefined, secret);
+    expect((await f.send("", bearer, { ...options(fetch), environmentOverrides: {
+      ...options(fetch).environmentOverrides, NEON_AUTH_URL: undefined, OAUTH_HS256_SECRET: secret,
+    } })).status).toBe(401);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("rejects stale workspace selection, foreign membership, mutation and malformed paths", async () => {
+    const f = await fixture();
+    f.raw.exec("UPDATE tenant_users SET role='admin' WHERE principal_id='person-a'");
+    const bearer = await f.token();
+    const fetch = vi.fn(async () => Response.json({ found: false }));
+    expect((await f.send("", bearer, { ...options(fetch), headers: { "x-expected-workspace-id": "workspace-b" } })).status).toBe(409);
+    expect((await f.send("", bearer, { ...options(fetch), tenant: "tenant-b" })).status).toBe(403);
+    expect((await f.send("", bearer, { ...options(fetch), method: "POST", body: { decision: "approve" } })).status).toBe(405);
+    expect((await f.send("?workspaceId=workspace-b", bearer, options(fetch))).status).toBe(400);
+    expect((await f.send("", bearer, { ...options(fetch), endpoint: "/api/v1/govern/approvals/wcp_review" })).status).toBe(400);
+    expect((await f.send("", bearer, { ...options(fetch), endpoint: `${endpoint}/decide` })).status).toBe(400);
+    expect(fetch).not.toHaveBeenCalled();
   });
 });
 

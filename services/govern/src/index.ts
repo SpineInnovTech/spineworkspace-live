@@ -597,12 +597,13 @@ app.post("/v1/approvals/:approvalId/decide", async (c) => {
   const decision = String(body.decision ?? "approve");
 
   if (decision === "reject" || decision === "deny") {
+    // Governance decisions are immutable policy evaluations. No durable human
+    // rejection authority is consumed by this lifecycle's execution preflight;
+    // a response-only rejection would leave the plan executable and queued.
     return c.json({
-      success: true,
-      decision: "rejected",
-      approval_id: approvalId,
-      reason: body.reason ?? "Rejected by operator",
-    });
+      error: "approval_rejection_unsupported",
+      message: "Rejection is unavailable because this approval lifecycle has no durable rejection authority. The plan remains unchanged.",
+    }, 501);
   }
 
   const store = new D1AuthorityStore(c.env.DB);

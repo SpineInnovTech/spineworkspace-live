@@ -382,6 +382,7 @@ describe("Gateway", () => {
             "x-actor-permissions": "*",
             "x-service-secret": "forged",
             "x-iw-gateway-auth": "forged",
+            "x-iw-gateway-assertion": "forged",
             "x-iw-context-assertion": "forged",
             "cf-worker": "forged",
           },
@@ -397,9 +398,31 @@ describe("Gateway", () => {
       expect(forwarded.headers.get("x-actor-permissions")).toBeNull();
       expect(forwarded.headers.get("x-service-secret")).toBeNull();
       expect(forwarded.headers.get("x-iw-gateway-auth")).toBeNull();
+      expect(forwarded.headers.get("x-iw-gateway-assertion")).toBeNull();
       expect(forwarded.headers.get("x-iw-context-assertion")).toBeNull();
       expect(forwarded.headers.get("cf-worker")).toBeNull();
       expect(forwarded.headers.get("x-workspace-id")).toBeNull();
+    });
+
+    it("preserves the tenant owner alias and bearer while removing a caller's internal assertion", async () => {
+      const response = await gateway.fetch(
+        new Request("https://gateway.spineworkspace.com/api/v1/tenants/v1/tenants/t1/workspaces", {
+          headers: {
+            authorization: `Bearer ${validToken}`,
+            "x-iw-gateway-assertion": "caller-supplied-internal-assertion",
+          },
+        }),
+        createMockEnv(),
+        createMockCtx()
+      );
+      expect(response.status).toBe(200);
+      expect(mockTenantsFetch).toHaveBeenCalledOnce();
+      const forwarded = mockTenantsFetch.mock.calls[0]?.[0];
+      expect(forwarded).toBeInstanceOf(Request);
+      expect(new URL(forwarded!.url).pathname).toBe("/v1/tenants/t1/workspaces");
+      expect(forwarded!.headers.get("authorization")).toBe(`Bearer ${validToken}`);
+      expect(forwarded!.headers.get("x-tenant-id")).toBe("t1");
+      expect(forwarded!.headers.get("x-iw-gateway-assertion")).toBeNull();
     });
 
     it("stamps admin access for a verified owner even when the client claims less", async () => {
@@ -1603,7 +1626,7 @@ describe("Gateway", () => {
         DB: createMockDb({ id: "workspace-t1", tenantId: "t1" }),
         GATEWAY_CONNECTOR_AUTH_SECRET: "fixture-knowledge-assertion",
       });
-      const req = new Request("https://gateway.spineworkspace.com/api/v1/knowledge/search", {
+      const req = new Request("https://gateway.spineworkspace.com/api/v1/knowledge/search?q=renewal&limit=5", {
         headers: { Authorization: `Bearer ${validToken}` },
       });
 
@@ -1613,6 +1636,9 @@ describe("Gateway", () => {
       expect(env.KNOWLEDGE.fetch).toHaveBeenCalledOnce();
       const forwarded = env.KNOWLEDGE.fetch.mock.calls[0][0] as Request;
       expect(new URL(forwarded.url).pathname).toBe("/knowledge/search");
+      expect(new URL(forwarded.url).search).toBe("");
+      expect(forwarded.method).toBe("POST");
+      expect(await forwarded.json()).toEqual({ query: "renewal", top_k: 5 });
       expect(Object.fromEntries(forwarded.headers)).toMatchObject({
         "x-tenant-id": "t1",
         "x-user-id": "user-1",
@@ -1620,6 +1646,19 @@ describe("Gateway", () => {
         "cf-worker": "spineworkspace-gateway",
         "x-iw-gateway-auth": "fixture-knowledge-assertion",
       });
+    });
+    it("refuses Knowledge read when the current workspace changed after the Console resolved its viewer", async () => {
+      mockSupabaseAuth({ id: "user-1" }, { tenant_id: "t1", role: "member" });
+      const env = createMockEnv({
+        DB: createMockDb({ id: "workspace-t1", tenantId: "t1" }),
+        GATEWAY_CONNECTOR_AUTH_SECRET: "fixture-knowledge-assertion",
+      });
+      const res = await gateway.fetch(new Request("https://gateway.spineworkspace.com/api/v1/knowledge/search?q=renewal", {
+        headers: { Authorization: `Bearer ${validToken}`, "x-expected-workspace-id": "old-workspace" },
+      }), env, createMockCtx());
+      expect(res.status).toBe(409);
+      expect(await res.json()).toEqual({ error: "workspace_changed" });
+      expect(env.KNOWLEDGE.fetch).not.toHaveBeenCalled();
     });
     it("routes /api/v1/workspace/* to BFF", () => testRoute("/api/v1/workspace/state", "BFF"));
     it("routes /stream/* to BFF", () => testRoute("/stream/events", "BFF"));

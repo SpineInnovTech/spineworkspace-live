@@ -1,24 +1,52 @@
-import { Banner } from "@spineworkspace/design-system";
+import { Banner, Panel } from "@spineworkspace/design-system";
 import { ConsolePage } from "@/components/console/module-page";
-import { ContractRoutesTable } from "@/components/developers/contract-routes-table";
-import { readPublishedContract } from "@/lib/server/console/intelligence";
+import { RoutesPanel } from "@/components/console/configure-panels";
+import { SessionRecovery } from "@/components/shell/session-recovery";
+import { boardScopeKey } from "@/lib/board-scope";
+import { getViewer } from "@/lib/server/viewer";
 
-/**
- * API Reference — the intelligence worker's published contract, read live from
- * /v1/contract. The console does not maintain a second list of routes.
- */
+/** Use the same validated Gateway catalogue as Configure, never a second registry. */
 export default async function ApiReferencePage() {
-  const contract = await readPublishedContract();
-  return (
-    <ConsolePage route="/developers" description="Everything the platform exposes, from the route registry it serves.">
-      <div className="flex flex-col gap-3">
-        <Banner variant="info" title="Authentication">
-          <span className="font-mono">x-api-key</span> (or{" "}
-          <span className="font-mono">Authorization: Bearer</span>) binds a key to one tenant.{" "}
-          <span className="font-mono">x-tenant-id</span> is a scope selector, never a credential —
-          a mismatch returns 403.
+  const viewer = await getViewer();
+  if (!viewer) return <SessionRecovery />;
+  if (viewer.profile === "guest")
+    return (
+      <ConsolePage route="/developers">
+        <Banner variant="info" title="Workspace access needed">
+          Ask your workspace administrator for access to the integration reference.
         </Banner>
-        <ContractRoutesTable state={contract} />
+      </ConsolePage>
+    );
+
+  const scope = boardScopeKey(viewer);
+  return (
+    <ConsolePage
+      route="/developers"
+      description="Connect your frontend to the shared Platform using the Gateway's published contract."
+    >
+      <div className="space-y-5">
+        <Panel
+          title="Frontend integration"
+          description="One shared identity, business context, and governed Work lifecycle."
+        >
+          <p className="text-sm leading-6 text-muted-foreground">
+            Use <code>@spineworkspace/sdk</code> with the configured Gateway origin and the
+            signed-in user's verified session. Gateway resolves current membership and workspace
+            permissions for each request. A tenant or workspace identifier selects scope; it does
+            not grant access.
+          </p>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">
+            Discover the contract at <code>/api/v1/platform</code> and its OpenAPI document at{" "}
+            <code>/api/v1/platform/openapi.json</code>. The route details below identify SDK
+            methods, required permissions, response contracts, and independent readback paths.
+          </p>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">
+            External frontends need an approved exact origin and a verified user session handoff.
+            Provider credentials remain with the connection owner. Approval, execution,
+            verification, and resuming the same Work record are separate steps.
+          </p>
+        </Panel>
+        <RoutesPanel key={scope} scope={scope} />
       </div>
     </ConsolePage>
   );

@@ -230,16 +230,14 @@ describe("scoped console owner facade", () => {
   });
 
   it("reads the public catalogue through the scoped facade and permits no publication command", async () => {
-    const fetcher = vi
-      .fn()
-      .mockResolvedValue(
-        Response.json({
-          contractVersion: "fixture.v1",
-          operationCount: 0,
-          totalOperationCount: 0,
-          operations: [],
-        })
-      );
+    const fetcher = vi.fn().mockResolvedValue(
+      Response.json({
+        contractVersion: "fixture.v1",
+        operationCount: 0,
+        totalOperationCount: 0,
+        operations: [],
+      })
+    );
     vi.stubGlobal("fetch", fetcher);
     expect((await GET(request(), route("route-catalogue"))).status).toBe(200);
     expect(fetcher).toHaveBeenCalledWith(
@@ -250,5 +248,91 @@ describe("scoped console owner facade", () => {
     expect((await POST(request("POST", {}), route("route-catalogue"))).status).toBe(404);
     expect((await POST(request("POST", {}), route("workspace-schema"))).status).toBe(404);
     expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("searches through verified workspace authority and strips private owner metadata", async () => {
+    const fetcher = vi.fn().mockResolvedValue(
+      Response.json({
+        success: true,
+        data: {
+          query: "renewal",
+          totalResults: 1,
+          results: [
+            {
+              chunkId: "chunk-a",
+              content: "Fixture evidence",
+              sourceType: "file",
+              metadata: { private: "hidden" },
+            },
+          ],
+        },
+      })
+    );
+    vi.stubGlobal("fetch", fetcher);
+    const response = await GET(
+      new Request("https://platform.fixture/api/v1/console/knowledge-search?q=renewal", {
+        headers: { [BOARD_SCOPE_HEADER]: scope, "x-tenant-id": "forged" },
+      }),
+      route("knowledge-search")
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      scope,
+      data: { query: "renewal", total: 1, results: [{ id: "chunk-a" }] },
+    });
+    expect(fetcher).toHaveBeenCalledWith(
+      "https://gateway.fixture/api/v1/knowledge/search?q=renewal&limit=20",
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          "x-tenant-id": actor.tenantId,
+          "x-expected-workspace-id": actor.workspaceId,
+          authorization: "Bearer fixture-session",
+        }),
+      })
+    );
+  });
+
+  it.each(["", "?q=", "?q=a&q=b", "?q=a&workspace_id=other", `?q=${"x".repeat(1001)}`])(
+    "rejects unsupported search selectors %s",
+    async (query) => {
+      const fetcher = vi.fn();
+      vi.stubGlobal("fetch", fetcher);
+      const response = await GET(
+        new Request(`https://platform.fixture/api/v1/console/knowledge-search${query}`, {
+          headers: { [BOARD_SCOPE_HEADER]: scope },
+        }),
+        route("knowledge-search")
+      );
+      expect(response.status).toBe(422);
+      expect(fetcher).not.toHaveBeenCalled();
+    }
+  );
+
+  it("does not search under a previous workspace", async () => {
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
+    const response = await GET(
+      new Request("https://platform.fixture/api/v1/console/knowledge-search?q=renewal", {
+        headers: { [BOARD_SCOPE_HEADER]: "previous-workspace" },
+      }),
+      route("knowledge-search")
+    );
+    expect(response.status).toBe(409);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("does not turn an owner failure into a successful empty search", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(Response.json({ success: false }, { status: 503 }))
+    );
+    const response = await GET(
+      new Request("https://platform.fixture/api/v1/console/knowledge-search?q=renewal", {
+        headers: { [BOARD_SCOPE_HEADER]: scope },
+      }),
+      route("knowledge-search")
+    );
+    expect(response.status).toBe(502);
+    expect(await response.json()).toEqual({ error: "owner_unavailable" });
   });
 });

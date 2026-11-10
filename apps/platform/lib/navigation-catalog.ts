@@ -122,7 +122,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     defaultOpen: false,
     destinations: [
       { id: "fabric", label: "Spine Fabric", route: "/context", roles: [], binding: "contract", contractName: "spine.entities" },
-      { id: "knowledge", label: "Knowledge", route: "/context/knowledge", roles: [], binding: "contract", contractName: "kb.corpus" },
+      { id: "knowledge", label: "Knowledge", route: "/context/knowledge", roles: [], binding: "bound", description: "Search authorized documents and evidence" },
       { id: "memory-providers", label: "Memory Providers", route: "/context/memory-providers", roles: MANAGE, binding: "contract", contractName: "memory-providers.registry" },
       { id: "continuity", label: "Memory & Continuity", route: "/context/continuity", roles: [], binding: "bound", description: "Continuity runs and checkpoints" },
       { id: "graph", label: "Entity Graph", route: "/context/graph", roles: [], binding: "contract", contractName: "spine.graph" },
@@ -163,8 +163,8 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     icon: "code",
     defaultOpen: false,
     destinations: [
-      { id: "api-reference", label: "API Reference", route: "/developers", roles: [], binding: "bound", description: "Published contract (/v1/openapi.json)" },
-      { id: "api-keys", label: "API Keys", route: "/developers/keys", roles: ["admin", "integrator"], binding: "bound" },
+      { id: "api-reference", label: "API Reference", route: "/developers", roles: [], binding: "bound", description: "Gateway API, SDK methods, access and readback contracts" },
+      { id: "api-keys", label: "API Keys", route: "/developers/keys", roles: ["admin", "integrator"], binding: "unsupported", description: "Durable API-key management is not available" },
       { id: "api-playground", label: "Playground", route: "/developers/playground", roles: MANAGE, binding: "contract", contractName: "intelligence./v1/contract" },
       { id: "webhooks", label: "Webhooks", route: "/developers/webhooks", roles: MANAGE, binding: "contract", contractName: "webhooks.registry" },
       { id: "logs", label: "Request Logs", route: "/developers/logs", roles: MANAGE, binding: "contract", contractName: "gateway.request-logs" },

@@ -9,6 +9,8 @@
 - Reconnect only exact owned broker records; recover interrupted activation claims without reopening committed success. Provider operations remain fixtures.
 - Partition Board caches by current actor and workspace and suppress stale evidence after denial or service failure.
 - Send cancellation confirmation and required pending-plan selectors through the SDK; reject invalid requests before credential or network access.
+- Wire scoped Knowledge search, the Gateway reference and read-only approval summaries; enforce owner scope and plan hashes and align the public contract. Durable governance decisions remain a separate next step.
+- Combined local proof: 116 typecheck tasks; Gateway 1,309; Platform 358 + 42; Tenants 201; nine browser groups and both frontend builds passed. Root lint still has 216 existing Web errors. [Review](evidence/2026-11-10/platform-deep-clean-review.md). No remote CI, deployment or provider mutation.
 
 ## 2026-11-10 — Authenticated Console panels and connection readiness
 
