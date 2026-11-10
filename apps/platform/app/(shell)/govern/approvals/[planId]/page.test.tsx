@@ -74,14 +74,15 @@ beforeEach(() => {
   readApprovalReview.mockResolvedValue({ state: "ready", review });
 });
 
-it("renders actual plan contents and clear decision limitations without action controls", async () => {
+it("renders the saved effects before decision review and waits for fresh decision authority", async () => {
   const html = renderToStaticMarkup(await page());
   expect(readApprovalReview).toHaveBeenCalledWith(viewer, review.planId);
   expect(html).toContain("Create the reviewed ticket");
   expect(html).toContain(review.planHash);
-  expect(html).toContain("Read-only plan summary");
-  expect(html).toContain("cannot record an approval or rejection");
-  expect(html).not.toContain("<button");
+  expect(html).toContain("Decision and execution");
+  expect(html).toContain("Loading current decision authority");
+  expect(html.indexOf("Declared effects")).toBeLessThan(html.indexOf("Decision and execution"));
+  expect(html).not.toContain("Approve and execute");
   expect(html).not.toContain("<form");
 });
 
@@ -107,7 +108,7 @@ it.each(["not_found", "denied", "unavailable", "unbound"])(
   }
 );
 
-it("links workspace plans to read-only review while retaining personal grant restrictions", async () => {
+it("links workspace plans to decision review while retaining personal grant restrictions", async () => {
   readApprovalQueue.mockResolvedValue({
     state: "ready",
     truncated: false,

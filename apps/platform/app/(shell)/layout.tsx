@@ -2,6 +2,8 @@ import { ConsoleShell, type ViewerFacts } from "@/components/shell/console-shell
 import { SignInGate } from "@/components/shell/sign-in-gate";
 import { CONTROL_NAV_GROUP, CUSTOMER_NAV_GROUPS, visibleGroupsForRole } from "@/lib/navigation-catalog";
 import { getViewer } from "@/lib/server/viewer";
+import { sessionOwnerOrigin } from "@/lib/session-renewal";
+import { platformLoginUrl } from "@/lib/platform-login";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +35,7 @@ export default async function ShellLayout({ children }: { children: React.ReactN
       groups={visibleGroupsForRole(CUSTOMER_NAV_GROUPS, viewer.profile)}
       controlGroup={viewer.platformOwner ? CONTROL_NAV_GROUP : null}
       surface="console"
+      session={{ ownerOrigin: sessionOwnerOrigin(process.env.ONE_ACCESS_LOGIN_URL ?? null), loginUrl: platformLoginUrl(process.env.ONE_ACCESS_LOGIN_URL ?? null) }}
     >
       {children}
     </ConsoleShell>

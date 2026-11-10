@@ -93,6 +93,8 @@ export function useSession() {
 }
 
 export async function signOut(): Promise<void> {
+  const { endConsoleSession } = await import("./session-renewal");
+  await endConsoleSession();
   await request("/auth/session", { method: "DELETE" });
   await mutate("/auth/session");
 }

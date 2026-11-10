@@ -1,7 +1,13 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { BOARD_SCOPE_HEADER, boardScopeKey } from "@/lib/board-scope";
 
-const actor = { userId: "person-a", tenantId: "tenant-a", workspaceId: "workspace-a", profile: "member", via: "session" };
+const actor = {
+  userId: "person-a",
+  tenantId: "tenant-a",
+  workspaceId: "workspace-a",
+  profile: "member",
+  via: "session",
+};
 
 const { resolveActor, getGatewaySessionCredential, gatewayBase } = vi.hoisted(() => ({
   resolveActor: vi.fn(),
@@ -39,9 +45,13 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 it("returns a private authorization state without leaking broker fields", async () => {
-  const gateway = vi.fn(async (_url: string, _init: RequestInit) => Response.json({
-    state: "authorized", brokerId: "private", accessToken: "private",
-  }));
+  const gateway = vi.fn(async (_url: string, _init: RequestInit) =>
+    Response.json({
+      state: "authorized",
+      brokerId: "private",
+      accessToken: "private",
+    })
+  );
   vi.stubGlobal("fetch", gateway);
   const response = await GET(request());
   expect(await response.json()).toEqual({ state: "authorized" });
@@ -64,34 +74,53 @@ it("rejects a cross-origin request or injected identity before Gateway", async (
 });
 
 it("recovers the public host only when the browser confirms same-origin", async () => {
-  const gateway = vi.fn(async () => Response.json({ token: "fixture-session", expiresAt: "2099-01-01T00:00:00Z" }));
+  const gateway = vi.fn(async () =>
+    Response.json({ token: "fixture-session", expiresAt: "2099-01-01T00:00:00Z" })
+  );
   vi.stubGlobal("fetch", gateway);
-  const submit = (site: string) => POST(new Request("http://local-listener:3002/api/v1/integration-manager/hubspot-authorization", {
-    method: "POST", body: "{}",
-    headers: { origin: "https://platform.test", host: "platform.test", "sec-fetch-site": site, [BOARD_SCOPE_HEADER]: boardScopeKey(actor) },
-  }));
+  const submit = (site: string) =>
+    POST(
+      new Request("http://local-listener:3002/api/v1/integration-manager/hubspot-authorization", {
+        method: "POST",
+        body: "{}",
+        headers: {
+          origin: "https://platform.test",
+          host: "platform.test",
+          "sec-fetch-site": site,
+          [BOARD_SCOPE_HEADER]: boardScopeKey(actor),
+        },
+      })
+    );
   expect((await submit("same-site")).status).toBe(403);
   expect((await submit("same-origin")).status).toBe(200);
   expect(gateway).toHaveBeenCalledOnce();
 });
 
 it("requires an interactive workspace session", async () => {
-  resolveActor.mockResolvedValue({ userId: "key:1", tenantId: "tenant-a", profile: "integrator", via: "api-key" });
+  resolveActor.mockResolvedValue({
+    userId: "key:1",
+    tenantId: "tenant-a",
+    profile: "integrator",
+    via: "api-key",
+  });
   const gateway = vi.fn();
   vi.stubGlobal("fetch", gateway);
   expect((await GET(request())).status).toBe(403);
   expect(gateway).not.toHaveBeenCalled();
 });
 
-it.each(["userId", "tenantId", "workspaceId"])("rejects a stale tab after %s changes before contacting Gateway", async (field) => {
-  const gateway = vi.fn();
-  vi.stubGlobal("fetch", gateway);
-  resolveActor.mockResolvedValue({ ...actor, [field]: "new-selection" });
-  expect((await GET(request())).status).toBe(409);
-  expect((await POST(request("POST", {}))).status).toBe(409);
-  expect(getGatewaySessionCredential).not.toHaveBeenCalled();
-  expect(gateway).not.toHaveBeenCalled();
-});
+it.each(["userId", "tenantId", "workspaceId"])(
+  "rejects a stale tab after %s changes before contacting Gateway",
+  async (field) => {
+    const gateway = vi.fn();
+    vi.stubGlobal("fetch", gateway);
+    resolveActor.mockResolvedValue({ ...actor, [field]: "new-selection" });
+    expect((await GET(request())).status).toBe(409);
+    expect((await POST(request("POST", {}))).status).toBe(409);
+    expect(getGatewaySessionCredential).not.toHaveBeenCalled();
+    expect(gateway).not.toHaveBeenCalled();
+  }
+);
 
 it("requires displayed scope on both authorization reads and session creation", async () => {
   const gateway = vi.fn();
@@ -102,4 +131,26 @@ it("requires displayed scope on both authorization reads and session creation", 
     expect((await (method === "GET" ? GET(input) : POST(input))).status).toBe(409);
   }
   expect(gateway).not.toHaveBeenCalled();
+});
+
+it("preserves a safe retry time for an existing personal authorization window", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () =>
+      Response.json(
+        {
+          error: "connection_authorization_in_progress",
+          retryAt: "2099-01-01T00:00:00Z",
+          token: "must-not-return",
+        },
+        { status: 409 }
+      )
+    )
+  );
+  const response = await POST(request("POST", {}));
+  expect(response.status).toBe(409);
+  const body = await response.json();
+  expect(body.error).toContain("authorization window is already open");
+  expect(body.error).toContain("2099");
+  expect(JSON.stringify(body)).not.toContain("must-not-return");
 });

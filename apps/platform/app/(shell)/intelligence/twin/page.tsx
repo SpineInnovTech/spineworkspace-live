@@ -2,6 +2,8 @@ import { SessionRecovery } from "@/components/shell/session-recovery";
 import Link from "next/link";
 import { AuthorityChain, Banner, CANONICAL_DOMAINS, PageHeader, Panel, RoleMatrix, type RoleMatrixRow } from "@spineworkspace/design-system";
 import { HubSpotWorkReadback } from "@/components/twin/hubspot-work-readback";
+import { ApprovalWorkReadback } from "@/components/twin/approval-work-readback";
+import { PersonalIntakeReadback } from "@/components/twin/personal-intake-readback";
 import { TwinHomeClient } from "@/components/twin/twin-home-client";
 import type { ViewerFacts } from "@/components/shell/console-shell";
 import { CUSTOMER_NAV_GROUPS, visibleGroupsForRole } from "@/lib/navigation-catalog";
@@ -23,7 +25,7 @@ export default async function TwinPage({ searchParams }: {
   const viewer = await getViewer();
   if (!viewer) return <SessionRecovery />;
 
-  const { cursor, grantId, workId, planId } = await searchParams;
+  const { cursor, grantId, workId, planId, personalActivationId } = await searchParams;
   const historyCursor = typeof cursor === "string" && RUN_ID.test(cursor) ? cursor.toLowerCase() : null;
   const scope = JSON.stringify([viewer.tenantId, viewer.workspaceId, viewer.userId, viewer.profile, viewer.environment]);
   const workReference = typeof grantId === "string" && RUN_ID.test(grantId) &&
@@ -31,7 +33,13 @@ export default async function TwinPage({ searchParams }: {
     typeof planId === "string" && PLAN_ID.test(planId)
     ? { grantId: grantId.toLowerCase(), workId, planId }
     : null;
-  const hasWorkReference = grantId !== undefined || workId !== undefined || planId !== undefined;
+  const hasWorkReference = grantId !== undefined || workId !== undefined || planId !== undefined || personalActivationId !== undefined;
+  const approvalReference = grantId === undefined && typeof workId === "string" && workId.length > 0 && workId.length <= 240 &&
+    typeof planId === "string" && PLAN_ID.test(planId) ? { workId, planId } : null;
+  const personalReference = grantId === undefined && planId === undefined &&
+    typeof personalActivationId === "string" && RUN_ID.test(personalActivationId) &&
+    typeof workId === "string" && workId.length > 0 && workId.length <= 240
+    ? { activationId: personalActivationId.toLowerCase(), workId } : null;
 
   const facts: ViewerFacts = {
     userId: viewer.userId, tenantId: viewer.tenantId, workspaceId: viewer.workspaceId, profile: viewer.profile,
@@ -54,7 +62,11 @@ export default async function TwinPage({ searchParams }: {
         {canReadConsoleData(viewer) && workReference ? (
           <HubSpotWorkReadback key={scope} scope={boardScopeKey(viewer)} reference={workReference} />
         ) : null}
-        {hasWorkReference && !workReference ? (
+        {canReadConsoleData(viewer) && approvalReference ? <ApprovalWorkReadback
+          key={JSON.stringify([scope, approvalReference])} scope={viewer} reference={approvalReference} /> : null}
+        {canReadConsoleData(viewer) && personalReference ? <PersonalIntakeReadback
+          key={JSON.stringify([scope, personalReference])} scope={boardScopeKey(viewer)} reference={personalReference} /> : null}
+        {hasWorkReference && !workReference && !approvalReference && !personalReference ? (
           <Banner variant="warning" title="Work link is incomplete">
             Open the saved plan from <Link href="/integrate" className="underline">Integration Manager</Link>.
           </Banner>

@@ -204,3 +204,33 @@ describe("Nango Connect session boundary", () => {
     }
   });
 });
+
+it("explains a durable concurrent authorization window without exposing a broker token", async () => {
+  resolveActor.mockResolvedValue(actor);
+  getGatewaySessionCredential.mockResolvedValue("verified-session");
+  gatewayBase.mockReturnValue("https://gateway.test");
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () =>
+      Response.json(
+        {
+          error: "connection_authorization_in_progress",
+          retryAt: "2099-01-01T00:00:00Z",
+          token: "must-not-return",
+        },
+        { status: 409 }
+      )
+    )
+  );
+  try {
+    const response = await POST(connectRequest());
+    expect(response.status).toBe(409);
+    const body = await response.json();
+    expect(body.error).toContain("authorization window is already open");
+    expect(body.error).toContain("2099");
+    expect(body.retryAt).toBe("2099-01-01T00:00:00Z");
+    expect(JSON.stringify(body)).not.toContain("must-not-return");
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

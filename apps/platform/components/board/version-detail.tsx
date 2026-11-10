@@ -266,8 +266,12 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
               ) : null}
               {preview ? (
                 <div className="space-y-3">
-                  {preview.blockers.length > 0 ? (
-                    <Banner variant="warning" title="Activation is blocked">
+                  {version.status === "active" || version.status === "observed" ? (
+                    <Banner variant="info" title="Applied version">
+                      This version has already been applied. Create a new draft to change the workspace configuration.
+                    </Banner>
+                  ) : preview.blockers.length > 0 ? (
+                    <Banner variant="warning" title="Application requirements">
                       <ul className="list-disc pl-4">
                         {preview.blockers.map((blocker) => (
                           <li key={blocker}>{blocker}</li>

@@ -9,39 +9,71 @@ import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 
 type Source = { id: string; name: string; health: string };
 type Step = {
-  stepId: string; label: string; status: string; attempt: number; detail: string | null;
-  evidence: { evidenceId: string; kind: string; source: string; recordedAt: string; digest: string | null; payload?: Record<string, unknown> }[];
+  stepId: string;
+  label: string;
+  status: string;
+  attempt: number;
+  detail: string | null;
+  evidence: {
+    evidenceId: string;
+    kind: string;
+    source: string;
+    recordedAt: string;
+    digest: string | null;
+    payload?: Record<string, unknown>;
+  }[];
 };
 type RunSummary = {
-  runId: string; workspaceId: string; sourceKind: string; sourceRef: string;
-  status: string; currentStep: string; updatedAt: string;
+  runId: string;
+  workspaceId: string;
+  sourceKind: string;
+  sourceRef: string;
+  status: string;
+  currentStep: string;
+  updatedAt: string;
 };
 type Run = RunSummary & {
-  planHash: string | null; configVersion: number | null;
+  planHash: string | null;
+  configVersion: number | null;
   failure: { code: string; message: string } | null;
   steps: Step[];
-  coverage: { overall: string; required: { total: number; covered: number; stale: number; unmet: number; unknown: number } } | null;
+  coverage: {
+    overall: string;
+    required: { total: number; covered: number; stale: number; unmet: number; unknown: number };
+  } | null;
   nextAction: { kind: string; stepId: string | null; label: string };
 };
 
 const PATH = "/integrate/activate";
-const SELECT = "h-9 w-full rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const SELECT =
+  "h-9 w-full rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const runHref = (runId: string) => `${PATH}?run=${encodeURIComponent(runId)}`;
 const display = (value: string) => value.replaceAll("_", " ");
-const tone = (status: string) => status === "ready" || status === "succeeded" ? "success"
-  : status === "failed" ? "danger" : status === "blocked" || status === "partial" ? "warning" : "neutral";
+const tone = (status: string) =>
+  status === "ready" || status === "succeeded"
+    ? "success"
+    : status === "failed"
+      ? "danger"
+      : status === "blocked" || status === "partial"
+        ? "warning"
+        : "neutral";
 
 const messages: Record<string, string> = {
   authentication_required: "Your session expired. Sign in again to continue.",
   activation_forbidden: "Your workspace role does not allow this operation.",
-  activation_workspace_changed: "Your active workspace changed. Reload this page before continuing.",
+  activation_workspace_changed:
+    "Your active workspace changed. Reload this page before continuing.",
   activation_store_unavailable: "The activation run store is unavailable in this environment.",
-  activation_gateway_unavailable: "Gateway could not confirm the operation. Refresh the run before retrying.",
+  activation_gateway_unavailable:
+    "Gateway could not confirm the operation. Refresh the run before retrying.",
   activation_run_not_found: "This run is unavailable in the current workspace.",
-  activation_connection_unavailable: "The connection owner no longer confirms this workspace connection.",
+  activation_connection_unavailable:
+    "The connection owner no longer confirms this workspace connection.",
   activation_sources_unavailable: "The connection owner is unavailable in this environment.",
-  activation_step_changed: "This step changed while you were working. Review its latest state before retrying.",
-  activation_step_in_progress_or_changed: "An operation is in progress or the run changed. Refresh before trying again.",
+  activation_step_changed:
+    "This step changed while you were working. Review its latest state before retrying.",
+  activation_step_in_progress_or_changed:
+    "An operation is in progress or the run changed. Refresh before trying again.",
 };
 
 class ActivationError extends Error {
@@ -57,19 +89,34 @@ async function request<T>(scope: string, path: string, body?: Record<string, unk
     body: body === undefined ? undefined : JSON.stringify(body),
     cache: "no-store",
   });
-  const payload = await response.json().catch(() => null) as { error?: string; run?: unknown; runs?: unknown; sources?: unknown } | null;
+  const payload = (await response.json().catch(() => null)) as {
+    error?: string;
+    run?: unknown;
+    runs?: unknown;
+    sources?: unknown;
+  } | null;
   if (!payload || (!response.ok && !(response.status === 409 && payload.run))) {
     throw new ActivationError(payload?.error ?? "activation_gateway_unavailable");
   }
-  const valid = path === "sources" ? Array.isArray(payload.sources)
-    : path === "runs" && body === undefined ? Array.isArray(payload.runs)
-      : Boolean(payload.run && typeof payload.run === "object" && "steps" in payload.run && Array.isArray(payload.run.steps));
+  const valid =
+    path === "sources"
+      ? Array.isArray(payload.sources)
+      : path === "runs" && body === undefined
+        ? Array.isArray(payload.runs)
+        : Boolean(
+            payload.run &&
+            typeof payload.run === "object" &&
+            "steps" in payload.run &&
+            Array.isArray(payload.run.steps)
+          );
   if (!valid) throw new ActivationError("activation_invalid_response");
   return payload as T;
 }
 
 function statusMessage(error: unknown) {
-  return error instanceof ActivationError ? error.message : "Gateway could not confirm the operation. Refresh before retrying.";
+  return error instanceof ActivationError
+    ? error.message
+    : "Gateway could not confirm the operation. Refresh before retrying.";
 }
 
 function ConfigurationFields() {
@@ -78,33 +125,52 @@ function ConfigurationFields() {
       <div className="space-y-1">
         <Label htmlFor="activation-posture">Governance posture</Label>
         <select id="activation-posture" name="posture" className={SELECT}>
-          <option value="standard">Standard</option><option value="strict">Strict</option><option value="adaptive">Adaptive</option>
+          <option value="standard">Standard</option>
+          <option value="strict">Strict</option>
+          <option value="adaptive">Adaptive</option>
         </select>
       </div>
       <div className="space-y-1">
         <Label htmlFor="activation-depth">Projection depth</Label>
         <select id="activation-depth" name="depth" className={SELECT} defaultValue="standard">
-          <option value="summary">Summary</option><option value="standard">Standard</option><option value="deep">Deep</option>
+          <option value="summary">Summary</option>
+          <option value="standard">Standard</option>
+          <option value="deep">Deep</option>
         </select>
       </div>
       <div className="space-y-1">
         <Label htmlFor="activation-agents">Agent IDs</Label>
-        <Input id="activation-agents" name="agents" defaultValue="spine-twin" required aria-describedby="activation-agents-help" />
-        <p id="activation-agents-help" className="text-xs text-muted-foreground">Separate IDs with commas. Gateway enforces agent access from your workspace role.</p>
+        <Input
+          id="activation-agents"
+          name="agents"
+          defaultValue="spine-twin"
+          required
+          aria-describedby="activation-agents-help"
+        />
+        <p id="activation-agents-help" className="text-xs text-muted-foreground">
+          Separate IDs with commas. Gateway enforces agent access from your workspace role.
+        </p>
       </div>
       <div className="space-y-1">
         <Label htmlFor="activation-retention">Working memory retention</Label>
         <select id="activation-retention" name="retention" className={SELECT} defaultValue="7">
-          {[1, 7, 30].map((days) => <option key={days} value={days}>{days} {days === 1 ? "day" : "days"}</option>)}
+          {[1, 7, 30].map((days) => (
+            <option key={days} value={days}>
+              {days} {days === 1 ? "day" : "days"}
+            </option>
+          ))}
         </select>
       </div>
       <div className="space-y-1">
         <Label htmlFor="activation-approver">Organizational memory reviewer</Label>
         <select id="activation-approver" name="approver" className={SELECT}>
-          <option value="reviewer">Reviewer</option><option value="owner">Owner</option>
+          <option value="reviewer">Reviewer</option>
+          <option value="owner">Owner</option>
         </select>
       </div>
-      <Label className="flex items-center gap-2"><input type="checkbox" name="personalMemory" /> Enable personal memory</Label>
+      <Label className="flex items-center gap-2">
+        <input type="checkbox" name="personalMemory" /> Enable personal memory
+      </Label>
     </div>
   );
 }
@@ -119,7 +185,10 @@ function stepBody(step: Step, form: HTMLFormElement): Record<string, unknown> {
     config: {
       governancePosture: values.get("posture"),
       projectionDepth: values.get("depth"),
-      agents: String(values.get("agents") ?? "").split(",").map((id) => id.trim()).filter(Boolean),
+      agents: String(values.get("agents") ?? "")
+        .split(",")
+        .map((id) => id.trim())
+        .filter(Boolean),
       memory: {
         personalMemory: values.has("personalMemory"),
         workingMemoryRetentionDays: Number(values.get("retention")),
@@ -130,25 +199,50 @@ function stepBody(step: Step, form: HTMLFormElement): Record<string, unknown> {
 }
 
 export function RuntimeActivation({
-  scope, workspaceId, runId, canManage,
+  scope,
+  workspaceId,
+  runId,
+  canManage,
 }: {
-  scope: string; workspaceId: string; runId?: string; canManage: boolean;
+  scope: string;
+  workspaceId: string;
+  runId?: string;
+  canManage: boolean;
 }) {
   const router = useRouter();
-  const runs = useSWR([scope, "runs"], ([key, path]) => request<{ runs: RunSummary[] }>(key, path), { shouldRetryOnError: false });
-  const sources = useSWR(canManage ? [scope, "sources"] : null, ([key, path]) => request<{ sources: Source[] }>(key, path), { shouldRetryOnError: false });
-  const selected = useSWR(runId ? [scope, `runs/${encodeURIComponent(runId)}`] : null,
-    ([key, path]) => request<{ run: Run }>(key, path), { shouldRetryOnError: false });
+  const runs = useSWR(
+    [scope, "runs"],
+    ([key, path]) => request<{ runs: RunSummary[] }>(key, path),
+    { shouldRetryOnError: false }
+  );
+  const sources = useSWR(
+    canManage ? [scope, "sources"] : null,
+    ([key, path]) => request<{ sources: Source[] }>(key, path),
+    { shouldRetryOnError: false }
+  );
+  const selected = useSWR(
+    runId ? [scope, `runs/${encodeURIComponent(runId)}`] : null,
+    ([key, path]) => request<{ run: Run }>(key, path),
+    { shouldRetryOnError: false }
+  );
   const [sourceRef, setSourceRef] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string>();
   const inFlight = useRef(false);
   const startOperation = useRef<{ sourceRef: string; id: string } | null>(null);
-  const run = !selected.error && selected.data?.run.workspaceId === workspaceId ? selected.data.run : undefined;
+  const run =
+    !selected.error && selected.data?.run.workspaceId === workspaceId
+      ? selected.data.run
+      : undefined;
   const current = run?.steps.find((item) => item.stepId === run.nextAction.stepId);
-  const discovery = run?.steps.find((item) => item.stepId === "discovery")?.evidence.filter((item) => item.kind === "discovered_source").at(-1);
+  const discovery = run?.steps
+    .find((item) => item.stepId === "discovery")
+    ?.evidence.filter((item) => item.kind === "discovered_source")
+    .at(-1);
   const ownerScopes = discovery?.payload?.grantedScopes;
-  const reviewedScopes = Array.isArray(ownerScopes) ? ownerScopes.filter((scope): scope is string => typeof scope === "string") : [];
+  const reviewedScopes = Array.isArray(ownerScopes)
+    ? ownerScopes.filter((scope): scope is string => typeof scope === "string")
+    : [];
   const claimed = run?.steps.some((item) => item.status === "in_progress") ?? false;
   const canAdvance = canManage && run?.sourceKind === "connection" && !claimed;
 
@@ -163,7 +257,8 @@ export function RuntimeActivation({
     setError(undefined);
     try {
       const result = await request<{ run: Run }>(scope, path, body);
-      if (result.run?.workspaceId !== workspaceId) throw new ActivationError("activation_workspace_changed");
+      if (result.run?.workspaceId !== workspaceId)
+        throw new ActivationError("activation_workspace_changed");
       if (creating) {
         startOperation.current = null;
         router.push(runHref(result.run.runId), { scroll: false });
@@ -182,110 +277,263 @@ export function RuntimeActivation({
   function start(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!sources.data?.sources.some((source) => source.id === sourceRef)) return;
-    if (startOperation.current?.sourceRef !== sourceRef) startOperation.current = { sourceRef, id: crypto.randomUUID() };
-    void act("runs", { sourceKind: "connection", sourceRef, operationId: startOperation.current.id }, true);
+    if (startOperation.current?.sourceRef !== sourceRef)
+      startOperation.current = { sourceRef, id: crypto.randomUUID() };
+    void act(
+      "runs",
+      { sourceKind: "connection", sourceRef, operationId: startOperation.current.id },
+      true
+    );
   }
 
   return (
     <div className="space-y-4">
       <Banner variant="info" title="Runtime activation">
-        Runs use owner-confirmed connections and verify saved activation settings and context coverage.
-        Workspace documents have a separate lifecycle. <Link className="font-medium underline" href="/configuration">Open workspace drafts</Link>
+        Runs use owner-confirmed connections and verify saved activation settings and context
+        coverage. Workspace documents have a separate lifecycle.{" "}
+        <Link className="font-medium underline" href="/configuration">
+          Open workspace drafts
+        </Link>
       </Banner>
 
       {canManage ? (
-        <Panel title="Start an activation run" description="Select an authorized, tenant-owned connection in the current workspace.">
-          {sources.error ? <Banner variant="warning" title="Connections unavailable">{statusMessage(sources.error)}</Banner>
-            : sources.isLoading ? <p role="status">Loading connections…</p>
-              : !sources.data?.sources.length ? <p className="text-sm text-muted-foreground">No eligible workspace connections. <Link href="/integrate" className="underline">Open Integration Manager</Link></p>
-                : (
-                  <form onSubmit={start} className="space-y-3">
-                    <div className="space-y-1">
-                      <Label htmlFor="activation-source">Workspace connection</Label>
-                      <select id="activation-source" value={sourceRef} onChange={(event) => setSourceRef(event.target.value)} className={SELECT} disabled={pending} required>
-                        <option value="">Select a connection</option>
-                        {sources.data.sources.map((source) => <option key={source.id} value={source.id}>{source.name} · {source.id}</option>)}
-                      </select>
-                    </div>
-                    <Button type="submit" disabled={!sourceRef || pending}>Start run</Button>
-                  </form>
-                )}
+        <Panel
+          title="Start an activation run"
+          description="Select an authorized, tenant-owned connection in the current workspace."
+        >
+          {sources.error ? (
+            <Banner variant="warning" title="Connections unavailable">
+              {statusMessage(sources.error)}
+            </Banner>
+          ) : sources.isLoading ? (
+            <p role="status">Loading connections…</p>
+          ) : !sources.data?.sources.length ? (
+            <p className="text-sm text-muted-foreground">
+              No eligible workspace connections.{" "}
+              <Link href="/integrate" className="underline">
+                Open Integration Manager
+              </Link>
+            </p>
+          ) : (
+            <form onSubmit={start} className="space-y-3">
+              <div className="space-y-1">
+                <Label htmlFor="activation-source">Workspace connection</Label>
+                <select
+                  id="activation-source"
+                  value={sourceRef}
+                  onChange={(event) => setSourceRef(event.target.value)}
+                  className={SELECT}
+                  disabled={pending}
+                  required
+                >
+                  <option value="">Select a connection</option>
+                  {sources.data.sources.map((source) => (
+                    <option key={source.id} value={source.id}>
+                      {source.name} · {source.id}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <Button type="submit" disabled={!sourceRef || pending}>
+                Start run
+              </Button>
+            </form>
+          )}
         </Panel>
-      ) : <Banner variant="info" title="Read-only activation">Workspace administrators can start and advance runs.</Banner>}
+      ) : (
+        <Banner variant="info" title="Read-only activation">
+          Workspace administrators can start and advance runs.
+        </Banner>
+      )}
 
-      {error ? <Banner variant="warning" title="Activation action needs attention">{error}</Banner> : null}
-      <Panel title="Workspace runs" description="Last recorded status. Open a run to check its current state."
-        actions={<Button size="sm" variant="outline" onClick={() => void refresh()} disabled={pending}>Refresh</Button>}>
-        {runs.error ? <Banner variant="warning" title="Runs unavailable">{statusMessage(runs.error)}</Banner>
-          : runs.isLoading ? <p role="status">Loading runs…</p>
-            : !runs.data?.runs.length ? <p className="text-sm text-muted-foreground">No activation runs recorded in this workspace.</p>
-              : <ul className="divide-y divide-border">
-                {runs.data.runs.filter((item) => item.workspaceId === workspaceId).map((item) => (
-                  <li key={item.runId}>
-                    <Link className="flex flex-wrap items-center gap-2 py-2 hover:underline" href={runHref(item.runId)} scroll={false}
-                      aria-current={runId === item.runId ? "page" : undefined}>
-                      <StatusPill tone={tone(item.status)}>{display(item.status)}</StatusPill>
-                      <span className="break-all text-sm">{item.sourceRef}</span>
-                      <span className="text-xs text-muted-foreground">{item.updatedAt}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>}
+      {error ? (
+        <Banner variant="warning" title="Activation action needs attention">
+          {error}
+        </Banner>
+      ) : null}
+      <Panel
+        title="Workspace runs"
+        description="Last recorded status. Open a run to check its current state."
+        actions={
+          <Button size="sm" variant="outline" onClick={() => void refresh()} disabled={pending}>
+            Refresh
+          </Button>
+        }
+      >
+        {runs.error ? (
+          <Banner variant="warning" title="Runs unavailable">
+            {statusMessage(runs.error)}
+          </Banner>
+        ) : runs.isLoading ? (
+          <p role="status">Loading runs…</p>
+        ) : !runs.data?.runs.length ? (
+          <p className="text-sm text-muted-foreground">
+            No activation runs recorded in this workspace.
+          </p>
+        ) : (
+          <ul className="divide-y divide-border">
+            {runs.data.runs
+              .filter((item) => item.workspaceId === workspaceId)
+              .map((item) => (
+                <li key={item.runId}>
+                  <Link
+                    className="flex flex-wrap items-center gap-2 py-2 hover:underline"
+                    href={runHref(item.runId)}
+                    scroll={false}
+                    aria-current={runId === item.runId ? "page" : undefined}
+                  >
+                    <StatusPill tone={tone(item.status)}>{display(item.status)}</StatusPill>
+                    <span className="break-all text-sm">{item.sourceRef}</span>
+                    <span className="text-xs text-muted-foreground">{item.updatedAt}</span>
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        )}
       </Panel>
 
-      {selected.error ? <Banner variant="warning" title="Run unavailable">{statusMessage(selected.error)}</Banner> : null}
+      {selected.error ? (
+        <Banner variant="warning" title="Run unavailable">
+          {statusMessage(selected.error)}
+        </Banner>
+      ) : null}
       {selected.isLoading ? <p role="status">Loading run detail…</p> : null}
       {run ? (
-        <Panel title="Run detail" description={`${run.sourceRef} · ${run.workspaceId}`}
-          actions={<StatusPill tone={tone(run.status)}>{display(run.status)}</StatusPill>}>
+        <Panel
+          title="Run detail"
+          description={`${run.sourceRef} · ${run.workspaceId}`}
+          actions={<StatusPill tone={tone(run.status)}>{display(run.status)}</StatusPill>}
+        >
           <div className="space-y-4">
-            {run.failure ? <Banner variant="warning" title={display(run.failure.code)}>{run.failure.message}</Banner> : null}
-            {claimed ? <Banner variant="info" title="Step in progress">Refresh to read the owner’s latest outcome before retrying.</Banner> : null}
+            {run.failure ? (
+              <Banner variant="warning" title={display(run.failure.code)}>
+                {run.failure.message}
+              </Banner>
+            ) : null}
+            {claimed ? (
+              <Banner variant="info" title="Step in progress">
+                Refresh to read the owner’s latest outcome before retrying.
+              </Banner>
+            ) : null}
             {run.configVersion !== null && run.planHash ? (
-              <p className="break-all text-xs text-muted-foreground">Activation configuration v{run.configVersion} · {run.planHash}</p>
+              <p className="break-all text-xs text-muted-foreground">
+                Activation configuration v{run.configVersion} · {run.planHash}
+              </p>
             ) : null}
             {run.coverage ? (
-              <p className="text-sm">Required coverage is {run.coverage.overall}. {run.coverage.required.covered} of {run.coverage.required.total} current.</p>
-            ) : <p className="text-sm text-muted-foreground">Coverage has not been evaluated by its owner.</p>}
+              <p className="text-sm">
+                Required coverage is {run.coverage.overall}. {run.coverage.required.covered} of{" "}
+                {run.coverage.required.total} current.
+              </p>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Coverage has not been evaluated by its owner.
+              </p>
+            )}
             <ol className="space-y-2">
               {run.steps.map((item) => (
                 <li key={item.stepId} className="rounded-md border border-border p-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{item.label}</span>
                     <StatusPill tone={tone(item.status)}>{display(item.status)}</StatusPill>
-                    {item.attempt > 0 ? <span className="text-xs text-muted-foreground">Attempt {item.attempt}</span> : null}
+                    {item.attempt > 0 ? (
+                      <span className="text-xs text-muted-foreground">Attempt {item.attempt}</span>
+                    ) : null}
                   </div>
-                  {item.detail ? <p className="mt-1 text-sm text-muted-foreground">{item.detail}</p> : null}
-                  {item.evidence.length ? <details className="mt-2 text-xs">
-                    <summary className="cursor-pointer">Evidence ({item.evidence.length})</summary>
-                    <ul className="mt-1 space-y-1">
-                      {item.evidence.map((entry) => <li className="break-all" key={entry.evidenceId}>{display(entry.kind)} · {entry.source} · {entry.recordedAt}{entry.digest ? ` · ${entry.digest}` : ""}</li>)}
-                    </ul>
-                  </details> : null}
+                  {item.detail ? (
+                    <p className="mt-1 text-sm text-muted-foreground">{item.detail}</p>
+                  ) : null}
+                  {item.evidence.length ? (
+                    <details className="mt-2 text-xs">
+                      <summary className="cursor-pointer">
+                        Evidence ({item.evidence.length})
+                      </summary>
+                      <ul className="mt-1 space-y-1">
+                        {item.evidence.map((entry) => (
+                          <li className="break-all" key={entry.evidenceId}>
+                            {display(entry.kind)} · {entry.source} · {entry.recordedAt}
+                            {entry.digest ? ` · ${entry.digest}` : ""}
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  ) : null}
                 </li>
               ))}
             </ol>
-            {run.sourceKind !== "connection" ? <p className="text-sm text-muted-foreground">This earlier run uses a legacy source reference. Start a run with an exact workspace connection to continue here.</p> : null}
+            {run.sourceKind !== "connection" ? (
+              <p className="text-sm text-muted-foreground">
+                This earlier run uses a legacy source reference. Start a run with an exact workspace
+                connection to continue here.
+              </p>
+            ) : null}
+            {canManage && run.sourceKind === "connection" && claimed ? (
+              <div className="space-y-2">
+                <p className="text-sm text-muted-foreground">
+                  This step is still recorded as running. Recovery is available after five minutes
+                  if its worker did not finish; current work cannot be replaced.
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={pending}
+                  onClick={() => void act(`runs/${run.runId}/resume`, {})}
+                >
+                  Check interrupted step
+                </Button>
+              </div>
+            ) : null}
             {canAdvance && current && run.nextAction.kind !== "none" ? (
-              <form key={`${run.runId}:${current.stepId}`} className="space-y-3" onSubmit={(event) => {
-                event.preventDefault();
-                void act(`runs/${run.runId}/steps/${current.stepId}`, stepBody(current, event.currentTarget));
-              }}>
+              <form
+                key={`${run.runId}:${current.stepId}`}
+                className="space-y-3"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void act(
+                    `runs/${run.runId}/steps/${current.stepId}`,
+                    stepBody(current, event.currentTarget)
+                  );
+                }}
+              >
                 <fieldset disabled={pending} className="space-y-3">
                   {current.stepId === "consent" ? (
                     <div className="space-y-2">
                       <p className="text-sm font-medium">Owner-confirmed scopes</p>
-                      {reviewedScopes.length ? <ul className="space-y-1 text-sm">
-                        {reviewedScopes.map((scope) => <li key={scope} className="break-all font-mono">{scope}</li>)}
-                      </ul> : <p className="text-sm text-muted-foreground">The discovery response did not include any grants to review.</p>}
-                      <Label className="flex items-center gap-2"><input type="checkbox" name="confirm" required /> Use the existing workspace connection and its owner-confirmed grants.</Label>
+                      {reviewedScopes.length ? (
+                        <ul className="space-y-1 text-sm">
+                          {reviewedScopes.map((scope) => (
+                            <li key={scope} className="break-all font-mono">
+                              {scope}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="text-sm text-muted-foreground">
+                          The discovery response did not include any grants to review.
+                        </p>
+                      )}
+                      <Label className="flex items-center gap-2">
+                        <input type="checkbox" name="confirm" required /> Use the existing workspace
+                        connection and its owner-confirmed grants.
+                      </Label>
                     </div>
                   ) : null}
                   {current.stepId === "configuration" ? <ConfigurationFields /> : null}
                   <div className="flex flex-wrap gap-2">
-                    <Button type="submit" disabled={current.stepId === "consent" && reviewedScopes.length === 0}>{run.nextAction.label}</Button>
+                    <Button
+                      type="submit"
+                      disabled={current.stepId === "consent" && reviewedScopes.length === 0}
+                    >
+                      {run.nextAction.label}
+                    </Button>
                     {["blocked", "failed", "awaiting_input"].includes(run.status) ? (
-                      <Button type="button" variant="outline" onClick={() => void act(`runs/${run.runId}/resume`, {})}>Resume run</Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => void act(`runs/${run.runId}/resume`, {})}
+                      >
+                        Resume run
+                      </Button>
                     ) : null}
                   </div>
                 </fieldset>

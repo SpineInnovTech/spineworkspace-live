@@ -1,9 +1,5 @@
-import { ConsolePage, ModuleUnbound } from "@/components/console/module-page";
+import { GovernanceConsolePage } from "@/components/governance/console-page";
 
 export default function Page() {
-  return (
-    <ConsolePage route="/govern/policies">
-      <ModuleUnbound route="/govern/policies" />
-    </ConsolePage>
-  );
+  return <GovernanceConsolePage view="policies" />;
 }

@@ -2,6 +2,8 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { configurationPayloadSchema } from "@spineworkspace/contracts";
 import { Banner, Button, Input, Label, Panel, Textarea } from "@spineworkspace/design-system";
 import type { BoardScope } from "@/lib/board-scope";
 import { BoardApiError, saveDraft, type ConfigVersion } from "@/lib/board-client";
@@ -24,87 +26,6 @@ function parseDocument(text: string): Record<string, unknown> | null {
   }
 }
 
-function ReferenceList({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: unknown;
-  onChange: (value: string[]) => void;
-}) {
-  const [reference, setReference] = useState("");
-  const entries = Array.isArray(value) && value.every((entry) => typeof entry === "string")
-    ? value
-    : [];
-  const invalid = value !== undefined && value !== entries;
-  const next = reference.trim();
-
-  function addReference() {
-    if (!next || entries.includes(next)) return;
-    onChange([...entries, next]);
-    setReference("");
-  }
-
-  return (
-    <fieldset className="min-w-0 space-y-2 rounded-md border border-border p-3">
-      <legend className="px-1 text-sm font-medium">{label}</legend>
-      {invalid ? (
-        <p className="text-sm text-muted-foreground">
-          This field needs an array of reference IDs. Repair the value in the advanced document.
-        </p>
-      ) : (
-        <>
-          {entries.length ? (
-            <ul className="space-y-1">
-              {entries.map((entry, index) => (
-                <li key={`${index}:${entry}`} className="flex items-center justify-between gap-2">
-                  <code className="min-w-0 break-all text-xs">{JSON.stringify(entry)}</code>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    aria-label={`Remove reference ${entry}`}
-                    onClick={() => onChange(entries.filter((_, position) => position !== index))}
-                  >
-                    Remove
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              {value === undefined ? "No override in this document." : "Empty list in this document."}
-            </p>
-          )}
-          <div className="flex items-center gap-2">
-            <Input
-              value={reference}
-              onChange={(event) => setReference(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
-                event.preventDefault();
-                addReference();
-              }}
-              aria-label={`New ${label.toLowerCase()} ID`}
-              placeholder="Reference ID"
-            />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={!next || entries.includes(next)}
-              onClick={addReference}
-            >
-              Add
-            </Button>
-          </div>
-        </>
-      )}
-    </fieldset>
-  );
-}
-
 export function WorkspaceDraftEditor({
   scope,
   versions,
@@ -123,6 +44,7 @@ export function WorkspaceDraftEditor({
   const inFlight = useRef(false);
 
   const document = parseDocument(documentText);
+  const supported = configurationPayloadSchema.safeParse(document).success;
   const workspace = asObject(document?.workspace);
   const workspaceName = workspace?.name;
   const canEditName = document?.workspace === undefined || (workspace !== null && (
@@ -147,7 +69,7 @@ export function WorkspaceDraftEditor({
 
   async function onSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (inFlight.current || !document || stale) return;
+    if (inFlight.current || !document || !supported || stale) return;
     inFlight.current = true;
     setSaving(true);
     setError(undefined);
@@ -231,7 +153,7 @@ export function WorkspaceDraftEditor({
                 aria-invalid={!document}
               />
               <p id="config-payload-help" className="text-xs text-muted-foreground">
-                Use credential references only. The Board accepts a JSON object and validates it after saving.
+                Only workspace.name (1–200 characters) is supported. Keep credentials and other settings in their dedicated controls.
               </p>
             </div>
           ) : document ? (
@@ -242,6 +164,7 @@ export function WorkspaceDraftEditor({
                   <Input
                     id="workspace-draft-name"
                     value={typeof workspaceName === "string" ? workspaceName : ""}
+                    maxLength={200}
                     onChange={(event) => updateDocument({ workspace: { ...workspace, name: event.target.value } })}
                   />
                 ) : (
@@ -250,36 +173,24 @@ export function WorkspaceDraftEditor({
                   </p>
                 )}
               </div>
-              <div className="grid gap-3 md:grid-cols-2">
-                <ReferenceList
-                  key={`capabilities:${base?.id}`}
-                  label="Capability references"
-                  value={document.capabilities}
-                  onChange={(capabilities) => updateDocument({ capabilities })}
-                />
-                <ReferenceList
-                  key={`connections:${base?.id}`}
-                  label="Connection references"
-                  value={document.connections}
-                  onChange={(connections) => updateDocument({ connections })}
-                />
-              </div>
-              <p className="text-xs text-muted-foreground">
-                IDs describe intended configuration. Available grants and routes are confirmed by their owners.
+              <p className="text-sm text-muted-foreground">
+                This workflow changes the workspace name. <Link href="/integrate" className="underline">Connect tools</Link>,{" "}
+                <Link href="/govern/policies" className="underline">manage policies</Link> and{" "}
+                <Link href="/integrate/activate" className="underline">activate the runtime</Link> in their dedicated controls.
               </p>
             </div>
           ) : null}
 
-          {!document ? (
+          {!supported ? (
             <Banner variant="warning" title="Draft document is invalid">
-              Enter a valid JSON object in Advanced JSON to continue.
+              Enter a workspace name of 1–200 characters. Advanced JSON must contain only workspace.name.
             </Banner>
           ) : (
             <WorkspaceConfigDiff title={base ? `Changes from v${base.version}` : "Changes from an empty document"} changes={changes} />
           )}
 
           {error ? <Banner variant="destructive" title="Draft not saved">{error}</Banner> : null}
-          <Button type="submit" disabled={saving || !document || Boolean(stale)}>
+          <Button type="submit" disabled={saving || !supported || Boolean(stale)}>
             {saving ? "Saving draft…" : "Save draft"}
           </Button>
         </fieldset>

@@ -128,7 +128,7 @@ export function ConfigurationBoard({ scope }: { scope: WorkspaceConfigScope }) {
             variant={requestError instanceof BoardApiError && [401, 403].includes(requestError.status) ? "destructive" : "warning"}
             title="Configuration could not be read"
           >
-            {requestError instanceof BoardApiError ? requestError.message : "The Board store could not be reached."}
+            {requestError instanceof BoardApiError ? requestError.message : "The workspace configuration owner could not be reached."}
           </Banner>
         ) : null}
 

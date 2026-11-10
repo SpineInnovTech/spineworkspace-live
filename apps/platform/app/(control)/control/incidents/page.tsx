@@ -1,9 +1,8 @@
-import { ConsolePage, ModuleUnbound } from "@/components/console/module-page";
+import { ConsolePage } from "@/components/console/module-page";
+import { ControlConsole } from "@/components/control/control-console";
+import { requirePlatformOwner } from "@/lib/server/viewer";
 
-export default function Page() {
-  return (
-    <ConsolePage route="/control/incidents">
-      <ModuleUnbound route="/control/incidents" />
-    </ConsolePage>
-  );
+export default async function IncidentsPage() {
+  await requirePlatformOwner();
+  return <ConsolePage route="/control/incidents"><ControlConsole view="incidents" /></ConsolePage>;
 }
