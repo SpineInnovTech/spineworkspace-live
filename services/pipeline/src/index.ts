@@ -1,3 +1,9 @@
+import { drainHeldPipelineIntake } from "./pipeline-intake-hold";
+import { handlePipelineConsole } from "./pipeline-console";
+import { handleOperatorReconciliation } from "./operator-reconciliation";
+import { handleContinuityConsole } from "./continuity-console";
+import { handlePersonalIntakeRead } from "./personal-intake-read";
+import { handleContextGraph } from "./context-graph";
 import { handleMemoryReview, isMemoryReviewPath } from "./memory-review";
 import { createCanonicalSql, hasCanonicalDatabase } from "./canonical/sql-client";
 /**
@@ -75,6 +81,7 @@ const CONTINUITY_RUN_STAGES: ReadonlySet<string> = new Set<ContinuityRunStage>([
 ]);
 
 export interface Env {
+  TENANTS?: Fetcher;
   // Legacy Supabase credentials — optional per desupabase mapping:
   // PostgreSQL → D1 ; realtime → DOs/Queues/KV ; metadata → D1 tenant_spine_config + domain partitions.
   // Active writes prefer writeToEntityCache (D1). spine-v2 (this module) is legacy.
@@ -1616,6 +1623,14 @@ export default {
 
     if (url.pathname === "/internal/activation/hydration-coverage") {
       return handleHydrationCoverage(request, env.CACHE_DB, env.SERVICE_SECRET);
+    }
+
+    if (url.pathname === "/internal/operator/reconciliation") return handleOperatorReconciliation(request, env);
+    if (url.pathname === "/internal/console/continuity") return handleContinuityConsole(request, env);
+    if (url.pathname.startsWith("/internal/personal-intake/")) return handlePersonalIntakeRead(request, { ...env, DB: env.CACHE_DB });
+    if (url.pathname === "/internal/console/context-graph") return handleContextGraph(request, env);
+    if (url.pathname.startsWith("/internal/console/pipelines")) {
+      return handlePipelineConsole(request, env);
     }
 
     // ── SERVICE AUTH GATE ──
@@ -3169,6 +3184,10 @@ export default {
    * when a cron trigger is attached. Harmless no-op otherwise.
    */
   async scheduled(_event: ScheduledEvent, env: Env): Promise<void> {
+    if (env.CACHE_DB && env.PIPELINE_QUEUE) {
+      try { await drainHeldPipelineIntake(env.CACHE_DB, env.PIPELINE_QUEUE); }
+      catch { console.error("[pipeline] held intake drain unavailable"); }
+    }
     const r = await drainBoundPromotionOutboxes(env);
     if (r.sent || r.failed || r.orphaned || r.database_failures.length) {
       console.log(JSON.stringify({ event: "outbox_drain", ...r, ts: new Date().toISOString() }));

@@ -35,6 +35,7 @@ import type { MappingResolver } from "./mapping-resolver";
 import type { ProviderObjectClass } from "@spineworkspace/spine-schema";
 import { buildOutboxEventStatement, markOutboxReady } from "./promotion-outbox";
 import type { SpineWriteEvent } from "../memory-promoter";
+import { writeCanonicalIntakeEvent } from "./canonical-intake-event";
 
 /**
  * Entity types `spine.entities` accepts (sql-migrations/081, widened by 104 and 106).
@@ -118,6 +119,10 @@ export interface CanonicalWriteResult {
   neon_written: boolean;
   d1_written: boolean;
   outbox_id?: string;
+  input_event_id?: string;
+  input_event_replayed?: boolean;
+  canonical_committed_at?: string;
+  intake_receipt_verified?: boolean;
   error?: string;
   /** Machine-readable failure code (e.g. MAPPING_CONFLICT) for quarantine routing. */
   code?: string;
@@ -297,6 +302,8 @@ export class CanonicalSpineWriter {
       correlation_id?: string;
       create_relationships?: boolean;
       identitySourceId?: string;
+      /** Stable admitted intake identity; preserved across every queued stage/retry. */
+      inputEvent?: { id: string; hash: string; workspaceId: string };
       /** Skip D1 edge cache write (e.g., when D1 is unavailable) */
       skipD1?: boolean;
     } = {}
@@ -398,6 +405,38 @@ export class CanonicalSpineWriter {
         options.identitySourceId ?? record.source_id ?? record.id,
         record.tenant_id
       );
+
+      if (options.inputEvent) {
+        if (!FORTRESS_ENTITY_TYPES.has(canonical_type)) {
+          throw new Error("canonical_intake_projection_unsupported");
+        }
+        const raw = data as Record<string, unknown>;
+        const status = String(canonicalFields.status ?? raw.status ?? "active");
+        const result = await writeCanonicalIntakeEvent(this.neonSql, this.d1, options.inputEvent, {
+          tenant_id: record.tenant_id,
+          canonical_id,
+          entity_type: canonical_type,
+          name: canonicalFields.name ?? raw.name ?? record.source_id ?? record.id,
+          status: FORTRESS_STATUSES.has(status) ? status : "active",
+          domain: canonicalFields.domain ?? raw.domain ?? null,
+          industry: canonicalFields.industry ?? raw.industry ?? null,
+          role: canonicalFields.role ?? raw.role ?? null,
+          department: canonicalFields.department ?? raw.department ?? null,
+          data: raw,
+          canonical_fields: canonicalFields,
+          field_resolutions: fieldResolutions,
+          mapping_version_id: mappingVersionId ?? null,
+          mapping_version_hash: mappingVersionHash ?? null,
+          source_connector: record.source_tool ?? null,
+          source_record_id: record.source_id ?? null,
+          actor_id: record.id,
+          correlation_id: correlation_id ?? null,
+          evidence_refs: this.buildEvidenceRefs(record),
+        });
+        return { ...result, mapping_resolved: mappingResult?.has_mapping ?? false,
+          mapping_version_id: mappingVersionId,
+          record_state: mappingResult?.has_mapping ? mappingResult.record_state : undefined };
+      }
 
       const id = crypto.randomUUID();
       const timelineId = crypto.randomUUID();
