@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-10 — Authenticated Console panels and connection readiness
+
+- Keep the verified actor and credential paired for each Console request after production telemetry showed redundant verification dropping authentication before a catalog read. Apply this to main panels, integration actions, activation and workspace discovery without weakening Gateway checks. Present ready connections first, separate provider setup and AI models, and report session/service failures explicitly.
+- Proof: Platform 272 tests and 42 Node checks, Gateway 15 tests, affected typechecks, Platform production build, and 21 isolated integration/main-panel browser scenario groups passed. Broad lint/typecheck and the separate Workbench visual gate retain documented unrelated failures. Exact-source CI and protected Gateway/Platform publication are pending; missing OAuth apps, live user consent and business-data activation remain unproven. [Evidence](evidence/2026-11-10/integration-connect-readiness.md).
+
 ## 2026-11-10 — Deterministic frontend font builds
 
 - Bundle the existing Inter, Fraunces, Atkinson Hyperlegible and IBM Plex Mono fonts with their licenses and pinned provenance. Web, Marketing and Platform now load them locally, avoiding the Google font URL parsing failure that stopped release 42767488543 before deployment. All three Cloudflare production builds/typechecks and 510 Marketing tests passed; emitted asset hashes and CSS variables were verified. Protected publication remains pending. [Evidence](evidence/2026-11-09/platform-production-release-support.md).
