@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { z } from "zod";
 
-import { createConnectSession, getNangoBaseUrl } from "../lib/nango";
+import { createConnectSession, createReconnectSession, getNangoBaseUrl } from "../lib/nango";
 import type { Env } from "../types";
 
 const app = new Hono<{ Bindings: Env }>();
@@ -50,34 +50,46 @@ app.post("/internal/nango/personal/:action", async (c) => {
   };
   const nango = { NANGO_SECRET_KEY: nangoSecret, NANGO_BASE_URL: c.env.NANGO_BASE_URL };
   try {
-    if (action === "authorize") {
-      const session = await createConnectSession(nango, { integrationId, tags });
-      if (typeof session?.token !== "string" || !session.token ||
-          typeof session.expires_at !== "string" || !(Date.parse(session.expires_at) > Date.now())) {
-        return c.json({ error: "personal_hubspot_unavailable" }, 502);
-      }
-      return c.json({ token: session.token, expiresAt: session.expires_at });
-    }
-
+    // Both lookup and session creation share the Gateway's bounded I/O budget.
+    const signal = AbortSignal.timeout(6_000);
     const url = new URL("connections", getNangoBaseUrl(nango).replace(/\/+$/, "") + "/");
     url.searchParams.set("limit", "2");
     for (const [key, value] of Object.entries(tags)) url.searchParams.set(`tags[${key}]`, value);
     const response = await fetch(url.toString(), {
       headers: { authorization: `Bearer ${nangoSecret}`, accept: "application/json" },
       redirect: "manual",
-      signal: AbortSignal.timeout(6_000),
+      signal,
     });
     if (!response.ok) return c.json({ error: "personal_hubspot_unavailable" }, 502);
     const result = connections.safeParse(await response.json());
-    if (!result.success) return c.json({ state: "unavailable" });
+    if (!result.success) return action === "authorize"
+      ? c.json({ error: "personal_hubspot_unavailable" }, 502)
+      : c.json({ state: "unavailable" });
 
     const records = result.data.connections;
-    if (records.length === 0) return c.json({ state: "not_connected" });
     const [record] = records;
-    if (records.length !== 1 || record.provider !== "hubspot" || record.provider_config_key !== integrationId ||
-        Object.entries(tags).some(([key, value]) => record.tags[key] !== value)) {
-      return c.json({ state: "unavailable" });
+    if (records.length > 0 && (records.length !== 1 || !record || record.provider !== "hubspot" ||
+        record.provider_config_key !== integrationId ||
+        Object.entries(tags).some(([key, value]) => record.tags[key] !== value))) {
+      return action === "authorize"
+        ? c.json({ error: "personal_hubspot_connection_unavailable" }, 409)
+        : c.json({ state: "unavailable" });
     }
+
+    if (action === "authorize") {
+      // A new Connect session would create a second record with identical tags.
+      // Reconnect only the single owner/version-matching record selected here;
+      // no connection identifier supplied by a browser can reach this request.
+      const session = record
+        ? await createReconnectSession(nango, { integrationId, connectionId: record.connection_id, tags }, { signal })
+        : await createConnectSession(nango, { integrationId, tags }, { signal });
+      if (typeof session?.token !== "string" || !session.token ||
+          typeof session.expires_at !== "string" || !(Date.parse(session.expires_at) > Date.now())) {
+        return c.json({ error: "personal_hubspot_unavailable" }, 502);
+      }
+      return c.json({ token: session.token, expiresAt: session.expires_at });
+    }
+    if (!record) return c.json({ state: "not_connected" });
     return c.json({ state: record.errors.length === 0 ? "authorized" : "reauthorization_required" });
   } catch {
     // Broker errors can contain account details and must stay at this boundary.

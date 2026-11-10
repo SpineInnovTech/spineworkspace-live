@@ -2027,21 +2027,43 @@ async function executeRunStep(
     try {
       await db.batch(batch);
     } catch (error) {
-      if (stepId === "configuration") {
-        // The transaction left no candidate behind. Release the claimed step
-        // as failed so this same run can retry when the store recovers.
-        const failureCode = "configuration_persist_failed";
-        const failureMessage = "Configuration could not be saved. Retry this step.";
-        const recovery: D1PreparedStatement[] = [];
-        await updateStep(db, run, stepId, {
-          status: "failed", attempt, detail: failureMessage, failureCode, failureMessage, finishedAt: now,
-        }, recovery);
-        await updateRun(db, run, {
-          status: "failed", currentStep: stepId, failureCode, failureMessage, updatedAt: now,
-        }, recovery);
-        // Release the claim with its run status, so a concurrent retry cannot
-        // finish between recovery writes and have its success overwritten.
-        await db.batch(recovery);
+      // These steps read current owners, write scoped/idempotent coverage, or
+      // invalidate caches. Configuration writes are in the failed atomic batch.
+      // Keep this allowlist explicit: a future step with an uncertain external
+      // effect needs owner reconciliation, not permission to repeat that effect.
+      const retryableSteps: readonly ActivationStepId[] = [
+        "discovery", "consent", "configuration", "binding", "hydration", "projection", "verification",
+      ];
+      if (retryableSteps.includes(stepId)) {
+        const failureCode = stepId === "configuration" ? "configuration_persist_failed" : "activation_step_persist_failed";
+        const failureMessage = stepId === "configuration"
+          ? "Configuration could not be saved. Retry this step."
+          : "The step outcome could not be saved. Retry to recheck current owner evidence.";
+        // A rejected batch may be an acknowledgement lost after commit. Release
+        // only this exact still-open claim; never overwrite a committed outcome
+        // or a subsequent attempt. The run and claim move together atomically.
+        await db.batch([
+          db.prepare(
+            `UPDATE platform_activation_runs SET status = 'failed', current_step = ?,
+               failure_code = ?, failure_message = ?, updated_at = ?
+             WHERE run_id = ? AND tenant_id = ? AND workspace_id = ?
+               AND current_step = ? AND status = ? AND updated_at = ?
+               AND EXISTS (SELECT 1 FROM platform_activation_steps
+                 WHERE run_id = ? AND tenant_id = ? AND step_id = ? AND attempt = ? AND status = 'in_progress')`,
+          ).bind(stepId, failureCode, failureMessage, now,
+            run.run_id, run.tenant_id, run.workspace_id, run.current_step, run.status, run.updated_at,
+            run.run_id, run.tenant_id, stepId, attempt),
+          db.prepare(
+            `UPDATE platform_activation_steps SET status = 'failed', detail = ?,
+               failure_code = ?, failure_message = ?, finished_at = ?
+             WHERE run_id = ? AND tenant_id = ? AND step_id = ? AND attempt = ? AND status = 'in_progress'
+               AND EXISTS (SELECT 1 FROM platform_activation_runs
+                 WHERE run_id = ? AND tenant_id = ? AND workspace_id = ? AND current_step = ?
+                   AND status = 'failed' AND failure_code = ? AND updated_at = ?)`,
+          ).bind(failureMessage, failureCode, failureMessage, now,
+            run.run_id, run.tenant_id, stepId, attempt,
+            run.run_id, run.tenant_id, run.workspace_id, stepId, failureCode, now),
+        ]);
       }
       throw error;
     }

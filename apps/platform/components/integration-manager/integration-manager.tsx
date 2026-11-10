@@ -550,14 +550,18 @@ export function IntegrationManager({
                             {PERSONAL_STATUS[personal.data.state]}
                           </StatusPill>
                         ) : null}
-                        {!personal.error && personal.data?.state === "not_connected" ? (
+                        {!personal.error &&
+                        (personal.data?.state === "not_connected" ||
+                          personal.data?.state === "reauthorization_required") ? (
                           <Button
                             onClick={() => void connect("personal")}
                             disabled={Boolean(connecting)}
                           >
                             {connecting === "personal"
                               ? "Opening HubSpot…"
-                              : "Authorize your HubSpot account"}
+                              : personal.data.state === "reauthorization_required"
+                                ? "Reconnect your HubSpot account"
+                                : "Authorize your HubSpot account"}
                           </Button>
                         ) : null}
                       </div>

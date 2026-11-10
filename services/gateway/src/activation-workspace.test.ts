@@ -284,10 +284,81 @@ describe("workspace activation against the durable owner", () => {
       .toMatchObject({ status: "succeeded", attempt: 2 });
   });
 
+  it.each([
+    ["discovery", "discovered_source"],
+    ["consent", "consent"],
+    ["binding", "binding"],
+    ["hydration", "coverage_evaluation"],
+    ["projection", "projection_invalidation"],
+    ["verification", "readback"],
+  ])("resumes the same run after a failed %s evidence close without replacing the active configuration", async (stepId, evidenceKind) => {
+    const f = fixture();
+    const sequence = ["discovery", "consent", "configuration", "binding", "hydration", "projection", "verification"];
+    const input = (step: string, replacement = false) => step === "consent"
+      ? { confirm: true } : step === "configuration"
+        ? { config: replacement ? { ...config, projectionDepth: "deep" } : config } : {};
+    f.allowCoverage();
+    let active = await runFrom(await f.start(), 201);
+    for (const step of sequence) active = await runFrom(await f.step(active, step, input(step)));
+    let run = await runFrom(await f.start({ operationId: "98512c90-c19a-45e8-bda2-c88e3045ef12" }), 201);
+    for (const step of sequence.slice(0, sequence.indexOf(stepId))) {
+      run = await runFrom(await f.step(run, step, input(step, true)));
+    }
+    const beforeFailure = run;
+    f.raw.exec(`CREATE TRIGGER fail_step_evidence BEFORE INSERT ON platform_activation_evidence
+      WHEN NEW.kind = '${evidenceKind}' BEGIN SELECT RAISE(ABORT, 'fixture close failure'); END`);
+    expect((await f.step(run, stepId, input(stepId, true))).status).toBe(503);
+    run = await runFrom(await f.call(`${BASE}/${run.runId}`));
+    expect(run.status).toBe("failed");
+    expect(run.steps.find((step) => step.stepId === stepId)).toMatchObject({ status: "failed", attempt: 1 });
+    expect(await (await f.activation()).json()).toMatchObject({
+      record: { status: "active", version: 1, contentHash: active.planHash },
+    });
+    f.selectWorkspace("workspace-b");
+    expect((await f.call(`${BASE}/${run.runId}/resume`, {})).status).toBe(404);
+    f.selectWorkspace("workspace-a");
+    f.raw.exec("DROP TRIGGER fail_step_evidence");
+    expect((await f.step(beforeFailure, stepId, input(stepId, true))).status).toBe(409);
+    run = await runFrom(await f.call(`${BASE}/${run.runId}/resume`, {}));
+    for (const step of sequence.slice(sequence.indexOf(stepId))) {
+      run = await runFrom(await f.step(run, step, input(step, true)));
+    }
+    expect(run).toMatchObject({ runId: beforeFailure.runId, status: "ready", configVersion: 2 });
+    expect(run.steps.find((step) => step.stepId === stepId)).toMatchObject({ status: "succeeded", attempt: 2 });
+  });
+
+  it.each(["discovery", "configuration", "verification"])("does not reopen committed %s when the close acknowledgement is lost", async (stepId) => {
+    const f = fixture();
+    const sequence = ["discovery", "consent", "configuration", "binding", "hydration", "projection", "verification"];
+    let run = await runFrom(await f.start(), 201);
+    f.allowCoverage();
+    for (const step of sequence.slice(0, sequence.indexOf(stepId))) {
+      run = await runFrom(await f.step(run, step, step === "consent" ? { confirm: true } : step === "configuration" ? { config } : {}));
+    }
+    f.afterWrite(async () => {
+      const step = f.raw.prepare(
+        "SELECT status FROM platform_activation_steps WHERE run_id = ? AND step_id = ?",
+      ).get(run.runId, stepId);
+      if (step?.status !== "succeeded") return;
+      f.afterWrite();
+      throw new Error("fixture acknowledgement lost after commit");
+    });
+    expect((await f.step(run, stepId, stepId === "configuration" ? { config } : {})).status).toBe(503);
+    const persisted = await runFrom(await f.call(`${BASE}/${run.runId}`));
+    expect(persisted).toMatchObject({
+      status: stepId === "verification" ? "ready" : "in_progress",
+      currentStep: sequence[sequence.indexOf(stepId) + 1] ?? "verification",
+      failure: null,
+    });
+    expect(persisted.steps.find((step) => step.stepId === stepId))
+      .toMatchObject({ status: "succeeded", attempt: 1 });
+  });
+
   it("persists one run per start operation and hides it from another workspace in the same tenant", async () => {
     const f = fixture();
     const [first, second] = await Promise.all([f.start(), f.start()]);
-    const runs = await Promise.all([runFrom(first, 201), runFrom(second, 200)]);
+    expect([first.status, second.status].sort()).toEqual([200, 201]);
+    const runs = await Promise.all([runFrom(first, first.status), runFrom(second, second.status)]);
     expect(runs[0]?.runId).toBe(runs[1]?.runId);
     expect(runs[0]?.steps).toHaveLength(7);
     f.selectWorkspace("workspace-b");
