@@ -5,6 +5,39 @@ other frontends own their product views. All of them use Gateway identity and
 service contracts; a frontend must not copy Platform's connection or
 configuration database into its own store.
 
+## Current completion boundary — 2026-11-10
+
+The Platform is not ready for an unrestricted frontend cutover. The current
+local audit and completion backlog are in
+[`docs/plans/2026-11-10-platform-local-completion.md`](../../../docs/plans/2026-11-10-platform-local-completion.md).
+The sections dated below record bounded increments, not certification of the
+whole platform or its current live release.
+
+- The Console's API Reference now consumes the Gateway's validated endpoint
+  catalogue, shared with Configure. Use `/api/v1/platform` and
+  `/api/v1/platform/openapi.json` for the external consumer contract. Published
+  operations, tested handlers and authenticated live acceptance are separate.
+- Frontends use a verified user session and current Gateway membership. The
+  Console's previous process-local API keys are retired: they did not provide
+  durable, scoped authority. Existing keys issued by that preview mechanism
+  stop authenticating; durable key issuance is still unavailable.
+- A Lovable project editor URL is not a deployed browser origin. Exact client
+  origins, trusted session exchange, workspace selection, expiry, sign-out and
+  revoked access need verification before the frontend is connected. CORS
+  admission alone does not establish user authority.
+- Knowledge search now has a scoped Console path and a Gateway adapter to the
+  Knowledge owner's search endpoint. Local fixtures verify the handoff and
+  current membership; search results remain retrieval context, not canonical
+  business records or approved memory.
+- The workspace approval queue supports a read-only saved-plan summary. It
+  does not offer a durable approve/reject decision or start execution. The
+  originating governed workflow remains the decision path.
+- HubSpot reconnect reuses the single matching owned broker connection, with
+  independent status readback. Concurrent first-time authorization still needs
+  a durable session lifecycle to prevent duplicate broker sessions. Provider
+  credentials remain in Nango; live provider acceptance has not been replaced
+  by fixture tests.
+
 ## Connection flow
 
 1. One Auth issues the browser's `iw_session` after verifying a Neon Auth
@@ -31,16 +64,22 @@ the current implementation.
 ## Configuration flow
 
 The Console's `/configure` links to workspace configuration drafts, compiled
-Configuration Fabric artifacts, and observed environment health. Board draft
-and audit records live in its Postgres store. Workbench or Lovable frontends
+Configuration Fabric artifacts, and observed environment health. The legacy
+Board draft/audit implementation uses Postgres, but hosted Platform persistence
+is deliberately disabled because its pool is not request-safe in Workers.
+Hosted drafts therefore cannot currently be saved. Move this lifecycle behind
+its retained backend owner before enabling it; do not add a database credential
+to the frontend to bypass the guard. The implemented apply contract currently
+supports workspace names only. Workbench or Lovable frontends
 must consume the effective, authorized runtime configuration through their
 server and Gateway; they must not treat a draft as an active setting.
 
 ## Host and session handoff
 
-`apps/web` currently serves `platform.spineworkspace.com` through its
-Cloudflare routes. Deploying `apps/platform` at that host requires a coordinated
-route handoff. `NEXT_PUBLIC_PLATFORM_ORIGIN` in `apps/web` is the independently
+`apps/platform` now has its own Worker and domain configuration. Verify the
+active release and domain ownership before any future routing changes;
+the original assumption that `apps/web` still owns the Platform host is stale.
+`NEXT_PUBLIC_PLATFORM_ORIGIN` in `apps/web` is the independently
 served Console origin; the web app exposes links to `/integrate` and `/configure`
 when it is configured. The local example points to port 3002.
 

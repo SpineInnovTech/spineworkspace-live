@@ -9,7 +9,7 @@ operation that is published but missing here fails the build.
 
 - Contract version: `spineworkspace-platform-contract.v2`
 - API version: `v1`
-- Operations: 57
+- Operations: 58
 
 ## How to read a row
 
@@ -114,12 +114,29 @@ verified terminal states.
 | `capability_approve` | POST | `/api/v1/workbench/capability-plans/{planId}/approve` | workbench | bearer | stable | sync | `capability.approve()` |
 | `capability_cancel` | POST | `/api/v1/workbench/capability-plans/{planId}/cancel` | workbench | bearer | additive | sync | `capability.cancel()` |
 | `capability_plans_pending` | GET | `/api/v1/workbench/capability-plans` | workbench | bearer | additive | sync | `capability.pending()` |
+| `workspace_approval_review` | GET | `/api/v1/govern/approvals/{planId}` | workbench | bearer | additive | sync | — |
 | `workbench_connected_ecosystem` | GET | `/api/v1/workbench/connected-ecosystem` | workbench | bearer | stable | sync | `workbench.connectedEcosystem()` |
 | `workbench_mcp_pool` | GET | `/api/v1/workbench/mcp-pool` | workbench | bearer | additive | sync | `mcp.pool()` |
 
 `capability_prepare` prepares a signed, immutable plan. It does not execute.
 `capability_approve` requires the literal body `{"confirmation":"approve"}`;
 there is no implicit approval path.
+
+`capability_cancel` requires `{"confirmation":"cancel"}` and only cancels an
+unsubmitted pending plan owned by the caller. A repeated cancellation is refused.
+`capability_plans_pending` requires `capabilityId` and `viewId`; optional
+`entityId` must match the caller's current work context. `cursor` resumes the
+same scoped read. It does not list workspace-wide approvals.
+
+`workspace_approval_review` is a read-only summary for a current product-session
+owner or admin. Its `xpl_` plan belongs to Govern, separate from a `wcp_` saved
+Workbench proposal. The response contains the verified plan hash, capability,
+risk, preparation time and declared effects; it omits complete inputs, provider
+connection details and raw evidence. Personal grant plans remain owner-only.
+This endpoint cannot approve, reject, dispatch or establish execution status.
+Full input review and decisions remain in the originating workflow. The optional
+`x-expected-workspace-id` header rejects a stale workspace selection. Local
+fixture verification does not establish deployment or live runtime availability.
 
 ## Connectors and integrations
 

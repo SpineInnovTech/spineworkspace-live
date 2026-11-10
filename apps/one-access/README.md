@@ -1,14 +1,29 @@
-# SpineWorkspace One Access (`apps/one-access`)
+# SpineWorkspace legacy One Access entry (`apps/one-access`)
 
 **Package:** `@spineworkspace/one-access`
-**Host Binding:** `auth.spineworkspace.com/api`
 
-## Definite Use
+This app delegates `/sign-in` and `/sign-up` to the existing workspace identity
+owner's `/login` and `/signup` pages. It does not validate credentials, mint a
+session, establish tenant membership, or store tokens in browser local storage.
 
-The identity door for a person and a tenant. (Descope identity backend & session verification).
+Configure `WEB_APP_URL` (or `NEXT_PUBLIC_WEB_APP_URL`) with the workspace app's
+origin. HTTPS is required; HTTP loopback origins are accepted only outside
+production. Missing or invalid configuration leaves these entry pages unavailable.
+Only internal return paths are forwarded. The default return is the existing
+Platform integration handoff.
 
-### Core Responsibilities
-- Core identity protocol translation and token verification.
-- Descope session management and edge JWKS claim verification.
-- Tenant resolution, role validation, and authorization endpoints.
-- Single source of identity truth for human and machine actors.
+The former mock `/api/v1/auth` endpoint returns HTTP 410 with `Cache-Control:
+no-store` for GET and POST, including requests containing identity headers or
+credentials. It never reads or forwards submitted passwords. Historical clients
+must use the real workspace identity flow.
+
+This retirement does not establish deployment ownership for any public hostname,
+nor does it complete the other legacy API surfaces in this app.
+
+Run local checks from the repository root:
+
+```sh
+pnpm --filter @spineworkspace/one-access test
+pnpm --filter @spineworkspace/one-access typecheck
+pnpm --filter @spineworkspace/one-access lint
+```

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-10 — Local Platform audit and authority repairs
+
+- Audit all 59 navigation destinations and G01–G34 requirements; retain 22 unfinished panels and live acceptance as open work.
+
 ## 2026-11-10 — Authenticated Console panels and connection readiness
 
 - Replace the tenant KV traffic counter after live limiter failures coincided with actor lookup 503s. Use native counters with isolated environments, verified tenant/user keys, 429 on exhaustion and fail-closed missing/error behavior. Publication and independent readback require the exact production binding. Gateway 1,271 tests, typecheck, production dry-run and 81 release contract checks passed.

@@ -29,7 +29,7 @@ const spine = createPlatformClient({
 | `work` | `list()`, `create()` | The Work record that every workbench and Twin anchors on |
 | `twin` | `ask()`, `plan()`, `signals()`, `propose(workId)`, `handoff()` | Twin observes, orients and proposes. It never executes. |
 | `execution` | `prepare(proposal)`, `approve(id)`, `reject(id)`, `state(id)` | Governed execution of a Twin proposal, with approval and verification |
-| `capability` | `resolve()`, `prepare()`, `approve()` | Server-owned capability manifest and plans |
+| `capability` | `resolve()`, `prepare()`, `approve()`, `pending(query)`, `cancel(planId)` | Server-owned capability manifest and plans |
 | `connectors` | `catalog()`, `list()`, `syncStatus()` | Connectors the tenant can use |
 | `mcp` | `pool()` | MCP servers available to the workbench (read-only evidence) |
 | `continuity` | `status()` | The caller's active Work anchor |
@@ -55,6 +55,27 @@ decisionStep({ handoffState: state });    // "verified" only after the Gateway v
 `execution.prepare` accepts only a proposal the Gateway marked executable, and
 sends its `prepare_body` unchanged, so a workbench cannot invent a capability,
 target, or route.
+
+## Resume a saved capability plan
+
+`capability.pending({ capabilityId, viewId, entityId?, cursor? })` reads the
+caller's saved plans for their current work context. The Gateway verifies those
+selectors against its active context; this is not a workspace-wide approval
+queue. Missing capability or view selectors fail locally before authentication
+or a network request. The previous no-argument call was rejected by the Gateway
+and must now supply both selectors.
+
+```ts
+const saved = await spine.capability.pending({
+  capabilityId: "slack.message.send",
+  viewId: "sales",
+});
+```
+
+After the user explicitly confirms cancellation of an unsubmitted plan, call
+`capability.cancel(planId)`. It sends the owner's required cancellation
+confirmation. Cancellation does not undo an action that has already started;
+the Gateway checks ownership and state before recording it.
 
 ## Rules (`@spineworkspace/sdk/rules`)
 
