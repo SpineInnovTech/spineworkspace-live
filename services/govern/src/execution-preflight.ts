@@ -27,11 +27,15 @@ async function member(db: D1Like, plan: ExecutionPlan, actorId: string): Promise
     .prepare(
       `SELECT role FROM tenant_users
     WHERE tenant_id = ? AND (principal_id = ? OR (id = ? AND COALESCE(principal_id, '') = ''))
-      AND status = 'active'`
+      AND status = 'active'
+      AND EXISTS (SELECT 1 FROM tenants t WHERE t.id = tenant_users.tenant_id AND t.status = 'active')`
     )
     .bind(plan.tenantId, actorId, actorId)
     .first<{ role: string }>();
   if (!row?.role) return deny("active_membership_required");
+  const workspace = await db.prepare("SELECT id FROM workspaces WHERE tenant_id = ? AND id = ?")
+    .bind(plan.tenantId, plan.workspaceId).first<{ id: string }>();
+  if (workspace?.id !== plan.workspaceId) return deny("workspace_authority_changed");
   const role = normalizeGovernanceRole(row.role);
   // The same role-derived capability grants as the human BFF; never accept
   // request-supplied roles or a saved proposal's permission snapshot.
@@ -65,11 +69,6 @@ export async function assertFreshExecutionAuthority(input: {
   if (plan.actorType !== "human" || decision.decision === "bounded_delegation")
     return deny("verified_actor_delegation_required");
   const actor = await member(connectionsDb, plan, plan.actorId);
-  const workspace = await connectionsDb
-    .prepare("SELECT id FROM workspaces WHERE tenant_id = ? ORDER BY created_at ASC LIMIT 1")
-    .bind(plan.tenantId)
-    .first<{ id: string }>();
-  if (workspace?.id !== plan.workspaceId) return deny("workspace_authority_changed");
   const policy = await new D1PolicySource(db).snapshotFor(plan.tenantId);
   if (
     policy.id !== decision.policySnapshotId ||
@@ -140,6 +139,15 @@ export async function assertFreshExecutionAuthority(input: {
     fresh.decision.policySnapshotHash !== decision.policySnapshotHash
   )
     return deny("execution_policy_changed");
+  // Binding/policy resolution crosses async owner boundaries. Do not carry an
+  // earlier active tenant, membership, workspace or approver into dispatch.
+  const finalActor = await member(connectionsDb, plan, plan.actorId);
+  if (JSON.stringify(finalActor.roles) !== JSON.stringify(actor.roles) ||
+      JSON.stringify(finalActor.permissions) !== JSON.stringify(actor.permissions))
+    return deny("actor_authority_changed");
+  if (decision.decision === "approval_required" &&
+      !canApprove(await member(connectionsDb, plan, input.approvedBy!), policy))
+    return deny("approver_authority_revoked");
   if (plan.toolCapabilityId === PERSONAL_HUBSPOT_UPDATE_TOOL) {
     // Read after awaited policy/binding resolution. A formerly active Work may
     // have completed or moved since the browser review and token issuance.

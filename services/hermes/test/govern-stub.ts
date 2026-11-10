@@ -26,6 +26,7 @@ import {
   type ExecutionPlan,
   type GovernanceDecision,
   type ObservedEffect,
+  type ReconciliationResult,
 } from "@spineworkspace/capability";
 
 export const TENANT = "ten_acme";
@@ -213,7 +214,11 @@ export class GovernStub {
     }
 
     if (url.pathname === "/v1/authority/reconciliations") {
-      return json({ recorded: true }, 201);
+      const result = await request.json() as ReconciliationResult;
+      const verified = result.state === "reconciled" && result.matches.length > 0 && result.matches.every((match) =>
+        match.matched && ["provider_read_back", "provider_event"].includes(match.observed?.source ?? ""));
+      const state = result.state === "reconciled" && !verified ? "provider_acknowledged" : result.state;
+      return json({ recorded: true, reconciliation_id: result.id, independently_verified: verified, state }, 201);
     }
 
     return json({ error: "not_found" }, 404);

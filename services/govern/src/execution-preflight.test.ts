@@ -1,5 +1,5 @@
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   CapabilityFabric,
   StaticConnectionLookup,
@@ -15,9 +15,11 @@ import { assertFreshExecutionAuthority } from "./execution-preflight";
 
 async function fixture(options: { actorRole?: string; requiredPermissions?: string[] } = {}) {
   const raw = new DatabaseSync(":memory:");
-  raw.exec(`CREATE TABLE tenant_users(id TEXT, principal_id TEXT, tenant_id TEXT, status TEXT, role TEXT);
+  raw.exec(`CREATE TABLE tenants(id TEXT PRIMARY KEY, status TEXT);
+    INSERT INTO tenants VALUES ('tenant','active');
+    CREATE TABLE tenant_users(id TEXT, principal_id TEXT, tenant_id TEXT, status TEXT, role TEXT);
     CREATE TABLE workspaces(id TEXT, tenant_id TEXT, created_at TEXT);
-    CREATE TABLE governance_policy_snapshots(tenant_id TEXT, snapshot_json TEXT, created_at TEXT);
+    CREATE TABLE governance_policy_snapshots(tenant_id TEXT, snapshot_json TEXT, created_at TEXT, id TEXT DEFAULT 'fixture');
     CREATE TABLE tenant_connections(tenant_id TEXT,workspace_id TEXT,id TEXT,authorization_status TEXT);
     INSERT INTO tenant_connections VALUES ('tenant','workspace','connection','active');
     CREATE TABLE tenant_integrations(tenant_id TEXT,provider_config_key TEXT,nango_connection_id TEXT,status TEXT,metadata TEXT,updated_at TEXT);
@@ -58,7 +60,7 @@ async function fixture(options: { actorRole?: string; requiredPermissions?: stri
   const actorRole = options.actorRole ?? "Member";
   raw.prepare("UPDATE tenant_users SET role = ? WHERE principal_id = 'actor'").run(actorRole);
   const policy = policySnapshot("tenant", { requiredPermissions: options.requiredPermissions ?? [] });
-  if (options.requiredPermissions) raw.prepare("INSERT INTO governance_policy_snapshots VALUES (?,?,?)")
+  if (options.requiredPermissions) raw.prepare("INSERT INTO governance_policy_snapshots(tenant_id,snapshot_json,created_at) VALUES (?,?,?)")
     .run("tenant", JSON.stringify(policy), "2026-10-27");
   const fabric = new CapabilityFabric(
     createCanonicalRegistry(),
@@ -141,7 +143,7 @@ describe("fresh execution authority over actual membership rows", () => {
         if (change === "other workspace") f.raw.exec("UPDATE workspaces SET id='other'");
         if (change === "policy changed")
           f.raw
-            .prepare("INSERT INTO governance_policy_snapshots VALUES (?,?,?)")
+            .prepare("INSERT INTO governance_policy_snapshots(tenant_id,snapshot_json,created_at) VALUES (?,?,?)")
             .run("tenant", JSON.stringify({ ...f.policy, id: "changed" }), "2026-10-27");
         await expect(
           assertFreshExecutionAuthority({ ...f, connectionsDb: f.db, approvedBy: "approver" })
@@ -212,7 +214,7 @@ describe("fresh execution binds immutable policy contents", () => {
       try {
         await assertFreshExecutionAuthority({ ...f, connectionsDb: f.db, approvedBy: "approver" });
         f.raw
-          .prepare("INSERT INTO governance_policy_snapshots VALUES (?,?,?)")
+          .prepare("INSERT INTO governance_policy_snapshots(tenant_id,snapshot_json,created_at) VALUES (?,?,?)")
           .run("tenant", JSON.stringify({ ...f.policy, ...change }), "2026-10-27");
         await expect(
           assertFreshExecutionAuthority({ ...f, connectionsDb: f.db, approvedBy: "approver" })
@@ -244,7 +246,7 @@ describe("fresh execution binds immutable policy contents", () => {
       const f = await fixture();
       try {
         f.raw
-          .prepare("INSERT INTO governance_policy_snapshots VALUES (?,?,?)")
+          .prepare("INSERT INTO governance_policy_snapshots(tenant_id,snapshot_json,created_at) VALUES (?,?,?)")
           .run("tenant", snapshot, "2026-10-27");
         await expect(
           assertFreshExecutionAuthority({ ...f, connectionsDb: f.db, approvedBy: "approver" })
@@ -271,4 +273,42 @@ it("refuses policy content changing between current-state read and re-resolution
   } finally {
     f.raw.close();
   }
+});
+
+
+it("accepts the exact immutable plan workspace even when another workspace was created first", async () => {
+  const f = await fixture();
+  try {
+    f.raw.exec("INSERT INTO workspaces VALUES ('older-workspace','tenant','2020-01-01')");
+    await expect(assertFreshExecutionAuthority({ ...f, connectionsDb: f.db, approvedBy: "approver" })).resolves.toBeUndefined();
+    f.raw.exec("UPDATE workspaces SET tenant_id='other' WHERE id='workspace'");
+    await expect(assertFreshExecutionAuthority({ ...f, connectionsDb: f.db, approvedBy: "approver" })).rejects.toThrow("workspace_authority_changed");
+  } finally { f.raw.close(); }
+});
+
+it.each(["disabled", "missing"])("denies a %s tenant during preflight despite active members", async (state) => {
+  const f = await fixture();
+  try {
+    if (state === "disabled") f.raw.exec("UPDATE tenants SET status='disabled'");
+    else f.raw.exec("DELETE FROM tenants");
+    await expect(assertFreshExecutionAuthority({ ...f, connectionsDb: f.db, approvedBy: "approver" })).rejects.toThrow("active_membership_required");
+  } finally { f.raw.close(); }
+});
+
+it.each(["tenant disabled", "actor revoked", "actor demoted", "approver revoked", "approver demoted", "workspace moved"])("rechecks %s after asynchronous binding resolution", async (change) => {
+  const f = await fixture({ actorRole: "Owner" });
+  try {
+    const original = f.fabric.prepareAction.bind(f.fabric);
+    vi.spyOn(f.fabric, "prepareAction").mockImplementation(async (request) => {
+      const result = await original(request);
+      if (change === "tenant disabled") f.raw.exec("UPDATE tenants SET status='disabled'");
+      if (change === "actor revoked") f.raw.exec("UPDATE tenant_users SET status='revoked' WHERE principal_id='actor'");
+      if (change === "actor demoted") f.raw.exec("UPDATE tenant_users SET role='Member' WHERE principal_id='actor'");
+      if (change === "approver revoked") f.raw.exec("UPDATE tenant_users SET status='revoked' WHERE principal_id='approver'");
+      if (change === "approver demoted") f.raw.exec("UPDATE tenant_users SET role='Member' WHERE principal_id='approver'");
+      if (change === "workspace moved") f.raw.exec("UPDATE workspaces SET tenant_id='other'");
+      return result;
+    });
+    await expect(assertFreshExecutionAuthority({ ...f, connectionsDb: f.db, approvedBy: "approver" })).rejects.toThrow();
+  } finally { f.raw.close(); }
 });
