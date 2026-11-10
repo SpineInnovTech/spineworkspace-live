@@ -1,5 +1,7 @@
 # Shared Platform review and local cleanup — 2026-11-10
 
+> Historical baseline review. The subsequent [workflow closure candidate](platform-workflow-closure.md) supersedes the remaining-placeholder, read-only approval, auth compatibility and lint findings below. Those original findings are retained as the audit trail; they are not the current candidate status.
+
 ## Verdict and scope
 
 The shared Platform is **partially implemented, not complete or ready for an

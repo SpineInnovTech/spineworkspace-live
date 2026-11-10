@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-10 — Platform workflow closure candidate
+
+- Replace all 22 remaining placeholder panels with bounded owner-backed Pipeline, Govern, Intelligence, Developer, Graph and operator workflows. Writes require current authority, durable state and independent readback.
+- Complete exact-plan approval/rejection arbitration, execution receipt visibility and original Work resumption; preserve uncertainty after lost replies.
+- Repair session renewal and cross-tab coordination without weakening tenant/workspace membership or placing credentials in browser messages.
+- Move shared projection definitions out of Web so retained Gateway builds do not depend on frontend source.
+- Resolve Web lint errors and auth dependency compatibility, adopt tested dependency patches, and preserve the remaining advisory inventory.
+- Local proof: 22 replacement panels plus three additional panels across 12 browser workflow groups; Platform 563 + 42; Gateway 1,487; Web 4,632; workspace types 116/116 and lint 19/19. Both frontend builds and Gateway dry-run packaging pass. Dependency audit still contains 20 high findings, and 1,617 existing Web lint warnings remain. No production, provider or paid CI changes. [Candidate evidence](evidence/2026-11-10/platform-workflow-closure.md).
+
 ## 2026-11-10 — Local Platform audit and authority repairs
 
 - Audit all 59 navigation destinations and G01–G34 requirements; retain 22 unfinished panels and live acceptance as open work.

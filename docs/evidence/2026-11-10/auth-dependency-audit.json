@@ -1,0 +1,47 @@
+{
+  "fixture": true,
+  "exit": 1,
+  "metadata": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 24,
+      "moderate": 120,
+      "high": 54,
+      "critical": 0
+    },
+    "dependencies": 3473,
+    "devDependencies": 0,
+    "optionalDependencies": 0,
+    "totalDependencies": 3473
+  },
+  "critical": [],
+  "auth": [],
+  "added": [],
+  "removed": [
+    {
+      "id": 1243463,
+      "module": "better-auth",
+      "severity": "low",
+      "url": "https://github.com/advisories/GHSA-44jh-23m7-hpcf"
+    },
+    {
+      "id": 1243465,
+      "module": "@better-auth/drizzle-adapter",
+      "severity": "low",
+      "url": "https://github.com/advisories/GHSA-44jh-23m7-hpcf"
+    },
+    {
+      "id": 1243466,
+      "module": "better-auth",
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-r4xp-prcw-77qf"
+    },
+    {
+      "id": 1243467,
+      "module": "better-auth",
+      "severity": "critical",
+      "url": "https://github.com/advisories/GHSA-965c-763c-88jm"
+    }
+  ],
+  "stderr": ""
+}
