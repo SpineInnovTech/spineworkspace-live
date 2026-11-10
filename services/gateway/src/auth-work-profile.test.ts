@@ -19,11 +19,11 @@ describe("verified membership work-profile persistence", () => {
     tenantId = randomUUID(); principalId = randomUUID();
     beforeWrite = null;
     raw = new DatabaseSync(":memory:");
-    raw.exec(`CREATE TABLE tenants (id TEXT PRIMARY KEY, name TEXT, slug TEXT, plan TEXT, updated_at TEXT);
+    raw.exec(`CREATE TABLE tenants (id TEXT PRIMARY KEY, name TEXT, slug TEXT, plan TEXT, updated_at TEXT, status TEXT NOT NULL DEFAULT 'active');
       CREATE TABLE tenant_users (id TEXT PRIMARY KEY, tenant_id TEXT, principal_id TEXT, email TEXT,
         name TEXT, role TEXT, status TEXT, metadata TEXT, department TEXT, updated_at TEXT);
       CREATE TABLE tenant_spine_config (tenant_id TEXT PRIMARY KEY, domains TEXT, industry TEXT, schema_version TEXT, subscription_tier TEXT, created_at TEXT, updated_at TEXT);`);
-    raw.prepare("INSERT INTO tenants VALUES (?, 'Example organization', 'example', 'free', NULL)").run(tenantId);
+    raw.prepare("INSERT INTO tenants (id,name,slug,plan,updated_at) VALUES (?, 'Example organization', 'example', 'free', NULL)").run(tenantId);
     raw.prepare("INSERT INTO tenant_users VALUES (?, ?, ?, 'member@example.test', 'Member', 'owner', 'active', '{}', NULL, NULL)")
       .run(randomUUID(), tenantId, principalId);
     const db = { prepare(sql: string) { return { bind(...args: Array<string | number | null>) { return {
@@ -64,8 +64,10 @@ describe("verified membership work-profile persistence", () => {
     expect((await update({ work_profile: { role: "sales-rep" }, role: "admin", tenant_id: randomUUID() })).status).toBe(400);
   });
   it("does not choose a tenant when the principal has multiple unselected memberships", async () => {
+    const secondTenant = randomUUID();
+    raw.prepare("INSERT INTO tenants(id,name,status) VALUES (?, 'Second fixture', 'active')").run(secondTenant);
     raw.prepare("INSERT INTO tenant_users VALUES (?, ?, ?, 'member@example.test', 'Member', 'owner', 'active', '{}', NULL, NULL)")
-      .run(randomUUID(), randomUUID(), principalId);
+      .run(randomUUID(), secondTenant, principalId);
     expect((await update({ work_profile: { role: "sales-rep" } })).status).toBe(409);
   });
   it("does not update a revoked membership", async () => {

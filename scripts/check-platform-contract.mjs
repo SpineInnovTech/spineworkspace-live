@@ -347,6 +347,12 @@ function checkRegistry(contract) {
       fail("registry", `${label}: response schema "${successSchema}" is not defined`);
     }
 
+    const extraSuccess = operation.response?.success?.additionalStatuses ?? [];
+    if (!Array.isArray(extraSuccess) || new Set(extraSuccess).size !== extraSuccess.length || extraSuccess.some(status =>
+      !Number.isInteger(status) || status < 200 || status > 299 || status === operation.response.success.status || operation.response.errors.some(error => error.status === status))) {
+      fail("registry", `${label}: additional success statuses must be unique 2xx responses`);
+    }
+
     const bodyRef = operation.request?.body?.$ref;
     if (bodyRef && !schemaNames.has(bodyRef)) {
       fail("registry", `${label}: request body schema "${bodyRef}" is not defined`);
@@ -360,11 +366,22 @@ function checkRegistry(contract) {
 
     const kind = operation.behavior?.kind;
     const isAsync = kind === "async" || kind === "stream";
-    if (isAsync && !operation.async) {
+    if (isAsync && !operation.async && !(kind === "stream" && operation.stream)) {
       fail("async-contract", `${label}: behavior.kind is "${kind}" but no async block is declared`);
     }
     if (!isAsync && operation.async) {
       fail("async-contract", `${label}: declares an async block but behavior.kind is "${kind}"`);
+    }
+    if (operation.stream) {
+      const stream = operation.stream;
+      if (kind !== "stream" || stream.mediaType !== "text/event-stream" ||
+          operation.response.success.contentType !== stream.mediaType ||
+          !Array.isArray(stream.eventTypes) || !stream.eventTypes.includes(stream.completionEvent) ||
+          !stream.eventTypes.includes(stream.errorEvent) ||
+          stream.completionEvent === stream.errorEvent ||
+          typeof stream.disconnectBehavior !== "string" || !stream.disconnectBehavior.trim()) {
+        fail("stream-contract", `${label}: a direct stream needs matching media type, distinct completion/error events and disconnect limits`);
+      }
     }
     if (operation.async) {
       const block = operation.async;

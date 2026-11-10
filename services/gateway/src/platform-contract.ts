@@ -51,6 +51,8 @@ export interface OperationAccess {
 }
 
 export interface OperationRequest {
+  headers?: Record<string, unknown>;
+  requiredHeaders?: readonly string[];
   pathParams?: Record<string, unknown>;
   query?: Record<string, unknown>;
   requiredQuery?: readonly string[];
@@ -59,7 +61,7 @@ export interface OperationRequest {
 }
 
 export interface OperationResponse {
-  success: { status: number; schema: string };
+  success: { status: number; schema: string; contentType?: string; additionalStatuses?: readonly number[] };
   errors: readonly { status: number; code: string; description?: string }[];
 }
 
@@ -114,6 +116,13 @@ export interface OperationContract {
   response: OperationResponse;
   behavior: OperationBehavior;
   async?: OperationAsync;
+  stream?: {
+    mediaType: "text/event-stream";
+    eventTypes: readonly string[];
+    completionEvent: string;
+    errorEvent: string;
+    disconnectBehavior: string;
+  };
   compatibility: OperationCompatibility;
   evidence: OperationEvidence;
   sdk: OperationSdkBinding | null;
@@ -281,6 +290,9 @@ function securityFor(operation: OperationContract): Record<string, string[]>[] {
 
 function parametersFor(operation: OperationContract): Record<string, unknown>[] {
   const parameters: Record<string, unknown>[] = [];
+  for (const [name, schema] of Object.entries(operation.request.headers ?? {})) {
+    parameters.push({ name, in: "header", required: operation.request.requiredHeaders?.includes(name) ?? false, schema });
+  }
   for (const [name, schema] of Object.entries(operation.request.pathParams ?? {})) {
     parameters.push({ name, in: "path", required: true, schema });
   }
@@ -295,12 +307,15 @@ function responsesFor(operation: OperationContract): Record<string, unknown> {
     [String(operation.response.success.status)]: {
       description: "Successful response",
       content: {
-        "application/json": {
+        [operation.response.success.contentType ?? "application/json"]: {
           schema: { $ref: `#/components/schemas/${operation.response.success.schema}` },
         },
       },
     },
   };
+  for (const status of operation.response.success.additionalStatuses ?? []) {
+    responses[String(status)] = responses[String(operation.response.success.status)];
+  }
   for (const error of operation.response.errors) {
     const key = String(error.status);
     const existing = responses[key] as Record<string, unknown> | undefined;
@@ -360,6 +375,7 @@ export function createOpenApi(origin: string): Record<string, unknown> {
         ? { "x-sdk": `${operation.sdk.namespace}.${operation.sdk.method}()` }
         : {}),
       ...(operation.async ? { "x-async": operation.async } : {}),
+      ...(operation.stream ? { "x-stream": operation.stream } : {}),
     };
 
     paths[operation.path] = pathItem;

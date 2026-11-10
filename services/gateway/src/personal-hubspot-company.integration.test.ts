@@ -15,14 +15,41 @@ import { persistManualWorkCanonical } from "./canonical-registration";
 import { routeManualWorkRequest, type EntryDb } from "./universal-entry";
 import { HUBSPOT_ADOPTION_PATH, routeHubSpotAdoption } from "./hubspot-adoption";
 
-const { continuityRows, companyRows } = vi.hoisted(() => ({
+const { continuityRows, companyRows, intakeReceipts } = vi.hoisted(() => ({
   continuityRows: [] as Record<string, unknown>[],
   companyRows: [] as Record<string, unknown>[],
+  intakeReceipts: new Map<string, Record<string, unknown>>(),
 }));
 vi.mock("@neondatabase/serverless", () => ({
   neon: () => {
     const sql = (parts: TemplateStringsArray, ...values: unknown[]) => {
       const query = parts.join("?");
+      // This is an owner-contract fixture, not proof of PostgreSQL atomicity.
+      // The dedicated canonical-intake PostgreSQL suite proves real transactions.
+      if (query.includes("spine.write_canonical_intake_event(")) {
+        const [tenantId, workspaceId, eventId, eventHash, outboxId, serialized] = values;
+        if (![tenantId, workspaceId, eventId, eventHash, outboxId, serialized].every(value => typeof value === "string")) throw new Error("invalid fixture intake parameters");
+        const payload: unknown = JSON.parse(String(serialized));
+        if (!payload || typeof payload !== "object" || !("canonical_id" in payload) || !("tenant_id" in payload) ||
+            !("entity_type" in payload) || !("source_record_id" in payload) || payload.tenant_id !== tenantId) throw new Error("invalid fixture intake payload");
+        const key = JSON.stringify([tenantId, eventId]), prior = intakeReceipts.get(key);
+        if (prior && (prior.workspace_id !== workspaceId || prior.event_hash !== eventHash || prior.canonical_id !== payload.canonical_id)) throw new Error("canonical_intake_event_conflict");
+        if (prior) return Promise.resolve([{ event_receipt: prior, replayed: true }]);
+        const version = companyRows.filter(row => row.tenantId === tenantId && row.canonicalId === payload.canonical_id).length + 1;
+        companyRows.push({ canonicalId: payload.canonical_id, tenantId, sourceId: payload.source_record_id });
+        const receipt = { tenant_id: tenantId, workspace_id: workspaceId, event_id: eventId, event_hash: eventHash,
+          canonical_id: payload.canonical_id, entity_id: `entity-${String(eventId)}`, timeline_id: `timeline-${String(eventId)}`,
+          projection_id: `projection-${String(eventId)}`, entity_type: payload.entity_type, entity_version: version, projection_version: version,
+          outbox_id: outboxId, committed_at: new Date().toISOString(), promotion_event: { event_type: "spine.written", tenant_id: tenantId, entity_id: payload.canonical_id, version } };
+        intakeReceipts.set(key, receipt);
+        return Promise.resolve([{ event_receipt: receipt, replayed: false }]);
+      }
+      if (query.includes("FROM spine.canonical_intake_events r")) {
+        const [tenantId, workspaceId, eventId, eventHash, canonicalId] = values;
+        const receipt = intakeReceipts.get(JSON.stringify([tenantId, eventId]));
+        if (!query.includes("JOIN public.spine_entities") || !query.includes("JOIN public.spine_timeline") || !query.includes("JOIN spine.entities")) throw new Error("fixture requires independent owner joins");
+        return Promise.resolve(receipt && receipt.workspace_id === workspaceId && receipt.event_hash === eventHash && receipt.canonical_id === canonicalId ? [receipt] : []);
+      }
       if (query.includes("INSERT INTO spine_entities (")) {
         companyRows.push({ canonicalId: values[1], tenantId: values[3], sourceId: values[18] });
       }
@@ -105,7 +132,7 @@ function database(raw: DatabaseSync) {
       },
       async all() {
         const { statement, params } = boundStatement();
-        return { results: statement.all(...params) };
+        return { success: true, results: statement.all(...params) };
       },
       async run() {
         const { statement, params } = boundStatement();
@@ -136,7 +163,7 @@ function database(raw: DatabaseSync) {
   };
 }
 
-afterEach(() => { vi.unstubAllGlobals(); continuityRows.length = 0; companyRows.length = 0; });
+afterEach(() => { vi.unstubAllGlobals(); continuityRows.length = 0; companyRows.length = 0; intakeReceipts.clear(); });
 
 it.each(["personal", "adopted"])("grants one company through %s authorization, verifies a governed update and resumes the same Work", async (mode) => {
   const edge = new DatabaseSync(":memory:");
@@ -144,6 +171,7 @@ it.each(["personal", "adopted"])("grants one company through %s authorization, v
   try {
     initializeWorkStore(edge);
     authority.exec(migration("013_capability_fabric_authority"));
+    authority.exec(load("services/govern/migrations/001_human_decisions.sql"));
     edge.exec(migration("013_capability_fabric_authority"));
     edge.exec(migration("014_connection_binding_authorization_status"));
     edge.exec(migration("031_managed_connection_intents"));
@@ -151,6 +179,7 @@ it.each(["personal", "adopted"])("grants one company through %s authorization, v
     edge.exec(migration("035_personal_hubspot_broker_references"));
     edge.exec(load("services/pipeline/migrations/0003_entity_spine.sql"));
     edge.exec(load("services/pipeline/migrations/0013_domain_data_tenant_id.sql"));
+    edge.exec(load("services/pipeline/migrations/0017_pipeline_console.sql"));
     const createdWork = await createOwnedWork(edge);
     expect(createdWork.status, await createdWork.clone().text()).toBe(201);
     const workResult = await createdWork.json() as { work: { id: string }; canonical: { state: string } };
@@ -217,9 +246,15 @@ it.each(["personal", "adopted"])("grants one company through %s authorization, v
       HUBSPOT_APPROVED_CONNECTIONS: configuredSources,
       PIPELINE_QUEUE: { async send(message: PipelineQueueMessage) { messages.push(message); } },
     } as never) };
-    const connector = { fetch: (request: Request) => connectorWorker.fetch(request, {
+    let responseOnlyObservation = false;
+    const connector = { fetch: async (request: Request) => {
+      const response = await connectorWorker.fetch(request, {
       EDGE_DB: db, SERVICE_SECRET: secret, LOADER: loader, ENVIRONMENT: "test",
-    } as never, ctx) };
+      } as never, ctx);
+      if (!responseOnlyObservation || !request.url.endsWith("/observe") || !response.ok) return response;
+      const body = await response.json() as { observed_effects: Record<string, unknown>[] };
+      return Response.json({ observed_effects: body.observed_effects.map(effect => ({ ...effect, source: "provider_response" })) });
+    } };
     for (const path of ["/api/v1/loader/personal-hubspot/grants", "/internal/personal-hubspot/grants/11111111-1111-4111-8111-111111111111/update"]) {
       expect((await connector.fetch(new Request(`https://connector${path}`, {
         method: "POST", headers: { "x-service-secret": secret }, body: "{}",
@@ -353,7 +388,7 @@ it.each(["personal", "adopted"])("grants one company through %s authorization, v
     } as unknown as Parameters<typeof normalizer.queue>[1];
     async function drainIntake() {
       for (let stage = 0; stage < 8 && messages.length; stage++) {
-        await normalizer.queue({ messages: [{ body: messages.shift(), ack, retry }] } as never, pipelineEnv);
+        await normalizer.queue({ messages: [{ id: crypto.randomUUID(), attempts: 1, timestamp: new Date(), body: messages.shift(), ack, retry }] } as never, pipelineEnv);
       }
     }
     await drainIntake();
@@ -406,7 +441,9 @@ it.each(["personal", "adopted"])("grants one company through %s authorization, v
     expect((await readWorkspaceApprovals(owner, "Member")).status).toBe(403);
 
     expect(await (await call(resume)).json()).toMatchObject({ work: { id: work }, state: "pending", receipt: null });
+    edge.prepare("UPDATE tenant_users SET role='Member' WHERE principal_id=?").run(owner.actorId);
     expect((await call(`${prefix}/approve`, approve, owner, "Member")).status).toBe(403);
+    edge.prepare("UPDATE tenant_users SET role='Owner' WHERE principal_id=?").run(owner.actorId);
     expect(providerCalls).toEqual(["GET"]);
 
     // Gateway's Work check has already passed when dispatch preflight runs.
@@ -456,6 +493,17 @@ it.each(["personal", "adopted"])("grants one company through %s authorization, v
     const divergent = await call(`${prefix}/approve`, { workId: work, planId: other.planId, decisionId: other.decisionId });
     expect(await divergent.json()).toMatchObject({ complete: false });
     expect(promotionMessages).toHaveLength(1);
+    // A response-only receipt must not appear complete through the retained
+    // personal resume path, which reads the persisted lifecycle state.
+    misread = false;
+    responseOnlyObservation = true;
+    const responseOnlyPlan = await (await call(`${prefix}/prepare`, { workId: work, description: "Response-only evidence fixture" })).json() as { planId: string; decisionId: string };
+    const unverified = await call(`${prefix}/approve`, { workId: work, planId: responseOnlyPlan.planId, decisionId: responseOnlyPlan.decisionId });
+    expect(await unverified.json()).toMatchObject({ state: "provider_acknowledged", complete: false });
+    const unverifiedResume = await call(`${prefix}/resume?workId=${work}&planId=${responseOnlyPlan.planId}`);
+    expect(await unverifiedResume.json()).toMatchObject({ work: { id: work }, state: "provider_acknowledged", continuityRunId: null });
+    expect(promotionMessages).toHaveLength(1);
+    responseOnlyObservation = false;
     const beforeRevocation = await call(`${prefix}/prepare`, { workId: work, description: "Revoked before dispatch" });
     expect(beforeRevocation.status).toBe(201);
     const revokedPlan = await beforeRevocation.json() as { planId: string; decisionId: string };

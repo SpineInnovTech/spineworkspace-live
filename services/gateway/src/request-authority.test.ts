@@ -252,3 +252,20 @@ describe("resolveRequestAuthority — trust headers never grant authority", () =
     if (r.ok) expect(r.userId).toBe("user-1"); // NOT "attacker-999"
   });
 });
+
+// Exercise the actual query against SQLite; permissive mocks cannot prove tenant lifecycle.
+it("rejects an active member of a suspended tenant and accepts it only while active", async () => {
+  const DatabaseSync = process.getBuiltinModule("node:sqlite")!.DatabaseSync;
+  const raw = new DatabaseSync(":memory:");
+  try {
+    raw.exec(`CREATE TABLE tenants(id TEXT PRIMARY KEY,status TEXT);
+      CREATE TABLE tenant_users(id TEXT,principal_id TEXT,tenant_id TEXT,role TEXT,status TEXT);
+      INSERT INTO tenants VALUES ('tenant-a','active');
+      INSERT INTO tenant_users VALUES ('membership-a','user-1','tenant-a','owner','active');`);
+    const db = { prepare(sql: string) { return { bind(...args: string[]) { return { async all() { return { results: raw.prepare(sql).all(...args) }; } }; } }; } };
+    identity.resolveIdentityPrincipal.mockResolvedValue({ ...principal, tenantId: "tenant-a" });
+    expect((await resolveRequestAuthority(req({ "x-tenant-id": "tenant-a" }), env(db))).ok).toBe(true);
+    raw.exec("UPDATE tenants SET status='suspended'");
+    expect(await resolveRequestAuthority(req({ "x-tenant-id": "tenant-a" }), env(db))).toMatchObject({ ok: false, status: 403 });
+  } finally { raw.close(); }
+});

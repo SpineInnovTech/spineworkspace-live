@@ -9,7 +9,7 @@ operation that is published but missing here fails the build.
 
 - Contract version: `spineworkspace-platform-contract.v2`
 - API version: `v1`
-- Operations: 58
+- Operations: 90
 
 ## How to read a row
 
@@ -115,6 +115,10 @@ verified terminal states.
 | `capability_cancel` | POST | `/api/v1/workbench/capability-plans/{planId}/cancel` | workbench | bearer | additive | sync | `capability.cancel()` |
 | `capability_plans_pending` | GET | `/api/v1/workbench/capability-plans` | workbench | bearer | additive | sync | `capability.pending()` |
 | `workspace_approval_review` | GET | `/api/v1/govern/approvals/{planId}` | workbench | bearer | additive | sync | — |
+| `workspace_approval_workflow` | GET | `/api/v1/govern/approvals/{planId}/workflow` | workbench | bearer | additive | sync | — |
+| `workspace_approval_decide` | POST | `/api/v1/govern/approvals/{planId}/decide` | workbench | bearer | additive | async | — |
+| `workspace_approval_outcome` | GET | `/api/v1/govern/approvals/{planId}/outcome` | workbench | bearer | additive | sync | — |
+| `workspace_approval_resume` | GET | `/api/v1/govern/approvals/{planId}/resume` | workbench | bearer | additive | sync | — |
 | `workbench_connected_ecosystem` | GET | `/api/v1/workbench/connected-ecosystem` | workbench | bearer | stable | sync | `workbench.connectedEcosystem()` |
 | `workbench_mcp_pool` | GET | `/api/v1/workbench/mcp-pool` | workbench | bearer | additive | sync | `mcp.pool()` |
 
@@ -274,3 +278,128 @@ The internal half — the verified handler path and the state writer — is reta
 in the repository and rendered in [`operation-map.md`](operation-map.md). It is
 deliberately not served: a handler path and a storage substrate are
 implementation detail, not contract.
+
+### Exact-plan human decisions
+
+Read `/api/v1/govern/approvals/{planId}/workflow` with the current verified session and `x-expected-workspace-id`. It returns the saved plan summary, full reviewable business input/verification conditions, and current decision outcome. Private or unsupported inputs are not approvable from this surface; rejection remains available.
+
+Submit `decision`, `plan_hash`, `governance_decision_id`, a stable `idempotency_key`, and optional `reason` to the same plan's `/decide`. Browser requests cannot supply action arguments or approval credentials. Govern records the decision durably; Hermes executes only the immutable saved plan. Rejection and dispatch arbitrate atomically: rejection cannot undo an already-claimed execution. Resuming an approval retains its original actor, note and decision event.
+
+A `202` is pending, never completion. Read `/outcome` independently after the command, including a lost response. Its scope, exact plan hash, original `work_id`, decision history, dispatch claim and receipt distinguish approved, rejected, claimed, unverified and independently verified outcomes. A provider acknowledgement alone does not count as completion. No production verification is claimed by the local fixture tests.
+
+The original active plan actor can read `/resume` with the expected workspace to restore the same owned Work context. It independently checks the exact persisted continuity record after verified execution; it creates no Work and performs no action replay. This read grants no approval permission. Older continuity records without complete scope metadata remain unverified.
+
+## Local Console owner operations
+
+These source contracts are verified with fixtures. Live runtime and deployment remain unverified. Operator access and tenant-wide policy changes have stricter boundaries than ordinary workspace reads.
+
+| operationId | Method | Path | Audience | Auth | Stability | Behavior | SDK |
+|---|---|---|---|---|---|---|---|
+| `pipeline_console` | GET | `/api/v1/pipeline-console` | workbench | bearer | additive | sync | — |
+| `pipeline_runs` | GET | `/api/v1/pipeline-console/runs` | workbench | bearer | additive | sync | — |
+| `pipeline_run` | GET | `/api/v1/pipeline-console/runs/{runId}` | workbench | bearer | additive | sync | — |
+| `pipeline_workflow` | GET | `/api/v1/pipeline-console/workflow` | workbench | bearer | additive | sync | — |
+| `pipeline_workflow_change` | PUT | `/api/v1/pipeline-console/workflow` | workbench | bearer | additive | sync | — |
+| `governance_console_activity` | GET | `/api/v1/governance-console/activity` | workbench | bearer | additive | sync | — |
+| `governance_console_executions` | GET | `/api/v1/governance-console/executions` | workbench | bearer | additive | sync | — |
+| `governance_console_audit` | GET | `/api/v1/governance-console/audit` | workbench | bearer | additive | sync | — |
+| `governance_console_traces` | GET | `/api/v1/governance-console/traces` | workbench | bearer | additive | sync | — |
+| `governance_console_observability` | GET | `/api/v1/governance-console/observability` | workbench | bearer | additive | sync | — |
+| `governance_console_policies` | GET | `/api/v1/governance-console/policies` | workbench | bearer | additive | sync | — |
+| `governance_policy_change` | PUT | `/api/v1/governance-console/policies` | workbench | bearer | additive | sync | — |
+| `context_graph` | GET | `/api/v1/context-graph` | workbench | bearer | additive | sync | — |
+| `control_console_tenants` | GET | `/api/v1/control-console/tenants` | workbench | bearer | additive | sync | — |
+| `control_console_releases` | GET | `/api/v1/control-console/releases` | workbench | bearer | additive | sync | — |
+| `control_console_incidents` | GET | `/api/v1/control-console/incidents` | workbench | bearer | additive | sync | — |
+| `control_console_access` | GET | `/api/v1/control-console/access` | workbench | bearer | additive | sync | — |
+| `control_tenant_rename` | POST | `/api/v1/control-console/tenants` | workbench | bearer | additive | sync | — |
+| `control_incident_change` | POST | `/api/v1/control-console/incidents` | workbench | bearer | additive | sync | — |
+| `control_release_review` | POST | `/api/v1/control-console/releases` | workbench | bearer | additive | sync | — |
+
+## Workspace Intelligence and Developer controls
+
+Local source contracts; hosted runtime and provider behavior remain unverified. Receiver registration starts paused; previews perform no inference.
+
+| operationId | Method | Path | Audience | Auth | Stability | Behavior | SDK |
+|---|---|---|---|---|---|---|---|
+| `intelligence_console` | GET | `/api/v1/intelligence-console` | workbench | bearer | additive | sync | — |
+| `intelligence_policy_change` | PUT | `/api/v1/intelligence-console/policy` | workbench | bearer | additive | sync | — |
+| `intelligence_preflight` | POST | `/api/v1/intelligence-console/previews` | workbench | bearer | additive | sync | — |
+| `developer_console` | GET | `/api/v1/developers` | workbench | bearer | additive | sync | — |
+| `developer_check` | POST | `/api/v1/developers/checks` | workbench | bearer | additive | sync | — |
+| `developer_webhook_create` | POST | `/api/v1/developers/webhooks` | workbench | bearer | additive | sync | — |
+| `developer_webhook_change` | PATCH | `/api/v1/developers/webhooks/{endpointId}` | workbench | bearer | additive | sync | — |
+| `developer_delivery_retry` | POST | `/api/v1/developers/deliveries/{deliveryId}/retry` | workbench | bearer | additive | sync | — |
+
+## Configuration lifecycle and scoped Twin owner contracts
+
+Local owner contracts; publication and live acceptance are separate.
+
+### `configuration_versions`
+
+`GET /api/v1/configuration-lifecycle/versions` — List saved workspace configuration versions. Only workspace.name is supported; this does not activate connections, model routes, schemas or execution policies.
+
+### `configuration_active`
+
+`GET /api/v1/configuration-lifecycle/active` — Read the active saved workspace configuration. Only workspace.name is supported; this does not activate connections, model routes, schemas or execution policies.
+
+### `configuration_draft`
+
+`POST /api/v1/configuration-lifecycle/drafts` — Save a workspace name draft without applying it. Only workspace.name is supported; this does not activate connections, model routes, schemas or execution policies.
+
+### `configuration_version`
+
+`GET /api/v1/configuration-lifecycle/versions/{versionId}` — Read one exact configuration version. Only workspace.name is supported; this does not activate connections, model routes, schemas or execution policies.
+
+### `configuration_validate`
+
+`POST /api/v1/configuration-lifecycle/versions/{versionId}/validate` — Validate an immutable workspace configuration draft. Only workspace.name is supported; this does not activate connections, model routes, schemas or execution policies.
+
+### `configuration_impact`
+
+`GET /api/v1/configuration-lifecycle/versions/{versionId}/impact` — Review the exact configuration and current workspace baseline. Only workspace.name is supported; this does not activate connections, model routes, schemas or execution policies.
+
+### `configuration_apply`
+
+`POST /api/v1/configuration-lifecycle/versions/{versionId}/apply` — Apply the reviewed workspace name and record its audit atomically. Only workspace.name is supported; this does not activate connections, model routes, schemas or execution policies.
+
+### `configuration_rollback`
+
+`POST /api/v1/configuration-lifecycle/versions/{versionId}/rollback` — Create a new draft from a previously applied version. Only workspace.name is supported; this does not activate connections, model routes, schemas or execution policies.
+
+### `configuration_observe`
+
+`POST /api/v1/configuration-lifecycle/observe` — Independently read the applied workspace metadata and record its observation. Only workspace.name is supported; this does not activate connections, model routes, schemas or execution policies.
+
+### `configuration_audit`
+
+`GET /api/v1/configuration-lifecycle/audit` — Read the workspace configuration audit. Only workspace.name is supported; this does not activate connections, model routes, schemas or execution policies.
+
+### `configuration_version_audit`
+
+`GET /api/v1/configuration-lifecycle/versions/{versionId}/audit` — Read immutable events for one configuration version. Only workspace.name is supported; this does not activate connections, model routes, schemas or execution policies.
+
+### `twin_plan_read`
+
+`GET /api/v1/cognitive/twin/plans/{planId}` — Read the current actor's durable workspace reasoning proposal.
+
+### `twin_workspace_chat`
+
+`POST /api/v1/cognitive/twin/chat` — Stream a workspace-scoped Twin answer from an admitted model route.
+## Current continuity and MCP inventory owners
+
+These operations use the verified current workspace. MCP acceptance is a durable inventory command, not execution success. Customer continuity is actor scoped; operator reconciliation requires a separately verified operator grant.
+
+- `continuity_console_read` — `GET /api/v1/continuity-console`: Read the current actor’s Work continuity in the selected workspace.
+- `operator_reconciliation_read` — `GET /api/v1/control-reconciliation`: Inspect bounded operational failures under an explicit platform operator grant.
+- `mcp_inventory_read` — `GET /api/v1/mcp-inventory`: Read reviewed workspace MCP tool inventory and its current evidence state.
+- `mcp_inventory_discover` — `POST /api/v1/mcp-inventory/{serverId}/discover`: Queue bounded initialize/tools-list discovery of an operator-approved HTTPS endpoint. Never calls tools/call. Acceptance is durable queue acknowledgement; poll inventory for discovery outcome.
+- `mcp_inventory_activate` — `POST /api/v1/mcp-inventory/{serverId}/activate`: Record review of the exact discovered snapshot hash and revision. This activates inventory only; dynamic endpoint execution remains unavailable.
+- `mcp_inventory_pause` — `POST /api/v1/mcp-inventory/{serverId}/pause`: Pause reviewed inventory at the exact current revision.
+- `mcp_inventory_revoke` — `POST /api/v1/mcp-inventory/{serverId}/revoke`: Revoke this workspace inventory record at the exact revision; this does not revoke external provider credentials.
+## Personal company intake
+
+- `personal_activation_list` — `GET /api/v1/activation/personal/hubspot`: List the current actor’s personal company intakes.
+- `personal_activation_create` — `POST /api/v1/activation/personal/hubspot`: Create or reuse a company intake for the exact personal grant and existing Work.
+- `personal_activation_read` — `GET /api/v1/activation/personal/hubspot/{activationId}`: Independently read the exact canonical event and projection receipt.
+- `personal_activation_intake` — `POST /api/v1/activation/personal/hubspot/{activationId}/intake`: Queue or retry the retained original scoped company envelope.

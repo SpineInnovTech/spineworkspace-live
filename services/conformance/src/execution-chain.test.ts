@@ -471,8 +471,9 @@ describe("EXEC-CHAIN-02: authority gates refuse before the provider is touched",
       },
       secondApproval.token
     );
-    expect(secondRun.status).toBe(409);
-    expect(secondRun.body.error.code).toBe("duplicate_execution");
+    expect(secondApproval.status).toBe(409);
+    expect(secondRun.status).toBe(403);
+    expect(secondRun.body.error.code).toBe("approval_token_required");
     expect(chain.provider.dispatches).toHaveLength(1);
   });
 });
@@ -589,7 +590,7 @@ describe("EXEC-CHAIN-04: tenant scope and origin discipline hold end-to-end", ()
     expect(chain.provider.dispatches).toHaveLength(0);
   });
 
-  it("requires explicit current delegation for a Twin-originated intent even after approval", async () => {
+  it("requires explicit current delegation before approving a Twin-originated intent", async () => {
     const chain = buildChain();
     const prepared = await prepare(
       chain.governEnv,
@@ -601,42 +602,14 @@ describe("EXEC-CHAIN-04: tenant scope and origin discipline hold end-to-end", ()
       "non_human_actor_requires_human_approval"
     );
 
-    // A twin cannot self-approve: the approval endpoint is exercised by the
-    // manager actor, but that approval does not supply a current delegation.
+    // Human review cannot fabricate the missing current delegation either.
     const approval = await approve(chain.governEnv, {
       plan: prepared.body.execution_plan,
       decision: prepared.body.governance_decision,
       provenance: prepared.body.provenance,
     });
-    expect(approval.status).toBe(201);
-
-    const plan = prepared.body.execution_plan;
-    const { ctx, settled } = executionContext();
-    const res = await hermesApp.fetch(
-      new Request("http://hermes.internal/execute", {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-tenant-id": TENANT },
-        body: JSON.stringify({
-          execution_plan_id: plan.id,
-          tenant_id: TENANT,
-          workspace_id: WORKSPACE,
-          actor_id: "act_twin",
-          governance_decision_id: prepared.body.governance_decision.id,
-          approval_token: approval.token,
-          capability_id: plan.capabilityId,
-          tool_capability_id: plan.toolCapabilityId,
-          connection_id: plan.connectionId,
-          idempotency_key: plan.idempotencyKey,
-          normalized_input: plan.normalizedInput,
-        }),
-      }),
-      chain.hermesEnv as never,
-      ctx as never
-    );
-    await settled();
-    const body = (await res.json()) as Record<string, any>;
-    expect(res.status).toBe(403);
-    expect(body.error.code).toBe("execution_authority_revoked");
+    expect(approval.status).toBe(403);
+    expect(chain.db.tables.governance_human_decisions).toHaveLength(0);
     expect(chain.provider.dispatches).toHaveLength(0);
     expect(chain.queue.messages).toHaveLength(0);
   });

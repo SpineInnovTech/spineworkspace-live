@@ -1,3 +1,4 @@
+import { SQL_ACTIVE_MEMBERSHIP_TENANT } from "./active-tenant";
 /**
  * SpineWorkspace Gateway - Single Entry Point (KT Note §5.2)
  *
@@ -151,6 +152,18 @@ import { scheduleCanonicalTenantRegistration } from "./canonical-registration-in
 import { handleContinuityStatus } from "./continuity-status";
 import { knowledgeSearchRequest } from "./knowledge-search-request";
 import { handleWorkspaceApprovalReview } from "./workspace-approval-review";
+import { handleWorkspaceApprovalWorkflow } from "./workspace-approval-workflow";
+import { handlePipelineConsoleGateway } from "./pipeline-console";
+import { handleGovernanceConsoleGateway } from "./governance-console";
+import { handleControlConsoleGateway } from "./control-console";
+import { handleContextGraphGateway } from "./context-graph";
+import { handleIntelligenceConsoleGateway, handleWorkspaceTwinChat, handleWorkspaceTwinOperation } from "./intelligence-console";
+import { handleConfigurationLifecycleGateway } from "./configuration-lifecycle";
+import { handleMcpInventory, type McpDiscoveryBinding } from "./mcp-inventory";
+import { handleContinuityConsoleGateway } from "./continuity-console";
+import { handleOperatorReconciliationGateway } from "./operator-reconciliation";
+import { handlePersonalActivation } from "./personal-activation";
+import { handleDeveloperConsole, type DeveloperDeliveryBinding } from "./developer-console";
 import { isManagedConnectionIntentPath, routeManagedConnectionIntents } from "./managed-connection-intents";
 import { PERSONAL_HUBSPOT_GRANTS, routePersonalHubSpotCompany } from "./personal-hubspot-company";
 import { HUBSPOT_ADOPTION_PATH, routeHubSpotAdoption } from "./hubspot-adoption";
@@ -295,6 +308,13 @@ export interface Env {
   HUBSPOT_APPROVED_CONNECTIONS?: string;
   /** Context-only HMAC key; never shared with MCP or other Gateway routes. */
   CONTEXT_FETCH_ASSERTION_SECRET?: string | { get(): Promise<string> };
+  /** Must match Tenants' CONTEXT_GATEWAY_ASSERTION_SECRET; no browser credentials. */
+  TENANTS_GATEWAY_ASSERTION_SECRET?: string | { get(): Promise<string> };
+  DEVELOPER_DELIVERY?: DeveloperDeliveryBinding;
+  DEVELOPER_WEBHOOK_ENCRYPTION_KEY?: string | { get(): Promise<string> };
+  DEVELOPER_WEBHOOK_ALLOWED_ORIGINS?: string;
+  MCP_DISCOVERY?: McpDiscoveryBinding;
+  MCP_DISCOVERY_ALLOWED_ORIGINS?: string;
   ENVIRONMENT?: string;
   APP_URL?: string;
   TENANT0_ENDPOINTS?: DurableObjectNamespace<any>;
@@ -2671,7 +2691,8 @@ const handler = {
           }
           const principalMemberships = env.DB ? await listPrincipalMemberships(env.DB, user.id) : [];
           const selectedMembership = principalMemberships.find((membership) => membership.tenantId === descopePrincipal.tenantId);
-          const storeProfile = selectedMembership ? { role: selectedMembership.role, team_id: null } : null;
+          if (!selectedMembership) return Response.json({ error: "membership_required" }, { status: 403 });
+          const storeProfile = { role: selectedMembership.role, team_id: null };
           const workspaceId = env.DB
             ? await findTenantPrimaryWorkspaceId(env.DB, descopePrincipal.tenantId).catch(
                 () => null
@@ -2792,7 +2813,7 @@ const handler = {
           const memberships = await tenantsDb
             .prepare(
               `SELECT COALESCE(principal_id, id) AS id, tenant_id, role FROM tenant_users
-                WHERE ${SQL_PRINCIPAL_MATCH} AND status = 'active'`
+                WHERE ${SQL_PRINCIPAL_MATCH} AND status = 'active' AND ${SQL_ACTIVE_MEMBERSHIP_TENANT}`
             )
             .bind(user.id, user.id)
             .all<{ id: string; tenant_id: string; role: string }>();
@@ -3192,7 +3213,7 @@ const handler = {
       if (entryTenantId) {
         if (!env.DB) return entryError("workspace_store_unavailable", 503);
         try {
-          entryMembership = await env.DB.prepare(`SELECT role, metadata FROM tenant_users WHERE ${SQL_VERIFIED_TENANT_PRINCIPAL_MATCH} AND status = 'active'`)
+          entryMembership = await env.DB.prepare(`SELECT role, metadata FROM tenant_users WHERE ${SQL_VERIFIED_TENANT_PRINCIPAL_MATCH} AND status = 'active' AND ${SQL_ACTIVE_MEMBERSHIP_TENANT}`)
             .bind(entryTenantId, user.id, user.id).first<{ role: string; metadata?: string }>();
         } catch { return entryError("workspace_store_unavailable", 503); }
         if (!entryMembership) return entryError("membership_required", 403);
@@ -3429,15 +3450,148 @@ const handler = {
       }), request, allowedOrigins);
     }
 
+    if (path === "/api/v1/pipeline-console" || path.startsWith("/api/v1/pipeline-console/")) {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const result = await handlePipelineConsoleGateway(request, {
+        tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
+        productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+      }, { pipeline: env.PIPELINE, serviceSecret: await resolveSecretString(env.SERVICE_SECRET).catch(() => "") });
+      return withAllowlistedCors(result, request, allowedOrigins);
+    }
+
+    if (path === "/api/v1/mcp-inventory" || path.startsWith("/api/v1/mcp-inventory/")) {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const result = await handleMcpInventory(request, {
+        tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
+        productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+      }, { DB: env.DB, MCP_DISCOVERY_ALLOWED_ORIGINS: env.MCP_DISCOVERY_ALLOWED_ORIGINS,
+        discovery: env.MCP_DISCOVERY, defer: task => ctx.waitUntil(task) });
+      return withAllowlistedCors(result, request, allowedOrigins);
+    }
+
+    if (path === "/api/v1/developers" || path.startsWith("/api/v1/developers/")) {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const result = await handleDeveloperConsole(request, {
+        tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
+        productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+      }, {
+        DB: env.DB,
+        DEVELOPER_WEBHOOK_ENCRYPTION_KEY: await resolveSecretString(env.DEVELOPER_WEBHOOK_ENCRYPTION_KEY).catch(() => ""),
+        DEVELOPER_WEBHOOK_ALLOWED_ORIGINS: env.DEVELOPER_WEBHOOK_ALLOWED_ORIGINS,
+        delivery: env.DEVELOPER_DELIVERY,
+        dispatchRead: next => handler.fetch(next, env, ctx),
+        defer: task => ctx.waitUntil(task),
+      });
+      return withAllowlistedCors(result, request, allowedOrigins);
+    }
+
+    if (/^\/api\/v1\/cognitive\/twin\/(ask|assign|signals|plans(?:\/.*)?)$/.test(path)) {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const result = await handleWorkspaceTwinOperation(request, {
+        tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
+        productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+      }, { intelligence: env.INTELLIGENCE, serviceSecret: await resolveSecretString(env.SERVICE_SECRET).catch(() => "") });
+      return withAllowlistedCors(result, request, allowedOrigins);
+    }
+
+    if (path === "/api/v1/intelligence-console" || path.startsWith("/api/v1/intelligence-console/") || path === "/api/v1/cognitive/twin/chat") {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const handler = path === "/api/v1/cognitive/twin/chat" ? handleWorkspaceTwinChat : handleIntelligenceConsoleGateway;
+      const result = await handler(request, {
+        tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
+        productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+      }, { intelligence: env.INTELLIGENCE, serviceSecret: await resolveSecretString(env.SERVICE_SECRET).catch(() => "") });
+      return withAllowlistedCors(result, request, allowedOrigins);
+    }
+
+    if (path === "/api/v1/configuration-lifecycle" || path.startsWith("/api/v1/configuration-lifecycle/")) {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const result = await handleConfigurationLifecycleGateway(request, {
+        tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
+        productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+      }, { tenants: env.TENANTS, assertionSecret: await resolveSecretString(env.TENANTS_GATEWAY_ASSERTION_SECRET).catch(() => "") });
+      return withAllowlistedCors(result, request, allowedOrigins);
+    }
+
+    if (path.startsWith("/api/v1/control-console/")) {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const result = await handleControlConsoleGateway(request, {
+        tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
+        productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+      }, { tenants: env.TENANTS, assertionSecret: await resolveSecretString(env.TENANTS_GATEWAY_ASSERTION_SECRET).catch(() => "") });
+      return withAllowlistedCors(result, request, allowedOrigins);
+    }
+
+    if (path === "/api/v1/control-reconciliation") {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const result = await handleOperatorReconciliationGateway(request, {
+        tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
+        productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+      }, { pipeline: env.PIPELINE, serviceSecret: await resolveSecretString(env.SERVICE_SECRET).catch(() => ""),
+        assertionSecret: await resolveSecretString(env.TENANTS_GATEWAY_ASSERTION_SECRET).catch(() => "") });
+      return withAllowlistedCors(result, request, allowedOrigins);
+    }
+
+    if (path === "/api/v1/activation/personal/hubspot" || path.startsWith("/api/v1/activation/personal/hubspot/")) {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const result = await handlePersonalActivation(request, {
+        tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
+        productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+      }, { DB: env.DB, CONNECTOR: env.CONNECTOR, PIPELINE: env.PIPELINE,
+        SERVICE_SECRET: await resolveSecretString(env.SERVICE_SECRET).catch(() => ""),
+        HUBSPOT_PERSONAL_CONNECTION_ENVIRONMENT: env.HUBSPOT_PERSONAL_CONNECTION_ENVIRONMENT });
+      return withAllowlistedCors(result, request, allowedOrigins);
+    }
+
+    if (path === "/api/v1/continuity-console") {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const result = await handleContinuityConsoleGateway(request, {
+        tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
+        productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+      }, { pipeline: env.PIPELINE, serviceSecret: await resolveSecretString(env.SERVICE_SECRET).catch(() => "") });
+      return withAllowlistedCors(result, request, allowedOrigins);
+    }
+
+    if (path === "/api/v1/context-graph") {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const result = await handleContextGraphGateway(request, {
+        tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
+        productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+      }, { pipeline: env.PIPELINE, serviceSecret: await resolveSecretString(env.SERVICE_SECRET).catch(() => "") });
+      return withAllowlistedCors(result, request, allowedOrigins);
+    }
+
+    if (path.startsWith("/api/v1/governance-console/")) {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const result = await handleGovernanceConsoleGateway(request, {
+        tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
+        productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+      }, { govern: env.GOVERN, serviceSecret: await resolveSecretString(env.SERVICE_SECRET).catch(() => "") });
+      return withAllowlistedCors(result, request, allowedOrigins);
+    }
+
     if (path.startsWith("/api/v1/govern/approvals/")) {
       const workspaceId = await resolveWorkspaceScope();
       if (!workspaceId) return workspaceUnresolvedResponse();
-      const result = await handleWorkspaceApprovalReview(request, {
+      const handler = /\/(workflow|decide|outcome|resume)$/.test(path) ? handleWorkspaceApprovalWorkflow : handleWorkspaceApprovalReview;
+      const result = await handler(request, {
         tenantId, workspaceId, actorId: user.id,
         membershipRole: profile?.role || "member",
         productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
       }, {
-        govern: env.GOVERN,
+        govern: env.GOVERN, hermes: env.HERMES, db: env.DB, pipeline: env.PIPELINE,
         serviceSecret: await resolveSecretString(env.SERVICE_SECRET).catch(() => ""),
       });
       return withAllowlistedCors(result, request, allowedOrigins);
@@ -4417,7 +4571,7 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
       // 3. Look up membership by principal in this tenant (many-to-many).
       let membership = await db
         .prepare(
-          `SELECT role, metadata FROM tenant_users WHERE ${SQL_VERIFIED_TENANT_PRINCIPAL_MATCH} AND status = 'active' LIMIT 1`
+          `SELECT role, metadata FROM tenant_users WHERE ${SQL_VERIFIED_TENANT_PRINCIPAL_MATCH} AND status = 'active' AND ${SQL_ACTIVE_MEMBERSHIP_TENANT} LIMIT 1`
         )
         .bind(tenantId, principalId, principalId)
         .first<{ role: string; metadata?: string }>();
@@ -4933,7 +5087,7 @@ async function fetchProfileByEmail(
   try {
     const result = await db
       .prepare(
-        `SELECT COALESCE(principal_id, id) AS id, tenant_id, role FROM tenant_users WHERE email = ? AND status = 'active'`
+        `SELECT COALESCE(principal_id, id) AS id, tenant_id, role FROM tenant_users WHERE email = ? AND status = 'active' AND ${SQL_ACTIVE_MEMBERSHIP_TENANT}`
       )
       .bind(email)
       .all<{ id: string; tenant_id: string; role: string }>();

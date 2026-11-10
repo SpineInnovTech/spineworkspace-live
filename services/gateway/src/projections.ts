@@ -26,7 +26,7 @@ import {
   HOST_TO_PROJECTION,
   PROJECTION_REGISTRY,
   type ProjectionManifest,
-} from "../../../apps/web/lib/projection-registry/registry";
+} from "@spineworkspace/workbench-config/projection-registry/registry";
 import type { Env } from "./index";
 import { createHyperdriveKpiRecordReader, createHyperdriveSpineEntityReader } from "./spine-postgres";
 import {

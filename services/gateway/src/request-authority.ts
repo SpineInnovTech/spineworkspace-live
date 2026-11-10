@@ -1,3 +1,4 @@
+import { SQL_ACTIVE_MEMBERSHIP_TENANT } from "./active-tenant";
 /**
  * Verified request authority for early Gateway routes.
  *
@@ -113,7 +114,7 @@ export async function resolveRequestAuthority(
     const memberships = await db
       .prepare(
         `SELECT COALESCE(principal_id, id) AS id, tenant_id, role FROM tenant_users
-          WHERE ${SQL_PRINCIPAL_MATCH} AND status = 'active'`
+          WHERE ${SQL_PRINCIPAL_MATCH} AND status = 'active' AND ${SQL_ACTIVE_MEMBERSHIP_TENANT}`
       )
       .bind(principal.userId, principal.userId)
       .all<{ tenant_id: string | null; role?: string | null; id?: string }>();

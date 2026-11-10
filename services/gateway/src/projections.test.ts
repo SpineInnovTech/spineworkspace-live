@@ -12,14 +12,14 @@ import {
   type ProjectionPolicyOverlay,
 } from "./projections";
 import { EXPLICIT_VIEW_POLICY_REFERENCES, EXPLICIT_WORKBOOK_VIEW_POLICY_REFERENCES } from "./projection-view-policy";
-import { WORKBOOK_RUNTIME_CONTRACTS, workbookRuntimeViewsForProjection } from "../../../apps/web/lib/projection-registry/workbook-runtime-views";
+import { WORKBOOK_RUNTIME_CONTRACTS, workbookRuntimeViewsForProjection } from "@spineworkspace/workbench-config/projection-registry/workbook-runtime-views";
 import { internalOnlyProjectionIds } from "@spineworkspace/workbench-config";
 import type { Env } from "./index";
 import {
   HOST_TO_PROJECTION,
   PROJECTION_REGISTRY,
   getProjection,
-} from "../../../apps/web/lib/projection-registry/registry";
+} from "@spineworkspace/workbench-config/projection-registry/registry";
 
 const trusted: AuthenticatedProjectionContext = {
   tenantId: "tenant-real",

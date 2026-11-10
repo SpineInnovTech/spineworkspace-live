@@ -20,9 +20,9 @@ describe("Neon organization selection against active durable membership", () => 
   beforeEach(() => {
     allowProfileWrites = false;
     raw = new DatabaseSync(":memory:");
-    raw.exec(`CREATE TABLE tenants (id TEXT PRIMARY KEY, name TEXT, slug TEXT, plan TEXT);
+    raw.exec(`CREATE TABLE tenants (id TEXT PRIMARY KEY, name TEXT, slug TEXT, plan TEXT, status TEXT NOT NULL DEFAULT 'active');
       CREATE TABLE tenant_users (id TEXT, principal_id TEXT, tenant_id TEXT, email TEXT, name TEXT, role TEXT, status TEXT, metadata TEXT);`);
-    raw.exec(`INSERT INTO tenants VALUES ('tenant-a', 'Organization A', 'a', 'free'), ('tenant-b', 'Organization B', 'b', 'free'), ('tenant-c', 'Unrelated', 'c', 'free');
+    raw.exec(`INSERT INTO tenants (id,name,slug,plan) VALUES ('tenant-a', 'Organization A', 'a', 'free'), ('tenant-b', 'Organization B', 'b', 'free'), ('tenant-c', 'Unrelated', 'c', 'free');
       INSERT INTO tenant_users VALUES ('membership-a','person','tenant-a','test@example.test','Person','member','active','{}'),
       ('membership-b','person','tenant-b','test@example.test','Person','admin','active','{"work_profile":{"role":"sales-manager"}}'),
       ('membership-c','someone-else','tenant-c','other@example.test','Other','owner','active','{}');`);
@@ -138,6 +138,15 @@ describe("Neon organization selection against active durable membership", () => 
     identity.resolve.mockResolvedValue({ userId: "person", email: "test@example.test", tenantId: "tenant-b", membershipTenantIds: ["tenant-a", "tenant-b"], roles: ["owner"], needsTenantSelection: false });
     expect((await routeAuthRequest(profileRequest("tenant-a", "founder"), env)).status).toBe(403);
     expect(raw.prepare("SELECT metadata FROM tenant_users WHERE tenant_id='tenant-a'").get()).toEqual({ metadata: "{}" });
+  });
+
+  it("rejects a disabled tenant for session renewal and profile updates", async () => {
+    allowProfileWrites = true;
+    raw.exec("UPDATE tenants SET status='suspended' WHERE id='tenant-b'");
+    const before = raw.prepare("SELECT * FROM tenant_users ORDER BY tenant_id").all();
+    expect((await routeAuthRequest(request("tenant-b"), env)).status).toBe(403);
+    expect((await routeAuthRequest(profileRequest("tenant-b"), env)).status).toBe(403);
+    expect(raw.prepare("SELECT * FROM tenant_users ORDER BY tenant_id").all()).toEqual(before);
   });
 
   it("keeps a Gateway-issued session's tenant binding pinned when the browser requests another tenant", async () => {

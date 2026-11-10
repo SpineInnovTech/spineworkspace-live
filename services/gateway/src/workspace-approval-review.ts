@@ -66,6 +66,30 @@ export async function handleWorkspaceApprovalReview(
   if (!deps.govern || !deps.serviceSecret)
     return reply({ error: "approval_review_unavailable" }, 503);
 
+  const loaded = await loadWorkspaceApprovalPlan(planId, scope, deps);
+  if (loaded instanceof Response) return loaded;
+  return reply(approvalReviewProjection(loaded.plan, scope));
+}
+
+export function approvalReviewProjection(plan: z.infer<typeof planSchema>, scope: ApprovalReviewScope) {
+    return {
+      mode: "review_only",
+      scope: { tenantId: scope.tenantId, workspaceId: scope.workspaceId },
+      review: {
+        planId: plan.id,
+        planHash: plan.planHash,
+        capabilityId: plan.capabilityId,
+        toolCapabilityId: plan.toolCapabilityId,
+        risk: plan.riskClass,
+        reversibility: plan.reversibility,
+        createdAt: plan.createdAt,
+        effects: plan.expectedEffects,
+      },
+    };
+}
+
+export async function loadWorkspaceApprovalPlan(planId: string, scope: ApprovalReviewScope, deps: ApprovalReviewDeps) {
+  if (!deps.govern || !deps.serviceSecret) return reply({ error: "approval_review_unavailable" }, 503);
   try {
     const upstream = await deps.govern.fetch(
       new Request(`https://govern/v1/capability/plans/${planId}`, {
@@ -109,20 +133,7 @@ export async function handleWorkspaceApprovalReview(
     const { id: _id, planHash, ...planContents } = body.plan as Record<string, unknown>;
     if ((await contentHash(planContents)) !== planHash)
       return reply({ error: "approval_review_unavailable" }, 503);
-    return reply({
-      mode: "review_only",
-      scope: { tenantId: scope.tenantId, workspaceId: scope.workspaceId },
-      review: {
-        planId: plan.id,
-        planHash: plan.planHash,
-        capabilityId: plan.capabilityId,
-        toolCapabilityId: plan.toolCapabilityId,
-        risk: plan.riskClass,
-        reversibility: plan.reversibility,
-        createdAt: plan.createdAt,
-        effects: plan.expectedEffects,
-      },
-    });
+    return { plan, raw: body.plan as Record<string, unknown> };
   } catch {
     return reply({ error: "approval_review_unavailable" }, 503);
   }

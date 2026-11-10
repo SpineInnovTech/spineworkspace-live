@@ -1,3 +1,4 @@
+import { SQL_ACTIVE_MEMBERSHIP_TENANT } from "./active-tenant";
 /**
  * Runtime membership projection for any verified tenant.
  *
@@ -87,6 +88,9 @@ export async function ensureVerifiedTenantMembership(
       .bind(tenantId, tenantId, tenantId, now, now)
       .run();
 
+    const tenant = await env.DB.prepare("SELECT status FROM tenants WHERE id = ?").bind(tenantId).first<{ status: string }>();
+    if (tenant?.status !== "active") return { ok: false, code: "MEMBERSHIP_INACTIVE", message: "tenant_inactive" };
+
     const byPrincipal = await env.DB.prepare(
       `SELECT id, principal_id, status FROM tenant_users WHERE ${SQL_TENANT_PRINCIPAL_MATCH}`
     )
@@ -109,7 +113,7 @@ export async function ensureVerifiedTenantMembership(
                     ELSE '{}' END,
                   '$.membership_source', 'verified_identity'),
                 updated_at = ?
-          WHERE id = ? AND tenant_id = ? AND status = 'active'
+          WHERE id = ? AND tenant_id = ? AND status = 'active' AND ${SQL_ACTIVE_MEMBERSHIP_TENANT}
             AND (principal_id = ? OR principal_id IS NULL)`
       )
         .bind(principalId, email, now, byPrincipal.id, tenantId, principalId)
@@ -140,15 +144,15 @@ export async function ensureVerifiedTenantMembership(
       } else {
         await env.DB.prepare(
           `INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, status, metadata, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?, ?)`
+           SELECT ?, ?, ?, ?, ?, ?, 'active', ?, ?, ? WHERE EXISTS (SELECT 1 FROM tenants WHERE id = ? AND status = 'active')`
         )
-          .bind(membershipId, tenantId, principalId, email, displayName, role, metadata, now, now)
+          .bind(membershipId, tenantId, principalId, email, displayName, role, metadata, now, now, tenantId)
           .run();
       }
     }
 
     const persisted = await env.DB.prepare(
-      `SELECT id, role FROM tenant_users WHERE ${SQL_TENANT_PRINCIPAL_MATCH} AND status = 'active'`
+      `SELECT id, role FROM tenant_users WHERE ${SQL_TENANT_PRINCIPAL_MATCH} AND status = 'active' AND ${SQL_ACTIVE_MEMBERSHIP_TENANT}`
     )
       .bind(tenantId, principalId, principalId)
       .first<{ id?: string; role?: string }>();

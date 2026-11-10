@@ -28,6 +28,41 @@ function discovery(path: string): Promise<Response> {
 }
 
 describe("Platform contract generation", () => {
+  it("describes direct Twin SSE without inventing a background job or JSON response", () => {
+    const operation = INTERNAL_OPERATIONS.find((entry) => entry.operationId === "twin_workspace_chat");
+    expect(operation).toMatchObject({ behavior: { kind: "stream" }, stream: {
+      mediaType: "text/event-stream", completionEvent: "twin_complete", errorEvent: "error",
+    } });
+    expect(operation?.async).toBeUndefined();
+    const spec = createOpenApi(ORIGIN) as { paths: Record<string, { post: { responses: Record<string, { content: Record<string, unknown> }> } }> };
+    expect(Object.keys(spec.paths["/api/v1/cognitive/twin/chat"].post.responses["200"].content)).toEqual(["text/event-stream"]);
+    expect(Object.keys(spec.paths["/api/v1/cognitive/twin/chat"].post.responses["503"].content)).toEqual(["application/json"]);
+  });
+
+  it("requires workspace selection for independent SDK reasoning and configuration writes", () => {
+    for (const id of ["twin_ask", "twin_plan", "twin_signals", "twin_plan_read", "configuration_apply"]) {
+      const operation = INTERNAL_OPERATIONS.find((entry) => entry.operationId === id);
+      expect(operation?.request.requiredHeaders).toContain("x-expected-workspace-id");
+    }
+    const plan = INTERNAL_OPERATIONS.find((entry) => entry.operationId === "twin_plan");
+    expect(plan?.behavior.sideEffects).toBe("write");
+    expect(plan?.evidence.readback).toBe("/api/v1/cognitive/twin/plans/{planId}");
+  });
+
+  it("publishes scoped decision writes and separate durable outcome readback", () => {
+    const operation = INTERNAL_OPERATIONS.find((entry) => entry.operationId === "workspace_approval_decide");
+    expect(operation).toMatchObject({ method: "POST", path: "/api/v1/govern/approvals/{planId}/decide", sdk: null,
+      request: { body: { $ref: "WorkspaceApprovalDecisionRequest" }, requiredHeaders: ["x-expected-workspace-id"] },
+      behavior: { approval: "required", sideEffects: "external" },
+      async: { acceptance: { status: 202 }, status: { method: "GET", path: "/api/v1/govern/approvals/{planId}/outcome" } } });
+    const spec = createOpenApi(ORIGIN) as { paths: Record<string, { post: { parameters: unknown[] } }>; components: { schemas: Record<string, { properties: Record<string, unknown> }> } };
+    expect(spec.paths["/api/v1/govern/approvals/{planId}/decide"].post.parameters).toContainEqual({
+      name: "x-expected-workspace-id", in: "header", required: true, schema: { type: "string", minLength: 1 },
+    });
+    expect(Object.keys(spec.components.schemas.WorkspaceApprovalDecisionRequest.properties).sort()).toEqual([
+      "decision", "governance_decision_id", "idempotency_key", "plan_hash", "reason",
+    ]);
+  });
   it("documents the Knowledge owner's envelope and the required bounded search query", () => {
     const spec = createOpenApi(ORIGIN) as {
       paths: Record<string, { get: { parameters: unknown[] } }>;
@@ -243,4 +278,12 @@ describe("Platform contract generation", () => {
     expect(spec.info["x-contract-version"]).toBe(CONTRACT_VERSION);
     expect(Object.keys(spec.components.schemas).length).toBeGreaterThan(20);
   });
+});
+
+
+it("publishes both new and replay success responses for durable personal intake creation", () => {
+  const spec = createOpenApi(ORIGIN) as { paths: Record<string, { post?: { responses: Record<string, { content: unknown }> } }> };
+  const responses = spec.paths["/api/v1/activation/personal/hubspot"].post!.responses;
+  expect(responses["200"].content).toEqual(responses["201"].content);
+  expect(responses["409"].content).not.toEqual(responses["201"].content);
 });

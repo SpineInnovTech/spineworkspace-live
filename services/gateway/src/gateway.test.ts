@@ -11,7 +11,7 @@ import { signJWT } from "./lib/jwt";
 import {
   HOST_TO_PROJECTION,
   getProjection,
-} from "../../../apps/web/lib/projection-registry/registry";
+} from "@spineworkspace/workbench-config/projection-registry/registry";
 
 // =============================================================================
 // MOCKS
@@ -1405,6 +1405,7 @@ describe("Gateway", () => {
         prepare: (sql: string) => ({
           bind: (..._args: unknown[]) => ({
             first: async () => {
+              if (sql === "SELECT status FROM tenants WHERE id = ?") return { status: "active" };
               if (sql.includes("FROM tenant_users")) {
                 return {
                   id: "descope-user-1",
