@@ -120,6 +120,38 @@ it("does not confirm a state mutation with a mismatched snapshot readback", asyn
   expect(container.textContent).toContain("independent read did not confirm");
   expect(container.textContent).not.toContain("Readback confirms");
 });
+it.each([401, 403, 503])(
+  "hides a saved success and private server name after a failed read %s",
+  async (status) => {
+    await render();
+    respond = async (_path, init) => {
+      if (init?.method === "POST") {
+        data.items[0] = {
+          ...data.items[0],
+          revision: 2,
+          state: "active",
+          reviewedHash: data.items[0].snapshotHash,
+        };
+        return Response.json({ scope: "scope-a", readbackRequired: true });
+      }
+      return Response.json({ scope: "scope-a", data });
+    };
+    await act(async () =>
+      container.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click()
+    );
+    await act(async () => button("Activate reviewed inventory").click());
+    expect(container.textContent).toContain("Readback confirms Company tools: active");
+    respond = async () => Response.json({ error: "unavailable" }, { status });
+    await act(async () => button("Refresh tool inventory").click());
+    expect(container.textContent).not.toContain("Readback confirms");
+    expect(container.textContent).not.toContain("Company tools");
+    data.items[0] = { ...data.items[0], revision: 3, state: "paused" };
+    respond = async () => Response.json({ scope: "scope-a", data });
+    await act(async () => button("Refresh tool inventory").click());
+    expect(container.textContent).toContain("Company tools");
+    expect(container.textContent).not.toContain("Readback confirms");
+  }
+);
 it.each([401, 403, 503])("hides previous tool records after a failed read %s", async (status) => {
   await render();
   respond = async () => Response.json({ error: "unavailable" }, { status });

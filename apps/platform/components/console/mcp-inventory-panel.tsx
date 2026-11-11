@@ -65,9 +65,17 @@ export function McpInventoryPanel({
   const [reviewed, setReviewed] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false),
     [error, setError] = useState<string>(),
-    [result, setResult] = useState<string>();
+    [result, setResult] = useState<{ serverId: string; revision: number; state: string }>();
   const busy = useRef(false);
   const data = read.error ? undefined : read.data?.data;
+  const confirmed =
+    result &&
+    data?.items.find(
+      (item) =>
+        item.serverId === result.serverId &&
+        item.revision === result.revision &&
+        item.state === result.state
+    );
   async function act(serverId: string, action: string, revision: number, snapshotHash?: string) {
     if (busy.current) return;
     busy.current = true;
@@ -99,7 +107,7 @@ export function McpInventoryPanel({
         throw new Error(
           "The independent read did not confirm this change. Refresh before retrying."
         );
-      setResult(`Readback confirms ${item.name}: ${item.state.replaceAll("_", " ")}.`);
+      setResult({ serverId: item.serverId, revision: item.revision, state: item.state });
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "The operation is unconfirmed.");
       await read.mutate();
@@ -134,7 +142,11 @@ export function McpInventoryPanel({
             {error}
           </Banner>
         ) : null}
-        {result ? <p role="status">{result}</p> : null}
+        {confirmed ? (
+          <p role="status">
+            Readback confirms {confirmed.name}: {confirmed.state.replaceAll("_", " ")}.
+          </p>
+        ) : null}
         {data && !data.discoveryConfigured ? (
           <Banner variant="info" title="Discovery runtime not configured">
             The server registry is available. Discovery needs an operator-approved origin and
