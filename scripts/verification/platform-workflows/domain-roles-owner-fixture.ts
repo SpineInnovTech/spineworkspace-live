@@ -45,7 +45,7 @@ const server = createServer(async (req, res) => {
             .run(control.revoked ? "revoked" : "active");
         if (control.changeReview === true)
           fixture.raw.exec(
-            "UPDATE tenant_users SET metadata=json_set(metadata,'$.fixture_revision',1) WHERE id='member-b'"
+            "UPDATE tenant_users SET metadata=json_set(metadata,'$.fixture_revision',1) WHERE id='mem:domain-org:domain-member'"
           );
       }
       const scope = {

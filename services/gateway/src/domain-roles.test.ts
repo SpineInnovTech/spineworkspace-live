@@ -122,3 +122,14 @@ it("preserves owner denial and unavailable states instead of fabricating empty a
     ).toBe(status);
   }
 });
+
+it.each(["member%2Fother", "mem%253Atenant%253Aprincipal", "member%3Fquery", "member%23fragment", "member%5Cother", "member%00", "member%", "member%3G", "x".repeat(241)])(
+  "rejects invalid encoded membership segment %j before dispatch", async (id) => {
+    const fetch = vi.fn();
+    const response = await handleDomainRolesGateway(new Request(`https://gateway/api/v1/access/domain-roles/${id}`, {
+      headers: { "x-expected-workspace-id": scope.workspaceId },
+    }), scope, { tenants: { fetch }, assertionSecret: "fixture-domain-secret" });
+    expect(response.status).toBe(404);
+    expect(fetch).not.toHaveBeenCalled();
+  }
+);

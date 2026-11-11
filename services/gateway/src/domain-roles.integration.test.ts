@@ -2,11 +2,13 @@ import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import { URL as NodeURL } from "node:url";
 import { afterEach, expect, it, vi } from "vitest";
-import { clearNeonAuthJwksCache } from "@spineworkspace/types";
+import { clearNeonAuthJwksCache, tenantMembershipRowId } from "@spineworkspace/types";
 import { parseDomainRoles } from "@spineworkspace/contracts";
 import { handleDomainRoles } from "../../tenants/src/domain-roles";
 import gateway from "./index";
 
+const membershipId = tenantMembershipRowId("tenant-a", "person-a");
+const memberPath = `/api/v1/access/domain-roles/${encodeURIComponent(membershipId)}`;
 const databases: DatabaseSync[] = [];
 afterEach(() => {
   databases.splice(0).forEach((db) => db.close());
@@ -30,7 +32,7 @@ async function fixture() {
   raw.exec(`ALTER TABLE tenant_users ADD COLUMN principal_id TEXT;
     INSERT INTO tenants(id,name,slug) VALUES('tenant-a','Fixture organization','a');
     INSERT INTO workspaces(id,tenant_id,name) VALUES('workspace-a','tenant-a','Fixture workspace');
-    INSERT INTO tenant_users(id,tenant_id,principal_id,email,role) VALUES('membership-a','tenant-a','person-a','person-a@example.test','owner');`);
+    INSERT INTO tenant_users(id,tenant_id,principal_id,email,role) VALUES('${membershipId}','tenant-a','person-a','person-a@example.test','owner');`);
   function statement(sql: string, values: SQLInputValue[] = []) {
     return {
       bind: (...args: SQLInputValue[]) => statement(sql, args),
@@ -157,7 +159,7 @@ it("mounted domain owner verifies JWT, persists exact revocation and immediately
     await (await f.send("/api/v1/access/domain-roles")).json(),
     expected
   );
-  expect(initial?.target.id).toBe("membership-a");
+  expect(initial?.target.id).toBe(membershipId);
   const command = {
     requestKey: crypto.randomUUID(),
     expectedRevision: initial!.target.revision,
@@ -165,10 +167,10 @@ it("mounted domain owner verifies JWT, persists exact revocation and immediately
     role: "revoked",
   };
   expect(
-    (await f.send("/api/v1/access/domain-roles/membership-a", f.token, "PUT", command)).status
+    (await f.send(memberPath, f.token, "PUT", command)).status
   ).toBe(200);
   const read = parseDomainRoles(
-    await (await f.send("/api/v1/access/domain-roles/membership-a")).json(),
+    await (await f.send(memberPath)).json(),
     expected
   );
   expect(read?.domains.find((domain) => domain.id === "sales")).toMatchObject({
@@ -185,7 +187,7 @@ it("mounted domain owner verifies JWT, persists exact revocation and immediately
   expect(me.allowed_domains).not.toContain("sales");
   f.raw.exec("UPDATE tenant_users SET status='revoked'");
   expect(
-    (await f.send("/api/v1/access/domain-roles/membership-a", f.token, "PUT", command)).status
+    (await f.send(memberPath, f.token, "PUT", command)).status
   ).toBe(403);
   expect(
     f.raw

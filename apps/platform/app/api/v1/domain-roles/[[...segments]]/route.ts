@@ -19,7 +19,7 @@ async function forward(request: Request, route: Route) {
   const { segments = [] } = await route.params,
     [id] = segments,
     mutating = request.method === "PUT";
-  if (new URL(request.url).search || segments.length > 1 || (id && !/^[\w-]{1,240}$/.test(id)))
+  if (new URL(request.url).search || segments.length > 1 || (id && !/^[\w:-]{1,240}$/.test(id)))
     return reply({ error: "route_not_found" }, 404);
   if (request.method !== "GET" && !(mutating && id))
     return reply({ error: "method_not_allowed" }, 405);
@@ -55,7 +55,7 @@ async function forward(request: Request, route: Route) {
       command = parsed.data;
       body = JSON.stringify(command);
     }
-    const suffix = segments.length ? `/${segments.join("/")}` : "";
+    const suffix = segments.length ? `/${encodeURIComponent(id)}` : "";
     const response = await fetch(`${base}/api/v1/access/domain-roles${suffix}`, {
       method: request.method,
       body,

@@ -89,3 +89,32 @@ it("does not invent a successful domain listing when owner read is unavailable",
   expect(response.status).toBe(503);
   expect(await response.json()).toEqual({ error: "domain_roles_unavailable" });
 });
+
+it("encodes canonical membership IDs once for reads and writes and validates decoded acknowledgements", async () => {
+  const memberId = "mem:tenant-a:actor-b";
+  const canonicalRoute = { params: Promise.resolve({ segments: [memberId] }) };
+  const member = { id: memberId, principalId: "actor-b", name: "Member", membershipRole: "member" };
+  const evidence = {
+    version: "domain-roles.v1", appliesTo: "organization", scope: expected,
+    observedAt: new Date().toISOString(), canManage: true, members: [member], truncated: false,
+    target: { ...member, revision: command.expectedRevision }, domains: [],
+  };
+  const ack = { scope: expected, memberId, domainId: command.domainId, role: command.role, decisionId: "decision-a" };
+  const fetch = vi.fn().mockResolvedValueOnce(Response.json(evidence)).mockResolvedValueOnce(Response.json(ack));
+  vi.stubGlobal("fetch", fetch);
+  expect(await (await GET(request(), canonicalRoute)).json()).toEqual({ scope, data: evidence });
+  expect(await (await PUT(request(command), canonicalRoute)).json()).toEqual({ scope, acknowledgement: ack });
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+    "https://gateway.fixture/api/v1/access/domain-roles/mem%3Atenant-a%3Aactor-b",
+    "https://gateway.fixture/api/v1/access/domain-roles/mem%3Atenant-a%3Aactor-b",
+  ]);
+});
+it.each(["member/other", "..", "member%3Aother", "member?x=1", "member#x", "member\\other", "member\nother", "x".repeat(241)])(
+  "rejects invalid decoded membership segment %j without contacting the owner", async (id) => {
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    const response = await PUT(request(command), { params: Promise.resolve({ segments: [id] }) });
+    expect(response.status).toBe(404);
+    expect(fetch).not.toHaveBeenCalled();
+  }
+);

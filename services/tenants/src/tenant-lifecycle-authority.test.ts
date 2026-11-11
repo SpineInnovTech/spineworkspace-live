@@ -283,6 +283,29 @@ describe("administrative writes and independent readback", () => {
     expect(f.observations.writes).toBe(0);
   });
 
+  it("recognizes Gateway's free signup plan as personal without granting paid SSO", async () => {
+    const f = fixture();
+    f.raw.exec("UPDATE tenants SET plan='free' WHERE id='tenant-a'");
+    const usage = await f.request(routes[9]);
+    expect(usage.status).toBe(200);
+    expect(await usage.json()).toMatchObject({
+      plan: "personal", usage: { users: { current: 1, limit: 1 } },
+    });
+    const context = await f.request(routes[10]);
+    expect(context.status).toBe(200);
+    expect(await context.json()).toMatchObject({ plan: "personal", limits: { users: 1 } });
+    expect((await f.request(routes[8])).status).toBe(403);
+    expect(f.observations.writes).toBe(0);
+    expect(f.raw.prepare("SELECT plan FROM tenants WHERE id='tenant-a'").get()?.plan).toBe("free");
+  });
+
+  it("keeps unknown persisted plans unavailable instead of granting fallback entitlement", async () => {
+    const f = fixture();
+    f.raw.exec("UPDATE tenants SET plan='unknown' WHERE id='tenant-a'");
+    for (const index of [8, 9, 10]) expect((await f.request(routes[index])).status).toBe(503);
+    expect(f.observations.writes).toBe(0);
+  });
+
   it("omits unexpected private SSO fields even for administrators", async () => {
     const f = fixture();
     f.raw.prepare("UPDATE tenants SET settings=? WHERE id='tenant-a'").run(JSON.stringify({

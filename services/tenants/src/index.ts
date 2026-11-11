@@ -10,7 +10,7 @@
 
 import { Hono, type Context } from "hono";
 import { cors } from "hono/cors";
-import { resolveTenantContext, getPlanLimits, getTenantBySlug } from "./context";
+import { resolveTenantContext, getPlanLimits, getTenantBySlug, normalizeTenantPlan } from "./context";
 import type { Env } from "./context";
 import type { Plan, WorkspaceType } from "./types";
 import { correlationIdFrom, resolveAuthority, writeMembershipAudit } from "./authority";
@@ -73,10 +73,7 @@ async function verifiedTenantPlan(env: Env, tenantId: string): Promise<Plan | nu
   const row = await env.DB.prepare("SELECT plan FROM tenants WHERE id = ?")
     .bind(tenantId).first<{ plan: string }>();
   if (!row) return null;
-  if (!["personal", "team", "org", "enterprise"].includes(row.plan)) {
-    throw new Error("Tenant plan is unavailable");
-  }
-  return row.plan as Plan;
+  return normalizeTenantPlan(row.plan);
 }
 
 function publicSsoConfiguration(value: unknown): Record<string, string | boolean> {

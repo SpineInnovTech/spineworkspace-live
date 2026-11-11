@@ -30,10 +30,13 @@ export async function handleDomainRolesGateway(
   if (request.headers.get("x-expected-workspace-id") !== scope.workspaceId)
     return reply({ error: "workspace_changed" }, 409);
   const url = new URL(request.url),
-    match = /^\/api\/v1\/access\/domain-roles(?:\/([\w-]{1,240}))?$/.exec(url.pathname);
+    match = /^\/api\/v1\/access\/domain-roles(?:\/((?:[\w:-]|%3[Aa]){1,240}))?$/.exec(url.pathname);
   if (!match || url.search) return reply({ error: "route_not_found" }, 404);
+  // Only the colon escape used by canonical membership IDs is accepted.
+  // Decode once after validating the segment; never forward raw URL syntax.
+  const memberId = match[1] ? decodeURIComponent(match[1]) : undefined;
   const mutating = request.method === "PUT";
-  if (request.method !== "GET" && !(mutating && match[1]))
+  if (request.method !== "GET" && !(mutating && memberId))
     return reply({ error: "method_not_allowed" }, 405);
   if (!deps.tenants || !deps.assertionSecret)
     return reply({ error: "domain_roles_unavailable" }, 503);
@@ -57,7 +60,7 @@ export async function handleDomainRolesGateway(
       command = parsed.data;
       body = JSON.stringify(command);
     }
-    const path = `/internal/domain-roles${match[1] ? `/${match[1]}` : ""}`,
+    const path = `/internal/domain-roles${memberId ? `/${encodeURIComponent(memberId)}` : ""}`,
       now = Math.floor(Date.now() / 1000);
     const assertion = await signContextGatewayAssertion(deps.assertionSecret, {
       version: "context-gateway.v1",
@@ -99,10 +102,10 @@ export async function handleDomainRolesGateway(
       },
       value: unknown = await response.json();
     if (mutating) {
-      const ack = command && parseDomainRoleAck(value, expected, match[1], command);
+      const ack = command && memberId && parseDomainRoleAck(value, expected, memberId, command);
       return ack ? reply(ack) : reply({ error: "domain_roles_invalid_response" }, 503);
     }
-    const evidence = parseDomainRoles(value, expected, match[1]);
+    const evidence = parseDomainRoles(value, expected, memberId);
     return evidence ? reply(evidence) : reply({ error: "domain_roles_invalid_response" }, 503);
   } catch {
     return reply({ error: "domain_roles_unavailable" }, 503);

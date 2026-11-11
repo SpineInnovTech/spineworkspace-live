@@ -13,7 +13,7 @@ export function domainRolesFixture(migrations: NodeURL) {
     INSERT INTO workspaces(id,tenant_id,name) VALUES('domain-workspace','domain-org','Fixture workspace');
     INSERT INTO tenant_users(id,tenant_id,principal_id,name,email,role,metadata) VALUES
       ('member-admin','domain-org','domain-admin','Fixture Administrator','admin@example.test','owner','{"work_profile":{"role":"sales-rep"}}'),
-      ('member-b','domain-org','domain-member','Fixture Member','member@example.test','member','{"work_profile":{"role":"sales-rep"},"allowed_domains":["sales","personal"]}');
+      ('mem:domain-org:domain-member','domain-org','domain-member','Fixture Member','member@example.test','member','{"work_profile":{"role":"sales-rep"},"allowed_domains":["sales","personal"]}');
     INSERT INTO active_work_context VALUES('domain-org','domain-member','/workspace/work/sales/dashboard','sales','2099-01-01T00:00:00Z');`);
   const db = {
     prepare(sql: string) {

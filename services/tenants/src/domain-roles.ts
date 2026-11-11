@@ -80,9 +80,12 @@ async function targetMember(db: D1Database, tenantId: string, id: string) {
 }
 export async function handleDomainRoles(request: Request, env: AuthorityEnv): Promise<Response> {
   const url = new URL(request.url),
-    match = /^\/internal\/domain-roles(?:\/([\w-]{1,240}))?$/.exec(url.pathname);
+    match = /^\/internal\/domain-roles(?:\/((?:[\w:-]|%3[Aa]){1,240}))?$/.exec(url.pathname);
   if (!match || url.search) return reply({ error: "not_found" }, 404);
-  if (request.method !== "GET" && !(request.method === "PUT" && match[1]))
+  // Only the colon escape used by canonical membership IDs is accepted.
+  // Decode once after validating the segment; never forward raw URL syntax.
+  const memberId = match[1] ? decodeURIComponent(match[1]) : undefined;
+  if (request.method !== "GET" && !(request.method === "PUT" && memberId))
     return reply({ error: "method_not_allowed" }, 405);
   try {
     let body = "";
@@ -113,7 +116,7 @@ export async function handleDomainRoles(request: Request, env: AuthorityEnv): Pr
     };
     const actor = await currentActor(env.DB, scope);
     if (!actor) return reply({ error: "membership_required" }, 403);
-    const targetId = match[1] || actor.id;
+    const targetId = memberId || actor.id;
     if (!admin(actor) && targetId !== actor.id) return reply({ error: "forbidden" }, 403);
     const target = await targetMember(env.DB, scope.tenantId, targetId);
     if (!target) return reply({ error: "member_not_found" }, 404);

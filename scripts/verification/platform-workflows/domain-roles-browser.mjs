@@ -46,7 +46,7 @@ try {
   await expect(page.getByRole("combobox", { name: "Member", exact: true })).toBeVisible({
     timeout: 30000,
   });
-  await page.getByRole("combobox", { name: "Member", exact: true }).selectOption("member-b");
+  await page.getByRole("combobox", { name: "Member", exact: true }).selectOption("mem:domain-org:domain-member");
   const sales = page.getByRole("combobox", { name: "Access for Sales", exact: true });
   await expect(sales).toHaveValue("viewer");
   proof.cases.push("Current member domain policy renders from retained owner");
@@ -65,7 +65,7 @@ try {
   assert.equal(state.audit.length, 1);
   assert.equal(state.salesPrepareStatus, 200);
   await page.reload();
-  await page.getByRole("combobox", { name: "Member", exact: true }).selectOption("member-b");
+  await page.getByRole("combobox", { name: "Member", exact: true }).selectOption("mem:domain-org:domain-member");
   await expect(sales).toHaveValue("contributor");
   proof.cases.push(
     "Contributor decision commits with audit, independent readback and survives reload"

@@ -255,3 +255,10 @@ it("does not label a failed member-list read as a successful empty organization"
   expect(response.status).toBe(503);
   expect(await response.json()).toEqual({ error: "domain_roles_unavailable" });
 });
+
+it.each(["member%2Fother", "mem%253Atenant%253Aprincipal", "member%3Fquery", "member%23fragment", "member%5Cother", "member%00", "member%", "member%3G", "x".repeat(241)])(
+  "rejects unsafe owner membership segment %j", async (id) => {
+    expect((await request(id)).status).toBe(404);
+    expect(raw.prepare("SELECT count(*) n FROM membership_audit").get()).toEqual({ n: 0 });
+  }
+);
