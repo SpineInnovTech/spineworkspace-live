@@ -2,7 +2,10 @@
 // Reviewed owner-schema publication for migrations that have no dedicated tool.
 //
 //   preflight  read-only inventory and statement plan; runnable wherever read access exists
-//   apply      protected production publication job only; plan, apply, independent readback
+//   verify     read-only; fails unless every selected migration's required schema is observed.
+//              Code releases run this, so schema is never changed as part of publication.
+//   apply      only in the separately approved `schema-prerequisites` CircleCI workflow
+//              (RELEASE_MODE=schema on main after a human approval); plan, apply, independent readback
 //
 // Every source is pinned by SHA-256: changing a file requires re-review here.
 // Targets are resolved from the release lanes, never from names:
@@ -20,7 +23,6 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import { readReleaseTargetConfigs, releaseEnvironment, SERVICES } from "./circleci-release-plan.mjs";
-import { assertManagedConnectionsApplyAuthority } from "./production-managed-connections-schema.mjs";
 import { cloudflareClient } from "./frontend-routes.mjs";
 
 export const ACCOUNT = "3b815e3cd31a7ce892c2c65ea8873387";
@@ -29,6 +31,13 @@ export const D1_TARGETS = Object.freeze({
   "canonical-spine": Object.freeze({ id: "49434cc3-9378-40e5-85ba-f5d6be5d9352", name: "spineworkspace-canonical-spine" }),
 });
 export const PG_CREDENTIAL = "PRODUCTION_SCHEMA_DATABASE_URL";
+// Schema changes are a separately approved action: never a code release (release/hotfix/rollback).
+export function assertOwnerSchemaApplyAuthority(env) {
+  const branch = env.GITHUB_ACTIONS === "true" ? env.GITHUB_REF_NAME : env.CIRCLE_BRANCH;
+  if (env.CI !== "true" || branch !== "main" || env.RELEASE_MODE !== "schema" || env.RELEASE_SCHEMA_PUBLISH !== "true" ||
+    env.RELEASE_VALIDATE_ONLY === "true" || !(env.CIRCLE_WORKFLOW_ID || env.GITHUB_RUN_ID))
+    throw new Error("Owner schema apply requires the separately approved schema-prerequisites workflow on main");
+}
 const PERSONAL_OWNERS = ["pipeline", "gateway", "platform", "intelligence"];
 // Canonical PostgreSQL is reached only through these owners' production Hyperdrive.
 export const PG_RESOLVERS = Object.freeze(["pipeline", "gateway", "spine"]);
@@ -238,7 +247,20 @@ function declaredColumns(createTable) {
   try { db.exec(createTable); const name = createTable.match(/CREATE TABLE (?:IF NOT EXISTS )?([\w"`]+)/i)[1].replace(/["`]/g, ""); return db.prepare(`SELECT name FROM pragma_table_info('${name}')`).all().map(r => r.name); }
   finally { db.close(); }
 }
+// The definition SQLite would store for a reviewed table: its CREATE statement plus the
+// manifest's ADD COLUMNs that production already shows, applied in the same way.
+function expectedTableSql(createText, alterTexts) {
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec(createText);
+    for (const a of alterTexts) db.exec(a);
+    const name = createText.match(/CREATE TABLE (?:IF NOT EXISTS )?([\w"`]+)/i)[1].replace(/["`]/g, "");
+    return db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?").get(name).sql;
+  } finally { db.close(); }
+}
 export function planD1(sources, inventory, rowCounts = {}) {
+  const observedColumns = Object.fromEntries(Object.entries(inventory.columns).map(([t, c]) => [t, new Set(c)]));
+  const alters = table => sources.flatMap(x => x.statements).filter(st => st.kind === "column" && st.table === table && observedColumns[table]?.has(st.name)).map(st => st.text);
   const have = new Map(inventory.master.map(o => [`${o.type}:${o.name}`, o]));
   const columns = Object.fromEntries(Object.entries(inventory.columns).map(([t, c]) => [t, new Set(c)]));
   const created = new Set(), plans = [];
@@ -256,9 +278,11 @@ export function planD1(sources, inventory, rowCounts = {}) {
       const existing = have.get(key);
       if (!existing) { pending.push(st); have.set(key, { type: st.kind, name: st.name, sql: st.text }); if (st.kind === "table") { created.add(st.name); columns[st.name] = new Set(declaredColumns(st.text)); } continue; }
       if (st.kind === "table") {
+        // Column names alone would certify a table whose constraints differ from the reviewed source.
         const want = declaredColumns(st.text), got = columns[st.name] ?? new Set();
         const missing = want.filter(c => !got.has(c));
         if (missing.length) drift.push(`table ${st.name} lacks ${missing.join(",")}`);
+        else if (normalize(existing.sql) !== normalize(expectedTableSql(st.text, alters(st.name)))) drift.push(`table ${st.name} definition differs from reviewed source`);
       } else if (existing.sql && normalize(existing.sql) !== normalize(st.text)) drift.push(`${st.kind} ${st.name} differs from reviewed source`);
     }
     const firstApplication = pending.length > 0;
@@ -324,8 +348,8 @@ export function pgExecutableSql(source) {
 
 // ── Orchestration ──────────────────────────────────────────────────────────
 export async function runOwnerSchema({ action, targets = [], root = process.cwd(), env = process.env, d1Query, pg, resolveHyperdrive, configs }) {
-  if (!["preflight", "apply"].includes(action)) throw new Error("Expected preflight or apply");
-  if (action === "apply") assertManagedConnectionsApplyAuthority(env);
+  if (!["preflight", "verify", "apply"].includes(action)) throw new Error("Expected preflight, verify or apply");
+  if (action === "apply") assertOwnerSchemaApplyAuthority(env);
   const entries = selectEntries(targets);
   const needsPg = entries.some(e => e.target === "pg");
   const releaseConfigs = configs ?? readReleaseTargetConfigs([...new Set([...entries.flatMap(e => e.owners), ...(needsPg ? PG_RESOLVERS : [])])].filter(o => SERVICES.includes(o)), root);
@@ -361,7 +385,9 @@ export async function runOwnerSchema({ action, targets = [], root = process.cwd(
   const receipt = { schema: "spineworkspace/owner-schema/v1", action, observedAt: new Date().toISOString(), targets, pgTarget,
     sources: sources.map(s => ({ id: s.id, file: s.file, sha256: s.sha256, target: s.target })), superseded: SUPERSEDED, before: summary(before), applied: [], after: null, mutationPerformed: false };
   if (blocked.length) { receipt.status = "BLOCKED"; return receipt; }
-  if (action === "preflight") { receipt.status = before.pg.every(p => p.state === "applied") && before.d1.every(p => p.state === "applied") ? "READY_NO_CHANGES" : "READY_TO_APPLY"; return receipt; }
+  const complete = before.pg.every(p => p.state === "applied") && before.d1.every(p => p.state === "applied");
+  if (action === "preflight") { receipt.status = complete ? "READY_NO_CHANGES" : "READY_TO_APPLY"; return receipt; }
+  if (action === "verify") { receipt.status = complete ? "VERIFIED" : "SCHEMA_PENDING"; return receipt; }
   for (const p of before.pg.filter(x => x.state !== "applied")) {
     await pg.applyFile(pgExecutableSql(pgSources.find(s => s.id === p.id)));
     receipt.applied.push(p.id); receipt.mutationPerformed = true;
@@ -373,7 +399,8 @@ export async function runOwnerSchema({ action, targets = [], root = process.cwd(
   }
   const after = await observe();
   receipt.after = summary(after);
-  const remaining = [...after.pg.filter(p => p.state !== "applied").map(p => p.id), ...after.d1.filter(p => p.state !== "applied").map(p => p.id)];
+  const remaining = [...after.pg.filter(p => p.state !== "applied").map(p => p.id),
+    ...after.d1.filter(p => p.state !== "applied" || p.drift.length || p.refusals.length).map(p => p.id)];
   if (remaining.length) throw new Error(`Owner schema independent readback incomplete: ${remaining.join(", ")}`);
   receipt.status = "APPLIED";
   return receipt;
@@ -420,5 +447,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     writeFileSync(output, JSON.stringify(result, null, 2) + "\n");
     console.log(JSON.stringify({ action, status: result.status, applied: result.applied, mutationPerformed: result.mutationPerformed }));
     if (result.status === "BLOCKED") process.exitCode = 1;
+    if (result.status === "SCHEMA_PENDING") {
+      console.error("Owner schema is not yet applied for these release targets; run the approved schema-prerequisites workflow first");
+      process.exitCode = 1;
+    }
   })().catch(error => { console.error(error.message); process.exitCode = 1; });
 }

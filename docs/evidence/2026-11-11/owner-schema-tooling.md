@@ -20,24 +20,41 @@ and migration 113 could not be applied to production as written.
    actual key type, read from `pg_attribute` and limited to `uuid`/`text`. The function
    variable uses `public.spine_entities.id%TYPE`. The owner key is never converted.
 2. **`scripts/release/production-owner-schema.mjs`**, with 21 SHA-256-pinned sources.
-   - Modes: `preflight` is read-only. `apply` runs only inside the protected publication job
-     (`assertManagedConnectionsApplyAuthority`), then performs an independent readback.
+   - Modes: `preflight` and `verify` are read-only. `verify` reports `VERIFIED` or `SCHEMA_PENDING` and exits
+     non-zero unless verified. `apply` is refused anywhere but the `schema-prerequisites` workflow
+     (`assertOwnerSchemaApplyAuthority`: CI, `main`, `RELEASE_MODE=schema`, `RELEASE_SCHEMA_PUBLISH=true`,
+     not validate-only, a workflow ID). Release, hotfix and rollback modes are refused. Apply ends with an
+     independent readback that fails on any drift or refusal.
    - Targets are resolved from the release lanes. A D1 database ID must be bound by one of the
      entry's production owners. The PostgreSQL credential (`PRODUCTION_SCHEMA_DATABASE_URL`) must
      reach the endpoint and database behind the production Hyperdrive
      (`41b0649f…` → `ep-polished-meadow-awdoz02w` / `neondb`). The default Neon branch can never be targeted.
    - Planning is per statement. Existing objects are skipped. An existing object whose definition
-     differs from the reviewed source is reported as drift and blocks the run. Data statements run
+     differs from the reviewed source is reported as drift and blocks the run. Tables are compared as the
+     full normalized definition, including columns the plan's own `ADD COLUMN`s account for, so a
+     column-level difference is drift rather than "present". Data statements run
      only in a file's first application, and only against tables created by the same plan or
      empty at preflight.
    - PostgreSQL files must be re-runnable (checked statically). Each is applied in its own session
      and transaction, with a 5 s lock timeout. Function bodies are compared with `pg_proc.prosrc`,
      so a stale body is re-applied rather than certified by presence.
    - 101/102 are recorded as superseded by D1 026 and are never applied.
-3. **`scripts/release/circleci-production.sh`**: owner-schema `preflight` runs with the other
-   preflights, before any mutation. `apply` runs after the production marker, following the
-   Tenants apply. The test file is added to the release job's test step.
-4. **`services/pipeline/src/canonical/canonical-intake-uuid-key.postgres.test.ts`**: a production-shaped
+3. **`.circleci/config.yml`**: a separate `schema-prerequisites` workflow, started on `main` with
+   `schema_prerequisites=true` (optional `schema_targets`, comma or space separated):
+   `validate-schema-prerequisites` (preflight) → `approve-schema-prerequisites` (human approval) →
+   `apply-schema-prerequisites` (apply plus readback). The apply job holds the production release lock
+   (`release/prod`), so it cannot overlap a code release. The workflow never runs in a pipeline that also
+   carries a release, a dev deploy or the CI gate.
+4. **`scripts/release/circleci-production.sh`**: a code release runs `verify` with the other preflights,
+   before any mutation, and fails closed while owner schema is pending. It never applies owner schema.
+   The strict continuity and pipeline-cache checks stay where the release design puts them, before
+   validation stops and before the tag. The test file is added to the release job's test step.
+
+   Why it is separate: an earlier revision applied schema inside the publication job, after the
+   production marker. That put the change after those strict checks, so a release could not validate
+   until the schema it was about to create already existed. Schema, secret bindings and deployment stay
+   separately approved actions.
+5. **`services/pipeline/src/canonical/canonical-intake-uuid-key.postgres.test.ts`**: a production-shaped
    UUID-key regression test, opt-in like the other local PostgreSQL suites.
 
 ## Classification against running code
@@ -56,11 +73,31 @@ and migration 113 could not be applied to production as written.
 - Before the fix, the new UUID-key test fails 3/3 with
   `foreign key constraint "canonical_intake_events_entity_id_fkey" cannot be implemented`.
   After the fix, all four local PostgreSQL 16 suites pass 30/30 (TEXT-key and UUID-key).
-- `production-owner-schema.test.mjs` passes 14/14: pins, parsing, target pinning, partial/drift/data
-  planning, stale-function detection, refusal outside the protected job, protected apply → readback →
-  idempotent preflight, and release-script ordering.
-- Release, CircleCI, parity and evidence suites: 533/533, after rebuilding a stale local `contracts` dist.
-  Deployment policy 6/6 plus check; architecture boundaries pass; Pipeline typecheck clean.
+- `production-owner-schema.test.mjs` passes 17/17. It covers pins, parsing, target pinning, partial,
+  drift and data planning, column-only drift, stale-function detection, and refusal of apply under
+  release, hotfix, rollback, a non-`main` branch or a missing publish flag. It also covers apply →
+  readback → `verify`, a release script that only verifies, and the workflow's structure, exclusivity
+  and here-string escaping. The column-only drift test fails on the previous planner, and the
+  exclusivity and escaping assertions fail when either is reverted.
+- The CircleCI compile API (`compile-config-with-defaults`) accepts the config. It produces one workflow per
+  parameter set:
+
+  | Parameters | Workflow |
+  | --- | --- |
+  | none | `ci` |
+  | `release_mode=release` | `on-demand-validation` |
+  | `schema_prerequisites=true` | `schema-prerequisites` (validate → approval → lock → apply → unlock) |
+  | `schema_prerequisites=true` + `release_mode=release` | the release only |
+  | `deploy_vercel_dev=true` | `deploy-vercel-dev` |
+
+  The first compile rejected an unescaped `<<<` here-string in the new job, which would have failed
+  the workflow at config processing. It is escaped and covered by a test.
+- Release, CircleCI, parity, evidence and `p0-6` script suites: 521/523.
+  - The 2 failures also fail on `dev` `e72f043c`. Both come from the `p0-6` readiness audit, which
+    reports `local_certification_gates` and `gateway_deploy_bindings` unmet.
+  - Running those tests rewrites tracked evidence under `docs/evidence/2026-10-03/`. Those files were
+    restored and are not part of this change.
+  - Deployment policy 6/6 plus check; architecture boundaries pass; evidence check clean.
 - Live read-only D1 plan: 15 files. `d1-100` is partial (the existing `tenant_spine_config` columns
   are skipped); the rest are absent. No drift, no refusals.
 - D1 rehearsal: production DDL was rebuilt locally (spine-cache 63 objects, canonical-spine 260;
@@ -78,9 +115,11 @@ and migration 113 could not be applied to production as written.
 
 - Add `PRODUCTION_SCHEMA_DATABASE_URL` to the restricted CircleCI `spine-production` context. It must be
   a DDL-capable role on endpoint `ep-polished-meadow-awdoz02w`, database `neondb`, with TLS required.
-  Without it, any release including Pipeline, Gateway or Intelligence fails closed at preflight.
-- Run the first application in a release that publishes the dependent code. The apply step runs after the production
-  marker and before any Worker upload, so every required structure exists before a new writer activates.
+  Without it, the schema workflow fails at preflight, and any release including Pipeline, Gateway or
+  Intelligence fails closed at `verify`.
+- Apply through `schema-prerequisites` before the code release that needs it. Every change is additive
+  against running code (table above), so schema can safely lead code. Each release's `verify` refuses
+  to publish until the schema is present, so no new writer activates before its structures exist.
 - Rollback keeps the additive schema. After the new Pipeline writes fenced Work rows (`write_revision > 0`), an older
   Pipeline version fails on those rows by design (110). Use the containment procedure in the readback (pause Work
   writers, roll forward), not a version rollback. Never reset the D1 revision ledger independently of Neon.

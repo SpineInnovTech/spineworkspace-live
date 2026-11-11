@@ -79,7 +79,8 @@ Touch existing tables. Each was reviewed against the deployed code
 The reviewed apply paths (`assertManagedConnectionsApplyAuthority`) run only inside the
 protected production publication job: CI, `main`, release/hotfix mode, `RELEASE_SCHEMA_PUBLISH=true`.
 No reviewed apply tooling existed for Gateway 037–040, Govern 001–003, Pipeline 0016–0017,
-Intelligence 0005, or PostgreSQL 100–113. It is now added; see [owner-schema tooling](owner-schema-tooling.md).
+Intelligence 0005, or PostgreSQL 100–113. It is now added as a separately approved `schema-prerequisites`
+workflow, apart from the publication job; code releases only verify it. See [owner-schema tooling](owner-schema-tooling.md).
 
 ## 3. Deployed bindings and secrets
 
@@ -171,7 +172,8 @@ Publication controls (CircleCI API, read-only):
   `production-orchestrator` (on-demand-validation) receive the same write-capable `spine-production` context
   with no approval, and run whatever is on `main`. Split the context: `spine-production-read`
   (read-only Cloudflare token and read-only PostgreSQL role) for validation jobs, and `spine-production` (write)
-  only on approval-gated jobs. The owner-schema preflight only reads, so it works with the read context.
+  only on approval-gated jobs. `validate-schema-prerequisites` has the same exposure and only reads, so it
+  moves to the read context; `apply-schema-prerequisites` keeps the write context behind its approval.
 - Infisical `iw-providers` has 0 secret syncs and 0 integrations, so a vault write cannot propagate to Workers by itself.
 - GitHub branch rulesets returned a plan restriction for this private repository. Protecting `main` requires a paid GitHub plan, and built-in environment reviewers on private repositories need a higher tier still. Do not make the repository public to work around this. CircleCI's own approval holds and context group are the effective production gate.
 
@@ -197,9 +199,13 @@ Order follows dependencies and running-code compatibility, not database engine. 
    bind it to a Worker or touch other secrets. Report names and versions only.
 3. **Rollback capture and containment.** Take a Neon backup branch of `br-empty-dream`, a D1 point-in-time
    bookmark per database and the version IDs above. Prepare the Work-writer containment procedure (section 4).
-4. **Schema inside the protected publication job.** The owner-schema tool applies its manifest in dependency order
-   (103 before 109, 111 before 112) before any Worker upload. That way the D1 retry/revision structures and the
-   PostgreSQL fences both exist before a new writer activates. The Tenants, memory and managed-connection tools are unchanged.
+4. **Schema prerequisites, separately approved.** Run the `schema-prerequisites` workflow on `main`:
+   - It goes read-only preflight → human approval → apply in dependency order (103 before 109, 111 before 112),
+     then an independent readback, under the production release lock.
+   - It is safe ahead of the code because every change is additive against running code.
+   - Each code release then runs `verify` and refuses to publish while anything is missing. So the D1
+     retry/revision structures and the PostgreSQL fences exist before a new writer activates.
+   - The Tenants, memory and managed-connection tools are unchanged.
 5. **Secret bindings.** Bind the existing vault values and the new pair per Worker, reviewed against the
    candidate's caller/receiver contract. Presence alone is not proof of matching values or working authentication.
 6. **Publish** through the protected path with commit annotations: Tenants → Spine/Govern/Pipeline/Hermes/Intelligence →

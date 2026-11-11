@@ -43,6 +43,17 @@ parameters:
     type: enum
     enum: [ci, release, hotfix, rollback]
     default: ci
+  schema_prerequisites:
+    type: boolean
+    default: false
+    description: >-
+      Separately approved owner-schema change (scripts/release/production-owner-schema.mjs).
+      Validates, waits for human approval, then applies on main with independent readback.
+      Never publishes Workers; code releases only verify the schema is present.
+  schema_targets:
+    type: string
+    default: ""
+    description: Release targets whose owner migrations to apply (comma or space separated); empty selects all.
   release_services:
     type: string
     default: ""
@@ -548,6 +559,32 @@ jobs:
           path: /tmp/spine-production-release
           destination: production-release-evidence
 
+  owner-schema:
+    # Separately approved schema change; never part of Worker publication.
+    parameters:
+      action:
+        type: enum
+        enum: [preflight, apply]
+    executor: node-storage
+    environment:
+      RELEASE_MODE: schema
+      SCHEMA_TARGETS: << pipeline.parameters.schema_targets >>
+    steps:
+      - checkout
+      - setup_pnpm
+      - run:
+          name: Owner schema << parameters.action >> (main only)
+          command: |
+            set -euo pipefail
+            [ "${CIRCLE_BRANCH:-}" = "main" ] || { echo "Owner schema changes run only from main" >&2; exit 1; }
+            mkdir -p /tmp/spine-owner-schema
+            read -r -a TARGETS \<<< "${SCHEMA_TARGETS//,/ }"
+            if [ "<< parameters.action >>" = apply ]; then export RELEASE_SCHEMA_PUBLISH=true; fi
+            node scripts/release/production-owner-schema.mjs << parameters.action >> "/tmp/spine-owner-schema/owner-schema-<< parameters.action >>.json" ${TARGETS[@]+"${TARGETS[@]}"}
+      - store_artifacts:
+          path: /tmp/spine-owner-schema
+          destination: owner-schema-evidence
+
   # ── Vercel dev (multi-service app) ─────────────────────────────────────────
   # Isolated from every Cloudflare job. Credentials come only from the
   # restricted `spineworkspace-vercel-dev` context: VERCEL_TOKEN (secret),
@@ -742,6 +779,7 @@ workflows:
         - equal: ["", << pipeline.parameters.deploy_component >>]
         - equal: [ci, << pipeline.parameters.release_mode >>]
         - equal: [false, << pipeline.parameters.deploy_vercel_dev >>]
+        - equal: [false, << pipeline.parameters.schema_prerequisites >>]
     jobs:
       - gate
 
@@ -946,6 +984,39 @@ workflows:
           serial-group: << pipeline.project.slug >>/release/prod
           requires:
             - approve-production
+          filters:
+            branches:
+              only: main
+
+  schema-prerequisites:
+    when:
+      and:
+        - equal: [true, << pipeline.parameters.schema_prerequisites >>]
+        - equal: ["", << pipeline.parameters.verification_scope >>]
+        - equal: ["", << pipeline.parameters.deploy_component >>]
+        - equal: [ci, << pipeline.parameters.release_mode >>]
+        - equal: [false, << pipeline.parameters.deploy_vercel_dev >>]
+        - not:
+            equal: [schedule, << pipeline.trigger.type >>]
+    jobs:
+      - owner-schema:
+          name: validate-schema-prerequisites
+          action: preflight
+          context: spine-production
+          filters:
+            branches:
+              only: main
+      - approve-schema-prerequisites:
+          type: approval
+          requires:
+            - validate-schema-prerequisites
+      - owner-schema:
+          name: apply-schema-prerequisites
+          action: apply
+          context: spine-production
+          serial-group: << pipeline.project.slug >>/release/prod
+          requires:
+            - approve-schema-prerequisites
           filters:
             branches:
               only: main

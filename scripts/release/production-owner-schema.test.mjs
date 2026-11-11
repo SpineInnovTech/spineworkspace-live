@@ -7,8 +7,9 @@ import {
   assertPgCredentialTarget, productionHyperdriveId, planD1, planPg, pgObjects, pgExecutableSql, runOwnerSchema,
 } from "./production-owner-schema.mjs";
 import { readReleaseTargetConfigs } from "./circleci-release-plan.mjs";
+import { parse } from "yaml";
 
-const authority = { CI: "true", CIRCLE_BRANCH: "main", CIRCLE_WORKFLOW_ID: "fixture-workflow", RELEASE_MODE: "release", RELEASE_SCHEMA_PUBLISH: "true" };
+const authority = { CI: "true", CIRCLE_BRANCH: "main", CIRCLE_WORKFLOW_ID: "fixture-workflow", RELEASE_MODE: "schema", RELEASE_SCHEMA_PUBLISH: "true" };
 const HYPERDRIVE = "41b0649f6f274b589bccc9d2e6690637";
 const origin = { host: "ep-polished-meadow-awdoz02w-pooler.c-12.us-east-1.aws.neon.tech", database: "neondb" };
 const pgUrl = "postgresql://schema_owner@ep-polished-meadow-awdoz02w.c-12.us-east-1.aws.neon.tech/neondb?sslmode=require";
@@ -108,10 +109,12 @@ test("D1 planning skips existing objects, applies only missing statements and ga
   assert.deepEqual(fresh.map(p => p.state), ["partial", "absent", "absent"]);
   assert.ok(fresh[0].pending.every(st => st.kind !== "column"), "existing columns are not re-added");
   assert.ok(fresh[2].pending.some(st => st.kind === "data"), "data runs only against the table created in this plan");
-  const withRows = { master: [...existing.master, { type: "table", name: "pipeline_work_retry_events", sql: "CREATE TABLE pipeline_work_retry_events (id TEXT)" }],
+  const retryTable = retry.statements.find(st => st.kind === "table");
+  const withRows = { master: [...existing.master, { type: "table", name: "pipeline_work_retry_events", sql: retryTable.text }],
     columns: { ...existing.columns, pipeline_work_retry_events: ["id", "tenant_id", "work_key", "payload", "status", "attempts", "created_at", "updated_at", "succeeded_at", "last_error"] } };
   const occupied = planD1([revisions], withRows, { pipeline_work_retry_events: 3 });
   assert.match(occupied[0].refusals.join(), /requires review/);
+  assert.deepEqual(occupied[0].drift, []);
   assert.equal(planD1([revisions], withRows, { pipeline_work_retry_events: 0 })[0].refusals.length, 0);
 });
 
@@ -120,6 +123,29 @@ test("an existing object that differs from the reviewed source is drift, not sil
   const index = handoffs.statements.find(st => st.kind === "index");
   const drifted = { master: [{ type: "index", name: index.name, sql: `CREATE INDEX ${index.name} ON ${index.table}(other_column)` }], columns: {} };
   assert.match(planD1([handoffs], drifted)[0].drift.join(), /differs from reviewed source/);
+});
+
+test("an existing table with matching column names but different constraints is drift", () => {
+  const [handoffs] = readSources(MANIFEST.filter(e => e.id === "d1-pipeline-0018-cache-handoffs"));
+  const table = handoffs.statements.find(st => st.kind === "table");
+  const columns = (sql) => { const db = new DatabaseSync(":memory:"); db.exec(sql); const r = db.prepare(`SELECT name FROM pragma_table_info('${table.name}')`).all().map(x => x.name); db.close(); return r; };
+  const loose = `CREATE TABLE ${table.name} (${columns(table.text).map(c => `${c} TEXT`).join(", ")})`;
+  const plan = planD1([handoffs], { master: [{ type: "table", name: table.name, sql: loose }], columns: { [table.name]: columns(table.text) } });
+  assert.match(plan[0].drift.join(), /definition differs from reviewed source/);
+  const exact = planD1([handoffs], { master: [{ type: "table", name: table.name, sql: table.text }], columns: { [table.name]: columns(table.text) } });
+  assert.deepEqual(exact[0].drift, []);
+  assert.equal(exact[0].state, "applied");
+});
+
+test("a table extended by a later reviewed ADD COLUMN is not mistaken for drift", () => {
+  const [retry, revisions] = readSources(MANIFEST.filter(e => ["d1-103-work-retry-outbox", "d1-109-work-retry-revisions"].includes(e.id)));
+  const db = new DatabaseSync(":memory:");
+  for (const st of [...retry.statements, ...revisions.statements].filter(x => x.kind !== "data")) db.exec(st.text);
+  const master = db.prepare("SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL").all();
+  const columns = Object.fromEntries(master.filter(o => o.type === "table").map(o => [o.name, db.prepare(`SELECT name FROM pragma_table_info('${o.name}')`).all().map(x => x.name)]));
+  db.close();
+  const plan = planD1([retry, revisions], { master, columns });
+  assert.deepEqual(plan.map(p => [p.state, p.drift]), [["applied", []], ["applied", []]]);
 });
 
 test("stale PostgreSQL function bodies are re-applied rather than certified by presence", () => {
@@ -131,10 +157,13 @@ test("stale PostgreSQL function bodies are re-applied rather than certified by p
   assert.deepEqual(planPg([receipts], { [receipts.id]: stale })[0].stale.length, 2);
 });
 
-test("apply is refused outside the protected production publication job", async () => {
-  const d1 = d1Fixture();
-  await assert.rejects(runOwnerSchema({ action: "apply", env: { [PG_CREDENTIAL]: pgUrl }, d1Query: d1.query, pg: pgFixture(), resolveHyperdrive: async () => origin }), /protected production publication job/);
-  assert.equal(d1.calls.length, 0);
+test("apply is refused outside the separately approved schema workflow, including inside code releases", async () => {
+  for (const env of [{ [PG_CREDENTIAL]: pgUrl }, ...["release", "hotfix", "rollback"].map(mode => ({ ...authority, RELEASE_MODE: mode, [PG_CREDENTIAL]: pgUrl })),
+    { ...authority, CIRCLE_BRANCH: "dev", [PG_CREDENTIAL]: pgUrl }, { ...authority, RELEASE_SCHEMA_PUBLISH: "false", [PG_CREDENTIAL]: pgUrl }]) {
+    const d1 = d1Fixture();
+    await assert.rejects(runOwnerSchema({ action: "apply", env, d1Query: d1.query, pg: pgFixture(), resolveHyperdrive: async () => origin }), /schema-prerequisites workflow/);
+    assert.equal(d1.calls.length, 0);
+  }
 });
 
 test("PostgreSQL owners fail closed without the pinned credential", async () => {
@@ -149,6 +178,7 @@ test("protected apply converges, reads back independently and is idempotent", as
   const env = { ...authority, [PG_CREDENTIAL]: pgUrl };
   const preflight = await runOwnerSchema({ action: "preflight", env, d1Query: d1.query, pg, resolveHyperdrive });
   assert.equal(preflight.status, "READY_TO_APPLY");
+  assert.equal((await runOwnerSchema({ action: "verify", env, d1Query: d1.query, pg, resolveHyperdrive })).status, "SCHEMA_PENDING");
   assert.equal(preflight.mutationPerformed, false);
   assert.ok(d1.calls.every(c => !c.write), "preflight never writes");
   const applied = await runOwnerSchema({ action: "apply", env, d1Query: d1.query, pg, resolveHyperdrive });
@@ -158,14 +188,47 @@ test("protected apply converges, reads back independently and is idempotent", as
   assert.deepEqual([...new Set(requested)], [HYPERDRIVE]);
   const again = await runOwnerSchema({ action: "preflight", env, d1Query: d1.query, pg, resolveHyperdrive });
   assert.equal(again.status, "READY_NO_CHANGES");
+  assert.equal((await runOwnerSchema({ action: "verify", env, d1Query: d1.query, pg, resolveHyperdrive })).status, "VERIFIED");
   assert.ok(!JSON.stringify(applied).includes("schema_owner@"), "receipts never carry the credential");
 });
 
-test("the protected release job runs owner-schema preflight before and apply during publication", () => {
+test("code releases only verify owner schema, before any mutation, leaving the strict checkers in place", () => {
   const script = readFileSync("scripts/release/circleci-production.sh", "utf8");
-  const preflight = script.indexOf('production-owner-schema.mjs preflight "$REPORT_DIR/owner-schema-preflight.json" "${TARGETS[@]}"');
+  const verify = script.indexOf('production-owner-schema.mjs verify "$REPORT_DIR/owner-schema-verified.json" "${TARGETS[@]}"');
+  const validateStop = script.indexOf('if [[ "${RELEASE_VALIDATE_ONLY:-false}" == true ]]');
   const marker = script.indexOf("plan_production_marker\nMARKER_PLANNED=true");
-  const apply = script.indexOf('RELEASE_SCHEMA_PUBLISH=true node scripts/release/production-owner-schema.mjs apply "$REPORT_DIR/owner-schema-applied.json" "${TARGETS[@]}"');
-  assert.ok(preflight > 0 && marker > preflight && apply > marker, "preflight precedes mutation; apply follows the production marker");
+  assert.ok(verify > 0 && verify < validateStop && validateStop < marker, "verify runs during validation, before any mutation");
+  assert.doesNotMatch(script, /production-owner-schema\.mjs apply/, "code releases never change owner schema");
   assert.match(script, /node --test [^\n]*scripts\/release\/production-owner-schema\.test\.mjs/);
+});
+
+test("owner schema is changed only by an approval-gated, main-only workflow", () => {
+  const config = parse(readFileSync(".circleci/config.yml", "utf8"));
+  const workflow = config.workflows["schema-prerequisites"];
+  assert.deepEqual(workflow.when.and[0], { equal: [true, "<< pipeline.parameters.schema_prerequisites >>"] });
+  assert.equal(config.parameters.schema_prerequisites.default, false);
+  const jobs = Object.fromEntries(workflow.jobs.map(j => { const [k, v] = Object.entries(j)[0]; return [v.name ?? k, { job: k, ...v }]; }));
+  assert.equal(jobs["approve-schema-prerequisites"].type, "approval");
+  assert.deepEqual(jobs["approve-schema-prerequisites"].requires, ["validate-schema-prerequisites"]);
+  const apply = jobs["apply-schema-prerequisites"];
+  assert.equal(apply.action, "apply");
+  assert.deepEqual(apply.requires, ["approve-schema-prerequisites"]);
+  assert.equal(apply.context, "spine-production");
+  assert.deepEqual(apply.filters.branches.only, "main");
+  assert.equal(jobs["validate-schema-prerequisites"].action, "preflight");
+  assert.equal(config.jobs["owner-schema"].environment.RELEASE_MODE, "schema");
+  // Never alongside a code release, a dev deploy or the CI gate in the same pipeline.
+  for (const condition of [
+    { equal: ["", "<< pipeline.parameters.deploy_component >>"] },
+    { equal: ["ci", "<< pipeline.parameters.release_mode >>"] },
+    { equal: [false, "<< pipeline.parameters.deploy_vercel_dev >>"] },
+  ]) assert.ok(workflow.when.and.some(c => JSON.stringify(c) === JSON.stringify(condition)), JSON.stringify(condition));
+  assert.ok(config.workflows.ci.when.and.some(c => JSON.stringify(c) === JSON.stringify({ equal: [false, "<< pipeline.parameters.schema_prerequisites >>"] })));
+  // CircleCI 2.1 treats an unescaped `<<` as a parameter tag; the here-string must be escaped.
+  const command = config.jobs["owner-schema"].steps.find(s => s.run?.name?.startsWith("Owner schema")).run.command;
+  assert.doesNotMatch(command.replaceAll("\\<<", ""), /<<(?! parameters\.| pipeline\.)/);
+  for (const [name, wf] of Object.entries(config.workflows)) {
+    if (name === "schema-prerequisites") continue;
+    assert.ok(!wf.jobs.some(j => typeof j === "object" && Object.keys(j)[0] === "owner-schema"), `${name} must not change owner schema`);
+  }
 });

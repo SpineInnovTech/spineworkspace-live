@@ -199,10 +199,11 @@ if [[ " ${TARGETS[*]} " == *" tenants "* ]]; then
   node scripts/release/tenants-version.mjs preflight "$REPORT_DIR/tenants-preflight.json"
   node scripts/release/production-tenants-schema.mjs preflight "$REPORT_DIR/tenants-schema-preflight.json"
 fi
-# Owner migrations without a dedicated tool (Gateway/Govern/Pipeline/Intelligence D1 and
-# canonical PostgreSQL). PostgreSQL owners require PRODUCTION_SCHEMA_DATABASE_URL, which
-# must reach the production Hyperdrive origin; the tool fails closed otherwise.
-node scripts/release/production-owner-schema.mjs preflight "$REPORT_DIR/owner-schema-preflight.json" "${TARGETS[@]}"
+# Owner migrations (Gateway/Govern/Pipeline/Intelligence D1 and canonical PostgreSQL) are
+# applied only by the separately approved schema-prerequisites workflow. A code release
+# verifies they are present and fails closed otherwise; it never changes them.
+# PostgreSQL owners need PRODUCTION_SCHEMA_DATABASE_URL reaching the production Hyperdrive origin.
+node scripts/release/production-owner-schema.mjs verify "$REPORT_DIR/owner-schema-verified.json" "${TARGETS[@]}"
 for integration_owner in gateway connector; do
   if [[ " ${TARGETS[*]} " == *" $integration_owner "* ]]; then
     node scripts/release/managed-integrations-version.mjs "$integration_owner" preflight
@@ -371,7 +372,6 @@ fi
 if [[ " ${TARGETS[*]} " == *" tenants "* ]]; then
   RELEASE_SCHEMA_PUBLISH=true node scripts/release/production-tenants-schema.mjs apply "$REPORT_DIR/tenants-schema-applied.json"
 fi
-RELEASE_SCHEMA_PUBLISH=true node scripts/release/production-owner-schema.mjs apply "$REPORT_DIR/owner-schema-applied.json" "${TARGETS[@]}"
 
 # Upload frontends lazily, after their selected backend providers are live.
 # Both frontend versions must still pass their identity/binding checks before
