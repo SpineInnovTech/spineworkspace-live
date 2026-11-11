@@ -1,3 +1,8 @@
+import {
+  authorizationInProgress,
+  claimConnectionAuthorization,
+  confirmConnectionAuthorization,
+} from "./connection-authorization-lease";
 import { z } from "zod";
 import { getSerializableCatalog } from "@spineworkspace/connectors/catalog";
 import { SQL_PRINCIPAL_MATCH } from "@spineworkspace/types";
@@ -163,6 +168,8 @@ export async function routeManagedProviders(
         )
         .bind(...owner, environment)
         .all<Intent>();
+      if (rows.success !== true || !Array.isArray(rows.results))
+        return failure("managed_connection_store_unavailable", 503);
       if (rows.results.length > 200) return failure("connection_list_too_large", 503);
       if (rows.results.length === 0) return json({ accounts: [] });
       const configurations = await managedProviderConfigurations(config);
@@ -258,7 +265,8 @@ export async function routeManagedProviders(
     let row = await read(id);
     if (action === "authorize") {
       const now = new Date().toISOString();
-      // Every new explicit authorization attempt invalidates earlier popup results.
+      // Keep a current enabled intent stable so repeated Connect cannot orphan its broker record.
+      // Re-enabling or changing the provider configuration still invalidates the old version.
       row = await db
         .prepare(
           `INSERT INTO managed_connection_intents
@@ -269,7 +277,7 @@ export async function routeManagedProviders(
           AND EXISTS (SELECT 1 FROM workspaces WHERE id = ? AND tenant_id = ?)
         ON CONFLICT(tenant_id, workspace_id, owner_actor_id, provider_key, environment) DO UPDATE SET
           configuration_version = excluded.configuration_version, enabled = 1,
-          version = managed_connection_intents.version + 1, updated_at = excluded.updated_at
+          version = managed_connection_intents.version + CASE WHEN managed_connection_intents.enabled=0 OR managed_connection_intents.configuration_version!=excluded.configuration_version THEN 1 ELSE 0 END, updated_at = excluded.updated_at
           WHERE ${CURRENT_AUTHORITY} RETURNING *`
         )
         .bind(
@@ -293,6 +301,16 @@ export async function routeManagedProviders(
     if (!row.enabled) return json({ account: account(row, "disabled"), state: "disabled" });
     if (row.configuration_version !== current.configurationVersion)
       return failure("configuration_changed", 409);
+    const authorizationOwner = {
+      id: row.id,
+      version: row.version,
+      tenantId: actor.tenantId,
+      workspaceId: actor.workspaceId,
+      actorId: actor.actorId,
+    };
+    const lease =
+      action === "authorize" ? await claimConnectionAuthorization(db, authorizationOwner) : null;
+    if (action === "authorize" && !lease) return authorizationInProgress(db, authorizationOwner);
     const response = await broker(config, action, {
       providerId: id,
       environment,
@@ -332,6 +350,16 @@ export async function routeManagedProviders(
       ) {
         return failure("personal_provider_unavailable", 502);
       }
+      if (
+        !lease ||
+        !(await confirmConnectionAuthorization(
+          db,
+          authorizationOwner,
+          lease,
+          result.data.expiresAt
+        ))
+      )
+        return failure("connection_intent_changed", 409);
       return json({ token: result.data.token, expiresAt: result.data.expiresAt });
     }
     const result = z.object({ state: states, configurationVersion: revision }).safeParse(data);

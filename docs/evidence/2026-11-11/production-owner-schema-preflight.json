@@ -1,0 +1,219 @@
+{
+  "observedDate": "2026-11-11",
+  "readOnly": true,
+  "customerDataRead": false,
+  "applied": false,
+  "schemaHash": "15228d63139e41c41e6ae1f5126a858ef6614a4969e57529e60f6946e010d83a",
+  "existingBasePrerequisites": "compatible columns",
+  "missingObjects": [
+    {
+      "type": "table",
+      "name": "connectors"
+    },
+    {
+      "type": "index",
+      "name": "idx_connectors_conflict"
+    },
+    {
+      "type": "index",
+      "name": "idx_connectors_user"
+    },
+    {
+      "type": "index",
+      "name": "idx_connectors_user_provider"
+    },
+    {
+      "type": "index",
+      "name": "idx_connectors_tenant"
+    },
+    {
+      "type": "table",
+      "name": "membership_audit"
+    },
+    {
+      "type": "index",
+      "name": "idx_membership_audit_tenant"
+    },
+    {
+      "type": "index",
+      "name": "idx_membership_audit_principal"
+    },
+    {
+      "type": "index",
+      "name": "idx_membership_audit_action"
+    },
+    {
+      "type": "table",
+      "name": "host_consent_records"
+    },
+    {
+      "type": "index",
+      "name": "idx_host_consent_principal"
+    },
+    {
+      "type": "index",
+      "name": "idx_host_consent_effective"
+    },
+    {
+      "type": "table",
+      "name": "platform_operators"
+    },
+    {
+      "type": "table",
+      "name": "platform_incidents"
+    },
+    {
+      "type": "table",
+      "name": "platform_control_events"
+    },
+    {
+      "type": "index",
+      "name": "idx_platform_control_events_target"
+    },
+    {
+      "type": "trigger",
+      "name": "platform_control_events_immutable_update"
+    },
+    {
+      "type": "trigger",
+      "name": "platform_control_events_immutable_delete"
+    },
+    {
+      "type": "trigger",
+      "name": "platform_control_authority"
+    },
+    {
+      "type": "trigger",
+      "name": "platform_control_rename"
+    },
+    {
+      "type": "trigger",
+      "name": "platform_control_incident_create"
+    },
+    {
+      "type": "trigger",
+      "name": "platform_control_incident_transition"
+    },
+    {
+      "type": "table",
+      "name": "platform_activation_step_commits"
+    },
+    {
+      "type": "index",
+      "name": "platform_activation_step_commits_scope"
+    },
+    {
+      "type": "table",
+      "name": "workspace_configuration_runtime_revisions"
+    },
+    {
+      "type": "trigger",
+      "name": "workspace_configuration_runtime_changed"
+    },
+    {
+      "type": "table",
+      "name": "workspace_configuration_versions"
+    },
+    {
+      "type": "index",
+      "name": "workspace_configuration_active"
+    },
+    {
+      "type": "table",
+      "name": "workspace_configuration_audit"
+    },
+    {
+      "type": "index",
+      "name": "workspace_configuration_audit_scope"
+    },
+    {
+      "type": "trigger",
+      "name": "workspace_configuration_draft_audit"
+    },
+    {
+      "type": "trigger",
+      "name": "workspace_configuration_change_audit"
+    },
+    {
+      "type": "table",
+      "name": "workspace_configuration_applies"
+    },
+    {
+      "type": "trigger",
+      "name": "workspace_configuration_apply"
+    },
+    {
+      "type": "trigger",
+      "name": "workspace_configuration_audit_no_update"
+    },
+    {
+      "type": "trigger",
+      "name": "workspace_configuration_audit_no_delete"
+    },
+    {
+      "type": "table",
+      "name": "legacy_connection_revocations"
+    },
+    {
+      "type": "trigger",
+      "name": "legacy_connection_revoke_authority"
+    },
+    {
+      "type": "trigger",
+      "name": "legacy_connection_revoke_apply"
+    },
+    {
+      "type": "trigger",
+      "name": "legacy_connection_revoke_immutable_update"
+    },
+    {
+      "type": "trigger",
+      "name": "legacy_connection_revoke_immutable_delete"
+    },
+    {
+      "type": "table",
+      "name": "platform_registry_reviews"
+    },
+    {
+      "type": "index",
+      "name": "platform_registry_reviews_scope"
+    },
+    {
+      "type": "trigger",
+      "name": "platform_registry_reviews_immutable_update"
+    },
+    {
+      "type": "trigger",
+      "name": "platform_registry_reviews_immutable_delete"
+    },
+    {
+      "type": "trigger",
+      "name": "platform_registry_reviews_authority"
+    },
+    {
+      "type": "table",
+      "name": "platform_api_keys"
+    },
+    {
+      "type": "index",
+      "name": "platform_api_keys_scope"
+    },
+    {
+      "type": "table",
+      "name": "platform_api_key_audit"
+    },
+    {
+      "type": "index",
+      "name": "platform_api_key_audit_scope"
+    },
+    {
+      "type": "trigger",
+      "name": "platform_api_key_audit_immutable_update"
+    },
+    {
+      "type": "trigger",
+      "name": "platform_api_key_audit_immutable_delete"
+    }
+  ],
+  "scope": "Selected Tenants owner schema only. This is a read-only plan, not completed migration or hosted workflow acceptance."
+}

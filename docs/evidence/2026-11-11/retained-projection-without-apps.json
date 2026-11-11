@@ -1,0 +1,44 @@
+{
+  "fixture": true,
+  "appsPhysicallyAbsent": true,
+  "noSourceOrPackageMutation": true,
+  "noHostedCalls": true,
+  "builtFromSourceExports": [
+    "@spineworkspace/contracts"
+  ],
+  "builds": [
+    {
+      "name": "gateway",
+      "inputCount": 695,
+      "frontendInputs": 0,
+      "originalProjectSourceInputs": 0,
+      "bytes": 3603479,
+      "sha256": "4f763b8341de1d295aa4bb79a3bead548878febc0c24fc0948b122fab008aa4e"
+    },
+    {
+      "name": "projection-fixture",
+      "inputCount": 197,
+      "frontendInputs": 0,
+      "originalProjectSourceInputs": 0,
+      "bytes": 1139481,
+      "sha256": "8c6e7295841ec7609d8a1798ce353a08c93075749d0bfb4219b15e0837878822"
+    }
+  ],
+  "projection": {
+    "fixture": true,
+    "networkAttempts": 0,
+    "canonicalReaderCalls": 2,
+    "cases": [
+      "Actual retained dispatcher composes canonical fixture evidence without apps",
+      "Absent authority is denied before canonical read",
+      "Unpermitted department denied before canonical read",
+      "Caller identity headers cannot override retained authority",
+      "Stalled canonical owner returns bounded JSON timeout without fake data"
+    ],
+    "tenantPreserved": true,
+    "workspacePreserved": true,
+    "canonicalIdPreserved": true,
+    "sourceProvenancePreserved": true
+  },
+  "limitation": "Authenticated projection context and canonical rows are fixtures. This proves retained build/read independence from apps, not live identity/data or relocation of Web-owned governed authority (G15)."
+}

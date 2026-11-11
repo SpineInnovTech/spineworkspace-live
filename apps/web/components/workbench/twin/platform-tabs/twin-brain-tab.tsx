@@ -14,7 +14,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { BrainCircuit, Database, Gauge, Network, RefreshCw, CheckCircle2, AlertTriangle } from "lucide-react";
+import { BrainCircuit, Database, Gauge, Network, RefreshCw, CheckCircle2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

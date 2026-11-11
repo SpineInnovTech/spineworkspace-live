@@ -50,6 +50,7 @@ import {
 } from "./workbench-hermes-closure";
 import { approvalContextInvalidationEvent, hopContextInvalidation } from "./context-invalidate";
 import { z } from "zod";
+import { enforceDomainAccess } from "./domain-access-enforcement";
 
 export interface WorkbenchCapabilityEnv {
   DB?: D1Database;
@@ -2168,6 +2169,7 @@ async function approvePlan(
 
     const runId = await insertActionRun(env.DB, actor, planId);
     const dispatchedAt = new Date().toISOString();
+    let domainRejected = false;
     try {
       let providerResult: unknown;
       let salesforceAccountRef: string | undefined;
@@ -2202,6 +2204,22 @@ async function approvePlan(
         const clientCorrelation =
           request.headers.get("x-correlation-id")?.trim() ||
           request.headers.get("X-Correlation-Id")?.trim();
+        // Re-resolve domain authority at the dispatch boundary. A prepared or
+        // approved plan does not preserve access removed while review was open.
+        // The signed plan's route, not a caller header, pins its domain lens.
+        const planDomain = /^\/workspace\/personal(?:\/|$)/.test(execution.activeContext.route)
+          ? "personal"
+          : /^\/workspace\/work\/([^/?#]+)(?:\/|$)/.exec(execution.activeContext.route)?.[1] ?? "__unrecognized_signed_domain__";
+        const domainDenial = await enforceDomainAccess(new Request(
+          `https://gateway/api/v1/workbench/capability-plans/${encodeURIComponent(planId)}/approve`,
+          { method: "POST", headers: { "x-spine-domain": planDomain } }
+        ), env.DB, { tenantId: actor.tenantId, actorId: actor.userId, workspaceId: deriveWorkspaceId(actor) });
+        if (domainDenial) {
+          domainRejected = true;
+          const denial: unknown = await domainDenial.json();
+          const code = denial && typeof denial === "object" && "error" in denial && typeof denial.error === "string" ? denial.error : "domain_authority_unavailable";
+          throw new CapabilityError(domainDenial.status, code, "Current domain access does not authorize this prepared action.");
+        }
         providerResult = await dispatchViaGovernedChain(env, {
           actor,
           execution,
@@ -2292,6 +2310,11 @@ async function approvePlan(
         evidence_entity: closure.evidenceEntityId,
       });
     } catch (error) {
+      if (domainRejected && error instanceof CapabilityError) {
+        await completeActionRun(env.DB, runId, "failed", { dispatchAttempted: false, reason: error.code }, "Domain authorization denied before dispatch");
+        await appendAudit(env.DB, actor, "workbench_capability.execution_denied", planId, { capabilityId: execution.capabilityId, reason: error.code, dispatchAttempted: false });
+        throw error;
+      }
       await completeActionRun(env.DB, runId, "failed", undefined, "Provider execution failed");
       await recordExecutionOutcome(env.DB, {
         tenantId: actor.tenantId,

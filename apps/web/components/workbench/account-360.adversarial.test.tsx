@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { cleanup, render, screen, fireEvent } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { WorkbenchProjection } from "@spineworkspace/contracts";
 import { Account360View } from "./account-360";
 import type { AccountMaster, APIPortfolio, PlatformHealthMetric } from "@/components/l1/account-success/csm-intelligence-data";
@@ -684,7 +684,6 @@ describe("Empirical Challenge: Account 360 Surface", () => {
 
       // We document empirically whether the leak occurred:
       // If matchesAccount uses `includes`, these WILL be found in the DOM (demonstrating the vulnerability)!
-      const leakDetected = Boolean(leakedApi1) || Boolean(leakedApi2);
       console.log("Adversarial Leak Check Result:", {
         leakedPrefixAcc10: Boolean(leakedApi1),
         leakedSubstringAcmeGlobal: Boolean(leakedApi2),

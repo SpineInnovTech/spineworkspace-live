@@ -29,7 +29,6 @@ export function BlueprintModeBar({
   activeMode,
   onModeChange,
   unavailable = {},
-  onOpenLibrary,
 }: {
   activeMode: WorkbenchMode;
   onModeChange: (mode: WorkbenchMode) => void;

@@ -33,4 +33,10 @@ describe("verified Neon tenant selection claims", () => {
   it("rejects an expired signed credential independently of a saved tenant preference", async () => {
     expect(await verify({ exp: 999, dct: "tenant-a" })).toBeNull();
   });
+  it.each([{}, { emailVerified: false }, { emailVerified: "true" }, { email_verified: "true" }, { emailVerified: true, email_verified: false }])("never infers email verification from an email or malformed claim (%j)", async extra => {
+    expect(await verify({ email: "invitee@example.test", ...extra })).toMatchObject({ emailVerified: false });
+  });
+  it.each([{ emailVerified: true }, { email_verified: true }])("retains an explicit signed email verification claim (%j)", async extra => {
+    expect(await verify({ email: "invitee@example.test", ...extra })).toMatchObject({ emailVerified: true });
+  });
 });

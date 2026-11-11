@@ -1,5 +1,9 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-11-11 Consolidated Platform owner workflows
+
+**Proven locally** for durable API-key lifecycle, per-domain role decisions, context-bound retained Twin proposals, Registry snapshot inspection, all-page entry/recovery and public identity/invitation/connection journeys. **Proven in CircleCI run544** on `f455164cf`: all eleven hard gates, 117 typecheck tasks, 19 lint tasks, 45 builds, 92 active unit tasks and accepted report ingestion with 338 successful uploaded results. New review findings held promotion; all six findings and the additional hydration version-ordering race are repaired and locally verified in the [final review batch](evidence/2026-11-11/review-batch-verification.md), which still needs fresh exact-head CI. **In progress** for dev/main promotion, production owner prerequisites, live provider consent and independent frontend acceptance. Current serving production versions and domains remain behind temporary automatic-publication holds. [Consolidated evidence](evidence/2026-11-11/consolidated-candidate.md) · [hosted verification](evidence/2026-11-11/ci-544-verification.md) · [signup compatibility](evidence/2026-11-11/review-compatibility.md).
+
 ## 2026-11-10 Integration Connect readiness
 
 **Proven locally** for request-bound actor/credential forwarding, native authenticated traffic throttling, verified-first provider discovery, AI-model separation, explicit setup guidance, owner-outage handling and refresh recovery. Platform/Gateway typechecks, production builds/dry-run, 1,271 Gateway tests and 22 isolated integration/main-panel/session-recovery browser scenario groups pass. **Verified live** for read-only GitHub readiness and the preceding successful Console release. **In progress** for this repair's exact-source CI, protected Gateway/Platform publication and signed-in provider consent. [Evidence and boundaries](evidence/2026-11-10/integration-connect-readiness.md).

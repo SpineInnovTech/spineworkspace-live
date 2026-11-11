@@ -80,9 +80,7 @@ export async function POST(request: Request) {
 
   const headers = new Headers({ "content-type": "application/json", accept: "application/json" });
   const sessionCredential = await getGatewaySessionCredential(request);
-  const authorization = sessionCredential
-    ? `Bearer ${sessionCredential}`
-    : null;
+  const authorization = sessionCredential ? `Bearer ${sessionCredential}` : null;
   if (!authorization?.startsWith("Bearer ")) {
     return NextResponse.json(
       { error: "Sign in again to continue." },
@@ -107,6 +105,25 @@ export async function POST(request: Request) {
       }
     );
     if (response.status === 409) {
+      const conflict = (await response.json().catch(() => null)) as {
+        error?: unknown;
+        retryAt?: unknown;
+      } | null;
+      if (conflict?.error === "connection_authorization_in_progress")
+        return NextResponse.json(
+          {
+            error:
+              "An authorization window is already open. Complete it, then refresh connection status. If that window was lost, try again after it expires." +
+              (typeof conflict.retryAt === "string" && Number.isFinite(Date.parse(conflict.retryAt))
+                ? ` Retry after ${new Date(conflict.retryAt).toUTCString()}.`
+                : ""),
+            ...(typeof conflict.retryAt === "string" &&
+            Number.isFinite(Date.parse(conflict.retryAt))
+              ? { retryAt: conflict.retryAt }
+              : {}),
+          },
+          { status: 409, headers: NO_STORE }
+        );
       return NextResponse.json(
         { error: "Your workspace or connection settings changed. Refresh before continuing." },
         { status: 409, headers: NO_STORE }

@@ -23,9 +23,34 @@ describe("parseEffectiveConfigJson", () => {
   });
 
   it("rejects missing provenance", () => {
-    expect(() =>
-      parseEffectiveConfigJson(JSON.stringify({ effective: {} }))
-    ).toThrow(/provenance/);
+    expect(() => parseEffectiveConfigJson(JSON.stringify({ effective: {} }))).toThrow(/provenance/);
+  });
+
+  it("preserves only safe compiler source definition summaries", () => {
+    const value = JSON.parse(FIXTURE);
+    value.provenance.sourceDefinitions = [
+      { kind: "Capability", id: "crm.read", version: "1.0.0", spec: { credential: "private" } },
+    ];
+    const parsed = parseEffectiveConfigJson(JSON.stringify(value));
+    expect(parsed.config.sourceDefinitions).toEqual([
+      { kind: "Capability", id: "crm.read", version: "1.0.0" },
+    ]);
+    expect(JSON.stringify(parsed.config.sourceDefinitions)).not.toContain("private");
+    expect(parseEffectiveConfigJson(FIXTURE).config.sourceDefinitions).toEqual([]);
+  });
+
+  it.each([
+    null,
+    [{ kind: "Agent", id: "" }],
+    [
+      { kind: "Agent", id: "a" },
+      { kind: "Agent", id: "a" },
+    ],
+    [{ kind: "Agent", id: "a", version: 42 }],
+  ])("rejects malformed declaration provenance %j", (sourceDefinitions) => {
+    const value = JSON.parse(FIXTURE);
+    value.provenance.sourceDefinitions = sourceDefinitions;
+    expect(() => parseEffectiveConfigJson(JSON.stringify(value))).toThrow(/source definition/);
   });
 });
 

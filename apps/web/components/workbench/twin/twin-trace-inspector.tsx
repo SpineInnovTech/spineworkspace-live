@@ -18,7 +18,7 @@
  *   - Active parameters (temperature, top_p, injected bounded context summary)
  */
 
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,7 +27,6 @@ import {
   Cpu,
   Database,
   ShieldCheck,
-  ShieldAlert,
   Wrench,
   CheckCircle2,
   AlertCircle,
@@ -37,12 +36,9 @@ import {
   User,
   Sparkles,
   Layers,
-  Terminal,
   Activity,
   Sliders,
   DollarSign,
-  Hash,
-  Eye,
   FileCode,
 } from "lucide-react";
 

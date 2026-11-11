@@ -3,7 +3,7 @@ import { ApiKeysPanel } from "@/components/settings/api-keys-panel";
 
 export const metadata = {
   title: "API Keys — SpineWorkspace Platform",
-  description: "Programmatic access credentials for the gateway, Omni Router, and MCP server.",
+  description: "Scoped server credentials and verified lifecycle status.",
 };
 
 export default function ApiKeysPage() {
@@ -12,7 +12,7 @@ export default function ApiKeysPage() {
       <PageHeader
         breadcrumb="Administration"
         title="API Keys"
-        description="Tenant-scoped keys are shown once, stored as hashes, and revoked immediately for every caller."
+        description="Issue scoped server credentials, review retained status, and revoke access."
       />
       <div className="mx-auto w-full max-w-4xl px-4 lg:px-6">
         <ApiKeysPanel />

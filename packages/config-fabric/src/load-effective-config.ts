@@ -9,6 +9,8 @@ export type PersistedEffectiveConfig = {
   layers: string[];
   bootstrap?: Record<string, unknown>;
   lenses?: Record<string, LensIndexEntry>;
+  /** Safe compiler-produced declaration identities; never manifest specs or secrets. */
+  sourceDefinitions?: Array<{ kind: string; id: string; version?: string }>;
 };
 
 export type LensIndexEntry = {
@@ -46,7 +48,7 @@ export function parseEffectiveConfigJson(json: string): ParsedEffectiveConfigBun
     layers?: string[];
     bootstrap?: Record<string, unknown>;
     lenses?: Record<string, LensIndexEntry>;
-    provenance?: EffectiveConfigProvenance;
+    provenance?: EffectiveConfigProvenance & { sourceDefinitions?: unknown };
   };
 
   if (!doc.effective || typeof doc.effective !== "object") {
@@ -56,6 +58,38 @@ export function parseEffectiveConfigJson(json: string): ParsedEffectiveConfigBun
     throw new Error("effective-config: missing provenance shas");
   }
 
+  const sourceDefinitions: NonNullable<PersistedEffectiveConfig["sourceDefinitions"]> = [];
+  if (doc.provenance.sourceDefinitions !== undefined) {
+    const definitions = doc.provenance.sourceDefinitions;
+    if (!Array.isArray(definitions) || definitions.length > 1000)
+      throw new Error("effective-config: invalid source definitions");
+    const safe = (value: unknown): value is string =>
+      typeof value === "string" &&
+      value.length > 0 &&
+      value.length <= 240 &&
+      Array.from(value).every((c) => c.charCodeAt(0) >= 32 && c.charCodeAt(0) !== 127);
+    const seen = new Set<string>();
+    for (const value of definitions) {
+      if (!value || typeof value !== "object" || Array.isArray(value))
+        throw new Error("effective-config: invalid source definition");
+      const entry = value as Record<string, unknown>;
+      if (
+        !safe(entry.kind) ||
+        !safe(entry.id) ||
+        (entry.version !== undefined && !safe(entry.version))
+      )
+        throw new Error("effective-config: invalid source definition");
+      const key = `${entry.kind}:${entry.id}`;
+      if (seen.has(key)) throw new Error("effective-config: duplicate source definition");
+      seen.add(key);
+      sourceDefinitions.push({
+        kind: entry.kind,
+        id: entry.id,
+        ...(entry.version !== undefined ? { version: entry.version as string } : {}),
+      });
+    }
+  }
+
   return {
     config: {
       effective: doc.effective,
@@ -63,6 +97,7 @@ export function parseEffectiveConfigJson(json: string): ParsedEffectiveConfigBun
       layers: doc.layers ?? [],
       bootstrap: doc.bootstrap,
       lenses: doc.lenses,
+      sourceDefinitions,
     },
     provenance: {
       envConfigSha: doc.provenance.envConfigSha,

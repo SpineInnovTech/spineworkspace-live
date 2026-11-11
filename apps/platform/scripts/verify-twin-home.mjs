@@ -221,18 +221,20 @@ apiTest('HTTP failure and cancellation never automatically retry an objective', 
 });
 
 test('Twin Home presenter exists and distinguishes answers from external actions', () => {
-  const path = new URL('../components/twin/twin-home-view.tsx', import.meta.url);
+  const path = new URL('../components/twin/workspace-twin-home.tsx', import.meta.url);
   assert.equal(existsSync(path), true, 'Twin Home presenter is missing');
   const source = readFileSync(path, 'utf8');
   assert.match(source, /What should we work on/);
-  assert.match(source, /not an external action/);
+  assert.match(source, /not saved as a Work item/);
+  assert.match(source, /execution authority/);
   assert.doesNotMatch(source, /dangerouslySetInnerHTML|localStorage|sessionStorage/);
 });
 test('Twin Home controller has abort cleanup and an immediate duplicate-submission guard', () => {
-  const path = new URL('../components/twin/twin-home-client.tsx', import.meta.url);
+  const path = new URL('../components/twin/workspace-twin-home.tsx', import.meta.url);
   assert.equal(existsSync(path), true, 'Twin Home client is missing');
   const source = readFileSync(path, 'utf8');
-  assert.match(source, /submitting\.current/);
+  assert.match(source, /if \(active\.current/);
+  assert.match(source, /parseTwinOutput/);
   assert.match(source, /abort\(/);
   assert.doesNotMatch(source, /localStorage|sessionStorage|TWIN_SERVICE_PRINCIPAL/);
 });
@@ -243,7 +245,12 @@ test('Twin Home is composed at its existing route with server-resolved scope and
   const source = readFileSync(path, 'utf8');
   assert.match(source, /await getViewer\(\)/);
   assert.match(source, /visibleGroupsForRole/);
-  assert.match(source, /<TwinHomeClient/);
+  assert.match(source, /<WorkspaceTwinHome/);
+  assert.match(source, /<DomainRoles readOnly/);
+  assert.match(source, /<HubSpotWorkReadback/);
+  assert.match(source, /<ApprovalWorkReadback/);
+  assert.match(source, /<PersonalIntakeReadback/);
+  assert.match(source, /TWIN_PROPOSAL_ID\.test\(twinProposalId\)/);
   assert.match(source, /canUseRuntime=\{canReadConsoleData\(viewer\)\}/);
   assert.doesNotMatch(source, /localStorage|updateUserRole|initialProfile/);
 });
@@ -263,4 +270,12 @@ test('Shell pins Twin Home without replacing server-authorized navigation or Con
   assert.match(source, /withTwinHomeShortcut\(groups\)/);
   assert.match(source, /controlGroup=\{controlGroup\}/);
   assert.doesNotMatch(source, /initialProfile|updateUserRole/);
+});
+
+test('legacy Twin entry and history routes retire before identity, credential or runtime access', () => {
+  for (const route of ['route.ts', 'runs/[runId]/route.ts', 'context-records/route.ts', '[...path]/route.ts']) {
+    const source = readFileSync(new URL('../app/api/v1/twin/' + route, import.meta.url), 'utf8');
+    assert.match(source, /retiredTwinResponse/);
+    assert.doesNotMatch(source, /twin-runtime|resolveActor|getGatewaySessionCredential/);
+  }
 });

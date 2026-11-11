@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-test("corporate referral, apex auth redirects, and solution discovery remain clean on desktop and phone", async ({ page, request }) => {
+test("corporate referral, apex auth redirects, and solution discovery remain clean on desktop and phone", async ({
+  page,
+  request,
+}) => {
   await page.goto("/?next=https://evil.example&token=should-not-propagate");
   await page.evaluate(() => document.fonts.ready);
 
@@ -15,32 +18,45 @@ test("corporate referral, apex auth redirects, and solution discovery remain cle
       : page.getByTestId("header-actions");
     await expect(nav.getByRole("link", { name: "Get started", exact: true })).toHaveAttribute(
       "href",
-      "/get-started",
+      "/get-started"
     );
-    await expect(nav.getByRole("link", { name: "Log in", exact: true })).toHaveAttribute("href", /\/login$/);
+    await expect(nav.getByRole("link", { name: "Log in", exact: true })).toHaveAttribute(
+      "href",
+      /\/login$/
+    );
     await expect(nav.getByRole("link", { name: /^Sign in$/i })).toHaveCount(0);
     if (isMobile) {
       await page.getByTestId("mobile-nav-toggle").click();
     }
   }
 
-  const company = page.locator(".ws-footer-base").getByRole("link", { name: "Spine InnovTech", exact: true });
+  const company = page
+    .locator(".ws-footer-base")
+    .getByRole("link", { name: "Spine InnovTech", exact: true });
   const href = new URL((await company.getAttribute("href")) ?? "");
   expect(href.origin).toBe("https://spineinnovtech.com");
   expect(href.searchParams.get("utm_source")).toBe("spineworkspace");
   expect(href.searchParams.has("token")).toBe(false);
 
-  // Apex /login and /signup 302-redirect to /solutions
+  // Public shortcuts enter the canonical Web identity flow with a bounded workspace return.
   const loginRes = await request.get("/login", { maxRedirects: 0 });
   expect(loginRes.status()).toBe(302);
-  expect(loginRes.headers()["location"]).toContain("/solutions");
+  const login = new URL(loginRes.headers()["location"]);
+  expect(login.origin).toBe("https://app.spineworkspace.com");
+  expect(login.pathname).toBe("/login");
+  expect(login.searchParams.get("next")).toBe("/workspace/my-work");
 
   const signupRes = await request.get("/signup", { maxRedirects: 0 });
   expect(signupRes.status()).toBe(302);
-  expect(signupRes.headers()["location"]).toContain("/solutions");
+  const signup = new URL(signupRes.headers()["location"]);
+  expect(signup.origin).toBe(login.origin);
+  expect(signup.pathname).toBe("/signup");
+  expect(signup.searchParams.get("next")).toBe("/workspace/my-work");
 });
 
-test("subdomain Host headers serve DomainDoors with dynamic canonical metadata and scoped auth redirects", async ({ request }) => {
+test("subdomain Host headers serve DomainDoors with dynamic canonical metadata and scoped auth redirects", async ({
+  request,
+}) => {
   for (const domain of [
     { host: "sales.spineworkspace.com", slug: "sales", label: "Sales" },
     { host: "marketing.spineworkspace.com", slug: "marketing", label: "Marketing" },
@@ -49,8 +65,12 @@ test("subdomain Host headers serve DomainDoors with dynamic canonical metadata a
     const res = await request.get("/", { headers: { host: domain.host } });
     expect(res.status()).toBe(200);
     const html = await res.text();
-    expect(html).toMatch(new RegExp(`rel="canonical" href="https://${domain.host.replace(/\./g, "\\.")}/?"`));
-    expect(html).toContain(`entry_domain=${domain.slug}`);
+    expect(html).toMatch(
+      new RegExp(`rel="canonical" href="https://${domain.host.replace(/\./g, "\\.")}/?"`)
+    );
+    expect(html).toContain(`${domain.label} — Coming soon`);
+    expect(html).toContain(`${domain.label} waitlist`);
+    expect(html).not.toContain(`https://app.spineworkspace.com/signup?`);
 
     const loginRedirect = await request.get("/login", {
       headers: { host: domain.host },
@@ -67,7 +87,7 @@ for (const path of ["/", "/platform/workbench", "/connections", "/why", "/pricin
     const canonical = page.locator('link[rel="canonical"]');
     await expect(canonical).toHaveCount(1);
     expect(new URL((await canonical.getAttribute("href")) ?? "").href).toBe(
-      new URL(`https://spineworkspace.com${path}`).href,
+      new URL(`https://spineworkspace.com${path}`).href
     );
   });
 }

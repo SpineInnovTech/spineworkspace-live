@@ -29,6 +29,7 @@ it("rechecks membership with the credential-bound tenant hint and never provisio
   expect(response.headers.get("location")).toBe("https://console.fixture.test/integrate");
   expect(response.headers.get("cache-control")).toContain("no-store");
   expect(response.headers.get("location")).not.toContain("fixture-session");
+  expect(response.cookies.get("iw_pending_invitation")?.maxAge).toBe(0);
 });
 it("returns to sign-in without relying on QA hints or a cookie's presence", async () => {
   const response = await GET(request(undefined, false));
@@ -43,6 +44,7 @@ it.each([401, 403, 503])(
     const response = await GET(request());
     expect(response.status).toBe(status === 401 ? 303 : status);
     expect(response.headers.get("location")).not.toBe("https://console.fixture.test/integrate");
+    expect(response.headers.get("set-cookie")).toBeNull();
   }
 );
 it("does not contact identity for an invalid target or missing Console configuration", async () => {

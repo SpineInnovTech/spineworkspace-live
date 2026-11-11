@@ -44,9 +44,12 @@ function fixture() {
       });
     if (url.pathname === "/providers")
       return Response.json({ data: [{ name: "github", auth_mode: mode }] });
-    if (url.pathname === "/connect/sessions") {
+    if (["/connect/sessions", "/connect/sessions/reconnect"].includes(url.pathname)) {
       const body = JSON.parse(String(init?.body));
-      expect(body.allowed_integrations).toEqual(["github"]);
+      if (url.pathname.endsWith("/reconnect")) {
+        expect(body.integration_id).toBe("github");
+        expect(body.connection_id).toBe("private-broker-account");
+      } else expect(body.allowed_integrations).toEqual(["github"]);
       expect(body.end_user).toBeUndefined();
       tags = body.tags;
       onAuthorize();
@@ -63,16 +66,20 @@ function fixture() {
       for (const [key, value] of Object.entries(tags))
         expect(url.searchParams.get(`tags[${key}]`)).toBe(value);
       return Response.json({
-        connections: records ?? [
-          {
-            connection_id: "private-broker-account",
-            provider_config_key: "github",
-            provider: "github",
-            tags,
-            errors: [],
-            credentials: { access_token: "NEVER-RETURN" },
-          },
-        ],
+        connections:
+          records ??
+          (Object.keys(tags).length
+            ? [
+                {
+                  connection_id: "private-broker-account",
+                  provider_config_key: "github",
+                  provider: "github",
+                  tags,
+                  errors: [],
+                  credentials: { access_token: "NEVER-RETURN" },
+                },
+              ]
+            : []),
       });
     }
     throw new Error("unexpected broker request");
@@ -214,4 +221,36 @@ describe("generic personal provider broker boundary", () => {
       await (await send("catalog", { providers: ["hubspot"], environment: "development" })).json()
     ).toEqual({ providers: [{ id: "hubspot" }] });
   });
+});
+it("reconnects the exact existing current-intent account without creating a duplicate", async () => {
+  const f = fixture(),
+    owner = await f.owner();
+  expect((await send("authorize", owner)).status).toBe(200);
+  expect((await send("authorize", owner)).status).toBe(200);
+  expect(
+    f.fetcher.mock.calls.filter(([url]) => new URL(String(url)).pathname === "/connect/sessions")
+  ).toHaveLength(1);
+  expect(
+    f.fetcher.mock.calls.filter(
+      ([url]) => new URL(String(url)).pathname === "/connect/sessions/reconnect"
+    )
+  ).toHaveLength(1);
+  expect(await (await send("status", owner)).json()).toMatchObject({ state: "authorized" });
+});
+it("does not mint any session when lookup finds an ambiguous or foreign account", async () => {
+  const f = fixture(),
+    owner = await f.owner();
+  f.setRecords([
+    {
+      connection_id: "foreign",
+      provider_config_key: "github",
+      provider: "github",
+      tags: { end_user_id: "another-user" },
+      errors: [],
+    },
+  ]);
+  expect((await send("authorize", owner)).status).toBe(409);
+  expect(
+    f.fetcher.mock.calls.some(([url]) => new URL(String(url)).pathname.startsWith("/connect/"))
+  ).toBe(false);
 });

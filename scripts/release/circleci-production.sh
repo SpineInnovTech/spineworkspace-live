@@ -50,7 +50,7 @@ verify_live() {
 }
 
 deployment_env() {
-  if [[ "$1" == mcp-gateway ]]; then echo production; else echo prod; fi
+  if [[ "$1" == mcp-gateway || "$1" == tenants ]]; then echo production; else echo prod; fi
 }
 
 rollback_service() {
@@ -186,10 +186,15 @@ fi
 
 echo "CI release $MODE: ${TARGETS[*]} at immutable SHA $SHA"
 if [[ " ${TARGETS[*]} " == *" pipeline "* ]]; then
+  node scripts/release/production-pipeline-cache-schema.mjs preflight "$REPORT_DIR/pipeline-cache-schema-preflight.json"
   node scripts/release/production-memory-schema.mjs preflight "$REPORT_DIR/memory-schema-preflight.json"
 fi
 if [[ " ${TARGETS[*]} " == *" gateway "* ]]; then
   node scripts/release/production-managed-connections-schema.mjs preflight "$REPORT_DIR/managed-connections-schema-preflight.json"
+fi
+if [[ " ${TARGETS[*]} " == *" tenants "* ]]; then
+  node scripts/release/tenants-version.mjs preflight "$REPORT_DIR/tenants-preflight.json"
+  node scripts/release/production-tenants-schema.mjs preflight "$REPORT_DIR/tenants-schema-preflight.json"
 fi
 for integration_owner in gateway connector; do
   if [[ " ${TARGETS[*]} " == *" $integration_owner "* ]]; then
@@ -208,8 +213,9 @@ if [[ "${#FRONTENDS[@]}" -gt 0 ]]; then
 fi
 pnpm run test:deployment-policy
 pnpm run check:deployment-policy
-node --test scripts/release/circleci-release-plan.test.mjs scripts/release/github-production.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/production-memory-schema.test.mjs scripts/release/production-managed-connections-schema.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/managed-integrations-version.test.mjs scripts/release/connector-candidate.test.mjs scripts/release/source-credentials.test.mjs scripts/release/fabric-release-artifacts.test.mjs scripts/release/platform-bootstrap.test.mjs scripts/release/bootstrap-platform-production.test.mjs scripts/release/gateway-version.test.mjs scripts/release/mcp-gateway-version.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/opennext-preview-props.test.mjs scripts/circleci/frontend-theme.test.mjs scripts/release/push-release-tag.test.mjs
+node --test scripts/release/circleci-release-plan.test.mjs scripts/release/github-production.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/production-memory-schema.test.mjs scripts/release/production-pipeline-cache-schema.test.mjs scripts/release/production-managed-connections-schema.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/managed-integrations-version.test.mjs scripts/release/connector-candidate.test.mjs scripts/release/source-credentials.test.mjs scripts/release/fabric-release-artifacts.test.mjs scripts/release/platform-bootstrap.test.mjs scripts/release/bootstrap-platform-production.test.mjs scripts/release/gateway-version.test.mjs scripts/release/mcp-gateway-version.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/opennext-preview-props.test.mjs scripts/circleci/frontend-theme.test.mjs scripts/release/push-release-tag.test.mjs
 pnpm run check:architecture
+node --test scripts/release/tenants-version.test.mjs scripts/release/production-tenants-schema.test.mjs
 node --test scripts/check-governed-wiring-bindings.test.mjs
 pnpm run check:governed-wiring-bindings
 pnpm run fabric:check
@@ -240,6 +246,12 @@ for service in "${BUILD_TARGETS[@]}"; do
       pnpm --filter spine-mcp-gateway test
       pnpm exec wrangler deploy -c apps/mcp-servers/wrangler.toml --env production --keep-vars --dry-run
       ;;
+    tenants)
+      pnpm exec turbo run build --filter="./services/tenants..."
+      pnpm --filter @spineworkspace/tenants typecheck
+      pnpm --filter @spineworkspace/tenants test
+      pnpm exec wrangler deploy -c services/tenants/wrangler.toml --env production --keep-vars --dry-run
+      ;;
     *)
       pnpm exec turbo run build --filter="./services/$service..."
       if [[ "$service" == connector ]]; then
@@ -268,6 +280,9 @@ fi
 # All validation precedes the first production mutation. Prove that CircleCI
 # can publish its immutable success marker *before* modifying live Workers.
 # This tag identifies only the receipt's explicit targets, never a fleet baseline.
+if [[ " ${TARGETS[*]} " == *" pipeline "* ]]; then
+  node scripts/release/production-pipeline-cache-schema.mjs preflight "$REPORT_DIR/pipeline-cache-schema-prepublish.json"
+fi
 TAG="spine-release-$(date -u +%Y%m%dT%H%M%SZ)-${SHA:0:12}"
 git tag "$TAG" "$SHA"
 push_release_tag --dry-run origin "refs/tags/$TAG" || fail "Cannot record a successful release tag; deployment cancelled"
@@ -343,6 +358,9 @@ fi
 if [[ " ${TARGETS[*]} " == *" gateway "* ]]; then
   RELEASE_SCHEMA_PUBLISH=true node scripts/release/production-managed-connections-schema.mjs apply "$REPORT_DIR/managed-connections-schema-applied.json"
 fi
+if [[ " ${TARGETS[*]} " == *" tenants "* ]]; then
+  RELEASE_SCHEMA_PUBLISH=true node scripts/release/production-tenants-schema.mjs apply "$REPORT_DIR/tenants-schema-applied.json"
+fi
 
 # Upload frontends lazily, after their selected backend providers are live.
 # Both frontend versions must still pass their identity/binding checks before
@@ -372,6 +390,9 @@ for service in "${TARGETS[@]}"; do
   elif [[ "$service" == mcp-gateway ]]; then
     [[ "$(active_version "$service")" == "${PREVIOUS_VERSION[$service]}" ]] || fail "Concurrent public MCP gateway version change"
     node scripts/release/mcp-gateway-version.mjs preflight
+  elif [[ "$service" == tenants ]]; then
+    [[ "$(active_version tenants)" == "${PREVIOUS_VERSION[tenants]}" ]] || fail "Concurrent Tenants version change"
+    node scripts/release/tenants-version.mjs preflight "$REPORT_DIR/tenants-prepublish.json"
   fi
   # Register before attempting publication: Wrangler can mutate a Worker and
   # subsequently return failure, so the rollback must still include it.
@@ -389,6 +410,9 @@ for service in "${TARGETS[@]}"; do
     mcp-gateway)
       pnpm exec wrangler deploy -c apps/mcp-servers/wrangler.toml --env production --keep-vars
       ;;
+    tenants)
+      pnpm exec wrangler deploy -c services/tenants/wrangler.toml --env production --keep-vars --tag "$FRONTEND_TAG" --message "$FRONTEND_MESSAGE"
+      ;;
     *)
       pnpm run release:deploy -- --environment prod --service "$service" --confirm-production
       ;;
@@ -403,6 +427,8 @@ for service in "${TARGETS[@]}"; do
     node scripts/release/mcp-gateway-version.mjs "$(active_version mcp-gateway)"
   elif [[ "$service" == mcp-connector ]]; then
     node scripts/release/mcp-connector-version.mjs "$(active_version mcp-connector)"
+  elif [[ "$service" == tenants ]]; then
+    node scripts/release/tenants-version.mjs "$(active_version tenants)" "$REPORT_DIR/tenants-version.json" "$SHA"
   fi
   # Solution doors cannot be checked until both compatible frontends own their routes.
   if [[ "$service" != marketing && "$service" != platform ]]; then verify_live "$service"; fi
@@ -446,7 +472,7 @@ const deployments = targets.map((s) => ({
   previousVersionId: prevVersions[s] || null,
   deployedVersionId: depVersions[s] || null,
   liveSmokeCheck: ["gateway", "mcp-gateway", "web", "marketing", "platform"].includes(s) ? "PASS" : "NOT_RUN",
-  bindingCheck: ["gateway", "connector", "mcp-gateway", "mcp-connector", "web", "marketing", "platform"].includes(s) ? "PASS" : "NOT_RUN",
+  bindingCheck: ["gateway", "connector", "mcp-gateway", "mcp-connector", "tenants", "web", "marketing", "platform"].includes(s) ? "PASS" : "NOT_RUN",
 }));
 
 const rollbackManifest = {};
@@ -462,7 +488,12 @@ const receipt = {
   generatedConfig,
   mode,
   candidateEvidenceReference: process.env.RELEASE_CANDIDATE_EVIDENCE || null,
+  pipelineCacheSchemaEvidence: targets.includes("pipeline") ? "pipeline-cache-schema-prepublish.json" : null,
   frontendRouteSnapshot: targets.some(s => ["web", "marketing", "platform"].includes(s)) ? "frontend-routes.json" : null,
+  tenantsEvidence: targets.includes("tenants") ? {
+    schema: "tenants-schema-applied.json", version: "tenants-version.json",
+    assertionValueMatchVerified: false,
+  } : null,
   baselineTag: plan.baselineTag || null,
   baselineCommitSha: plan.baseline || null,
   deployedAt: new Date().toISOString(),

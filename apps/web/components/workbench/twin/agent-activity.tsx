@@ -11,7 +11,7 @@
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { Cpu, ShieldCheck, Activity, CheckCircle2, Clock } from "lucide-react";
+import { Cpu } from "lucide-react";
 import type { TwinSpecializedAgent } from "@spineworkspace/contracts";
 
 export interface AgentActivityProps {

@@ -18,21 +18,13 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  Bot,
-  Brain,
-  ShieldCheck,
-  Target,
   ArrowLeft,
   Sparkles,
-  Layers,
-  Database,
-  FileText,
 } from "lucide-react";
 import type {
   TwinGoal,
   TwinPlanStep,
   TwinSpecializedAgent,
-  TwinBusinessContextItem,
   TwinAgentRole,
 } from "@spineworkspace/contracts";
 import type { SelectedEntity } from "@/components/projections/projection-shell";
@@ -75,63 +67,6 @@ export const UNASSIGNED_TWIN_GOAL: TwinGoal = {
 
 export const DEFAULT_TWIN_STEPS: TwinPlanStep[] = [];
 
-const SPECIALIZED_AGENTS: TwinSpecializedAgent[] = [
-  {
-    id: "ag-twin",
-    name: "Spine Twin (Lead Counterpart)",
-    role: "spine_twin",
-    status: "running",
-    currentTask: "Orchestrating Renewal Goal DAG & Human Approval Gateway",
-    governanceBoundary: "Delegated Executive Context",
-    lastActive: "Just now",
-  },
-  {
-    id: "ag-schema",
-    name: "Spine Schema Agent",
-    role: "spine_schema_agent",
-    status: "idle",
-    currentTask: "Validating BridgeKeys & Neon relational foreign keys",
-    governanceBoundary: "Schema Canon & Projection Contracts",
-    lastActive: "2m ago",
-  },
-  {
-    id: "ag-autotune",
-    name: "Adaptive Autotuner",
-    role: "adaptive_autotuner",
-    status: "idle",
-    currentTask: "Monitoring Route A vs Route B latency & cost tradeoffs",
-    governanceBoundary: "Execution Path Optimization",
-    lastActive: "4m ago",
-  },
-  {
-    id: "ag-triage",
-    name: "Triage Bot",
-    role: "triage_bot",
-    status: "idle",
-    currentTask: "Ranking incoming telemetry signals against KPI thresholds",
-    governanceBoundary: "Signal Priority Matrix",
-    lastActive: "1m ago",
-  },
-  {
-    id: "ag-assembly",
-    name: "Context Assembly & Discovery Agent",
-    role: "context_assembly_agent",
-    status: "idle",
-    currentTask: "Synthesizing multimodal R2 documents and vector embeddings",
-    governanceBoundary: "Permitted Host Estate Scope",
-    lastActive: "3m ago",
-  },
-  {
-    id: "ag-hermes",
-    name: "Hermes Execution Runtime",
-    role: "hermes_runtime",
-    status: "idle",
-    currentTask: "Standing by for cryptographic Route B execution receipt signing",
-    governanceBoundary: "Governed Capability Enforcement",
-    lastActive: "5m ago",
-  },
-];
-
 export function TwinWorkSurface({
   onBackToWorkbench,
   focalContext,
@@ -146,10 +81,10 @@ export function TwinWorkSurface({
 }: TwinWorkSurfaceProps) {
   const [goal, setGoal] = useState<TwinGoal>(UNASSIGNED_TWIN_GOAL);
   const [internalSteps, setInternalSteps] = useState<TwinPlanStep[]>(() => stepsProp || DEFAULT_TWIN_STEPS);
-  const [internalReceiptId, setInternalReceiptId] = useState<string | null>(() => receiptIdProp || null);
+  const [, setInternalReceiptId] = useState<string | null>(() => receiptIdProp || null);
   const [denialEvidenceId, setDenialEvidenceId] = useState<string | null>(null);
-  const [isExecuting, setIsExecuting] = useState(false);
-  const [executionMessage, setExecutionMessage] = useState<string | null>(null);
+  const [, setIsExecuting] = useState(false);
+  const [, setExecutionMessage] = useState<string | null>(null);
 
   // Role × Domain Triad Resolution (Strict Zero Cross-Department Leakage)
   const triad = useMemo(() => {
@@ -251,7 +186,6 @@ export function TwinWorkSurface({
   }, [triad]);
 
   const steps = stepsProp !== undefined && onStepsChange ? stepsProp : internalSteps;
-  const receiptId = receiptIdProp !== undefined && onReceiptIdChange ? receiptIdProp : internalReceiptId;
 
   // Persist Twin Work to Authoritative Runtime (P0-6)
   const persistRuntimeWork = useCallback(

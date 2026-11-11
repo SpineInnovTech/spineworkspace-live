@@ -21,7 +21,7 @@
  *            - "client-config"  → mcpServers shape for claude_desktop_config.json
  *   repoRoot string  (dev profile only) override the local repo root path
  *
- * Auth: session cookie OR Bearer API key (same as other /api/v1 routes).
+ * Auth: verified user session. Legacy locally generated API keys are retired.
  */
 
 import { type NextRequest, NextResponse } from "next/server";

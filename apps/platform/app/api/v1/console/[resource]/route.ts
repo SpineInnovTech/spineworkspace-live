@@ -2,6 +2,7 @@ import { BOARD_SCOPE_HEADER, boardScopeKey } from "@/lib/board-scope";
 import { object, readEcosystem, readMcpRegistration, readMcpServers } from "@/lib/console-evidence";
 import { readContextEvidence } from "@/lib/context-snapshot";
 import { readRouteCatalogue, readWorkspaceSchema } from "@/lib/configure-evidence";
+import { readKnowledgeSearch } from "@/lib/knowledge-evidence";
 import { gatewayBase } from "@/lib/server/board/upstream";
 import { isSameOriginMutation } from "@/lib/server/request-origin";
 import { getGatewaySessionCredential, resolveActor } from "@/lib/server/session";
@@ -14,16 +15,34 @@ const paths: Record<string, string> = {
   "mcp-servers": "/api/v1/integrations/mcp/servers",
   "workspace-schema": "/api/v1/onboarding/schema",
   "route-catalogue": "/api/v1/platform/endpoints",
+  "knowledge-search": "/api/v1/knowledge/search",
 };
 const headers = { "cache-control": "private, no-store", vary: "Cookie, Authorization" };
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers });
 
 async function forward(request: Request, route: Route) {
   const { resource } = await route.params;
-  const path = Object.hasOwn(paths, resource) ? paths[resource] : undefined;
+  let path = Object.hasOwn(paths, resource) ? paths[resource] : undefined;
   const mutation = request.method === "POST";
-  if (!path || (mutation && resource !== "mcp-servers") || new URL(request.url).search)
+  const url = new URL(request.url);
+  if (
+    !path ||
+    (mutation && resource !== "mcp-servers") ||
+    (resource !== "knowledge-search" && url.search)
+  )
     return reply({ error: "route_not_found" }, 404);
+  let searchQuery = "";
+  if (resource === "knowledge-search") {
+    searchQuery = url.searchParams.get("q")?.trim() ?? "";
+    if (
+      !searchQuery ||
+      searchQuery.length > 1000 ||
+      url.searchParams.getAll("q").length !== 1 ||
+      [...url.searchParams.keys()].some((key) => key !== "q")
+    )
+      return reply({ error: "search_invalid" }, 422);
+    path += `?${new URLSearchParams({ q: searchQuery, limit: "20" })}`;
+  }
   if (mutation && !isSameOriginMutation(request)) return reply({ error: "origin_rejected" }, 403);
   const actor = await resolveActor(request);
   if (!actor) return reply({ error: "authentication_required" }, 401);
@@ -74,7 +93,9 @@ async function forward(request: Request, route: Route) {
               ? "authentication_required"
               : response.status === 403
                 ? "forbidden"
-                : "owner_unavailable",
+                : response.status === 409
+                  ? "workspace_changed"
+                  : "owner_unavailable",
         },
         response.status >= 400 && response.status < 500 ? response.status : 502
       );
@@ -89,18 +110,23 @@ async function forward(request: Request, route: Route) {
       );
     }
     const data =
-      resource === "workspace-schema"
-        ? readWorkspaceSchema(payload, { tenantId: actor.tenantId, workspaceId: actor.workspaceId })
-        : resource === "route-catalogue"
-          ? readRouteCatalogue(payload)
-          : resource === "context"
-            ? readContextEvidence(payload, {
-                tenantId: actor.tenantId,
-                workspaceId: actor.workspaceId,
-              })
-            : resource === "ecosystem"
-              ? readEcosystem(payload)
-              : readMcpServers(payload);
+      resource === "knowledge-search"
+        ? readKnowledgeSearch(payload, searchQuery)
+        : resource === "workspace-schema"
+          ? readWorkspaceSchema(payload, {
+              tenantId: actor.tenantId,
+              workspaceId: actor.workspaceId,
+            })
+          : resource === "route-catalogue"
+            ? readRouteCatalogue(payload)
+            : resource === "context"
+              ? readContextEvidence(payload, {
+                  tenantId: actor.tenantId,
+                  workspaceId: actor.workspaceId,
+                })
+              : resource === "ecosystem"
+                ? readEcosystem(payload)
+                : readMcpServers(payload);
     if (data === null) return reply({ error: "owner_invalid_response" }, 502);
     return reply({ scope, data });
   } catch (error) {

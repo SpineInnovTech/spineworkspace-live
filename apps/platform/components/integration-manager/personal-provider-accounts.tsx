@@ -34,16 +34,19 @@ const LABELS: Record<PersonalProviderAccount["state"], string> = {
 export function usePersonalProviderAccounts(scope: string, enabled: boolean) {
   return useSWR<{ accounts: PersonalProviderAccount[] }>(
     enabled ? ["personal-provider-accounts", scope] : null,
-    async () => {
-      const response = await fetch(PATH, {
-        cache: "no-store",
-        headers: { [BOARD_SCOPE_HEADER]: scope },
-      });
-      if (!response.ok) throw new Error("Your personal connections could not be checked.");
-      return response.json();
-    },
+    () => readPersonalProviderAccounts(scope),
     { shouldRetryOnError: false, revalidateOnFocus: true }
   );
+}
+
+export async function readPersonalProviderAccounts(scope: string): Promise<{ accounts: PersonalProviderAccount[] }> {
+  const response = await fetch(PATH, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(35_000),
+    headers: { [BOARD_SCOPE_HEADER]: scope },
+  });
+  if (!response.ok) throw new Error("Your personal connections could not be checked.");
+  return response.json();
 }
 
 export function PersonalProviderAccounts({
@@ -58,6 +61,8 @@ export function PersonalProviderAccounts({
   const accounts = usePersonalProviderAccounts(scope, canConnect);
   const [pending, setPending] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [removal, setRemoval] = useState<PersonalProviderAccount | null>(null);
+  const [readbackUnavailable, setReadbackUnavailable] = useState(false);
   const lifetime = useRef<AbortController | null>(null);
   const pendingRef = useRef(false);
   useEffect(() => {
@@ -65,9 +70,30 @@ export function PersonalProviderAccounts({
     lifetime.current = controller;
     setPending(null);
     setNotice(null);
+    setRemoval(null);
+    setReadbackUnavailable(false);
     pendingRef.current = false;
     return () => controller.abort();
   }, [scope]);
+  async function refreshAccess() {
+    const controller = lifetime.current;
+    if (!controller || controller.signal.aborted || pendingRef.current) return;
+    pendingRef.current = true;
+    setPending("refresh");
+    try {
+      const current = await readPersonalProviderAccounts(scope);
+      if (controller.signal.aborted) return;
+      await accounts.mutate(current, { revalidate: false });
+      if (controller.signal.aborted) return;
+      setReadbackUnavailable(false);
+      setRemoval(null);
+      setNotice("Current connection access refreshed. Review its status before continuing.");
+    } catch {
+      if (!controller.signal.aborted) setNotice("Connection access could not be checked. Sign in again if your session has expired.");
+    } finally {
+      if (!controller.signal.aborted) { pendingRef.current = false; setPending(null); }
+    }
+  }
   async function act(account: PersonalProviderAccount, remove: boolean) {
     const controller = lifetime.current;
     if (!controller || controller.signal.aborted || pendingRef.current) return;
@@ -80,7 +106,7 @@ export function PersonalProviderAccounts({
         {
           method: remove ? "POST" : "GET",
           cache: "no-store",
-          signal: controller.signal,
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(35_000)]),
           headers: { "content-type": "application/json", [BOARD_SCOPE_HEADER]: scope },
           ...(remove ? { body: JSON.stringify({ version: account.version }) } : {}),
         }
@@ -91,12 +117,24 @@ export function PersonalProviderAccounts({
             ? "Connection settings changed. Refresh before continuing."
             : "Your connection could not be checked."
         );
-      await accounts.mutate();
-      if (!controller.signal.aborted && remove)
-        setNotice("Spine access was removed. Your provider account remains in Nango.");
+      const current = await readPersonalProviderAccounts(scope);
+      if (controller.signal.aborted) return;
+      await accounts.mutate(current, { revalidate: false });
+      setReadbackUnavailable(false);
+      if (remove) {
+        const saved = current.accounts.find((item) => item.id === account.id && item.providerId === account.providerId);
+        if (!saved || saved.enabled || saved.state !== "disabled" || saved.version <= account.version)
+          throw new Error("Removal has not been independently confirmed. Check authorization before trying again.");
+        setRemoval(null);
+        setNotice("Spine access was removed and independently confirmed. Your provider account remains in Nango.");
+      }
     } catch (error) {
-      if (!controller.signal.aborted)
+      if (!controller.signal.aborted) {
+        await accounts.mutate(undefined, { revalidate: false });
+        if (controller.signal.aborted) return;
+        setReadbackUnavailable(true);
         setNotice(error instanceof Error ? error.message : "Connection service is unavailable.");
+      }
     } finally {
       if (!controller.signal.aborted) {
         pendingRef.current = false;
@@ -122,7 +160,8 @@ export function PersonalProviderAccounts({
           {notice}
         </p>
       ) : null}
-      {!accounts.error
+      {readbackUnavailable ? <Button variant="outline" disabled={Boolean(pending)} onClick={() => void refreshAccess()}>Recheck connection access</Button> : null}
+      {!accounts.error && !readbackUnavailable
         ? accounts.data?.accounts.map((account) => (
             <Panel
               key={account.id}
@@ -151,12 +190,21 @@ export function PersonalProviderAccounts({
                   <Button
                     variant="outline"
                     disabled={Boolean(pending)}
-                    onClick={() => void act(account, true)}
+                    onClick={() => setRemoval(account)}
                   >
                     Remove Spine access
                   </Button>
                 ) : null}
               </div>
+              {removal?.id === account.id ? (
+                <div className="mt-3 space-y-2 rounded-md border border-border p-3 text-sm">
+                  <p>Remove Spine access for {account.name} in this workspace? Future operations through this connection will be blocked. Previously imported data and your provider account remain.</p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button variant="destructive" disabled={Boolean(pending)} onClick={() => void act(removal, true)}>Confirm removal</Button>
+                    <Button variant="outline" disabled={Boolean(pending)} onClick={() => setRemoval(null)}>Cancel removal</Button>
+                  </div>
+                </div>
+              ) : null}
             </Panel>
           ))
         : null}

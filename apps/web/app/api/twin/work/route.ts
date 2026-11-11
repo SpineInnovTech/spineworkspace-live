@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "invalid_json" }, { status: 400 });
   }
 
-  const { goal, steps, receiptId, denialEvidenceId, tenantId, principalId, domainId, workId } = body;
+  const { goal, steps, receiptId, denialEvidenceId, tenantId, domainId, workId } = body;
   if (!goal || !goal.title) {
     return NextResponse.json({ error: "goal_required" }, { status: 400 });
   }

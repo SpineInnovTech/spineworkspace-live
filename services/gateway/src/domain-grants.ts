@@ -16,64 +16,20 @@ import {
   DOMAIN_REQUEST_PARAM,
   canonicalDomainIds,
   resolveRequestedDomain,
-  workProfileFromMetadata,
   type RequestedDomain,
 } from "@spineworkspace/workbench-config";
 
 /** Web proxy host hint (apps/web lib/entry-context.ts PROJECTION_HINT_HEADER). */
 export const PROJECTION_HINT_HEADER = "x-iw-projection-hint";
 
-export const ALL_DEPARTMENTS: readonly string[] = [
-  "account-success", "technical-account-success", "sales", "founder", "founderops", "operations",
-  "businessops", "bizops", "ops", "finance", "revops", "marketing",
-  "content", "campaigns", "engineering", "productengineering", "product",
-  "support", "service", "legal", "humanresources", "personal",
-  "business-intelligence", "book-of-records", "knowledge-management",
-];
-
-const ELEVATED_PERMISSIONS = [
-  "work:read", "work:write", "spine:store:propose", "twin:ask", "twin:assign", "proposal:approve", "platform:governance:read",
-];
-
-export interface RoleGrant {
-  departments: string[];
-  permissions: string[];
-}
-
-export const ROLE_GRANTS: Readonly<Record<string, RoleGrant>> = {
-  owner: { departments: [...ALL_DEPARTMENTS], permissions: [...ELEVATED_PERMISSIONS] },
-  admin: { departments: [...ALL_DEPARTMENTS], permissions: [...ELEVATED_PERMISSIONS] },
-  member: { departments: ["account-success", "personal"], permissions: ["work:read"] },
-};
-
-export function roleGrantFor(role: string | null | undefined, membershipMetadata?: unknown): RoleGrant {
-  const grant = role && Object.hasOwn(ROLE_GRANTS, role) ? ROLE_GRANTS[role] : ROLE_GRANTS.member;
-  const complete = { departments: [...grant.departments], permissions: [...grant.permissions] };
-  // The one-argument form describes membership authority for policy and role
-  // options. A missing work profile exposes Personal only, so signup still
-  // chooses a landing lens before departmental projections open.
-  if (membershipMetadata === undefined) return complete;
-  const profile = workProfileFromMetadata(membershipMetadata);
-  // Owner and admin keep every domain on the one account. The saved work
-  // role chooses where they land. It does not split the account.
-  if (profile && (role === "owner" || role === "admin")) return complete;
-
-  let metadataAllowed: string[] = [];
-  let meta = membershipMetadata;
-  if (typeof meta === "string") {
-    try { meta = JSON.parse(meta); } catch {}
-  }
-  if (meta && typeof meta === "object" && !Array.isArray(meta)) {
-    const rawAllowed = (meta as Record<string, unknown>).allowed_domains;
-    if (Array.isArray(rawAllowed)) {
-      metadataAllowed = rawAllowed.filter((d): d is string => typeof d === "string");
-    }
-  }
-
-  const selected = profile ? [profile.projectionId, "personal"] : ["personal"];
-  const allowed = canonicalDomainIds([...grant.departments, ...metadataAllowed]);
-  return { departments: [...new Set(selected.filter((id) => allowed.includes(id)))], permissions: [...grant.permissions] };
-}
+// Retained public exports delegate to the shared membership owner policy.
+export {
+  MEMBERSHIP_DEPARTMENTS as ALL_DEPARTMENTS,
+  MEMBERSHIP_ROLE_GRANTS as ROLE_GRANTS,
+  membershipDomainGrant as roleGrantFor,
+  type MembershipDomainGrant as RoleGrant,
+} from "@spineworkspace/workbench-config";
+import { membershipDomainGrant as roleGrantFor } from "@spineworkspace/workbench-config";
 
 /**
  * Entity field ids no projection may carry, at any nesting depth (the

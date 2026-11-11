@@ -13,31 +13,28 @@ migrations_dir = "migrations"
 
 # ─── Secrets from Cloudflare Secrets Store ───
 # Store ID: 1fd83fc5881e4cd296ae3c2fbe80693c (see docs/SECRETS_STORE_SETUP.md)
-# NOTE: Tenants is embedded in Gateway (v3.6). These bindings are needed for
-#       standalone dev/deploy. Production uses Gateway's bindings.
+# Tenants is a separate authority reached by Gateway's TENANTS binding.
+# CONTEXT_GATEWAY_ASSERTION_SECRET must already be provisioned on this Worker
+# with the same value as Gateway's TENANTS_GATEWAY_ASSERTION_SECRET. Release
+# preflight checks binding metadata; it does not create or expose credentials.
 
 # --- Secrets from Cloudflare Secrets Store (commented out until store provisioned) ---
 # Store ID: 1fd83fc5881e4cd296ae3c2fbe80693c
 
-# --- KV Namespaces ---
-[[kv_namespaces]]
-binding = "OAUTH_STATE_KV"
-id = "8498704bf5ce4fcb869dfaf14336e338"
-
-[[kv_namespaces]]
-binding = "CONNECTOR_STATUS"
-id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
-
-# --- Service Bindings ---
-[[services]]
-binding = "CONNECTOR_SYNC"
-service = "spineworkspace-connector-sync"
+# Legacy OAuth state and sync bindings were unused after those routes moved to
+# their retained owners. This removes declarations only, never remote resources.
 
 [env.test]
 # Test-lane D1 — same id as gateway [env.test] (UAT / gateway-test).
 # Apply migrations: wrangler d1 migrations apply spineworkspace-spine-test --remote --env test
 name = "spineworkspace-tenants-test"
 account_id = "3b815e3cd31a7ce892c2c65ea8873387"
+# Retired OAuth/sync paths use their retained owners; no broker binding is created.
+kv_namespaces = []
+services = []
+
+[env.test.vars]
+NEON_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth"
 
 [[env.test.d1_databases]]
 binding = "DB"
@@ -58,6 +55,11 @@ migrations_dir = "migrations"
 [env.production]
 name = "spineworkspace-tenants"
 account_id = "3b815e3cd31a7ce892c2c65ea8873387"
+kv_namespaces = []
+services = []
+
+[env.production.vars]
+NEON_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth"
 
 [[env.production.d1_databases]]
 binding = "DB"

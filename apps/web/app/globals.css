@@ -1,7 +1,7 @@
 @import "@spineworkspace/design-system/styles.css";
 /* Use the Tailwind integration: the standalone SDK CSS has unlayered resets
    that override our responsive layout, spacing and typography utilities. */
-@import "@neondatabase/neon-js/ui/tailwind";
+@import "@neondatabase/auth/ui/tailwind";
 
 /* Design-system primitives live outside apps/web; let Tailwind see their classes. */
 @source "../../../packages/design-system/src";

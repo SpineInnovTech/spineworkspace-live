@@ -16,7 +16,7 @@ async function forward(request: Request, route: Route) {
   const suffix = segments.join("/");
   const url = new URL(request.url);
   const starting = request.method === "POST";
-  const action = starting ? "intake|revoke|prepare|approve" : "resume";
+  const action = starting ? "intake|revoke|prepare|approve" : "resume|status";
   if (suffix && !new RegExp(`^[a-f0-9-]{36}/(${action})$`).test(suffix)) {
     return reply({ error: "Company grant route not found." }, 404);
   }

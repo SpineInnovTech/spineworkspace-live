@@ -28,7 +28,7 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 
-// Mock user with sales-rep role
+// Verified administrator with a Sales work profile for all-facet accessibility checks
 vi.mock("@/lib/hooks/use-authenticated-user", () => ({
   useAuthenticatedUser: () => ({
     user: {
@@ -36,6 +36,7 @@ vi.mock("@/lib/hooks/use-authenticated-user", () => ({
       email: "rep@spineworkspace.com",
       name: "Test Specialist",
       tenantId: "tenant-spine-1",
+      membershipRole: "admin", // All-facet accessibility fixture; work role is not membership authority.
       roles: ["sales-rep"],
       workProfile: {
         role: "sales-rep",

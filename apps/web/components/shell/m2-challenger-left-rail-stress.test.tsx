@@ -97,6 +97,13 @@ afterEach(() => {
 
 /* ─── Challenger Test Suites ─────────────────────────────────────── */
 
+function scopedRecents() {
+  const button = screen.getByRole("button", { name: "Collapse Recents" });
+  const container = button.closest(".space-y-0\\.5")?.querySelector(".border-l");
+  if (!(container instanceof HTMLElement)) throw new Error("Recents links are unavailable");
+  return within(container);
+}
+
 describe("Milestone M2 Empirical Challenger: Left-Rail Navigation Stress Suite", () => {
   /* =========================================================================
    * SUITE 1: Recents Section Probing (Exactly 7 items with dynamic badge counts)
@@ -121,7 +128,7 @@ describe("Milestone M2 Empirical Challenger: Left-Rail Navigation Stress Suite",
       ];
 
       expectedRecents.forEach(({ label, href }) => {
-        const link = screen.getByRole("link", { name: new RegExp(label, "i") });
+        const link = scopedRecents().getByRole("link", { name: new RegExp(label, "i") });
         expect(link, `Missing Recents subitem: ${label}`).toBeTruthy();
         expect(link.getAttribute("href")).toBe(href);
       });
@@ -145,21 +152,21 @@ describe("Milestone M2 Empirical Challenger: Left-Rail Navigation Stress Suite",
 
       render(<IASidebar variant="blueprint" />);
 
-      // Inbox: unreadNotifications (25)
+      // No inbox count is present in this owner summary; do not reuse notifications.
       const inboxLink = screen.getByRole("link", { name: /Inbox/i });
-      expect(inboxLink.textContent).toContain("25");
+      expect(inboxLink.textContent).toBe("Inbox");
 
       // Notifications: unreadNotifications (25)
       const notifLink = screen.getByRole("link", { name: /Notifications/i });
       expect(notifLink.textContent).toContain("25");
 
       // Tasks: openWork (42)
-      const tasksLink = screen.getByRole("link", { name: /Tasks/i });
+      const tasksLink = scopedRecents().getByRole("link", { name: /Tasks/i });
       expect(tasksLink.textContent).toContain("42");
 
-      // My Queue: openWork (42)
+      // My Queue has no independent count in this summary.
       const queueLink = screen.getByRole("link", { name: /My Queue/i });
-      expect(queueLink.textContent).toContain("42");
+      expect(queueLink.textContent).toBe("My Queue");
 
       // Approvals: pendingApprovals (9)
       const approvalsLink = screen.getByRole("link", { name: /Approvals/i });
@@ -198,7 +205,7 @@ describe("Milestone M2 Empirical Challenger: Left-Rail Navigation Stress Suite",
 
       expect(screen.getByRole("link", { name: /Inbox/i })).toBeTruthy();
       expect(screen.getByRole("link", { name: /Approvals/i })).toBeTruthy();
-      expect(screen.getByRole("link", { name: /Tasks/i }).querySelector(".rounded-full")).toBeNull();
+      expect(scopedRecents().getByRole("link", { name: /Tasks/i }).querySelector(".rounded-full")).toBeNull();
 
       // Edge Case 3: High count (>99)
       mockNavSummaryState.summary = {
@@ -209,8 +216,8 @@ describe("Milestone M2 Empirical Challenger: Left-Rail Navigation Stress Suite",
       };
       rerender(<IASidebar variant="blueprint" />);
 
-      const highInbox = screen.getByRole("link", { name: /Inbox/i });
-      expect(highInbox.textContent).toContain("999");
+      const highNotifications = screen.getByRole("link", { name: /Notifications/i });
+      expect(highNotifications.textContent).toContain("999");
     });
   });
 
@@ -469,7 +476,7 @@ describe("Milestone M2 Empirical Challenger: Left-Rail Navigation Stress Suite",
    * ========================================================================= */
   describe("7. Responsive Modes: Collapsed (Compact), Expanded, and Mobile States", () => {
     it("renders compact collapsed sidebar (w-16) with single icon buttons and no expanded lists", () => {
-      const { container } = render(<IASidebar variant="blueprint" compact={true} />);
+      render(<IASidebar variant="blueprint" compact={true} />);
 
       const sidebar = screen.getByTestId("ia-sidebar-blueprint");
       expect(sidebar.className).toContain("w-16");
@@ -561,7 +568,7 @@ describe("Milestone M2 Empirical Challenger: Left-Rail Navigation Stress Suite",
       expect(recentsSection.parentElement?.className).toContain("bg-white/10");
 
       // Tasks item should have active styling
-      const tasksLink = screen.getByRole("link", { name: /Tasks/i });
+      const tasksLink = scopedRecents().getByRole("link", { name: /Tasks/i });
       expect(tasksLink.className).toContain("bg-white/10 font-medium text-white");
 
       // Other items should not have active styling

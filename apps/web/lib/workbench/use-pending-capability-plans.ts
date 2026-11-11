@@ -88,26 +88,26 @@ export async function readPendingCapabilityPlans(scope: PendingPlanScope, signal
 }
 
 export function usePendingCapabilityPlans(scope: PendingPlanScope | null, pauseRefresh = false, hasLocalPlan = false) {
-  const key = JSON.stringify(scope);
+  const { tenantId, workspaceId, principalId, capabilityId, viewId, entityId } = scope ?? {};
+  const key = JSON.stringify([tenantId, workspaceId, principalId, capabilityId, viewId, entityId]);
   const [generation, setGeneration] = useState(0);
   const [value, setValue] = useState<PendingState>({ key, state: "loading", plans: [], truncated: false });
   const refresh = useCallback(() => setGeneration((value) => value + 1), []);
   useEffect(() => {
     const controller = new AbortController();
     setValue({ key, state: "loading", plans: [], truncated: false });
-    if (!scope || !scope.tenantId || !scope.workspaceId || !scope.principalId || !scope.viewId) {
+    if (!tenantId || !workspaceId || !principalId || !viewId || capabilityId === undefined) {
       setValue({ key, state: "error", plans: [], truncated: false });
       return () => controller.abort();
     }
-    readPendingCapabilityPlans(scope, controller.signal).then((result) => {
+    const currentScope = { tenantId, workspaceId, principalId, capabilityId, viewId, entityId };
+    readPendingCapabilityPlans(currentScope, controller.signal).then((result) => {
       if (!controller.signal.aborted) setValue({ key, state: "ready", ...result });
     }).catch(() => {
       if (!controller.signal.aborted) setValue({ key, state: "error", plans: [], truncated: false });
     });
     return () => controller.abort();
-    // All authority fields are captured by the stable serialized key.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, generation]);
+  }, [key, generation, tenantId, workspaceId, principalId, capabilityId, viewId, entityId]);
   useEffect(() => {
     if (pauseRefresh) return;
     const visible = () => { if (document.visibilityState === "visible") refresh(); };

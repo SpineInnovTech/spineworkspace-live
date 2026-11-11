@@ -14,8 +14,8 @@ for (const migration of ["031_managed_connection_intents.sql", "033_personal_hub
 }
 
 for (const migration of ["0012_workspace_activations.sql", "0013_activation_runs.sql"]) {
-  test(`the operational ${migration} migration selects its Gateway publication`, () => {
-    assert.deepEqual(selectTargets([`services/tenants/migrations/${migration}`]), ["gateway"]);
+  test(`the operational ${migration} migration selects its Tenants owner publication`, () => {
+    assert.deepEqual(selectTargets([`services/tenants/migrations/${migration}`]), ["tenants"]);
   });
 }
 

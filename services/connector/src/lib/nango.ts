@@ -59,7 +59,8 @@ interface ConnectSessionResponse {
  */
 export async function createConnectSession(
   env: NangoEnv,
-  params: ConnectSessionParams
+  params: ConnectSessionParams,
+  options: { signal?: AbortSignal } = {}
 ): Promise<ConnectSessionResponse> {
   const res = await fetch(`${getNangoBaseUrl(env)}/connect/sessions`, {
     method: "POST",
@@ -71,7 +72,7 @@ export async function createConnectSession(
       ? { allowed_integrations: [params.integrationId], tags: params.tags }
       : { end_user: { id: params.connectionId }, allowed_integrations: [params.integrationId] }
     ),
-    ...("tags" in params ? { redirect: "manual", signal: AbortSignal.timeout(6_000) } : {}),
+    ...("tags" in params ? { redirect: "manual", signal: options.signal ?? AbortSignal.timeout(6_000) } : {}),
   });
 
   if (!res.ok) {
@@ -80,6 +81,31 @@ export async function createConnectSession(
   }
 
   const data = (await res.json()) as { data: ConnectSessionResponse };
+  return data.data;
+}
+
+/** Reauthorize one server-selected existing connection without creating another. */
+export async function createReconnectSession(
+  env: NangoEnv,
+  params: { integrationId: string; connectionId: string; tags: Record<string, string> },
+  options: { signal?: AbortSignal } = {}
+): Promise<ConnectSessionResponse> {
+  const response = await fetch(`${getNangoBaseUrl(env)}/connect/sessions/reconnect`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.NANGO_SECRET_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      connection_id: params.connectionId,
+      integration_id: params.integrationId,
+      tags: params.tags,
+    }),
+    redirect: "manual",
+    signal: options.signal ?? AbortSignal.timeout(6_000),
+  });
+  if (!response.ok) throw new Error("Nango reconnect session unavailable");
+  const data = (await response.json()) as { data: ConnectSessionResponse };
   return data.data;
 }
 

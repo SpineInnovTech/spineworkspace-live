@@ -19,6 +19,10 @@ export interface DataTableColumn<T> {
 
 export type DataTableDensity = "compact" | "comfortable";
 
+function valueOf<T>(row: T, col: DataTableColumn<T>): unknown {
+  return col.value ? col.value(row) : (row as Record<string, unknown>)[col.key];
+}
+
 /**
  * Dense, sortable, filterable table. One row per entity. Row click opens the
  * inspector; `selectedKey` highlights the open row.
@@ -53,9 +57,6 @@ export function DataTable<T>({
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<{ key: string; dir: "asc" | "desc" } | null>(null);
 
-  const valueOf = (row: T, col: DataTableColumn<T>) =>
-    col.value ? col.value(row) : (row as Record<string, unknown>)[col.key];
-
   const visible = useMemo(() => {
     let out = rows;
     if (query.trim()) {
@@ -82,7 +83,6 @@ export function DataTable<T>({
       }
     }
     return out;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows, columns, query, sort]);
 
   const toggleSort = (key: string) =>

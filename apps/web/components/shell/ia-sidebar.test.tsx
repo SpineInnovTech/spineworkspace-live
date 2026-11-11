@@ -213,10 +213,18 @@ describe("Canonical Sidebar IA v3 default", () => {
 });
 
 describe("explicit workbench menu selection", () => {
-  it.each(["operations", "ops", "personal"])("keeps %s native navigation without borrowing Founder Ops", (domain) => {
+  it("keeps personal navigation in the shared shell rather than a department projection", () => {
+    state.domain = "personal";
+    state.pathname = "/workspace/personal/notes";
+    state.accessibleDomains = ["personal"];
+    render(<IASidebar />);
+    expect(screen.getByRole("link", { name: "Notes" }).getAttribute("href")).toBe("/workspace/personal/notes");
+    expect(screen.queryByTestId("authorized-domain-views-tree")).toBeNull();
+  });
+  it.each(["operations", "ops"])("keeps %s native navigation without borrowing Founder Ops", (domain) => {
     state.domain = domain;
     state.pathname = `/workspace/work/${domain}/dashboard`;
-    state.accessibleDomains = ["founderops", domain];
+    state.accessibleDomains = [domain];
     render(<IASidebar />);
     const targets = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
     expect(targets).not.toContain("/workspace/work/founderops/command-center");

@@ -1,0 +1,73 @@
+{
+  "observedDate": "2026-11-11",
+  "readOnly": true,
+  "customerDataRead": false,
+  "result": [
+    {
+      "worker": "spineworkspace-tenants",
+      "bindings": [
+        {
+          "name": "DB",
+          "type": "d1",
+          "database_id": "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
+        }
+      ]
+    },
+    {
+      "worker": "spineworkspace-gateway",
+      "bindings": [
+        {
+          "name": "DB",
+          "type": "d1",
+          "database_id": "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
+        },
+        {
+          "name": "NEON_AUTH_URL",
+          "type": "plain_text",
+          "issuer": "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth"
+        },
+        {
+          "name": "TENANTS",
+          "type": "service",
+          "service": "spineworkspace-tenants"
+        }
+      ]
+    }
+  ],
+  "schemaInspection": {
+    "readOnly": true,
+    "customerDataRead": false,
+    "schemaObjects": [
+      {
+        "type": "table",
+        "name": "tenant_users",
+        "tbl_name": "tenant_users"
+      },
+      {
+        "type": "table",
+        "name": "tenants",
+        "tbl_name": "tenants"
+      },
+      {
+        "type": "table",
+        "name": "workspaces",
+        "tbl_name": "workspaces"
+      }
+    ],
+    "success": true
+  },
+  "selectedBindingNames": [
+    "DB",
+    "NEON_AUTH_URL",
+    "CONTEXT_GATEWAY_ASSERTION_SECRET",
+    "TENANTS_GATEWAY_ASSERTION_SECRET",
+    "TENANTS",
+    "TENANT_RATE_LIMITER"
+  ],
+  "schemaQuery": "SELECT type,name,tbl_name FROM sqlite_master WHERE type IN ('table','trigger','index') AND (name LIKE 'platform_api_%' OR name LIKE 'platform_registry_%' OR name LIKE 'platform_operator%' OR name LIKE 'workspace_configuration_%' OR name IN ('membership_audit','host_consent_records','tenants','tenant_users','workspaces','connectors')) ORDER BY type,name",
+  "limits": [
+    "Selected configuration metadata and schema names only; no customer rows or secret values were read.",
+    "This is not authenticated runtime acceptance or proof of matching assertion secret values.",
+    "No hosted writes, deployments or migrations performed."
+  ]
+}

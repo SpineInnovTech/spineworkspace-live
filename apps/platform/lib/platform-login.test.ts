@@ -21,3 +21,11 @@ it("rejects unconfigured, credential-bearing, script and production loopback log
   ])
     expect(platformLoginUrl(value)).toBeNull();
 });
+it("preserves the current Work review URL through the bounded Console handoff", () => {
+  const current = "/govern/approvals/xpl_fixture?work=w1#review";
+  const login = new URL(platformLoginUrl("https://app.example/login", current)!);
+  expect(login.searchParams.get("next")).toBe(`/auth/platform?${new URLSearchParams({ target: "resume", path: current })}`);
+});
+it.each(["https://evil.test", "//evil.test", "/\\evil.test", "/govern\n", "/govern?token=secret", "/govern#token=secret"])("does not forward an unsafe browser return %s", path => {
+  expect(new URL(platformLoginUrl("https://app.example/login", path)!).searchParams.get("next")).toBe("/auth/platform?target=integrations");
+});

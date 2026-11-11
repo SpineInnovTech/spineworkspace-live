@@ -1,0 +1,110 @@
+{
+  "fixture": true,
+  "date": "2026-11-11",
+  "scope": "Local dependency inventory and compatibility; no production or provider acceptance",
+  "before": {
+    "counts": {
+      "info": 0,
+      "low": 16,
+      "moderate": 101,
+      "high": 20,
+      "critical": 0
+    },
+    "sha256": "a67b5c78d65a645f1df32302f5815e978e3cf570fc714213ae13cf739d10f959"
+  },
+  "after": {
+    "counts": {
+      "info": 0,
+      "low": 16,
+      "moderate": 90,
+      "high": 15,
+      "critical": 0
+    },
+    "sha256": "04584c3c587d1d54c01c48396c1f2a13e6419a19614e513f53eea8dd96033a55"
+  },
+  "repairs": [
+    "Remove unused Loader Prometheus exporter",
+    "agents@0.15.0 > MCP SDK 1.32.2",
+    "shadcn@4.18.0 > MCP SDK 1.32.2"
+  ],
+  "remainingHigh": [
+    {
+      "package": "terser",
+      "advisory": "GHSA-4wf5-vphf-c2xc",
+      "fixed": ">=4.8.1",
+      "resolvedInstances": 1
+    },
+    {
+      "package": "builder-util-runtime",
+      "advisory": "GHSA-p2f4-r6v6-j797",
+      "fixed": ">=9.7.0",
+      "resolvedInstances": 1
+    },
+    {
+      "package": "app-builder-lib",
+      "advisory": "GHSA-7g7r-gx96-252g",
+      "fixed": ">=26.15.0",
+      "resolvedInstances": 1
+    },
+    {
+      "package": "jsondiffpatch",
+      "advisory": "GHSA-j4fx-xxwh-2485",
+      "fixed": ">=0.7.6",
+      "resolvedInstances": 1
+    },
+    {
+      "package": "image-size",
+      "advisory": "GHSA-5p2g-fcmc-qvqq",
+      "fixed": ">=2.0.3",
+      "resolvedInstances": 1
+    },
+    {
+      "package": "image-size",
+      "advisory": "GHSA-w3rx-r6r6-pgpr",
+      "fixed": ">=2.0.3",
+      "resolvedInstances": 1
+    },
+    {
+      "package": "vite",
+      "advisory": "GHSA-587h-7wmj-h5pm",
+      "fixed": ">=8.1.6",
+      "resolvedInstances": 7
+    },
+    {
+      "package": "zod",
+      "advisory": "GHSA-mrhx-c7xc-m3w5",
+      "fixed": ">=4.6.6",
+      "resolvedInstances": 1
+    },
+    {
+      "package": "decode-uri-component",
+      "advisory": "GHSA-qr28-fpjm-wq7f",
+      "fixed": ">=0.5.1",
+      "resolvedInstances": 1
+    }
+  ],
+  "checks": {
+    "loaderTests": {
+      "passed": 37,
+      "failed": 0
+    },
+    "loaderNoEmitSourceTypes": "pass with composite=false; inherited composite declaration check separately has 39 Hono portability errors",
+    "runtimeVitest": {
+      "passed": 36,
+      "failed": 0
+    },
+    "runtimeNode": {
+      "passed": 37,
+      "failed": 0
+    },
+    "runtimeTypes": "pass",
+    "shadcnVersion": "4.18.0",
+    "sdkParentCompatibility": {
+      "passed": 2,
+      "failed": 0,
+      "networkFetches": 0
+    },
+    "lockGeneration": "offline",
+    "install": "offline frozen lock; scripts disabled"
+  }
+}

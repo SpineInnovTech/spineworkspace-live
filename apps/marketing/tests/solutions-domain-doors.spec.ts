@@ -2,7 +2,11 @@ import { expect, test } from "@playwright/test";
 
 const CANONICAL_DOMAINS = [
   { slug: "account-success", label: "Account Success", hostLabel: "account-success" },
-  { slug: "technical-account-success", label: "Technical Account Success", hostLabel: "technical-account-success" },
+  {
+    slug: "technical-account-success",
+    label: "Technical Account Success",
+    hostLabel: "technical-account-success",
+  },
   { slug: "sales", label: "Sales", hostLabel: "sales" },
   { slug: "revops", label: "RevOps", hostLabel: "revops" },
   { slug: "marketing", label: "Marketing", hostLabel: "marketing" },
@@ -47,18 +51,28 @@ test.describe("Marketing Solutions & Domain Doors E2E", () => {
     await expect(actions.getByRole("link", { name: /^Sign in$/i })).toHaveCount(0);
     await expect(actions.getByRole("link", { name: /^Sign up$/i })).toHaveCount(0);
 
-    await expect(actions.getByRole("link", { name: "Get started", exact: true })).toHaveAttribute("href", "/get-started");
-    await expect(actions.getByRole("link", { name: "Log in", exact: true })).toHaveAttribute("href", /\/login$/);
+    await expect(actions.getByRole("link", { name: "Get started", exact: true })).toHaveAttribute(
+      "href",
+      "/get-started"
+    );
+    await expect(actions.getByRole("link", { name: "Log in", exact: true })).toHaveAttribute(
+      "href",
+      /\/login$/
+    );
   });
 
   test("R1: Solutions mega-menu displays all 13 canonical domain subdomains", async ({ page }) => {
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
 
-    const solutionsTrigger = page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: "Solutions", exact: true });
+    const solutionsTrigger = page
+      .getByRole("navigation", { name: "Primary" })
+      .getByRole("button", { name: "Solutions", exact: true });
     await solutionsTrigger.click();
 
-    const megaPanel = page.getByRole("region", { name: "Solutions navigation" }).or(page.locator(".ws-mega-panel"));
+    const megaPanel = page
+      .getByRole("region", { name: "Solutions navigation" })
+      .or(page.locator(".ws-mega-panel"));
     await expect(megaPanel).toBeVisible();
 
     for (const domain of CANONICAL_DOMAINS) {
@@ -67,22 +81,36 @@ test.describe("Marketing Solutions & Domain Doors E2E", () => {
     }
   });
 
-  test("Account Success has a real, labeled dashboard capture and design-partner form", async ({ page }) => {
+  test("Account Success has a real, labeled dashboard capture and design-partner form", async ({
+    page,
+  }) => {
     await page.goto("/solutions/account-success?preview=1");
     await expect(page.locator("#features")).toContainText("From context to next step");
     await expect(page.locator("#features h3")).not.toHaveCount(0);
-    await expect(page.getByRole("form", { name: "Account Success design partner application" })).toBeVisible();
+    await expect(
+      page.getByRole("form", { name: "Account Success design partner application" })
+    ).toBeVisible();
     await expect(page.locator("#pricing")).toHaveCount(0);
     const image = page.getByRole("tabpanel").getByRole("img");
     await expect(image).toBeVisible();
-    await expect(page.getByText("Actual dashboard · Illustrative data")).toBeVisible();
+    await expect(
+      page
+        .locator('[aria-live="polite"]')
+        .getByText("Actual dashboard · Illustrative data", { exact: true })
+    ).toBeVisible();
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
-      await expect.poll(() => image.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
-      expect(await image.evaluate((e: HTMLImageElement) => e.currentSrc)).toContain(width === 390 ? "dashboard-current-mobile.png" : "dashboard-current.png");
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await expect
+        .poll(() => image.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0))
+        .toBe(true);
+      expect(await image.evaluate((e: HTMLImageElement) => e.currentSrc)).toContain(
+        width === 390 ? "dashboard-current-mobile.png" : "dashboard-current.png"
+      );
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true
+      );
     }
-    await page.getByRole("button", { name: "Enlarge Account Success dashboard" }).click();
+    await page.getByRole("button", { name: "Enlarge Account health", exact: true }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toBeHidden();
@@ -98,7 +126,6 @@ test.describe("Marketing Solutions & Domain Doors E2E", () => {
         return document.documentElement.scrollWidth > document.documentElement.clientWidth;
       });
       expect(hasHorizontalScroll, `Page ${path} should not have horizontal overflow`).toBe(false);
-
     });
   }
 });

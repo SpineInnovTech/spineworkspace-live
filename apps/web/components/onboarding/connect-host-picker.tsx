@@ -85,7 +85,6 @@ export function ConnectHostPicker({ value, onChange }: ConnectHostPickerProps) {
                     >
                       <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-background">
                         {logo ? (
-                          // eslint-disable-next-line @next/next/no-img-element -- remote brand SVG from the shared logo CDN
                           <img src={logo} alt="" className="size-4.5 object-contain" loading="lazy" />
                         ) : (
                           <GroupIcon aria-hidden="true" className="size-4 text-muted-foreground" />

@@ -11,20 +11,15 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock,
-  ExternalLink,
   FileCheck,
-  FileText,
-  Filter,
   Layers,
   Lock,
-  MoreHorizontal,
   Pencil,
   Plus,
   Search,
   Sparkles,
   Tag,
   Trash2,
-  User,
   X,
   Zap,
 } from "lucide-react";
@@ -488,7 +483,7 @@ export function CanonicalOperationalView({
       setReviewModalOpen(false);
       setPreparedPlan(null);
       refreshWorkProjectionSurface(router);
-    } catch (err: any) {
+    } catch {
       setGovernanceFeedback({
         tone: "error",
         message: "Approval status could not be confirmed. Checking the saved action before allowing another submission.",
@@ -497,11 +492,6 @@ export function CanonicalOperationalView({
       setGovernanceSubmitting(false);
       pendingActions.refresh();
     }
-  };
-
-  // Backward-compatible trigger: prepares plan and opens review modal
-  const handleApproveAndExecute = async (entity: AuthorizedSpineEntity) => {
-    await handlePreparePlan(entity);
   };
 
   const handleSaveEntityEdit = (updated: AuthorizedSpineEntity) => {
@@ -1499,7 +1489,6 @@ function BoardView({
   onSelect,
   searchQuery,
   setSearchQuery,
-  onUpdateStatus,
 }: SharedViewProps & {
   searchQuery: string;
   setSearchQuery: (query: string) => void;
@@ -1634,15 +1623,12 @@ function DashboardView({
   entities,
   signals,
   signalsByEntity,
-  readiness,
   selectedId,
   onSelect,
-  onUpdateStatus,
 }: SharedViewProps & {
   signals: AuthorizedSignal[];
   readiness?: WorkbenchReadiness;
 }) {
-  const activeCount = entities.filter((e) => e.status === "active" || e.status === "open").length;
   const criticalSignals = signals.filter((s) => s.severity === "critical" || s.severity === "high");
   const entityTypeCounts = useMemo(() => {
     const counts = new Map<string, number>();

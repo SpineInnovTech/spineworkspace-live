@@ -244,8 +244,8 @@ export async function storeSessionEmbedding(
   sessionId: string,
   embeddingType: "summary" | "memory" | "tool_call" | "full_session",
   contentEmbedded: string,
-  embedding: number[],
-  model: string = "text-embedding-3-small"
+  _embedding: number[],
+  _model: string = "text-embedding-3-small"
 ): Promise<string> {
   const docId = `session-${sessionId}-${embeddingType}`;
 

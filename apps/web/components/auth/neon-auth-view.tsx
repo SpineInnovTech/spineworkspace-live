@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { AuthView, AccountView, NeonAuthUIProvider } from "@neondatabase/neon-js/auth/react/ui";
+import { AuthView, AccountView, NeonAuthUIProvider } from "@neondatabase/auth/react/ui";
 import { completeSessionNavigation } from "@/lib/auth/complete-session-navigation";
 import { withSessionMutation } from "@/lib/auth/session-mutation";
 import { signupErrorMessage } from "@/lib/auth/signup-error";

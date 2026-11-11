@@ -1,6 +1,8 @@
 import { ConsoleShell, ControlBoundaryNotice, type ViewerFacts } from "@/components/shell/console-shell";
 import { CONTROL_NAV_GROUP, CUSTOMER_NAV_GROUPS, visibleGroupsForRole } from "@/lib/navigation-catalog";
 import { requirePlatformOwner } from "@/lib/server/viewer";
+import { sessionOwnerOrigin } from "@/lib/session-renewal";
+import { platformLoginUrl } from "@/lib/platform-login";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +33,7 @@ export default async function ControlLayout({ children }: { children: React.Reac
       groups={visibleGroupsForRole(CUSTOMER_NAV_GROUPS, viewer.profile)}
       controlGroup={CONTROL_NAV_GROUP}
       surface="control"
+      session={{ ownerOrigin: sessionOwnerOrigin(process.env.ONE_ACCESS_LOGIN_URL ?? null), loginUrl: platformLoginUrl(process.env.ONE_ACCESS_LOGIN_URL ?? null) }}
     >
       <ControlBoundaryNotice />
       {children}

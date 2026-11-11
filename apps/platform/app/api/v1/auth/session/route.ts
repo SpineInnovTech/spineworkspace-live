@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { destroySession, resolveActor } from "@/lib/server/session";
-import { sessionCookieDomain } from "@/lib/server/session-cookie-domain";
+import { resolveActor } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -19,19 +18,21 @@ export async function GET(request: Request) {
     authenticated: true,
     userId: actor.userId,
     tenantId: actor.tenantId,
+    workspaceId: actor.workspaceId,
     profile: actor.profile,
     via: actor.via,
   }, { headers: NO_STORE });
 }
 
-/** Expire the shared browser credential; Platform never mints a new one. */
-export async function DELETE() {
-  await destroySession();
+/** The auth owner clears shared cookies first. Only retire old host-only copies here. */
+export async function DELETE(request: Request) {
+  if ((request.headers.has("origin") && request.headers.get("origin") !== new URL(request.url).origin)
+    || request.headers.get("sec-fetch-site") === "cross-site") {
+    return NextResponse.json({ error: "origin_rejected" }, { status: 403, headers: NO_STORE });
+  }
   const response = NextResponse.json({ ok: true }, { headers: NO_STORE });
-  if (sessionCookieDomain()) {
-    for (const name of ["iw_session", "DS", "iw_tenant_selection"]) {
-      response.headers.append("Set-Cookie", `${name}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${process.env.NODE_ENV === "production" ? "; Secure" : ""}`);
-    }
+  for (const name of ["iw_session", "DS", "iw_tenant_selection"]) {
+    response.headers.append("Set-Cookie", `${name}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${process.env.NODE_ENV === "production" ? "; Secure" : ""}`);
   }
   return response;
 }

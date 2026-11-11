@@ -109,13 +109,20 @@ export function clearSession(): void {
 }
 
 /** Clear the server session before discarding local identity or leaving Workbench. */
-export async function endSession(): Promise<void> {
+export async function endSession(options: {
+  verifyCurrentSession?: () => Promise<void>;
+  signOutIdentity?: () => Promise<void>;
+} = {}): Promise<void> {
   await stopSessionRenewals();
-  const response = await withSessionMutation(() => fetch("/api/auth/session", {
-    method: "DELETE",
-    credentials: "same-origin",
-  }));
-  if (!response.ok) throw new Error("Session logout failed");
+  await withSessionMutation(async () => {
+    // A frontend holding an old scope must not sign out a newer account.
+    await options.verifyCurrentSession?.();
+    const response = await fetch("/api/auth/session", {
+      method: "DELETE", credentials: "same-origin",
+    });
+    if (!response.ok) throw new Error("Session logout failed");
+    await options.signOutIdentity?.();
+  });
 
   if (typeof window !== "undefined") {
     // These keys belong to the retired browser session; keep unrelated preferences.

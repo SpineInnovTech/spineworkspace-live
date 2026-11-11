@@ -51,9 +51,7 @@ vi.mock("@/lib/server/gateway-transport", async (original) => ({
 
 import {
   resolvePostAuthDestination,
-  resolvePostAuthReturnTo,
   safeReturnTo,
-  WorkspaceEntryError,
 } from "@/lib/auth/post-auth-destination";
 import { POST as sessionPOST, DELETE as sessionDELETE } from "@/app/api/auth/session/route";
 import { POST as startWorkspacePOST } from "@/app/api/onboarding/start-workspace/route";

@@ -1,0 +1,204 @@
+{
+  "date": "2026-11-11",
+  "sourceCommit": "cad72c1103d40f28f52d19f84afcb9a740946f12",
+  "branch": "codex/platform-workflow-closure",
+  "scope": "Local fixture candidate; checks ran on the working source now committed in this stack, not hosted CI. Final documentation/harness commit follows.",
+  "remoteCIStarted": false,
+  "productionChanged": false,
+  "checks": [
+    {
+      "fixture": true,
+      "label": "final-typecheck",
+      "command": [
+        "pnpm",
+        "typecheck",
+        "--concurrency=2"
+      ],
+      "exit": 0,
+      "logSha256": "35abbc29ee96c9c164ce3c86bdbbec23dc8949efd51e21bece5c2e602ef840d6"
+    },
+    {
+      "fixture": true,
+      "label": "final-lint",
+      "command": [
+        "pnpm",
+        "lint",
+        "--concurrency=2"
+      ],
+      "exit": 0,
+      "logSha256": "e84b47b150b3e1494e504a46e6adf9916848b7fdcae1f78a2104e526ae2cb3c7"
+    },
+    {
+      "fixture": true,
+      "label": "final-gateway",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@spineworkspace/gateway",
+        "test"
+      ],
+      "exit": 0,
+      "logSha256": "7aeadd994421adc5760fb5b380085ac8e2f0147e9314eee718476ed23b3387e1"
+    },
+    {
+      "fixture": true,
+      "label": "final-platform",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@spineworkspace/platform",
+        "test"
+      ],
+      "exit": 0,
+      "logSha256": "8fb0e55a905b507209a2d8f313d5968a21242a51e447c59db3d9d46087912ed3"
+    },
+    {
+      "fixture": true,
+      "label": "final-intelligence",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@spineworkspace/intelligence",
+        "test"
+      ],
+      "exit": 0,
+      "logSha256": "5872c1cf60f76823c8f008a76fc0c7b45265941254627bd340418ab194b4286a"
+    },
+    {
+      "fixture": true,
+      "label": "candidate-web",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@spineworkspace/web",
+        "exec",
+        "vitest",
+        "run"
+      ],
+      "exit": 0,
+      "logSha256": "ffa6db426f6bf5235532d1746f5eee045474a4a7ca8e9551189c1f9e45d7e233"
+    },
+    {
+      "fixture": true,
+      "label": "candidate-ci-config",
+      "command": [
+        "pnpm",
+        "exec",
+        "node",
+        "--test",
+        "scripts/release/circleci-release-plan.test.mjs",
+        "scripts/release/github-production.test.mjs",
+        "scripts/vercel-ci/config.test.mjs",
+        "scripts/verification/mcp-dependency-compatibility.test.mjs"
+      ],
+      "exit": 0,
+      "logSha256": "c15b1c11659112796fe4cd4a2923e3608cfd76fd2c4c1ead04c361cf4e80c84d"
+    }
+  ],
+  "frontendBuilds": [
+    {
+      "sourceReceipt": "ui-auth-frontend-builds-platform.json",
+      "fixture": true,
+      "network": "fetch restricted to loopback; environment credentials stripped",
+      "cache": "fixture copy disables persistent Webpack cache",
+      "builds": [
+        {
+          "app": "platform",
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "sourceReceipt": "ui-auth-frontend-builds-auth.json",
+      "fixture": true,
+      "network": "fetch restricted to loopback; environment credentials stripped",
+      "cache": "fixture copy disables persistent Webpack cache",
+      "builds": [
+        {
+          "app": "auth",
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "sourceReceipt": "ui-auth-frontend-builds-web-marketing-auth-one-access-console.json",
+      "fixture": true,
+      "network": "fetch restricted to loopback; environment credentials stripped",
+      "cache": "fixture copy disables persistent Webpack cache",
+      "builds": [
+        {
+          "app": "web",
+          "exit": 0
+        },
+        {
+          "app": "marketing",
+          "exit": 0
+        },
+        {
+          "app": "auth",
+          "exit": 0
+        },
+        {
+          "app": "one-access-console",
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "sourceReceipt": "ui-auth-frontend-builds-marketing-platform-console.json",
+      "fixture": true,
+      "network": "fetch restricted to loopback; environment credentials stripped",
+      "cache": "fixture copy disables persistent Webpack cache",
+      "builds": [
+        {
+          "app": "marketing",
+          "exit": 1
+        },
+        {
+          "app": "platform-console",
+          "exit": 0
+        }
+      ]
+    }
+  ],
+  "frontendBuildNote": "The earlier Marketing/legacy Console attempt passed Console but failed Marketing because its test config references Web, absent from that isolated copy. The later combined Web/Marketing/Auth/One Access copy passed every selected build; final Platform and Auth builds also pass. Original receipts are retained without concealing the earlier failed attempt.",
+  "counts": {
+    "workspaceTypecheckTasks": 116,
+    "configuredLintTasks": 19,
+    "gateway": {
+      "passed": 1613,
+      "skipped": 5,
+      "todo": 11
+    },
+    "platform": {
+      "vitestPassed": 709,
+      "nodePassed": 43
+    },
+    "intelligence": 230,
+    "web": 4678,
+    "tenants": 327,
+    "marketingUnit": 510,
+    "navigation": {
+      "signedIn": 59,
+      "signedOut": 59,
+      "recovery": 14,
+      "normal": 34,
+      "unavailableFixtureEvidence": 25
+    },
+    "workflowGroups": {
+      "durableKeys": 5,
+      "registry": 6,
+      "domainRoles": 7,
+      "twin": 8,
+      "publicEntryAuth": 10,
+      "connectionsRevocation": 12
+    }
+  },
+  "limits": [
+    "Fixture acceptance does not prove hosted identity, live provider consent, deployment or independent frontend acceptance.",
+    "Gateway skips and TODOs remain excluded.",
+    "Configured lint passes with existing Web warnings; it is not a repository-wide zero-warning claim.",
+    "Audit remains 0 critical, 15 high, 90 moderate, 16 low.",
+    "Domain roles do not create record-level business-domain attribution; unsupported shared-evidence reads are denied."
+  ]
+}

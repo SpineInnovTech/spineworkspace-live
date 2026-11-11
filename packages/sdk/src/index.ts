@@ -27,6 +27,7 @@ export type {
   PlatformServicesResponse,
   PlatformStability,
   PublicPlatformPackage,
+  PendingCapabilityPlansQuery,
   PreparedCapabilityPlan,
   WorkbenchCapability,
 } from "./platform-types.js";
@@ -55,6 +56,8 @@ export type {
   SessionTenant,
   SessionUser,
   TwinApprovalPosture,
+  TwinWorkspaceScope,
+  TwinAdmissionSignals,
   TwinAskInput,
   TwinAskResponse,
   TwinEvidenceItem,

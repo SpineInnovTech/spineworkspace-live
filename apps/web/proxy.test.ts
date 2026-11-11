@@ -343,3 +343,9 @@ describe("Vercel Services public redirects", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 });
+
+it("keeps invitation entry private and prevents referrer propagation", async () => {
+  const response=await proxy(new NextRequest("https://app.spineworkspace.com/invitations/accept?token=legacy-fixture",{headers:{host:"app.spineworkspace.com"}}));
+  expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+  expect(response.headers.get("cache-control")).toBe("private, no-store");
+});

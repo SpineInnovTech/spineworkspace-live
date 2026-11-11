@@ -359,3 +359,5 @@ export {
   shouldLenientlyClassifyUnknownHosts,
   parseEntryHostnameLeniently,
 } from "./vercel-entry";
+
+export * from "./domain-access";

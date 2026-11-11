@@ -1,3 +1,9 @@
+import { drainHeldPipelineIntake } from "./pipeline-intake-hold";
+import { handlePipelineConsole } from "./pipeline-console";
+import { handleOperatorReconciliation } from "./operator-reconciliation";
+import { handleContinuityConsole } from "./continuity-console";
+import { handlePersonalIntakeRead } from "./personal-intake-read";
+import { handleContextGraph } from "./context-graph";
 import { handleMemoryReview, isMemoryReviewPath } from "./memory-review";
 import { createCanonicalSql, hasCanonicalDatabase } from "./canonical/sql-client";
 /**
@@ -23,6 +29,7 @@ import spineWorker, {
   type SpineTarget,
 } from "./spine/index";
 import { CanonicalSpineWriter, resolveDatabaseUrl } from "./canonical/canonical-writer";
+import { prepareCanonicalCacheHandoff, type CanonicalCacheProof } from "./canonical-cache-handoff";
 import { KpiSignalChainService } from "./canonical/kpi-signal-chain-service";
 import {
   SignalCanonicalWriter,
@@ -75,6 +82,7 @@ const CONTINUITY_RUN_STAGES: ReadonlySet<string> = new Set<ContinuityRunStage>([
 ]);
 
 export interface Env {
+  TENANTS?: Fetcher;
   // Legacy Supabase credentials — optional per desupabase mapping:
   // PostgreSQL → D1 ; realtime → DOs/Queues/KV ; metadata → D1 tenant_spine_config + domain partitions.
   // Active writes prefer writeToEntityCache (D1). spine-v2 (this module) is legacy.
@@ -805,18 +813,32 @@ export async function writeToEntityCache(
   db: D1Database,
   kv: KVNamespace,
   record: NormalizedRecord,
-  atomicStatements?: D1PreparedStatement[]
-): Promise<void> {
+  atomicStatements?: D1PreparedStatement[],
+  options?: { canonical: CanonicalCacheProof }
+): Promise<"written" | "superseded"> {
   const now = new Date().toISOString();
   const createdAt = record.created_at || now;
   const updatedAt = record.updated_at || now;
   const version = record.version || 1;
+  if (options?.canonical && !Number.isFinite(Date.parse(updatedAt))) {
+    throw new Error("entity_cache_commit_time_invalid");
+  }
 
   const rawData = typeof record.data === "string" ? JSON.parse(record.data) : record.data || {};
   const dataStr = JSON.stringify(rawData);
 
   const domain = getDomainForType(record.type);
   const tableName = `${domain}_data`;
+  const kvKey = `entity:${record.tenant_id}:${record.type}:${record.id}`;
+  const handoff = options?.canonical ? await prepareCanonicalCacheHandoff(db, tableName, {
+    id: record.id, tenant_id: record.tenant_id, type: record.type,
+    source_tool: record.source_tool || "unknown", source_id: record.source_id || record.id,
+    data: dataStr, updated_at: updatedAt,
+  }, options.canonical) : undefined;
+  if (handoff?.superseded) {
+    await kv.delete(kvKey);
+    return "superseded";
+  }
 
   // Extract typed fields for query optimizations
   const typedFields = extractTypedFields(domain, rawData);
@@ -853,7 +875,7 @@ export async function writeToEntityCache(
   const allCols = [...baseCols, ...typedKeys];
   const allVals = [...baseVals, ...typedVals];
 
-  const placeholders = allCols.map((_, i) => `?${i + 1}`).join(", ");
+  const placeholders = allCols.map(() => "?").join(", ");
 
   const updateClauses = [
     "data = excluded.data",
@@ -868,9 +890,14 @@ export async function writeToEntityCache(
 
   const query = `
     INSERT INTO ${tableName} (${allCols.join(", ")})
-    VALUES (${placeholders})
+    ${handoff ? `SELECT ${placeholders} WHERE ${handoff.guard.sql}` : `VALUES (${placeholders})`}
     ON CONFLICT(id) DO UPDATE SET
       ${updateClauses.join(", ")}
+      ${handoff ? `WHERE ${tableName}.tenant_id = excluded.tenant_id
+        AND ${tableName}.type = excluded.type
+        AND ${tableName}.source_tool IS excluded.source_tool
+        AND ${tableName}.source_id IS excluded.source_id
+        AND ${handoff.guard.sql}` : ""}
   `;
 
   try {
@@ -879,15 +906,30 @@ export async function writeToEntityCache(
     //    intent commit in ONE batch — all-or-nothing. A failure in any
     //    statement rolls the whole write back; a crash between entity write
     //    and intent insert can no longer lose the promotion event silently.
-    const entityStmt = db.prepare(query).bind(...allVals);
-    if (atomicStatements?.length) {
-      await db.batch([entityStmt, ...atomicStatements]);
+    const entityStmt = db.prepare(query).bind(...allVals, ...(handoff ? [...handoff.guard.values, ...handoff.guard.values] : []));
+    const following = [...(handoff ? [handoff.statement] : []), ...(atomicStatements ?? [])];
+    if (following.length) {
+      const results = await db.batch([entityStmt, ...following]);
+      if (handoff && (results.length !== following.length + 1 ||
+          results.some((result) => result.success !== true))) {
+        throw new Error("entity_cache_handoff_unconfirmed");
+      }
     } else {
-      await entityStmt.run();
+      const result = await entityStmt.run();
+      if (handoff && result.success !== true) {
+        throw new Error("entity_cache_handoff_unconfirmed");
+      }
     }
 
-    // 2. Cache in KV namespace with TTL 300 seconds
-    const kvKey = `entity:${record.tenant_id}:${record.type}:${record.id}`;
+    if (handoff) {
+      const disposition = await handoff.readback();
+      // KV has no conditional write. Invalidate instead of publishing an old
+      // replay after a newer D1 transaction has already committed.
+      await kv.delete(kvKey);
+      return disposition;
+    }
+
+    // 2. Cache legacy writes in KV namespace with TTL 300 seconds.
     const cacheValue = JSON.stringify({
       id: record.id,
       tenant_id: record.tenant_id,
@@ -900,6 +942,7 @@ export async function writeToEntityCache(
       updated_at: updatedAt,
     });
     await kv.put(kvKey, cacheValue, { expirationTtl: 300 });
+    return "written";
   } catch (err: any) {
     // GATE-11: transport success must not mask a failed persistence. Re-throw
     // so the caller reports the write failure instead of `written: n` against
@@ -1616,6 +1659,14 @@ export default {
 
     if (url.pathname === "/internal/activation/hydration-coverage") {
       return handleHydrationCoverage(request, env.CACHE_DB, env.SERVICE_SECRET);
+    }
+
+    if (url.pathname === "/internal/operator/reconciliation") return handleOperatorReconciliation(request, env);
+    if (url.pathname === "/internal/console/continuity") return handleContinuityConsole(request, env);
+    if (url.pathname.startsWith("/internal/personal-intake/")) return handlePersonalIntakeRead(request, { ...env, DB: env.CACHE_DB });
+    if (url.pathname === "/internal/console/context-graph") return handleContextGraph(request, env);
+    if (url.pathname.startsWith("/internal/console/pipelines")) {
+      return handlePipelineConsole(request, env);
     }
 
     // ── SERVICE AUTH GATE ──
@@ -3169,6 +3220,10 @@ export default {
    * when a cron trigger is attached. Harmless no-op otherwise.
    */
   async scheduled(_event: ScheduledEvent, env: Env): Promise<void> {
+    if (env.CACHE_DB && env.PIPELINE_QUEUE) {
+      try { await drainHeldPipelineIntake(env.CACHE_DB, env.PIPELINE_QUEUE); }
+      catch { console.error("[pipeline] held intake drain unavailable"); }
+    }
     const r = await drainBoundPromotionOutboxes(env);
     if (r.sent || r.failed || r.orphaned || r.database_failures.length) {
       console.log(JSON.stringify({ event: "outbox_drain", ...r, ts: new Date().toISOString() }));

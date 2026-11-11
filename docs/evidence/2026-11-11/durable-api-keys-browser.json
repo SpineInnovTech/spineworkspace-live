@@ -1,0 +1,16 @@
+{
+  "fixture": true,
+  "scope": "Actual Console/BFF, Gateway key adapters and Tenants SQLite owner. Synthetic human session; no live identity/provider/provisioning.",
+  "cases": [
+    "Issue exact read permission through real owner; independent detail readback precedes one-time display; no browser storage",
+    "Real machine workspace read survives database reopen; wrong workspace denied; reload cannot recover plaintext",
+    "Refresh discards stale review; lost committed DELETE hides stale controls; exact refresh readback confirms revocation, denied use and reload persistence",
+    "A change from issuer’s original owner role disables the retained key without session impersonation",
+    "Owner outage hides actionable stale inventory and shows recovery"
+  ],
+  "errors": [],
+  "database": {
+    "keys": 2,
+    "audits": 5
+  }
+}

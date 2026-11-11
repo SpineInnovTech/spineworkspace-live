@@ -1,5 +1,49 @@
 # Changelog
 
+## 2026-11-11 — Reviewed candidate compatibility and verification
+
+- CircleCI 544 on `f455164cf` completed all 11 hard gates, 117 typecheck tasks, 19 lint tasks, 45 builds and 92 active unit tasks. Independent test-upload readback confirms 338 successful results. [Hosted evidence](evidence/2026-11-11/ci-544-verification.md). The source merge remained held for new review findings; this result does not certify subsequent repairs.
+- Accept signup-generated colon-separated membership IDs throughout Console → Gateway → Tenants, preserving exact signed paths, acknowledgement identity and unsafe-segment rejection. Map persisted `free` to Tenants' existing `personal` tier without widening SSO entitlement or rewriting stored plans; reject unknown tiers. Full Tenants suite 338, Gateway domain 14, BFF 12 and seven browser groups passed. [Compatibility proof](evidence/2026-11-11/review-compatibility.md).
+
+- Close Console approval bypasses with current originating-actor/reviewer membership and domain-policy checks. Explicit domain policies cannot approve or dispatch old plans lacking verified domain provenance. Recheck authority and expiry after token consumption/idempotency claim; show definite denials in the Console and leave claim-only outcomes unconfirmed. No provider receipt is fabricated. [Approval proof and recovery limitation](evidence/2026-11-11/approval-domain-authority.md).
+
+- Keep Personal/unselected conversation memory out of the shared business lane, and start a separate business namespace without reusing potentially mixed historic memory. Align retained Web Twin requests/hooks with verified workspace scope, strict owner DTOs, stable request keys and independent proposal readback. Full Web 4,687 and Intelligence 231 tests passed; the Twin browser verifies nine groups including actual domain-access evidence. [Twin proof and limits](evidence/2026-11-11/twin-pr-review-repairs.md).
+
+- Repair admitted hydration handoffs from retained canonical data/provenance, ordered by a durable version/event watermark instead of timestamps. Cache, marker and hydration evidence commit atomically; stale, conflicting, unmarked or legacy-diverged records cannot be silently certified. Add migration 0018 and a read-only publication prerequisite, with no hosted apply/backfill. [Hydration proof](evidence/2026-11-11/hydration-replay-readiness.md).
+- Final local review batch passes 117 typechecks, 19 lint tasks, strict architecture, affected owner/UI suites, 17 fresh PostgreSQL checks, domain/Twin browser groups 7/9 and 346 release checks. Independent source review reports no remaining blocker in these repairs. Fresh exact-head hosted CI is still required; production and broader architecture gaps remain explicit. [Combined review evidence](evidence/2026-11-11/review-batch-verification.md).
+
+## 2026-11-11 — Durable Platform workflows and hosted CI repairs
+
+- Persist API-key hashes, expiry and revocation audit in Tenants; bind machine access to exact read lanes and current issuer membership. Add owner-backed per-domain roles, context-bound Twin proposals and exact Registry inspection/readback. Unsupported shared business evidence remains denied where record-level domain attribution is absent. These changes do not unify all runtime registries or establish live provider acceptance. [Consolidated source and fixture evidence](evidence/2026-11-11/consolidated-candidate.md).
+- Verify all 59 Console destinations, signed-out boundaries and recovery states; exercise Marketing entry, verified fixture identity, onboarding, invitations, renewal, connection/revocation and same-Work return against retained local owners. Extend protected Tenants schema/version release checks without applying hosted migrations. Dependency audit improves to 0 critical, 15 high, 90 moderate and 16 low; it is not clean. Product path: Marketing → identity → Console → current authority → durable owner → independent readback.
+- First hosted CircleCI run542 passed all eleven hard gates and 45 build tasks, but exposed a cold Conformance declaration-build failure and a nonblocking Conformance test failure. Declare its five imported service owners and restore the Intelligence Console's existing adapter boundary; isolated cold proof passes ten uncached tasks, Conformance 91 tests with 15 existing skips, and Console 24 tests. [Repair proof](evidence/2026-11-11/ci-cold-checkout-repair.md).
+- Replace Node 22's incompatible JUnit output with a dependency-free reporter preserving test failures, skipped cases and process status. All three CI command copies remain aligned; the actual release cohort produces 26 flat suites and 335 passing cases. Fresh hosted verification of the repaired source and report ingestion remains required. No application was published; temporary Vercel production-build holds preserve the serving deployment IDs and domains while source promotion is prepared.
+
+## 2026-11-11 — PR and v0 source reconciliation
+
+- Preserve accepted frontend separation, v0 source history and design references while retaining verified customer administration and current Cloudflare runtime declarations. Register Lovable as on-demand engineering metadata; unresolved provider hints cannot masquerade as registered semantic capabilities. Local validators pass; remote merge, CI and production acceptance remain pending. [Evidence](evidence/2026-11-11/pr-v0-consolidation.md).
+
+## 2026-11-10 — Platform workflow closure candidate
+
+- Replace all 22 remaining placeholder panels with bounded owner-backed Pipeline, Govern, Intelligence, Developer, Graph and operator workflows. Writes require current authority, durable state and independent readback.
+- Complete exact-plan approval/rejection arbitration, execution receipt visibility and original Work resumption; preserve uncertainty after lost replies.
+- Repair session renewal and cross-tab coordination without weakening tenant/workspace membership or placing credentials in browser messages.
+- Move shared projection definitions out of Web so retained Gateway builds do not depend on frontend source.
+- Resolve Web lint errors and auth dependency compatibility, adopt tested dependency patches, and preserve the remaining advisory inventory.
+- Local proof: 22 replacement panels plus three additional panels across 12 browser workflow groups; Platform 563 + 42; Gateway 1,487; Web 4,632; workspace types 116/116 and lint 19/19. Both frontend builds and Gateway dry-run packaging pass. Dependency audit still contains 20 high findings, and 1,617 existing Web lint warnings remain. No production, provider or paid CI changes. [Candidate evidence](evidence/2026-11-10/platform-workflow-closure.md).
+
+## 2026-11-10 — Local Platform audit and authority repairs
+
+- Audit all 59 navigation destinations and G01–G34 requirements; retain 22 unfinished panels and live acceptance as open work.
+- Repair lint matcher compatibility, typed fixtures, context budgets, Worker environment access and service-map YAML; adopt the narrow DOMPurify patch. Better Auth compatibility remains open.
+- Retire false onboarding completion, mock One Access authentication and process-local API-key issuance; retain configured identity handoff and truthful error feedback.
+- Require verified current membership and bound assertions for tenant administration; exclude secrets, make last-workspace deletion atomic and independently read back writes.
+- Reconnect only exact owned broker records; recover interrupted activation claims without reopening committed success. Provider operations remain fixtures.
+- Partition Board caches by current actor and workspace and suppress stale evidence after denial or service failure.
+- Send cancellation confirmation and required pending-plan selectors through the SDK; reject invalid requests before credential or network access.
+- Wire scoped Knowledge search, the Gateway reference and read-only approval summaries; enforce owner scope and plan hashes and align the public contract. Durable governance decisions remain a separate next step.
+- Combined local proof: 116 typecheck tasks; Gateway 1,309; Platform 358 + 42; Tenants 201; nine browser groups and both frontend builds passed. Root lint still has 216 existing Web errors. [Review](evidence/2026-11-10/platform-deep-clean-review.md). No remote CI, deployment or provider mutation.
+
 ## 2026-11-10 — Authenticated Console panels and connection readiness
 
 - Replace the tenant KV traffic counter after live limiter failures coincided with actor lookup 503s. Use native counters with isolated environments, verified tenant/user keys, 429 on exhaustion and fail-closed missing/error behavior. Publication and independent readback require the exact production binding. Gateway 1,271 tests, typecheck, production dry-run and 81 release contract checks passed.
@@ -60,6 +104,42 @@
 - Activation Hub uses the Gateway run owner to review existing connection grants, persist checkpoints, resume, and verify the saved version and hash. Successful hydration used fixtures. [Workspace workflow evidence](evidence/2026-11-09/platform-console-owner-flows.md).
 - Activation reads Pipeline evidence for a normalized HubSpot company in the exact authorized workspace. Verification checks the saved configuration and reads coverage again. If the evidence changes, the same run can return to hydration. [Test D1 evidence](evidence/2026-11-09/activation-hydration-test-d1.md).
 - Local Platform build, Gateway and connector verification and the remaining provider proof are recorded in the [Platform integration ledger](../apps/platform/docs/FRONTEND-INTEGRATION.md).
+
+## 2026-11-04 — Two frontend tiers over one gateway (ADR-2026-11-04-01)
+
+- Record the founder's two-tier frontend direction: commercial workbenches in
+  Lovable, platform control apps in `apps/platform` (Vercel project
+  `spinewokspaceplatform`), every frontend over the `gateway.spineworkspace.com`
+  contract. [ADR](canonical/adr/ADR-2026-11-04-01-two-tier-frontends-over-one-gateway.md).
+- Move the EstateHub (`/estate/*`) and the platform command center out of
+  `apps/web` into `apps/platform`; restore the identity-backed tenant admin at
+  `apps/web/app/admin/page.tsx` that `5b20e02ba` had replaced. `tsc --noEmit`
+  clean for `apps/web` and `apps/platform`.
+- Document the gateway contract a workbench frontend must satisfy (Neon Auth
+  issuer the gateway trusts, Bearer JWT, `x-tenant-id`, exact-origin CORS).
+  Production workbench origins are deliberately **not** added to
+  `ALLOWED_ORIGINS`: the domain hosts are marketing solution doors on the
+  credential-less lane and `cors-public-form.test.ts` forbids a credentialed
+  grant on them. Dedicated app origins are an open item in the ADR.
+- Vercel: unlinked `code-base-analysis`, `code-base-analysis-9400` and
+  `integratewise-live-kpwl` (old-org Git links) from this repo so the required
+  Vercel check no longer fails on every PR. Projects kept.
+
+## 2026-11-05 — Register the Lovable MCP server
+
+- Persist Lovable's HTTP MCP (`https://mcp.lovable.dev`) in the L1 registry
+  as a configured, on-demand, discoverable integration, and project it onto
+  the Cursor cloud surface (`.cursor/mcp.json`) with Lovable's published
+  public OAuth client id. Cursor cannot finish OAuth dynamic client
+  registration for this server, so the public client id is part of the
+  client config. It is not a secret. The engineering always-loaded
+  projection is unchanged, so other hosts do not load it by default.
+- Proof: `node scripts/validate-mcp-registry.mjs` and
+  `node scripts/validate-capability-registry.mjs`.
+  [Evidence](evidence/2026-11-05/lovable-mcp-registration.md).
+- Boundary: no deployment, no user OAuth login, no semantic capability
+  route. First use still requires a Lovable account authorization.
+- Trace: SPINE-CAP → SPINE-ECO.
 
 ## 2026-11-04 — PR #785 CI reconciliation fixes (fixture aud, GATE-04, resource audiences)
 
@@ -3685,7 +3765,7 @@ architecture decisions
   `confirmed_by_one_access`. Poller invokes promote after managed CRM ACTIVE.
   Stale Composio initiated accounts cleaned to unblock OAuth completion.
 
-  Proof: node scripts/p0-6-promote-proposed-freeze.test.mjs — pass
+  Proof: node scripts/p0-6-promote-proposed-freeze.test.mjs ��� pass
   Proof: node scripts/p0-6-promote-proposed-freeze.mjs --write — promoted host/support/comm; CRM skipped (expected)
   Boundary: live CRM OAuth still required; One Access confirm + live traces pending
   Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
@@ -5542,7 +5622,7 @@ architecture decisions
 
 - **[SPINE-DOC]** Canonical identity block now records the full hierarchy:
   **Spine InnovLabs** (parent company / GitHub org) → **SpineWorkspace**
-  (product/platform) → SpineWorkspace (legal/historical only), per founder
+  (product/platform) ��� SpineWorkspace (legal/historical only), per founder
   direction 2026-09-30 and ADR-2026-09-28-01. Applied to
   `docs/canonical/00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md`,
   `01-SPINEWORKSPACE-OPERATING-MODEL.md`, and the `AGENTS.md` identity

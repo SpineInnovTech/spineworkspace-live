@@ -10,7 +10,7 @@ describe("D1 persisted policy authority", () => {
   beforeEach(() => {
     raw = new DatabaseSync(":memory:");
     raw.exec(
-      "CREATE TABLE governance_policy_snapshots(tenant_id TEXT,snapshot_json TEXT,created_at TEXT)"
+      "CREATE TABLE governance_policy_snapshots(tenant_id TEXT,snapshot_json TEXT,created_at TEXT,id TEXT DEFAULT 'fixture')"
     );
     const db = {
       prepare(sql: string) {
@@ -32,7 +32,7 @@ describe("D1 persisted policy authority", () => {
   afterEach(() => raw.close());
   const save = (value: unknown) =>
     raw
-      .prepare("INSERT INTO governance_policy_snapshots VALUES ('t1',?,'2026-10-27')")
+      .prepare("INSERT INTO governance_policy_snapshots(tenant_id,snapshot_json,created_at) VALUES ('t1',?,'2026-10-27')")
       .run(typeof value === "string" ? value : JSON.stringify(value));
   it("keeps platform defaults when no policy record exists", async () => {
     expect(await source.snapshotFor("t1")).toEqual(policySnapshot("t1"));
@@ -76,7 +76,7 @@ describe("D1 persisted policy authority", () => {
   it("does not consult another tenant's valid policy to recover a corrupt own record", async () => {
     save("broken");
     raw
-      .prepare("INSERT INTO governance_policy_snapshots VALUES ('t2',?,'2026-10-28')")
+      .prepare("INSERT INTO governance_policy_snapshots(tenant_id,snapshot_json,created_at) VALUES ('t2',?,'2026-10-28')")
       .run(JSON.stringify(policySnapshot("t2")));
     await expect(source.snapshotFor("t1")).rejects.toThrow();
     expect((await source.snapshotFor("t2")).tenantId).toBe("t2");
@@ -84,5 +84,12 @@ describe("D1 persisted policy authority", () => {
   it("propagates database unavailability instead of defaulting", async () => {
     raw.exec("DROP TABLE governance_policy_snapshots");
     await expect(source.snapshotFor("t1")).rejects.toThrow();
+  });
+  it("selects the same policy on tied timestamps using its stable ID", async () => {
+    raw.prepare("INSERT INTO governance_policy_snapshots VALUES ('t1',?,'2026-10-27','a')")
+      .run(JSON.stringify(policySnapshot("t1", { id: "a", decisionTtlSeconds: 60 })));
+    raw.prepare("INSERT INTO governance_policy_snapshots VALUES ('t1',?,'2026-10-27','z')")
+      .run(JSON.stringify(policySnapshot("t1", { id: "z", decisionTtlSeconds: 120 })));
+    expect((await source.snapshotFor("t1")).id).toBe("z");
   });
 });

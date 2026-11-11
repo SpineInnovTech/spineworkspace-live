@@ -1,3 +1,7 @@
+import { readWorkResumption } from "./continuity-resume";
+import { holdPipelineIntake, receiveHeldIntake } from "../pipeline-intake-hold";
+import { pipelineObservationScope, readPipelineWorkflow, recordPipelineObservation } from "../pipeline-console";
+import type { PipelineObservation } from "@spineworkspace/contracts";
 import { hubSpotCompanyCacheId, personalHubSpotCompanySourceKey } from "@spineworkspace/capability";
 import { createCanonicalSql, hasCanonicalDatabase } from "../canonical/sql-client";
 /**
@@ -155,8 +159,13 @@ export interface PipelineMessage {
     identity?: RecordIdentity;
     workspace_hydration?: PipelineQueueMessage["metadata"]["workspace_hydration"];
     flow_type?: string;
+    /** Stable admitted event identity retained across held-intake redelivery. */
+    intake_event_id?: string;
+    intake_event_hash?: string;
     actor_id?: string;
     workspace_id?: string;
+    /** Admitted connection/grant provenance; does not establish workspace authority. */
+    binding_id?: string;
     host?: string | null;
     provider?: string;
   };
@@ -345,6 +354,10 @@ export default {
       });
     }
 
+    if (url.pathname === "/v1/continuity-resume" && request.method === "GET") {
+      return readWorkResumption(request, _env);
+    }
+
     if (url.pathname === "/v1/continuity-runs" && request.method === "GET") {
       const configured = await resolveDatabaseUrl(_env);
       const presented = request.headers.get("x-service-secret");
@@ -406,8 +419,16 @@ export default {
   // Queue consumer — this is where pipeline processing happens
   async queue(batch: MessageBatch<PipelineMessage>, env: Env): Promise<void> {
     for (const msg of batch.messages) {
-      const payload = msg.body;
+      let payload = msg.body;
       const startTime = Date.now();
+      // Queue delivery attempts start at one; msg.retry does not change the
+      // message metadata. Retain the metadata fallback for older producers.
+      const deliveryAttempt = Number.isSafeInteger(msg.attempts) && msg.attempts > 0
+        ? msg.attempts : Math.max(1, Number(payload.metadata.attempt) + 1 || 1);
+      const observe = async (state: PipelineObservation) => {
+        try { await recordPipelineObservation(env.D1 || env.CACHE_DB, payload, { id: msg.id, attempts: deliveryAttempt }, state, state === "started" ? null : Date.now() - startTime); }
+        catch { console.error("[Normalizer] Pipeline checkpoint unavailable"); }
+      };
 
       try {
         // A host/AI observation is not a provider extract. Enforce Flow C before
@@ -451,14 +472,31 @@ export default {
           continue;
         }
 
+        const scope = pipelineObservationScope(payload);
+        if (scope && payload.stage === "analyze") {
+          const db = env.D1 || env.CACHE_DB;
+          if (!db) throw new Error("pipeline_intake_store_unavailable");
+          const workflow = await readPipelineWorkflow(db, scope.tenantId, scope.workspaceId);
+          if (!workflow.enabled) {
+            await holdPipelineIntake(db, payload);
+            await observe("paused");
+            msg.ack();
+            continue;
+          }
+          payload = await receiveHeldIntake(db, payload);
+        }
+        await observe("started");
+
         const result = await processStage(payload, env);
 
         if (result === null) {
           // Filtered out (Stage 3)
+          await observe("filtered");
           msg.ack();
           continue;
         }
 
+        let observation: PipelineObservation = "processed";
         // Advance to next stage
         const currentIdx = STAGES.indexOf(payload.stage);
         const nextIdx = currentIdx + 1;
@@ -489,6 +527,7 @@ export default {
                 : "sanity_low_confidence",
               `Sanity score ${result.payload._sanity_score}/100, flags: ${(result.payload._sanity_flags || []).join(", ")}`
             );
+            observation = "quarantined";
             await env.DLQ_QUEUE.send({
               ...result,
               error: `Sanity check failed: ${result.payload._sanity_flags?.join(", ")}`,
@@ -501,7 +540,8 @@ export default {
           }
         }
 
-        // Log success
+        // Log the observed checkpoint, without claiming provider readback.
+        await observe(observation);
         await logPipelineStep(env, payload, "completed", Date.now() - startTime);
         msg.ack();
       } catch (error) {
@@ -522,11 +562,12 @@ export default {
             .catch(() => undefined);
         }
 
+        await observe(deliveryAttempt < 4 ? "retrying" : "failed");
         // Log failure
         await logPipelineStep(env, payload, "failed", Date.now() - startTime, errMsg);
 
-        if (payload.metadata.attempt < 3) {
-          msg.retry({ delaySeconds: 30 * (payload.metadata.attempt + 1) });
+        if (deliveryAttempt < 4) {
+          msg.retry({ delaySeconds: 30 * deliveryAttempt });
         } else {
           // Max retries — send to DLQ
           await env.DLQ_QUEUE.send({
@@ -639,10 +680,12 @@ export async function handleExecutionOutcome(msg: PipelineMessage, env: Env): Pr
     "correlationId",
     "tenantId",
     "workspaceId",
+    "actorId",
+    "executionPlanId",
     "executionId",
     "reconciliationId",
   ]) {
-    if (!chain[key]) missing.push(`chain.${key}`);
+    if (typeof chain[key] !== "string" || !chain[key].trim()) missing.push(`chain.${key}`);
   }
   if (!payload.promotion_id) missing.push("promotion_id");
   if (!payload.plan_hash) missing.push("plan_hash");
@@ -708,6 +751,9 @@ export async function handleExecutionOutcome(msg: PipelineMessage, env: Env): Pr
       ],
       metadata: {
         promotion_id: promotionId,
+        workspace_id: String(chain.workspaceId),
+        actor_id: String(chain.actorId),
+        execution_plan_id: String(chain.executionPlanId),
         plan_hash: String(payload.plan_hash),
         observed_effects: observedEffects,
       },
@@ -1370,6 +1416,8 @@ export interface SectorizedCanonicalInput {
   extractedAt?: string;
   version?: number;
   traceId: string;
+  inputEvent?: { id: string; hash: string; workspaceId: string };
+  workspaceHydration?: NormalizedRecord["workspace_hydration"];
   identitySourceId?: string;
 }
 
@@ -1391,11 +1439,13 @@ export async function writeSectorizedCanonical(
     updated_at: new Date().toISOString(),
     version: input.version ?? 1,
     field_sources: buildFieldSources(input.payload._lineage, input.source),
+    workspace_hydration: input.workspaceHydration,
   };
   return writer.write(record, {
     correlation_id: input.traceId,
     create_relationships: true,
     identitySourceId: input.identitySourceId,
+    inputEvent: input.inputEvent,
   });
 }
 
@@ -1429,6 +1479,8 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
         spinePayload.id ||
         spinePayload.source_id ||
         spinePayload.external_id ||
+        msg.payload._source_id ||
+        msg.metadata.identity?.provider_record_id ||
         crypto.randomUUID(),
       data: spinePayload,
     },
@@ -1451,16 +1503,53 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
   const spineEntityId = hubSpotCompany
     ? hubSpotCompanyCacheId(msg.tenant_id, identitySourceId ?? sourceId)
     : sourceId;
+  const eventScope = pipelineObservationScope(msg);
+  const inputEvent = msg.metadata.intake_event_id && msg.metadata.intake_event_hash && eventScope
+    ? { id: msg.metadata.intake_event_id, hash: msg.metadata.intake_event_hash, workspaceId: eventScope.workspaceId }
+    : undefined;
+  if ((msg.metadata.intake_event_id || msg.metadata.intake_event_hash) && !inputEvent) throw new Error("incomplete_intake_event_identity");
+  let admission: CanonicalWriteResult | undefined;
+  if (inputEvent) {
+    // Admitted workspace intake must first cross the atomic canonical acceptance boundary.
+    // A duplicate cannot replace a newer operational cache or fan out again.
+    if (!hasCanonicalDatabase(env)) throw new Error("admitted_intake_canonical_store_unavailable");
+    const result = await writeSectorizedCanonical({ tenantId: msg.tenant_id, entityType, spineId: spineEntityId,
+      identitySourceId, payload: spinePayload, source: msg.source, extractedAt: msg.metadata.extracted_at,
+      version: Number(msg.payload.version || 1), traceId, inputEvent,
+      workspaceHydration: msg.metadata.workspace_hydration && hubSpotCompany && !portal
+        ? { ...msg.metadata.workspace_hydration, observedAt: msg.metadata.extracted_at ?? "" } : undefined,
+    }, await createCanonicalSql(env), env.CANONICAL_SPINE_DB);
+    if (!result.success || !result.neon_written || !result.intake_receipt_verified ||
+        result.input_event_id !== inputEvent.id || !Number.isSafeInteger(result.version) || result.version < 1 ||
+        !result.canonical_committed_at || !Number.isFinite(Date.parse(result.canonical_committed_at)) ||
+        !result.canonical_data || typeof result.canonical_data !== "object" || Array.isArray(result.canonical_data)) {
+      throw new Error("admitted_intake_acceptance_unconfirmed");
+    }
+    admission = result;
+  }
   let writeOk = false;
   let writeError = "";
+  const cachePayload = admission?.canonical_data ?? spinePayload;
+  const cacheProof = admission && inputEvent ? { canonicalId: admission.canonical_id, version: admission.version,
+    eventId: inputEvent.id, eventHash: inputEvent.hash } : undefined;
   try {
     if (!env.CACHE_DB || !env.CACHE) {
       throw new Error("CACHE_DB/CACHE bindings required for sectorize write");
     }
     const { writeToEntityCache } = await import("../index");
-    const updatedAt = new Date().toISOString();
+    // A replay repairs the required operational handoff, without making an old
+    // observation look fresh or replacing a later committed cache record.
+    const updatedAt = admission?.canonical_committed_at
+      ? new Date(admission.canonical_committed_at).toISOString() : new Date().toISOString();
     const provenance = msg.metadata.workspace_hydration;
-    const observedAt = msg.metadata.extracted_at;
+    const retainedHydration = admission?.canonical_hydration;
+    if (admission && (retainedHydration || (provenance && hubSpotCompany && !portal)) &&
+        (!provenance || !retainedHydration || retainedHydration.workspaceId !== provenance.workspaceId ||
+         retainedHydration.bindingId !== provenance.bindingId || retainedHydration.bindingRevision !== provenance.bindingRevision ||
+         retainedHydration.observedAt !== msg.metadata.extracted_at)) {
+      throw new Error("admitted_hydration_provenance_unconfirmed");
+    }
+    const observedAt = retainedHydration?.observedAt ?? msg.metadata.extracted_at;
     const receipt = provenance && observedAt && hubSpotCompany && !portal &&
       msg.payload._source_id === sourceId
       ? await prepareWorkspaceHydrationEvidence(env.CACHE_DB, provenance, {
@@ -1469,20 +1558,24 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
           sourceId,
           observedAt,
           updatedAt,
-          data: JSON.stringify(spinePayload),
-        })
+          data: JSON.stringify(cachePayload),
+        }, cacheProof)
       : null;
-    await writeToEntityCache(env.CACHE_DB, env.CACHE, {
+    if (retainedHydration && !receipt) throw new Error("admitted_hydration_provenance_unconfirmed");
+    const disposition = await writeToEntityCache(env.CACHE_DB, env.CACHE, {
       id: spineEntityId,
       tenant_id: msg.tenant_id,
       type: entityType,
       source_tool: msg.source,
       source_id: entities[0].source_id,
-      data: spinePayload,
+      data: cachePayload,
       created_at: msg.metadata.extracted_at || new Date().toISOString(),
       updated_at: updatedAt,
-      version: Number(msg.payload.version || 1),
-    }, receipt ? [receipt] : undefined);
+      version: admission?.version ?? Number(msg.payload.version || 1),
+    }, receipt ? [receipt] : undefined, cacheProof ? { canonical: cacheProof } : undefined);
+    // Canonical acceptance already owns the immutable promotion outbox. Only
+    // the required D1/hydration handoff is retried; optional fanout stays once.
+    if (admission?.input_event_replayed || disposition === "superseded") return;
     writeOk = true;
   } catch (err) {
     writeError = err instanceof Error ? err.message : String(err);
@@ -1545,7 +1638,7 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
   // Write to canonical spine_entities/relationships/timeline tables.
   // Neon PostgreSQL is the single source of truth (canonical SSOT).
   // D1 is the best-effort edge cache for fast reads — written but never fatal.
-  if (hasCanonicalDatabase(env)) {
+  if (!inputEvent && hasCanonicalDatabase(env)) {
     try {
       const neonSql = await createCanonicalSql(env);
 

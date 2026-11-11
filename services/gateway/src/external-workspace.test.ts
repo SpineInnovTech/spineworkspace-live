@@ -128,6 +128,7 @@ describe.skipIf(!DatabaseSync)("provisionExternalWorkspace", () => {
 
   it("preserves an existing primary workspace without creating a replacement", async () => {
     const { raw, db } = sqliteDb();
+    raw.exec("INSERT INTO tenants(id,name,slug,created_at,updated_at) VALUES ('existing-tenant','Fixture','existing-tenant','x','x')");
     raw.exec(`INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, status, created_at, updated_at)
       VALUES ('existing-member', 'existing-tenant', 'existing-member', 'member@example.test', 'Member', 'member', 'active', 'x', 'x');
       INSERT INTO workspaces (id, tenant_id, name, created_at, updated_at)
@@ -139,6 +140,7 @@ describe.skipIf(!DatabaseSync)("provisionExternalWorkspace", () => {
 
   it("backfills a workspace for a tenant provisioned before the workspaces write existed", async () => {
     const { raw, db } = sqliteDb();
+    raw.exec("INSERT INTO tenants(id,name,slug,created_at,updated_at) VALUES ('tenant-user-old','Fixture','tenant-user-old','x','x')");
     raw.exec(`INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, status, created_at, updated_at)
       VALUES ('user-old', 'tenant-user-old', 'user-old', 'old@example.com', 'old', 'owner', 'active', 'x', 'x')`);
     const result = await provisionExternalWorkspace(db, {
@@ -183,6 +185,7 @@ describe.skipIf(!DatabaseSync)("provisionExternalWorkspace", () => {
 
   it("refuses to mint a tenant when the principal already belongs to several", async () => {
     const { raw, db } = sqliteDb();
+    raw.exec("INSERT INTO tenants(id,name,slug,created_at,updated_at) VALUES ('tenant-a','Fixture','tenant-a','x','x'),('tenant-b','Fixture','tenant-b','x','x')");
     raw.exec(`INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, status, created_at, updated_at) VALUES
       ('mem-a', 'tenant-a', 'user-p', 'p@example.com', 'p', 'owner', 'active', 'x', 'x'),
       ('mem-b', 'tenant-b', 'user-p', 'p@example.com', 'p', 'member', 'active', 'x', 'x')`);
@@ -193,6 +196,7 @@ describe.skipIf(!DatabaseSync)("provisionExternalWorkspace", () => {
 
   it("returns no grant for a missing principal or a revoked membership", async () => {
     const { raw, db } = sqliteDb();
+    raw.exec("INSERT INTO tenants(id,name,slug,created_at,updated_at) VALUES ('tenant-a','Fixture','tenant-a','x','x'),('tenant-b','Fixture','tenant-b','x','x')");
     expect(await listPrincipalMemberships(db, "user-missing")).toEqual([]);
     raw.exec(`INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, status, created_at, updated_at) VALUES
       ('mem-revoked', 'tenant-a', 'user-p', 'p@example.com', 'p', 'owner', 'revoked', 'x', 'x'),
@@ -232,13 +236,24 @@ describe.skipIf(!DatabaseSync)("provisionExternalWorkspace", () => {
   });
   it("reuses an existing organization without upgrading its member", async () => {
     const { raw, db } = sqliteDb();
+    raw.exec("INSERT INTO tenants(id,name,slug,created_at,updated_at) VALUES ('existing','Fixture','existing','x','x')");
     raw.exec(`INSERT INTO tenant_users (id,tenant_id,principal_id,email,name,role,status,created_at,updated_at)
       VALUES ('m','existing','p','p@example.test','P','member','active','x','x')`);
     expect(
       await provisionExternalWorkspace(db, { userId: "p", email: "p@example.test" })
     ).toMatchObject({ tenantId: "existing", role: "member", created: false });
-    expect(raw.prepare("SELECT COUNT(*) AS n FROM tenants").get()).toEqual({ n: 0 });
+    expect(raw.prepare("SELECT COUNT(*) AS n FROM tenants").get()).toEqual({ n: 1 });
   });
+  it("does not turn a disabled tenant into a new organization during onboarding", async () => {
+    const { raw, db } = sqliteDb();
+    await provisionExternalWorkspace(db, { userId: "person", email: "person@example.test" });
+    raw.exec("UPDATE tenants SET status='suspended'");
+    expect(await listPrincipalMemberships(db, "person")).toEqual([]);
+    await expect(provisionExternalWorkspace(db, { userId: "person", email: "person@example.test" })).rejects.toThrow("onboarding_membership_inactive");
+    expect(raw.prepare("SELECT COUNT(*) AS n FROM tenants").get()).toEqual({ n: 1 });
+    raw.close();
+  });
+
   it("does not bind another explicit principal through a legacy row ID", async () => {
     const { raw, db } = sqliteDb();
     raw.exec(`INSERT INTO tenant_users (id,tenant_id,principal_id,email,name,role,status,created_at,updated_at)

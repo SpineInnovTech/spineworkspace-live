@@ -58,7 +58,7 @@ describe("RoleWorkbenchSurface - Domain View Porting & Human Surface", () => {
 
     expect(screen.getByTestId("role-workbench-surface")).toBeTruthy();
     expect(screen.getByText("Account Success")).toBeTruthy();
-    expect(screen.getByText("Customer Success")).toBeTruthy();
+    expect(screen.getByText("Customer Success · Role-aware view")).toBeTruthy();
     expect(screen.getByText("Acme Corporation")).toBeTruthy();
     expect(screen.getByText("$240,000")).toBeTruthy();
     expect(screen.getByText("Health 94")).toBeTruthy();

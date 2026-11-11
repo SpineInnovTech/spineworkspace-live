@@ -14,6 +14,7 @@ import {
   requireCommitSha,
   selectTargets,
   releaseTarget,
+  releaseEnvironment,
   readReleaseTargetConfigs,
   validateReleaseTargetConfigs,
 } from "./circleci-release-plan.mjs";
@@ -89,7 +90,6 @@ describe("circleci-release-plan", () => {
   for (const service of [
     "admin",
     "billing",
-    "tenants",
     "normalizer",
     "context",
     "task-management",
@@ -179,7 +179,7 @@ test("backend and frontend targets resolve to their actual config types", () => 
     type: "frontend",
     config: "apps/web/wrangler.jsonc",
   });
-  assert.throws(() => releaseTarget("tenants"), /Unsupported release target/);
+  assert.deepEqual(releaseTarget("tenants"), { type: "backend", config: "services/tenants/wrangler.toml" });
 });
 
 test("every selected inventory target has explicit, distinct TEST and prod identities", () => {
@@ -188,6 +188,15 @@ test("every selected inventory target has explicit, distinct TEST and prod ident
   assert.deepEqual(validateReleaseTargetConfigs(configs, "prod"), []);
   assert.equal(configs.signals.env.prod.name, "spineworkspace-signals");
   assert.equal(configs["mcp-gateway"].env.production.name, "spineworkspace-mcp-gateway");
+});
+
+test("Tenants is standalone, maps the exact named environments, and precedes Gateway", () => {
+  assert.deepEqual(selectTargets(["services/tenants/src/api-keys.ts"]), ["tenants"]);
+  assert.equal(releaseEnvironment("tenants", "prod"), "production");
+  assert.equal(releaseEnvironment("tenants", "test"), "test");
+  assert.deepEqual(explicitReleaseTargets("gateway,platform,tenants"), ["tenants", "gateway", "platform"]);
+  assert.deepEqual(explicitReleaseTargets("gateway"), ["gateway"]);
+  assert.deepEqual(validateReleaseTargetConfigs({ tenants: fixtureConfig("spineworkspace-tenants") }, "prod"), ["tenants: missing explicit env.production"]);
 });
 
 test("legacy production table or root name cannot substitute for env.prod", () => {
@@ -302,8 +311,8 @@ test("TEST and production must not resolve to the same or opposite-lane Worker",
 
 test("unsupported targets and environments cannot produce a valid plan", () => {
   assert.deepEqual(
-    validateReleaseTargetConfigs({ tenants: fixtureConfig() }, "prod"),
-    ["tenants: unsupported release target"],
+    validateReleaseTargetConfigs({ unreviewed: fixtureConfig() }, "prod"),
+    ["unreviewed: unsupported release target"],
   );
   assert.deepEqual(
     validateReleaseTargetConfigs({ signals: fixtureConfig() }, "production"),
@@ -387,7 +396,7 @@ test("actual publication loop uploads frontends after providers and reverses com
   const end = source.indexOf('\ndeclare -A DEPLOYED_VERSION=()', start);
   const rollback = source.slice(source.indexOf("rollback_published() {"), source.indexOf("trap 'rollback_published"));
   assert.ok(start >= 0 && end > start && rollback.includes("rollback_service"));
-  const order = explicitReleaseTargets("web,marketing,gateway,mcp-connector,context-fetch,continuity,pipeline");
+  const order = explicitReleaseTargets("web,marketing,gateway,mcp-connector,context-fetch,continuity,pipeline,tenants");
   for (const scenario of ["success", "marketing-upload-fails", "marketing-activation-fails"]) {
     const report = join(directory, scenario);
     await mkdir(report);
@@ -438,9 +447,12 @@ test("actual publication loop uploads frontends after providers and reverses com
     const continuity = at("--service continuity --confirm-production");
     const connector = at("--service mcp-connector --confirm-production");
     const gateway = at("--service gateway --confirm-production");
+    const tenants = at("wrangler deploy -c services/tenants/wrangler.toml --env production --keep-vars --tag");
     const uploadWeb = at("@spineworkspace/web exec opennextjs-cloudflare upload");
     const uploadMarketing = at("@spineworkspace/marketing exec opennextjs-cloudflare upload");
     assert.ok(pipeline >= 0 && continuity > pipeline && connector > continuity && gateway > connector);
+    assert.ok(tenants > connector && gateway > tenants);
+    assert.ok(at("tenants-version.mjs previous-tenants") > tenants && at("tenants-version.mjs previous-tenants") < gateway);
     assert.ok(uploadWeb > gateway && uploadMarketing > uploadWeb);
     const activationWeb = at("versions deploy candidate-web@100%");
     const activationMarketing = at("versions deploy candidate-marketing@100%");
@@ -621,7 +633,7 @@ test("the actual release build loop builds Marketing before Web", async (t) => {
   ]);
 });
 
-test("MCP connector binding source check runs before its generic dry-run", async (t) => {
+test("MCP and Tenants source checks run before their respective deployment dry-runs", async (t) => {
   const directory = await mkdtemp(join(tmpdir(), "mcp-connector-preflight-"));
   t.after(() => rm(directory, { recursive: true, force: true }));
   const source = await readFile(join(root, "scripts/release/circleci-production.sh"), "utf8");
@@ -629,7 +641,7 @@ test("MCP connector binding source check runs before its generic dry-run", async
   const end = source.indexOf("\ndone", start) + 5;
   assert.ok(start >= 0 && end > start);
   const calls = join(directory, "calls.txt");
-  const result = spawnSync(bash, ["-c", `set -e\n${fixtureNamedCommands}\nBUILD_TARGETS=(mcp-connector)\n${source.slice(start, end)}`], {
+  const result = spawnSync(bash, ["--noprofile", "--norc", "-c", `set -e\n${fixtureNamedCommands}\nBUILD_TARGETS=(mcp-connector tenants)\n${source.slice(start, end)}`], {
     cwd: root, encoding: "utf8", env: { PATH: "/usr/bin:/bin", RELEASE_CALLS: calls },
   });
   assert.equal(result.status, 0, result.stderr);
@@ -638,11 +650,28 @@ test("MCP connector binding source check runs before its generic dry-run", async
     "pnpm exec turbo run build --filter=./services/mcp-connector...",
     "pnpm run release:check -- --environment prod --service mcp-connector",
     "pnpm run release:deploy -- --environment prod --service mcp-connector --dry-run",
+    "pnpm exec turbo run build --filter=./services/tenants...",
+    "pnpm --filter @spineworkspace/tenants typecheck",
+    "pnpm --filter @spineworkspace/tenants test",
+    "pnpm exec wrangler deploy -c services/tenants/wrangler.toml --env production --keep-vars --dry-run",
   ]);
   assert.ok(source.indexOf('node scripts/release/mcp-connector-version.mjs "$(active_version mcp-connector)"')
     < source.indexOf('pnpm run release:verify'));
   assert.match(source, /liveSmokeCheck: \["gateway", "mcp-gateway", "web", "marketing", "platform"\]/);
-  assert.match(source, /bindingCheck: \["gateway", "connector", "mcp-gateway", "mcp-connector", "web", "marketing", "platform"\]/);
+  assert.match(source, /bindingCheck: \["gateway", "connector", "mcp-gateway", "mcp-connector", "tenants", "web", "marketing", "platform"\]/);
+});
+
+test("Tenants rollback restores the exact prior version in its production lane", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "tenants-rollback-lane-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const source = await readFile(join(root, "scripts/release/circleci-production.sh"), "utf8");
+  const helpers = source.slice(source.indexOf("config_for() {"), source.indexOf("worker_name() {"));
+  const calls = join(directory, "calls.txt");
+  const result = spawnSync(bash, ["--noprofile", "--norc", "-c", `set -e\n${fixtureNamedCommands}\n${helpers}\nrollback_service tenants previous-tenants`], {
+    cwd: root, encoding: "utf8", timeout: 10_000, env: { PATH: "/usr/bin:/bin", RELEASE_CALLS: calls },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal((await readFile(calls, "utf8")).trim(), "pnpm exec wrangler rollback previous-tenants -c services/tenants/wrangler.toml --env production --yes");
 });
 
 test("MCP gateway preflight checks ownership, typecheck, tests and dry-run in order", async (t) => {

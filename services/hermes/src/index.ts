@@ -383,13 +383,6 @@ app.post("/execute", async (c) => {
     throw error;
   }
 
-  console.log(
-    formatTraceLog(
-      traceCtx,
-      `Hermes executed capability ${command.capabilityId} state=${result.reconciliation.state} complete=${result.complete}`
-    )
-  );
-
   c.header(
     "traceparent",
     createTraceparent(traceCtx.traceId, traceCtx.spanId, traceCtx.sampled !== false)
@@ -398,11 +391,22 @@ app.post("/execute", async (c) => {
 
   // Record the reconciliation as evidence, then hand the outcome to the
   // Pipeline. Hermes performs no canonical Spine write of its own.
-  c.executionCtx.waitUntil(store.recordReconciliation(result.reconciliation));
-  c.executionCtx.waitUntil(promoteOutcome(result, c.env));
-  c.executionCtx.waitUntil(cacheExecution(result, c.env));
+  let independentlyVerified: boolean;
+  try {
+    const recorded = await store.recordReconciliation(result.reconciliation);
+    independentlyVerified = recorded.independentlyVerified;
+    result = { ...result, reconciliation: { ...result.reconciliation, state: recorded.state }, complete: result.complete && independentlyVerified };
+  } catch {
+    return c.json({ state: "degraded", execution_id: result.executionId, execution_plan_id: result.plan.id,
+      complete: false, promotable: false, error: { code: "reconciliation_persistence_unavailable",
+        message: "Execution may have occurred. Read the durable outcome before taking another action.", retryable: false } }, 503);
+  }
+  console.log(formatTraceLog(traceCtx,
+    `Hermes recorded capability ${command.capabilityId} state=${result.reconciliation.state} complete=${result.complete}`));
+  if (independentlyVerified) c.executionCtx.waitUntil(promoteOutcome(result, c.env));
+  c.executionCtx.waitUntil(cacheExecution({ ...result, complete: result.complete && independentlyVerified }, c.env));
 
-  const state = runtimeStateFor(result);
+  const state = result.reconciliation.state === "provider_acknowledged" ? "partial" : runtimeStateFor(result);
 
   return c.json(
     {
@@ -418,8 +422,9 @@ app.post("/execute", async (c) => {
       },
       // An execution is never reported complete before provider reality is
       // reconciled against the plan's expected effects.
-      complete: result.complete,
-      promotable: result.promotion.promotable,
+      complete: result.complete && independentlyVerified,
+      promotable: result.promotion.promotable && independentlyVerified,
+      independently_verified: independentlyVerified,
       provider_error: result.dispatch.error,
       evidence_chain: result.promotion.chain,
       correlation_id: requestId,

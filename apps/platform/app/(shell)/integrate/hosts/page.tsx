@@ -13,11 +13,12 @@ import { ConsolePage } from "@/components/console/module-page";
 import { getHostRegistry } from "@/lib/host-projections";
 import { getViewer } from "@/lib/server/viewer";
 import { SourcePanel } from "@/components/integration-manager/source-panel";
+import { boardScopeKey } from "@/lib/board-scope";
 
 export default async function ConnectedHostsPage() {
   const viewer = await getViewer();
   if (!viewer) return <SessionRecovery />;
-  const scope = JSON.stringify([viewer.environment, viewer.tenantId, viewer.workspaceId, viewer.userId]);
+  const scope = boardScopeKey(viewer);
   const registry = getHostRegistry();
   const hosts = Object.values(registry.hosts ?? {});
 

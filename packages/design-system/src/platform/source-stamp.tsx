@@ -2,10 +2,10 @@ import { Clock3, Database } from "lucide-react";
 import { cn } from "../lib/utils";
 import type { SourceRef } from "./operational-state";
 
-function formatVerified(iso?: string): string {
-  if (!iso) return "unverified";
+function formatVerified(iso?: string): string | null {
+  if (!iso) return null;
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "unverified";
+  if (Number.isNaN(d.getTime())) return null;
   return d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
 }
 
@@ -22,6 +22,7 @@ export function SourceStamp({
   stale?: boolean;
   className?: string;
 }) {
+  const verifiedTime = formatVerified(source.verifiedAt);
   const body = (
     <>
       <Database className="h-3 w-3 shrink-0" aria-hidden />
@@ -31,8 +32,12 @@ export function SourceStamp({
       </span>
       <Clock3 className="h-3 w-3 shrink-0" aria-hidden />
       <span className={cn("shrink-0", stale && "text-warning")}>
-        {stale ? "stale · " : "verified "}
-        <time dateTime={source.verifiedAt}>{formatVerified(source.verifiedAt)}</time>
+        {verifiedTime ? (
+          <>
+            {stale ? "stale · " : "verified "}
+            <time dateTime={source.verifiedAt}>{verifiedTime}</time>
+          </>
+        ) : "Verification time unavailable"}
       </span>
     </>
   );

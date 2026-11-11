@@ -1,129 +1,72 @@
-## Platform Ownership Model
+# Shared Platform ownership model
 
-The platform operates on a clear principle of **what it owns** and **what it projects**.
+Updated against the local source review on 2026-11-10. This describes ownership
+and required boundaries; it is not a claim that every lifecycle is implemented.
+See the [current review](../../../docs/evidence/2026-11-10/platform-deep-clean-review.md)
+and [G01–G34 crosswalk](../../../docs/evidence/2026-11-10/platform-audit-crosswalk.md)
+for evidence and remaining work.
 
-### What the Platform OWNS
+## Platform and frontends
 
-1. **Single Authentication System** (`lib/platform-auth.ts`)
-   - One centralized auth for all users
-   - Not per-connector, not per-host
-   - Manages user sessions and roles
-   - Orchestrates access to host systems on behalf of users
+SpineWorkspace is the shared backend platform for independently built
+Workbench frontends, including Account Success and TAM. The Platform Console
+in `apps/platform` is its customer administration and configuration interface.
+It consumes verified backend contracts. It does not become a second database,
+identity provider, connector broker or governance authority.
 
-2. **MCP Pool** (`lib/mcp-pool.ts`)
-   - Model Context Protocol capabilities available to the platform
-   - Owned and managed by the platform
-   - Tools and capabilities that models can access
-   - Includes: Claude, OpenAI, GitHub, Slack, Database integrations
+The earlier description of the entire Platform as an “auth + MCP pool” display
+layer was incomplete. Provider systems own their records and authorization;
+Spine owns its admitted connection intents, grants, configuration, normalized
+context, governed execution and continuity records through their backend owners.
 
-### What the Platform DOES NOT OWN
+## Ownership boundaries
 
-**Connectors** — All connectors are **projections from host systems**.
+| Concern | Owner boundary | Console responsibility |
+| --- | --- | --- |
+| Identity and workspace access | Verified product identity, Gateway authority and current tenant/workspace membership | Present the current verified scope; use supported sign-in and recovery flows |
+| Connections | Connector broker and versioned, owner-scoped connection intents/grants | Discover tools, request authorization and independently read connection status |
+| Provider credentials | Existing broker configuration, including Nango | Keep credentials out of frontend state, catalogue responses and documentation |
+| Configuration | Versioned backend draft, validation, apply and independent readback owner | Review actual supported changes; never report an unsupported apply as complete |
+| Intake and context | Loader/Pipeline and retained source, Knowledge and Context owners | Display source evidence, freshness, scope and unavailable states |
+| Governance and execution | Saved immutable plans, authorized human decisions, dispatch and outcome owners | Show the exact authorized plan and independently read persisted outcomes |
+| MCP | Registration, discovery, grants and the runtime that consumes them | Distinguish a saved registration from a discovered, authorized and usable capability |
+| Continuity | Shared Work/runtime records and projections | Resume the same authorized Work item from any admitted frontend |
+| Models | Configured and admitted model routing through the model owner | Present actual configuration and availability, without invented routing success |
 
-The platform does not define, manage, or own connectors. Instead:
+Several boundaries are only partly implemented. Hosted Board configuration
+persistence, complete MCP activation, durable human rejection/dispatch
+arbitration, Platform session renewal and external frontend handoff still need
+work. Process-local key stores and mock authentication cannot substitute for
+those owners.
 
-- Connectors are **discovered** from host systems
-- Connectors are **projected** into the platform's address space
-- Connectors are **read-only views** of what hosts provide
-- Authority over connectors remains with the host system
+## Connection and data lifecycle
 
-### Host Systems
+1. A verified user selects a tool from the catalogue. A catalogue entry alone
+   does not prove its OAuth application or runtime is configured.
+2. Spine creates or resumes an owner-scoped authorization intent. The broker
+   hosts credentials and the user completes the normal provider consent flow.
+3. Spine independently checks the broker result, its owner, integration and
+   current intent version. A browser callback alone does not establish success.
+4. Explicit grants determine which provider operations and data are admitted.
+   Personal connections do not automatically become workspace-shared authority.
+5. Supported intake produces normalized records and source evidence through
+   the retained backend. Activation verifies those records and configuration.
+6. Frontends read authorized projections. Actions use governed plans and
+   independent outcome readback before the same Work item resumes.
 
-Multiple hosts can connect to the platform:
+The current HubSpot business proof uses company fixtures. It does not establish
+live consent, complete synchronization, arbitrary provider support or production
+readiness. Concurrent first-time authorization still needs durable coordination.
 
-1. **Vercel Marketplace** (`vercel-marketplace-projection.ts`)
-   - Vercel's built-in integrations
-   - Stripe, Supabase, Neon, Shopify, etc.
+## Public contract and completion standard
 
-2. **SpineWorkspace Platform** (`host-projections.ts`)
-   - Custom connector registry
-   - Enterprise connectors
-   - Custom integrations
+The Gateway operation catalogue and `@spineworkspace/sdk` describe the public
+entry points. See [frontend integration](FRONTEND-INTEGRATION.md). Endpoint names
+in old mock adapters are not public API promises. Backend services must not rely
+on `apps/web` being present; remaining imports are tracked for extraction.
 
-3. **Enterprise Registry** (`host-projections.ts`)
-   - Private connector registry
-   - Organization-specific connectors
-
-### Architecture Flow
-
-```
-┌─────────────────────────────────────────────────────────┐
-│           PLATFORM (Owns: Auth + MCP Pool)              │
-├─────────────────────────────────────────────────────────┤
-│                                                         │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  │
-│  │ Platform     │  │ MCP Pool     │  │ Auth System  │  │
-│  │ Connectors   │  │              │  │              │  │
-│  │ Grid View    │  │ - Claude     │  │ - Users      │  │
-│  │              │  │ - OpenAI     │  │ - Sessions   │  │
-│  │ (Projects)   │  │ - GitHub     │  │ - Roles      │  │
-│  │              │  │ - Slack      │  │              │  │
-│  └──────────────┘  │ - Database   │  └──────────────┘  │
-│                    └──────────────┘                     │
-│                                                         │
-└─────────────────────────────────────────────────────────┘
-         │               │                │
-         ▼               ▼                ▼
-    ┌─────────┐    ┌──────────┐    ┌──────────┐
-    │ Vercel  │    │SpineWorkspace  Enterprise│
-    │Market.  │    │  Platform    │Registry  │
-    │         │    │         │    │          │
-    │Stripe   │    │ Custom  │    │Private   │
-    │Supabase │    │Connectors   │Connectors│
-    │ Shopify │    │         │    │          │
-    └─────────┘    └──────────┘    └──────────┘
-    (HOST 1)       (HOST 2)        (HOST 3)
-
-   Connectors Projected From Hosts
-   ↓
-   Platform Display/Configuration Layer
-```
-
-### Connector Lifecycle
-
-1. **Discovery**: Platform discovers connectors from host systems
-2. **Projection**: Host connectors are transformed into platform view
-3. **Display**: Platform renders connector UI (grids, lists, cards)
-4. **Configuration**: User configures connector via platform UI
-5. **Delegation**: All operations delegated back to host system
-
-The platform is a **projection display layer** that coordinates between users and host systems.
-
-### API Contract
-
-#### Host Systems Must Provide
-
-```typescript
-// GET /api/v1/projections/{hostId}
-// Returns: ProjectedConnector[]
-{
-  id: 'connector-id',
-  name: 'Connector Name',
-  logo: 'https://...',
-  description: '...',
-  category: 'category',
-  status: 'active' | 'beta' | 'deprecated',
-  capabilities: ['...'],
-  hostId: 'host-id',
-  origin: 'host-projection'
-}
-```
-
-#### Platform Provides to Users
-
-```typescript
-// GET /api/v1/connectors
-// Returns: All projected connectors from all active hosts
-// GET /api/v1/mcp/capabilities
-// Returns: MCP capabilities platform owns
-// GET /api/v1/user/session
-// Returns: Current user session (platform auth)
-```
-
-### Key Principles
-
-1. **Separation of Concerns**: Platform owns auth + MCP, hosts own connectors
-2. **Read-Only Projections**: Connectors are displayed views, not copies
-3. **No Connector Ownership**: Platform never claims to own or define connectors
-4. **Single Auth Entry**: One authentication point, not per-connector
-5. **Host Authority**: All connector authority remains with host systems
+A module is complete only when its authority, current scope, durable operation,
+independent readback, useful UI and failure/retry behavior work together. Keep
+local fixture checks, published source and authenticated live acceptance as
+separate evidence. Never infer runtime readiness from a sidebar, registry row,
+registration acknowledgement or a passing build.

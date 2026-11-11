@@ -1,5 +1,6 @@
 import { requireValue, type GovernedTransport } from "../transport.js";
 import type {
+  TwinAdmissionSignals,
   TwinAskInput,
   TwinAskResponse,
   TwinFocus,
@@ -18,6 +19,7 @@ export function createTwinApi(transport: GovernedTransport) {
   return {
     ask: (input: TwinAskInput) =>
       transport.request<TwinAskResponse>("/api/v1/cognitive/twin/ask", {
+        requireWorkspace: true,
         method: "POST",
         body: {
           query: input.query,
@@ -29,18 +31,25 @@ export function createTwinApi(transport: GovernedTransport) {
 
     plan: (input: TwinPlanInput) =>
       transport.request<TwinPlanResponse>("/api/v1/cognitive/twin/assign", {
+        requireWorkspace: true,
         method: "POST",
         body: {
           objective: input.objective,
+          request_key: input.requestKey ? requireValue(input.requestKey, "requestKey") : crypto.randomUUID(),
           ...(input.focus ? { context: { focus: input.focus } } : {}),
         },
       }),
 
     signals: () =>
-      transport.request<Record<string, unknown>>("/api/v1/cognitive/twin/signals", {
+      transport.request<TwinAdmissionSignals>("/api/v1/cognitive/twin/signals", {
+        requireWorkspace: true,
         method: "POST",
         body: {},
       }),
+
+    /** Independently read a completed reasoning proposal; it grants no execution authority. */
+    getPlan: (planId: string) =>
+      transport.request<TwinPlanResponse>(`/api/v1/cognitive/twin/plans/${encodeURIComponent(requireValue(planId, "planId"))}`, { requireWorkspace: true }),
 
     /** An evidence-grounded proposal for one Work item. */
     propose: (workId: string) =>

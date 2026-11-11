@@ -1,0 +1,22 @@
+{
+  "fixture": true,
+  "transport": "Actual Web signup/login/BFF and Platform; loopback RSA issuer; actual invitation and first-workspace owner functions with SQLite",
+  "checks": [
+    "Actual public homepage CTA offers one available Account Success entry and fifteen explicit waitlists; signup preserves the registered solution and return path",
+    "Marketing signup creates the real first workspace; actual Gateway profile admission persists only the authorized Account Success preference, and the setup panel retains the requested solution without claiming business profile or source readiness",
+    "Actual signup and synthetic email verification create one owner membership via the real first-workspace owner; separate verified Console handoff selects it and enters Integrations without inventing setup readiness",
+    "Invitation login creates no extra organization; explicit exact review activates invited membership once, then actual Console retains the same Work URL and clears pending invitation",
+    "Actual canonical iframe renews issuer credential with the same current principal, tenant and workspace; mounted Work URL is retained with no provisioning",
+    "Wrong verified email cannot accept; Switch account drains app/provider logout and preserves pending invitation through invited-email login",
+    "Changed role requires a fresh review; acceptance with unavailable current membership stays in recovery, and confirmed retry returns without a second acceptance audit",
+    "Expired invitation remains denied after valid sign-in",
+    "Expired product session reauthenticates through the canonical issuer and returns to the same invitation Work without provisioning",
+    "No credential in callback/Console URL or browser localStorage; zero browser page errors"
+  ],
+  "pageErrors": [],
+  "limits": [
+    "Hosted Neon email verification/JWT configuration is not exercised.",
+    "Other Console owner data intentionally returns unavailable; integration delivery and Work execution are covered separately.",
+    "Actual profile admission is exercised for the selected solution; business profile, provider connection and first-data setup remain unconfigured in this fixture."
+  ]
+}

@@ -23,9 +23,8 @@ const storageMock: Storage = {
   key: (i: number) => Array.from(store.keys())[i] ?? null,
 };
 
-try {
-  if (typeof window !== "undefined") {
-    Object.defineProperty(window, "localStorage", { value: storageMock, writable: true, configurable: true });
-  }
-  Object.defineProperty(globalThis, "localStorage", { value: storageMock, writable: true, configurable: true });
-} catch {}
+// Fail setup visibly if the test environment cannot install its isolated storage.
+if (typeof window !== "undefined") {
+  Object.defineProperty(window, "localStorage", { value: storageMock, writable: true, configurable: true });
+}
+Object.defineProperty(globalThis, "localStorage", { value: storageMock, writable: true, configurable: true });

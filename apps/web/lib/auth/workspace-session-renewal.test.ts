@@ -104,17 +104,17 @@ describe("workspace renewal lifecycle", () => {
 });
 
 describe("verified provider-to-workspace renewal", () => {
-  const input = () => ({ authUrl: "https://auth.example.test/neondb/auth", userId: "person-a", tenantId: "tenant-selected",
+  const input = () => ({ authUrl: "https://auth.example.test/neondb/auth", userId: "person-a", tenantId: "tenant-selected", workspaceId: "workspace-selected",
     returnTo: "/workspace/work/sales/dashboard?filter=mine", signal: new AbortController().signal });
   it("requests a fresh signed credential and submits same-principal, selected-tenant constraints", async () => {
     const fetcher = vi.fn().mockResolvedValueOnce(Response.json({ token: "header.payload.signature" }))
-      .mockResolvedValueOnce(Response.json({ authenticated: true, userId: "person-a", tenantId: "tenant-selected", expiresAt: seconds() + 900 }));
+      .mockResolvedValueOnce(Response.json({ authenticated: true, userId: "person-a", tenantId: "tenant-selected", workspaceId: "workspace-selected", expiresAt: seconds() + 900 }));
     vi.stubGlobal("fetch", fetcher);
     expect(await renewWorkspaceSession(input())).toBe(seconds() + 900);
     expect(fetcher.mock.calls[0][1]).toMatchObject({ credentials: "include", cache: "no-store" });
     expect(fetcher.mock.calls[1][0]).toBe("/api/auth/session");
     expect(JSON.parse(fetcher.mock.calls[1][1].body)).toEqual({ credential: "header.payload.signature", intent: "renewal",
-      expectedUserId: "person-a", requestedTenantId: "tenant-selected", returnTo: input().returnTo });
+      expectedUserId: "person-a", requestedTenantId: "tenant-selected", expectedWorkspaceId: "workspace-selected", returnTo: input().returnTo });
   });
   it("does not exchange an app cookie for a signed-out provider session", async () => {
     const fetcher = vi.fn().mockResolvedValue(Response.json({ error: "not_signed_in" }, { status: 401 }));

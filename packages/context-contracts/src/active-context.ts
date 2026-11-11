@@ -660,12 +660,13 @@ export function allocateActiveContextBudget(
   const entityRefs = new Set<string>();
   if (safe.selection?.entityId) entityRefs.add(`entity:${safe.selection.entityId}`);
   if (safe.canonicalSpine?.entityId) entityRefs.add(`neon:${safe.canonicalSpine.entityId}`);
-  const relatedCount = Array.isArray((safe.entity360 as unknown as Record<string, unknown>)?.relationships)
-    ? Math.min(
-        ((safe.entity360 as unknown as { relationships: unknown[] }).relationships ?? []).length,
-        cfg.maxRelatedEntities
-      )
-    : 0;
+  // Current disclosure is independent of optional or degraded Entity 360.
+  // Bound the records actually rendered, then derive their count from that set.
+  const entityContext: EntityContext = {
+    ...safe.entityContext,
+    resolvedRelatedEntities: (safe.entityContext.resolvedRelatedEntities ?? [])
+      .slice(0, cfg.maxRelatedEntities),
+  };
 
   const prioritizedEvidence = [...(safe.evidence?.items ?? [])]
     .sort((a, b) => {
@@ -725,9 +726,9 @@ export function allocateActiveContextBudget(
     },
     canonicalEntities: {
       selection: safe.selection,
-      entityContext: safe.entityContext,
+      entityContext,
       canonicalSpine: safe.canonicalSpine ?? null,
-      relatedEntityCount: relatedCount,
+      relatedEntityCount: entityContext.resolvedRelatedEntities.length,
       sourceRefs: [...entityRefs],
     },
     signalsAndKpiEvidence: {

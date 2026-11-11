@@ -265,7 +265,7 @@ steps:
   - id: projection
     kind: side_effect
     calls: services/gateway/src/context-invalidate.ts#hopContextInvalidation (cause=config)
-    evidence: projection_invalidation ({ ok, keys } | { ok: false, reason })
+    evidence: 'projection_invalidation ({ ok, keys } | { ok: false, reason })'
     blocked_when: CONTEXT_FETCH binding or assertion secret is unavailable
     proof: unit_tested
 

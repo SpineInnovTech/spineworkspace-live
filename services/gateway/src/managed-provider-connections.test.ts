@@ -24,6 +24,15 @@ function fixture() {
       "utf8"
     )
   );
+  raw.exec(
+    readFileSync(
+      new NodeURL(
+        "../../../sql-migrations/d1/038_managed_connection_authorizations.sql",
+        import.meta.url
+      ),
+      "utf8"
+    )
+  );
   const db = {
     prepare(query: string) {
       return {
@@ -33,7 +42,7 @@ function fixture() {
               return raw.prepare(query).get(...values) ?? null;
             },
             async all() {
-              return { results: raw.prepare(query).all(...values) };
+              return { success: true, results: raw.prepare(query).all(...values) };
             },
             async run() {
               return { meta: { changes: Number(raw.prepare(query).run(...values).changes) } };
@@ -308,4 +317,46 @@ describe("personal provider intent authority", () => {
     expect((await f.call()).status).toBe(200);
     expect(f.maximum()).toBe(4);
   });
+});
+
+it("serializes concurrent first Connect requests without changing the current intent version", async () => {
+  const f = fixture();
+  const responses = await Promise.all([f.authorize(), f.authorize()]);
+  expect(responses.map((response) => response.status).sort()).toEqual([200, 409]);
+  expect(f.calls.filter((call) => call.action === "authorize")).toHaveLength(1);
+  expect(f.raw.prepare("SELECT version FROM managed_connection_intents").get()).toEqual({
+    version: 1,
+  });
+  const blocked = responses.find((response) => response.status === 409)!;
+  expect(await blocked.json()).toMatchObject({
+    error: "connection_authorization_in_progress",
+    retryAt: expect.any(String),
+  });
+  expect((await f.authorize()).status).toBe(409);
+  expect(f.calls.filter((call) => call.action === "authorize")).toHaveLength(1);
+  expect(
+    JSON.stringify(f.raw.prepare("SELECT * FROM managed_connection_authorizations").all())
+  ).not.toContain("ephemeral-browser-token");
+});
+it("keeps an uncertain issuance closed until its durable window expires", async () => {
+  const f = fixture();
+  let fail = true;
+  f.setOnBroker((action) => {
+    if (action === "authorize" && fail) throw new Error("lost token acknowledgement");
+  });
+  expect((await f.authorize()).status).toBe(503);
+  fail = false;
+  expect((await f.authorize()).status).toBe(409);
+  f.raw.prepare("UPDATE managed_connection_authorizations SET expires_at='2020-01-01'").run();
+  expect((await f.authorize()).status).toBe(200);
+  expect(f.raw.prepare("SELECT version FROM managed_connection_intents").get()).toEqual({
+    version: 1,
+  });
+  expect(f.calls.filter((call) => call.action === "authorize")).toHaveLength(2);
+});
+it("fails closed before token issuance when the durable authorization schema is absent", async () => {
+  const f = fixture();
+  f.raw.exec("DROP TABLE managed_connection_authorizations");
+  expect((await f.authorize()).status).toBe(503);
+  expect(f.calls.filter((call) => call.action === "authorize")).toHaveLength(0);
 });

@@ -29,7 +29,6 @@ import {
   ArrowUp,
   ArrowDown,
   Sparkles,
-  Activity,
   ShieldCheck,
   Play,
   RefreshCw,

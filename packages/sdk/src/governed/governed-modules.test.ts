@@ -11,7 +11,7 @@ function jsonResponse(body: unknown, status = 200): Response {
 }
 
 function clientWith(fetch: ReturnType<typeof vi.fn<typeof globalThis.fetch>>) {
-  return createPlatformClient({ baseUrl: GATEWAY, getAccessToken: () => "session-token", fetch });
+  return createPlatformClient({ baseUrl: GATEWAY, getRequestContext: () => ({ accessToken: "session-token", expectedWorkspaceId: "workspace-a" }), fetch });
 }
 
 function sentBody(fetch: ReturnType<typeof vi.fn<typeof globalThis.fetch>>, call = 0) {
@@ -174,4 +174,14 @@ describe("governed Workbench modules", () => {
     expect(() => client.execution.state("")).toThrow("packageId is required.");
     expect(fetch).not.toHaveBeenCalled();
   });
+});
+
+it("supports idempotent read-only planning and independent readback without caller authority", async () => {
+  const fetch = vi.fn<typeof globalThis.fetch>().mockImplementation(async () => jsonResponse({}));
+  const client = clientWith(fetch), planId = `tpl_${"a".repeat(64)}`;
+  await client.twin.plan({ objective: "Review evidence", requestKey: "one-request", focus: { entityId: "account-a" } });
+  await client.twin.getPlan(planId); await client.twin.signals();
+  expect(sentBody(fetch)).toEqual({ objective: "Review evidence", request_key: "one-request", context: { focus: { entityId: "account-a" } } });
+  expect(fetch.mock.calls[1][0]).toBe(`${GATEWAY}/api/v1/cognitive/twin/plans/${planId}`); expect(fetch.mock.calls[1][1]?.method).toBe("GET");
+  expect(fetch.mock.calls[2][0]).toBe(`${GATEWAY}/api/v1/cognitive/twin/signals`);
 });

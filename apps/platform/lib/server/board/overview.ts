@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getActiveVersion, listVersions } from "./config";
-import { BoardStoreUnavailableError } from "./db";
+import { BoardStoreUnavailableError } from "./errors";
 import { loadSurface, type SurfaceContext } from "./surfaces";
 import { readApprovalQueue } from "../console/approvals";
 import type { BoardOverview, BoardSummary, BoardSurface, BoardSurfaceState } from "./types";
@@ -22,8 +22,8 @@ function dash(state: BoardSurfaceState): string {
 async function readinessSummary(ctx: SurfaceContext): Promise<BoardSummary> {
   const asOf = new Date().toISOString();
   try {
-    const active = await getActiveVersion(ctx.actor);
-    const versions = await listVersions(ctx.actor);
+    const active = await getActiveVersion(ctx.actor, ctx.request);
+    const versions = await listVersions(ctx.actor, ctx.request);
 
     if (!active) {
       return {
@@ -37,7 +37,7 @@ async function readinessSummary(ctx: SurfaceContext): Promise<BoardSummary> {
             ? `${versions.length} configuration version(s) recorded, no workspace metadata applied.`
             : "No workspace metadata has been applied. Runtime readiness is assessed in Activation Hub.",
         drilldown: { href: "/configuration", label: "Open configuration" },
-        source: "Board workspace metadata",
+        source: "Tenants workspace metadata",
       };
     }
 
@@ -51,7 +51,7 @@ async function readinessSummary(ctx: SurfaceContext): Promise<BoardSummary> {
         asOf,
         detail: `v${active.version} workspace metadata is applied but has not been independently read back.`,
         drilldown: { href: `/configuration/versions/${active.id}`, label: "Inspect version" },
-        source: "Board workspace metadata",
+        source: "Tenants workspace metadata",
       };
     }
 
@@ -89,9 +89,9 @@ async function readinessSummary(ctx: SurfaceContext): Promise<BoardSummary> {
       state: error instanceof BoardStoreUnavailableError ? "not_configured" : "unavailable",
       asOf,
       detail:
-        error instanceof Error ? error.message : "The Board configuration store could not be read.",
+        error instanceof Error ? error.message : "The workspace configuration owner could not be read.",
       drilldown: { href: "/configuration", label: "Open configuration" },
-      source: "Board workspace metadata",
+      source: "Tenants workspace metadata",
     };
   }
 }

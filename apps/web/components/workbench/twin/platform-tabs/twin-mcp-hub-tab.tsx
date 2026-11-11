@@ -18,15 +18,11 @@ import {
   Check,
   Copy,
   ChevronDown,
-  ChevronRight,
   ChevronUp,
   Search,
   Wrench,
   Key,
   Terminal,
-  ExternalLink,
-  Cpu,
-  Layers,
   ShieldCheck,
   ShieldAlert,
 } from "lucide-react";
@@ -37,7 +33,6 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import {
   MCP_29_TOOLS_CATALOG,
-  type McpToolMetadata,
 } from "@/components/workbench/twin/twin-tool-drawer";
 
 export interface AiPlatformConfig {

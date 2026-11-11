@@ -2,7 +2,7 @@ import "server-only";
 
 import { BOARD_SCOPE_HEADER, boardScopeKey } from "../../board-scope";
 import { isSameOriginMutation } from "../request-origin";
-import { appendAudit, listAuditForTarget } from "./audit";
+import { listAuditForTarget } from "./audit";
 import {
   BoardAuthorizationError,
   requirePermission,
@@ -21,7 +21,7 @@ import {
   rollbackTo,
   validateVersion,
 } from "./config";
-import { BoardStoreUnavailableError } from "./db";
+import { BoardStoreUnavailableError, BoardOwnerError } from "./errors";
 import { buildOverview } from "./overview";
 import { matchBoardRoute, type BoardAction } from "./route-permissions";
 import { loadSurface, SURFACE_DEFINITIONS } from "./surfaces";
@@ -78,23 +78,6 @@ async function readJson(request: Request): Promise<Record<string, unknown> | nul
   }
 }
 
-/**
- * Record a denied attempt. A denial is evidence, so it belongs in the trail —
- * but a store failure must never turn a 403 into a 500.
- */
-async function recordDenial(actor: BoardActor, action: string, target: string, reason: string) {
-  try {
-    await appendAudit(actor, {
-      action,
-      targetType: "board_route",
-      targetId: target,
-      outcome: "denied",
-      detail: { reason },
-    });
-  } catch {
-    // The denial itself is still enforced; only the evidence write failed.
-  }
-}
 
 interface HandlerInput {
   actor: BoardActor;
@@ -146,8 +129,8 @@ const handlers: Record<BoardAction, Handler> = {
     return ok(surface, actor.traceId);
   },
 
-  "configuration.list": async ({ actor }) => {
-    const versions = await listVersions(actor);
+  "configuration.list": async ({ actor, request }) => {
+    const versions = await listVersions(actor, request);
     return ok(
       { workspaceId: actor.workspaceId, asOf: new Date().toISOString(), versions },
       actor.traceId
@@ -159,25 +142,25 @@ const handlers: Record<BoardAction, Handler> = {
     if (!body || !asRecord(body.payload)) {
       return fail(400, "invalid_payload", "A JSON object under `payload` is required.", actor.traceId);
     }
-    const version = await createDraft(actor, body.payload as Record<string, unknown>);
+    const version = await createDraft(actor, body.payload as Record<string, unknown>, request);
     return ok({ version }, actor.traceId, 201);
   },
 
-  "configuration.version.read": async ({ actor, params }) => {
-    const version = await getVersion(actor, params[0]);
+  "configuration.version.read": async ({ actor, params, request }) => {
+    const version = await getVersion(actor, params[0], request);
     if (!version) {
       return fail(404, "not_found", "Configuration version not found.", actor.traceId);
     }
     return ok({ version }, actor.traceId);
   },
 
-  "configuration.version.audit": async ({ actor, params }) => {
-    const events = await listAuditForTarget(actor, "config_version", params[0]);
+  "configuration.version.audit": async ({ actor, params, request }) => {
+    const events = await listAuditForTarget(actor, "config_version", params[0], request);
     return ok({ events }, actor.traceId);
   },
 
-  "configuration.version.validate": async ({ actor, params }) => {
-    const result = await validateVersion(actor, params[0]);
+  "configuration.version.validate": async ({ actor, params, request }) => {
+    const result = await validateVersion(actor, params[0], request);
     return ok(result, actor.traceId);
   },
 
@@ -199,8 +182,8 @@ const handlers: Record<BoardAction, Handler> = {
     return ok(result, actor.traceId);
   },
 
-  "configuration.version.rollback": async ({ actor, params }) => {
-    const version = await rollbackTo(actor, params[0]);
+  "configuration.version.rollback": async ({ actor, params, request }) => {
+    const version = await rollbackTo(actor, params[0], request);
     return ok({ version }, actor.traceId, 201);
   },
 
@@ -349,17 +332,16 @@ export async function dispatchBoardRequest(
     if (request.headers.has("cookie") && !isSameOriginMutation(request)) {
       return fail(403, "origin_rejected", "Request origin was rejected.", actor.traceId);
     }
-    const expectedScope = request.headers.get(BOARD_SCOPE_HEADER);
-    if (expectedScope !== null && expectedScope !== boardScopeKey(actor)) {
-      return fail(409, "scope_changed", "Your workspace or session changed. Refresh the page before continuing.", actor.traceId);
-    }
+  }
+  const expectedScope = request.headers.get(BOARD_SCOPE_HEADER);
+  if ((matched.rule.action.startsWith("configuration.") || expectedScope !== null) && expectedScope !== boardScopeKey(actor)) {
+    return fail(409, "scope_changed", "Your workspace or session changed. Refresh the page before continuing.", actor.traceId);
   }
 
   try {
     requirePermission(actor, matched.rule.permission);
   } catch (error) {
     if (error instanceof BoardAuthorizationError) {
-      await recordDenial(actor, matched.rule.action, path, error.message);
       return fail(error.status, "forbidden", error.message, actor.traceId, {
         requiredPermission: error.requiredPermission,
       });
@@ -375,7 +357,6 @@ export async function dispatchBoardRequest(
     });
   } catch (error) {
     if (error instanceof BoardAuthorizationError) {
-      await recordDenial(actor, matched.rule.action, path, error.message);
       return fail(error.status, "forbidden", error.message, actor.traceId, {
         requiredPermission: error.requiredPermission,
       });
@@ -388,6 +369,9 @@ export async function dispatchBoardRequest(
     }
     if (error instanceof BoardConflictError) {
       return fail(409, "conflict", error.message, actor.traceId);
+    }
+    if (error instanceof BoardOwnerError) {
+      return fail(error.status, "configuration_owner_rejected", error.message, actor.traceId);
     }
     if (error instanceof BoardStoreUnavailableError) {
       return fail(503, error.reason, error.message, actor.traceId);

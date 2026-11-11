@@ -30,17 +30,46 @@ export function identityAuthorityState(
   env: Record<string, string | undefined> = process.env
 ): IdentityAuthorityState {
   const present = IDENTITY_AUTHORITY_KEYS.filter((key) => (env[key] ?? "").trim().length > 0);
+  const origin = webAppOrigin(env);
   return {
-    configured: present.length > 0,
-    missing: present.length > 0 ? [] : [...IDENTITY_AUTHORITY_KEYS],
+    configured: present.length > 0 && Boolean(origin),
+    missing: [
+      ...(present.length > 0 ? [] : [...IDENTITY_AUTHORITY_KEYS]),
+      ...(!origin ? ["WEB_APP_URL"] : []),
+    ],
   };
 }
 
-const DEFAULT_RETURN = "/workspace/my-work";
+const DEFAULT_RETURN = "/auth/platform?target=integrations";
+function entryReturn(returnTo?: string | null) {
+  const normalized = normalizeReturnTo(returnTo);
+  if (
+    !normalized ||
+    normalized.length > 2048 ||
+    normalized.includes("\\") ||
+    [...normalized].some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)
+  )
+    return DEFAULT_RETURN;
+  try {
+    const url = new URL(normalized, "https://entry.invalid");
+    if (
+      url.origin !== "https://entry.invalid" ||
+      /(?:^|[&#])(?:token|access_token|session_token|credential|code)=/i.test(url.hash) ||
+      [...url.searchParams.keys()].some((key) =>
+        /^(token|access_token|session_token|credential|code)$/i.test(key)
+      )
+    )
+      return DEFAULT_RETURN;
+    return normalized;
+  } catch {
+    return DEFAULT_RETURN;
+  }
+}
 
 function withNext(path: string, returnTo?: string | null): string {
-  const next = normalizeReturnTo(returnTo) ?? DEFAULT_RETURN;
-  return `${webAppOrigin()}${path}?next=${encodeURIComponent(next)}`;
+  const next = entryReturn(returnTo),
+    origin = webAppOrigin();
+  return origin ? `${origin}${path}?next=${encodeURIComponent(next)}` : "#identity-unavailable";
 }
 
 export function platformSignInUrl(returnTo?: string | null): string {
@@ -52,8 +81,18 @@ export function platformSignUpUrl(returnTo?: string | null): string {
 }
 
 export function platformInvitationUrl(token: string, returnTo?: string | null): string {
-  const next = normalizeReturnTo(returnTo) ?? DEFAULT_RETURN;
-  return `${webAppOrigin()}/invitations/accept?token=${encodeURIComponent(token)}&next=${encodeURIComponent(next)}`;
+  const next = entryReturn(returnTo),
+    origin = webAppOrigin();
+  if (
+    !origin ||
+    !token ||
+    token.length > 512 ||
+    /\s/.test(token) ||
+    [...token].some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)
+  )
+    return "#invitation-unavailable";
+  // Fragments are not sent in HTTP requests or provider callback URLs.
+  return `${origin}/invitations/accept#${new URLSearchParams({ invitation: token, next })}`;
 }
 
 export function platformConsentUrl(returnTo?: string | null): string {

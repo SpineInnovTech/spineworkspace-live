@@ -1,218 +1,496 @@
 "use client";
+import { useEffect, useRef, useState } from "react";
+import {
+  ApiKeyIssueSchema,
+  ApiKeyIssueResultSchema,
+  parseApiKeyInventory,
+  sameApiKeyScope,
+  type ApiKeyInventory,
+  type ApiKeyScope,
+  type ApiKeyPermission,
+  type ApiKeyRecord,
+} from "@spineworkspace/contracts";
+import { Button, Panel } from "@spineworkspace/design-system";
+import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
+import { useBoardScope } from "@/lib/board-scope-context";
 
-import { useState } from "react";
-import { Check, Copy, KeyRound, Loader2, Plus, Trash2 } from "lucide-react";
-
-import { createKey, revokeKey, useApiKeys } from "@/lib/api-client";
-
-export function ApiKeysPanel() {
-  const { data, isLoading, error: loadError } = useApiKeys();
-  const [creating, setCreating] = useState(false);
-  const [name, setName] = useState("");
-  const [selectedScopes, setSelectedScopes] = useState<string[]>(["gateway:read"]);
-  const [pending, setPending] = useState(false);
-  const [newKey, setNewKey] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const keys = data?.keys ?? [];
-  const scopes = data?.availableScopes ?? [];
-  const activeKeys = keys.filter((key) => !key.revokedAt);
-
-  function toggleScope(scope: string) {
-    setSelectedScopes((prev) =>
-      prev.includes(scope) ? prev.filter((s) => s !== scope) : [...prev, scope]
-    );
+const base = "/api/v1/keys";
+function decodeScope(scope: string): ApiKeyScope {
+  const value: unknown = JSON.parse(decodeURIComponent(scope));
+  if (
+    !Array.isArray(value) ||
+    value.length !== 3 ||
+    !value.every((part) => typeof part === "string" && part)
+  )
+    throw new Error("scope_invalid");
+  return { tenantId: value[0], workspaceId: value[1], principalId: value[2] };
+}
+async function api(
+  scope: string,
+  path = "",
+  method = "GET",
+  body?: unknown,
+  signal?: AbortSignal
+): Promise<unknown> {
+  const bounded = new AbortController();
+  const cancel = () => bounded.abort(signal?.reason);
+  if (signal?.aborted) cancel();
+  else signal?.addEventListener("abort", cancel, { once: true });
+  const deadline = setTimeout(
+    () => bounded.abort(new Error("Key status timed out. Refresh to verify the retained records.")),
+    20_000
+  );
+  try {
+    const response = await fetch(`${base}${path}`, {
+      method,
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { [BOARD_SCOPE_HEADER]: scope, "content-type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: bounded.signal,
+    });
+    if (!response.ok)
+      throw new Error(
+        response.status === 403
+          ? "Only a current organization owner or administrator can manage keys."
+          : response.status === 409
+            ? "The workspace or key changed. Refresh before continuing."
+            : "Key status could not be verified. Refresh to check retained records before issuing another key."
+      );
+    const value: unknown = await response.json();
+    if (
+      !value ||
+      typeof value !== "object" ||
+      !("scope" in value) ||
+      value.scope !== scope ||
+      !("data" in value)
+    )
+      throw new Error("The response belongs to a different session. Refresh to continue.");
+    return value.data;
+  } finally {
+    clearTimeout(deadline);
+    signal?.removeEventListener("abort", cancel);
   }
-
-  async function handleCreate() {
-    if (!name.trim() || pending) return;
-    setPending(true);
-    setError(null);
+}
+async function read(scope: string, path = "", signal?: AbortSignal) {
+  const data = parseApiKeyInventory(
+    await api(scope, path, "GET", undefined, signal),
+    decodeScope(scope)
+  );
+  if (!data) throw new Error("Key readback was not valid. Refresh to retry.");
+  return data;
+}
+const time = (value: string | null) => (value ? new Date(value).toLocaleString() : "Never");
+function KeysSession({ scope }: { scope: string }) {
+  const [data, setData] = useState<ApiKeyInventory | null>(null),
+    [error, setError] = useState<string | null>(null),
+    [busy, setBusy] = useState(false),
+    [notice, setNotice] = useState<string | null>(null);
+  const [name, setName] = useState(""),
+    [days, setDays] = useState(7),
+    [permissions, setPermissions] = useState<ApiKeyPermission[]>(["workspace:read"]),
+    [secret, setSecret] = useState<string | null>(null),
+    [revoke, setRevoke] = useState<ApiKeyRecord | null>(null);
+  const requestKey = useRef<string | null>(null),
+    uncertainRevoke = useRef<ApiKeyRecord | null>(null),
+    pending = useRef<AbortController | null>(null),
+    mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    const controller = new AbortController();
+    pending.current = controller;
+    read(scope, "", controller.signal)
+      .then((value) => {
+        if (!controller.signal.aborted) setData(value);
+      })
+      .catch((err: unknown) => {
+        if (!controller.signal.aborted)
+          setError(err instanceof Error ? err.message : "Keys unavailable");
+      })
+      .finally(() => {
+        if (pending.current === controller) pending.current = null;
+      });
+    const hide = () => {
+      if (document.visibilityState !== "visible") setSecret(null);
+    };
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      mounted.current = false;
+      pending.current?.abort();
+      document.removeEventListener("visibilitychange", hide);
+    };
+  }, [scope]);
+  async function refresh() {
+    if (pending.current || busy) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    setBusy(true);
+    setRevoke(null);
+    setSecret(null);
+    setData(null);
     try {
-      const result = await createKey({ name: name.trim(), scopes: selectedScopes });
-      setNewKey(result.plaintext);
-      setName("");
-      setCreating(false);
+      setError(null);
+      setNotice(null);
+      const target = uncertainRevoke.current;
+      const detail = target ? await read(scope, `/${target.id}`, controller.signal) : null;
+      const current = detail?.records[0];
+      if (
+        target &&
+        (!current ||
+          detail?.records.length !== 1 ||
+          current.id !== target.id ||
+          current.audit.issued !== target.audit.issued)
+      )
+        throw new Error("The key could not be independently identified. Refresh to retry.");
+      const inventory = await read(scope, "", controller.signal);
+      if (controller.signal.aborted || !mounted.current) return;
+      if (target && current?.status === "revoked" && current.audit.revoked) {
+        const retained = inventory.records.find((record) => record.id === target.id);
+        if (
+          !retained ||
+          retained.status !== "revoked" ||
+          retained.audit.revoked !== current.audit.revoked
+        )
+          throw new Error("Revocation is unconfirmed. Refresh to check the retained key.");
+        setNotice("Revocation independently verified. This key can no longer read the platform.");
+      }
+      uncertainRevoke.current = null;
+      setData(inventory);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create key");
+      if (!controller.signal.aborted && mounted.current) {
+        setData(null);
+        setError(err instanceof Error ? err.message : "Keys unavailable");
+      }
     } finally {
-      setPending(false);
+      if (pending.current === controller) pending.current = null;
+      if (mounted.current) setBusy(false);
     }
   }
-
-  async function handleCopy() {
-    if (!newKey) return;
-    await navigator.clipboard.writeText(newKey);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  }
-
-  async function handleRevoke(keyId: string) {
+  async function issue() {
+    if (pending.current || busy) return;
+    const parsed = ApiKeyIssueSchema.safeParse({
+      name,
+      permissions,
+      expiresInDays: days,
+      requestKey: requestKey.current ?? crypto.randomUUID(),
+    });
+    if (!parsed.success) {
+      setError(
+        "Enter a name, choose at least one read permission, and set an expiry from 1 to 90 days."
+      );
+      return;
+    }
+    requestKey.current = parsed.data.requestKey;
+    const controller = new AbortController();
+    pending.current = controller;
+    setBusy(true);
     setError(null);
+    setSecret(null);
+    setNotice(null);
     try {
-      await revokeKey(keyId);
+      const result = ApiKeyIssueResultSchema.safeParse(
+        await api(scope, "", "POST", parsed.data, controller.signal)
+      );
+      if (
+        !result.success ||
+        !sameApiKeyScope(result.data.scope, decodeScope(scope)) ||
+        result.data.replayed === Boolean(result.data.secret)
+      )
+        throw new Error("The issuance response could not be verified.");
+      const verified = await read(scope, `/${result.data.record.id}`, controller.signal),
+        record = verified.records[0];
+      if (
+        !record ||
+        verified.records.length !== 1 ||
+        record.id !== result.data.record.id ||
+        record.audit.issued !== result.data.record.audit.issued ||
+        !record.effective
+      )
+        throw new Error(
+          "The issued key was not confirmed by independent readback. Refresh and revoke it before trying again."
+        );
+      const inventory = await read(scope, "", controller.signal);
+      const retained = inventory.records.find((entry) => entry.id === record.id);
+      if (
+        !retained ||
+        !retained.effective ||
+        retained.revision !== record.revision ||
+        retained.audit.issued !== record.audit.issued
+      )
+        throw new Error(
+          "The issued key inventory could not be verified. Refresh to check the retained key."
+        );
+      if (controller.signal.aborted || !mounted.current) return;
+      setData(inventory);
+      setSecret(result.data.secret);
+      requestKey.current = null;
+      setName("");
+      setNotice(
+        result.data.secret
+          ? "Key issued and independently verified. Save it now; it cannot be shown again."
+          : "This request already created a key. Its secret cannot be recovered. Revoke that key and issue a new one if you did not save it."
+      );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to revoke key");
+      if (!controller.signal.aborted && mounted.current) {
+        setData(null);
+        setRevoke(null);
+        setError(
+          err instanceof Error ? err.message : "Issuance is unconfirmed. Refresh before retrying."
+        );
+      }
+    } finally {
+      if (pending.current === controller) pending.current = null;
+      if (mounted.current) setBusy(false);
     }
   }
-
+  async function confirmRevoke() {
+    if (!revoke || pending.current || busy) return;
+    const target = revoke,
+      controller = new AbortController();
+    pending.current = controller;
+    setBusy(true);
+    setError(null);
+    setSecret(null);
+    setNotice(null);
+    try {
+      const latest = await read(scope, `/${target.id}`, controller.signal);
+      const current = latest.records[0];
+      if (
+        !current ||
+        latest.records.length !== 1 ||
+        current.id !== target.id ||
+        current.audit.issued !== target.audit.issued
+      )
+        throw new Error("The key could not be independently identified. Refresh to retry.");
+      if (current.status !== "revoked" && current.revision !== target.revision)
+        throw new Error("The key changed. Refresh and review it again.");
+      if (current.status !== "revoked") {
+        await api(
+          scope,
+          `/${target.id}`,
+          "DELETE",
+          { requestKey: crypto.randomUUID(), expectedRevision: target.revision },
+          controller.signal
+        );
+      }
+      const verified = await read(scope, `/${target.id}`, controller.signal);
+      if (
+        verified.records.length !== 1 ||
+        verified.records[0]?.id !== target.id ||
+        verified.records[0].audit.issued !== target.audit.issued ||
+        verified.records[0]?.status !== "revoked" ||
+        !verified.records[0].audit.revoked
+      )
+        throw new Error("Revocation is unconfirmed. Refresh to check the retained key.");
+      const inventory = await read(scope, "", controller.signal);
+      const retained = inventory.records.find((record) => record.id === target.id);
+      if (
+        !retained ||
+        retained.status !== "revoked" ||
+        retained.audit.revoked !== verified.records[0].audit.revoked
+      )
+        throw new Error("Revocation is unconfirmed. Refresh to check the retained key.");
+      if (controller.signal.aborted || !mounted.current) return;
+      setData(inventory);
+      setRevoke(null);
+      uncertainRevoke.current = null;
+      setNotice("Revocation independently verified. This key can no longer read the platform.");
+    } catch (err) {
+      if (!controller.signal.aborted && mounted.current) {
+        uncertainRevoke.current = target;
+        setData(null);
+        setRevoke(null);
+        setError(err instanceof Error ? err.message : "Revocation unconfirmed.");
+      }
+    } finally {
+      if (pending.current === controller) pending.current = null;
+      if (mounted.current) setBusy(false);
+    }
+  }
   return (
-    <section className="rounded-lg border border-border bg-card p-4">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <KeyRound className="size-4 text-muted-foreground" aria-hidden />
-          <h2 className="text-sm font-medium">API keys</h2>
+    <div className="space-y-4">
+      <Panel
+        title="Workspace API keys"
+        description="Server-to-server access to this workspace’s details and activation status. Keys do not sign in users or authorize business actions."
+      >
+        <p className="text-sm text-muted-foreground">
+          An organization owner or administrator can issue a key for up to 90 days. Access also
+          requires the issuer’s current membership and original role. Store keys only on your
+          server; never in frontend code.
+        </p>
+        {error && (
+          <p role="alert" className="mt-3 text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        {notice && (
+          <p role="status" className="mt-3 text-sm">
+            {notice}
+          </p>
+        )}
+        <div className="mt-4">
+          <Button variant="secondary" onClick={() => void refresh()} disabled={busy}>
+            Refresh key status
+          </Button>
         </div>
-        <button
-          type="button"
-          onClick={() => setCreating((prev) => !prev)}
-          className="flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium hover:bg-muted"
-        >
-          <Plus className="size-3.5" aria-hidden />
-          New key
-        </button>
-      </div>
-      <p className="mt-1 text-xs text-muted-foreground">
-        Credentials for the gateway, Omni Router, and MCP server. Keys are shown once and stored as
-        hashes.
-      </p>
-
-      {newKey && (
-        <div className="mt-3 rounded-md border border-primary/40 bg-primary/5 p-3">
-          <p className="text-xs font-medium">Copy this key now — it will not be shown again.</p>
-          <div className="mt-2 flex items-center gap-2">
-            <code className="flex-1 overflow-x-auto rounded bg-background px-2 py-1.5 font-mono text-xs">
-              {newKey}
-            </code>
-            <button
-              type="button"
-              onClick={handleCopy}
-              aria-label="Copy API key"
-              className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-background hover:bg-muted"
-            >
-              {copied ? (
-                <Check className="size-3.5 text-primary" aria-hidden />
-              ) : (
-                <Copy className="size-3.5" aria-hidden />
-              )}
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={() => setNewKey(null)}
-            className="mt-2 text-xs text-muted-foreground underline-offset-2 hover:underline"
-          >
-            Done, I saved it
-          </button>
-        </div>
-      )}
-
-      {creating && (
-        <div className="mt-3 flex flex-col gap-3 rounded-md border border-border bg-background p-3">
-          <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium">Key name</span>
-            <input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              onKeyDown={(event) => {
-                if (
-                  event.key === "Enter" &&
-                  !event.nativeEvent.isComposing &&
-                  event.keyCode !== 229
-                ) {
-                  handleCreate();
-                }
+        {!data && !error && <p className="mt-3 text-sm">Loading verified keys…</p>}
+        {data && (
+          <>
+            <p className="mt-3 text-xs text-muted-foreground">
+              Read from Tenants · {time(data.observedAt)}
+            </p>
+            {data.truncated && <p role="status">Showing the latest 100 keys.</p>}
+            <form
+              className="mt-4 grid gap-3 rounded-md border border-border p-4"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void issue();
               }}
-              placeholder="e.g. Production gateway"
-              className="rounded-md border border-border bg-card px-2.5 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            />
-          </label>
-          <fieldset>
-            <legend className="text-xs font-medium">Scopes</legend>
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {scopes.map((scope) => {
-                const active = selectedScopes.includes(scope);
-                return (
-                  <button
-                    key={scope}
-                    type="button"
-                    onClick={() => toggleScope(scope)}
-                    aria-pressed={active}
-                    className={
-                      active
-                        ? "rounded-full border border-primary bg-primary px-2.5 py-1 font-mono text-xs text-primary-foreground"
-                        : "rounded-full border border-border bg-card px-2.5 py-1 font-mono text-xs text-muted-foreground hover:bg-muted"
+            >
+              <label className="text-sm">
+                Key name
+                <input
+                  className="mt-1 block w-full rounded-md border bg-background p-2"
+                  value={name}
+                  maxLength={80}
+                  disabled={busy}
+                  onChange={(event) => {
+                    setName(event.target.value);
+                    requestKey.current = null;
+                  }}
+                />
+              </label>
+              <label className="text-sm">
+                Expires in days
+                <input
+                  className="mt-1 block w-28 rounded-md border bg-background p-2"
+                  type="number"
+                  min={1}
+                  max={90}
+                  value={days}
+                  disabled={busy}
+                  onChange={(event) => {
+                    setDays(Number(event.target.value));
+                    requestKey.current = null;
+                  }}
+                />
+              </label>
+              <fieldset disabled={busy}>
+                <legend className="text-sm font-medium">Read permissions</legend>
+                {(["workspace:read", "activation:read"] as const).map((permission) => (
+                  <label key={permission} className="mt-2 flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={permissions.includes(permission)}
+                      onChange={(event) => {
+                        setPermissions(
+                          event.target.checked
+                            ? [...permissions, permission]
+                            : permissions.filter((value) => value !== permission)
+                        );
+                        requestKey.current = null;
+                      }}
+                    />
+                    {permission === "workspace:read"
+                      ? "Workspace details"
+                      : "Activation version and status"}
+                  </label>
+                ))}
+              </fieldset>
+              <Button type="submit" disabled={busy}>
+                {busy ? "Verifying…" : "Issue API key"}
+              </Button>
+            </form>
+            {secret && (
+              <section
+                aria-label="New API key"
+                className="mt-4 rounded-md border border-primary p-4"
+              >
+                <p className="text-sm font-medium">Shown once</p>
+                <code className="mt-2 block break-all select-all text-xs">{secret}</code>
+                <div className="mt-3 flex gap-2">
+                  <Button
+                    variant="secondary"
+                    onClick={() =>
+                      void navigator.clipboard
+                        .writeText(secret)
+                        .then(() => setNotice("Key copied. Store it securely on your server."))
+                        .catch(() =>
+                          setError("Copy was unavailable. Select and copy the key manually.")
+                        )
                     }
                   >
-                    {scope}
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleCreate}
-              disabled={pending || !name.trim()}
-              className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50"
-            >
-              {pending && <Loader2 className="size-3.5 animate-spin" aria-hidden />}
-              Create key
-            </button>
-            <button
-              type="button"
-              onClick={() => setCreating(false)}
-              className="rounded-md px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted"
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
-
-      {error && (
-        <p role="alert" className="mt-3 text-xs text-destructive">
-          {error}
+                    Copy key
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      setSecret(null);
+                      setNotice("The key is hidden. It cannot be shown again.");
+                    }}
+                  >
+                    I saved the key
+                  </Button>
+                </div>
+              </section>
+            )}
+            {data.records.length === 0 ? (
+              <p className="mt-4 text-sm">No API keys have been issued for this workspace.</p>
+            ) : (
+              <ul className="mt-4 divide-y rounded-md border">
+                {data.records.map((record) => (
+                  <li key={record.id} className="space-y-2 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <h3 className="font-medium">{record.name}</h3>
+                      <span className="text-sm">{record.status.replaceAll("_", " ")}</span>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      {record.prefix}… · {record.permissions.join(", ")}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Expires {time(record.expiresAt)} · Last used {time(record.lastUsedAt)}
+                    </p>
+                    {!record.revokedAt && (
+                      <Button variant="secondary" disabled={busy} onClick={() => setRevoke(record)}>
+                        Revoke {record.name}
+                      </Button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {revoke && (
+              <section aria-label="Review key revocation" className="mt-4 rounded-md border p-4">
+                <p>Revoke “{revoke.name}”? Applications using this key will lose access.</p>
+                <div className="mt-3 flex gap-2">
+                  <Button disabled={busy} onClick={() => void confirmRevoke()}>
+                    Confirm revocation
+                  </Button>
+                  <Button variant="secondary" disabled={busy} onClick={() => setRevoke(null)}>
+                    Cancel
+                  </Button>
+                </div>
+              </section>
+            )}
+          </>
+        )}
+      </Panel>
+      <Panel title="Use from your server">
+        <p className="text-sm">
+          Send the key in the Authorization bearer header, your organization in x-tenant-id, and
+          this workspace in x-expected-workspace-id. Use GET /api/v1/key-access/workspace or GET
+          /api/v1/key-access/activation for the permission you selected. Browser sign-in and
+          governed actions continue to use their existing session and approval flows.
         </p>
-      )}
-
-      <div className="mt-3 flex flex-col gap-2">
-        {isLoading && <p className="text-xs text-muted-foreground">Loading keys…</p>}
-        {!isLoading && loadError && (
-          <p role="alert" className="text-xs text-destructive">
-            {loadError instanceof Error ? loadError.message : "Could not load API keys."}
-          </p>
-        )}
-        {!isLoading && !loadError && activeKeys.length === 0 && (
-          <p className="text-xs text-muted-foreground">
-            No API keys yet. Create one to call the gateway from another app or service.
-          </p>
-        )}
-        {activeKeys.map((key) => (
-          <div
-            key={key.id}
-            className="flex items-center justify-between gap-3 rounded-md border border-border bg-background px-3 py-2"
-          >
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{key.name}</p>
-              <p className="mt-0.5 font-mono text-xs text-muted-foreground">
-                {key.prefix}…{" · "}
-                {key.scopes.join(", ")}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => handleRevoke(key.id)}
-              aria-label={`Revoke ${key.name}`}
-              className="flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-            >
-              <Trash2 className="size-3.5" aria-hidden />
-            </button>
-          </div>
-        ))}
-      </div>
-    </section>
+      </Panel>
+    </div>
+  );
+}
+export function ApiKeysPanel() {
+  const scope = useBoardScope();
+  return scope ? (
+    <KeysSession key={scope} scope={scope} />
+  ) : (
+    <p>Choose a verified workspace to manage API keys.</p>
   );
 }

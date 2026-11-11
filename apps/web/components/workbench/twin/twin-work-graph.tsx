@@ -18,7 +18,6 @@ import {
   ShieldCheck,
   ArrowDown,
   AlertCircle,
-  ExternalLink,
 } from "lucide-react";
 import type { TwinPlanStep } from "@spineworkspace/contracts";
 

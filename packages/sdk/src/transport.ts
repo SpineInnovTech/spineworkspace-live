@@ -9,6 +9,7 @@ export interface RequestOptions extends ReadOptions {
   method?: HttpMethod;
   body?: JsonBody;
   query?: QueryParams;
+  requireWorkspace?: boolean;
 }
 
 /**
@@ -48,7 +49,7 @@ export function createTransport(config: SpineWorkspaceClientConfig): GovernedTra
       const snapshot = "then" in supplied
         ? Promise.resolve(supplied).then(copyRequestContext)
         : Promise.resolve(copyRequestContext(supplied));
-      const { accessToken: token, requestedTenantId } = await withAbort(snapshot, options.signal);
+      const { accessToken: token, requestedTenantId, expectedWorkspaceId } = await withAbort(snapshot, options.signal);
       options.signal?.throwIfAborted();
       if (!token) {
         throw new ApiError(
@@ -65,6 +66,12 @@ export function createTransport(config: SpineWorkspaceClientConfig): GovernedTra
           throw new Error("requestedTenantId must be a nonempty header value of at most 200 characters.");
         }
         headers.set("x-tenant-id", tenant);
+      }
+      if (options.requireWorkspace && !expectedWorkspaceId) throw new Error("expectedWorkspaceId is required for this workspace operation.");
+      if (expectedWorkspaceId != null) {
+        const workspace = requireValue(expectedWorkspaceId, "expectedWorkspaceId");
+        if (workspace.length > 200 || /[\r\n]/.test(workspace)) throw new Error("expectedWorkspaceId must be a nonempty header value of at most 200 characters.");
+        headers.set("x-expected-workspace-id", workspace);
       }
       if (body !== undefined) headers.set("Content-Type", "application/json");
 
@@ -124,7 +131,7 @@ function toApiError(status: number, payload: unknown, fallback: string): ApiErro
 }
 
 function copyRequestContext(context: RequestContext): RequestContext {
-  return { accessToken: context.accessToken, requestedTenantId: context.requestedTenantId };
+  return { accessToken: context.accessToken, requestedTenantId: context.requestedTenantId, expectedWorkspaceId: context.expectedWorkspaceId };
 }
 
 function withAbort<T>(pending: Promise<T>, signal?: AbortSignal): Promise<T> {

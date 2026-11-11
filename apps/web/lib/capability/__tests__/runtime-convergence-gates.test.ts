@@ -27,7 +27,6 @@ import {
 } from "@spineworkspace/capability";
 import {
   evaluateWorkbenchProjectionCoverage,
-  ACCOUNT_360_COVERAGE_CONTRACT,
 } from "@spineworkspace/projection-engine";
 import {
   signExecutionPayload,

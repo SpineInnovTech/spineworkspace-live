@@ -5,7 +5,7 @@ import { listAudit } from "./audit";
 import { getActiveVersion, listVersions } from "./config";
 import { type ContextTrust } from "./context-trust";
 import { readContextEvidence } from "../../context-snapshot";
-import { BoardStoreUnavailableError } from "./db";
+import { BoardStoreUnavailableError } from "./errors";
 import { buildProjectionMeta } from "./projection-meta";
 import type {
   BoardActor,
@@ -92,9 +92,9 @@ export const SURFACE_DEFINITIONS: Record<string, SurfaceDefinition> = {
   security: {
     id: "security",
     title: "Security",
-    description: "Session provenance, enforced policy version and recent denied actions.",
+    description: "Session provenance, enforced policy and recent workspace configuration evidence.",
     permission: "board.admin.read",
-    source: "Board authority policy + audit trail",
+    source: "Board authority policy + Tenants workspace configuration audit",
     columns: [
       { key: "control", label: "Control" },
       { key: "value", label: "Value", format: "mono" },
@@ -253,7 +253,7 @@ export const SURFACE_DEFINITIONS: Record<string, SurfaceDefinition> = {
     title: "Audit",
     description: "Append-only record of every Board action in this tenant.",
     permission: "board.audit.read",
-    source: "Board audit trail",
+    source: "Tenants workspace configuration audit",
     columns: [
       { key: "action", label: "Action" },
       { key: "actor", label: "Actor", format: "mono" },
@@ -456,7 +456,7 @@ function storeFailure(
     });
   }
   return baseSurface(definition, "unavailable", asOf, traceId, {
-    reason: error instanceof Error ? error.message : "The Board store could not be read.",
+    reason: error instanceof Error ? error.message : "The workspace configuration owner could not be read.",
   });
 }
 
@@ -489,8 +489,8 @@ async function loadSecurity(ctx: SurfaceContext): Promise<BoardSurface> {
   const definition = SURFACE_DEFINITIONS.security;
   const asOf = new Date().toISOString();
   try {
-    const events = await listAudit(ctx.actor, 200);
-    const denied = events.filter((event) => event.outcome === "denied");
+    const events = await listAudit(ctx.actor, ctx.request, 200);
+    const denied = events.filter((event) => event.outcome === "denied" || event.outcome === "blocked");
     const failed = events.filter((event) => event.outcome === "failed");
     const rows: BoardRow[] = [
       {
@@ -511,23 +511,23 @@ async function loadSecurity(ctx: SurfaceContext): Promise<BoardSurface> {
       {
         id: "denied-actions",
         cells: {
-          control: "Denied actions (last 200 events)",
+          control: "Blocked workspace changes (latest 200 configuration events)",
           value: String(denied.length),
-          status: denied.length > 0 ? "review" : "clear",
+          status: denied.length > 0 ? "review" : "none recorded",
         },
-        tone: denied.length > 0 ? "warning" : "success",
+        tone: denied.length > 0 ? "warning" : "neutral",
       },
       {
         id: "failed-actions",
         cells: {
-          control: "Failed actions (last 200 events)",
+          control: "Failed workspace changes (latest 200 configuration events)",
           value: String(failed.length),
-          status: failed.length > 0 ? "review" : "clear",
+          status: failed.length > 0 ? "review" : "none recorded",
         },
-        tone: failed.length > 0 ? "warning" : "success",
+        tone: failed.length > 0 ? "warning" : "neutral",
       },
     ];
-    return baseSurface(definition, "ready", asOf, ctx.actor.traceId, { rows });
+    return baseSurface(definition, "partial", asOf, ctx.actor.traceId, { rows, reason: "This scoped ledger covers workspace metadata changes. It does not assess security incidents or overall platform health." });
   } catch (error) {
     return storeFailure(definition, error, ctx.actor.traceId);
   }
@@ -537,8 +537,8 @@ async function loadSettings(ctx: SurfaceContext): Promise<BoardSurface> {
   const definition = SURFACE_DEFINITIONS.settings;
   const asOf = new Date().toISOString();
   try {
-    const active = await getActiveVersion(ctx.actor);
-    const versions = await listVersions(ctx.actor);
+    const active = await getActiveVersion(ctx.actor, ctx.request);
+    const versions = await listVersions(ctx.actor, ctx.request);
     const rows: BoardRow[] = [
       {
         id: "active-version",
@@ -553,7 +553,7 @@ async function loadSettings(ctx: SurfaceContext): Promise<BoardSurface> {
       {
         id: "version-count",
         cells: {
-          setting: "Configuration versions",
+          setting: "Recent configuration versions (up to 200)",
           value: String(versions.length),
           status: versions.length > 0 ? "recorded" : "empty",
         },
@@ -580,7 +580,7 @@ async function loadAuditSurface(ctx: SurfaceContext): Promise<BoardSurface> {
   const definition = SURFACE_DEFINITIONS.audit;
   const asOf = new Date().toISOString();
   try {
-    const events = await listAudit(ctx.actor, 200);
+    const events = await listAudit(ctx.actor, ctx.request, 200);
     const rows: BoardRow[] = events.map((event) => ({
       id: event.id,
       cells: {
@@ -601,8 +601,8 @@ async function loadAuditSurface(ctx: SurfaceContext): Promise<BoardSurface> {
     }));
     return baseSurface(definition, rows.length > 0 ? "ready" : "empty", asOf, ctx.actor.traceId, {
       rows,
-      reason: rows.length === 0 ? "No Board actions have been recorded for this tenant yet." : undefined,
-      facts: [{ label: "Events", value: String(rows.length) }],
+      reason: rows.length === 0 ? "No workspace configuration actions have been recorded for this workspace yet." : undefined,
+      facts: [{ label: "Recent configuration events (up to 200)", value: String(rows.length) }],
     });
   } catch (error) {
     return storeFailure(definition, error, ctx.actor.traceId);
@@ -626,11 +626,11 @@ async function loadDeveloper(ctx: SurfaceContext): Promise<BoardSurface> {
     {
       id: "store",
       cells: {
-        field: "Board store",
-        value: process.env.DATABASE_URL ? "bound" : "unbound",
-        status: process.env.DATABASE_URL ? "bound" : "not configured",
+        field: "Configuration owner",
+        value: "Tenants through Gateway",
+        status: "read through configuration history",
       },
-      tone: process.env.DATABASE_URL ? "success" : "warning",
+      tone: "neutral",
     },
     {
       id: "tenant",
@@ -740,13 +740,13 @@ async function loadWorkspaces(ctx: SurfaceContext): Promise<BoardSurface> {
   let storeState: BoardSurfaceState = "ready";
   let storeReason: string | undefined;
   try {
-    active = await getActiveVersion(ctx.actor);
+    active = await getActiveVersion(ctx.actor, ctx.request);
   } catch (error) {
     storeState = "unavailable";
     storeReason =
       error instanceof BoardStoreUnavailableError
         ? error.message
-        : "The Board configuration store could not be read.";
+        : "The workspace configuration owner could not be read.";
   }
 
   const rows: BoardRow[] = [

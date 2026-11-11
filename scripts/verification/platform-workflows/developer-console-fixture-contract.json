@@ -1,0 +1,200 @@
+{
+  "snapshot": {
+    "scope": {
+      "tenantId": "tenant-a",
+      "workspaceId": "workspace-a"
+    },
+    "coverage": "console_api_checks",
+    "asOf": "2026-11-10T12:00:00Z",
+    "operations": [
+      {
+        "operationId": "session_actor",
+        "label": "Current identity and workspace",
+        "method": "GET",
+        "path": "/api/v1/workbench/actor"
+      },
+      {
+        "operationId": "workspace_discovery",
+        "label": "Workspace discovery",
+        "method": "GET",
+        "path": "/api/v1/workspace/discovery"
+      },
+      {
+        "operationId": "connector_catalog",
+        "label": "Connector catalogue",
+        "method": "GET",
+        "path": "/api/v1/connectors/catalog"
+      }
+    ],
+    "requests": [],
+    "usage": {
+      "since": "2026-11-09T12:00:00Z",
+      "requests": 0,
+      "completed": 0,
+      "errors": 0,
+      "averageDurationMs": null
+    },
+    "webhookRuntime": {
+      "available": false,
+      "allowedOrigins": [],
+      "eventTypes": ["developer.check.completed"]
+    },
+    "webhooks": [],
+    "deliveries": []
+  },
+  "operations": [
+    {
+      "method": "GET",
+      "path": "/api/v1/developers",
+      "response": {
+        "scope": {
+          "tenantId": "tenant-a",
+          "workspaceId": "workspace-a"
+        },
+        "coverage": "console_api_checks",
+        "asOf": "2026-11-10T12:00:00Z",
+        "operations": [
+          {
+            "operationId": "session_actor",
+            "label": "Current identity and workspace",
+            "method": "GET",
+            "path": "/api/v1/workbench/actor"
+          },
+          {
+            "operationId": "workspace_discovery",
+            "label": "Workspace discovery",
+            "method": "GET",
+            "path": "/api/v1/workspace/discovery"
+          },
+          {
+            "operationId": "connector_catalog",
+            "label": "Connector catalogue",
+            "method": "GET",
+            "path": "/api/v1/connectors/catalog"
+          }
+        ],
+        "requests": [],
+        "usage": {
+          "since": "2026-11-09T12:00:00Z",
+          "requests": 0,
+          "completed": 0,
+          "errors": 0,
+          "averageDurationMs": null
+        },
+        "webhookRuntime": {
+          "available": false,
+          "allowedOrigins": [],
+          "eventTypes": ["developer.check.completed"]
+        },
+        "webhooks": [],
+        "deliveries": []
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/developers/checks",
+      "request": {
+        "operationId": "session_actor",
+        "requestKey": "frontend-generated-stable-key"
+      },
+      "response": {
+        "scope": {
+          "tenantId": "tenant-a",
+          "workspaceId": "workspace-a"
+        },
+        "check": {
+          "id": "dck_fixture",
+          "actorId": "actor-a",
+          "operationId": "session_actor",
+          "method": "GET",
+          "path": "/api/v1/workbench/actor",
+          "state": "completed",
+          "statusCode": 200,
+          "durationMs": 5,
+          "createdAt": "2026-11-10T12:00:00Z",
+          "completedAt": "2026-11-10T12:00:00Z"
+        },
+        "result": {
+          "workspace_id": "workspace-a"
+        },
+        "replayed": false
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/developers/webhooks",
+      "request": {
+        "name": "Fixture receiver",
+        "url": "https://hooks.example.com/events",
+        "signingSecret": "synthetic-fixture-only-32-character-secret",
+        "requestKey": "frontend-generated-stable-key"
+      },
+      "response": {
+        "scope": {
+          "tenantId": "tenant-a",
+          "workspaceId": "workspace-a"
+        },
+        "webhook": {
+          "id": "dwh_aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+          "name": "Fixture receiver",
+          "url": "https://hooks.example.com/events",
+          "eventType": "developer.check.completed",
+          "state": "paused",
+          "revision": 1,
+          "createdAt": "2026-11-10T12:00:00Z",
+          "updatedAt": "2026-11-10T12:00:00Z",
+          "signingConfigured": true
+        }
+      },
+      "successStatus": 201
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/developers/webhooks/{endpointId}",
+      "request": {
+        "revision": 1,
+        "state": "active"
+      },
+      "response": {
+        "scope": {
+          "tenantId": "tenant-a",
+          "workspaceId": "workspace-a"
+        },
+        "webhook": {
+          "id": "dwh_aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+          "name": "Fixture receiver",
+          "url": "https://hooks.example.com/events",
+          "eventType": "developer.check.completed",
+          "state": "active",
+          "revision": 2,
+          "createdAt": "2026-11-10T12:00:00Z",
+          "updatedAt": "2026-11-10T12:00:00Z",
+          "signingConfigured": true
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/developers/deliveries/{deliveryId}/retry",
+      "request": {},
+      "response": {
+        "scope": {
+          "tenantId": "tenant-a",
+          "workspaceId": "workspace-a"
+        },
+        "dispatch": {
+          "available": true,
+          "attempted": 1,
+          "acknowledged": 0
+        }
+      }
+    }
+  ],
+  "notes": [
+    "Gateway requires current verified human admin/owner membership and x-expected-workspace-id. BFF requires board scope header and same-origin mutation.",
+    "Mutations followed by separate GET; check responses never persisted as journal body. Journal and usage cover Console checks only.",
+    "Endpoint create is idempotent by requestKey within actor/workspace; starts paused; PATCH optimistic revision, immutable destination/secret, revoke final.",
+    "Enable webhookRuntime.available and allowlist only for configured fixture; delivery fixture acknowledgement is transport-only.",
+    "No secret fields in response DTOs; SDK binding null for all five operations."
+  ]
+}

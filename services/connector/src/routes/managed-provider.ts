@@ -1,6 +1,11 @@
 import { Hono } from "hono";
 import { z } from "zod";
-import { createConnectSession, getNangoBaseUrl, toNangoIntegrationId } from "../lib/nango";
+import {
+  createConnectSession,
+  createReconnectSession,
+  getNangoBaseUrl,
+  toNangoIntegrationId,
+} from "../lib/nango";
 import type { Env } from "../types";
 
 const providerId = z.string().regex(/^[a-z0-9_-]{1,64}$/);
@@ -170,12 +175,34 @@ app.post("/internal/nango/managed/:action", async (c) => {
       spine_configuration: owner.configurationVersion,
       spine_environment: owner.environment,
     };
+    const query = new URLSearchParams({ limit: "2" });
+    for (const [key, value] of Object.entries(tags)) query.set(`tags[${key}]`, value);
+    const records = connectionsSchema.parse(
+      await brokerJson(c.env, `/connections?${query}`)
+    ).connections;
+    const record = records[0];
+    const matches =
+      records.length === 1 &&
+      record.provider_config_key === config.integrationId &&
+      record.provider === config.provider &&
+      Object.entries(tags).every(([key, value]) => record.tags[key] === value);
+    if (records.length > 0 && !matches)
+      return action === "authorize"
+        ? c.json({ error: "personal_provider_connection_unavailable" }, 409)
+        : c.json({ state: "unavailable", configurationVersion: config.configurationVersion });
     let result: { token: string; expiresAt: string } | { state: string };
     if (action === "authorize") {
-      const session = await createConnectSession(
-        { NANGO_SECRET_KEY: c.env.NANGO_SECRET_KEY!, NANGO_BASE_URL: c.env.NANGO_BASE_URL },
-        { integrationId: config.integrationId, tags }
-      );
+      const nango = {
+        NANGO_SECRET_KEY: c.env.NANGO_SECRET_KEY!,
+        NANGO_BASE_URL: c.env.NANGO_BASE_URL,
+      };
+      const session = record
+        ? await createReconnectSession(nango, {
+            integrationId: config.integrationId,
+            connectionId: record.connection_id,
+            tags,
+          })
+        : await createConnectSession(nango, { integrationId: config.integrationId, tags });
       if (
         typeof session?.token !== "string" ||
         !session.token ||
@@ -185,26 +212,12 @@ app.post("/internal/nango/managed/:action", async (c) => {
         throw new Error("invalid_broker_session");
       result = { token: session.token, expiresAt: session.expires_at };
     } else {
-      const query = new URLSearchParams({ limit: "2" });
-      for (const [key, value] of Object.entries(tags)) query.set(`tags[${key}]`, value);
-      const records = connectionsSchema.parse(
-        await brokerJson(c.env, `/connections?${query}`)
-      ).connections;
-      const record = records[0];
-      const matches =
-        records.length === 1 &&
-        record.provider_config_key === config.integrationId &&
-        record.provider === config.provider &&
-        Object.entries(tags).every(([key, value]) => record.tags[key] === value);
       result = {
-        state:
-          records.length === 0
-            ? "not_connected"
-            : !matches
-              ? "unavailable"
-              : record.errors.length
-                ? "reauthorization_required"
-                : "authorized",
+        state: !record
+          ? "not_connected"
+          : record.errors.length
+            ? "reauthorization_required"
+            : "authorized",
       };
     }
     // A removed/reconfigured OAuth app invalidates even an in-flight token.

@@ -1,0 +1,143 @@
+{
+  "scope": "Local clean-artifact source proof, not a fresh third-party install or remote CI result. Existing installed third-party modules were reused; all workspace links were rebased into a disposable source copy. Shared dist and node_modules were not modified.",
+  "baseCommit": "abe512f934e53966b20f14d954c0d51ac7f1fc6e",
+  "changedFiles": [
+    "services/conformance/package.json",
+    "pnpm-lock.yaml (services/conformance importer only)"
+  ],
+  "newExternalVersions": 0,
+  "baseline": {
+    "initialPackageDistDirectories": 0,
+    "exit": 2,
+    "errors": "Five TS2307 errors resolving @spineworkspace/contracts from imported Pipeline source",
+    "graph": {
+      "@spineworkspace/capability#build": [
+        "@spineworkspace/spine-schema#build"
+      ],
+      "@spineworkspace/conformance#typecheck": [
+        "@spineworkspace/capability#build",
+        "@spineworkspace/types#build"
+      ],
+      "@spineworkspace/spine-schema#build": [],
+      "@spineworkspace/types#build": [
+        "@spineworkspace/capability#build"
+      ]
+    }
+  },
+  "corrected": {
+    "initialPackageDistDirectories": 0,
+    "exit": 0,
+    "actualTurboTasksPassed": 10,
+    "cachedTasks": 0,
+    "typeScriptFiles": 557,
+    "originalProjectSourceInputs": 0,
+    "graph": {
+      "@spineworkspace/accelerators#build": [
+        "@spineworkspace/connectors#build",
+        "@spineworkspace/types#build"
+      ],
+      "@spineworkspace/capability#build": [
+        "@spineworkspace/spine-schema#build"
+      ],
+      "@spineworkspace/conformance#typecheck": [
+        "@spineworkspace/capability#build",
+        "@spineworkspace/connector#build",
+        "@spineworkspace/govern#build",
+        "@spineworkspace/hermes#build",
+        "@spineworkspace/mcp-connector#build",
+        "@spineworkspace/pipeline#build",
+        "@spineworkspace/types#build"
+      ],
+      "@spineworkspace/connector#build": [
+        "@spineworkspace/accelerators#build",
+        "@spineworkspace/capability#build",
+        "@spineworkspace/lib#build",
+        "@spineworkspace/types#build"
+      ],
+      "@spineworkspace/connector-contracts#build": [],
+      "@spineworkspace/connector-utils#build": [
+        "@spineworkspace/types#build"
+      ],
+      "@spineworkspace/connectors#build": [
+        "@spineworkspace/connector-contracts#build",
+        "@spineworkspace/connector-utils#build",
+        "@spineworkspace/types#build"
+      ],
+      "@spineworkspace/context-contracts#build": [
+        "@spineworkspace/types#build"
+      ],
+      "@spineworkspace/contracts#build": [
+        "@spineworkspace/context-contracts#build"
+      ],
+      "@spineworkspace/govern#build": [
+        "@spineworkspace/capability#build"
+      ],
+      "@spineworkspace/hermes#build": [
+        "@spineworkspace/capability#build",
+        "@spineworkspace/context-contracts#build",
+        "@spineworkspace/types#build"
+      ],
+      "@spineworkspace/lib#build": [
+        "@spineworkspace/types#build"
+      ],
+      "@spineworkspace/mcp-connector#build": [
+        "@spineworkspace/connector-utils#build",
+        "@spineworkspace/types#build"
+      ],
+      "@spineworkspace/pipeline#build": [
+        "@spineworkspace/capability#build",
+        "@spineworkspace/contracts#build",
+        "@spineworkspace/spine-schema#build",
+        "@spineworkspace/types#build"
+      ],
+      "@spineworkspace/spine-schema#build": [],
+      "@spineworkspace/types#build": [
+        "@spineworkspace/capability#build"
+      ]
+    },
+    "testsPassed": 91,
+    "testsSkipped": 15,
+    "skips": {
+      "liveOwnerProbes": 6,
+      "absentSiblingRepositoryChecks": 9
+    }
+  },
+  "frozenLock": {
+    "offline": true,
+    "lockfileOnly": true,
+    "scriptsDisabled": true,
+    "exit": 0,
+    "unchanged": true
+  },
+  "logs": {
+    "baseline-types": {
+      "file": "conformance-baseline-types.log",
+      "sha256": "a1956fa352999ccca84e68df6a217800b4e6a741b6f66cd9bd496f90aed65a67"
+    },
+    "fixed-types": {
+      "file": "conformance-fixed-types.log",
+      "sha256": "ded953b9511e62022abd6a2bcb198c76fb7d3d7b0138f566c44ef86fab953b30"
+    },
+    "fixed-tests": {
+      "file": "conformance-fixed-tests.log",
+      "sha256": "1f285deb9f93458ed49bbf716e6b80afa5e942d378e92633dfd501a10bc1fe4b"
+    },
+    "fixed-inputs": {
+      "file": "conformance-fixed-inputs.log",
+      "sha256": "23a22e9b317f65fbd21f0025c9516911e72621f426a35f9e3339cee2b80ecb16"
+    },
+    "frozen-lock": {
+      "file": "conformance-frozen-lock.log",
+      "sha256": "c2a3b55be753d2340dffcf6b1fc43c92f1d9a59e1869d4165f22008c5f6dfe72"
+    }
+  },
+  "adapterBoundary": {
+    "file": "services/intelligence/src/console/intelligence-console.ts",
+    "change": "Resolve model routes through existing cloudflare-adapters export rather than importing concrete model-gateway directly.",
+    "consoleTestsPassed": 24,
+    "intelligenceTypecheck": true,
+    "scopedLint": true,
+    "rootLintTasksPassed": 19
+  },
+  "hostedResult": "Pending rerun on repaired commit; original CircleCI542 remains diagnostic evidence, not acceptance of this repair."
+}

@@ -13,12 +13,7 @@ import {
   Sparkles,
   Plus,
   X,
-  ChevronDown,
-  Check,
-  Calendar,
   FileCheck,
-  ArrowRight,
-  Search,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -321,34 +316,6 @@ function useContextDashboard(domain?: string): {
     connected: src.connected,
     loading: src.loading,
   };
-}
-
-/* ── Sections ─────────────────────────────────────────────────────── */
-
-function MetricCard({ metric }: { metric: KpiMetric }) {
-  return (
-    <Card className="p-4 bg-white border-[#E8E8E9] rounded-xl shadow-2xs hover:border-[#0176D3]/40 transition-colors">
-      <div className="flex items-center justify-between pb-1">
-        <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">{metric.label}</span>
-        <div
-          className={`flex items-center gap-0.5 text-xs font-semibold ${
-            metric.isPositive ? "text-[#1BA784]" : "text-amber-600"
-          }`}
-        >
-          {metric.trend === "up" ? (
-            <TrendingUp className="w-3.5 h-3.5" />
-          ) : metric.trend === "down" ? (
-            <TrendingDown className="w-3.5 h-3.5" />
-          ) : null}
-          {metric.change}
-        </div>
-      </div>
-      <div className="text-2xl font-bold tracking-tight text-[#032D60] mt-1">{metric.value}</div>
-      {metric.target && (
-        <div className="text-[11px] text-muted-foreground mt-1">Target: {metric.target}</div>
-      )}
-    </Card>
-  );
 }
 
 function AlertsSection({ alerts, loading }: { alerts: AlertSignal[]; loading: boolean }) {

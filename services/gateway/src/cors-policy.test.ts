@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ensureCredentialedCors } from "./cors-policy";
+import { corsPreflight, publicFormPreflight, ensureCredentialedCors } from "./cors-policy";
 
 const allowed = ["https://account-success.test.spineworkspace.com", "https://app.spineworkspace.com"];
 const req = (origin?: string) =>
@@ -45,4 +45,14 @@ describe("ensureCredentialedCors", () => {
     const noAcao = ensureCredentialedCors(res({}), req("https://app.spineworkspace.com"), allowed);
     expect(noAcao.headers.get("Access-Control-Allow-Credentials")).toBeNull();
   });
+});
+
+it("allows the expected-workspace selector for authorized frontend preflight without widening public forms", () => {
+  const request = new Request("https://gateway.fixture/api/v1/cognitive/twin/ask", { method: "OPTIONS", headers: { Origin: allowed[0], "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "authorization,content-type,x-expected-workspace-id" } });
+  const response = corsPreflight(request, allowed, { credentials: true });
+  expect(response.headers.get("Access-Control-Allow-Origin")).toBe(allowed[0]); expect(response.headers.get("Access-Control-Allow-Credentials")).toBe("true");
+  expect(response.headers.get("Access-Control-Allow-Headers")?.toLowerCase().split(/,\s*/)).toContain("x-expected-workspace-id");
+  const denied = corsPreflight(new Request(request.url, { method: "OPTIONS", headers: { Origin: "https://foreign.fixture" } }), allowed, { credentials: true }); expect(denied.headers.get("Access-Control-Allow-Origin")).toBeNull();
+  const form = publicFormPreflight(new Request("https://gateway.fixture/api/v1/public/contact", { method: "OPTIONS", headers: { Origin: "https://marketing.fixture" } }), ["https://marketing.fixture"]);
+  expect(form?.headers.get("Access-Control-Allow-Headers")).toBe("Content-Type"); expect(form?.headers.get("Access-Control-Allow-Credentials")).toBeNull();
 });

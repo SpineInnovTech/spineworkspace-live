@@ -8,9 +8,9 @@ function deferred<T>() {
   const promise = new Promise<T>(done => { resolve = done; });
   return { promise, resolve };
 }
-const input = () => ({ authUrl: "https://auth.example.test", userId: "person-a", tenantId: "tenant-a",
+const input = () => ({ authUrl: "https://auth.example.test", userId: "person-a", tenantId: "tenant-a", workspaceId: "workspace-a",
   returnTo: "/workspace", signal: new AbortController().signal });
-const renewalResult = () => Response.json({ authenticated: true, userId: "person-a", tenantId: "tenant-a", expiresAt: Math.floor(Date.now() / 1000) + 900 });
+const renewalResult = () => Response.json({ authenticated: true, userId: "person-a", tenantId: "tenant-a", workspaceId: "workspace-a", expiresAt: Math.floor(Date.now() / 1000) + 900 });
 let requestLock: ReturnType<typeof vi.fn>;
 beforeEach(() => {
   // One origin-wide FIFO, shared by all callers, models the Web Locks contract.
@@ -118,4 +118,25 @@ describe("shared app-session mutation ordering", () => {
     abort.abort(); finish.resolve(); await Promise.all([first, rejected]);
     expect(mutate).not.toHaveBeenCalled();
   });
+  it("checks the current scope inside the mutation queue and never deletes a newer session", async () => {
+    const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
+    const verify = vi.fn(async () => { throw new Error("scope_changed"); });
+    const signOutIdentity = vi.fn(async () => {});
+    await expect(endSession({ verifyCurrentSession: verify, signOutIdentity })).rejects.toThrow("scope_changed");
+    expect(verify).toHaveBeenCalledOnce(); expect(fetcher).not.toHaveBeenCalled(); expect(signOutIdentity).not.toHaveBeenCalled();
+  });
+  it("holds the mutation queue until identity-provider logout finishes", async () => {
+    const entered = deferred<void>(), finish = deferred<void>(); const order: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => {
+      order.push(init.method === "DELETE" ? "delete" : "new-sign-in"); return Response.json({ returnTo: "/workspace" });
+    }));
+    const logout = endSession({ verifyCurrentSession: async () => { order.push("verify-scope"); }, signOutIdentity: async () => {
+      entered.resolve(); await finish.promise; order.push("provider-sign-out");
+    } });
+    await entered.promise; const signIn = establishSession("new.identity.credential"); await Promise.resolve();
+    expect(order).toEqual(["verify-scope", "delete"]);
+    finish.resolve(); await Promise.all([logout, signIn]);
+    expect(order).toEqual(["verify-scope", "delete", "provider-sign-out", "new-sign-in"]);
+  });
+
 });

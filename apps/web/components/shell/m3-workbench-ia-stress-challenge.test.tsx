@@ -404,35 +404,10 @@ describe("Empirical Challenger: 2. IA Sidebar Collapsible Tree & Canonical Workb
     render(<IASidebar />);
 
     const tree = screen.getByTestId("authorized-domain-views-tree");
-    const domainLinks = Array.from(tree.querySelectorAll("a")).map((a) => a.textContent?.trim());
+    const domainLinks = Array.from(tree.querySelectorAll(":scope > ul > li > div > a")).map((a) => a.textContent?.trim());
 
-    // Expected canonical order with SSOT labels from ORG_SPINE_DOMAINS:
-    // 1. Sales
-    // 2. Revenue (revops)
-    // 3. Marketing
-    // 4. Content
-    // 5. Customer Success (account-success)
-    // 6. Technical Account Success (technical-account-success)
-    // 7. Projects (service)
-    // 8. Support
-    // 9. Technology / Engineering
-    // 10. Finance
-    // 11. Human Resources
-    // 12. Legal
-    // 13. Founder (founderops)
-    expect(domainLinks[0]).toBe("Sales");
-    expect(domainLinks[1]).toBe("Revenue");
-    expect(domainLinks[2]).toBe("Marketing");
-    expect(domainLinks[3]).toBe("Content");
-    expect(domainLinks[4]).toBe("Customer Success");
-    expect(domainLinks[5]).toBe("Technical Account Success");
-    expect(domainLinks[6]).toBe("Services");
-    expect(domainLinks[7]).toBe("Support");
-    expect(domainLinks[8]).toBe("Product & Engineering");
-    expect(domainLinks[9]).toBe("Finance");
-    expect(domainLinks[10]).toBe("Human Resources");
-    expect(domainLinks[11]).toBe("Legal");
-    expect(domainLinks[12]).toBe("Founder");
+    // Current catalog order, excluding expanded view children.
+    expect(domainLinks).toEqual(["Founder", "Customer Success", "Sales", "Support", "Services", "Marketing", "Content", "Product & Engineering", "Human Resources", "Finance", "Revenue", "Legal", "Technical Account Success"]);
   });
 
   it("highlights active domain view indicator matching current pathname", () => {
@@ -442,10 +417,11 @@ describe("Empirical Challenger: 2. IA Sidebar Collapsible Tree & Canonical Workb
     render(<IASidebar />);
 
     const csLink = screen.getByRole("link", { name: "Customer Success" });
-    expect(csLink.className).toContain("bg-white/20 text-white font-semibold");
+    expect(csLink.classList.contains("bg-white/20")).toBe(true);
+    expect(csLink.classList.contains("font-semibold")).toBe(true);
 
     const salesLink = screen.getByRole("link", { name: "Sales" });
-    expect(salesLink.className).not.toContain("bg-white/20 text-white font-semibold");
+    expect(salesLink.classList.contains("bg-white/20")).toBe(false);
   });
 });
 

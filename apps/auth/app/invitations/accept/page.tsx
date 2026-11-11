@@ -8,6 +8,7 @@ import {
 } from "../../../lib/platform-entry";
 
 export const dynamic = "force-dynamic";
+export const metadata = { referrer: "no-referrer" as const };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 

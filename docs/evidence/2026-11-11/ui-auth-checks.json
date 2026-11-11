@@ -1,0 +1,214 @@
+{
+  "fixture": true,
+  "date": "2026-11-11",
+  "boundary": "No production or paid CI; local candidate only",
+  "checks": [
+    {
+      "fixture": true,
+      "label": "ui-auth-workspace-types",
+      "command": [
+        "pnpm",
+        "run",
+        "typecheck",
+        "--concurrency=2"
+      ],
+      "exit": 0
+    },
+    {
+      "fixture": true,
+      "label": "ui-auth-workspace-lint-final",
+      "command": [
+        "pnpm",
+        "run",
+        "lint",
+        "--concurrency=2"
+      ],
+      "exit": 0
+    },
+    {
+      "fixture": true,
+      "label": "ui-auth-platform-final",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@spineworkspace/platform",
+        "test"
+      ],
+      "exit": 0
+    },
+    {
+      "fixture": true,
+      "label": "ui-auth-gateway-final",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@spineworkspace/gateway",
+        "test"
+      ],
+      "exit": 0
+    },
+    {
+      "fixture": true,
+      "label": "ui-auth-web-full",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@spineworkspace/web",
+        "test"
+      ],
+      "exit": 0
+    },
+    {
+      "fixture": true,
+      "label": "auth-entry-mounted",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@spineworkspace/gateway",
+        "exec",
+        "vitest",
+        "run",
+        "src/auth-entry-routing.integration.test.ts"
+      ],
+      "exit": 0
+    },
+    {
+      "fixture": true,
+      "label": "ui-auth-company-selector",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@spineworkspace/gateway",
+        "exec",
+        "vitest",
+        "run",
+        "src/personal-hubspot-company-status.test.ts"
+      ],
+      "exit": 0
+    },
+    {
+      "fixture": true,
+      "label": "ui-auth-provider-final",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@spineworkspace/platform",
+        "exec",
+        "vitest",
+        "run",
+        "--config",
+        "vitest.config.mts",
+        "components/integration-manager/integration-manager.test.tsx",
+        "components/integration-manager/personal-access-readback.test.tsx"
+      ],
+      "exit": 0
+    },
+    {
+      "fixture": true,
+      "label": "ui-auth-root-final-lint",
+      "command": [
+        "pnpm",
+        "exec",
+        "eslint",
+        "apps/platform/components/integration-manager/integration-manager.tsx",
+        "apps/platform/components/integration-manager/personal-provider-accounts.tsx",
+        "apps/platform/components/integration-manager/integration-manager.test.tsx",
+        "apps/platform/components/integration-manager/personal-access-readback.test.tsx",
+        "services/gateway/src/personal-hubspot-company.ts",
+        "services/gateway/src/personal-hubspot-company-status.test.ts",
+        "services/gateway/src/auth-entry-routing.integration.test.ts"
+      ],
+      "exit": 0
+    },
+    {
+      "fixture": true,
+      "label": "ui-auth-architecture",
+      "command": [
+        "pnpm",
+        "run",
+        "check:architecture"
+      ],
+      "exit": 0
+    },
+    {
+      "fixture": true,
+      "label": "ui-auth-evidence-stamp-types",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@spineworkspace/design-system",
+        "typecheck"
+      ],
+      "exit": 0
+    },
+    {
+      "fixture": true,
+      "label": "ui-auth-evidence-stamp-lint",
+      "command": [
+        "pnpm",
+        "exec",
+        "eslint",
+        "packages/design-system/src/platform/source-stamp.tsx"
+      ],
+      "exit": 0
+    },
+    {
+      "fixture": true,
+      "label": "ui-auth-final-lint",
+      "command": [
+        "pnpm",
+        "run",
+        "lint",
+        "--concurrency=2"
+      ],
+      "exit": 0
+    },
+    {
+      "fixture": true,
+      "label": "entry-web-final-receipt",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@spineworkspace/web",
+        "exec",
+        "vitest",
+        "run",
+        "lib/auth/pending-invitation.test.ts",
+        "lib/auth/consent-entry.test.ts",
+        "app/api/auth/invitation/route.test.ts",
+        "app/api/auth/invitation/prepare/route.test.ts",
+        "app/api/auth/session/route.test.ts",
+        "components/auth/invitation-entry.test.tsx",
+        "app/auth/platform/route.test.ts",
+        "lib/auth/platform-handoff.test.ts",
+        "proxy.test.ts"
+      ],
+      "exit": 0
+    }
+  ],
+  "counts": {
+    "workspaceTypecheckTasks": 116,
+    "workspaceLintTasks": 19,
+    "platformVitestPassed": 654,
+    "platformNodePassed": 42,
+    "gatewayPassed": 1516,
+    "gatewaySkipped": 5,
+    "gatewayTodo": 11,
+    "webPassed": 4666,
+    "tenantsPassed": 279,
+    "finalWebAuthCohortPassed": 199,
+    "networkGuardNodePassed": 2,
+    "navigationMatrixNodePassed": 3
+  },
+  "secretScan": {
+    "exit": 0,
+    "filesScanned": 105,
+    "redacted": true,
+    "findings": []
+  },
+  "limitations": [
+    "Browser workflows and frontend builds recorded separately",
+    "Existing Web warnings remain:1617",
+    "No dependency versions changed; preceding audit findings remain"
+  ]
+}

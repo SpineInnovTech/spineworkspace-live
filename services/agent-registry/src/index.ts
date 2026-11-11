@@ -13,6 +13,7 @@
 interface Env {
   DB: D1Database;
   PIPELINE: Fetcher;
+  REPO_ROOT?: string;
 }
 
 interface Agent {
@@ -131,7 +132,7 @@ const DEFAULT_AGENTS: Omit<Agent, "id" | "tenant_id" | "created_at" | "updated_a
     status: "active",
     capabilities: ["code_audit", "typescript_verification", "architecture_alignment"],
     config: {
-      target_workspace: process.env.REPO_ROOT || ".",
+      target_workspace: ".",
     },
     last_heartbeat: new Date().toISOString(),
   },
@@ -496,6 +497,9 @@ async function handleInitializeAgents(
   const results: string[] = [];
 
   for (const agent of DEFAULT_AGENTS) {
+    const config = agent.agent_id === "code-refactor-agent"
+      ? { ...agent.config, target_workspace: env.REPO_ROOT || "." }
+      : agent.config;
     // 1. Check D1 first
     const existing = await env.DB.prepare("SELECT id FROM agent_registry WHERE agent_id = ?")
       .bind(agent.agent_id)
@@ -513,7 +517,7 @@ async function handleInitializeAgents(
         description: agent.description,
         status: agent.status,
         capabilities: agent.capabilities,
-        config: agent.config,
+        config,
         last_heartbeat: now,
         created_at: now,
         updated_at: now,
@@ -566,7 +570,7 @@ async function handleInitializeAgents(
           agent.description,
           agent.status,
           JSON.stringify(agent.capabilities),
-          JSON.stringify(agent.config),
+          JSON.stringify(config),
           now,
           now,
           now

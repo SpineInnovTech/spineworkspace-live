@@ -29,6 +29,8 @@ export async function readWorkspaceApprovalQueue(db: D1Like, actor: ActorContext
        AND julianday(d.issued_at) <= julianday('now') AND julianday(d.expires_at) > julianday('now')
        AND NOT EXISTS (SELECT 1 FROM execution_idempotency i
          WHERE i.tenant_id = p.tenant_id AND i.idempotency_key = p.idempotency_key)
+       AND NOT EXISTS (SELECT 1 FROM governance_human_decisions h
+         WHERE h.tenant_id = p.tenant_id AND h.execution_plan_id = p.id AND h.decision = 'reject')
        AND NOT EXISTS (SELECT 1 FROM execution_reconciliations r
          WHERE r.tenant_id = p.tenant_id AND r.workspace_id = p.workspace_id AND r.execution_plan_id = p.id)
      ORDER BY d.issued_at DESC, d.id DESC

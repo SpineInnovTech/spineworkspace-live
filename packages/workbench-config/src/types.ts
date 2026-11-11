@@ -308,11 +308,17 @@ export interface SharedHostDefinition {
     | "connector_runtime"
     | "connector_marketplace"
     | "mcp_connector"
-    | "platform_administration";
+    | "mcp_gateway"
+    | "platform_administration"
+    | "platform_administration_api"
+    | "platform_console";
   owner:
     | "apps/marketing"
     | "apps/auth"
     | "apps/platform"
+    | "apps/platform-console"
+    | "apps/mcp-servers"
+    | "services/admin"
     | "services/connector"
     | "services/marketplace-installation"
     | "services/mcp-connector";
