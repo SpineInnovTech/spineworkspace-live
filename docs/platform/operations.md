@@ -403,3 +403,17 @@ These operations use the verified current workspace. MCP acceptance is a durable
 - `personal_activation_create` — `POST /api/v1/activation/personal/hubspot`: Create or reuse a company intake for the exact personal grant and existing Work.
 - `personal_activation_read` — `GET /api/v1/activation/personal/hubspot/{activationId}`: Independently read the exact canonical event and projection receipt.
 - `personal_activation_intake` — `POST /api/v1/activation/personal/hubspot/{activationId}/intake`: Queue or retry the retained original scoped company envelope.
+
+
+## Invitation and access review — local candidate
+
+These additive operations preserve the existing identity and consent owners. Invitation acceptance requires verified issuer email and an explicit invitation; it never provisions an unrelated organization. Access records describe organization-wide continuity consent, separately from provider OAuth or identity-token revocation. Source and local fixtures are under verification; hosted acceptance is unverified.
+
+| Operation | Method | Path | Purpose |
+| --- | --- | --- | --- |
+| `invitation_preview` | POST | `/api/v1/invitations/preview` | Review the invitation matched to verified email. |
+| `invitation_accept` | POST | `/api/v1/invitations/accept` | Explicit acceptance and retained membership readback. |
+| `access_grants_list` | GET | `/api/v1/access/grants` | Current actor continuity-consent records. |
+| `access_grants_read` | GET | `/api/v1/access/grants/{grantId}` | Exact independent record readback. |
+| `access_grants_revoke` | POST | `/api/v1/access/grants/{grantId}/revoke` | Durable revocation with a stable request key. |
+| `personal_company_grant_status` | GET | `/api/v1/managed-connection-intents/hubspot/company-grants/{grantId}/status` | Exact active, inactive or persisted revoked company grant. |

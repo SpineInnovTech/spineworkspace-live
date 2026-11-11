@@ -3,7 +3,7 @@
 > **Generated** from [`services/gateway/src/platform-contract.json`](../../services/gateway/src/platform-contract.json)
 > by `node scripts/generate-platform-docs.mjs`. Do not edit by hand; edit the registry and regenerate.
 
-Contract version: `spineworkspace-platform-contract.v2` · operations: 114
+Contract version: `spineworkspace-platform-contract.v2` · operations: 120
 
 This is the internal chain for every published operation. It is retained in the repository and is **not** served by discovery: a handler path and a storage substrate are implementation detail, not contract. The public half of the same record (`owner`, `readback`, `projection`, `handlerVerified`) is served by `GET /api/v1/platform/endpoints`.
 
@@ -74,6 +74,12 @@ Consumer
 | `personal_activation_create`<br/>POST `/api/v1/activation/personal/hubspot` | A domain workbench acting for a signed-in user | — | `services/gateway/src/personal-activation.ts#handlePersonalActivation` | pipeline | Scoped intake ledger and canonical event receipt | /api/v1/activation/personal/hubspot/{activationId} | Create or reuse a company intake for the exact personal grant and existing Work. |
 | `personal_activation_read`<br/>GET `/api/v1/activation/personal/hubspot/{activationId}` | A domain workbench acting for a signed-in user | — | `services/gateway/src/personal-activation.ts#handlePersonalActivation` | pipeline | Scoped intake ledger and canonical event receipt | /api/v1/activation/personal/hubspot/{activationId} | Independently read the exact canonical event and projection receipt. |
 | `personal_activation_intake`<br/>POST `/api/v1/activation/personal/hubspot/{activationId}/intake` | A domain workbench acting for a signed-in user | — | `services/gateway/src/personal-activation.ts#handlePersonalActivation` | pipeline | Scoped intake ledger and canonical event receipt | /api/v1/activation/personal/hubspot/{activationId} | Queue or retry the retained original scoped company envelope. |
+| `access_grants_list`<br/>GET `/api/v1/access/grants` | A domain workbench acting for a signed-in user | — | `services/gateway/src/access-grants.ts#handleAccessGrantsGateway` | tenants | Retained invitation or continuity consent owner | /api/v1/access/grants/{grantId} | Review your retained continuity consent. |
+| `access_grants_read`<br/>GET `/api/v1/access/grants/{grantId}` | A domain workbench acting for a signed-in user | — | `services/gateway/src/access-grants.ts#handleAccessGrantsGateway` | tenants | Retained invitation or continuity consent owner | /api/v1/access/grants/{grantId} | Independently read an exact consent record. |
+| `access_grants_revoke`<br/>POST `/api/v1/access/grants/{grantId}/revoke` | A domain workbench acting for a signed-in user | — | `services/gateway/src/access-grants.ts#handleAccessGrantsGateway` | tenants | Retained invitation or continuity consent owner | /api/v1/access/grants/{grantId} | Revoke your current continuity consent with a durable audit. |
+| `invitation_preview`<br/>POST `/api/v1/invitations/preview` | A domain workbench acting for a signed-in user | — | `services/gateway/src/invitation-entry.ts#handleInvitationEntry` | tenants | Retained invitation or continuity consent owner | /api/v1/invitations/preview | Review an invitation for your verified email. |
+| `invitation_accept`<br/>POST `/api/v1/invitations/accept` | A domain workbench acting for a signed-in user | — | `services/gateway/src/invitation-entry.ts#handleInvitationEntry` | tenants | Retained invitation or continuity consent owner | /api/v1/invitations/preview | Explicitly accept an invitation and read retained membership. |
+| `personal_company_grant_status`<br/>GET `/api/v1/managed-connection-intents/hubspot/company-grants/{grantId}/status` | A domain workbench acting for a signed-in user | — | `services/gateway/src/personal-hubspot-company.ts#routePersonalHubSpotCompany` | gateway | Personal company grant owner | /api/v1/managed-connection-intents/hubspot/company-grants/{grantId}/status | Independently read personal company access or persisted revocation. |
 
 ## Adaptive Spine and Workbench (`spine`)
 
@@ -293,3 +299,9 @@ Implementation, integration, deployment and runtime are tracked separately. A co
 | `personal_activation_create` | verified | unverified | unverified | unverified | Real SQLite/PostgreSQL owner proof with fixture provider data. No live connection or production acceptance. |
 | `personal_activation_read` | verified | unverified | unverified | unverified | Real SQLite/PostgreSQL owner proof with fixture provider data. No live connection or production acceptance. |
 | `personal_activation_intake` | verified | unverified | unverified | unverified | Real SQLite/PostgreSQL owner proof with fixture provider data. No live connection or production acceptance. |
+| `access_grants_list` | verified | unverified | unverified | unverified | Local signed-issuer, SQLite owner, mounted Gateway, BFF and component tests. See docs/evidence/2026-11-11/ui-auth-readiness.md. No hosted identity/provider or production acceptance. |
+| `access_grants_read` | verified | unverified | unverified | unverified | Local signed-issuer, SQLite owner, mounted Gateway, BFF and component tests. See docs/evidence/2026-11-11/ui-auth-readiness.md. No hosted identity/provider or production acceptance. |
+| `access_grants_revoke` | verified | unverified | unverified | unverified | Local signed-issuer, SQLite owner, mounted Gateway, BFF and component tests. See docs/evidence/2026-11-11/ui-auth-readiness.md. No hosted identity/provider or production acceptance. |
+| `invitation_preview` | verified | unverified | unverified | unverified | Local signed-issuer, SQLite owner, mounted Gateway, BFF and component tests. See docs/evidence/2026-11-11/ui-auth-readiness.md. No hosted identity/provider or production acceptance. |
+| `invitation_accept` | verified | unverified | unverified | unverified | Local signed-issuer, SQLite owner, mounted Gateway, BFF and component tests. See docs/evidence/2026-11-11/ui-auth-readiness.md. No hosted identity/provider or production acceptance. |
+| `personal_company_grant_status` | verified | unverified | unverified | unverified | Local signed-issuer, SQLite owner, mounted Gateway, BFF and component tests. See docs/evidence/2026-11-11/ui-auth-readiness.md. No hosted identity/provider or production acceptance. |

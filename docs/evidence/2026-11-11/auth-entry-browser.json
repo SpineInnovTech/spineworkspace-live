@@ -1,0 +1,20 @@
+{
+  "fixture": true,
+  "transport": "Actual Web signup/login/BFF and Platform; loopback RSA issuer; actual invitation and first-workspace owner functions with SQLite",
+  "checks": [
+    "Actual signup and synthetic email verification create one owner membership via the real first-workspace owner, then select it on actual Console and enter Integrations without inventing a work profile",
+    "Invitation login creates no extra organization; explicit exact review activates invited membership once, then actual Console retains the same Work URL and clears pending invitation",
+    "Actual canonical iframe renews issuer credential with the same current principal, tenant and workspace; mounted Work URL is retained with no provisioning",
+    "Wrong verified email cannot accept; Switch account drains app/provider logout and preserves pending invitation through invited-email login",
+    "Changed role requires a fresh review; acceptance with unavailable current membership stays in recovery, and confirmed retry returns without a second acceptance audit",
+    "Expired invitation remains denied after valid sign-in",
+    "Expired product session reauthenticates through the canonical issuer and returns to the same invitation Work without provisioning",
+    "No credential in callback/Console URL or browser localStorage; zero browser page errors"
+  ],
+  "pageErrors": [],
+  "limits": [
+    "Hosted Neon email verification/JWT configuration is not exercised.",
+    "Other Console owner data intentionally returns unavailable; integration delivery and Work execution are covered separately.",
+    "This proves Platform identity/organization/tool-onboarding entry; separate solution Workbench profile setup is not exercised. New membership profile remains null."
+  ]
+}

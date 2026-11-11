@@ -1,0 +1,20 @@
+{
+  "fixture": true,
+  "scope": "Actual Console and BFF. Synthetic owner and browser Connect UI events. No Nango/provider calls or live OAuth proof.",
+  "cases": [
+    "Open authorization stays pending; no access is inferred",
+    "Closed window performs fresh read and returns to usable disconnected state",
+    "Leaving provider cancels the dialog and ignores late callbacks",
+    "Success callback alone cannot authorize an account",
+    "A recoverable dialog error allows later connect readback in the same authorization session",
+    "Current owner authorization is independently read before showing confirmed account",
+    "Cancelling removal does not submit a mutation",
+    "Removal requires exact independent readback and persists through reload",
+    "Failed post-callback read hides cached authorization instead of confirming it",
+    "Account continuity revocation requires exact detail and latest-list reads, persists after reload, and retains bounded Work return",
+    "Failed consent readback stays unconfirmed and retries the same request key before displaying success",
+    "Direct connection detail preserves verified Board scope and displays independently reported revoked reference without inferred execution or persistence"
+  ],
+  "errors": [],
+  "externalRequestsBlocked": []
+}

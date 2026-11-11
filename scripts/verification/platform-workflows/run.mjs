@@ -21,6 +21,13 @@ const fixture = mkdtempSync(join(tmpdir(), "spine-console-workflows-"));
 const output = process.argv[2]
   ? resolve(process.argv[2])
   : mkdtempSync(join(tmpdir(), "spine-console-proof-"));
+const readiness = process.argv.slice(3).includes("--readiness");
+const readinessPath = process.argv
+  .slice(3)
+  .find((value) => value.startsWith("--readiness-path="))
+  ?.slice("--readiness-path=".length);
+const integrationReadiness = process.argv.slice(3).includes("--integration-readiness");
+if (readiness && integrationReadiness) throw new Error("Choose one browser proof mode per run");
 mkdirSync(output, { recursive: true });
 async function freePort() {
   const server = createServer();
@@ -50,6 +57,8 @@ Object.assign(env, {
   FIXTURE_APP_ORIGIN: appOrigin,
   FIXTURE_GATEWAY_ORIGIN: gatewayOrigin,
   FIXTURE_OUTPUT_DIRECTORY: output,
+  FIXTURE_INTEGRATION_READINESS: integrationReadiness ? "1" : "0",
+  ...(readinessPath ? { FIXTURE_READINESS_PATH: readinessPath } : {}),
 });
 const children = [];
 function start(name, args, cwd) {
@@ -98,10 +107,14 @@ try {
     config,
     readFileSync(config, "utf8").replace(
       "const nextConfig = {",
-      "const nextConfig = {\n  webpack(config) { config.cache = false; return config; },"
+      `const nextConfig = {\n  webpack(config) { config.cache = false; ${integrationReadiness ? `config.resolve.alias["@nangohq/frontend"] = ${JSON.stringify(join(directory, "nango-connect-ui-fixture.mjs"))};` : ""} return config; },`
     )
   );
-  const gateway = start("gateway", [join(directory, "gateway.mjs")], repo);
+  const gateway = start(
+    "gateway",
+    ["--experimental-strip-types", join(directory, "gateway.mjs")],
+    repo
+  );
   await ready(gatewayOrigin + "/fixture-ready", gateway);
   const platform = start(
     "platform",
@@ -117,7 +130,21 @@ try {
     join(fixture, "apps/platform")
   );
   await ready(appOrigin + "/integrate", platform);
-  const browser = start("browser", [join(directory, "browser.mjs")], repo);
+  const browser = start(
+    "browser",
+    [
+      "--experimental-strip-types",
+      join(
+        directory,
+        readiness
+          ? "readiness-browser.mjs"
+          : integrationReadiness
+            ? "integration-readiness-browser.mjs"
+            : "browser.mjs"
+      ),
+    ],
+    repo
+  );
   const exit = await new Promise((resolve) => {
     browser.on("close", resolve);
     browser.on("error", () => resolve(-1));

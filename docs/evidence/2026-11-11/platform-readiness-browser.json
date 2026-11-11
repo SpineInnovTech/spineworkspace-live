@@ -1,0 +1,1629 @@
+{
+  "fixture": true,
+  "scope": "Actual Console/BFF, synthetic loopback identity/owners. Rendered is not live, connected, or workflow-complete.",
+  "matrix": [
+    {
+      "path": "/",
+      "label": "Overview",
+      "area": "Home",
+      "boundary": "customer",
+      "requiredProfiles": [],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Overview",
+      "mainCharacters": 617,
+      "observedState": "rendered_with_unavailable_evidence",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/continuity-console",
+          "status": 503
+        },
+        {
+          "path": "/api/v1/workspace/discovery",
+          "status": 502
+        }
+      ]
+    },
+    {
+      "path": "/account",
+      "label": "One Access",
+      "area": "Home",
+      "boundary": "customer",
+      "requiredProfiles": [],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/account/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Personal One Access",
+      "mainCharacters": 1248,
+      "observedState": "rendered_with_unavailable_evidence",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/access-grants",
+          "status": 404
+        }
+      ]
+    },
+    {
+      "path": "/readiness",
+      "label": "Readiness",
+      "area": "Home",
+      "boundary": "customer",
+      "requiredProfiles": [],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/readiness/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Readiness",
+      "mainCharacters": 245,
+      "observedState": "rendered_with_unavailable_evidence",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/workspace/discovery",
+          "status": 502
+        }
+      ]
+    },
+    {
+      "path": "/activity",
+      "label": "Activity",
+      "area": "Home",
+      "boundary": "customer",
+      "requiredProfiles": [],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/activity/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Activity",
+      "mainCharacters": 509,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": []
+    },
+    {
+      "path": "/integrate",
+      "label": "Integration Manager",
+      "area": "Integrate",
+      "boundary": "customer",
+      "requiredProfiles": [],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/integrate/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Integrations",
+      "mainCharacters": 741,
+      "observedState": "rendered_with_unavailable_evidence",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/integration-manager/providers",
+          "status": 502
+        },
+        {
+          "path": "/api/v1/board/surfaces/marketplace",
+          "status": 200
+        },
+        {
+          "path": "/api/v1/board/surfaces/integration-projections",
+          "status": 200
+        },
+        {
+          "path": "/api/v1/board/surfaces/connections",
+          "status": 200
+        },
+        {
+          "path": "/api/v1/board/surfaces/integration-sync",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "path": "/integrate/marketplace",
+      "label": "Connector Marketplace",
+      "area": "Integrate",
+      "boundary": "customer",
+      "requiredProfiles": [],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/integrate/marketplace/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Connector Marketplace",
+      "mainCharacters": 773,
+      "observedState": "rendered_with_unavailable_evidence",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/board/surfaces/marketplace",
+          "status": 200
+        },
+        {
+          "path": "/api/v1/integration-manager/providers",
+          "status": 502
+        },
+        {
+          "path": "/api/v1/board/surfaces/integration-projections",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "path": "/integrate/hosts",
+      "label": "Connected Hosts",
+      "area": "Integrate",
+      "boundary": "customer",
+      "requiredProfiles": [],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/integrate/hosts/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Connected Hosts",
+      "mainCharacters": 391,
+      "observedState": "rendered_with_unavailable_evidence",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/board/surfaces/integration-sync",
+          "status": 200
+        },
+        {
+          "path": "/api/v1/board/surfaces/connections",
+          "status": 200
+        },
+        {
+          "path": "/api/v1/board/surfaces/hosts",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "path": "/integrate/activate",
+      "label": "Activation Hub",
+      "area": "Integrate",
+      "boundary": "customer",
+      "requiredProfiles": [],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/integrate/activate/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Activation Hub",
+      "mainCharacters": 993,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/activation/runs",
+          "status": 200
+        },
+        {
+          "path": "/api/v1/activation/sources",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "path": "/configure",
+      "label": "Configuration Manager",
+      "area": "Configure",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/configure/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Configuration Manager",
+      "mainCharacters": 1543,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/personal-activation",
+          "status": 200
+        },
+        {
+          "path": "/api/v1/integration-manager/hubspot-company-grants",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "path": "/configuration",
+      "label": "Workspace Drafts",
+      "area": "Configure",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/configuration/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Workspace configuration",
+      "mainCharacters": 148,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": []
+    },
+    {
+      "path": "/configure/discovery",
+      "label": "Discovery",
+      "area": "Configure",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/configure/discovery/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Discovery",
+      "mainCharacters": 357,
+      "observedState": "rendered_with_unavailable_evidence",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/board/configuration",
+          "status": 200
+        },
+        {
+          "path": "/api/v1/board/actor",
+          "status": 200
+        },
+        {
+          "path": "/api/v1/workspace/discovery",
+          "status": 502
+        }
+      ]
+    },
+    {
+      "path": "/configure/schemas",
+      "label": "Schemas",
+      "area": "Configure",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/configure/schemas/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Schemas",
+      "mainCharacters": 3181,
+      "observedState": "rendered_with_unavailable_evidence",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/console/workspace-schema",
+          "status": 502
+        }
+      ]
+    },
+    {
+      "path": "/configure/mappings",
+      "label": "Mappings",
+      "area": "Configure",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/configure/mappings/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Mappings",
+      "mainCharacters": 4585,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": []
+    },
+    {
+      "path": "/configure/routes",
+      "label": "Routes",
+      "area": "Configure",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/configure/routes/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Routes",
+      "mainCharacters": 665,
+      "observedState": "rendered_with_unavailable_evidence",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/console/route-catalogue",
+          "status": 404
+        }
+      ]
+    },
+    {
+      "path": "/configure/policies",
+      "label": "Policies",
+      "area": "Configure",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/configure/policies/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Policy definitions",
+      "mainCharacters": 1460,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": []
+    },
+    {
+      "path": "/configure/versions",
+      "label": "Compiled Versions",
+      "area": "Configure",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/configure/versions/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Compiled configuration versions",
+      "mainCharacters": 745,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": []
+    },
+    {
+      "path": "/intelligence/twin",
+      "label": "Twin Home",
+      "area": "Intelligence",
+      "boundary": "customer",
+      "requiredProfiles": [],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/intelligence/twin/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Twin Home",
+      "mainCharacters": 1987,
+      "observedState": "rendered_with_unavailable_evidence",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/twin",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "path": "/intelligence/twin/agents",
+      "label": "Twin › Contributors",
+      "area": "Intelligence",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/intelligence/twin/agents/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Twin › Contributors",
+      "mainCharacters": 1045,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/intelligence-console",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "path": "/intelligence/domains",
+      "label": "Domain Intelligence",
+      "area": "Intelligence",
+      "boundary": "customer",
+      "requiredProfiles": [],
+      "sourceBinding": "contract",
+      "sourcePage": "apps/platform/app/(shell)/intelligence/domains/page.tsx",
+      "limitation": "Per-domain roles are not resolved.",
+      "status": 200,
+      "mainHeading": "Domain Intelligence",
+      "mainCharacters": 1656,
+      "observedState": "explicitly_unavailable",
+      "alerts": [],
+      "dataReads": []
+    },
+    {
+      "path": "/intelligence/models",
+      "label": "Models & Providers",
+      "area": "Intelligence",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/intelligence/models/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Models & Providers",
+      "mainCharacters": 213,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": []
+    },
+    {
+      "path": "/intelligence/routing",
+      "label": "Model Router",
+      "area": "Intelligence",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/intelligence/routing/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Model Router",
+      "mainCharacters": 949,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/intelligence-console",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "path": "/intelligence/playground",
+      "label": "AI Playground",
+      "area": "Intelligence",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/intelligence/playground/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "AI Playground",
+      "mainCharacters": 968,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/intelligence-console",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "path": "/capabilities",
+      "label": "Capability Manager",
+      "area": "Capabilities",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "sourceBinding": "contract",
+      "sourcePage": "apps/platform/app/(shell)/capabilities/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Capability Manager",
+      "mainCharacters": 534,
+      "observedState": "rendered_with_unavailable_evidence",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/console/ecosystem",
+          "status": 404
+        }
+      ]
+    },
+    {
+      "path": "/capabilities/mcp-pool",
+      "label": "MCP Pool",
+      "area": "Capabilities",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/capabilities/mcp-pool/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "MCP servers",
+      "mainCharacters": 1295,
+      "observedState": "rendered_with_unavailable_evidence",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/console/mcp-servers",
+          "status": 404
+        },
+        {
+          "path": "/api/v1/mcp-inventory",
+          "status": 404
+        }
+      ]
+    },
+    {
+      "path": "/capabilities/mcp-marketplace",
+      "label": "MCP Marketplace",
+      "area": "Capabilities",
+      "boundary": "customer",
+      "requiredProfiles": [],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/capabilities/mcp-marketplace/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "MCP Marketplace",
+      "mainCharacters": 1626,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": []
+    },
+    {
+      "path": "/capabilities/network",
+      "label": "Spine Network",
+      "area": "Capabilities",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "sourceBinding": "contract",
+      "sourcePage": "apps/platform/app/(shell)/capabilities/network/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Capability network",
+      "mainCharacters": 531,
+      "observedState": "rendered_with_unavailable_evidence",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/console/ecosystem",
+          "status": 404
+        }
+      ]
+    },
+    {
+      "path": "/capabilities/assets",
+      "label": "Plugins · Tools · Skills",
+      "area": "Capabilities",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "sourceBinding": "contract",
+      "sourcePage": "apps/platform/app/(shell)/capabilities/assets/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Asset inventory",
+      "mainCharacters": 538,
+      "observedState": "rendered_with_unavailable_evidence",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/console/ecosystem",
+          "status": 404
+        }
+      ]
+    },
+    {
+      "path": "/context",
+      "label": "Spine Fabric",
+      "area": "Context",
+      "boundary": "customer",
+      "requiredProfiles": [],
+      "sourceBinding": "contract",
+      "sourcePage": "apps/platform/app/(shell)/context/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Business context",
+      "mainCharacters": 585,
+      "observedState": "rendered_with_unavailable_evidence",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/console/context",
+          "status": 404
+        }
+      ]
+    },
+    {
+      "path": "/context/knowledge",
+      "label": "Knowledge",
+      "area": "Context",
+      "boundary": "customer",
+      "requiredProfiles": [],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/context/knowledge/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Knowledge",
+      "mainCharacters": 487,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": []
+    },
+    {
+      "path": "/context/memory-providers",
+      "label": "Memory Providers",
+      "area": "Context",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/context/memory-providers/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Memory Providers",
+      "mainCharacters": 1037,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/intelligence-console",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "path": "/context/continuity",
+      "label": "Memory & Continuity",
+      "area": "Context",
+      "boundary": "customer",
+      "requiredProfiles": [],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/context/continuity/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Memory & Continuity",
+      "mainCharacters": 323,
+      "observedState": "rendered_with_unavailable_evidence",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/continuity-console",
+          "status": 503
+        }
+      ]
+    },
+    {
+      "path": "/context/graph",
+      "label": "Entity Graph",
+      "area": "Context",
+      "boundary": "customer",
+      "requiredProfiles": [],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/context/graph/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Entity Graph",
+      "mainCharacters": 689,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/context-graph",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "path": "/pipelines",
+      "label": "Pipelines",
+      "area": "Pipelines",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/pipelines/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Pipelines",
+      "mainCharacters": 1244,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/pipeline-console",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "path": "/pipelines/runs",
+      "label": "Runs",
+      "area": "Pipelines",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/pipelines/runs/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Runs",
+      "mainCharacters": 792,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/pipeline-console",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "path": "/pipelines/workflows",
+      "label": "Workflows",
+      "area": "Pipelines",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/pipelines/workflows/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Workflows",
+      "mainCharacters": 1443,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/pipeline-console",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "path": "/pipelines/reconciliation",
+      "label": "Reconciliation",
+      "area": "Pipelines",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/pipelines/reconciliation/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Reconciliation",
+      "mainCharacters": 321,
+      "observedState": "rendered_with_unavailable_evidence",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/continuity-console",
+          "status": 503
+        }
+      ]
+    },
+    {
+      "path": "/govern/approvals",
+      "label": "Approvals",
+      "area": "Govern",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/govern/approvals/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Approvals",
+      "mainCharacters": 231,
+      "observedState": "rendered_with_unavailable_evidence",
+      "alerts": [],
+      "dataReads": []
+    },
+    {
+      "path": "/govern/policies",
+      "label": "Policies",
+      "area": "Govern",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/govern/policies/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Policies",
+      "mainCharacters": 1049,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": []
+    },
+    {
+      "path": "/govern/executions",
+      "label": "Hermes Execution",
+      "area": "Govern",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/govern/executions/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Hermes Execution",
+      "mainCharacters": 542,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": []
+    },
+    {
+      "path": "/govern/audit",
+      "label": "Audit",
+      "area": "Govern",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/govern/audit/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Audit",
+      "mainCharacters": 535,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": []
+    },
+    {
+      "path": "/govern/traces",
+      "label": "Traces",
+      "area": "Govern",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/govern/traces/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Traces",
+      "mainCharacters": 536,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": []
+    },
+    {
+      "path": "/govern/observability",
+      "label": "Observability",
+      "area": "Govern",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/govern/observability/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Observability",
+      "mainCharacters": 787,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": []
+    },
+    {
+      "path": "/developers",
+      "label": "API Reference",
+      "area": "Developers",
+      "boundary": "customer",
+      "requiredProfiles": [],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/developers/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "API Reference",
+      "mainCharacters": 1447,
+      "observedState": "rendered_with_unavailable_evidence",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/console/route-catalogue",
+          "status": 404
+        }
+      ]
+    },
+    {
+      "path": "/developers/keys",
+      "label": "API Keys",
+      "area": "Developers",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin",
+        "integrator"
+      ],
+      "sourceBinding": "unsupported",
+      "sourcePage": "apps/platform/app/(shell)/developers/keys/page.tsx",
+      "limitation": "Durable API key owner is not implemented.",
+      "status": 200,
+      "mainHeading": "API Keys",
+      "mainCharacters": 541,
+      "observedState": "explicitly_unavailable",
+      "alerts": [],
+      "dataReads": []
+    },
+    {
+      "path": "/developers/playground",
+      "label": "Playground",
+      "area": "Developers",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/developers/playground/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Playground",
+      "mainCharacters": 580,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/developers",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "path": "/developers/webhooks",
+      "label": "Webhooks",
+      "area": "Developers",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/developers/webhooks/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Webhooks",
+      "mainCharacters": 939,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/developers",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "path": "/developers/logs",
+      "label": "Request Logs",
+      "area": "Developers",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/developers/logs/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Request Logs",
+      "mainCharacters": 395,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/developers",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "path": "/developers/usage",
+      "label": "Usage",
+      "area": "Developers",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/developers/usage/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Usage",
+      "mainCharacters": 381,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/developers",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "path": "/admin/organizations",
+      "label": "Organizations",
+      "area": "Admin",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/admin/organizations/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Organizations",
+      "mainCharacters": 353,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": []
+    },
+    {
+      "path": "/admin/members",
+      "label": "Members & Roles",
+      "area": "Admin",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/admin/members/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Members & Roles",
+      "mainCharacters": 456,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": []
+    },
+    {
+      "path": "/admin/security",
+      "label": "Security",
+      "area": "Admin",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/admin/security/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Security",
+      "mainCharacters": 375,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": []
+    },
+    {
+      "path": "/admin/billing",
+      "label": "Billing",
+      "area": "Admin",
+      "boundary": "customer",
+      "requiredProfiles": [
+        "admin"
+      ],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(shell)/admin/billing/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Billing & Entitlements",
+      "mainCharacters": 252,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": []
+    },
+    {
+      "path": "/control/fleet",
+      "label": "Fleet",
+      "area": "Control Board",
+      "boundary": "operator",
+      "requiredProfiles": [],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(control)/control/fleet/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Fleet",
+      "mainCharacters": 415,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": []
+    },
+    {
+      "path": "/control/tenants",
+      "label": "Tenants",
+      "area": "Control Board",
+      "boundary": "operator",
+      "requiredProfiles": [],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(control)/control/tenants/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Tenants",
+      "mainCharacters": 1107,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/control-console/tenants",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "path": "/control/releases",
+      "label": "Releases",
+      "area": "Control Board",
+      "boundary": "operator",
+      "requiredProfiles": [],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(control)/control/releases/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Releases",
+      "mainCharacters": 1059,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/control-console/releases",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "path": "/control/registries",
+      "label": "Registries",
+      "area": "Control Board",
+      "boundary": "operator",
+      "requiredProfiles": [],
+      "sourceBinding": "contract",
+      "sourcePage": "apps/platform/app/(control)/control/registries/page.tsx",
+      "limitation": "Authoritative registry owner decision is pending.",
+      "status": 200,
+      "mainHeading": "Registries",
+      "mainCharacters": 1011,
+      "observedState": "explicitly_unavailable",
+      "alerts": [],
+      "dataReads": []
+    },
+    {
+      "path": "/control/incidents",
+      "label": "Drift & Incidents",
+      "area": "Control Board",
+      "boundary": "operator",
+      "requiredProfiles": [],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(control)/control/incidents/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Drift & Incidents",
+      "mainCharacters": 990,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/control-console/incidents",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "path": "/control/reconciliation",
+      "label": "Reconciliation Failures",
+      "area": "Control Board",
+      "boundary": "operator",
+      "requiredProfiles": [],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(control)/control/reconciliation/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "Reconciliation Failures",
+      "mainCharacters": 549,
+      "observedState": "rendered_with_unavailable_evidence",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/control-reconciliation",
+          "status": 503
+        }
+      ]
+    },
+    {
+      "path": "/control/access",
+      "label": "One Access Console",
+      "area": "Control Board",
+      "boundary": "operator",
+      "requiredProfiles": [],
+      "sourceBinding": "bound",
+      "sourcePage": "apps/platform/app/(control)/control/access/page.tsx",
+      "limitation": null,
+      "status": 200,
+      "mainHeading": "One Access Console",
+      "mainCharacters": 1229,
+      "observedState": "rendered",
+      "alerts": [],
+      "dataReads": [
+        {
+          "path": "/api/v1/control-console/access",
+          "status": 200
+        }
+      ]
+    }
+  ],
+  "signedOut": [
+    {
+      "path": "/",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/account",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/readiness",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/activity",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/integrate",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/integrate/marketplace",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/integrate/hosts",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/integrate/activate",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/configure",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/configuration",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/configure/discovery",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/configure/schemas",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/configure/mappings",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/configure/routes",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/configure/policies",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/configure/versions",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/intelligence/twin",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/intelligence/twin/agents",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/intelligence/domains",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/intelligence/models",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/intelligence/routing",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/intelligence/playground",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/capabilities",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/capabilities/mcp-pool",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/capabilities/mcp-marketplace",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/capabilities/network",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/capabilities/assets",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/context",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/context/knowledge",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/context/memory-providers",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/context/continuity",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/context/graph",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/pipelines",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/pipelines/runs",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/pipelines/workflows",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/pipelines/reconciliation",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/govern/approvals",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/govern/policies",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/govern/executions",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/govern/audit",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/govern/traces",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/govern/observability",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/developers",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/developers/keys",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/developers/playground",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/developers/webhooks",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/developers/logs",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/developers/usage",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/admin/organizations",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/admin/members",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/admin/security",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/admin/billing",
+      "state": "sign_in_required"
+    },
+    {
+      "path": "/control/fleet",
+      "state": "operator_not_found"
+    },
+    {
+      "path": "/control/tenants",
+      "state": "operator_not_found"
+    },
+    {
+      "path": "/control/releases",
+      "state": "operator_not_found"
+    },
+    {
+      "path": "/control/registries",
+      "state": "operator_not_found"
+    },
+    {
+      "path": "/control/incidents",
+      "state": "operator_not_found"
+    },
+    {
+      "path": "/control/reconciliation",
+      "state": "operator_not_found"
+    },
+    {
+      "path": "/control/access",
+      "state": "operator_not_found"
+    }
+  ],
+  "recovery": [
+    {
+      "path": "/pipelines/runs",
+      "state": "unavailable",
+      "visible": true
+    },
+    {
+      "path": "/context/graph",
+      "state": "unavailable",
+      "visible": true
+    },
+    {
+      "path": "/intelligence/routing",
+      "state": "unavailable",
+      "visible": true
+    },
+    {
+      "path": "/govern/policies",
+      "state": "unavailable",
+      "visible": true
+    },
+    {
+      "path": "/developers/logs",
+      "state": "unavailable",
+      "visible": true
+    },
+    {
+      "path": "/capabilities",
+      "state": "unavailable",
+      "visible": true
+    },
+    {
+      "path": "/pipelines/runs",
+      "state": "denied",
+      "visible": true
+    },
+    {
+      "path": "/context/graph",
+      "state": "denied",
+      "visible": true
+    },
+    {
+      "path": "/intelligence/routing",
+      "state": "denied",
+      "visible": true
+    },
+    {
+      "path": "/govern/policies",
+      "state": "denied",
+      "visible": true
+    },
+    {
+      "path": "/developers/logs",
+      "state": "denied",
+      "visible": true
+    },
+    {
+      "path": "/capabilities",
+      "state": "denied",
+      "visible": true
+    },
+    {
+      "path": "/control/tenants",
+      "state": "member_not_operator",
+      "visible": true
+    },
+    {
+      "path": "/intelligence/twin",
+      "state": "expired_client_navigation_then_full_reload",
+      "visible": true,
+      "queryPreserved": true
+    }
+  ],
+  "errors": [],
+  "externalRequestsBlocked": [],
+  "mutations": [],
+  "blockedDevelopmentDiagnostics": [
+    "/__nextjs_original-stack-frames",
+    "/__nextjs_original-stack-frames",
+    "/__nextjs_original-stack-frames",
+    "/__nextjs_original-stack-frames",
+    "/__nextjs_original-stack-frames",
+    "/__nextjs_original-stack-frames",
+    "/__nextjs_original-stack-frames",
+    "/__nextjs_original-stack-frames"
+  ],
+  "focused": false
+}

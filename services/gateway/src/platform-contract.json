@@ -8088,6 +8088,456 @@
       "properties": {},
       "required": [],
       "additionalProperties": false
+    },
+    "AccessGrantRecord": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "clientId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "host": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "maxItems": 64
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "granted",
+            "denied",
+            "revoked"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expiresAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revokedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "effective": {
+          "type": "boolean"
+        },
+        "currentDecisionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "currentClientEffective": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "clientId",
+        "host",
+        "scopes",
+        "decision",
+        "createdAt",
+        "expiresAt",
+        "revokedAt",
+        "effective",
+        "currentDecisionId",
+        "currentClientEffective"
+      ],
+      "additionalProperties": false
+    },
+    "AccessGrantsEvidence": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "const": "access-grants.v1"
+        },
+        "kind": {
+          "type": "string",
+          "const": "continuity_consent"
+        },
+        "appliesTo": {
+          "type": "string",
+          "const": "organization"
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "tenantId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "workspaceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "principalId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            }
+          },
+          "required": [
+            "tenantId",
+            "workspaceId",
+            "principalId"
+          ],
+          "additionalProperties": false
+        },
+        "observedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/AccessGrantRecord"
+          },
+          "maxItems": 100
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "version",
+        "kind",
+        "appliesTo",
+        "scope",
+        "observedAt",
+        "records",
+        "truncated"
+      ],
+      "additionalProperties": false
+    },
+    "AccessGrantRevoke": {
+      "type": "object",
+      "properties": {
+        "requestKey": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "requestKey"
+      ],
+      "additionalProperties": false
+    },
+    "AccessGrantRevokeAck": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "object",
+          "properties": {
+            "tenantId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "workspaceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "principalId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            }
+          },
+          "required": [
+            "tenantId",
+            "workspaceId",
+            "principalId"
+          ],
+          "additionalProperties": false
+        },
+        "grantId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "revocationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        }
+      },
+      "required": [
+        "scope",
+        "grantId",
+        "revocationId"
+      ],
+      "additionalProperties": false
+    },
+    "InvitationEntryCommand": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "token"
+      ],
+      "additionalProperties": false
+    },
+    "InvitationPreview": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean",
+          "const": true
+        },
+        "principalId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "invitation": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "tenantId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "tenantName": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "email": {
+              "type": "string",
+              "format": "email"
+            },
+            "role": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "accepted": {
+              "type": "boolean"
+            },
+            "reviewHash": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "id",
+            "tenantId",
+            "tenantName",
+            "email",
+            "role",
+            "accepted",
+            "reviewHash"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "ok",
+        "principalId",
+        "invitation"
+      ],
+      "additionalProperties": false
+    },
+    "InvitationAccepted": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean",
+          "const": true
+        },
+        "membership": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "tenantId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "principalId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "email": {
+              "type": "string",
+              "format": "email"
+            },
+            "role": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "status": {
+              "type": "string",
+              "const": "active"
+            }
+          },
+          "required": [
+            "id",
+            "tenantId",
+            "principalId",
+            "email",
+            "role",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "auditId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        }
+      },
+      "required": [
+        "ok",
+        "membership",
+        "auditId"
+      ],
+      "additionalProperties": false
+    },
+    "PersonalCompanyGrantStatus": {
+      "type": "object",
+      "properties": {
+        "grant": {
+          "type": "object",
+          "properties": {
+            "grantId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "companyId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "portalId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "allowUpdate": {
+              "type": "boolean"
+            },
+            "revokedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "active",
+                "inactive",
+                "revoked"
+              ]
+            }
+          },
+          "required": [
+            "grantId",
+            "companyId",
+            "portalId",
+            "allowUpdate",
+            "revokedAt",
+            "state"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "grant"
+      ],
+      "additionalProperties": false
+    },
+    "InvitationAcceptCommand": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "reviewHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "token",
+        "reviewHash"
+      ],
+      "additionalProperties": false
     }
   },
   "operations": [
@@ -16695,6 +17145,671 @@
         "projection": "Queue or retry the retained original scoped company envelope."
       },
       "sdk": null
+    },
+    {
+      "operationId": "access_grants_list",
+      "serviceId": "gateway",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/access/grants",
+      "summary": "Review your retained continuity consent.",
+      "description": "Review your retained continuity consent.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true,
+        "notes": "Current verified human membership; manage only the caller's organization-wide continuity consent. Workspace selection is a session guard, not a restriction of organization-wide revocation. This does not revoke provider OAuth consent or all issued identity tokens."
+      },
+      "request": {
+        "headers": {
+          "x-expected-workspace-id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "requiredHeaders": [
+          "x-expected-workspace-id"
+        ]
+      },
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "AccessGrantsEvidence"
+        },
+        "errors": [
+          {
+            "status": 401,
+            "code": "product_session_required"
+          },
+          {
+            "status": 403,
+            "code": "forbidden"
+          },
+          {
+            "status": 409,
+            "code": "workspace_changed"
+          },
+          {
+            "status": 404,
+            "code": "route_not_found"
+          },
+          {
+            "status": 405,
+            "code": "method_not_allowed"
+          },
+          {
+            "status": 503,
+            "code": "access_grants_unavailable"
+          },
+          {
+            "status": 503,
+            "code": "access_grants_invalid_response"
+          },
+          {
+            "status": 409,
+            "code": "grant_changed"
+          },
+          {
+            "status": 400,
+            "code": "access_grants_unavailable"
+          },
+          {
+            "status": 401,
+            "code": "access_grants_unavailable"
+          },
+          {
+            "status": 403,
+            "code": "access_grants_unavailable"
+          },
+          {
+            "status": 404,
+            "code": "access_grants_unavailable"
+          },
+          {
+            "status": 413,
+            "code": "access_grants_unavailable"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "read",
+        "idempotency": "Read-only current owner evidence.",
+        "approval": "none",
+        "notes": "Current verified human membership; manage only the caller's organization-wide continuity consent. Workspace selection is a session guard, not a restriction of organization-wide revocation. This does not revoke provider OAuth consent or all issued identity tokens."
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/access-grants.ts#handleAccessGrantsGateway",
+        "owner": "tenants",
+        "stateWriter": "Retained invitation or continuity consent owner",
+        "readback": "/api/v1/access/grants/{grantId}",
+        "projection": "Review your retained continuity consent."
+      },
+      "sdk": null
+    },
+    {
+      "operationId": "access_grants_read",
+      "serviceId": "gateway",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/access/grants/{grantId}",
+      "summary": "Independently read an exact consent record.",
+      "description": "Independently read an exact consent record.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true,
+        "notes": "Current verified human membership; manage only the caller's organization-wide continuity consent. Workspace selection is a session guard, not a restriction of organization-wide revocation. This does not revoke provider OAuth consent or all issued identity tokens."
+      },
+      "request": {
+        "headers": {
+          "x-expected-workspace-id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "requiredHeaders": [
+          "x-expected-workspace-id"
+        ],
+        "pathParams": {
+          "grantId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        }
+      },
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "AccessGrantsEvidence"
+        },
+        "errors": [
+          {
+            "status": 401,
+            "code": "product_session_required"
+          },
+          {
+            "status": 403,
+            "code": "forbidden"
+          },
+          {
+            "status": 409,
+            "code": "workspace_changed"
+          },
+          {
+            "status": 404,
+            "code": "route_not_found"
+          },
+          {
+            "status": 405,
+            "code": "method_not_allowed"
+          },
+          {
+            "status": 503,
+            "code": "access_grants_unavailable"
+          },
+          {
+            "status": 503,
+            "code": "access_grants_invalid_response"
+          },
+          {
+            "status": 409,
+            "code": "grant_changed"
+          },
+          {
+            "status": 400,
+            "code": "access_grants_unavailable"
+          },
+          {
+            "status": 401,
+            "code": "access_grants_unavailable"
+          },
+          {
+            "status": 403,
+            "code": "access_grants_unavailable"
+          },
+          {
+            "status": 404,
+            "code": "access_grants_unavailable"
+          },
+          {
+            "status": 413,
+            "code": "access_grants_unavailable"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "read",
+        "idempotency": "Read-only current owner evidence.",
+        "approval": "none",
+        "notes": "Current verified human membership; manage only the caller's organization-wide continuity consent. Workspace selection is a session guard, not a restriction of organization-wide revocation. This does not revoke provider OAuth consent or all issued identity tokens."
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/access-grants.ts#handleAccessGrantsGateway",
+        "owner": "tenants",
+        "stateWriter": "Retained invitation or continuity consent owner",
+        "readback": "/api/v1/access/grants/{grantId}",
+        "projection": "Independently read an exact consent record."
+      },
+      "sdk": null
+    },
+    {
+      "operationId": "access_grants_revoke",
+      "serviceId": "gateway",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "POST",
+      "path": "/api/v1/access/grants/{grantId}/revoke",
+      "summary": "Revoke your current continuity consent with a durable audit.",
+      "description": "Revoke your current continuity consent with a durable audit.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true,
+        "notes": "Current verified human membership; manage only the caller's organization-wide continuity consent. Workspace selection is a session guard, not a restriction of organization-wide revocation. This does not revoke provider OAuth consent or all issued identity tokens."
+      },
+      "request": {
+        "headers": {
+          "x-expected-workspace-id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "requiredHeaders": [
+          "x-expected-workspace-id"
+        ],
+        "pathParams": {
+          "grantId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "body": {
+          "schema": "AccessGrantRevoke"
+        },
+        "contentType": "application/json"
+      },
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "AccessGrantRevokeAck"
+        },
+        "errors": [
+          {
+            "status": 401,
+            "code": "product_session_required"
+          },
+          {
+            "status": 403,
+            "code": "forbidden"
+          },
+          {
+            "status": 409,
+            "code": "workspace_changed"
+          },
+          {
+            "status": 404,
+            "code": "route_not_found"
+          },
+          {
+            "status": 405,
+            "code": "method_not_allowed"
+          },
+          {
+            "status": 503,
+            "code": "access_grants_unavailable"
+          },
+          {
+            "status": 503,
+            "code": "access_grants_invalid_response"
+          },
+          {
+            "status": 409,
+            "code": "grant_changed"
+          },
+          {
+            "status": 400,
+            "code": "access_grants_unavailable"
+          },
+          {
+            "status": 401,
+            "code": "access_grants_unavailable"
+          },
+          {
+            "status": 403,
+            "code": "access_grants_unavailable"
+          },
+          {
+            "status": 404,
+            "code": "access_grants_unavailable"
+          },
+          {
+            "status": 413,
+            "code": "access_grants_unavailable"
+          },
+          {
+            "status": 400,
+            "code": "invalid_revoke"
+          },
+          {
+            "status": 415,
+            "code": "json_required"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "write",
+        "idempotency": "Stable revocation request key or exact invitation identity; current authority and independent readback required.",
+        "approval": "none",
+        "notes": "Current verified human membership; manage only the caller's organization-wide continuity consent. Workspace selection is a session guard, not a restriction of organization-wide revocation. This does not revoke provider OAuth consent or all issued identity tokens."
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/access-grants.ts#handleAccessGrantsGateway",
+        "owner": "tenants",
+        "stateWriter": "Retained invitation or continuity consent owner",
+        "readback": "/api/v1/access/grants/{grantId}",
+        "projection": "Revoke your current continuity consent with a durable audit."
+      },
+      "sdk": null
+    },
+    {
+      "operationId": "invitation_preview",
+      "serviceId": "gateway",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "POST",
+      "path": "/api/v1/invitations/preview",
+      "summary": "Review an invitation for your verified email.",
+      "description": "Review an invitation for your verified email.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": false,
+        "notes": "Verified issuer identity with verified email matched to the retained invitation. Membership is not required before acceptance; no tenant is provisioned from the request. Acceptance is explicit and independently read back."
+      },
+      "request": {
+        "body": {
+          "schema": "InvitationEntryCommand"
+        },
+        "contentType": "application/json"
+      },
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "InvitationPreview"
+        },
+        "errors": [
+          {
+            "status": 400,
+            "code": "invalid_invitation"
+          },
+          {
+            "status": 401,
+            "code": "unauthenticated"
+          },
+          {
+            "status": 403,
+            "code": "verified_email_required"
+          },
+          {
+            "status": 403,
+            "code": "invitation_email_mismatch"
+          },
+          {
+            "status": 404,
+            "code": "not_found"
+          },
+          {
+            "status": 404,
+            "code": "invitation_not_found"
+          },
+          {
+            "status": 405,
+            "code": "method_not_allowed"
+          },
+          {
+            "status": 409,
+            "code": "invitation_already_accepted"
+          },
+          {
+            "status": 409,
+            "code": "invitation_changed"
+          },
+          {
+            "status": 410,
+            "code": "invitation_expired"
+          },
+          {
+            "status": 502,
+            "code": "invitation_owner_invalid"
+          },
+          {
+            "status": 503,
+            "code": "invitation_service_unavailable"
+          },
+          {
+            "status": 503,
+            "code": "invitation_store_unavailable"
+          },
+          {
+            "status": 503,
+            "code": "identity_not_configured"
+          },
+          {
+            "status": 503,
+            "code": "invitation_unavailable"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "read",
+        "idempotency": "Read-only current owner evidence.",
+        "approval": "none",
+        "notes": "Verified issuer identity with verified email matched to the retained invitation. Membership is not required before acceptance; no tenant is provisioned from the request. Acceptance is explicit and independently read back."
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/invitation-entry.ts#handleInvitationEntry",
+        "owner": "tenants",
+        "stateWriter": "Retained invitation or continuity consent owner",
+        "readback": "/api/v1/invitations/preview",
+        "projection": "Review an invitation for your verified email."
+      },
+      "sdk": null
+    },
+    {
+      "operationId": "invitation_accept",
+      "serviceId": "gateway",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "POST",
+      "path": "/api/v1/invitations/accept",
+      "summary": "Explicitly accept an invitation and read retained membership.",
+      "description": "Explicitly accept an invitation and read retained membership.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": false,
+        "notes": "Verified issuer identity with verified email matched to the retained invitation. Membership is not required before acceptance; no tenant is provisioned from the request. Acceptance is explicit and independently read back."
+      },
+      "request": {
+        "body": {
+          "schema": "InvitationAcceptCommand"
+        },
+        "contentType": "application/json"
+      },
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "InvitationAccepted"
+        },
+        "errors": [
+          {
+            "status": 400,
+            "code": "invalid_invitation"
+          },
+          {
+            "status": 401,
+            "code": "unauthenticated"
+          },
+          {
+            "status": 403,
+            "code": "verified_email_required"
+          },
+          {
+            "status": 403,
+            "code": "invitation_email_mismatch"
+          },
+          {
+            "status": 404,
+            "code": "not_found"
+          },
+          {
+            "status": 404,
+            "code": "invitation_not_found"
+          },
+          {
+            "status": 405,
+            "code": "method_not_allowed"
+          },
+          {
+            "status": 409,
+            "code": "invitation_already_accepted"
+          },
+          {
+            "status": 409,
+            "code": "invitation_changed"
+          },
+          {
+            "status": 410,
+            "code": "invitation_expired"
+          },
+          {
+            "status": 502,
+            "code": "invitation_owner_invalid"
+          },
+          {
+            "status": 503,
+            "code": "invitation_service_unavailable"
+          },
+          {
+            "status": 503,
+            "code": "invitation_store_unavailable"
+          },
+          {
+            "status": 503,
+            "code": "identity_not_configured"
+          },
+          {
+            "status": 503,
+            "code": "invitation_unavailable"
+          },
+          {
+            "status": 400,
+            "code": "invitation_review_required"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "write",
+        "idempotency": "Stable revocation request key or exact invitation identity; current authority and independent readback required.",
+        "approval": "none",
+        "notes": "Verified issuer identity with verified email matched to the retained invitation. Membership is not required before acceptance; no tenant is provisioned from the request. Acceptance is explicit and independently read back."
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/invitation-entry.ts#handleInvitationEntry",
+        "owner": "tenants",
+        "stateWriter": "Retained invitation or continuity consent owner",
+        "readback": "/api/v1/invitations/preview",
+        "projection": "Explicitly accept an invitation and read retained membership."
+      },
+      "sdk": null
+    },
+    {
+      "operationId": "personal_company_grant_status",
+      "serviceId": "gateway",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/managed-connection-intents/hubspot/company-grants/{grantId}/status",
+      "summary": "Independently read personal company access or persisted revocation.",
+      "description": "Independently read personal company access or persisted revocation.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true,
+        "notes": "Current verified human actor, active tenant membership and exact owned grant. Local Spine grant status; no external provider consent revocation is implied."
+      },
+      "request": {
+        "headers": {
+          "x-expected-workspace-id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "requiredHeaders": [
+          "x-expected-workspace-id"
+        ],
+        "pathParams": {
+          "grantId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        }
+      },
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "PersonalCompanyGrantStatus"
+        },
+        "errors": [
+          {
+            "status": 400,
+            "code": "invalid_request"
+          },
+          {
+            "status": 401,
+            "code": "product_session_required"
+          },
+          {
+            "status": 403,
+            "code": "human_session_required"
+          },
+          {
+            "status": 404,
+            "code": "not_found"
+          },
+          {
+            "status": 404,
+            "code": "company_grant_not_found"
+          },
+          {
+            "status": 409,
+            "code": "integration_workspace_changed"
+          },
+          {
+            "status": 503,
+            "code": "personal_company_service_unavailable"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "read",
+        "idempotency": "Read-only current owner evidence.",
+        "approval": "none",
+        "notes": "Current verified human actor, active tenant membership and exact owned grant. Local Spine grant status; no external provider consent revocation is implied."
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/personal-hubspot-company.ts#routePersonalHubSpotCompany",
+        "owner": "gateway",
+        "stateWriter": "Personal company grant owner",
+        "readback": "/api/v1/managed-connection-intents/hubspot/company-grants/{grantId}/status",
+        "projection": "Independently read personal company access or persisted revocation."
+      },
+      "sdk": null
     }
   ],
   "events": [
@@ -17611,6 +18726,48 @@
       "deployment": "unverified",
       "runtime": "unverified",
       "evidence": "Real SQLite/PostgreSQL owner proof with fixture provider data. No live connection or production acceptance."
+    },
+    "access_grants_list": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Local signed-issuer, SQLite owner, mounted Gateway, BFF and component tests. See docs/evidence/2026-11-11/ui-auth-readiness.md. No hosted identity/provider or production acceptance."
+    },
+    "access_grants_read": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Local signed-issuer, SQLite owner, mounted Gateway, BFF and component tests. See docs/evidence/2026-11-11/ui-auth-readiness.md. No hosted identity/provider or production acceptance."
+    },
+    "access_grants_revoke": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Local signed-issuer, SQLite owner, mounted Gateway, BFF and component tests. See docs/evidence/2026-11-11/ui-auth-readiness.md. No hosted identity/provider or production acceptance."
+    },
+    "invitation_preview": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Local signed-issuer, SQLite owner, mounted Gateway, BFF and component tests. See docs/evidence/2026-11-11/ui-auth-readiness.md. No hosted identity/provider or production acceptance."
+    },
+    "invitation_accept": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Local signed-issuer, SQLite owner, mounted Gateway, BFF and component tests. See docs/evidence/2026-11-11/ui-auth-readiness.md. No hosted identity/provider or production acceptance."
+    },
+    "personal_company_grant_status": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Local signed-issuer, SQLite owner, mounted Gateway, BFF and component tests. See docs/evidence/2026-11-11/ui-auth-readiness.md. No hosted identity/provider or production acceptance."
     }
   }
 }
