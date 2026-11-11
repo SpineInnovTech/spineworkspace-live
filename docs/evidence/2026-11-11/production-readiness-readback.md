@@ -60,8 +60,8 @@ Affect existing tables and need review against the deployed code before apply:
 
 The reviewed apply paths (`assertManagedConnectionsApplyAuthority`) run only inside the
 protected production publication job: CI, `main`, release/hotfix mode, `RELEASE_SCHEMA_PUBLISH=true`.
-No reviewed apply tooling exists yet for Gateway 037–040, Govern 001–003, Pipeline 0016–0017,
-Intelligence 0005, or PostgreSQL 100–113.
+No reviewed apply tooling existed for Gateway 037–040, Govern 001–003, Pipeline 0016–0017,
+Intelligence 0005, or PostgreSQL 100–113. It is now added; see [owner-schema tooling](owner-schema-tooling.md).
 
 ## 3. Deployed bindings and secrets
 

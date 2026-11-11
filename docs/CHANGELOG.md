@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-11 — Owner-schema release tooling and migration 113 repair
+
+- Migration 113 now follows `public.spine_entities.id`'s actual key type: `uuid` in production (from 001), `text` where 080 created it. It is never converted. A production-shaped UUID-key regression fails 3/3 before the fix; four local PostgreSQL suites pass 30/30 after it.
+- `production-owner-schema.mjs` adds reviewed, SHA-pinned preflight and protected apply with independent readback for 21 migrations (Gateway 037–040, Govern 001–003, Pipeline 0016–0019 plus root 100/103/109, Intelligence 0005, PostgreSQL 100/110–113). Targets are pinned through the release lanes and the production Hyperdrive origin. Planning is per statement with drift refusal and gated data changes. The release job now runs it. 101/102 are recorded as superseded by D1 026.
+- Rehearsed without touching production: the D1 plan applies cleanly and idempotently on production DDL rebuilt locally, and PostgreSQL applies, re-runs and exercises 113 on a copy of the production branch (UUID receipts verified). Requires `PRODUCTION_SCHEMA_DATABASE_URL` in the `spine-production` context. [Evidence](evidence/2026-11-11/owner-schema-tooling.md).
+
 ## 2026-11-11 — Production readiness readback
 
 - Read-only live readback of production against the `dev` candidate `e72f043c`. Schema gaps: Tenants is missing 52 reviewed objects and `tenants.operator_revision`; Gateway 037–040, Govern 001–003, Pipeline 0016–0019, Intelligence 0005 and memory are absent from D1; PostgreSQL 100–103 and 109–113 are absent. Only managed connections (031/033/0012/0013 and 036) are applied.
