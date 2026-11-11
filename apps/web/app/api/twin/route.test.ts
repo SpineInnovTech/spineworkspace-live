@@ -62,69 +62,20 @@ describe("Twin BFF authority and execution", () => {
     expect(gatewayFetch).not.toHaveBeenCalled();
   });
 
-  it("fails closed when One Access omits a projection dimension", async () => {
-    gatewayFetch.mockResolvedValueOnce({
-      tenant: { id: "tenant-1" },
-      user: { id: "user-1", role: "sales-rep" },
-    });
-    const response = await POST(
-      new Request("https://sales.spineworkspace.com/api/twin", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: "analyze", prompt: "Review pipeline" }),
-      })
-    );
-
-    expect(response.status).toBe(502);
-    expect(gatewayFetch).toHaveBeenCalledTimes(1);
+  it("rejects authority-shaped reasoning input before any owner call", async () => {
+    const response = await POST(new Request("https://sales.spineworkspace.com/api/twin", {
+      method: "POST", headers: { "content-type": "application/json", origin: "https://sales.spineworkspace.com" },
+      body: JSON.stringify({ action: "ask", query: "Read", context: { tenantId: "attacker", role: "owner" } }),
+    }));
+    expect(response.status).toBe(400); expect(gatewayFetch).not.toHaveBeenCalled();
   });
 
-  it("uses only the trusted Gateway profile for an analysis request", async () => {
-    gatewayFetch
-      .mockResolvedValueOnce({
-        tenant: { id: "tenant-1" },
-        user: { id: "user-1", department: "sales", role: "sales-rep" },
-      })
-      .mockResolvedValueOnce({ response: "Grounded analysis" });
-
-    const response = await POST(
-      new Request("https://sales.spineworkspace.com/api/twin", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          action: "analyze",
-          prompt: "Review pipeline",
-          account_id: "acct-1",
-          context: { tenantId: "attacker", userId: "attacker", department: "admin" },
-        }),
-      })
-    );
-
-    expect(response.status).toBe(200);
-    expect(gatewayFetch).toHaveBeenNthCalledWith(2, "/api/v1/cognitive/twin/ask", {
-      method: "POST",
-      body: {
-        query: "Review pipeline",
-        account_id: "acct-1",
-        context: {
-          tenantId: "tenant-1",
-          userId: "user-1",
-          department: "sales",
-          role: "sales-rep",
-          spine_anchor: {
-            tenant_id: "tenant-1",
-            account_id: "acct-1",
-            entity_id: undefined,
-            entity_type: undefined,
-            kpi_id: undefined,
-            objective_id: undefined,
-            process_id: undefined,
-            signal_id: undefined,
-            work_id: undefined,
-          },
-        },
-      },
-    });
+  it("does not substitute a profile or onboarding cookie for a session credential", async () => {
+    const response = await POST(new Request("https://sales.spineworkspace.com/api/twin", {
+      method: "POST", headers: { "content-type": "application/json", origin: "https://sales.spineworkspace.com", cookie: await onboardingCookie() },
+      body: JSON.stringify({ action: "analyze", prompt: "Review" }),
+    }));
+    expect(response.status).toBe(401); expect(gatewayFetch).not.toHaveBeenCalled();
   });
 
   it("approves a Twin proposal through the governed capability chain", async () => {

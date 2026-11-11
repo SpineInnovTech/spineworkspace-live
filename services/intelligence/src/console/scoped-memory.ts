@@ -5,7 +5,8 @@ export interface ScopedMemoryEnv { D1?: D1Database; SUPERMEMORY_API_KEY?: string
 export async function workspaceMemoryTag(scope: Pick<IntelligenceWorkspaceScope, "tenantId" | "workspaceId" | "principalId">): Promise<string> {
   if (!scope.tenantId || !scope.workspaceId || !scope.principalId) throw new Error("memory_scope_required");
   const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([scope.tenantId, scope.workspaceId, scope.principalId])));
-  return `sw2-${Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, "0")).join("")}`;
+  // Start a clean business namespace; older sw2 containers may contain mixed Personal content.
+  return `sw3-business-${Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, "0")).join("")}`;
 }
 export async function recallWorkspaceMemory(env: ScopedMemoryEnv, scope: IntelligenceWorkspaceScope, query: string): Promise<{ state: "disabled" | "available" | "unavailable"; text: string }> {
   try {

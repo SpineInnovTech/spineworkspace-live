@@ -58,6 +58,16 @@ try {
   proof.cases.push(
     "Canonical admission observations render with no inference or invented run history"
   );
+  const authority = page.locator("details").filter({ hasText: "Inspect authority and domain access" });
+  await authority.locator("summary").click();
+  await expect(authority.getByText("Your access: Fixture Administrator.", { exact: false })).toBeVisible();
+  await expect(authority.getByRole("row").filter({ hasText: "Sales" }).getByRole("cell", { name: "Contributor", exact: true })).toBeVisible();
+  await expect(authority.getByText("Domain access unavailable", { exact: true })).toHaveCount(0);
+  await expect(authority.getByRole("combobox")).toHaveCount(0);
+  proof.cases.push(
+    "Twin authority panel independently reads current-member domain rights through Gateway and Tenants SQLite; no grant controls are exposed"
+  );
+  await authority.locator("summary").click();
   await records.selectOption("account-fixture");
   await objective.fill("Explain the admitted fixture company");
   await page.getByRole("button", { name: "Ask Twin", exact: true }).click();

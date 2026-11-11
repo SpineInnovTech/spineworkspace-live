@@ -7,6 +7,8 @@
 
 - Close Console approval bypasses with current originating-actor/reviewer membership and domain-policy checks. Explicit domain policies cannot approve or dispatch old plans lacking verified domain provenance. Recheck authority and expiry after token consumption/idempotency claim; show definite denials in the Console and leave claim-only outcomes unconfirmed. No provider receipt is fabricated. [Approval proof and recovery limitation](evidence/2026-11-11/approval-domain-authority.md).
 
+- Keep Personal/unselected conversation memory out of the shared business lane, and start a separate business namespace without reusing potentially mixed historic memory. Align retained Web Twin requests/hooks with verified workspace scope, strict owner DTOs, stable request keys and independent proposal readback. Full Web4,687 and Intelligence231 tests passed; the Twin browser verifies nine groups including actual domain-access evidence. [Twin proof and limits](evidence/2026-11-11/twin-pr-review-repairs.md).
+
 ## 2026-11-11 — Durable Platform workflows and hosted CI repairs
 
 - Persist API-key hashes, expiry and revocation audit in Tenants; bind machine access to exact read lanes and current issuer membership. Add owner-backed per-domain roles, context-bound Twin proposals and exact Registry inspection/readback. Unsupported shared business evidence remains denied where record-level domain attribution is absent. These changes do not unify all runtime registries or establish live provider acceptance. [Consolidated source and fixture evidence](evidence/2026-11-11/consolidated-candidate.md).

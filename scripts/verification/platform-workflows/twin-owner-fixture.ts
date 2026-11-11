@@ -8,6 +8,7 @@ import { handleWorkspaceTwinOperation as gatewayTwin } from "../../../services/g
 import { handleWorkspaceTwinOperation as ownerTwin } from "../../../services/intelligence/src/console/workspace-twin";
 import { changeIntelligenceControl } from "../../../services/intelligence/src/console/workspace-policy";
 import { enforceDomainAccess } from "../../../services/gateway/src/domain-access-enforcement";
+import { handleDomainRolesGateway } from "../../../services/gateway/src/domain-roles";
 import { DEFAULT_WORKSPACE_INTELLIGENCE_POLICY } from "@spineworkspace/contracts";
 import { modelFixture } from "./twin-model-fixture";
 const origin = new URL(process.env.FIXTURE_GATEWAY_ORIGIN!);
@@ -211,6 +212,25 @@ const server = createServer(async (req, res) => {
           .prepare("SELECT id,status,tenant_id,workspace_id,actor_id FROM workspace_twin_plans")
           .all(),
       });
+    }
+    if (url.pathname.startsWith("/api/v1/access/domain-roles")) {
+      const headers = new Headers();
+      for (const [key, value] of Object.entries(req.headers))
+        if (typeof value === "string") headers.set(key, value);
+      const response = await handleDomainRolesGateway(
+        new Request(url, { method: req.method, headers, body: body || undefined }),
+        {
+          tenantId: scope.tenantId,
+          workspaceId: scope.workspaceId,
+          actorId: scope.principalId,
+          membershipRole: "owner",
+          productSessionVerified: true,
+        },
+        { tenants: fixture, assertionSecret: fixture.secret }
+      );
+      res.writeHead(response.status, Object.fromEntries(response.headers));
+      res.end(await response.text());
+      return;
     }
     if (url.pathname.startsWith("/api/v1/cognitive/twin/")) {
       const headers = new Headers();

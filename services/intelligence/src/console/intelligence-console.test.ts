@@ -84,7 +84,7 @@ describe("runtime enforcement of owner settings", () => {
   });
   it("isolates memory tags without punctuation or truncation collisions", async () => {
     const tags = await Promise.all([scope, { ...scope, workspaceId: "other" }, { ...scope, principalId: "other" }, { ...scope, tenantId: "tenant/a" }, { ...scope, tenantId: "tenant_a" }, { ...scope, principalId: "x".repeat(220) }, { ...scope, principalId: `${"x".repeat(219)}y` }].map(workspaceMemoryTag));
-    expect(new Set(tags).size).toBe(tags.length); expect(tags.every(tag => /^sw2-[a-f0-9]{64}$/.test(tag))).toBe(true);
+    expect(new Set(tags).size).toBe(tags.length); expect(tags.every(tag => /^sw3-business-[a-f0-9]{64}$/.test(tag))).toBe(true);
   });
   it("enforces disabled/read-only/write modes and fresh revocation before provider access", async () => {
     const turn = { sessionId: "session", userMessage: "Fixture question", assistantReply: "Fixture answer" };
@@ -218,4 +218,21 @@ describe("private domain-bound Twin containment", () => {
     expect((await handleWorkspaceTwinOperation(operation(`plans/${saved.planId}`, undefined, access("sales"), "GET"), runtime)).status).toBe(404);
     expect((await handleWorkspaceTwinOperation(operation(`plans/${saved.planId}`, undefined, access("personal"), "GET"), runtime)).status).toBe(404);
   });
+});
+
+it("keeps Personal and unselected Twin out of business memory even without explicit role overrides", async () => {
+  const next = policy(); next.routing.enabled = true; next.memory.mode = "read_write"; await configure(next);
+  const runtime = { ...env(), DB: db };
+  for (const domainId of ["personal", null]) {
+    const headers = { [TWIN_DOMAIN_CONTEXT_HEADER]: twinDomainContextHeader({ version: 1, mode: "unrestricted", domainId, contextKey: domainId ? "a".repeat(64) : null }) };
+    const response = await handleWorkspaceTwinOperation(operation("ask", { query: "Private personal text" }, headers), runtime);
+    expect(response.status).toBe(200);
+    expect(mocks.search).not.toHaveBeenCalled(); expect(mocks.add).not.toHaveBeenCalled();
+  }
+  const business = { [TWIN_DOMAIN_CONTEXT_HEADER]: twinDomainContextHeader({ version: 1, mode: "unrestricted", domainId: "sales", contextKey: "b".repeat(64) }) };
+  expect((await handleWorkspaceTwinOperation(operation("ask", { query: "Business text" }, business), runtime)).status).toBe(200);
+  expect(mocks.search).toHaveBeenCalledOnce(); expect(mocks.add).toHaveBeenCalledOnce();
+  expect(mocks.search.mock.calls[0][0].containerTag).toMatch(/^sw3-business-[a-f0-9]{64}$/);
+  expect(mocks.add.mock.calls[0][0].containerTag).toBe(mocks.search.mock.calls[0][0].containerTag);
+  expect(mocks.add.mock.calls[0][0].content).not.toContain("Private personal text");
 });

@@ -15,12 +15,8 @@
 import { NextResponse } from "next/server";
 import { gatewayFetch, GatewayError } from "@/lib/gateway/proxy";
 import { intentFromTwinProposal } from "@/lib/capability/intent";
-import {
-  assertSpineAnchoredTwinAction,
-  enrichTwinPayloadContext,
-  extractSpineAnchors,
-} from "@/lib/spine/compounding-context";
-import { fetchTwinOrientContext, orientMemoryFromBundle } from "@/lib/ai-bounded-context";
+import { readTwinCommand } from "@spineworkspace/contracts";
+import { runWorkspaceTwinRequest } from "@/lib/twin/workspace-operation";
 
 /**
  * Resolve the Twin context from the authenticated user's session.
@@ -71,14 +67,6 @@ interface TwinRequestBody {
   context?: Record<string, unknown>;
   proposal?: Record<string, unknown>;
   entity?: Record<string, unknown>;
-}
-
-async function resolveTwinOrient(request: Request, anchor: ReturnType<typeof extractSpineAnchors>, queryHint?: string) {
-  const orientResult = await fetchTwinOrientContext(request.headers, anchor, queryHint);
-  if (orientResult.status !== "available") {
-    return undefined;
-  }
-  return orientMemoryFromBundle(orientResult.bundle);
 }
 
 async function callLocalCapabilityRoute(
@@ -176,14 +164,14 @@ async function runGovernedCapability(
 
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as TwinRequestBody;
+    let value: unknown;
+    try { value = await readTwinCommand(request); } catch { return NextResponse.json({ error: "invalid_twin_request" }, { status: 400 }); }
+    if (!value || typeof value !== "object" || Array.isArray(value)) return NextResponse.json({ error: "invalid_twin_request" }, { status: 400 });
+    const body = value as TwinRequestBody;
     const { action, context, proposal, entity } = body;
-    const prompt = body.prompt || body.query;
-    const accountId =
-      body.account_id ||
-      (entity?.id as string) ||
-      (typeof entity?.account_id === "string" ? entity.account_id : undefined);
-    const entityId = body.entity_id || (entity?.id as string);
+    if (["ask", "analyze", "assign", "signals"].includes(action ?? "")) {
+      return runWorkspaceTwinRequest(request, value);
+    }
 
     // Fail closed on direct browser proposal execution
     if (action === "execute") {
@@ -197,7 +185,6 @@ export async function POST(request: Request) {
     }
 
     const twinContext = await getTwinContext();
-    const spineAnchor = extractSpineAnchors(twinContext.tenantId, body);
 
     // 1. STORE IN SPINE (Observe -> Store)
     if (action === "store") {
@@ -219,111 +206,11 @@ export async function POST(request: Request) {
       });
     }
 
-    // 2. ASK TWIN / ANALYZE (Orient -> Reason)
-    if (action === "ask" || action === "analyze") {
-      const anchorGate = assertSpineAnchoredTwinAction(action, spineAnchor);
-      if (!anchorGate.ok) {
-        return NextResponse.json({ error: anchorGate.error }, { status: 400 });
-      }
-      const orient = await resolveTwinOrient(request, spineAnchor, prompt);
-      const result = await gatewayFetch<{
-        response?: string;
-        confidence?: number;
-        citations?: string[];
-        proposal?: Record<string, unknown>;
-      }>("/api/v1/cognitive/twin/ask", {
-        method: "POST",
-        body: {
-          query: prompt,
-          ...(entity ? { entity } : {}),
-          ...(accountId ? { account_id: accountId } : {}),
-          ...(entityId ? { entity_id: entityId } : {}),
-          context: enrichTwinPayloadContext(
-            {
-              ...(context || {}),
-              tenantId: twinContext.tenantId,
-              userId: twinContext.userId,
-              department: twinContext.department,
-              role: twinContext.role,
-            },
-            spineAnchor,
-            orient
-          ),
-        },
-      });
-
-      return NextResponse.json({
-        success: true,
-        action: "ask",
-        response:
-          result.response ||
-          (typeof (result as Record<string, unknown>).message === "string"
-            ? (result as Record<string, unknown>).message
-            : undefined),
-        confidence: result.confidence ?? 0.9,
-        citations: result.citations ?? [],
-        proposal: (result as Record<string, unknown>).proposal as
-          | Record<string, unknown>
-          | undefined,
-      });
-    }
-
-    // 3. ASSIGN TWIN (Decide -> Plan)
-    if (action === "assign") {
-      const anchorGate = assertSpineAnchoredTwinAction("assign", spineAnchor);
-      if (!anchorGate.ok) {
-        return NextResponse.json({ error: anchorGate.error }, { status: 400 });
-      }
-      const orient = await resolveTwinOrient(request, spineAnchor, prompt);
-      const result = await gatewayFetch<{
-        planId?: string;
-        tasks?: Array<{ id: string; title: string; status: string }>;
-        proposal?: Record<string, unknown>;
-      }>("/api/v1/cognitive/twin/assign", {
-        method: "POST",
-        body: {
-          objective: prompt,
-          context: enrichTwinPayloadContext(
-            {
-              tenantId: twinContext.tenantId,
-              userId: twinContext.userId,
-              department: twinContext.department,
-            },
-            spineAnchor,
-            orient
-          ),
-        },
-      });
-
-      return NextResponse.json({
-        success: true,
-        action: "assign",
-        result,
-      });
-    }
-
     // 4. APPROVE ACTION (Act -> Mutate & Reconcile)
     // Twin proposals execute only through the governed capability chain:
     // prepare -> approve (when required) -> Hermes -> provider -> reconcile.
     if (action === "approve") {
       return runGovernedCapability(request, proposal);
-    }
-
-    // 5. SIGNALS
-    if (action === "signals") {
-      const result = await gatewayFetch("/api/v1/cognitive/twin/signals", {
-        method: "POST",
-        body: {
-          tenantId: twinContext.tenantId,
-          userId: twinContext.userId,
-          department: twinContext.department,
-        },
-      });
-
-      return NextResponse.json({
-        success: true,
-        signals: result,
-      });
     }
 
     return NextResponse.json({ error: "Invalid action" }, { status: 400 });
