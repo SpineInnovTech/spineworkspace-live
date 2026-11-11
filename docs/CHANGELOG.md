@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-11 — Production readiness readback
+
+- Read-only live readback of production against the `dev` candidate `e72f043c`. Schema gaps: Tenants is missing 52 reviewed objects and `tenants.operator_revision`; Gateway 037–040, Govern 001–003, Pipeline 0016–0019, Intelligence 0005 and memory are absent from D1; PostgreSQL 100–103 and 109–113 are absent. Only managed connections (031/033/0012/0013 and 036) are applied.
+- Bindings: Tenants lacks `NEON_AUTH_URL` and `CONTEXT_GATEWAY_ASSERTION_SECRET`; Gateway lacks `TENANTS_GATEWAY_ASSERTION_SECRET` and `TENANT_RATE_LIMITER`; Govern lacks `PIPELINE` and `SPINE`; Pipeline lacks `TENANTS`. Neither assertion secret exists in the vault. Frontends and Connector run `16f2b609`; 17 targets carry no source annotation. Active version IDs are recorded for rollback.
+- Production canonical PostgreSQL resolves to Neon branch `br-empty-dream-aw2o2h90` (named `migration-089-092-…`), not `main`. It is now protected; nothing else was changed. [Evidence](evidence/2026-11-11/production-readiness-readback.md).
+
 ## 2026-11-11 — Production-only hosted fleet close-out
 
 - Reaffirm production as the only hosted Worker fleet. The access preflight becomes `check-release-target-access.mjs`, which reads production release lanes through the planner's `releaseEnvironment()` and refuses sets the planner rejects. Live read-only run: 22 targets; Workers 34/34, D1 4/4, KV 7/7, Queues 14/14; vault 5/5; no production binding to a retired non-production Worker.
