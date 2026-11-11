@@ -12,7 +12,7 @@ There are four open PRs: #786 (two frontend tiers), #788 (Lovable engineering MC
 | `v0/lovable-system-architecture-14a748ed` | Retain shared-host declarations and tests, and React 19 dependency alignment. Preserve the current Cloudflare runtime values; historical admin proxy/cutover stays a reference and cannot rewrite current customer administration. No unconfigured host is made public. |
 | `v0/platform-canonical-login` / #791 | Its removal of the Platform session issuer and mock login is already present. Preserve the newer credential+actor binding, tenant selection and renewal fixes. Older session tests are retained as design lineage, with current identity-authority tests remaining executable. |
 | `v0/platform-ui-designs-c240d0a3` | All 17 changed source/image files retained under `docs/reference/v0/platform-ui-designs`. Working Console pages, navigation, scope selection and auth recovery remain intact; hardcoded sample receipts and connection states are not activated. |
-| `v0/product-review-b7db8ccf` | Pending obsolete-auth removal check. |
+| `v0/product-review-b7db8ccf` | Obsolete Supabase/Clerk module is already absent in the repair candidate; deletion retained. |
 | `v0/spineworkspace-repo-root-preview-6b7444e3` | Pending install-script review. |
 | `cursor/lovable-mcp-config-ccc6` / #788 | Pending registration/projection review. |
 | `dev` / #799 | Candidate baseline includes its source. Remote promotion remains pending. |
