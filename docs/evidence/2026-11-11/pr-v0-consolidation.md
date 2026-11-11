@@ -1,0 +1,23 @@
+# PR and v0 consolidation candidate
+
+This is a local integration record, not a published release. The founder requested all open PRs and v0 work be reconciled on 11 November. Paid CI remains deferred.
+
+## Source inventory
+
+There are four open PRs: #786 (two frontend tiers), #788 (Lovable engineering MCP registration), #791 (canonical login) and #799 (dev → main Console repair). The live remote has 33 v0 branches; 27 are already ancestors of the repair baseline `6148b4726`. The remaining six are recorded below. `continuity/sessions` is not a source branch and is excluded.
+
+| Source | Resolution in candidate |
+| --- | --- |
+| `v0/two-tier-frontends-gateway-contract` / #786 | Retain accepted ADR and move Estate planning views to Platform with an explicit operator gate and illustrative-data notice. Preserve the current verified organization-admin handoff. Preserve static command-center source under `docs/reference/v0`; route its old entry to real Control. |
+| `v0/lovable-system-architecture-14a748ed` | Pending reconciliation. |
+| `v0/platform-canonical-login` / #791 | Pending reconciliation with the newer verified shared identity reader. |
+| `v0/platform-ui-designs-c240d0a3` | Pending reconciliation of design references with working owner-backed panels. |
+| `v0/product-review-b7db8ccf` | Pending obsolete-auth removal check. |
+| `v0/spineworkspace-repo-root-preview-6b7444e3` | Pending install-script review. |
+| `cursor/lovable-mcp-config-ccc6` / #788 | Pending registration/projection review. |
+| `dev` / #799 | Candidate baseline includes its source. Remote promotion remains pending. |
+
+## Checks
+
+- First #786 reconciliation: Platform typecheck, whole-workspace lint (19 tasks, zero errors; existing 1,617 Web warnings), strict architecture guards and diff check passed locally.
+- Combined fixture tests, builds, remote PR landing and production publication are still pending.
