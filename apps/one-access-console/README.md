@@ -1,13 +1,11 @@
-# SpineWorkspace One Access Console (`apps/one-access-console`)
+# One Access Console entry compatibility
 
-**Package:** `@spineworkspace/one-access-console`
+`/grants` and `/connections` delegate to the authenticated Platform Console. Configure `PLATFORM_APP_URL` as an HTTPS origin (HTTP loopback is permitted only outside production). Missing or invalid configuration displays an unavailable state, never sample grants or a successful mutation.
 
-## Definite Use
+- `/grants` opens `/account#host-consent`: current organization-wide continuity consent owned by Tenants, with durable revocation and independent readback.
+- `/connections` opens `/integrate`: current provider connection controls.
+- Actual MCP OAuth authorization remains with the MCP authorization service and its existing request/PKCE flow. Continuity consent is not an OAuth token inventory or token revocation control.
 
-The operator view of identity. Hosts, grants, discovery, capabilities, and what has been published.
+Other routes in this legacy app retain prototype content and are not the production access authority. They are outside this bounded retirement; use the Platform Console for supported workflows.
 
-### Core Responsibilities
-- Host environment inventory and discovery inspection.
-- Identity grants, permission matrices, and access policies.
-- Tool capability publication rules across external hosts.
-- Audit of external host authorizations and active client grants.
+Local validation: `pnpm --filter @spineworkspace/one-access-console test` and `pnpm --filter @spineworkspace/one-access-console typecheck`.

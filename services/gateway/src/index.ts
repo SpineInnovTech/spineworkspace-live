@@ -163,6 +163,8 @@ import { handleMcpInventory, type McpDiscoveryBinding } from "./mcp-inventory";
 import { handleContinuityConsoleGateway } from "./continuity-console";
 import { handleOperatorReconciliationGateway } from "./operator-reconciliation";
 import { handlePersonalActivation } from "./personal-activation";
+import { handleInvitationEntry } from "./invitation-entry";
+import { handleAccessGrantsGateway } from "./access-grants";
 import { handleDeveloperConsole, type DeveloperDeliveryBinding } from "./developer-console";
 import { isManagedConnectionIntentPath, routeManagedConnectionIntents } from "./managed-connection-intents";
 import { PERSONAL_HUBSPOT_GRANTS, routePersonalHubSpotCompany } from "./personal-hubspot-company";
@@ -2513,6 +2515,12 @@ const handler = {
       return cbResp;
     }
 
+    // An invitee has no membership yet. This exact route verifies issuer identity
+    // and verified email again at the invitation owner before any acceptance.
+    if (path === "/api/v1/invitations/preview" || path === "/api/v1/invitations/accept") {
+      return applyCorsHeaders(await handleInvitationEntry(request, env), request, allowedOrigins, { credentials: true });
+    }
+
     let email = "";
     let authHeader = request.headers.get("Authorization");
     // Support query parameter token fallback for EventSource/SSE/WebSockets which cannot send headers
@@ -3448,6 +3456,16 @@ const handler = {
             : undefined,
         },
       }), request, allowedOrigins);
+    }
+
+    if (path === "/api/v1/access/grants" || path.startsWith("/api/v1/access/grants/")) {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const result = await handleAccessGrantsGateway(request, {
+        tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
+        productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+      }, { tenants: env.TENANTS, assertionSecret: await resolveSecretString(env.TENANTS_GATEWAY_ASSERTION_SECRET).catch(() => "") });
+      return withAllowlistedCors(result, request, allowedOrigins);
     }
 
     if (path === "/api/v1/pipeline-console" || path.startsWith("/api/v1/pipeline-console/")) {

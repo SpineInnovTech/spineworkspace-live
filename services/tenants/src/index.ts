@@ -14,7 +14,8 @@ import { resolveTenantContext, getPlanLimits, getTenantBySlug } from "./context"
 import type { Env } from "./context";
 import type { Plan, WorkspaceType } from "./types";
 import { correlationIdFrom, resolveAuthority, writeMembershipAudit } from "./authority";
-import { acceptInvitation } from "./invitations";
+import { handleInvitationEntry } from "./invitation-entry";
+import { handleAccessGrants } from "./access-grants";
 import { decideContinuityAccess } from "./continuity-access";
 import { effectiveConsentScopes, isConsentEffective } from "./consent";
 import { workspaceConfiguration } from "./workspace-configuration";
@@ -95,6 +96,8 @@ app.use("*", cors());
 
 app.route("/v1/tenants/:tenantId/workspaces/:workspaceId/configuration", workspaceConfiguration);
 app.route("/internal/control-console", controlConsole);
+app.all("/internal/access-grants", (c) => handleAccessGrants(c.req.raw, c.env));
+app.all("/internal/access-grants/*", (c) => handleAccessGrants(c.req.raw, c.env));
 app.route("/v1/connectors", legacyConnectors);
 
 // Health check
@@ -616,38 +619,8 @@ app.post("/v1/tenants/:tenantId/invitations", async (c) => {
  * verified principal — the invited row starts with a placeholder id — and
  * writes an audit row for both the allowed and the denied outcome.
  */
-app.post("/v1/invitations/accept", async (c) => {
-  const body = (await c.req.json().catch(() => null)) as
-    | { token?: unknown; name?: unknown }
-    | null;
-  const token = typeof body?.token === "string" ? body.token.trim() : "";
-  const name = typeof body?.name === "string" ? body.name.trim() : "";
-  if (!token) {
-    return c.json({ error: "token_required" }, 400);
-  }
-
-  const authority = await resolveAuthority(c.req.raw, c.env, {
-    requireMembership: false,
-    requireVerifiedEmail: true,
-  });
-  if (!authority.ok) {
-    return c.json({ error: authority.code, message: authority.message }, authority.status);
-  }
-  const result = await acceptInvitation({
-    db: c.env.DB,
-    token,
-    name,
-    principalId: authority.principalId,
-    verifiedEmail: authority.email,
-    policyVersion: authority.policyVersion,
-    correlationId: correlationIdFrom(c.req.raw),
-  });
-
-  if (!result.ok) {
-    return c.json({ error: result.code, message: result.message }, result.status);
-  }
-  return c.json(result);
-});
+app.all("/v1/invitations/accept", (c) => handleInvitationEntry(c.req.raw, c.env));
+app.all("/v1/invitations/preview", (c) => handleInvitationEntry(c.req.raw, c.env));
 
 /**
  * GET /v1/memberships
@@ -807,7 +780,7 @@ app.get("/v1/consent", async (c) => {
               policy_version, redirect_uri, expires_at, revoked_at, correlation_id, created_at
          FROM host_consent_records
         WHERE tenant_id = ? AND principal_id = ?
-        ORDER BY created_at DESC`
+        ORDER BY created_at DESC,rowid DESC`
     )
       .bind(authority.tenantId, authority.principalId)
       .all<Record<string, string | null>>();
@@ -867,7 +840,7 @@ app.post("/v1/continuity/decide", async (c) => {
       `SELECT client_id, scopes_json, decision, expires_at, revoked_at
          FROM host_consent_records
         WHERE tenant_id = ? AND principal_id = ?
-        ORDER BY created_at DESC`
+        ORDER BY created_at DESC,rowid DESC`
     )
       .bind(authority.tenantId, authority.principalId)
       .all<Record<string, string | null>>();

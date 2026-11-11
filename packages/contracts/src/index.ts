@@ -163,3 +163,5 @@ export * from "./mcp-discovery";
 export * from "./personal-activation";
 export * from "./continuity-console";
 export * from "./operator-reconciliation";
+
+export * from "./access-grants";
