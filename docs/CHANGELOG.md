@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-11 — Cloud agent infrastructure access
+
+- The TEST deployment-access preflight now resolves lanes with the release planner's `releaseEnvironment()`. mcp-gateway TEST is `env.staging`, so the check no longer aborts with `invalid_test_target`. Live read-only run: vault 5/5 verified, D1 and Queues present, but 28 TEST Workers and the mcp-gateway staging KV are not deployed (now reported as `preflight_blocked`).
+- `deploy-dev-live` publishing now takes Cloudflare credentials from a restricted `spineworkspace-dev` context. Validation gets none, and a test ensures dev workflows never receive `spine-production`. The context must be created by an owner before a live dev deploy. No deploy was run. [Evidence](evidence/2026-11-11/cloud-agent-infra-access.md).
+
 ## 2026-11-11 — Fixture-verified Platform authority closure
 
 - Bind supported Account execution to current Work, canonical entity/domain, intake evidence and actor/reviewer roles; preserve personal HubSpot portal/grant identity and the original Work. Refuse missing or changed attribution.

@@ -5,6 +5,7 @@ import { promisify } from "node:util";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildInfisicalEnvironment, resolveInfisicalToken, resolveInfisicalTokenSource } from "./lib/infisical-access.mjs";
+import { releaseEnvironment } from "./release/circleci-release-plan.mjs";
 
 const execute = promisify(execFile);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -28,9 +29,12 @@ export function targetsFromConfigs(configs) {
   const accounts = new Set();
   const configurationIssues = [];
   const targets = { workers: new Set(), d1: new Set(), kv: new Set(), queues: new Set() };
-  for (const config of Object.values(configs)) {
-    const lane = config.env?.test;
-    if (!lane?.name?.endsWith("-test") || lane.name === config.env?.prod?.name) throw new Error("invalid_test_target");
+  for (const [target, config] of Object.entries(configs)) {
+    // Resolve lanes exactly as the release planner does: mcp-gateway's TEST
+    // lane is env.staging (production is env.production), not env.test.
+    const lane = config.env?.[releaseEnvironment(target, "test")];
+    const testSuffix = target === "mcp-gateway" ? "-staging" : "-test";
+    if (!lane?.name?.endsWith(testSuffix) || lane.name === config.env?.[releaseEnvironment(target, "prod")]?.name) throw new Error("invalid_test_target");
     const account = lane.account_id ?? config.account_id;
     if (account) accounts.add(account);
     targets.workers.add(lane.name);

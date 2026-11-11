@@ -94,3 +94,18 @@ for (const workflow of ["deploy-vercel-dev", "assign-vercel-dev-domain"]) {
     }
   });
 }
+
+test("deploy-dev-live gives non-production Cloudflare credentials to the publish job only", () => {
+  const jobs = config.workflows["deploy-dev-live"].jobs;
+  const validate = jobs.find(job => job["release-validate"])["release-validate"];
+  const publish = jobs.find(job => job["deploy-release"])["deploy-release"];
+  assert.equal(validate.context, undefined, "validation must not receive publication credentials");
+  assert.equal(publish.context, "spineworkspace-dev");
+  assert.deepEqual(publish.requires, ["release-validate"]);
+  for (const workflow of ["deploy-dev-dry", "deploy-dev-live"]) {
+    for (const entry of config.workflows[workflow].jobs) {
+      const job = typeof entry === "object" ? Object.values(entry)[0] : undefined;
+      assert.notEqual(job?.context, "spine-production", `${workflow} must never receive production credentials`);
+    }
+  }
+});

@@ -22,9 +22,12 @@
 #   hotfix on protected main, with reviewed candidate evidence and the release hold;
 #   release_mode=rollback requires the recorded immutable rollback target.
 #
-# Secrets (Project Settings → Environment Variables; source of truth Infisical
-# `iw-providers` / existing GitHub Actions secrets):
-#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+# Secrets (source of truth Infisical `iw-providers`):
+#   Non-production publish (deploy-dev-live → deploy-release): restricted
+#     `spineworkspace-dev` context: CLOUDFLARE_API_TOKEN (dev-scoped),
+#     CLOUDFLARE_ACCOUNT_ID. Validation jobs receive no context.
+#   Production: `spine-production` context (production-orchestrator only).
+#   Project Settings → Environment Variables (Pages builds):
 #   VITE_API_BASE_URL, VITE_STREAM_URL, VITE_POSTHOG_KEY, VITE_SENTRY_DSN,
 #   VITE_LANDING_URL, VITE_DESCOPE_PROJECT_ID   (Pages builds)
 # ────────────────────────────────────────────────────────────────────────────
@@ -811,6 +814,8 @@ workflows:
           confirm_production: << pipeline.parameters.confirm_production >>
           evidence: << pipeline.parameters.release_candidate_evidence >>
       - deploy-release:
+          # Dev Cloudflare publication credentials only; release-validate gets none.
+          context: spineworkspace-dev
           serial-group: << pipeline.project.slug >>/release/<< pipeline.parameters.deploy_environment >>
           requires:
             - release-validate

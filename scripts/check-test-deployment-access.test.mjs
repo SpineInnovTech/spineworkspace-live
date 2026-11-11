@@ -120,6 +120,19 @@ test("derives TEST bindings without inheriting root production resources", () =>
   assert.throws(() => targetsFromConfigs({ gateway: { account_id: account, env: { test: { name: "production" } } } }), /invalid_test_target/);
 });
 
+test("resolves mcp-gateway TEST lane as env.staging, matching the release planner", () => {
+  const derived = targetsFromConfigs({ "mcp-gateway": { account_id: account, env: {
+    staging: { name: "spine-mcp-gateway-staging", services: [{ binding: "SPINE", service: "spine-test" }], kv_namespaces: [{ id: "kv-staging" }] },
+    production: { name: "spineworkspace-mcp-gateway", kv_namespaces: [{ id: "kv-production" }] },
+  } } });
+  assert.deepEqual(derived.targets.workers, ["spine-mcp-gateway-staging", "spine-test"]);
+  assert.deepEqual(derived.targets.kv, ["kv-staging"]);
+  assert.deepEqual(derived.configurationIssues, []);
+  assert.throws(() => targetsFromConfigs({ "mcp-gateway": { account_id: account, env: {
+    staging: { name: "spineworkspace-mcp-gateway" }, production: { name: "spineworkspace-mcp-gateway" },
+  } } }), /invalid_test_target/);
+});
+
 test("existing dispatch adds a read-only trusted-ref job without deployment environment overrides", () => {
   const workflow = readFileSync(new URL("../.github/workflows/secrets-vault.yml", import.meta.url), "utf8");
   const job = workflow.slice(workflow.indexOf("  test-preflight:"));
