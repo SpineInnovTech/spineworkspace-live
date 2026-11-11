@@ -13,8 +13,8 @@ one Neon setting recorded under "Changes made", nothing was written or deployed.
   `tenants-version.mjs preflight`). For owners without a checker, each migration's declared
   objects were compared with production `sqlite_master`.
 - PostgreSQL: the branch was resolved from the production Hyperdrive config, then `to_regclass`
-  and `information_schema` checks ran there. Neither database keeps a migration ledger, so
-  "applied" is inferred from the objects present.
+  and `information_schema` checks ran there. Neither database keeps a migration ledger, so this
+  document says "required schema observed" or "not observed". It never claims a migration was historically applied.
 - Workers: active deployment, active version annotations and binding names for all 22
   release targets, compared with each target's production config lane.
 - Vault: presence-only probes through the Infisical MCP (masked).
@@ -43,20 +43,38 @@ D1, spine-cache (`782ba037…`):
 
 D1, canonical-spine (`49434cc3…`): Govern 001–003 are 0/14 objects, including `execution_refusals`, confirmed by the reviewed checker.
 
-PostgreSQL (`br-empty-dream`): 107 (goals) is applied. **100–103 and 109–113 are absent**: `pipeline_outbox_events`,
-the `org_memory` columns (the table itself is absent), `pipeline_work_retry_events`, the write-revision fences on
-`spine.work_records`, `decision_records`, `commitment_records` and `continuity_runs`, `spine.intelligence_runs`,
-and `spine.canonical_intake_events`.
+The root `sql-migrations/100–113` files mix engines. Each one's target, as resolved from its owning code:
+
+| File | Engine / resource | Required schema |
+| --- | --- | --- |
+| 100 `pipeline_outbox_and_tenant_promotion_policy` | D1 spine-cache (Pipeline `CACHE_DB`) | Partial: `tenant_spine_config` columns observed, `pipeline_outbox_events` not observed |
+| 100 `spine_entities_lower_entity_type_index` | PostgreSQL `br-empty-dream` | Not observed |
+| 101, 102 `org_memory_*` | D1 (owner: `production-memory-schema.mjs`) | Superseded: D1 026 creates these columns and index. Never applied |
+| 103 → 109 work retry outbox and revisions | D1 spine-cache (Pipeline `CACHE_DB`) | Not observed. 109 requires 103 |
+| 104, 105, 106, 107, 108 | PostgreSQL `br-empty-dream` | Observed (entity-type constraint includes Account/Opportunity; timestamp trigger; goals tables and tenant-reference indexes) |
+| 110 work revision fence | PostgreSQL `br-empty-dream` | Not observed |
+| 111 fortress episodes, 111 intelligence runs, 112 | PostgreSQL `br-empty-dream` | Not observed. 112 requires 111 intelligence runs |
+| 113 canonical intake receipts | PostgreSQL `br-empty-dream` | Not observed. The source needed repair for the UUID owner key (done; see owner-schema tooling) |
+
+The engine, resource ID, prerequisites, source hash and verification queries for every selected file
+are now held in one manifest: `scripts/release/production-owner-schema.mjs`.
 
 ### Effect on running code (ahead-of-code classification)
 
-Purely additive, touching new tables only: Tenants 0006/0012/0013/0016/0022, memory, Gateway 037–040,
-Intelligence 0005, Pipeline 0016–0019, Govern 001–002.
+New objects only: Tenants 0006/0012/0013/0016/0022, memory, Gateway 037–040, Intelligence 0005,
+Pipeline 0016–0019, Govern 001–002, D1 100/103, and PostgreSQL 100, 111 intelligence runs, 112 and 113.
 
-Affect existing tables and need review against the deployed code before apply:
-- Tenants 0017: trigger on existing `workspaces`, plus `UPDATE workspaces …` data rewrites.
-- Govern 003: `BEFORE INSERT` trigger on existing `execution_reconciliations`.
-- Tenants 0014/0015/0018/0021: interdependent, and alter `tenants`.
+Touch existing tables. Each was reviewed against the deployed code
+([owner-schema tooling](owner-schema-tooling.md), table "Classification against running code"):
+- Govern 003: the trigger on `execution_reconciliations` fires only when a refusal exists. That table is new and empty, so it is compatible.
+- D1 109: its `UPDATE` touches only the table that 103 creates in the same plan, so it is compatible. The tool refuses it if that table holds rows.
+- PostgreSQL 110: new columns default to 0, and the fence fires only once a row's revision is above 0. Compatible ahead of code. See the rollback constraint in section 4.
+- PostgreSQL 111 fortress: 0 rows, and no deployed or candidate writer. Compatible.
+- Tenants 0014/0015/0017/0018/0021 stay with the reviewed `production-tenants-schema.mjs`. Its plan holds object
+  definitions only (verified: 20 tables, 1 column, 22 indexes, 21 triggers, 0 top-level data statements), so
+  0017's `UPDATE workspaces` rewrite is not applied. 0017's trigger on existing `workspaces` fires only after a
+  `name` or `settings` change, upserts a counter in a new table created by the same plan, and never raises an
+  error. It is compatible with the current signup code.
 
 The reviewed apply paths (`assertManagedConnectionsApplyAuthority`) run only inside the
 protected production publication job: CI, `main`, release/hotfix mode, `RELEASE_SCHEMA_PUBLISH=true`.
@@ -84,6 +102,15 @@ Provisioning ahead of release is therefore inert.
 - Web, Marketing, Platform and Connector run `16f2b609` (2026-11-10, GitHub release run `42775674565`).
   That is 59 commits behind `main` and 60 behind `dev`. Gateway went live at the same minute, but its version has no tag.
 - The other 17 targets (23 Oct – 1 Nov) carry no source-commit annotation. Rollback must use version IDs.
+
+**Rollback constraint from the Work revision fence (PostgreSQL 110 and D1 109).** Once the new Pipeline writes a
+Work row with `write_revision > 0`, an older Pipeline version that updates that row fails
+(`work_write_revision_must_advance`). This is by design: the migration says older writers "must fail rather than
+mutate it with an unchanged revision". So restoring an older Pipeline version after new writes is not a functional
+rollback. Both migrations also forbid resetting the D1 revision ledger independently of its Neon records. The release
+therefore needs a containment procedure rather than a reversal: pause the Work writers (retry-outbox drain and the
+affected queue consumers), roll forward a fix, then resume. Keep the fence. Removing it to let old code run would
+re-open the ordering hazard it closes.
 
 Active versions at readback (all at 100%):
 
@@ -131,7 +158,7 @@ An independent read-only audit ran before the branch protection below was applie
 | Migration 113 foreign-key type mismatch | **Confirmed.** `entity_id TEXT … REFERENCES public.spine_entities(id)`, but production `public.spine_entities.id` is `uuid`, so PostgreSQL will reject the constraint. The function variable `v_entity_id TEXT` must be reconciled too. Source fix required; do not alter the production key. |
 | 103 and 109 target database | **Correction.** These are D1 migrations for Pipeline `CACHE_DB` (`drainWorkRetryOutbox(env.CACHE_DB, …)`), not PostgreSQL. Both `pipeline_work_retry_events` and `pipeline_work_write_revisions` are absent from spine-cache. 109 depends on 103. |
 | 109 is not DDL-only | **Confirmed.** It contains an `UPDATE pipeline_work_retry_events …` moving legacy pending rows to `requires_review`. Classify it with the existing-table/data migrations. |
-| Mixed dialects | `sql-migrations/` mixes PostgreSQL and D1 files (100–113 include both). The release manifest must declare an explicit target database per file. 100–102 remain unresolved; the `org_memory` owner is D1 per `production-memory-schema.mjs`. |
+| Mixed dialects | `sql-migrations/` mixes PostgreSQL and D1 files (100–113 include both). **Resolved:** each file's target is in the section 2 table and pinned in the owner-schema manifest. 101/102 are superseded by D1 026. |
 | Shared service secrets on Workers | **Confirmed, and wider than section 3.** Tenants, Govern, Pipeline, Hermes and Spine have no secret bindings at all. `SERVICE_SECRET`, `APPROVAL_SIGNING_SECRET` and `CONTEXT_FETCH_ASSERTION_SECRET` are absent on every Worker checked. All three exist in `iw-providers` prod, so they need binding, not generating. Only the Tenants↔Gateway pair is absent from the vault. |
 | Pipeline 0016 | Already listed above (0/2 objects). |
 
@@ -139,6 +166,13 @@ Publication controls (CircleCI API, read-only):
 - `spine-production` context restrictions: project `Spineworkspace`, expression `pipeline.git.branch == "main"`, security group **All members**.
 - Approval holds exist in the protected workflows: `prod-hold`, `approve-production`, `approve-emergency` and `approve-rollback`.
 - Risk: any org member's personal API token can approve those holds through the API, including tokens held by agents. With `main` unprotected, a pipeline on `main` can be started and approved by the same automated identity. Restrict the context to a security group holding only the human release approver, and give agents a CircleCI identity outside that group.
+- Credential-bearing jobs: the three publishing jobs (`publish-production`, `publish-emergency`,
+  `rollback-explicit-version`) require an approval. But `validate-production` (on-demand-production) and
+  `production-orchestrator` (on-demand-validation) receive the same write-capable `spine-production` context
+  with no approval, and run whatever is on `main`. Split the context: `spine-production-read`
+  (read-only Cloudflare token and read-only PostgreSQL role) for validation jobs, and `spine-production` (write)
+  only on approval-gated jobs. The owner-schema preflight only reads, so it works with the read context.
+- Infisical `iw-providers` has 0 secret syncs and 0 integrations, so a vault write cannot propagate to Workers by itself.
 - GitHub branch rulesets returned a plan restriction for this private repository. Protecting `main` requires a paid GitHub plan, and built-in environment reviewers on private repositories need a higher tier still. Do not make the repository public to work around this. CircleCI's own approval holds and context group are the effective production gate.
 
 ## Changes made
@@ -150,14 +184,27 @@ Publication controls (CircleCI API, read-only):
 
 ## Release sequence this implies
 
-1. Protect `main` (ruleset) and require reviewers on the `production` environment. Repository-owner settings.
-2. Generate the assertion pair and store it in `iw-providers` prod under both names; provision it on Tenants and Gateway.
-3. Rollback capture: a Neon backup branch of `br-empty-dream`, a D1 point-in-time bookmark per database, and the versions above.
-4. Add reviewed apply plus readback for the uncovered migrations to the protected publication job; review the
-   six existing-table migrations against the deployed code. Apply PostgreSQL first, then D1.
-5. Publish through the protected path with commit annotations: Tenants → Spine/Govern/Pipeline/Hermes/Intelligence →
+Order follows dependencies and running-code compatibility, not database engine. Each step is a separately approved action.
+
+1. **Release authority.**
+   - Human-only approval: remove `All members` from `spine-production` and use a group holding only the human release approver.
+   - Agents use a non-admin identity with no production-context access; audit connections are read-scoped.
+   - Split the read and write contexts, as described above.
+   - Upgrade to GitHub Team so `main` can be protected. GitHub environment reviewers apply only to Actions; CircleCI is the gate.
+   - Verify with a non-deploying workflow and dummy credentials.
+2. **Vault-only creation of the assertion pair.** Generate one random value and store it under
+   `CONTEXT_GATEWAY_ASSERTION_SECRET` and `TENANTS_GATEWAY_ASSERTION_SECRET`. Never overwrite an existing value,
+   bind it to a Worker or touch other secrets. Report names and versions only.
+3. **Rollback capture and containment.** Take a Neon backup branch of `br-empty-dream`, a D1 point-in-time
+   bookmark per database and the version IDs above. Prepare the Work-writer containment procedure (section 4).
+4. **Schema inside the protected publication job.** The owner-schema tool applies its manifest in dependency order
+   (103 before 109, 111 before 112) before any Worker upload. That way the D1 retry/revision structures and the
+   PostgreSQL fences both exist before a new writer activates. The Tenants, memory and managed-connection tools are unchanged.
+5. **Secret bindings.** Bind the existing vault values and the new pair per Worker, reviewed against the
+   candidate's caller/receiver contract. Presence alone is not proof of matching values or working authentication.
+6. **Publish** through the protected path with commit annotations: Tenants → Spine/Govern/Pipeline/Hermes/Intelligence →
    Gateway → Platform/Web/Marketing.
-6. Enroll an operator, enable model routing, run E2E-01.
+7. **Operator enrollment, model routing, then E2E-01** with live evidence.
 
 ## Boundary
 

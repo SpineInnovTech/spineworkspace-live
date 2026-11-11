@@ -79,7 +79,11 @@ and migration 113 could not be applied to production as written.
 - Add `PRODUCTION_SCHEMA_DATABASE_URL` to the restricted CircleCI `spine-production` context. It must be
   a DDL-capable role on endpoint `ep-polished-meadow-awdoz02w`, database `neondb`, with TLS required.
   Without it, any release including Pipeline, Gateway or Intelligence fails closed at preflight.
-- Run the first application in a release that publishes the dependent code. Rollback keeps the additive schema.
+- Run the first application in a release that publishes the dependent code. The apply step runs after the production
+  marker and before any Worker upload, so every required structure exists before a new writer activates.
+- Rollback keeps the additive schema. After the new Pipeline writes fenced Work rows (`write_revision > 0`), an older
+  Pipeline version fails on those rows by design (110). Use the containment procedure in the readback (pause Work
+  writers, roll forward), not a version rollback. Never reset the D1 revision ledger independently of Neon.
 
 ## Boundary
 
