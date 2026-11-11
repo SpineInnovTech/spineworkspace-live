@@ -25,7 +25,7 @@ for (const service of ["gateway", "intelligence", "pipeline"]) {
       await publishDev(service, "true", deps);
       assert.deepEqual(calls, [["pnpm", ["exec", "wrangler", "deploy", "-c", "services/gateway/wrangler.toml", "--env", "dev", "--dry-run"]]]);
     } else {
-      await assert.rejects(publishDev(service, "false", deps), /explicit env.dev/);
+      await assert.rejects(publishDev(service, "true", deps), /explicit env.dev/);
       assert.deepEqual(calls, []);
     }
     const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
@@ -33,11 +33,17 @@ for (const service of ["gateway", "intelligence", "pipeline"]) {
   });
 }
 
-for (const dryRun of ["true", "false"]) {
-  test(`isolated target preserves the requested dry-run=${dryRun} at the actual command boundary`, async () => {
+test("isolated target keeps dry-run validation at the actual command boundary", async () => {
+  const calls = [];
+  await publishDev("gateway", "true", { readConfig: fixture, run: (...args) => calls.push(args) });
+  assert.deepEqual(calls, [["pnpm", ["exec", "wrangler", "deploy", "-c", "services/gateway/wrangler.toml", "--env", "dev", "--dry-run"]]]);
+});
+
+for (const service of ["gateway", "intelligence", "pipeline"]) {
+  test(`${service}: live remote dev publication is retired even for an isolated target`, async () => {
     const calls = [];
-    await publishDev("gateway", dryRun, { readConfig: fixture, run: (...args) => calls.push(args) });
-    assert.deepEqual(calls, [["pnpm", ["exec", "wrangler", "deploy", "-c", "services/gateway/wrangler.toml", "--env", "dev", ...(dryRun === "true" ? ["--dry-run"] : [])]]]);
+    await assert.rejects(publishDev(service, "false", { readConfig: fixture, run: (...args) => calls.push(args) }), /retired \(2026-11-03\)/);
+    assert.deepEqual(calls, []);
   });
 }
 

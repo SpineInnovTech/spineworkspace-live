@@ -23,10 +23,9 @@
 #   release_mode=rollback requires the recorded immutable rollback target.
 #
 # Secrets (source of truth Infisical `iw-providers`):
-#   Non-production publish (deploy-dev-live → deploy-release): restricted
-#     `spineworkspace-dev` context: CLOUDFLARE_API_TOKEN (dev-scoped),
-#     CLOUDFLARE_ACCOUNT_ID. Validation jobs receive no context.
-#   Production: `spine-production` context (production-orchestrator only).
+#   Production: restricted `spine-production` context (production-orchestrator
+#     only). Remote dev Worker publication is retired (2026-11-03), so no
+#     non-production Cloudflare credential exists or is needed.
 #   Project Settings → Environment Variables (Pages builds):
 #   VITE_API_BASE_URL, VITE_STREAM_URL, VITE_POSTHOG_KEY, VITE_SENTRY_DSN,
 #   VITE_LANDING_URL, VITE_DESCOPE_PROJECT_ID   (Pages builds)
@@ -75,9 +74,9 @@ parameters:
     enum: ["", "dev", "prod"]
     default: ""
     description: >-
-      dev = remote top-level (dev-profile) deploys, supported for
-      gateway/intelligence/pipeline only (core profile dev is local-only per
-      deploy-platform.sh). prod = external (guarded). TEST deployment is retired.
+      dev = dry-run validation of gateway/intelligence/pipeline dev config only;
+      live remote dev publication is retired (2026-11-03, production is the only
+      hosted Worker fleet). prod = protected release lane. TEST deployment is retired.
   deploy_service:
     type: string
     default: "core"
@@ -814,8 +813,6 @@ workflows:
           confirm_production: << pipeline.parameters.confirm_production >>
           evidence: << pipeline.parameters.release_candidate_evidence >>
       - deploy-release:
-          # Dev Cloudflare publication credentials only; release-validate gets none.
-          context: spineworkspace-dev
           serial-group: << pipeline.project.slug >>/release/<< pipeline.parameters.deploy_environment >>
           requires:
             - release-validate

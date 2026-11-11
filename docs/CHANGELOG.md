@@ -1,9 +1,9 @@
 # Changelog
 
-## 2026-11-11 — Cloud agent infrastructure access
+## 2026-11-11 — Production-only hosted fleet close-out
 
-- The TEST deployment-access preflight now resolves lanes with the release planner's `releaseEnvironment()`. mcp-gateway TEST is `env.staging`, so the check no longer aborts with `invalid_test_target`. Live read-only run: vault 5/5 verified, D1 and Queues present, but 28 TEST Workers and the mcp-gateway staging KV are not deployed (now reported as `preflight_blocked`).
-- `deploy-dev-live` publishing now takes Cloudflare credentials from a restricted `spineworkspace-dev` context. Validation gets none, and a test ensures dev workflows never receive `spine-production`. The context must be created by an owner before a live dev deploy. No deploy was run. [Evidence](evidence/2026-11-11/cloud-agent-infra-access.md).
+- Reaffirm production as the only hosted Worker fleet. The access preflight becomes `check-release-target-access.mjs`, which reads production release lanes through the planner's `releaseEnvironment()` and refuses sets the planner rejects. Live read-only run: 22 targets; Workers 34/34, D1 4/4, KV 7/7, Queues 14/14; vault 5/5; no production binding to a retired non-production Worker.
+- Retire live remote dev Worker publication. `publishDev()` refuses it (dry runs still validate), the `deploy_environment` text no longer claims unsupported dev lanes, and no dev workflow job receives a credential context. No TEST or dev Workers were created and nothing was deployed. [Evidence](evidence/2026-11-11/cloud-agent-infra-access.md).
 
 ## 2026-11-11 — Fixture-verified Platform authority closure
 

@@ -1,11 +1,14 @@
 #!/usr/bin/env node
-// GET-only deployment diagnostics. Output is an allowlist; never print API bodies.
+// GET-only production release-target access diagnostics. Output is an allowlist;
+// never print API bodies. The TEST Worker fleet was retired on 2026-11-03
+// (docs/operations/circleci-daily-release-policy.md): the release lane is
+// production, so this preflight reads the production targets the planner releases.
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildInfisicalEnvironment, resolveInfisicalToken, resolveInfisicalTokenSource } from "./lib/infisical-access.mjs";
-import { releaseEnvironment } from "./release/circleci-release-plan.mjs";
+import { releaseEnvironment, validateReleaseTargetConfigs } from "./release/circleci-release-plan.mjs";
 
 const execute = promisify(execFile);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -29,20 +32,21 @@ export function targetsFromConfigs(configs) {
   const accounts = new Set();
   const configurationIssues = [];
   const targets = { workers: new Set(), d1: new Set(), kv: new Set(), queues: new Set() };
+  const nonProduction = /-(test|dev|staging)$/;
   for (const [target, config] of Object.entries(configs)) {
-    // Resolve lanes exactly as the release planner does: mcp-gateway's TEST
-    // lane is env.staging (production is env.production), not env.test.
-    const lane = config.env?.[releaseEnvironment(target, "test")];
-    const testSuffix = target === "mcp-gateway" ? "-staging" : "-test";
-    if (!lane?.name?.endsWith(testSuffix) || lane.name === config.env?.[releaseEnvironment(target, "prod")]?.name) throw new Error("invalid_test_target");
+    // Resolve lanes exactly as the release planner does (mcp-gateway uses
+    // env.production; services/* use env.prod; tenants uses env.production).
+    const laneKey = releaseEnvironment(target, "prod");
+    const lane = config.env?.[laneKey];
+    if (typeof lane?.name !== "string" || !lane.name || nonProduction.test(lane.name)) throw new Error("invalid_release_target");
     const account = lane.account_id ?? config.account_id;
     if (account) accounts.add(account);
     targets.workers.add(lane.name);
     // Service bindings are non-inheritable; include external dependencies too.
     for (const item of lane.services ?? []) {
       targets.workers.add(item.service);
-      if (typeof item.service === "string" && !item.service.endsWith("-test")) {
-        configurationIssues.push({ worker: lane.name, binding: item.binding, service: item.service, issue: "test_binding_targets_non_test_worker" });
+      if (typeof item.service === "string" && nonProduction.test(item.service)) {
+        configurationIssues.push({ worker: lane.name, binding: item.binding, service: item.service, issue: "production_binding_targets_non_production_worker" });
       }
     }
     for (const item of lane.d1_databases ?? []) targets.d1.add(item.database_id);
@@ -57,7 +61,7 @@ export function targetsFromConfigs(configs) {
   const accountId = [...accounts][0];
   if (!/^[a-f0-9]{32}$/.test(accountId)) throw new Error("invalid_cloudflare_account");
   for (const values of Object.values(targets)) {
-    if ([...values].some(value => typeof value !== "string" || !value)) throw new Error("invalid_test_binding");
+    if ([...values].some(value => typeof value !== "string" || !value)) throw new Error("invalid_release_binding");
   }
   return { accountId, configurationIssues, releaseTargetCount: Object.keys(configs).length, targets: Object.fromEntries(Object.entries(targets).map(([key, value]) => [key, [...value].sort()])) };
 }
@@ -133,7 +137,7 @@ export async function probeVaultKey(key, vault, env) {
   } catch { return "vault_access_failed"; }
 }
 
-export async function runTestDeploymentAccess({ config, env, fetchImpl = fetch, probe = probeVaultKey }) {
+export async function runReleaseTargetAccess({ config, env, fetchImpl = fetch, probe = probeVaultKey }) {
   const cloudflare = await cloudflarePreflight(config, env, fetchImpl);
   const keys = {};
   // Reuse the existing bootstrap aliases locally; GitHub supplies INFISICAL_TOKEN.
@@ -144,9 +148,9 @@ export async function runTestDeploymentAccess({ config, env, fetchImpl = fetch, 
   const vaultReady = Object.values(keys).every(status => status === "vault_access_verified");
   return {
     status: cloudflare.status === "read_verified" && vaultReady && !config.configurationIssues?.length ? "preflight_passed" : "preflight_blocked",
-    captured_at: new Date().toISOString(), environment: "test", release_target_count: config.releaseTargetCount ?? null, coverage: ["workers", "d1", "kv", "queues", "named_vault_keys"], credential_context: env.GITHUB_ACTIONS === "true" ? "github_repository" : "process_environment", read_only: true,
+    captured_at: new Date().toISOString(), environment: "prod", release_target_count: config.releaseTargetCount ?? null, coverage: ["workers", "d1", "kv", "queues", "named_vault_keys"], credential_context: env.GITHUB_ACTIONS === "true" ? "github_repository" : "process_environment", read_only: true,
     configuration_issues: config.configurationIssues ?? [], cloudflare, vault: { target: config.vault, credential_source: resolveInfisicalTokenSource(env) ?? null, keys },
-    boundary: "Key presence and named metadata reads only; Hyperdrive, R2, Vectorize, secret equality, deployed bindings, schema, write permission, CircleCI credential propagation and customer acceptance remain unverified.",
+    boundary: "Key presence and named metadata reads only; Hyperdrive, R2, Vectorize, secret equality, deployed bindings, schema, write permission, CircleCI credential propagation and customer acceptance remain unverified. Presence of a production target does not show it serves the candidate.",
   };
 }
 
@@ -155,9 +159,12 @@ async function main() {
     const { readReleaseTargetConfigs, SERVICES } = await import("./release/circleci-release-plan.mjs");
     const { resolveSpineVaultContext } = await import("../packages/config/src/vault-context.ts");
     // Explicit YAML target, independent of ambient SPINE_ENV/INFISICAL_ENV.
-    const context = resolveSpineVaultContext({ spineEnv: "test", configRoot: root, deployment: "" });
-    const config = { ...targetsFromConfigs(readReleaseTargetConfigs(SERVICES, root)), vault: context.infisical };
-    const report = await runTestDeploymentAccess({ config, env: process.env });
+    const context = resolveSpineVaultContext({ spineEnv: "prod", configRoot: root, deployment: "" });
+    const configs = readReleaseTargetConfigs(SERVICES, root);
+    // Refuse to inventory a release set the planner itself would reject.
+    if (validateReleaseTargetConfigs(configs, "prod").length) throw new Error("invalid_release_target");
+    const config = { ...targetsFromConfigs(configs), vault: context.infisical };
+    const report = await runReleaseTargetAccess({ config, env: process.env });
     console.log(JSON.stringify(report, null, 2));
     process.exitCode = report.status === "preflight_passed" ? 0 : 1;
   } catch {
