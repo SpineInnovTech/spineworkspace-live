@@ -10,6 +10,7 @@ import { Banner, Button, Panel, StatusPill } from "@spineworkspace/design-system
 import { PersonalHubSpotCompanyGrants } from "./personal-hubspot-company-grants";
 import {
   PersonalProviderAccounts,
+  readPersonalProviderAccounts,
   usePersonalProviderAccounts,
 } from "./personal-provider-accounts";
 import { SourcePanel } from "./source-panel";
@@ -51,6 +52,7 @@ const PERSONAL_STATUS = {
 async function readPersonalHubSpot(scope: string): Promise<PersonalHubSpotAuthorization> {
   const response = await fetch(PERSONAL_HUBSPOT, {
     cache: "no-store",
+    signal: AbortSignal.timeout(35_000),
     headers: { [BOARD_SCOPE_HEADER]: scope },
   });
   if (!response.ok) {
@@ -65,6 +67,7 @@ type ConnectMode = "workspace" | "personal";
 async function readAdoption(scope: string): Promise<HubSpotAdoption> {
   const response = await fetch(HUBSPOT_ADOPTION, {
     cache: "no-store",
+    signal: AbortSignal.timeout(35_000),
     headers: { [BOARD_SCOPE_HEADER]: scope },
   });
   if (!response.ok)
@@ -110,11 +113,13 @@ export function IntegrationManager({
   );
   const [adopting, setAdopting] = useState(false);
   const adoptingRef = useRef(false);
+  const adoptionLifetime = useRef<AbortController | null>(null);
   const [adoptionNotice, setAdoptionNotice] = useState<string | null>(null);
   const adopted = adoption.data?.adopted;
   const authorized =
     !adoption.error && (adopted ? true : personal.data?.state === "authorized" && !personal.error);
   const [connecting, setConnecting] = useState<ConnectMode | null>(null);
+  const [connectPhase, setConnectPhase] = useState<"opening" | "waiting" | "checking">("opening");
   const connectingRef = useRef(false);
   const connectLifetime = useRef<AbortController | null>(null);
   const [feedback, setFeedback] = useState<{
@@ -124,9 +129,15 @@ export function IntegrationManager({
   } | null>(null);
 
   useEffect(() => {
+    const controller = new AbortController();
+    adoptionLifetime.current = controller;
+    adoptingRef.current = false;
+    setAdopting(false);
+    setAdoptionNotice(null);
     setConnecting(null);
     setFeedback(null);
     return () => {
+      controller.abort();
       connectLifetime.current?.abort();
       connectLifetime.current = null;
       connectingRef.current = false;
@@ -180,7 +191,8 @@ export function IntegrationManager({
   }
 
   async function adopt(source: ExistingHubSpot) {
-    if (adoptingRef.current) return;
+    const controller = adoptionLifetime.current;
+    if (!controller || controller.signal.aborted || adoptingRef.current || connectingRef.current) return;
     adoptingRef.current = true;
     setAdopting(true);
     setAdoptionNotice(null);
@@ -188,6 +200,7 @@ export function IntegrationManager({
       const response = await fetch(HUBSPOT_ADOPTION, {
         method: "POST",
         cache: "no-store",
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(35_000)]),
         headers: { "content-type": "application/json", [BOARD_SCOPE_HEADER]: scope },
         body: JSON.stringify({ reference: source.reference, revision: source.revision }),
       });
@@ -195,22 +208,30 @@ export function IntegrationManager({
         throw new Error(
           "The connection could not be adopted. Refresh to inspect its current state."
         );
-      await adoption.mutate();
+      const current = await adoption.mutate(() => readAdoption(scope), { revalidate: false, throwOnError: true });
+      if (controller.signal.aborted) return;
+      if (!current?.adopted || current.adopted.reference !== source.reference || current.adopted.revision !== source.revision || current.adopted.portalId !== source.portalId)
+        throw new Error("The selected connection could not be independently confirmed. Refresh before continuing.");
       await mutate(["personal-hubspot-company-grants", scope]);
     } catch (error) {
+      if (controller.signal.aborted) return;
+      await adoption.mutate(undefined, { revalidate: false });
+      if (controller.signal.aborted) return;
       setAdoptionNotice(
         error instanceof Error
           ? error.message
           : "The adoption outcome is unavailable. Refresh before trying again."
       );
     } finally {
-      adoptingRef.current = false;
-      setAdopting(false);
+      if (!controller.signal.aborted) {
+        adoptingRef.current = false;
+        setAdopting(false);
+      }
     }
   }
 
   async function connect(mode: ConnectMode) {
-    if (!canConnect || connectingRef.current || (mode === "workspace" && !connectRequest)) return;
+    if (!canConnect || connectingRef.current || adoptingRef.current || (mode === "workspace" && !connectRequest)) return;
     connectLifetime.current?.abort();
     const controller = new AbortController();
     connectLifetime.current = controller;
@@ -218,41 +239,73 @@ export function IntegrationManager({
     const isPersonal = mode === "personal";
     setFeedback(null);
     setConnecting(mode);
+    setConnectPhase("opening");
+    let checkedEvent: string | null = null;
+    let checking = false;
+    let queuedTerminal: "connect" | "close" | null = null;
     try {
       await openProviderConnect({
         path: isPersonal ? PERSONAL_HUBSPOT : "/api/v1/integration-manager/nango-session",
         scope,
         body: isPersonal ? {} : connectRequest!,
         signal: controller.signal,
-        onEvent: async (event) => {
-          if (event.type === "connect") {
+        onEvent: async function checkAuthorization(event): Promise<void> {
+          if (controller.signal.aborted || !["connect", "close", "error"].includes(event.type)) return;
+          // Nango leaves its window open on error. A later completion in that
+          // same window needs a new owner read, including during the first read.
+          if (checking) {
+            if (checkedEvent === "error" && (event.type === "connect" || event.type === "close")) {
+              if (queuedTerminal !== "connect") queuedTerminal = event.type;
+            }
+            return;
+          }
+          if (checkedEvent && !(checkedEvent === "error" && event.type !== "error")) return;
+          checkedEvent = event.type;
+          checking = true;
+          setConnectPhase("checking");
+          setFeedback({ mode, notice: "Checking the current authorization…" });
+          try {
+            // The popup is a hint to read the owner. Neither success nor closure grants access.
+            const confirmed = isPersonal
+              ? (await personal.mutate(() => readPersonalHubSpot(scope), { revalidate: false, throwOnError: true }))?.state === "authorized"
+              : (await providerAccounts.mutate(() => readPersonalProviderAccounts(scope), { revalidate: false, throwOnError: true }))?.accounts.some(
+                  (account) => account.providerId === connectorId && account.enabled && account.state === "authorized"
+                ) === true;
+            if (controller.signal.aborted) return;
             setFeedback({
               mode,
-              notice: isPersonal
-                ? "Authorization returned from HubSpot. Refresh to check the broker's confirmation."
-                : "Authorization completed. The connection will appear when its owner confirms and reports it.",
+              notice: confirmed
+                ? "Sign-in confirmed. Review your permissions before activating data or actions."
+                : "Sign-in has not been confirmed. If you completed it, refresh connections to check again. If you closed it, finish sign-in before continuing.",
             });
-            if (isPersonal) await Promise.allSettled([personal.mutate()]);
-            else
-              await Promise.allSettled([
-                providerAccounts.mutate(),
-                projections.mutate(),
-                references.mutate(),
-                sync.mutate(),
-              ]);
-            if (controller.signal.aborted) return;
-            connectingRef.current = false;
-            setConnecting(null);
-          } else if (event.type === "error") {
-            setFeedback({ mode, error: "Provider authorization failed." });
-            connectingRef.current = false;
-            setConnecting(null);
-          } else if (event.type === "close") {
-            connectingRef.current = false;
-            setConnecting(null);
+            // These projections do not establish authorization and cannot hold the sign-in UI open.
+            void Promise.allSettled([projections.mutate(), references.mutate(), sync.mutate()]);
+          } catch {
+            if (!controller.signal.aborted) {
+              // A failed revalidation can return stale SWR data. Remove it before showing uncertainty.
+              if (isPersonal) await personal.mutate(undefined, { revalidate: false });
+              else await providerAccounts.mutate(undefined, { revalidate: false });
+              if (controller.signal.aborted) return;
+              setFeedback({ mode, error: "Sign-in could not be verified. Refresh connections to check again; if your session expired, sign in to Spine again." });
+            }
+          } finally {
+            checking = false;
+            if (!controller.signal.aborted) {
+              if (queuedTerminal) {
+                const next = queuedTerminal;
+                queuedTerminal = null;
+                await checkAuthorization({ type: next });
+              } else if (checkedEvent === "error") {
+                setConnectPhase("waiting");
+              } else {
+                connectingRef.current = false;
+                setConnecting(null);
+              }
+            }
           }
         },
       });
+      if (!controller.signal.aborted && !checkedEvent) setConnectPhase("waiting");
     } catch (error) {
       if (controller.signal.aborted) return;
       setFeedback({
@@ -263,6 +316,10 @@ export function IntegrationManager({
       setConnecting(null);
     }
   }
+
+  const connectLabel = connectPhase === "checking"
+    ? "Checking authorization…"
+    : connectPhase === "waiting" ? "Complete sign-in…" : "Opening sign-in…";
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
@@ -396,7 +453,7 @@ export function IntegrationManager({
                       onClick={() => void connect("workspace")}
                     >
                       {connecting
-                        ? "Opening sign-in…"
+                        ? connectLabel
                         : `${replacingAuthorization ? "Reconnect" : "Connect"} ${selectedProvider.name}`}
                     </Button>
                   ) : null}
@@ -443,8 +500,8 @@ export function IntegrationManager({
                 ) : null}
                 {replacingAuthorization ? (
                   <p className="mt-3 text-sm text-muted-foreground">
-                    Reconnecting replaces Spine's current authorization. If you close sign-in before
-                    finishing, reconnect again to restore access.
+                    Reconnecting checks your existing provider account. After closing sign-in,
+                    refresh connections to confirm its current access before trying again.
                   </p>
                 ) : null}
                 {feedback?.mode === "workspace" && feedback.error ? (
@@ -466,7 +523,7 @@ export function IntegrationManager({
               </Panel>
               {hubspotSelected ? (
                 <div className="space-y-4">
-                  {canConnect && (adoption.error || adopted || adoption.data?.available.length) ? (
+                  {canConnect && (adoption.error || adopted || adoption.data?.available.length || adoptionNotice) ? (
                     <Panel
                       title="Existing workspace HubSpot connection"
                       description="Use an approved existing authorization. Spine imports only companies you grant and updates descriptions only after approval. Credentials stay in Nango."
@@ -501,7 +558,7 @@ export function IntegrationManager({
                               <span>
                                 {source.label} · HubSpot account {source.portalId}
                               </span>
-                              <Button disabled={adopting} onClick={() => void adopt(source)}>
+                              <Button disabled={adopting || Boolean(connecting)} onClick={() => void adopt(source)}>
                                 {adopting
                                   ? "Confirming connection…"
                                   : "Use this existing connection"}
@@ -555,10 +612,10 @@ export function IntegrationManager({
                           personal.data?.state === "reauthorization_required") ? (
                           <Button
                             onClick={() => void connect("personal")}
-                            disabled={Boolean(connecting)}
+                            disabled={Boolean(connecting) || adopting}
                           >
                             {connecting === "personal"
-                              ? "Opening HubSpot…"
+                              ? connectLabel
                               : personal.data.state === "reauthorization_required"
                                 ? "Reconnect your HubSpot account"
                                 : "Authorize your HubSpot account"}
@@ -579,7 +636,7 @@ export function IntegrationManager({
                   ) : null}
 
                   {(personal.data && !personal.error) || adopted ? (
-                    <PersonalHubSpotCompanyGrants scope={scope} authorized={Boolean(authorized)} />
+                    <PersonalHubSpotCompanyGrants key={scope} scope={scope} authorized={Boolean(authorized)} />
                   ) : null}
                 </div>
               ) : null}

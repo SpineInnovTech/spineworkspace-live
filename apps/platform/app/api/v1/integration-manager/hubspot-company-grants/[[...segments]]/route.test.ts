@@ -17,6 +17,7 @@ const actor = { userId: "person-a", tenantId: "tenant-a", workspaceId: "workspac
 const grantId = "11111111-1111-4111-8111-111111111111";
 const cases = [
   { label: "grant list", method: "GET", segments: [], query: "" },
+  { label: "grant status", method: "GET", segments: [grantId, "status"], query: "" },
   { label: "Work readback", method: "GET", segments: [grantId, "resume"], query: "?workId=work-a&planId=xpl_a" },
   { label: "grant creation", method: "POST", segments: [], query: "" },
   { label: "intake", method: "POST", segments: [grantId, "intake"], query: "" },
@@ -87,8 +88,8 @@ it.each(cases)("requires displayed scope for $label", async (item) => {
 });
 
 it("still rejects cross-origin mutations even with a matching scope", async () => {
-  const input = request(cases[2]);
+  const input = request(cases.find((item) => item.label === "grant creation")!);
   input.headers.set("origin", "https://other.test");
-  expect((await call(cases[2], input)).status).toBe(403);
+  expect((await call(cases.find((item) => item.label === "grant creation")!, input)).status).toBe(403);
   expect(resolveActor).not.toHaveBeenCalled();
 });

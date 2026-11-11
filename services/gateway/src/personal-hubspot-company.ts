@@ -1,4 +1,5 @@
 import { readOwnedWork } from "./owned-work";
+import { SQL_ACTIVE_MEMBERSHIP_TENANT } from "./active-tenant";
 import { z } from "zod";
 import {
   capabilityPermissionsForRole,
@@ -87,11 +88,34 @@ export async function routePersonalHubSpotCompany(
     }
 
     const suffix = url.pathname.slice(PERSONAL_HUBSPOT_GRANTS.length);
-    const match = /^\/([a-f0-9-]{36})\/(intake|revoke|prepare|approve|resume)$/.exec(suffix);
+    const match = /^\/([a-f0-9-]{36})\/(intake|revoke|prepare|approve|resume|status)$/.exec(suffix);
     if (!match) return reply({ error: "not_found" }, 404);
     const [, grantId, action] = match;
-    if (request.method !== (action === "resume" ? "GET" : "POST") || (action !== "resume" && url.search)) {
+    if (request.method !== (["resume", "status"].includes(action) ? "GET" : "POST") || (action !== "resume" && url.search)) {
       return reply({ error: "invalid_request" }, 400);
+    }
+    if (action === "status") {
+      if (request.headers.get("x-expected-workspace-id") !== actor.workspaceId) {
+        return reply({ error: "integration_workspace_changed" }, 409);
+      }
+      const saved = await env.DB.prepare(`SELECT g.id AS grantId, g.company_id AS companyId,
+        g.portal_id AS portalId, g.allow_update AS allowUpdate, g.revoked_at AS revokedAt,
+        CASE WHEN g.revoked_at IS NOT NULL AND c.authorization_status='revoked' AND c.status='revoked' THEN 'revoked'
+          WHEN g.revoked_at IS NULL AND i.enabled=1 AND i.version=g.intent_version AND i.configuration_version=?
+            AND c.authorization_status='active' AND c.status='healthy' THEN 'active'
+          ELSE 'inactive' END AS state
+        FROM personal_hubspot_company_grants g JOIN managed_connection_intents i ON i.id=g.intent_id
+        JOIN tenant_connections c ON c.id=g.id AND c.tenant_id=i.tenant_id AND c.workspace_id=i.workspace_id
+          AND c.owner_actor_id=i.owner_actor_id AND c.provider='hubspot' AND c.connection_type='hubspot'
+        WHERE g.id=? AND i.tenant_id=? AND i.workspace_id=? AND i.owner_actor_id=? AND i.environment=? AND i.provider_key='hubspot'
+          AND EXISTS (SELECT 1 FROM workspaces w WHERE w.id=i.workspace_id AND w.tenant_id=i.tenant_id)
+          AND EXISTS (SELECT 1 FROM tenant_users WHERE tenant_id=i.tenant_id
+            AND (principal_id=i.owner_actor_id OR (id=i.owner_actor_id AND COALESCE(principal_id,'')=''))
+            AND status='active' AND lower(trim(role)) IN ('owner','admin','member','integrator')
+            AND ${SQL_ACTIVE_MEMBERSHIP_TENANT})`)
+        .bind(MANAGED_CONNECTION_PROVIDERS.hubspot.configurationVersion, grantId, actor.tenantId, actor.workspaceId, actor.actorId, environment)
+        .first<{ grantId: string; companyId: string; portalId: string; allowUpdate: number; revokedAt: string | null; state: "active" | "inactive" | "revoked" }>();
+      return saved ? reply({ grant: { ...saved, allowUpdate: Boolean(saved.allowUpdate) } }) : reply({ error: "company_grant_not_found" }, 404);
     }
     const grant = await loadPersonalHubSpotGrant(env.DB, actor, grantId, environment);
     if (!grant) return reply({ error: "company_grant_not_found" }, 404);
