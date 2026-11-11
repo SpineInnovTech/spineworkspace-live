@@ -2673,6 +2673,21 @@ importers:
         specifier: workspace:*
         version: link:../../packages/types
     devDependencies:
+      '@spineworkspace/connector':
+        specifier: workspace:*
+        version: link:../connector
+      '@spineworkspace/govern':
+        specifier: workspace:*
+        version: link:../govern
+      '@spineworkspace/hermes':
+        specifier: workspace:*
+        version: link:../hermes
+      '@spineworkspace/mcp-connector':
+        specifier: workspace:*
+        version: link:../mcp-connector
+      '@spineworkspace/pipeline':
+        specifier: workspace:*
+        version: link:../pipeline
       '@types/node':
         specifier: ^25.9.2
         version: 25.9.6

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { CONTRIBUTOR_IDS, IntelligencePreviewSchema, WorkspaceIntelligencePolicySchema, parseIntelligenceConsoleEvidence, type IntelligenceConsoleEvidence, type IntelligencePreview } from "@spineworkspace/contracts";
-import { resolveConnectedModelRoute } from "@spineworkspace/model-gateway";
+import { resolveConnectedModelRoute } from "@spineworkspace/cloudflare-adapters";
 import { discoverIntelligenceModelInventory, type IntelligenceModelEnv } from "../lib/model-inventory";
 import { changeIntelligenceControl, privateIntelligenceScope, readIntelligenceControl, restrictModelRoutes, type IntelligenceWorkspaceScope } from "./workspace-policy";
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });

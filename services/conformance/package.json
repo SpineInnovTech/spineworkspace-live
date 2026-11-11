@@ -11,6 +11,11 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@spineworkspace/connector": "workspace:*",
+    "@spineworkspace/govern": "workspace:*",
+    "@spineworkspace/hermes": "workspace:*",
+    "@spineworkspace/mcp-connector": "workspace:*",
+    "@spineworkspace/pipeline": "workspace:*",
     "@types/node": "^25.9.2",
     "fast-check": "^4.10.0",
     "typescript": "^5.5.0",
