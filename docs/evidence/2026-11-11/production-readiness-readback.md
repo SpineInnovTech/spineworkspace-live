@@ -121,6 +121,26 @@ Active versions at readback (all at 100%):
 - Leftovers of the retired TEST lane: four `-test` D1 databases, a TEST Hyperdrive (`833d7d40…`) pointing
   at the archived `cz-test` branch, and about ten Neon preview branches. Cleanup only; not blocking.
 
+## Addendum: corrections from an independent audit (same day, about 14:10 UTC)
+
+An independent read-only audit ran before the branch protection below was applied, so it reports
+`br-empty-dream` as unprotected. That is no longer the case. Its other findings were re-verified here.
+
+| Finding | Verified result |
+| --- | --- |
+| Migration 113 foreign-key type mismatch | **Confirmed.** `entity_id TEXT … REFERENCES public.spine_entities(id)`, but production `public.spine_entities.id` is `uuid`, so PostgreSQL will reject the constraint. The function variable `v_entity_id TEXT` must be reconciled too. Source fix required; do not alter the production key. |
+| 103 and 109 target database | **Correction.** These are D1 migrations for Pipeline `CACHE_DB` (`drainWorkRetryOutbox(env.CACHE_DB, …)`), not PostgreSQL. Both `pipeline_work_retry_events` and `pipeline_work_write_revisions` are absent from spine-cache. 109 depends on 103. |
+| 109 is not DDL-only | **Confirmed.** It contains an `UPDATE pipeline_work_retry_events …` moving legacy pending rows to `requires_review`. Classify it with the existing-table/data migrations. |
+| Mixed dialects | `sql-migrations/` mixes PostgreSQL and D1 files (100–113 include both). The release manifest must declare an explicit target database per file. 100–102 remain unresolved; the `org_memory` owner is D1 per `production-memory-schema.mjs`. |
+| Shared service secrets on Workers | **Confirmed, and wider than section 3.** Tenants, Govern, Pipeline, Hermes and Spine have no secret bindings at all. `SERVICE_SECRET`, `APPROVAL_SIGNING_SECRET` and `CONTEXT_FETCH_ASSERTION_SECRET` are absent on every Worker checked. All three exist in `iw-providers` prod, so they need binding, not generating. Only the Tenants↔Gateway pair is absent from the vault. |
+| Pipeline 0016 | Already listed above (0/2 objects). |
+
+Publication controls (CircleCI API, read-only):
+- `spine-production` context restrictions: project `Spineworkspace`, expression `pipeline.git.branch == "main"`, security group **All members**.
+- Approval holds exist in the protected workflows: `prod-hold`, `approve-production`, `approve-emergency` and `approve-rollback`.
+- Risk: any org member's personal API token can approve those holds through the API, including tokens held by agents. With `main` unprotected, a pipeline on `main` can be started and approved by the same automated identity. Restrict the context to a security group holding only the human release approver, and give agents a CircleCI identity outside that group.
+- GitHub branch rulesets returned a plan restriction for this private repository. Protecting `main` requires a paid GitHub plan, and built-in environment reviewers on private repositories need a higher tier still. Do not make the repository public to work around this. CircleCI's own approval holds and context group are the effective production gate.
+
 ## Changes made
 
 - Neon branch `br-empty-dream-aw2o2h90` (production canonical PostgreSQL) set to **protected**
