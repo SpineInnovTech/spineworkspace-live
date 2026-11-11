@@ -25,3 +25,5 @@ There are four open PRs: #786 (two frontend tiers), #788 (Lovable engineering MC
 - Shared-host declarations: 26 tests passed after workspace package links were bound to this isolated candidate. React lockfile regenerated with a 49-line targeted delta; final installed-dependency build remains required.
 
 - Lovable registration matches the current vendor documentation. Global desk registry records it as disabled for global loading, with project-only on-demand configuration retained; native projection sync passed without OAuth. Seven old unknown capability hints are retained explicitly as unresolved hints rather than advertised semantic capability IDs. No candidate execution route was created. MCP/profile/capability validators pass after reconciliation.
+
+- Final merge graph contains all 33 live v0 branch heads (see `v0-branch-inventory.json`). Generated package output is explicitly excluded, including validation symlinks; all 33 package builds and all19 lint tasks pass after restoring clean local artifacts. These local commits have not been promoted.
