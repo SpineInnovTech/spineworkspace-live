@@ -98,6 +98,10 @@ export async function proxy(request: NextRequest) {
   // Mirror the (non-authoritative) annotation on the response so the host →
   // domain/class tagging is observable at the edge. Never authority.
   const tag = <T extends NextResponse>(response: T): T => {
+    if (pathname.startsWith("/invitations/")) {
+      response.headers.set("Referrer-Policy", "no-referrer");
+      response.headers.set("Cache-Control", "private, no-store");
+    }
     if (pathname === "/auth/session-bridge") {
       for (const [key, value] of Object.entries(sessionBridgeHeaders(sessionBridgeOrigins(process.env)))) response.headers.set(key, value);
       response.headers.delete("X-Frame-Options");

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { platformConsoleDestination, platformHandoffPath } from "@/lib/auth/platform-handoff";
 import { resolvePostAuthDestination, WorkspaceEntryError } from "@/lib/auth/post-auth-destination";
 import { selectedTenantHint } from "@/lib/auth/tenant-selection";
+import { PENDING_INVITATION_COOKIE, invitationCookieOptions } from "@/lib/auth/pending-invitation";
 import { bearerFromRequestHeaders } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -52,5 +53,9 @@ export async function GET(request: Request) {
       { status, headers: NO_STORE }
     );
   }
-  return NextResponse.redirect(target, { status: 303, headers: NO_STORE });
+  const response = NextResponse.redirect(target, { status: 303, headers: NO_STORE });
+  // Retain the pending invitation through interrupted acceptance, then discard it
+  // only after independently verified entry has completed.
+  response.cookies.set(PENDING_INVITATION_COOKIE, "", {...invitationCookieOptions(),maxAge:0});
+  return response;
 }

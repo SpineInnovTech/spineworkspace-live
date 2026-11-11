@@ -21,8 +21,19 @@ const RECORDED_FIELDS = [
  * record and forwards to the surface that holds the session rather than
  * rendering sample decisions as if they were real.
  */
-export default function ConsentPage() {
+export default async function ConsentPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const state = identityAuthorityState();
+  const params = await searchParams;
+  const next =
+    typeof params.next === "string"
+      ? params.next
+      : typeof params.returnTo === "string"
+        ? params.returnTo
+        : null;
 
   return (
     <SubPage
@@ -32,11 +43,11 @@ export default function ConsentPage() {
       <div className="flex max-w-2xl flex-col gap-4">
         {state.configured ? (
           <Panel
-            title="Review and record consent"
-            description="Consent is recorded against your verified identity in the workspace."
+            title="Review your recorded consent"
+            description="Inspect or revoke your current access in the Platform Console. A link does not grant consent."
           >
             <a
-              href={platformConsentUrl()}
+              href={platformConsentUrl(next)}
               className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-primary px-3.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               Open consent in the workspace

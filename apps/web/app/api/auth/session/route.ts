@@ -23,6 +23,7 @@ import { ONBOARDING_COOKIE, OnboardingConfigurationError, assertOnboardingConfig
 import { resolvePostAuthDestination, WorkspaceEntryError } from "@/lib/auth/post-auth-destination";
 import { verifyRenewalScope } from "@/lib/auth/renewal-scope";
 import { readWorkspaceIdentity } from "@/lib/server/workspace-identity";
+import { INVITATION_ENTRY, pendingInvitation } from "@/lib/auth/pending-invitation";
 
 export const dynamic = "force-dynamic";
 
@@ -91,6 +92,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "invalid_request" }, { status: 400 });
   }
   const renewal = body.intent === "renewal";
+  const invitationEntry = !renewal && body.returnTo === INVITATION_ENTRY;
+  if (invitationEntry && !(await pendingInvitation(request.headers))) {
+    return NextResponse.json({ error: "invitation_entry_expired" }, { status: 409, headers: { "cache-control": "private, no-store" } });
+  }
   if (renewal && (typeof body.expectedUserId !== "string" || !body.expectedUserId.trim()
     || body.expectedUserId.length > 200 || !body.requestedTenantId
     || typeof body.expectedWorkspaceId !== "string" || !body.expectedWorkspaceId.trim() || body.expectedWorkspaceId.length > 200)) {
@@ -139,7 +144,9 @@ export async function POST(request: NextRequest) {
     // Fail before the provisioner can create an organization we cannot enter.
     assertOnboardingConfigured();
     try {
-      rawDest = renewal
+      rawDest = invitationEntry
+        ? { returnTo: INVITATION_ENTRY, needsWorkProfile: false, tenantId: null, workProfile: null }
+        : renewal
         ? await resolvePostAuthDestination(bearer, body.returnTo, requestedTenantId, { allowProvisioning: false })
         : await resolvePostAuthDestination(bearer, body.returnTo, requestedTenantId);
     } catch (error) {

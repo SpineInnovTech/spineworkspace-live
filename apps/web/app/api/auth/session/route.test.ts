@@ -21,6 +21,7 @@ import { decodeOnboardingState, encodeOnboardingState } from "@/lib/onboarding/s
 import { encodeTenantSelection, selectedTenantHint, TENANT_SELECTION_COOKIE } from "@/lib/auth/tenant-selection";
 import { WorkspaceEntryError } from "@/lib/auth/post-auth-destination";
 import { DELETE, GET, POST } from "./route";
+import { createPendingInvitation, PENDING_INVITATION_COOKIE } from "@/lib/auth/pending-invitation";
 
 describe("platform session after workspace resolution", () => {
   let credential: string;
@@ -60,6 +61,22 @@ describe("platform session after workspace resolution", () => {
     expect(response.status).toBe(status);
     expect(await response.json()).toEqual({ error: code });
     expect(response.headers.get("set-cookie")).toBeNull();
+  });
+
+  it("establishes identity for a prepared invitation without provisioning an organization", async () => {
+    const req = request();
+    const pending = await createPendingInvitation("fixture-invitation", "/auth/platform?target=integrations");
+    const response = await POST(new NextRequest(req.url, {method:"POST",headers:{"content-type":"application/json",cookie:`${PENDING_INVITATION_COOKIE}=${pending}`},body:JSON.stringify({credential,returnTo:"/invitations/accept"})}));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({authenticated:true,returnTo:"/invitations/accept"});
+    expect(dependencies.destination).not.toHaveBeenCalled();
+    expect(response.cookies.get("iw_session")?.httpOnly).toBe(true);
+  });
+  it("requires signed pending state before the pre-membership invitation entry", async () => {
+    const response = await POST(new NextRequest(request().url, {method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({credential,returnTo:"/invitations/accept"})}));
+    expect(response.status).toBe(409);
+    expect(response.headers.get("set-cookie")).toBeNull();
+    expect(dependencies.destination).not.toHaveBeenCalled();
   });
 
   it("sets the protected app cookie after successful verified entry", async () => {
