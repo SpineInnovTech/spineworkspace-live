@@ -27,9 +27,10 @@ Read-only live metadata inspection found missing Tenants `NEON_AUTH_URL` and `CO
 
 1. Provision the matching assertion secret pair through the approved secret workflow, keeping values out of logs/chat and preserving the separate secret names. The new preflight intentionally blocks until both names exist as secret bindings.
 2. Complete candidate validation and the approved protected release gate. The source supplies the Tenants issuer and native Gateway limiter; neither is claimed live by local dry-run.
-3. Run protected schema preflight against the actual D1. Any incompatible prerequisite/table/trigger is a separate reviewed migration; this helper refuses to rebuild it.
+3. Run protected schema preflight against the actual D1 and retain the complete plan, including column changes. The saved read-only receipt is an object inventory and prerequisite-column assessment; it omits `missingColumns` and is not the executable migration plan. Any incompatible prerequisite/table/trigger is a separate reviewed migration; this helper refuses to rebuild it.
 4. After publication, independently read exact Worker versions/bindings/schema, then perform an authenticated owner request to prove the secret pair and the current membership path. Anonymous health and secret-name presence do not prove that journey.
-5. Provider mutation/live HubSpot acceptance remains separate; all business proofs remain fixtures.
+5. Explicitly enroll an authorized platform operator through the retained owner. Production lacks `platform_operators`; its migration creates no grants. Tenant owner/admin membership alone remains insufficient for Control/Registry access. Do not invent or automatically seed an operator grant.
+6. Provider mutation/live HubSpot acceptance remains separate; all business proofs remain fixtures.
 
 ## Other source audit results
 

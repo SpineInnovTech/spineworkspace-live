@@ -12,6 +12,8 @@ import {
 } from "../../../../services/gateway/src/external-workspace";
 import { workProfileFromMetadata } from "../../../../packages/workbench-config/src/work-profile";
 import { verifyNeonAuthJwt } from "../../../../packages/types/src/neon-auth";
+import { buildMeResponse, routeAuthRequest } from "../../../../services/gateway/src/auth";
+import type { Env } from "../../../../services/gateway/src/index";
 const web = process.env.FIXTURE_WEB_ORIGIN!,
   gateway = process.env.FIXTURE_GATEWAY_ORIGIN!,
   issuer = process.env.NEON_AUTH_URL!;
@@ -294,6 +296,15 @@ createServer(async (req, res) => {
     }
     if (state.denyMembership)
       return reply(res, 403, { error: "fixture_current_membership_denied" });
+    if (url.pathname === "/api/v1/auth/update" && req.method === "PATCH") {
+      const response = await routeAuthRequest(request, {
+        DB: db,
+        NEON_AUTH_URL: issuer,
+      } as unknown as Env);
+      res.writeHead(response.status, Object.fromEntries(response.headers));
+      res.end(await response.text());
+      return;
+    }
     const memberships = raw
       .prepare(
         "SELECT m.tenant_id,m.role,m.metadata,t.name FROM tenant_users m JOIN tenants t ON t.id=m.tenant_id WHERE m.principal_id=? AND m.status='active' AND t.status='active'"
@@ -311,15 +322,20 @@ createServer(async (req, res) => {
         ? raw.prepare("SELECT id FROM workspaces WHERE tenant_id=?").get(row.tenant_id)
         : null;
       return reply(res, 200, {
-        user: { id: claims.sub, email: claims.email, name: "Fixture person", role: row?.role },
-        tenant_id: row?.tenant_id ?? null,
-        tenant: row ? { id: row.tenant_id, name: row.name } : null,
+        ...buildMeResponse({
+          user: {
+            id: claims.sub,
+            email: claims.email,
+            name: "Fixture person",
+            role: typeof row?.role === "string" ? row.role : undefined,
+          },
+          tenantId: typeof row?.tenant_id === "string" ? row.tenant_id : null,
+          tenant: row ? { id: String(row.tenant_id), name: String(row.name) } : null,
+          membershipMetadata: row?.metadata,
+          needsTenantSelection: memberships.length > 1 && !requested,
+          tenants: memberships.map((m) => ({ id: String(m.tenant_id), name: String(m.name) })),
+        }),
         workspace_id: workspace?.id ?? null,
-        needsTenantSelection: memberships.length > 1 && !requested,
-        tenants: memberships.map((m) => ({ id: m.tenant_id, name: m.name })),
-        needs_work_profile: Boolean(row && !workProfileFromMetadata(row.metadata)),
-        work_profile: row ? workProfileFromMetadata(row.metadata) : null,
-        available_work_roles: [],
       });
     }
     if (url.pathname === "/api/v1/workbench/actor") {

@@ -20,6 +20,7 @@ import assert from "node:assert/strict";
 import { verificationEnvironment } from "../run-verification.mjs";
 const directory = fileURLToPath(new URL(".", import.meta.url)),
   repo = resolve(directory, "../../..");
+const marketingEntry = process.argv.includes("--marketing-entry");
 const output = process.argv[2]
   ? resolve(process.argv[2])
   : mkdtempSync(join(tmpdir(), "spine-auth-entry-proof-"));
@@ -36,6 +37,7 @@ const web = `http://localhost:${await port()}`,
   app = `http://localhost:${await port()}`,
   gateway = `http://127.0.0.1:${await port()}`,
   issuer = `https://127.0.0.1:${await port()}/auth`;
+const marketing = marketingEntry ? `http://127.0.0.1:${await port()}` : null;
 const cert = join(fixture, "certificate.pem"),
   key = join(fixture, "key.pem");
 execFileSync(
@@ -76,6 +78,18 @@ Object.assign(env, {
   FIXTURE_GATEWAY_ORIGIN: gateway,
   FIXTURE_CERT: cert,
   FIXTURE_CERT_KEY: key,
+  ...(marketing
+    ? {
+        WEB_APP_URL: web,
+        NEXT_PUBLIC_WEB_URL: web,
+        AUTH_ORIGIN: web,
+        NEXT_PUBLIC_AUTH_ORIGIN: web,
+        SPINE_WORKSPACE_APEX: marketing,
+        NEXT_PUBLIC_SPINE_WORKSPACE_APEX: marketing,
+        GATEWAY_URL: gateway,
+        NEXT_PUBLIC_GATEWAY_URL: gateway,
+      }
+    : {}),
 });
 const children = [];
 let browser;
@@ -89,7 +103,9 @@ const proof = {
   limits: [
     "Hosted Neon email verification/JWT configuration is not exercised.",
     "Other Console owner data intentionally returns unavailable; integration delivery and Work execution are covered separately.",
-    "This proves Platform identity/organization/tool-onboarding entry; separate solution Workbench profile setup is not exercised. New membership profile remains null.",
+    marketingEntry
+      ? "Actual profile admission is exercised for the selected solution; business profile, provider connection and first-data setup remain unconfigured in this fixture."
+      : "This proves Platform identity/organization/tool-onboarding entry; separate solution Workbench profile setup is not exercised. New membership profile remains null.",
   ],
 };
 function record(value) {
@@ -105,14 +121,19 @@ function start(label, args, cwd) {
   return child;
 }
 async function ready(url, child) {
+  let lastFailure = "no response";
   for (let i = 0; i < 60; i++) {
     if (child.exitCode !== null) throw new Error("Fixture process stopped: " + url);
     try {
-      if ((await fetch(url, { signal: AbortSignal.timeout(1500) })).status < 500) return;
-    } catch {}
+      const response = await fetch(url, { signal: AbortSignal.timeout(1500), redirect: "manual" });
+      if (response.status < 500) return;
+      lastFailure = `HTTP ${response.status}`;
+    } catch (error) {
+      lastFailure = String(error);
+    }
     await new Promise((r) => setTimeout(r, 500));
   }
-  throw new Error("Fixture did not start");
+  throw new Error(`Fixture did not start at ${url}: ${lastFailure}`);
 }
 async function control(data) {
   const r = await fetch(gateway + "/fixture/control", {
@@ -129,7 +150,16 @@ const handoff = (path) => "/auth/platform?" + new URLSearchParams({ target: "res
 try {
   for (const file of execFileSync(
     "git",
-    ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "apps/web", "apps/platform"],
+    [
+      "ls-files",
+      "-z",
+      "--cached",
+      "--others",
+      "--exclude-standard",
+      "apps/web",
+      "apps/platform",
+      ...(marketing ? ["apps/marketing"] : []),
+    ],
     { cwd: repo, encoding: "utf8" }
   )
     .split("\0")
@@ -151,6 +181,7 @@ try {
     "packages",
     "apps/web/node_modules",
     "apps/platform/node_modules",
+    ...(marketing ? ["apps/marketing/node_modules"] : []),
   ])
     symlinkSync(join(repo, file), join(fixture, file), "dir");
   const owner = start(
@@ -214,6 +245,29 @@ try {
     join(fixture, "apps/platform")
   );
   await ready(app.replace("localhost", "127.0.0.1") + "/api/v1/auth/session", ps);
+  if (marketing) {
+    const args = [
+      join(repo, "apps/marketing/node_modules/next/dist/bin/next"),
+      "dev",
+      "--webpack",
+      "-p",
+      new URL(marketing).port,
+      "-H",
+      "127.0.0.1",
+    ];
+    let ms = start("marketing", args, join(fixture, "apps/marketing"));
+    try {
+      await ready(marketing, ms);
+    } catch {
+      ms.kill("SIGTERM");
+      await new Promise((resolve) => {
+        ms.once("exit", resolve);
+        setTimeout(resolve, 3000);
+      });
+      ms = start("marketing-restart", args, join(fixture, "apps/marketing"));
+      await ready(marketing, ms);
+    }
+  }
   const originProbe = await fetch(web + "/api/auth/session", {
     method: "POST",
     headers: { origin: web, "content-type": "application/json" },
@@ -224,7 +278,13 @@ try {
   const require = createRequire(join(repo, "package.json")),
     { chromium, expect } = require("@playwright/test");
   browser = await chromium.launch({ channel: "chrome", headless: true });
-  const allowed = new Set([web, app, gateway, new URL(issuer).origin]);
+  const allowed = new Set([
+    web,
+    app,
+    gateway,
+    new URL(issuer).origin,
+    ...(marketing ? [marketing] : []),
+  ]);
   async function context() {
     const c = await browser.newContext({
       ignoreHTTPSErrors: true,
@@ -267,13 +327,63 @@ try {
   await control({ reset: true });
   let c = await context(),
     page = await pageFor(c);
-  await page.goto(web + "/signup?" + new URLSearchParams({ next: handoff("/account") }));
+  if (marketing) {
+    await page.goto(marketing);
+    await expect(page.locator("main h1")).toHaveCount(1);
+    await page
+      .getByTestId("header-actions")
+      .getByRole("link", { name: "Get started", exact: true })
+      .click();
+    await page.waitForURL(marketing + "/get-started");
+    const choices = page.getByRole("region", { name: "Choose your workspace" });
+    await expect(choices.getByRole("link", { name: /Coming soon/ })).toHaveCount(15);
+    const entry = choices.getByRole("link", {
+      name: /Account Success Available for design partners/,
+    });
+    const destination = new URL(await entry.getAttribute("href"));
+    assert.equal(destination.origin, web);
+    assert.equal(destination.pathname, "/signup");
+    assert.equal(destination.searchParams.get("next"), "/workspace/work/account-success/dashboard");
+    assert.equal(destination.searchParams.get("entry_domain"), "account-success");
+    await entry.click();
+    await page.waitForURL(destination.href);
+    record(
+      "Actual public homepage CTA offers one available Account Success entry and fifteen explicit waitlists; signup preserves the registered solution and return path"
+    );
+  } else {
+    await page.goto(web + "/signup?" + new URLSearchParams({ next: handoff("/account") }));
+  }
   await page.getByLabel("Name", { exact: true }).fill("Fixture New Person");
   await page.getByLabel("Email", { exact: true }).fill("new@example.test");
   await page.getByLabel("Password", { exact: true }).fill("fixture-password-123");
   await page.getByRole("button", { name: "Create account", exact: true }).click();
   await page.getByLabel("Verification code", { exact: true }).fill("123456");
   await page.getByRole("button", { name: "Verify email and continue" }).click();
+  if (marketing) {
+    await page.waitForURL((url) => url.origin === web && url.pathname === "/workspace/setup");
+    assert.equal(
+      new URL(page.url()).searchParams.get("next"),
+      "/workspace/work/account-success/dashboard"
+    );
+    await expect(
+      page.getByRole("heading", { name: "Bring your workspace to life", exact: true })
+    ).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Workspace setup steps" })).toBeVisible();
+    const beforeHandoff = await state();
+    assert.deepEqual(
+      beforeHandoff.rows.find((row) => row.principal_id === "new-user").work_profile,
+      { role: "cs-manager", projectionId: "account-success" }
+    );
+    await page.screenshot({
+      path: join(output, "marketing-signup-onboarding.png"),
+      fullPage: true,
+    });
+    record(
+      "Marketing signup creates the real first workspace; actual Gateway profile admission persists only the authorized Account Success preference, and the setup panel retains the requested solution without claiming business profile or source readiness"
+    );
+    // Separate, existing Console handoff: the marketing CTA itself remains solution-scoped.
+    await page.goto(web + handoff("/account"));
+  }
   await page.waitForURL(app + "/account");
   await expect(
     page.getByRole("heading", { name: "Personal One Access", exact: true })
@@ -287,12 +397,13 @@ try {
   );
   const newTenant = snapshot.rows.find((r) => r.principal_id === "new-user").tenant_id;
   await expect(page.getByText(newTenant, { exact: true }).first()).toBeVisible();
-  assert.equal(snapshot.rows.find((row) => row.principal_id === "new-user").work_profile, null);
+  if (!marketing)
+    assert.equal(snapshot.rows.find((row) => row.principal_id === "new-user").work_profile, null);
   await page.getByTitle("Integrate", { exact: true }).click();
   await page.waitForURL(app + "/integrate");
   await expect(page.getByRole("heading", { name: "Integrations", exact: true })).toBeVisible();
   record(
-    "Actual signup and synthetic email verification create one owner membership via the real first-workspace owner, then select it on actual Console and enter Integrations without inventing a work profile"
+    "Actual signup and synthetic email verification create one owner membership via the real first-workspace owner; separate verified Console handoff selects it and enters Integrations without inventing setup readiness"
   );
   await c.close();
   // Existing invitation establishes identity without unrelated organization creation.

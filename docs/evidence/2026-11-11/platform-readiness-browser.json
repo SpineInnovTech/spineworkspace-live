@@ -13,17 +13,17 @@
       "limitation": null,
       "status": 200,
       "mainHeading": "Overview",
-      "mainCharacters": 617,
+      "mainCharacters": 627,
       "observedState": "rendered_with_unavailable_evidence",
       "alerts": [],
       "dataReads": [
         {
-          "path": "/api/v1/continuity-console",
-          "status": 503
-        },
-        {
           "path": "/api/v1/workspace/discovery",
           "status": 502
+        },
+        {
+          "path": "/api/v1/continuity-console",
+          "status": 503
         }
       ]
     },
@@ -38,7 +38,7 @@
       "limitation": null,
       "status": 200,
       "mainHeading": "Personal One Access",
-      "mainCharacters": 1248,
+      "mainCharacters": 1278,
       "observedState": "rendered_with_unavailable_evidence",
       "alerts": [],
       "dataReads": [
@@ -59,7 +59,7 @@
       "limitation": null,
       "status": 200,
       "mainHeading": "Readiness",
-      "mainCharacters": 245,
+      "mainCharacters": 255,
       "observedState": "rendered_with_unavailable_evidence",
       "alerts": [],
       "dataReads": [
@@ -113,11 +113,11 @@
           "status": 200
         },
         {
-          "path": "/api/v1/board/surfaces/connections",
+          "path": "/api/v1/board/surfaces/integration-sync",
           "status": 200
         },
         {
-          "path": "/api/v1/board/surfaces/integration-sync",
+          "path": "/api/v1/board/surfaces/connections",
           "status": 200
         }
       ]
@@ -142,11 +142,19 @@
           "status": 200
         },
         {
+          "path": "/api/v1/board/surfaces/integration-projections",
+          "status": 200
+        },
+        {
+          "path": "/api/v1/board/surfaces/integration-sync",
+          "status": 200
+        },
+        {
           "path": "/api/v1/integration-manager/providers",
           "status": 502
         },
         {
-          "path": "/api/v1/board/surfaces/integration-projections",
+          "path": "/api/v1/board/surfaces/connections",
           "status": 200
         }
       ]
@@ -167,14 +175,6 @@
       "alerts": [],
       "dataReads": [
         {
-          "path": "/api/v1/board/surfaces/integration-sync",
-          "status": 200
-        },
-        {
-          "path": "/api/v1/board/surfaces/connections",
-          "status": 200
-        },
-        {
           "path": "/api/v1/board/surfaces/hosts",
           "status": 200
         }
@@ -191,7 +191,7 @@
       "limitation": null,
       "status": 200,
       "mainHeading": "Activation Hub",
-      "mainCharacters": 993,
+      "mainCharacters": 1099,
       "observedState": "rendered",
       "alerts": [],
       "dataReads": [
@@ -201,6 +201,14 @@
         },
         {
           "path": "/api/v1/activation/sources",
+          "status": 200
+        },
+        {
+          "path": "/api/v1/personal-activation",
+          "status": 200
+        },
+        {
+          "path": "/api/v1/integration-manager/hubspot-company-grants",
           "status": 200
         }
       ]
@@ -223,16 +231,7 @@
       "mainCharacters": 1543,
       "observedState": "rendered",
       "alerts": [],
-      "dataReads": [
-        {
-          "path": "/api/v1/personal-activation",
-          "status": 200
-        },
-        {
-          "path": "/api/v1/integration-manager/hubspot-company-grants",
-          "status": 200
-        }
-      ]
+      "dataReads": []
     },
     {
       "path": "/configuration",
@@ -249,10 +248,19 @@
       "limitation": null,
       "status": 200,
       "mainHeading": "Workspace configuration",
-      "mainCharacters": 148,
+      "mainCharacters": 1243,
       "observedState": "rendered",
       "alerts": [],
-      "dataReads": []
+      "dataReads": [
+        {
+          "path": "/api/v1/board/actor",
+          "status": 200
+        },
+        {
+          "path": "/api/v1/board/configuration",
+          "status": 200
+        }
+      ]
     },
     {
       "path": "/configure/discovery",
@@ -273,14 +281,6 @@
       "observedState": "rendered_with_unavailable_evidence",
       "alerts": [],
       "dataReads": [
-        {
-          "path": "/api/v1/board/configuration",
-          "status": 200
-        },
-        {
-          "path": "/api/v1/board/actor",
-          "status": 200
-        },
         {
           "path": "/api/v1/workspace/discovery",
           "status": 502
@@ -408,15 +408,10 @@
       "limitation": null,
       "status": 200,
       "mainHeading": "Twin Home",
-      "mainCharacters": 1987,
-      "observedState": "rendered_with_unavailable_evidence",
+      "mainCharacters": 1020,
+      "observedState": "rendered",
       "alerts": [],
-      "dataReads": [
-        {
-          "path": "/api/v1/twin",
-          "status": 200
-        }
-      ]
+      "dataReads": []
     },
     {
       "path": "/intelligence/twin/agents",
@@ -447,13 +442,13 @@
       "area": "Intelligence",
       "boundary": "customer",
       "requiredProfiles": [],
-      "sourceBinding": "contract",
+      "sourceBinding": "bound",
       "sourcePage": "apps/platform/app/(shell)/intelligence/domains/page.tsx",
-      "limitation": "Per-domain roles are not resolved.",
+      "limitation": null,
       "status": 200,
       "mainHeading": "Domain Intelligence",
-      "mainCharacters": 1656,
-      "observedState": "explicitly_unavailable",
+      "mainCharacters": 525,
+      "observedState": "rendered",
       "alerts": [],
       "dataReads": []
     },
@@ -475,7 +470,12 @@
       "mainCharacters": 213,
       "observedState": "rendered",
       "alerts": [],
-      "dataReads": []
+      "dataReads": [
+        {
+          "path": "/api/v1/domain-roles",
+          "status": 404
+        }
+      ]
     },
     {
       "path": "/intelligence/routing",
@@ -989,13 +989,13 @@
         "admin",
         "integrator"
       ],
-      "sourceBinding": "unsupported",
+      "sourceBinding": "bound",
       "sourcePage": "apps/platform/app/(shell)/developers/keys/page.tsx",
-      "limitation": "Durable API key owner is not implemented.",
+      "limitation": null,
       "status": 200,
       "mainHeading": "API Keys",
-      "mainCharacters": 541,
-      "observedState": "explicitly_unavailable",
+      "mainCharacters": 879,
+      "observedState": "rendered",
       "alerts": [],
       "dataReads": []
     },
@@ -1016,6 +1016,10 @@
       "observedState": "rendered",
       "alerts": [],
       "dataReads": [
+        {
+          "path": "/api/v1/keys",
+          "status": 404
+        },
         {
           "path": "/api/v1/developers",
           "status": 200
@@ -1104,8 +1108,8 @@
       "limitation": null,
       "status": 200,
       "mainHeading": "Organizations",
-      "mainCharacters": 353,
-      "observedState": "rendered",
+      "mainCharacters": 373,
+      "observedState": "rendered_with_unavailable_evidence",
       "alerts": [],
       "dataReads": []
     },
@@ -1122,8 +1126,8 @@
       "limitation": null,
       "status": 200,
       "mainHeading": "Members & Roles",
-      "mainCharacters": 456,
-      "observedState": "rendered",
+      "mainCharacters": 466,
+      "observedState": "rendered_with_unavailable_evidence",
       "alerts": [],
       "dataReads": []
     },
@@ -1140,8 +1144,8 @@
       "limitation": null,
       "status": 200,
       "mainHeading": "Security",
-      "mainCharacters": 375,
-      "observedState": "rendered",
+      "mainCharacters": 385,
+      "observedState": "rendered_with_unavailable_evidence",
       "alerts": [],
       "dataReads": []
     },
@@ -1158,8 +1162,8 @@
       "limitation": null,
       "status": 200,
       "mainHeading": "Billing & Entitlements",
-      "mainCharacters": 252,
-      "observedState": "rendered",
+      "mainCharacters": 262,
+      "observedState": "rendered_with_unavailable_evidence",
       "alerts": [],
       "dataReads": []
     },
@@ -1174,8 +1178,8 @@
       "limitation": null,
       "status": 200,
       "mainHeading": "Fleet",
-      "mainCharacters": 415,
-      "observedState": "rendered",
+      "mainCharacters": 425,
+      "observedState": "rendered_with_unavailable_evidence",
       "alerts": [],
       "dataReads": []
     },
@@ -1227,15 +1231,24 @@
       "area": "Control Board",
       "boundary": "operator",
       "requiredProfiles": [],
-      "sourceBinding": "contract",
+      "sourceBinding": "bound",
       "sourcePage": "apps/platform/app/(control)/control/registries/page.tsx",
-      "limitation": "Authoritative registry owner decision is pending.",
+      "limitation": null,
       "status": 200,
       "mainHeading": "Registries",
-      "mainCharacters": 1011,
-      "observedState": "explicitly_unavailable",
+      "mainCharacters": 477,
+      "observedState": "rendered_with_unavailable_evidence",
       "alerts": [],
-      "dataReads": []
+      "dataReads": [
+        {
+          "path": "/api/v1/control-registries",
+          "status": 404
+        },
+        {
+          "path": "/api/v1/control-registries",
+          "status": 404
+        }
+      ]
     },
     {
       "path": "/control/incidents",

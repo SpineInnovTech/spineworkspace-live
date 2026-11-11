@@ -48,7 +48,7 @@ test("phone gallery stays usable with real screenshot imagery", async ({ page })
 
 test("product gallery supports keyboard tabs and full-size viewing", async ({ page }) => {
   const tabs = page.getByRole("tablist", { name: "Workbench views" }).getByRole("tab");
-  await expect(tabs).toHaveCount(5);
+  await expect(tabs).toHaveText(["Account health", "Workspace setup", "Source review"]);
   await tabs.first().focus();
   await page.keyboard.press("ArrowRight");
   await expect(tabs.nth(1)).toBeFocused();
@@ -84,7 +84,8 @@ test("platform layer links, workflow CTA, and mobile navigation remain usable", 
   await toggle.click();
   const mobileNav = page.getByRole("navigation", { name: "Mobile navigation" });
   await expect(mobileNav).toBeVisible();
-  await expect(
-    mobileNav.getByRole("link", { name: "Get started", exact: true })
-  ).toHaveAttribute("href", "/get-started");
+  await expect(mobileNav.getByRole("link", { name: "Get started", exact: true })).toHaveAttribute(
+    "href",
+    "/get-started"
+  );
 });

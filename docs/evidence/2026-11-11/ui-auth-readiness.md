@@ -17,34 +17,35 @@ This continues the [local workflow closure](../2026-11-10/platform-workflow-clos
 
 The browser runs actual application components and BFF routes against isolated synthetic transport. Owner tests separately exercise real local SQLite, issuer signature validation, current membership, atomic audit writes, stale review, replacement grants and interrupted acknowledgements. No application mock login or provider credential is introduced into deployed code.
 
-The public Gateway registry includes the six new access, invitation and exact company-grant status operations. Existing contract entries remain semantically unchanged. No new migration is required for this pass; deployed environments would still need the prior candidate's migration and binding prerequisites reconciled before live acceptance.
+The original UI/auth pass added six access, invitation and exact company-grant status operations without its own migration. The subsequent owner closure brings the registry to 132 operations and includes migrations 0021 and 0022 plus earlier prerequisites. See [the consolidated candidate](consolidated-candidate.md) for current source, dependency and release evidence.
 
 ## Remaining gates outside this fixture pass
 
 - Hosted identity/provider consent and independent frontend handoff still require a separately authorized acceptance run. Cross-site `lovable.dev` renewal is not established by same-site fixture proof.
-- Durable API-key issuance, per-domain role resolution and the authoritative registry owner remain explicitly unavailable in their panels. Dynamic MCP execution is separate from inventory activation.
-- The preceding dependency audit remains 0 critical, 20 high, 98 moderate and 14 low; this pass changes no dependency versions. Existing Web lint warnings and the broader architecture crosswalk remain open.
+- The original census's unavailable API-key, domain-role and registry panels have subsequent owner-backed source cohorts; their deployment and live acceptance remain separate. [Durable keys](durable-api-keys.md) now have issue/read/revoke and bounded machine-read fixture proof. Consult the consolidated source/release evidence for current domain and registry status rather than interpreting this earlier census as final availability. Dynamic MCP execution remains separate from inventory activation.
+- The dependency totals recorded by the original UI/auth pass are historical; subsequent dependency and release reviews own the current result. Existing Web lint warnings and the broader architecture crosswalk remain separately tracked.
 
 ## Local verification
 
-| Check | Result |
-| --- | --- |
-| Navigation census | 59/59 destinations; 59/59 signed-out boundaries; 14 recovery/access cases; zero browser errors or product mutations |
-| Retained operational browser workflows | 22 replacement panels, 3 additional panels, 12 workflow groups; zero browser errors |
-| Tool connection and access browser workflows | 12 scenario groups; zero browser errors or external requests; includes direct connection-detail navigation |
-| Identity and Platform onboarding browser workflows | 8 scenario groups; zero browser errors; actual Web/Platform and local invitation/provisioning owners |
-| Whole-workspace type checks | 116/116 tasks |
-| Whole-workspace lint | 19/19 tasks; existing 1,617 Web warnings remain |
-| Platform | 654 tests plus 42 Node checks |
-| Web | 4,666 tests |
-| Gateway | 1,516 tests; 5 skipped and 11 TODO remain excluded |
-| Tenants | 279 tests |
-| Gateway public registry | 120 operations; route/contract checks pass |
+| Check                                                            | Result                                                                                                                                 |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Navigation census                                                | 59/59 destinations; 59/59 signed-out boundaries; 14 recovery/access cases; zero browser errors or product mutations                    |
+| Retained operational browser workflows                           | 22 replacement panels, 3 additional panels, 12 workflow groups; zero browser errors                                                    |
+| Tool connection and access browser workflows                     | 12 scenario groups; zero browser errors or external requests; includes direct connection-detail navigation                             |
+| Public entry, identity and Platform onboarding browser workflows | 10 scenario groups; zero browser errors; actual Marketing/Web/Platform and local profile/invitation/provisioning owners                |
+| Public Marketing browser coverage                                | 44/48 initially; all four outdated assertions corrected, affected three files20/20; remaining28 already passed, no skipped/flaky tests |
+| Whole-workspace type checks                                      | 116/116 tasks                                                                                                                          |
+| Whole-workspace lint                                             | 19/19 tasks; existing 1,617 Web warnings remain                                                                                        |
+| Platform                                                         | 654 tests plus 42 Node checks                                                                                                          |
+| Web                                                              | 4,666 tests                                                                                                                            |
+| Gateway                                                          | 1,516 tests; 5 skipped and 11 TODO remain excluded                                                                                     |
+| Tenants                                                          | 279 tests                                                                                                                              |
+| Gateway public registry                                          | 120 operations; route/contract checks pass                                                                                             |
 
-The [route-by-route census](platform-page-readiness.md) records 36 rendered pages, 20 with unavailable evidence in this fixture, and 3 explicitly unavailable capabilities. It does not label those unavailable states as functioning owner workflows. Separate operational and identity/connection browser proofs exercise their happy paths and durable-owner tests cover persistence and authority.
+The broader package counts above are the original UI/auth pass snapshot; the [consolidated verification receipt](consolidated-verification.json) records current counts; later consolidation validation owns their current totals. The [route-by-route census](platform-page-readiness.md) originally recorded 36 rendered pages, 20 with unavailable evidence in that fixture, and 3 explicitly unavailable capabilities. It does not label unavailable states as functioning owner workflows. Later owner cohorts supersede the three capability placeholders; separate operational and identity/connection browser proofs exercise happy paths and durable-owner tests cover persistence and authority.
 
-Receipts: [navigation](platform-readiness-browser.json), [operational workflows](platform-workflow-panels-browser.json), [connection and revocation](platform-integration-readiness-browser.json), [identity/onboarding](auth-entry-browser.json), [local suites](ui-auth-checks.json).
+Receipts: [navigation](platform-readiness-browser.json), [operational workflows](platform-workflow-panels-browser.json), [connection and revocation](platform-integration-readiness-browser.json), [latest public entry/identity/onboarding](marketing-auth-entry-browser.json), [public browser suites](marketing-browser.json), [original local suites](ui-auth-checks.json).
 
-The identity proof covers sign-up and email verification, durable organization creation, entry into Integrations, invitation review/acceptance and the same Work return, current-scope renewal, account switching, stale-review refusal, interrupted readback recovery with one audit, expired invitations and expired-session recovery. The new member has no fabricated solution profile. Platform entry deliberately does not require a solution Workbench profile; that separate profile-setup workflow is outside this receipt. See the [detailed identity proof](auth-entry-readiness.md).
+The latest identity proof starts with the actual Marketing CTA, preserves Account Success return intent, signs up and verifies synthetic email, creates the organization through its retained owner, and admits the allowed personal profile through the actual Gateway owner before rendering workspace setup. It then exercises the separate verified Console handoff into Integrations, invitation review/acceptance and the same Work return, current-scope renewal, account switching, stale-review refusal, interrupted readback recovery with one audit, expired invitations and expired-session recovery. Business profile, provider connection and first-data readiness remain unconfigured in this fixture. Platform entry itself still does not require a solution Workbench profile. See the [identity detail](auth-entry-readiness.md) and [public-entry acceptance](public-entry-browser-readiness.md).
 
 A screenshot review also corrected the shared evidence label: a missing verification timestamp no longer prints the contradictory “verified unverified”; it explicitly reports that the verification time is unavailable. All four [frontend production builds](frontend-builds.json) passed: Platform, Web, Auth and the legacy Console. These were isolated local builds with external fetches blocked; no deployment was performed.
