@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { cloudflareClient } from "./frontend-routes.mjs";
+import { assertGatewayTenantsBindings } from "./tenants-version.mjs";
 
 /** The health endpoint alone cannot prove that session validation is configured. */
 export function assertGatewayAuthBinding(version) {
@@ -26,6 +27,7 @@ async function main() {
     `/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/workers/scripts/spineworkspace-gateway/versions/${versionId}`);
   assertGatewayAuthBinding(version);
   assertGatewayRateLimitBinding(version);
+  assertGatewayTenantsBindings(version);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href)

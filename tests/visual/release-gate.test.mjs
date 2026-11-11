@@ -6,6 +6,7 @@ import {
   mkdirSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   utimesSync,
   writeFileSync,
 } from "node:fs";
@@ -240,32 +241,37 @@ for (const scenario of [
   });
 }
 
-test("actual check-only CLI writes incomplete readiness and exits nonzero without running any suite or model", () => {
-  const f = fixture();
-  try {
-    const visual = join(f.root, "tests/visual");
-    mkdirSync(join(visual, "reports"), { recursive: true });
-    mkdirSync(join(visual, "screenshots"));
-    for (const file of ["release-gate.mjs", "release-evidence.mjs"])
-      copyFileSync(new URL(file, import.meta.url), join(visual, file));
-    copyFileSync(f.options.captureReportPath, join(visual, "reports/last-run.json"));
-    copyFileSync(
-      join(f.options.screenshotDir, "account-desktop.png"),
-      join(visual, "screenshots/account-desktop.png")
-    );
-    const child = spawnSync(
-      process.execPath,
-      [join(visual, "release-gate.mjs"), "--check-only", "--skip-vision"],
-      { encoding: "utf8", timeout: 10000, env: { PATH: "" } }
-    );
-    assert.equal(child.status, 2, child.stderr);
-    const result = JSON.parse(readFileSync(join(visual, "reports/release-gate.json"), "utf8"));
-    assert.equal(result.overall, "incomplete");
-    assert.equal(result.ready, false);
-  } finally {
-    rmSync(f.root, { recursive: true, force: true });
-  }
-});
+for (const useSymlink of [false, true]) {
+  test(`actual check-only CLI ${useSymlink ? "through a symlink " : ""}writes incomplete readiness and exits nonzero without running any suite or model`, () => {
+    const f = fixture();
+    try {
+      const visual = join(f.root, "tests/visual");
+      mkdirSync(join(visual, "reports"), { recursive: true });
+      mkdirSync(join(visual, "screenshots"));
+      for (const file of ["release-gate.mjs", "release-evidence.mjs"])
+        copyFileSync(new URL(file, import.meta.url), join(visual, file));
+      copyFileSync(f.options.captureReportPath, join(visual, "reports/last-run.json"));
+      copyFileSync(
+        join(f.options.screenshotDir, "account-desktop.png"),
+        join(visual, "screenshots/account-desktop.png")
+      );
+      const entry = join(visual, "release-gate.mjs");
+      const invokedEntry = useSymlink ? join(f.root, "visual-gate-alias.mjs") : entry;
+      if (useSymlink) symlinkSync(entry, invokedEntry);
+      const child = spawnSync(process.execPath, [invokedEntry, "--check-only", "--skip-vision"], {
+        encoding: "utf8",
+        timeout: 10000,
+        env: { PATH: "" },
+      });
+      assert.equal(child.status, 2, child.stderr);
+      const result = JSON.parse(readFileSync(join(visual, "reports/release-gate.json"), "utf8"));
+      assert.equal(result.overall, "incomplete");
+      assert.equal(result.ready, false);
+    } finally {
+      rmSync(f.root, { recursive: true, force: true });
+    }
+  });
+}
 
 test("actual vision runner dry-run emits explicit incomplete provenance and cannot satisfy gate", () => {
   const f = fixture();

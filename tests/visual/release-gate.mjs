@@ -25,9 +25,16 @@
  *   node tests/visual/release-gate.mjs --human-walkthrough # record human review
  */
 
-import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
+import {
+  existsSync,
+  readFileSync,
+  writeFileSync,
+  mkdirSync,
+  readdirSync,
+  realpathSync,
+} from "node:fs";
 import { resolve, join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import {
   checkPlaywrightReport,
   checkVisionManifest,
@@ -327,4 +334,8 @@ function main() {
   process.exitCode = overall === "pass" ? 0 : overall === "fail" ? 1 : 2;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main();
+if (
+  process.argv[1] &&
+  realpathSync(fileURLToPath(import.meta.url)) === realpathSync(resolve(process.argv[1]))
+)
+  main();
