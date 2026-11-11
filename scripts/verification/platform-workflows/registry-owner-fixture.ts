@@ -30,7 +30,10 @@ const boot: EffectiveConfigBootState = {
       deploymentVars: {},
       layers: ["config/base.yaml"],
       sourceDefinitions: [{ kind: "Capability", id: "crm.read", version: "1" }],
-      effective: { capabilities: [{ id: "crm.read" }], agents: [{ id: "fixture-agent" }] },
+      effective: {
+        capabilities: [{ id: "crm.read" }],
+        agents: [{ id: "fixture-agent" }],
+      },
     },
   },
 };
@@ -38,6 +41,16 @@ const integrationManagement = {
   fetch: async (request: Request) => {
     if (readFailure) return Response.json({}, { status: 503 });
     const path = new URL(request.url).pathname.split("/").pop();
+    if (path === "authority")
+      return Response.json({
+        owner: "integration-management",
+        version: "registry-authority.v1",
+        declarationHash: "c".repeat(64),
+        capabilityVersion: "fixture",
+        integrationVersion: "fixture",
+        runtimeAuthorization: "tenant_binding_and_governance",
+        snapshotReviewsAuthorizeExecution: false,
+      });
     const row = {
       id: "binding",
       tenantId: "ops",
@@ -72,7 +85,9 @@ const integrationManagement = {
       "host-inventory": [],
     };
     return path && path in values
-      ? Response.json({ [path === "host-inventory" ? "assets" : path]: values[path] })
+      ? Response.json({
+          [path === "host-inventory" ? "assets" : path]: values[path],
+        })
       : Response.json({}, { status: 404 });
   },
 };

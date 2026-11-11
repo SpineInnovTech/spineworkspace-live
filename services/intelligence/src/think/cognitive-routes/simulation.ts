@@ -24,7 +24,7 @@ const SimulationRequestSchema = z.object({
   entity_type: z.string(),
   entity_id: z.string().uuid(),
   action_type: z.string(),
-  action_params: z.record(z.any()).optional(),
+  action_params: z.record(z.string(), z.any()).optional(),
   simulation_type: z.enum(["quick", "standard", "deep"]).default("quick"),
   monte_carlo_runs: z.number().min(10).max(1000).default(100),
   time_horizon_days: z.number().min(1).max(365).default(30),
@@ -132,7 +132,7 @@ simulationRoutes.post("/run", async (c) => {
     );
   } catch (err: any) {
     if (err instanceof z.ZodError) {
-      return c.json({ error: "Validation error", details: err.errors }, 400);
+      return c.json({ error: "Validation error", details: err.issues }, 400);
     }
     return c.json({ error: err.message }, 500);
   }

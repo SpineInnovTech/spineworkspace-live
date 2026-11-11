@@ -42,7 +42,7 @@ const CreateSchema = z.object({
   conditionJson: z.any().optional(),
   pollIntervalSeconds: z.number().int().min(1).optional(),
   capability: z.string().min(1),
-  input: z.record(z.unknown()).optional().default({}),
+  input: z.record(z.string(), z.unknown()).optional().prefault({}),
   governancePolicy: z.string().optional().default("auto-approve"),
   retryPolicy: z
     .object({
@@ -52,7 +52,7 @@ const CreateSchema = z.object({
       maxDelayMs: z.number().int().optional(),
     })
     .optional()
-    .default({}),
+    .prefault({}),
   timeoutSeconds: z.number().int().min(1).optional().default(300),
   templateId: z.string().optional(),
   category: z.string().optional(),
@@ -74,7 +74,7 @@ const UpdateSchema = z.object({
   conditionJson: z.any().nullable().optional(),
   pollIntervalSeconds: z.number().int().nullable().optional(),
   capability: z.string().optional(),
-  input: z.record(z.unknown()).optional(),
+  input: z.record(z.string(), z.unknown()).optional(),
   governancePolicy: z.string().optional(),
   retryPolicy: z
     .object({
@@ -144,7 +144,7 @@ const CreateFromTemplateSchema = z.object({
   tenantId: z.string().min(1),
   workspaceId: z.string().optional(),
   ownerId: z.string().min(1),
-  overrides: z.record(z.unknown()).optional().default({}),
+  overrides: z.record(z.string(), z.unknown()).optional().prefault({}),
 });
 
 const ListTemplatesSchema = z.object({

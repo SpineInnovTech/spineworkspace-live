@@ -326,7 +326,33 @@ export interface ActorContext {
 }
 
 /** Where an intent originated. Used for evidence and for Twin non-authority. */
+export interface WorkDomainAuthority {
+  readonly version: 1;
+  readonly source: "spine.work_records";
+  readonly workId: string;
+  readonly domainId: string;
+  readonly revision: number;
+  readonly writeIntentId: string;
+  readonly target: {
+    readonly capabilityId: "crm.account.update";
+    readonly canonicalId: string;
+    readonly entityVersion: number;
+    readonly domainId: string;
+    readonly provider: string;
+    readonly providerRecordId: string;
+    readonly intakeEventId: string;
+    readonly intakeEventHash: string;
+    readonly personalIntake?: {
+      readonly activationId: string; readonly grantId: string; readonly intentId: string;
+      readonly intentVersion: number; readonly portalId: string; readonly cacheEntityId: string;
+      readonly eventId: string; readonly eventHash: string; readonly entityVersion: number;
+    };
+  };
+}
+
 export interface ExecutionContext {
+  /** Trusted owner read only. Never deserialized from a prepare request. */
+  readonly domainAuthority?: WorkDomainAuthority;
   readonly correlationId: string;
   readonly origin: "workbench" | "twin" | "mcp" | "automation";
   readonly workId?: string;

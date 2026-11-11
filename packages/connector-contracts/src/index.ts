@@ -143,8 +143,8 @@ export const NormalizedConnectorEventSchema = z.object({
   event_type: z.string(),
   source_system: z.string(),
   idempotency_key: z.string(),
-  payload: z.record(z.any()),
-  metadata: z.record(z.any()).optional(),
+  payload: z.record(z.string(), z.any()),
+  metadata: z.record(z.string(), z.any()).optional(),
 });
 
 export type NormalizedConnectorEvent = z.infer<typeof NormalizedConnectorEventSchema>;

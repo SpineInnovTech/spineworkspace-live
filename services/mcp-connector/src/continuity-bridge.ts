@@ -1219,7 +1219,7 @@ const PrepareActionSchema = z
   .object({
     capability_id: z.string().min(1),
     intent: z.string().min(1).max(4_000),
-    input: z.record(z.unknown()).default({}),
+    input: z.record(z.string(), z.unknown()).default({}),
   })
   .strict();
 const PlanSchema = z.object({ execution_plan_ref: z.string().min(1) }).strict();
@@ -1263,7 +1263,7 @@ const StoreSchema = z
     provider_object_id: z.string().max(500).optional(),
     capability_id: z.string().max(160).optional(),
     observed_at: z.string().datetime().optional(),
-    observation: z.record(z.unknown()).optional(),
+    observation: z.record(z.string(), z.unknown()).optional(),
   })
   .strict();
 

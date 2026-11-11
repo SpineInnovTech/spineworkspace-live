@@ -14,10 +14,10 @@ const liveMemory = `(m.expires_at IS NULL OR julianday(m.expires_at)>julianday('
   AND (m.conversation_id IS NULL OR EXISTS (SELECT 1 FROM ai_conversations c
     WHERE c.id=m.conversation_id AND c.tenant_id=m.tenant_id AND c.user_id=m.user_id AND c.workspace_id=m.workspace_id
       AND c.status IN ('active','archived') AND (c.expires_at IS NULL OR julianday(c.expires_at)>julianday('now'))))`;
-const createConversation = z.object({title:z.string().max(500).optional(),context_type:z.enum(["account","contact","deal","general"]).optional(),context_id:z.string().max(200).optional(),model:z.string().max(200).optional(),metadata:z.record(z.unknown()).optional()});
-const updateConversation = z.object({title:z.string().max(500).optional(),status:z.enum(["active","archived","deleted"]).optional(),metadata:z.record(z.unknown()).optional()}).strict();
-const messageSchema=z.object({role:z.enum(["user","assistant","system","tool"]),content:z.string().min(1).max(100000),tool_calls:z.unknown().optional(),tool_call_id:z.string().max(200).optional(),tokens:z.number().int().min(0).optional(),latency_ms:z.number().nonnegative().optional(),metadata:z.record(z.unknown()).optional()});
-const memorySchema=z.object({conversation_id:z.string().max(200).optional(),memory_type:z.enum(["decision","preference","insight","action","action_item","rule","fact"]),content:z.string().min(1).max(100000),context_type:z.string().max(100).optional(),context_id:z.string().max(200).optional(),importance:z.number().min(0).max(1).optional(),metadata:z.record(z.unknown()).optional()});
+const createConversation = z.object({title:z.string().max(500).optional(),context_type:z.enum(["account","contact","deal","general"]).optional(),context_id:z.string().max(200).optional(),model:z.string().max(200).optional(),metadata:z.record(z.string(), z.unknown()).optional()});
+const updateConversation = z.object({title:z.string().max(500).optional(),status:z.enum(["active","archived","deleted"]).optional(),metadata:z.record(z.string(), z.unknown()).optional()}).strict();
+const messageSchema=z.object({role:z.enum(["user","assistant","system","tool"]),content:z.string().min(1).max(100000),tool_calls:z.unknown().optional(),tool_call_id:z.string().max(200).optional(),tokens:z.number().int().min(0).optional(),latency_ms:z.number().nonnegative().optional(),metadata:z.record(z.string(), z.unknown()).optional()});
+const memorySchema=z.object({conversation_id:z.string().max(200).optional(),memory_type:z.enum(["decision","preference","insight","action","action_item","rule","fact"]),content:z.string().min(1).max(100000),context_type:z.string().max(100).optional(),context_id:z.string().max(200).optional(),importance:z.number().min(0).max(1).optional(),metadata:z.record(z.string(), z.unknown()).optional()});
 const limitOf=(raw:string|undefined,fallback=50)=>Math.max(1,Math.min(Number.parseInt(raw??"",10)||fallback,100));
 
 app.get("/conversations",async c=>{

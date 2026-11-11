@@ -21,7 +21,7 @@ export const OutcomeEventSchema = z.object({
     z.object({
       kind: z.string(),
       url: z.string().optional(),
-      details: z.record(z.unknown()).optional(),
+      details: z.record(z.string(), z.unknown()).optional(),
     })
   ),
   source: z.string().min(1),

@@ -14,7 +14,7 @@ export const metadataSchema = z.object({
     .regex(semverPattern, "metadata.version must be valid semver")
     .optional(),
   owner: z.string().min(1).optional(),
-  labels: z.record(z.string()).optional(),
+  labels: z.record(z.string(), z.string()).optional(),
 });
 
 const secretRefSchema = z.object({
@@ -31,7 +31,7 @@ export const manifestEnvelopeSchema = z
     kind: z.enum(FUNDAMENTAL_KINDS),
     metadata: metadataSchema,
     extends: z.array(z.string().min(1)).optional(),
-    spec: z.record(z.unknown()),
+    spec: z.record(z.string(), z.unknown()),
   })
   .strict();
 
@@ -51,7 +51,7 @@ export const kindSpecSchemas: Record<string, z.ZodType<Record<string, unknown>>>
     .object({
       provider: z.string().min(1),
       wranglerEnv: z.string().min(1).optional(),
-      workers: z.record(z.string()).optional(),
+      workers: z.record(z.string(), z.string()).optional(),
     })
     .passthrough(),
   Service: z
@@ -96,7 +96,7 @@ export const kindSpecSchemas: Record<string, z.ZodType<Record<string, unknown>>>
   Policy: z
     .object({
       capability: z.string().optional(),
-      grants: z.record(z.enum(["allow", "deny"])).optional(),
+      grants: z.record(z.string(), z.enum(["allow", "deny"])).optional(),
     })
     .passthrough(),
   Role: z

@@ -14,6 +14,6 @@ export const discoveryMetadataSchema = z
       ),
     version: z.string().regex(semverPattern, "metadata.version must be valid semver").optional(),
     owner: z.enum(["platform", "tenant", "marketplace"]).optional(),
-    labels: z.record(z.string()).optional(),
+    labels: z.record(z.string(), z.string()).optional(),
   })
   .strict();

@@ -8,8 +8,8 @@ export const PlaybookStepSchema = z.object({
   step_index: z.number().int().nonnegative(),
   tool: z.string().min(1, "Tool name is required"),
   action: z.string().min(1, "Action name is required"),
-  arguments: z.record(z.any()),
-  fallback: z.record(z.any()).optional(),
+  arguments: z.record(z.string(), z.any()),
+  fallback: z.record(z.string(), z.any()).optional(),
 });
 
 export const PlaybookGovernanceSchema = z.object({

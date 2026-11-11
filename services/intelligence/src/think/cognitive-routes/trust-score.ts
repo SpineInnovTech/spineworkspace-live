@@ -84,7 +84,7 @@ trustScoreRoutes.post("/sources", async (c) => {
     return c.json({ id, success: true }, 201);
   } catch (err: any) {
     if (err instanceof z.ZodError) {
-      return c.json({ error: "Validation error", details: err.errors }, 400);
+      return c.json({ error: "Validation error", details: err.issues }, 400);
     }
     return c.json({ error: err.message }, 500);
   }
@@ -205,7 +205,7 @@ trustScoreRoutes.post("/overrides", async (c) => {
     );
   } catch (err: any) {
     if (err instanceof z.ZodError) {
-      return c.json({ error: "Validation error", details: err.errors }, 400);
+      return c.json({ error: "Validation error", details: err.issues }, 400);
     }
     return c.json({ error: err.message }, 500);
   }

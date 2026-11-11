@@ -41,14 +41,14 @@ const CreateBody = z
   .object({
     templateId: z.string().min(1),
     templateVersion: z.number().int().positive().optional(),
-    initialData: z.record(z.unknown()).optional(),
+    initialData: z.record(z.string(), z.unknown()).optional(),
     projectionBindings: z.array(z.string()).optional(),
   })
   .strict();
 
 const UpdateBody = z
   .object({
-    data: z.record(z.unknown()).optional(),
+    data: z.record(z.string(), z.unknown()).optional(),
     projectionBindings: z.array(z.string()).optional(),
   })
   .strict();
@@ -56,7 +56,7 @@ const UpdateBody = z
 const ExecuteBody = z
   .object({
     capabilityId: z.string().min(1),
-    input: z.record(z.unknown()).optional(),
+    input: z.record(z.string(), z.unknown()).optional(),
   })
   .strict();
 

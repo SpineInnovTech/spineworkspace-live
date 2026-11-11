@@ -1,3 +1,4 @@
+import { canonicalSemantic } from "./canonical-registry-authority";
 import { describe, expect, it } from "vitest";
 
 import type {
@@ -25,6 +26,50 @@ function fakeSql(rowsByTable: Record<string, Record<string, unknown>[]>) {
     calls.push({ text, values });
     if (/FROM platform\.semantic_capabilities/.test(text)) {
       return rowsByTable.semantic ?? [];
+    }
+    if (/INSERT INTO platform\.tool_capabilities/.test(text)) {
+      const [
+        id,
+        capability_id,
+        provider,
+        version,
+        connection_type,
+        operation,
+        input_schema,
+        output_schema,
+        risk_class,
+        reversibility,
+        effect_signature,
+        scopes,
+        enabled,
+        route,
+        transport,
+        source_kind,
+        registration_origin,
+        review_status,
+      ] = values;
+      rowsByTable.tools = [
+        {
+          id,
+          capability_id,
+          provider,
+          version,
+          connection_type,
+          operation,
+          input_schema,
+          output_schema,
+          risk_class,
+          reversibility,
+          effect_signature,
+          scopes,
+          enabled,
+          route,
+          transport,
+          source_kind,
+          registration_origin,
+          review_status,
+        },
+      ];
     }
     if (/FROM platform\.tool_capabilities/.test(text)) {
       return rowsByTable.tools ?? [];
@@ -64,7 +109,11 @@ const managedTool: ToolCapability = {
   inputSchema: { type: "object" },
   riskClass: "medium",
   reversibility: "compensatable",
-  effectSignature: { kind: "crm_account", operation: "update", targetType: "account" },
+  effectSignature: {
+    kind: "crm_account",
+    operation: "update",
+    targetType: "account",
+  },
   scopes: ["crm:write"],
   enabled: true,
   sourceKind: "managed",
@@ -135,6 +184,8 @@ describe("NeonCapabilityRegistryStore", () => {
           route: managedTool.route,
           transport: managedTool.transport,
           source_kind: managedTool.sourceKind,
+          registration_origin: "discovered",
+          review_status: "pending",
         },
       ],
       routes: [
@@ -174,8 +225,10 @@ describe("NeonCapabilityRegistryStore", () => {
     });
     const store = new NeonCapabilityRegistryStore(sql);
 
-    await expect(store.getSemantic(semantic.id)).resolves.toMatchObject(semantic);
-    await expect(store.listTools(semantic.id)).resolves.toEqual([managedTool]);
+    await expect(store.getSemantic(semantic.id)).resolves.toEqual(canonicalSemantic(semantic.id));
+    await expect(store.listTools(semantic.id)).resolves.toEqual([
+      { ...managedTool, enabled: false },
+    ]);
     await expect(
       store.listRoutes({
         tenantId: binding.tenantId,
@@ -192,7 +245,7 @@ describe("NeonCapabilityRegistryStore", () => {
     ).resolves.toEqual([binding]);
   });
 
-  it("forces newly discovered mutating tools disabled until explicitly approved", async () => {
+  it("forces newly discovered mutating tools disabled even if an inventory caller claims approval", async () => {
     const { sql, calls } = fakeSql({});
     const store = new NeonCapabilityRegistryStore(sql);
     const registration: CapabilityToolRegistration = {
@@ -210,9 +263,28 @@ describe("NeonCapabilityRegistryStore", () => {
   });
 
   it("persists route policy without persisting provider credentials", async () => {
-    const { sql, calls } = fakeSql({});
+    const routeRow = {
+      route_id: route.routeId,
+      capability_id: route.capabilityId,
+      connection_binding_id: route.connectionBindingId,
+      tool_or_action_name: route.toolOrActionName,
+      transport: route.transport,
+      risk_class: route.riskClass,
+      requires_approval: route.requiresApproval,
+      allowed_roles: route.allowedRoles,
+      allowed_task_types: route.allowedTaskTypes,
+      estimated_cost: route.estimatedCost,
+      latency_class: route.latencyClass,
+    };
+    const calls: Call[] = [];
+    const sql: NeonSqlFunction = async (strings, ...values) => {
+      const text = strings.join("?");
+      calls.push({ text, values });
+      return text.includes("INSERT INTO platform.capability_routes")
+        ? [{ route_id: route.routeId }]
+        : [routeRow];
+    };
     const store = new NeonCapabilityRegistryStore(sql);
-
     await store.upsertRoute(route, binding.tenantId, binding.workspaceId);
 
     const write = calls.find((call) => /INSERT INTO platform\.capability_routes/.test(call.text));
@@ -226,7 +298,10 @@ describe("NeonCapabilityRegistryStore", () => {
     const { sql, calls } = fakeSql({ bindings: [] });
     const store = new NeonCapabilityRegistryStore(sql);
 
-    await store.listBindings({ tenantId: "tenant_001", workspaceId: "workspace_001" });
+    await store.listBindings({
+      tenantId: "tenant_001",
+      workspaceId: "workspace_001",
+    });
 
     const read = calls.find((call) => /FROM spine\.connection_binding/.test(call.text));
     expect(read?.text).toMatch(/tenant_id\s*=\s*\?/);

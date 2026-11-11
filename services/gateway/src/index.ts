@@ -1,3 +1,4 @@
+import { handlePersonalContinuityGateway } from "./personal-continuity";
 import { SQL_ACTIVE_MEMBERSHIP_TENANT } from "./active-tenant";
 /**
  * SpineWorkspace Gateway - Single Entry Point (KT Note §5.2)
@@ -3582,6 +3583,20 @@ const handler = {
         delivery: env.DEVELOPER_DELIVERY,
         dispatchRead: next => handler.fetch(next, env, ctx),
         defer: task => ctx.waitUntil(task),
+      });
+      return withAllowlistedCors(result, request, allowedOrigins);
+    }
+
+    if (path === "/api/v1/personal-continuity" || path.startsWith("/api/v1/personal-continuity/")) {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const result = await handlePersonalContinuityGateway(request, {
+        tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
+        productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+      }, {
+        DB: env.DB, pipeline: env.PIPELINE, mcpConnector: env.MCP_CONNECTOR,
+        serviceSecret: await resolveSecretString(env.SERVICE_SECRET).catch(() => ""),
+        gatewayConnectorSecret: await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET).catch(() => ""),
       });
       return withAllowlistedCors(result, request, allowedOrigins);
     }

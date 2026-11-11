@@ -13,10 +13,10 @@ const hermes = { fetch: vi.fn<(request: Request) => Promise<Response>>() };
 let domainMembers: Map<string, unknown>;
 let databaseAvailable: boolean;
 const db = { prepare(sql: string) {
-  if (!sql.includes("SELECT m.metadata FROM tenant_users m")) throw Error("Unexpected domain query");
+  if (!sql.includes("SELECT m.metadata, m.role FROM tenant_users m")) throw Error("Unexpected domain query");
   return { bind(workspace: string, tenant: string, actor: string) {
     return { async first() { return workspace === scope.workspaceId && tenant === scope.tenantId && domainMembers.has(actor)
-      ? { metadata: domainMembers.get(actor) } : null; } };
+      ? { metadata: domainMembers.get(actor), role: "admin" } : null; } };
   } };
 } } as D1Database;
 async function bodyOf(response: Response) {
@@ -149,7 +149,7 @@ it("keeps another actor's personal plan private", async () => {
 });
 
 it.each(["original-actor", "reviewer"])("refuses current explicit domain policy for %s before any decision or Hermes call", async actor => {
-  domainMembers.set(actor, JSON.stringify({domain_roles: {version: 1, grants: {sales: {role: "viewer"}}}}));
+  domainMembers.set(actor, JSON.stringify({domain_roles: {version: 1, grants: {sales: {role: "viewer", decisionId: "domain-decision", changedBy: "owner", changedAt: "2026-11-11T00:00:00Z"}}}}));
   const response = await call("decide", decisionBody());
   expect(response.status).toBe(409);
   expect(await response.json()).toEqual({error: "plan_domain_context_required"});

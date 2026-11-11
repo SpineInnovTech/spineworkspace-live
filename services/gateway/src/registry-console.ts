@@ -28,7 +28,10 @@ type Dependencies = {
   boot: EffectiveConfigBootState | null;
 };
 const reply = (body: unknown, status = 200) =>
-  Response.json(body, { status, headers: { "cache-control": "private, no-store" } });
+  Response.json(body, {
+    status,
+    headers: { "cache-control": "private, no-store" },
+  });
 class RegistryError extends Error {
   constructor(readonly status: number) {
     super("registry_owner_unavailable");
@@ -149,6 +152,31 @@ export async function collectRegistrySnapshot(
     !deps.serviceSecret
   )
     throw new RegistryError(503);
+  const authorityResponse = await deps.integrationManagement.fetch(
+    new Request("https://integration-management/api/v1/capability-registry/authority", {
+      headers: {
+        "x-service-secret": deps.serviceSecret,
+        "x-tenant-id": scope.tenantId,
+        "x-workspace-id": scope.workspaceId,
+      },
+      redirect: "error",
+      signal: AbortSignal.timeout(10_000),
+    })
+  );
+  if (!authorityResponse.ok) throw new RegistryError(503);
+  const authority = object(await authorityResponse.json());
+  if (
+    !authority ||
+    authority.owner !== "integration-management" ||
+    authority.version !== "registry-authority.v1" ||
+    typeof authority.declarationHash !== "string" ||
+    !/^[a-f0-9]{64}$/.test(authority.declarationHash) ||
+    typeof authority.capabilityVersion !== "string" ||
+    typeof authority.integrationVersion !== "string" ||
+    authority.runtimeAuthorization !== "tenant_binding_and_governance" ||
+    authority.snapshotReviewsAuthorizeExecution !== false
+  )
+    throw new RegistryError(503);
   const paths = ["semantics", "tools", "routes", "bindings", "host-inventory"] as const;
   const values = await Promise.all(
     paths.map(async (name) => {
@@ -208,7 +236,9 @@ export async function collectRegistrySnapshot(
   }
   for (const [id, lens] of Object.entries(boot.bundle.config.lenses ?? {}))
     definitions.push(
-      row(id, "projection-lens", "declared", { capabilityVersion: lens.projectionId })
+      row(id, "projection-lens", "declared", {
+        capabilityVersion: lens.projectionId,
+      })
     );
   const snapshot: RegistrySnapshot = {
     version: "registry-snapshot.v1",
@@ -225,7 +255,7 @@ export async function collectRegistrySnapshot(
     },
     runtime: {
       owner: "integration-management",
-      sourceHash: await registryDigest(values),
+      sourceHash: await registryDigest([authority, ...values]),
       semantics: unique(semantics.map((v) => row(v.id, "semantic", "active metadata", v))),
       tools: unique(
         tools.map((v) => {
@@ -237,7 +267,14 @@ export async function collectRegistrySnapshot(
       bindings: unique(bindings.map((v) => row(v.id, "binding", text(v.authorizationStatus), v))),
       assets: unique(assets.map((v) => row(v.id, text(v.assetKind), text(v.lifecycleState), v))),
     },
-    checks: [],
+    checks: [
+      {
+        code: "l1_registry_authority",
+        target: authority.declarationHash,
+        result: "consistent",
+        message: `Runtime metadata is constrained by canonical L1 ${authority.capabilityVersion} / ${authority.integrationVersion}. Snapshot review does not authorize execution.`,
+      },
+    ],
   };
   const semanticsById = new Set(snapshot.runtime.semantics.map((v) => v.id));
   const bindingsById = new Map(bindings.map((v) => [text(v.id), v]));
@@ -342,7 +379,11 @@ export async function handleRegistryConsoleGateway(
       if (saved && saved.authority.role !== "operator") throw new RegistryError(403);
       if (saved)
         return sameCommand(command, saved)
-          ? reply({ accepted: true, reviewId: saved.records[0].id, requestKey: command.requestKey })
+          ? reply({
+              accepted: true,
+              reviewId: saved.records[0].id,
+              requestKey: command.requestKey,
+            })
           : reply({ error: "registry_review_conflict" }, 409);
     }
     const snapshot = await collectRegistrySnapshot(expected, deps),
@@ -392,7 +433,11 @@ export async function handleRegistryConsoleGateway(
       ack.requestKey !== command.requestKey
     )
       throw new RegistryError(503);
-    return reply({ accepted: true, reviewId: ack.reviewId, requestKey: command.requestKey });
+    return reply({
+      accepted: true,
+      reviewId: ack.reviewId,
+      requestKey: command.requestKey,
+    });
   } catch (error) {
     const code =
       error instanceof RegistryCommandReadError || error instanceof RegistryError

@@ -96,7 +96,7 @@ export async function readBoundedJsonObject(request: Request): Promise<Record<st
 }
 
 /** Keep the existing flattened validation envelope without unbounded output. */
-export function boundedValidationDetails(error: { issues: readonly { path: readonly (string | number)[]; message: string }[] }) {
+export function boundedValidationDetails(error: { issues: readonly { path: readonly PropertyKey[]; message: string }[] }) {
   const formErrors: string[] = [];
   const fieldErrors: Record<string, string[]> = Object.create(null);
   const maxIssues = 20;

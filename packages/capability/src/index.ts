@@ -58,3 +58,6 @@ export * from "./approved-hubspot-source";
 export * from "./personal-hubspot-intake";
 
 export * from "./plan-domain-authority";
+export type { ExecutionRefusal } from "./execution-refusal";
+
+export * from "./registry-validation";

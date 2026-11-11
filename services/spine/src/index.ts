@@ -5,16 +5,19 @@
  * entity queries, knowledge, memories, and connector registry.
  */
 
+import { workDomainAuthorityRoutes } from "./work-domain-authority";
 import { Hono } from "hono";
 import { mountNeonWorkbenchRoutes } from "./neon-workbench";
 
 interface Bindings {
   DB?: D1Database;
+  SERVICE_SECRET?: string;
   DATABASE_URL?: string;
   HYPERDRIVE?: { connectionString: string };
 }
 
 const app = new Hono<{ Bindings: Bindings }>();
+app.route("/", workDomainAuthorityRoutes);
 
 app.get("/health", (c) => c.json({ ok: true, service: "spineworkspace-spine" }));
 

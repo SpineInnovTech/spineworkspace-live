@@ -163,7 +163,7 @@ const AuthorizedExecutionCommandSchema = z
     tool_capability_id: z.string().min(1).max(200),
     connection_id: z.string().min(1).max(240),
     idempotency_key: z.string().min(1).max(240),
-    normalized_input: z.record(z.unknown()),
+    normalized_input: z.record(z.string(), z.unknown()),
   })
   .strict();
 
@@ -333,6 +333,7 @@ app.post("/execute", async (c) => {
       idempotencyStore: new GovernIdempotencyStore(c.env.GOVERN, c.env.SERVICE_SECRET),
       approvalSecret: c.env.APPROVAL_SIGNING_SECRET,
       adapters,
+      recordRefusal: (refusal) => store.recordRefusal(refusal),
       s5Preflight: governExecutionPreflight(c.env.GOVERN, c.env.SERVICE_SECRET),
     });
   } catch (error) {
@@ -433,8 +434,10 @@ app.post("/execute", async (c) => {
   );
 });
 
-function authorityStatus(error: AuthorityError): 400 | 403 | 404 | 409 {
+function authorityStatus(error: AuthorityError): 400 | 403 | 404 | 409 | 503 {
   switch (error.code) {
+    case "execution_authority_unavailable":
+      return 503;
     case "plan_not_found":
     case "decision_not_found":
       return 404;
@@ -572,16 +575,16 @@ const OrchestrateSchema = z.object({
       id: z.string(),
       type: z.string(),
       name: z.string(),
-      parameters: z.record(z.unknown()).default({}),
+      parameters: z.record(z.string(), z.unknown()).default({}),
       position: z.tuple([z.number(), z.number()]).optional(),
     })
   ),
   edges: z.array(z.object({ from: z.string(), to: z.string(), condition: z.string().optional() })),
   trigger: z.object({
     type: z.enum(["webhook", "schedule", "manual", "approval"]),
-    payload: z.record(z.unknown()).optional(),
+    payload: z.record(z.string(), z.unknown()).optional(),
   }),
-  credentials: z.record(z.string()).optional(),
+  credentials: z.record(z.string(), z.string()).optional(),
 });
 
 app.post("/orchestrate", async (c) => {

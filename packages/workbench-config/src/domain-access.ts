@@ -231,3 +231,13 @@ export function effectiveDomainAccess(
   if (!canonicalDomainIds(legacyGrant(role, metadata).departments).includes(id)) return "revoked";
   return role === "owner" || role === "admin" ? "contributor" : "viewer";
 }
+
+/** Injected into executable-plan checks by trusted application composition. */
+export function executableDomainAccess(role: string, metadata: unknown, domainId?: string):
+  "unrestricted" | "context_required" | "invalid" | "denied" | "contributor" {
+  const policy = domainAccessPolicy(metadata);
+  if (policy === "invalid") return "invalid";
+  if (!domainId) return policy ? "context_required" : "unrestricted";
+  if (!MANAGED_DOMAIN_CATALOG.some(domain => domain.id === domainId)) return "invalid";
+  return effectiveDomainAccess(role, metadata, domainId) === "contributor" ? "contributor" : "denied";
+}

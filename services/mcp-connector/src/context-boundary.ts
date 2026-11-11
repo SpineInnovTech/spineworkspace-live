@@ -71,7 +71,7 @@ export const ContextBoundaryRequestSchema = z
       displayName: z.string().max(240).optional(),
     }),
     purpose: z.string().min(3).max(500),
-    scope: ScopeSchema.default({}),
+    scope: ScopeSchema.prefault({}),
     permissions: z
       .object({
         read: z.boolean().default(true),
@@ -79,7 +79,7 @@ export const ContextBoundaryRequestSchema = z
         store: z.boolean().default(false),
         invoke: z.array(z.string().min(1).max(160)).max(50).default([]),
       })
-      .default({}),
+      .prefault({}),
     policyRefs: z.array(z.string().min(1).max(240)).max(50).default([]),
     expiresAt: z.string().datetime().optional(),
   })

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { PersonalContinuityPanel } from "./personal-continuity-panel";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Banner, Button, Panel, Textarea } from "@spineworkspace/design-system";
 import type {
@@ -99,13 +100,38 @@ export function WorkspaceTwinHome(props: {
   invalidPlan?: boolean;
 }) {
   const scope = useBoardScope();
+  const [personal, setPersonal] = useState(false);
   if (!scope || !props.canUseRuntime)
     return (
       <Banner variant="warning" title="Twin unavailable">
         A current authorized workspace is required.
       </Banner>
     );
-  return <WorkspaceTwinSession key={scope} scope={scope} {...props} />;
+  return (
+    <>
+      <div className="mb-5 flex flex-wrap gap-2">
+        <Button
+          variant={personal ? "outline" : "default"}
+          onClick={() => setPersonal(false)}
+          aria-pressed={!personal}
+        >
+          Workspace reasoning
+        </Button>
+        <Button
+          variant={personal ? "default" : "outline"}
+          onClick={() => setPersonal(true)}
+          aria-pressed={personal}
+        >
+          Personal continuity
+        </Button>
+      </div>
+      {personal ? (
+        <PersonalContinuityPanel key={scope} scope={scope} />
+      ) : (
+        <WorkspaceTwinSession key={scope} scope={scope} {...props} />
+      )}
+    </>
+  );
 }
 function WorkspaceTwinSession({
   scope,

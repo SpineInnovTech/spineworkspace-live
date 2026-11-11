@@ -169,3 +169,5 @@ export * from "./registry-console";
 export * from "./api-keys";
 export * from "./domain-roles";
 export * from "./twin-domain-context";
+
+export * from "./personal-continuity";

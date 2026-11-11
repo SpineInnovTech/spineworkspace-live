@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "@spineworkspace/capability";
 import app, { type Bindings as AppBindings } from "./index";
 
 export interface Bindings extends AppBindings {
@@ -9,19 +10,12 @@ export interface Bindings extends AppBindings {
 
 const CAPABILITY_REGISTRY_PREFIX = "/api/v1/capability-registry";
 
-async function isTrustedInternalRequest(
-  request: Request,
-  env: Bindings
-): Promise<boolean> {
-  // Cloudflare service bindings inject cf-worker. Direct internal callers may
-  // instead use the shared service secret. Public callers satisfy neither.
-  if (request.headers.get("cf-worker")) return true;
+async function isTrustedInternalRequest(request: Request, env: Bindings): Promise<boolean> {
+  // A caller-controlled header is not proof of a private service invocation.
   const supplied = request.headers.get("x-service-secret");
   const expected =
-    typeof env.SERVICE_SECRET === "string"
-      ? env.SERVICE_SECRET
-      : await env.SERVICE_SECRET?.get();
-  return Boolean(expected && supplied === expected);
+    typeof env.SERVICE_SECRET === "string" ? env.SERVICE_SECRET : await env.SERVICE_SECRET?.get();
+  return Boolean(expected && supplied && timingSafeEqual(supplied, expected));
 }
 
 export default {

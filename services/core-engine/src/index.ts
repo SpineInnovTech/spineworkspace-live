@@ -17,7 +17,7 @@ export interface Env {
 const ExecuteTaskSchema = z.object({
   task_id: z.string().optional(),
   type: z.string(),
-  payload: z.record(z.any()),
+  payload: z.record(z.string(), z.any()),
   tenant_id: z.string().optional(),
 });
 

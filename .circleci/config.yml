@@ -243,7 +243,7 @@ jobs:
             pnpm run check:infrastructure-config-fabric
             pnpm run test:component-value
             pnpm run audit:component-value
-            node --test --test-reporter=./scripts/circleci/node-junit-reporter.mjs --test-reporter-destination=/tmp/circleci-test-results/release-plan.xml scripts/release/circleci-release-plan.test.mjs scripts/release/github-production.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/production-memory-schema.test.mjs scripts/release/production-pipeline-cache-schema.test.mjs scripts/release/production-managed-connections-schema.test.mjs scripts/release/production-tenants-schema.test.mjs scripts/release/tenants-version.test.mjs scripts/verification/mcp-dependency-compatibility.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/bootstrap-platform-production.test.mjs scripts/release/connector-candidate.test.mjs scripts/release/managed-integrations-version.test.mjs scripts/release/platform-bootstrap.test.mjs scripts/release/source-credentials.test.mjs scripts/release/fabric-release-artifacts.test.mjs scripts/release/push-release-tag.test.mjs scripts/release/initial-data-bindings.test.mjs scripts/release/test-onboarding-schema.test.mjs scripts/release/mcp-gateway-version.test.mjs scripts/detect-deploy-targets.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/frontend-smoke-contract.test.mjs scripts/circleci/opennext-preview-props.test.mjs scripts/circleci/frontend-theme.test.mjs scripts/circleci/node-junit-reporter.test.mjs
+            node --test --test-reporter=./scripts/circleci/node-junit-reporter.mjs --test-reporter-destination=/tmp/circleci-test-results/release-plan.xml scripts/release/circleci-release-plan.test.mjs scripts/release/github-production.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/production-memory-schema.test.mjs scripts/release/production-pipeline-cache-schema.test.mjs scripts/release/production-continuity-schema.test.mjs scripts/release/production-managed-connections-schema.test.mjs scripts/release/production-tenants-schema.test.mjs scripts/release/tenants-version.test.mjs scripts/verification/mcp-dependency-compatibility.test.mjs scripts/verification/dependency-closure-compatibility.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/bootstrap-platform-production.test.mjs scripts/release/connector-candidate.test.mjs scripts/release/managed-integrations-version.test.mjs scripts/release/platform-bootstrap.test.mjs scripts/release/source-credentials.test.mjs scripts/release/fabric-release-artifacts.test.mjs scripts/release/push-release-tag.test.mjs scripts/release/initial-data-bindings.test.mjs scripts/release/test-onboarding-schema.test.mjs scripts/release/mcp-gateway-version.test.mjs scripts/detect-deploy-targets.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/frontend-smoke-contract.test.mjs scripts/circleci/opennext-preview-props.test.mjs scripts/circleci/frontend-theme.test.mjs scripts/circleci/node-junit-reporter.test.mjs
       - run:
           name: Typecheck (non-blocking signal)
           no_output_timeout: 25m
@@ -263,21 +263,9 @@ jobs:
           name: Configuration Fabric bootstrap F0/F2 (hard gate)
           command: pnpm run fabric:check
       - run:
-          name: Build all except known-red (hard gate)
+          name: Build all packages (hard gate)
           command: |
-            # Known-red on main as of 2026-10-04 (pre-existing, verified identical
-            # before/after dep-floor activation — docs/evidence/2026-10-04/dep-floors-fast-uri-hcs.md):
-            #   desktop            electron-vite@2.3.0 resolves vite@8.0.16 (needs vite6 pairing fix)
-            #   descope-mcp, docs, one-access-auth, service-projection, session-logs
-            #   — separate pre-existing build failures (projection-engine was fixed
-            #     by the goal-context.test.ts fixture type correction in this change)
-            pnpm exec turbo build \
-              --filter='!@spineworkspace/desktop' \
-              --filter='!@spineworkspace/descope-mcp' \
-              --filter='!@spineworkspace/docs' \
-              --filter='!@spineworkspace/one-access-auth' \
-              --filter='!@spineworkspace/service-projection' \
-              --filter='!@spineworkspace/session-logs'
+            pnpm exec turbo build
           environment:
             VITE_API_BASE_URL: ""
             VITE_STREAM_URL: ""

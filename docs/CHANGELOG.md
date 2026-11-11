@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-11 — Fixture-verified Platform authority closure
+
+- Bind supported Account execution to current Work, canonical entity/domain, intake evidence and actor/reviewer roles; preserve personal HubSpot portal/grant identity and the original Work. Refuse missing or changed attribution.
+- Record immutable pre-dispatch refusals with independent readback, bounded persistence deadlines and consumed-claim retention. Show stopped outcomes without claiming completion or enabling replay.
+- Add Pipeline-owned explicit Personal notes and Twin select/save/reload/resume/export/forget with current membership/context and deletion checks. Constrain the retained registry owner by existing L1 declarations and exact scoped bindings; snapshot reviews grant no execution authority.
+- Resolve all 15 high dependency findings with tested Zod/AI/Desktop/parser compatibility. Audit: zero critical/high, 62 moderate and six low remain. Restore six build exclusions and remove Docs' typecheck bypass.
+- Local proof: 117 typecheck tasks, 19 lint tasks, 51 configured builds, 94 regression tasks, 12 dependency probes, five AI transport fixtures, eight actual PostgreSQL registry tests, and six groups each for Personal and registry browsers. Existing lint warnings and opt-in skipped tests remain. No paid CI, provider writes, hosted migrations or production changes. [Evidence and limits](evidence/2026-11-11/platform-authority-closure.md).
+
 ## 2026-11-11 — Reviewed candidate compatibility and verification
 
 - CircleCI 544 on `f455164cf` completed all 11 hard gates, 117 typecheck tasks, 19 lint tasks, 45 builds and 92 active unit tasks. Independent test-upload readback confirms 338 successful results. [Hosted evidence](evidence/2026-11-11/ci-544-verification.md). The source merge remained held for new review findings; this result does not certify subsequent repairs.

@@ -130,6 +130,8 @@ next-env.d.ts
 # Build/scratch artifacts
 *.zip
 *.patch
+# Reviewed pnpm compatibility patches are source inputs required by the lockfile.
+!patches/*.patch
 file-mis/
 releases/
 

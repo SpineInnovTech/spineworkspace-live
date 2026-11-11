@@ -1,3 +1,4 @@
+import { canonicalize } from "@spineworkspace/capability";
 /**
  * Hermes reads its authority from Governance, never from itself.
  *
@@ -8,6 +9,7 @@
 
 import type {
   ApprovalReplayStore,
+  ExecutionRefusal,
   AuthorityStore,
   ExecutionPlan,
   GovernanceDecision,
@@ -35,7 +37,7 @@ class GovernClient {
 
   async request(
     path: string,
-    init: { method?: string; tenantId?: string; body?: unknown } = {}
+    init: { method?: string; tenantId?: string; body?: unknown; signal?: AbortSignal } = {}
   ): Promise<Response> {
     const headers: Record<string, string> = {
       "content-type": "application/json",
@@ -43,13 +45,65 @@ class GovernClient {
     };
     if (init.tenantId) headers["x-tenant-id"] = init.tenantId;
 
+    init.signal?.throwIfAborted();
     return this.govern.fetch(
       new Request(`https://govern${path}`, {
         method: init.method ?? "GET",
         headers,
         body: init.body === undefined ? undefined : JSON.stringify(init.body),
+        ...(init.signal ? { signal: init.signal, redirect: "error" as const } : {}),
       })
     );
+  }
+}
+
+/** Small owner receipts only; cancellation itself must not hold the deadline open. */
+async function readRefusalBody(response: Response, signal: AbortSignal): Promise<unknown> {
+  if (signal.aborted || !response.ok || !response.body) {
+    try {
+      void response.body?.cancel().catch(() => undefined);
+    } catch {
+      /* Best effort only. */
+    }
+    signal.throwIfAborted();
+    throw new Error("refusal_response_unavailable");
+  }
+  const reader = response.body.getReader();
+  const cancel = () => {
+    try {
+      void reader.cancel().catch(() => undefined);
+    } catch {
+      /* Never wait on cancellation. */
+    }
+  };
+  signal.addEventListener("abort", cancel, { once: true });
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    for (;;) {
+      signal.throwIfAborted();
+      const { value, done } = await reader.read();
+      signal.throwIfAborted();
+      if (done) break;
+      size += value.byteLength;
+      if (size > 16_384 || chunks.length >= 256) throw new Error("refusal_response_too_large");
+      chunks.push(value);
+    }
+    const body = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) {
+      body.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(body));
+  } finally {
+    signal.removeEventListener("abort", cancel);
+    cancel();
+    try {
+      reader.releaseLock();
+    } catch {
+      /* A non-cooperative read may remain pending. */
+    }
   }
 }
 
@@ -88,6 +142,51 @@ export class GovernAuthorityStore implements AuthorityStore {
     }
     const body = (await res.json()) as { governance_decision?: GovernanceDecision };
     return body.governance_decision ?? null;
+  }
+
+  async recordRefusal(refusal: ExecutionRefusal): Promise<void> {
+    const controller = new AbortController();
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    const deadline = new Promise<never>((_, reject) => {
+      timeout = setTimeout(() => {
+        controller.abort();
+        reject(new Error("refusal_deadline_exceeded"));
+      }, 8_000);
+    });
+    const recordAndRead = async () => {
+      const response = await this.#client.request("/v1/authority/refusals", {
+        method: "POST",
+        tenantId: refusal.tenantId,
+        body: refusal,
+        signal: controller.signal,
+      });
+      const body = (await readRefusalBody(response, controller.signal)) as {
+        recorded?: unknown;
+        refusal?: unknown;
+      };
+      if (body.recorded !== true || canonicalize(body.refusal) !== canonicalize(refusal))
+        throw new Error("refusal_write_mismatch");
+      const read = await this.#client.request(
+        `/v1/authority/refusals/${encodeURIComponent(refusal.executionId)}`,
+        {
+          tenantId: refusal.tenantId,
+          signal: controller.signal,
+        }
+      );
+      const saved = (await readRefusalBody(read, controller.signal)) as { refusal?: unknown };
+      if (canonicalize(saved.refusal) !== canonicalize(refusal))
+        throw new Error("refusal_readback_mismatch");
+    };
+    try {
+      // A service binding or body can ignore AbortSignal. The hard race must
+      // still settle, and late continuations must never issue another request.
+      await Promise.race([recordAndRead(), deadline]);
+    } catch {
+      throw new GovernUnavailableError("Durable refusal recording is unavailable");
+    } finally {
+      clearTimeout(timeout);
+      controller.abort();
+    }
   }
 
   async recordReconciliation(result: ReconciliationResult): Promise<{ independentlyVerified: boolean; state: ExecutionLifecycleState }> {
