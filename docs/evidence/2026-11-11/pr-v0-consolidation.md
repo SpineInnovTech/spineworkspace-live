@@ -10,7 +10,7 @@ There are four open PRs: #786 (two frontend tiers), #788 (Lovable engineering MC
 | --- | --- |
 | `v0/two-tier-frontends-gateway-contract` / #786 | Retain accepted ADR and move Estate planning views to Platform with an explicit operator gate and illustrative-data notice. Preserve the current verified organization-admin handoff. Preserve static command-center source under `docs/reference/v0`; route its old entry to real Control. |
 | `v0/lovable-system-architecture-14a748ed` | Retain shared-host declarations and tests, and React 19 dependency alignment. Preserve the current Cloudflare runtime values; historical admin proxy/cutover stays a reference and cannot rewrite current customer administration. No unconfigured host is made public. |
-| `v0/platform-canonical-login` / #791 | Pending reconciliation with the newer verified shared identity reader. |
+| `v0/platform-canonical-login` / #791 | Its removal of the Platform session issuer and mock login is already present. Preserve the newer credential+actor binding, tenant selection and renewal fixes. Older session tests are retained as design lineage, with current identity-authority tests remaining executable. |
 | `v0/platform-ui-designs-c240d0a3` | Pending reconciliation of design references with working owner-backed panels. |
 | `v0/product-review-b7db8ccf` | Pending obsolete-auth removal check. |
 | `v0/spineworkspace-repo-root-preview-6b7444e3` | Pending install-script review. |
