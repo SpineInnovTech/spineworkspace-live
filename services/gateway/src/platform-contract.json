@@ -8538,6 +8538,1971 @@
         "reviewHash"
       ],
       "additionalProperties": false
+    },
+    "ApiKeyInventory": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "const": "api-keys.v1"
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "tenantId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "workspaceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "principalId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            }
+          },
+          "required": [
+            "tenantId",
+            "workspaceId",
+            "principalId"
+          ],
+          "additionalProperties": false
+        },
+        "observedAt": {
+          "type": "string"
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^key_[a-f0-9]{64}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "prefix": {
+                "type": "string",
+                "pattern": "^spk_[a-f0-9]{12}$"
+              },
+              "permissions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "workspace:read",
+                    "activation:read"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 2
+              },
+              "createdBy": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "expiresAt": {
+                "type": "string"
+              },
+              "revokedAt": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "lastUsedAt": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2
+              },
+              "effective": {
+                "type": "boolean"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "expired",
+                  "revoked",
+                  "issuer_inactive"
+                ]
+              },
+              "audit": {
+                "type": "object",
+                "properties": {
+                  "issued": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  },
+                  "revoked": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "issued",
+                  "revoked"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "prefix",
+              "permissions",
+              "createdBy",
+              "createdAt",
+              "expiresAt",
+              "revokedAt",
+              "lastUsedAt",
+              "revision",
+              "effective",
+              "status",
+              "audit"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "version",
+        "scope",
+        "observedAt",
+        "truncated",
+        "records"
+      ],
+      "additionalProperties": false
+    },
+    "ApiKeyIssue": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "workspace:read",
+              "activation:read"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "expiresInDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 90
+        },
+        "requestKey": {
+          "type": "string",
+          "pattern": "^[\\w-]{8,120}$"
+        }
+      },
+      "required": [
+        "name",
+        "permissions",
+        "expiresInDays",
+        "requestKey"
+      ],
+      "additionalProperties": false
+    },
+    "ApiKeyRevoke": {
+      "type": "object",
+      "properties": {
+        "requestKey": {
+          "type": "string",
+          "pattern": "^[\\w-]{8,120}$"
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        }
+      },
+      "required": [
+        "requestKey",
+        "expectedRevision"
+      ],
+      "additionalProperties": false
+    },
+    "ApiKeyIssueResult": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "object",
+          "properties": {
+            "tenantId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "workspaceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "principalId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            }
+          },
+          "required": [
+            "tenantId",
+            "workspaceId",
+            "principalId"
+          ],
+          "additionalProperties": false
+        },
+        "record": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^key_[a-f0-9]{64}$"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "prefix": {
+              "type": "string",
+              "pattern": "^spk_[a-f0-9]{12}$"
+            },
+            "permissions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "workspace:read",
+                  "activation:read"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 2
+            },
+            "createdBy": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "expiresAt": {
+              "type": "string"
+            },
+            "revokedAt": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "lastUsedAt": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2
+            },
+            "effective": {
+              "type": "boolean"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "active",
+                "expired",
+                "revoked",
+                "issuer_inactive"
+              ]
+            },
+            "audit": {
+              "type": "object",
+              "properties": {
+                "issued": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                },
+                "revoked": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 240
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "issued",
+                "revoked"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "prefix",
+            "permissions",
+            "createdBy",
+            "createdAt",
+            "expiresAt",
+            "revokedAt",
+            "lastUsedAt",
+            "revision",
+            "effective",
+            "status",
+            "audit"
+          ],
+          "additionalProperties": false
+        },
+        "secret": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^spk_[a-f0-9]{64}\\.[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "replayed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "scope",
+        "record",
+        "secret",
+        "replayed"
+      ],
+      "additionalProperties": false
+    },
+    "ApiKeyRead": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "type": "string",
+              "const": "api-key-read.v1"
+            },
+            "operation": {
+              "type": "string",
+              "const": "workspace:read"
+            },
+            "keyId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "scope": {
+              "type": "object",
+              "properties": {
+                "tenantId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                },
+                "workspaceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                }
+              },
+              "required": [
+                "tenantId",
+                "workspaceId"
+              ],
+              "additionalProperties": false
+            },
+            "observedAt": {
+              "type": "string"
+            },
+            "auditId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "workspace": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                },
+                "name": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "type",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "version",
+            "operation",
+            "keyId",
+            "scope",
+            "observedAt",
+            "auditId",
+            "workspace"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "type": "string",
+              "const": "api-key-read.v1"
+            },
+            "operation": {
+              "type": "string",
+              "const": "activation:read"
+            },
+            "keyId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "scope": {
+              "type": "object",
+              "properties": {
+                "tenantId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                },
+                "workspaceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                }
+              },
+              "required": [
+                "tenantId",
+                "workspaceId"
+              ],
+              "additionalProperties": false
+            },
+            "observedAt": {
+              "type": "string"
+            },
+            "auditId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "activation": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0
+                    },
+                    "contentHash": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "contentHash",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "version",
+            "operation",
+            "keyId",
+            "scope",
+            "observedAt",
+            "auditId",
+            "activation"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "DomainRoleCommand": {
+      "type": "object",
+      "properties": {
+        "requestKey": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "expectedRevision": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "domainId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "viewer",
+            "contributor",
+            "revoked"
+          ]
+        }
+      },
+      "required": [
+        "requestKey",
+        "expectedRevision",
+        "domainId",
+        "role"
+      ],
+      "additionalProperties": false
+    },
+    "DomainRolesEvidence": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "const": "domain-roles.v1"
+        },
+        "appliesTo": {
+          "type": "string",
+          "const": "organization"
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "tenantId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "workspaceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "principalId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            }
+          },
+          "required": [
+            "tenantId",
+            "workspaceId",
+            "principalId"
+          ],
+          "additionalProperties": false
+        },
+        "observedAt": {
+          "type": "string"
+        },
+        "canManage": {
+          "type": "boolean"
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "principalId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "membershipRole": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              }
+            },
+            "required": [
+              "id",
+              "principalId",
+              "name",
+              "membershipRole"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 100
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "target": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "principalId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "membershipRole": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "revision": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "id",
+            "principalId",
+            "name",
+            "membershipRole",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "domains": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "role": {
+                "type": "string",
+                "enum": [
+                  "viewer",
+                  "contributor",
+                  "revoked"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "membership",
+                  "explicit",
+                  "invalid"
+                ]
+              },
+              "decisionId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "changedAt": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "changedBy": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "role",
+              "source",
+              "decisionId",
+              "changedAt",
+              "changedBy"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 64
+        }
+      },
+      "required": [
+        "version",
+        "appliesTo",
+        "scope",
+        "observedAt",
+        "canManage",
+        "members",
+        "truncated",
+        "target",
+        "domains"
+      ],
+      "additionalProperties": false
+    },
+    "DomainRoleAck": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "object",
+          "properties": {
+            "tenantId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "workspaceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "principalId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            }
+          },
+          "required": [
+            "tenantId",
+            "workspaceId",
+            "principalId"
+          ],
+          "additionalProperties": false
+        },
+        "memberId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "domainId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "viewer",
+            "contributor",
+            "revoked"
+          ]
+        },
+        "decisionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        }
+      },
+      "required": [
+        "scope",
+        "memberId",
+        "domainId",
+        "role",
+        "decisionId"
+      ],
+      "additionalProperties": false
+    },
+    "RegistryConsoleEvidence": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "const": "registry-console.v1"
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "tenantId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "workspaceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "principalId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            }
+          },
+          "required": [
+            "tenantId",
+            "workspaceId",
+            "principalId"
+          ],
+          "additionalProperties": false
+        },
+        "authority": {
+          "type": "object",
+          "properties": {
+            "role": {
+              "type": "string",
+              "enum": [
+                "operator",
+                "observer"
+              ]
+            },
+            "grantedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "grantedBy": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "expiresAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "role",
+            "grantedAt",
+            "grantedBy",
+            "expiresAt"
+          ],
+          "additionalProperties": false
+        },
+        "snapshot": {
+          "type": "object",
+          "properties": {
+            "version": {
+              "type": "string",
+              "const": "registry-snapshot.v1"
+            },
+            "scope": {
+              "type": "object",
+              "properties": {
+                "tenantId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                },
+                "workspaceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                },
+                "principalId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                }
+              },
+              "required": [
+                "tenantId",
+                "workspaceId",
+                "principalId"
+              ],
+              "additionalProperties": false
+            },
+            "compiled": {
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "type": "string",
+                  "const": "configuration-compiler"
+                },
+                "authority": {
+                  "type": "string",
+                  "enum": [
+                    "compiled",
+                    "legacy"
+                  ]
+                },
+                "environment": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                },
+                "envConfigSha": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "effectiveConfigSha": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "compilerVersion": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                },
+                "layers": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  },
+                  "maxItems": 100
+                },
+                "definitions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "kind": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "version": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "state": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "capabilityId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "bindingId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "transport": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "version",
+                      "state",
+                      "capabilityId",
+                      "bindingId",
+                      "transport"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 1000
+                }
+              },
+              "required": [
+                "owner",
+                "authority",
+                "environment",
+                "envConfigSha",
+                "effectiveConfigSha",
+                "compilerVersion",
+                "layers",
+                "definitions"
+              ],
+              "additionalProperties": false
+            },
+            "runtime": {
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "type": "string",
+                  "const": "integration-management"
+                },
+                "sourceHash": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "semantics": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "kind": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "version": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "state": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "capabilityId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "bindingId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "transport": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "version",
+                      "state",
+                      "capabilityId",
+                      "bindingId",
+                      "transport"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 1000
+                },
+                "tools": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "kind": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "version": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "state": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "capabilityId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "bindingId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "transport": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "version",
+                      "state",
+                      "capabilityId",
+                      "bindingId",
+                      "transport"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 1000
+                },
+                "routes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "kind": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "version": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "state": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "capabilityId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "bindingId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "transport": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "version",
+                      "state",
+                      "capabilityId",
+                      "bindingId",
+                      "transport"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 1000
+                },
+                "bindings": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "kind": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "version": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "state": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "capabilityId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "bindingId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "transport": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "version",
+                      "state",
+                      "capabilityId",
+                      "bindingId",
+                      "transport"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 1000
+                },
+                "assets": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "kind": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "version": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "state": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "capabilityId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "bindingId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "transport": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "version",
+                      "state",
+                      "capabilityId",
+                      "bindingId",
+                      "transport"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 1000
+                }
+              },
+              "required": [
+                "owner",
+                "sourceHash",
+                "semantics",
+                "tools",
+                "routes",
+                "bindings",
+                "assets"
+              ],
+              "additionalProperties": false
+            },
+            "checks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  },
+                  "target": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  },
+                  "result": {
+                    "type": "string",
+                    "enum": [
+                      "consistent",
+                      "attention"
+                    ]
+                  },
+                  "message": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  }
+                },
+                "required": [
+                  "code",
+                  "target",
+                  "result",
+                  "message"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 4000
+            }
+          },
+          "required": [
+            "version",
+            "scope",
+            "compiled",
+            "runtime",
+            "checks"
+          ],
+          "additionalProperties": false
+        },
+        "snapshotHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "observedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reviews": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^pcr_[a-f0-9-]{36}$"
+              },
+              "requestKey": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "snapshotHash": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "verdict": {
+                "type": "string",
+                "enum": [
+                  "reviewed",
+                  "needs_attention"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "actorId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "evidence": {
+                "type": "object",
+                "properties": {
+                  "snapshotHash": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "compiledHash": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "runtimeHash": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "validationHash": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "observedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "environment": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  },
+                  "attentionCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4000
+                  }
+                },
+                "required": [
+                  "snapshotHash",
+                  "compiledHash",
+                  "runtimeHash",
+                  "validationHash",
+                  "observedAt",
+                  "environment",
+                  "attentionCount"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "requestKey",
+              "snapshotHash",
+              "verdict",
+              "reason",
+              "actorId",
+              "createdAt",
+              "evidence"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 100
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "version",
+        "scope",
+        "authority",
+        "snapshot",
+        "snapshotHash",
+        "observedAt",
+        "reviews",
+        "truncated"
+      ],
+      "additionalProperties": false
+    },
+    "RegistryReviewCommand": {
+      "type": "object",
+      "properties": {
+        "requestKey": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "snapshotHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "reviewed",
+            "needs_attention"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "requestKey",
+        "snapshotHash",
+        "verdict",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "RegistryReviewRead": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "const": "registry-reviews.v1"
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "tenantId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "workspaceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "principalId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            }
+          },
+          "required": [
+            "tenantId",
+            "workspaceId",
+            "principalId"
+          ],
+          "additionalProperties": false
+        },
+        "authority": {
+          "type": "object",
+          "properties": {
+            "role": {
+              "type": "string",
+              "enum": [
+                "operator",
+                "observer"
+              ]
+            },
+            "grantedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "grantedBy": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "expiresAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "role",
+            "grantedAt",
+            "grantedBy",
+            "expiresAt"
+          ],
+          "additionalProperties": false
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^pcr_[a-f0-9-]{36}$"
+              },
+              "requestKey": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "snapshotHash": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "verdict": {
+                "type": "string",
+                "enum": [
+                  "reviewed",
+                  "needs_attention"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "actorId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "evidence": {
+                "type": "object",
+                "properties": {
+                  "snapshotHash": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "compiledHash": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "runtimeHash": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "validationHash": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "observedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "environment": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  },
+                  "attentionCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4000
+                  }
+                },
+                "required": [
+                  "snapshotHash",
+                  "compiledHash",
+                  "runtimeHash",
+                  "validationHash",
+                  "observedAt",
+                  "environment",
+                  "attentionCount"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "requestKey",
+              "snapshotHash",
+              "verdict",
+              "reason",
+              "actorId",
+              "createdAt",
+              "evidence"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 100
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "version",
+        "scope",
+        "authority",
+        "records",
+        "truncated"
+      ],
+      "additionalProperties": false
+    },
+    "RegistryReviewAck": {
+      "type": "object",
+      "properties": {
+        "accepted": {
+          "type": "boolean",
+          "const": true
+        },
+        "reviewId": {
+          "type": "string",
+          "pattern": "^pcr_[a-f0-9-]{36}$"
+        },
+        "requestKey": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "accepted",
+        "reviewId",
+        "requestKey"
+      ],
+      "additionalProperties": false
     }
   },
   "operations": [
@@ -9700,7 +11665,7 @@
       "method": "POST",
       "path": "/api/v1/cognitive/twin/ask",
       "summary": "Ask the Twin a question over the authenticated work context.",
-      "description": "Workspace-scoped canonical context and configured intelligence policy. No tenant-only runtime fallback. Returns actual model output only after successful completion. Output is not canonical authority.",
+      "description": "Workspace-scoped canonical context and configured intelligence policy. No tenant-only runtime fallback. Returns actual model output only after successful completion. Output is not canonical authority. Explicit domain policies admit user-supplied text only and do not include workspace-wide memory; business entity context remains unavailable until the owner can prove its domain provenance.",
       "access": {
         "authentication": "bearer",
         "tenantScoped": true
@@ -9746,6 +11711,14 @@
           {
             "status": 503,
             "code": "workspace_twin_unavailable"
+          },
+          {
+            "status": 409,
+            "code": "twin_domain_context_changed"
+          },
+          {
+            "status": 409,
+            "code": "twin_domain_evidence_not_supported"
           }
         ]
       },
@@ -9781,7 +11754,7 @@
       "method": "POST",
       "path": "/api/v1/cognitive/twin/assign",
       "summary": "Ask the Twin to plan an objective.",
-      "description": "Workspace-scoped canonical context and configured intelligence policy. No tenant-only runtime fallback. Returns a durable non-executable reasoning proposal; reuse request_key and read the saved plan independently.",
+      "description": "Workspace-scoped canonical context and configured intelligence policy. No tenant-only runtime fallback. Returns a durable non-executable reasoning proposal; reuse request_key and read the saved plan independently. Saved proposals bind to the exact verified domain and active Work context. Explicit domain policies admit user-supplied text only, without shared business evidence or workspace-wide memory.",
       "access": {
         "authentication": "bearer",
         "tenantScoped": true
@@ -9827,6 +11800,14 @@
           {
             "status": 503,
             "code": "workspace_twin_unavailable"
+          },
+          {
+            "status": 409,
+            "code": "twin_domain_context_changed"
+          },
+          {
+            "status": 409,
+            "code": "twin_domain_evidence_not_supported"
           }
         ]
       },
@@ -9908,6 +11889,14 @@
           {
             "status": 503,
             "code": "workspace_twin_unavailable"
+          },
+          {
+            "status": 409,
+            "code": "twin_domain_context_changed"
+          },
+          {
+            "status": 409,
+            "code": "twin_domain_evidence_not_supported"
           }
         ]
       },
@@ -9934,7 +11923,7 @@
         "namespace": "twin",
         "method": "signals"
       },
-      "description": "Workspace-scoped canonical context and configured intelligence policy. No tenant-only runtime fallback. Signals are canonical admission observations, not inferred alerts."
+      "description": "Workspace-scoped canonical context and configured intelligence policy. No tenant-only runtime fallback. Signals are canonical admission observations, not inferred alerts. Canonical admission currently lacks authoritative domain attribution. This operation is unavailable when an explicit domain policy applies; it never returns workspace-wide records through another allowed domain."
     },
     {
       "operationId": "twin_propose",
@@ -15858,7 +17847,7 @@
       "method": "GET",
       "path": "/api/v1/cognitive/twin/plans/{planId}",
       "summary": "Read the current actor's durable workspace reasoning proposal.",
-      "description": "Read the current actor's durable workspace reasoning proposal.",
+      "description": "Read the current actor's durable workspace reasoning proposal. The saved domain and active Work context must match the current verified context. Legacy unbound proposals cannot be read under an explicit domain policy.",
       "access": {
         "authentication": "bearer",
         "tenantScoped": true,
@@ -15911,6 +17900,14 @@
           {
             "status": 503,
             "code": "owner_unavailable"
+          },
+          {
+            "status": 409,
+            "code": "twin_domain_context_changed"
+          },
+          {
+            "status": 409,
+            "code": "workspace_twin_activation_or_request_conflict"
           }
         ]
       },
@@ -15946,7 +17943,7 @@
       "method": "POST",
       "path": "/api/v1/cognitive/twin/chat",
       "summary": "Stream a workspace-scoped Twin answer from an admitted model route.",
-      "description": "Stream a workspace-scoped Twin answer from an admitted model route.",
+      "description": "Stream a workspace-scoped Twin answer from an admitted model route. Explicit domain policies admit user-supplied text only, without business entity context or workspace-wide memory. The current context is checked before streaming begins; continuous mid-stream revocation is not established.",
       "access": {
         "authentication": "bearer",
         "tenantScoped": true,
@@ -15996,6 +17993,14 @@
           {
             "status": 503,
             "code": "owner_unavailable"
+          },
+          {
+            "status": 409,
+            "code": "twin_domain_context_changed"
+          },
+          {
+            "status": 409,
+            "code": "twin_domain_evidence_not_supported"
           }
         ]
       },
@@ -17810,6 +19815,1369 @@
         "projection": "Independently read personal company access or persisted revocation."
       },
       "sdk": null
+    },
+    {
+      "operationId": "api_keys_list",
+      "serviceId": "gateway",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/keys",
+      "summary": "List durable scoped machine keys.",
+      "description": "Verified product-session owner/admin membership manages expiring tenant/workspace-bound machine keys. Only a credential hash is retained; the credential is returned once, never replayed. Current issuer membership and exact original role are required on every machine read. These credentials cannot become browser sessions, manage keys, or authorize provider execution.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true,
+        "notes": "Verified product-session owner/admin membership manages expiring tenant/workspace-bound machine keys. Only a credential hash is retained; the credential is returned once, never replayed. Current issuer membership and exact original role are required on every machine read. These credentials cannot become browser sessions, manage keys, or authorize provider execution."
+      },
+      "request": {
+        "headers": {
+          "x-expected-workspace-id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "requiredHeaders": [
+          "x-expected-workspace-id"
+        ]
+      },
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "ApiKeyInventory"
+        },
+        "errors": [
+          {
+            "status": 401,
+            "code": "product_session_required"
+          },
+          {
+            "status": 403,
+            "code": "key_management_forbidden"
+          },
+          {
+            "status": 409,
+            "code": "workspace_changed"
+          },
+          {
+            "status": 404,
+            "code": "not_found"
+          },
+          {
+            "status": 405,
+            "code": "method_not_allowed"
+          },
+          {
+            "status": 415,
+            "code": "json_required"
+          },
+          {
+            "status": 400,
+            "code": "invalid_key_command"
+          },
+          {
+            "status": 409,
+            "code": "key_changed"
+          },
+          {
+            "status": 403,
+            "code": "key_forbidden"
+          },
+          {
+            "status": 401,
+            "code": "key_rejected"
+          },
+          {
+            "status": 503,
+            "code": "api_keys_unavailable"
+          },
+          {
+            "status": 503,
+            "code": "api_keys_invalid_response"
+          },
+          {
+            "status": 400,
+            "code": "api_keys_unavailable"
+          },
+          {
+            "status": 404,
+            "code": "api_keys_unavailable"
+          },
+          {
+            "status": 413,
+            "code": "api_keys_unavailable"
+          },
+          {
+            "status": 415,
+            "code": "api_keys_unavailable"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "read",
+        "idempotency": "Fresh owner evidence.",
+        "approval": "none",
+        "notes": "Verified product-session owner/admin membership manages expiring tenant/workspace-bound machine keys. Only a credential hash is retained; the credential is returned once, never replayed. Current issuer membership and exact original role are required on every machine read. These credentials cannot become browser sessions, manage keys, or authorize provider execution."
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/api-keys.ts#handleApiKeysGateway",
+        "owner": "tenants",
+        "stateWriter": "Retained scoped API-key records and immutable audit",
+        "readback": "/api/v1/keys/{keyId}",
+        "projection": "List durable scoped machine keys."
+      },
+      "sdk": null
+    },
+    {
+      "operationId": "api_keys_read",
+      "serviceId": "gateway",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/keys/{keyId}",
+      "summary": "Independently read a scoped key and its audit.",
+      "description": "Verified product-session owner/admin membership manages expiring tenant/workspace-bound machine keys. Only a credential hash is retained; the credential is returned once, never replayed. Current issuer membership and exact original role are required on every machine read. These credentials cannot become browser sessions, manage keys, or authorize provider execution.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true,
+        "notes": "Verified product-session owner/admin membership manages expiring tenant/workspace-bound machine keys. Only a credential hash is retained; the credential is returned once, never replayed. Current issuer membership and exact original role are required on every machine read. These credentials cannot become browser sessions, manage keys, or authorize provider execution."
+      },
+      "request": {
+        "headers": {
+          "x-expected-workspace-id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "requiredHeaders": [
+          "x-expected-workspace-id"
+        ],
+        "pathParams": {
+          "keyId": {
+            "type": "string",
+            "pattern": "^key_[a-f0-9]{64}$"
+          }
+        }
+      },
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "ApiKeyInventory"
+        },
+        "errors": [
+          {
+            "status": 401,
+            "code": "product_session_required"
+          },
+          {
+            "status": 403,
+            "code": "key_management_forbidden"
+          },
+          {
+            "status": 409,
+            "code": "workspace_changed"
+          },
+          {
+            "status": 404,
+            "code": "not_found"
+          },
+          {
+            "status": 405,
+            "code": "method_not_allowed"
+          },
+          {
+            "status": 415,
+            "code": "json_required"
+          },
+          {
+            "status": 400,
+            "code": "invalid_key_command"
+          },
+          {
+            "status": 409,
+            "code": "key_changed"
+          },
+          {
+            "status": 403,
+            "code": "key_forbidden"
+          },
+          {
+            "status": 401,
+            "code": "key_rejected"
+          },
+          {
+            "status": 503,
+            "code": "api_keys_unavailable"
+          },
+          {
+            "status": 503,
+            "code": "api_keys_invalid_response"
+          },
+          {
+            "status": 400,
+            "code": "api_keys_unavailable"
+          },
+          {
+            "status": 404,
+            "code": "api_keys_unavailable"
+          },
+          {
+            "status": 413,
+            "code": "api_keys_unavailable"
+          },
+          {
+            "status": 415,
+            "code": "api_keys_unavailable"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "read",
+        "idempotency": "Fresh owner evidence.",
+        "approval": "none",
+        "notes": "Verified product-session owner/admin membership manages expiring tenant/workspace-bound machine keys. Only a credential hash is retained; the credential is returned once, never replayed. Current issuer membership and exact original role are required on every machine read. These credentials cannot become browser sessions, manage keys, or authorize provider execution."
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/api-keys.ts#handleApiKeysGateway",
+        "owner": "tenants",
+        "stateWriter": "Retained scoped API-key records and immutable audit",
+        "readback": "/api/v1/keys/{keyId}",
+        "projection": "Independently read a scoped key and its audit."
+      },
+      "sdk": null
+    },
+    {
+      "operationId": "api_keys_issue",
+      "serviceId": "gateway",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "POST",
+      "path": "/api/v1/keys",
+      "summary": "Issue an expiring read key with a one-time credential.",
+      "description": "Verified product-session owner/admin membership manages expiring tenant/workspace-bound machine keys. Only a credential hash is retained; the credential is returned once, never replayed. Current issuer membership and exact original role are required on every machine read. These credentials cannot become browser sessions, manage keys, or authorize provider execution.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true,
+        "notes": "Verified product-session owner/admin membership manages expiring tenant/workspace-bound machine keys. Only a credential hash is retained; the credential is returned once, never replayed. Current issuer membership and exact original role are required on every machine read. These credentials cannot become browser sessions, manage keys, or authorize provider execution."
+      },
+      "request": {
+        "headers": {
+          "x-expected-workspace-id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "requiredHeaders": [
+          "x-expected-workspace-id"
+        ],
+        "body": {
+          "$ref": "ApiKeyIssue"
+        },
+        "contentType": "application/json"
+      },
+      "response": {
+        "success": {
+          "status": 201,
+          "schema": "ApiKeyIssueResult",
+          "additionalStatuses": [
+            200
+          ]
+        },
+        "errors": [
+          {
+            "status": 401,
+            "code": "product_session_required"
+          },
+          {
+            "status": 403,
+            "code": "key_management_forbidden"
+          },
+          {
+            "status": 409,
+            "code": "workspace_changed"
+          },
+          {
+            "status": 404,
+            "code": "not_found"
+          },
+          {
+            "status": 405,
+            "code": "method_not_allowed"
+          },
+          {
+            "status": 415,
+            "code": "json_required"
+          },
+          {
+            "status": 400,
+            "code": "invalid_key_command"
+          },
+          {
+            "status": 409,
+            "code": "key_changed"
+          },
+          {
+            "status": 403,
+            "code": "key_forbidden"
+          },
+          {
+            "status": 401,
+            "code": "key_rejected"
+          },
+          {
+            "status": 503,
+            "code": "api_keys_unavailable"
+          },
+          {
+            "status": 503,
+            "code": "api_keys_invalid_response"
+          },
+          {
+            "status": 400,
+            "code": "api_keys_unavailable"
+          },
+          {
+            "status": 404,
+            "code": "api_keys_unavailable"
+          },
+          {
+            "status": 413,
+            "code": "api_keys_unavailable"
+          },
+          {
+            "status": 415,
+            "code": "api_keys_unavailable"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "write",
+        "idempotency": "Stable request key plus exact reviewed version; repeat owner checks and independent readback are required.",
+        "approval": "none",
+        "notes": "Verified product-session owner/admin membership manages expiring tenant/workspace-bound machine keys. Only a credential hash is retained; the credential is returned once, never replayed. Current issuer membership and exact original role are required on every machine read. These credentials cannot become browser sessions, manage keys, or authorize provider execution."
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/api-keys.ts#handleApiKeysGateway",
+        "owner": "tenants",
+        "stateWriter": "Retained scoped API-key records and immutable audit",
+        "readback": "/api/v1/keys/{keyId}",
+        "projection": "Issue an expiring read key with a one-time credential."
+      },
+      "sdk": null
+    },
+    {
+      "operationId": "api_keys_revoke",
+      "serviceId": "gateway",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "DELETE",
+      "path": "/api/v1/keys/{keyId}",
+      "summary": "Revoke the exact reviewed key revision.",
+      "description": "Verified product-session owner/admin membership manages expiring tenant/workspace-bound machine keys. Only a credential hash is retained; the credential is returned once, never replayed. Current issuer membership and exact original role are required on every machine read. These credentials cannot become browser sessions, manage keys, or authorize provider execution.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true,
+        "notes": "Verified product-session owner/admin membership manages expiring tenant/workspace-bound machine keys. Only a credential hash is retained; the credential is returned once, never replayed. Current issuer membership and exact original role are required on every machine read. These credentials cannot become browser sessions, manage keys, or authorize provider execution."
+      },
+      "request": {
+        "headers": {
+          "x-expected-workspace-id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "requiredHeaders": [
+          "x-expected-workspace-id"
+        ],
+        "pathParams": {
+          "keyId": {
+            "type": "string",
+            "pattern": "^key_[a-f0-9]{64}$"
+          }
+        },
+        "body": {
+          "$ref": "ApiKeyRevoke"
+        },
+        "contentType": "application/json"
+      },
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "ApiKeyInventory"
+        },
+        "errors": [
+          {
+            "status": 401,
+            "code": "product_session_required"
+          },
+          {
+            "status": 403,
+            "code": "key_management_forbidden"
+          },
+          {
+            "status": 409,
+            "code": "workspace_changed"
+          },
+          {
+            "status": 404,
+            "code": "not_found"
+          },
+          {
+            "status": 405,
+            "code": "method_not_allowed"
+          },
+          {
+            "status": 415,
+            "code": "json_required"
+          },
+          {
+            "status": 400,
+            "code": "invalid_key_command"
+          },
+          {
+            "status": 409,
+            "code": "key_changed"
+          },
+          {
+            "status": 403,
+            "code": "key_forbidden"
+          },
+          {
+            "status": 401,
+            "code": "key_rejected"
+          },
+          {
+            "status": 503,
+            "code": "api_keys_unavailable"
+          },
+          {
+            "status": 503,
+            "code": "api_keys_invalid_response"
+          },
+          {
+            "status": 400,
+            "code": "api_keys_unavailable"
+          },
+          {
+            "status": 404,
+            "code": "api_keys_unavailable"
+          },
+          {
+            "status": 413,
+            "code": "api_keys_unavailable"
+          },
+          {
+            "status": 415,
+            "code": "api_keys_unavailable"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "write",
+        "idempotency": "Stable request key plus exact reviewed version; repeat owner checks and independent readback are required.",
+        "approval": "none",
+        "notes": "Verified product-session owner/admin membership manages expiring tenant/workspace-bound machine keys. Only a credential hash is retained; the credential is returned once, never replayed. Current issuer membership and exact original role are required on every machine read. These credentials cannot become browser sessions, manage keys, or authorize provider execution."
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/api-keys.ts#handleApiKeysGateway",
+        "owner": "tenants",
+        "stateWriter": "Retained scoped API-key records and immutable audit",
+        "readback": "/api/v1/keys/{keyId}",
+        "projection": "Revoke the exact reviewed key revision."
+      },
+      "sdk": null
+    },
+    {
+      "operationId": "api_key_workspace_read",
+      "serviceId": "gateway",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/key-access/workspace",
+      "summary": "Read retained workspace metadata using a scoped machine key.",
+      "description": "Requires a scoped spk_ bearer key, its exact tenant and workspace selectors, the named read permission, unexpired/unrevoked key, and current unchanged issuer membership. Native ingress throttling and owner checks fail closed. Returns retained configuration metadata and a durable usage audit, with no raw configuration, business records or provider credential.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true,
+        "notes": "Requires a scoped spk_ bearer key, its exact tenant and workspace selectors, the named read permission, unexpired/unrevoked key, and current unchanged issuer membership. Native ingress throttling and owner checks fail closed. Returns retained configuration metadata and a durable usage audit, with no raw configuration, business records or provider credential."
+      },
+      "request": {
+        "headers": {
+          "x-expected-workspace-id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "x-tenant-id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "requiredHeaders": [
+          "x-expected-workspace-id",
+          "x-tenant-id"
+        ]
+      },
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "ApiKeyRead"
+        },
+        "errors": [
+          {
+            "status": 401,
+            "code": "key_rejected"
+          },
+          {
+            "status": 403,
+            "code": "key_operation_forbidden"
+          },
+          {
+            "status": 403,
+            "code": "key_forbidden"
+          },
+          {
+            "status": 429,
+            "code": "rate_limited"
+          },
+          {
+            "status": 503,
+            "code": "api_keys_unavailable"
+          },
+          {
+            "status": 503,
+            "code": "api_keys_invalid_response"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "write",
+        "idempotency": "Each accepted read appends a durable usage audit; it performs no external provider effect.",
+        "approval": "none",
+        "notes": "Requires a scoped spk_ bearer key, its exact tenant and workspace selectors, the named read permission, unexpired/unrevoked key, and current unchanged issuer membership. Native ingress throttling and owner checks fail closed. Returns retained configuration metadata and a durable usage audit, with no raw configuration, business records or provider credential."
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/api-keys.ts#handleApiKeyAccessGateway",
+        "owner": "tenants",
+        "stateWriter": "Retained scoped API-key records and immutable audit",
+        "readback": "/api/v1/key-access/workspace",
+        "projection": "Read retained workspace metadata using a scoped machine key."
+      },
+      "sdk": null
+    },
+    {
+      "operationId": "api_key_activation_read",
+      "serviceId": "gateway",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/key-access/activation",
+      "summary": "Read the retained activation revision using a scoped machine key.",
+      "description": "Requires a scoped spk_ bearer key, its exact tenant and workspace selectors, the named read permission, unexpired/unrevoked key, and current unchanged issuer membership. Native ingress throttling and owner checks fail closed. Returns retained configuration metadata and a durable usage audit, with no raw configuration, business records or provider credential.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true,
+        "notes": "Requires a scoped spk_ bearer key, its exact tenant and workspace selectors, the named read permission, unexpired/unrevoked key, and current unchanged issuer membership. Native ingress throttling and owner checks fail closed. Returns retained configuration metadata and a durable usage audit, with no raw configuration, business records or provider credential."
+      },
+      "request": {
+        "headers": {
+          "x-expected-workspace-id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "x-tenant-id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "requiredHeaders": [
+          "x-expected-workspace-id",
+          "x-tenant-id"
+        ]
+      },
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "ApiKeyRead"
+        },
+        "errors": [
+          {
+            "status": 401,
+            "code": "key_rejected"
+          },
+          {
+            "status": 403,
+            "code": "key_operation_forbidden"
+          },
+          {
+            "status": 403,
+            "code": "key_forbidden"
+          },
+          {
+            "status": 429,
+            "code": "rate_limited"
+          },
+          {
+            "status": 503,
+            "code": "api_keys_unavailable"
+          },
+          {
+            "status": 503,
+            "code": "api_keys_invalid_response"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "write",
+        "idempotency": "Each accepted read appends a durable usage audit; it performs no external provider effect.",
+        "approval": "none",
+        "notes": "Requires a scoped spk_ bearer key, its exact tenant and workspace selectors, the named read permission, unexpired/unrevoked key, and current unchanged issuer membership. Native ingress throttling and owner checks fail closed. Returns retained configuration metadata and a durable usage audit, with no raw configuration, business records or provider credential."
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/api-keys.ts#handleApiKeyAccessGateway",
+        "owner": "tenants",
+        "stateWriter": "Retained scoped API-key records and immutable audit",
+        "readback": "/api/v1/key-access/activation",
+        "projection": "Read the retained activation revision using a scoped machine key."
+      },
+      "sdk": null
+    },
+    {
+      "operationId": "domain_roles_self",
+      "serviceId": "gateway",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/access/domain-roles",
+      "summary": "Read your current effective domain roles.",
+      "description": "Organization-scoped domain decisions belong to current membership. Active members can review their own roles; current owner/admin sessions can review and change an active member. Viewer/contributor/revoked overrides cannot grant organization administration, approval, provider execution or bypass canonical record authorization. Profile selection cannot restore an explicitly revoked domain. Workspace is a current-session guard.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true,
+        "notes": "Organization-scoped domain decisions belong to current membership. Active members can review their own roles; current owner/admin sessions can review and change an active member. Viewer/contributor/revoked overrides cannot grant organization administration, approval, provider execution or bypass canonical record authorization. Profile selection cannot restore an explicitly revoked domain. Workspace is a current-session guard."
+      },
+      "request": {
+        "headers": {
+          "x-expected-workspace-id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "requiredHeaders": [
+          "x-expected-workspace-id"
+        ]
+      },
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "DomainRolesEvidence"
+        },
+        "errors": [
+          {
+            "status": 401,
+            "code": "product_session_required"
+          },
+          {
+            "status": 403,
+            "code": "forbidden"
+          },
+          {
+            "status": 409,
+            "code": "workspace_changed"
+          },
+          {
+            "status": 404,
+            "code": "route_not_found"
+          },
+          {
+            "status": 405,
+            "code": "method_not_allowed"
+          },
+          {
+            "status": 415,
+            "code": "json_required"
+          },
+          {
+            "status": 400,
+            "code": "invalid_domain_role"
+          },
+          {
+            "status": 409,
+            "code": "domain_role_changed"
+          },
+          {
+            "status": 503,
+            "code": "domain_roles_invalid_response"
+          },
+          {
+            "status": 400,
+            "code": "domain_roles_unavailable"
+          },
+          {
+            "status": 401,
+            "code": "domain_roles_unavailable"
+          },
+          {
+            "status": 403,
+            "code": "domain_roles_unavailable"
+          },
+          {
+            "status": 404,
+            "code": "domain_roles_unavailable"
+          },
+          {
+            "status": 413,
+            "code": "domain_roles_unavailable"
+          },
+          {
+            "status": 503,
+            "code": "domain_roles_unavailable"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "read",
+        "idempotency": "Fresh owner evidence.",
+        "approval": "none",
+        "notes": "Organization-scoped domain decisions belong to current membership. Active members can review their own roles; current owner/admin sessions can review and change an active member. Viewer/contributor/revoked overrides cannot grant organization administration, approval, provider execution or bypass canonical record authorization. Profile selection cannot restore an explicitly revoked domain. Workspace is a current-session guard."
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/domain-roles.ts#handleDomainRolesGateway",
+        "owner": "tenants",
+        "stateWriter": "Current membership metadata with exact revision and membership audit",
+        "readback": "/api/v1/access/domain-roles/{memberId}",
+        "projection": "Read your current effective domain roles."
+      },
+      "sdk": null
+    },
+    {
+      "operationId": "domain_roles_member",
+      "serviceId": "gateway",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/access/domain-roles/{memberId}",
+      "summary": "Review an exact member domain-role revision.",
+      "description": "Organization-scoped domain decisions belong to current membership. Active members can review their own roles; current owner/admin sessions can review and change an active member. Viewer/contributor/revoked overrides cannot grant organization administration, approval, provider execution or bypass canonical record authorization. Profile selection cannot restore an explicitly revoked domain. Workspace is a current-session guard.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true,
+        "notes": "Organization-scoped domain decisions belong to current membership. Active members can review their own roles; current owner/admin sessions can review and change an active member. Viewer/contributor/revoked overrides cannot grant organization administration, approval, provider execution or bypass canonical record authorization. Profile selection cannot restore an explicitly revoked domain. Workspace is a current-session guard."
+      },
+      "request": {
+        "headers": {
+          "x-expected-workspace-id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "requiredHeaders": [
+          "x-expected-workspace-id"
+        ],
+        "pathParams": {
+          "memberId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        }
+      },
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "DomainRolesEvidence"
+        },
+        "errors": [
+          {
+            "status": 401,
+            "code": "product_session_required"
+          },
+          {
+            "status": 403,
+            "code": "forbidden"
+          },
+          {
+            "status": 409,
+            "code": "workspace_changed"
+          },
+          {
+            "status": 404,
+            "code": "route_not_found"
+          },
+          {
+            "status": 405,
+            "code": "method_not_allowed"
+          },
+          {
+            "status": 415,
+            "code": "json_required"
+          },
+          {
+            "status": 400,
+            "code": "invalid_domain_role"
+          },
+          {
+            "status": 409,
+            "code": "domain_role_changed"
+          },
+          {
+            "status": 503,
+            "code": "domain_roles_invalid_response"
+          },
+          {
+            "status": 400,
+            "code": "domain_roles_unavailable"
+          },
+          {
+            "status": 401,
+            "code": "domain_roles_unavailable"
+          },
+          {
+            "status": 403,
+            "code": "domain_roles_unavailable"
+          },
+          {
+            "status": 404,
+            "code": "domain_roles_unavailable"
+          },
+          {
+            "status": 413,
+            "code": "domain_roles_unavailable"
+          },
+          {
+            "status": 503,
+            "code": "domain_roles_unavailable"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "read",
+        "idempotency": "Fresh owner evidence.",
+        "approval": "none",
+        "notes": "Organization-scoped domain decisions belong to current membership. Active members can review their own roles; current owner/admin sessions can review and change an active member. Viewer/contributor/revoked overrides cannot grant organization administration, approval, provider execution or bypass canonical record authorization. Profile selection cannot restore an explicitly revoked domain. Workspace is a current-session guard."
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/domain-roles.ts#handleDomainRolesGateway",
+        "owner": "tenants",
+        "stateWriter": "Current membership metadata with exact revision and membership audit",
+        "readback": "/api/v1/access/domain-roles/{memberId}",
+        "projection": "Review an exact member domain-role revision."
+      },
+      "sdk": null
+    },
+    {
+      "operationId": "domain_roles_update",
+      "serviceId": "gateway",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "PUT",
+      "path": "/api/v1/access/domain-roles/{memberId}",
+      "summary": "Commit a domain decision against the reviewed membership revision.",
+      "description": "Organization-scoped domain decisions belong to current membership. Active members can review their own roles; current owner/admin sessions can review and change an active member. Viewer/contributor/revoked overrides cannot grant organization administration, approval, provider execution or bypass canonical record authorization. Profile selection cannot restore an explicitly revoked domain. Workspace is a current-session guard.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true,
+        "notes": "Organization-scoped domain decisions belong to current membership. Active members can review their own roles; current owner/admin sessions can review and change an active member. Viewer/contributor/revoked overrides cannot grant organization administration, approval, provider execution or bypass canonical record authorization. Profile selection cannot restore an explicitly revoked domain. Workspace is a current-session guard."
+      },
+      "request": {
+        "headers": {
+          "x-expected-workspace-id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "requiredHeaders": [
+          "x-expected-workspace-id"
+        ],
+        "pathParams": {
+          "memberId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "body": {
+          "$ref": "DomainRoleCommand"
+        },
+        "contentType": "application/json"
+      },
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "DomainRoleAck"
+        },
+        "errors": [
+          {
+            "status": 401,
+            "code": "product_session_required"
+          },
+          {
+            "status": 403,
+            "code": "forbidden"
+          },
+          {
+            "status": 409,
+            "code": "workspace_changed"
+          },
+          {
+            "status": 404,
+            "code": "route_not_found"
+          },
+          {
+            "status": 405,
+            "code": "method_not_allowed"
+          },
+          {
+            "status": 415,
+            "code": "json_required"
+          },
+          {
+            "status": 400,
+            "code": "invalid_domain_role"
+          },
+          {
+            "status": 409,
+            "code": "domain_role_changed"
+          },
+          {
+            "status": 503,
+            "code": "domain_roles_invalid_response"
+          },
+          {
+            "status": 400,
+            "code": "domain_roles_unavailable"
+          },
+          {
+            "status": 401,
+            "code": "domain_roles_unavailable"
+          },
+          {
+            "status": 403,
+            "code": "domain_roles_unavailable"
+          },
+          {
+            "status": 404,
+            "code": "domain_roles_unavailable"
+          },
+          {
+            "status": 413,
+            "code": "domain_roles_unavailable"
+          },
+          {
+            "status": 503,
+            "code": "domain_roles_unavailable"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "write",
+        "idempotency": "Stable request key plus exact reviewed version; repeat owner checks and independent readback are required.",
+        "approval": "none",
+        "notes": "Organization-scoped domain decisions belong to current membership. Active members can review their own roles; current owner/admin sessions can review and change an active member. Viewer/contributor/revoked overrides cannot grant organization administration, approval, provider execution or bypass canonical record authorization. Profile selection cannot restore an explicitly revoked domain. Workspace is a current-session guard."
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/domain-roles.ts#handleDomainRolesGateway",
+        "owner": "tenants",
+        "stateWriter": "Current membership metadata with exact revision and membership audit",
+        "readback": "/api/v1/access/domain-roles/{memberId}",
+        "projection": "Commit a domain decision against the reviewed membership revision."
+      },
+      "sdk": null
+    },
+    {
+      "operationId": "control_registries_read",
+      "serviceId": "gateway",
+      "audience": "ops",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/control-registries",
+      "summary": "Inspect authoritative registry sources and consistency.",
+      "description": "Requires a separately granted platform operator/observer identity and exact workspace. Shows compiled declaration provenance and scoped runtime metadata from their distinct owners; no fleet total or execution eligibility is inferred. Operators may record an exact freshly re-read snapshot review. Review is an inspection decision, never runtime activation or a new definition authority.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true,
+        "notes": "Requires a separately granted platform operator/observer identity and exact workspace. Shows compiled declaration provenance and scoped runtime metadata from their distinct owners; no fleet total or execution eligibility is inferred. Operators may record an exact freshly re-read snapshot review. Review is an inspection decision, never runtime activation or a new definition authority."
+      },
+      "request": {
+        "headers": {
+          "x-expected-workspace-id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "requiredHeaders": [
+          "x-expected-workspace-id"
+        ]
+      },
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "RegistryConsoleEvidence"
+        },
+        "errors": [
+          {
+            "status": 401,
+            "code": "product_session_required"
+          },
+          {
+            "status": 403,
+            "code": "platform_operator_required"
+          },
+          {
+            "status": 409,
+            "code": "workspace_changed"
+          },
+          {
+            "status": 404,
+            "code": "route_not_found"
+          },
+          {
+            "status": 404,
+            "code": "registry_review_missing"
+          },
+          {
+            "status": 405,
+            "code": "method_not_allowed"
+          },
+          {
+            "status": 400,
+            "code": "invalid_registry_review"
+          },
+          {
+            "status": 409,
+            "code": "registry_review_conflict"
+          },
+          {
+            "status": 409,
+            "code": "registry_snapshot_changed"
+          },
+          {
+            "status": 503,
+            "code": "registry_evidence_invalid"
+          },
+          {
+            "status": 413,
+            "code": "registry_console_unavailable"
+          },
+          {
+            "status": 503,
+            "code": "registry_console_unavailable"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "read",
+        "idempotency": "Fresh owner evidence.",
+        "approval": "none",
+        "notes": "Requires a separately granted platform operator/observer identity and exact workspace. Shows compiled declaration provenance and scoped runtime metadata from their distinct owners; no fleet total or execution eligibility is inferred. Operators may record an exact freshly re-read snapshot review. Review is an inspection decision, never runtime activation or a new definition authority."
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/registry-console.ts#handleRegistryConsoleGateway",
+        "owner": "tenants",
+        "stateWriter": "Immutable operator review audit; source definitions stay with their existing owners",
+        "readback": "/api/v1/control-registries/reviews/{requestKey}",
+        "projection": "Inspect authoritative registry sources and consistency."
+      },
+      "sdk": null
+    },
+    {
+      "operationId": "control_registries_review",
+      "serviceId": "gateway",
+      "audience": "ops",
+      "stability": "additive",
+      "method": "POST",
+      "path": "/api/v1/control-registries",
+      "summary": "Record a review of the exact current registry snapshot.",
+      "description": "Requires a separately granted platform operator/observer identity and exact workspace. Shows compiled declaration provenance and scoped runtime metadata from their distinct owners; no fleet total or execution eligibility is inferred. Operators may record an exact freshly re-read snapshot review. Review is an inspection decision, never runtime activation or a new definition authority.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true,
+        "notes": "Requires a separately granted platform operator/observer identity and exact workspace. Shows compiled declaration provenance and scoped runtime metadata from their distinct owners; no fleet total or execution eligibility is inferred. Operators may record an exact freshly re-read snapshot review. Review is an inspection decision, never runtime activation or a new definition authority."
+      },
+      "request": {
+        "headers": {
+          "x-expected-workspace-id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "requiredHeaders": [
+          "x-expected-workspace-id"
+        ],
+        "body": {
+          "$ref": "RegistryReviewCommand"
+        },
+        "contentType": "application/json"
+      },
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "RegistryReviewAck"
+        },
+        "errors": [
+          {
+            "status": 401,
+            "code": "product_session_required"
+          },
+          {
+            "status": 403,
+            "code": "platform_operator_required"
+          },
+          {
+            "status": 409,
+            "code": "workspace_changed"
+          },
+          {
+            "status": 404,
+            "code": "route_not_found"
+          },
+          {
+            "status": 404,
+            "code": "registry_review_missing"
+          },
+          {
+            "status": 405,
+            "code": "method_not_allowed"
+          },
+          {
+            "status": 400,
+            "code": "invalid_registry_review"
+          },
+          {
+            "status": 409,
+            "code": "registry_review_conflict"
+          },
+          {
+            "status": 409,
+            "code": "registry_snapshot_changed"
+          },
+          {
+            "status": 503,
+            "code": "registry_evidence_invalid"
+          },
+          {
+            "status": 413,
+            "code": "registry_console_unavailable"
+          },
+          {
+            "status": 503,
+            "code": "registry_console_unavailable"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "write",
+        "idempotency": "Stable request key plus exact reviewed version; repeat owner checks and independent readback are required.",
+        "approval": "none",
+        "notes": "Requires a separately granted platform operator/observer identity and exact workspace. Shows compiled declaration provenance and scoped runtime metadata from their distinct owners; no fleet total or execution eligibility is inferred. Operators may record an exact freshly re-read snapshot review. Review is an inspection decision, never runtime activation or a new definition authority."
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/registry-console.ts#handleRegistryConsoleGateway",
+        "owner": "tenants",
+        "stateWriter": "Immutable operator review audit; source definitions stay with their existing owners",
+        "readback": "/api/v1/control-registries/reviews/{requestKey}",
+        "projection": "Record a review of the exact current registry snapshot."
+      },
+      "sdk": null
+    },
+    {
+      "operationId": "control_registries_review_read",
+      "serviceId": "gateway",
+      "audience": "ops",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/control-registries/reviews/{requestKey}",
+      "summary": "Independently read the retained registry review.",
+      "description": "Requires a separately granted platform operator/observer identity and exact workspace. Shows compiled declaration provenance and scoped runtime metadata from their distinct owners; no fleet total or execution eligibility is inferred. Operators may record an exact freshly re-read snapshot review. Review is an inspection decision, never runtime activation or a new definition authority.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true,
+        "notes": "Requires a separately granted platform operator/observer identity and exact workspace. Shows compiled declaration provenance and scoped runtime metadata from their distinct owners; no fleet total or execution eligibility is inferred. Operators may record an exact freshly re-read snapshot review. Review is an inspection decision, never runtime activation or a new definition authority."
+      },
+      "request": {
+        "headers": {
+          "x-expected-workspace-id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "requiredHeaders": [
+          "x-expected-workspace-id"
+        ],
+        "pathParams": {
+          "requestKey": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "RegistryReviewRead"
+        },
+        "errors": [
+          {
+            "status": 401,
+            "code": "product_session_required"
+          },
+          {
+            "status": 403,
+            "code": "platform_operator_required"
+          },
+          {
+            "status": 409,
+            "code": "workspace_changed"
+          },
+          {
+            "status": 404,
+            "code": "route_not_found"
+          },
+          {
+            "status": 404,
+            "code": "registry_review_missing"
+          },
+          {
+            "status": 405,
+            "code": "method_not_allowed"
+          },
+          {
+            "status": 400,
+            "code": "invalid_registry_review"
+          },
+          {
+            "status": 409,
+            "code": "registry_review_conflict"
+          },
+          {
+            "status": 409,
+            "code": "registry_snapshot_changed"
+          },
+          {
+            "status": 503,
+            "code": "registry_evidence_invalid"
+          },
+          {
+            "status": 413,
+            "code": "registry_console_unavailable"
+          },
+          {
+            "status": 503,
+            "code": "registry_console_unavailable"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "read",
+        "idempotency": "Fresh owner evidence.",
+        "approval": "none",
+        "notes": "Requires a separately granted platform operator/observer identity and exact workspace. Shows compiled declaration provenance and scoped runtime metadata from their distinct owners; no fleet total or execution eligibility is inferred. Operators may record an exact freshly re-read snapshot review. Review is an inspection decision, never runtime activation or a new definition authority."
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/registry-console.ts#handleRegistryConsoleGateway",
+        "owner": "tenants",
+        "stateWriter": "Immutable operator review audit; source definitions stay with their existing owners",
+        "readback": "/api/v1/control-registries/reviews/{requestKey}",
+        "projection": "Independently read the retained registry review."
+      },
+      "sdk": null
     }
   ],
   "events": [
@@ -18768,6 +22136,90 @@
       "deployment": "unverified",
       "runtime": "unverified",
       "evidence": "Local signed-issuer, SQLite owner, mounted Gateway, BFF and component tests. See docs/evidence/2026-11-11/ui-auth-readiness.md. No hosted identity/provider or production acceptance."
+    },
+    "api_keys_list": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Local owner and adapter fixtures; hosted acceptance not established."
+    },
+    "api_keys_read": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Local owner and adapter fixtures; hosted acceptance not established."
+    },
+    "api_keys_issue": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Local owner and adapter fixtures; hosted acceptance not established."
+    },
+    "api_keys_revoke": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Local owner and adapter fixtures; hosted acceptance not established."
+    },
+    "api_key_workspace_read": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Local owner and adapter fixtures; hosted acceptance not established."
+    },
+    "api_key_activation_read": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Local owner and adapter fixtures; hosted acceptance not established."
+    },
+    "domain_roles_self": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Local owner and adapter fixtures; hosted acceptance not established."
+    },
+    "domain_roles_member": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Local owner and adapter fixtures; hosted acceptance not established."
+    },
+    "domain_roles_update": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Local owner and adapter fixtures; hosted acceptance not established."
+    },
+    "control_registries_read": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Local owner and adapter fixtures; hosted acceptance not established."
+    },
+    "control_registries_review": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Local owner and adapter fixtures; hosted acceptance not established."
+    },
+    "control_registries_review_read": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Local owner and adapter fixtures; hosted acceptance not established."
     }
   }
 }

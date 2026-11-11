@@ -5,8 +5,7 @@ export default function ApiKeysPage() {
   return (
     <ConsolePage
       route="/developers/keys"
-      binding="unsupported"
-      description="Use verified user sessions while API key management is unavailable."
+      description="Issue scoped server credentials, review retained status, and revoke access."
     >
       <div className="flex max-w-4xl flex-col gap-3">
         <ApiKeysPanel />

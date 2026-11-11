@@ -3,7 +3,7 @@
 > **Generated** from [`services/gateway/src/platform-contract.json`](../../services/gateway/src/platform-contract.json)
 > by `node scripts/generate-platform-docs.mjs`. Do not edit by hand; edit the registry and regenerate.
 
-Contract version: `spineworkspace-platform-contract.v2` · operations: 120
+Contract version: `spineworkspace-platform-contract.v2` · operations: 132
 
 This is the internal chain for every published operation. It is retained in the repository and is **not** served by discovery: a handler path and a storage substrate are implementation detail, not contract. The public half of the same record (`owner`, `readback`, `projection`, `handlerVerified`) is served by `GET /api/v1/platform/endpoints`.
 
@@ -80,6 +80,18 @@ Consumer
 | `invitation_preview`<br/>POST `/api/v1/invitations/preview` | A domain workbench acting for a signed-in user | — | `services/gateway/src/invitation-entry.ts#handleInvitationEntry` | tenants | Retained invitation or continuity consent owner | /api/v1/invitations/preview | Review an invitation for your verified email. |
 | `invitation_accept`<br/>POST `/api/v1/invitations/accept` | A domain workbench acting for a signed-in user | — | `services/gateway/src/invitation-entry.ts#handleInvitationEntry` | tenants | Retained invitation or continuity consent owner | /api/v1/invitations/preview | Explicitly accept an invitation and read retained membership. |
 | `personal_company_grant_status`<br/>GET `/api/v1/managed-connection-intents/hubspot/company-grants/{grantId}/status` | A domain workbench acting for a signed-in user | — | `services/gateway/src/personal-hubspot-company.ts#routePersonalHubSpotCompany` | gateway | Personal company grant owner | /api/v1/managed-connection-intents/hubspot/company-grants/{grantId}/status | Independently read personal company access or persisted revocation. |
+| `api_keys_list`<br/>GET `/api/v1/keys` | A domain workbench acting for a signed-in user | — | `services/gateway/src/api-keys.ts#handleApiKeysGateway` | tenants | Retained scoped API-key records and immutable audit | /api/v1/keys/{keyId} | List durable scoped machine keys. |
+| `api_keys_read`<br/>GET `/api/v1/keys/{keyId}` | A domain workbench acting for a signed-in user | — | `services/gateway/src/api-keys.ts#handleApiKeysGateway` | tenants | Retained scoped API-key records and immutable audit | /api/v1/keys/{keyId} | Independently read a scoped key and its audit. |
+| `api_keys_issue`<br/>POST `/api/v1/keys` | A domain workbench acting for a signed-in user | — | `services/gateway/src/api-keys.ts#handleApiKeysGateway` | tenants | Retained scoped API-key records and immutable audit | /api/v1/keys/{keyId} | Issue an expiring read key with a one-time credential. |
+| `api_keys_revoke`<br/>DELETE `/api/v1/keys/{keyId}` | A domain workbench acting for a signed-in user | — | `services/gateway/src/api-keys.ts#handleApiKeysGateway` | tenants | Retained scoped API-key records and immutable audit | /api/v1/keys/{keyId} | Revoke the exact reviewed key revision. |
+| `api_key_workspace_read`<br/>GET `/api/v1/key-access/workspace` | A domain workbench acting for a signed-in user | — | `services/gateway/src/api-keys.ts#handleApiKeyAccessGateway` | tenants | Retained scoped API-key records and immutable audit | /api/v1/key-access/workspace | Read retained workspace metadata using a scoped machine key. |
+| `api_key_activation_read`<br/>GET `/api/v1/key-access/activation` | A domain workbench acting for a signed-in user | — | `services/gateway/src/api-keys.ts#handleApiKeyAccessGateway` | tenants | Retained scoped API-key records and immutable audit | /api/v1/key-access/activation | Read the retained activation revision using a scoped machine key. |
+| `domain_roles_self`<br/>GET `/api/v1/access/domain-roles` | A domain workbench acting for a signed-in user | — | `services/gateway/src/domain-roles.ts#handleDomainRolesGateway` | tenants | Current membership metadata with exact revision and membership audit | /api/v1/access/domain-roles/{memberId} | Read your current effective domain roles. |
+| `domain_roles_member`<br/>GET `/api/v1/access/domain-roles/{memberId}` | A domain workbench acting for a signed-in user | — | `services/gateway/src/domain-roles.ts#handleDomainRolesGateway` | tenants | Current membership metadata with exact revision and membership audit | /api/v1/access/domain-roles/{memberId} | Review an exact member domain-role revision. |
+| `domain_roles_update`<br/>PUT `/api/v1/access/domain-roles/{memberId}` | A domain workbench acting for a signed-in user | — | `services/gateway/src/domain-roles.ts#handleDomainRolesGateway` | tenants | Current membership metadata with exact revision and membership audit | /api/v1/access/domain-roles/{memberId} | Commit a domain decision against the reviewed membership revision. |
+| `control_registries_read`<br/>GET `/api/v1/control-registries` | An operator or uptime monitor | — | `services/gateway/src/registry-console.ts#handleRegistryConsoleGateway` | tenants | Immutable operator review audit; source definitions stay with their existing owners | /api/v1/control-registries/reviews/{requestKey} | Inspect authoritative registry sources and consistency. |
+| `control_registries_review`<br/>POST `/api/v1/control-registries` | An operator or uptime monitor | — | `services/gateway/src/registry-console.ts#handleRegistryConsoleGateway` | tenants | Immutable operator review audit; source definitions stay with their existing owners | /api/v1/control-registries/reviews/{requestKey} | Record a review of the exact current registry snapshot. |
+| `control_registries_review_read`<br/>GET `/api/v1/control-registries/reviews/{requestKey}` | An operator or uptime monitor | — | `services/gateway/src/registry-console.ts#handleRegistryConsoleGateway` | tenants | Immutable operator review audit; source definitions stay with their existing owners | /api/v1/control-registries/reviews/{requestKey} | Independently read the retained registry review. |
 
 ## Adaptive Spine and Workbench (`spine`)
 
@@ -305,3 +317,15 @@ Implementation, integration, deployment and runtime are tracked separately. A co
 | `invitation_preview` | verified | unverified | unverified | unverified | Local signed-issuer, SQLite owner, mounted Gateway, BFF and component tests. See docs/evidence/2026-11-11/ui-auth-readiness.md. No hosted identity/provider or production acceptance. |
 | `invitation_accept` | verified | unverified | unverified | unverified | Local signed-issuer, SQLite owner, mounted Gateway, BFF and component tests. See docs/evidence/2026-11-11/ui-auth-readiness.md. No hosted identity/provider or production acceptance. |
 | `personal_company_grant_status` | verified | unverified | unverified | unverified | Local signed-issuer, SQLite owner, mounted Gateway, BFF and component tests. See docs/evidence/2026-11-11/ui-auth-readiness.md. No hosted identity/provider or production acceptance. |
+| `api_keys_list` | verified | unverified | unverified | unverified | Local owner and adapter fixtures; hosted acceptance not established. |
+| `api_keys_read` | verified | unverified | unverified | unverified | Local owner and adapter fixtures; hosted acceptance not established. |
+| `api_keys_issue` | verified | unverified | unverified | unverified | Local owner and adapter fixtures; hosted acceptance not established. |
+| `api_keys_revoke` | verified | unverified | unverified | unverified | Local owner and adapter fixtures; hosted acceptance not established. |
+| `api_key_workspace_read` | verified | unverified | unverified | unverified | Local owner and adapter fixtures; hosted acceptance not established. |
+| `api_key_activation_read` | verified | unverified | unverified | unverified | Local owner and adapter fixtures; hosted acceptance not established. |
+| `domain_roles_self` | verified | unverified | unverified | unverified | Local owner and adapter fixtures; hosted acceptance not established. |
+| `domain_roles_member` | verified | unverified | unverified | unverified | Local owner and adapter fixtures; hosted acceptance not established. |
+| `domain_roles_update` | verified | unverified | unverified | unverified | Local owner and adapter fixtures; hosted acceptance not established. |
+| `control_registries_read` | verified | unverified | unverified | unverified | Local owner and adapter fixtures; hosted acceptance not established. |
+| `control_registries_review` | verified | unverified | unverified | unverified | Local owner and adapter fixtures; hosted acceptance not established. |
+| `control_registries_review_read` | verified | unverified | unverified | unverified | Local owner and adapter fixtures; hosted acceptance not established. |

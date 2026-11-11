@@ -165,6 +165,11 @@ import { handleOperatorReconciliationGateway } from "./operator-reconciliation";
 import { handlePersonalActivation } from "./personal-activation";
 import { handleInvitationEntry } from "./invitation-entry";
 import { handleAccessGrantsGateway } from "./access-grants";
+import { handleApiKeysGateway, handleApiKeyAccessGateway } from "./api-keys";
+import { handleRegistryConsoleGateway } from "./registry-console";
+import { handleDomainRolesGateway } from "./domain-roles";
+import { enforceDomainAccess, isDomainAccessControlledPath } from "./domain-access-enforcement";
+import { isLegacyBusinessTarget, withDomainEvidenceBoundary } from "./domain-evidence-boundary";
 import { handleDeveloperConsole, type DeveloperDeliveryBinding } from "./developer-console";
 import { isManagedConnectionIntentPath, routeManagedConnectionIntents } from "./managed-connection-intents";
 import { PERSONAL_HUBSPOT_GRANTS, routePersonalHubSpotCompany } from "./personal-hubspot-company";
@@ -2050,6 +2055,25 @@ const handler = {
       console.error("IP rate limiting check failed (allowing — non-critical):", err);
     }
 
+    // Machine credentials have their own bounded read lane. They never become
+    // product sessions or inherit the human route dispatcher's permissions.
+    if (path.startsWith("/api/v1/key-access/") || /^Bearer spk_/i.test(request.headers.get("authorization") ?? "")) {
+      try {
+        if (!env.TENANT_RATE_LIMITER) throw new Error("Machine traffic throttle unavailable");
+        const admitted = await env.TENANT_RATE_LIMITER.limit({
+          key: `api-key-ingress:${request.headers.get("cf-connecting-ip") || "unknown"}`,
+        });
+        if (!admitted.success) return withAllowlistedCors(Response.json({ error: "rate_limited" }, {
+          status: 429, headers: { "cache-control": "private, no-store", "retry-after": "60" },
+        }), request, allowedOrigins);
+      } catch {
+        return withAllowlistedCors(Response.json({ error: "api_keys_unavailable" }, {
+          status: 503, headers: { "cache-control": "private, no-store" },
+        }), request, allowedOrigins);
+      }
+      return withAllowlistedCors(await handleApiKeyAccessGateway(request, { tenants: env.TENANTS }), request, allowedOrigins);
+    }
+
     // Body size limits (10 MB general, 1 MB webhooks)
     const contentLength = parseInt(request.headers.get("Content-Length") || "0", 10);
     if (contentLength > 0) {
@@ -3364,7 +3388,31 @@ const handler = {
       enrichedHeaders.set("x-workspace-id", workspaceId);
     }
 
-    const enrichedRequest = createForwardRequest(request.url, request, enrichedHeaders);
+    // Only the retained Twin owner may serve product requests. Legacy runtime
+    // aliases (including user-prefixed chat) cannot bypass domain evidence checks.
+    let decodedTwinPath = path;
+    try { decodedTwinPath = decodeURIComponent(path); } catch { /* malformed paths stay unmatched */ }
+    if (/^\/api\/v1\/cognitive\/twin(?:\/|$)/.test(decodedTwinPath) &&
+        !/^\/api\/v1\/cognitive\/twin\/(?:ask|assign|signals|chat|plans\/tpl_[a-f0-9]{64})$/.test(path)) {
+      return withAllowlistedCors(Response.json({ error: "legacy_twin_retired" }, {
+        status: 410, headers: { "cache-control": "private, no-store" },
+      }), request, allowedOrigins);
+    }
+
+    if (isDomainAccessControlledPath(path)) {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const denial = await enforceDomainAccess(request, env.DB, { tenantId, workspaceId, actorId: user.id });
+      if (denial) return withAllowlistedCors(denial, request, allowedOrigins);
+    }
+
+    // Construct a forwarded body only for a route that consumes it. Building
+    // limitStream eagerly locks the incoming body before local owner adapters
+    // can validate their commands (keys, domain roles, grants and governance).
+    let forwardedRequest: Request | undefined;
+    const forwardRequest = (): Request =>
+      forwardedRequest ??= createForwardRequest(request.url, request, enrichedHeaders);
+
 
     // Execution authority is resolved here from the validated session and live
     // profile. Browser-authored onboarding values never grant authority.
@@ -3425,24 +3473,24 @@ const handler = {
         }), request, allowedOrigins);
       }
       if (url.pathname === MANAGED_PROVIDER_PATH || url.pathname.startsWith(`${MANAGED_PROVIDER_PATH}/`)) {
-        return withAllowlistedCors(await routeManagedProviders(enrichedRequest, env.DB, {
+        return withAllowlistedCors(await routeManagedProviders(forwardRequest(), env.DB, {
           actorType: "human", actorId: user.id, tenantId, workspaceId: managedWorkspaceId,
         }, { environment: env.MANAGED_CONNECTION_ENVIRONMENT, connector: env.CONNECTOR,
           secret: await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET).catch(() => "") }), request, allowedOrigins);
       }
       if (url.pathname === HUBSPOT_ADOPTION_PATH) {
         const serviceSecret = await resolveSecretString(env.SERVICE_SECRET).catch(() => "");
-        return withAllowlistedCors(await routeHubSpotAdoption(enrichedRequest, env, {
+        return withAllowlistedCors(await routeHubSpotAdoption(forwardRequest(), env, {
           tenantId, workspaceId: managedWorkspaceId, actorId: user.id,
         }, profile?.role || "member", serviceSecret), request, allowedOrigins);
       }
       if (url.pathname === PERSONAL_HUBSPOT_GRANTS || url.pathname.startsWith(`${PERSONAL_HUBSPOT_GRANTS}/`)) {
         const serviceSecret = await resolveSecretString(env.SERVICE_SECRET).catch(() => "");
-        return withAllowlistedCors(await routePersonalHubSpotCompany(enrichedRequest, env, {
+        return withAllowlistedCors(await routePersonalHubSpotCompany(forwardRequest(), env, {
           tenantId, workspaceId: managedWorkspaceId, actorId: user.id,
         }, profile?.role || "member", serviceSecret), request, allowedOrigins);
       }
-      return withAllowlistedCors(await routeManagedConnectionIntents(enrichedRequest, env.DB, {
+      return withAllowlistedCors(await routeManagedConnectionIntents(forwardRequest(), env.DB, {
         actorType: "human",
         actorId: user.id,
         tenantId,
@@ -3455,6 +3503,38 @@ const handler = {
             ? await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET).catch(() => "")
             : undefined,
         },
+      }), request, allowedOrigins);
+    }
+
+    if (path === "/api/v1/access/domain-roles" || path.startsWith("/api/v1/access/domain-roles/")) {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      return withAllowlistedCors(await handleDomainRolesGateway(request, {
+        tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
+        productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+      }, { tenants: env.TENANTS, assertionSecret: await resolveSecretString(env.TENANTS_GATEWAY_ASSERTION_SECRET).catch(() => "") }), request, allowedOrigins);
+    }
+
+    if (path === "/api/v1/keys" || path.startsWith("/api/v1/keys/")) {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      return withAllowlistedCors(await handleApiKeysGateway(request, {
+        tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
+        productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+      }, { tenants: env.TENANTS, assertionSecret: await resolveSecretString(env.TENANTS_GATEWAY_ASSERTION_SECRET).catch(() => "") }), request, allowedOrigins);
+    }
+
+    if (path === "/api/v1/control-registries" || path.startsWith("/api/v1/control-registries/")) {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      return withAllowlistedCors(await handleRegistryConsoleGateway(request, {
+        tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
+        productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+      }, {
+        tenants: env.TENANTS, integrationManagement: env.INTEGRATION_MANAGEMENT_MCP,
+        assertionSecret: await resolveSecretString(env.TENANTS_GATEWAY_ASSERTION_SECRET).catch(() => ""),
+        serviceSecret: await resolveSecretString(env.SERVICE_SECRET).catch(() => ""),
+        boot: getEffectiveConfigBootState(),
       }), request, allowedOrigins);
     }
 
@@ -3512,7 +3592,7 @@ const handler = {
       const result = await handleWorkspaceTwinOperation(request, {
         tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
         productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
-      }, { intelligence: env.INTELLIGENCE, serviceSecret: await resolveSecretString(env.SERVICE_SECRET).catch(() => "") });
+      }, { DB: env.DB, intelligence: env.INTELLIGENCE, serviceSecret: await resolveSecretString(env.SERVICE_SECRET).catch(() => "") });
       return withAllowlistedCors(result, request, allowedOrigins);
     }
 
@@ -3523,7 +3603,7 @@ const handler = {
       const result = await handler(request, {
         tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
         productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
-      }, { intelligence: env.INTELLIGENCE, serviceSecret: await resolveSecretString(env.SERVICE_SECRET).catch(() => "") });
+      }, { DB: env.DB, intelligence: env.INTELLIGENCE, serviceSecret: await resolveSecretString(env.SERVICE_SECRET).catch(() => "") });
       return withAllowlistedCors(result, request, allowedOrigins);
     }
 
@@ -3583,10 +3663,13 @@ const handler = {
     if (path === "/api/v1/context-graph") {
       const workspaceId = await resolveWorkspaceScope();
       if (!workspaceId) return workspaceUnresolvedResponse();
-      const result = await handleContextGraphGateway(request, {
+      const serviceSecretForGraph = await resolveSecretString(env.SERVICE_SECRET).catch(() => "");
+      const result = await withDomainEvidenceBoundary(env.DB, {
+        tenantId, workspaceId, principalId: user.id,
+      }, request, () => handleContextGraphGateway(request, {
         tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
         productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
-      }, { pipeline: env.PIPELINE, serviceSecret: await resolveSecretString(env.SERVICE_SECRET).catch(() => "") });
+      }, { pipeline: env.PIPELINE, serviceSecret: serviceSecretForGraph }));
       return withAllowlistedCors(result, request, allowedOrigins);
     }
 
@@ -3672,7 +3755,7 @@ const handler = {
     // Manual Work (no connector required): GET = My Work, POST = create.
     if (url.pathname === "/api/v1/work" || url.pathname === "/api/v1/work/") {
       const workResponse = await routeManualWorkRequest(
-        enrichedRequest,
+        forwardRequest(),
         env.DB,
         {
           tenantId,
@@ -3698,7 +3781,7 @@ const handler = {
           ? await env.CONTEXT_FETCH_ASSERTION_SECRET.get()
           : env.CONTEXT_FETCH_ASSERTION_SECRET;
       const contextResponse = await routeContextFetchRequest(
-        enrichedRequest,
+        forwardRequest(),
         env.CONTEXT_FETCH,
         {
           tenantId,
@@ -3709,7 +3792,8 @@ const handler = {
           permissions: deriveContextPermissions(role),
         },
         contextAssertionSecret,
-        contextConfigPinFromEnv(env)
+        contextConfigPinFromEnv(env),
+        env.DB
       );
       // No data is a valid state: "view not provisioned" / "nothing to assemble
       // for this selection" become 200 + explicit state. Denials stay 403.
@@ -3732,7 +3816,7 @@ const handler = {
           ? await env.CONTEXT_FETCH_ASSERTION_SECRET.get()
           : env.CONTEXT_FETCH_ASSERTION_SECRET;
       const tracesResponse = await routeContextTracesRequest(
-        enrichedRequest,
+        forwardRequest(),
         env.CONTEXT_FETCH,
         {
           tenantId,
@@ -3768,7 +3852,7 @@ const handler = {
         typeof ctx?.waitUntil === "function" ? (work) => ctx.waitUntil(work) : undefined
       );
       const response = await routeInitialData(
-        enrichedRequest,
+        forwardRequest(),
         env,
         { tenantId, workspaceId, userId: user.id },
         inspectingSync ? "inspect" : "onboarding"
@@ -3790,7 +3874,7 @@ const handler = {
           authority: "legacy",
         },
       });
-      const intResp = await routeIntegrationRequest(enrichedRequest, env, {
+      const intResp = await routeIntegrationRequest(forwardRequest(), env, {
         userId: user.id,
         tenantId,
         role: profile?.role || "member",
@@ -3820,7 +3904,7 @@ const handler = {
             }), request, allowedOrigins);
           }
         }
-        const body: unknown = await enrichedRequest.clone().json();
+        const body: unknown = await forwardRequest().clone().json();
         const record = body && typeof body === "object" && !Array.isArray(body) ? body as Record<string, unknown> : {};
         const connectorId = record.connector_id || record.integration_id;
         if (typeof connectorId !== "string" || !connectorId) {
@@ -3919,7 +4003,7 @@ const handler = {
     ) {
       const capabilityWorkspaceId = await resolveWorkspaceScope();
       if (!capabilityWorkspaceId) return workspaceUnresolvedResponse();
-      const capabilityResponse = await routeWorkbenchCapabilityRequest(enrichedRequest, env, {
+      const capabilityResponse = await routeWorkbenchCapabilityRequest(forwardRequest(), env, {
         tenantId,
         userId: user.id,
         role: profile?.role || "member",
@@ -3937,7 +4021,7 @@ const handler = {
     if (url.pathname.startsWith("/api/v1/workbench/template-instances")) {
       const templateWorkspaceId = await resolveWorkspaceScope();
       if (!templateWorkspaceId) return workspaceUnresolvedResponse();
-      const templateResponse = await routeTemplateInstanceRequest(enrichedRequest, env, {
+      const templateResponse = await routeTemplateInstanceRequest(forwardRequest(), env, {
         tenantId,
         workspaceId: templateWorkspaceId,
         userId: user.id,
@@ -3957,7 +4041,7 @@ const handler = {
     // This is a read-only projection of the tenant's activated runtime routes.
     // It intentionally cannot discover providers or expose connection details.
     if (url.pathname === "/api/v1/workbench/connected-ecosystem") {
-      const ecosystemResponse = await routeConnectedEcosystemRequest(enrichedRequest, env, {
+      const ecosystemResponse = await routeConnectedEcosystemRequest(forwardRequest(), env, {
         tenantId,
         userId: user.id,
       });
@@ -3971,7 +4055,7 @@ const handler = {
     }
 
     if (url.pathname === "/api/v1/workbench/mcp-pool") {
-      const mcpPoolResponse = await routeWorkbenchMcpPoolRequest(enrichedRequest, env, {
+      const mcpPoolResponse = await routeWorkbenchMcpPoolRequest(forwardRequest(), env, {
         tenantId,
         organizationId: profileOrgId ?? tenantId,
         clientId: "spinenetworkMCP",
@@ -4049,7 +4133,7 @@ const handler = {
     const isSpineNetworkTool = url.pathname.startsWith("/api/v1/spine-network/tools/") && request.method === "POST";
     const isHandoffToolCall = url.pathname === "/api/v1/handoff/tools/call" && request.method === "POST";
     if (isHandoffToolCall || isSpineNetworkTool) {
-      const toolBody = (await enrichedRequest
+      const toolBody = (await forwardRequest()
         .clone()
         .json()
         .catch(() => null)) as { name?: string; arguments?: Record<string, unknown> } | null;
@@ -4119,7 +4203,7 @@ const handler = {
       return corsTool;
     }
     if (url.pathname.startsWith("/api/v1/handoff")) {
-      const hostExecutionResponse = await routeHostExecutionRequest(enrichedRequest, env, {
+      const hostExecutionResponse = await routeHostExecutionRequest(forwardRequest(), env, {
         tenantId,
         userId: user.id,
         role: profile?.role || "member",
@@ -4150,7 +4234,7 @@ const handler = {
           ? await env.CONTEXT_FETCH_ASSERTION_SECRET.get()
           : env.CONTEXT_FETCH_ASSERTION_SECRET;
       const twinProposalResponse = await routeTwinProposalRequest(
-        enrichedRequest,
+        forwardRequest(),
         {
           DB: env.DB,
           // Twin orients on the Work's assembled context under the caller's
@@ -4189,7 +4273,8 @@ const handler = {
                         permissions: twinPermissions,
                       },
                       twinAssertionSecret,
-                      contextConfigPinFromEnv(env)
+                      contextConfigPinFromEnv(env),
+                      env.DB
                     ),
                     new Promise<null>((resolve) => setTimeout(() => resolve(null), 4_000)),
                   ]);
@@ -4218,7 +4303,7 @@ const handler = {
       (url.pathname === "/v1/twin/handoff" || url.pathname === "/api/v1/twin/handoff") &&
       request.method === "POST"
     ) {
-      const handoffResponse = await handleTwinHandoff(enrichedRequest, env);
+      const handoffResponse = await handleTwinHandoff(forwardRequest(), env);
       const corsHandoff = new Response(handoffResponse.body, handoffResponse);
       corsHandoff.headers.set("Access-Control-Allow-Origin", corsOrigin);
       corsHandoff.headers.set("Access-Control-Allow-Credentials", "true");
@@ -4227,7 +4312,7 @@ const handler = {
     }
 
     if (url.pathname === "/api/v1/workspace/discovery") {
-      const discoveryResponse = await handleWorkspaceDiscovery(enrichedRequest, env);
+      const discoveryResponse = await handleWorkspaceDiscovery(forwardRequest(), env);
       const corsDiscovery = new Response(discoveryResponse.body, discoveryResponse);
       corsDiscovery.headers.set("Access-Control-Allow-Origin", corsOrigin);
       corsDiscovery.headers.set("Access-Control-Allow-Credentials", "true");
@@ -4238,7 +4323,7 @@ const handler = {
     if (url.pathname.startsWith("/api/v1/marketplace/apps")) {
       const suffix = url.pathname.slice("/api/v1/marketplace/apps".length);
       const appsResponse = await routeServiceAliasRequest(
-        enrichedRequest,
+        forwardRequest(),
         env,
         "SPINE",
         `/api/v1/spine/marketplace_apps${suffix}`
@@ -4269,7 +4354,7 @@ const handler = {
         });
       }
       const connectionsResponse = await routeServiceAliasRequest(
-        enrichedRequest,
+        forwardRequest(),
         env,
         "MARKETPLACE_INSTALLATION",
         url.pathname
@@ -4306,7 +4391,7 @@ const handler = {
         );
       }
       const installsResponse = await routeServiceAliasRequest(
-        enrichedRequest,
+        forwardRequest(),
         env,
         "MARKETPLACE_INSTALLATION",
         url.pathname
@@ -4324,7 +4409,7 @@ const handler = {
     // The UI reads entity DATA via projections (read from the Spine), never here.
     if (url.pathname.startsWith("/api/v1/workspace/")) {
       const spineResp = await routeWorkspaceSpineRequest(
-        enrichedRequest,
+        forwardRequest(),
         env as Env & { DB: D1Database },
         tenantId
       );
@@ -4343,11 +4428,13 @@ const handler = {
       const limit = Number(url.searchParams.get("limit") || "5");
       const entityType = url.searchParams.get("type") || undefined;
       const workspace = url.searchParams.get("workspace") || undefined;
-      const entResp = await getSpineEntities(env as Env & { DB: D1Database }, tenantId, {
+      const entResp = await withDomainEvidenceBoundary(env.DB, {
+        tenantId, workspaceId: await resolveWorkspaceScope() ?? undefined, principalId: user.id,
+      }, request, () => getSpineEntities(env as Env & { DB: D1Database }, tenantId, {
         limit,
         entityType,
         workspace,
-      });
+      }));
       // Read the body exactly once (Workers: a teed/clone-read body is
       // "disturbed" for the original) and rebuild the response.
       let entBody: string = await entResp.text();
@@ -4376,7 +4463,9 @@ const handler = {
     }
 
     if (url.pathname === "/api/v1/spine/continuity-runs" && request.method === "GET") {
-      const runResp = await proxyContinuityRunRead(enrichedRequest, env, tenantId);
+      const runResp = await withDomainEvidenceBoundary(env.DB, {
+        tenantId, workspaceId: await resolveWorkspaceScope() ?? undefined, principalId: user.id,
+      }, request, () => proxyContinuityRunRead(forwardRequest(), env, tenantId));
       const corsResp = new Response(runResp.body, runResp);
       corsResp.headers.set("Access-Control-Allow-Origin", corsOrigin);
       corsResp.headers.set("Access-Control-Allow-Credentials", "true");
@@ -4429,7 +4518,11 @@ const handler = {
           }
           projectionContext = resolution.context;
         }
-        const response = await routeRequest(enrichedRequest, env, target, projectionContext);
+        const response = isLegacyBusinessTarget(target)
+          ? await withDomainEvidenceBoundary(env.DB, {
+              tenantId, workspaceId: await resolveWorkspaceScope() ?? undefined, principalId: user.id,
+            }, request, () => routeRequest(forwardRequest(), env, target, projectionContext), true)
+          : await routeRequest(forwardRequest(), env, target, projectionContext);
 
         // Add CORS headers to response. ACAC must be present on the ACTUAL response
         // (not just preflight) because the web clients send credentials:"include";

@@ -60,6 +60,12 @@ describe("verified membership work-profile persistence", () => {
     expect((await update({ work_profile: { role: "founder" } })).status).toBe(403);
     expect(raw.prepare("SELECT metadata FROM tenant_users").get()).toEqual({ metadata: "{}" });
   });
+  it("does not regrant an explicitly revoked domain through profile self-selection", async () => {
+    const metadata = { work_profile: { role: "sales-rep" }, allowed_domains: ["sales", "personal"], domain_roles: { version: 1, grants: { sales: { role: "revoked", decisionId: "decision-a", changedAt: "2026-11-11T09:00:00Z", changedBy: "admin-a" } } } };
+    raw.prepare("UPDATE tenant_users SET role='member',metadata=?").run(JSON.stringify(metadata));
+    expect((await update({ work_profile: { role: "sales-rep" } })).status).toBe(403);
+    expect(raw.prepare("SELECT metadata FROM tenant_users").get()).toEqual({ metadata: JSON.stringify(metadata) });
+  });
   it("rejects privilege and tenant fields alongside a work role", async () => {
     expect((await update({ work_profile: { role: "sales-rep" }, role: "admin", tenant_id: randomUUID() })).status).toBe(400);
   });
@@ -226,5 +232,17 @@ describe("verified membership work-profile persistence", () => {
     beforeWrite = () => { raw.prepare("UPDATE tenant_users SET status = 'revoked'").run(); };
     expect((await update({ work_profile: { role: "sales-rep" } })).status).toBe(503);
     expect(raw.prepare("SELECT status, metadata FROM tenant_users").get()).toEqual({ status: "revoked", metadata: "{}" });
+  });
+});
+
+describe("explicit administrator domain decisions in sign-in projection", () => {
+  it("takes precedence over stale allowed_domains and saved work profile", async () => {
+    const { buildMeResponse } = await import("./auth");
+    const metadata = { work_profile: { role: "sales-rep" }, allowed_domains: ["sales", "personal"], domain_roles: { version: 1, grants: { sales: { role: "revoked", decisionId: "decision-a", changedAt: "2026-11-11T09:00:00Z", changedBy: "admin-a" } } } };
+    const me = buildMeResponse({ user: { id: "actor-a", role: "owner" }, tenant: { id: "tenant-a" }, tenantId: "tenant-a", membershipMetadata: metadata });
+    expect(me.allowed_domains).not.toContain("sales");
+    expect(me.work_profile).toBeNull();
+    expect(me.needs_work_profile).toBe(true);
+    expect(me.available_work_roles).not.toEqual(expect.arrayContaining([expect.objectContaining({ projectionId: "sales" })]));
   });
 });

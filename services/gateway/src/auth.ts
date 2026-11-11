@@ -24,7 +24,7 @@ import { resolveIdentityProjectIdForRuntime } from "./effective-config-boot";
 import { resolveIdentityPrincipal } from "./identity-principal";
 import { neonAuthBaseUrlFromEnv, tenantMembershipRowId } from "@spineworkspace/types";
 import { profileFromMembershipRows } from "./tenant-membership-profile";
-import { canonicalDomainIds, WORK_ROLE_OPTIONS, workProfileFromMetadata, workProfileHomePath, workRoleOption } from "@spineworkspace/workbench-config";
+import { domainAccessPolicy, canonicalDomainIds, WORK_ROLE_OPTIONS, workProfileFromMetadata, workProfileHomePath, workRoleOption } from "@spineworkspace/workbench-config";
 import { roleGrantFor } from "./domain-grants";
 import { ensureVerifiedTenantMembership } from "./tenant-membership-sync";
 import { provisionExternalWorkspace } from "./external-workspace";
@@ -428,8 +428,10 @@ export function buildMeResponse(input: {
       metadataAllowed = rawAllowed.filter((d): d is string => typeof d === "string");
     }
   }
+  const explicitPolicy = domainAccessPolicy(input.membershipMetadata);
+  const revokedDomains = explicitPolicy === "invalid" ? null : new Set(Object.entries(explicitPolicy?.grants ?? {}).filter(([, decision]) => decision.role === "revoked").map(([domain]) => domain));
   const membershipDomains = input.tenantId
-    ? canonicalDomainIds([...roleGrantFor(input.user.role).departments, ...metadataAllowed])
+    ? canonicalDomainIds([...roleGrantFor(input.user.role).departments, ...metadataAllowed, ...Object.keys(explicitPolicy && explicitPolicy !== "invalid" ? explicitPolicy.grants : {})]).filter((domain) => domain === "personal" || revokedDomains?.has(domain) === false)
     : [];
   const savedProfile = workProfileFromMetadata(input.membershipMetadata);
   const workProfile = savedProfile && membershipDomains.includes(savedProfile.projectionId) ? savedProfile : null;
@@ -444,6 +446,7 @@ export function buildMeResponse(input: {
     needs_work_profile: Boolean(input.tenantId && !workProfile),
     allowed_domains: input.tenantId ? roleGrantFor(input.user.role, input.membershipMetadata ?? null).departments : [],
     available_work_roles: WORK_ROLE_OPTIONS.filter((option) => {
+      if (option.projectionId !== "personal" && (!revokedDomains || revokedDomains.has(option.projectionId))) return false;
       if ("requiresDomainGrant" in option && option.requiresDomainGrant) {
         const availableDomains = input.user.role === "member"
           ? membershipDomains
@@ -685,9 +688,12 @@ async function updateWorkProfile(token: string, patch: Record<string, unknown>, 
     existingAllowed = existingMeta.allowed_domains.filter((d): d is string => typeof d === "string");
   }
 
+  const explicitPolicy = domainAccessPolicy(membership.metadata);
+  if (explicitPolicy === "invalid" || explicitPolicy?.grants[option.projectionId]?.role === "revoked") return json({ error: "work_role_not_permitted" }, 403);
+  const explicitDomains = Object.keys(explicitPolicy?.grants ?? {}).filter((domain) => explicitPolicy?.grants[domain].role !== "revoked");
   const roleBaseDepartments = canonicalDomainIds(roleGrantFor(membership.role).departments);
   const requiresDomainGrant = "requiresDomainGrant" in option && option.requiresDomainGrant;
-  const existingGrants = canonicalDomainIds([...roleBaseDepartments, ...existingAllowed]);
+  const existingGrants = canonicalDomainIds([...roleBaseDepartments, ...existingAllowed, ...explicitDomains]);
   const permitted = requiresDomainGrant
     ? (membership.role === "member" ? existingGrants : roleBaseDepartments)
     : membership.role === "member"

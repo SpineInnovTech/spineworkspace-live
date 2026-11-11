@@ -3,12 +3,6 @@ import {
   CONTROL_NAV_GROUP,
 } from "../../../apps/platform/lib/navigation-catalog.ts";
 
-const unavailable = new Map([
-  ["/developers/keys", "Durable API key owner is not implemented."],
-  ["/intelligence/domains", "Per-domain roles are not resolved."],
-  ["/control/registries", "Authoritative registry owner decision is pending."],
-]);
-
 /** A route census, not a claim of completed workflows or live owner readiness. */
 export const readinessMatrix = [...CUSTOMER_NAV_GROUPS, CONTROL_NAV_GROUP].flatMap((group) =>
   group.destinations.map((destination) => ({
@@ -19,7 +13,7 @@ export const readinessMatrix = [...CUSTOMER_NAV_GROUPS, CONTROL_NAV_GROUP].flatM
     requiredProfiles: destination.roles,
     sourceBinding: destination.binding,
     sourcePage: `apps/platform/app/(${group === CONTROL_NAV_GROUP ? "control" : "shell"})${destination.route === "/" ? "" : destination.route}/page.tsx`,
-    limitation: unavailable.get(destination.route) ?? null,
+    limitation: null,
   }))
 );
 

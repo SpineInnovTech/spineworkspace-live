@@ -468,7 +468,8 @@ class ProjectionCanvasService {
         permissions: deriveContextPermissions(session.role),
       },
       assertionSecret,
-      contextConfigPinFromEnv(env)
+      contextConfigPinFromEnv(env),
+      env.DB
     );
     return contextEmptyStateResponse(response, async () =>
       (await resolveWorkbenchState(env.DB, session.tenantId)).state

@@ -2,7 +2,7 @@ import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import { URL as NodeURL } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_WORKSPACE_INTELLIGENCE_POLICY, parseIntelligenceConsoleEvidence, type WorkspaceIntelligencePolicy } from "@spineworkspace/contracts";
+import { TWIN_DOMAIN_CONTEXT_HEADER, twinDomainContextHeader, DEFAULT_WORKSPACE_INTELLIGENCE_POLICY, parseIntelligenceConsoleEvidence, type WorkspaceIntelligencePolicy } from "@spineworkspace/contracts";
 const mocks = vi.hoisted(() => ({ search: vi.fn(), add: vi.fn(), generate: vi.fn(), stream: vi.fn() }));
 vi.mock("supermemory", () => ({ default: class { search = mocks.search; add = mocks.add; } }));
 vi.mock("@spineworkspace/cloudflare-adapters", async original => ({ ...await original<typeof import("@spineworkspace/cloudflare-adapters")>(), createTenantModelGateway: () => ({ generate: mocks.generate, stream: mocks.stream }) }));
@@ -18,7 +18,7 @@ const catalog = { openrouter: { id: "openrouter", name: "Fixture", env: ["OPENRO
 let sql: DatabaseSync, db: D1Database;
 const policy = (): WorkspaceIntelligencePolicy => structuredClone(DEFAULT_WORKSPACE_INTELLIGENCE_POLICY);
 const env = () => ({ D1: db, SERVICE_SECRET: "fixture-service", SUPERMEMORY_API_KEY: "fixture-memory", OPENROUTER_API_KEY: "fixture-model-credential" });
-function request(suffix = "", method = "GET", body?: unknown, headers: Record<string, string> = {}) { return new Request(`https://intelligence/internal/console/intelligence${suffix}`, { method, headers: { "x-service-secret": "fixture-service", "x-tenant-id": scope.tenantId, "x-workspace-id": scope.workspaceId, "x-actor-id": scope.principalId, "x-actor-role": scope.role, ...headers }, body: body === undefined ? undefined : JSON.stringify(body) }); }
+function request(suffix = "", method = "GET", body?: unknown, headers: Record<string, string> = {}) { return new Request(`https://intelligence/internal/console/intelligence${suffix}`, { method, headers: { "x-service-secret": "fixture-service", "x-tenant-id": scope.tenantId, "x-workspace-id": scope.workspaceId, "x-actor-id": scope.principalId, "x-actor-role": scope.role, [TWIN_DOMAIN_CONTEXT_HEADER]: twinDomainContextHeader({ version: 1, mode: "unrestricted", domainId: null, contextKey: null }), ...headers }, body: body === undefined ? undefined : JSON.stringify(body) }); }
 async function configure(next: WorkspaceIntelligencePolicy, revision = 0) { expect(await changeIntelligenceControl(db, scope, { revision, requestKey: `change-${revision}`, policy: next })).toBe(revision + 1); }
 beforeEach(() => {
   sql = new DatabaseSync(":memory:"); sql.exec(readFileSync(new NodeURL("../../migrations/0005_workspace_intelligence_console.sql", import.meta.url), "utf8"));
@@ -174,5 +174,48 @@ describe("SDK-compatible workspace Twin owner", () => {
     const fetch = vi.fn(async () => Response.json(graph)), runtime = { ...env(), DB: db, PIPELINE: { fetch } };
     const response = await handleWorkspaceTwinOperation(operation("signals", {}), runtime); expect(response.status).toBe(200); expect(await response.json()).toMatchObject({ source: "canonical_admission", inferencePerformed: false, signals: [{ entityId: "account-a", version: 2 }] }); expect(mocks.generate).not.toHaveBeenCalled(); expect(mocks.stream).not.toHaveBeenCalled();
     graph.scope.workspaceId = "foreign"; expect((await handleWorkspaceTwinOperation(operation("signals", {}), runtime)).status).toBe(503);
+  });
+});
+
+describe("private domain-bound Twin containment", () => {
+  const access = (domainId: string, mode: "restricted" | "unrestricted" = "restricted") => ({ [TWIN_DOMAIN_CONTEXT_HEADER]: twinDomainContextHeader({ version: 1, mode, domainId, contextKey: domainId === "sales" ? "a".repeat(64) : domainId === "finance" ? "b".repeat(64) : "c".repeat(64) }) });
+  it("requires private domain provenance and refuses unsupported scoped business evidence before reads or inference", async () => {
+    const runtime = { ...env(), DB: db, PIPELINE: { fetch: vi.fn() } };
+    expect((await handleWorkspaceTwinOperation(operation("signals", {}, { [TWIN_DOMAIN_CONTEXT_HEADER]: "" }), runtime)).status).toBe(403);
+    for (const domain of ["sales", "finance", "personal"]) {
+      expect((await handleWorkspaceTwinOperation(operation("signals", {}, access(domain)), runtime)).status).toBe(409);
+      expect((await handleWorkspaceTwinOperation(operation("ask", { query: "Read revoked Sales account", entity_id: "sales-account" }, access(domain)), runtime)).status).toBe(409);
+      expect((await handleWorkspaceTwinOperation(operation("assign", { objective: "Read Sales account", request_key: "fixture", context: { focus: { entityId: "sales-account" } } }, access(domain)), runtime)).status).toBe(409);
+      expect((await handleWorkspaceTwinChat(chat({ message: "Read Sales account", entity_id: "sales-account" }, access(domain)), runtime)).status).toBe(409);
+    }
+    expect(runtime.PIPELINE.fetch).not.toHaveBeenCalled(); expect(mocks.generate).not.toHaveBeenCalled(); expect(mocks.stream).not.toHaveBeenCalled();
+  });
+  it("binds completed proposals to their exact saved domain/context across Finance and Personal switches", async () => {
+    const next = policy(); next.routing.enabled = true; next.contributors = ["planner"]; await configure(next);
+    const runtime = { ...env(), DB: db }, input = { objective: "User supplied text only", request_key: "domain-bound" };
+    const response = await handleWorkspaceTwinOperation(operation("assign", input, access("sales")), runtime); expect(response.status).toBe(200);
+    const saved = await response.json() as { planId: string };
+    for (const domain of ["finance", "personal"]) {
+      expect((await handleWorkspaceTwinOperation(operation(`plans/${saved.planId}`, undefined, access(domain), "GET"), runtime)).status).toBe(404);
+      expect((await handleWorkspaceTwinOperation(operation("assign", input, access(domain)), runtime)).status).toBe(409);
+    }
+    expect(await (await handleWorkspaceTwinOperation(operation(`plans/${saved.planId}`, undefined, access("sales"), "GET"), runtime)).json()).toEqual(saved);
+    expect((await handleWorkspaceTwinOperation(operation(`plans/${saved.planId}`, undefined, { [TWIN_DOMAIN_CONTEXT_HEADER]: twinDomainContextHeader({ version: 1, mode: "restricted", domainId: "sales", contextKey: "d".repeat(64) }) }, "GET"), runtime)).status).toBe(404);
+    expect(mocks.generate).toHaveBeenCalledOnce();
+  });
+  it("does not recall or capture workspace-wide memory under explicit domain policy", async () => {
+    const next = policy(); next.routing.enabled = true; next.memory.mode = "read_write"; await configure(next);
+    const response = await handleWorkspaceTwinOperation(operation("ask", { query: "Reason only about text I supply" }, access("personal")), { ...env(), DB: db });
+    expect(response.status).toBe(200); expect(await response.json()).toHaveProperty("response");
+    expect(mocks.search).not.toHaveBeenCalled(); expect(mocks.add).not.toHaveBeenCalled(); expect(mocks.stream).toHaveBeenCalledOnce();
+  });
+  it("never adopts a historical unbound proposal into a restricted domain", async () => {
+    const next = policy(); next.routing.enabled = true; next.contributors = ["planner"]; await configure(next);
+    const runtime = { ...env(), DB: db };
+    const response = await handleWorkspaceTwinOperation(operation("assign", { objective: "Historical fixture", request_key: "legacy" }), runtime);
+    const saved = await response.json() as { planId: string };
+    sql.prepare("UPDATE workspace_twin_plans SET result_json=? WHERE id=?").run(JSON.stringify(saved), saved.planId);
+    expect((await handleWorkspaceTwinOperation(operation(`plans/${saved.planId}`, undefined, access("sales"), "GET"), runtime)).status).toBe(404);
+    expect((await handleWorkspaceTwinOperation(operation(`plans/${saved.planId}`, undefined, access("personal"), "GET"), runtime)).status).toBe(404);
   });
 });

@@ -120,8 +120,8 @@ export function PricingStrategy() {
             <Link href="/estate/capabilities" className="hidden sm:inline-flex items-center rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-zinc-300 hover:bg-zinc-800">
               Capabilities
             </Link>
-            <Link href="/workspace/home" className="inline-flex items-center rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-900 hover:bg-zinc-100">
-              Workspace →
+            <Link href="/overview" className="inline-flex items-center rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-900 hover:bg-zinc-100">
+              Platform Console →
             </Link>
           </div>
         </div>

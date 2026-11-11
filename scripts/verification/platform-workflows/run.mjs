@@ -14,6 +14,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { createServer } from "node:net";
+import { createRequire } from "node:module";
 import { verificationEnvironment } from "../run-verification.mjs";
 const directory = fileURLToPath(new URL(".", import.meta.url));
 const repo = resolve(directory, "../../..");
@@ -27,7 +28,11 @@ const readinessPath = process.argv
   .find((value) => value.startsWith("--readiness-path="))
   ?.slice("--readiness-path=".length);
 const integrationReadiness = process.argv.slice(3).includes("--integration-readiness");
-if (readiness && integrationReadiness) throw new Error("Choose one browser proof mode per run");
+const registryReadiness = process.argv.slice(3).includes("--registry-readiness");
+const domainRoles = process.argv.slice(3).includes("--domain-roles");
+const twinOwner = process.argv.slice(3).includes("--twin-owner");
+if ([readiness, integrationReadiness, registryReadiness, domainRoles, twinOwner].filter(Boolean).length > 1)
+  throw new Error("Choose one browser proof mode per run");
 mkdirSync(output, { recursive: true });
 async function freePort() {
   const server = createServer();
@@ -53,7 +58,8 @@ Object.assign(env, {
   IW_GATEWAY_URL: gatewayOrigin,
   NEXT_PUBLIC_IW_API_URL: gatewayOrigin,
   ONE_ACCESS_LOGIN_URL: gatewayOrigin + "/login",
-  SPINE_PLATFORM_OWNER_TENANTS: "fixture-operator-org",
+  SPINE_PLATFORM_OWNER_TENANTS: registryReadiness ? "ops" : "fixture-operator-org",
+  FIXTURE_REPO_ROOT: repo,
   FIXTURE_APP_ORIGIN: appOrigin,
   FIXTURE_GATEWAY_ORIGIN: gatewayOrigin,
   FIXTURE_OUTPUT_DIRECTORY: output,
@@ -110,11 +116,27 @@ try {
       `const nextConfig = {\n  webpack(config) { config.cache = false; ${integrationReadiness ? `config.resolve.alias["@nangohq/frontend"] = ${JSON.stringify(join(directory, "nango-connect-ui-fixture.mjs"))};` : ""} return config; },`
     )
   );
-  const gateway = start(
-    "gateway",
-    ["--experimental-strip-types", join(directory, "gateway.mjs")],
-    repo
-  );
+  let gatewayScript = join(directory, "gateway.mjs");
+  if (registryReadiness || domainRoles || twinOwner) {
+    const require = createRequire(new URL("../../../package.json", import.meta.url));
+    gatewayScript = join(fixture, twinOwner ? "twin-owner.mjs" : domainRoles ? "domain-roles-owner.mjs" : "registry-owner.mjs");
+    const buildTools = createRequire(
+      require.resolve("tsup/package.json", { paths: [join(repo, "packages/contracts")] })
+    );
+    buildTools("esbuild").buildSync({
+      entryPoints: [join(directory, twinOwner ? "twin-owner-fixture.ts" : domainRoles ? "domain-roles-owner-fixture.ts" : "registry-owner-fixture.ts")],
+      outfile: gatewayScript,
+      ...(twinOwner ? { alias: { "@spineworkspace/cloudflare-adapters": join(directory, "twin-model-fixture.ts") } } : {}),
+      bundle: true,
+      platform: "node",
+      format: "esm",
+      target: "node22",
+      banner: {
+        js: "import { createRequire as fixtureRequire } from 'node:module'; const require = fixtureRequire(import.meta.url);",
+      },
+    });
+  }
+  const gateway = start("gateway", ["--experimental-strip-types", gatewayScript], repo);
   await ready(gatewayOrigin + "/fixture-ready", gateway);
   const platform = start(
     "platform",
@@ -138,9 +160,15 @@ try {
         directory,
         readiness
           ? "readiness-browser.mjs"
-          : integrationReadiness
-            ? "integration-readiness-browser.mjs"
-            : "browser.mjs"
+          : twinOwner
+            ? "twin-owner-browser.mjs"
+          : domainRoles
+            ? "domain-roles-browser.mjs"
+          : registryReadiness
+            ? "registry-browser.mjs"
+            : integrationReadiness
+              ? "integration-readiness-browser.mjs"
+              : "browser.mjs"
       ),
     ],
     repo

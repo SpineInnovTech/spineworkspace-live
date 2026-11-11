@@ -7,10 +7,22 @@ import {
 
 import {
   deriveContextPermissions,
-  routeContextFetchRequest,
+  routeContextFetchRequest as forwardContext,
   routeContextTracesRequest,
   type OneAccessContext,
 } from "./context-fetch.js";
+
+// These request-shape tests explicitly model a current legacy membership.
+// Real SQLite policy/scope/revocation cases live in domain-evidence-boundary.test.
+const legacyAuthorityDb = {
+  prepare: () => ({
+    bind: () => ({
+      first: async () => ({ role: "member", metadata: "{}" }),
+    }),
+  }),
+} as unknown as D1Database;
+const routeContextFetchRequest = (...args: Parameters<typeof forwardContext>) =>
+  forwardContext(args[0], args[1], args[2], args[3], args[4], legacyAuthorityDb);
 
 const oneAccess: OneAccessContext = {
   tenantId: "tenant-a",
@@ -244,7 +256,12 @@ describe("AUTH-01 multi-tenant One Access stamping", () => {
     } as unknown as Fetcher;
     const payload = body({ tenantId: "tenant-b" });
 
-    const response = await routeContextFetchRequest(request(payload), binding, tenantB, ASSERTION_SECRET);
+    const response = await routeContextFetchRequest(
+      request(payload),
+      binding,
+      tenantB,
+      ASSERTION_SECRET
+    );
 
     expect(response.status).toBe(200);
     const forwarded = (binding.fetch as ReturnType<typeof vi.fn>).mock.calls[0][0] as Request;

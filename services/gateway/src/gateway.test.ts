@@ -109,6 +109,14 @@ function createMockDb(workspace?: { id: string; tenantId: string }) {
           return stmt;
         }),
         first: vi.fn(async () => {
+          // Legacy business dispatch still requires a verified current workspace
+          // and an explicitly absent domain policy. SQLite/race coverage lives
+          // in domain-evidence-boundary.test.ts.
+          if (sql.includes("SELECT m.role,m.metadata")) {
+            if (!workspace || workspace.id !== boundArgs[0] || workspace.tenantId !== boundArgs[1]) return null;
+            const principalId = String(boundArgs[2]);
+            return { role: currentMockProfile?.role ?? (principalId.includes("owner") ? "owner" : "member"), metadata: "{}" };
+          }
           if (sql.includes("FROM workspaces")) {
             if (!workspace || workspace.tenantId !== boundArgs[0]) return null;
             return { id: workspace.id };
@@ -372,7 +380,7 @@ describe("Gateway", () => {
     });
 
     it("strips client trust headers and stamps x-actor-access from the verified member role", async () => {
-      const env = createMockEnv();
+      const env = createMockEnv({ DB: createMockDb({ id: "workspace-t1", tenantId: "t1" }) });
       const response = await gateway.fetch(
         new Request("https://gateway.spineworkspace.com/api/v1/intelligence/ping", {
           headers: {
@@ -438,7 +446,7 @@ describe("Gateway", () => {
         },
         process.env.OAUTH_PRIVATE_KEY
       );
-      const env = createMockEnv();
+      const env = createMockEnv({ DB: createMockDb({ id: "workspace-t1", tenantId: "t1" }) });
       await gateway.fetch(
         new Request("https://gateway.spineworkspace.com/api/v1/intelligence/ping", {
           headers: { authorization: `Bearer ${ownerToken}`, "x-actor-access": "read" },
@@ -1602,7 +1610,7 @@ describe("Gateway", () => {
   describe("Route dispatching", () => {
     const testRoute = async (path: string, expectedBinding: string) => {
       mockSupabaseAuth({ id: "user-1" }, { tenant_id: "t1", role: "member" });
-      const env = createMockEnv();
+      const env = createMockEnv({ DB: createMockDb({ id: "workspace-t1", tenantId: "t1" }) });
       const req = new Request(`https://gateway.spineworkspace.com${path}`, {
         headers: { Authorization: `Bearer ${validToken}` },
       });
@@ -1791,7 +1799,7 @@ describe("Gateway", () => {
 
     it("forwards unmatched /api/* routes to Hub Controller", async () => {
       mockSupabaseAuth({ id: "user-1" }, { tenant_id: "t1", role: "member" });
-      const env = createMockEnv();
+      const env = createMockEnv({ DB: createMockDb({ id: "workspace-t1", tenantId: "t1" }) });
       const req = new Request("https://gateway.spineworkspace.com/api/v1/nonexistent", {
         headers: { Authorization: `Bearer ${validToken}` },
       });

@@ -3,7 +3,7 @@ import { ApiKeysPanel } from "@/components/settings/api-keys-panel";
 
 export const metadata = {
   title: "API Keys — SpineWorkspace Platform",
-  description: "API key availability and supported frontend authentication.",
+  description: "Scoped server credentials and verified lifecycle status.",
 };
 
 export default function ApiKeysPage() {
@@ -12,7 +12,7 @@ export default function ApiKeysPage() {
       <PageHeader
         breadcrumb="Administration"
         title="API Keys"
-        description="Use verified user sessions while API key management is unavailable."
+        description="Issue scoped server credentials, review retained status, and revoke access."
       />
       <div className="mx-auto w-full max-w-4xl px-4 lg:px-6">
         <ApiKeysPanel />

@@ -858,3 +858,27 @@ describe("reviewed workbook view policies", () => {
     expect(adaptRegistryProjection("revops", { revops: tampered })).toBeNull();
   });
 });
+
+describe("domain-specific role control projection", () => {
+  it("scopes contributor preparation to its exact domain and ignores forged client permission markers", async () => {
+    const authority = { ...trusted, roleIds: ["owner"], departmentIds: ["sales", "finance"], entitlements: ["sales-workbench", "finance-workbench"], effectiveCapabilities: ["*"], permissions: ["work:read", "domain-role:sales:viewer", "domain-role:finance:contributor"] };
+    const viewer = await routeProjectionRequest(new Request("https://gateway/api/v1/projections/profile?projection=sales&view=dashboard&permissions=domain-role:sales:contributor"), env, authority);
+    expect(viewer.status).toBe(200);
+    const viewerBody = await viewer.json() as { profile: { interactionPolicy: { controls: { id: string }[] } } };
+    expect(viewerBody.profile.interactionPolicy.controls).toEqual([]);
+    const contributor = await routeProjectionRequest(new Request("https://gateway/api/v1/projections/profile?projection=finance&view=dashboard"), env, authority);
+    expect(contributor.status).toBe(200);
+    const contributorBody = await contributor.json() as { profile: { interactionPolicy: { controls: { id: string }[] } } };
+    expect(contributorBody.profile.interactionPolicy.controls.map((control) => control.id)).toEqual(expect.arrayContaining(["store-in-spine", "ask-twin", "assign-twin"]));
+    expect(contributorBody.profile.interactionPolicy.controls.map((control) => control.id)).not.toContain("approve-twin-action");
+  });
+});
+
+it("refuses contradictory composition path and explicit projection before binding another domain's permissions", async () => {
+  const authority = { ...trusted, roleIds: ["owner"], departmentIds: ["sales", "finance"], entitlements: ["sales-workbench", "finance-workbench"], effectiveCapabilities: ["*"], permissions: ["work:read", "domain-role:sales:viewer", "domain-role:finance:contributor"] };
+  for (const url of ["https://gateway/api/v1/projections/compose/sales?projection=finance", "https://gateway/api/v1/projections/department/sales?domain=finance"]) {
+    const response = await routeProjectionRequest(new Request(url), env, authority);
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: "DOMAIN_CONTEXT_CHANGED" });
+  }
+});

@@ -9,7 +9,7 @@ operation that is published but missing here fails the build.
 
 - Contract version: `spineworkspace-platform-contract.v2`
 - API version: `v1`
-- Operations: 90
+- Operations: 132
 
 ## How to read a row
 
@@ -417,3 +417,22 @@ These additive operations preserve the existing identity and consent owners. Inv
 | `access_grants_read` | GET | `/api/v1/access/grants/{grantId}` | Exact independent record readback. |
 | `access_grants_revoke` | POST | `/api/v1/access/grants/{grantId}/revoke` | Durable revocation with a stable request key. |
 | `personal_company_grant_status` | GET | `/api/v1/managed-connection-intents/hubspot/company-grants/{grantId}/status` | Exact active, inactive or persisted revoked company grant. |
+
+## Durable keys, domain roles and registry review
+
+- `api_keys_list`: `GET /api/v1/keys` — List durable scoped machine keys.
+- `api_keys_read`: `GET /api/v1/keys/{keyId}` — Independently read a scoped key and its audit.
+- `api_keys_issue`: `POST /api/v1/keys` — Issue an expiring read key with a one-time secret.
+- `api_keys_revoke`: `DELETE /api/v1/keys/{keyId}` — Revoke the exact reviewed key revision.
+- `api_key_workspace_read`: `GET /api/v1/key-access/workspace` — Read retained workspace metadata using a scoped machine key.
+- `api_key_activation_read`: `GET /api/v1/key-access/activation` — Read the retained activation revision using a scoped machine key.
+- `domain_roles_self`: `GET /api/v1/access/domain-roles` — Read your current effective domain roles.
+- `domain_roles_member`: `GET /api/v1/access/domain-roles/{memberId}` — Review an exact member domain-role revision.
+- `domain_roles_update`: `PUT /api/v1/access/domain-roles/{memberId}` — Commit a domain decision against the reviewed membership revision.
+- `control_registries_read`: `GET /api/v1/control-registries` — Inspect authoritative registry sources and consistency.
+- `control_registries_review`: `POST /api/v1/control-registries` — Record a review of the exact current registry snapshot.
+- `control_registries_review_read`: `GET /api/v1/control-registries/reviews/{requestKey}` — Independently read the retained registry review.
+
+Key issuance returns 201 initially and 200 on an idempotent replay; replay never reveals the secret. A lost one-time secret requires revoking the retained key and issuing a new key. Keys only support the two bounded metadata-read routes. Key reads write usage audits.
+
+Domain-role decisions apply to the organization membership; current workspace selection guards the session. Contributor permits bounded preparation within the selected domain, never approval or external execution. Canonical record authorization remains an additional boundary. Registry review records inspection evidence only; activation remains with its owning workflow.

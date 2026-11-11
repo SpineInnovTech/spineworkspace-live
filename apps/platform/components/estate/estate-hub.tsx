@@ -131,8 +131,8 @@ export function EstateHub() {
               <Link href="/estate/commercial" className="hidden sm:inline-flex items-center rounded-full bg-amber-500 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-600">
                 Commercial Playbook →
               </Link>
-              <Link href="/workspace/home" className="hidden sm:inline-flex items-center rounded-full border bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
-                Workspace
+              <Link href="/overview" className="hidden sm:inline-flex items-center rounded-full border bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
+                Platform Console
               </Link>
               <a href="https://dev.spineworkspace.com" target="_blank" rel="noreferrer" className="inline-flex items-center rounded-full bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-zinc-800">
                 Open Dev ↗

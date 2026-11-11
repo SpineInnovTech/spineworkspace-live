@@ -23,7 +23,7 @@ import contract from "./platform-contract.json";
 
 export type Authentication = "none" | "bearer" | "oauth" | "signature";
 export type Governance = "read_only" | "gateway_enforced" | "approval_required";
-export type HttpMethod = "GET" | "POST" | "DELETE";
+export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 export type Stability = "stable" | "additive" | "deprecated" | "retired";
 export type BehaviorKind = "sync" | "async" | "stream" | "webhook";
 
@@ -61,7 +61,12 @@ export interface OperationRequest {
 }
 
 export interface OperationResponse {
-  success: { status: number; schema: string; contentType?: string; additionalStatuses?: readonly number[] };
+  success: {
+    status: number;
+    schema: string;
+    contentType?: string;
+    additionalStatuses?: readonly number[];
+  };
   errors: readonly { status: number; code: string; description?: string }[];
 }
 
@@ -128,8 +133,7 @@ export interface OperationContract {
   sdk: OperationSdkBinding | null;
 }
 
-export interface PublicOperationContract
-  extends Omit<OperationContract, "evidence"> {
+export interface PublicOperationContract extends Omit<OperationContract, "evidence"> {
   evidence: {
     owner: string;
     readback: string;
@@ -191,17 +195,13 @@ export const PLATFORM_CONTRACT = contract as unknown as RawContract;
 export const CONTRACT_VERSION = PLATFORM_CONTRACT.contractVersion;
 export const API_VERSION = PLATFORM_CONTRACT.apiVersion;
 
-export const PUBLIC_PACKAGES: readonly PublicPackage[] = Object.freeze(
-  PLATFORM_CONTRACT.packages
-);
+export const PUBLIC_PACKAGES: readonly PublicPackage[] = Object.freeze(PLATFORM_CONTRACT.packages);
 
 export const PLATFORM_SERVICES: readonly PlatformService[] = Object.freeze(
   PLATFORM_CONTRACT.services
 );
 
-export const PLATFORM_EVENTS: readonly PlatformEvent[] = Object.freeze(
-  PLATFORM_CONTRACT.events
-);
+export const PLATFORM_EVENTS: readonly PlatformEvent[] = Object.freeze(PLATFORM_CONTRACT.events);
 
 export const MCP_TOOL_CONTRACTS: readonly McpToolContract[] = Object.freeze(
   PLATFORM_CONTRACT.mcpTools
@@ -216,8 +216,11 @@ export const INTERNAL_OPERATIONS: readonly OperationContract[] = Object.freeze(
 );
 
 function toPublicOperation(operation: OperationContract): PublicOperationContract {
-  const { handler: _handler, stateWriter: _stateWriter, ...clientSafeEvidence } =
-    operation.evidence;
+  const {
+    handler: _handler,
+    stateWriter: _stateWriter,
+    ...clientSafeEvidence
+  } = operation.evidence;
   return {
     ...operation,
     evidence: { ...clientSafeEvidence, handlerVerified: true },
@@ -235,9 +238,7 @@ export interface OperationFilter {
   operationId?: string | null;
 }
 
-export function filterPublicOperations(
-  filter: OperationFilter
-): PublicOperationContract[] {
+export function filterPublicOperations(filter: OperationFilter): PublicOperationContract[] {
   return PUBLIC_OPERATIONS.filter((operation) => {
     if (filter.operationId && operation.operationId !== filter.operationId) return false;
     if (filter.audience && operation.audience !== filter.audience) return false;
@@ -291,13 +292,23 @@ function securityFor(operation: OperationContract): Record<string, string[]>[] {
 function parametersFor(operation: OperationContract): Record<string, unknown>[] {
   const parameters: Record<string, unknown>[] = [];
   for (const [name, schema] of Object.entries(operation.request.headers ?? {})) {
-    parameters.push({ name, in: "header", required: operation.request.requiredHeaders?.includes(name) ?? false, schema });
+    parameters.push({
+      name,
+      in: "header",
+      required: operation.request.requiredHeaders?.includes(name) ?? false,
+      schema,
+    });
   }
   for (const [name, schema] of Object.entries(operation.request.pathParams ?? {})) {
     parameters.push({ name, in: "path", required: true, schema });
   }
   for (const [name, schema] of Object.entries(operation.request.query ?? {})) {
-    parameters.push({ name, in: "query", required: operation.request.requiredQuery?.includes(name) ?? false, schema });
+    parameters.push({
+      name,
+      in: "query",
+      required: operation.request.requiredQuery?.includes(name) ?? false,
+      schema,
+    });
   }
   return parameters;
 }
@@ -371,9 +382,7 @@ export function createOpenApi(origin: string): Record<string, unknown> {
         ? { "x-idempotency": operation.behavior.idempotency }
         : {}),
       ...(operation.behavior.approval ? { "x-approval": operation.behavior.approval } : {}),
-      ...(operation.sdk
-        ? { "x-sdk": `${operation.sdk.namespace}.${operation.sdk.method}()` }
-        : {}),
+      ...(operation.sdk ? { "x-sdk": `${operation.sdk.namespace}.${operation.sdk.method}()` } : {}),
       ...(operation.async ? { "x-async": operation.async } : {}),
       ...(operation.stream ? { "x-stream": operation.stream } : {}),
     };

@@ -20,7 +20,7 @@ import type {
   ProjectionProfileFieldPolicy,
   ProjectionSourceManifest,
 } from "@spineworkspace/workbench-config";
-import { MAX_PROJECTION_CONTEXT_LIMITS } from "@spineworkspace/workbench-config";
+import { resolveRequestedDomain, permissionsForDomain, MAX_PROJECTION_CONTEXT_LIMITS } from "@spineworkspace/workbench-config";
 
 import {
   HOST_TO_PROJECTION,
@@ -29,6 +29,7 @@ import {
 } from "@spineworkspace/workbench-config/projection-registry/registry";
 import type { Env } from "./index";
 import { createHyperdriveKpiRecordReader, createHyperdriveSpineEntityReader } from "./spine-postgres";
+import { withDomainEvidenceBoundary } from "./domain-evidence-boundary";
 import {
   EXPLICIT_VIEW_POLICY_REFERENCES,
   EXPLICIT_WORKBOOK_VIEW_POLICY_REFERENCES,
@@ -690,9 +691,16 @@ export async function routeProjectionRequest(
       return domainNotPermitted();
     }
   }
+  const pathDomain = /^\/(?:compose|department)\/([^/]+)\/?$/.exec(path)?.[1];
+  // A path is an additional department boundary, not a separate source of
+  // projection permissions. Conflicting explicit selectors cannot mix roles.
+  if (pathDomain && requestedDomain.source !== "host" && requestedDomain.domain !== null && resolveRequestedDomain({ param: pathDomain }).domain !== requestedDomain.domain) {
+    return json({ error: "DOMAIN_CONTEXT_CHANGED" }, 409);
+  }
   const explicitProjection = requestedDomain.source === "host" ? undefined : requestedDomain.domain ?? undefined;
   const projectionRequest = buildProjectionRequest(authenticated, requestedViewPath, explicitProjection);
   const authority = toProfileAuthority(authenticated);
+  authority.permissions = permissionsForDomain(authority.permissions, requestedDomain.domain);
   const engine = getEngine(env);
 
   try {
@@ -709,20 +717,23 @@ export async function routeProjectionRequest(
     }
 
     if (path === "/morning-context" || path === "/morning-context/") {
-      const result = await engine.morningContext(projectionRequest);
-      return json(result);
+      return await withDomainEvidenceBoundary(env.DB, authenticated, request, async () =>
+        json(await engine.morningContext(projectionRequest))
+      );
     }
 
     if (path.startsWith("/entity360/")) {
       const entityId = path.replace("/entity360/", "").replace(/\/$/, "");
       if (!entityId) return json({ error: "Missing entity ID" }, 400);
-      const result = await engine.entity360({ ...projectionRequest, entityId });
-      return json(result);
+      return await withDomainEvidenceBoundary(env.DB, authenticated, request, async () =>
+        json(await engine.entity360({ ...projectionRequest, entityId }))
+      );
     }
 
     if (path === "/inbox" || path === "/inbox/") {
-      const result = await engine.inbox(projectionRequest);
-      return json(result);
+      return await withDomainEvidenceBoundary(env.DB, authenticated, request, async () =>
+        json(await engine.inbox(projectionRequest))
+      );
     }
 
     if (path.startsWith("/compose/") || path.startsWith("/department/")) {

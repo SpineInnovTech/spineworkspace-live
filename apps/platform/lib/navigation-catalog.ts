@@ -227,9 +227,8 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         label: "Domain Intelligence",
         route: "/intelligence/domains",
         roles: [],
-        binding: "contract",
-        contractName: "one-access.domain-roles",
-        description: "13 canonical packs",
+        binding: "bound",
+        description: "Review and manage current membership access by domain",
       },
       {
         id: "models",
@@ -472,8 +471,8 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         label: "API Keys",
         route: "/developers/keys",
         roles: ["admin", "integrator"],
-        binding: "unsupported",
-        description: "Durable API-key management is not available",
+        binding: "bound",
+        description: "Issue expiring scoped read keys, review usage and revoke access",
       },
       {
         id: "api-playground",
@@ -572,8 +571,8 @@ export const CONTROL_NAV_GROUP: NavGroup = {
       label: "Registries",
       route: "/control/registries",
       roles: [],
-      binding: "contract",
-      contractName: "d1.agent_registry×3",
+      binding: "bound",
+      description: "Inspect source provenance and record exact registry reviews",
     },
     {
       id: "incidents",

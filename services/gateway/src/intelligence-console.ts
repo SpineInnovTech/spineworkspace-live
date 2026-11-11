@@ -1,6 +1,7 @@
-import { WorkspaceTwinAnswerSchema, WorkspaceTwinPlanSchema, WorkspaceTwinSignalsSchema, parseIntelligenceConsoleEvidence } from "@spineworkspace/contracts";
+import { readTwinCommand, TWIN_DOMAIN_CONTEXT_HEADER, twinDomainContextHeader, sameTwinDomainContext, WorkspaceTwinAnswerSchema, WorkspaceTwinPlanSchema, WorkspaceTwinSignalsSchema, parseIntelligenceConsoleEvidence } from "@spineworkspace/contracts";
 import type { ApprovalReviewScope } from "./workspace-approval-review";
-export interface IntelligenceConsoleGatewayDeps { intelligence?: { fetch(request: Request): Promise<Response> }; serviceSecret?: string }
+import { resolveTwinDomainContext } from "./twin-domain-context";
+export interface IntelligenceConsoleGatewayDeps { DB?: D1Database; intelligence?: { fetch(request: Request): Promise<Response> }; serviceSecret?: string }
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
 export async function handleIntelligenceConsoleGateway(request: Request, scope: ApprovalReviewScope, deps: IntelligenceConsoleGatewayDeps): Promise<Response> {
   if (!scope.productSessionVerified || !scope.tenantId || !scope.workspaceId || !scope.actorId) return reply({ error: "product_session_required" }, 401);
@@ -34,9 +35,20 @@ export async function handleWorkspaceTwinChat(request: Request, scope: ApprovalR
   if (request.method !== "POST") return reply({ error: "method_not_allowed" }, 405);
   if (!deps.intelligence || !deps.serviceSecret) return reply({ error: "workspace_twin_unavailable" }, 503);
   try {
-    const body = await request.text(); if (body.length > 32_000) return reply({ error: "invalid_twin_request" }, 400);
+    const body = JSON.stringify(await readTwinCommand(request)); if (body.length > 32_000) return reply({ error: "invalid_twin_request" }, 400);
+    const domainContext = await resolveTwinDomainContext(deps.DB, scope);
+    const input = JSON.parse(body);
+    if (domainContext.mode === "restricted" && input?.entity_id !== undefined) return reply({ error: "twin_domain_evidence_not_supported" }, 409);
     const upstream = await deps.intelligence.fetch(new Request("https://intelligence/internal/workspace-twin/chat", { method: "POST", body,
-      headers: { "content-type": "application/json", "x-service-secret": deps.serviceSecret, "x-tenant-id": scope.tenantId, "x-workspace-id": scope.workspaceId, "x-actor-id": scope.actorId, "x-actor-role": scope.membershipRole.toLowerCase() }, signal: request.signal, redirect: "error" }));
+      headers: { "content-type": "application/json", "x-service-secret": deps.serviceSecret, "x-tenant-id": scope.tenantId, "x-workspace-id": scope.workspaceId, "x-actor-id": scope.actorId, "x-actor-role": scope.membershipRole.toLowerCase(), [TWIN_DOMAIN_CONTEXT_HEADER]: twinDomainContextHeader(domainContext) }, signal: request.signal, redirect: "error" }));
+    let contextUnchanged = false;
+    try {
+      contextUnchanged = sameTwinDomainContext(domainContext, await resolveTwinDomainContext(deps.DB, scope));
+    } finally {
+      // No body has been delivered yet. Do not wait on a provider's cancellation promise.
+      if (!contextUnchanged) void upstream.body?.cancel().catch(() => {});
+    }
+    if (!contextUnchanged) return reply({ error: "twin_domain_context_changed" }, 409);
     const headers = new Headers({ "Cache-Control": "private, no-store", "Content-Type": upstream.headers.get("content-type") || "application/json" });
     return new Response(upstream.body, { status: upstream.status, headers });
   } catch { return reply({ error: "workspace_twin_unavailable" }, 503); }
@@ -52,9 +64,13 @@ export async function handleWorkspaceTwinOperation(request: Request, scope: Appr
   if (!match || url.search || request.method !== (match[1].startsWith("plans/") ? "GET" : "POST")) return reply({ error: "route_not_found" }, 404);
   if (!deps.intelligence || !deps.serviceSecret) return reply({ error: "workspace_twin_unavailable" }, 503);
   try {
-    const body = request.method === "GET" ? undefined : await request.text(); if (body && body.length > 32_000) return reply({ error: "invalid_twin_request" }, 400);
+    const body = request.method === "GET" ? undefined : JSON.stringify(await readTwinCommand(request)); if (body && body.length > 32_000) return reply({ error: "invalid_twin_request" }, 400);
+    const domainContext = await resolveTwinDomainContext(deps.DB, scope);
+    const input = body ? JSON.parse(body) : null;
+    if (domainContext.mode === "restricted" && (match[1] === "signals" || input?.entity_id !== undefined || input?.account_id !== undefined || input?.entity !== undefined || input?.context?.focus?.entityId !== undefined)) return reply({ error: "twin_domain_evidence_not_supported" }, 409);
     const response = await deps.intelligence.fetch(new Request(`https://intelligence/internal/workspace-twin/${match[1]}`, { method: request.method, body,
-      headers: { "content-type": "application/json", "x-service-secret": deps.serviceSecret, "x-tenant-id": scope.tenantId, "x-workspace-id": scope.workspaceId, "x-actor-id": scope.actorId, "x-actor-role": role }, redirect: "error", signal: AbortSignal.any([request.signal, AbortSignal.timeout(90_000)]) }));
+      headers: { "content-type": "application/json", "x-service-secret": deps.serviceSecret, "x-tenant-id": scope.tenantId, "x-workspace-id": scope.workspaceId, "x-actor-id": scope.actorId, "x-actor-role": role, [TWIN_DOMAIN_CONTEXT_HEADER]: twinDomainContextHeader(domainContext) }, redirect: "error", signal: AbortSignal.any([request.signal, AbortSignal.timeout(90_000)]) }));
+    if (!sameTwinDomainContext(domainContext, await resolveTwinDomainContext(deps.DB, scope))) return reply({ error: "twin_domain_context_changed" }, 409);
     if (!response.ok) return reply({ error: response.status === 409 ? "workspace_twin_activation_or_request_conflict" : "workspace_twin_unavailable" }, [400, 403, 404, 409].includes(response.status) ? response.status : 503);
     const schema = match[1] === "ask" ? WorkspaceTwinAnswerSchema : match[1] === "signals" ? WorkspaceTwinSignalsSchema : WorkspaceTwinPlanSchema;
     const parsed = schema.safeParse(await response.json()); if (!parsed.success) return reply({ error: "workspace_twin_invalid_response" }, 503);

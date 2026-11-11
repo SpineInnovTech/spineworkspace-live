@@ -103,7 +103,7 @@ async function checkedRows<T>(query: D1PreparedStatement): Promise<T[]> {
 
 /** Only the gateway can assert this surface. The live operator grant is separate
  * from membership and from Console visibility; an expired grant fails closed. */
-async function authorize(
+export async function authorizeControlRequest(
   request: Request,
   env: Env,
   body: string
@@ -383,7 +383,7 @@ controlConsole.all("/:view", async (c) => {
   try {
     const body = await readBoundedTenantBody(c.req.raw.clone());
     if (body === null) return reply({ error: "request_too_large" }, 413);
-    const authorization = await authorize(c.req.raw, c.env, body);
+    const authorization = await authorizeControlRequest(c.req.raw, c.env, body);
     if (authorization instanceof Response) return authorization;
     const { scope, grant } = authorization;
     if (c.req.method === "GET") return await evidence(c.env, scope, grant, view);

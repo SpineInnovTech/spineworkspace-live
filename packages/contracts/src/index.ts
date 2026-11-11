@@ -165,3 +165,7 @@ export * from "./continuity-console";
 export * from "./operator-reconciliation";
 
 export * from "./access-grants";
+export * from "./registry-console";
+export * from "./api-keys";
+export * from "./domain-roles";
+export * from "./twin-domain-context";

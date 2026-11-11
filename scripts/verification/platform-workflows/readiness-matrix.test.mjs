@@ -10,7 +10,11 @@ test("readiness census covers every current navigation destination exactly once"
     assert.ok(existsSync(new URL("../../../" + row.sourcePage, import.meta.url)), row.sourcePage);
   }
   assert.equal(readinessMatrix.filter((row) => row.boundary === "operator").length, 7);
-  assert.ok(readinessMatrix.find((row) => row.path === "/developers/keys").limitation);
+  for (const path of ["/developers/keys", "/intelligence/domains", "/control/registries"]) {
+    const row = readinessMatrix.find((item) => item.path === path);
+    assert.equal(row.sourceBinding, "bound");
+    assert.equal(row.limitation, null);
+  }
 });
 
 test("owner failure fixture keeps verified actor separate from owner read failure", () => {
