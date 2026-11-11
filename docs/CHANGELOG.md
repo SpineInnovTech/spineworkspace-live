@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-11 — PR and v0 source reconciliation
+
+- Preserve accepted frontend separation, v0 source history and design references while retaining verified customer administration and current Cloudflare runtime declarations. Register Lovable as on-demand engineering metadata; unresolved provider hints cannot masquerade as registered semantic capabilities. Local validators pass; remote merge, CI and production acceptance remain pending. [Evidence](evidence/2026-11-11/pr-v0-consolidation.md).
+
 ## 2026-11-10 — Platform workflow closure candidate
 
 - Replace all 22 remaining placeholder panels with bounded owner-backed Pipeline, Govern, Intelligence, Developer, Graph and operator workflows. Writes require current authority, durable state and independent readback.
@@ -101,6 +105,22 @@
 - Vercel: unlinked `code-base-analysis`, `code-base-analysis-9400` and
   `integratewise-live-kpwl` (old-org Git links) from this repo so the required
   Vercel check no longer fails on every PR. Projects kept.
+
+## 2026-11-05 — Register the Lovable MCP server
+
+- Persist Lovable's HTTP MCP (`https://mcp.lovable.dev`) in the L1 registry
+  as a configured, on-demand, discoverable integration, and project it onto
+  the Cursor cloud surface (`.cursor/mcp.json`) with Lovable's published
+  public OAuth client id. Cursor cannot finish OAuth dynamic client
+  registration for this server, so the public client id is part of the
+  client config. It is not a secret. The engineering always-loaded
+  projection is unchanged, so other hosts do not load it by default.
+- Proof: `node scripts/validate-mcp-registry.mjs` and
+  `node scripts/validate-capability-registry.mjs`.
+  [Evidence](evidence/2026-11-05/lovable-mcp-registration.md).
+- Boundary: no deployment, no user OAuth login, no semantic capability
+  route. First use still requires a Lovable account authorization.
+- Trace: SPINE-CAP → SPINE-ECO.
 
 ## 2026-11-04 — PR #785 CI reconciliation fixes (fixture aud, GATE-04, resource audiences)
 

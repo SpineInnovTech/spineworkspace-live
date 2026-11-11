@@ -14,7 +14,7 @@ There are four open PRs: #786 (two frontend tiers), #788 (Lovable engineering MC
 | `v0/platform-ui-designs-c240d0a3` | All 17 changed source/image files retained under `docs/reference/v0/platform-ui-designs`. Working Console pages, navigation, scope selection and auth recovery remain intact; hardcoded sample receipts and connection states are not activated. |
 | `v0/product-review-b7db8ccf` | Obsolete Supabase/Clerk module is already absent in the repair candidate; deletion retained. |
 | `v0/spineworkspace-repo-root-preview-6b7444e3` | Preserve script/patch under `docs/reference/v0`. Current Vercel configuration already has centralized frozen-lockfile bootstrapping. Do not activate the old per-service install loop, which continues unsafely after its lock timeout. |
-| `cursor/lovable-mcp-config-ccc6` / #788 | Pending registration/projection review. |
+| `cursor/lovable-mcp-config-ccc6` / #788 | Lovable registered as configured/on-demand engineering metadata, with its documented Cursor public OAuth client. No OAuth grant, project mutation or deployment is performed. |
 | `dev` / #799 | Candidate baseline includes its source. Remote promotion remains pending. |
 
 ## Checks
@@ -23,3 +23,5 @@ There are four open PRs: #786 (two frontend tiers), #788 (Lovable engineering MC
 - Combined fixture tests, builds, remote PR landing and production publication are still pending.
 
 - Shared-host declarations: 26 tests passed after workspace package links were bound to this isolated candidate. React lockfile regenerated with a 49-line targeted delta; final installed-dependency build remains required.
+
+- Lovable registration matches the current vendor documentation. Global desk registry records it as disabled for global loading, with project-only on-demand configuration retained; native projection sync passed without OAuth. Seven old unknown capability hints are retained explicitly as unresolved hints rather than advertised semantic capability IDs. No candidate execution route was created. MCP/profile/capability validators pass after reconciliation.
