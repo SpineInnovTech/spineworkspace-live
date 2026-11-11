@@ -79,6 +79,15 @@ export function extractTenantId(request: Request): string | null {
   return null;
 }
 
+/** Gateway persists the entry tier as `free`; Tenants calls that tier `personal`. */
+export function normalizeTenantPlan(value: unknown): Plan {
+  if (value === "free") return "personal";
+  if (value === "personal" || value === "team" || value === "org" || value === "enterprise") {
+    return value;
+  }
+  throw new Error("Tenant plan is unavailable");
+}
+
 /**
  * Get plan limits for a given plan
  */
@@ -135,7 +144,7 @@ export async function resolveTenantContext(request: Request, env: Env): Promise<
     throw new Error(`Tenant not found: ${tenantId}`);
   }
 
-  const plan = (tenant.plan || "personal") as Plan;
+  const plan = normalizeTenantPlan(tenant.plan);
   const limits = getPlanLimits(plan);
   const settings = tenant.settings ? JSON.parse(tenant.settings) : {};
 

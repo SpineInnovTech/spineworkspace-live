@@ -3,7 +3,7 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { DepartmentProvider } from "./department-provider";
+import { DepartmentProvider, useDepartment } from "./department-provider";
 import { IASidebar } from "@/components/shell/ia-sidebar";
 import {
   publishRoutedDepartmentProfile,
@@ -17,6 +17,11 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
 }));
+
+function RoutedProfileProbe() {
+  const { profile } = useDepartment();
+  return <div data-testid="routed-profile">{profile?.projectionId}:{profile?.navigation.work.map(view => view.label).join(", ")}</div>;
+}
 
 describe("DepartmentProvider localhost (no projection hint)", () => {
   afterEach(() => {
@@ -83,14 +88,14 @@ describe("DepartmentProvider localhost (no projection hint)", () => {
 
     render(
       <DepartmentProvider departmentSlug={null} profileClient={{ getProfile: async () => routed }}>
-        <IASidebar />
+        <RoutedProfileProbe />
       </DepartmentProvider>
     );
 
     publishRoutedDepartmentProfile(routed);
 
     await waitFor(() => {
-      expect(screen.getByText("Tickets")).toBeTruthy();
+      expect(screen.getByTestId("routed-profile").textContent).toBe("support:Tickets");
     });
     expect(screen.queryByText("Founder / Executive")).toBeNull();
   });

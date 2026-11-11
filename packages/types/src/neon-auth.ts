@@ -11,6 +11,8 @@ import { membershipTenantIdsFromClaims } from "./tenant-authority";
 export interface NeonAuthClaims {
   sub: string;
   email?: string;
+  /** Explicit issuer assertion only; a signed email string is not verification. */
+  emailVerified?: boolean;
   name?: string;
   role?: string;
   exp?: number;
@@ -191,6 +193,8 @@ export async function verifyNeonAuthJwt(
   return {
     sub,
     email: typeof payload.email === "string" ? payload.email : undefined,
+    emailVerified: payload.emailVerified === true && payload.email_verified !== false ||
+      payload.email_verified === true && payload.emailVerified !== false,
     name: typeof payload.name === "string" ? payload.name : undefined,
     role: typeof payload.role === "string" ? payload.role : undefined,
     exp,

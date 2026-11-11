@@ -19,6 +19,24 @@ describe("runtime ownership", () => {
     expect(recorded?.productionRuntime).toBe("spineworkspace-mcp-connector");
   });
 
+  it("gives platform, console, admin, admin API and both MCP surfaces their own hosts", () => {
+    const expected: Record<string, string> = {
+      "platform.spineworkspace.com": "apps/platform",
+      "admin.spineworkspace.com": "apps/platform",
+      "admin-api.spineworkspace.com": "services/admin",
+      "console.spineworkspace.com": "apps/platform-console",
+      "mcp.spineworkspace.com": "services/mcp-connector",
+      "mcp-gateway.spineworkspace.com": "apps/mcp-servers",
+    };
+    for (const [hostname, owner] of Object.entries(expected)) {
+      expect(SHARED_HOSTS.find((entry) => entry.hostname === hostname)?.owner, hostname).toBe(owner);
+      expect(
+        manifest.hosts.find((entry) => entry.hostname === hostname)?.declaredOwner,
+        hostname,
+      ).toBe(owner);
+    }
+  });
+
   it("keeps preview on marketing, web, and the gateway stand-in", () => {
     expect(manifest.previewServices).toEqual(["web", "marketing", "gateway"]);
   });

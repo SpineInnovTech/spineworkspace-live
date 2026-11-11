@@ -148,3 +148,12 @@ describe("authority records fail closed at execution", () => {
     expect(f.dispatch).not.toHaveBeenCalled();
   });
 });
+
+it.each([false, true])("does not dispatch when %s read decision/token expires during the durable claim", async read => {
+  vi.useFakeTimers();
+  const start = Date.now();
+  const f = await fixture(read);
+  f.claim.mockImplementation(async () => { vi.setSystemTime(start + (read ? 901_000 : 61_000)); return true; });
+  await expect(executeGoverned(f.input)).rejects.toMatchObject({code: read ? "decision_expired" : "approval_token_rejected"});
+  expect(f.dispatch).not.toHaveBeenCalled();
+});

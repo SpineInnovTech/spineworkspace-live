@@ -1,0 +1,138 @@
+{
+  "observedAt": "2026-11-11T08:34:51.072469+00:00",
+  "fixtureOnly": true,
+  "parentHostedCandidate": "f455164cfc6042a127a054a4b791d690fc3a77cb",
+  "freshHostedCIRequired": true,
+  "checks": {
+    "typecheck": {
+      "passed": 117,
+      "total": 117
+    },
+    "lint": {
+      "passed": 19,
+      "total": 19,
+      "existingWarningsRetained": true
+    },
+    "gateway": {
+      "passed": 1630,
+      "skipped": 5,
+      "todo": 11
+    },
+    "platform": {
+      "vitestPassed": 728,
+      "nodePassed": 43
+    },
+    "web": {
+      "passed": 4687
+    },
+    "intelligence": {
+      "passed": 231
+    },
+    "tenants": {
+      "passed": 338
+    },
+    "pipeline": {
+      "passed": 377,
+      "optionalGatedSkipped": 239
+    },
+    "capability": {
+      "passed": 298
+    },
+    "govern": {
+      "passed": 145
+    },
+    "hermes": {
+      "passed": 79
+    },
+    "conformance": {
+      "passed": 91,
+      "skipped": 15
+    },
+    "localPostgresql18": {
+      "passed": 17,
+      "skipped": 0,
+      "ownedClusterCleaned": true
+    },
+    "releaseCohort": {
+      "passed": 346,
+      "suites": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "browserDomainRoles": {
+      "groups": 7,
+      "pageErrors": 0,
+      "externalRequests": 0
+    },
+    "browserTwin": {
+      "groups": 9,
+      "pageErrors": 0,
+      "externalRequests": 0
+    },
+    "architecture": "passed",
+    "evidence": "passed",
+    "diff": "passed"
+  },
+  "reviewSourceSha256": {
+    ".circleci/config.yml": "32e8e84120b99c4d2a3df69dcf62aa4be36647e0b4b918f6e9d0d80a635cd2e5",
+    ".github/workflows/gate.yml": "b8dfa528984dd318482a2224a467bc7d559b71c729f733f6c26f4edd5cc8642e",
+    "apps/platform/app/api/v1/domain-roles/[[...segments]]/route.test.ts": "14216361ed65ab244ea643e86e12dbf5910ca94e75b3391812db9ee2810c00a8",
+    "apps/platform/app/api/v1/domain-roles/[[...segments]]/route.ts": "2572778802d06be2fa7b7d937b3e3440c67e173fe130f9b9bce5612e53491105",
+    "apps/platform/app/api/v1/govern/approvals/[planId]/[action]/route.test.ts": "3caabba6f61615d794b5f85360696ecfa500c1c4b0ad39e3e06b319f7e97e18e",
+    "apps/platform/app/api/v1/govern/approvals/[planId]/[action]/route.ts": "6f589ef2bfaca878cdab55dc32512d09e8c75b0914b145baa959e8d21c508bfd",
+    "apps/platform/components/approvals/approval-decision.test.tsx": "a70a3e3c8578c59dca6ebd5aace3e9b5e2d229c44be69eb888c4ab37e0351e08",
+    "apps/platform/components/approvals/approval-decision.tsx": "ff4d7f4e1547f6da5d7fa3d12f4cab711abbe6514783bd6cd1e3afc821f1a616",
+    "apps/web/app/api/twin/route.test.ts": "8cbbf3b31d25e08d8b494545dd5d4e222911c4e3d6f2fc7672d32b465a3c71c8",
+    "apps/web/app/api/twin/route.ts": "2b95ed8812ab2c785aecd679d8047d21cbb97c2381619a7393c2893d9d609b9b",
+    "apps/web/app/api/twin/workspace-owner.integration.test.ts": "95b6dae339055d31ca8892ce979f817fe03b1001e54c4561a314b4f4f3905847",
+    "apps/web/lib/hooks/use-twin.test.tsx": "41b3d16e635a011974482c55c1d5c8745c838b78e73f13c41b273dfbe91dc05b",
+    "apps/web/lib/hooks/use-twin.ts": "9cfde99fcdb89cecbb502922dab97c5379d3a8170db26bcad5e0d07662903d58",
+    "apps/web/lib/twin/workspace-operation.ts": "1d99af1cfbca4817a740e8384dbf96351215e42385cef544d228b51d41229914",
+    "packages/capability/src/authority-validity.test.ts": "9b94f0cd06f496b4532f39c60671ceba5e64b1215d898883cc2e988a88ca8c18",
+    "packages/capability/src/execution.ts": "a43fab3559661802bdbe718c7cc746b1f0ab513b53e4a9769bc6a13c9e33ea47",
+    "packages/capability/src/index.ts": "15030409302b9cca2e19ef8d4281964da9e5919f4482d818adcae820001d44fa",
+    "packages/capability/src/plan-domain-authority.ts": "17e940ccd8c5b014ad5e1cc8c710fea812e9324ed55ed3a58fe8ac345486c968",
+    "scripts/release/circleci-production.sh": "1e0e4bf48279fc228af7407b4b4d40b5091215a0bc73823a5bd3c16c6b2c60e9",
+    "scripts/release/production-pipeline-cache-schema.mjs": "d0e54c4952e9dbb50bd85394d8482fdd890468a91e770e159ded09ddf6cc2ef9",
+    "scripts/release/production-pipeline-cache-schema.test.mjs": "08afa8d43e454ed0da6707463c0568105eaccb21415cf1caaed4170726adeb8e",
+    "scripts/vercel-ci/gates.json": "1c8e758548174f2f8df590467769a86cefc91f693b595d5af45479a16e67be5e",
+    "scripts/verification/platform-workflows/domain-roles-browser.mjs": "351032e457d80fe33b2ad26b81eab29ab128618543aa840faeb58ca56c6ed868",
+    "scripts/verification/platform-workflows/domain-roles-owner-fixture.ts": "ce39c701f87a53ab748b700e8fd3559eb6976256b08e4998f0a4b63cdc1ecef0",
+    "scripts/verification/platform-workflows/twin-owner-browser.mjs": "7867f4aa79f8b1ea51d85e7a3ca95d4fb4e50910f995841758245381429dfe87",
+    "scripts/verification/platform-workflows/twin-owner-fixture.ts": "b09b4ebff82bec3bc853e662e52b08dbed9e58670d36ecd21c5d43b9a8e53c72",
+    "services/conformance/src/lib/chain-harness.ts": "fb10f44c5d9601547e2c224d3c274216e283c5f57aec50f905c56631c2690d33",
+    "services/gateway/src/activation-workspace.test.ts": "ffa2e54c63afeaeed0070416f92fee835eab97433231bd7a2d49f28019f8ef32",
+    "services/gateway/src/domain-roles.integration.test.ts": "089748d64e57afabcf729a74d0dfe8caaf940bce1c10a2d82053630469c77d58",
+    "services/gateway/src/domain-roles.test.ts": "a0641b2e587126c4b531f60cf095b7245c3b584967b7ef29c4424f38f888e7d8",
+    "services/gateway/src/domain-roles.ts": "09f27849a916c776f02f9e3c98777eac9156b354b80b89d58aec19fc43d99dd4",
+    "services/gateway/src/personal-hubspot-company.integration.test.ts": "b81a4b71f032b002ce5878ffcff366725349797f801e3dded1f76e26168216fb",
+    "services/gateway/src/workspace-approval-workflow.test.ts": "87feacc6649cd27a366e8ee98842ed55126e198fafbafbbaf112cedc8e407e62",
+    "services/gateway/src/workspace-approval-workflow.ts": "5033d565f7f63eba3e65371b3d49ae9a6a0b2e90db4c1b133b59228f71228d27",
+    "services/govern/src/execution-preflight.test.ts": "2b27c05d2236ab2a556cef889bc8cad13b36e064f8f5cdd1a2246cd4981ed141",
+    "services/govern/src/execution-preflight.ts": "f112eb4ed6ecfcf15ae51bf9f5e6c88a1ad5d57b37de33507050fce2e83725f7",
+    "services/govern/src/index.ts": "1df17e67e70c99e4c846aacd10457792fa4af3e145bd5bd3d57236e14d66ad6c",
+    "services/govern/test/human-decisions.test.ts": "687a3ba0d81ca498c481f108c44bef9a240114446168d1b1ea0a53878f693559",
+    "services/govern/test/review-fixture.ts": "9a35af579c595d604bbf66f4d8572dd10dd7efb6093cf5e90b546a310e0a8c4d",
+    "services/intelligence/src/console/intelligence-console.test.ts": "d28cd7d2af3bc40857c9c9dfff0c7ed61182712902137caa47b07d8c9a298c78",
+    "services/intelligence/src/console/scoped-memory.ts": "3bff3580b939304603028ee068e9ebd258f9ec2168aa12a4076eb637e66ef345",
+    "services/intelligence/src/console/workspace-twin-chat.ts": "ed5f4729ca629a734b4262142ada2e3d89a16acc382af235b45b91815ef19f29",
+    "services/pipeline/migrations/0018_canonical_cache_handoffs.sql": "b70ec6c869e58442c4fdc955470400f1dfed615052a4344e65182d866d6a3fa6",
+    "services/pipeline/src/canonical-cache-handoff.ts": "5a66736cbd1812b5571387ee7893f76e6ae468dca4f2b476830a4e8f694db203",
+    "services/pipeline/src/canonical/canonical-intake-event.postgres.test.ts": "55f0621df636afdf9e8c7247a385aab560c47350a8e6a8f3f69a90328b865d86",
+    "services/pipeline/src/canonical/canonical-intake-event.test.ts": "7f6c7d3e9e94840a0d35a34069eb902dfaab116449c732185aec5f181128f5b1",
+    "services/pipeline/src/canonical/canonical-intake-event.ts": "f6d1a469868d6df2e9cdd6907cfd2e6292eff089ac4c2cde552562b5105bb986",
+    "services/pipeline/src/canonical/canonical-writer.ts": "baae28c2a3050706cd092306c3fa868bd53b0a8a57016c0e327f0219d15a0e14",
+    "services/pipeline/src/hydration-coverage.ts": "0a8d9321b62b8c41b02ebe14a7a7fdb076828e8346c9183047171d9efacb8eab",
+    "services/pipeline/src/index.ts": "34cf7943ef305dd88ec10119c72e7406283e98f02e8852e99299d5490080d5a2",
+    "services/pipeline/src/normalizer/hydration-replay.test.ts": "703303564463ddf6f9666082a98391c9b13ccab0d350e5591e8ea48461c3a008",
+    "services/pipeline/src/normalizer/index.ts": "1b2c908c071d36ec87395e99bfefd470990b87988a84984c769b02b5c9592562",
+    "services/pipeline/src/normalizer/resumed-intake.test.ts": "9a1ebcbfbf6a544d8b9c4266da5bef84cbbae05bbd90854b4ccf7ee52d54ce5c",
+    "services/tenants/src/context.ts": "ec12a3336479c4276034670878571ef90e0ca115d3dda0723f4891ff3315d1c1",
+    "services/tenants/src/domain-roles.fixtures.ts": "9c6d1b17971c2789114b4b1193d7288b748a002806b2a55699aae28cd726c9c4",
+    "services/tenants/src/domain-roles.test.ts": "06b152ee43f943df1d384e565fcd15a874b95e883b1a5c1e53aa77660ff83982",
+    "services/tenants/src/domain-roles.ts": "80e962742afa565987fee547bb9addf886bed0bfef6ea4699f31536135c53328",
+    "services/tenants/src/index.ts": "3862addc4c521e28e574f522ba98c8c3e6d9e7cda322fe6ffeb435251357f705",
+    "services/tenants/src/tenant-lifecycle-authority.test.ts": "1806762fc856c9e230c1d560f6e29299ccd4304a56cf04cc61c7951c6901fc96"
+  }
+}

@@ -1,3 +1,4 @@
+import { SessionRecovery } from "@/components/shell/session-recovery";
 import Link from "next/link";
 import { InspectorField, InspectorFields, Panel } from "@spineworkspace/design-system";
 import { AccessData } from "@/components/access/access-data";
@@ -6,7 +7,7 @@ import { ConsolePage } from "@/components/console/module-page";
 
 export default async function SecurityPage() {
   const viewer = await getAdministrationViewer();
-  if (!viewer) return null;
+  if (!viewer) return <SessionRecovery />;
 
   const federation = await readFederation(viewer);
   return (

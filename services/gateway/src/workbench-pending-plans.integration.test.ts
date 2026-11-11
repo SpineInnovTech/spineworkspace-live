@@ -47,6 +47,7 @@ describe("persisted Workbench pending action retrieval through Gateway", () => {
     });
     env = { ENVIRONMENT: "test", DESCOPE_PROJECT_ID: "fixture-project", DESCOPE_MANAGEMENT_KEY: "fixture-management",
       ALLOWED_ORIGINS: "https://app.spineworkspace.com", DB: { prepare: statement },
+      TENANT_RATE_LIMITER: { limit: async () => ({ success: true }) },
       RATE_LIMITS: { get: async () => "0", put: async () => undefined }, SERVICE_SECRET: SECRET,
       GOVERN: { fetch: vi.fn() }, HERMES: { fetch: vi.fn() },
     } as unknown as Env & { GOVERN: Fetcher; HERMES: Fetcher };

@@ -1,3 +1,4 @@
+import { SessionRecovery } from "@/components/shell/session-recovery";
 import Link from "next/link";
 import { Banner, Panel } from "@spineworkspace/design-system";
 import { ConsolePage } from "@/components/console/module-page";
@@ -7,7 +8,7 @@ import { getViewer } from "@/lib/server/viewer";
 
 export default async function ConfigureEnvironmentPage() {
   const viewer = await getViewer();
-  if (!viewer) return null;
+  if (!viewer) return <SessionRecovery />;
 
   const bindings = viewer.platformOwner ? loadPlatformUrlBindingsSnapshot() : null;
 

@@ -1,0 +1,92 @@
+{
+  "date": "2026-11-11",
+  "scope": "Local sanitized working-tree gate verification; no immutable commit or hosted-CI claim",
+  "remoteCIStarted": false,
+  "productionChanged": false,
+  "results": {
+    "deploymentPolicyAndReleasePlanning": {
+      "passed": true,
+      "policyNodeSuiteCounts": [
+        6,
+        11,
+        3,
+        4,
+        3
+      ],
+      "releaseContractCases": 330
+    },
+    "architecture": {
+      "passed": true
+    },
+    "githubCircleCiParity": {
+      "passed": true,
+      "tests": 17
+    },
+    "configurationFabric": {
+      "passed": true,
+      "tests": 43,
+      "includes": [
+        "validate",
+        "compile test environment",
+        "verify equivalence",
+        "governed URL checks",
+        "Wrangler URL checks",
+        "infrastructure bindings",
+        "developer entrypoint alignment"
+      ]
+    },
+    "webAuthority": {
+      "passed": true,
+      "webTests": 1425,
+      "legacyConnectorIdentityTests": 6,
+      "typecheck": true
+    },
+    "evidenceIntegrity": {
+      "passed": true,
+      "tests": 249,
+      "evidenceScan": "clean"
+    },
+    "runtimeBoundaries": {
+      "passed": true,
+      "vitestTestsBeforeStorage": 1019,
+      "nodeTestsBeforeStorage": 9,
+      "typechecks": true,
+      "cloudflareAdaptersBuild": true,
+      "storageTests": 80,
+      "storageSkipped": 0,
+      "storageSuiteCount": 5,
+      "executionNote": "Main runtime gate passed through all source checks; storage required explicit owned-fixture configuration and was then run as the exact final command against a new disposable local cluster."
+    }
+  },
+  "repairs": [
+    {
+      "files": [
+        "tests/visual/release-gate.mjs",
+        "tests/visual/release-gate.test.mjs"
+      ],
+      "problem": "CLI entry guard skipped execution when argv used a filesystem symlink, returning zero without checking readiness.",
+      "change": "Compare canonical real paths; test direct and explicit symlink invocation both return incomplete status2."
+    },
+    {
+      "files": [
+        "packages/contracts/src/twin-domain-context.ts"
+      ],
+      "owner": "platform_configuration_audit",
+      "problem": "Web typecheck rejected unknown nullable DTO fields.",
+      "change": "Explicit typeof return narrowing, then contracts rebuild and full Web authority gate passed."
+    }
+  ],
+  "storageOwnership": {
+    "fixture": true,
+    "ownedCluster": true,
+    "loopbackOnly": true,
+    "port": 62516,
+    "success": true,
+    "cleaned": true
+  },
+  "limits": [
+    "No broad Turbo build gate repeated by this subtask.",
+    "No paid CI, live OAuth or production database used.",
+    "Working-tree source must still be committed and validated by the release owner."
+  ]
+}

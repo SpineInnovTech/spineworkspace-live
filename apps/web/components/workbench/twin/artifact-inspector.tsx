@@ -9,7 +9,7 @@
 
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
-import { FileText, ShieldCheck, CheckCircle2, GitBranch, ArrowRight } from "lucide-react";
+import { FileText, CheckCircle2 } from "lucide-react";
 import type { AgentArtifactProposal } from "@spineworkspace/contracts";
 
 export interface ArtifactInspectorProps {

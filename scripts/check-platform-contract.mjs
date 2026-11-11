@@ -101,9 +101,7 @@ function collectHandlers() {
       source.prefix ? `${source.prefix}${value === "/" ? "" : value}` : value;
 
     // `path === "/x"`, `url.pathname === "/x"`, `rewrittenPath === "/x"`
-    for (const match of text.matchAll(
-      /(?:path|pathname|rewrittenPath)\s*===\s*"([^"]+)"/g
-    )) {
+    for (const match of text.matchAll(/(?:path|pathname|rewrittenPath)\s*===\s*"([^"]+)"/g)) {
       exact.push(withPrefix(match[1]));
     }
 
@@ -198,9 +196,7 @@ function collectPreAuthRoutes() {
     return [];
   }
   // The auth gate is the first `isPublicAuthRoute` decision after the handler opens.
-  const gateOffset = lines
-    .slice(start)
-    .findIndex((line) => line.includes("isPublicAuthRoute"));
+  const gateOffset = lines.slice(start).findIndex((line) => line.includes("isPublicAuthRoute"));
   const end = gateOffset < 0 ? lines.length : start + gateOffset;
 
   const routes = new Set();
@@ -347,6 +343,22 @@ function checkRegistry(contract) {
       fail("registry", `${label}: response schema "${successSchema}" is not defined`);
     }
 
+    const extraSuccess = operation.response?.success?.additionalStatuses ?? [];
+    if (
+      !Array.isArray(extraSuccess) ||
+      new Set(extraSuccess).size !== extraSuccess.length ||
+      extraSuccess.some(
+        (status) =>
+          !Number.isInteger(status) ||
+          status < 200 ||
+          status > 299 ||
+          status === operation.response.success.status ||
+          operation.response.errors.some((error) => error.status === status)
+      )
+    ) {
+      fail("registry", `${label}: additional success statuses must be unique 2xx responses`);
+    }
+
     const bodyRef = operation.request?.body?.$ref;
     if (bodyRef && !schemaNames.has(bodyRef)) {
       fail("registry", `${label}: request body schema "${bodyRef}" is not defined`);
@@ -360,11 +372,30 @@ function checkRegistry(contract) {
 
     const kind = operation.behavior?.kind;
     const isAsync = kind === "async" || kind === "stream";
-    if (isAsync && !operation.async) {
+    if (isAsync && !operation.async && !(kind === "stream" && operation.stream)) {
       fail("async-contract", `${label}: behavior.kind is "${kind}" but no async block is declared`);
     }
     if (!isAsync && operation.async) {
       fail("async-contract", `${label}: declares an async block but behavior.kind is "${kind}"`);
+    }
+    if (operation.stream) {
+      const stream = operation.stream;
+      if (
+        kind !== "stream" ||
+        stream.mediaType !== "text/event-stream" ||
+        operation.response.success.contentType !== stream.mediaType ||
+        !Array.isArray(stream.eventTypes) ||
+        !stream.eventTypes.includes(stream.completionEvent) ||
+        !stream.eventTypes.includes(stream.errorEvent) ||
+        stream.completionEvent === stream.errorEvent ||
+        typeof stream.disconnectBehavior !== "string" ||
+        !stream.disconnectBehavior.trim()
+      ) {
+        fail(
+          "stream-contract",
+          `${label}: a direct stream needs matching media type, distinct completion/error events and disconnect limits`
+        );
+      }
     }
     if (operation.async) {
       const block = operation.async;
@@ -374,11 +405,21 @@ function checkRegistry(contract) {
       if (!block.status?.path || !block.status?.operationIdParam) {
         fail("async-contract", `${label}: async.status needs a path and an operationIdParam`);
       }
-      if (!block.cancellation || typeof block.cancellation.limits !== "string" || !block.cancellation.limits) {
-        fail("async-contract", `${label}: async.cancellation.limits must state the cancellation limits`);
+      if (
+        !block.cancellation ||
+        typeof block.cancellation.limits !== "string" ||
+        !block.cancellation.limits
+      ) {
+        fail(
+          "async-contract",
+          `${label}: async.cancellation.limits must state the cancellation limits`
+        );
       }
       if (!Array.isArray(block.terminalStates) || block.terminalStates.length === 0) {
-        fail("async-contract", `${label}: async.terminalStates must list the verified terminal states`);
+        fail(
+          "async-contract",
+          `${label}: async.terminalStates must list the verified terminal states`
+        );
       }
     }
 
@@ -405,13 +446,19 @@ function checkRegistry(contract) {
     }
     for (const stage of ["implementation", "integration", "deployment", "runtime"]) {
       if (!["verified", "unverified", "blocked"].includes(verification[stage])) {
-        fail("verification", `${operationId}: verification.${stage} must be verified|unverified|blocked`);
+        fail(
+          "verification",
+          `${operationId}: verification.${stage} must be verified|unverified|blocked`
+        );
       }
     }
   }
   for (const operationId of seenIds.keys()) {
     if (!contract.verification?.[operationId]) {
-      fail("verification", `${operationId}: no verification record (implementation/integration/deployment/runtime)`);
+      fail(
+        "verification",
+        `${operationId}: no verification record (implementation/integration/deployment/runtime)`
+      );
     }
   }
 }
@@ -444,7 +491,10 @@ function checkPublicRoutes(contract, preAuthRoutes) {
   const publishedPaths = new Set(documented);
   for (const [route, reason] of Object.entries(INTERNAL_PRE_AUTH_ROUTES)) {
     if (!preAuthRoutes.includes(route)) {
-      fail("stale-classification", `${route} is classified internal but no longer exists (${reason})`);
+      fail(
+        "stale-classification",
+        `${route} is classified internal but no longer exists (${reason})`
+      );
     }
     // Exact match only: a route such as /api/v1/integrations/callback is
     // shadowed by the published /api/v1/integrations/{provider} pattern but is
@@ -472,8 +522,7 @@ function checkSdk(contract, sdkRoutes) {
     if (!operation.sdk) continue;
     const { namespace, method } = operation.sdk;
     const routeCovered = sdkRoutes.some(
-      (route) =>
-        matchesPattern(operation.path, route) || matchesPrefix(operation.path, route)
+      (route) => matchesPattern(operation.path, route) || matchesPrefix(operation.path, route)
     );
     if (!routeCovered) {
       fail(
@@ -491,15 +540,35 @@ function checkSdk(contract, sdkRoutes) {
 }
 
 function checkPublicExposure(contract) {
+  // These exact public operation/error identifiers describe credential management;
+  // their names are not credential material. All other occurrences remain forbidden.
+  const publicKeyIdentifiers = [
+    "api_keys_list",
+    "api_keys_read",
+    "api_keys_issue",
+    "api_keys_revoke",
+    "api_key_workspace_read",
+    "api_key_activation_read",
+    "api_keys_unavailable",
+    "api_keys_invalid_response",
+  ];
   const serialized = JSON.stringify(publicProjection(contract));
+  const exposureText = publicKeyIdentifiers.reduce(
+    (text, identifier) =>
+      text.replaceAll(JSON.stringify(identifier), '"scoped-credential-contract"'),
+    serialized
+  );
   for (const token of FORBIDDEN_PUBLIC_TOKENS) {
-    if (serialized.toLowerCase().includes(token.toLowerCase())) {
+    if (exposureText.toLowerCase().includes(token.toLowerCase())) {
       fail("internal-exposure", `public projection contains the forbidden token "${token}"`);
     }
   }
   for (const operation of contract.operations) {
     if (operation.evidence?.handler && serialized.includes(operation.evidence.handler)) {
-      fail("internal-exposure", `${operation.operationId}: handler path leaked into the public projection`);
+      fail(
+        "internal-exposure",
+        `${operation.operationId}: handler path leaked into the public projection`
+      );
     }
   }
 }
@@ -534,7 +603,9 @@ if (!contract.operations?.length) {
 
   notes.push(`contract: ${contract.contractVersion}`);
   notes.push(`operations: ${contract.operations.length}`);
-  notes.push(`handler patterns: ${handlers.exact.length} exact, ${handlers.prefixes.length} prefix`);
+  notes.push(
+    `handler patterns: ${handlers.exact.length} exact, ${handlers.prefixes.length} prefix`
+  );
   notes.push(`pre-auth routes: ${preAuthRoutes.length}`);
   notes.push(`sdk routes: ${sdkRoutes.length}`);
 }

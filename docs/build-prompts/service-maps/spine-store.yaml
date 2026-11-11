@@ -23,26 +23,26 @@ owner_scope: spine-store-retrieval-projections
 canonical_write:
   operation: Commit a normalized record to canonical truth
   surface: in-process module (no HTTP route)
-  handler: services/spine/src/canonical-write-boundary.ts :: CanonicalWriteBoundary.commit
+  handler: 'services/spine/src/canonical-write-boundary.ts :: CanonicalWriteBoundary.commit'
   route: null
   binding: none — the writer port is injected by the caller
   state_writer:
-    delegated_to: services/pipeline/src/canonical/canonical-writer.ts :: CanonicalSpineWriter.write
+    delegated_to: 'services/pipeline/src/canonical/canonical-writer.ts :: CanonicalSpineWriter.write'
     primary: Neon PostgreSQL — spine_entities, spine_timeline, spine_relationships
     secondary: D1 edge cache (best-effort, non-fatal)
     note: >-
       This boundary adds authority, conflict, lineage and invalidation
       guarantees around the existing writer. It does not re-implement the write.
   permissions:
-    decision: packages/projection-contracts/invalidation.ts :: evaluateTruthWriteAuthority
+    decision: 'packages/projection-contracts/invalidation.ts :: evaluateTruthWriteAuthority'
     rule: >-
       Only a `service` actor holding an unexpired `spine:canonical:write` grant
       may write. `browser`, `model`, `agent`, `host-mcp` and `unknown` actors are
       denied by name with ACTOR_NOT_PERMITTED.
     denial_codes: [ACTOR_NOT_PERMITTED, GRANT_REQUIRED, GRANT_EXPIRED, GRANT_SCOPE_MISMATCH]
   events:
-    emits: ProjectionInvalidationEvent (cause: canonical-write)
-    keys: packages/projection-contracts/invalidation.ts :: deriveProjectionInvalidationKeys
+    emits: 'ProjectionInvalidationEvent (cause: canonical-write)'
+    keys: 'packages/projection-contracts/invalidation.ts :: deriveProjectionInvalidationKeys'
   response_shape:
     committed: '{ status: committed, lineage, invalidation, result, traceId }'
     conflict: '{ status: conflict, code: SOURCE_CONFLICT, conflicts[], traceId }'
@@ -83,7 +83,7 @@ projection_state:
       closed with 503 projection_assertion_not_configured — the surface is never
       opened by omission.
   state_writer:
-    adapter: services/projection/src/projection-state-store.ts :: D1ProjectionStateStore
+    adapter: 'services/projection/src/projection-state-store.ts :: D1ProjectionStateStore'
     table: projection_state
     migration: services/projection/migrations/0001_projection_state.sql
     migration_status: NOT APPLIED — requires an authorized D1 migration run
@@ -92,15 +92,15 @@ projection_state:
   operations:
     - operation: Register a projection so invalidations can find it
       route: POST /v1/projections/register
-      handler: services/projection/src/invalidation-routes.ts :: routeProjectionState
-      engine: packages/projection-engine/src/projection-invalidation.ts :: ProjectionInvalidationCoordinator.register
+      handler: 'services/projection/src/invalidation-routes.ts :: routeProjectionState'
+      engine: 'packages/projection-engine/src/projection-invalidation.ts :: ProjectionInvalidationCoordinator.register'
       response: '{ success: true, projection }'
       failure: 400 invalid_request | 401 projection_assertion_invalid | 503 projection_state_store_unavailable
       proof: unit-tested (coordinator)
 
     - operation: Record an invalidation and mark affected projections stale
       route: POST /v1/projections/invalidate
-      handler: services/projection/src/invalidation-routes.ts :: routeProjectionState
+      handler: 'services/projection/src/invalidation-routes.ts :: routeProjectionState'
       engine: ProjectionInvalidationCoordinator.invalidate
       response: '{ success: true, invalidation: { eventId, keys, affectedProjectionIds, affectedCount, occurredAt } }'
       failure: 400 invalid_request | 401 | 503
@@ -109,7 +109,7 @@ projection_state:
 
     - operation: Read a projection's freshness with its as-of stamp
       route: GET /v1/projections/:projectionId/freshness
-      handler: services/projection/src/invalidation-routes.ts :: routeProjectionState
+      handler: 'services/projection/src/invalidation-routes.ts :: routeProjectionState'
       engine: ProjectionInvalidationCoordinator.freshness
       response: '{ success: true, projectionId, freshness: { state, asOf, freshUntil, invalidatedAt, invalidatedBy, reason, lineage } }'
       failure: 401 | 503
@@ -117,7 +117,7 @@ projection_state:
 
     - operation: Record that a projection was recomposed from canonical truth
       route: POST /v1/projections/:projectionId/refresh
-      handler: services/projection/src/invalidation-routes.ts :: routeProjectionState
+      handler: 'services/projection/src/invalidation-routes.ts :: routeProjectionState'
       engine: ProjectionInvalidationCoordinator.markRefreshed
       response: '{ success: true, projectionId, freshness }'
       failure: 400 invalid_request | 401 | 404 projection_not_registered | 503
@@ -125,7 +125,7 @@ projection_state:
 
     - operation: List every non-fresh projection in a tenant
       route: GET /v1/projections/stale?tenantId=
-      handler: services/projection/src/invalidation-routes.ts :: routeProjectionState
+      handler: 'services/projection/src/invalidation-routes.ts :: routeProjectionState'
       engine: ProjectionInvalidationCoordinator.listStale
       response: '{ success: true, tenantId, stale[], count }'
       failure: 400 invalid_request | 401 | 503
@@ -133,8 +133,8 @@ projection_state:
 
     - operation: Re-evaluate queued execution eligibility
       route: POST /v1/projections/execution-eligibility
-      handler: services/projection/src/invalidation-routes.ts :: routeProjectionState
-      engine: packages/projection-engine/src/projection-invalidation.ts :: evaluateQueuedExecutionEligibility
+      handler: 'services/projection/src/invalidation-routes.ts :: routeProjectionState'
+      engine: 'packages/projection-engine/src/projection-invalidation.ts :: evaluateQueuedExecutionEligibility'
       response: '{ success: true, decisions: [{ executionId, state, reasons[], staleProjectionIds[], evaluatedAt }] }'
       failure: 400 invalid_request | 401 | 503
       rule: >-
@@ -158,7 +158,7 @@ projection_state:
 context_quality:
   operation: Grade a retrieved context bundle
   surface: package contract (no route)
-  handler: packages/context/src/context-quality.ts :: evaluateContextQuality
+  handler: 'packages/context/src/context-quality.ts :: evaluateContextQuality'
   route: null
   binding: none — pure function
   reports:
@@ -196,7 +196,7 @@ reused:
   - operation: Context invalidation hop
     route: POST /v1/tenants/:tenantId/context:invalidate
     handler: services/context-fetch/src/index.ts
-    caller: services/gateway/src/context-invalidate.ts :: hopContextInvalidation
+    caller: 'services/gateway/src/context-invalidate.ts :: hopContextInvalidation'
     note: >-
       Internal hop only; the browser never receives a context:invalidate
       surface. This is the existing context-cache invalidation path and is
@@ -205,7 +205,7 @@ reused:
   - operation: Workspace discovery projection
     route: GET /api/v1/workspace/discovery
     handler: apps/platform/app/api/v1/workspace/discovery/route.ts
-    contract: packages/projection-contracts/index.ts :: WorkspaceDiscoveryProjection
+    contract: 'packages/projection-contracts/index.ts :: WorkspaceDiscoveryProjection'
 
 # ---------------------------------------------------------------------------
 # Open blockers

@@ -1,0 +1,253 @@
+{
+  "fixture": true,
+  "ownerTransport": "Loopback synthetic Gateway. Actual Console/BFF. Separate SQLite/PostgreSQL owner proofs; no live provider or production mutation.",
+  "panels": [
+    {
+      "path": "/pipelines",
+      "title": "Observed normalization stages",
+      "verified": true
+    },
+    {
+      "path": "/pipelines/runs",
+      "title": "Recorded runs",
+      "verified": true
+    },
+    {
+      "path": "/pipelines/workflows",
+      "title": "Event-driven normalization",
+      "verified": true
+    },
+    {
+      "path": "/context/graph",
+      "title": "Workspace entities",
+      "verified": true
+    },
+    {
+      "path": "/activity",
+      "title": "Your activity",
+      "verified": true
+    },
+    {
+      "path": "/govern/policies",
+      "title": "Current policy",
+      "verified": true
+    },
+    {
+      "path": "/govern/executions",
+      "title": "Execution receipts",
+      "verified": true
+    },
+    {
+      "path": "/govern/audit",
+      "title": "Decision and execution audit",
+      "verified": true
+    },
+    {
+      "path": "/govern/traces",
+      "title": "Recorded correlation chains",
+      "verified": true
+    },
+    {
+      "path": "/govern/observability",
+      "title": "Recorded workflow outcomes",
+      "verified": true
+    },
+    {
+      "path": "/control/tenants",
+      "title": "Tenant directory",
+      "verified": true
+    },
+    {
+      "path": "/control/releases",
+      "title": "Release ledger",
+      "verified": true
+    },
+    {
+      "path": "/control/incidents",
+      "title": "Drift and incidents",
+      "verified": true
+    },
+    {
+      "path": "/control/access",
+      "title": "Your current operator authority",
+      "verified": true
+    },
+    {
+      "path": "/intelligence/routing",
+      "title": "Workspace model route policy",
+      "verified": true
+    },
+    {
+      "path": "/intelligence/playground",
+      "title": "Prompt and context preflight",
+      "verified": true
+    },
+    {
+      "path": "/intelligence/twin/agents",
+      "title": "Twin contributor enrollment",
+      "verified": true
+    },
+    {
+      "path": "/context/memory-providers",
+      "title": "Workspace memory provider",
+      "verified": true
+    },
+    {
+      "path": "/developers/playground",
+      "title": "Check a Platform API",
+      "verified": true
+    },
+    {
+      "path": "/developers/webhooks",
+      "title": "Register an event receiver",
+      "verified": true
+    },
+    {
+      "path": "/developers/logs",
+      "title": "Saved API checks",
+      "verified": true
+    },
+    {
+      "path": "/developers/usage",
+      "title": "Observed check usage",
+      "verified": true
+    }
+  ],
+  "additionalPanels": [
+    {
+      "path": "/configuration",
+      "title": "Workspace configuration",
+      "verified": true
+    },
+    {
+      "path": "/configuration/versions/config-fixture-2",
+      "title": "Configuration version",
+      "verified": true
+    },
+    {
+      "path": "/integrate/activate",
+      "title": "Activate a personal company connection",
+      "verified": true
+    }
+  ],
+  "workflows": [
+    "Pipeline pause/resume independently read back and survives reload",
+    "Graph selection renders the fixture admission, relationship and provenance contract",
+    "Tenant policy save produces an independently read immutable change",
+    "Operator tenant rename requires review and audit readback, survives reload",
+    "Incident create, acknowledge and resolve with separate owner reads",
+    "Exact release record review does not publish or change deployment state",
+    "Routing, contributor enrollment and memory policy persist through exact revision/readback",
+    "Intelligence preflight persists a route decision without paid inference",
+    "Register paused receiver, activate, run approved read, inspect delivery acknowledgement, pause and revoke; no external fixture request",
+    "Configuration name-only draft, validate, exact impact apply, separate readback/reload and unapplied rollback draft",
+    "Personal grant and existing Work intake: queued remains unverified, independent receipt/reload, exact same Work returns to Twin with only reads",
+    "Incident workflow main panel fits mobile width"
+  ],
+  "errors": [],
+  "configuration": {
+    "scope": "name-only",
+    "calls": [
+      "GET /versions",
+      "GET /versions",
+      "POST /drafts",
+      "GET /versions",
+      "GET /versions/config-fixture-2",
+      "GET /versions/config-fixture-2/impact",
+      "GET /versions/config-fixture-2/audit",
+      "POST /versions/config-fixture-2/validate",
+      "GET /versions/config-fixture-2",
+      "GET /versions/config-fixture-2/impact",
+      "GET /versions/config-fixture-2/audit",
+      "POST /versions/config-fixture-2/apply",
+      "GET /versions/config-fixture-2",
+      "GET /versions/config-fixture-2/impact",
+      "GET /versions/config-fixture-2/audit",
+      "POST /observe",
+      "GET /versions/config-fixture-2",
+      "GET /versions/config-fixture-2/impact",
+      "GET /versions/config-fixture-2/audit",
+      "GET /versions/config-fixture-2",
+      "GET /versions/config-fixture-2/impact",
+      "GET /versions/config-fixture-2/audit",
+      "GET /versions/config-fixture-1",
+      "GET /versions/config-fixture-1/impact",
+      "GET /versions/config-fixture-1/audit",
+      "POST /versions/config-fixture-1/rollback",
+      "GET /versions/config-fixture-1",
+      "GET /versions/config-fixture-1/impact",
+      "GET /versions/config-fixture-1/audit",
+      "GET /versions/config-fixture-3",
+      "GET /versions/config-fixture-3/impact",
+      "GET /versions/config-fixture-3/audit",
+      "GET /fixture-proof"
+    ],
+    "activeVersionId": "config-fixture-2",
+    "rollbackDraft": "config-fixture-3",
+    "actualConsole": true,
+    "syntheticOwner": true
+  },
+  "personalIntake": {
+    "fixture": true,
+    "actualConsole": true,
+    "syntheticOwner": true,
+    "activationId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "grantId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    "workId": "work-retained",
+    "calls": [
+      "GET ",
+      "POST ",
+      "GET /aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "GET ",
+      "POST /aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/intake",
+      "GET /aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "GET ",
+      "GET /aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "GET ",
+      "GET ",
+      "GET /aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "GET ",
+      "GET /aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+    ],
+    "returnRequests": [
+      {
+        "method": "GET",
+        "path": "/intelligence/twin"
+      },
+      {
+        "method": "GET",
+        "path": "/__nextjs_font/geist-latin.woff2"
+      },
+      {
+        "method": "GET",
+        "path": "/_next/static/webpack/20a19183e312382a.webpack.hot-update.json"
+      },
+      {
+        "method": "GET",
+        "path": "/_next/static/css/app/(shell)/intelligence/twin/page.css"
+      },
+      {
+        "method": "GET",
+        "path": "/_next/static/webpack/webpack.20a19183e312382a.hot-update.js"
+      },
+      {
+        "method": "GET",
+        "path": "/_next/static/chunks/app/(shell)/intelligence/twin/page.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/personal-activation/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/twin"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/twin"
+      }
+    ],
+    "retainedWork": true,
+    "noReturnMutation": true
+  }
+}

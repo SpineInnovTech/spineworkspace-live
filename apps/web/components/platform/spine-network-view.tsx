@@ -3,24 +3,14 @@
 import { useState } from "react";
 import {
   Activity,
-  AlertCircle,
-  ArrowRight,
   Bot,
   Boxes,
   CheckCircle2,
-  Clock,
-  Code2,
   Cpu,
-  Database,
-  ExternalLink,
   GitBranch,
-  GitCommit,
-  GitFork,
   Globe,
-  Layers,
   Play,
   RefreshCw,
-  Search,
   Shield,
   Sparkles,
   Zap,
@@ -31,7 +21,6 @@ import { Badge } from "@/components/ui/badge";
 import { ConnectHostDrawer } from "./connect-host-drawer";
 import {
   coordinateParallelWork,
-  executeFederatedProjection,
 } from "@/lib/workbench/federated-projection";
 import {
   executeMultiPathAccountSuccessWorkflow,
@@ -39,7 +28,6 @@ import {
 import type {
   ParallelWorkItemContext,
   WorkContribution,
-  FederatedProjectionResponse,
   MultiPathWorkflowExecutionResult,
 } from "@spineworkspace/contracts";
 import { cn } from "@/lib/utils";

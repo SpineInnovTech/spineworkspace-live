@@ -27,7 +27,6 @@ import {
   Forward,
   Inbox,
   Link2,
-  Loader2,
   Mail,
   MessageSquare,
   MoreHorizontal,

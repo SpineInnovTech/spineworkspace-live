@@ -1,3 +1,4 @@
+import { SessionRecovery } from "@/components/shell/session-recovery";
 import Link from "next/link";
 import { getAdministrationViewer } from "@/components/access/owner-api";
 import { BindingBadge, ConsolePage } from "@/components/console/module-page";
@@ -5,7 +6,7 @@ import { CUSTOMER_NAV_GROUPS } from "@/lib/navigation-catalog";
 
 export default async function AdminIndexPage() {
   const viewer = await getAdministrationViewer();
-  if (!viewer) return null;
+  if (!viewer) return <SessionRecovery />;
 
   const group = CUSTOMER_NAV_GROUPS.find((entry) => entry.id === "admin");
   return (

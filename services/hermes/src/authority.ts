@@ -13,6 +13,7 @@ import type {
   GovernanceDecision,
   IdempotencyStore,
   ReconciliationResult,
+  ExecutionLifecycleState,
 } from "@spineworkspace/capability";
 
 export interface GovernBinding {
@@ -89,12 +90,24 @@ export class GovernAuthorityStore implements AuthorityStore {
     return body.governance_decision ?? null;
   }
 
-  async recordReconciliation(result: ReconciliationResult): Promise<void> {
-    await this.#client.request("/v1/authority/reconciliations", {
-      method: "POST",
-      tenantId: result.tenantId,
-      body: result,
-    });
+  async recordReconciliation(result: ReconciliationResult): Promise<{ independentlyVerified: boolean; state: ExecutionLifecycleState }> {
+    try {
+      const response = await this.#client.request("/v1/authority/reconciliations", {
+        method: "POST", tenantId: result.tenantId, body: result,
+      });
+      if (!response.ok) throw new Error("recording_refused");
+      const body: unknown = await response.json();
+      if (!body || typeof body !== "object" || !("recorded" in body) || body.recorded !== true ||
+        !("reconciliation_id" in body) || body.reconciliation_id !== result.id || !("independently_verified" in body) ||
+        typeof body.independently_verified !== "boolean" || !("state" in body) || typeof body.state !== "string" ||
+        !["dispatched", "provider_acknowledged", "reconciling", "reconciled", "partially_reconciled", "reconciliation_failed", "promoted"].includes(body.state) ||
+        body.independently_verified !== ["reconciled", "promoted"].includes(body.state) ||
+        (body.state !== result.state && !(body.state === "provider_acknowledged" && ["reconciled", "promoted"].includes(result.state))))
+        throw new Error("recording_invalid");
+      return { independentlyVerified: body.independently_verified, state: body.state as ExecutionLifecycleState };
+    } catch {
+      throw new GovernUnavailableError("Durable reconciliation recording is unavailable");
+    }
   }
 }
 

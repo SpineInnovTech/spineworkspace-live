@@ -1,0 +1,80 @@
+{
+  "observedDate": "2026-11-11",
+  "readOnly": true,
+  "customerDataRead": false,
+  "columns": [
+    {
+      "name": "tenant_id",
+      "type": "TEXT"
+    },
+    {
+      "name": "user_id",
+      "type": "TEXT"
+    },
+    {
+      "name": "context_id",
+      "type": "TEXT"
+    },
+    {
+      "name": "role",
+      "type": "TEXT"
+    },
+    {
+      "name": "department",
+      "type": "TEXT"
+    },
+    {
+      "name": "route",
+      "type": "TEXT"
+    },
+    {
+      "name": "view_id",
+      "type": "TEXT"
+    },
+    {
+      "name": "context_type",
+      "type": "TEXT"
+    },
+    {
+      "name": "entity_type",
+      "type": "TEXT"
+    },
+    {
+      "name": "entity_id",
+      "type": "TEXT"
+    },
+    {
+      "name": "work_id",
+      "type": "TEXT"
+    },
+    {
+      "name": "event_type",
+      "type": "TEXT"
+    },
+    {
+      "name": "event_id",
+      "type": "TEXT"
+    },
+    {
+      "name": "occurred_at",
+      "type": "TEXT"
+    },
+    {
+      "name": "correlation_id",
+      "type": "TEXT"
+    },
+    {
+      "name": "metadata",
+      "type": "TEXT"
+    },
+    {
+      "name": "updated_at",
+      "type": "TEXT"
+    },
+    {
+      "name": "expires_at",
+      "type": "TEXT"
+    }
+  ],
+  "scope": "Schema names/types only; no active context rows read."
+}

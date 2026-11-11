@@ -59,6 +59,7 @@ export const SPINE_PROOF_CONNECTION = {
 // as one store because the queries never overlap.
 
 interface ChainTables {
+  tenants: Record<string, unknown>[];
   tenant_users: Record<string, unknown>[];
   workspaces: Record<string, unknown>[];
   tenant_integrations: Record<string, unknown>[];
@@ -66,6 +67,7 @@ interface ChainTables {
   governance_policy_snapshots: Record<string, unknown>[];
   execution_plans: Record<string, unknown>[];
   governance_decisions: Record<string, unknown>[];
+  governance_human_decisions: Record<string, unknown>[];
   approval_token_uses: Record<string, unknown>[];
   execution_idempotency: Record<string, unknown>[];
   execution_reconciliations: Record<string, unknown>[];
@@ -73,6 +75,7 @@ interface ChainTables {
 
 export class ChainDb implements D1Like {
   readonly tables: ChainTables = {
+    tenants: [],
     tenant_users: [],
     workspaces: [],
     tenant_integrations: [],
@@ -80,6 +83,7 @@ export class ChainDb implements D1Like {
     governance_policy_snapshots: [],
     execution_plans: [],
     governance_decisions: [],
+    governance_human_decisions: [],
     approval_token_uses: [],
     execution_idempotency: [],
     execution_reconciliations: [],
@@ -87,11 +91,12 @@ export class ChainDb implements D1Like {
 
   /** Explicit human membership fixture, separate from connection registration. */
   seedHumanAuthority(tenantId: string, workspaceId: string, actorIds: string[]): void {
+    if (!this.tables.tenants.some(row => row.id === tenantId)) this.tables.tenants.push({ id: tenantId, status: "active" });
     this.tables.workspaces.push({ id: workspaceId, tenant_id: tenantId, created_at: "2026-01-01T00:00:00Z" });
     for (const actorId of new Set(actorIds)) {
       this.tables.tenant_users.push({
         id: `membership:${tenantId}:${actorId}`, principal_id: actorId,
-        tenant_id: tenantId, role: "Manager", status: "active",
+        tenant_id: tenantId, role: "Manager", status: "active", metadata: null,
       });
     }
   }
@@ -141,8 +146,32 @@ class ChainStatement implements D1StatementLike {
         used_at: this.bindings[2],
       });
     }
+    if (sql.startsWith("insert into governance_human_decisions")) {
+      const [id, tenant_id, workspace_id, execution_plan_id, governance_decision_id, plan_hash,
+        decision, decided_by, decided_at, reason, request_id, request_hash] = this.bindings;
+      const plan = this.tables.execution_plans.find(row => row.tenant_id === tenant_id && row.id === execution_plan_id && row.plan_hash === plan_hash);
+      const denied = !plan || this.tables.governance_human_decisions.some(row => row.tenant_id === tenant_id &&
+        (row.request_id === request_id || (row.execution_plan_id === execution_plan_id && (row.decision === "reject" || row.decision === decision)))) ||
+        this.tables.execution_idempotency.some(row => row.tenant_id === tenant_id && row.idempotency_key === plan?.idempotency_key);
+      if (denied) return { success: true, meta: { changes: 0 } };
+      this.tables.governance_human_decisions.push({ id, tenant_id, workspace_id, execution_plan_id, governance_decision_id,
+        plan_hash, decision, decided_by, decided_at, reason, request_id, request_hash });
+      return { success: true, meta: { changes: 1 } };
+    }
     if (sql.startsWith("insert into execution_idempotency")) {
       const [tenant_id, idempotency_key, execution_id, claimed_at] = this.bindings;
+      if (sql.includes("where not exists")) {
+        const plans = this.tables.execution_plans.filter(row => row.tenant_id === tenant_id && row.idempotency_key === idempotency_key);
+        const plan = plans[0];
+        const rejected = this.tables.governance_human_decisions.some(row => row.tenant_id === tenant_id && row.execution_plan_id === plan?.id && row.decision === "reject");
+        const allowed = this.tables.governance_decisions.some(row => row.tenant_id === tenant_id && row.execution_plan_id === plan?.id &&
+          row.workspace_id === plan.workspace_id && row.actor_id === plan.actor_id && row.plan_hash === plan.plan_hash &&
+          Date.parse(String(row.issued_at)) <= Date.now() && Date.parse(String(row.expires_at)) > Date.now() &&
+          (row.decision === "allowed" || (row.decision === "approval_required" && this.tables.governance_human_decisions.some(h =>
+            h.tenant_id === tenant_id && h.execution_plan_id === plan.id && h.governance_decision_id === row.id &&
+            h.workspace_id === row.workspace_id && h.plan_hash === row.plan_hash && h.decision === "approve"))));
+        if (plans.length !== 1 || rejected || !allowed) return { success: true, meta: { changes: 0 } };
+      }
       const existing = this.tables.execution_idempotency.find(
         (row) => row.tenant_id === tenant_id && row.idempotency_key === idempotency_key
       );
@@ -182,6 +211,7 @@ class ChainStatement implements D1StatementLike {
       return {
         id: this.bindings[0],
         tenant_id: this.bindings[1],
+        workspace_id: this.bindings[2], actor_id: this.bindings[3], idempotency_key: this.bindings[7],
         plan_hash: this.bindings[11],
         plan_json: this.bindings[12],
       };
@@ -190,6 +220,8 @@ class ChainStatement implements D1StatementLike {
       return {
         id: this.bindings[0],
         tenant_id: this.bindings[1],
+        workspace_id: this.bindings[2], actor_id: this.bindings[3], execution_plan_id: this.bindings[4],
+        plan_hash: this.bindings[5], decision: this.bindings[6], issued_at: this.bindings[10], expires_at: this.bindings[11],
         decision_json: this.bindings[9],
       };
     }
@@ -197,20 +229,29 @@ class ChainStatement implements D1StatementLike {
     return {
       id: this.bindings[0],
       tenant_id: this.bindings[1],
-      result_json: this.bindings[6],
+      workspace_id: this.bindings[2], execution_id: this.bindings[3], execution_plan_id: this.bindings[4],
+      state: this.bindings[5], reconciled_at: this.bindings[7], result_json: this.bindings[6],
     };
   }
 
   private async select(): Promise<Record<string, unknown>[]> {
     const sql = normalize(this.query);
 
+    if (sql.startsWith("select m.metadata from tenant_users m")) {
+      const [workspaceId, tenantId, principalId, legacyId] = this.bindings;
+      if (!this.tables.tenants.some(row => row.id === tenantId && row.status === "active") ||
+          !this.tables.workspaces.some(row => row.id === workspaceId && row.tenant_id === tenantId)) return [];
+      return this.tables.tenant_users.filter(row => row.tenant_id === tenantId && row.status === "active" &&
+        (row.principal_id === principalId || (!row.principal_id && row.id === legacyId)));
+    }
     if (sql.includes("from tenant_users")) {
       const [tenantId, principalId, legacyId] = this.bindings;
       return this.tables.tenant_users.filter(row => row.tenant_id === tenantId && row.status === "active" &&
         (row.principal_id === principalId || ((!row.principal_id) && row.id === legacyId)));
     }
     if (sql.includes("from workspaces")) {
-      return this.tables.workspaces.filter(row => row.tenant_id === this.bindings[0])
+      return this.tables.workspaces.filter(row => row.tenant_id === this.bindings[0] &&
+        (!sql.includes("and id = ?") || row.id === this.bindings[1]))
         .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))).slice(0, 1);
     }
     if (sql.includes("from tenant_integrations")) {
@@ -248,16 +289,29 @@ class ChainStatement implements D1StatementLike {
       const [tenantId] = this.bindings;
       return this.tables.governance_policy_snapshots.filter((row) => row.tenant_id === tenantId);
     }
+    if (sql.includes("from governance_human_decisions")) {
+      const [tenantId, value] = this.bindings;
+      const column = sql.includes("request_id = ?") ? "request_id" : "execution_plan_id";
+      return this.tables.governance_human_decisions.filter(row => row.tenant_id === tenantId && row[column] === value &&
+        (!sql.includes("and decision = ?") || row.decision === this.bindings[2]))
+        .sort((a, b) => (a.decision === "reject" ? 1 : 0) - (b.decision === "reject" ? 1 : 0));
+    }
+    if (sql.includes("from execution_reconciliations")) {
+      const [tenant, value, plan, execution] = this.bindings;
+      return this.tables.execution_reconciliations.filter(row => row.tenant_id === tenant &&
+        (sql.includes("workspace_id = ?") ? row.workspace_id === value && row.execution_plan_id === plan && row.execution_id === execution : row.id === value))
+        .sort((a, b) => String(b.reconciled_at).localeCompare(String(a.reconciled_at))).slice(0, 1);
+    }
     if (sql.includes("from execution_plans")) {
       const [tenantId, id] = this.bindings;
       return this.tables.execution_plans.filter(
-        (row) => row.tenant_id === tenantId && row.id === id
+        (row) => row.tenant_id === tenantId && (sql.includes("idempotency_key = ?") ? row.idempotency_key === id : row.id === id)
       );
     }
     if (sql.includes("from governance_decisions")) {
       const [tenantId, id] = this.bindings;
       return this.tables.governance_decisions.filter(
-        (row) => row.tenant_id === tenantId && row.id === id
+        (row) => row.tenant_id === tenantId && (sql.includes("execution_plan_id = ?") ? row.execution_plan_id === id : row.id === id)
       );
     }
     if (sql.includes("from approval_token_uses")) {

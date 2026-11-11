@@ -1,0 +1,6 @@
+{
+  "exit": 0,
+  "fixture": true,
+  "mode": "local dry-run with no resource bindings or credentials; no upload",
+  "entry": "services/gateway/src/index.ts"
+}

@@ -11,7 +11,7 @@
 import type { AuthorizedExecutionCommand, VerifyAuthorityInput } from "./authorization";
 import { AuthorityError, verifyAuthorizedCommand } from "./authorization";
 import type { ExecutionPlan } from "./execution-plan";
-import type { GovernanceDecision } from "./governance";
+import { isDecisionExpired, type GovernanceDecision } from "./governance";
 import type { ObservedEffect, ReconciliationResult } from "./reconciliation";
 import { reconcile } from "./reconciliation";
 import type { PromotionEnvelope } from "./promotion";
@@ -107,6 +107,14 @@ export async function executeGoverned(
       input.s5Preflight!({ command: input.command, plan, decision, approvedBy: approval?.approvedBy }) : undefined,
   });
   const { plan, decision, approval, executionId } = verified;
+  // Token consumption and the durable claim cross awaited owner boundaries.
+  // Authority can change there; do not dispatch using only the earlier check.
+  await input.s5Preflight?.({ command: input.command, plan, decision, approvedBy: approval?.approvedBy });
+  const dispatchTime = (input.now ?? new Date()).getTime();
+  if (isDecisionExpired(decision, new Date(dispatchTime)))
+    throw new AuthorityError("decision_expired", "Governance decision expired before provider dispatch");
+  if (approval && (!Number.isFinite(Date.parse(approval.expiresAt)) || Date.parse(approval.expiresAt) <= dispatchTime))
+    throw new AuthorityError("approval_token_rejected", "Approval token expired before provider dispatch", { approvalFailure: "token_expired" });
 
   const adapter = input.adapters.get(plan.toolCapabilityId);
   if (!adapter) {

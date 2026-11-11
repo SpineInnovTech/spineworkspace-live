@@ -29,24 +29,15 @@ const componentFiles = sources(COMPONENTS_DIR);
 const allFiles = [...serverFiles, ...componentFiles];
 
 describe("board stays on the projection side of the boundary", () => {
-  it("imports a store client only in db.ts", () => {
+  it("imports no frontend store client", () => {
     const storeClients = /from\s+["'](pg|@neondatabase\/[^"']+|@supabase\/[^"']+|redis|ioredis|mysql2?|mongodb)["']/;
-    const offenders = allFiles.filter((f) => f.file !== "db.ts" && storeClients.test(f.text));
+    const offenders = allFiles.filter((f) => storeClients.test(f.text));
     expect(offenders.map((f) => f.file)).toEqual([]);
   });
 
-  it("queries its own store only from config.ts and audit.ts", () => {
-    const offenders = serverFiles.filter(
-      (f) => /import\s*\{[^}]*\bquery\b[^}]*\}\s*from\s*["']\.\/db["']/.test(f.text)
-    );
-    expect(offenders.map((f) => f.file).sort()).toEqual(["audit.ts", "config.ts"]);
-  });
-
-  it("only touches its own platform_board schema in SQL", () => {
-    const foreignSchema =
-      /\b(?:FROM|JOIN|INTO|UPDATE)\s+(?!platform_board\b)(spine|sales|cs|support|marketing|product|finance|legal|hr|revops|platform|industry_\w+)\.\w+/i;
-    const offenders = serverFiles.filter((f) => foreignSchema.test(f.text));
-    expect(offenders.map((f) => f.file)).toEqual([]);
+  it("contains no database SQL, request-time DDL or process-global database URL", () => {
+    const offenders = serverFiles.filter(f => /platform_board\.|CREATE\s+(TABLE|SCHEMA)|process\.env\.DATABASE_URL|from\s+["']\.\/db["']/.test(f.text));
+    expect(offenders.map(f => f.file)).toEqual([]);
   });
 
   it("holds no credential, secret or provider token", () => {

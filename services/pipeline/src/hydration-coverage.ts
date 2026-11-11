@@ -1,4 +1,5 @@
 import type { PipelineQueueMessage } from "@spineworkspace/types";
+import type { CanonicalCacheProof } from "./canonical-cache-handoff";
 
 const FRESHNESS_SECONDS = 86_400;
 
@@ -20,6 +21,7 @@ export async function prepareWorkspaceHydrationEvidence(
     updatedAt: string;
     data: string;
   },
+  canonical?: CanonicalCacheProof,
 ): Promise<D1PreparedStatement | null> {
   if (scope.bindingId !== `nango:hubspot:${record.tenantId}` || !scope.workspaceId ||
       !/^[1-9][0-9]{0,19}$/.test(record.sourceId) ||
@@ -33,7 +35,14 @@ export async function prepareWorkspaceHydrationEvidence(
     `INSERT INTO workspace_hydration_evidence
        (tenant_id, workspace_id, binding_id, binding_revision, record_id, source_id,
         observed_at, record_updated_at, context_hash)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+     SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?
+      WHERE EXISTS (SELECT 1 FROM grow_data
+        WHERE tenant_id = ? AND id = ? AND source_id = ?
+          AND source_tool = 'hubspot' AND type = 'account'
+          AND updated_at = ? AND data = ?)
+        ${canonical ? `AND EXISTS (SELECT 1 FROM pipeline_entity_cache_handoffs
+          WHERE tenant_id = ? AND entity_type = 'account' AND record_id = ?
+            AND canonical_id = ? AND canonical_version = ? AND event_id = ? AND event_hash = ?)` : ""}
      ON CONFLICT(tenant_id, workspace_id, binding_id, record_id) DO UPDATE SET
        binding_revision = excluded.binding_revision,
        observed_at = excluded.observed_at,
@@ -42,6 +51,8 @@ export async function prepareWorkspaceHydrationEvidence(
   ).bind(
     record.tenantId, scope.workspaceId, scope.bindingId, scope.bindingRevision, record.id,
     record.sourceId, record.observedAt, record.updatedAt, await contextHash(record.data),
+    record.tenantId, record.id, record.sourceId, record.updatedAt, record.data,
+    ...(canonical ? [record.tenantId, record.id, canonical.canonicalId, canonical.version, canonical.eventId, canonical.eventHash] : []),
   );
 }
 

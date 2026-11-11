@@ -89,6 +89,7 @@ function workbenchDb(parameters: string) {
             return { results: [] };
           }),
           first: vi.fn(async () => {
+            if (sql.includes("SELECT m.role,m.metadata FROM tenant_users")) return { role: "manager", metadata: "{}" };
             if (sql.includes("FROM action_proposals")) {
               return {
                 id: "wcp-governed",

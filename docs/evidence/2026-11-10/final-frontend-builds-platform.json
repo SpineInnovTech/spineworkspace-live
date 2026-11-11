@@ -1,0 +1,11 @@
+{
+  "fixture": true,
+  "network": "fetch restricted to loopback; environment credentials stripped",
+  "cache": "fixture copy disables persistent Webpack cache",
+  "builds": [
+    {
+      "app": "platform",
+      "exit": 0
+    }
+  ]
+}

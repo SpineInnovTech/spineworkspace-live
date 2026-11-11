@@ -24,9 +24,10 @@ import type {
   PlatformEndpointsResponse,
   PlatformPackagesResponse,
   PlatformServicesResponse,
+  PendingCapabilityPlansQuery,
   PreparedCapabilityPlan,
 } from "./platform-types.js";
-import { createTransport, pathSegment, type JsonBody } from "./transport.js";
+import { createTransport, pathSegment, requireValue, type JsonBody } from "./transport.js";
 
 /**
  * Browser- and server-safe client for the governed Workbench API.
@@ -45,7 +46,7 @@ export class SpineWorkspace {
     prepare: (capabilityId: string, input: JsonBody) => Promise<PreparedCapabilityPlan>;
     approve: (planId: string) => Promise<ApprovedCapabilityPlan>;
     cancel: (planId: string) => Promise<Record<string, unknown>>;
-    pending: () => Promise<Record<string, unknown>>;
+    pending: (query: PendingCapabilityPlansQuery) => Promise<Record<string, unknown>>;
   };
 
   /** Alias kept for natural plural call sites. */
@@ -102,10 +103,17 @@ export class SpineWorkspace {
       cancel: (planId) =>
         transport.request<Record<string, unknown>>(
           `/api/v1/workbench/capability-plans/${pathSegment(planId, "planId")}/cancel`,
-          { method: "POST" }
+          { method: "POST", body: { confirmation: "cancel" } }
         ),
-      pending: () =>
-        transport.request<Record<string, unknown>>("/api/v1/workbench/capability-plans"),
+      pending: async (query) =>
+        transport.request<Record<string, unknown>>("/api/v1/workbench/capability-plans", {
+          query: {
+            capabilityId: requireValue(query?.capabilityId, "capabilityId"),
+            viewId: requireValue(query?.viewId, "viewId"),
+            entityId: query?.entityId === undefined ? undefined : requireValue(query.entityId, "entityId"),
+            cursor: query?.cursor === undefined ? undefined : requireValue(query.cursor, "cursor"),
+          },
+        }),
     };
     this.capabilities = this.capability;
     this.workbench = {

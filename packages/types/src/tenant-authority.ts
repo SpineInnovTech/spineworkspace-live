@@ -345,6 +345,8 @@ export type InvitationAcceptDenialCode =
   | "invitation_expired"
   | "invitation_already_accepted"
   | "invitation_email_mismatch"
+  | "invitation_changed"
+  | "invitation_store_unavailable"
   | "identity_not_configured"
   | "unauthenticated";
 

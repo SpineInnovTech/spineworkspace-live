@@ -77,11 +77,18 @@ describe("Overview authoritative workspace approval count", () => {
   });
 
   it("preserves verified bearer sessions without a cookie", async () => {
-    vi.mocked(getGatewaySessionCredential).mockResolvedValue(null);
+    vi.mocked(getGatewaySessionCredential).mockResolvedValue("verified-request-fixture");
     expect((await pending()).value).toBe("2");
+    expect(getGatewaySessionCredential).toHaveBeenCalledWith(request);
     expect(new Headers(fetchOwner.mock.calls[0][1]?.headers).get("authorization")).toBe(
       "Bearer verified-request-fixture"
     );
+  });
+
+  it("does not substitute a raw bearer when request verification has no credential", async () => {
+    vi.mocked(getGatewaySessionCredential).mockResolvedValue(null);
+    expect(await pending()).toMatchObject({ value: "—", state: "denied" });
+    expect(fetchOwner).not.toHaveBeenCalled();
   });
 
   it.each(["member", "operator", "guest"])(

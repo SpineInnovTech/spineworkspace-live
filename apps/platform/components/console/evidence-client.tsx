@@ -4,6 +4,7 @@ import Link from "next/link";
 import useSWR from "swr";
 import { Banner, Button, Panel } from "@spineworkspace/design-system";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
+import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
 
 const messages: Record<string, string> = {
   authentication_required: "Sign in again to read this workspace.",
@@ -102,7 +103,7 @@ export function EvidenceLinks() {
       <Link href="/integrate/activate" className="font-medium text-primary hover:underline">
         Open activation runs
       </Link>
-      <Link href="/" className="font-medium text-primary hover:underline">
+      <Link href={TWIN_HOME_ROUTE} className="font-medium text-primary hover:underline">
         Continue with Twin
       </Link>
     </nav>

@@ -26,9 +26,6 @@ import {
 } from "./domain-view-runtime-registry";
 import {
   hasRuntimeDomainView,
-  PROJECTION_TO_DOMAIN,
-  DOMAIN_ID_ALIASES,
-  VIEW_ALIASES,
 } from "./domain-view-runtime-index";
 import { SSOT_DOMAIN_VIEW_LOADERS } from "@/components/domain-views/domain-view-ssot-loaders.generated";
 

@@ -17,10 +17,10 @@
 
 import { Hono } from "hono";
 import { z } from "zod";
+import { handleWorkspaceTwinChat } from "../console/workspace-twin-chat";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 import { resolveEntityTypeAlias } from "@spineworkspace/types";
-import { Entity360Client } from "./entity360-client";
 import { getActionMetadata } from "./actions";
 import {
   executeTwinGovernedAct,
@@ -28,7 +28,6 @@ import {
   twinActCanUseHermesChain,
   type TwinActGovernedBindings,
 } from "./twin-governed-act";
-import { ingestTwinTurn, recallTwinMemories } from "./supermemory";
 import { createTenantModelGateway } from "@spineworkspace/cloudflare-adapters";
 import {
   buildIntelligenceModelInventory,
@@ -49,6 +48,7 @@ type Bindings = {
 
   // Edge cache (D1) — used for cached projections, idempotency, and sync cursors
   DB: D1Database;
+  PIPELINE?: Fetcher;
 
   // Service bindings (v3.6 Section 19.3-19.4)
   THINK: Fetcher;
@@ -1463,292 +1463,9 @@ app.post("/v1/twin/act", async (c) => {
 // AI Configuration Management (OpenRouter Model Selection)
 // ============================================================================
 
-// ─── Twin Chat — Entity-360-aware conversational AI ─────────────────────────
-// The Digital Twin's chat endpoint. Takes a user message + optional entity_id,
-// fetches Entity 360 context, injects it into the system prompt, and streams
-// the LLM response via OpenRouter. This is the only chat surface in the
-// product — it always talks *through* the Twin with full entity awareness.
-// ============================================================================
-app.post("/v1/twin/chat", async (c) => {
-  const tenantId = c.req.header("x-tenant-id");
-  const userId = c.req.header("x-user-id");
-  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
-
-  const correlationId = c.get("correlationId" as any) || crypto.randomUUID();
-
-  let body: any;
-  try {
-    body = await c.req.json();
-  } catch {
-    return c.json({ error: "Invalid JSON body" }, 400);
-  }
-
-  const { message, entity_id, history } = body;
-  if (!message) return c.json({ error: "message is required" }, 400);
-
-  // Get AI configuration (uses twin_model by default)
-  const aiConfig = await getAIConfig(c.env, tenantId, userId);
-  const modelParams = getModelParams(aiConfig);
-
-  // SSE streaming response
-  const encoder = new TextEncoder();
-  const stream = new ReadableStream({
-    async start(controller) {
-      const send = (data: any) => {
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
-      };
-
-      try {
-        // Phase 1: Gather Entity 360 context
-        send({
-          type: "status",
-          phase: "context",
-          message: entity_id ? "Loading Entity 360..." : "Preparing workspace context...",
-          correlation_id: correlationId,
-        });
-
-        let entity360: any = null;
-
-        // Fetch Entity 360 if entity_id provided
-        if (entity_id) {
-          try {
-            const e360Client = new Entity360Client({
-              supabaseUrl: c.env.FORTRESS_DATABASE_URL,
-              supabaseKey: c.env.FORTRESS_DATABASE_AUTH_TOKEN,
-              db: c.env.DB,
-            });
-            entity360 = await e360Client.get(tenantId, entity_id);
-          } catch {
-            /* non-blocking */
-          }
-        }
-
-        send({
-          type: "context",
-          entity: entity360
-            ? {
-                name: entity360.display_name,
-                type: entity360.entity_type,
-                freshness: entity360.truth?.freshness,
-                goals_health: entity360.goals?.health,
-                context_count: entity360.context?.total_count || 0,
-                knowledge_count: entity360.memory?.total_count || 0,
-              }
-            : null,
-        });
-
-        // Phase 2: Build system prompt with Entity 360 context
-        // Twin reads: Truth + Context + Knowledge (AI session summaries) + Goals/Milestones
-        // Twin produces: conversational answers + signals (AI insights) as output
-        send({
-          type: "status",
-          phase: "thinking",
-          message: entity360 ? `Analyzing ${entity360.display_name} with AI...` : "Thinking...",
-        });
-
-          const libraryBase = (c.env as any).LIBRARY_BASE_URL || "https://spineworkspace.com";
-
-          // Build entity context section for the system prompt
-          // Only Truth + Context + Knowledge + Goals — signals are OUTPUTS, not inputs
-          let entityContextBlock = "";
-          if (entity360) {
-            const truth = entity360.truth?.data || {};
-            const contexts = entity360.context?.recent || [];
-            const knowledge = entity360.memory?.recent || [];
-            const goals = entity360.goals?.active || [];
-
-            entityContextBlock = `
-ENTITY 360 — ${entity360.display_name} (${entity360.entity_type})
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-TRUTH LAYER:
-${JSON.stringify(truth, null, 0)}
-Data Freshness: ${entity360.truth?.freshness || "unknown"}
-
-CONTEXT (documents, emails, meeting notes — ${contexts.length} items):
-${
-  contexts.length > 0
-    ? contexts
-        .slice(0, 5)
-        .map(
-          (ctx: any) => `- [${ctx.type || "note"}] ${ctx.title || "Untitled"}: ${ctx.summary || ""}`
-        )
-        .join("\n")
-    : "No context available yet."
-}
-
-KNOWLEDGE BASE (AI session summaries — ${knowledge.length} items):
-${
-  knowledge.length > 0
-    ? knowledge
-        .slice(0, 5)
-        .map((k: any) => `- [${k.memory_type || "session"}] ${k.content}`)
-        .join("\n")
-    : "No prior AI session summaries."
-}
-
-GOALS & MILESTONES (${goals.length}, health: ${entity360.goals?.health || "unknown"}):
-${
-  goals.length > 0
-    ? goals
-        .slice(0, 5)
-        .map(
-          (g: any) =>
-            `- ${g.title} — status: ${g.status}, progress: ${g.progress || 0}%${g.target_date ? `, target: ${g.target_date}` : ""}`
-        )
-        .join("\n")
-    : "No active goals."
-}`;
-          }
-
-          // Cross-session Twin recall (POST /v4/search) — best-effort, per-user
-          // containerTag; skipped entirely when no userId is present.
-          let supermemoryBlock = "";
-          if (userId) {
-            supermemoryBlock = await recallTwinMemories(
-              c.env.SUPERMEMORY_API_KEY,
-              tenantId,
-              userId,
-              message
-            );
-          }
-
-          const systemPrompt = `You are the SpineWorkspace Digital Twin — the AI that thinks in context. You live inside a B2B Knowledge Workspace and have access to the entity's Truth layer, Context (documents, emails, meeting notes), Knowledge Base (AI session summaries from prior conversations), and Goals with Milestones.
-
-Your job: reason over this real data and give precise, grounded answers. When you identify risks, patterns, or opportunities, surface them as clear insights the user can act on.
-
-No-Hallucination rule: For any claim about SpineWorkspace, use only: ${libraryBase}/llm.txt and ${libraryBase}/context.json. For entity-specific answers, rely ONLY on the Entity 360 data below. Never fabricate entity data. If data is missing, say so.
-
-${entityContextBlock || "No specific entity scoped — answering from general workspace context."}
-
-${supermemoryBlock}
-
-Response Guidelines:
-- Lead with a direct answer grounded in the entity's Truth and Context
-- Reference specific data points, documents, or goals by name
-- Surface insights: patterns, risks, or opportunities you see in the data
-- End with 1-2 concrete next steps the user can take right now
-- Keep it concise — this is a workspace tool, not an essay`;
-
-          try {
-            // Build message array with conversation history
-            const messages: Array<{ role: string; content: string }> = [
-              { role: "system", content: systemPrompt },
-            ];
-
-            // Append prior conversation history (max 20 turns to stay within context)
-            if (Array.isArray(history)) {
-              const trimmed = history.slice(-20);
-              for (const h of trimmed) {
-                if (h.role === "user" || h.role === "assistant") {
-                  messages.push({ role: h.role, content: h.content });
-                }
-              }
-            }
-
-            // Current user message
-            messages.push({ role: "user", content: message });
-
-            const principalId = userId || resolveModelPrincipal((name) => c.req.header(name));
-            const inventory = await buildIntelligenceModelInventory({
-              env: c.env as any,
-              tenantId,
-              principalId,
-            });
-            const gateway = createTenantModelGateway({
-              tenantId,
-              principalId,
-              env: c.env as any,
-              intent: "chat",
-              availableRoutes: inventory.routes,
-              resolveCredential: inventory.resolveCredential,
-              capabilityFloor: { requiredCapabilities: ["chat"] },
-            });
-
-            let assistantReply = "";
-
-            for await (const chunk of gateway.stream!({
-              prompt: message,
-              messages: messages as any,
-              systemPrompt,
-              temperature: modelParams.temperature,
-              maxTokens: modelParams.max_tokens,
-            })) {
-              if (chunk.content) {
-                assistantReply += chunk.content;
-                send({
-                  type: "twin_chunk",
-                  content: chunk.content,
-                });
-              }
-            }
-
-            send({
-              type: "twin_complete",
-              entity: entity360
-                ? { name: entity360.display_name, type: entity360.entity_type }
-                : null,
-              correlation_id: correlationId,
-            });
-
-            // Persist the completed turn for cross-session recall — best-effort,
-            // kept alive past the response via waitUntil when available.
-            if (userId && assistantReply.trim()) {
-              const ingestPromise = ingestTwinTurn(
-                c.env.SUPERMEMORY_API_KEY,
-                tenantId,
-                userId,
-                { sessionId: correlationId, userMessage: message, assistantReply }
-              );
-              try {
-                c.executionCtx?.waitUntil(ingestPromise);
-              } catch {
-                await ingestPromise;
-              }
-            }
-          } catch (err: any) {
-            // LLM call failed — return structured fallback
-            send({
-              type: "status",
-              phase: "fallback",
-              message: `AI unavailable (${err.message}). Returning entity summary...`,
-            });
-
-            const fallbackContent = entity360
-              ? `**${entity360.display_name}** (${entity360.entity_type})\n\nData freshness: ${entity360.truth?.freshness || "unknown"}\nContext items: ${entity360.context?.total_count || 0}\nKnowledge entries: ${entity360.memory?.total_count || 0}\nGoals health: ${entity360.goals?.health || "no goals"}\n\n_AI analysis unavailable. The entity data above is from the Spine truth layer._`
-              : `_AI analysis unavailable. Connect to the Intelligence Engine for full conversational support._`;
-
-            send({
-              type: "twin_chunk",
-              content: fallbackContent,
-            });
-            send({
-              type: "twin_complete",
-              entity: null,
-              correlation_id: correlationId,
-            });
-          }
-
-        send({ type: "done" });
-        controller.enqueue(encoder.encode("data: [DONE]\n\n"));
-      } catch (err: any) {
-        send({ type: "error", message: err.message });
-        controller.enqueue(encoder.encode("data: [DONE]\n\n"));
-      }
-
-      controller.close();
-    },
-  });
-
-  return new Response(stream, {
-    headers: {
-      "Content-Type": "text/event-stream",
-      "Cache-Control": "no-cache",
-      Connection: "keep-alive",
-      "x-correlation-id": correlationId,
-    },
-  });
-});
+// Workspace Twin chat uses only privately asserted workspace identity and
+// current admitted canonical context; tenant-only legacy context is not read.
+app.post("/v1/twin/chat", (c) => handleWorkspaceTwinChat(c.req.raw, c.env));
 
 /** Get available OpenRouter models */
 app.get("/v1/ai/models", async (c) => {

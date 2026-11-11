@@ -11,6 +11,95 @@ import {
   type ActiveContextBundle,
 } from "./active-context.js";
 
+function createBundle(tenantId = "tenant-alpha", entityId = "acc-100"): ActiveContextBundle {
+  const observedAt = "2026-10-17T00:00:00.000Z";
+  return {
+    contextId: "ctx-1",
+    tenantId,
+    principal: {
+      principalId: "user-sales-1",
+      sessionId: "session-1",
+      roles: ["sales"],
+      permissions: ["context:read"],
+    },
+    projection: {
+      projectionId: "revenue-pipeline",
+      viewId: "pipeline",
+      requestedScopes: ["entity", "knowledge", "memory", "evidence", "capabilities", "ai_output"],
+      relationshipTraversal: { requested: 0, applied: 0, maximum: 1 },
+    },
+    selection: { entityId, entityType: "account", fields: {} },
+    entityContext: {
+      anchor: {
+        canonicalId: entityId,
+        canonicalType: "account",
+        lifecycleState: "active",
+        externalIdentities: [],
+        provenance: [],
+        freshness: 1,
+        evidence: [],
+        knownRelationships: [],
+        unresolvedLinks: [],
+        uncertainties: [],
+      },
+      resolvedRelatedEntities: [],
+      coverage: 0,
+      freshness: 1,
+      confidence: 1,
+      evidence: [],
+      provenance: [],
+      knownRelationships: [],
+      unresolvedLinks: [],
+      uncertainties: [],
+    },
+    entity360: null,
+    formation: {
+      state: "not_formed",
+      anchorEntityId: entityId,
+      resolvedRelatedEntityCount: 0,
+      requiredRelationshipGroups: ["contacts"],
+      satisfiedRelationshipGroups: [],
+      missingRelationshipGroups: ["contacts"],
+      requiredRelationshipClasses: [],
+      satisfiedRelationshipClasses: [],
+      missingRelationshipClasses: [],
+      unresolvedLinks: [],
+      uncertainties: [],
+      coverage: 0,
+      freshness: 1,
+      confidence: 1,
+      evidenceCount: 0,
+      evaluatedAt: observedAt,
+      policyVersion: "1.0",
+    },
+    knowledge: { items: [], completeness: "none", missingSources: [] },
+    memory: { work: [], entity: [], organization: [], user: [], session: [] },
+    evidence: { items: [], aiOutputs: [] },
+    capabilities: [],
+    policy: {
+      policyId: "pol-1",
+      version: "1.0",
+      evaluatedAt: observedAt,
+      maximumRelationshipDepth: 1,
+      redactedFields: [],
+      allowDegradedEntity360: false,
+      allowedScopes: ["entity", "knowledge", "memory", "evidence", "capabilities", "ai_output"],
+    },
+    freshness: { status: "unknown", sources: [] },
+    uncertainty: { items: [], unresolvedLinkCount: 0 },
+    returnState: { route: "/pipeline", projectionId: "revenue-pipeline", selectionId: entityId },
+    assemblyIntent: { purpose: "Review account expansion" },
+    receipt: buildContextAssemblyReceipt({
+      pin: { configSha: "c".repeat(64), configAuthority: "compiled" },
+      policyId: "pol-1",
+      policyVersion: "1.0",
+      assembledAt: observedAt,
+      sourceRefs: [],
+    }),
+    expiresAt: "2026-10-17T00:30:00.000Z",
+  };
+}
+
 describe("ActiveContextBundle", () => {
   it("publishes the bounded contract version from its canonical package", () => {
     expect(ACTIVE_CONTEXT_CONTRACT_VERSION).toBe("active-context.v1");
@@ -75,128 +164,96 @@ describe("Typed ActiveContextBundle budget allocation & pre-inference redaction"
 
   it("allocates budgets across all 6 typed sections while preserving sourceRefs and filtering unbound AI outputs", () => {
     const mockBundle: ActiveContextBundle = {
-      contractVersion: ACTIVE_CONTEXT_CONTRACT_VERSION,
-      contextId: "ctx-1",
-      tenantId: "tenant-alpha",
-      selection: {
-        domain: "revenue",
-        view: "pipeline",
-        entityType: "account",
-        entityId: "acc-100",
-        workId: "work-200",
-      },
-      entityContext: {
-        entityType: "account",
-        entityId: "acc-100",
-        label: "GlobalTech Ltd",
-        status: "healthy",
-        owner: "user-sales-1",
-        updatedAt: "2026-10-17T00:00:00.000Z",
-        summary: { arr: 120000, api_secret: "should-be-redacted" },
-      },
-      entity360: {
-        account: null,
-        subscription: null,
-        contacts: [],
-        deals: [],
-        tickets: [],
-        activities: [],
-        signals: [],
-        situations: [],
-        healthComponents: null,
-        EmptyStateReason: null,
-      },
+      ...createBundle(),
+      assemblyIntent: { purpose: "Review account expansion", workId: "work-200" },
       canonicalSpine: {
-        entityType: "account",
+        plane: "neon",
+        role: "canonical_fact",
+        tenantId: "tenant-alpha",
         entityId: "acc-100",
-        source: "neon",
-        degradedReason: null,
-        account: { id: "acc-100" },
-        deals: [],
-        tickets: [],
-        contacts: [],
-        renewals: [],
-        health: null,
+        record: {
+          id: "acc-100",
+          name: "GlobalTech Ltd",
+          status: "healthy",
+          owner: "user-sales-1",
+          arr: 120000,
+          api_secret: "should-be-redacted",
+        },
+        queriedAt: "2026-10-17T00:00:00.000Z",
       },
       workRoot: {
         workId: "work-200",
-        workType: "deal_acceleration",
+        objectType: "deal_acceleration",
         title: "Close Q4 Expansion",
         status: "in_progress",
         priority: "high",
-        ownerType: "human",
-        ownerId: "user-sales-1",
+        ownerUserId: "user-sales-1",
         accountId: "acc-100",
-        entityType: "account",
-        entityId: "acc-100",
-        goalId: "goal-rev-q4",
-        kpiIds: ["kpi-nrr", "kpi-arr"],
-        signalId: "sig-expansion-1",
-        approvalState: "not_required",
-        verificationState: "pending",
-        evidenceRefs: ["crm:deal-55"],
+        linkedEntityId: "acc-100",
+        neighborhood: { entityIds: ["acc-100"], accountId: "acc-100" },
+        source: "spine_work_item",
         updatedAt: "2026-10-17T00:00:00.000Z",
       },
       businessContext: {
         objectiveId: "obj-growth",
-        objectiveTitle: "Net Retention > 120%",
+        objectiveLabel: "Net Retention > 120%",
         goalId: "goal-rev-q4",
-        goalTitle: "Q4 Enterprise Expansion",
+        goalLabel: "Q4 Enterprise Expansion",
         kpis: [
           {
-            kpiId: "kpi-nrr",
-            name: "Net Revenue Retention",
+            dimension: "net_revenue_retention",
+            label: "Net Revenue Retention",
             unit: "%",
             currentValue: 118,
             targetValue: 120,
-            status: "at_risk",
-            trend: "up",
-            updatedAt: "2026-10-17T00:00:00.000Z",
           },
           {
-            kpiId: "kpi-arr",
-            name: "ARR",
+            dimension: "arr",
+            label: "ARR",
             unit: "USD",
             currentValue: 120000,
             targetValue: 150000,
-            status: "on_track",
-            trend: "up",
-            updatedAt: "2026-10-17T00:00:00.000Z",
           },
         ],
-        valueHypothesis: "Expand 50 seats",
+        chainComplete: true,
+        source: "projection_engine",
       },
       ranking: {
-        strategy: "work_kpi_freshness_v1",
-        totalCandidates: 2,
-        selectedCount: 2,
+        score: 0.95,
+        workId: "work-200",
+        configSha: "c".repeat(64),
         contributions: [
           {
-            itemId: "ev-1",
-            itemType: "signal",
-            score: 0.95,
-            factors: {
-              entityMatch: 1,
-              workLinkage: 1,
-              kpiImpact: 0.9,
-              freshness: 1,
-              authority: 0.9,
-              roleRelevance: 1,
-            },
+            key: "sig-expansion-1",
+            source: "signal",
+            authority: "spine",
+            points: 0.95,
+            detail: "Recent expansion signal linked to the selected account and Work",
             evidenceRefs: ["sig:sig-expansion-1"],
           },
         ],
+        missing: [],
+        conflicts: [],
+        bounded: {
+          relatedEntitiesConsidered: 0,
+          relatedEntitiesCapped: false,
+          signalsConsidered: 1,
+          signalsCapped: false,
+          evidenceConsidered: 2,
+          evidenceCapped: false,
+          relationshipDepthApplied: 0,
+          relationshipDepthCapped: false,
+        },
+        evaluatedAt: "2026-10-17T00:00:00.000Z",
       },
       knowledge: {
         items: [
           {
             knowledgeId: "kn-1",
-            title: "Enterprise Pricing Playbook",
-            kind: "playbook",
             summary: "Volume discount tiers for >50 seats",
             sourceRefs: ["kb:pricing-v2"],
-            updatedAt: "2026-10-17T00:00:00.000Z",
-            freshness: "live",
+            authority: "derived",
+            role: "context_item",
           },
         ],
         completeness: "complete",
@@ -207,11 +264,10 @@ describe("Typed ActiveContextBundle budget allocation & pre-inference redaction"
         entity: [
           {
             memoryId: "mem-1",
-            scope: "entity",
             summary: "Champion prefers annual billing",
             confidence: 0.92,
             sourceRefs: ["call:transcript-88"],
-            updatedAt: "2026-10-17T00:00:00.000Z",
+            observedAt: "2026-10-17T00:00:00.000Z",
           },
         ],
         organization: [],
@@ -222,67 +278,62 @@ describe("Typed ActiveContextBundle budget allocation & pre-inference redaction"
         items: [
           {
             evidenceId: "ev-stale",
-            kind: "metric",
-            label: "Old usage snapshot",
+            summary: "Old usage snapshot",
             sourceRef: "usage:2025",
             observedAt: "2025-01-01T00:00:00.000Z",
             freshness: "historical",
+            authority: "system_of_record",
+            redacted: false,
           },
           {
             evidenceId: "ev-live",
-            kind: "signal",
-            label: "Seat utilization crossed 95%",
+            summary: "Seat utilization crossed 95%",
             sourceRef: "sig:sig-expansion-1",
             observedAt: "2026-10-17T00:00:00.000Z",
             freshness: "live",
+            authority: "derived",
+            redacted: false,
           },
         ],
         aiOutputs: [
           {
             outputId: "out-valid",
-            kind: "recommendation",
-            text: "Propose 50-seat expansion tier",
+            content: "Propose 50-seat expansion tier",
             evidenceIds: ["ev-live"],
-            confidence: 0.91,
+            uncertainty: [],
           },
           {
             outputId: "out-dropped",
-            kind: "insight",
-            text: "Historical trend note",
+            content: "Historical trend note",
             evidenceIds: ["ev-stale"],
-            confidence: 0.6,
+            uncertainty: [],
           },
         ],
       },
       capabilities: [
         {
-          capabilityKey: "crm.deal.update",
-          connectorType: "hubspot",
-          mode: "read_write",
-          plane: "Spine",
-          scopes: ["deals.write"],
-          approvalRequired: true,
-          status: "available",
+          capabilityId: "crm.deal.update",
+          allowed: true,
+          reason: "Current scoped grant permits a proposal with approval",
+          requiresApproval: true,
         },
       ],
       policy: {
         policyId: "pol-1",
-        policyVersion: "1.0",
-        role: "Account Executive",
-        department: "Sales",
-        allowedPlanes: ["Spine", "Know", "Mem", "Act", "Gov"],
+        version: "1.0",
+        evaluatedAt: "2026-10-17T00:00:00.000Z",
+        maximumRelationshipDepth: 1,
         redactedFields: [],
-        approvalRequiredCapabilities: ["crm.deal.update"],
+        allowDegradedEntity360: false,
+        allowedScopes: ["entity", "knowledge", "memory", "evidence", "capabilities", "ai_output"],
       },
       freshness: {
-        overall: "live",
-        assembledAt: "2026-10-17T00:00:00.000Z",
+        status: "live",
         sources: [
           {
             sourceRef: "sig:sig-expansion-1",
-            plane: "Spine",
             observedAt: "2026-10-17T00:00:00.000Z",
-            freshness: "live",
+            status: "live",
           },
         ],
       },
@@ -305,15 +356,22 @@ describe("Typed ActiveContextBundle budget allocation & pre-inference redaction"
     });
 
     expect(selection.workAndObjectives.businessContext?.kpis).toHaveLength(1);
-    expect(selection.workAndObjectives.businessContext?.kpis[0].kpiId).toBe("kpi-nrr");
+    expect(selection.workAndObjectives.businessContext?.kpis[0].dimension).toBe("net_revenue_retention");
     expect(selection.signalsAndKpiEvidence.items).toHaveLength(1);
     expect(selection.signalsAndKpiEvidence.items[0].evidenceId).toBe("ev-live");
     // AI output referencing evicted evidence is filtered out
     expect(selection.signalsAndKpiEvidence.aiOutputs).toHaveLength(1);
     expect(selection.signalsAndKpiEvidence.aiOutputs[0].outputId).toBe("out-valid");
     // Pre-inference redaction caught api_secret
-    expect(selection.canonicalEntities.entityContext.summary.api_secret).toBe("[REDACTED_CREDENTIAL]");
+    expect(selection.canonicalEntities.canonicalSpine?.record.api_secret).toBe("[REDACTED_CREDENTIAL]");
     expect(selection.provenanceAndUncertainty.redactionsApplied).toBe(1);
+    expect(selection.workAndObjectives.sourceRefs).toContain("sig:sig-expansion-1");
+    expect(selection.canonicalEntities.sourceRefs).toContain("neon:acc-100");
+    expect(selection.signalsAndKpiEvidence.sourceRefs).toEqual(["sig:sig-expansion-1"]);
+    expect(selection.knowledgeAndContinuity.sourceRefs).toEqual(["kb:pricing-v2", "call:transcript-88"]);
+    expect(selection.provenanceAndUncertainty.sourceRefs).toEqual(expect.arrayContaining([
+      "sig:sig-expansion-1", "kb:pricing-v2", "call:transcript-88", "neon:acc-100",
+    ]));
 
     const rendered = renderInferenceContextFromBundle(selection);
     expect(rendered).toContain("=== 1. CURRENT WORK & OBJECTIVE CHAIN ===");
@@ -323,13 +381,8 @@ describe("Typed ActiveContextBundle budget allocation & pre-inference redaction"
 
   it("preserves goalsContext in workAndObjectives during allocateActiveContextBudget", () => {
     const bundleWithGoals: ActiveContextBundle = {
-      contractVersion: ACTIVE_CONTEXT_CONTRACT_VERSION,
+      ...createBundle("tenant-goals", "acc-goals"),
       contextId: "ctx-goals-1",
-      tenantId: "tenant-goals",
-      selection: {
-        domain: "account_success",
-        view: "dashboard",
-      },
       goalsContext: {
         contract_version: "goals-canvas.v1",
         operating_profile_ref: {
@@ -341,9 +394,11 @@ describe("Typed ActiveContextBundle budget allocation & pre-inference redaction"
         evaluations: [
           {
             evaluation_id: "eval-1",
+            goal_id: "goal-time-to-value",
             goal_title: "Reduce Time to Initial Customer Value",
             progress: 0.85,
             result: "on_track",
+            evaluated_at: "2026-10-17T00:00:00.000Z",
           },
         ],
       },
@@ -356,5 +411,75 @@ describe("Typed ActiveContextBundle budget allocation & pre-inference redaction"
 
     const prompt = renderInferenceContextFromBundle(allocated);
     expect(prompt).toContain("Reduce Time to Initial Customer Value");
+  });
+
+  it.each([
+    { name: "zero", budgets: { maxRelatedEntities: 0 }, expected: 0 },
+    { name: "one", budgets: { maxRelatedEntities: 1 }, expected: 1 },
+    { name: "default", budgets: {}, expected: 15 },
+  ])("bounds current related entities with the $name budget without requiring Entity 360", ({ budgets, expected }) => {
+    const bundle = createBundle();
+    bundle.entityContext.resolvedRelatedEntities = Array.from({ length: 18 }, (_, index) => ({
+      ...bundle.entityContext.anchor,
+      canonicalId: `contact-${index}`,
+      canonicalType: "contact",
+      evidence: [{
+        sourceRef: `crm:contact-${index}`,
+        observedAt: "2026-10-17T00:00:00.000Z",
+        summary: index === 0 ? "Bearer abcdefghijklmnopqrstuvwxyz012345" : "Current contact",
+      }],
+      relationship: { relationshipType: "contact_of", relationshipClass: "business" },
+    }));
+    const before = structuredClone(bundle);
+
+    const selected = allocateActiveContextBudget(bundle, budgets);
+    const related = selected.canonicalEntities.entityContext.resolvedRelatedEntities;
+
+    expect(bundle.entity360).toBeNull();
+    expect(selected.canonicalEntities.relatedEntityCount).toBe(expected);
+    expect(related.map((entity) => entity.canonicalId)).toEqual(
+      Array.from({ length: expected }, (_, index) => `contact-${index}`)
+    );
+    expect(renderInferenceContextFromBundle(selected)).not.toContain('"canonicalId":"contact-17"');
+    expect(renderInferenceContextFromBundle(selected)).not.toContain("abcdefghijklmnopqrstuvwxyz012345");
+    if (expected > 0) {
+      expect(related[0].evidence[0]).toEqual({
+        sourceRef: "crm:contact-0",
+        observedAt: "2026-10-17T00:00:00.000Z",
+        summary: "[REDACTED_CREDENTIAL]",
+      });
+    }
+    expect(bundle).toEqual(before);
+  });
+
+  it.each(["formed", "degraded"] as const)("counts current disclosure independently of a %s Entity 360 projection", (state) => {
+    const bundle = createBundle();
+    bundle.entityContext.resolvedRelatedEntities = [{
+      ...bundle.entityContext.anchor,
+      canonicalId: "contact-current",
+      canonicalType: "contact",
+      relationship: { relationshipType: "contact_of", relationshipClass: "business" },
+    }];
+    const older = createBundle();
+    older.entityContext.resolvedRelatedEntities = [{
+      ...older.entityContext.anchor,
+      canonicalId: "contact-old",
+      canonicalType: "contact",
+      relationship: { relationshipType: "contact_of", relationshipClass: "business" },
+    }];
+    bundle.formation = { ...bundle.formation, state, resolvedRelatedEntityCount: 1 };
+    bundle.entity360 = {
+      entityContext: older.entityContext,
+      formation: { ...older.formation, state: "formed", resolvedRelatedEntityCount: 1 },
+    };
+    const before = structuredClone(bundle);
+
+    const selected = allocateActiveContextBudget(bundle);
+
+    expect(selected.canonicalEntities.relatedEntityCount).toBe(1);
+    expect(selected.canonicalEntities.entityContext.resolvedRelatedEntities.map((entity) => entity.canonicalId))
+      .toEqual(["contact-current"]);
+    expect(renderInferenceContextFromBundle(selected)).not.toContain("contact-old");
+    expect(bundle).toEqual(before);
   });
 });

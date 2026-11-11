@@ -88,8 +88,8 @@ export async function GET(request: Request) {
     );
   }
 
-  const credential = await getGatewaySessionCredential();
-  const authorization = credential ? `Bearer ${credential}` : request.headers.get("authorization");
+  const credential = await getGatewaySessionCredential(request);
+  const authorization = credential ? `Bearer ${credential}` : null;
   if (!authorization?.startsWith("Bearer ")) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE });
   }

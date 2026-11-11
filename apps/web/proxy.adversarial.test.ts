@@ -5,7 +5,6 @@ import { proxy } from "./proxy";
 import {
   encodeOnboardingState,
   decodeOnboardingState,
-  type OnboardingServerState,
 } from "./lib/onboarding/server-state";
 
 // Helper to base64url encode a string

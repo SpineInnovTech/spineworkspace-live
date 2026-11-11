@@ -125,6 +125,7 @@ function env(raw: SqliteDatabase) {
     OAUTH_HS256_SECRET: SECRET,
     DB: d1(raw),
     PROJECTION_INLINE_RESOLVERS: "true",
+    TENANT_RATE_LIMITER: { limit: async () => ({ success: true }) },
     RATE_LIMITS: { get: vi.fn(async () => "0"), put: vi.fn(async () => undefined) },
     ALLOWED_ORIGINS: "http://localhost:3099",
   } as any;

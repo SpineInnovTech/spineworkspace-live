@@ -1,0 +1,33 @@
+"use client";
+import { useState } from "react";
+import useSWR from "swr";
+import { Banner, Button, Panel } from "@spineworkspace/design-system";
+import { parseOperatorReconciliation, type OperatorReconciliationEvidence } from "@spineworkspace/contracts";
+import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
+import { useBoardScope } from "@/lib/board-scope-context";
+async function read([path, scope]: [string, string]): Promise<OperatorReconciliationEvidence> {
+  const response = await fetch(path, { headers: { [BOARD_SCOPE_HEADER]: scope }, cache: "no-store" }); if (!response.ok) throw new Error("operator_read_unavailable");
+  const body: unknown = await response.json(), decoded: unknown = JSON.parse(decodeURIComponent(scope));
+  if (!Array.isArray(decoded) || !body || typeof body !== "object" || !("scope" in body) || body.scope !== scope || !("data" in body)) throw new Error("operator_scope_invalid");
+  const [tenantId, workspaceId, principalId]: unknown[] = decoded;
+  if (typeof tenantId !== "string" || typeof workspaceId !== "string" || typeof principalId !== "string") throw new Error("operator_scope_invalid");
+  const data = parseOperatorReconciliation(body.data, { tenantId, workspaceId, principalId }); if (!data) throw new Error("operator_evidence_invalid"); return data;
+}
+function ReconciliationSession({ scope }: { scope: string }) {
+  const evidence = useSWR(["/api/v1/control-reconciliation", scope], read, { keepPreviousData: false, shouldRetryOnError: false, revalidateOnFocus: true, refreshInterval: 30_000 });
+  const data = evidence.error ? undefined : evidence.data, [query, setQuery] = useState("");
+  const rows = data?.failures.filter(row => `${row.tenantId} ${row.workspaceId} ${row.runId} ${row.correlationId} ${row.status} ${row.verificationState} ${row.reconciliationState}`.toLowerCase().includes(query.toLowerCase())) ?? [];
+  return <div className="space-y-4"><div className="flex items-center justify-between gap-3"><p className="text-sm">Operational failure records · separate platform operator authorization</p><Button variant="outline" disabled={evidence.isValidating} onClick={() => void evidence.mutate().catch(() => undefined)}>Refresh operator evidence</Button></div>
+    {evidence.isLoading ? <p role="status">Checking operator authority and current owner records…</p> : null}
+    {evidence.error ? <Banner variant="warning" title="Operator evidence unavailable">An active operator grant and available owner records are required. Previous results are hidden.</Banner> : null}
+    {data ? <Panel title="Reconciliation failures" description="Only operational identifiers, recorded states and timestamps are exposed. Customer Work titles, business data and raw errors are excluded.">
+      <p className="text-xs text-muted-foreground">Tenants verified {data.authority.role} access at {new Date(data.authority.verifiedAt).toLocaleString()} · Pipeline checked {new Date(data.observedAt).toLocaleString()} · {data.failures.length} records shown{data.truncated ? " · additional records exist outside this window" : ""}</p>
+      {!data.failures.length ? <p className="mt-3 text-sm">No failed or mismatched records with current workspace evidence were returned by the owner.</p> : <>
+        <label className="mt-3 block text-sm">Filter operational identifiers<input className="ml-3 rounded-md border p-2" value={query} onChange={event => setQuery(event.target.value)} /></label>
+        <div className="mt-3 overflow-x-auto"><table className="w-full text-sm"><thead><tr><th className="p-2 text-left">Tenant / workspace</th><th className="p-2 text-left">Run / correlation</th><th className="p-2 text-left">Stage / status</th><th className="p-2 text-left">Verification / reconciliation</th><th className="p-2 text-left">Updated</th></tr></thead><tbody>{rows.map(row => <tr className="border-t" key={`${row.tenantId}:${row.runId}`}><td className="break-all p-2">{row.tenantId}<div className="text-xs">{row.workspaceId}</div></td><td className="break-all p-2">{row.runId}<div className="text-xs">{row.correlationId}</div></td><td className="p-2">{row.stage}<div>{row.status}</div></td><td className="p-2">{row.verificationState ?? "Not recorded"}<div>{row.reconciliationState ?? "Not recorded"}</div></td><td className="p-2">{new Date(row.updatedAt).toLocaleString()}</td></tr>)}</tbody></table></div>
+        {!rows.length ? <p className="mt-3 text-sm">No shown records match this filter.</p> : null}
+      </>}
+    </Panel> : null}
+  </div>;
+}
+export function OperatorReconciliationConsole() { const scope = useBoardScope(); return scope ? <ReconciliationSession key={scope} scope={scope} /> : <Banner variant="warning" title="Operator workspace required">Sign in with your operator workspace to inspect operational failures.</Banner>; }

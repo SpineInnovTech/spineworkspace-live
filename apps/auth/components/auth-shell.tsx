@@ -1,28 +1,12 @@
-"use client";
-
-import { useState, type ReactNode } from "react";
-import {
-  HOST_CLIENT_LIST,
-  OneAccessHeader,
-  type AccessContext,
-} from "@spineworkspace/one-access-ui";
-import { APP_URLS, DEFAULT_CONTEXT } from "../lib/fixtures";
+import type { ReactNode } from "react";
+import { OneAccessMark } from "@spineworkspace/one-access-ui";
 
 export function AuthShell({ children }: { children: ReactNode }) {
-  const [context, setContext] = useState<AccessContext>(DEFAULT_CONTEXT);
-
   return (
     <div className="flex min-h-dvh flex-col">
-      <OneAccessHeader
-        context={context}
-        hosts={HOST_CLIENT_LIST}
-        urls={APP_URLS}
-        currentApp="auth"
-        onHostChange={(hostId) => {
-          const host = HOST_CLIENT_LIST.find((h) => h.id === hostId);
-          if (host) setContext((c) => ({ ...c, host }));
-        }}
-      />
+      <header className="border-b border-border bg-background px-4 py-3 lg:px-6">
+        <a href="/" aria-label="SpineWorkspace sign-in"><OneAccessMark /></a>
+      </header>
       <main className="flex-1">{children}</main>
     </div>
   );

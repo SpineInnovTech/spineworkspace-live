@@ -69,10 +69,11 @@ describe("ai-sdk-factory", () => {
       attestation_level: "server_verified",
     };
 
-    const model = createAISDKLanguageModel(route, { apiKey: "test-key" }) as any;
-    expect(model).toBeDefined();
-    expect(model.modelId).toBe("meta-llama/llama-3.3-70b-instruct:free");
-    expect(model.provider).toContain("openrouter");
+    const model = createAISDKLanguageModel(route, { apiKey: "test-key" });
+    expect(model).toMatchObject({
+      modelId: "meta-llama/llama-3.3-70b-instruct:free",
+      provider: expect.stringContaining("openrouter"),
+    });
   });
 
   it("instantiates language models for Anthropic with verbatim model ID", () => {
@@ -88,10 +89,11 @@ describe("ai-sdk-factory", () => {
       attestation_level: "server_verified",
     };
 
-    const model = createAISDKLanguageModel(route, { apiKey: "sk-ant-test" }) as any;
-    expect(model).toBeDefined();
-    expect(model.modelId).toBe("claude-3-5-sonnet-20241022");
-    expect(model.provider).toBe("anthropic.messages");
+    const model = createAISDKLanguageModel(route, { apiKey: "sk-ant-test" });
+    expect(model).toMatchObject({
+      modelId: "claude-3-5-sonnet-20241022",
+      provider: "anthropic.messages",
+    });
   });
 
   it("instantiates language models for Google with cleaned model ID", () => {
@@ -107,9 +109,8 @@ describe("ai-sdk-factory", () => {
       attestation_level: "server_verified",
     };
 
-    const model = createAISDKLanguageModel(route, { apiKey: "test-key" }) as any;
-    expect(model).toBeDefined();
-    expect(model.modelId).toBe("gemini-2.0-flash-exp");
+    const model = createAISDKLanguageModel(route, { apiKey: "test-key" });
+    expect(model).toMatchObject({ modelId: "gemini-2.0-flash-exp" });
   });
 });
 

@@ -18,6 +18,7 @@ const deployment = (test = false) => {
     MCP_OAUTH_REQUIRED: "true",
     GATEWAY_CONNECTOR_AUTH_SECRET: "routing-test-only",
     ALLOWED_ORIGINS: "https://spineworkspace.com",
+    TENANT_RATE_LIMITER: { limit: async () => ({ success: true }) },
     RATE_LIMITS: { get: vi.fn(async () => "0"), put: vi.fn(async () => undefined) },
     MCP_CONNECTOR: { fetch: vi.fn(async () => Response.json({ forwarded: true })) },
   } as any;

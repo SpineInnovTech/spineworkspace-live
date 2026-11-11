@@ -1,0 +1,173 @@
+{
+  "baseline": "6148b4726de8829096f800c081cf55b8ffde788d",
+  "candidate": "8b2140bb7",
+  "branches": [
+    {
+      "branch": "v0/activation-hub-139e8fb8",
+      "sha": "39427fdeb930993baebf316507324e397c5ff2d0",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/ai-gateway-model-routing",
+      "sha": "00fa2c92356079f2ee52c702b05d7bea6dc52caa",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/ai-sdk-and-models-dev-c81491fe",
+      "sha": "788f14db5e3f055a0b8e0f460587f44803698d1e",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/align-host-managed-connections",
+      "sha": "104864986a45155762704fa07d78177dc363a97d",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/codebase-analysis-and-integration-2f871c41",
+      "sha": "7fbfc09a0026acb1977438eeed5e2112ecbfa39d",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/configuration-fabric-tenant-views",
+      "sha": "83458bf3cd0b33e0859842204e63476531fb9ca3",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/connector-marketplace-d231af50",
+      "sha": "d20802e066bbf4e230ff0ce77bafb6bc4f51bce0",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/context-snapshot-contract",
+      "sha": "3ca7e993b0f36b26cd69318b2329241a0adc3b7f",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/explicit-endpoint-publication-cbd44d60",
+      "sha": "fb79195cfb5ada00cf5f96a234adaef83ec35ae3",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/governed-effect-chain-contract",
+      "sha": "5914ef507d88fe658310669d8d8dbb622e6a5d85",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/ingress-1865a2fd",
+      "sha": "d8b2da25e2bbc0b8d4e2cd95698beb5a1bff4fd9",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/intelligence-model-execution",
+      "sha": "e73df1fef28e13c2d122fa8e67142d977361ed86",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/intelligence-model-route-inventory",
+      "sha": "168c68ed8ff40564778caad2344e0587b2ebe899",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/intelligence-run-evidence",
+      "sha": "9c4c02e759899e121ba8b53deccb4d6a416ef85f",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/intelligence-runtime-consolidated",
+      "sha": "1f766d826e81e70330bf64252057a013a89c61d8",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/lovable-system-architecture-14a748ed",
+      "sha": "a12fa2fe8f12c4bc2e6de233d142236f40e56015",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/one-auth-f7e1a1ef",
+      "sha": "b646680804a528de0cdc9e024e1b966eafea1477",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/platform-board-c6d895d7",
+      "sha": "fbbc21f461785ea891d2a69f2f8112f05a5dcd49",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/platform-canonical-login",
+      "sha": "441549980e5172daaa99c0102a152c7227de8bbc",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/platform-console-b326882c",
+      "sha": "50587a160f23e4ff398218041d9a486ec86d11ff",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/platform-control-plane",
+      "sha": "dfc59b971b825941f5d0a404684b610e49d9fcc3",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/platform-ui-designs-c240d0a3",
+      "sha": "18b1ac9260f6a33f2c88b81086429cce1c277f7a",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/product-review-b7db8ccf",
+      "sha": "0b0dde49758df6b8cc3a6b0f9cd79c0bf649236d",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/route-actor-resolution",
+      "sha": "3c3137e1221f9cce83da1bcf067d5c94b81e6905",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/spine-store-retrieval-projections",
+      "sha": "7939e4acd8308ee3b9bf836704782b949c675a08",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/spineinnovtech-d6f2f7a5",
+      "sha": "a6c954bae665d9325e08534118cb975d4ede3f2a",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/spineinnovtech-ee6755a6",
+      "sha": "a6c954bae665d9325e08534118cb975d4ede3f2a",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/spineinnovtech-only-scope",
+      "sha": "c886d706d179fe78c1b8db2f8177d77999ba7d0c",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/spineworkspace-gap-fixes-900e5937",
+      "sha": "6854b40617ad2557e2d9d2ca947f4376756db8f6",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/spineworkspace-repo-root-preview-6b7444e3",
+      "sha": "feb0c0f9eb147b5df09d0c131e909669ee62115c",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/twin-workbench-surface",
+      "sha": "032fb240b4ed6fb320851098dbe868bf50c4ecdb",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/two-tier-frontends-gateway-contract",
+      "sha": "d81b8d5c22b666863cc4cbbe00e981f165c863cd",
+      "includedInLocalCandidate": true
+    },
+    {
+      "branch": "v0/vercel-full-stack-migration-plan",
+      "sha": "3e5aedb7dc41062083d6bd2ed3c6f6890fa3d5f3",
+      "includedInLocalCandidate": true
+    }
+  ],
+  "allIncluded": true,
+  "remotePromotion": false
+}

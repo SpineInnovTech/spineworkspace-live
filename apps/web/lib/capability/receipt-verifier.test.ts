@@ -3,16 +3,14 @@ import {
   verifyReceiptAuthenticity,
   verifyReceiptCryptographically,
   isValidReceiptFormat,
-  canonicalJsonString,
   sha256Hex,
   sha256Base64Url,
   hmacSign,
-  verifyHmacSignature,
   signActionReceipt,
   signReceiptToken,
   signExecutionPayload,
 } from "./receipt-verifier";
-import type { ActionReceipt } from "@spineworkspace/contracts";
+
 
 const TEST_SECRET = "test_signing_secret_key_abcdef1234567890";
 

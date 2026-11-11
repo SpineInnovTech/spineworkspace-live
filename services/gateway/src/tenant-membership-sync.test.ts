@@ -241,6 +241,18 @@ describe.skipIf(!DatabaseSync)("ensureVerifiedTenantMembership", () => {
     raw.close();
   });
 
+  it("does not project or update a membership under a disabled tenant", async () => {
+    const { raw, db } = sqliteDb();
+    const input = { tenantId: "tenant-disabled", principalId: "person", email: "person@example.test", roles: ["owner"] };
+    await ensureVerifiedTenantMembership({ DB: db }, input);
+    raw.exec("UPDATE tenants SET status='suspended'");
+    const before = raw.prepare("SELECT * FROM tenant_users").all();
+    expect(await ensureVerifiedTenantMembership({ DB: db }, input)).toMatchObject({ ok: false, code: "MEMBERSHIP_INACTIVE", message: "tenant_inactive" });
+    expect(await ensureVerifiedTenantMembership({ DB: db }, { ...input, principalId: "new-person", email: "new@example.test" })).toMatchObject({ ok: false, code: "MEMBERSHIP_INACTIVE" });
+    expect(raw.prepare("SELECT * FROM tenant_users").all()).toEqual(before);
+    raw.close();
+  });
+
   it("treats removal as a deleted row and revocation as inactive", async () => {
     const { raw, db } = sqliteDb();
     await ensureVerifiedTenantMembership(

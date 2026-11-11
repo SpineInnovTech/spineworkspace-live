@@ -3,11 +3,14 @@ import {
   ACTIVATION_STEP_IDS,
   handleActivationRunRequest,
   type ActivationRunDeps,
+  type ActivationRunView,
   type ActivationRunScope,
   type DiscoveredSource,
   type HydrationCoverageReport,
   type HydrationDomainInput,
 } from "./activation-run";
+
+type RunResponse = { run: ActivationRunView; error?: string; expected?: string };
 
 // ---------------------------------------------------------------------------
 // In-memory D1 double — dispatches on the statements this module issues.
@@ -40,8 +43,10 @@ function fakeDb(state: FakeState) {
         async first<T>() {
           if (normalized.startsWith("SELECT * FROM platform_activation_runs WHERE run_id")) {
             const [runId, tenantId, workspaceId] = args;
-            return (state.runs.find((r) => r.run_id === runId && r.tenant_id === tenantId && r.workspace_id === workspaceId) ??
-              null) as T | null;
+            return (state.runs.find(
+              (r) =>
+                r.run_id === runId && r.tenant_id === tenantId && r.workspace_id === workspaceId
+            ) ?? null) as T | null;
           }
           if (normalized.includes("FROM workspace_activations")) {
             const [tenantId, workspaceId] = args;
@@ -139,8 +144,17 @@ function fakeDb(state: FakeState) {
               finished_at: null,
             });
           } else if (normalized.startsWith("INSERT INTO platform_activation_evidence")) {
-            const [evidence_id, run_id, tenant_id, step_id, kind, source, digest, payload_json, recorded_at] =
-              args;
+            const [
+              evidence_id,
+              run_id,
+              tenant_id,
+              step_id,
+              kind,
+              source,
+              digest,
+              payload_json,
+              recorded_at,
+            ] = args;
             state.evidence.push({
               evidence_id,
               run_id,
@@ -187,8 +201,14 @@ function fakeDb(state: FakeState) {
               evaluated_at,
             });
           } else if (normalized.startsWith("INSERT OR REPLACE INTO spine_activation_bindings")) {
-            const [run_id, tenant_id, connector_binding_id, spine_connection_id, credential_ref, created_at] =
-              args;
+            const [
+              run_id,
+              tenant_id,
+              connector_binding_id,
+              spine_connection_id,
+              credential_ref,
+              created_at,
+            ] = args;
             state.bindings.push({
               run_id,
               tenant_id,
@@ -198,8 +218,15 @@ function fakeDb(state: FakeState) {
               created_at,
             });
           } else if (normalized.startsWith("INSERT INTO workspace_activations")) {
-            const [workspace_id, version, tenant_id, actor_id, config_json, content_hash, created_at] =
-              args;
+            const [
+              workspace_id,
+              version,
+              tenant_id,
+              actor_id,
+              config_json,
+              content_hash,
+              created_at,
+            ] = args;
             state.activations.push({
               workspace_id,
               version,
@@ -263,7 +290,7 @@ function fakeDb(state: FakeState) {
               });
             }
           }
-          return { meta: { changes: 1 } };
+          return { success: true, meta: { changes: 1 } };
         },
       };
       return stmt;
@@ -410,7 +437,7 @@ async function step(
     method: "POST",
     body,
   });
-  return { res, body: (await res.json()) as Record<string, any> };
+  return { res, body: (await res.json()) as RunResponse };
 }
 
 /** Walk discovery → configuration, stopping before binding. */
@@ -436,7 +463,7 @@ describe("activation run — configuration is not activation", () => {
     expect(body.run.configVersion).toBe(1);
     expect(body.run.planHash).toMatch(/^[0-9a-f]{64}$/);
 
-    const configuration = body.run.steps.find((s: any) => s.stepId === "configuration");
+    const configuration = body.run.steps.find((s) => s.stepId === "configuration")!;
     expect(configuration.status).toBe("succeeded");
     expect(configuration.evidence[0].kind).toBe("configuration");
     expect(configuration.evidence[0].payload.version).toBe(1);
@@ -467,7 +494,7 @@ describe("activation run — failure is resumable from the exact failed step", (
     expect(failedStep.res.status).toBe(409);
     expect(failedStep.body.run.status).toBe("failed");
     expect(failedStep.body.run.currentStep).toBe("configuration");
-    expect(failedStep.body.run.failure.code).toBe("configuration_invalid");
+    expect(failedStep.body.run.failure!.code).toBe("configuration_invalid");
     expect(failedStep.body.run.nextAction).toMatchObject({
       kind: "retry",
       stepId: "configuration",
@@ -476,7 +503,7 @@ describe("activation run — failure is resumable from the exact failed step", (
     const resumed = await call(deps, OWNER, `/api/v1/activation/runs/${runId}/resume`, {
       method: "POST",
     });
-    const resumedBody = (await resumed.json()) as Record<string, any>;
+    const resumedBody = (await resumed.json()) as RunResponse;
     expect(resumed.status).toBe(200);
     expect(resumedBody.run.status).toBe("in_progress");
     expect(resumedBody.run.currentStep).toBe("configuration");
@@ -524,8 +551,8 @@ describe("activation run — honest partial states", () => {
     const { res, body } = await step(deps, runId, "projection");
     expect(res.status).toBe(409);
     expect(body.run.status).toBe("blocked");
-    expect(body.run.failure.code).toBe("projection_invalidation_unavailable");
-    expect(body.run.steps.find((s: any) => s.stepId === "projection").evidence[0].payload).toEqual({
+    expect(body.run.failure!.code).toBe("projection_invalidation_unavailable");
+    expect(body.run.steps.find((s) => s.stepId === "projection")!.evidence[0].payload).toEqual({
       ok: false,
       reason: "CONTEXT_FETCH_UNAVAILABLE",
     });
@@ -544,7 +571,7 @@ describe("activation run — honest partial states", () => {
     expect(res.status).toBe(409);
     expect(body.run.status).toBe("blocked");
     expect(body.run.currentStep).toBe("hydration");
-    expect(body.run.failure.code).toBe("hydration_coverage_unavailable");
+    expect(body.run.failure!.code).toBe("hydration_coverage_unavailable");
     expect(body.run.coverage).toBeNull();
     expect(state.plans).toHaveLength(0);
   });
@@ -560,7 +587,7 @@ describe("activation run — honest partial states", () => {
     const { res, body } = await step(deps, runId, "binding", {});
     expect(res.status).toBe(409);
     expect(body.run.status).toBe("blocked");
-    expect(body.run.failure.code).toBe("binding_source_not_authorized");
+    expect(body.run.failure!.code).toBe("binding_source_not_authorized");
   });
 
   it("blocks binding when the connection has no activated capability", async () => {
@@ -570,7 +597,7 @@ describe("activation run — honest partial states", () => {
     const { runId } = await startRun(deps);
     await advanceToConfiguration(deps, runId);
     const { body } = await step(deps, runId, "binding", {});
-    expect(body.run.failure.code).toBe("binding_no_activated_capability");
+    expect(body.run.failure!.code).toBe("binding_no_activated_capability");
   });
 
   it("rejects any credential-shaped field from the browser", async () => {
@@ -594,8 +621,8 @@ describe("activation run — hydration produces coverage, not quality", () => {
     return step(deps, runId, "hydration", {});
   }
 
-  function domainOf(body: Record<string, any>, name: string) {
-    return body.run.coverage.domains.find((d: any) => d.domain === name);
+  function domainOf(body: RunResponse, name: string) {
+    return body.run.coverage!.domains.find((d) => d.domain === name);
   }
 
   it("records owner-reported freshness, hash, expiry and confidence per domain", async () => {
@@ -604,8 +631,8 @@ describe("activation run — hydration produces coverage, not quality", () => {
     const { res, body } = await hydrate(deps, runId);
 
     expect(res.status).toBe(200);
-    expect(body.run.coverage.overall).toBe("covered");
-    expect(body.run.coverage.required).toMatchObject({ total: 2, covered: 2, stale: 0 });
+    expect(body.run.coverage!.overall).toBe("covered");
+    expect(body.run.coverage!.required).toMatchObject({ total: 2, covered: 2, stale: 0 });
     expect(domainOf(body, "customer")).toMatchObject({
       coverageState: "covered",
       freshness: "current",
@@ -615,9 +642,9 @@ describe("activation run — hydration produces coverage, not quality", () => {
       confidence: 0.8,
     });
     expect(state.plans).toHaveLength(3);
-    expect(body.run.steps.find((s: any) => s.stepId === "hydration").evidence[0].payload.qualityAssessed).toBe(
-      false
-    );
+    expect(
+      body.run.steps.find((s) => s.stepId === "hydration")!.evidence[0].payload.qualityAssessed
+    ).toBe(false);
   });
 
   it("reports a never-hydrated domain as unmet with confidence 0 and no hash or expiry", async () => {
@@ -634,7 +661,7 @@ describe("activation run — hydration produces coverage, not quality", () => {
 
     expect(res.status).toBe(200);
     expect(body.run.status).toBe("partial");
-    expect(body.run.steps.find((s: any) => s.stepId === "hydration").status).toBe("partial");
+    expect(body.run.steps.find((s) => s.stepId === "hydration")!.status).toBe("partial");
     expect(domainOf(body, "commercial")).toMatchObject({
       coverageState: "unmet",
       freshness: "none",
@@ -643,8 +670,8 @@ describe("activation run — hydration produces coverage, not quality", () => {
       expiresAt: null,
       freshnessAt: null,
     });
-    expect(body.run.coverage.required).toMatchObject({ total: 2, covered: 1, unmet: 1 });
-    expect(body.run.coverage.overall).toBe("partial");
+    expect(body.run.coverage!.required).toMatchObject({ total: 2, covered: 1, unmet: 1 });
+    expect(body.run.coverage!.overall).toBe("partial");
   });
 
   it("reports a domain whose owner gave no refresh time or hash as unknown, never current", async () => {
@@ -663,7 +690,7 @@ describe("activation run — hydration produces coverage, not quality", () => {
       freshness: "unknown",
       confidence: null,
     });
-    expect(body.run.coverage.required).toMatchObject({ covered: 1, unknown: 1 });
+    expect(body.run.coverage!.required).toMatchObject({ covered: 1, unknown: 1 });
     expect(body.run.status).toBe("partial");
   });
 
@@ -681,15 +708,18 @@ describe("activation run — hydration produces coverage, not quality", () => {
     const { runId } = await startRun(deps);
     const { body } = await hydrate(deps, runId);
 
-    expect(domainOf(body, "customer").freshness).toBe("stale");
-    expect(body.run.coverage.required).toMatchObject({ covered: 0, stale: 2 });
+    expect(domainOf(body, "customer")!.freshness).toBe("stale");
+    expect(body.run.coverage!.required).toMatchObject({ covered: 0, stale: 2 });
     expect(body.run.status).toBe("partial");
   });
 
   it("never reaches ready while a required domain is not current", async () => {
     const { deps } = harness({
       readHydrationCoverage: async () =>
-        coverageReport([reportedDomain("customer"), reportedDomain("commercial", { sourceIds: [] })]),
+        coverageReport([
+          reportedDomain("customer"),
+          reportedDomain("commercial", { sourceIds: [] }),
+        ]),
     });
     const { runId } = await startRun(deps);
     await hydrate(deps, runId);
@@ -712,11 +742,11 @@ describe("activation run — hydration produces coverage, not quality", () => {
     // Past the owner's expires_at (12:00): derived at read time, not stored.
     clock.now = "2026-11-05T13:00:00.000Z";
     const res = await call(deps, OWNER, `/api/v1/activation/runs/${runId}`);
-    const body = (await res.json()) as Record<string, any>;
+    const body = (await res.json()) as RunResponse;
 
     expect(body.run.status).toBe("partial");
-    expect(body.run.coverage.required).toMatchObject({ covered: 0, stale: 2 });
-    expect(domainOf(body, "customer").freshness).toBe("stale");
+    expect(body.run.coverage!.required).toMatchObject({ covered: 0, stale: 2 });
+    expect(domainOf(body, "customer")!.freshness).toBe("stale");
     expect(body.run.nextAction).toMatchObject({ kind: "execute", stepId: "hydration" });
     expect(state.runs[0]?.status).toBe("ready");
   });
@@ -745,10 +775,10 @@ describe("activation run — hydration produces coverage, not quality", () => {
     expect(rehydrated.res.status).toBe(200);
     expect(rehydrated.body.run.status).toBe("in_progress");
     expect(rehydrated.body.run.currentStep).toBe("projection");
-    const reopened = rehydrated.body.run.steps.filter((s: any) =>
+    const reopened = rehydrated.body.run.steps.filter((s) =>
       ["projection", "verification"].includes(s.stepId)
     );
-    expect(reopened.every((s: any) => s.status === "pending")).toBe(true);
+    expect(reopened.every((s) => s.status === "pending")).toBe(true);
 
     await step(deps, runId, "projection");
     const final = await step(deps, runId, "verification");
@@ -779,7 +809,7 @@ describe("activation run — verification is the only path to ready", () => {
       label: "Activation verified",
     });
 
-    const verification = body.run.steps.find((s: any) => s.stepId === "verification");
+    const verification = body.run.steps.find((s) => s.stepId === "verification")!;
     expect(verification.evidence[0].kind).toBe("readback");
     expect(verification.evidence[0].payload.matchesPlan).toBe(true);
   });
@@ -794,7 +824,7 @@ describe("activation run — verification is the only path to ready", () => {
     const { res, body } = await step(deps, runId, "verification");
     expect(res.status).toBe(409);
     expect(body.run.status).toBe("failed");
-    expect(body.run.failure.code).toBe("verification_mismatch");
+    expect(body.run.failure!.code).toBe("verification_mismatch");
     expect(body.run.currentStep).toBe("verification");
   });
 
@@ -803,7 +833,7 @@ describe("activation run — verification is the only path to ready", () => {
     const { runId } = await startRun(deps);
     await runToVerification(deps, runId);
     const { body } = await step(deps, runId, "verification");
-    expect(body.run.failure.code).toBe("verification_record_missing");
+    expect(body.run.failure!.code).toBe("verification_record_missing");
   });
 });
 
@@ -892,7 +922,7 @@ describe("activation run — authorization", () => {
     const { body } = await step(deps, runId, "configuration", {
       config: { ...VALID_CONFIG, agents: ["founder-twin"] },
     });
-    expect(body.run.failure.code).toBe("configuration_agents_not_authorized");
+    expect(body.run.failure!.code).toBe("configuration_agents_not_authorized");
   });
 });
 
@@ -905,14 +935,14 @@ describe("activation run — rollback", () => {
     const res = await call(deps, OWNER, `/api/v1/activation/runs/${runId}/rollback`, {
       method: "POST",
     });
-    const body = (await res.json()) as Record<string, any>;
+    const body = (await res.json()) as RunResponse;
     expect(res.status).toBe(200);
     expect(body.run.status).toBe("rolled_back");
     expect(body.run.completedAt).toBe("2026-11-05T00:00:00.000Z");
 
     // The view stays in step order; the rollback itself ran in reverse.
-    const rolledBack = body.run.steps.filter((s: any) => s.status === "rolled_back");
-    expect(rolledBack.map((s: any) => s.stepId)).toEqual(["discovery", "consent", "configuration"]);
+    const rolledBack = body.run.steps.filter((s) => s.status === "rolled_back");
+    expect(rolledBack.map((s) => s.stepId)).toEqual(["discovery", "consent", "configuration"]);
 
     const rollbackEvidence = state.evidence.filter((e) => e.kind === "rollback");
     expect(rollbackEvidence).toHaveLength(3);
@@ -957,9 +987,9 @@ describe("activation run — step model", () => {
     const { res, runId } = await startRun(deps);
     expect(res.status).toBe(201);
     const detail = await call(deps, OWNER, `/api/v1/activation/runs/${runId}`);
-    const body = (await detail.json()) as Record<string, any>;
+    const body = (await detail.json()) as RunResponse;
     expect(body.run.steps).toHaveLength(7);
-    expect(body.run.steps.every((s: any) => s.status === "pending")).toBe(true);
+    expect(body.run.steps.every((s) => s.status === "pending")).toBe(true);
     expect(body.run.currentStep).toBe("discovery");
     expect(body.run.nextAction).toMatchObject({ kind: "execute", stepId: "discovery" });
   });

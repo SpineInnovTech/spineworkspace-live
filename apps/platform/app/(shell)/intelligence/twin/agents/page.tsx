@@ -1,21 +1,10 @@
-import { notFound } from "next/navigation";
-
-import { ConsolePage, ModuleUnbound } from "@/components/console/module-page";
+import { ConsolePage } from "@/components/console/module-page";
+import { IntelligenceConsole } from "@/components/intelligence/intelligence-console";
+import { SessionRecovery } from "@/components/shell/session-recovery";
 import { getViewer } from "@/lib/server/viewer";
-
-const ROUTE = "/intelligence/twin/agents";
-
-export default async function TwinContributorsPage() {
+export const dynamic = "force-dynamic";
+export default async function Page() {
   const viewer = await getViewer();
-  if (viewer?.profile !== "admin") notFound();
-
-  return (
-    <ConsolePage
-      route={ROUTE}
-      title="Twin contributors"
-      description="Inspect the contributors that support Twin within your organization."
-    >
-      <ModuleUnbound route={ROUTE} />
-    </ConsolePage>
-  );
+  if (!viewer) return <SessionRecovery />;
+  return <ConsolePage route="/intelligence/twin/agents" description="Enroll read-only helpers delegated by Twin."><IntelligenceConsole mode="contributors" canManage={viewer.profile === "admin"} /></ConsolePage>;
 }

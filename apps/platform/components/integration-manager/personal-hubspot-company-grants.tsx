@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import useSWR from "swr";
 import { Button, Panel } from "@spineworkspace/design-system";
 
@@ -17,7 +17,7 @@ interface Grant {
 }
 
 async function readGrants(scope: string): Promise<{ grants: Grant[] }> {
-  const response = await fetch(grantsUrl, { cache: "no-store", headers: { [BOARD_SCOPE_HEADER]: scope } });
+  const response = await fetch(grantsUrl, { cache: "no-store", signal: AbortSignal.timeout(35_000), headers: { [BOARD_SCOPE_HEADER]: scope } });
   if (!response.ok) throw new Error("Company grants could not be loaded.");
   return response.json();
 }
@@ -29,40 +29,61 @@ export function PersonalHubSpotCompanyGrants({ scope, authorized }: { scope: str
   const [busy, setBusy] = useState(false);
   const [revokingId, setRevokingId] = useState<string | null>(null);
   const inFlight = useRef(false);
+  const lifetime = useRef<AbortController | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    lifetime.current = controller;
+    return () => controller.abort();
+  }, [scope]);
   const [feedback, setFeedback] = useState<{ text: string; error?: boolean } | null>(null);
 
   async function submit(path: string, body: Record<string, unknown>, success: string) {
-    if (inFlight.current) return;
+    const controller = lifetime.current;
+    if (!controller || controller.signal.aborted || inFlight.current) return;
     inFlight.current = true;
     setBusy(true);
     setFeedback(null);
     try {
-      const response = await fetch(grantsUrl + path, {
-        method: "POST", cache: "no-store", headers: { "content-type": "application/json", [BOARD_SCOPE_HEADER]: scope }, body: JSON.stringify(body),
+      const request = (suffix: string, method: "GET" | "POST", input?: Record<string, unknown>) => fetch(grantsUrl + suffix, {
+        method, cache: "no-store", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(35_000)]),
+        headers: { "content-type": "application/json", [BOARD_SCOPE_HEADER]: scope },
+        ...(input ? { body: JSON.stringify(input) } : {}),
       });
+      const response = await request(path, "POST", body);
       if (!response.ok) {
         const failure = await response.json().catch(() => null) as { error?: string } | null;
-        setFeedback({
-          error: true,
-          text: failure?.error === "revoke_existing_company_grant_first"
-            ? "Revoke the existing grant before changing its permissions."
-            : "The request could not be completed. Check the connection and company grant, then try again.",
-        });
-        return;
+        throw new Error(failure?.error === "revoke_existing_company_grant_first"
+          ? "Revoke the existing grant before changing its permissions."
+          : "The request could not be confirmed. Refresh grants before trying again.");
       }
+      if (!path || path.endsWith("/revoke")) {
+        const created = !path ? await response.json() as { grantId?: unknown } : null;
+        const id = path ? path.split("/")[1] : created?.grantId;
+        if (typeof id !== "string" || !/^[a-f0-9-]{36}$/.test(id)) throw new Error("The grant outcome could not be independently confirmed.");
+        const readback = await request(`/${encodeURIComponent(id)}/status`, "GET");
+        const data = readback.ok ? await readback.json() as { grant?: Grant & { state?: string; revokedAt?: string | null } } : null;
+        const current = data?.grant;
+        const confirmed = current?.grantId === id && (!path
+          ? current.state === "active" && current.companyId === body.companyId && current.allowUpdate === body.allowUpdate
+          : current.state === "revoked" && typeof current.revokedAt === "string" && Number.isFinite(Date.parse(current.revokedAt)));
+        if (!confirmed) throw new Error("The grant outcome could not be independently confirmed. Refresh grants before continuing.");
+      }
+      if (controller.signal.aborted) return;
+      await grants.mutate(() => readGrants(scope), { revalidate: false, throwOnError: true });
+      if (controller.signal.aborted) return;
       if (!path) { setCompanyId(""); setAllowUpdate(false); }
       setRevokingId(null);
       setFeedback({ text: success });
-      try {
-        await grants.mutate();
-      } catch {
-        setFeedback({ text: `${success} The refreshed grant list is unavailable.` });
-      }
-    } catch {
-      setFeedback({ error: true, text: "The HubSpot company service could not be reached." });
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      await grants.mutate(undefined, { revalidate: false });
+      if (controller.signal.aborted) return;
+      setFeedback({ error: true, text: error instanceof Error ? error.message : "The company grant outcome is unavailable. Refresh grants before trying again." });
     } finally {
-      inFlight.current = false;
-      setBusy(false);
+      if (!controller.signal.aborted) {
+        inFlight.current = false;
+        setBusy(false);
+      }
     }
   }
 

@@ -169,3 +169,6 @@ releases/
 /core.*
 core.[0-9]*
 *.core
+
+# Generated package output must stay untracked, including validation symlinks.
+/packages/*/dist

@@ -55,3 +55,6 @@ export interface CapabilityBinding {
 
 export * from "./personal-hubspot-grant";
 export * from "./approved-hubspot-source";
+export * from "./personal-hubspot-intake";
+
+export * from "./plan-domain-authority";

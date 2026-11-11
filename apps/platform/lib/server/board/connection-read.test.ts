@@ -7,6 +7,7 @@ vi.mock("./authority", async () => ({ ...await import("./policy"), resolveBoardA
 vi.mock("../session", () => ({ getGatewaySessionCredential: async () => "fixture-session" }));
 
 import { dispatchBoardRequest } from "./dispatch";
+import { boardScopeKey, BOARD_SCOPE_HEADER } from "../../board-scope";
 import type { BoardActor } from "./types";
 
 const actor: BoardActor = {
@@ -67,6 +68,26 @@ describe("governed connection read", () => {
     const [url, init] = fetcher.mock.calls[0] as [string, RequestInit];
     expect(url).toBe("https://gateway.fixture/api/v1/marketplace/connections/cnn_fixture");
     expect(new Headers(init.headers).get("x-tenant-id")).toBe(actor.tenantId);
+  });
+
+  it.each(["userId", "tenantId", "workspaceId"] as const)("rejects a stale %s on GET before reading the owner", async (field) => {
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
+    const staleScope = { ...actor, [field]: "previous-fixture-scope" };
+    const result = await dispatchBoardRequest(new Request(request.url, {
+      headers: { [BOARD_SCOPE_HEADER]: boardScopeKey(staleScope) },
+    }), ["connections", "cnn_fixture"]);
+    expect(result.status).toBe(409);
+    expect(result.body).toMatchObject({ ok: false, error: { code: "scope_changed" } });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("accepts a matching scoped GET while keeping authority in the verified session", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ data: connection })));
+    const result = await dispatchBoardRequest(new Request(request.url, {
+      headers: { [BOARD_SCOPE_HEADER]: boardScopeKey(actor) },
+    }), ["connections", "cnn_fixture"]);
+    expect(result.status).toBe(200);
   });
 
   it("returns the same response for a foreign-workspace reference and a missing reference", async () => {

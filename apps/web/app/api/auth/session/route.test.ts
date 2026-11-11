@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const dependencies = vi.hoisted(() => ({ verify: vi.fn(), destination: vi.fn() }));
+const dependencies = vi.hoisted(() => ({ verify: vi.fn(), destination: vi.fn(), scope: vi.fn(), identity: vi.fn() }));
 vi.mock("@spineworkspace/types", async (original) => {
   const actual = await original<typeof import("@spineworkspace/types")>();
   return { ...actual, verifyNeonAuthJwt: dependencies.verify };
@@ -13,21 +13,30 @@ vi.mock("@/lib/auth/post-auth-destination", async (original) => ({
   resolvePostAuthDestination: dependencies.destination,
 }));
 
+vi.mock("@/lib/auth/renewal-scope", () => ({ verifyRenewalScope: dependencies.scope }));
+
+vi.mock("@/lib/server/workspace-identity", () => ({ readWorkspaceIdentity: dependencies.identity }));
+
 import { decodeOnboardingState, encodeOnboardingState } from "@/lib/onboarding/server-state";
 import { encodeTenantSelection, selectedTenantHint, TENANT_SELECTION_COOKIE } from "@/lib/auth/tenant-selection";
 import { WorkspaceEntryError } from "@/lib/auth/post-auth-destination";
 import { DELETE, GET, POST } from "./route";
+import { createPendingInvitation, PENDING_INVITATION_COOKIE } from "@/lib/auth/pending-invitation";
 
 describe("platform session after workspace resolution", () => {
   let credential: string;
-  beforeEach(() => {
+  let selectionCookie: string;
+  beforeEach(async () => {
     dependencies.verify.mockReset();
     dependencies.destination.mockReset();
+    dependencies.scope.mockReset().mockResolvedValue({ ok: true });
     vi.stubEnv("NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("IW_ONBOARDING_SECRET", "fixture-session-signing-key-with-no-authority");
     // Fixture at the SDK verification boundary, never a live credential.
     credential = `fixture.${Buffer.from(JSON.stringify({ sub: randomUUID(), exp: Math.floor(Date.now()/1000)+600 })).toString("base64url")}.fixture`;
+    const principalId = JSON.parse(Buffer.from(credential.split(".")[1], "base64url").toString()).sub;
+    selectionCookie = `${TENANT_SELECTION_COOKIE}=${await encodeTenantSelection({ principalId, tenantId: "tenant-selected", bearer: "old.fixture.jwt" })}`;
     dependencies.verify.mockImplementation(async (token: string) => {
       const payload = JSON.parse(Buffer.from(token.split(".")[1] || "", "base64url").toString("utf8")) as { sub?: string; exp?: number };
       return { sub: payload.sub, exp: payload.exp };
@@ -52,6 +61,22 @@ describe("platform session after workspace resolution", () => {
     expect(response.status).toBe(status);
     expect(await response.json()).toEqual({ error: code });
     expect(response.headers.get("set-cookie")).toBeNull();
+  });
+
+  it("establishes identity for a prepared invitation without provisioning an organization", async () => {
+    const req = request();
+    const pending = await createPendingInvitation("fixture-invitation", "/auth/platform?target=integrations");
+    const response = await POST(new NextRequest(req.url, {method:"POST",headers:{"content-type":"application/json",cookie:`${PENDING_INVITATION_COOKIE}=${pending}`},body:JSON.stringify({credential,returnTo:"/invitations/accept"})}));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({authenticated:true,returnTo:"/invitations/accept"});
+    expect(dependencies.destination).not.toHaveBeenCalled();
+    expect(response.cookies.get("iw_session")?.httpOnly).toBe(true);
+  });
+  it("requires signed pending state before the pre-membership invitation entry", async () => {
+    const response = await POST(new NextRequest(request().url, {method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({credential,returnTo:"/invitations/accept"})}));
+    expect(response.status).toBe(409);
+    expect(response.headers.get("set-cookie")).toBeNull();
+    expect(dependencies.destination).not.toHaveBeenCalled();
   });
 
   it("sets the protected app cookie after successful verified entry", async () => {
@@ -126,11 +151,12 @@ describe("platform session after workspace resolution", () => {
   it.each([false, true])("accepts a public same-origin Vercel request after internal URL rewriting (renewal=%s)", async (renewal) => {
     vi.stubEnv("VERCEL", "1");
     const userId = JSON.parse(Buffer.from(credential.split(".")[1], "base64url").toString()).sub;
+    const cookie = `${TENANT_SELECTION_COOKIE}=${await encodeTenantSelection({ principalId: userId, tenantId: "tenant-a", bearer: "old.fixture.jwt" })}`;
     dependencies.destination.mockResolvedValue({ returnTo: "/workspace/my-work", tenantId: "tenant-a", needsWorkProfile: false, workProfile: { role: "cs-manager" } });
     const response = await POST(new NextRequest("http://[::1]:51234/api/auth/session", {
       method: "POST",
-      headers: { "content-type": "application/json", host: "[::1]:51234", "x-forwarded-host": "app.spineworkspace.com", "x-forwarded-proto": "https", origin: "https://app.spineworkspace.com", "sec-fetch-site": "same-origin" },
-      body: JSON.stringify({ credential, returnTo: "/workspace/my-work", ...(renewal ? { intent: "renewal", expectedUserId: userId, requestedTenantId: "tenant-a" } : {}) }),
+      headers: { "content-type": "application/json", cookie, host: "[::1]:51234", "x-forwarded-host": "app.spineworkspace.com", "x-forwarded-proto": "https", origin: "https://app.spineworkspace.com", "sec-fetch-site": "same-origin" },
+      body: JSON.stringify({ credential, returnTo: "/workspace/my-work", ...(renewal ? { intent: "renewal", expectedUserId: userId, expectedWorkspaceId: "workspace-a", requestedTenantId: "tenant-a" } : {}) }),
     }));
     expect(response.status).toBe(200);
     expect(dependencies.verify).toHaveBeenCalled();
@@ -243,10 +269,10 @@ describe("platform session after workspace resolution", () => {
     expect(response.headers.get("set-cookie")).toBeNull();
   });
 
-  function renewalRequest(extra: Record<string, unknown> = {}) {
+  function renewalRequest(extra: Record<string, unknown> = {}, cookie = selectionCookie) {
     const expectedUserId = JSON.parse(Buffer.from(credential.split(".")[1], "base64url").toString()).sub;
-    return new NextRequest("https://app.example.test/api/auth/session", { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ credential, intent: "renewal", expectedUserId, requestedTenantId: "tenant-selected", returnTo: "/workspace/my-work", ...extra }) });
+    return new NextRequest("https://app.example.test/api/auth/session", { method: "POST", headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({ credential, intent: "renewal", expectedUserId, expectedWorkspaceId: "workspace-selected", requestedTenantId: "tenant-selected", returnTo: "/workspace/my-work", ...extra }) });
   }
 
   it("renews only the same verified principal and selected membership without extending the JWT lifetime", async () => {
@@ -259,7 +285,8 @@ describe("platform session after workspace resolution", () => {
     expect(body.expiresAt).toBe(JSON.parse(Buffer.from(credential.split(".")[1], "base64url").toString()).exp);
     for (const cookie of response.cookies.getAll()) {
       expect(cookie.maxAge).toBeGreaterThan(0);
-      expect(cookie.maxAge).toBeLessThanOrEqual(body.expiresAt - Math.floor(Date.now() / 1000));
+      if (cookie.name === TENANT_SELECTION_COOKIE) expect(cookie.maxAge).toBe(30 * 24 * 60 * 60);
+      else expect(cookie.maxAge).toBeLessThanOrEqual(body.expiresAt - Math.floor(Date.now() / 1000));
     }
     expect(await selectedTenantHint(new Headers({ cookie: `${TENANT_SELECTION_COOKIE}=${response.cookies.get(TENANT_SELECTION_COOKIE)?.value}` }), `Bearer ${credential}`)).toBe("tenant-selected");
   });
@@ -268,6 +295,23 @@ describe("platform session after workspace resolution", () => {
     const response = await POST(renewalRequest({ expectedUserId: "different-person" }));
     expect(response.status).toBe(401); expect(response.headers.get("set-cookie")).toBeNull();
     expect(dependencies.destination).not.toHaveBeenCalled();
+  });
+
+  it("cannot restart automatic renewal after logout removed signed continuity", async () => {
+    const response = await POST(renewalRequest({}, ""));
+    expect(response.status).toBe(401);
+    expect(await response.json()).toEqual({ error: "renewal_session_ended" });
+    expect(dependencies.destination).not.toHaveBeenCalled();
+    expect(response.headers.get("set-cookie")).toBeNull();
+  });
+
+  it.each([401, 403, 503])("requires the exact current Gateway workspace before setting a renewed cookie: %s", async status => {
+    dependencies.destination.mockResolvedValue({ returnTo: "/workspace/my-work", tenantId: "tenant-selected" });
+    dependencies.scope.mockResolvedValue({ ok: false, status });
+    const response = await POST(renewalRequest());
+    expect(response.status).toBe(status);
+    expect(dependencies.scope).toHaveBeenCalledWith(credential, expect.objectContaining({ tenantId: "tenant-selected", workspaceId: "workspace-selected" }));
+    expect(response.headers.get("set-cookie")).toBeNull();
   });
 
   it("does not let a stale tab overwrite another tab's signed workspace selection", async () => {
@@ -314,7 +358,7 @@ describe("platform session after workspace resolution", () => {
     expect(changed.status).toBe(403); expect(changed.headers.get("set-cookie")).toBeNull();
   });
 
-  it.each([{ expectedUserId: undefined }, { requestedTenantId: undefined }, { expectedUserId: "" }, { intent: "unknown" }])("rejects incomplete renewal constraints before token verification: %j", async extra => {
+  it.each([{ expectedWorkspaceId: undefined }, { expectedWorkspaceId: "" }, { expectedUserId: undefined }, { requestedTenantId: undefined }, { expectedUserId: "" }, { intent: "unknown" }])("rejects incomplete renewal constraints before token verification: %j", async extra => {
     expect((await POST(renewalRequest(extra))).status).toBe(400);
     expect(dependencies.verify).not.toHaveBeenCalled();
   });
@@ -327,7 +371,8 @@ describe("platform session after workspace resolution", () => {
         vi.setSystemTime(start + 6000);
         return { returnTo: "/workspace/my-work", tenantId: "tenant-selected" };
       });
-      const response = await POST(renewalRequest({ expectedUserId: "person" }));
+      const cookie = `${TENANT_SELECTION_COOKIE}=${await encodeTenantSelection({ principalId: "person", tenantId: "tenant-selected", bearer: "old.fixture.jwt" })}`;
+      const response = await POST(renewalRequest({ expectedUserId: "person" }, cookie));
       expect(response.status).toBe(401); expect(response.headers.get("set-cookie")).toBeNull();
     } finally { vi.useRealTimers(); }
   });
@@ -392,5 +437,24 @@ describe("platform session logout", () => {
     const response = await DELETE(new NextRequest("https://app.test.spineworkspace.com/api/auth/session"));
     expect(response.cookies.get("iw_session")?.domain).toBe("test.spineworkspace.com");
     expect(response.headers.get("set-cookie")).toContain("iw_session=; Path=/; Max-Age=0");
+  });
+});
+
+
+describe("verified current session readback", () => {
+  const request = () => new NextRequest("https://app.test.spineworkspace.com/api/auth/session", { headers: { cookie: `iw_session=fixture.${Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 900 })).toString("base64url")}.fixture` } });
+  it("returns the exact current Gateway scope without returning the credential", async () => {
+    dependencies.identity.mockResolvedValue({ status: 200, user: { userId: "person-a", tenantId: "tenant-a", workspaceId: "workspace-a" } });
+    const response = await GET(request()); expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ authenticated: true, userId: "person-a", tenantId: "tenant-a", workspaceId: "workspace-a", expiresAt: expect.any(Number) });
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+  });
+  it.each([401, 403, 503])("fails closed when the current owner returns %s", async status => {
+    dependencies.identity.mockResolvedValue({ status, user: null }); const response = await GET(request());
+    expect(response.status).toBe(status); expect(await response.json()).toEqual({ authenticated: false });
+  });
+  it("rejects cross-origin logout without expiring cookies", async () => {
+    const response = await DELETE(new NextRequest("https://app.test.spineworkspace.com/api/auth/session", { method: "DELETE", headers: { origin: "https://attacker.test" } }));
+    expect(response.status).toBe(403); expect(response.headers.get("set-cookie")).toBeNull();
   });
 });

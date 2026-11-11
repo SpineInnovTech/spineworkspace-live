@@ -11,6 +11,10 @@
       "import": "./src/index.ts",
       "require": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./projection-registry/*": {
+      "types": "./src/projection-registry/*.ts",
+      "default": "./src/projection-registry/*.ts"
     }
   },
   "scripts": {

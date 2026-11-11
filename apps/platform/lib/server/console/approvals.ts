@@ -79,10 +79,10 @@ export async function readApprovalQueue(
   const base = gatewayBase() || process.env.GATEWAY_URL?.trim().replace(/\/+$/, "");
   if (!base) return { state: "unbound" };
   try {
-    const credential = await getGatewaySessionCredential();
+    const credential = await getGatewaySessionCredential(request);
     const authorization = credential
       ? `Bearer ${credential}`
-      : request?.headers.get("authorization");
+      : null;
     if (!authorization?.startsWith("Bearer ")) return { state: "denied" };
     const response = await fetch(`${base}/api/v1/govern/approvals`, {
       headers: {

@@ -20,7 +20,6 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   actorHeaders,
   resolveCapabilityActor,
-  type CapabilityActor,
 } from "@/lib/capability/actor";
 import {
   issueApprovalToken,
@@ -34,7 +33,6 @@ import {
   getGovernanceDecision,
   saveGovernanceDecision,
   executeRuntimeNeonSql,
-  type PreparedPlan,
   type StoredGovernanceDecision,
 } from "@/lib/capability/authority-store";
 

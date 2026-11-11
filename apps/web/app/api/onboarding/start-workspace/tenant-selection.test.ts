@@ -38,10 +38,10 @@ describe("selected organization through profile setup", () => {
     boundary.headers = new Headers();
     boundary.identity.mockResolvedValue({ userId: "person", email: "test@example.test", tenantId: "", membershipTenantIds: [], roles: [], needsTenantSelection: false });
     raw = new DatabaseSync(":memory:");
-    raw.exec(`CREATE TABLE tenants (id TEXT PRIMARY KEY, name TEXT, slug TEXT, plan TEXT);
+    raw.exec(`CREATE TABLE tenants (id TEXT PRIMARY KEY, name TEXT, slug TEXT, plan TEXT, status TEXT NOT NULL DEFAULT 'active');
       CREATE TABLE tenant_users (id TEXT, principal_id TEXT, tenant_id TEXT, email TEXT, name TEXT, role TEXT, status TEXT, metadata TEXT, updated_at TEXT);
       CREATE TABLE workspaces (id TEXT PRIMARY KEY, tenant_id TEXT, created_at TEXT);
-      INSERT INTO tenants VALUES ('tenant-a','Organization A','a','free'), ('tenant-b','Organization B','b','free');
+      INSERT INTO tenants(id,name,slug,plan) VALUES ('tenant-a','Organization A','a','free'), ('tenant-b','Organization B','b','free');
       INSERT INTO workspaces VALUES ('workspace-a','tenant-a','2026-01-01'), ('workspace-b','tenant-b','2026-01-01');
       INSERT INTO tenant_users VALUES ('membership-a','person','tenant-a','test@example.test','Person','member','active','{"work_profile":{"role":"cs-manager"}}',NULL),
       ('membership-b','person','tenant-b','test@example.test','Person','admin','active','{}',NULL);`);
@@ -54,6 +54,7 @@ describe("selected organization through profile setup", () => {
     const env = { NEON_AUTH_URL: "https://auth.example.test/neondb/auth", DB: { prepare: (sql: string) => statement(sql) },
       ENVIRONMENT: "test", ALLOWED_ORIGINS: "https://app.example.test",
       RATE_LIMITS: { get: async () => "0", put: async () => undefined },
+      TENANT_RATE_LIMITER: { limit: async () => ({ success: true }) },
     } as unknown as Env;
     requests = [];
     actorReply = undefined;

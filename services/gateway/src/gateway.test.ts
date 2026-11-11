@@ -11,7 +11,7 @@ import { signJWT } from "./lib/jwt";
 import {
   HOST_TO_PROJECTION,
   getProjection,
-} from "../../../apps/web/lib/projection-registry/registry";
+} from "@spineworkspace/workbench-config/projection-registry/registry";
 
 // =============================================================================
 // MOCKS
@@ -109,6 +109,14 @@ function createMockDb(workspace?: { id: string; tenantId: string }) {
           return stmt;
         }),
         first: vi.fn(async () => {
+          // Legacy business dispatch still requires a verified current workspace
+          // and an explicitly absent domain policy. SQLite/race coverage lives
+          // in domain-evidence-boundary.test.ts.
+          if (sql.includes("SELECT m.role,m.metadata")) {
+            if (!workspace || workspace.id !== boundArgs[0] || workspace.tenantId !== boundArgs[1]) return null;
+            const principalId = String(boundArgs[2]);
+            return { role: currentMockProfile?.role ?? (principalId.includes("owner") ? "owner" : "member"), metadata: "{}" };
+          }
           if (sql.includes("FROM workspaces")) {
             if (!workspace || workspace.tenantId !== boundArgs[0]) return null;
             return { id: workspace.id };
@@ -201,6 +209,7 @@ function createMockEnv(overrides: Record<string, unknown> = {}) {
       get: vi.fn(() => Promise.resolve("0")),
       put: vi.fn(() => Promise.resolve()),
     },
+    TENANT_RATE_LIMITER: { limit: vi.fn(async () => ({ success: true })) },
     SESSIONS: {
       get: vi.fn(() => Promise.resolve(null)),
       put: vi.fn(() => Promise.resolve()),
@@ -371,7 +380,7 @@ describe("Gateway", () => {
     });
 
     it("strips client trust headers and stamps x-actor-access from the verified member role", async () => {
-      const env = createMockEnv();
+      const env = createMockEnv({ DB: createMockDb({ id: "workspace-t1", tenantId: "t1" }) });
       const response = await gateway.fetch(
         new Request("https://gateway.spineworkspace.com/api/v1/intelligence/ping", {
           headers: {
@@ -381,6 +390,7 @@ describe("Gateway", () => {
             "x-actor-permissions": "*",
             "x-service-secret": "forged",
             "x-iw-gateway-auth": "forged",
+            "x-iw-gateway-assertion": "forged",
             "x-iw-context-assertion": "forged",
             "cf-worker": "forged",
           },
@@ -396,9 +406,31 @@ describe("Gateway", () => {
       expect(forwarded.headers.get("x-actor-permissions")).toBeNull();
       expect(forwarded.headers.get("x-service-secret")).toBeNull();
       expect(forwarded.headers.get("x-iw-gateway-auth")).toBeNull();
+      expect(forwarded.headers.get("x-iw-gateway-assertion")).toBeNull();
       expect(forwarded.headers.get("x-iw-context-assertion")).toBeNull();
       expect(forwarded.headers.get("cf-worker")).toBeNull();
       expect(forwarded.headers.get("x-workspace-id")).toBeNull();
+    });
+
+    it("preserves the tenant owner alias and bearer while removing a caller's internal assertion", async () => {
+      const response = await gateway.fetch(
+        new Request("https://gateway.spineworkspace.com/api/v1/tenants/v1/tenants/t1/workspaces", {
+          headers: {
+            authorization: `Bearer ${validToken}`,
+            "x-iw-gateway-assertion": "caller-supplied-internal-assertion",
+          },
+        }),
+        createMockEnv(),
+        createMockCtx()
+      );
+      expect(response.status).toBe(200);
+      expect(mockTenantsFetch).toHaveBeenCalledOnce();
+      const forwarded = mockTenantsFetch.mock.calls[0]?.[0];
+      expect(forwarded).toBeInstanceOf(Request);
+      expect(new URL(forwarded!.url).pathname).toBe("/v1/tenants/t1/workspaces");
+      expect(forwarded!.headers.get("authorization")).toBe(`Bearer ${validToken}`);
+      expect(forwarded!.headers.get("x-tenant-id")).toBe("t1");
+      expect(forwarded!.headers.get("x-iw-gateway-assertion")).toBeNull();
     });
 
     it("stamps admin access for a verified owner even when the client claims less", async () => {
@@ -414,7 +446,7 @@ describe("Gateway", () => {
         },
         process.env.OAUTH_PRIVATE_KEY
       );
-      const env = createMockEnv();
+      const env = createMockEnv({ DB: createMockDb({ id: "workspace-t1", tenantId: "t1" }) });
       await gateway.fetch(
         new Request("https://gateway.spineworkspace.com/api/v1/intelligence/ping", {
           headers: { authorization: `Bearer ${ownerToken}`, "x-actor-access": "read" },
@@ -1381,6 +1413,7 @@ describe("Gateway", () => {
         prepare: (sql: string) => ({
           bind: (..._args: unknown[]) => ({
             first: async () => {
+              if (sql === "SELECT status FROM tenants WHERE id = ?") return { status: "active" };
               if (sql.includes("FROM tenant_users")) {
                 return {
                   id: "descope-user-1",
@@ -1506,6 +1539,56 @@ describe("Gateway", () => {
 
   // ─── Rate limiting ────────────────────────────────────────
   describe("Rate limiting", () => {
+    it.each(["/api/v1/workbench/actor", "/api/v1/connector/list"])("serves concurrent %s reads without writing a shared tenant KV counter", async path => {
+      const env = createMockEnv({ ENVIRONMENT: "prod", DB: createMockDb({ id: "workspace-1", tenantId: "t1" }) });
+      env.RATE_LIMITS.put.mockImplementation(async (key: string) => {
+        if (!key.startsWith("ip:")) throw new Error("KV same-key write limit");
+      });
+      const responses = await Promise.all(Array.from({ length: 8 }, () => gateway.fetch(
+        new Request(`https://gateway.spineworkspace.com${path}`, {
+          headers: { authorization: `Bearer ${validToken}` },
+        }), env, createMockCtx()
+      )));
+      expect(responses.map(response => response.status)).toEqual(Array(8).fill(200));
+      expect(env.TENANT_RATE_LIMITER.limit).toHaveBeenCalledTimes(8);
+      for (const [input] of env.TENANT_RATE_LIMITER.limit.mock.calls) {
+        expect(input).toEqual({ key: JSON.stringify(["t1", "user-1"]) });
+      }
+      expect(env.RATE_LIMITS.put.mock.calls.every(([key]: [string]) => key.startsWith("ip:"))).toBe(true);
+    });
+
+    it("denies an exhausted authenticated throttle before dispatch", async () => {
+      const env = createMockEnv({ TENANT_RATE_LIMITER: { limit: vi.fn(async () => ({ success: false })) } });
+      const response = await gateway.fetch(new Request("https://gateway.spineworkspace.com/api/v1/connector/list", {
+        headers: { authorization: `Bearer ${validToken}` },
+      }), env, createMockCtx());
+      expect(response.status).toBe(429);
+      expect(response.headers.get("retry-after")).toBe("60");
+      expect(env.CONNECTOR.fetch).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      undefined,
+      { limit: async () => { throw new Error("Unavailable"); } },
+      { limit: async () => ({ success: "yes" }) },
+    ])("fails closed when the production authenticated throttle is unavailable or invalid", async binding => {
+      const env = createMockEnv({ ENVIRONMENT: "prod", TENANT_RATE_LIMITER: binding });
+      const response = await gateway.fetch(new Request("https://gateway.spineworkspace.com/api/v1/connector/list", {
+        headers: { authorization: `Bearer ${validToken}` },
+      }), env, createMockCtx());
+      expect(response.status).toBe(503);
+      expect(env.CONNECTOR.fetch).not.toHaveBeenCalled();
+    });
+
+    it("never calls the authenticated throttle for an invalid identity", async () => {
+      const env = createMockEnv({ ENVIRONMENT: "prod" });
+      const response = await gateway.fetch(new Request("https://gateway.spineworkspace.com/api/v1/connector/list", {
+        headers: { authorization: "Bearer invalid-session" },
+      }), env, createMockCtx());
+      expect(response.status).toBe(401);
+      expect(env.TENANT_RATE_LIMITER.limit).not.toHaveBeenCalled();
+    });
+
     it("should rate limit IPs exceeding 100 req/min", async () => {
       const env = createMockEnv();
       (env.RATE_LIMITS.get as any).mockResolvedValue("101");
@@ -1527,7 +1610,7 @@ describe("Gateway", () => {
   describe("Route dispatching", () => {
     const testRoute = async (path: string, expectedBinding: string) => {
       mockSupabaseAuth({ id: "user-1" }, { tenant_id: "t1", role: "member" });
-      const env = createMockEnv();
+      const env = createMockEnv({ DB: createMockDb({ id: "workspace-t1", tenantId: "t1" }) });
       const req = new Request(`https://gateway.spineworkspace.com${path}`, {
         headers: { Authorization: `Bearer ${validToken}` },
       });
@@ -1552,7 +1635,7 @@ describe("Gateway", () => {
         DB: createMockDb({ id: "workspace-t1", tenantId: "t1" }),
         GATEWAY_CONNECTOR_AUTH_SECRET: "fixture-knowledge-assertion",
       });
-      const req = new Request("https://gateway.spineworkspace.com/api/v1/knowledge/search", {
+      const req = new Request("https://gateway.spineworkspace.com/api/v1/knowledge/search?q=renewal&limit=5", {
         headers: { Authorization: `Bearer ${validToken}` },
       });
 
@@ -1562,6 +1645,9 @@ describe("Gateway", () => {
       expect(env.KNOWLEDGE.fetch).toHaveBeenCalledOnce();
       const forwarded = env.KNOWLEDGE.fetch.mock.calls[0][0] as Request;
       expect(new URL(forwarded.url).pathname).toBe("/knowledge/search");
+      expect(new URL(forwarded.url).search).toBe("");
+      expect(forwarded.method).toBe("POST");
+      expect(await forwarded.json()).toEqual({ query: "renewal", top_k: 5 });
       expect(Object.fromEntries(forwarded.headers)).toMatchObject({
         "x-tenant-id": "t1",
         "x-user-id": "user-1",
@@ -1569,6 +1655,19 @@ describe("Gateway", () => {
         "cf-worker": "spineworkspace-gateway",
         "x-iw-gateway-auth": "fixture-knowledge-assertion",
       });
+    });
+    it("refuses Knowledge read when the current workspace changed after the Console resolved its viewer", async () => {
+      mockSupabaseAuth({ id: "user-1" }, { tenant_id: "t1", role: "member" });
+      const env = createMockEnv({
+        DB: createMockDb({ id: "workspace-t1", tenantId: "t1" }),
+        GATEWAY_CONNECTOR_AUTH_SECRET: "fixture-knowledge-assertion",
+      });
+      const res = await gateway.fetch(new Request("https://gateway.spineworkspace.com/api/v1/knowledge/search?q=renewal", {
+        headers: { Authorization: `Bearer ${validToken}`, "x-expected-workspace-id": "old-workspace" },
+      }), env, createMockCtx());
+      expect(res.status).toBe(409);
+      expect(await res.json()).toEqual({ error: "workspace_changed" });
+      expect(env.KNOWLEDGE.fetch).not.toHaveBeenCalled();
     });
     it("routes /api/v1/workspace/* to BFF", () => testRoute("/api/v1/workspace/state", "BFF"));
     it("routes /stream/* to BFF", () => testRoute("/stream/events", "BFF"));
@@ -1700,7 +1799,7 @@ describe("Gateway", () => {
 
     it("forwards unmatched /api/* routes to Hub Controller", async () => {
       mockSupabaseAuth({ id: "user-1" }, { tenant_id: "t1", role: "member" });
-      const env = createMockEnv();
+      const env = createMockEnv({ DB: createMockDb({ id: "workspace-t1", tenantId: "t1" }) });
       const req = new Request("https://gateway.spineworkspace.com/api/v1/nonexistent", {
         headers: { Authorization: `Bearer ${validToken}` },
       });

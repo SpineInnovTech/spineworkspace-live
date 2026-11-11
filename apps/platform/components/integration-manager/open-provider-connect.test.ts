@@ -16,7 +16,7 @@ const input = (controller: AbortController) => ({
 
 it("never opens a late authorization response after navigating away", async () => {
   const response = deferred<Response>();
-  const fetcher = vi.fn(() => response.promise);
+  const fetcher = vi.fn((_input: RequestInfo | URL, _init?: RequestInit) => response.promise);
   vi.stubGlobal("fetch", fetcher);
   const controller = new AbortController();
   const load = vi.fn();
@@ -24,7 +24,8 @@ it("never opens a late authorization response after navigating away", async () =
   controller.abort();
   response.resolve(Response.json({ token: "old-workspace-session" }));
   expect(await pending).toBeNull();
-  expect(fetcher).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ signal: controller.signal }));
+  expect(fetcher.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
+  expect(fetcher.mock.calls[0]?.[1]?.signal?.reason).toBe(controller.signal.reason);
   expect(load).not.toHaveBeenCalled();
 });
 

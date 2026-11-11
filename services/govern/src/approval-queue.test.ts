@@ -20,6 +20,13 @@ let env: Env;
 beforeEach(() => {
   raw = new DatabaseSync(":memory:");
   raw.exec(readFileSync(new NodeURL("../../../sql-migrations/d1/013_capability_fabric_authority.sql", import.meta.url), "utf8"));
+  raw.exec(readFileSync(new NodeURL("../migrations/001_human_decisions.sql", import.meta.url), "utf8"));
+  raw.exec(`CREATE TABLE tenants(id TEXT PRIMARY KEY,status TEXT);
+    INSERT INTO tenants VALUES ('fixture-tenant','active');
+    CREATE TABLE tenant_users(id TEXT, principal_id TEXT, tenant_id TEXT, status TEXT, role TEXT);
+    CREATE TABLE workspaces(id TEXT, tenant_id TEXT, created_at TEXT);
+    INSERT INTO tenant_users VALUES ('member','fixture-reviewer','fixture-tenant','active','admin');
+    INSERT INTO workspaces VALUES ('fixture-workspace','fixture-tenant','2026-01-01');`);
   const db: D1Like = {
     prepare(sql) {
       let values: SQLInputValue[] = [];
@@ -118,6 +125,32 @@ it("does not let generic approval issuers authorize another actor's personal gra
   expect(response.status).toBe(403);
   expect(await response.json()).toEqual({ error: "personal_grant_owner_required" });
   const generic = await request("/v1/approvals/xpl_private/decide", {}, { decision: "approve" });
-  expect(generic.status).toBe(403);
-  expect(await generic.json()).toEqual({ error: "personal_grant_owner_required" });
+  expect(generic.status).toBe(400);
+  expect(await generic.json()).toEqual({ error: "invalid_decision_request" });
+});
+
+it.each(["reject", "deny"])("refuses an ambiguous legacy %s payload without exact-plan review identifiers", async (decision) => {
+  seed("xpl_pending");
+  const before = raw.prepare("SELECT * FROM governance_decisions").all();
+  const queueBefore = await (await request()).json();
+
+  for (const approvalId of ["xpl_pending", "decision-xpl_pending", "xpl_missing"]) {
+    const response = await request(`/v1/approvals/${approvalId}/decide`, {}, { decision });
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "invalid_decision_request" });
+  }
+
+  expect(raw.prepare("SELECT * FROM governance_decisions").all()).toEqual(before);
+  expect(await (await request()).json()).toEqual(queueBefore);
+  expect(raw.prepare("SELECT * FROM approval_token_uses").all()).toEqual([]);
+  expect(raw.prepare("SELECT * FROM execution_idempotency").all()).toEqual([]);
+  expect(raw.prepare("SELECT * FROM execution_reconciliations").all()).toEqual([]);
+});
+
+it("preserves trusted actor checks before parsing the decision request", async () => {
+  const path = "/v1/approvals/xpl_missing/decide";
+  expect((await request(path, { "x-service-secret": "forged" }, { decision: "reject" })).status).toBe(403);
+  expect((await request(path, { "x-actor-id": "" }, { decision: "reject" })).status).toBe(401);
+  env.DB = undefined;
+  expect((await request(path, {}, { decision: "reject" })).status).toBe(503);
 });

@@ -46,7 +46,7 @@ deployment_routing:
 # Authority model — resolved on the server, never from the browser
 # ---------------------------------------------------------------------------
 authority_model:
-  resolver: services/tenants/src/authority.ts :: resolveAuthority
+  resolver: 'services/tenants/src/authority.ts :: resolveAuthority'
   credential_precedence:
     - x-iw-gateway-assertion (HMAC-SHA256, secret CONTEXT_GATEWAY_ASSERTION_SECRET)
     - "Authorization: Bearer <jwt> (Neon Auth JWKS via NEON_AUTH_URL)"
@@ -78,13 +78,13 @@ operations:
     frontend_operation: choose to sign in or sign up
     route: apps/auth/app/{login,signup,page}.tsx
     handler: apps/auth/components/platform-handoff-sign-in.tsx (server component)
-    binding: apps/auth/lib/platform-entry.ts :: identityAuthorityState, platformSignInUrl, platformSignUpUrl
+    binding: 'apps/auth/lib/platform-entry.ts :: identityAuthorityState, platformSignInUrl, platformSignUpUrl'
     state_writer: none — the portal holds no session and writes nothing
     permissions: none
     events: none
     response_shape:
-      configured: "Continue to verified sign-in" link to the platform with a validated next
-      not_configured: "Sign-in is not configured in this environment" + the missing setting names
+      configured: '"Continue to verified sign-in" link to the platform with a validated next'
+      not_configured: '"Sign-in is not configured in this environment" + the missing setting names'
     cache_invalidation: none (force-dynamic, no cache)
     proof: verified_in_browser
 
@@ -92,7 +92,7 @@ operations:
     frontend_operation: open an invitation link
     route: apps/auth/app/invitations/accept/page.tsx
     handler: server component; forwards to the platform with the token preserved
-    binding: platform-entry.ts :: platformInvitationUrl
+    binding: 'platform-entry.ts :: platformInvitationUrl'
     state_writer: none — acceptance is a server decision, never a client one
     permissions: none at this surface
     events: none
@@ -110,7 +110,7 @@ operations:
     frontend_operation: understand and reach host consent
     route: apps/auth/app/consent/page.tsx
     handler: server component; explains the record shape, forwards to the platform
-    binding: platform-entry.ts :: platformConsentUrl
+    binding: 'platform-entry.ts :: platformConsentUrl'
     state_writer: none
     permissions: none at this surface
     events: none
@@ -167,7 +167,7 @@ operations:
   - surface: invitation accept
     frontend_operation: accept an invitation as a verified person
     route: POST /v1/invitations/accept
-    handler: services/tenants/src/index.ts -> services/tenants/src/invitations.ts :: acceptInvitation
+    handler: 'services/tenants/src/index.ts -> services/tenants/src/invitations.ts :: acceptInvitation'
     binding: resolveAuthority (verified identity, membership not required)
     state_writer: tenant_users (status=active, principal rebound to the verified id, token cleared) + membership_audit
     permissions: verified identity whose email matches the invited address
@@ -225,7 +225,7 @@ operations:
   - surface: continuity scope decision
     frontend_operation: ask whether the verified actor may read, write or promote a record in one continuity scope
     route: POST /v1/continuity/decide
-    handler: services/tenants/src/index.ts -> services/tenants/src/continuity-access.ts :: decideContinuityAccess
+    handler: 'services/tenants/src/index.ts -> services/tenants/src/continuity-access.ts :: decideContinuityAccess'
     binding: resolveAuthority (tenant, principal and credential kind come from the server, never the body)
     state_writer: membership_audit only. This route decides; it persists no continuity record. Govern owns approval and the canonical Spine writer owns persistence.
     permissions: active membership

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { NextRequest } from "next/server";
 import { POST } from "./route";
-import { signReceiptToken, signExecutionPayload, signActionReceipt } from "@/lib/capability/receipt-verifier";
+import { signReceiptToken, signExecutionPayload } from "@/lib/capability/receipt-verifier";
 
 const TEST_SECRET = "test_signing_secret_key_32_chars_long_12345";
 

@@ -23,10 +23,6 @@ import {
 } from "@spineworkspace/workbench-config";
 import {
   hasRuntimeDomainView,
-  L1_VIEW_KEYS,
-  SSOT_VIEW_KEYS,
-  DOMAIN_ID_ALIASES,
-  PROJECTION_TO_DOMAIN,
 } from "./domain-view-runtime-index";
 import {
   isValidDomainRoute,
@@ -40,7 +36,6 @@ describe("Challenger M1: Adversarial Domain View Registry & Route Parity Suite",
   });
 
   describe("Section 1: Exhaustive Verification of all 298 My Work Views", () => {
-    let myWorkCount = 0;
 
     for (const domainId of CANONICAL_DOMAIN_SHELL_IDS) {
       const menu = DOMAIN_SHELL_WORK_MENUS[domainId];
@@ -48,7 +43,6 @@ describe("Challenger M1: Adversarial Domain View Registry & Route Parity Suite",
       describe(`Domain: ${domainId} (${menu.myWork.length} My Work views)`, () => {
         for (const view of menu.myWork) {
           it(`asserts My Work view '${view.id}' in '${domainId}' passes all resolution and route checks`, () => {
-            myWorkCount++;
 
             // 1. hasRuntimeDomainView
             expect(
@@ -93,7 +87,6 @@ describe("Challenger M1: Adversarial Domain View Registry & Route Parity Suite",
   });
 
   describe("Section 2: Exhaustive Verification of all 65 My Team Views", () => {
-    let myTeamCount = 0;
 
     for (const domainId of CANONICAL_DOMAIN_SHELL_IDS) {
       const menu = DOMAIN_SHELL_WORK_MENUS[domainId];
@@ -107,7 +100,6 @@ describe("Challenger M1: Adversarial Domain View Registry & Route Parity Suite",
 
         for (const view of menu.myTeam) {
           it(`asserts My Team view '${view.id}' and 'team/${view.id}' in '${domainId}' pass resolution`, () => {
-            myTeamCount++;
 
             // Flat view ID
             expect(
@@ -161,7 +153,6 @@ describe("Challenger M1: Adversarial Domain View Registry & Route Parity Suite",
   });
 
   describe("Section 3: Exhaustive Verification of all 53 My Organization Views", () => {
-    let myOrgCount = 0;
 
     for (const domainId of CANONICAL_DOMAIN_SHELL_IDS) {
       const menu = DOMAIN_SHELL_WORK_MENUS[domainId];
@@ -175,7 +166,6 @@ describe("Challenger M1: Adversarial Domain View Registry & Route Parity Suite",
 
         for (const view of menu.myOrganization) {
           it(`asserts My Org view '${view.id}' and 'organization/${view.id}' in '${domainId}' pass resolution`, () => {
-            myOrgCount++;
 
             // Flat view ID
             expect(

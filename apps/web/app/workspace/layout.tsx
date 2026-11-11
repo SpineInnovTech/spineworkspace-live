@@ -42,7 +42,7 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
     <DepartmentProvider departmentSlug={departmentSlug}>
       <AuthorizedNavigationProvider initialNavigation={navigationForIdentity(user)}>
         <IAAppShell>
-        <WorkspaceSessionRenewal userId={user.userId} tenantId={user.tenantId} expiresAt={sessionExpiryFromHeaders(new Headers(headersList))} />
+        <WorkspaceSessionRenewal userId={user.userId} tenantId={user.tenantId} workspaceId={user.workspaceId} expiresAt={sessionExpiryFromHeaders(new Headers(headersList))} />
         <WorkspaceInitialData scope={`${user.tenantId}:${user.userId}:${departmentSlug}`} />{children}
       </IAAppShell>
       </AuthorizedNavigationProvider>

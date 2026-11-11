@@ -1,0 +1,23 @@
+{
+  "fixture": true,
+  "network": "fetch restricted to loopback; environment credentials stripped",
+  "cache": "fixture copy disables persistent Webpack cache",
+  "builds": [
+    {
+      "app": "auth",
+      "exit": 0
+    },
+    {
+      "app": "one-access-console",
+      "exit": 0
+    },
+    {
+      "app": "platform",
+      "exit": 0
+    },
+    {
+      "app": "web",
+      "exit": 0
+    }
+  ]
+}

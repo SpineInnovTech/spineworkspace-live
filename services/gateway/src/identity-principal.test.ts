@@ -33,7 +33,7 @@ describe("signed Neon tenant claims through Gateway identity and membership boun
 
   function emptyMembershipEnv() {
     const raw = new DatabaseSync(":memory:");
-    raw.exec(`CREATE TABLE tenants (id TEXT PRIMARY KEY, name TEXT, slug TEXT, plan TEXT);
+    raw.exec(`CREATE TABLE tenants (id TEXT PRIMARY KEY, name TEXT, slug TEXT, plan TEXT, status TEXT NOT NULL DEFAULT 'active');
       CREATE TABLE tenant_users (id TEXT, principal_id TEXT, tenant_id TEXT, email TEXT, name TEXT, role TEXT, status TEXT, metadata TEXT);`);
     const statement = (sql: string, params: unknown[] = []) => ({
       bind: (...args: unknown[]) => statement(sql, args),

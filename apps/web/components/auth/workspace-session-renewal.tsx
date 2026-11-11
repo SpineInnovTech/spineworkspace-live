@@ -11,8 +11,8 @@ import {
 } from "@/lib/auth/workspace-session-renewal";
 
 /** Mounted only after the server has verified this workspace membership. */
-export function WorkspaceSessionRenewal({ userId, tenantId, expiresAt }: {
-  userId: string; tenantId: string; expiresAt: number | null;
+export function WorkspaceSessionRenewal({ userId, tenantId, workspaceId, expiresAt }: {
+  userId: string; tenantId: string; workspaceId: string | null; expiresAt: number | null;
 }) {
   const [status, setStatus] = useState<RenewalStatus>("ready");
   const retry = useRef<() => Promise<void>>(async () => {});
@@ -20,11 +20,11 @@ export function WorkspaceSessionRenewal({ userId, tenantId, expiresAt }: {
   const { refreshIdentity } = useAuthenticatedUser();
   useEffect(() => {
     const authUrl = neonAuthPublicUrl();
-    if (!authUrl || !expiresAt) return;
+    if (!authUrl || !expiresAt || !workspaceId) return;
     const generation = sessionMutationGeneration() ?? undefined;
     const renewal = createSessionRenewal({
       expiresAt, visible: () => document.visibilityState !== "hidden", onStatus: setStatus,
-      renew: signal => renewWorkspaceSession({ authUrl, userId, tenantId, signal, generation,
+      renew: signal => renewWorkspaceSession({ authUrl, userId, tenantId, workspaceId, signal, generation,
         returnTo: window.location.pathname + window.location.search + window.location.hash }),
       onRenewed: wasExpired => {
         // Preserve drafts during routine renewal; recover server-rendered state
@@ -53,7 +53,7 @@ export function WorkspaceSessionRenewal({ userId, tenantId, expiresAt }: {
       window.removeEventListener("storage", storage);
       channel?.close(); void renewal.stop();
     };
-  }, [userId, tenantId, expiresAt, refreshIdentity, router]);
+  }, [userId, tenantId, workspaceId, expiresAt, refreshIdentity, router]);
   if (status === "ready" || status === "renewing") return null;
   const next = typeof window === "undefined" ? "/workspace" : window.location.pathname + window.location.search + window.location.hash;
   return <section role="alert" aria-label="Workspace session" className="m-4 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground">

@@ -10,7 +10,6 @@
 
 import type { AgentDefinition } from "./agent-registry";
 import {
-  ALL_SPINEWORKSPACE_AGENTS,
   CORE_SYSTEM_AGENTS,
   DOMAIN_SPECIALIZED_AGENTS,
 } from "./agent-registry";

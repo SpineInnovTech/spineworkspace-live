@@ -14,6 +14,7 @@ import {
 } from "@spineworkspace/workbench-config";
 import { ONBOARDING_COOKIE, decodeOnboardingState } from "./lib/onboarding/server-state";
 import { publicRequestOrigin } from "./lib/public-request-origin";
+import { sessionBridgeHeaders, sessionBridgeOrigins } from "./lib/auth/session-bridge-config";
 
 /**
  * Entry proxy — hostname becomes a landing hint, never authority.
@@ -97,6 +98,14 @@ export async function proxy(request: NextRequest) {
   // Mirror the (non-authoritative) annotation on the response so the host →
   // domain/class tagging is observable at the edge. Never authority.
   const tag = <T extends NextResponse>(response: T): T => {
+    if (pathname.startsWith("/invitations/")) {
+      response.headers.set("Referrer-Policy", "no-referrer");
+      response.headers.set("Cache-Control", "private, no-store");
+    }
+    if (pathname === "/auth/session-bridge") {
+      for (const [key, value] of Object.entries(sessionBridgeHeaders(sessionBridgeOrigins(process.env)))) response.headers.set(key, value);
+      response.headers.delete("X-Frame-Options");
+    }
     if (requested.domain) response.headers.set(DOMAIN_REQUEST_HEADER, requested.domain);
     if (requested.domainClass) response.headers.set(DOMAIN_CLASS_HEADER, requested.domainClass);
     return response;

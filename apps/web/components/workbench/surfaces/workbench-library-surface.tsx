@@ -16,14 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import {
-  Library,
   LayoutTemplate,
-  SlidersHorizontal,
-  FileText,
-  Users,
-  Layers,
-  ArrowRight,
-  Sparkles,
   Check,
 } from "lucide-react";
 import type { AuthorizedWorkbenchContext } from "@spineworkspace/contracts";

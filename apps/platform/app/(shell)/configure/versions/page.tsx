@@ -1,3 +1,4 @@
+import { SessionRecovery } from "@/components/shell/session-recovery";
 import Link from "next/link";
 import { Banner, Field, FieldGroup, Panel } from "@spineworkspace/design-system";
 import { ConsolePage } from "@/components/console/module-page";
@@ -6,7 +7,7 @@ import { canReadConsoleData, getViewer } from "@/lib/server/viewer";
 
 export default async function CompiledVersionsPage() {
   const viewer = await getViewer();
-  if (!viewer) return null;
+  if (!viewer) return <SessionRecovery />;
 
   const canRead = canReadConsoleData(viewer);
   const model = canRead ? loadFabricReadModel() : null;

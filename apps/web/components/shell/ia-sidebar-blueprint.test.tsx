@@ -192,22 +192,8 @@ describe("Blueprint 10-Item Sidebar Specification", () => {
     ];
     render(<IASidebar />);
 
-    const links = screen.getAllByRole("link");
-    const domainLabels = [
-      "Sales",
-      "Revenue",
-      "Marketing",
-      "Content",
-      "Customer Success",
-      "Technical Account Success",
-      "Services",
-      "Support",
-      "Product & Engineering",
-      "Finance",
-      "Human Resources",
-      "Legal",
-      "Founder",
-    ];
+    const links = Array.from(screen.getByTestId("authorized-domain-views-tree").querySelectorAll(":scope > ul > li > div > a"));
+    const domainLabels = ["Founder", "Customer Success", "Sales", "Support", "Services", "Marketing", "Content", "Product & Engineering", "Human Resources", "Finance", "Revenue", "Legal", "Technical Account Success"];
 
     const linkIndices = domainLabels.map((label) =>
       links.findIndex((l) => l.textContent?.includes(label))
@@ -276,6 +262,7 @@ describe("Blueprint 10-Item Sidebar Specification", () => {
 
   it("auto-expands Full-Parity v2 My Work views on domain routes and expands My Team / Organization sub-views", () => {
     state.pathname = "/workspace/work/account-success/dashboard";
+    state.accessibleDomains = ["account-success"];
     render(<IASidebar variant="blueprint" />);
 
     const domainWorkTree = screen.getByTestId("domain-work-views-tree");

@@ -1,0 +1,16 @@
+{
+  "fixture": true,
+  "transport": "Actual Web bridge/session exchange and Platform shell; loopback synthetic RSA issuer and Gateway",
+  "checks": [
+    "Actual Console loads exact current scope from the canonical Web bridge without transporting a credential",
+    "Short session renews through fresh issuer JWT and exact Gateway workspace readback while retaining Work URL/query and draft",
+    "Parallel Console tab logout drains delayed renewal, signs out provider in the canonical queue and leaves shared session absent",
+    "Current membership revocation denies renewal even with a freshly signed issuer credential",
+    "Managed issuer refusal is surfaced as sign-in required without restoring a session",
+    "A fresh JWT cannot renew into a different workspace",
+    "A stale frontend cannot log out a newer identity",
+    "Verified reauthentication handoff returns to the exact Console Work path/query/hash on the configured origin",
+    "No credential in bridge messages, frontend URL or localStorage"
+  ],
+  "errors": []
+}

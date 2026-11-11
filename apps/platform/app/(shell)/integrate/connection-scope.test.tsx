@@ -1,0 +1,71 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { boardScopeKey } from "@/lib/board-scope";
+import type { Viewer } from "@/lib/server/viewer";
+const { getViewer, captured } = vi.hoisted(() => ({
+  getViewer: vi.fn(),
+  captured: { scope: "", reference: "" },
+}));
+vi.mock("@/lib/server/viewer", () => ({ getViewer }));
+vi.mock("@/lib/host-projections", () => ({ getHostRegistry: () => ({ hosts: {} }) }));
+vi.mock("@/components/integration-manager/source-panel", () => ({
+  SourcePanel: ({ scope }: { scope: string }) => {
+    captured.scope = scope;
+    return createElement("div", null, "Host owner read");
+  },
+}));
+vi.mock("@/components/board/connection-detail", () => ({
+  ConnectionDetail: ({ scope, connectionId }: { scope: string; connectionId: string }) => {
+    captured.scope = scope;
+    captured.reference = connectionId;
+    return createElement("div", null, "Connection owner read");
+  },
+}));
+import HostsPage from "./hosts/page";
+import ConnectionPage from "./connections/[id]/page";
+const viewer: Viewer = {
+  userId: "actor:fixture",
+  tenantId: "tenant:fixture",
+  workspaceId: "workspace:fixture",
+  profile: "admin",
+  environment: "development",
+  platformOwner: false,
+  via: "session",
+};
+beforeEach(() => {
+  getViewer.mockResolvedValue(viewer);
+  captured.scope = "";
+  captured.reference = "";
+});
+afterEach(() => vi.unstubAllEnvs());
+it.each(["development", "production"] as const)(
+  "supplies the exact Board owner scope for hosts in %s",
+  async (environment) => {
+    getViewer.mockResolvedValue({ ...viewer, environment });
+    renderToStaticMarkup(await HostsPage());
+    expect(captured.scope).toBe(boardScopeKey(viewer));
+    expect(JSON.parse(decodeURIComponent(captured.scope))).toEqual([
+      viewer.tenantId,
+      viewer.workspaceId,
+      viewer.userId,
+    ]);
+  }
+);
+it("retains the connection reference while using the exact Board owner scope", async () => {
+  renderToStaticMarkup(
+    await ConnectionPage({ params: Promise.resolve({ id: "connection-fixture" }) })
+  );
+  expect(captured.scope).toBe(boardScopeKey(viewer));
+  expect(captured.reference).toBe("connection-fixture");
+});
+it.each([
+  HostsPage,
+  () => ConnectionPage({ params: Promise.resolve({ id: "connection-fixture" }) }),
+])("does not render an owner read after session verification fails", async (page) => {
+  vi.stubEnv("ONE_ACCESS_LOGIN_URL", "https://app.fixture.example/login");
+  getViewer.mockResolvedValue(null);
+  const html = renderToStaticMarkup(await page());
+  expect(html).toContain("We couldn’t verify your session");
+  expect(captured.scope).toBe("");
+});

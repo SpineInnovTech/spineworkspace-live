@@ -1,0 +1,151 @@
+{
+  "observedAt": "2026-11-11T07:57:40.283Z",
+  "pipeline": 544,
+  "pipelineId": "d4375637-44e9-4c52-9057-2021e570cec3",
+  "workflowId": "222b547c-fc9c-44a7-9072-0dc43b259970",
+  "workflowStatus": "success",
+  "job": 629,
+  "sha": "f455164cfc6042a127a054a4b791d690fc3a77cb",
+  "status": "success",
+  "startedAt": "2026-11-11T07:30:42.72Z",
+  "stopTime": "2026-11-11T07:56:46.645Z",
+  "hardGates": [
+    {
+      "name": "Enforce manual deployment policy & release planning (hard gate)",
+      "status": [
+        "success"
+      ]
+    },
+    {
+      "name": "Proof echo effect contract (hard gate)",
+      "status": [
+        "success"
+      ]
+    },
+    {
+      "name": "All-domain marketing entry (hard gate)",
+      "status": [
+        "success"
+      ]
+    },
+    {
+      "name": "Configuration Fabric bootstrap F0/F2 (hard gate)",
+      "status": [
+        "success"
+      ]
+    },
+    {
+      "name": "Build all except known-red (hard gate)",
+      "status": [
+        "success"
+      ]
+    },
+    {
+      "name": "Architecture boundaries (hard gate)",
+      "status": [
+        "success"
+      ]
+    },
+    {
+      "name": "Governed execution chain (hard gate)",
+      "status": [
+        "success"
+      ]
+    },
+    {
+      "name": "Signals authority and delivery (hard gate)",
+      "status": [
+        "success"
+      ]
+    },
+    {
+      "name": "Runtime identity and continuity (hard gate)",
+      "status": [
+        "success"
+      ]
+    },
+    {
+      "name": "Web authority and verified outcomes (hard gate)",
+      "status": [
+        "success"
+      ]
+    },
+    {
+      "name": "Evidence integrity (hard gate)",
+      "status": [
+        "success"
+      ]
+    }
+  ],
+  "signals": {
+    "Typecheck (non-blocking signal)": {
+      "summaries": [
+        "Tasks:    117 successful, 117 total"
+      ],
+      "errors": []
+    },
+    "Lint (non-blocking signal)": {
+      "summaries": [
+        "@spineworkspace/ui:lint: \u2716 185 problems (0 errors, 185 warnings)",
+        "@spineworkspace/types:lint: \u2716 30 problems (0 errors, 30 warnings)",
+        "@spineworkspace/lib:lint: \u2716 2 problems (0 errors, 2 warnings)",
+        "@spineworkspace/connectors:lint: \u2716 525 problems (0 errors, 525 warnings)",
+        "@spineworkspace/web:lint: \u2716 1609 problems (0 errors, 1609 warnings)",
+        "@spineworkspace/design-system:lint: \u2716 32 problems (0 errors, 32 warnings)",
+        "Tasks:    19 successful, 19 total"
+      ],
+      "errors": []
+    },
+    "Build all except known-red (hard gate)": {
+      "summaries": [
+        "Tasks:    45 successful, 45 total"
+      ],
+      "errors": []
+    },
+    "Active-package unit tests (non-blocking signal)": {
+      "summaries": [
+        "@spineworkspace/conformance:test:       Tests  91 passed | 15 skipped (106)",
+        "@spineworkspace/context-fetch:test:  Test Files  10 passed (10)",
+        "@spineworkspace/context-fetch:test:       Tests  102 passed (102)",
+        "@spineworkspace/gateway:test:  Test Files  141 passed | 6 skipped (147)",
+        "@spineworkspace/gateway:test:       Tests  1613 passed | 5 skipped | 11 todo (1629)",
+        "@spineworkspace/spine:test:  Test Files  4 passed | 2 skipped (6)",
+        "@spineworkspace/spine:test:       Tests  59 passed | 7 skipped (66)",
+        "@spineworkspace/service-projection:test:  Test Files  1 passed (1)",
+        "@spineworkspace/service-projection:test:       Tests  6 passed (6)",
+        "@spineworkspace/session-logs:test:  Test Files  2 passed (2)",
+        "@spineworkspace/session-logs:test:       Tests  9 passed (9)",
+        "@spineworkspace/platform:test:  Test Files  85 passed (85)",
+        "@spineworkspace/platform:test:       Tests  709 passed (709)",
+        "@spineworkspace/intelligence:test: Linkage Dispatch Failed: TypeError: fetch failed",
+        "@spineworkspace/intelligence:test: Linkage Dispatch Failed: TypeError: fetch failed",
+        "@spineworkspace/intelligence:test:  Test Files  33 passed (33)",
+        "@spineworkspace/intelligence:test:       Tests  230 passed (230)",
+        "@spineworkspace/web:test:  Test Files  307 passed (307)",
+        "@spineworkspace/web:test:       Tests  4678 passed (4678)",
+        "Tasks:    92 successful, 92 total"
+      ],
+      "errors": []
+    }
+  },
+  "artifacts": [
+    {
+      "path": "ci-gate-evidence/summary.txt",
+      "nodeIndex": 0
+    }
+  ],
+  "testUpload": [
+    {
+      "status": "success",
+      "exitCode": null
+    }
+  ],
+  "uploadedTests": {
+    "total": 338,
+    "truncated": false,
+    "results": {
+      "success": 338
+    }
+  },
+  "summaryArtifactSaved": true
+}

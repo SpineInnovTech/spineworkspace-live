@@ -1,0 +1,183 @@
+{
+  "schema": "spineworkspace/hydration-replay-fixture/v1",
+  "date": "2026-11-11",
+  "fixtureOnly": true,
+  "productionChanged": false,
+  "hostedMigrationApplied": false,
+  "remoteCandidateAtVerification": "f455164cfc6042a127a054a4b791d690fc3a77cb",
+  "localParentCommit": "1e3e86979b4b674105ff7ef8fa1ed3f3ff238b72",
+  "sourceUncommittedAtVerification": true,
+  "files": [
+    {
+      "path": "services/pipeline/migrations/0018_canonical_cache_handoffs.sql",
+      "sha256": "b70ec6c869e58442c4fdc955470400f1dfed615052a4344e65182d866d6a3fa6"
+    },
+    {
+      "path": "services/pipeline/src/canonical-cache-handoff.ts",
+      "sha256": "5a66736cbd1812b5571387ee7893f76e6ae468dca4f2b476830a4e8f694db203"
+    },
+    {
+      "path": "services/pipeline/src/canonical/canonical-intake-event.ts",
+      "sha256": "f6d1a469868d6df2e9cdd6907cfd2e6292eff089ac4c2cde552562b5105bb986"
+    },
+    {
+      "path": "services/pipeline/src/canonical/canonical-writer.ts",
+      "sha256": "baae28c2a3050706cd092306c3fa868bd53b0a8a57016c0e327f0219d15a0e14"
+    },
+    {
+      "path": "services/pipeline/src/hydration-coverage.ts",
+      "sha256": "0a8d9321b62b8c41b02ebe14a7a7fdb076828e8346c9183047171d9efacb8eab"
+    },
+    {
+      "path": "services/pipeline/src/index.ts",
+      "sha256": "34cf7943ef305dd88ec10119c72e7406283e98f02e8852e99299d5490080d5a2"
+    },
+    {
+      "path": "services/pipeline/src/normalizer/index.ts",
+      "sha256": "1b2c908c071d36ec87395e99bfefd470990b87988a84984c769b02b5c9592562"
+    },
+    {
+      "path": "services/pipeline/src/normalizer/hydration-replay.test.ts",
+      "sha256": "703303564463ddf6f9666082a98391c9b13ccab0d350e5591e8ea48461c3a008"
+    },
+    {
+      "path": "services/pipeline/src/normalizer/resumed-intake.test.ts",
+      "sha256": "9a1ebcbfbf6a544d8b9c4266da5bef84cbbae05bbd90854b4ccf7ee52d54ce5c"
+    },
+    {
+      "path": "services/pipeline/src/canonical/canonical-intake-event.test.ts",
+      "sha256": "7f6c7d3e9e94840a0d35a34069eb902dfaab116449c732185aec5f181128f5b1"
+    },
+    {
+      "path": "services/pipeline/src/canonical/canonical-intake-event.postgres.test.ts",
+      "sha256": "55f0621df636afdf9e8c7247a385aab560c47350a8e6a8f3f69a90328b865d86"
+    },
+    {
+      "path": "services/gateway/src/activation-workspace.test.ts",
+      "sha256": "ffa2e54c63afeaeed0070416f92fee835eab97433231bd7a2d49f28019f8ef32"
+    },
+    {
+      "path": "services/gateway/src/personal-hubspot-company.integration.test.ts",
+      "sha256": "b81a4b71f032b002ce5878ffcff366725349797f801e3dded1f76e26168216fb"
+    }
+  ],
+  "checks": [
+    {
+      "label": "hydration-versioned-replay",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@spineworkspace/pipeline",
+        "exec",
+        "vitest",
+        "run",
+        "src/normalizer/hydration-replay.test.ts",
+        "src/normalizer/resumed-intake.test.ts",
+        "src/canonical/canonical-intake-event.test.ts",
+        "src/canonical/promotion-outbox.test.ts",
+        "src/normalizer/sectorize-canvas-read.test.ts"
+      ],
+      "exit": 0,
+      "passed": 66,
+      "files": 5
+    },
+    {
+      "label": "hydration-versioned-pipeline-full",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@spineworkspace/pipeline",
+        "test"
+      ],
+      "exit": 0,
+      "passed": 377,
+      "skipped": 239,
+      "passedFiles": 44,
+      "skippedFiles": 12
+    },
+    {
+      "label": "hydration-versioned-gateway",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@spineworkspace/gateway",
+        "exec",
+        "vitest",
+        "run",
+        "src/activation-workspace.test.ts",
+        "src/personal-hubspot-company.integration.test.ts"
+      ],
+      "exit": 0,
+      "passed": 31,
+      "files": 2
+    },
+    {
+      "label": "hydration-versioned-gateway-full",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@spineworkspace/gateway",
+        "test"
+      ],
+      "exit": 0,
+      "passed": 1630,
+      "skipped": 5,
+      "todo": 11,
+      "passedFiles": 141,
+      "skippedFiles": 6
+    },
+    {
+      "label": "hydration-versioned-types",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@spineworkspace/pipeline",
+        "typecheck"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "hydration-versioned-lint",
+      "command": [
+        "pnpm",
+        "exec",
+        "eslint",
+        "services/pipeline/src/canonical-cache-handoff.ts",
+        "services/pipeline/src/hydration-coverage.ts",
+        "services/pipeline/src/canonical/canonical-intake-event.ts",
+        "services/pipeline/src/canonical/canonical-intake-event.test.ts",
+        "services/pipeline/src/normalizer/hydration-replay.test.ts",
+        "services/pipeline/src/normalizer/resumed-intake.test.ts"
+      ],
+      "exit": 0
+    }
+  ],
+  "postgres": {
+    "fixture": true,
+    "ownedCluster": true,
+    "loopbackOnly": true,
+    "port": 50825,
+    "success": true,
+    "cleaned": true,
+    "passed": 17,
+    "skipped": 0,
+    "engine": "PostgreSQL 18",
+    "database": "canonical_intake_review",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@spineworkspace/pipeline",
+      "exec",
+      "vitest",
+      "run",
+      "src/canonical/canonical-intake-event.postgres.test.ts"
+    ]
+  },
+  "limits": [
+    "Migration0018 must be reviewed and applied separately before Pipeline publication; the release guard reads schema only.",
+    "Existing unmarked cache rows and legacy-diverged rows require separately verified canonical-owner reconciliation. No rows are adopted or backfilled by this migration.",
+    "Old canonical receipts without original retained hydration provenance fail closed for shared hydration.",
+    "The full Pipeline suite retains 239 optional fixture-gated skips; the canonical PostgreSQL proof ran separately with all17 cases required.",
+    "No live HubSpot, hosted PostgreSQL/D1, production release or user account was used."
+  ]
+}

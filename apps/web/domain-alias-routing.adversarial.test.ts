@@ -3,9 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import {
   ALL_ESTATE_SURFACES,
-  DOMAIN_MAP,
   WORK_ALIASES,
-  WORK_PROJECTIONS,
   canonicalDomainIds,
   domainClassOf,
   estateProjectionIdForLabel,

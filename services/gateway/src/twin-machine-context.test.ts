@@ -54,9 +54,11 @@ describe("Twin machine context:fetch", () => {
     expect(response.status).toBe(403);
   });
 
-  it("forwards through context:fetch with bound Twin principal", async () => {
+  it("does not mistake a bound service principal for workspace read authority", async () => {
     const binding = {
-      fetch: vi.fn(async () => new Response(JSON.stringify({ contextId: "ctx-1", tenantId: "tenant-founder" }))),
+      fetch: vi.fn(
+        async () => new Response(JSON.stringify({ contextId: "ctx-1", tenantId: "tenant-founder" }))
+      ),
     } as unknown as Fetcher;
 
     const response = await routeTwinMachineContextFetch(request({ auth: SECRET }), {
@@ -66,14 +68,15 @@ describe("Twin machine context:fetch", () => {
       CONTEXT_FETCH: binding,
     });
 
-    expect(response.status).toBe(200);
-    const forwarded = (binding.fetch as ReturnType<typeof vi.fn>).mock.calls[0][0] as Request;
-    expect(new URL(forwarded.url).pathname).toBe("/v1/tenants/tenant-founder/context:fetch");
+    expect(response.status).toBe(503);
+    expect(binding.fetch).not.toHaveBeenCalled();
   });
 
-  it("forwards a second tenant without cross-tenant header bleed", async () => {
+  it("does not infer workspace authority for a second tenant from its request body", async () => {
     const binding = {
-      fetch: vi.fn(async () => new Response(JSON.stringify({ contextId: "ctx-b", tenantId: "tenant-b" }))),
+      fetch: vi.fn(
+        async () => new Response(JSON.stringify({ contextId: "ctx-b", tenantId: "tenant-b" }))
+      ),
     } as unknown as Fetcher;
 
     const response = await routeTwinMachineContextFetch(
@@ -86,9 +89,7 @@ describe("Twin machine context:fetch", () => {
       }
     );
 
-    expect(response.status).toBe(200);
-    const forwarded = (binding.fetch as ReturnType<typeof vi.fn>).mock.calls[0][0] as Request;
-    expect(new URL(forwarded.url).pathname).toBe("/v1/tenants/tenant-b/context:fetch");
-    expect(forwarded.headers.get("x-tenant-id")).not.toBe("tenant-founder");
+    expect(response.status).toBe(503);
+    expect(binding.fetch).not.toHaveBeenCalled();
   });
 });

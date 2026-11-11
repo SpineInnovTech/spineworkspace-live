@@ -257,7 +257,7 @@ const authorizedPlan = {
 };
 function planQuery(plan = "plan-real") { vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams({ plan, decision: "decision-real" }) as any); }
 function planFetch(planResponse: () => Promise<Response>, memoryResponse?: () => Promise<Response>) {
-  const fetchMock = vi.fn(async (input: string, init?: RequestInit) => {
+  const fetchMock = vi.fn(async (input: string) => {
     if (input.startsWith("/api/memory-promotion/pending")) return memoryResponse ? memoryResponse() : new Response(JSON.stringify({ data: [] }));
     if (input.startsWith("/api/capability/plan")) return planResponse();
     return new Response(JSON.stringify({ ok: true }), { status: 200 });

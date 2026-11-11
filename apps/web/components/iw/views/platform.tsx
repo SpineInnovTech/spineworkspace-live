@@ -3,7 +3,6 @@
 import {
   Bot, 
   Brain,
-  Cable,
   Database,
   GitBranch,
   Landmark,  

@@ -518,7 +518,7 @@ export class D1PolicySource implements PolicySource {
       .prepare(
         `SELECT snapshot_json FROM governance_policy_snapshots
           WHERE tenant_id = ?
-          ORDER BY created_at DESC
+          ORDER BY created_at DESC, id DESC
           LIMIT 1`
       )
       .bind(tenantId)

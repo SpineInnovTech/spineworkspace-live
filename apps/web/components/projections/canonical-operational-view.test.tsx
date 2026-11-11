@@ -410,7 +410,7 @@ describe("CanonicalOperationalView", () => {
   });
 
   it("proves canary execution probe via spine.proof.echo without mutating entity status", async () => {
-    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
       const u = String(url);
       if (u.includes("/capability-plans?")) return Response.json(pending());
       if (u.includes("/invoke")) {

@@ -21,20 +21,14 @@ import {
   Bot,
   User,
   Radio,
-  Cpu,
   ShieldCheck,
   ChevronDown,
-  RotateCcw,
-  CheckCircle2,
   AlertCircle,
-  ExternalLink,
   Loader2,
   Copy,
   Check,
   Wrench,
   Users,
-  Shield,
-  Layers,
   Activity,
 } from "lucide-react";
 import type { ModelRoute } from "@spineworkspace/contracts/infrastructure";
@@ -82,7 +76,6 @@ export interface TwinChatViewProps {
 
 
 export function TwinChatView({
-  initialPrompt,
   focalContextRef,
   role: propRole,
   domain: propDomain,

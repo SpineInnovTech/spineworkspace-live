@@ -16,7 +16,7 @@ async function forward(request: Request, route: Route) {
   const suffix = segments.join("/");
   const url = new URL(request.url);
   const starting = request.method === "POST";
-  const action = starting ? "intake|revoke|prepare|approve" : "resume";
+  const action = starting ? "intake|revoke|prepare|approve" : "resume|status";
   if (suffix && !new RegExp(`^[a-f0-9-]{36}/(${action})$`).test(suffix)) {
     return reply({ error: "Company grant route not found." }, 404);
   }
@@ -34,8 +34,8 @@ async function forward(request: Request, route: Route) {
   }
   const base = gatewayBase();
   if (!base) return reply({ error: "HubSpot company grants are unavailable." }, 503);
-  const session = await getGatewaySessionCredential();
-  const authorization = session ? `Bearer ${session}` : request.headers.get("authorization");
+  const session = await getGatewaySessionCredential(request);
+  const authorization = session ? `Bearer ${session}` : null;
   if (!authorization?.startsWith("Bearer ")) return reply({ error: "Sign in again to continue." }, 401);
 
   try {

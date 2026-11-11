@@ -1,3 +1,4 @@
+import { SQL_ACTIVE_MEMBERSHIP_TENANT } from "./active-tenant";
 /**
  * First-org onboarding for a principal with no verified membership yet.
  * The tenant id is derived from the authenticated principal, never from the
@@ -52,7 +53,7 @@ export async function listPrincipalMemberships(
   const result = await db
     .prepare(
       `SELECT tenant_id, role FROM tenant_users
-        WHERE ${SQL_PRINCIPAL_MATCH} AND status = 'active'`
+        WHERE ${SQL_PRINCIPAL_MATCH} AND status = 'active' AND ${SQL_ACTIVE_MEMBERSHIP_TENANT}`
     )
     .bind(userId, userId)
     .all<{ tenant_id?: string; role?: string }>();
@@ -126,6 +127,8 @@ export async function provisionExternalWorkspace(
     const workspaceId = await ensurePrimaryWorkspace(db, tenantId, now);
     return { tenantId, workspaceId, created: false, role };
   }
+  const existingMembership = await db.prepare(`SELECT id FROM tenant_users WHERE ${SQL_PRINCIPAL_MATCH} LIMIT 1`).bind(input.userId, input.userId).first();
+  if (existingMembership) throw new Error("onboarding_membership_inactive");
   if (!db.batch) throw new Error("onboarding_transaction_unavailable");
   const tenantId = await externalWorkspaceTenantId(input.userId);
   const workspaceId = externalPrimaryWorkspaceId(tenantId);
@@ -145,7 +148,7 @@ export async function provisionExternalWorkspace(
     if (owner !== input.userId) throw new Error("onboarding_tenant_conflict");
   }
   const owned =
-    "FROM tenants WHERE id = ? AND json_extract(metadata, '$.onboarding_principal_id') = ?";
+    "FROM tenants WHERE id = ? AND status = 'active' AND json_extract(metadata, '$.onboarding_principal_id') = ?";
   // D1 batch executes these writes transactionally. Every child write also checks
   // the durable reservation, including when another request won the insert race.
   await db.batch([
@@ -203,7 +206,7 @@ export async function provisionExternalWorkspace(
   ]);
   const membership = await db
     .prepare(
-      `SELECT tenant_id, role FROM tenant_users WHERE tenant_id = ? AND ${SQL_PRINCIPAL_MATCH} AND status = 'active'`
+      `SELECT tenant_id, role FROM tenant_users WHERE tenant_id = ? AND ${SQL_PRINCIPAL_MATCH} AND status = 'active' AND ${SQL_ACTIVE_MEMBERSHIP_TENANT}`
     )
     .bind(tenantId, input.userId, input.userId)
     .first<{ tenant_id: string; role: string }>();

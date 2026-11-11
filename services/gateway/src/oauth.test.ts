@@ -106,6 +106,7 @@ function createMockEnv(overrides: Record<string, any> = {}) {
     CONNECTOR: {
       fetch: vi.fn(async () => new Response(JSON.stringify({ status: "ok" }), { status: 200 })),
     },
+    TENANT_RATE_LIMITER: { limit: async () => ({ success: true }) },
     RATE_LIMITS: {
       get: vi.fn(() => Promise.resolve("0")),
       put: vi.fn(() => Promise.resolve()),

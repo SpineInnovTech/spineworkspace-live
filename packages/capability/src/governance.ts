@@ -27,12 +27,8 @@ import type {
 import { contentHash } from "./canonical-json";
 import type { ExecutionPlan } from "./execution-plan";
 
-export type GovernanceDecisionOutcome =
-  | "allowed"
-  | "denied"
-  | "approval_required"
-  | "bounded_delegation"
-  | "blocked";
+import type { GovernanceDecisionOutcome } from "./governance-outcomes";
+export type { GovernanceDecisionOutcome } from "./governance-outcomes";
 
 export interface GovernanceDecision {
   readonly id: string;

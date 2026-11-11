@@ -1,0 +1,15 @@
+{
+  "fixture": true,
+  "scope": "Actual Console/BFF, Gateway domain adapter and enforcement, Tenants SQLite policy/audit. Synthetic identity; no live provider or production proof.",
+  "cases": [
+    "Current member domain policy renders from retained owner",
+    "Cancelling confirmation writes nothing",
+    "Contributor decision commits with audit, independent readback and survives reload",
+    "Downgrade leaves reads available and actual Gateway guard denies preparation",
+    "Stale member review is rejected before sending an update",
+    "Lost readback stays uncertain and same request retry confirms one revocation; reads and writes are denied",
+    "Current administrator membership revocation denies reads and removes stale controls"
+  ],
+  "errors": [],
+  "externalRequests": []
+}

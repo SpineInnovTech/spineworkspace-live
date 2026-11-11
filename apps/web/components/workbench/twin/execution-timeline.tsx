@@ -9,7 +9,7 @@
 
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
-import { ShieldCheck, CheckCircle2, Clock, Terminal, Key } from "lucide-react";
+import { Terminal, Key } from "lucide-react";
 
 export interface ExecutionEvent {
   id: string;

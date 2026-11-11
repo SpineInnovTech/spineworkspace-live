@@ -1498,8 +1498,16 @@ export async function getConnectorCatalog(
   let relevant = activeDomain ? entries.filter((c) => c.domains.includes(activeDomain)) : entries;
   relevant.sort((a, b) => Number(b.popular) - Number(a.popular) || a.name.localeCompare(b.name));
   const capped = options.marketplace ? relevant : relevant.slice(0, 50);
-  const ready = options.marketplace && options.managedProviders
-    ? await managedProviderConfigurations(options.managedProviders).catch(() => []) : [];
+  let ready: Awaited<ReturnType<typeof managedProviderConfigurations>> = [];
+  if (options.marketplace) {
+    try {
+      if (!options.managedProviders) throw new Error("managed_provider_runtime_unavailable");
+      ready = await managedProviderConfigurations(options.managedProviders);
+    } catch {
+      // An owner outage is not evidence that every provider needs setup.
+      return json({ error: "Connection availability could not be checked. Refresh to try again." }, 503);
+    }
+  }
 
   const connectors = capped.map((c) => ({
     id: c.id,

@@ -1,0 +1,639 @@
+"use client";
+import Link from "next/link";
+import { useRef, useState } from "react";
+import useSWR from "swr";
+import { Banner, Button, Panel, StatusPill } from "@spineworkspace/design-system";
+import {
+  parseControlEvidence,
+  type ControlCommand,
+  type ControlEvidence,
+  type ControlIncident,
+  type ControlView,
+} from "@spineworkspace/contracts";
+import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
+import { useBoardScope } from "@/lib/board-scope-context";
+
+class ControlReadError extends Error {
+  constructor(readonly status: number) {
+    super("Control evidence unavailable");
+  }
+}
+async function readEvidence([view, scope]: [ControlView, string]): Promise<ControlEvidence> {
+  const response = await fetch(`/api/v1/control-console/${view}`, {
+    headers: { [BOARD_SCOPE_HEADER]: scope },
+    cache: "no-store",
+  });
+  if (!response.ok) throw new ControlReadError(response.status);
+  const body: unknown = await response.json(),
+    selected: unknown = JSON.parse(decodeURIComponent(scope));
+  if (
+    !Array.isArray(selected) ||
+    selected.length !== 3 ||
+    selected.some((v) => typeof v !== "string") ||
+    !body ||
+    typeof body !== "object" ||
+    !("scope" in body) ||
+    body.scope !== scope ||
+    !("data" in body)
+  )
+    throw new ControlReadError(503);
+  const [tenantId, workspaceId, principalId] = selected as string[];
+  const data = parseControlEvidence(body.data, { tenantId, workspaceId, principalId }, view);
+  if (!data) throw new ControlReadError(503);
+  return data;
+}
+const cell = "border-b border-border p-3 text-left align-top text-sm";
+const when = (v: string) => new Date(v).toLocaleString();
+const input = "w-full rounded-md border border-border bg-background p-2 text-sm";
+type Draft = Exclude<ControlCommand, { operation: "create_incident" }>;
+function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
+  const read = useSWR([view, scope], readEvidence, {
+    keepPreviousData: false,
+    shouldRetryOnError: false,
+    revalidateOnFocus: true,
+  });
+  const data = read.error ? undefined : read.data;
+  const [query, setQuery] = useState(""),
+    [draft, setDraft] = useState<Draft | null>(null),
+    [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false),
+    [message, setMessage] = useState<string | null>(null),
+    [create, setCreate] = useState(false);
+  const [tenantId, setTenantId] = useState(""),
+    [title, setTitle] = useState(""),
+    [severity, setSeverity] = useState<ControlIncident["severity"]>("medium");
+  const submitting = useRef(false);
+  const createKey = useRef("");
+  const canWrite = data?.authority.role === "operator";
+  const search = (...values: string[]) =>
+    values.join(" ").toLowerCase().includes(query.toLowerCase());
+  const select = (value: Draft) => {
+    setDraft(value);
+    setReason("");
+    setMessage(null);
+    setCreate(false);
+  };
+  async function submit(command: ControlCommand) {
+    if (!data || !canWrite || submitting.current || read.isValidating || !command.reason.trim())
+      return;
+    submitting.current = true;
+    setBusy(true);
+    setMessage(null);
+    try {
+      const response = await fetch(`/api/v1/control-console/${view}`, {
+        method: "POST",
+        headers: { "content-type": "application/json", [BOARD_SCOPE_HEADER]: scope },
+        body: JSON.stringify(command),
+        cache: "no-store",
+      });
+      if (!response.ok) throw new ControlReadError(response.status);
+      const ack: unknown = await response.json();
+      if (
+        !ack ||
+        typeof ack !== "object" ||
+        !("scope" in ack) ||
+        ack.scope !== scope ||
+        !("eventId" in ack) ||
+        typeof ack.eventId !== "string"
+      )
+        throw new ControlReadError(503);
+      const verified = await read.mutate();
+      // A command acknowledgement is insufficient: find its immutable owner event.
+      if (
+        !verified ||
+        !verified.events.some((e) => e.id === ack.eventId && e.operation === command.operation)
+      )
+        throw new ControlReadError(503);
+      setDraft(null);
+      setCreate(false);
+      setReason("");
+      setTitle("");
+      setMessage("The owner recorded the change. Its audit event was read back independently.");
+    } catch (error) {
+      await read.mutate().catch(() => undefined);
+      setMessage(
+        error instanceof ControlReadError && error.status === 409
+          ? "This record changed during review. Refresh and inspect its current revision before trying again."
+          : "The change could not be confirmed. Inspect the refreshed record and audit history before retrying."
+      );
+    } finally {
+      submitting.current = false;
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="space-y-4">
+      <nav aria-label="Operator views" className="flex flex-wrap gap-4 text-sm">
+        {(["tenants", "releases", "incidents", "access"] as const).map((v) => (
+          <Link href={`/control/${v}`} key={v}>
+            {v === "access" ? "Access diagnostics" : v[0].toUpperCase() + v.slice(1)}
+          </Link>
+        ))}
+      </nav>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">
+          Platform operator evidence. Each request checks a current operator grant and active
+          membership.
+        </p>
+        <Button
+          variant="outline"
+          disabled={busy || read.isValidating}
+          onClick={() => {
+            setDraft(null);
+            setCreate(false);
+            void read.mutate().catch(() => undefined);
+          }}
+        >
+          Refresh
+        </Button>
+      </div>
+      {read.isLoading ? <p role="status">Checking operator access and records…</p> : null}
+      {read.error ? (
+        <Banner
+          variant="warning"
+          title={
+            read.error instanceof ControlReadError && [401, 403].includes(read.error.status)
+              ? "Operator access required"
+              : "Operator evidence unavailable"
+          }
+        >
+          The service could not authorize or read this view. Previous records are hidden. An
+          ordinary workspace administrator does not have platform operator access.
+        </Banner>
+      ) : null}
+      {message ? (
+        <p role="status" className="rounded-md border p-3 text-sm">
+          {message}
+        </p>
+      ) : null}
+      {data ? (
+        <>
+          <p className="text-xs text-muted-foreground">
+            Checked {when(data.observedAt)} ·{" "}
+            {data.truncated
+              ? "latest 100 records in each list; older records omitted"
+              : "all currently recorded entries within this view"}{" "}
+            · {data.authority.role}
+          </p>
+          {view !== "access" ? (
+            <label className="block max-w-lg text-sm">
+              Filter visible records
+              <input
+                aria-label="Filter visible records"
+                className={input}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </label>
+          ) : null}
+          {view === "tenants" ? (
+            <Panel
+              title="Tenant directory"
+              description="Actual tenant and workspace records. Renaming changes only the display name; it does not grant access, provision resources or change a plan."
+            >
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr>
+                      {[
+                        "Tenant",
+                        "Plan / state",
+                        "Active members / workspaces",
+                        "Last changed",
+                        "Manage",
+                      ].map((v) => (
+                        <th className={cell} key={v}>
+                          {v}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.tenants
+                      .filter((t) => search(t.id, t.name, t.slug))
+                      .map((t) => (
+                        <tr key={t.id}>
+                          <td className={cell}>
+                            <strong>{t.name}</strong>
+                            <div className="break-all text-xs text-muted-foreground">
+                              {t.id} · {t.slug}
+                            </div>
+                          </td>
+                          <td className={cell}>
+                            {t.plan} / {t.status}
+                          </td>
+                          <td className={cell}>
+                            {t.memberCount} / {t.workspaceCount}
+                          </td>
+                          <td className={cell}>{when(t.updatedAt)}</td>
+                          <td className={cell}>
+                            {canWrite ? (
+                              <Button
+                                variant="outline"
+                                onClick={() =>
+                                  select({
+                                    operation: "rename_tenant",
+                                    targetId: t.id,
+                                    expectedRevision: t.revision,
+                                    name: t.name,
+                                    reason: "",
+                                    requestKey: crypto.randomUUID(),
+                                  })
+                                }
+                              >
+                                Rename
+                              </Button>
+                            ) : (
+                              "Read access"
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+                {!data.tenants.length ? (
+                  <p className="py-4 text-sm">No tenants have been recorded.</p>
+                ) : null}
+              </div>
+              <Link className="mt-4 block text-sm underline" href="/control/reconciliation">
+                Open configuration reconciliation
+              </Link>
+            </Panel>
+          ) : null}
+          {view === "releases" ? (
+            <Panel
+              title="Release ledger"
+              description="Deployment MCP records. A record review is an operator acknowledgement; it does not deploy, roll back, or prove the current live version."
+            >
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr>
+                      {[
+                        "Service / environment",
+                        "Artifact",
+                        "Recorded state",
+                        "Review",
+                        "Inspect",
+                      ].map((v) => (
+                        <th className={cell} key={v}>
+                          {v}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.releases
+                      .filter((r) => search(r.id, r.service, r.environment, r.version))
+                      .map((r) => (
+                        <tr key={r.id}>
+                          <td className={cell}>
+                            <strong>{r.service}</strong>
+                            <div>
+                              {r.environment} · {r.provider}
+                            </div>
+                            <div className="text-xs">{when(r.updatedAt)}</div>
+                          </td>
+                          <td className={cell}>
+                            <span className="break-all">{r.version}</span>
+                            <div className="break-all font-mono text-xs">
+                              {r.commit ?? "No commit recorded"}
+                            </div>
+                          </td>
+                          <td className={cell}>{r.status}</td>
+                          <td className={cell}>
+                            {r.review ? (
+                              <>
+                                <span>{r.review.verdict.replaceAll("_", " ")}</span>
+                                <div className="text-xs">
+                                  {r.review.by} · {when(r.review.at)}
+                                </div>
+                                <p>{r.review.reason}</p>
+                                {r.review.revision !== r.revision ? (
+                                  <p className="text-xs text-amber-700">
+                                    Record changed after this review.
+                                  </p>
+                                ) : null}
+                              </>
+                            ) : (
+                              "Not reviewed"
+                            )}
+                          </td>
+                          <td className={cell}>
+                            {canWrite ? (
+                              <Button
+                                variant="outline"
+                                onClick={() =>
+                                  select({
+                                    operation: "review_release",
+                                    targetId: r.id,
+                                    expectedRevision: r.revision,
+                                    verdict: "accepted",
+                                    reason: "",
+                                    requestKey: crypto.randomUUID(),
+                                  })
+                                }
+                              >
+                                Review record
+                              </Button>
+                            ) : (
+                              "Read access"
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+                {!data.releases.length ? (
+                  <p className="py-4 text-sm">No deployment records exist in this environment.</p>
+                ) : null}
+              </div>
+            </Panel>
+          ) : null}
+          {view === "incidents" ? (
+            <Panel
+              title="Drift and incidents"
+              description="Operator-recorded incidents with durable state and history. Resolving a record does not automatically repair its underlying service."
+            >
+              {canWrite ? (
+                <Button
+                  onClick={() => {
+                    createKey.current = crypto.randomUUID();
+                    setCreate(true);
+                    setDraft(null);
+                    setReason("");
+                  }}
+                >
+                  Record incident
+                </Button>
+              ) : null}
+              <div className="mt-4 space-y-3">
+                {data.incidents
+                  .filter((i) => search(i.id, i.title, i.tenantId, i.state))
+                  .map((i) => (
+                    <article className="rounded-md border p-4" key={i.id}>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <strong>{i.title}</strong>
+                        <StatusPill tone={i.state === "resolved" ? "neutral" : "warning"}>
+                          {i.state}
+                        </StatusPill>
+                        <span className="text-sm">{i.severity}</span>
+                      </div>
+                      <p className="break-all text-xs text-muted-foreground">
+                        {i.id} · tenant {i.tenantId} · revision {i.revision} · {when(i.updatedAt)}{" "}
+                        by {i.updatedBy}
+                      </p>
+                      {canWrite ? (
+                        <div className="mt-3 flex gap-2">
+                          {(i.state === "open"
+                            ? ["acknowledged"]
+                            : i.state === "acknowledged"
+                              ? ["resolved", "open"]
+                              : ["open"]
+                          ).map((state) => (
+                            <Button
+                              key={state}
+                              variant="outline"
+                              onClick={() =>
+                                select({
+                                  operation: "transition_incident",
+                                  targetId: i.id,
+                                  expectedRevision: i.revision,
+                                  state: state as ControlIncident["state"],
+                                  reason: "",
+                                  requestKey: crypto.randomUUID(),
+                                })
+                              }
+                            >
+                              {state === "open"
+                                ? "Reopen"
+                                : state === "resolved"
+                                  ? "Resolve"
+                                  : "Acknowledge"}
+                            </Button>
+                          ))}
+                        </div>
+                      ) : null}
+                    </article>
+                  ))}
+              </div>
+              {!data.incidents.length ? (
+                <p className="py-4 text-sm">
+                  No incidents have been recorded. This is not a service health assertion.
+                </p>
+              ) : null}
+            </Panel>
+          ) : null}
+          {view === "access" ? (
+            <Panel
+              title="Your current operator authority"
+              description="Read from Tenants for this request. Product sign-in, tenant membership and the separate operator grant must all remain valid."
+            >
+              <dl className="grid gap-3 text-sm sm:grid-cols-2">
+                <div>
+                  <dt>Principal</dt>
+                  <dd className="break-all">{data.scope.principalId}</dd>
+                </div>
+                <div>
+                  <dt>Operator tenant / selected workspace</dt>
+                  <dd className="break-all">
+                    {data.scope.tenantId} / {data.scope.workspaceId}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Granted role</dt>
+                  <dd>{data.authority.role}</dd>
+                </div>
+                <div>
+                  <dt>Granted by</dt>
+                  <dd>{data.authority.grantedBy}</dd>
+                </div>
+                <div>
+                  <dt>Granted at</dt>
+                  <dd>{when(data.authority.grantedAt)}</dd>
+                </div>
+                <div>
+                  <dt>Expires</dt>
+                  <dd>
+                    {data.authority.expiresAt
+                      ? when(data.authority.expiresAt)
+                      : "No expiry recorded"}
+                  </dd>
+                </div>
+              </dl>
+              <p className="mt-4 text-sm">
+                Operator enrollment and revocation require reviewed administration. This page cannot
+                grant privileges to its viewer.
+              </p>
+            </Panel>
+          ) : null}
+          {(draft || create) && canWrite ? (
+            <Panel
+              title={
+                create
+                  ? "Record an incident"
+                  : draft?.operation === "rename_tenant"
+                    ? "Review tenant name change"
+                    : draft?.operation === "review_release"
+                      ? "Review this release record"
+                      : "Review incident transition"
+              }
+              description="Confirm the exact record and provide an audit note. Your operator authority is checked again when this is saved."
+            >
+              <form
+                className="max-w-xl space-y-3"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (create)
+                    void submit({
+                      operation: "create_incident",
+                      tenantId,
+                      title,
+                      severity,
+                      reason,
+                      requestKey: createKey.current,
+                    });
+                  else if (draft) void submit({ ...draft, reason });
+                }}
+              >
+                {draft ? (
+                  <p className="break-all text-sm">
+                    Record {draft.targetId}
+                    {draft.operation === "transition_incident" ? ` → ${draft.state}` : ""}
+                  </p>
+                ) : null}
+                {draft?.operation === "rename_tenant" ? (
+                  <label className="block text-sm">
+                    Display name
+                    <input
+                      required
+                      maxLength={160}
+                      className={input}
+                      value={draft.name}
+                      onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+                    />
+                  </label>
+                ) : null}
+                {draft?.operation === "review_release" ? (
+                  <label className="block text-sm">
+                    Review decision
+                    <select
+                      className={input}
+                      value={draft.verdict}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          verdict: e.target.value as "accepted" | "needs_attention",
+                        })
+                      }
+                    >
+                      <option value="accepted">Record reviewed</option>
+                      <option value="needs_attention">Needs attention</option>
+                    </select>
+                  </label>
+                ) : null}
+                {create ? (
+                  <>
+                    <label className="block text-sm">
+                      Affected tenant ID
+                      <input
+                        required
+                        maxLength={240}
+                        className={input}
+                        value={tenantId}
+                        onChange={(e) => setTenantId(e.target.value)}
+                      />
+                    </label>
+                    <label className="block text-sm">
+                      Incident title
+                      <input
+                        required
+                        maxLength={200}
+                        className={input}
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                      />
+                    </label>
+                    <label className="block text-sm">
+                      Severity
+                      <select
+                        className={input}
+                        value={severity}
+                        onChange={(e) => setSeverity(e.target.value as ControlIncident["severity"])}
+                      >
+                        {["low", "medium", "high", "critical"].map((s) => (
+                          <option key={s}>{s}</option>
+                        ))}
+                      </select>
+                    </label>
+                  </>
+                ) : null}
+                <label className="block text-sm">
+                  Audit note
+                  <textarea
+                    required
+                    maxLength={1000}
+                    className={input}
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                  />
+                </label>
+                <p className="text-xs text-muted-foreground">
+                  Use an operational summary. Keep credentials and customer data out of incident
+                  titles and notes.
+                </p>
+                <div className="flex gap-3">
+                  <Button type="submit" disabled={busy || read.isValidating || !reason.trim()}>
+                    {busy ? "Saving and verifying…" : "Confirm and save"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => {
+                      setDraft(null);
+                      setCreate(false);
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            </Panel>
+          ) : null}
+          <Panel
+            title="Immutable change history"
+            description="Recorded operator actions, with actor and reason. This list is bounded independently from the records above."
+          >
+            {!data.events.length ? (
+              <p className="text-sm">No operator changes have been recorded for this view.</p>
+            ) : (
+              <ol className="space-y-3">
+                {data.events.map((e) => (
+                  <li className="border-b pb-3 text-sm" key={e.id}>
+                    <strong>{e.operation.replaceAll("_", " ")}</strong>
+                    <p className="break-all">{e.targetId}</p>
+                    <p>{e.reason}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {e.actorId} · {when(e.at)} · {e.id}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </Panel>
+        </>
+      ) : null}
+    </div>
+  );
+}
+export function ControlConsole({ view }: { view: ControlView }) {
+  const scope = useBoardScope();
+  return scope ? (
+    <ControlSession key={`${scope}:${view}`} scope={scope} view={view} />
+  ) : (
+    <Banner variant="warning" title="Operator session required">
+      Sign in to an authorized operator workspace.
+    </Banner>
+  );
+}

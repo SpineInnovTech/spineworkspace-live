@@ -30,6 +30,8 @@ describe("authenticated HTTP adapters for Web", () => {
     resetEffectiveConfigBootForTests();
     raw = new DatabaseSync(":memory:");
     raw.exec(`
+    CREATE TABLE tenants(id TEXT PRIMARY KEY,status TEXT NOT NULL);
+    INSERT INTO tenants VALUES ('tenant-a','active'),('tenant-b','active');
       CREATE TABLE tenant_users(id TEXT, principal_id TEXT, tenant_id TEXT, role TEXT, status TEXT, metadata TEXT);
       INSERT INTO tenant_users VALUES('m-a','person-a','tenant-a','member','active','{"team_ids":["team-a"]}');
       CREATE TABLE workspaces(id TEXT, tenant_id TEXT, type TEXT, created_at TEXT);
@@ -56,6 +58,7 @@ describe("authenticated HTTP adapters for Web", () => {
     env = {
       ENVIRONMENT: "test", DB: db,
       ALLOWED_ORIGINS: `${APP},https://cs.preview.example,https://tam.preview.example`,
+      TENANT_RATE_LIMITER: { limit: async () => ({ success: true }) },
       RATE_LIMITS: { get: vi.fn(async () => "0"), put: vi.fn(async () => {}) },
       PIPELINE_MEMORY_REVIEW: { fetch: review },
     } as unknown as Env;

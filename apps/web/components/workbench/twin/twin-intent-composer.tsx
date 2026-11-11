@@ -30,10 +30,6 @@ import {
   Database,
   Search,
   X,
-  FileText,
-  TrendingUp,
-  Ticket,
-  Scroll,
   Plus,
 } from "lucide-react";
 

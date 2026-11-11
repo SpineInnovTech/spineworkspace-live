@@ -1,6 +1,6 @@
 export const DEFAULT_CORS_METHODS = "GET, POST, PUT, PATCH, DELETE, OPTIONS";
 export const DEFAULT_CORS_HEADERS =
-  "Authorization, X-MCP-Key, Content-Type, x-tenant-id, x-user-id, x-idempotency-key, x-correlation-id, x-view-context, x-approval-token";
+  "Authorization, X-MCP-Key, Content-Type, x-tenant-id, x-expected-workspace-id, x-user-id, x-idempotency-key, x-correlation-id, x-view-context, x-approval-token";
 
 export function parseAllowedOrigins(value?: string): string[] {
   return (value ?? "")

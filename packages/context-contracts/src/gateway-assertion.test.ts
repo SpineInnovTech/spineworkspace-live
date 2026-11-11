@@ -50,8 +50,8 @@ describe("context-specific Gateway assertion", () => {
       bodyDigest,
       path: "/v1/tenants/tenant-a/context:fetch",
       method: "POST",
-      expiresAt: Date.now() + 30_000,
-      issuedAt: Date.now() - 1_000,
+      expiresAt: first.expiresAt,
+      issuedAt: first.issuedAt,
       nonce: "nonce-canonical",
       version: "context-gateway.v1",
     };

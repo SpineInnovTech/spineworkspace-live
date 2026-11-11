@@ -1,0 +1,169 @@
+{
+  "fixtureOnly": true,
+  "productionChanged": false,
+  "paidCiStarted": false,
+  "checks": {
+    "closure-types-final": {
+      "fixture": true,
+      "label": "closure-types-final",
+      "command": [
+        "pnpm",
+        "run",
+        "typecheck"
+      ],
+      "exit": 0
+    },
+    "closure-lint-final": {
+      "fixture": true,
+      "label": "closure-lint-final",
+      "command": [
+        "pnpm",
+        "run",
+        "lint"
+      ],
+      "exit": 0
+    },
+    "closure-gateway-final": {
+      "fixture": true,
+      "label": "closure-gateway-final",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@spineworkspace/gateway",
+        "test"
+      ],
+      "exit": 0
+    },
+    "closure-web-confirmed": {
+      "fixture": true,
+      "label": "closure-web-confirmed",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@spineworkspace/web",
+        "test"
+      ],
+      "exit": 0
+    },
+    "owner-boundary-tests": {
+      "fixture": true,
+      "label": "owner-boundary-tests",
+      "command": [
+        "pnpm",
+        "exec",
+        "node",
+        "--test",
+        "scripts/verification/retained-projection-boundary.test.mjs",
+        "scripts/verification/dependency-patches.test.mjs"
+      ],
+      "exit": 0
+    },
+    "platform-return-final-types": {
+      "fixture": true,
+      "label": "platform-return-final-types",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@spineworkspace/platform",
+        "typecheck"
+      ],
+      "exit": 0
+    },
+    "platform-return-final-tests": {
+      "fixture": true,
+      "label": "platform-return-final-tests",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@spineworkspace/platform",
+        "test"
+      ],
+      "exit": 0
+    }
+  },
+  "suites": {
+    "Gateway": {
+      "passed": 1487,
+      "skipped": 5,
+      "todo": 11
+    },
+    "Web": {
+      "passed": 4632
+    },
+    "Tenants": {
+      "passed": 247
+    },
+    "Intelligence": {
+      "passed": 226
+    },
+    "Pipeline": {
+      "passed": 346,
+      "skipped": 237,
+      "skipDetail": "136 existing retired schema accessor cases;101 opt-in database/live cases. Dedicated current owner PG tests ran separately."
+    },
+    "Platform": {
+      "vitestPassed": 563,
+      "nodeChecksPassed": 42
+    }
+  },
+  "ownerDatabaseProofs": {
+    "canonicalReceiptPostgres": 15,
+    "personalIntakePostgres": 5,
+    "graphPostgres": 5,
+    "continuityOperatorPostgres": 5
+  },
+  "dependencies": {
+    "critical": 0,
+    "high": 20,
+    "moderate": 98,
+    "low": 14,
+    "newAdvisoryIdentities": 0
+  },
+  "unresolved": [
+    "Production migration/binding and real authenticated provider/model/frontend acceptance deferred.",
+    "Historical084/current091 continuity schema incompatibility must be reconciled against target environment.",
+    "Same-site custom-domain renewal proven; transparent lovable.dev cross-site iframe renewal not supported.",
+    "Dynamic HTTPS MCP inventory is implemented locally; dynamic tool execution adapter unavailable.",
+    "Durable API key issuance remains unavailable.",
+    "Dependency inventory still nonzero;1617 existing Web lint warnings remain."
+  ],
+  "browser": {
+    "replacementPanels": 22,
+    "additionalPanels": 3,
+    "workflowGroups": 12,
+    "pageErrors": 0,
+    "personalWorkRetained": true,
+    "returnMutationCount": 0,
+    "ownerTransport": "synthetic loopback; actual Console/BFF"
+  },
+  "frontendBuilds": {
+    "web": {
+      "fixture": true,
+      "network": "fetch restricted to loopback; environment credentials stripped",
+      "cache": "fixture copy disables persistent Webpack cache",
+      "builds": [
+        {
+          "app": "web",
+          "exit": 0
+        }
+      ]
+    },
+    "platform": {
+      "fixture": true,
+      "network": "fetch restricted to loopback; environment credentials stripped",
+      "cache": "fixture copy disables persistent Webpack cache",
+      "builds": [
+        {
+          "app": "platform",
+          "exit": 0
+        }
+      ]
+    }
+  },
+  "gatewayPackaging": {
+    "exit": 0,
+    "fixture": true,
+    "mode": "local dry-run with no resource bindings or credentials; no upload",
+    "entry": "services/gateway/src/index.ts"
+  }
+}

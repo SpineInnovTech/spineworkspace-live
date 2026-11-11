@@ -18,4 +18,16 @@ describe("gateway wrangler compiled-config pin", () => {
     expect(body).toContain('EFFECTIVE_CONFIG_AUTHORITY = "compiled"');
     expect(body).toContain('EFFECTIVE_CONFIG_USE_EMBEDDED = "true"');
   });
+
+  it.each([
+    ["[[ratelimits]]", "7941000"],
+    ["[[env.dev.ratelimits]]", "7941001"],
+    ["[[env.test.ratelimits]]", "7941002"],
+    ["[[env.prod.ratelimits]]", "7941003"],
+  ])("%s isolates the authenticated traffic counter", (header, namespace) => {
+    const body = table(toml, header);
+    expect(body).toContain('name = "TENANT_RATE_LIMITER"');
+    expect(body).toContain(`namespace_id = "${namespace}"`);
+    expect(body).toContain("simple = { limit = 100, period = 60 }");
+  });
 });

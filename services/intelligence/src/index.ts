@@ -1,3 +1,6 @@
+import { privateIntelligenceScope } from "./console/workspace-policy";
+import { handleWorkspaceTwinOperation } from "./console/workspace-twin";
+import { handleIntelligenceConsole } from "./console/intelligence-console";
 /**
  * Consolidated Intelligence Worker (v3.6 Architecture)
  * Merges: think + act + govern + agents + cognitive-brain
@@ -150,14 +153,24 @@ function logSignalEvent(event: string, details: Record<string, unknown>): void {
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/internal/console/intelligence")) return handleIntelligenceConsole(request, { ...env });
     const runtimeEnv = createRuntimeEnv(env, ctx);
+    if (/^\/internal\/workspace-twin\/(ask|assign|signals|plans\/tpl_[a-f0-9]{64})$/.test(url.pathname)) return handleWorkspaceTwinOperation(request, { ...env, DB: env.D1 });
+
+    let trustedWorkspaceTwin = false;
+    if (url.pathname === "/internal/workspace-twin/chat") {
+      if (request.method !== "POST" || !privateIntelligenceScope(request, env.SERVICE_SECRET)) return Response.json({ error: "forbidden" }, { status: 403, headers: { "Cache-Control": "private, no-store" } });
+      trustedWorkspaceTwin = true;
+      url.pathname = "/v1/twin/chat";
+      request = new Request(url, request);
+    }
 
     // External API authentication. This must run before every protected dispatch:
     // the action-loop routes were previously handled above this point, so they
     // were reachable with no credential at all. The tenant header is
     // self-asserted, so on its own it lets any client read any organization's
     // data; an API key binds a credential to one tenant and is authoritative.
-    if (!isPublicPath(url.pathname)) {
+    if (!isPublicPath(url.pathname) && !trustedWorkspaceTwin) {
       const decision = authorizeTenantRequest({
         requireKey: isFlagEnabled((env as any).SPINE_REQUIRE_API_KEY),
         keys: parseApiKeys((env as any).SPINE_API_KEYS),

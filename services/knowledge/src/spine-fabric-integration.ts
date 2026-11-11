@@ -131,7 +131,7 @@ export interface SpineKnowledgeEmbedding {
  * Generate a canonical ID from content.
  * Uses a deterministic hash to ensure idempotency.
  */
-export function generateCanonicalId(content: string, tenant_id: string): string {
+export function generateCanonicalId(content: string, _tenant_id: string): string {
   // In production, use a proper hash function
   const hash = content.split("").reduce((a, b) => {
     a = (a << 5) - a + b.charCodeAt(0);

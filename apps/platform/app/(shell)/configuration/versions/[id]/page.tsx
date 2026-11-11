@@ -1,3 +1,4 @@
+import { SessionRecovery } from "@/components/shell/session-recovery";
 import { VersionDetail } from "@/components/board/version-detail";
 import { permissionsForRole, roleForProfile } from "@/lib/server/board/policy";
 import { getViewer } from "@/lib/server/viewer";
@@ -12,7 +13,7 @@ export default async function ConfigurationVersionPage({
   params: Promise<{ id: string }>;
 }) {
   const [{ id }, viewer] = await Promise.all([params, getViewer()]);
-  if (!viewer) return null;
+  if (!viewer) return <SessionRecovery />;
 
   const { userId, tenantId, workspaceId, profile } = viewer;
   const permissions = permissionsForRole(roleForProfile(profile));

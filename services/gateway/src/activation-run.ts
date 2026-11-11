@@ -131,6 +131,17 @@ export const ACTIVATION_STEP_DEFINITIONS: readonly ActivationStepDefinition[] = 
   },
 ];
 
+export const ACTIVATION_CLAIM_TIMEOUT_MS = 5 * 60_000;
+const RECOVERABLE_CONNECTION_STEPS: readonly ActivationStepId[] = [
+  "discovery",
+  "consent",
+  "configuration",
+  "binding",
+  "hydration",
+  "projection",
+  "verification",
+];
+
 const STEP_BY_ID = new Map(ACTIVATION_STEP_DEFINITIONS.map((step) => [step.id, step]));
 
 export function isActivationStepId(value: string): value is ActivationStepId {
@@ -426,7 +437,8 @@ export function classifyDomainCoverage(input: HydrationDomainInput): StoredDomai
     contextHash,
     expiresAt,
     confidence,
-    basis: "The owner reported a refresh time and context hash. Coverage is not a quality assessment.",
+    basis:
+      "The owner reported a refresh time and context hash. Coverage is not a quality assessment.",
   };
 }
 
@@ -464,7 +476,9 @@ function isCurrentlyCovered(domain: HydrationDomainView): boolean {
 export function summarizeCoverage(domains: HydrationDomainView[]): HydrationCoverageSummary {
   const required = domains.filter((d) => d.requirement === "required");
   const covered = required.filter(isCurrentlyCovered).length;
-  const stale = required.filter((d) => d.coverageState === "covered" && d.freshness === "stale").length;
+  const stale = required.filter(
+    (d) => d.coverageState === "covered" && d.freshness === "stale"
+  ).length;
   const unmet = required.filter((d) => d.coverageState === "unmet").length;
   const counts = {
     total: required.length,
@@ -517,8 +531,17 @@ export interface ActivationRunDeps {
   loadWorkRole: (tenantId: string, actorId: string) => Promise<string | null>;
   /** Authorized connections this tenant already holds. */
   discoverSources: (tenantId: string, actorId: string) => Promise<DiscoveredSource[]>;
-  listConnectionSources?: (tenantId: string, workspaceId: string, actorId: string) => Promise<ActivationConnectionSource[]>;
-  readConnectionSource?: (tenantId: string, workspaceId: string, actorId: string, id: string) => Promise<ActivationConnectionSource | null>;
+  listConnectionSources?: (
+    tenantId: string,
+    workspaceId: string,
+    actorId: string
+  ) => Promise<ActivationConnectionSource[]>;
+  readConnectionSource?: (
+    tenantId: string,
+    workspaceId: string,
+    actorId: string,
+    id: string
+  ) => Promise<ActivationConnectionSource | null>;
   /**
    * Per-domain facts from the owning services. Throws when they are
    * unavailable; activation then blocks rather than inventing coverage.
@@ -553,7 +576,11 @@ export interface ActivationRunScope {
 
 /** Any active membership may read a run; only workspace authorities may write. */
 export function canReadActivation(membershipRole: string | null): boolean {
-  return typeof membershipRole === "string" && membershipRole.length > 0 && membershipRole.toLowerCase() !== "host";
+  return (
+    typeof membershipRole === "string" &&
+    membershipRole.length > 0 &&
+    membershipRole.toLowerCase() !== "host"
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -575,7 +602,13 @@ type StepOutcome =
       patch?: { planHash?: string; configVersion?: number };
       statements?: D1PreparedStatement[];
     }
-  | { status: "partial"; detail: string; evidence: EvidenceInput[]; clearCoverage?: boolean }
+  | {
+      status: "partial";
+      detail: string;
+      evidence: EvidenceInput[];
+      clearCoverage?: boolean;
+      statements?: D1PreparedStatement[];
+    }
   | { status: "awaiting_input"; detail: string; evidence?: EvidenceInput[] }
   | { status: "blocked"; detail: string; code: string; evidence?: EvidenceInput[] }
   | { status: "failed"; detail: string; code: string; evidence?: EvidenceInput[] };
@@ -584,13 +617,23 @@ function succeeded(
   detail: string,
   evidence: EvidenceInput[],
   patch?: { planHash?: string; configVersion?: number },
-  statements?: D1PreparedStatement[],
+  statements?: D1PreparedStatement[]
 ): StepOutcome {
-  return { status: "succeeded", detail, evidence, ...(patch ? { patch } : {}), ...(statements ? { statements } : {}) };
+  return {
+    status: "succeeded",
+    detail,
+    evidence,
+    ...(patch ? { patch } : {}),
+    ...(statements ? { statements } : {}),
+  };
 }
 
-function partial(detail: string, evidence: EvidenceInput[]): StepOutcome {
-  return { status: "partial", detail, evidence };
+function partial(
+  detail: string,
+  evidence: EvidenceInput[],
+  statements?: D1PreparedStatement[]
+): StepOutcome {
+  return { status: "partial", detail, evidence, ...(statements ? { statements } : {}) };
 }
 
 function awaitingInput(detail: string, evidence?: EvidenceInput[]): StepOutcome {
@@ -645,7 +688,10 @@ interface StepContext {
   scope: ActivationRunScope;
 }
 
-function evidenceFor(stepId: ActivationStepId, rows: ActivationEvidenceRow[]): ActivationEvidenceRow[] {
+function evidenceFor(
+  stepId: ActivationStepId,
+  rows: ActivationEvidenceRow[]
+): ActivationEvidenceRow[] {
   return rows.filter((row) => row.step_id === stepId);
 }
 
@@ -659,17 +705,31 @@ function parseEvidencePayload(row: ActivationEvidenceRow): Record<string, unknow
 
 async function readExactSource(ctx: StepContext): Promise<ActivationConnectionSource | null> {
   if (!ctx.deps.readConnectionSource) throw new Error("activation_sources_unavailable");
-  return ctx.deps.readConnectionSource(ctx.run.tenant_id, ctx.run.workspace_id, ctx.scope.actorId, ctx.run.source_ref);
+  return ctx.deps.readConnectionSource(
+    ctx.run.tenant_id,
+    ctx.run.workspace_id,
+    ctx.scope.actorId,
+    ctx.run.source_ref
+  );
 }
 
-function exactGrantsMatch(recorded: Record<string, unknown> | undefined, source: ActivationConnectionSource): boolean {
+function exactGrantsMatch(
+  recorded: Record<string, unknown> | undefined,
+  source: ActivationConnectionSource
+): boolean {
   const sameSet = (left: unknown, right: string[]) =>
     Array.isArray(left) && JSON.stringify([...left].sort()) === JSON.stringify([...right].sort());
-  return sameSet(recorded?.grantIds, source.grantIds) && sameSet(recorded?.grantedScopes, source.grantedScopes);
+  return (
+    sameSet(recorded?.grantIds, source.grantIds) &&
+    sameSet(recorded?.grantedScopes, source.grantedScopes)
+  );
 }
 
 function unavailableSource(): StepOutcome {
-  return blocked("The connection owner no longer confirms this workspace connection and its grants.", "activation_connection_unavailable");
+  return blocked(
+    "The connection owner no longer confirms this workspace connection and its grants.",
+    "activation_connection_unavailable"
+  );
 }
 
 async function runDiscoveryStep(ctx: StepContext): Promise<StepOutcome> {
@@ -678,13 +738,20 @@ async function runDiscoveryStep(ctx: StepContext): Promise<StepOutcome> {
     if (ctx.run.source_kind === "connection") {
       const source = await readExactSource(ctx);
       if (!source) return unavailableSource();
-      return succeeded("The connection owner confirmed this exact workspace connection.", [{
-        kind: "discovered_source", source: source.via,
-        payload: {
-          id: source.id, name: source.name, health: source.health, authorization: source.authorization,
-          grantIds: source.grantIds, grantedScopes: source.grantedScopes,
+      return succeeded("The connection owner confirmed this exact workspace connection.", [
+        {
+          kind: "discovered_source",
+          source: source.via,
+          payload: {
+            id: source.id,
+            name: source.name,
+            health: source.health,
+            authorization: source.authorization,
+            grantIds: source.grantIds,
+            grantedScopes: source.grantedScopes,
+          },
         },
-      }]);
+      ]);
     }
     sources = await ctx.deps.discoverSources(ctx.run.tenant_id, ctx.scope.actorId);
   } catch {
@@ -746,29 +813,43 @@ export function containsCredentialField(value: unknown, depth = 0): boolean {
 }
 
 function redactCredentialFields(payload: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(
-    Object.entries(payload).filter(([key]) => !CREDENTIAL_KEY.test(key))
-  );
+  return Object.fromEntries(Object.entries(payload).filter(([key]) => !CREDENTIAL_KEY.test(key)));
 }
 
 async function runConsentStep(ctx: StepContext): Promise<StepOutcome> {
   if (ctx.run.source_kind === "connection") {
-    if (ctx.body.confirm !== true) return awaitingInput("Confirm use of the existing workspace connection and its current grants.");
+    if (ctx.body.confirm !== true)
+      return awaitingInput(
+        "Confirm use of the existing workspace connection and its current grants."
+      );
     let source: ActivationConnectionSource | null;
     try {
       source = await readExactSource(ctx);
     } catch {
-      return blocked("Current grants could not be read from the connection owner.", "activation_sources_unavailable");
+      return blocked(
+        "Current grants could not be read from the connection owner.",
+        "activation_sources_unavailable"
+      );
     }
     if (!source) return unavailableSource();
     const discovered = evidenceFor("discovery", ctx.evidence).map(parseEvidencePayload).pop();
     if (discovered?.id !== source.id || !exactGrantsMatch(discovered, source)) {
-      return blocked("The owner grants changed since discovery. Start a new activation run to review the current grants.", "activation_connection_grants_changed");
+      return blocked(
+        "The owner grants changed since discovery. Start a new activation run to review the current grants.",
+        "activation_connection_grants_changed"
+      );
     }
-    return succeeded("Confirmed use of the workspace connection’s existing owner grants.", [{
-      kind: "consent", source: source.via,
-      payload: { sourceId: source.id, grantedScopes: source.grantedScopes, grantIds: source.grantIds },
-    }]);
+    return succeeded("Confirmed use of the workspace connection’s existing owner grants.", [
+      {
+        kind: "consent",
+        source: source.via,
+        payload: {
+          sourceId: source.id,
+          grantedScopes: source.grantedScopes,
+          grantIds: source.grantIds,
+        },
+      },
+    ]);
   }
 
   const sourceId = trimmedString(ctx.body.sourceId);
@@ -852,21 +933,23 @@ async function runConfigurationStep(ctx: StepContext): Promise<StepOutcome> {
 
   const statements: D1PreparedStatement[] = [];
   if (plan.kind === "insert") {
-    statements.push(db
-      .prepare(
-        `INSERT INTO workspace_activations
+    statements.push(
+      db
+        .prepare(
+          `INSERT INTO workspace_activations
            (workspace_id, version, tenant_id, actor_id, config_json, content_hash, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?)`
-      )
-      .bind(
-        ctx.run.workspace_id,
-        plan.version,
-        ctx.run.tenant_id,
-        ctx.scope.actorId,
-        JSON.stringify(config),
-        contentHash,
-        (ctx.deps.now ?? (() => new Date().toISOString()))()
-      ));
+        )
+        .bind(
+          ctx.run.workspace_id,
+          plan.version,
+          ctx.run.tenant_id,
+          ctx.scope.actorId,
+          JSON.stringify(config),
+          contentHash,
+          (ctx.deps.now ?? (() => new Date().toISOString()))()
+        )
+    );
   }
 
   return succeeded(
@@ -889,7 +972,7 @@ async function runConfigurationStep(ctx: StepContext): Promise<StepOutcome> {
       },
     ],
     { planHash: contentHash, configVersion: plan.version },
-    statements,
+    statements
   );
 }
 
@@ -900,7 +983,7 @@ async function runConfigurationStep(ctx: StepContext): Promise<StepOutcome> {
  */
 async function recheckConsentedSource(
   ctx: StepContext,
-  requireCapability = true,
+  requireCapability = true
 ): Promise<
   | { ok: true; source: DiscoveredSource | ActivationConnectionSource; sourceId: string }
   | { ok: false; outcome: StepOutcome }
@@ -909,7 +992,10 @@ async function recheckConsentedSource(
   if (!sourceId) {
     return {
       ok: false,
-      outcome: failed("No consent is recorded for this run, so there is no source to bind.", "binding_no_consent"),
+      outcome: failed(
+        "No consent is recorded for this run, so there is no source to bind.",
+        "binding_no_consent"
+      ),
     };
   }
   if (ctx.run.source_kind === "connection") {
@@ -917,15 +1003,33 @@ async function recheckConsentedSource(
     try {
       source = await readExactSource(ctx);
     } catch {
-      return { ok: false, outcome: blocked("The connection owner could not recheck current grants.", "activation_sources_unavailable") };
+      return {
+        ok: false,
+        outcome: blocked(
+          "The connection owner could not recheck current grants.",
+          "activation_sources_unavailable"
+        ),
+      };
     }
     if (!source || source.id !== sourceId) return { ok: false, outcome: unavailableSource() };
     const consent = evidenceFor("consent", ctx.evidence).map(parseEvidencePayload).pop();
     if (!exactGrantsMatch(consent, source)) {
-      return { ok: false, outcome: blocked("The connection grants changed after consent. Start a new activation run for the current grants.", "activation_connection_grants_changed") };
+      return {
+        ok: false,
+        outcome: blocked(
+          "The connection grants changed after consent. Start a new activation run for the current grants.",
+          "activation_connection_grants_changed"
+        ),
+      };
     }
     if (requireCapability && !source.capabilityIds.length) {
-      return { ok: false, outcome: blocked("The owner has not confirmed a resolved capability on this connection.", "binding_no_activated_capability") };
+      return {
+        ok: false,
+        outcome: blocked(
+          "The owner has not confirmed a resolved capability on this connection.",
+          "binding_no_activated_capability"
+        ),
+      };
     }
     return { ok: true, source, sourceId };
   }
@@ -1048,37 +1152,42 @@ async function runHydrationStep(ctx: StepContext): Promise<StepOutcome> {
     };
   });
 
-  const writes = views.map((view) => db
-    .prepare(
-      `INSERT OR REPLACE INTO platform_hydration_plans
+  const writes = views.map((view) =>
+    db
+      .prepare(
+        `INSERT OR REPLACE INTO platform_hydration_plans
          (run_id, tenant_id, workspace_id, domain, requirement, coverage_state,
           freshness_at, context_hash, expires_at, confidence, freshness_window_seconds,
           source_ids_json, basis, evaluated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    )
-    .bind(
-      ctx.run.run_id,
-      ctx.run.tenant_id,
-      ctx.run.workspace_id,
-      view.domain,
-      view.requirement,
-      view.coverageState,
-      view.freshnessAt,
-      view.contextHash,
-      view.expiresAt,
-      view.confidence,
-      view.freshnessWindowSeconds,
-      JSON.stringify(view.sourceIds),
-      view.basis,
-      view.evaluatedAt
-    ));
+      )
+      .bind(
+        ctx.run.run_id,
+        ctx.run.tenant_id,
+        ctx.run.workspace_id,
+        view.domain,
+        view.requirement,
+        view.coverageState,
+        view.freshnessAt,
+        view.contextHash,
+        view.expiresAt,
+        view.confidence,
+        view.freshnessWindowSeconds,
+        JSON.stringify(view.sourceIds),
+        view.basis,
+        view.evaluatedAt
+      )
+  );
+  let statements: D1PreparedStatement[] | undefined;
   if (ctx.run.source_kind === "connection") {
     // The owner reports the full current domain set. A refresh must remove
     // previously covered domains that are absent from the new report.
-    const clear = db.prepare(
-      "DELETE FROM platform_hydration_plans WHERE run_id = ? AND tenant_id = ? AND workspace_id = ?"
-    ).bind(ctx.run.run_id, ctx.run.tenant_id, ctx.run.workspace_id);
-    await db.batch([clear, ...writes]);
+    const clear = db
+      .prepare(
+        "DELETE FROM platform_hydration_plans WHERE run_id = ? AND tenant_id = ? AND workspace_id = ?"
+      )
+      .bind(ctx.run.run_id, ctx.run.tenant_id, ctx.run.workspace_id);
+    statements = [clear, ...writes];
   } else {
     for (const write of writes) await write.run();
   }
@@ -1100,13 +1209,16 @@ async function runHydrationStep(ctx: StepContext): Promise<StepOutcome> {
   if (summary.overall === "covered") {
     return succeeded(
       `All ${summary.required.total} required domain(s) are covered. Coverage is not a quality assessment.`,
-      evidence
+      evidence,
+      undefined,
+      statements
     );
   }
   const r = summary.required;
   return partial(
     `Required coverage is ${summary.overall}: ${r.covered} current, ${r.stale} stale, ${r.unknown} unknown, ${r.unmet} unmet of ${r.total}. Only current domains count; the rest are not shown as current.`,
-    evidence
+    evidence,
+    statements
   );
 }
 
@@ -1135,16 +1247,13 @@ async function runProjectionStep(ctx: StepContext): Promise<StepOutcome> {
     );
   }
 
-  return succeeded(
-    `Projection invalidation accepted for ${outcome.keys.length} key(s).`,
-    [
-      {
-        kind: "projection_invalidation",
-        source: "context_fetch",
-        payload: { ok: true, keys: outcome.keys },
-      },
-    ]
-  );
+  return succeeded(`Projection invalidation accepted for ${outcome.keys.length} key(s).`, [
+    {
+      kind: "projection_invalidation",
+      source: "context_fetch",
+      payload: { ok: true, keys: outcome.keys },
+    },
+  ]);
 }
 
 async function runVerificationStep(ctx: StepContext): Promise<StepOutcome> {
@@ -1159,7 +1268,10 @@ async function runVerificationStep(ctx: StepContext): Promise<StepOutcome> {
   try {
     persisted = await ctx.deps.readPersistedActivation(ctx.run.tenant_id, ctx.run.workspace_id);
   } catch {
-    return blocked("The persisted activation record could not be read back.", "verification_readback_unavailable");
+    return blocked(
+      "The persisted activation record could not be read back.",
+      "verification_readback_unavailable"
+    );
   }
 
   if (!persisted) {
@@ -1244,21 +1356,29 @@ async function runVerificationStep(ctx: StepContext): Promise<StepOutcome> {
         connection: recheck.source,
       });
     } catch {
-      return blocked("The hydration owner could not recheck coverage.", "verification_coverage_unavailable");
+      return blocked(
+        "The hydration owner could not recheck coverage.",
+        "verification_coverage_unavailable"
+      );
     }
-    const matches = plans.length === report.domains.length && plans.every((plan) => {
-      const domain = report.domains.find((item) => item.domain === plan.domain);
-      return domain?.requirement === plan.requirement &&
-        domain.contextHash === plan.context_hash &&
-        domain.freshnessAt === plan.freshness_at &&
-        domain.expiresAt === plan.expires_at &&
-        report.freshnessWindowSeconds === plan.freshness_window_seconds &&
-        JSON.stringify(domain.sourceIds) === plan.source_ids_json;
-    });
+    const matches =
+      plans.length === report.domains.length &&
+      plans.every((plan) => {
+        const domain = report.domains.find((item) => item.domain === plan.domain);
+        return (
+          domain?.requirement === plan.requirement &&
+          domain.contextHash === plan.context_hash &&
+          domain.freshnessAt === plan.freshness_at &&
+          domain.expiresAt === plan.expires_at &&
+          report.freshnessWindowSeconds === plan.freshness_window_seconds &&
+          JSON.stringify(domain.sourceIds) === plan.source_ids_json
+        );
+      });
     if (!matches) {
       return {
         status: "partial",
-        detail: "Hydration evidence changed during activation. Re-evaluate coverage before verifying.",
+        detail:
+          "Hydration evidence changed during activation. Re-evaluate coverage before verifying.",
         evidence: readbackEvidence,
         clearCoverage: true,
       };
@@ -1313,7 +1433,10 @@ function parseSourceIds(json: string): string[] {
 }
 
 /** Builds the coverage view, deriving freshness against `now` rather than trusting a stored label. */
-function toCoverageSummary(plans: HydrationPlanRow[], now: string): HydrationCoverageSummary | null {
+function toCoverageSummary(
+  plans: HydrationPlanRow[],
+  now: string
+): HydrationCoverageSummary | null {
   if (plans.length === 0) return null;
   return summarizeCoverage(
     plans.map((plan) => ({
@@ -1351,7 +1474,8 @@ function toRunView(
   const coverage = toCoverageSummary(plans, now);
   // A run verified `ready` whose required coverage has since lapsed is shown
   // partial. The stored row is left as the historical verification record.
-  const coverageLapsed = run.status === "ready" && coverage !== null && coverage.overall !== "covered";
+  const coverageLapsed =
+    run.status === "ready" && coverage !== null && coverage.overall !== "covered";
   const stepViews: ActivationStepView[] = ACTIVATION_STEP_DEFINITIONS.map((definition) => {
     const row = steps.find((candidate) => candidate.step_id === definition.id);
     return {
@@ -1466,7 +1590,9 @@ async function readRun(
   runId: string
 ): Promise<ActivationRunRow | null> {
   return db
-    .prepare(`SELECT * FROM platform_activation_runs WHERE run_id = ? AND tenant_id = ? AND workspace_id = ?`)
+    .prepare(
+      `SELECT * FROM platform_activation_runs WHERE run_id = ? AND tenant_id = ? AND workspace_id = ?`
+    )
     .bind(runId, tenantId, workspaceId)
     .first<ActivationRunRow>();
 }
@@ -1516,7 +1642,10 @@ async function readEvidence(
   return result.results ?? [];
 }
 
-async function writeActivationStatement(statement: D1PreparedStatement, batch?: D1PreparedStatement[]) {
+async function writeActivationStatement(
+  statement: D1PreparedStatement,
+  batch?: D1PreparedStatement[]
+) {
   if (batch) batch.push(statement);
   else await statement.run();
 }
@@ -1528,7 +1657,7 @@ async function writeEvidence(
   items: EvidenceInput[],
   now: string,
   newId: () => string,
-  batch?: D1PreparedStatement[],
+  batch?: D1PreparedStatement[]
 ): Promise<void> {
   for (const item of items) {
     const statement = db
@@ -1565,7 +1694,7 @@ async function updateStep(
     startedAt?: string | null;
     finishedAt?: string | null;
   },
-  batch?: D1PreparedStatement[],
+  batch?: D1PreparedStatement[]
 ): Promise<void> {
   const statement = db
     .prepare(
@@ -1602,7 +1731,7 @@ async function updateRun(
     completedAt?: string | null;
     updatedAt: string;
   },
-  batch?: D1PreparedStatement[],
+  batch?: D1PreparedStatement[]
 ): Promise<void> {
   const statement = db
     .prepare(
@@ -1639,7 +1768,9 @@ const OPERATION_ID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 type WorkspaceActivationScope = ActivationRunScope & { tenantId: string; workspaceId: string };
 
 async function exactRunId(scope: WorkspaceActivationScope, operationId: string): Promise<string> {
-  const bytes = new TextEncoder().encode(JSON.stringify([scope.tenantId, scope.workspaceId, scope.actorId, operationId.toLowerCase()]));
+  const bytes = new TextEncoder().encode(
+    JSON.stringify([scope.tenantId, scope.workspaceId, scope.actorId, operationId.toLowerCase()])
+  );
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
@@ -1654,26 +1785,39 @@ async function startRun(
     return respond({ error: "activation_forbidden" }, 403, corsOrigin);
   }
   const db = deps.db;
-  if (!db) return respond({ error: "activation_store_unavailable", retryable: true }, 503, corsOrigin);
+  if (!db)
+    return respond({ error: "activation_store_unavailable", retryable: true }, 503, corsOrigin);
 
   const body = asRecord(await request.json().catch(() => null));
   const sourceKind = trimmedString(body.sourceKind, 32);
   const sourceRef = trimmedString(body.sourceRef);
   if (!sourceKind || !(SOURCE_KINDS as readonly string[]).includes(sourceKind)) {
     return respond(
-      { error: "activation_invalid", issues: [`sourceKind must be one of ${SOURCE_KINDS.join(", ")}`] },
+      {
+        error: "activation_invalid",
+        issues: [`sourceKind must be one of ${SOURCE_KINDS.join(", ")}`],
+      },
       422,
       corsOrigin
     );
   }
   if (!sourceRef) {
-    return respond({ error: "activation_invalid", issues: ["sourceRef is required"] }, 422, corsOrigin);
+    return respond(
+      { error: "activation_invalid", issues: ["sourceRef is required"] },
+      422,
+      corsOrigin
+    );
   }
 
   const exact = sourceKind === "connection";
   const operationId = trimmedString(body.operationId, 36);
-  if (exact && (!operationId || !OPERATION_ID.test(operationId) || !CONNECTION_ID.test(sourceRef) ||
-      Object.keys(body).some((key) => !["sourceKind", "sourceRef", "operationId"].includes(key)))) {
+  if (
+    exact &&
+    (!operationId ||
+      !OPERATION_ID.test(operationId) ||
+      !CONNECTION_ID.test(sourceRef) ||
+      Object.keys(body).some((key) => !["sourceKind", "sourceRef", "operationId"].includes(key)))
+  ) {
     return respond({ error: "activation_invalid" }, 422, corsOrigin);
   }
 
@@ -1683,11 +1827,18 @@ async function startRun(
   if (exact) {
     const existing = await readRun(db, scope.tenantId, scope.workspaceId, runId);
     if (existing) {
-      if (existing.source_ref !== sourceRef) return respond({ error: "activation_operation_conflict" }, 409, corsOrigin);
+      if (existing.source_ref !== sourceRef)
+        return respond({ error: "activation_operation_conflict" }, 409, corsOrigin);
       return getRun(scope, deps, runId, corsOrigin);
     }
-    if (!deps.readConnectionSource) return respond({ error: "activation_sources_unavailable", retryable: true }, 503, corsOrigin);
-    const source = await deps.readConnectionSource(scope.tenantId, scope.workspaceId, scope.actorId, sourceRef);
+    if (!deps.readConnectionSource)
+      return respond({ error: "activation_sources_unavailable", retryable: true }, 503, corsOrigin);
+    const source = await deps.readConnectionSource(
+      scope.tenantId,
+      scope.workspaceId,
+      scope.actorId,
+      sourceRef
+    );
     if (!source) return respond({ error: "activation_connection_unavailable" }, 404, corsOrigin);
   }
 
@@ -1736,19 +1887,22 @@ async function startRun(
       null
     );
 
-  const insertSteps = ACTIVATION_STEP_DEFINITIONS.map((definition) => db
-    .prepare(
-      `${insert} platform_activation_steps
+  const insertSteps = ACTIVATION_STEP_DEFINITIONS.map((definition) =>
+    db
+      .prepare(
+        `${insert} platform_activation_steps
          (run_id, tenant_id, step_id, ordinal, status, attempt, detail,
           failure_code, failure_message, started_at, finished_at)
        VALUES (?, ?, ?, ?, 'pending', 0, NULL, NULL, NULL, NULL, NULL)`
-    )
-    .bind(run.run_id, run.tenant_id, definition.id, definition.ordinal));
+      )
+      .bind(run.run_id, run.tenant_id, definition.id, definition.ordinal)
+  );
   if (exact) {
     const [created] = await db.batch([insertRun, ...insertSteps]);
     if (created.meta.changes === 0) {
       const existing = await readRun(db, scope.tenantId, scope.workspaceId, runId);
-      if (existing?.source_ref !== sourceRef) return respond({ error: "activation_operation_conflict" }, 409, corsOrigin);
+      if (existing?.source_ref !== sourceRef)
+        return respond({ error: "activation_operation_conflict" }, 409, corsOrigin);
       return getRun(scope, deps, runId, corsOrigin);
     }
   } else {
@@ -1767,7 +1921,8 @@ async function listRuns(
   corsOrigin: string
 ): Promise<Response> {
   const db = deps.db;
-  if (!db) return respond({ error: "activation_store_unavailable", retryable: true }, 503, corsOrigin);
+  if (!db)
+    return respond({ error: "activation_store_unavailable", retryable: true }, 503, corsOrigin);
 
   const url = new URL(request.url);
   const requested = Number(url.searchParams.get("limit") ?? "20");
@@ -1813,7 +1968,8 @@ async function getRun(
   corsOrigin: string
 ): Promise<Response> {
   const db = deps.db;
-  if (!db) return respond({ error: "activation_store_unavailable", retryable: true }, 503, corsOrigin);
+  if (!db)
+    return respond({ error: "activation_store_unavailable", retryable: true }, 503, corsOrigin);
 
   const run = await readRun(db, scope.tenantId, scope.workspaceId, runId);
   // A run belonging to another tenant is indistinguishable from a missing run.
@@ -1826,6 +1982,83 @@ async function getRun(
   ]);
   const readAt = (deps.now ?? (() => new Date().toISOString()))();
   return respond({ run: toRunView(run, steps, evidence, plans, readAt) }, 200, corsOrigin);
+}
+
+/** Reconcile only expired claims whose current steps have repeatable owner effects. */
+async function recoverExpiredConnectionClaim(
+  db: D1Database,
+  run: ActivationRunRow,
+  now: string
+): Promise<ActivationRunRow> {
+  if (run.source_kind !== "connection") return run;
+  const cutoff = new Date(Date.parse(now) - ACTIVATION_CLAIM_TIMEOUT_MS).toISOString();
+  const steps = await readSteps(db, run.tenant_id, run.run_id);
+  const stalled = steps.find(
+    (step) =>
+      step.status === "in_progress" &&
+      step.started_at &&
+      step.started_at <= cutoff &&
+      RECOVERABLE_CONNECTION_STEPS.includes(step.step_id)
+  );
+  if (!stalled) return run;
+  const code = "activation_step_interrupted",
+    message =
+      "The previous attempt did not finish. Retry this step to recheck current owner evidence.";
+  const results = await db.batch([
+    db
+      .prepare(
+        `UPDATE platform_activation_runs SET status='failed',current_step=?,failure_code=?,failure_message=?,updated_at=?
+      WHERE run_id=? AND tenant_id=? AND workspace_id=? AND current_step=? AND status=? AND updated_at=?
+      AND EXISTS(SELECT 1 FROM platform_activation_steps WHERE run_id=? AND tenant_id=? AND step_id=? AND attempt=? AND status='in_progress' AND started_at=? AND started_at<=?)`
+      )
+      .bind(
+        stalled.step_id,
+        code,
+        message,
+        now,
+        run.run_id,
+        run.tenant_id,
+        run.workspace_id,
+        run.current_step,
+        run.status,
+        run.updated_at,
+        run.run_id,
+        run.tenant_id,
+        stalled.step_id,
+        stalled.attempt,
+        stalled.started_at,
+        cutoff
+      ),
+    db
+      .prepare(
+        `UPDATE platform_activation_steps SET status='failed',detail=?,failure_code=?,failure_message=?,finished_at=?
+      WHERE run_id=? AND tenant_id=? AND step_id=? AND attempt=? AND status='in_progress' AND started_at=? AND started_at<=?
+      AND EXISTS(SELECT 1 FROM platform_activation_runs WHERE run_id=? AND tenant_id=? AND workspace_id=? AND current_step=? AND status='failed' AND failure_code=? AND updated_at=?)`
+      )
+      .bind(
+        message,
+        code,
+        message,
+        now,
+        run.run_id,
+        run.tenant_id,
+        stalled.step_id,
+        stalled.attempt,
+        stalled.started_at,
+        cutoff,
+        run.run_id,
+        run.tenant_id,
+        run.workspace_id,
+        stalled.step_id,
+        code,
+        now
+      ),
+  ]);
+  if (results.some((result) => result.success !== true))
+    throw new Error("activation_recovery_unavailable");
+  const current = await readRun(db, run.tenant_id, run.workspace_id, run.run_id);
+  if (!current) throw new Error("activation_recovery_unavailable");
+  return current;
 }
 
 async function executeRunStep(
@@ -1843,11 +2076,13 @@ async function executeRunStep(
     return respond({ error: "activation_step_unknown", stepId }, 404, corsOrigin);
   }
   const db = deps.db;
-  if (!db) return respond({ error: "activation_store_unavailable", retryable: true }, 503, corsOrigin);
+  if (!db)
+    return respond({ error: "activation_store_unavailable", retryable: true }, 503, corsOrigin);
 
-  const run = await readRun(db, scope.tenantId, scope.workspaceId, runId);
+  let run = await readRun(db, scope.tenantId, scope.workspaceId, runId);
   if (!run) return respond({ error: "activation_run_not_found" }, 404, corsOrigin);
   const now = (deps.now ?? (() => new Date().toISOString()))();
+  run = await recoverExpiredConnectionClaim(db, run, now);
   // A verified run whose required coverage has since lapsed may re-evaluate
   // hydration; it is shown partial, so it must be actionable.
   let coverageLapsed = false;
@@ -1856,11 +2091,7 @@ async function executeRunStep(
     coverageLapsed = lapsedCoverage !== null && lapsedCoverage.overall !== "covered";
   }
   if (!isAdvanceableRun(run.status) && !coverageLapsed) {
-    return respond(
-      { error: "activation_run_closed", status: run.status },
-      409,
-      corsOrigin
-    );
+    return respond({ error: "activation_run_closed", status: run.status }, 409, corsOrigin);
   }
   // A partial run may re-evaluate coverage even though the sequence moved past it.
   const reevaluatingCoverage =
@@ -1892,23 +2123,52 @@ async function executeRunStep(
   const hydrationWasPartial = steps.find((s) => s.step_id === "hydration")?.status === "partial";
 
   if (run.source_kind === "connection") {
-    const inputKeys = ["expectedAttempt", ...(stepId === "consent" ? ["confirm"] : stepId === "configuration" ? ["config"] : [])];
-    if (!Number.isInteger(body.expectedAttempt) || Object.keys(body).some((key) => !inputKeys.includes(key))) {
+    const inputKeys = [
+      "expectedAttempt",
+      ...(stepId === "consent" ? ["confirm"] : stepId === "configuration" ? ["config"] : []),
+    ];
+    if (
+      !Number.isInteger(body.expectedAttempt) ||
+      Object.keys(body).some((key) => !inputKeys.includes(key))
+    ) {
       return respond({ error: "activation_invalid_step_input" }, 422, corsOrigin);
     }
-    if (body.expectedAttempt !== stepRow.attempt) return respond({ error: "activation_step_changed" }, 409, corsOrigin);
-    const claim = await db.prepare(
-      `UPDATE platform_activation_steps SET status = 'in_progress', attempt = ?, started_at = ?, finished_at = NULL
+    if (body.expectedAttempt !== stepRow.attempt)
+      return respond({ error: "activation_step_changed" }, 409, corsOrigin);
+    const claim = await db
+      .prepare(
+        `UPDATE platform_activation_steps SET status = 'in_progress', attempt = ?, started_at = ?, finished_at = NULL
        WHERE run_id = ? AND tenant_id = ? AND step_id = ? AND attempt = ?
          AND status <> 'in_progress'
          AND EXISTS (SELECT 1 FROM platform_activation_runs
            WHERE run_id = ? AND tenant_id = ? AND workspace_id = ? AND current_step = ? AND status = ? AND updated_at = ?)
-         AND NOT EXISTS (SELECT 1 FROM platform_activation_steps WHERE run_id = ? AND status = 'in_progress')`,
-    ).bind(attempt, now, runId, run.tenant_id, stepId, stepRow.attempt,
-      runId, run.tenant_id, run.workspace_id, run.current_step, run.status, run.updated_at, runId).run();
-    if (claim.meta.changes !== 1) return respond({ error: "activation_step_changed" }, 409, corsOrigin);
+         AND NOT EXISTS (SELECT 1 FROM platform_activation_steps WHERE run_id = ? AND status = 'in_progress')`
+      )
+      .bind(
+        attempt,
+        now,
+        runId,
+        run.tenant_id,
+        stepId,
+        stepRow.attempt,
+        runId,
+        run.tenant_id,
+        run.workspace_id,
+        run.current_step,
+        run.status,
+        run.updated_at,
+        runId
+      )
+      .run();
+    if (claim.meta.changes !== 1)
+      return respond({ error: "activation_step_changed" }, 409, corsOrigin);
   } else {
-    await updateStep(db, run, stepId, { status: "in_progress", attempt, detail: stepRow.detail, startedAt: now });
+    await updateStep(db, run, stepId, {
+      status: "in_progress",
+      attempt,
+      detail: stepRow.detail,
+      startedAt: now,
+    });
   }
 
   let outcome: StepOutcome;
@@ -1922,38 +2182,84 @@ async function executeRunStep(
   // see the step reopened while the previous attempt is still committing.
   // Publish the candidate and its run ownership together. Otherwise legacy
   // readers can briefly mistake an unlinked configuration for an active one.
-  const batch = run.source_kind === "connection" || stepId === "configuration"
-    ? [] as D1PreparedStatement[] : undefined;
-  if (outcome.status === "succeeded" && outcome.statements) batch?.push(...outcome.statements);
+  const batch =
+    run.source_kind === "connection" || stepId === "configuration"
+      ? ([] as D1PreparedStatement[])
+      : undefined;
+  if (run.source_kind === "connection") {
+    const committedAt = (deps.now ?? (() => new Date().toISOString()))();
+    batch!.push(
+      db
+        .prepare(
+          `INSERT INTO platform_activation_step_commits(run_id,tenant_id,workspace_id,step_id,attempt,proof,committed_at)
+      VALUES(?,?,?,?,?,(SELECT COUNT(*) FROM platform_activation_steps s JOIN platform_activation_runs r ON r.run_id=s.run_id AND r.tenant_id=s.tenant_id
+        WHERE s.run_id=? AND s.tenant_id=? AND s.step_id=? AND s.attempt=? AND s.status='in_progress' AND s.started_at=? AND s.started_at>?
+        AND r.workspace_id=? AND r.current_step=? AND r.status=? AND r.updated_at=?),?)`
+        )
+        .bind(
+          run.run_id,
+          run.tenant_id,
+          run.workspace_id,
+          stepId,
+          attempt,
+          run.run_id,
+          run.tenant_id,
+          stepId,
+          attempt,
+          now,
+          new Date(Date.parse(committedAt) - ACTIVATION_CLAIM_TIMEOUT_MS).toISOString(),
+          run.workspace_id,
+          run.current_step,
+          run.status,
+          run.updated_at,
+          committedAt
+        )
+    );
+  }
+  if ((outcome.status === "succeeded" || outcome.status === "partial") && outcome.statements)
+    batch?.push(...outcome.statements);
   if (outcome.evidence && outcome.evidence.length > 0) {
     await writeEvidence(db, run, stepId, outcome.evidence, now, newId, batch);
   }
 
   if (outcome.status === "partial") {
     if (outcome.clearCoverage) {
-      const clear = db.prepare(
-        "DELETE FROM platform_hydration_plans WHERE run_id = ? AND tenant_id = ? AND workspace_id = ?"
-      ).bind(run.run_id, run.tenant_id, run.workspace_id);
+      const clear = db
+        .prepare(
+          "DELETE FROM platform_hydration_plans WHERE run_id = ? AND tenant_id = ? AND workspace_id = ?"
+        )
+        .bind(run.run_id, run.tenant_id, run.workspace_id);
       if (batch) batch.push(clear);
       else await clear.run();
     }
     const following = nextStepId(stepId);
-    await updateStep(db, run, stepId, {
-      status: "partial",
-      attempt,
-      detail: outcome.detail,
-      failureCode: null,
-      failureMessage: null,
-      finishedAt: now,
-    }, batch);
-    await updateRun(db, run, {
-      status: "partial",
-      currentStep: following ?? stepId,
-      failureCode: null,
-      failureMessage: null,
-      completedAt: null,
-      updatedAt: now,
-    }, batch);
+    await updateStep(
+      db,
+      run,
+      stepId,
+      {
+        status: "partial",
+        attempt,
+        detail: outcome.detail,
+        failureCode: null,
+        failureMessage: null,
+        finishedAt: now,
+      },
+      batch
+    );
+    await updateRun(
+      db,
+      run,
+      {
+        status: "partial",
+        currentStep: following ?? stepId,
+        failureCode: null,
+        failureMessage: null,
+        completedAt: null,
+        updatedAt: now,
+      },
+      batch
+    );
   } else if (outcome.status === "succeeded") {
     const following = nextStepId(stepId);
     // Only verification can reach `ready`, and only when every required domain
@@ -1968,36 +2274,53 @@ async function executeRunStep(
       : following
         ? "in_progress"
         : "ready";
-    await updateStep(db, run, stepId, {
-      status: "succeeded",
-      attempt,
-      detail: outcome.detail,
-      failureCode: null,
-      failureMessage: null,
-      finishedAt: now,
-    }, batch);
+    await updateStep(
+      db,
+      run,
+      stepId,
+      {
+        status: "succeeded",
+        attempt,
+        detail: outcome.detail,
+        failureCode: null,
+        failureMessage: null,
+        finishedAt: now,
+      },
+      batch
+    );
     if (stepId === "hydration" && reevaluatingCoverage) {
       // Coverage changed, so the projection refresh and verification no longer
       // describe the current state. Reopen them.
       for (const reopened of ["projection", "verification"] as const) {
         const row = steps.find((s) => s.step_id === reopened);
-        await updateStep(db, run, reopened, {
-          status: "pending",
-          attempt: row?.attempt ?? 0,
-          detail: null,
-        }, batch);
+        await updateStep(
+          db,
+          run,
+          reopened,
+          {
+            status: "pending",
+            attempt: row?.attempt ?? 0,
+            detail: null,
+          },
+          batch
+        );
       }
     }
-    await updateRun(db, run, {
-      status: runStatus,
-      currentStep: following ?? stepId,
-      planHash: outcome.patch?.planHash ?? null,
-      configVersion: outcome.patch?.configVersion ?? null,
-      failureCode: null,
-      failureMessage: null,
-      completedAt: runStatus === "ready" ? now : null,
-      updatedAt: now,
-    }, batch);
+    await updateRun(
+      db,
+      run,
+      {
+        status: runStatus,
+        currentStep: following ?? stepId,
+        planHash: outcome.patch?.planHash ?? null,
+        configVersion: outcome.patch?.configVersion ?? null,
+        failureCode: null,
+        failureMessage: null,
+        completedAt: runStatus === "ready" ? now : null,
+        updatedAt: now,
+      },
+      batch
+    );
   } else {
     const runStatus: ActivationRunStatus =
       outcome.status === "awaiting_input"
@@ -2005,43 +2328,110 @@ async function executeRunStep(
         : outcome.status === "blocked"
           ? "blocked"
           : "failed";
-    await updateStep(db, run, stepId, {
-      status: outcome.status,
-      attempt,
-      detail: outcome.detail,
-      failureCode: outcome.status === "awaiting_input" ? null : outcome.code,
-      failureMessage: outcome.status === "awaiting_input" ? null : outcome.detail,
-      finishedAt: now,
-    }, batch);
-    await updateRun(db, run, {
-      status: runStatus,
-      // The run stays on the step that did not close, so resume re-enters here.
-      currentStep: stepId,
-      failureCode: outcome.status === "awaiting_input" ? null : outcome.code,
-      failureMessage: outcome.status === "awaiting_input" ? null : outcome.detail,
-      updatedAt: now,
-    }, batch);
+    await updateStep(
+      db,
+      run,
+      stepId,
+      {
+        status: outcome.status,
+        attempt,
+        detail: outcome.detail,
+        failureCode: outcome.status === "awaiting_input" ? null : outcome.code,
+        failureMessage: outcome.status === "awaiting_input" ? null : outcome.detail,
+        finishedAt: now,
+      },
+      batch
+    );
+    await updateRun(
+      db,
+      run,
+      {
+        status: runStatus,
+        // The run stays on the step that did not close, so resume re-enters here.
+        currentStep: stepId,
+        failureCode: outcome.status === "awaiting_input" ? null : outcome.code,
+        failureMessage: outcome.status === "awaiting_input" ? null : outcome.detail,
+        updatedAt: now,
+      },
+      batch
+    );
   }
 
   if (batch) {
     try {
-      await db.batch(batch);
+      const committed = await db.batch(batch);
+      if (committed.some((result) => result.success !== true))
+        throw new Error("activation_commit_unavailable");
     } catch (error) {
-      if (stepId === "configuration") {
-        // The transaction left no candidate behind. Release the claimed step
-        // as failed so this same run can retry when the store recovers.
-        const failureCode = "configuration_persist_failed";
-        const failureMessage = "Configuration could not be saved. Retry this step.";
-        const recovery: D1PreparedStatement[] = [];
-        await updateStep(db, run, stepId, {
-          status: "failed", attempt, detail: failureMessage, failureCode, failureMessage, finishedAt: now,
-        }, recovery);
-        await updateRun(db, run, {
-          status: "failed", currentStep: stepId, failureCode, failureMessage, updatedAt: now,
-        }, recovery);
-        // Release the claim with its run status, so a concurrent retry cannot
-        // finish between recovery writes and have its success overwritten.
-        await db.batch(recovery);
+      // These steps read current owners, write scoped/idempotent coverage, or
+      // invalidate caches. Configuration writes are in the failed atomic batch.
+      // Keep this allowlist explicit: a future step with an uncertain external
+      // effect needs owner reconciliation, not permission to repeat that effect.
+      const retryableSteps = RECOVERABLE_CONNECTION_STEPS;
+      if (retryableSteps.includes(stepId)) {
+        const failureCode =
+          stepId === "configuration"
+            ? "configuration_persist_failed"
+            : "activation_step_persist_failed";
+        const failureMessage =
+          stepId === "configuration"
+            ? "Configuration could not be saved. Retry this step."
+            : "The step outcome could not be saved. Retry to recheck current owner evidence.";
+        // A rejected batch may be an acknowledgement lost after commit. Release
+        // only this exact still-open claim; never overwrite a committed outcome
+        // or a subsequent attempt. The run and claim move together atomically.
+        await db.batch([
+          db
+            .prepare(
+              `UPDATE platform_activation_runs SET status = 'failed', current_step = ?,
+               failure_code = ?, failure_message = ?, updated_at = ?
+             WHERE run_id = ? AND tenant_id = ? AND workspace_id = ?
+               AND current_step = ? AND status = ? AND updated_at = ?
+               AND EXISTS (SELECT 1 FROM platform_activation_steps
+                 WHERE run_id = ? AND tenant_id = ? AND step_id = ? AND attempt = ? AND status = 'in_progress')`
+            )
+            .bind(
+              stepId,
+              failureCode,
+              failureMessage,
+              now,
+              run.run_id,
+              run.tenant_id,
+              run.workspace_id,
+              run.current_step,
+              run.status,
+              run.updated_at,
+              run.run_id,
+              run.tenant_id,
+              stepId,
+              attempt
+            ),
+          db
+            .prepare(
+              `UPDATE platform_activation_steps SET status = 'failed', detail = ?,
+               failure_code = ?, failure_message = ?, finished_at = ?
+             WHERE run_id = ? AND tenant_id = ? AND step_id = ? AND attempt = ? AND status = 'in_progress'
+               AND EXISTS (SELECT 1 FROM platform_activation_runs
+                 WHERE run_id = ? AND tenant_id = ? AND workspace_id = ? AND current_step = ?
+                   AND status = 'failed' AND failure_code = ? AND updated_at = ?)`
+            )
+            .bind(
+              failureMessage,
+              failureCode,
+              failureMessage,
+              now,
+              run.run_id,
+              run.tenant_id,
+              stepId,
+              attempt,
+              run.run_id,
+              run.tenant_id,
+              run.workspace_id,
+              stepId,
+              failureCode,
+              now
+            ),
+        ]);
       }
       throw error;
     }
@@ -2070,10 +2460,16 @@ async function resumeRun(
     return respond({ error: "activation_forbidden" }, 403, corsOrigin);
   }
   const db = deps.db;
-  if (!db) return respond({ error: "activation_store_unavailable", retryable: true }, 503, corsOrigin);
+  if (!db)
+    return respond({ error: "activation_store_unavailable", retryable: true }, 503, corsOrigin);
 
-  const run = await readRun(db, scope.tenantId, scope.workspaceId, runId);
+  let run = await readRun(db, scope.tenantId, scope.workspaceId, runId);
   if (!run) return respond({ error: "activation_run_not_found" }, 404, corsOrigin);
+  run = await recoverExpiredConnectionClaim(
+    db,
+    run,
+    (deps.now ?? (() => new Date().toISOString()))()
+  );
   if (!isAdvanceableRun(run.status)) {
     return respond({ error: "activation_run_closed", status: run.status }, 409, corsOrigin);
   }
@@ -2089,15 +2485,35 @@ async function resumeRun(
 
   const now = (deps.now ?? (() => new Date().toISOString()))();
   if (run.source_kind === "connection") {
-    const result = await db.prepare(
-      `UPDATE platform_activation_runs SET status = 'in_progress', current_step = ?,
+    const result = await db
+      .prepare(
+        `UPDATE platform_activation_runs SET status = 'in_progress', current_step = ?,
            failure_code = NULL, failure_message = NULL, updated_at = ?
        WHERE run_id = ? AND tenant_id = ? AND workspace_id = ? AND current_step = ? AND status = ? AND updated_at = ?
-         AND NOT EXISTS (SELECT 1 FROM platform_activation_steps WHERE run_id = ? AND status = 'in_progress')`,
-    ).bind(firstOpen, now, runId, run.tenant_id, run.workspace_id, run.current_step, run.status, run.updated_at, runId).run();
-    if (result.meta.changes !== 1) return respond({ error: "activation_step_in_progress_or_changed" }, 409, corsOrigin);
+         AND NOT EXISTS (SELECT 1 FROM platform_activation_steps WHERE run_id = ? AND status = 'in_progress')`
+      )
+      .bind(
+        firstOpen,
+        now,
+        runId,
+        run.tenant_id,
+        run.workspace_id,
+        run.current_step,
+        run.status,
+        run.updated_at,
+        runId
+      )
+      .run();
+    if (result.meta.changes !== 1)
+      return respond({ error: "activation_step_in_progress_or_changed" }, 409, corsOrigin);
   } else {
-    await updateRun(db, run, { status: "in_progress", currentStep: firstOpen, failureCode: null, failureMessage: null, updatedAt: now });
+    await updateRun(db, run, {
+      status: "in_progress",
+      currentStep: firstOpen,
+      failureCode: null,
+      failureMessage: null,
+      updatedAt: now,
+    });
   }
 
   const [freshRun, freshSteps, freshEvidence] = await Promise.all([
@@ -2118,11 +2534,13 @@ async function rollbackRun(
     return respond({ error: "activation_forbidden" }, 403, corsOrigin);
   }
   const db = deps.db;
-  if (!db) return respond({ error: "activation_store_unavailable", retryable: true }, 503, corsOrigin);
+  if (!db)
+    return respond({ error: "activation_store_unavailable", retryable: true }, 503, corsOrigin);
 
   const run = await readRun(db, scope.tenantId, scope.workspaceId, runId);
   if (!run) return respond({ error: "activation_run_not_found" }, 404, corsOrigin);
-  if (run.source_kind === "connection") return respond({ error: "activation_rollback_unavailable" }, 409, corsOrigin);
+  if (run.source_kind === "connection")
+    return respond({ error: "activation_rollback_unavailable" }, 409, corsOrigin);
   if (run.status === "rolled_back") {
     return respond({ error: "activation_run_closed", status: run.status }, 409, corsOrigin);
   }
@@ -2224,7 +2642,8 @@ export async function handleActivationRunRequest(
     return respond({ error: "activation_forbidden" }, 403, corsOrigin);
   }
 
-  if (!deps.db) return respond({ error: "activation_store_unavailable", retryable: true }, 503, corsOrigin);
+  if (!deps.db)
+    return respond({ error: "activation_store_unavailable", retryable: true }, 503, corsOrigin);
   let workspaceId: string;
   try {
     workspaceId = await deps.resolveWorkspaceId(scope.tenantId);
@@ -2239,11 +2658,21 @@ export async function handleActivationRunRequest(
   const path = new URL(request.url).pathname;
   if (path === ACTIVATION_SOURCES_PATH) {
     if (request.method !== "GET") return respond({ error: "method_not_allowed" }, 405, corsOrigin);
-    if (!canWriteActivation(scope.membershipRole)) return respond({ error: "activation_forbidden" }, 403, corsOrigin);
-    if (!deps.listConnectionSources) return respond({ error: "activation_sources_unavailable", retryable: true }, 503, corsOrigin);
+    if (!canWriteActivation(scope.membershipRole))
+      return respond({ error: "activation_forbidden" }, 403, corsOrigin);
+    if (!deps.listConnectionSources)
+      return respond({ error: "activation_sources_unavailable", retryable: true }, 503, corsOrigin);
     try {
-      const sources = await deps.listConnectionSources(resolvedScope.tenantId, workspaceId, scope.actorId);
-      return respond({ sources: sources.map(({ id, name, health }) => ({ id, name, health })) }, 200, corsOrigin);
+      const sources = await deps.listConnectionSources(
+        resolvedScope.tenantId,
+        workspaceId,
+        scope.actorId
+      );
+      return respond(
+        { sources: sources.map(({ id, name, health }) => ({ id, name, health })) },
+        200,
+        corsOrigin
+      );
     } catch {
       return respond({ error: "activation_sources_unavailable", retryable: true }, 503, corsOrigin);
     }
@@ -2255,14 +2684,16 @@ export async function handleActivationRunRequest(
   try {
     if (segments.length === 0) {
       if (request.method === "GET") return await listRuns(request, resolvedScope, deps, corsOrigin);
-      if (request.method === "POST") return await startRun(request, resolvedScope, deps, corsOrigin);
+      if (request.method === "POST")
+        return await startRun(request, resolvedScope, deps, corsOrigin);
       return respond({ error: "method_not_allowed" }, 405, corsOrigin);
     }
 
     const [runId, action, stepId] = segments;
 
     if (segments.length === 1) {
-      if (request.method !== "GET") return respond({ error: "method_not_allowed" }, 405, corsOrigin);
+      if (request.method !== "GET")
+        return respond({ error: "method_not_allowed" }, 405, corsOrigin);
       return await getRun(resolvedScope, deps, runId, corsOrigin);
     }
 

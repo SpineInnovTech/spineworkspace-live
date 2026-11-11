@@ -5,6 +5,7 @@ import {
 } from "./context-fetch";
 
 export type TwinMachineContextEnv = {
+  DB?: D1Database;
   GATEWAY_CONNECTOR_AUTH_SECRET?: string | { get(): Promise<string> };
   CONTEXT_FETCH_ASSERTION_SECRET?: string | { get(): Promise<string> };
   CONTEXT_FETCH?: Fetcher;
@@ -117,6 +118,7 @@ export async function routeTwinMachineContextFetch(
       permissions: deriveContextPermissions("owner"),
     },
     assertionSecret,
-    contextConfigPinFromEnv(env)
+    contextConfigPinFromEnv(env),
+    env.DB
   );
 }

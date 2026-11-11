@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import app, { type Env } from "../src/index";
 import { FakeD1 } from "./fake-d1";
+import { reviewFixture } from "./review-fixture";
 
 const TENANT = "ten_acme";
 const WORKSPACE = "wsp_revenue";
@@ -166,40 +167,16 @@ describe("govern service", () => {
     expect(body.result.error.code).toBe("connection_unhealthy");
   });
 
-  it("issues an approval token only to an approver role", async () => {
-    seedGmailConnection();
-    const prepared = await prepare();
-
-    const denied = await app.request(
-      "/v1/approvals",
-      {
-        method: "POST",
-        headers: memberHeaders,
-        body: JSON.stringify({
-          governance_decision_id: prepared.body.governance_decision.id,
-          execution_plan_id: prepared.body.execution_plan.id,
-        }),
-      },
-      env
-    );
-    expect(denied.status).toBe(403);
-
-    const granted = await app.request(
-      "/v1/approvals",
-      {
-        method: "POST",
-        headers: approverHeaders,
-        body: JSON.stringify({
-          governance_decision_id: prepared.body.governance_decision.id,
-          execution_plan_id: prepared.body.execution_plan.id,
-        }),
-      },
-      env
-    );
-    expect(granted.status).toBe(201);
-    const approval = (await granted.json()) as Record<string, string>;
-    expect(approval.approval_token).toContain(".");
-    expect(approval.approved_by).toBe("act_manager");
+  it("issues an approval token only to a current approver role", async () => {
+    const f = await reviewFixture();
+    try {
+      const body = { governance_decision_id: f.decision.id, execution_plan_id: f.plan.id };
+      expect((await f.request("/v1/approvals", body, { "x-actor-id": "actor", "x-actor-roles": "Admin" })).status).toBe(403);
+      const granted = await f.request("/v1/approvals", body);
+      expect(granted.status).toBe(201);
+      expect(await granted.json()).toMatchObject({ approved_by: "reviewer", approval_token: expect.stringContaining(".") });
+      expect(f.raw.prepare("SELECT * FROM governance_human_decisions").all()).toHaveLength(1);
+    } finally { f.raw.close(); }
   });
 
   it("refuses to sign approvals when no signing secret is configured", async () => {

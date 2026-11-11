@@ -4,7 +4,11 @@ vi.mock("server-only", () => ({}));
 vi.mock("./authority", async () => ({ ...(await import("./policy")), resolveBoardActor }));
 vi.mock("../session", () => ({ getGatewaySessionCredential: async () => "fixture-session" }));
 import { dispatchBoardRequest } from "./dispatch";
-import type { BoardActor } from "./types";
+import type { BoardActor, BoardSurface } from "./types";
+import {
+  catalogProviders,
+  personalProviderRequest,
+} from "@/components/integration-manager/provider-catalog";
 const actor: BoardActor = {
   userId: "user-1",
   tenantId: "tenant-1",
@@ -30,27 +34,25 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 it("requests the full marketplace and preserves explicit readiness and actual catalog metadata", async () => {
-  const fetcher = vi
-    .fn()
-    .mockResolvedValue(
-      Response.json({
-        connectors: [
-          {
-            id: "github",
-            name: "GitHub",
-            category: "Engineering",
-            connectionMethod: "nango",
-            status: "available",
-            authorizationReady: true,
-            connectionScope: "personal",
-            authType: "oauth",
-            supportedEntities: ["repositories", "issues"],
-            departments: ["Engineering"],
-            description: "Repository collaboration",
-          },
-        ],
-      })
-    );
+  const fetcher = vi.fn().mockResolvedValue(
+    Response.json({
+      connectors: [
+        {
+          id: "github",
+          name: "GitHub",
+          category: "Engineering",
+          connectionMethod: "nango",
+          status: "available",
+          authorizationReady: true,
+          connectionScope: "personal",
+          authType: "oauth",
+          supportedEntities: ["repositories", "issues"],
+          departments: ["Engineering"],
+          description: "Repository collaboration",
+        },
+      ],
+    })
+  );
   vi.stubGlobal("fetch", fetcher);
   const result = await read();
   expect(fetcher.mock.calls[0][0]).toBe(
@@ -72,6 +74,10 @@ it("requests the full marketplace and preserves explicit readiness and actual ca
         },
       ],
     },
+  });
+  const surface = (result.body as { data: BoardSurface }).data;
+  expect(personalProviderRequest(catalogProviders(surface.rows)[0], true)).toEqual({
+    connectorId: "github",
   });
 });
 it("does not synthesize availability or personal scope from a catalog listing", async () => {

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isDemoSession, isMockAuthEnabled } from "@/lib/mock-auth";
+import { isDemoSession } from "@/lib/mock-auth";
 
 export async function updateSession(request: NextRequest) {
   const cookieHeader = request.headers.get("cookie");

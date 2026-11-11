@@ -11,6 +11,8 @@ import { AuthorityResolver } from "./index";
  * naming an unknown (tenantId, principalId) pair is denied.
  */
 const DDL = `
+CREATE TABLE tenants (id TEXT PRIMARY KEY, status TEXT NOT NULL DEFAULT 'active');
+INSERT INTO tenants(id) VALUES ('tenant-x');
 CREATE TABLE tenant_spine_config (tenant_id TEXT PRIMARY KEY, domains TEXT, industry TEXT,
   schema_version TEXT DEFAULT '1', subscription_tier TEXT DEFAULT 'free', connected_connectors TEXT,
   created_at TEXT, updated_at TEXT);

@@ -1,3 +1,4 @@
+import { SessionRecovery } from "@/components/shell/session-recovery";
 import { ConsolePage } from "@/components/console/module-page";
 import { SchemasPanel } from "@/components/console/configure-panels";
 import { boardScopeKey } from "@/lib/board-scope";
@@ -6,7 +7,7 @@ import { canonicalSchemaCatalogue } from "@/lib/server/configure-catalogue";
 
 export default async function Page() {
   const viewer = await getViewer();
-  if (!viewer) return null;
+  if (!viewer) return <SessionRecovery />;
   const scope = boardScopeKey(viewer);
   return (
     <ConsolePage

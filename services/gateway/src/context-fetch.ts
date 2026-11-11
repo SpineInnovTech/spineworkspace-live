@@ -14,6 +14,7 @@ import {
   type ContextGatewayAssertionClaim,
   type ContextScope,
 } from "@spineworkspace/context-contracts";
+import { withDomainEvidenceBoundary } from "./domain-evidence-boundary";
 
 export interface OneAccessContext {
   tenantId: string;
@@ -156,7 +157,8 @@ export async function routeContextFetchRequest(
   binding: Fetcher | undefined,
   oneAccess: OneAccessContext,
   gatewayAssertion: string | undefined,
-  configPin?: ContextConfigPin | null
+  configPin?: ContextConfigPin | null,
+  authorityDb?: D1Database
 ): Promise<Response> {
   if (request.method !== "POST") {
     return json({ error: "METHOD_NOT_ALLOWED" }, 405);
@@ -210,12 +212,14 @@ export async function routeContextFetchRequest(
     headers.set(EFFECTIVE_CONFIG_SHA_HEADER, configPin.configSha);
     headers.set(EFFECTIVE_CONFIG_AUTHORITY_HEADER, configPin.configAuthority);
   }
-  return binding.fetch(
-    new Request(url.toString(), {
-      method: "POST",
-      headers,
-      body: forwardedBody,
-    })
+  return withDomainEvidenceBoundary(authorityDb, oneAccess, request, () =>
+    binding.fetch(
+      new Request(url.toString(), {
+        method: "POST",
+        headers,
+        body: forwardedBody,
+      })
+    )
   );
 }
 

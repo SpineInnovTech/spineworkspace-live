@@ -1,0 +1,35 @@
+{
+  "scope": "Local CI reporting repair only; no remote run or publication",
+  "files": [
+    "scripts/circleci/node-junit-reporter.mjs",
+    "scripts/circleci/node-junit-reporter.test.mjs",
+    ".circleci/config.yml",
+    ".github/workflows/gate.yml",
+    "scripts/vercel-ci/gates.json"
+  ],
+  "baselineTests": 16,
+  "focusedTests": 21,
+  "actualReleaseCohort": {
+    "node": "22.19.0",
+    "exitCode": 0,
+    "fileSuites": 26,
+    "tests": 335,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "verification": [
+    "Python ElementTree strict XML parse and flat hierarchy/count assertions",
+    "real Node failure, skipped TODO, nested tests, hook and startup failure regressions",
+    "XML reserved text, Unicode and invalid control-character regression",
+    "exact CircleCI/GitHub/Vercel command parity with upload retained",
+    "scoped ESLint clean",
+    "git diff --check clean"
+  ],
+  "report": "work/junit-release-plan.xml",
+  "limits": [
+    "CircleCI artifact ingestion requires the next authorized remote CI run"
+  ],
+  "reportSha256": "85e747f04bb37398abe664abd13014b918611c3e49e718f56769ba36ae59c380",
+  "workspaceLintTasksPassed": 19
+}

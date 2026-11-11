@@ -107,6 +107,7 @@ describe("Empirical Challenge R1: Gateway /mcp Route Ingress & Host-Adapter Stam
       CONNECTOR: { fetch: vi.fn() },
       GATEWAY_CONNECTOR_AUTH_SECRET: "gateway-internal-secret-xyz",
       ALLOWED_ORIGINS: "https://app.spineworkspace.com",
+      TENANT_RATE_LIMITER: { limit: async () => ({ success: true }) },
       RATE_LIMITS: {
         get: vi.fn(async () => null),
         put: vi.fn(async () => {}),
@@ -248,6 +249,7 @@ describe("Empirical Challenge R1: Unauthenticated & Malformed Ingress Probes on 
       OAUTH_HS256_SECRET: TEST_SECRET,
       MCP_CONNECTOR: { fetch: vi.fn() },
       CONNECTOR: { fetch: vi.fn() },
+      TENANT_RATE_LIMITER: { limit: async () => ({ success: true }) },
       RATE_LIMITS: {
         get: vi.fn(async () => null),
         put: vi.fn(async () => {}),

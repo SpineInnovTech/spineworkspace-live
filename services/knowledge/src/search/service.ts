@@ -331,12 +331,12 @@ export class SearchService {
   async logSearch(
     tenantId: string,
     query: string,
-    queryEmbedding: number[],
+    _queryEmbedding: number[],
     searchType: SearchType,
     results: SearchResult[],
-    durationMs: number,
+    _durationMs: number,
     userId?: string,
-    correlationId?: string
+    _correlationId?: string
   ): Promise<void> {
     if (!this.env.DB) return;
     try {

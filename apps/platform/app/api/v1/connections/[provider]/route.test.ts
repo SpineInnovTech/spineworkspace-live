@@ -1,71 +1,18 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
-
-const { removeConnection } = vi.hoisted(() => ({
-  removeConnection: vi.fn(),
-}));
-
-vi.mock("@/lib/server/session", () => ({
-  resolveActor: vi.fn(),
-}));
-
-vi.mock("@/lib/server/store", () => ({
-  removeConnection,
-}));
-
-import { DELETE } from "@/app/api/v1/connections/[provider]/route";
-import { resolveActor } from "@/lib/server/session";
+import { describe, expect, it, vi, afterEach } from "vitest";
+import { GET, PATCH, DELETE } from "./route";
+import { GET as list, POST as create } from "../route";
 import { profileFromGatewayRoles } from "@/lib/server/credential";
-import type { UserProfile } from "@/lib/env";
-
-function memberSession(profile: UserProfile) {
-  return {
-    userId: "user-1",
-    tenantId: "tenant-a",
-    profile,
-    via: "session" as const,
-  };
-}
-
-function deleteRequest() {
-  return new Request("https://platform.spineworkspace.com/api/v1/connections/salesforce", {
-    method: "DELETE",
-  });
-}
-
-describe("DELETE /api/v1/connections/[provider]", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("rejects an ordinary tenant member before touching the shared connection", async () => {
-    vi.mocked(resolveActor).mockResolvedValue(memberSession("member"));
-    const response = await DELETE(deleteRequest(), {
-      params: Promise.resolve({ provider: "salesforce" }),
-    });
-
-    expect(response.status).toBe(403);
-    expect(removeConnection).not.toHaveBeenCalled();
-  });
-
-  it("rejects the legacy operator profile", async () => {
-    vi.mocked(resolveActor).mockResolvedValue(memberSession("operator"));
-    const response = await DELETE(deleteRequest(), {
-      params: Promise.resolve({ provider: "salesforce" }),
-    });
-
-    expect(response.status).toBe(403);
-    expect(removeConnection).not.toHaveBeenCalled();
-  });
-
-  it("allows a tenant admin and disconnects", async () => {
-    vi.mocked(resolveActor).mockResolvedValue(memberSession("admin"));
-    removeConnection.mockReturnValue({ provider: "salesforce" });
-    const response = await DELETE(deleteRequest(), {
-      params: Promise.resolve({ provider: "salesforce" }),
-    });
-
-    expect(response.status).toBe(200);
-    expect(removeConnection).toHaveBeenCalledWith("tenant-a", "salesforce");
+afterEach(() => vi.unstubAllGlobals());
+describe("legacy process connection authority is retired", () => {
+  it.each([GET, PATCH, DELETE, list, create])("does not imply authorization or revocation from local state", async handler => {
+    const fetch = vi.fn(); vi.stubGlobal("fetch", fetch);
+    const response = handler();
+    expect(response.status).toBe(410);
+    const body: unknown = await response.json();
+    expect(body).toMatchObject({ error: "legacy_connection_registry_retired", manageConnections: "/integrate" });
+    expect(body).not.toHaveProperty("connected");
+    expect(body).not.toHaveProperty("ok");
+    expect(fetch).not.toHaveBeenCalled();
   });
 });
 

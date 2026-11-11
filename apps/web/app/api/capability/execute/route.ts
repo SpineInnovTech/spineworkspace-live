@@ -14,9 +14,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import {
-  actorHeaders,
   resolveCapabilityActor,
-  type CapabilityActor,
 } from "@/lib/capability/actor";
 import {
   getExecutionPlan,
@@ -25,13 +23,10 @@ import {
   saveGovernanceDecision,
   recordExecutionReconciliation,
   getAuthoritativeReconciliation,
-  executeRuntimeNeonSql,
   markPlanDecisionExecuted,
   isPlanDecisionExecuted,
   getExecutionAttempt,
   saveExecutionAttempt,
-  DurableD1ApprovalReplayStore,
-  DurableD1IdempotencyStore,
   type PreparedPlan,
   type StoredGovernanceDecision,
   type ExecutionAttempt,
@@ -40,9 +35,6 @@ import {
   signReceiptToken,
   signExecutionPayload,
 } from "@/lib/capability/receipt-verifier";
-
-const sharedReplayStore = new DurableD1ApprovalReplayStore();
-const sharedIdempotencyStore = new DurableD1IdempotencyStore();
 
 function governUrl(): string {
   return (
@@ -167,7 +159,7 @@ export async function POST(request: NextRequest) {
 
   // Enforce single-use approval / duplicate dispatch rejection and retryable reconciliation (C04)
   const planDecisionKey = `${actor.tenantId}:${planId}:${decisionId}`;
-  let existingAttempt = getExecutionAttempt(planDecisionKey);
+  const existingAttempt = getExecutionAttempt(planDecisionKey);
 
   if (!existingAttempt) {
     try {
@@ -278,7 +270,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  let approvalToken: string | undefined = body.approval_token;
+  const approvalToken: string | undefined = body.approval_token;
   if (!approvalToken && decision.decision === "approval_required") {
     return NextResponse.json(
       {
@@ -334,7 +326,10 @@ export async function POST(request: NextRequest) {
     let data: Record<string, unknown> | null = null;
     try {
       data = JSON.parse(rawText);
-    } catch {}
+    } catch {
+      // An unreadable response cannot establish execution or reconciliation.
+      data = null;
+    }
 
     // Complete only when Hermes reconciled provider reality against the plan
     // (Provider ACK != verified outcome). Accepted-but-unreconciled work is

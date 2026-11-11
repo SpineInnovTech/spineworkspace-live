@@ -6,6 +6,7 @@ import {
   domainWorkRoute,
   orgSpineNav,
   resolveOperationalProjection,
+  resolveSolutionEntry,
   type CanonicalDomainShellId,
   type DomainShellView,
   type DomainShellWorkMenu,
@@ -41,7 +42,7 @@ export interface AuthorizedNavView {
 
 export interface AuthorizedNavDomain {
   domainId: string;
-  canonicalId: CanonicalDomainShellId | null;
+  canonicalId: string | null;
   label: string;
   href: string;
   views: AuthorizedNavView[];
@@ -100,13 +101,15 @@ const CANONICAL_BY_ALIAS: ReadonlyMap<string, CanonicalDomainShellId> = new Map(
 );
 
 /** Maps a granted domain or alias onto its canonical registry domain, or null when unregistered. */
-export function canonicalDomainId(candidate: string | null | undefined): CanonicalDomainShellId | null {
+export function canonicalDomainId(candidate: string | null | undefined): string | null {
   if (!candidate) return null;
   const normalized = candidate.trim().toLowerCase().replaceAll("_", "-");
-  const direct = CANONICAL_BY_ALIAS.get(normalized);
-  if (direct) return direct;
+  // Operational identities are authority. Older presentation-menu aliases also
+  // contain distinct registered projections (ops, operations, product); they
+  // must never collapse those grants into Founder or Product & Engineering.
   const projection = resolveOperationalProjection(normalized);
-  return projection ? CANONICAL_BY_ALIAS.get(projection.toLowerCase()) ?? null : null;
+  if (projection) return projection === "personal" ? null : projection;
+  return CANONICAL_BY_ALIAS.get(normalized) ?? null;
 }
 
 const DOMAIN_LABEL_FALLBACK: Partial<Record<CanonicalDomainShellId, string>> = {
@@ -116,6 +119,11 @@ const DOMAIN_LABEL_FALLBACK: Partial<Record<CanonicalDomainShellId, string>> = {
   service: "Professional Services",
   support: "Support",
 };
+
+function exactDomainMenu(id: string | null): DomainShellWorkMenu | null {
+  return id && Object.hasOwn(DOMAIN_SHELL_WORK_MENUS, id)
+    ? DOMAIN_SHELL_WORK_MENUS[id as CanonicalDomainShellId] : null;
+}
 
 function titleCase(id: string): string {
   return id.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
@@ -155,18 +163,23 @@ function resolveDomains(granted: readonly string[], tier: AccessTier): Authorize
     const key = canonicalId ?? domainId;
     if (seen.has(key)) return;
     seen.add(key);
-    const menu = canonicalId ? DOMAIN_SHELL_WORK_MENUS[canonicalId] : null;
+    const menu = exactDomainMenu(canonicalId);
     domains.push({ domainId, canonicalId, label, href, views: menu ? viewsFor(domainId, menu, tier) : [] });
   };
 
-  for (const entry of orgSpineNav(granted)) push(entry.id, entry.label, entry.href);
+  // Normalize aliases before catalog ordering so a granted alias has the same
+  // label, route and authorization identity as its registered domain.
+  const normalized = granted.map((id) => canonicalDomainId(id) ?? id.trim().toLowerCase());
+  for (const entry of orgSpineNav(normalized)) push(entry.id, entry.label, entry.href);
 
   for (const raw of granted) {
     const canonicalId = canonicalDomainId(raw);
     if (!canonicalId || seen.has(canonicalId)) continue;
-    const menu = DOMAIN_SHELL_WORK_MENUS[canonicalId];
-    const home = menu.myWork[0]?.id ?? "dashboard";
-    push(canonicalId, DOMAIN_LABEL_FALLBACK[canonicalId] ?? titleCase(canonicalId), domainWorkRoute(canonicalId, home));
+    const menu = exactDomainMenu(canonicalId);
+    const entry = resolveSolutionEntry(canonicalId);
+    const home = menu?.myWork[0]?.id ?? entry?.defaultView ?? "dashboard";
+    const label = DOMAIN_LABEL_FALLBACK[canonicalId as CanonicalDomainShellId] ?? entry?.title ?? titleCase(canonicalId);
+    push(canonicalId, label, domainWorkRoute(canonicalId, home));
   }
   return domains;
 }

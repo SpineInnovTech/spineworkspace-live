@@ -25,6 +25,7 @@ export const GATEWAY_TRUST_HEADERS = [
   "x-workspace-id",
   // internal service assertions (set only by the Gateway on internal hops)
   "x-iw-gateway-auth",
+  "x-iw-gateway-assertion",
   "x-iw-gateway-context",
   "x-iw-context-assertion",
   "x-service-secret",

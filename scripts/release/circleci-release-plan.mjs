@@ -24,6 +24,7 @@ export const BACKEND_SERVICES = [
   "mcp-pool",
   "context-fetch",
   "mcp-gateway",
+  "tenants",
   "gateway",
 ];
 export const SERVICES = [...BACKEND_SERVICES, "marketing", "web", "platform"];
@@ -37,7 +38,7 @@ export const RELEASE_DEPENDENCIES = Object.freeze({
   web: ["pipeline", "gateway"],
   marketing: ["web"],
   platform: ["gateway"],
-  gateway: ["connector"],
+  gateway: ["connector", "tenants"],
   connector: ["loader"],
 });
 
@@ -94,6 +95,13 @@ export function readReleaseTargetConfigs(targets, root = process.cwd()) {
   );
 }
 
+export function releaseEnvironment(target, environment) {
+  if (!["test", "prod"].includes(environment)) throw new Error("Expected test or prod environment");
+  if (target === "mcp-gateway") return environment === "prod" ? "production" : "staging";
+  if (target === "tenants" && environment === "prod") return "production";
+  return environment;
+}
+
 export function validateReleaseTargetConfigs(configs, environment) {
   if (!["test", "prod"].includes(environment))
     return ["Expected test or prod environment"];
@@ -108,9 +116,7 @@ export function validateReleaseTargetConfigs(configs, environment) {
     }
     // The existing public MCP gateway uses env.production/env.staging,
     // distinct from the internal mcp-pool and the services/* env.prod family.
-    const laneKey = target === "mcp-gateway"
-      ? environment === "prod" ? "production" : "staging"
-      : environment;
+    const laneKey = releaseEnvironment(target, environment);
     const lane = config?.env?.[laneKey];
     if (!record(lane)) {
       errors.push(`${target}: missing explicit env.${laneKey}`);
@@ -126,9 +132,7 @@ export function validateReleaseTargetConfigs(configs, environment) {
       errors.push(`${target}: production Worker cannot be a development Worker`);
     if (!text(Object.hasOwn(lane, "main") ? lane.main : config.main))
       errors.push(`${target}: missing Worker entry point`);
-    const other = config?.env?.[target === "mcp-gateway"
-      ? environment === "test" ? "production" : "staging"
-      : environment === "test" ? "prod" : "test"];
+    const other = config?.env?.[releaseEnvironment(target, environment === "test" ? "prod" : "test")];
     if (text(lane.name) && lane.name === other?.name)
       errors.push(`${target}: TEST and production share a Worker identity`);
     if (environment === "prod" && text(lane.name) && lane.name === config?.env?.[target === "mcp-gateway" ? "development" : "dev"]?.name)
@@ -169,8 +173,6 @@ const GATEWAY_OPERATIONAL_MIGRATIONS = new Set([
   "sql-migrations/d1/031_managed_connection_intents.sql",
   "sql-migrations/d1/033_personal_hubspot_company_grants.sql",
   "sql-migrations/d1/036_connection_authorization_fail_closed.sql",
-  "services/tenants/migrations/0012_workspace_activations.sql",
-  "services/tenants/migrations/0013_activation_runs.sql",
 ]);
 
 export function selectTargets(changedPaths) {

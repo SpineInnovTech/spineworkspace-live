@@ -4,9 +4,11 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Banner } from "@spineworkspace/design-system";
 import type { NavGroup } from "@/lib/navigation-catalog";
 import { withTwinHomeShortcut } from "@/lib/console-navigation";
+import { BoardScopeProvider } from "@/lib/board-scope-context";
 import { ConsoleSidebar } from "./console-sidebar";
 import { ConsoleHeader } from "./console-header";
 import { TwinRail } from "./twin-rail";
+import { PlatformSessionRenewal } from "./session-renewal";
 
 /** Serialisable facts resolved on the server. These are not client-editable grants. */
 export interface ViewerFacts {
@@ -19,11 +21,12 @@ export interface ViewerFacts {
   via: "session";
 }
 
-export function ConsoleShell({ viewer, groups, controlGroup, surface, children }: {
+export function ConsoleShell({ viewer, groups, controlGroup, surface, session, children }: {
   viewer: ViewerFacts;
   groups: NavGroup[];
   controlGroup: NavGroup | null;
   surface: "console" | "control";
+  session?: { ownerOrigin: string | null; loginUrl: string | null };
   children: ReactNode;
 }) {
   const [twinOpen, setTwinOpen] = useState(false);
@@ -44,6 +47,7 @@ export function ConsoleShell({ viewer, groups, controlGroup, surface, children }
   }, [sidebarOpen]);
 
   return (
+    <BoardScopeProvider scope={viewer}>
     <div className="flex h-dvh overflow-hidden bg-background text-foreground">
       <a href="#console-main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-50 focus:rounded focus:bg-background focus:p-3">Skip to content</a>
       {sidebarOpen ? <button type="button" className="fixed inset-0 z-30 bg-black/30 md:hidden" aria-label="Dismiss navigation" onClick={closeSidebar} /> : null}
@@ -52,12 +56,15 @@ export function ConsoleShell({ viewer, groups, controlGroup, surface, children }
       <div className="flex min-w-0 flex-1 flex-col">
         <ConsoleHeader viewer={viewer} groups={navigation} controlGroup={controlGroup} surface={surface}
           navigationOpen={sidebarOpen} twinOpen={twinOpen} onMenuClick={() => setSidebarOpen((value) => !value)} onTwinClick={() => setTwinOpen((value) => !value)} />
+        {session && <PlatformSessionRenewal scope={{ userId: viewer.userId, tenantId: viewer.tenantId, workspaceId: viewer.workspaceId }}
+          ownerOrigin={session.ownerOrigin} loginUrl={session.loginUrl} />}
         <div className="flex min-h-0 flex-1">
           <main id="console-main" tabIndex={-1} className="min-w-0 flex-1 overflow-y-auto">{children}</main>
           {surface === "console" && twinOpen ? <TwinRail viewer={viewer} onClose={() => setTwinOpen(false)} /> : null}
         </div>
       </div>
     </div>
+    </BoardScopeProvider>
   );
 }
 

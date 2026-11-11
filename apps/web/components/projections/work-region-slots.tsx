@@ -456,7 +456,6 @@ function continuityFromCompose(memory: unknown[]): ContinuityPreview[] {
 }
 
 function MemorySlot({
-  projectionId,
   profile,
   activeContext,
   authorizedPayload,

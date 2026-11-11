@@ -125,7 +125,7 @@ describe("Integration Management MCP — WebCrypto HMAC verification & D1 durabl
     ];
 
     const mockDb = {
-      prepare(sql: string) {
+      prepare(_sql: string) {
         return {
           bind(...params: unknown[]) {
             return {

@@ -67,8 +67,8 @@ async function gatewayReader(request: Request, actor: RequestActor) {
   const base = gatewayBase() ?? process.env.GATEWAY_URL?.trim().replace(/\/+$/, "");
   if (!base) throw new TwinContextError(503, "The business context service is unavailable here.");
 
-  const cookieCredential = await getGatewaySessionCredential();
-  const authorization = cookieCredential ? `Bearer ${cookieCredential}` : request.headers.get("authorization");
+  const cookieCredential = await getGatewaySessionCredential(request);
+  const authorization = cookieCredential ? `Bearer ${cookieCredential}` : null;
   if (!authorization?.startsWith("Bearer ")) {
     throw new TwinContextError(401, "Sign in again to use business records.");
   }

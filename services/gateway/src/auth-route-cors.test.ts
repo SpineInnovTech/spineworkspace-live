@@ -9,6 +9,7 @@ const FOREIGN = "https://evil.example";
 function env(overrides: Record<string, unknown> = {}) {
   return {
     ALLOWED_ORIGINS: `${ALLOWED},http://localhost:3099`,
+    TENANT_RATE_LIMITER: { limit: async () => ({ success: true }) },
     RATE_LIMITS: { get: vi.fn(async () => "0"), put: vi.fn(async () => undefined) },
     SESSIONS: { get: vi.fn(async () => null), put: vi.fn(async () => undefined) },
     TENANTS: { fetch: vi.fn(async () => new Response("{}", { status: 404 })) },

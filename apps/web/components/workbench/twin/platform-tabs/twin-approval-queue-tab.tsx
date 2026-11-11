@@ -15,10 +15,10 @@
  */
 
 import { useRef, useState } from "react";
-import { Check, X, ShieldAlert, ShieldCheck, Clock } from "lucide-react";
+import { Check, X, ShieldAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 export type ProposalRisk = "high" | "medium" | "low";
@@ -62,12 +62,11 @@ export interface TwinApprovalQueueTabProps {
 
 export function TwinApprovalQueueTab({
   initialProposals,
-  autoDismissDelayMs = 700,
   onApprove,
   onReject,
   className,
 }: TwinApprovalQueueTabProps = {}) {
-  const [items, setItems] = useState<Proposal[]>(initialProposals ?? []);
+  const [items] = useState<Proposal[]>(initialProposals ?? []);
   const [decided, setDecided] = useState<Record<string, Decision>>({});
 
   const busy = useRef(new Set<string>());

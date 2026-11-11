@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { Banner, Button, Input, Label, Panel, StatusPill } from "@spineworkspace/design-system";
 import { readMcpRegistration, type McpServer } from "@/lib/console-evidence";
+import { McpInventoryPanel } from "./mcp-inventory-panel";
 import {
   EvidenceStatus,
   RefreshEvidence,
@@ -103,6 +104,7 @@ export function McpServersPanel({ scope, canManage }: { scope: string; canManage
         />
       </div>
       <EvidenceStatus error={read.error} loading={read.isLoading} />
+      <McpInventoryPanel key={scope} scope={scope} canManage={canManage} servers={servers} />
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <Panel
           title="Registered MCP servers"
@@ -130,7 +132,9 @@ export function McpServersPanel({ scope, canManage }: { scope: string; canManage
                       <StatusPill
                         tone={server.status === "pending_discovery" ? "warning" : "neutral"}
                       >
-                        {label(server.status)}
+                        {server.status === "pending_discovery"
+                          ? "Registered"
+                          : label(server.status)}
                       </StatusPill>
                     </div>
                     <p className="mt-2 break-all font-mono text-xs text-muted-foreground">
@@ -138,7 +142,7 @@ export function McpServersPanel({ scope, canManage }: { scope: string; canManage
                     </p>
                     <p className="mt-3 text-xs text-muted-foreground">
                       {server.status === "pending_discovery"
-                        ? "Saved. No discovered tool inventory or execution grant has been confirmed."
+                        ? "Endpoint registered. Workspace discovery and review are tracked in the tool inventory above."
                         : "Registry status only. Review activated capability evidence before using this endpoint for work."}
                     </p>
                     <details className="mt-3 text-xs">

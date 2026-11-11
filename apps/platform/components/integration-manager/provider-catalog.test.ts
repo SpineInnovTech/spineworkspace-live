@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   catalogProviders,
   filterProviders,
+  groupProviders,
+  isBusinessProvider,
   personalProviderRequest,
   providerAvailability,
+  providerSetupMessage,
 } from "./provider-catalog";
 
 const providers = catalogProviders([
@@ -68,5 +71,30 @@ describe("provider-neutral discovery and authorization", () => {
         { id: "slack", cells: {} },
       ])
     ).toHaveLength(1);
+  });
+  it("separates verified connections, account review and catalog-only setup without inventing readiness", () => {
+    const groups = groupProviders(providers);
+    expect(groups.ready.map((provider) => provider.id)).toEqual(["slack"]);
+    expect(groups.accountReview.map((provider) => provider.id)).toEqual(["hubspot"]);
+    expect(groups.setup.map((provider) => provider.id)).toEqual(["github"]);
+    expect(providerAvailability(groups.ready[0])).toBe("Ready to connect");
+    expect(groupProviders([{ ...providers[2], status: "disabled" }]).accountReview).toEqual([]);
+  });
+  it("excludes the actual AI model catalog shape while keeping business API-key providers", () => {
+    for (const category of ["ai_model", "ai", "llm"])
+      expect(isBusinessProvider({ ...providers[0], category, method: "api_wrapper" })).toBe(false);
+    expect(isBusinessProvider({ ...providers[0], method: "mcp" })).toBe(false);
+    expect(isBusinessProvider({ ...providers[0], method: "api_wrapper" })).toBe(true);
+    expect(groupProviders([{ ...providers[1], category: "ai_model" }]).ready).toEqual([]);
+  });
+  it("distinguishes missing sign-in setup from unsupported methods and disabled providers", () => {
+    expect(providerSetupMessage(providers[0])).toContain("sign-in setup has not been confirmed");
+    expect(providerSetupMessage({ ...providers[0], method: "api_wrapper" })).toContain(
+      "not supported"
+    );
+    expect(providerSetupMessage({ ...providers[0], status: "disabled" })).toContain("disabled");
+    expect(providerSetupMessage({ ...providers[0], connectionScope: "workspace" })).toContain(
+      "workspace connection"
+    );
   });
 });

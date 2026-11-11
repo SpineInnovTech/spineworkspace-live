@@ -10,18 +10,9 @@ import {
   type CanonicalDomain,
   type WorkflowDagDefinition,
   type WorkflowDagStep,
-  CONTENT_TWIN,
-  SERVICE_TWIN,
   HUMAN_RESOURCES_TWIN,
   LEGAL_TWIN,
 } from "@/lib/agents/role-domain-provisioner";
-import type { AgentDefinition } from "@/lib/agents/agent-registry";
-
-// Helper to resolve twin for role
-function resolveTwinForRole(role: string, domain?: string): AgentDefinition | undefined {
-  const triad = resolveRoleDomainTriad(role, domain);
-  return triad.agents.primaryTwin;
-}
 
 // Kahn's algorithm for acyclicity detection
 function kahnTopologicalSort(dag: WorkflowDagDefinition): { isAcyclic: boolean; visitedCount: number; totalCount: number; cycle?: string[] } {

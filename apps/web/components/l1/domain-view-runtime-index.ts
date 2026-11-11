@@ -725,12 +725,6 @@ export const SSOT_VIEW_KEYS: Record<string, ReadonlySet<string>> = buildKeySetsW
   ],
 });
 
-function buildKeySets(source: Record<string, string[]>): Record<string, ReadonlySet<string>> {
-  return Object.fromEntries(
-    Object.entries(source).map(([domain, keys]) => [domain, new Set(keys)])
-  );
-}
-
 function viewKeyCandidates(viewId: string): string[] {
   const trimmed = viewId.trim().replace(/^\/+|\/+$/g, "");
   if (!trimmed) return [];

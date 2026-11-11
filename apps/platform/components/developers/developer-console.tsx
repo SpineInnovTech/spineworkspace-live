@@ -1,0 +1,451 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Banner, Panel } from "@spineworkspace/design-system";
+import {
+  parseDeveloperConsoleSnapshot,
+  type DeveloperConsoleSnapshot,
+  type DeveloperWebhook,
+} from "@spineworkspace/contracts";
+import { BOARD_SCOPE_HEADER, boardScopeKey, type BoardScope } from "@/lib/board-scope";
+export type DeveloperPanel = "playground" | "webhooks" | "logs" | "usage";
+const labels: Record<string, string> = {
+  webhook_destination_not_approved: "Choose a URL on an approved destination shown below.",
+  webhook_runtime_unavailable: "Webhook delivery is not configured for this environment.",
+  webhook_revision_conflict: "This endpoint changed. Read its current state before retrying.",
+  developer_admin_required: "A workspace administrator is required.",
+  workspace_scope_changed: "Your workspace changed. Reload this page.",
+  authentication_required: "Sign in again to continue.",
+  request_key_conflict: "This request changed. Refresh before trying again.",
+};
+const button = "rounded-md border border-border px-3 py-2 text-sm disabled:opacity-50";
+export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: DeveloperPanel }) {
+  const scopeKey = boardScopeKey(scope),
+    scopeRef = useRef(scopeKey);
+  scopeRef.current = scopeKey;
+  const [data, setData] = useState<DeveloperConsoleSnapshot | null>(null),
+    [error, setError] = useState(""),
+    [busy, setBusy] = useState(false),
+    [result, setResult] = useState<unknown>(null);
+  const [operation, setOperation] = useState("session_actor"),
+    [name, setName] = useState(""),
+    [url, setUrl] = useState(""),
+    [secret, setSecret] = useState("");
+  const requestKey = useRef<{ signature: string; key: string } | null>(null),
+    active = useRef(true),
+    mutationPending = useRef(false),
+    generation = useRef(0);
+  const read = useCallback(
+    async (signal?: AbortSignal) => {
+      const current = ++generation.current;
+      const response = await fetch("/api/v1/developers", {
+        headers: { [BOARD_SCOPE_HEADER]: scopeKey },
+        credentials: "same-origin",
+        cache: "no-store",
+        signal,
+      });
+      if (!response.ok)
+        throw new Error(
+          response.status === 403
+            ? "A workspace administrator is required to view developer activity."
+            : response.status === 401
+              ? "Sign in again to view this workspace."
+              : "The developer activity owner could not be read. No activity or usage is assumed."
+        );
+      const parsed = parseDeveloperConsoleSnapshot(await response.json(), {
+        tenantId: scope.tenantId,
+        workspaceId: scope.workspaceId,
+      });
+      if (!parsed)
+        throw new Error(
+          "The developer owner returned a different workspace or an invalid response."
+        );
+      if (active.current && scopeRef.current === scopeKey && generation.current === current)
+        setData(parsed);
+      return parsed;
+    },
+    [scopeKey, scope.tenantId, scope.workspaceId]
+  );
+  useEffect(() => {
+    active.current = true;
+    const abort = new AbortController();
+    setData(null);
+    setError("");
+    setResult(null);
+    setSecret("");
+    setBusy(false);
+    mutationPending.current = false;
+    requestKey.current = null;
+    void read(abort.signal).catch((e) => {
+      if (!abort.signal.aborted)
+        setError(e instanceof Error ? e.message : "Developer activity unavailable.");
+    });
+    return () => {
+      active.current = false;
+      generation.current++;
+      abort.abort();
+    };
+  }, [read]);
+  async function refresh() {
+    setError("");
+    try {
+      await read();
+    } catch (e) {
+      setData(null);
+      setError(e instanceof Error ? e.message : "Developer activity unavailable.");
+    }
+  }
+  async function mutate(
+    path: string,
+    method: string,
+    body: Record<string, unknown>,
+    keyed = false
+  ) {
+    if (mutationPending.current) return;
+    mutationPending.current = true;
+    setBusy(true);
+    setError("");
+    const signature = JSON.stringify([scopeKey, path, body]);
+    if (keyed && requestKey.current?.signature !== signature)
+      requestKey.current = { signature, key: crypto.randomUUID() };
+    try {
+      const response = await fetch(`/api/v1/developers/${path}`, {
+        method,
+        credentials: "same-origin",
+        headers: { [BOARD_SCOPE_HEADER]: scopeKey, "content-type": "application/json" },
+        body: JSON.stringify({
+          ...body,
+          ...(keyed ? { requestKey: requestKey.current!.key } : {}),
+        }),
+        signal: AbortSignal.timeout(20_000),
+      });
+      const value: unknown = await response.json();
+      await read();
+      if (!response.ok) {
+        const code =
+          value && typeof value === "object" && "error" in value ? String(value.error) : "";
+        throw new Error(
+          labels[code] ??
+            "The change was not confirmed. Review the saved state below before retrying."
+        );
+      }
+      if (active.current && scopeRef.current === scopeKey) {
+        if (path === "checks") setResult(value);
+        if (path === "webhooks") {
+          setName("");
+          setUrl("");
+          setSecret("");
+        }
+        requestKey.current = null;
+      }
+    } catch (e) {
+      try {
+        await read();
+      } catch {
+        if (active.current && scopeRef.current === scopeKey) setData(null);
+      }
+      if (active.current && scopeRef.current === scopeKey)
+        setError(
+          e instanceof Error
+            ? e.message
+            : "Request not confirmed. Read the saved state before retrying."
+        );
+    } finally {
+      if (active.current && scopeRef.current === scopeKey) {
+        mutationPending.current = false;
+        setBusy(false);
+      }
+    }
+  }
+  const update = (webhook: DeveloperWebhook, state: DeveloperWebhook["state"]) =>
+    mutate(`webhooks/${webhook.id}`, "PATCH", { revision: webhook.revision, state });
+  return (
+    <div className="space-y-5">
+      {error && (
+        <Banner variant="warning" title="Developer activity needs attention">
+          {error}
+        </Banner>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">
+          Activity covers API checks made in this Console. It is not total API traffic or a billing
+          meter.
+        </p>
+        <button className={button} onClick={() => void refresh()} disabled={busy}>
+          Refresh saved activity
+        </button>
+      </div>
+      {!data ? (
+        <Panel title="Developer activity">
+          <p role="status">
+            {error
+              ? "Current evidence is unavailable. Controls are paused."
+              : "Loading saved workspace activity…"}
+          </p>
+        </Panel>
+      ) : (
+        <>
+          {panel === "playground" && (
+            <Panel
+              title="Check a Platform API"
+              description="Use your current verified workspace to run an approved read operation."
+            >
+              <form
+                className="space-y-4"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void mutate("checks", "POST", { operationId: operation }, true);
+                }}
+              >
+                <label className="block text-sm">
+                  Operation
+                  <select
+                    aria-label="API operation"
+                    className="mt-1 block w-full rounded border bg-background p-2"
+                    value={operation}
+                    onChange={(event) => setOperation(event.target.value)}
+                  >
+                    {data.operations.map((item) => (
+                      <option key={item.operationId} value={item.operationId}>
+                        {item.label} — {item.method} {item.path}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button type="submit" disabled={busy || !data.operations.length} className={button}>
+                  {busy ? "Checking…" : "Run read check"}
+                </button>
+              </form>
+              {result !== null && (
+                <pre
+                  aria-label="API check result"
+                  className="mt-4 max-h-96 overflow-auto rounded bg-muted p-3 text-xs"
+                >
+                  {JSON.stringify(result, null, 2)}
+                </pre>
+              )}
+            </Panel>
+          )}
+          {panel === "usage" && (
+            <Panel
+              title="Observed check usage"
+              description={`Last 24 hours, since ${new Date(data.usage.since).toLocaleString()}.`}
+            >
+              <dl className="grid gap-4 sm:grid-cols-4">
+                {[
+                  ["Requests", data.usage.requests],
+                  ["Completed", data.usage.completed],
+                  ["Errors", data.usage.errors],
+                  [
+                    "Average response",
+                    data.usage.averageDurationMs === null
+                      ? "No observations"
+                      : `${Math.round(data.usage.averageDurationMs)} ms`,
+                  ],
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    <dt className="text-sm text-muted-foreground">{label}</dt>
+                    <dd className="mt-1 text-2xl font-semibold">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {data.usage.requests === 0 && (
+                <p className="mt-4 text-sm">No Console API checks were recorded in this period.</p>
+              )}
+            </Panel>
+          )}
+          {(panel === "logs" || panel === "playground") && (
+            <Panel
+              title="Saved API checks"
+              description="The most recent 50 workspace checks, read from the durable owner."
+            >
+              {data.requests.length === 0 ? (
+                <p className="text-sm">
+                  No API checks have been recorded. Run a read check to create the first
+                  observation.
+                </p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead>
+                      <tr>
+                        {["Operation", "Status", "Time", "Recorded"].map((title) => (
+                          <th className="p-2" key={title}>
+                            {title}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.requests.map((item) => (
+                        <tr className="border-t" key={item.id}>
+                          <td className="p-2">
+                            <p>
+                              {item.method} {item.path}
+                            </p>
+                            <p className="font-mono text-xs text-muted-foreground">{item.id}</p>
+                          </td>
+                          <td className="p-2">{item.statusCode ?? item.state}</td>
+                          <td className="p-2">
+                            {item.durationMs === null ? "Pending" : `${item.durationMs} ms`}
+                          </td>
+                          <td className="p-2">{new Date(item.createdAt).toLocaleString()}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </Panel>
+          )}
+          {panel === "webhooks" && (
+            <>
+              {!data.webhookRuntime.available && (
+                <Banner variant="info" title="Delivery runtime unavailable">
+                  The private delivery owner, encryption key and approved destination policy must be
+                  configured before activation. Saved endpoints remain visible.
+                </Banner>
+              )}
+              <Panel
+                title="Register an event receiver"
+                description="Receives developer.check.completed events after real Console API checks. New endpoints start paused."
+              >
+                <form
+                  className="grid gap-3"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void mutate("webhooks", "POST", { name, url, signingSecret: secret }, true);
+                  }}
+                >
+                  <label className="text-sm">
+                    Name
+                    <input
+                      required
+                      maxLength={120}
+                      className="mt-1 block w-full rounded border bg-background p-2"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                    />
+                  </label>
+                  <label className="text-sm">
+                    HTTPS receiver URL
+                    <input
+                      required
+                      type="url"
+                      className="mt-1 block w-full rounded border bg-background p-2"
+                      value={url}
+                      onChange={(e) => setUrl(e.target.value)}
+                    />
+                  </label>
+                  <label className="text-sm">
+                    Receiver signing secret
+                    <input
+                      required
+                      type="password"
+                      autoComplete="new-password"
+                      minLength={32}
+                      maxLength={256}
+                      className="mt-1 block w-full rounded border bg-background p-2"
+                      value={secret}
+                      onChange={(e) => setSecret(e.target.value)}
+                    />
+                  </label>
+                  <p className="text-xs text-muted-foreground">
+                    Use the same secret on your receiving server. It is encrypted at rest and never
+                    returned here. Approved origins:{" "}
+                    {data.webhookRuntime.allowedOrigins.join(", ") || "None configured"}.
+                  </p>
+                  <button
+                    className={button}
+                    disabled={busy || !data.webhookRuntime.available}
+                    type="submit"
+                  >
+                    Save paused endpoint
+                  </button>
+                </form>
+              </Panel>
+              <Panel
+                title="Event receivers"
+                description="Pause stops new claims. A request already in flight may finish. Revocation is permanent."
+              >
+                {data.webhooks.length === 0 ? (
+                  <p className="text-sm">No receivers are registered in this workspace.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {data.webhooks.map((hook) => (
+                      <article key={hook.id} className="rounded border p-3">
+                        <h3 className="font-medium">{hook.name}</h3>
+                        <p className="break-all text-sm">{hook.url}</p>
+                        <p className="mt-1 text-sm">
+                          {hook.state} · revision {hook.revision} · {hook.eventType}
+                        </p>
+                        <div className="mt-3 flex gap-2">
+                          {hook.state !== "revoked" && (
+                            <>
+                              <button
+                                className={button}
+                                disabled={
+                                  busy ||
+                                  (hook.state === "paused" && !data.webhookRuntime.available)
+                                }
+                                onClick={() =>
+                                  void update(hook, hook.state === "active" ? "paused" : "active")
+                                }
+                              >
+                                {hook.state === "active" ? "Pause" : "Activate"}
+                              </button>
+                              <button
+                                className={button}
+                                disabled={busy}
+                                onClick={() => void update(hook, "revoked")}
+                              >
+                                Revoke
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </Panel>
+              <Panel
+                title="Acknowledged deliveries"
+                description="A verified receipt acknowledges the event and payload digest. It does not prove a provider business effect."
+              >
+                {data.deliveries.length === 0 ? (
+                  <p className="text-sm">
+                    No deliveries have been queued. Activate a receiver, then run a read check.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {data.deliveries.map((item) => (
+                      <article key={item.id} className="rounded border p-3 text-sm">
+                        <p className="font-medium">
+                          {item.receiptVerified ? "Receiver acknowledgement verified" : item.state}
+                        </p>
+                        <p className="break-all font-mono text-xs">{item.id}</p>
+                        <p>
+                          {item.attempts} delivery attempt{item.attempts === 1 ? "" : "s"}
+                        </p>
+                        <p className="break-all text-xs">Payload digest: {item.payloadSha256}</p>
+                        {["retry", "queued"].includes(item.state) && (
+                          <button
+                            className={`${button} mt-2`}
+                            disabled={busy || !data.webhookRuntime.available}
+                            onClick={() => void mutate(`deliveries/${item.id}/retry`, "POST", {})}
+                          >
+                            Retry same delivery
+                          </button>
+                        )}
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </Panel>
+            </>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Banner, Input, Label, Panel, StatusPill } from "@spineworkspace/design-system";
 import type { EcosystemEvidence } from "@/lib/console-evidence";
+import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
 import {
   EvidenceLinks,
   EvidenceStatus,
@@ -34,6 +35,14 @@ export function CapabilityPanel({
       : mode === "assets"
         ? "Activated connector assets"
         : "Activated business capabilities";
+  const assets =
+    evidence?.integrations.filter((item) =>
+      `${item.provider} ${item.activatedCapabilityIds.join(" ")}`
+        .toLowerCase()
+        .includes(search.toLowerCase())
+    ) ?? [];
+  const total = mode === "assets" ? evidence?.integrations.length : evidence?.routes.length;
+  const matched = mode === "assets" ? assets.length : routes.length;
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -79,36 +88,30 @@ export function CapabilityPanel({
             </div>
             {mode === "assets" ? (
               <div className="grid gap-3 lg:grid-cols-2">
-                {evidence.integrations
-                  .filter((item) =>
-                    `${item.provider} ${item.activatedCapabilityIds.join(" ")}`
-                      .toLowerCase()
-                      .includes(search.toLowerCase())
-                  )
-                  .map((item) => (
-                    <article key={item.provider} className="rounded-lg border border-border p-4">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-medium">{item.provider}</h3>
-                        <StatusPill tone="neutral">connector</StatusPill>
-                      </div>
-                      <p className="mt-2 text-xs text-muted-foreground">
-                        Registry status: {item.health}
-                      </p>
-                      <ul className="mt-3 space-y-2 text-sm">
-                        {item.activatedCapabilityIds.map((id) => (
-                          <li key={id} className="break-all">
-                            {id}
-                          </li>
-                        ))}
-                      </ul>
-                      <Link
-                        href="/integrate"
-                        className="mt-4 inline-block text-sm text-primary hover:underline"
-                      >
-                        Review connection evidence
-                      </Link>
-                    </article>
-                  ))}
+                {assets.map((item) => (
+                  <article key={item.provider} className="rounded-lg border border-border p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-medium">{item.provider}</h3>
+                      <StatusPill tone="neutral">connector</StatusPill>
+                    </div>
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      Registry status: {item.health}
+                    </p>
+                    <ul className="mt-3 space-y-2 text-sm">
+                      {item.activatedCapabilityIds.map((id) => (
+                        <li key={id} className="break-all">
+                          {id}
+                        </li>
+                      ))}
+                    </ul>
+                    <Link
+                      href="/integrate"
+                      className="mt-4 inline-block text-sm text-primary hover:underline"
+                    >
+                      Review connection evidence
+                    </Link>
+                  </article>
+                ))}
               </div>
             ) : (
               <div className="grid gap-3 lg:grid-cols-2">
@@ -144,7 +147,7 @@ export function CapabilityPanel({
                       </p>
                     </details>
                     <Link
-                      href="/"
+                      href={TWIN_HOME_ROUTE}
                       className="mt-4 inline-block text-sm text-primary hover:underline"
                     >
                       Choose context in Twin
@@ -153,13 +156,15 @@ export function CapabilityPanel({
                 ))}
               </div>
             )}
-            {!evidence.routes.length ? (
+            {!total ? (
               <p className="text-sm text-muted-foreground">
-                No activated routes are reported. Open an activation run to connect an authorized
-                source to this workspace.
+                No activated {mode === "assets" ? "connector assets" : "routes"} are reported. Open
+                an activation run to connect an authorized source to this workspace.
               </p>
-            ) : !routes.length ? (
-              <p className="text-sm text-muted-foreground">No capabilities match this search.</p>
+            ) : !matched ? (
+              <p className="text-sm text-muted-foreground">
+                No {mode === "assets" ? "connector assets" : "capabilities"} match this search.
+              </p>
             ) : null}
           </Panel>
           {mode === "assets" ? (
