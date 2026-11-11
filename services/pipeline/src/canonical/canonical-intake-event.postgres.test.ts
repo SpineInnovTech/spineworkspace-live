@@ -110,7 +110,8 @@ suite("admitted canonical events (actual local PostgreSQL + SQLite outbox)", () 
   it("commits real owner records and independently confirms the workspace projection and stable outbox", async () => {
     const result = await writer().write(record, { inputEvent: event });
     expect(result).toMatchObject({ success: true, version: 1, neon_written: true,
-      d1_written: false, intake_receipt_verified: true, input_event_replayed: false, input_event_id: event.id });
+      d1_written: false, intake_receipt_verified: true, input_event_replayed: false, input_event_id: event.id,
+      canonical_data: record.data });
     expect(await counts()).toEqual({ canonical: 1, timeline: 1, projection: 1, events: 1, receipts: 1 });
     const projection = (await admin.query("SELECT scope, name, version FROM spine.entities WHERE valid_until IS NULL")).rows[0];
     expect(projection).toEqual({ scope: { workspace_id: "workspace-a" }, name: "Fixture company", version: 1 });
@@ -124,6 +125,27 @@ suite("admitted canonical events (actual local PostgreSQL + SQLite outbox)", () 
     expect(new Set(results.map((result) => result.outbox_id)).size).toBe(1);
     expect(await counts()).toEqual({ canonical: 1, timeline: 1, projection: 1, events: 1, receipts: 1 });
     expect(outbox.database.prepare("SELECT id FROM pipeline_outbox_events").all()).toHaveLength(1);
+  });
+
+  it("returns original accepted contents for changed replay input and rejects corrupted canonical readback", async () => {
+    expect((await writer().write(record, { inputEvent: event })).success).toBe(true);
+    const replay = await writer().write({ ...record, data: { name: "Changed replay contents" } }, { inputEvent: event });
+    expect(replay).toMatchObject({ success: true, input_event_replayed: true, canonical_data: record.data });
+    expect(await counts()).toEqual({ canonical: 1, timeline: 1, projection: 1, events: 1, receipts: 1 });
+    await admin.query("UPDATE public.spine_entities SET payload = $1 WHERE tenant_id = 'tenant-a'", [JSON.stringify({ name: "Corrupted contents" })]);
+    expect(await writer().write(record, { inputEvent: event }))
+      .toMatchObject({ success: false, error: "canonical_intake_readback_unconfirmed" });
+  });
+
+  it("retains the original hydration binding and observation independently of changed replay metadata", async () => {
+    const provenance = { workspaceId: event.workspaceId, bindingId: "nango:hubspot:tenant-a",
+      bindingRevision: "2026-11-10T08:00:00.000Z", observedAt: "2026-11-10T08:01:00.000Z" };
+    const first = await writer().write({ ...record, workspace_hydration: provenance }, { inputEvent: event });
+    expect(first).toMatchObject({ success: true, canonical_hydration: provenance });
+    const replay = await writer().write({ ...record, workspace_hydration: { ...provenance,
+      bindingRevision: "2026-11-10T09:00:00.000Z", observedAt: "2026-11-10T09:01:00.000Z" } }, { inputEvent: event });
+    expect(replay).toMatchObject({ success: true, input_event_replayed: true, canonical_hydration: provenance });
+    expect(await counts()).toEqual({ canonical: 1, timeline: 1, projection: 1, events: 1, receipts: 1 });
   });
 
   it("serializes distinct concurrent events for the same absent canonical identity", async () => {

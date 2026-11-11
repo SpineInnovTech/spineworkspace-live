@@ -7,8 +7,8 @@ vi.mock("../canonical/sql-client", async importOriginal => ({ ...await importOri
 const inputEvent = { id: "a".repeat(64), hash: "b".repeat(64), workspaceId: "workspace-a" };
 function message(): PipelineMessage { return { stage: "sectorize", tenant_id: "tenant-a", source: "fixture-provider", source_type: "webhook", payload: { _entity_type: "account", _source_id: "source-a", name: "Private fixture account" }, metadata: { trace_id: "fixture-trace", attempt: 0, received_at: "2026-11-10T12:00:00.000Z", workspace_id: inputEvent.workspaceId, intake_event_id: inputEvent.id, intake_event_hash: inputEvent.hash } }; }
 function delivery(body = message()) { const item = { id: "fixture-delivery", attempts: 1, timestamp: new Date(), body, ack: vi.fn(), retry: vi.fn() }; return { item, batch: { queue: "fixture-pipeline", messages: [item], ackAll: vi.fn(), retryAll: vi.fn() } }; }
-function env() { return { DATABASE_URL: "postgresql://fixture.invalid/test", PIPELINE_QUEUE: { send: vi.fn() }, DLQ_QUEUE: { send: vi.fn() }, KNOWLEDGE_QUEUE: { send: vi.fn() }, INTELLIGENCE_QUEUE: { send: vi.fn() }, ACCELERATOR_QUEUE: { send: vi.fn() } } as unknown as Env; }
-const receipt: CanonicalWriteResult = { success: true, canonical_id: "account:fixture:source-a", entity_type: "Account", version: 1, neon_written: true, d1_written: false, input_event_id: inputEvent.id, intake_receipt_verified: true, input_event_replayed: true, canonical_committed_at: "2026-11-10T12:00:00.000Z" };
+function env() { return { CACHE_DB: {}, CACHE: {}, DATABASE_URL: "postgresql://fixture.invalid/test", PIPELINE_QUEUE: { send: vi.fn() }, DLQ_QUEUE: { send: vi.fn() }, KNOWLEDGE_QUEUE: { send: vi.fn() }, INTELLIGENCE_QUEUE: { send: vi.fn() }, ACCELERATOR_QUEUE: { send: vi.fn() } } as unknown as Env; }
+const receipt: CanonicalWriteResult = { success: true, canonical_id: "account:fixture:source-a", entity_type: "Account", version: 1, relationships_created: 0, neon_written: true, d1_written: false, input_event_id: inputEvent.id, intake_receipt_verified: true, input_event_replayed: true, canonical_committed_at: "2026-11-10T12:00:00.000Z", canonical_data: { name: "Private fixture account" } };
 afterEach(() => { vi.restoreAllMocks(); cacheWrite.mockClear(); });
 describe("resumed intake canonical acceptance gate", () => {
   it("hands the retained exact event identity to canonical acceptance before any domain cache or optional fanout", async () => {
@@ -17,9 +17,14 @@ describe("resumed intake canonical acceptance gate", () => {
     expect(write).toHaveBeenCalledOnce(); expect(write.mock.calls[0][1]?.inputEvent).toEqual(inputEvent);
     expect(write.mock.calls[0][0]).toMatchObject({ tenant_id: "tenant-a", source_id: "source-a" });
     expect(d.item.ack).toHaveBeenCalledOnce(); expect(d.item.retry).not.toHaveBeenCalled();
-    expect(cacheWrite).not.toHaveBeenCalled(); expect(runtime.KNOWLEDGE_QUEUE?.send).not.toHaveBeenCalled(); expect(runtime.INTELLIGENCE_QUEUE.send).not.toHaveBeenCalled();
+    expect(cacheWrite).toHaveBeenCalledOnce();
+    expect(cacheWrite).toHaveBeenCalledWith(runtime.CACHE_DB, runtime.CACHE,
+      expect.objectContaining({ updated_at: receipt.canonical_committed_at, version: receipt.version }),
+      undefined, { canonical: { canonicalId: receipt.canonical_id, version: receipt.version,
+        eventId: inputEvent.id, eventHash: inputEvent.hash } });
+    expect(runtime.KNOWLEDGE_QUEUE?.send).not.toHaveBeenCalled(); expect(runtime.INTELLIGENCE_QUEUE.send).not.toHaveBeenCalled();
   });
-  it.each([{ ...receipt, success: false }, { ...receipt, neon_written: false }, { ...receipt, intake_receipt_verified: undefined }])("does not acknowledge or update a cache without canonical receipt confirmation", async result => {
+  it.each([{ ...receipt, success: false }, { ...receipt, neon_written: false }, { ...receipt, intake_receipt_verified: undefined }, { ...receipt, canonical_committed_at: undefined }, { ...receipt, input_event_id: "c".repeat(64) }, { ...receipt, canonical_data: undefined }])("does not acknowledge or update a cache without canonical receipt confirmation", async result => {
     vi.spyOn(console, "error").mockImplementation(() => {}); vi.spyOn(CanonicalSpineWriter.prototype, "write").mockResolvedValue(result);
     const d = delivery(); await normalizer.queue(d.batch, env());
     expect(d.item.ack).not.toHaveBeenCalled(); expect(d.item.retry).toHaveBeenCalledOnce(); expect(cacheWrite).not.toHaveBeenCalled();

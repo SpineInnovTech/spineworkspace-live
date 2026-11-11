@@ -650,6 +650,8 @@ it("reads only authenticated, current-scope evidence for a persisted company", a
       input_event_id: options.inputEvent.id,
       input_event_replayed: false,
       canonical_committed_at: new Date().toISOString(),
+      canonical_data: typeof record.data === "string" ? JSON.parse(record.data) : record.data,
+      canonical_hydration: record.workspace_hydration,
       intake_receipt_verified: true,
     };
   });
@@ -662,6 +664,7 @@ it("reads only authenticated, current-scope evidence for a persisted company", a
     "services/pipeline/migrations/0013_domain_data_tenant_id.sql",
     "services/pipeline/migrations/0016_workspace_hydration_evidence.sql",
     "services/pipeline/migrations/0017_pipeline_console.sql",
+    "services/pipeline/migrations/0018_canonical_cache_handoffs.sql",
   ])
     f.raw.exec(migration(path));
   const tenantId = "tenant-a";

@@ -94,6 +94,14 @@ export interface NormalizedRecord {
   version?: number;
   /** Per-field provenance tracking (canonical_field → source metadata) */
   field_sources?: Record<string, FieldSource>;
+  workspace_hydration?: CanonicalHydrationEvidence;
+}
+
+export interface CanonicalHydrationEvidence {
+  workspaceId: string;
+  bindingId: string;
+  bindingRevision: string;
+  observedAt: string;
 }
 
 /** Field-level source metadata for provenance tracking */
@@ -122,6 +130,9 @@ export interface CanonicalWriteResult {
   input_event_id?: string;
   input_event_replayed?: boolean;
   canonical_committed_at?: string;
+  /** Independently read immutable admitted contents, for required cache handoff repair. */
+  canonical_data?: Record<string, unknown>;
+  canonical_hydration?: CanonicalHydrationEvidence;
   intake_receipt_verified?: boolean;
   error?: string;
   /** Machine-readable failure code (e.g. MAPPING_CONFLICT) for quarantine routing. */
@@ -431,7 +442,8 @@ export class CanonicalSpineWriter {
           source_record_id: record.source_id ?? null,
           actor_id: record.id,
           correlation_id: correlation_id ?? null,
-          evidence_refs: this.buildEvidenceRefs(record),
+          evidence_refs: [...this.buildEvidenceRefs(record), ...(record.workspace_hydration
+            ? [{ kind: "workspace_hydration", ...record.workspace_hydration }] : [])],
         });
         return { ...result, mapping_resolved: mappingResult?.has_mapping ?? false,
           mapping_version_id: mappingVersionId,

@@ -1,4 +1,4 @@
-import type { CanonicalWriteResult, NeonSqlFunction } from "./canonical-writer";
+import type { CanonicalHydrationEvidence, CanonicalWriteResult, NeonSqlFunction } from "./canonical-writer";
 
 export interface CanonicalIntakeEvent {
   id: string;
@@ -46,6 +46,23 @@ function stableJson(value: unknown): string {
   return JSON.stringify(value);
 }
 
+function hydrationEvidence(value: unknown, tenantId: string, workspaceId: string, committedAt?: string): CanonicalHydrationEvidence | undefined {
+  const references: unknown = typeof value === "string" ? JSON.parse(value) : value;
+  if (!Array.isArray(references)) throw new Error("canonical_hydration_evidence_invalid");
+  const retained = references.filter((item): item is Record<string, unknown> =>
+    Boolean(item && typeof item === "object" && !Array.isArray(item) && item.kind === "workspace_hydration"));
+  if (!retained.length) return undefined;
+  const row = retained[0];
+  if (retained.length !== 1 || row.workspaceId !== workspaceId || row.bindingId !== `nango:hubspot:${tenantId}` ||
+      typeof row.bindingRevision !== "string" || typeof row.observedAt !== "string" ||
+      !Number.isFinite(Date.parse(row.bindingRevision)) || !Number.isFinite(Date.parse(row.observedAt)) ||
+      Date.parse(row.bindingRevision) > Date.parse(row.observedAt) ||
+      (committedAt && Date.parse(row.observedAt) > Date.parse(committedAt))) {
+    throw new Error("canonical_hydration_evidence_invalid");
+  }
+  return { workspaceId, bindingId: row.bindingId, bindingRevision: row.bindingRevision, observedAt: row.observedAt };
+}
+
 /** Only the admitted-event path uses this function. One SQL statement owns every
  * canonical effect; the independently read immutable receipt repairs a lost ack.
  * D1 is a delivery cache, never the authority for whether this write committed. */
@@ -58,6 +75,10 @@ export async function writeCanonicalIntakeEvent(
   if (!/^[a-f0-9]{64}$/.test(event.id) || !/^[a-f0-9]{64}$/.test(event.hash) ||
       !event.workspaceId.trim() || event.workspaceId.length > 256) {
     throw new Error("canonical_intake_identity_invalid");
+  }
+  const requestedHydration = hydrationEvidence(payload.evidence_refs, payload.tenant_id, event.workspaceId, new Date().toISOString());
+  if (requestedHydration && (payload.entity_type !== "Account" || payload.source_connector !== "hubspot")) {
+    throw new Error("canonical_hydration_scope_invalid");
   }
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(
     JSON.stringify([payload.tenant_id, event.id])
@@ -84,16 +105,20 @@ export async function writeCanonicalIntakeEvent(
     // Read the actual retained versions, not just the command acknowledgement or
     // the latest projection (an older replay must not replace a newer version).
     const rows = await sql`
-      SELECT r.* FROM spine.canonical_intake_events r
+      SELECT r.*, e.evidence_refs AS canonical_evidence_refs FROM spine.canonical_intake_events r
       JOIN public.spine_entities e ON e.id = r.entity_id
         AND e.tenant_id = r.tenant_id AND e.canonical_id = r.canonical_id
         AND e.version = r.entity_version
+        AND e.entity_type = r.entity_type AND e.payload::jsonb = r.promotion_event -> 'data'
       JOIN public.spine_timeline t ON t.id = r.timeline_id
         AND t.tenant_id = r.tenant_id AND t.entity_canonical_id = r.canonical_id
         AND t.entity_version = r.entity_version
+        AND t.payload::jsonb -> 'data' = r.promotion_event -> 'data'
+        AND t.evidence_refs::jsonb = e.evidence_refs::jsonb
       JOIN spine.entities p ON p.id = r.projection_id
         AND p.tenant_id = r.tenant_id AND p.canonical_id = r.canonical_id
         AND p.version = r.projection_version
+        AND p.entity_type = r.entity_type AND p.data = r.promotion_event -> 'data'
         AND p.scope ->> 'workspace_id' = r.workspace_id
       WHERE r.tenant_id = ${payload.tenant_id} AND r.workspace_id = ${event.workspaceId}
         AND r.event_id = ${event.id} AND r.event_hash = ${event.hash}
@@ -103,11 +128,28 @@ export async function writeCanonicalIntakeEvent(
   } catch {
     throw new Error("canonical_intake_readback_unavailable");
   }
+  const promotion = receipt?.promotion_event && typeof receipt.promotion_event === "object" &&
+    !Array.isArray(receipt.promotion_event) ? receipt.promotion_event as Record<string, unknown> : null;
   if (!receipt || receipt.outbox_id !== outboxId ||
+      receipt.tenant_id !== payload.tenant_id || receipt.workspace_id !== event.workspaceId ||
+      receipt.event_id !== event.id || receipt.event_hash !== event.hash ||
+      receipt.canonical_id !== payload.canonical_id || receipt.entity_type !== payload.entity_type ||
       !Number.isSafeInteger(receipt.entity_version) || Number(receipt.entity_version) < 1 ||
       typeof receipt.entity_type !== "string" ||
       typeof receipt.committed_at !== "string" || !Number.isFinite(Date.parse(receipt.committed_at)) ||
-      !receipt.promotion_event || typeof receipt.promotion_event !== "object") {
+      !promotion || promotion.event !== "spine.written" || promotion.tenant_id !== payload.tenant_id ||
+      promotion.entity_id !== payload.canonical_id || promotion.entity_type !== payload.entity_type ||
+      promotion.source !== (payload.source_connector ?? "pipeline") || promotion.written_at !== receipt.committed_at ||
+      !promotion.data || typeof promotion.data !== "object" || Array.isArray(promotion.data)) {
+    throw new Error("canonical_intake_readback_unconfirmed");
+  }
+  let canonicalHydration: CanonicalHydrationEvidence | undefined;
+  try {
+    canonicalHydration = hydrationEvidence(receipt.canonical_evidence_refs, payload.tenant_id, event.workspaceId, receipt.committed_at);
+    if (canonicalHydration && (payload.entity_type !== "Account" || payload.source_connector !== "hubspot")) {
+      throw new Error("canonical_hydration_scope_invalid");
+    }
+  } catch {
     throw new Error("canonical_intake_readback_unconfirmed");
   }
 
@@ -145,6 +187,8 @@ export async function writeCanonicalIntakeEvent(
     input_event_id: event.id,
     input_event_replayed: replayed,
     canonical_committed_at: receipt.committed_at,
+    canonical_data: promotion.data as Record<string, unknown>,
+    ...(canonicalHydration ? { canonical_hydration: canonicalHydration } : {}),
     intake_receipt_verified: true,
   };
 }

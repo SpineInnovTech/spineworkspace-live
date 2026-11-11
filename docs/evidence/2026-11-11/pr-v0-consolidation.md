@@ -1,6 +1,6 @@
 # PR and v0 consolidation candidate
 
-This is a local integration record, not a published release. The founder requested all open PRs and v0 work be reconciled on 11 November. Paid CI remains deferred.
+This is a local integration record, not a published release. The founder requested all open PRs and v0 work be reconciled on 11 November. The founder subsequently authorized required CI for this candidate. The historical inventory below is retained; PR800 now contains the source integration and the [review repair batch](review-batch-verification.md) awaits fresh exact-head CI before landing.
 
 ## Source inventory
 

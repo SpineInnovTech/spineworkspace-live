@@ -1417,6 +1417,7 @@ export interface SectorizedCanonicalInput {
   version?: number;
   traceId: string;
   inputEvent?: { id: string; hash: string; workspaceId: string };
+  workspaceHydration?: NormalizedRecord["workspace_hydration"];
   identitySourceId?: string;
 }
 
@@ -1438,6 +1439,7 @@ export async function writeSectorizedCanonical(
     updated_at: new Date().toISOString(),
     version: input.version ?? 1,
     field_sources: buildFieldSources(input.payload._lineage, input.source),
+    workspace_hydration: input.workspaceHydration,
   };
   return writer.write(record, {
     correlation_id: input.traceId,
@@ -1506,28 +1508,48 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
     ? { id: msg.metadata.intake_event_id, hash: msg.metadata.intake_event_hash, workspaceId: eventScope.workspaceId }
     : undefined;
   if ((msg.metadata.intake_event_id || msg.metadata.intake_event_hash) && !inputEvent) throw new Error("incomplete_intake_event_identity");
+  let admission: CanonicalWriteResult | undefined;
   if (inputEvent) {
     // Admitted workspace intake must first cross the atomic canonical acceptance boundary.
     // A duplicate cannot replace a newer operational cache or fan out again.
     if (!hasCanonicalDatabase(env)) throw new Error("admitted_intake_canonical_store_unavailable");
     const result = await writeSectorizedCanonical({ tenantId: msg.tenant_id, entityType, spineId: spineEntityId,
       identitySourceId, payload: spinePayload, source: msg.source, extractedAt: msg.metadata.extracted_at,
-      version: Number(msg.payload.version || 1), traceId, inputEvent }, await createCanonicalSql(env), env.CANONICAL_SPINE_DB);
-    if (!result.success || !result.neon_written || !result.intake_receipt_verified) throw new Error("admitted_intake_acceptance_unconfirmed");
-    // Immutable promotion intent is recovered by the canonical owner on replay.
-    // Secondary caches/fanout are not canonical completion evidence.
-    if (result.input_event_replayed) return;
+      version: Number(msg.payload.version || 1), traceId, inputEvent,
+      workspaceHydration: msg.metadata.workspace_hydration && hubSpotCompany && !portal
+        ? { ...msg.metadata.workspace_hydration, observedAt: msg.metadata.extracted_at ?? "" } : undefined,
+    }, await createCanonicalSql(env), env.CANONICAL_SPINE_DB);
+    if (!result.success || !result.neon_written || !result.intake_receipt_verified ||
+        result.input_event_id !== inputEvent.id || !Number.isSafeInteger(result.version) || result.version < 1 ||
+        !result.canonical_committed_at || !Number.isFinite(Date.parse(result.canonical_committed_at)) ||
+        !result.canonical_data || typeof result.canonical_data !== "object" || Array.isArray(result.canonical_data)) {
+      throw new Error("admitted_intake_acceptance_unconfirmed");
+    }
+    admission = result;
   }
   let writeOk = false;
   let writeError = "";
+  const cachePayload = admission?.canonical_data ?? spinePayload;
+  const cacheProof = admission && inputEvent ? { canonicalId: admission.canonical_id, version: admission.version,
+    eventId: inputEvent.id, eventHash: inputEvent.hash } : undefined;
   try {
     if (!env.CACHE_DB || !env.CACHE) {
       throw new Error("CACHE_DB/CACHE bindings required for sectorize write");
     }
     const { writeToEntityCache } = await import("../index");
-    const updatedAt = new Date().toISOString();
+    // A replay repairs the required operational handoff, without making an old
+    // observation look fresh or replacing a later committed cache record.
+    const updatedAt = admission?.canonical_committed_at
+      ? new Date(admission.canonical_committed_at).toISOString() : new Date().toISOString();
     const provenance = msg.metadata.workspace_hydration;
-    const observedAt = msg.metadata.extracted_at;
+    const retainedHydration = admission?.canonical_hydration;
+    if (admission && (retainedHydration || (provenance && hubSpotCompany && !portal)) &&
+        (!provenance || !retainedHydration || retainedHydration.workspaceId !== provenance.workspaceId ||
+         retainedHydration.bindingId !== provenance.bindingId || retainedHydration.bindingRevision !== provenance.bindingRevision ||
+         retainedHydration.observedAt !== msg.metadata.extracted_at)) {
+      throw new Error("admitted_hydration_provenance_unconfirmed");
+    }
+    const observedAt = retainedHydration?.observedAt ?? msg.metadata.extracted_at;
     const receipt = provenance && observedAt && hubSpotCompany && !portal &&
       msg.payload._source_id === sourceId
       ? await prepareWorkspaceHydrationEvidence(env.CACHE_DB, provenance, {
@@ -1536,20 +1558,24 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
           sourceId,
           observedAt,
           updatedAt,
-          data: JSON.stringify(spinePayload),
-        })
+          data: JSON.stringify(cachePayload),
+        }, cacheProof)
       : null;
-    await writeToEntityCache(env.CACHE_DB, env.CACHE, {
+    if (retainedHydration && !receipt) throw new Error("admitted_hydration_provenance_unconfirmed");
+    const disposition = await writeToEntityCache(env.CACHE_DB, env.CACHE, {
       id: spineEntityId,
       tenant_id: msg.tenant_id,
       type: entityType,
       source_tool: msg.source,
       source_id: entities[0].source_id,
-      data: spinePayload,
+      data: cachePayload,
       created_at: msg.metadata.extracted_at || new Date().toISOString(),
       updated_at: updatedAt,
-      version: Number(msg.payload.version || 1),
-    }, receipt ? [receipt] : undefined);
+      version: admission?.version ?? Number(msg.payload.version || 1),
+    }, receipt ? [receipt] : undefined, cacheProof ? { canonical: cacheProof } : undefined);
+    // Canonical acceptance already owns the immutable promotion outbox. Only
+    // the required D1/hydration handoff is retried; optional fanout stays once.
+    if (admission?.input_event_replayed || disposition === "superseded") return;
     writeOk = true;
   } catch (err) {
     writeError = err instanceof Error ? err.message : String(err);

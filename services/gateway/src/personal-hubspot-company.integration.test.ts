@@ -31,16 +31,21 @@ vi.mock("@neondatabase/serverless", () => ({
         if (![tenantId, workspaceId, eventId, eventHash, outboxId, serialized].every(value => typeof value === "string")) throw new Error("invalid fixture intake parameters");
         const payload: unknown = JSON.parse(String(serialized));
         if (!payload || typeof payload !== "object" || !("canonical_id" in payload) || !("tenant_id" in payload) ||
-            !("entity_type" in payload) || !("source_record_id" in payload) || payload.tenant_id !== tenantId) throw new Error("invalid fixture intake payload");
+            !("entity_type" in payload) || !("source_record_id" in payload) || !("source_connector" in payload) ||
+            !("data" in payload) || !("evidence_refs" in payload) || payload.tenant_id !== tenantId) throw new Error("invalid fixture intake payload");
         const key = JSON.stringify([tenantId, eventId]), prior = intakeReceipts.get(key);
         if (prior && (prior.workspace_id !== workspaceId || prior.event_hash !== eventHash || prior.canonical_id !== payload.canonical_id)) throw new Error("canonical_intake_event_conflict");
         if (prior) return Promise.resolve([{ event_receipt: prior, replayed: true }]);
         const version = companyRows.filter(row => row.tenantId === tenantId && row.canonicalId === payload.canonical_id).length + 1;
         companyRows.push({ canonicalId: payload.canonical_id, tenantId, sourceId: payload.source_record_id });
+        const committedAt = new Date().toISOString();
         const receipt = { tenant_id: tenantId, workspace_id: workspaceId, event_id: eventId, event_hash: eventHash,
           canonical_id: payload.canonical_id, entity_id: `entity-${String(eventId)}`, timeline_id: `timeline-${String(eventId)}`,
           projection_id: `projection-${String(eventId)}`, entity_type: payload.entity_type, entity_version: version, projection_version: version,
-          outbox_id: outboxId, committed_at: new Date().toISOString(), promotion_event: { event_type: "spine.written", tenant_id: tenantId, entity_id: payload.canonical_id, version } };
+          outbox_id: outboxId, committed_at: committedAt, canonical_evidence_refs: JSON.stringify(payload.evidence_refs),
+          promotion_event: { event: "spine.written", tenant_id: tenantId, entity_id: payload.canonical_id,
+            entity_type: payload.entity_type, source: payload.source_connector ?? "pipeline",
+            written_at: committedAt, data: payload.data } };
         intakeReceipts.set(key, receipt);
         return Promise.resolve([{ event_receipt: receipt, replayed: false }]);
       }
@@ -180,6 +185,7 @@ it.each(["personal", "adopted"])("grants one company through %s authorization, v
     edge.exec(load("services/pipeline/migrations/0003_entity_spine.sql"));
     edge.exec(load("services/pipeline/migrations/0013_domain_data_tenant_id.sql"));
     edge.exec(load("services/pipeline/migrations/0017_pipeline_console.sql"));
+    edge.exec(load("services/pipeline/migrations/0018_canonical_cache_handoffs.sql"));
     const createdWork = await createOwnedWork(edge);
     expect(createdWork.status, await createdWork.clone().text()).toBe(201);
     const workResult = await createdWork.json() as { work: { id: string }; canonical: { state: string } };

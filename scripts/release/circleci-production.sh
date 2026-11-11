@@ -186,6 +186,7 @@ fi
 
 echo "CI release $MODE: ${TARGETS[*]} at immutable SHA $SHA"
 if [[ " ${TARGETS[*]} " == *" pipeline "* ]]; then
+  node scripts/release/production-pipeline-cache-schema.mjs preflight "$REPORT_DIR/pipeline-cache-schema-preflight.json"
   node scripts/release/production-memory-schema.mjs preflight "$REPORT_DIR/memory-schema-preflight.json"
 fi
 if [[ " ${TARGETS[*]} " == *" gateway "* ]]; then
@@ -212,7 +213,7 @@ if [[ "${#FRONTENDS[@]}" -gt 0 ]]; then
 fi
 pnpm run test:deployment-policy
 pnpm run check:deployment-policy
-node --test scripts/release/circleci-release-plan.test.mjs scripts/release/github-production.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/production-memory-schema.test.mjs scripts/release/production-managed-connections-schema.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/managed-integrations-version.test.mjs scripts/release/connector-candidate.test.mjs scripts/release/source-credentials.test.mjs scripts/release/fabric-release-artifacts.test.mjs scripts/release/platform-bootstrap.test.mjs scripts/release/bootstrap-platform-production.test.mjs scripts/release/gateway-version.test.mjs scripts/release/mcp-gateway-version.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/opennext-preview-props.test.mjs scripts/circleci/frontend-theme.test.mjs scripts/release/push-release-tag.test.mjs
+node --test scripts/release/circleci-release-plan.test.mjs scripts/release/github-production.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/production-memory-schema.test.mjs scripts/release/production-pipeline-cache-schema.test.mjs scripts/release/production-managed-connections-schema.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/managed-integrations-version.test.mjs scripts/release/connector-candidate.test.mjs scripts/release/source-credentials.test.mjs scripts/release/fabric-release-artifacts.test.mjs scripts/release/platform-bootstrap.test.mjs scripts/release/bootstrap-platform-production.test.mjs scripts/release/gateway-version.test.mjs scripts/release/mcp-gateway-version.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/opennext-preview-props.test.mjs scripts/circleci/frontend-theme.test.mjs scripts/release/push-release-tag.test.mjs
 pnpm run check:architecture
 node --test scripts/release/tenants-version.test.mjs scripts/release/production-tenants-schema.test.mjs
 node --test scripts/check-governed-wiring-bindings.test.mjs
@@ -279,6 +280,9 @@ fi
 # All validation precedes the first production mutation. Prove that CircleCI
 # can publish its immutable success marker *before* modifying live Workers.
 # This tag identifies only the receipt's explicit targets, never a fleet baseline.
+if [[ " ${TARGETS[*]} " == *" pipeline "* ]]; then
+  node scripts/release/production-pipeline-cache-schema.mjs preflight "$REPORT_DIR/pipeline-cache-schema-prepublish.json"
+fi
 TAG="spine-release-$(date -u +%Y%m%dT%H%M%SZ)-${SHA:0:12}"
 git tag "$TAG" "$SHA"
 push_release_tag --dry-run origin "refs/tags/$TAG" || fail "Cannot record a successful release tag; deployment cancelled"
@@ -484,6 +488,7 @@ const receipt = {
   generatedConfig,
   mode,
   candidateEvidenceReference: process.env.RELEASE_CANDIDATE_EVIDENCE || null,
+  pipelineCacheSchemaEvidence: targets.includes("pipeline") ? "pipeline-cache-schema-prepublish.json" : null,
   frontendRouteSnapshot: targets.some(s => ["web", "marketing", "platform"].includes(s)) ? "frontend-routes.json" : null,
   tenantsEvidence: targets.includes("tenants") ? {
     schema: "tenants-schema-applied.json", version: "tenants-version.json",
