@@ -18,12 +18,13 @@ export async function reviewFixture() {
     INSERT INTO workspaces VALUES ('workspace','tenant','2026-01-01');
     INSERT INTO tenant_connections(id,tenant_id,workspace_id,connector_id,connection_type,provider,granted_scopes,status,created_at,updated_at)
       VALUES('connection','tenant','workspace','google','google_workspace','gmail','["https://www.googleapis.com/auth/gmail.send"]','healthy','2026-01-01','2026-01-01');`);
-  const hooks: { beforeRun?: (sql: string) => Promise<void> } = {};
+  raw.exec("ALTER TABLE tenant_users ADD COLUMN metadata TEXT");
+  const hooks: { beforeRun?: (sql: string) => Promise<void>; beforeFirst?: (sql: string) => Promise<void> } = {};
   const db: D1Like = { prepare(sql) {
     let values: SQLInputValue[] = [];
     const statement = {
       bind(...args: unknown[]) { values = args as SQLInputValue[]; return statement; },
-      async first<T>() { return (raw.prepare(sql).get(...values) ?? null) as T | null; },
+      async first<T>() { await hooks.beforeFirst?.(sql); return (raw.prepare(sql).get(...values) ?? null) as T | null; },
       async all<T>() { return { results: raw.prepare(sql).all(...values) as T[] }; },
       async run() { await hooks.beforeRun?.(sql); const result = raw.prepare(sql).run(...values);
         return { success: true, meta: { changes: Number(result.changes) } }; },

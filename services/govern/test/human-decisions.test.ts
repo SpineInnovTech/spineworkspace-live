@@ -17,7 +17,7 @@ it("allows the current original actor to read their own outcome without acquirin
   expect(read.status).toBe(200);
   expect(await read.text()).not.toContain("approval_token");
   expect((await f.request(`/v1/approvals/${f.plan.id}/decide`, f.decideBody(), ownerHeaders)).status).toBe(403);
-  f.raw.exec("INSERT INTO tenant_users VALUES ('membership-c','other','tenant','active','member')");
+  f.raw.exec("INSERT INTO tenant_users(id,principal_id,tenant_id,status,role) VALUES ('membership-c','other','tenant','active','member')");
   expect((await f.request(`/v1/approvals/${f.plan.id}/outcome`, undefined, { "x-actor-id": "other" })).status).toBe(403);
   f.raw.exec("UPDATE tenant_users SET status='revoked' WHERE principal_id='actor'");
   expect((await f.request(`/v1/approvals/${f.plan.id}/outcome`, undefined, ownerHeaders)).status).toBe(403);
@@ -295,4 +295,75 @@ it("fails closed when current tenant status cannot be read", async () => {
   expect((await f.decide()).status).toBe(503);
   expect((await f.outcome()).status).toBe(503);
   expect(f.raw.prepare("SELECT * FROM governance_human_decisions").all()).toHaveLength(0);
+});
+
+function restrictDomain(f: Awaited<ReturnType<typeof fixture>>, principal: string, role = "revoked") {
+  f.raw.prepare("UPDATE tenant_users SET metadata=? WHERE principal_id=?").run(JSON.stringify({
+    domain_roles: { version: 1, grants: { sales: { role, decisionId: "domain-change", changedBy: "owner", changedAt: new Date().toISOString() } } }
+  }), principal);
+}
+it.each(["actor", "reviewer"])("refuses unbound plan approval for current explicit domain policy on %s through both Console approval routes", async principal => {
+  const f = await fixture(); restrictDomain(f, principal);
+  const response = await f.decide();
+  expect(response.status).toBe(409);
+  expect(await response.json()).toEqual({ error: "plan_domain_context_required" });
+  const legacy = await f.request("/v1/approvals", { execution_plan_id: f.plan.id, governance_decision_id: f.decision.id });
+  expect(legacy.status).toBe(409);
+  expect(f.raw.prepare("SELECT * FROM governance_human_decisions").all()).toHaveLength(0);
+});
+it.each(["viewer", "contributor"])("does not infer an unbound plan's domain from a current %s grant", async role => {
+  const f = await fixture(); restrictDomain(f, "actor", role);
+  expect((await f.decide()).status).toBe(409);
+  expect(f.raw.prepare("SELECT * FROM governance_human_decisions").all()).toHaveLength(0);
+});
+it.each(["actor", "reviewer"])("blocks a previously issued token after %s domain revocation at the actual Hermes owner boundary", async principal => {
+  const f = await fixture(); const approval = await (await f.decide()).json() as { approval_token: string };
+  restrictDomain(f, principal);
+  const { response, calls } = await execute(f, { approvalToken: approval.approval_token });
+  expect(response.status).toBe(403); expect(calls).toEqual([]);
+  expect(f.raw.prepare("SELECT * FROM execution_reconciliations").all()).toHaveLength(0);
+});
+it("rechecks domain policy after the awaited dispatch claim, before contacting the provider", async () => {
+  const f = await fixture(); const approval = await (await f.decide()).json() as { approval_token: string };
+  f.hooks.beforeRun = async sql => { if (sql.startsWith("INSERT INTO execution_idempotency")) restrictDomain(f, "actor"); };
+  const { response, calls } = await execute(f, { approvalToken: approval.approval_token });
+  expect(response.status).toBe(403); expect(calls).toEqual([]);
+  expect(f.raw.prepare("SELECT * FROM execution_reconciliations").all()).toHaveLength(0);
+});
+it.each(['{broken', '[]', '17'])("fails closed on malformed current membership metadata %s", async metadata => {
+  const f = await fixture();
+  f.raw.prepare("UPDATE tenant_users SET metadata=? WHERE principal_id='actor'").run(metadata);
+  expect((await f.decide()).status).toBe(403);
+  expect(f.raw.prepare("SELECT * FROM governance_human_decisions").all()).toHaveLength(0);
+});
+it("never hands out an approval token when domain authority changes during the durable decision write", async () => {
+  const f = await fixture();
+  f.hooks.beforeRun = async sql => { if (sql.startsWith("INSERT INTO governance_human_decisions")) restrictDomain(f, "reviewer"); };
+  const response = await f.decide();
+  expect(response.status).toBe(409); expect(await response.text()).not.toContain("approval_token");
+  // The append-only history survives; it cannot authorize dispatch under the new policy.
+  expect(f.raw.prepare("SELECT * FROM governance_human_decisions").all()).toHaveLength(1);
+  const preflight = await f.request("/v1/authority/execution-preflight", {
+    execution_plan_id: f.plan.id, governance_decision_id: f.decision.id, approved_by: "reviewer",
+  });
+  expect(preflight.status).toBe(409);
+});
+it("checks domain policy again after asynchronous binding resolution", async () => {
+  const f = await fixture(); const approval = await (await f.decide()).json() as { approval_token: string };
+  let reads = 0;
+  f.hooks.beforeFirst = async sql => {
+    if (sql.startsWith("SELECT m.metadata FROM tenant_users m") && ++reads === 3) restrictDomain(f, "actor");
+  };
+  const { response, calls } = await execute(f, { approvalToken: approval.approval_token });
+  expect(response.status).toBe(403); expect(calls).toEqual([]);
+  expect(f.raw.prepare("SELECT * FROM execution_idempotency").all()).toHaveLength(0);
+});
+it("refuses expired owner authority even through the direct execution-preflight endpoint", async () => {
+  const f = await fixture(); await f.decide();
+  const changed = {...f.decision, expiresAt: "2000-01-01T00:00:00.000Z"};
+  f.raw.prepare("UPDATE governance_decisions SET decision_json=? WHERE id=?").run(JSON.stringify(changed), f.decision.id);
+  const response = await f.request("/v1/authority/execution-preflight", {
+    execution_plan_id: f.plan.id, governance_decision_id: f.decision.id, approved_by: "reviewer",
+  });
+  expect(response.status).toBe(403); expect(await response.json()).toEqual({error: "decision_expired"});
 });

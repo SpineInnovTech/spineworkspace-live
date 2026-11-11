@@ -10,6 +10,15 @@ let outcome: ApprovalOutcome;
 let independentOutcomeAvailable: boolean;
 const govern = { fetch: vi.fn<(request: Request) => Promise<Response>>() };
 const hermes = { fetch: vi.fn<(request: Request) => Promise<Response>>() };
+let domainMembers: Map<string, unknown>;
+let databaseAvailable: boolean;
+const db = { prepare(sql: string) {
+  if (!sql.includes("SELECT m.metadata FROM tenant_users m")) throw Error("Unexpected domain query");
+  return { bind(workspace: string, tenant: string, actor: string) {
+    return { async first() { return workspace === scope.workspaceId && tenant === scope.tenantId && domainMembers.has(actor)
+      ? { metadata: domainMembers.get(actor) } : null; } };
+  } };
+} } as D1Database;
 async function bodyOf(response: Response) {
   return await response.json() as { outcome: ApprovalOutcome; inputReview: unknown; error?: string };
 }
@@ -18,10 +27,11 @@ function call(action = "workflow", body?: unknown, changed: Partial<ApprovalRevi
   return handleWorkspaceApprovalWorkflow(new Request(`https://gateway.fixture/api/v1/govern/approvals/xpl_fixture/${action}`, {
     method: action === "decide" ? "POST" : "GET", headers: { "x-expected-workspace-id": scope.workspaceId, ...headers },
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-  }), { ...scope, ...changed }, { govern, hermes, serviceSecret: "fixture-secret" });
+  }), { ...scope, ...changed }, { govern, hermes, db: databaseAvailable ? db : undefined, serviceSecret: "fixture-secret" });
 }
 beforeEach(async () => {
-  vi.resetAllMocks(); independentOutcomeAvailable = true;
+  vi.resetAllMocks(); independentOutcomeAvailable = true; databaseAvailable = true;
+  domainMembers = new Map([["original-actor", null], [scope.actorId, null]]);
   const content = { tenantId: scope.tenantId, workspaceId: scope.workspaceId, actorId: "original-actor", actorType: "human",
     capabilityId: "crm.account.update", toolCapabilityId: "salesforce.account.update@1", connectionId: "private-connection",
     normalizedInput: { accountId: "company-fixture", fields: { name: "Reviewed company" } },
@@ -136,4 +146,63 @@ it("preserves current reviewer permission loss from the owner before mutation", 
 it("keeps another actor's personal plan private", async () => {
   plan.toolCapabilityId = PERSONAL_HUBSPOT_UPDATE_TOOL;
   expect((await call()).status).toBe(404);
+});
+
+it.each(["original-actor", "reviewer"])("refuses current explicit domain policy for %s before any decision or Hermes call", async actor => {
+  domainMembers.set(actor, JSON.stringify({domain_roles: {version: 1, grants: {sales: {role: "viewer"}}}}));
+  const response = await call("decide", decisionBody());
+  expect(response.status).toBe(409);
+  expect(await response.json()).toEqual({error: "plan_domain_context_required"});
+  expect(govern.fetch.mock.calls.every(([request]) => request.method === "GET")).toBe(true);
+  expect(hermes.fetch).not.toHaveBeenCalled();
+});
+it("fails closed on missing domain authority storage", async () => {
+  databaseAvailable = false;
+  expect((await call("decide", decisionBody())).status).toBe(503);
+  expect(govern.fetch.mock.calls.every(([request]) => request.method === "GET")).toBe(true);
+  expect(hermes.fetch).not.toHaveBeenCalled();
+});
+it("rechecks domain authority after the awaited saved decision before forwarding to Hermes", async () => {
+  const owner = govern.fetch.getMockImplementation()!;
+  govern.fetch.mockImplementation(async request => {
+    const response = await owner(request);
+    if (request.url.endsWith("/decide")) domainMembers.set("original-actor", {domain_roles: {version: 1, grants: {}}});
+    return response;
+  });
+  expect((await call("decide", decisionBody())).status).toBe(409);
+  expect(hermes.fetch).not.toHaveBeenCalled();
+});
+it("surfaces definite post-claim authority denial without implying a pending provider receipt", async () => {
+  hermes.fetch.mockImplementation(async () => {
+    outcome.execution = {id: "exec-claimed", claimed_at: "2026-11-10T00:02:00Z", receipt: null};
+    return Response.json({error: "execution_authority_revoked"}, {status: 403});
+  });
+  const response = await call("decide", decisionBody());
+  expect(response.status).toBe(409);
+  expect(await response.json()).toMatchObject({error: "execution_authority_denied", outcome: {complete: false, execution: {id: "exec-claimed", receipt: null}}});
+});
+it("preserves a definitive owner domain denial if authority changes after Gateway's first check", async () => {
+  const owner = govern.fetch.getMockImplementation()!;
+  govern.fetch.mockImplementation(async request => request.url.endsWith("/decide")
+    ? Response.json({error: "plan_domain_context_required", private: "owner-only"}, {status: 409}) : owner(request));
+  const response = await call("decide", decisionBody());
+  expect(response.status).toBe(409);
+  const text = await response.text(); expect(JSON.parse(text).error).toBe("plan_domain_context_required");
+  expect(text).not.toContain("owner-only"); expect(hermes.fetch).not.toHaveBeenCalled();
+});
+it.each([403, 503])("retains the owner domain denial when subsequent outcome read returns %s", async status => {
+  const owner = govern.fetch.getMockImplementation()!;
+  let denied = false;
+  govern.fetch.mockImplementation(async request => {
+    if (request.url.endsWith("/decide")) {
+      denied = true;
+      return Response.json({error: "plan_domain_context_required"}, {status: 409});
+    }
+    if (denied && request.url.endsWith("/outcome")) return Response.json({error: "unavailable"}, {status});
+    return owner(request);
+  });
+  const response = await call("decide", decisionBody());
+  expect(response.status).toBe(409);
+  expect(await response.json()).toEqual({error: "plan_domain_context_required", outcome: null});
+  expect(hermes.fetch).not.toHaveBeenCalled();
 });

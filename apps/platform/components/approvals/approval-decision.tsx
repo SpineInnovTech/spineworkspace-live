@@ -15,6 +15,7 @@ export function ApprovalDecision({ scope, planId, planHash }: { scope: BoardScop
   const [error, setError] = useState("");
   const [reason, setReason] = useState("");
   const [confirmed, setConfirmed] = useState(false);
+  const [decisionBlocked, setDecisionBlocked] = useState(false);
   const requestIdentity = useRef<{ signature: string; id: string } | null>(null);
   const generation = useRef(0);
   const active = useRef(true);
@@ -41,18 +42,18 @@ export function ApprovalDecision({ scope, planId, planHash }: { scope: BoardScop
   useEffect(() => {
     active.current = true;
     const controller = new AbortController();
-    setWorkflow(null); setError(""); setConfirmed(false); setReason(""); requestIdentity.current = null;
+    setWorkflow(null); setError(""); setConfirmed(false); setDecisionBlocked(false); setReason(""); requestIdentity.current = null;
     void read(controller.signal).catch((e: unknown) => { if (!controller.signal.aborted) setError(e instanceof Error ? e.message : "Review unavailable."); });
     return () => { active.current = false; generation.current++; controller.abort(); };
   }, [read]);
 
   async function refresh() {
-    setBusy(true); setError("");
-    try { await read(); } catch (e) { setWorkflow(null); setError(e instanceof Error ? e.message : "Review unavailable."); }
+    setBusy(true); if (!decisionBlocked) setError("");
+    try { await read(); } catch (e) { setWorkflow(null); if (!decisionBlocked) setError(e instanceof Error ? e.message : "Review unavailable."); }
     finally { if (active.current) setBusy(false); }
   }
   async function decide(decision: "approve" | "reject") {
-    if (!workflow || busy) return;
+    if (!workflow || busy || decisionBlocked) return;
     setBusy(true); setError("");
     const decisionReason = decision === "approve" && workflow.outcome.decision?.decision === "approve" ? workflow.outcome.decision.reason : reason;
     const signature = JSON.stringify([scopeKey, planId, planHash, decision, decisionReason]);
@@ -64,13 +65,25 @@ export function ApprovalDecision({ scope, planId, planHash }: { scope: BoardScop
           idempotency_key: requestIdentity.current.id, reason: decisionReason }), signal: AbortSignal.timeout(50_000),
       });
       const raw: unknown = await response.json();
+      if (!active.current || scopeRef.current !== scopeKey) return;
       const outcome = raw && typeof raw === "object" && "outcome" in raw ?
         parseApprovalOutcome(raw.outcome, { tenantId, workspaceId, planId, planHash }) : null;
+      const code = raw && typeof raw === "object" && "error" in raw ? raw.error : null;
+      if (!response.ok && ["plan_domain_context_required", "domain_policy_invalid", "domain_membership_required"].includes(String(code))) {
+        setDecisionBlocked(true); setConfirmed(false);
+        // The catch still independently reads the owner. An unavailable read
+        // must not turn this definite authorization denial into a retry hint.
+        throw new Error(code === "plan_domain_context_required"
+          ? "This saved plan lacks verified domain context. Approval and execution are unavailable under the current domain policy. Ask an administrator to review the plan's authority; repeating this request cannot add that context."
+          : "Current domain authority does not permit this decision. Ask an administrator to review your access before taking further action.");
+      }
+      if (!response.ok && code === "execution_authority_denied") {
+        setDecisionBlocked(true); setConfirmed(false);
+        throw new Error("Approval is saved, but execution was blocked by its current permissions or policy. Review its authority and execution evidence before taking further action. A claimed action must not be retried automatically.");
+      }
       // Always read separately after the command, including a lost/rejected response.
       const current = await read();
-      const code = raw && typeof raw === "object" && "error" in raw ? raw.error : null;
-      if (!response.ok && code === "execution_authority_denied") throw new Error("Approval is saved, but execution was blocked by its current permissions or policy. Resolve that restriction before retrying.");
-      if (!response.ok && code === "execution_service_unavailable") throw new Error("Approval is saved, but the execution service is unavailable. No execution claim has been confirmed.");
+      if (!response.ok && code === "execution_service_unavailable") throw new Error("Approval is saved, but the execution service is unavailable. Check independent execution readback before taking further action.");
       if (!response.ok || !outcome) throw new Error(current.outcome.decision ?
         "The decision is saved. Review its current execution status below before taking another action." :
         "The decision was not confirmed. Review the current status before retrying.");
@@ -101,7 +114,7 @@ export function ApprovalDecision({ scope, planId, planHash }: { scope: BoardScop
           {outcome.execution.receipt ? <>
             <p>Receipt: <span className="font-mono break-all">{outcome.execution.receipt.id}</span></p>
             <p>{outcome.execution.receipt.independent_readback_count} of {outcome.execution.receipt.expected_effect_count} effects independently verified</p>
-          </> : <p>A durable execution claim exists; its receipt is still pending. Do not create another plan to retry this action.</p>}
+          </> : <p>A durable execution claim exists, but dispatch and completion are unconfirmed. Do not retry or create a replacement plan until the owner has inspected its execution evidence.</p>}
         </div>}
         {workflow.inputReview.available ? <details open={!closed}>
           <summary className="font-medium cursor-pointer">Complete action inputs and verification conditions</summary>
@@ -112,8 +125,8 @@ export function ApprovalDecision({ scope, planId, planHash }: { scope: BoardScop
           {outcome?.decision?.decision === "approve" && <p className="text-sm text-muted-foreground">Resuming keeps the original approval and note; it does not create a second decision.</p>}
           {workflow.inputReview.available && <label className="flex gap-2 text-sm"><input type="checkbox" checked={confirmed} disabled={busy} onChange={(event) => setConfirmed(event.target.checked)} />I reviewed the full inputs and declared effects, and authorize this exact action.</label>}
           <div className="flex gap-3">
-            <button className="rounded bg-primary text-primary-foreground px-4 py-2 disabled:opacity-50" disabled={busy || !confirmed || !workflow.inputReview.available} onClick={() => void decide("approve")}>{outcome?.decision ? "Resume approved execution" : "Approve and execute"}</button>
-            <button className="rounded border px-4 py-2 disabled:opacity-50" disabled={busy} onClick={() => void decide("reject")}>Reject plan</button>
+            <button className="rounded bg-primary text-primary-foreground px-4 py-2 disabled:opacity-50" disabled={busy || decisionBlocked || !confirmed || !workflow.inputReview.available} onClick={() => void decide("approve")}>{outcome?.decision ? "Resume approved execution" : "Approve and execute"}</button>
+            <button className="rounded border px-4 py-2 disabled:opacity-50" disabled={busy || decisionBlocked} onClick={() => void decide("reject")}>Reject plan</button>
           </div>
         </div>}
       </>}
@@ -125,7 +138,7 @@ function outcomeStatus(outcome: ApprovalOutcome): string {
   if (outcome.decision?.decision === "reject") return "Rejected — execution is blocked.";
   if (outcome.complete) return "Execution verified by independent readback.";
   if (outcome.execution?.receipt) return "Execution has a receipt, but its intended effects are not fully verified.";
-  if (outcome.execution) return "Execution claimed; waiting for a durable receipt.";
+  if (outcome.execution) return "Execution claimed; dispatch and completion are unconfirmed.";
   if (outcome.decision?.decision === "approve") return "Approval saved; execution has not been claimed.";
   return "Awaiting an operator decision.";
 }

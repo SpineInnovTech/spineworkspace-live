@@ -36,6 +36,8 @@ import {
   createCanonicalRegistry,
   isHealthy,
   issueApprovalToken,
+  assertPlanDomainAuthority,
+  PlanDomainAuthorityDenied,
   policySnapshot,
   type ActorContext,
   type CapabilityRouteLookup,
@@ -457,7 +459,7 @@ const DecideSchema = z.object({
 }).strict();
 
 function reviewError(c: import("hono").Context<{ Bindings: Env }>, error: unknown) {
-  if (error instanceof ReviewDenied) return c.json({ error: error.code }, error.status);
+  if (error instanceof ReviewDenied || error instanceof PlanDomainAuthorityDenied) return c.json({ error: error.code }, error.status);
   if (error instanceof ApprovalError) return c.json({ error: error.code }, error.code === "approver_not_authorized" ? 403 : 409);
   return c.json({ error: "governance_authority_unavailable" }, 503);
 }
@@ -480,14 +482,17 @@ async function decide(c: import("hono").Context<{ Bindings: Env }>, input: {
       secret = await secretString(c.env.APPROVAL_SIGNING_SECRET);
       if (!secret) return c.json({ error: "approval_signing_unavailable" }, 503);
     }
+    await assertPlanDomainAuthority(c.env.CONNECTIONS_DB, review.plan, actor.actorId);
     await recordHumanDecision({ db: c.env.DB, ...review, action: input.action, reason: input.reason,
       requestId: input.requestId ?? `legacy:${input.decisionId}:${actor.actorId}` });
+    await assertPlanDomainAuthority(c.env.CONNECTIONS_DB, review.plan, actor.actorId);
     const outcome = await readDecisionOutcome(c.env.DB, review.plan, review.decision);
     if (outcome.decision?.decision !== "approve" || outcome.execution || !secret)
       return c.json({ success: true, ...outcome });
     // A replay cannot resurrect a rejected/dispatched plan. Only the recorded
     // approver can obtain a token, and Hermes rechecks current authority again.
     if (outcome.decision.decided_by !== actor.actorId) throw new ReviewDenied("approval_owner_changed", 403);
+    await assertPlanDomainAuthority(c.env.CONNECTIONS_DB, review.plan, actor.actorId);
     const approval = await issueApprovalToken({ decision: review.decision, approver: review.reviewer,
       policy: review.policy, connectionId: review.plan.connectionId, secret, ttlSeconds: input.ttlSeconds });
     return c.json({ success: true, ...outcome, approval_token: approval.token,
@@ -634,7 +639,7 @@ app.post("/v1/authority/execution-preflight", async (c) => {
     await assertFreshExecutionAuthority({ db: c.env.DB, connectionsDb: c.env.CONNECTIONS_DB, fabric, plan, decision, approvedBy: parsed.data.approved_by });
     return c.json({ allowed: true, plan_hash: plan.planHash, decision_id: decision.id });
   } catch (error) {
-    if (error instanceof ReviewDenied) return c.json({ error: error.code }, error.status);
+    if (error instanceof ReviewDenied || error instanceof PlanDomainAuthorityDenied) return c.json({ error: error.code }, error.status);
     if (error instanceof ExecutionPreflightDenied) return c.json({ error: error.message }, 403);
     return c.json({ error: "execution_authority_unavailable" }, 503);
   }

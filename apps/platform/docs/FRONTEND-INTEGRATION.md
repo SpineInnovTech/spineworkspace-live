@@ -29,9 +29,11 @@ whole platform or its current live release.
   Knowledge owner's search endpoint. Local fixtures verify the handoff and
   current membership; search results remain retrieval context, not canonical
   business records or approved memory.
-- The workspace approval queue supports a read-only saved-plan summary. It
-  does not offer a durable approve/reject decision or start execution. The
-  originating governed workflow remains the decision path.
+- The workspace approval queue opens a saved-plan workflow with durable
+  approve/reject, governed execution and independent outcome readback. Central
+  execution plans lack authoritative domain provenance: an explicit domain-role
+  policy currently blocks those plans rather than inferring a domain from the
+  current lens. See [domain approval readiness](DOMAIN-ROLES-READINESS.md).
 - HubSpot reconnect reuses the single matching owned broker connection, with
   independent status readback. Concurrent first-time authorization still needs
   a durable session lifecycle to prevent duplicate broker sessions. Provider

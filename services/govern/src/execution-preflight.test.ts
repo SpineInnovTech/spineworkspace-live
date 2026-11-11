@@ -25,6 +25,7 @@ async function fixture(options: { actorRole?: string; requiredPermissions?: stri
     CREATE TABLE tenant_integrations(tenant_id TEXT,provider_config_key TEXT,nango_connection_id TEXT,status TEXT,metadata TEXT,updated_at TEXT);
     INSERT INTO tenant_users VALUES ('membership-a','actor','tenant','active','member'),('membership-b','approver','tenant','active','Manager');
     INSERT INTO workspaces VALUES ('workspace','tenant','2026-01-01');`);
+  raw.exec("ALTER TABLE tenant_users ADD COLUMN metadata TEXT");
   const db: D1Like = {
     prepare(sql) {
       let values: SQLInputValue[] = [];

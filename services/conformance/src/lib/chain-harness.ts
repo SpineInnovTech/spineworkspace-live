@@ -59,6 +59,7 @@ export const SPINE_PROOF_CONNECTION = {
 // as one store because the queries never overlap.
 
 interface ChainTables {
+  tenants: Record<string, unknown>[];
   tenant_users: Record<string, unknown>[];
   workspaces: Record<string, unknown>[];
   tenant_integrations: Record<string, unknown>[];
@@ -74,6 +75,7 @@ interface ChainTables {
 
 export class ChainDb implements D1Like {
   readonly tables: ChainTables = {
+    tenants: [],
     tenant_users: [],
     workspaces: [],
     tenant_integrations: [],
@@ -89,11 +91,12 @@ export class ChainDb implements D1Like {
 
   /** Explicit human membership fixture, separate from connection registration. */
   seedHumanAuthority(tenantId: string, workspaceId: string, actorIds: string[]): void {
+    if (!this.tables.tenants.some(row => row.id === tenantId)) this.tables.tenants.push({ id: tenantId, status: "active" });
     this.tables.workspaces.push({ id: workspaceId, tenant_id: tenantId, created_at: "2026-01-01T00:00:00Z" });
     for (const actorId of new Set(actorIds)) {
       this.tables.tenant_users.push({
         id: `membership:${tenantId}:${actorId}`, principal_id: actorId,
-        tenant_id: tenantId, role: "Manager", status: "active",
+        tenant_id: tenantId, role: "Manager", status: "active", metadata: null,
       });
     }
   }
@@ -234,6 +237,13 @@ class ChainStatement implements D1StatementLike {
   private async select(): Promise<Record<string, unknown>[]> {
     const sql = normalize(this.query);
 
+    if (sql.startsWith("select m.metadata from tenant_users m")) {
+      const [workspaceId, tenantId, principalId, legacyId] = this.bindings;
+      if (!this.tables.tenants.some(row => row.id === tenantId && row.status === "active") ||
+          !this.tables.workspaces.some(row => row.id === workspaceId && row.tenant_id === tenantId)) return [];
+      return this.tables.tenant_users.filter(row => row.tenant_id === tenantId && row.status === "active" &&
+        (row.principal_id === principalId || (!row.principal_id && row.id === legacyId)));
+    }
     if (sql.includes("from tenant_users")) {
       const [tenantId, principalId, legacyId] = this.bindings;
       return this.tables.tenant_users.filter(row => row.tenant_id === tenantId && row.status === "active" &&

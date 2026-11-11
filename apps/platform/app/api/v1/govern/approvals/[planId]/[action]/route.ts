@@ -40,7 +40,9 @@ async function forward(request: Request, route: Route) {
     const expected = { tenantId: actor.tenantId, workspaceId: actor.workspaceId, planId };
     if (!response.ok) {
       const code = raw && typeof raw === "object" && "error" in raw ? raw.error : null;
-      const error = code === "execution_authority_denied" || code === "execution_service_unavailable" ? code : "approval_request_unconfirmed";
+      const domainDenied = (response.status === 409 && code === "plan_domain_context_required") ||
+        (response.status === 403 && (code === "domain_policy_invalid" || code === "domain_membership_required"));
+      const error = domainDenied || code === "execution_authority_denied" || code === "execution_service_unavailable" ? code : "approval_request_unconfirmed";
       return reply({ error }, [400, 401, 403, 404, 409].includes(response.status) ? response.status : 503);
     }
     if (action === "workflow") {

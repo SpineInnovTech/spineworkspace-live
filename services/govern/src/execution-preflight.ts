@@ -1,6 +1,8 @@
 /** Fresh authority over the immutable approved plan, immediately before dispatch. */
 import {
   canApprove,
+  isDecisionExpired,
+  assertPlanDomainAuthority,
   capabilityPermissionsForRole,
   isHealthy,
   loadPersonalHubSpotGrant,
@@ -58,6 +60,7 @@ export async function assertFreshExecutionAuthority(input: {
   approvedBy?: string;
 }): Promise<void> {
   const { db, connectionsDb, fabric, plan, decision } = input;
+  if (isDecisionExpired(decision, new Date())) return deny("decision_expired");
   if (
     !(await verifyPlanIntegrity(plan)) ||
     decision.planHash !== plan.planHash ||
@@ -69,6 +72,7 @@ export async function assertFreshExecutionAuthority(input: {
   if (plan.actorType !== "human" || decision.decision === "bounded_delegation")
     return deny("verified_actor_delegation_required");
   const actor = await member(connectionsDb, plan, plan.actorId);
+  await assertPlanDomainAuthority(connectionsDb, plan, input.approvedBy);
   const policy = await new D1PolicySource(db).snapshotFor(plan.tenantId);
   if (
     policy.id !== decision.policySnapshotId ||
@@ -142,6 +146,7 @@ export async function assertFreshExecutionAuthority(input: {
   // Binding/policy resolution crosses async owner boundaries. Do not carry an
   // earlier active tenant, membership, workspace or approver into dispatch.
   const finalActor = await member(connectionsDb, plan, plan.actorId);
+  await assertPlanDomainAuthority(connectionsDb, plan, input.approvedBy);
   if (JSON.stringify(finalActor.roles) !== JSON.stringify(actor.roles) ||
       JSON.stringify(finalActor.permissions) !== JSON.stringify(actor.permissions))
     return deny("actor_authority_changed");
@@ -161,4 +166,5 @@ export async function assertFreshExecutionAuthority(input: {
       .bind(plan.workId, plan.tenantId, plan.workspaceId, plan.actorId).first();
     if (!work) return deny("work_authority_changed");
   }
+  if (isDecisionExpired(decision, new Date())) return deny("decision_expired");
 }

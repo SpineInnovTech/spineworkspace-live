@@ -1,3 +1,4 @@
+import { assertPlanDomainAuthority, PlanDomainAuthorityDenied } from "@spineworkspace/capability";
 import { parseApprovalOutcome, reviewableActionInput, type ApprovalOutcome } from "@spineworkspace/contracts";
 import { z } from "zod";
 import { approvalReviewProjection, loadWorkspaceApprovalPlan, type ApprovalReviewDeps, type ApprovalReviewScope } from "./workspace-approval-review";
@@ -76,11 +77,22 @@ export async function handleWorkspaceApprovalWorkflow(request: Request, scope: A
     if (parsed.data.decision === "approve" && (!command.success || actionInput === undefined))
       return reply({ error: "complete_action_review_required" }, 409);
     if (parsed.data.decision === "approve" && !deps.hermes) return reply({ error: "execution_service_unavailable" }, 503);
+    if (!deps.db) return reply({ error: "domain_authority_unavailable" }, 503);
+    await assertPlanDomainAuthority(deps.db, plan, scope.actorId);
     const decision = await govern.fetch(new Request(`https://govern/v1/approvals/${planId}/decide`, {
       method: "POST", headers, body: JSON.stringify(parsed.data), redirect: "error", signal: AbortSignal.timeout(10_000),
     }));
-    if (!decision.ok) return reply({ error: "decision_not_recorded", outcome: await readOutcome() },
-      [400, 403, 404, 409].includes(decision.status) ? decision.status : 503);
+    if (!decision.ok) {
+      const denied: unknown = await decision.json().catch(() => null);
+      const code = denied && typeof denied === "object" && "error" in denied ? denied.error : null;
+      const domainCode = (decision.status === 409 && code === "plan_domain_context_required") ||
+        (decision.status === 403 && (code === "domain_policy_invalid" || code === "domain_membership_required"));
+      // A failed later read cannot erase the owner's definite refusal. Return
+      // no evidence when that read is denied/unavailable; never reuse prior data.
+      const currentOutcome = domainCode ? await readOutcome().catch(() => null) : await readOutcome();
+      return reply({ error: domainCode ? code : "decision_not_recorded", outcome: currentOutcome },
+        [400, 403, 404, 409].includes(decision.status) ? decision.status : 503);
+    }
     const ownerReply: unknown = await decision.json();
     const saved = parseApprovalOutcome(ownerReply, expected);
     if (!saved || saved.decision?.decision !== parsed.data.decision) return reply({ error: "decision_readback_unavailable" }, 503);
@@ -89,6 +101,7 @@ export async function handleWorkspaceApprovalWorkflow(request: Request, scope: A
     if (parsed.data.decision === "approve" && !saved.execution && command.success && deps.hermes) {
       const token = ownerReply && typeof ownerReply === "object" && "approval_token" in ownerReply ? ownerReply.approval_token : undefined;
       if (typeof token !== "string" || !token) return reply({ error: "approval_handoff_unavailable", outcome: await readOutcome() }, 503);
+      await assertPlanDomainAuthority(deps.db, plan, scope.actorId);
       try {
         const dispatch = await deps.hermes.fetch(new Request("https://hermes/execute", {
           method: "POST", headers, redirect: "error", signal: AbortSignal.timeout(20_000),
@@ -105,10 +118,11 @@ export async function handleWorkspaceApprovalWorkflow(request: Request, scope: A
     }
     const verified = await readOutcome();
     if (!verified) return reply({ error: "decision_readback_unavailable" }, 503);
-    if (dispatchFailure && !verified.execution) return reply({ error: dispatchFailure, outcome: verified },
+    if (dispatchFailure && !verified.execution?.receipt) return reply({ error: dispatchFailure, outcome: verified },
       dispatchFailure === "execution_authority_denied" ? 409 : 503);
     return reply({ outcome: verified }, verified.complete || verified.decision?.decision === "reject" ? 200 : 202);
   } catch (error) {
+    if (error instanceof PlanDomainAuthorityDenied) return reply({ error: error.code }, error.status);
     if (error instanceof OutcomeReadDenied) return reply({ error: error.status === 403 ? "workspace_approval_forbidden" : "approval_plan_not_found" }, error.status);
     return reply({ error: error instanceof SyntaxError ? "invalid_decision_request" : "approval_workflow_unavailable" }, error instanceof SyntaxError ? 400 : 503);
   }

@@ -64,3 +64,12 @@ it("allows an active member to restore only their exact scoped Work without appr
   expect((await call("resume")).status).toBe(502);
   expect((await call("decide")).status).toBe(403);
 });
+it.each([[409,"plan_domain_context_required"],[403,"domain_policy_invalid"],[403,"domain_membership_required"]])("preserves safe domain denial %s/%s without owner details", async (status, code) => {
+  fetch.mockResolvedValue(Response.json({error: code, private: "owner-secret"}, {status: Number(status)}));
+  const response = await call("decide");
+  expect(response.status).toBe(status); expect(await response.json()).toEqual({error: code});
+});
+it("does not relay arbitrary owner error details as a domain denial", async () => {
+  fetch.mockResolvedValue(Response.json({error: "private-owner-message"}, {status: 409}));
+  expect(await (await call("decide")).json()).toEqual({error: "approval_request_unconfirmed"});
+});
