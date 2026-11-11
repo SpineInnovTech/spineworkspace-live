@@ -198,7 +198,7 @@ const authority: ProjectionProfileAuthority = {
 
 describe("Workbench host resolution", () => {
   it("resolves the shared hosts to their separate application owners", () => {
-    expect(SHARED_HOSTS).toHaveLength(7);
+    expect(SHARED_HOSTS).toHaveLength(10);
     expect(SHARED_HOSTS.map((host) => [host.hostname, host.owner])).toEqual([
       ["www.spineworkspace.com", "apps/marketing"],
       ["auth.spineworkspace.com", "apps/auth"],
@@ -206,7 +206,10 @@ describe("Workbench host resolution", () => {
       ["marketplace.spineworkspace.com", "services/marketplace-installation"],
       ["platform.spineworkspace.com", "apps/platform"],
       ["mcp.spineworkspace.com", "services/mcp-connector"],
+      ["mcp-gateway.spineworkspace.com", "apps/mcp-servers"],
       ["admin.spineworkspace.com", "apps/platform"],
+      ["admin-api.spineworkspace.com", "services/admin"],
+      ["console.spineworkspace.com", "apps/platform-console"],
     ]);
 
     for (const expected of SHARED_HOSTS) {
