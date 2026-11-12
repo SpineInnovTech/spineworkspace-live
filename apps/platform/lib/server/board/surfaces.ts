@@ -16,6 +16,7 @@ import type {
   BoardSurfaceState,
 } from "./types";
 import { asArray, asRecord, callGateway, CONTRACT_PATHS, text } from "./upstream";
+import { parseAccessGrants } from "@spineworkspace/contracts";
 
 /**
  * Read surfaces for the Platform Board.
@@ -385,9 +386,9 @@ export const SURFACE_DEFINITIONS: Record<string, SurfaceDefinition> = {
     id: "hosts",
     title: "Hosts",
     description:
-      "Host clients that can reach this tenant's connections. Listing a host grants no access: discovered host connections are reused only where authorized, and are never copied or assumed.",
+      "Host clients you have granted access to this organization's context, as One Auth recorded the consent. Listing a host grants nothing; revoke access from Access grants.",
     permission: "board.read",
-    source: "Connector marketplace contract",
+    source: "One Auth consent ledger (access grants)",
     columns: [
       { key: "host", label: "Host" },
       { key: "client", label: "Client" },
@@ -1341,20 +1342,46 @@ export async function loadSurface(ctx: SurfaceContext, id: string): Promise<Boar
           };
         },
       });
-    case "hosts":
-      return loadGatewayList(ctx, definition, {
-        path: CONTRACT_PATHS.hosts,
-        listKeys: ["hosts", "items", "data"],
-        mapRow: (entry, index) => ({
-          id: text(entry.id, `host-${index}`),
-          cells: {
-            host: text(entry.name, text(entry.id, `Host ${index + 1}`)),
-            client: text(entry.client, text(entry.clientId, "not reported")),
-            status: text(entry.status, "unknown"),
-          },
-          tone: "neutral",
-        }),
+    case "hosts": {
+      // Host clients are the OAuth consents Tenants records (ADR-2026-11-12-04). The evidence must be
+      // for this tenant, workspace and person, or the surface reports it as unavailable.
+      const outcome = await callGateway<unknown>(ctx.request, ctx.actor, CONTRACT_PATHS.hosts);
+      if (!outcome.ok) {
+        return baseSurface(definition, outcome.state, outcome.asOf, ctx.actor.traceId, { reason: outcome.reason });
+      }
+      const evidence = parseAccessGrants(outcome.data, {
+        tenantId: ctx.actor.tenantId,
+        workspaceId: ctx.actor.workspaceId,
+        principalId: ctx.actor.userId,
       });
+      if (!evidence) {
+        return baseSurface(definition, "unavailable", outcome.asOf, ctx.actor.traceId, {
+          reason: "The host access evidence did not match this tenant, workspace and person.",
+        });
+      }
+      const rows: BoardRow[] = evidence.records.map((grant) => {
+        const status = grant.effective
+          ? "active"
+          : grant.decision !== "granted"
+            ? grant.decision
+            : grant.expiresAt && Date.parse(grant.expiresAt) <= Date.now()
+              ? "expired"
+              : "superseded";
+        return {
+          id: grant.id,
+          cells: { host: grant.host ?? grant.clientId, client: grant.clientId, status },
+          tone: status === "active" ? "success" : status === "revoked" || status === "denied" ? "danger" : "warning",
+        };
+      });
+      return baseSurface(definition, rows.length > 0 ? "ready" : "empty", outcome.asOf, ctx.actor.traceId, {
+        rows,
+        reason: rows.length === 0
+          ? "No host has been granted access by you in this organization."
+          : evidence.truncated
+            ? "Only the most recent grants are shown."
+            : undefined,
+      });
+    }
     case "marketplace":
       return loadGatewayList(ctx, definition, {
         path: `${CONTRACT_PATHS.marketplace}?view=marketplace`,

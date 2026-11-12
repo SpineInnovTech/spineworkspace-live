@@ -66,12 +66,12 @@ the integration chain is published (readiness audit, critical path 1–5).
 
 | Console surface | Path called | What the Gateway does | Consequence |
 | --- | --- | --- | --- |
-| Board `hosts` (`/hosts`, `/integrate/hosts`) | `GET /api/v1/connectors/hosts` | No handler. Falls through to the `CONNECTOR` binding, and no service defines the path | The panel reports "unavailable" for every tenant |
+| Board `hosts` (`/hosts`, `/integrate/hosts`) | was `GET /api/v1/connectors/hosts` | No handler. Fell through to the `CONNECTOR` binding, and no service defines the path | **Fixed (L):** the surface now reads `GET /api/v1/access/grants`, the One Auth consent ledger in Tenants. It validates the evidence against tenant, workspace and person (`parseAccessGrants`) and shows each host client as active, revoked, denied, expired or superseded |
 | Board activation readiness (`surfaces.ts`, `CONTRACT_PATHS.activationReadiness`) | `GET /api/v1/activation/readiness` | No handler in any service. The response is identical to an invented path | The readiness panel can never show readiness |
 
-Both surfaces report the failure honestly (`unavailable`, with the HTTP status); neither invents a value. The
-fix is an owner decision, not a Console change: host connections belong to the registry's phase 2 (host
-consents through Tenants, ADR-2026-11-12-02), and readiness to the activation owner.
+The readiness surface still reports the failure honestly (`unavailable`, with the HTTP status), and it
+needs an owner decision: readiness belongs to the activation owner. The Board reader now also sends
+`x-expected-workspace-id` and `x-correlation-id`, which the access grants owner requires.
 
 ## Every Console route handler
 
