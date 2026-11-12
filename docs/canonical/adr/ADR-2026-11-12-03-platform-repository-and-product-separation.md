@@ -36,7 +36,9 @@ Three findings go beyond imports:
    receipt routes and an authority store (about 4,700 lines). When Govern's service secret is absent or Govern
    fails, the prepare route decides in process and writes the plan and decision to the Spine PostgreSQL
    database, through a connection string read from the frontend's environment. That contradicts both ADRs
-   above. Whether production sets that variable was not checked.
+   above. Production check on 2026-11-12 (binding names only): the live web Worker has neither that secret nor
+   a database connection string, so the route answers 503 there. The path is inactive in production, but it is
+   the code the product would run once configured.
 3. **Release wiring assumes one repository.** Web and Marketing share one release lane and script, a hard gate
    runs inside `apps/web`, and about 150 non-documentation files name `apps/web` paths.
 
@@ -83,6 +85,9 @@ Ledger on 2026-11-12: **262 entries**.
 | `escapes` | A file leaves its app by relative path | 16 | 1 | |
 | `inbound` | Platform-side code imports a product app | | | 47 |
 | `surface` | A surface package is private or depends outside the surface | | | 2 |
+
+First burn-down, the same day: three packages that `apps/web` declared but never imported (`context`,
+`intelligence-contracts`, `workbenches`) were removed. **259 entries** remain; the report prints the live count.
 
 The rule covers imports only. Runtime dependencies, platform logic inside product routes and release wiring are
 move criteria below, checked by review and evidence.

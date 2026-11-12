@@ -25,7 +25,6 @@ const nextConfig = {
   transpilePackages: [
     "@spineworkspace/design-system",
     "@spineworkspace/workbench-config",
-    "@spineworkspace/workbenches",
     "@spineworkspace/context-contracts",
     "@spineworkspace/contracts",
     "@spineworkspace/projection-engine",

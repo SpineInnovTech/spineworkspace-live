@@ -6,15 +6,12 @@ declares	apps/marketing/package.json	@spineworkspace/config
 declares	apps/marketing/package.json	@spineworkspace/workbench-config
 declares	apps/web/package.json	@spineworkspace/capability
 declares	apps/web/package.json	@spineworkspace/cloudflare-adapters
-declares	apps/web/package.json	@spineworkspace/context
 declares	apps/web/package.json	@spineworkspace/context-contracts
-declares	apps/web/package.json	@spineworkspace/intelligence-contracts
 declares	apps/web/package.json	@spineworkspace/model-gateway
 declares	apps/web/package.json	@spineworkspace/omni-router
 declares	apps/web/package.json	@spineworkspace/projection-engine
 declares	apps/web/package.json	@spineworkspace/types
 declares	apps/web/package.json	@spineworkspace/workbench-config
-declares	apps/web/package.json	@spineworkspace/workbenches
 escapes	apps/marketing/lib/vercel-services-routing.test.ts	apps/web/next.config.mjs
 escapes	apps/web/app/api/onboarding/start-workspace/tenant-selection.test.ts	services/gateway/src/auth
 escapes	apps/web/app/api/onboarding/start-workspace/tenant-selection.test.ts	services/gateway/src/effective-config-boot
