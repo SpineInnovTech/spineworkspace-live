@@ -84,3 +84,31 @@ Types are in `packages/contracts/src` (`connection-registry.ts`, `organization-i
 - Capability invocation from the Console; this belongs behind Govern and the Gateway.
 - Activation readiness (`/api/v1/activation/readiness` has no owner).
 - Per-user provider authorization, which is blocked on frozen Nango.
+
+## Build log
+
+### 2026-11-12: Integration Manager, first slice
+
+- **Plan:** Lovable's plan (`.lovable/plan.md` in the Lovable project) matches this contract. It mounts at
+  `/platform/integrate` beside `/console`. IM01 to IM03 read the Gateway; IM04 to IM12 say "not available yet".
+  The local-data screens are marked legacy, and nothing is deleted.
+- **Partial build:** Lovable commit `3e1737c3`, 2 credits. It added a Gateway client, server functions, a
+  state view and the IM01 to IM03 pages. It is **not verified**: type errors remain, tests were not run, and
+  the legacy banners and `AGENTS.md` entry are missing.
+- **Blocked:** the Lovable workspace is out of credits, so the queue is stopped. The queued build message (the
+  identity, cookie and action answers) runs after credits are added and the queue is resumed in the editor.
+- **Review of `3e1737c3`.** Send these after the queued message:
+  1. Resolve tenant and workspace with `GET /api/v1/workbench/actor` (`actor_id`, `tenant_id`, `workspace_id`),
+     not `/api/v1/workspace/discovery`.
+     - Fail closed: if the actor is unresolved, map 401, 403, 409 or other to a state and make no further call.
+     - Never send a request without `x-tenant-id` and `x-expected-workspace-id`.
+  2. Read the Gateway code from `error` or `code` (the Gateway mostly uses `error`). Accept only known codes;
+     never show upstream text.
+  3. Send no `Cookie` header to the Gateway, only `Authorization: Bearer`.
+  4. Try the cookie names `iw_session`, then `DS` (configurable).
+  5. Installation `disable`, `enable` and `sync` take no body and no `If-Match`. Re-fetch after each one.
+  6. Add tests for: actor states with no second fetch, headers taken only from the actor, no Cookie header
+     sent, item actions with no body, and the error-code mapping.
+- **Not yet possible from Lovable:** live verification. That needs the published app on
+  `twinspace.spineworkspace.com`, a One Auth session, and the integration chain published (platform readiness
+  audit, critical path).
