@@ -1450,6 +1450,20 @@ export async function verifyAuth(
           log.warn("OAuth token rejected: no granted scopes");
           return null;
         }
+        // A person's delegated grant is only as current as their membership:
+        // re-check it on every call so removing or suspending a member stops
+        // their hosts now, not when the access token expires. Machine grants
+        // and tokens minted before sub_type existed keep their prior behavior.
+        if (result.payload.sub_type === "user") {
+          const membership = await resolveAccessMembership(env.DB, {
+            subject: result.payload.sub,
+            requestedTenant: result.payload.tenant_id,
+          });
+          if (!membership || membership.tenant_id !== result.payload.tenant_id || membership.user_id !== result.payload.sub) {
+            log.warn("OAuth token rejected: delegating member is no longer active in the token's tenant");
+            return null;
+          }
+        }
         log.info("SpineWorkspace OAuth token verification successful", {
           tenant_id: result.payload.tenant_id,
           user_id: result.payload.sub,
