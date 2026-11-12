@@ -1,6 +1,7 @@
 # ADR-2026-11-12-04: Platform surfaces, seven hosts, and wiring the Console to the platform runtime
 
-**Status:** Accepted (direction). Nothing deployed, moved or re-routed. Items marked *Proposed* need founder confirmation.
+**Status:** Accepted (direction). Nothing deployed, moved or re-routed. The three proposals in the first
+draft (operator authority, `admin.*` app, `marketplace.*` alias) were confirmed by the founder on 2026-11-12.
 **Date:** 2026-11-12
 **Decider:** Founder, in four directives on 2026-11-12: the canonical repository instructions, the Console
 wiring instructions, the seven-host map, and the parallel workstreams.
@@ -53,9 +54,9 @@ matrix found:
      - Security, access and incidents; cost, capacity and observability.
    - Operator authorization is decided on the server for every operator API. Hiding navigation is not
      authorization. A customer administrator never inherits operator permissions.
-   - *Proposed:* the single operator authority is the existing Tenants `platform_operators` grant. It is
-     separate from membership, expiring, and already enforced by the control console, reconciliation and
-     registry review APIs. The identity-database user role that `apps/platform-console` reads is retired.
+   - **One operator authority (confirmed):** the existing Tenants `platform_operators` grant. It is separate
+     from membership, expiring, and already enforced by the control console, reconciliation and registry
+     review APIs. The identity-database user role that `apps/platform-console` reads is retired.
 
 3. **Seven hosts, one platform.** Hosts are governed entry points, not one frontend each.
 
@@ -66,8 +67,8 @@ matrix found:
    | `connector.spineworkspace.com` | Provider authorization, callbacks, refresh, binding state, connectivity tests, all server-side | Connector services. No second Integration Manager UI |
    | `platform.spineworkspace.com` | Platform Board | `apps/platform` (canonical) |
    | `mcp.spineworkspace.com` | Spine Network MCP: host authentication, tool discovery and invocation, tenant-scoped | MCP service (`services/mcp-connector`) |
-   | `marketplace.spineworkspace.com` | Catalog of connectors, capabilities, agents, MCP servers and integrations | Marketplace UI over the same registries the Console reads. No second catalog |
-   | `admin.spineworkspace.com` | Control Board | Operator-only console |
+   | `marketplace.spineworkspace.com` | Catalog of connectors, capabilities, agents, MCP servers and integrations | A host alias of the Console's marketplace route, over the same registries. No second catalog (confirmed) |
+   | `admin.spineworkspace.com` | Control Board | `apps/platform-console`, rewired onto Gateway operator APIs; `/control` in `apps/platform` stays until parity (confirmed) |
 
    - This table is the target. It does not confirm that any host is deployed or wired; the wiring matrix
      records today's owner of each.
@@ -157,10 +158,6 @@ matrix found:
 
 ## Not decided here
 
-- Which app serves `admin.*`: `apps/platform-console` after rewiring, or the existing `/control` group in
-  `apps/platform`. *Proposed:* `apps/platform-console`, rewired, with `/control` kept until parity.
-- Whether `marketplace.*` is a host alias for the Console's marketplace route or a separate UI.
-  *Proposed:* an alias, because one catalog must serve both.
 - The owners of the two disconnected reads (`connectors/hosts`, `activation/readiness`).
 - The product repository, carried over from ADR-2026-11-12-03.
 

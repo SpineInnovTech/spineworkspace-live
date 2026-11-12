@@ -132,7 +132,9 @@ Findings:
 1. **Operator data is enforced server-side** in `apps/platform`: a customer owner or admin without a
    `platform_operators` grant is refused by Tenants, whatever the navigation shows.
 2. **Two operator authorities exist.** `apps/platform-console` decides operator status from the identity
-   database's user role; the platform decides from the Tenants grant. One must be retired.
+   database's user role; the platform decides from the Tenants grant. The founder confirmed on
+   2026-11-12 that the Tenants grant is the only operator authority (ADR-2026-11-12-04); the role check
+   goes when `apps/platform-console` is rewired.
 3. **`apps/platform-console` breaks the access rule** (ADR-2026-11-12-04, decision 4): it reads the canonical
    and identity databases directly with connection strings. Before it can serve `admin.spineworkspace.com`,
    its reads must move behind operator APIs on the Gateway.
