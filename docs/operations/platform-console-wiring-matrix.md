@@ -109,10 +109,25 @@ scope header (a stale workspace answers 409), and send `Authorization`, `x-tenan
   changes are that one more header is sent and that error bodies carry the code.
 - **Tests.** The client has 20 tests. The full Console suite passes: 94 files, 777 tests.
 
+**Phase 2, step 2 (done, local):**
+
+- Eight more routes now use the client through `openCodeStyleCall`. Their clients read `error` as a code,
+  so the codes are unchanged:
+  - context graph, continuity, operator reconciliation;
+  - intelligence, governance, pipeline;
+  - control console, control registries.
+- The Board reader now sends `x-correlation-id` and `x-expected-workspace-id`.
+
 **Still open for phase 2:**
 
-- Move the other forwarding routes and the Board's `callGateway` onto the same client. Their header is
-  `x-trace-id`, not `x-correlation-id`.
+- Move the remaining routes onto the same client:
+  - access grants, domain roles, MCP inventory, developers;
+  - personal continuity, personal activation, activation, workspace Twin;
+  - governed approvals, `console/[resource]`, workspace discovery.
+- Move the server modules onto it: `api-key-management`, `console/approval-review`, `console/approvals`,
+  `console/governance`, `console/intelligence`, `twin-context`, `board/configuration-owner`.
+- All of these already forward to the Gateway with verified scope. What remains is correlation IDs and one
+  error shape.
 - Pagination and filtering.
 - Invalidating client caches after a mutation.
 - Execution and reconciliation status.
