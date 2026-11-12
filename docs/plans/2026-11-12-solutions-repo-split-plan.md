@@ -268,6 +268,12 @@ projections, not 13 Lovable apps. The fixed sidebar is one shell, and only Work 
 by domain. Thirteen apps would recreate the duplicate-workbench problem in
 [FI-13](../yc-w27/01-FUNDAMENTAL-ISSUES-AUDIT.md).
 
+> **Update 2026-11-12 (founder):** the Account Success & TAM project stays as it is.
+> The other 11 solution workbenches are built as new Lovable projects through the
+> Lovable MCP connector, Sales first as the template. Briefs and status are in
+> [`lovable/README.md`](lovable/README.md). The base-project recommendation below is
+> superseded by D14.
+
 #### Starting point: the two existing Lovable projects
 
 Both are in the founder's SpineInnovtech Lovable workspace, both are published on
@@ -417,8 +423,8 @@ grant access. Workbench reads go only through Gateway `/api/v1`.
 | D11 | Keep git history for moved files? | Yes, with `git filter-repo` path extraction. |
 | D12 | Which SDK does the Lovable Workbench use? | One: `@spineworkspace/sdk`, extended with `projection.load` (the Business Intelligence envelope) and the `SpineGateway` operations (accounts, proposals, decision, handover, memory). Retire both in-repo contracts. Two SDKs over one Gateway would drift. |
 | D13 | Where do the solution doors live: a separate doors app, or the Lovable Workbench's public pages? | One public site per audience. Either rebuild the doors in the Lovable repository and drop its generic marketing pages, or keep a separate doors app. Do not keep both. |
-| D14 | Which Lovable project is the Workbench base? | **Account Success & TAM.** It has working, tested flows and an explicit platform seam, and its own roadmap already plans to become the template for other workbenches. Bring in the Business Intelligence project's department shell, manifests and projection doctrine, then retire that project. Account Success is the first domain to reach parity because it is furthest along, not because the 13-domain scope narrows. |
-| D15 | Which host serves the Lovable Workbench? | A new transition host such as `workbench.spineworkspace.com`, so it runs beside `apps/web` with the real shared session. Move it to `app.…` once login has moved to `auth.…` (D8) and `apps/web` retires. `cs.…` is taken as an Account Success alias. |
+| D14 | Which Lovable projects become the workbenches? | **Decided 2026-11-12:** leave Account Success & TAM untouched (it covers Account Success and Technical Account Success). Build the other 11 as new Lovable projects, Sales first as the template, then copy it after review. Briefs: [`lovable/`](lovable/README.md). |
+| D15 | Which host serves each Lovable workbench? | **Decided 2026-11-12:** each solution's own host (`sales.spineworkspace.com` and so on), serving the public solution page and the signed-in workbench. Account Success & TAM keeps `cs.spineworkspace.com`. The hosts move from `apps/marketing` at cut-over (phase 4). |
 
 ## Appendix — inventory method
 
