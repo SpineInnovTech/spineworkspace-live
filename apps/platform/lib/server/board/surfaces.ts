@@ -411,9 +411,9 @@ export const SURFACE_DEFINITIONS: Record<string, SurfaceDefinition> = {
   activation: {
     id: "activation",
     title: "Activation",
-    description: "Activation stages reported by the activation service.",
+    description: "The latest activation run for this workspace, step by step, as the activation service records it.",
     permission: "board.read",
-    source: "Activation contract",
+    source: "Activation runs (Gateway)",
     columns: [
       { key: "stage", label: "Stage" },
       { key: "detail", label: "Detail" },
@@ -995,70 +995,86 @@ async function loadHealth(ctx: SurfaceContext): Promise<BoardSurface> {
   );
 }
 
+const ACTIVATION_RUN_ID = /^[A-Za-z0-9_-]{1,128}$/;
+
+/**
+ * Activation readiness is the latest activation run's step record, read from its owner
+ * (`services/gateway/src/activation-run.ts`). There is no separate readiness store: the
+ * steps, their status and their failure are the evidence (ADR-2026-11-12-04).
+ */
 async function loadActivation(ctx: SurfaceContext): Promise<BoardSurface> {
   const definition = SURFACE_DEFINITIONS.activation;
-  const outcome = await callGateway<unknown>(
-    ctx.request,
-    ctx.actor,
-    CONTRACT_PATHS.activationReadiness
-  );
-  if (!outcome.ok) {
-    return baseSurface(definition, outcome.state, outcome.asOf, ctx.actor.traceId, {
-      reason: outcome.reason,
+  const listed = await callGateway<unknown>(ctx.request, ctx.actor, CONTRACT_PATHS.activationRuns);
+  if (!listed.ok) {
+    return baseSurface(definition, listed.state, listed.asOf, ctx.actor.traceId, { reason: listed.reason });
+  }
+  const runs = asArray(asRecord(listed.data)?.runs);
+  if (!runs) {
+    return baseSurface(definition, "unavailable", listed.asOf, ctx.actor.traceId, {
+      reason: "The activation service did not return a run list.",
     });
   }
-  const record = asRecord(outcome.data);
-  const stages = record ? asArray(record.stages) : null;
-  if (!stages) {
-    return baseSurface(definition, "unavailable", outcome.asOf, ctx.actor.traceId, {
-      reason: "The activation contract did not return a stage list.",
+  if (runs.length === 0) {
+    return baseSurface(definition, "empty", listed.asOf, ctx.actor.traceId, {
+      reason: "No activation run has started for this workspace.",
     });
   }
-  const rows: BoardRow[] = stages.flatMap((entry, index) => {
-    const stage = asRecord(entry);
-    if (!stage) return [];
-    const status = text(stage.status, "unknown");
+  const runId = text(asRecord(runs[0])?.runId);
+  if (!ACTIVATION_RUN_ID.test(runId)) {
+    return baseSurface(definition, "unavailable", listed.asOf, ctx.actor.traceId, {
+      reason: "The latest activation run has no valid identifier.",
+    });
+  }
+  const detail = await callGateway<unknown>(ctx.request, ctx.actor, CONTRACT_PATHS.activationRun(runId));
+  if (!detail.ok) {
+    return baseSurface(definition, detail.state, detail.asOf, ctx.actor.traceId, { reason: detail.reason });
+  }
+  const run = asRecord(asRecord(detail.data)?.run);
+  const steps = run ? asArray(run.steps) : null;
+  if (!run || !steps || text(run.runId) !== runId) {
+    return baseSurface(definition, "unavailable", detail.asOf, ctx.actor.traceId, {
+      reason: "The activation run detail did not match the requested run.",
+    });
+  }
+  const rows: BoardRow[] = steps.flatMap((entry, index) => {
+    const step = asRecord(entry);
+    if (!step) return [];
+    const status = text(step.status, "unknown");
+    const failure = asRecord(step.failure);
     return [
       {
-        id: text(stage.id, `stage-${index}`),
+        id: text(step.stepId, `step-${index}`),
         cells: {
-          stage: text(stage.label, text(stage.id, `Stage ${index + 1}`)),
-          detail: text(stage.detail, "—"),
+          stage: text(step.label, text(step.stepId, `Step ${index + 1}`)),
+          detail: text(failure?.message, text(step.detail, "—")),
           status,
         },
         tone:
-          status === "complete" || status === "ready"
+          status === "succeeded"
             ? "success"
-            : status === "failed"
+            : status === "failed" || status === "blocked" || status === "rolled_back"
               ? "danger"
-              : status === "pending"
-                ? "warning"
-                : "neutral",
+              : status === "skipped"
+                ? "neutral"
+                : "warning",
       },
     ];
   });
-  const complete = rows.filter((row) => row.cells.status === "complete" || row.cells.status === "ready").length;
-  return baseSurface(
-    definition,
-    complete === rows.length && rows.length > 0
-      ? "ready"
-      : complete > 0
-        ? "partial"
-        : "unavailable",
-    outcome.asOf,
-    ctx.actor.traceId,
-    {
-      rows,
-      facts: [
-        { label: "Stages complete", value: `${complete} of ${rows.length}` },
-        { label: "Reported by", value: text(record?.source, "activation service") },
-      ],
-      reason:
-        complete === rows.length && rows.length > 0
-          ? undefined
-          : "Activation is not complete; stages below are reported as they stand.",
-    }
-  );
+  const succeeded = rows.filter((row) => row.cells.status === "succeeded").length;
+  const runStatus = text(run.status, "unknown");
+  const ready = runStatus === "ready" && rows.length > 0 && succeeded === rows.length;
+  return baseSurface(definition, ready ? "ready" : rows.length > 0 ? "partial" : "empty", detail.asOf, ctx.actor.traceId, {
+    rows,
+    facts: [
+      { label: "Run status", value: runStatus },
+      { label: "Steps succeeded", value: `${succeeded} of ${rows.length}` },
+      { label: "Current step", value: text(run.currentStep, "—") },
+      { label: "Updated", value: text(run.updatedAt, "—") },
+    ],
+    reason: ready
+      ? undefined
+      : "Activation is not complete; each step is shown as its owner reports it. A partial step is never shown as success.",
+  });
 }
 
 // ---------------------------------------------------------------------------

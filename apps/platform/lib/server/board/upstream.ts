@@ -33,7 +33,9 @@ export const CONTRACT_PATHS = {
   /** Host clients: the One Auth consent ledger in Tenants, read through the Gateway. */
   hosts: "/api/v1/access/grants",
   marketplace: "/api/v1/connectors/catalog",
-  activationReadiness: "/api/v1/activation/readiness",
+  /** Activation readiness is the latest run's step record; there is no separate readiness endpoint. */
+  activationRuns: "/api/v1/activation/runs?limit=1",
+  activationRun: (id: string) => `/api/v1/activation/runs/${encodeURIComponent(id)}`,
 } as const;
 
 export function gatewayBase(): string | null {

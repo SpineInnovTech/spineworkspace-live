@@ -67,10 +67,9 @@ the integration chain is published (readiness audit, critical path 1–5).
 | Console surface | Path called | What the Gateway does | Consequence |
 | --- | --- | --- | --- |
 | Board `hosts` (`/hosts`, `/integrate/hosts`) | was `GET /api/v1/connectors/hosts` | No handler. Fell through to the `CONNECTOR` binding, and no service defines the path | **Fixed (L):** the surface now reads `GET /api/v1/access/grants`, the One Auth consent ledger in Tenants. It validates the evidence against tenant, workspace and person (`parseAccessGrants`) and shows each host client as active, revoked, denied, expired or superseded |
-| Board activation readiness (`surfaces.ts`, `CONTRACT_PATHS.activationReadiness`) | `GET /api/v1/activation/readiness` | No handler in any service. The response is identical to an invented path | The readiness panel can never show readiness |
+| Board activation readiness (`surfaces.ts`) | was `GET /api/v1/activation/readiness` | No handler in any service. The response was identical to an invented path | **Fixed (L):** readiness is now the latest activation run's step record from its owner: `GET /api/v1/activation/runs?limit=1`, then `/api/v1/activation/runs/{id}`. Each step (discovery, consent, configuration, binding, hydration, projection, verification) shows its own status and failure. The panel is ready only when the run is `ready` and every step succeeded; no run shows as empty |
 
-The readiness surface still reports the failure honestly (`unavailable`, with the HTTP status), and it
-needs an owner decision: readiness belongs to the activation owner. The Board reader now also sends
+Both reads now come from existing owners; no new backend was added. The Board reader now also sends
 `x-expected-workspace-id` and `x-correlation-id`, which the access grants owner requires.
 
 ## Every Console route handler
