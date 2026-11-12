@@ -198,6 +198,7 @@ describe("Nango Connect session boundary", () => {
       expect(response.status).toBe(409);
       expect(await response.json()).toEqual({
         error: "Your workspace or connection settings changed. Refresh before continuing.",
+        code: "connection_settings_changed",
       });
     } finally {
       vi.unstubAllGlobals();

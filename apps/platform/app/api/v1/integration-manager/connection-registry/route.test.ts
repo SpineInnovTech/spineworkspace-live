@@ -56,8 +56,12 @@ it("shows both ownership modes and source availability without credential or del
   const text = JSON.stringify(body);
   for (const secret of ["private-connector", "nango:private", "server-private", "177736886", "someone-else"]) expect(text).not.toContain(secret);
   expect(fetcher).toHaveBeenCalledWith("https://gateway.test/api/v1/connections", expect.objectContaining({
-    headers: { authorization: "Bearer verified-session", "x-tenant-id": "tenant", "x-expected-workspace-id": "workspace" },
+    headers: {
+      authorization: "Bearer verified-session", "x-tenant-id": "tenant", "x-expected-workspace-id": "workspace",
+      "x-correlation-id": response.headers.get("x-correlation-id"),
+    },
   }));
+  expect(response.headers.get("x-correlation-id")).toMatch(/^[0-9a-f-]{36}$/);
 });
 
 it("refuses a changed workspace, a guest and a missing session before the Gateway", async () => {

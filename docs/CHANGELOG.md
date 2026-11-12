@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-12 — Console: one platform access client for Integration Manager
+
+- New `apps/platform/lib/server/platform-api.ts` is the Console's one path to the platform (ADR-2026-11-12-04, decision 4). It provides the origin check, verified One Auth scope, the Gateway connection, the Gateway call, and no-store replies.
+- The seven Integration Manager routes moved onto it: connection registry, organization installations, provider accounts, Connect session, HubSpot authorization, adoption and company grants.
+  - None calls the Gateway directly any more. Each keeps its own order, messages and validation of what the Gateway returns.
+- What changes on the wire:
+  - One `x-correlation-id` per request is sent to the Gateway and returned on the response.
+  - Every error body now carries a stable `code` beside its message.
+  - A Gateway path outside `/api/v1/` is refused before any call.
+- **Proof (local):** client tests 20/20; Console 94 files, 777 tests; typecheck and ESLint clean; `check:architecture` passes.
+- **Not done:** the other forwarding routes and the Board reader still use their own forwarding. No UI change. Nothing published.
+
 ## 2026-11-12 — Platform surfaces, seven hosts and the Console wiring matrix
 
 - **Decision:** [ADR-2026-11-12-04](canonical/adr/ADR-2026-11-12-04-platform-surfaces-hosts-and-console-wiring.md) records the founder's four 12 Nov directives.

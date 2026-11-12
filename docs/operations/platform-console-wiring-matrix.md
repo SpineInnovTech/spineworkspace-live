@@ -94,11 +94,29 @@ consents through Tenants, ADR-2026-11-12-02), and readiness to the activation ow
 | Profiles | `profiles/[profile]` | local deployment profile | Static |
 | Retired | `connections`, `connections/[provider]`, `connections/provider-connect`, `twin`, `twin/[...]`, `twin/context-records`, `twin/runs/[runId]` | none | Retired (410) |
 
-**Access contract today.** All forwarding routes resolve the actor from the verified session, check
-the Board scope header (stale workspace answers 409), and send `Authorization`, `x-tenant-id` and
-`x-expected-workspace-id` from the server. Board reads add `x-trace-id`. What is missing for phase 2 is
-**one** client: each Integration Manager route repeats this logic; correlation IDs, error mapping and
-cache invalidation differ by route.
+**Access contract.** All forwarding routes resolve the actor from the verified session, check the Board
+scope header (a stale workspace answers 409), and send `Authorization`, `x-tenant-id` and
+`x-expected-workspace-id` from the server. Board reads add `x-trace-id`.
+
+**Phase 2, step 1 (done, local):** the seven Integration Manager routes now use one server client,
+`apps/platform/lib/server/platform-api.ts`.
+
+- **Steps.** It provides the origin check, verified scope, Gateway connection, the Gateway call and replies.
+  Each route keeps its own order, messages and response validation.
+- **Correlation ID.** One `x-correlation-id` per request is sent to the Gateway (which already reads it)
+  and returned on the response.
+- **Error codes.** Every error body is `{ error, code }`, with a stable code.
+- **Header changes.** None of these routes calls the Gateway directly any more. The only other wire
+  changes are that one more header is sent and that error bodies carry the code.
+- **Tests.** The client has 20 tests. The full Console suite passes: 94 files, 777 tests.
+
+**Still open for phase 2:**
+
+- Move the other forwarding routes and the Board's `callGateway` onto the same client. Their header is
+  `x-trace-id`, not `x-correlation-id`.
+- Pagination and filtering.
+- Invalidating client caches after a mutation.
+- Execution and reconciliation status.
 
 ## Platform Board and Control Board
 
@@ -133,9 +151,9 @@ Findings:
 
 ## Next slices (in order)
 
-1. **One platform access client** (phase 2). Collapse the per-route forwarding into one typed server
-   client: session exchange, verified scope, correlation ID on every call, one error map, mutation
-   invalidation. Contract first, then migrate the Integration Manager routes. No behaviour change.
+1. **One platform access client** (phase 2). It exists, and the Integration Manager routes use it (see
+   *Access contract* above). Next, move the remaining forwarding routes and the Board reader onto it, then
+   add mutation invalidation and execution status.
 2. **Integration Manager rows 7, 8 and 11**: route Schema Agent output and mapping writes through the Gateway,
    and put capability invocation behind Govern and the Gateway (ADR-2026-11-12-03, step 3). The Console then
    calls them; it does not implement them.

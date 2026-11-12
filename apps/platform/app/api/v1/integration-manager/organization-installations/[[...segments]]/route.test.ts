@@ -49,7 +49,10 @@ it("lists installations without broker references or actor identities", async ()
   expect(response.headers.get("cache-control")).toBe("private, no-store");
   expect(fetcher).toHaveBeenCalledWith("https://gateway.test/api/v1/organization-installations", expect.objectContaining({
     method: "GET",
-    headers: { authorization: "Bearer verified-session", "content-type": "application/json", "x-tenant-id": "tenant", "x-expected-workspace-id": "workspace" },
+    headers: {
+      authorization: "Bearer verified-session", "content-type": "application/json", "x-tenant-id": "tenant", "x-expected-workspace-id": "workspace",
+      "x-correlation-id": response.headers.get("x-correlation-id"),
+    },
   }));
 });
 
