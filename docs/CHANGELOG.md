@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-12 — Unified connection registry (read model)
+
+- Decision [ADR-2026-11-12-02](canonical/adr/ADR-2026-11-12-02-connection-ownership-modes-and-registry.md): connections have an explicit ownership mode (platform-managed or host-managed), a subject (user or organization) and a broker. Credential references (never tokens) and host delegation references are kept apart. No role is stored on a connection.
+- Gateway `GET /api/v1/connections` presents organization installations, per-user intents, legacy tenant connections and customer MCP servers under one identity. Per-user grants show `pending` with runtime verification, because Spine stores no proof of them. A personal HubSpot company grant counts as verification evidence for its owner's intent. Other users' personal connections, other tenants, server URLs and credentials are never returned. Unreadable sources are reported, not shown as empty.
+
 ## 2026-11-12 — Integrations on Vercel Connect: GitHub organization installations
 
 - Decision [ADR-2026-11-12-01](canonical/adr/ADR-2026-11-12-01-vercel-connect-organization-installations.md): Vercel Connect is the credential system of record (Nango frozen, retired after the first live provider). Organization installations are a second connection class: only an owner/admin binds, installation references never come from the browser, one installation feeds one workspace, and every authority change is versioned.

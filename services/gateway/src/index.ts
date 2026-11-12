@@ -182,6 +182,8 @@ import {
   syncIntervalMs,
 } from "./organization-installations";
 import { vercelOidcPolicy, verifyVercelServiceToken } from "./vercel-oidc";
+import { routeConnectionRegistry } from "./connection-registry";
+import { CONNECTION_REGISTRY_PATH } from "@spineworkspace/contracts";
 import { PERSONAL_HUBSPOT_GRANTS, routePersonalHubSpotCompany } from "./personal-hubspot-company";
 import { HUBSPOT_ADOPTION_PATH, routeHubSpotAdoption } from "./hubspot-adoption";
 import {
@@ -3489,6 +3491,22 @@ const handler = {
           secret: await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET).catch(() => "") },
       });
       return withAllowlistedCors(catalogResponse, request, allowedOrigins);
+    }
+
+    if (url.pathname === CONNECTION_REGISTRY_PATH) {
+      if (!verifiedProductUserId || verifiedProductUserId !== user.id) {
+        return withAllowlistedCors(Response.json({ error: "product_session_required" }, {
+          status: 401, headers: { "cache-control": "private, no-store" },
+        }), request, allowedOrigins);
+      }
+      if ((profile?.role || "").toLowerCase() === "host") {
+        return withAllowlistedCors(Response.json({ error: "human_session_required" }, { status: 403 }), request, allowedOrigins);
+      }
+      const registryWorkspaceId = await resolveWorkspaceScope();
+      if (!registryWorkspaceId) return workspaceUnresolvedResponse();
+      return withAllowlistedCors(await routeConnectionRegistry(forwardRequest(), env.DB, {
+        tenantId, workspaceId: registryWorkspaceId, actorId: user.id,
+      }), request, allowedOrigins);
     }
 
     if (isOrganizationInstallationPath(url.pathname)) {
