@@ -62,8 +62,8 @@ Evidence levels follow the [platform readiness audit](platform-readiness-audit.m
 
 | Capability | Owner after this audit | State |
 | --- | --- | --- |
-| One connections view (both ownership modes, freshness, status) over `GET /api/v1/connections` | `apps/platform` `connections` | API built (PR #802); no UI |
-| Organization installation admin: bind, disable, enable, sync, status | `apps/platform` `integrate` | API built; no UI (task #18) |
+| One connections view (both ownership modes, freshness, status) over `GET /api/v1/connections` | `apps/platform` `connections` | Built in PR #802 (L); not published |
+| Organization installation admin: bind, disable, enable, sync, status | `apps/platform` `integrate` | Built in PR #802 (L); not published |
 | MCP host delegations: list and revoke, effective at once | `apps/platform` `hosts` + Tenants + MCP | Revocation not linked to MCP tokens (HC-02b) |
 | Per-user Vercel Connect authorization in production | `apps/vercel-connect` | Runs in `web`, which production serves from Cloudflare, so tokens cannot be minted |
 | Audit view across decisions and actions (PL-13) | `apps/platform` `audit` | Not verified |

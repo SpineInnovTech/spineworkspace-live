@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-12 — Console: organization installations and one connections view
+
+- Platform Console `/integrate` gains an organization-installation panel: status, last run, account, and bind, pause, resume and sync controls for workspace admins. Members see the state without controls.
+- Platform Console `/connections` now leads with the unified registry: both ownership modes, whose grant each connection is, and how each status is known. A source that cannot be read is reported as such, never shown as empty.
+- Two Console routes forward the verified session and workspace to the Gateway and return a reduced, validated view. Connector and installation references, credential and delegation references, and other people's identities stay server-side.
+- Gateway: the connection registry now refuses a stale `x-expected-workspace-id` with `integration_workspace_changed`, as the installation and managed-connection routes already do.
+- Local proof only (Console 757 tests, Gateway integration test). Not published.
+
 ## 2026-11-12 — Unified connection registry (read model)
 
 - Decision [ADR-2026-11-12-02](canonical/adr/ADR-2026-11-12-02-connection-ownership-modes-and-registry.md): connections have an explicit ownership mode (platform-managed or host-managed), a subject (user or organization) and a broker. Credential references (never tokens) and host delegation references are kept apart. No role is stored on a connection.

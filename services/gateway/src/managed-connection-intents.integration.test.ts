@@ -507,6 +507,37 @@ describe("managed connection intent HTTP authority", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it("refuses the connection registry and organization installations for a stale expected workspace", async () => {
+    const f = await fixture();
+    const bearer = await f.token();
+    f.raw.exec(
+      readFileSync(
+        new NodeURL("../../../sql-migrations/d1/041_organization_installations.sql", import.meta.url),
+        "utf8"
+      )
+    );
+    const headers = { "x-expected-workspace-id": "workspace-a" };
+    const registry = await f.send("", bearer, { endpoint: "/api/v1/connections", headers });
+    expect(registry.status).toBe(200);
+    expect(((await registry.json()) as { sources: Record<string, string> }).sources).toMatchObject({
+      organization_installation: "available",
+      managed_intent: "available",
+    });
+    const installations = await f.send("", bearer, {
+      endpoint: "/api/v1/organization-installations",
+      headers,
+    });
+    expect(installations.status).toBe(200);
+    expect(await installations.json()).toEqual({ installations: [] });
+
+    f.raw.exec("UPDATE workspaces SET id='workspace-new' WHERE id='workspace-a'");
+    for (const endpoint of ["/api/v1/connections", "/api/v1/organization-installations"]) {
+      const response = await f.send("", bearer, { endpoint, headers });
+      expect(response.status, endpoint).toBe(409);
+      expect(await response.json()).toEqual({ error: "integration_workspace_changed" });
+    }
+  });
+
   it("authorizes a different broker subject for each verified person in one workspace", async () => {
     const f = await fixture();
     const requests: { subject: string; version: number }[] = [];

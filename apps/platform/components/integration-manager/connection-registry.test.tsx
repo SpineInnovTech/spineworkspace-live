@@ -1,0 +1,83 @@
+// @vitest-environment jsdom
+
+import { act, createElement, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { SWRConfig } from "swr";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
+import type { ConsoleConnection, ConsoleConnectionRegistry } from "@/lib/connection-registry";
+
+vi.mock("@spineworkspace/design-system", () => ({
+  Button: ({ variant: _variant, size: _size, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: string; size?: string }) =>
+    createElement("button", props),
+  Panel: ({ title, actions, children }: { title: string; actions?: ReactNode; children: ReactNode }) =>
+    createElement("section", null, createElement("h3", null, title), actions, children),
+  Banner: ({ title, children }: { title: string; children: ReactNode }) => createElement("aside", null, title, " ", children),
+  StatusPill: ({ children }: { children: ReactNode }) => createElement("span", null, children),
+}));
+
+import { ConnectionRegistry } from "./connection-registry";
+
+const scope = "fixture-owned-workspace";
+const available = { organization_installation: "available", managed_intent: "available", tenant_connection: "available", mcp_server: "available" } as const;
+const organization: ConsoleConnection = {
+  id: "organization_installation:1", source: "organization_installation", ownershipMode: "platform_managed", subject: "organization",
+  broker: "vercel_connect", providerKey: "github", grantedScopes: null, status: "active", verification: "readback",
+  lastVerifiedAt: "2026-11-12T10:04:00.000Z", updatedAt: "2026-11-12T10:04:00.000Z", yours: false,
+};
+const host: ConsoleConnection = {
+  ...organization, id: "mcp_server:1", source: "mcp_server", ownershipMode: "host_managed", broker: "host",
+  providerKey: "mcp:Customer Server", status: "pending", verification: "none", lastVerifiedAt: null,
+};
+let registry: ConsoleConnectionRegistry;
+let requests: Array<{ path: string; init?: RequestInit }>;
+let root: Root;
+let container: HTMLDivElement;
+
+beforeEach(() => {
+  registry = { connections: [], sources: { ...available } };
+  requests = [];
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    requests.push({ path: String(input), init });
+    return Response.json(registry);
+  }));
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+});
+
+afterEach(async () => {
+  await act(async () => root.unmount());
+  container.remove();
+  vi.unstubAllGlobals();
+});
+
+async function render() {
+  await act(async () => {
+    root.render(createElement(SWRConfig, { value: { provider: () => new Map(), dedupingInterval: 0 } },
+      createElement(ConnectionRegistry, { scope })));
+  });
+}
+
+it("shows Spine-managed and host-managed connections with how each status is known", async () => {
+  registry = { connections: [organization, host], sources: { ...available } };
+  await render();
+  expect(requests[0]?.path).toBe("/api/v1/integration-manager/connection-registry");
+  expect(new Headers(requests[0]?.init?.headers).get(BOARD_SCOPE_HEADER)).toBe(scope);
+  const rows = Array.from(container.querySelectorAll("tbody tr")).map((row) => row.textContent);
+  expect(rows[0]).toContain("github");
+  expect(rows[0]).toContain("Spine-managed");
+  expect(rows[0]).toContain("Vercel Connect");
+  expect(rows[0]).toContain("Confirmed from a stored readback");
+  expect(rows[1]).toContain("Host-managed");
+  expect(rows[1]).toContain("Not verified");
+});
+
+it("says the list may be incomplete when a source cannot be read, instead of showing it as empty", async () => {
+  registry = { connections: [], sources: { ...available, tenant_connection: "unavailable" } };
+  await render();
+  expect(container.textContent).toContain("Some sources could not be read");
+  expect(container.textContent).toContain("Tenant connections");
+  expect(container.textContent).not.toContain("No connections in this workspace yet.");
+});

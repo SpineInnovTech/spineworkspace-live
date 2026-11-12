@@ -3504,6 +3504,12 @@ const handler = {
       }
       const registryWorkspaceId = await resolveWorkspaceScope();
       if (!registryWorkspaceId) return workspaceUnresolvedResponse();
+      const expectedRegistryWorkspaceId = request.headers.get("x-expected-workspace-id");
+      if (expectedRegistryWorkspaceId !== null && expectedRegistryWorkspaceId !== registryWorkspaceId) {
+        return withAllowlistedCors(Response.json({ error: "integration_workspace_changed" }, {
+          status: 409, headers: { "cache-control": "private, no-store" },
+        }), request, allowedOrigins);
+      }
       return withAllowlistedCors(await routeConnectionRegistry(forwardRequest(), env.DB, {
         tenantId, workspaceId: registryWorkspaceId, actorId: user.id,
       }), request, allowedOrigins);
