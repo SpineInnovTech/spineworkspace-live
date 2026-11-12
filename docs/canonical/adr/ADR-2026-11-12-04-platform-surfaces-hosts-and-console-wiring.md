@@ -156,6 +156,23 @@ matrix found:
 | `apps/platform-console` reads databases directly | Breaks decision 4. It gets no host until its reads go through Gateway operator APIs |
 | Repository rule "continue the open PR" | Work continues on PR #802's head; this session's branch stacks on it |
 
+## Amendment: Lovable is the builder tool (founder, 2026-11-12)
+
+- The founder chose Lovable as the tool in which platform UI is built (project `801cd4e6-…`, published at
+  `twinspace.spineworkspace.com`). The platform runtime does not move. It remains this repository's services
+  behind the Gateway, consistent with the 5 Nov stack allocation: Workbench in Lovable, web apps on Vercel,
+  services on Cloudflare.
+- A Lovable build is a platform client under decision 4. It signs in only through the One Auth product
+  session, calls the Gateway from server functions only, and keeps no platform state in its own backend.
+  The rules and the Gateway contract it builds against are in the
+  [Lovable builder contract](../../operations/lovable-builder-contract.md). The same text is set as the
+  Lovable project's knowledge.
+- That project already holds a parallel implementation: its own sign-in, organization and Spine record
+  tables, MCP server, and a local-data Integration Manager. These are **legacy**. They are marked rather
+  than deleted, and are retired only after the Gateway-backed replacement is accepted (decision 5).
+- `apps/platform` keeps serving `platform.*` until a Lovable-built surface reaches verified parity. Moving
+  a host is a separate, verified change (decision 3).
+
 ## Not decided here
 
 - The owners of the two disconnected reads (`connectors/hosts`, `activation/readiness`).
