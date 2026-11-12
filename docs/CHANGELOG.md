@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-12 — Integrations on Vercel Connect: GitHub organization installations
+
+- Decision [ADR-2026-11-12-01](canonical/adr/ADR-2026-11-12-01-vercel-connect-organization-installations.md): Vercel Connect is the credential system of record (Nango frozen, retired after the first live provider). Organization installations are a second connection class: only an owner/admin binds, installation references never come from the browser, one installation feeds one workspace, and every authority change is versioned.
+- Gateway: D1 041 bindings and resumable cursors; admin routes at `/api/v1/organization-installations`; service routes at `/internal/connect/jobs/*`, accepted only with a Vercel OIDC workload token (exact issuer, audience, subject, project, team). Records enter Pipeline's scoped admission as deterministic `connector_sync` envelopes, so unchanged content replays instead of versioning. 041 is pinned in the owner-schema manifest.
+- New isolated Vercel `connect` service and installation-scoped GitHub extractor (`/installation/repositories`; the old adapter's `/user/repos` cannot work with installation tokens).
+- Proven locally end to end, across the runner, Gateway surface and Pipeline stages, to canonical acceptance. The production readback found no working customer integration; the approved vault-only assertion pair was created. [Evidence](evidence/2026-11-12/integration-chain-readiness.md).
+
 ## 2026-11-11 — Owner-schema release tooling and migration 113 repair
 
 - Migration 113 now follows `public.spine_entities.id`'s actual key type: `uuid` in production (from 001), `text` where 080 created it. It is never converted. A production-shaped UUID-key regression fails 3/3 before the fix; four local PostgreSQL suites pass 30/30 after it.

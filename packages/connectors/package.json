@@ -28,6 +28,10 @@
     "./mcp-pool": {
       "types": "./src/mcp-pool.ts",
       "default": "./src/mcp-pool.ts"
+    },
+    "./github-installation": {
+      "types": "./src/project-management/github-installation-sync.ts",
+      "default": "./src/project-management/github-installation-sync.ts"
     }
   },
   "scripts": {

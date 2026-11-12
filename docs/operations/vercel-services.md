@@ -72,6 +72,8 @@ Local fixtures establish routing and rendering only. Calls to real Cloudflare se
 
 ## Managed connectors: ownership and current implementation
 
+**2026-11-12:** Vercel Connect is the credential system of record for integrations, and organization installations (app subjects) are a second connection class. Their credential-bearing extraction runs in the isolated Vercel `connect` service; the Gateway keeps binding authority and Pipeline admission. See [ADR-2026-11-12-01](../canonical/adr/ADR-2026-11-12-01-vercel-connect-organization-installations.md) and [integration chain readiness](../evidence/2026-11-12/integration-chain-readiness.md). The guidance below still applies to per-user authorizations.
+
 Marketplace provisioning and Vercel Connect authorization are separate operations. A Marketplace integration can create a provider resource and project configuration; provider-specific capabilities determine whether a corresponding Connect connector is available or required. Preserve integration-provisioned environment variables. Do not assume every integration installation creates a Connect connector or authorizes every tenant.
 
 Vercel Connect owns long-lived provider credentials and their refresh lifecycle. A linked Vercel project authenticates at runtime with its project OIDC token and requests a scoped, short-lived provider credential. The application necessarily uses that short-lived token in server memory to call the provider; it must not persist or return the token to the browser. Derive the subject from the verified server session and resolve the connector/installation through a trusted tenant/workspace mapping. Project attachment alone is not that mapping.

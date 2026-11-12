@@ -52,9 +52,20 @@
       "root": "apps/vercel-gateway",
       "framework": "hono",
       "entrypoint": "src/index.ts"
+    },
+    "connect": {
+      "root": "apps/vercel-connect",
+      "framework": "hono",
+      "entrypoint": "src/index.ts"
     }
   },
   "rewrites": [
+    {
+      "source": "/_connect/:path*",
+      "destination": {
+        "service": "connect"
+      }
+    },
     {
       "source": "/_web/:path*",
       "destination": {
@@ -194,6 +205,13 @@
       }
     }
   ],
+  "schedules": {
+    "connect-sweep": {
+      "schedule": "*/15 * * * *",
+      "path": "/_connect/run",
+      "requestMethod": "GET"
+    }
+  },
   "ci": {
     "bootstrapping": {
       "installCommand": "pnpm install --frozen-lockfile",

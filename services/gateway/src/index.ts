@@ -173,6 +173,15 @@ import { enforceDomainAccess, isDomainAccessControlledPath } from "./domain-acce
 import { isLegacyBusinessTarget, withDomainEvidenceBoundary } from "./domain-evidence-boundary";
 import { handleDeveloperConsole, type DeveloperDeliveryBinding } from "./developer-console";
 import { isManagedConnectionIntentPath, routeManagedConnectionIntents } from "./managed-connection-intents";
+import {
+  isConnectServicePath,
+  isOrganizationInstallationPath,
+  organizationInstallationConfig,
+  routeConnectService,
+  routeOrganizationInstallations,
+  syncIntervalMs,
+} from "./organization-installations";
+import { vercelOidcPolicy, verifyVercelServiceToken } from "./vercel-oidc";
 import { PERSONAL_HUBSPOT_GRANTS, routePersonalHubSpotCompany } from "./personal-hubspot-company";
 import { HUBSPOT_ADOPTION_PATH, routeHubSpotAdoption } from "./hubspot-adoption";
 import {
@@ -314,6 +323,19 @@ export interface Env {
   HUBSPOT_PERSONAL_CONNECTION_ENVIRONMENT?: string;
   MANAGED_CONNECTION_ENVIRONMENT?: string;
   HUBSPOT_APPROVED_CONNECTIONS?: string;
+  /** Scoped Pipeline admission for organization installation records (producer only). */
+  PIPELINE_QUEUE?: Queue;
+  /** Vercel OIDC service identity for the Vercel `connect` runtime; all required, or the surface fails closed. */
+  VERCEL_OIDC_ISSUER?: string;
+  CONNECT_SERVICE_AUDIENCE?: string;
+  CONNECT_SERVICE_SUBJECTS?: string;
+  VERCEL_CONNECT_PROJECT_ID?: string;
+  VERCEL_CONNECT_OWNER_ID?: string;
+  /** Operator configuration for organization installations; never browser input. */
+  CONNECT_OPERATOR_TENANT_ID?: string;
+  CONNECT_GITHUB_CONNECTOR_UID?: string;
+  CONNECT_GITHUB_OPERATOR_INSTALLATION_ID?: string;
+  CONNECT_SYNC_INTERVAL_MINUTES?: string;
   /** Context-only HMAC key; never shared with MCP or other Gateway routes. */
   CONTEXT_FETCH_ASSERTION_SECRET?: string | { get(): Promise<string> };
   /** Must match Tenants' CONTEXT_GATEWAY_ASSERTION_SECRET; no browser credentials. */
@@ -2075,6 +2097,19 @@ const handler = {
       return withAllowlistedCors(await handleApiKeyAccessGateway(request, { tenants: env.TENANTS }), request, allowedOrigins);
     }
 
+    // Vercel `connect` runtime: a service identity (Vercel OIDC), never a human
+    // session. It can only lease extraction work and deliver records for
+    // installations an owner/admin bound; it cannot reach any other route.
+    if (isConnectServicePath(path)) {
+      const identity = await verifyVercelServiceToken(request.headers.get("authorization"), vercelOidcPolicy(env));
+      if (!identity.ok) {
+        return Response.json({ error: identity.code }, { status: identity.status, headers: { "cache-control": "private, no-store" } });
+      }
+      return routeConnectService(request, {
+        db: env.DB, queue: env.PIPELINE_QUEUE, syncIntervalMs: syncIntervalMs(env),
+      });
+    }
+
     // Body size limits (10 MB general, 1 MB webhooks)
     const contentLength = parseInt(request.headers.get("Content-Length") || "0", 10);
     if (contentLength > 0) {
@@ -3454,6 +3489,29 @@ const handler = {
           secret: await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET).catch(() => "") },
       });
       return withAllowlistedCors(catalogResponse, request, allowedOrigins);
+    }
+
+    if (isOrganizationInstallationPath(url.pathname)) {
+      if (!verifiedProductUserId || verifiedProductUserId !== user.id) {
+        return withAllowlistedCors(Response.json({ error: "product_session_required" }, {
+          status: 401, headers: { "cache-control": "private, no-store" },
+        }), request, allowedOrigins);
+      }
+      if ((profile?.role || "").toLowerCase() === "host") {
+        return withAllowlistedCors(Response.json({ error: "human_session_required" }, { status: 403 }), request, allowedOrigins);
+      }
+      const installationWorkspaceId = await resolveWorkspaceScope();
+      if (!installationWorkspaceId) return workspaceUnresolvedResponse();
+      const expectedWorkspaceId = request.headers.get("x-expected-workspace-id");
+      if (expectedWorkspaceId !== null && expectedWorkspaceId !== installationWorkspaceId) {
+        return withAllowlistedCors(Response.json({ error: "integration_workspace_changed" }, {
+          status: 409, headers: { "cache-control": "private, no-store" },
+        }), request, allowedOrigins);
+      }
+      return withAllowlistedCors(await routeOrganizationInstallations(forwardRequest(), env.DB, {
+        actorType: "human", actorId: user.id, tenantId, workspaceId: installationWorkspaceId,
+        role: profile?.role || "member",
+      }, organizationInstallationConfig(env)), request, allowedOrigins);
     }
 
     if (isManagedConnectionIntentPath(url.pathname)) {
