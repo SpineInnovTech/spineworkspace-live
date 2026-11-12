@@ -268,6 +268,36 @@ projections, not 13 Lovable apps. The fixed sidebar is one shell, and only Work 
 by domain. Thirteen apps would recreate the duplicate-workbench problem in
 [FI-13](../yc-w27/01-FUNDAMENTAL-ISSUES-AUDIT.md).
 
+#### Starting point: the existing Lovable Workbench
+
+The founder pointed to two existing Lovable projects. Checked read-only on 2026-11-12:
+
+- Project `fff269a2-7c11-4bab-8c37-c8f1586f5e49` syncs to `NirmalPrinceJ/Business_Intelligence`
+  (last commit 2026-10-31, 166 files). It is already the "Adaptive Workbench": TanStack Start
+  on Cloudflare Workers, with a Workday shell (desk, inbox, tasks, triage, memory, twin,
+  connectors, onboarding, admin) and department workbenches. Its frozen doctrine (`mem/`,
+  `.lovable/plan.md`) matches this plan: every read goes through one projection SDK to the
+  Gateway, no Supabase, and old `apps/web` is "a donor library, not a migration target".
+  **Recommended as the base for the Workbench.**
+- Project `7961e42c-9b6e-465a-aaa1-e798fdba1f14` is not linked to any repository visible to
+  this session. Its owner needs to say what it is before it is placed in this plan.
+
+Neither project is visible to the Lovable account connected to this session
+(`dev-user@spineinnovtech.com`). Share them into that workspace, or connect the owning
+account, before using Lovable tools from a session.
+
+Gaps between that Workbench and the platform, to close before cut-over:
+
+| Gap | In the Lovable Workbench | In the platform | Resolution |
+| --- | --- | --- | --- |
+| Projection contract | Its own SDK calls `POST /api/v1/projections/:name` and expects `{ name, version, generatedAt, payload }`. Names: `workspace`, `executive`, `finance`, `operations`, `personal`, … | Gateway serves `/api/v1/projections/compose/:domain` and `/department/:domain` with registry IDs and domain enforcement. `@spineworkspace/sdk` has no projection method. | **One SDK** (D12): add `projection.load` with this envelope to `@spineworkspace/sdk`, implement it in Gateway on top of the existing authorized compose path, and replace the Workbench's in-repo SDK with the published one. |
+| Departments | 12 codes: `cs`, `sales`, `marketing`, `revops`, `support`, `eng`, `product`, `finance`, `legal`, `hr`, `sc`, `svc` | 13 canonical IDs. The Workbench is missing Technical Account Success, Content and Founder & Operations. It adds `sc` (supply chain) and a separate `product`. | Map to canonical IDs; the platform's domain-ID list stays authoritative (F1). |
+| Sign-in | Demo login (`admin`/`admin`, any email) stored in `localStorage`. A bearer token, if set, is also kept in `localStorage`. | Neon Auth session; Gateway verifies membership. | Hand sign-in to `auth.…`. Use the session cookie on `spineworkspace.com`, not a token in `localStorage`, which any injected script can read. |
+| Data | Only `/desk` loads through the SDK; other screens use local mock fixtures. | — | Wire each screen to `projection.load` before its domain counts as at parity. |
+| Name | "IntegrateWise" in 15 source files and the README. | Product name is SpineWorkspace (ADR-2026-09-28-01). | Rename in the Workbench. |
+| Public pages | Its own home, product, platform, solutions and pricing pages. | Apex Marketing and the solution doors. | Remove them, or make them the solution doors. Do not run a third marketing site (D13). |
+| Location | `NirmalPrinceJ` personal account. Worker named `tanstack-start-app`, with no routes. | Decision: new SpineInnovTech repository. | Move or relink the Lovable GitHub connection to the SpineInnovTech repository. Check Lovable's GitHub settings first, because transferring the repository may break the sync. |
+
 What the platform must provide before Lovable work can produce a real Workbench:
 
 | Prerequisite | Current state | Needed |
@@ -333,6 +363,8 @@ grant access. Workbench reads go only through Gateway `/api/v1`.
 | D9 | `platform` host owner | `apps/platform`, as you set; retire Web's `/platform/*` after phase 2. |
 | D10 | Single marketplace | One marketplace in `apps/platform`, served on `marketplace.…`, reading the same registries as Platform Console. |
 | D11 | Keep git history for moved files? | Yes, with `git filter-repo` path extraction. |
+| D12 | Which SDK does the Lovable Workbench use? | One: `@spineworkspace/sdk`, extended with `projection.load` in the Workbench's envelope. Retire the Workbench's in-repo SDK. Two SDKs over one Gateway would drift. |
+| D13 | Where do the solution doors live: a separate doors app, or the Lovable Workbench's public pages? | One public site per audience. Either rebuild the doors in the Lovable repository and drop its generic marketing pages, or keep a separate doors app. Do not keep both. |
 
 ## Appendix — inventory method
 
