@@ -32,6 +32,16 @@ There are 16 connectors, all attached to project `spineworkspace-live`.
 Tokens are minted only inside a deployment of the attached project (Vercel OIDC).
 `experimental_startInstallation`, which lets a customer organization install the app, is feature-gated by Vercel.
 
+GitHub connector details (management API, read-only; secrets are reported only as encrypted):
+
+- **Branding:** customers install a GitHub App named `spineworkspace-live` (app 5575858). It is owned by the
+  **SpineInnovTech GitHub organization**, not by Vercel. The name is not customer-facing and can be changed in the
+  organization's app settings (confirm with Vercel before renaming).
+- **Ejection:** managed ejection is unsupported, but because our organization owns the app, installations would
+  survive leaving Vercel; only a new private key would be needed. Per-user OAuth grants may still need re-consent.
+- **Triggers:** `pull_request` triggers are enabled with destination `/triggers/github` on the project. Nothing serves
+  that path, so deliveries fall through to the catch-all route. Repointing them to the `connect` service is follow-up work.
+
 ## 3. Vault change (approved 2026-11-12)
 
 `iw-providers` / `prod` / `/` now has `CONTEXT_GATEWAY_ASSERTION_SECRET` v1 and

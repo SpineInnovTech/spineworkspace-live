@@ -1,13 +1,29 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const snapshotFile = join(root, "docs/evidence/2026-10-03/mcp-d1-connections-snapshot.json");
 const snapshotBackup = readFileSync(snapshotFile, "utf8");
+// The refresh chain writes tracked evidence. Restore every file it can touch,
+// byte for byte, whatever the outcome, so running the test leaves no changes.
+const touchedEvidence = [
+  "mcp-d1-connections-snapshot.json",
+  "p0-6-authorized-source-plane.json",
+  "p0-6-d1-freeze-candidates.json",
+  "p0-6-preflight-blockers.json",
+].map((name) => join(root, "docs/evidence/2026-10-03", name));
+const evidenceBackups = new Map(touchedEvidence.map((file) => [file, existsSync(file) ? readFileSync(file) : null]));
+function restoreEvidence() {
+  for (const [file, content] of evidenceBackups) {
+    if (content === null) rmSync(file, { force: true });
+    else writeFileSync(file, content);
+  }
+}
+try {
 
 const mcpFixture = {
   success: true,
@@ -76,3 +92,6 @@ try {
 }
 
 console.log("p0-6-refresh-d1-evidence.test.mjs — pass");
+} finally {
+  restoreEvidence();
+}
