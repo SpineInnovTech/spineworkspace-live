@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-11-12 — Platform surfaces, seven hosts and the Console wiring matrix
+
+- **Decision:** [ADR-2026-11-12-04](canonical/adr/ADR-2026-11-12-04-platform-surfaces-hosts-and-console-wiring.md) records the founder's four 12 Nov directives.
+  - Mission: the Spine Intelligence Platform is independently consumable, and SpineWorkspace is its first-party application.
+  - Two boards: the customer Platform Board is `apps/platform` on `platform.*`; the operator-only Control Board's authority is checked on the server.
+  - Seven host responsibilities, recorded as the target rather than as deployed.
+  - One Console access contract: authenticated platform APIs only, no privileged database access.
+  - What counts as wired, the order of work, the completion journey, and the delivery rules.
+- **Evidence:** the [Console wiring matrix](operations/platform-console-wiring-matrix.md) traces every Console route handler (41) and Board surface to its Gateway owner. Paths were probed in-process against the Gateway with a signed token.
+  - Integration Manager: 7 of 14 capabilities connected locally, 3 partial, 1 blocked (per-user authorization on frozen Nango), 2 disconnected (mapping writes; capability invocation, which lives in `apps/web`), 1 static (schemas and mappings come from bundled catalogues). None is live.
+  - Two Console reads have no runtime handler: `GET /api/v1/connectors/hosts` (falls through to Connector, which does not define it) and `GET /api/v1/activation/readiness` (answers exactly like an invented path).
+  - Operator APIs enforce the separate Tenants `platform_operators` grant. `apps/platform-console` instead reads the canonical and identity databases directly and uses a different operator authority. It gets no host until its reads move behind operator APIs.
+- **Baseline:**
+  - `apps/platform`: typecheck clean, 757 tests.
+  - `apps/platform-console`: typecheck clean, 89 tests.
+  - `check:architecture` passes, including R25; the dependency ledger has 259 entries.
+- **Scope:** docs and analysis only. No route, host, binding or deployment changed.
+
 ## 2026-11-12 — This repository is the Spine Intelligence Platform; boundary enforced
 
 - Decision [ADR-2026-11-12-03](canonical/adr/ADR-2026-11-12-03-platform-repository-and-product-separation.md): this repository is the platform; `apps/web` and `apps/marketing` are product apps that move to a product repository. Product apps reach the platform only through `@spineworkspace/sdk`, `@spineworkspace/contracts`, `@spineworkspace/design-system`, HTTPS and MCP; platform code never imports a product app; no platform logic or credential lives in a product app. Extraction comes first and URLs stay stable.

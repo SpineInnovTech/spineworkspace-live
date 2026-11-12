@@ -1,0 +1,150 @@
+# Platform Console wiring matrix (phase 1: discover actual runtime ownership)
+
+Date: 2026-11-12 · Candidate: `dev` @ `00074375` + PR #802 @ `7f1aa509` · Trace: SPINE-UI, SPINE-ECO, SPINE-AUTH, SPINE-OPS
+Decision context: [ADR-2026-11-12-04](../canonical/adr/ADR-2026-11-12-04-platform-surfaces-hosts-and-console-wiring.md)
+
+This matrix traces what the Console shows to where that data actually comes from:
+UI → Console route handler (BFF) → Gateway → owning service → storage. A page that renders is not
+counted as wired. Evidence levels follow the [platform readiness audit](platform-readiness-audit.md):
+**S** source, **L** proven locally, **D** deployed and read back, **V** verified live. **Nothing in this
+matrix is at D or V.**
+
+## Method
+
+1. Every Console route handler under `apps/platform/app/api/v1` (41) was traced to its upstream, and every
+   Board surface in `apps/platform/lib/server/board/surfaces.ts` to its Gateway path.
+2. **Gateway probe, signed.** The Gateway worker (`services/gateway/src/index.ts`) was run in-process under its
+   own test harness (`gateway.test.ts`: signed token, `createMockEnv`), with every downstream binding replaced by
+   a recorder. Each upstream path the Console uses was called, and the response status and forwarded binding
+   were recorded. The probe file was temporary and is not committed.
+   - The unsigned probe proves nothing: the Gateway answers 401 to every `/api/v1` path before routing,
+     including an invented one.
+   - With a signed token, an invented path answers `503 domain_authority_unavailable`. A Console path that
+     answers the same way, and has no handler in any service, is **disconnected**.
+3. Static search for each path's handler across `services/*/src`.
+4. **Not done:** calls to production (this environment's network refuses `*.spineworkspace.com`), real
+   Neon/D1 data, and browser rendering.
+
+Classes: **Connected (L)**: Console route → Gateway handler → owning service, with local tests.
+**Static**: data bundled at build time, not tenant runtime state. **Disconnected**: no runtime handler.
+**Blocked**: the path exists but its broker or binding is unavailable. **Retired**: answers 410 by design.
+
+## Baseline (this candidate, local)
+
+| Check | Result |
+| --- | --- |
+| `apps/platform` typecheck | clean (after building `@spineworkspace/sdk`; the unbuilt package is an environment condition, not a defect) |
+| `apps/platform` tests | 93/93 files, 757 tests |
+| `apps/platform-console` typecheck and tests | clean; 9/9 files, 89 tests |
+| `pnpm run check:architecture` | all rules pass, including R25 |
+| `pnpm run report:repository-boundary` | 259 ledger entries |
+
+## Integration Manager: the 14 required capabilities
+
+| # | Capability | Console surface → route | Gateway → owner → storage | State |
+| --- | --- | --- | --- | --- |
+| 1 | List available integrations from the connector registry | `/integrate`, `/integrate/marketplace` → Board `marketplace` | `GET /api/v1/connectors/catalog?view=marketplace` (`index.ts`) → D1 catalog | Connected (L). Probe: 503 "availability could not be checked" without a bound availability source |
+| 2 | Show the tenant's existing bindings | `/connections` → `integration-manager/connection-registry`; Board `connections` | `GET /api/v1/connections` (`connection-registry.ts`) → D1 031/017/036/039/041; `/api/v1/marketplace/connections` → `MARKETPLACE_INSTALLATION` | Connected (L). Registry requires a verified product session (probe: 401 `product_session_required`); marketplace read forwards (probe: forwarded) |
+| 3 | Discover permitted provider capabilities | `/configure/discovery` → `workspace/discovery` | `GET /api/v1/workspace/discovery` (`developer-console.ts`) → BFF, Knowledge, Spine `connector_registry` | Connected (L). Probe: 200 with fan-out to all three. Returns navigation and capabilities, not provider objects |
+| 4 | Initiate authorization | Organization: `organization-installations` (POST bind). Per-user: `nango-session`, `hubspot-authorization` | `/api/v1/organization-installations` → D1 041 → Vercel Connect (`apps/vercel-connect`); `/api/v1/managed-connection-intents/…` → Nango | Organization path Connected (L), unpublished. Per-user path **Blocked**: Nango is frozen (ADR-2026-11-12-01); per-user Vercel Connect runs only in `apps/web` |
+| 5 | Persist activation and configuration state | `organization-installations`; `/integrate/activate` → `activation/[...]` | D1 041 (versioned, leased); `/api/v1/activation/runs` (`activation-run.ts`) | Connected (L) |
+| 6 | Test connectivity with authorized operations | Installation `sync` action | `/api/v1/organization-installations/{id}/sync` → `/internal/connect/jobs/*` | Partial. A sync run is the only test; there is no separate connectivity probe. The registry reports how each status is known, so a stored credential is not shown as healthy |
+| 7 | Display discovered objects and schemas | `/configure/schemas`, `/configure/mappings` | None. Rendered from `CANONICAL_OBJECT_INVENTORY` (spine-schema) and `PROVIDER_OBJECT_CLASS_MAP` (connectors) | **Static.** These are the platform's declared catalogues, not objects discovered in the tenant's sources, though the pages are marked `binding="bound"`. Schema Agent output has no Console path |
+| 8 | Create or update configuration mappings | none | none | **Disconnected.** No mutation route exists in the Console or the Gateway for mappings |
+| 9 | Validate and compile effective configuration | `/configuration` (workspace versions); `/configure/versions` → `fabric/effective-config` | Workspace versions through the Board; compiled view from bundled `lib/generated/effective-config.json` | Partial. Workspace versions are runtime-backed. The compiled view is **Static**: the artifact of the deployment lane, not a tenant compile |
+| 10 | Read governed business context | `/context/*` → Board `knowledge`, `memories`, `continuity` | `/api/v1/knowledge`, `/api/v1/cognitive/memories`, `/api/v1/continuity` | Connected (L). Probe: knowledge and memories require a resolved workspace (409 `WORKSPACE_UNRESOLVED` under the mock); continuity 200 |
+| 11 | Invoke an authorized capability | none in the Console | Capability prepare, approve, execute and receipt routes live in `apps/web` (ADR-2026-11-12-03, finding 2) | **Disconnected from the Console.** Blocked on extraction step 3 |
+| 12 | Show approval requirements and execution results | `/govern/approvals` → `govern/approvals/[planId]/[action]`; `governance-console/[view]` | `/api/v1/govern/approvals/…`, `/api/v1/governance-console/…` → Govern | Connected (L). Production: Govern lacks `PIPELINE`/`SPINE` bindings and schema 001–003 (PL-08) |
+| 13 | Verify provider readback and reconciliation | Customer: installation last-run status. Operator: `/control/reconciliation` | `/api/v1/control-reconciliation` → Pipeline, grant-checked | Partial. No customer-facing readback of a provider write |
+| 14 | Surface errors, audit events and traces | `/audit` (Board `audit`), `/govern/traces`, `/govern/executions` | Board audit; `/api/v1/governance-console/{traces,executions}` | Connected (L) for governance; no correlated trace across integration, pipeline and execution (PL-13) |
+
+**Result: 7 connected locally, 3 partial, 1 blocked, 2 disconnected, 1 static.** No row is live. The first
+vertical slice cannot be proven end to end until rows 4 (per-user), 7, 8 and 11 have a runtime path, and
+the integration chain is published (readiness audit, critical path 1–5).
+
+## Disconnected Console reads (found by the probe)
+
+| Console surface | Path called | What the Gateway does | Consequence |
+| --- | --- | --- | --- |
+| Board `hosts` (`/hosts`, `/integrate/hosts`) | `GET /api/v1/connectors/hosts` | No handler. Falls through to the `CONNECTOR` binding, and no service defines the path | The panel reports "unavailable" for every tenant |
+| Board activation readiness (`surfaces.ts`, `CONTRACT_PATHS.activationReadiness`) | `GET /api/v1/activation/readiness` | No handler in any service. The response is identical to an invented path | The readiness panel can never show readiness |
+
+Both surfaces report the failure honestly (`unavailable`, with the HTTP status); neither invents a value. The
+fix is an owner decision, not a Console change: host connections belong to the registry's phase 2 (host
+consents through Tenants, ADR-2026-11-12-02), and readiness to the activation owner.
+
+## Every Console route handler
+
+| Group | Console routes | Upstream | State |
+| --- | --- | --- | --- |
+| Integration Manager | `integration-manager/{connection-registry, organization-installations, providers, nango-session, hubspot-authorization, hubspot-adoption, hubspot-company-grants}` | Gateway (see table above) | Connected (L); Nango-brokered paths frozen |
+| Activation | `activation/[...]`, `personal-activation/[...]` | `/api/v1/activation/*` | Connected (L) |
+| Board | `board/[...segments]` (dispatcher for every Board surface) | Gateway paths in `surfaces.ts`, through one `callGateway` | Connected except `hosts` and activation readiness |
+| Discovery and catalogue | `workspace/discovery`, `console/[resource]` (discovery, onboarding schema, platform endpoints, connected ecosystem, MCP servers, knowledge search) | Gateway | Connected (L); `onboarding/schema` 503 without its schema service |
+| Configuration Fabric | `fabric/effective-config` | bundled artifact | Static |
+| Access and roles | `access-grants/[...]`, `domain-roles/[...]`, `keys`, `keys/[keyId]` | `/api/v1/access/*`, `/api/v1/keys` → Tenants (assertion) | Connected (L). Production: assertion pair not bound (PL-02) |
+| Governance | `govern/approvals/[planId]`, `govern/approvals/[planId]/[action]`, `governance-console/[view]` | Gateway → Govern | Connected (L) |
+| Intelligence and Twin | `intelligence-console/[...]`, `workspace-twin/[...]` | `/api/v1/intelligence-console`, `/api/v1/cognitive/twin/*` | Connected (L). Production: Intelligence 0005 absent (PL-07) |
+| Context and continuity | `context-graph`, `continuity-console`, `personal-continuity/[...]` | Gateway | Connected (L) |
+| Pipeline | `pipeline-console/[...]` | Gateway → Pipeline | Connected (L) |
+| MCP | `mcp-inventory/[...]`, `connectors/mcp-pool` | Gateway; the pool manifest is built in the Console from `@spineworkspace/connectors` | Inventory connected (L); pool manifest static |
+| Developer | `developers/[...]` | Gateway | Connected (L) |
+| Operator (Control Board) | `control-console/[view]`, `control-reconciliation`, `control-registries/[...]` | Gateway → Tenants / Pipeline | Connected (L); grant-enforced (below) |
+| Session | `auth/session` | Reads the shared session after the Gateway verifies identity and membership (`resolveActor`) | Connected (L). Sign-in itself happens only at `app.spineworkspace.com/login` (`ONE_ACCESS_LOGIN_URL`; ADR-2026-11-12-03, M2) |
+| Profiles | `profiles/[profile]` | local deployment profile | Static |
+| Retired | `connections`, `connections/[provider]`, `connections/provider-connect`, `twin`, `twin/[...]`, `twin/context-records`, `twin/runs/[runId]` | none | Retired (410) |
+
+**Access contract today.** All forwarding routes resolve the actor from the verified session, check
+the Board scope header (stale workspace answers 409), and send `Authorization`, `x-tenant-id` and
+`x-expected-workspace-id` from the server. Board reads add `x-trace-id`. What is missing for phase 2 is
+**one** client: each Integration Manager route repeats this logic; correlation IDs, error mapping and
+cache invalidation differ by route.
+
+## Platform Board and Control Board
+
+| | `apps/platform` | `apps/platform-console` |
+| --- | --- | --- |
+| Role | Customer Platform Board, plus an operator group at `/control/*` (access, fleet, incidents, reconciliation, registries, releases, tenants) | Operator Control Board: 29 pages (estate, tenancy, runtime, registries, data, delivery, commercial…) |
+| Host | `platform.spineworkspace.com` (deployed 10 Nov) | none; no deployment configuration |
+| Data access | Console route handlers → Gateway only | **Direct PostgreSQL** with `SPINE_DATABASE_URL` and `DATABASE_URL` (`src/lib/estate/pool.ts`, `spine-db.ts`, `identity.ts`) |
+| Operator authority | UI: `admin` in an allow-listed owner tenant (`viewer.ts`). Data: the Gateway forwards to Tenants, which requires an active, unexpired `platform_operators` grant (`operator` or `observer`) separate from membership (`tenants/src/control-console.ts`); reconciliation and registry reviews check the same grant | Operator role read from `neon_auth."user".role` |
+
+Findings:
+
+1. **Operator data is enforced server-side** in `apps/platform`: a customer owner or admin without a
+   `platform_operators` grant is refused by Tenants, whatever the navigation shows.
+2. **Two operator authorities exist.** `apps/platform-console` decides operator status from the identity
+   database's user role; the platform decides from the Tenants grant. One must be retired.
+3. **`apps/platform-console` breaks the access rule** (ADR-2026-11-12-04, decision 4): it reads the canonical
+   and identity databases directly with connection strings. Before it can serve `admin.spineworkspace.com`,
+   its reads must move behind operator APIs on the Gateway.
+
+## Seven hosts: target ownership against today
+
+| Host | Target owner (founder, 2026-11-12) | Today (production host map, 12 Nov) | Gap before any DNS change |
+| --- | --- | --- | --- |
+| `auth` | `apps/auth`: One Auth UI | `services/gateway`: OAuth issuer and API | `apps/auth` is a legacy scaffold its README forbids deploying. Sign-in, sign-up, invitation and session code is in `apps/web` (13 pages, 7 handlers, 36 `lib/auth` files). The issuer's OAuth endpoints already live on this host and must keep working |
+| `onboarding` | `apps/activation` + activation services | `apps/web` | `apps/activation` is legacy and undeployed (16 files); the working journey is in `apps/web` |
+| `connector` | Connector services; no duplicate UI | `apps/web` | Callbacks run through the Gateway → Tenants; Vercel Connect egress is `apps/vercel-connect` |
+| `platform` | `apps/platform` | `apps/platform` | Aligned. PR #802 panels unpublished |
+| `mcp` | Spine Network MCP | `services/mcp-connector` | Aligned. `apps/mcp-servers` serves `mcp-gateway` separately; decision pending |
+| `marketplace` | Marketplace UI on the platform registry | `apps/web` | The Console already reads the Gateway catalog at `/integrate/marketplace`; a second catalog must not be built |
+| `admin` | Operator-only console | no DNS record | `apps/platform-console` has no deployment, reads databases directly and has its own operator authority |
+
+## Next slices (in order)
+
+1. **One platform access client** (phase 2). Collapse the per-route forwarding into one typed server
+   client: session exchange, verified scope, correlation ID on every call, one error map, mutation
+   invalidation. Contract first, then migrate the Integration Manager routes. No behaviour change.
+2. **Integration Manager rows 7, 8 and 11**: route Schema Agent output and mapping writes through the Gateway,
+   and put capability invocation behind Govern and the Gateway (ADR-2026-11-12-03, step 3). The Console then
+   calls them; it does not implement them.
+3. **Owner decisions for the two disconnected reads** (`connectors/hosts`, `activation/readiness`).
+4. **Control Board:** move `apps/platform-console` reads behind Gateway operator APIs and the Tenants grant;
+   then decide its host.
+5. **Publish and verify live**, in the readiness audit's critical path order. Only then can any row reach D or V.
+
+## Boundary
+
+Read-only, local analysis plus an in-process Gateway probe. No route, host, binding or deployment was
+changed, and nothing was called in production.

@@ -254,6 +254,20 @@ This repository is the **Spine Intelligence Platform**. `apps/web` (the Workbenc
   New coupling fails the gate; when you remove coupling, delete its ledger line
   (`pnpm run report:repository-boundary -- --prune`). Do not add ledger lines.
 
+**Platform surfaces and Console wiring ([ADR-2026-11-12-04](docs/canonical/adr/ADR-2026-11-12-04-platform-surfaces-hosts-and-console-wiring.md)).**
+
+- **Two boards.** `apps/platform` is the customer Platform Board on `platform.*`. The Control Board is
+  operator-only, and operator authority is checked on the server. Hiding navigation is not authorization.
+- **Seven hosts** (`auth`, `onboarding`, `connector`, `platform`, `mcp`, `marketplace`, `admin`) have
+  fixed responsibilities. The ADR records them as the target, not as deployed. Change no DNS or route until
+  that host has been verified.
+- **Access contract.** A Console's server side calls authenticated platform APIs only, never a database
+  with privileged credentials.
+- **Proof.** A view is wired only when its runtime path is proven. A 200 response or a stored credential is
+  not proof.
+- **Burn-down.** Track the work in the
+  [Console wiring matrix](docs/operations/platform-console-wiring-matrix.md). Raise a row only with evidence.
+
 ---
 
 ## Two databases, two purposes
