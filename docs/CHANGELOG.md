@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-12 — This repository is the Spine Intelligence Platform; boundary enforced
+
+- Decision [ADR-2026-11-12-03](canonical/adr/ADR-2026-11-12-03-platform-repository-and-product-separation.md): this repository is the platform; `apps/web` and `apps/marketing` are product apps that move to a product repository. Product apps reach the platform only through `@spineworkspace/sdk`, `@spineworkspace/contracts`, `@spineworkspace/design-system`, HTTPS and MCP; platform code never imports a product app; no platform logic or credential lives in a product app. Extraction comes first and URLs stay stable.
+- Architecture rule R25 scans imports in both directions and requires them to equal `config/governance/repository-boundary-ledger.txt` exactly: new coupling fails, and removed coupling must be struck. 262 entries today (`apps/web` 197, `apps/marketing` 16, platform-side imports of a product app 47, published-surface defects 2). `pnpm run report:repository-boundary` prints the burn-down.
+- Findings recorded as move criteria: the Console signs in through the product app, and MCP sends sign-up and onboarding there; `apps/web` carries the capability routes and an authority store with an in-process governance fallback; `contracts` and `design-system` cannot yet be installed outside this workspace.
+- Nothing was moved, renamed, published or deployed.
+
 ## 2026-11-12 — Console: organization installations and one connections view
 
 - Platform Console `/integrate` gains an organization-installation panel: status, last run, account, and bind, pause, resume and sync controls for workspace admins. Members see the state without controls.

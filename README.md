@@ -2,6 +2,8 @@
 
 > **Spine InnovTech is the company. SpineWorkspace is the product: the workspace where humans and AI work on the same business context, with separate continuity, governed execution, and one continuous work loop.**
 
+> **Repository scope ([ADR-2026-11-12-03](docs/canonical/adr/ADR-2026-11-12-03-platform-repository-and-product-separation.md)):** this repository is the **Spine Intelligence Platform**, the platform layer beneath the workspace. The Workbench (`apps/web`) and the public site (`apps/marketing`) are product apps that consume the platform through its published surface. They are being extracted to their own repository.
+
 **Company:** Spine InnovTech Private Limited (display: Spine InnovTech)
 
 **Company / platform domain:** `spineworkspace.com`  

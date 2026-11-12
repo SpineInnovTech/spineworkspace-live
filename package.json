@@ -51,6 +51,8 @@
     "test:developer-entry-points-alignment": "node --test scripts/check-developer-entry-points-alignment.test.mjs",
     "test:infrastructure-substrate": "node --test scripts/check-infrastructure-substrate-boundaries.test.mjs",
     "test:architecture-r13": "node --test scripts/check-architecture-boundaries-r13.test.mjs",
+    "test:repository-boundary": "node --test scripts/repository-boundary.test.mjs",
+    "report:repository-boundary": "node scripts/repository-boundary.mjs",
     "test:workbench-governed-path": "pnpm --filter @spineworkspace/gateway exec vitest run src/workbench-governed-path.proof.integration.test.ts && pnpm --filter @spineworkspace/web exec vitest run app/api/v1/workbench/workbench-governed-path.proof.integration.test.ts",
     "verify:workbench-governed-live": "node scripts/verify-workbench-governed-live.mjs",
     "test:agent-harness": "node scripts/verify-agent-harness.mjs",

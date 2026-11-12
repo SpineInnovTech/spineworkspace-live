@@ -25,7 +25,7 @@ Evidence levels follow the [platform readiness audit](platform-readiness-audit.m
 
 | App | Purpose (as built) | Size: files / tests / pages / API routes | Production | Level | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| `web` | Workbench **and** most of the platform's user-facing flows: sign-in and sign-up, MCP host consent, onboarding and activation, connections and marketplace, per-user Vercel Connect, a second Console at `/platform` | 1,916 / 309 / 68 / 114 | Yes (5 hosts) | D (10 Nov build; later source unpublished) | Split before any move (see boundary) |
+| `web` | Workbench **and** most of the platform's user-facing flows: sign-in and sign-up, the consent-review hand-off, onboarding and activation, connections and marketplace, per-user Vercel Connect, a second Console at `/platform` | 1,916 / 309 / 68 / 114 | Yes (5 hosts) | D (10 Nov build; later source unpublished) | Split before any move (see boundary) |
 | `platform` | Customer Platform Console: about 50 route areas (organization, members, roles, integrate, connections, capabilities, governance, pipelines, twin, health and more) | 485 / 88 / 131 / 40 | Yes (`platform`) | D; 22 of 59 destinations were placeholders on 10 Nov | Platform-owned; the home for integration administration |
 | `platform-console` | Internal operator console (Spine InnovTech operations) | 65 / 9 / 29 / 1 | No host | S/L | Platform-owned; distinct from the customer Console |
 | `auth` | Legacy auth UI scaffold. Its README says: do not deploy or extend | 19 / 0 / 11 / 0 | No | S | Not identity infrastructure today (see boundary) |
@@ -74,12 +74,17 @@ Evidence levels follow the [platform readiness audit](platform-readiness-audit.m
 ## Integration gaps between the four domains
 
 - **One Auth ↔ Spine Network MCP.** Membership is now re-checked on every OAuth call (PR #802, unpublished). Console revocation of a host's consent still does not stop that host's tokens.
-- **One Auth ↔ product.** The sign-in UI and MCP host consent pages live in the product app. One Auth has no platform-owned user interface that a third-party frontend could reuse.
+- **One Auth ↔ product.** The sign-in and sign-up UI lives in the product app, and both the Console and Spine Network MCP send people there. MCP consent itself stays with the authorization server; `web` only hosts a hand-off page to the Console's consent review. One Auth has no platform-owned user interface that a third-party frontend could reuse.
 - **Spine Intelligence Platform ↔ Workbench.** Two Console implementations diverge. `web` calls many platform capabilities through its own route handlers rather than a published SDK contract.
 - **Spine Network MCP ↔ Workbench.** Host connections are not visible to users. The registry's phase 2 adds host consents through the Tenants owner.
 - **Integrations ↔ hosting.** Vercel Connect needs a Vercel runtime, but the product runs on Cloudflare. Organization installations solve this through `vercel-connect`; per-user flows still need to move there.
 
-## Repository boundary (founder proposal of 2026-11-12)
+## Repository boundary (founder decision of 2026-11-12)
+
+**Decided and enforced:** [ADR-2026-11-12-03](../canonical/adr/ADR-2026-11-12-03-platform-repository-and-product-separation.md)
+records the decision, the move criteria and the sequence. Architecture rule R25 holds import coupling to a
+ledger that only shrinks (262 entries on 2026-11-12; `pnpm run report:repository-boundary`). The assessment
+below is the analysis that led to it.
 
 **The target is right:** an independently deployable, commercially consumable platform, with SpineWorkspace as its first-party customer through authenticated APIs, MCP and the SDK. That is also what PL-10 (headless access) requires.
 
@@ -101,7 +106,7 @@ Evidence levels follow the [platform readiness audit](platform-readiness-audit.m
    - Per-user Connect goes to `vercel-connect`.
    - `web`'s `/platform` and `/admin` redirect to `platform.*`.
 3. **Retire** `one-access`, `one-access-console`, `connector` and `activation`. **Remove** `portfolio`. **Decide** on `mcp-servers`.
-4. **Move `marketing`** first: low coupling, no identity. Its release pipeline must be split, because Web and Marketing currently publish as a pair.
+4. **Move `marketing`** first: low coupling, no identity. Its release must be separated, because Web and Marketing share one release lane and script.
 5. **Move `web`** after the first live journey (IN-07 or E2E-01). It then consumes the platform the same way any customer frontend would.
 
 ## Boundary

@@ -292,7 +292,9 @@ jobs:
               || echo "unit tests failed — non-blocking signal (known test-harness debt)"
       - run:
           name: Architecture boundaries (hard gate)
-          command: pnpm run check:architecture
+          command: |
+            pnpm run test:repository-boundary
+            pnpm run check:architecture
       - run:
           name: Governed execution chain (hard gate)
           command: pnpm run test:governed-chain
