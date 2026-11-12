@@ -268,35 +268,55 @@ projections, not 13 Lovable apps. The fixed sidebar is one shell, and only Work 
 by domain. Thirteen apps would recreate the duplicate-workbench problem in
 [FI-13](../yc-w27/01-FUNDAMENTAL-ISSUES-AUDIT.md).
 
-#### Starting point: the existing Lovable Workbench
+#### Starting point: the two existing Lovable projects
 
-The founder pointed to two existing Lovable projects. Checked read-only on 2026-11-12:
+Both are in the founder's SpineInnovtech Lovable workspace, both are published on
+`lovable.app`, and both are TanStack Start apps on Cloudflare Workers (Worker name
+`tanstack-start-app`, no routes). Read with the Lovable connector on 2026-11-12; nothing
+was changed.
 
-- Project `fff269a2-7c11-4bab-8c37-c8f1586f5e49` syncs to `NirmalPrinceJ/Business_Intelligence`
-  (last commit 2026-10-31, 166 files). It is already the "Adaptive Workbench": TanStack Start
-  on Cloudflare Workers, with a Workday shell (desk, inbox, tasks, triage, memory, twin,
-  connectors, onboarding, admin) and department workbenches. Its frozen doctrine (`mem/`,
-  `.lovable/plan.md`) matches this plan: every read goes through one projection SDK to the
-  Gateway, no Supabase, and old `apps/web` is "a donor library, not a migration target".
-  **Recommended as the base for the Workbench.**
-- Project `7961e42c-9b6e-465a-aaa1-e798fdba1f14` is not linked to any repository visible to
-  this session. Its owner needs to say what it is before it is placed in this plan.
+| | **Account Success & TAM** (`7961e42c-…`) | **Business Intelligence** (`fff269a2-…`) |
+| --- | --- | --- |
+| Last edited | 2026-11-11 | 2026-10-29 |
+| Scope | One domain, done in depth: accounts, renewals, Approval Gate (Proposed → Approved → Handed over → In progress → Done → Verified), handover tasks, Digital Memory with private attachments, calendar, meetings, notes, role views (CSM, TAM, Manager, Leadership), integration consent and ingestion. Tested helpers for approval steps, roles and dashboard figures. | Multi-department shell: desk, inbox, tasks, triage, decide, memory, Twin, connectors, and `/$dept` workbenches with gate, execute and Twin tabs. Projection-first doctrine in `mem/`. Most screens still read local mock data. |
+| Identity | Supabase Auth (Lovable Cloud) | Supabase Auth (Lovable Cloud) |
+| Data | **Its own backend:** Supabase tables for accounts, proposals, tasks, memory, calendar, profiles, roles and per-user integrations, plus storage and server-side AI calls. | Mock fixtures, plus a same-origin pass-through (`/api/gateway/*`) to `gateway.spineworkspace.com` that forwards any path. A Supabase JWT is not a credential Gateway accepts, so these calls cannot authenticate today. |
+| Platform seam | `src/lib/spine-contract.ts` (`SpineGateway`) and `docs/spine-gateway-contract.md`: 7 endpoints (`/v1/accounts`, `/v1/proposals` + decision + handover, `/v1/memory`). Its target host is `cs.spineworkspace.com`. Its roadmap says "Make Account Success the template for other workbenches — on hold until the platform is ready". | In-repo projection SDK: `POST /projections/:name`, envelope `{ name, version, generatedAt, payload }`. |
+| Extras | Paddle payments, paused. | **Its own MCP server** at `/mcp` with OAuth: `get-business-overview`, `get-department`, `list-signals`. |
 
-Neither project is visible to the Lovable account connected to this session
-(`dev-user@spineinnovtech.com`). Share them into that workspace, or connect the owning
-account, before using Lovable tools from a session.
+`NirmalPrinceJ/Business_Intelligence` on GitHub is an older copy of the second project:
+it still says "IntegrateWise" and has no Supabase. Use Lovable, not that repository, as
+the source of truth.
 
-Gaps between that Workbench and the platform, to close before cut-over:
+What has to change in both before either can be the production Workbench:
 
-| Gap | In the Lovable Workbench | In the platform | Resolution |
-| --- | --- | --- | --- |
-| Projection contract | Its own SDK calls `POST /api/v1/projections/:name` and expects `{ name, version, generatedAt, payload }`. Names: `workspace`, `executive`, `finance`, `operations`, `personal`, … | Gateway serves `/api/v1/projections/compose/:domain` and `/department/:domain` with registry IDs and domain enforcement. `@spineworkspace/sdk` has no projection method. | **One SDK** (D12): add `projection.load` with this envelope to `@spineworkspace/sdk`, implement it in Gateway on top of the existing authorized compose path, and replace the Workbench's in-repo SDK with the published one. |
-| Departments | 12 codes: `cs`, `sales`, `marketing`, `revops`, `support`, `eng`, `product`, `finance`, `legal`, `hr`, `sc`, `svc` | 13 canonical IDs. The Workbench is missing Technical Account Success, Content and Founder & Operations. It adds `sc` (supply chain) and a separate `product`. | Map to canonical IDs; the platform's domain-ID list stays authoritative (F1). |
-| Sign-in | Demo login (`admin`/`admin`, any email) stored in `localStorage`. A bearer token, if set, is also kept in `localStorage`. | Neon Auth session; Gateway verifies membership. | Hand sign-in to `auth.…`. Use the session cookie on `spineworkspace.com`, not a token in `localStorage`, which any injected script can read. |
-| Data | Only `/desk` loads through the SDK; other screens use local mock fixtures. | — | Wire each screen to `projection.load` before its domain counts as at parity. |
-| Name | "IntegrateWise" in 15 source files and the README. | Product name is SpineWorkspace (ADR-2026-09-28-01). | Rename in the Workbench. |
-| Public pages | Its own home, product, platform, solutions and pricing pages. | Apex Marketing and the solution doors. | Remove them, or make them the solution doors. Do not run a third marketing site (D13). |
-| Location | `NirmalPrinceJ` personal account. Worker named `tanstack-start-app`, with no routes. | Decision: new SpineInnovTech repository. | Move or relink the Lovable GitHub connection to the SpineInnovTech repository. Check Lovable's GitHub settings first, because transferring the repository may break the sync. |
+- **Identity.** Replace Supabase Auth with sign-in through `auth.spineworkspace.com`
+  (Neon Auth, ADR-2026-11-03-01) and the shared session. Two identity providers is the
+  split the platform has already ruled out.
+- **Data.** Business data lives in the Spine, behind Gateway. The Account Success
+  project's Supabase tables are a second backend (the FI-02 failure) and must be retired
+  after any real data is migrated. Its `SpineGateway` seam is the right place to switch.
+  The nearest Gateway surfaces are Spine entities for accounts, Twin and
+  execution-package approvals for proposals and handover, and cognitive memory for
+  memory. Each mapping has to be verified, not assumed. Direct `PATCH` of account fields
+  such as ARR and health conflicts with governed writes and source-system authority; it
+  becomes a proposal or a Workbench-side annotation.
+- **One contract (D12).** The two projects expect two different APIs (`SpineGateway`
+  REST and a projection SDK), and neither matches Gateway. Extend `@spineworkspace/sdk`
+  to cover both, implement it in Gateway on the existing authorized paths, and use only
+  that SDK in the Workbench.
+- **MCP.** Drop the Business Intelligence project's own MCP server. `mcp.spineworkspace.com`
+  is the platform's single MCP endpoint (seven-host decision).
+- **Gateway access.** Replace the open pass-through with the SDK's own calls, and let
+  Gateway derive the tenant from the verified session, not a forwarded `x-tenant-id`.
+- **Departments.** Map the Business Intelligence project's 12 department codes (`cs`,
+  `sales`, `marketing`, `revops`, `support`, `eng`, `product`, `finance`, `legal`, `hr`,
+  `sc`, `svc`) to the 13 canonical IDs. The platform's domain-ID list stays authoritative
+  (F1).
+- **Public pages.** Both ship their own home, product, platform, solutions and pricing
+  pages. Keep one public site per audience (D13).
+- **Hosts.** Map them to `app.spineworkspace.com`, and the solution doors to their hosts.
+  `cs.…` is an alias label in the estate, not a separate product host.
 
 What the platform must provide before Lovable work can produce a real Workbench:
 
@@ -363,8 +383,9 @@ grant access. Workbench reads go only through Gateway `/api/v1`.
 | D9 | `platform` host owner | `apps/platform`, as you set; retire Web's `/platform/*` after phase 2. |
 | D10 | Single marketplace | One marketplace in `apps/platform`, served on `marketplace.…`, reading the same registries as Platform Console. |
 | D11 | Keep git history for moved files? | Yes, with `git filter-repo` path extraction. |
-| D12 | Which SDK does the Lovable Workbench use? | One: `@spineworkspace/sdk`, extended with `projection.load` in the Workbench's envelope. Retire the Workbench's in-repo SDK. Two SDKs over one Gateway would drift. |
+| D12 | Which SDK does the Lovable Workbench use? | One: `@spineworkspace/sdk`, extended with `projection.load` (the Business Intelligence envelope) and the `SpineGateway` operations (accounts, proposals, decision, handover, memory). Retire both in-repo contracts. Two SDKs over one Gateway would drift. |
 | D13 | Where do the solution doors live: a separate doors app, or the Lovable Workbench's public pages? | One public site per audience. Either rebuild the doors in the Lovable repository and drop its generic marketing pages, or keep a separate doors app. Do not keep both. |
+| D14 | Which Lovable project is the Workbench base? | **Account Success & TAM.** It has working, tested flows and an explicit platform seam, and its own roadmap already plans to become the template for other workbenches. Bring in the Business Intelligence project's department shell, manifests and projection doctrine, then retire that project. Account Success is the first domain to reach parity because it is furthest along, not because the 13-domain scope narrows. |
 
 ## Appendix — inventory method
 
