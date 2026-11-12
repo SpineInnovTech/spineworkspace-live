@@ -318,21 +318,53 @@ What has to change in both before either can be the production Workbench:
 - **Hosts.** Map them to `app.spineworkspace.com`, and the solution doors to their hosts.
   `cs.…` is an alias label in the estate, not a separate product host.
 
-What the platform must provide before Lovable work can produce a real Workbench:
+**Founder decision (2026-11-12): one Gateway and one sign-in everywhere.** Every app,
+including both Lovable projects, uses the common Gateway for all business data and the
+common One Auth session for identity. Data in the Lovable projects' Supabase databases
+is not migrated. Lovable Cloud may stay attached, but it is never used for sign-in,
+tenant or role decisions, or business data.
 
-| Prerequisite | Current state | Needed |
+How the common session works today (source, not live verification):
+
+- One Auth (today Web's `/login` and `/api/auth/session`) signs the user in with Neon
+  Auth. It then sets the httpOnly `iw_session` cookie, which holds the Neon Auth JWT, on
+  `.spineworkspace.com` (`AUTH_COOKIE_DOMAIN`).
+- Every other app reads that cookie **on its server** and calls Gateway with
+  `Authorization: Bearer <credential>`. Gateway verifies the JWT and resolves user, tenant,
+  workspace and membership. `apps/platform` already works this way
+  (`apps/platform/lib/server/session.ts`).
+- Consequence: the Lovable Workbench must be served on a `spineworkspace.com` host through
+  a Lovable custom domain. `*.lovable.app` previews never receive the cookie, so they
+  cannot use the common session.
+
+What the platform must provide, and what the Lovable app must change:
+
+| Item | Current state (2026-11-12) | Needed |
 | --- | --- | --- |
-| SDK methods for domain data | Catalog endpoints `/api/v1/workspace/projection/{department}` and `/api/v1/workspace/entities` have **no SDK method**. Knowledge search, Spine Network and integrations also have none ([SDK freeze](2026-11-04-gateway-sdk-contract-freeze.md)). | Add the methods and contract tests, and freeze them. Without them a Lovable Workbench cannot render a domain view. |
-| Catalog matches SDK | 14 of 23 SDK methods call routes the public catalog does not list. | Close freeze punch-list items so Lovable prompts can follow the catalog. |
-| Published SDK | Publish-ready but not published; blocked on a team npm publish credential. | Publish it (D7), or vendor a pinned build into the Lovable repository as a stopgap. |
-| Sign-in | Product login is Neon Auth through Web today. | Lovable app hands sign-in to `auth.…` and receives the session at `app.…` (D8). |
-| Origins | Gateway `ALLOWED_ORIGINS` lists the current app hosts. | Add the Lovable preview and production origins. No wildcards. |
+| SDK coverage | `@spineworkspace/sdk` 1.2.0 already has `session`, `workspace` (projection, compose, entities, entity360, canvas), `context`, `work`, `twin`, `execution`, `capability`, `connectors`, `knowledge`, `spineNetwork`, `mcp`, `continuity`, and `rules.decisionStep`. The 2026-11-04 freeze gaps for projection and entities are closed. | Map the Account Success app's `SpineGateway` calls (table below). The only missing area is **memory documents**: there is no SDK namespace. Check Gateway's cognitive memory routes before adding one. |
+| SDK on npm | **Not published.** `npm view @spineworkspace/sdk` returns 404, and so do `gateway-sdk`, `design-system` and `contracts`. Lovable installs dependencies from npm. | Publish `@spineworkspace/sdk`. This needs a team npm publish credential (D7). It is the first hard blocker. |
+| Return after sign-in | One Auth returns only to its own paths or the Platform Console handoff (`/auth/platform`, origin from `PLATFORM_CONSOLE_URL`). | Add a Workbench handoff that mirrors `/auth/platform`: `/auth/workbench?path=…` → verified entry → redirect to `WORKBENCH_APP_URL`. It fails closed when unset. Reserve the host label in `entry-hosts.ts`. |
+| Gateway access from the app | Business Intelligence forwards any path with the browser's `Authorization` and `x-tenant-id`. Account Success calls Supabase. | A server route in the Lovable app reads `iw_session` and forwards it as `Bearer` to Gateway, only for SDK paths. It never forwards a tenant header. Tenant choice uses One Auth's signed tenant-selection cookie. No browser-side token and no CORS change. |
+| Sign-in UI | Supabase email/password forms in both projects. | Remove them. Sign-in, sign-up and sign-out redirect to One Auth. Use the SDK's `browser-session` bridge for status and renewal. |
+| Host | Both projects are published on `lovable.app`. | Custom domain on `spineworkspace.com` (D15). |
+
+`SpineGateway` (Account Success app) → `@spineworkspace/sdk` 1.2.0:
+
+| App call | SDK call | Note |
+| --- | --- | --- |
+| `listAccounts()` | `workspace.compose("account-success")`, `workspace.entities({ type })`, `workspace.entity360(id)` | Accounts are Spine entities, read through the authorized projection. |
+| `updateAccount(id, patch)` | `work.create()` + `twin.propose(workId)` | No direct writes to ARR or health. An edit becomes a governed proposal. |
+| `listProposals()` | `twin.propose` results and `execution.state(id)` | Verify the list shape against Gateway. |
+| `decideProposal()` | `execution.approve(id)` / `execution.reject(id)` | Approval Gate stays server-side. |
+| `createHandoverTask()` | `work.create()` / `twin.handoff()` | Idempotency stays with Gateway. |
+| `listMemory()` / `saveMemory()` | — | **Gap.** No SDK memory-document namespace yet. |
+| Step labels | `rules.decisionStep` | Already ported to the SDK. |
 
 Guardrails for every Lovable prompt and review:
 
-- All data, writes and AI calls go through `@spineworkspace/sdk` to Gateway. Do not
-  enable Lovable's built-in database, auth or edge functions. A second backend in the
-  browser is the failure recorded in FI-02.
+- All data, writes and AI calls go through `@spineworkspace/sdk` to Gateway. Lovable Cloud
+  (Supabase) is never used for sign-in, tenant or role decisions, or business data. A
+  second backend is the failure recorded in FI-02.
 - No provider credentials, no direct provider calls, and no canonical writes from the app.
 - Domain visibility comes from Gateway responses, never from client-side role checks.
 - Use `@spineworkspace/design-system` tokens so the Workbench matches Platform and Marketing.
@@ -386,6 +418,7 @@ grant access. Workbench reads go only through Gateway `/api/v1`.
 | D12 | Which SDK does the Lovable Workbench use? | One: `@spineworkspace/sdk`, extended with `projection.load` (the Business Intelligence envelope) and the `SpineGateway` operations (accounts, proposals, decision, handover, memory). Retire both in-repo contracts. Two SDKs over one Gateway would drift. |
 | D13 | Where do the solution doors live: a separate doors app, or the Lovable Workbench's public pages? | One public site per audience. Either rebuild the doors in the Lovable repository and drop its generic marketing pages, or keep a separate doors app. Do not keep both. |
 | D14 | Which Lovable project is the Workbench base? | **Account Success & TAM.** It has working, tested flows and an explicit platform seam, and its own roadmap already plans to become the template for other workbenches. Bring in the Business Intelligence project's department shell, manifests and projection doctrine, then retire that project. Account Success is the first domain to reach parity because it is furthest along, not because the 13-domain scope narrows. |
+| D15 | Which host serves the Lovable Workbench? | A new transition host such as `workbench.spineworkspace.com`, so it runs beside `apps/web` with the real shared session. Move it to `app.…` once login has moved to `auth.…` (D8) and `apps/web` retires. `cs.…` is taken as an Account Success alias. |
 
 ## Appendix — inventory method
 
