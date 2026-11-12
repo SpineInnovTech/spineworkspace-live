@@ -91,46 +91,112 @@ export function rejectCrossOrigin(request: Request): PlatformFailure | null {
 export type ScopeMessages = {
   /** 401 when no verified session exists. */
   readonly signIn: string;
-  /** 403 for API keys, guests or a session without a workspace. */
+  /** 403 for API keys, guests, a session without a workspace, or `allow` refusing. */
   readonly forbidden?: string;
   /** 409 when the browser's Board scope is stale. */
   readonly changed?: string;
+  /** Stable codes for these failures, where a route's contract already names them. */
+  readonly codes?: { readonly signIn?: string; readonly forbidden?: string; readonly changed?: string };
+  /** Further authorization over the verified scope, such as an admin-only view. */
+  readonly allow?: (scope: PlatformScope) => boolean;
 };
 
 export async function requirePlatformScope(
   request: Request,
   messages: ScopeMessages
 ): Promise<PlatformResult<PlatformScope>> {
+  const codes = messages.codes ?? {};
   const actor = await resolveActor(request);
-  if (!actor) return failed(401, messages.signIn, "sign_in_required");
-  if (actor.via !== "session" || !actor.workspaceId || actor.profile === "guest") {
-    return failed(403, messages.forbidden ?? "A verified workspace session is required.", "workspace_session_required");
+  if (!actor) return failed(401, messages.signIn, codes.signIn ?? "sign_in_required");
+  const scope: PlatformScope | null =
+    actor.via === "session" && actor.workspaceId && actor.profile !== "guest"
+      ? { tenantId: actor.tenantId, workspaceId: actor.workspaceId, userId: actor.userId, profile: actor.profile }
+      : null;
+  if (!scope || (messages.allow && !messages.allow(scope))) {
+    return failed(
+      403,
+      messages.forbidden ?? "A verified workspace session is required.",
+      codes.forbidden ?? "workspace_session_required"
+    );
   }
-  const scope: PlatformScope = {
-    tenantId: actor.tenantId,
-    workspaceId: actor.workspaceId,
-    userId: actor.userId,
-    profile: actor.profile,
-  };
   if (request.headers.get(BOARD_SCOPE_HEADER) !== boardScopeKey(scope)) {
     return failed(
       409,
       messages.changed ?? "Your workspace or session changed. Refresh before continuing.",
-      "integration_workspace_changed"
+      codes.changed ?? "integration_workspace_changed"
     );
   }
   return { ok: true, value: scope };
 }
 
+/** The Gateway ingress for this deployment; `GATEWAY_URL` is the older binding name. */
+export function platformGatewayBase(): string | null {
+  return gatewayBase() || process.env.GATEWAY_URL?.trim().replace(/\/+$/, "") || null;
+}
+
 export async function openPlatformConnection(
   request: Request,
-  unavailable: { readonly error: string; readonly code: string }
+  unavailable: { readonly error: string; readonly code: string },
+  sessionRequired: { readonly error: string; readonly code: string } = {
+    error: "Sign in again to continue.",
+    code: "product_session_required",
+  }
 ): Promise<PlatformResult<PlatformConnection>> {
-  const base = gatewayBase();
+  const base = platformGatewayBase();
   if (!base) return failed(503, unavailable.error, unavailable.code);
   const credential = await getGatewaySessionCredential(request);
-  if (!credential) return failed(401, "Sign in again to continue.", "product_session_required");
+  if (!credential) return failed(401, sessionRequired.error, sessionRequired.code);
   return { ok: true, value: { base, authorization: `Bearer ${credential}` } };
+}
+
+/** Failure codes for routes whose `error` field is itself a machine code. */
+export type CodeStyle = {
+  readonly signIn: string;
+  readonly forbidden: string;
+  readonly changed: string;
+  readonly unavailable: string;
+};
+
+export const CONSOLE_CODES = {
+  signIn: "authentication_required",
+  forbidden: "forbidden",
+  changed: "workspace_changed",
+} as const;
+
+/** A failure whose message is its code, for routes whose clients read `error` as a code. */
+export function codeFailure(request: Request, status: number, code: string): Response {
+  return platformFailure(request, { status, error: code, code });
+}
+
+/**
+ * Scope and connection for a code-style route. The scope key is what the route returns to the
+ * browser so it can detect a changed workspace; evidence parsers take `evidenceScope(scope)`.
+ */
+export async function openCodeStyleCall(
+  request: Request,
+  codes: CodeStyle,
+  allow?: (scope: PlatformScope) => boolean
+): Promise<PlatformResult<{ scope: PlatformScope; scopeKey: string; connection: PlatformConnection }>> {
+  const scope = await requirePlatformScope(request, {
+    signIn: codes.signIn,
+    forbidden: codes.forbidden,
+    changed: codes.changed,
+    codes,
+    allow,
+  });
+  if (!scope.ok) return scope;
+  const connection = await openPlatformConnection(
+    request,
+    { error: codes.unavailable, code: codes.unavailable },
+    { error: codes.signIn, code: codes.signIn }
+  );
+  if (!connection.ok) return connection;
+  return { ok: true, value: { scope: scope.value, scopeKey: boardScopeKey(scope.value), connection: connection.value } };
+}
+
+/** The scope an evidence contract must match: tenant, workspace and the person asking. */
+export function evidenceScope(scope: PlatformScope) {
+  return { tenantId: scope.tenantId, workspaceId: scope.workspaceId, principalId: scope.userId };
 }
 
 /**

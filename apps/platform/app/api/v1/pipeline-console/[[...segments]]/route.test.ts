@@ -21,7 +21,7 @@ describe("pipeline console BFF", () => {
     const response = await GET(request(), route());
     expect(response.status).toBe(200); expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(await response.json()).toMatchObject({ scope, data: { runs: [] } });
-    expect(fetcher.mock.calls[0][1].headers).toEqual({ "content-type": "application/json", authorization: "Bearer fixture-session", "x-tenant-id": "tenant-a", "x-expected-workspace-id": "workspace-a" });
+    expect(fetcher.mock.calls[0][1].headers).toEqual({ "content-type": "application/json", authorization: "Bearer fixture-session", "x-tenant-id": "tenant-a", "x-expected-workspace-id": "workspace-a", "x-correlation-id": expect.any(String) });
   });
   it("rejects stale workspace, guest, API keys, and cross-origin control changes before forwarding", async () => {
     const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);

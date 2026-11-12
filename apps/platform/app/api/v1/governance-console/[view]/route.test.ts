@@ -19,7 +19,7 @@ it("uses verified credentials and scope and returns a safe no-store projection",
   const fetcher = vi.fn().mockResolvedValue(Response.json({ ...evidence(), ownerSecret: "hidden" })); vi.stubGlobal("fetch", fetcher);
   const response = await GET(request(), route()); expect(response.status).toBe(200);
   expect(response.headers.get("cache-control")).toBe("private, no-store"); expect(await response.text()).not.toContain("hidden");
-  expect(fetcher.mock.calls[0][1].headers).toEqual({ "content-type": "application/json", authorization: "Bearer fixture-session", "x-tenant-id": "tenant", "x-expected-workspace-id": "workspace" });
+  expect(fetcher.mock.calls[0][1].headers).toEqual({ "content-type": "application/json", authorization: "Bearer fixture-session", "x-tenant-id": "tenant", "x-expected-workspace-id": "workspace", "x-correlation-id": expect.any(String) });
 });
 it("rejects missing credentials, wrong workspace, unsupported identities and cross-origin writes before forwarding", async () => {
   const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
