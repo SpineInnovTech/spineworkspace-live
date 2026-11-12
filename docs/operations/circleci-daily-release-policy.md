@@ -1,5 +1,15 @@
 # On-demand production releases (CircleCI)
 
+**Hosted fleet close-out, 2026-11-11:** Production is the only hosted Worker
+fleet. Do not recreate TEST or remote dev Workers, and do not create non-production
+Cloudflare credentials for CircleCI. `deploy_environment=dev` runs dry-run validation
+only; `publish-dev.mjs` refuses live publication. The read-only access preflight
+(`scripts/check-release-target-access.mjs`, Secrets Vault `release-preflight`)
+verifies the production release targets, their bound resources and vault keys.
+Pre-production evidence is fixtures, CI and Vercel Preview on `dev`; hosted
+acceptance happens after the held, reversible production release. See
+[evidence](../evidence/2026-11-11/cloud-agent-infra-access.md).
+
 **Source-lane correction, 2026-11-03:** New source promotion is dev → main,
 with main → dev back-sync after each promotion and before new sessions.
 Staging-required references below are historical; protected production

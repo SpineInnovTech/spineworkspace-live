@@ -2,24 +2,40 @@
 -- PostgreSQL only; requires 080/081/089/106. Never apply to the D1 edge cache.
 -- Legacy callers retain their existing path. Admitted events must use this
 -- function so event replay never creates another canonical or projection version.
-
-CREATE TABLE IF NOT EXISTS spine.canonical_intake_events (
-  tenant_id TEXT NOT NULL REFERENCES platform.tenants(id),
-  event_id TEXT NOT NULL CHECK (event_id ~ '^[a-f0-9]{64}$'),
-  event_hash TEXT NOT NULL CHECK (event_hash ~ '^[a-f0-9]{64}$'),
-  workspace_id TEXT NOT NULL CHECK (length(trim(workspace_id)) BETWEEN 1 AND 256),
-  canonical_id TEXT NOT NULL,
-  entity_type TEXT NOT NULL,
-  entity_id TEXT NOT NULL REFERENCES public.spine_entities(id),
-  entity_version INTEGER NOT NULL CHECK (entity_version > 0),
-  timeline_id TEXT NOT NULL REFERENCES public.spine_timeline(id),
-  projection_id UUID NOT NULL REFERENCES spine.entities(id),
-  projection_version INTEGER NOT NULL CHECK (projection_version > 0),
-  outbox_id TEXT NOT NULL UNIQUE,
-  promotion_event JSONB NOT NULL CHECK (jsonb_typeof(promotion_event) = 'object'),
-  committed_at TEXT NOT NULL,
-  PRIMARY KEY (tenant_id, event_id)
-);
+--
+-- public.spine_entities.id is UUID where the table predates 080 (001 created it;
+-- 080's CREATE TABLE IF NOT EXISTS never replaced it — this is production) and
+-- TEXT where 080 created it. The receipt follows the owner's actual key type;
+-- the owner's key is never converted.
+DO $$
+DECLARE
+  v_entity_key TEXT;
+BEGIN
+  SELECT format_type(a.atttypid, a.atttypmod) INTO v_entity_key
+    FROM pg_attribute a
+   WHERE a.attrelid = 'public.spine_entities'::regclass AND a.attname = 'id' AND NOT a.attisdropped;
+  IF v_entity_key IS NULL OR v_entity_key NOT IN ('uuid', 'text') THEN
+    RAISE EXCEPTION 'canonical_intake_entity_key_unsupported: %', coalesce(v_entity_key, 'missing');
+  END IF;
+  EXECUTE format($ddl$
+    CREATE TABLE IF NOT EXISTS spine.canonical_intake_events (
+      tenant_id TEXT NOT NULL REFERENCES platform.tenants(id),
+      event_id TEXT NOT NULL CHECK (event_id ~ '^[a-f0-9]{64}$'),
+      event_hash TEXT NOT NULL CHECK (event_hash ~ '^[a-f0-9]{64}$'),
+      workspace_id TEXT NOT NULL CHECK (length(trim(workspace_id)) BETWEEN 1 AND 256),
+      canonical_id TEXT NOT NULL,
+      entity_type TEXT NOT NULL,
+      entity_id %s NOT NULL REFERENCES public.spine_entities(id),
+      entity_version INTEGER NOT NULL CHECK (entity_version > 0),
+      timeline_id TEXT NOT NULL REFERENCES public.spine_timeline(id),
+      projection_id UUID NOT NULL REFERENCES spine.entities(id),
+      projection_version INTEGER NOT NULL CHECK (projection_version > 0),
+      outbox_id TEXT NOT NULL UNIQUE,
+      promotion_event JSONB NOT NULL CHECK (jsonb_typeof(promotion_event) = 'object'),
+      committed_at TEXT NOT NULL,
+      PRIMARY KEY (tenant_id, event_id)
+    )$ddl$, v_entity_key);
+END $$;
 
 CREATE OR REPLACE FUNCTION spine.reject_intake_receipt_mutation() RETURNS trigger
 LANGUAGE plpgsql AS $$
@@ -42,7 +58,7 @@ DECLARE
   v_projection spine.entities;
   v_canonical_id TEXT := p_payload ->> 'canonical_id';
   v_type TEXT := p_payload ->> 'entity_type';
-  v_entity_id TEXT := gen_random_uuid()::text;
+  v_entity_id public.spine_entities.id%TYPE := gen_random_uuid();
   v_timeline_id TEXT := gen_random_uuid()::text;
   v_version INTEGER;
   v_current_count INTEGER;

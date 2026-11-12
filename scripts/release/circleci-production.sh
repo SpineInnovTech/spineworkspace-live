@@ -199,6 +199,11 @@ if [[ " ${TARGETS[*]} " == *" tenants "* ]]; then
   node scripts/release/tenants-version.mjs preflight "$REPORT_DIR/tenants-preflight.json"
   node scripts/release/production-tenants-schema.mjs preflight "$REPORT_DIR/tenants-schema-preflight.json"
 fi
+# Owner migrations (Gateway/Govern/Pipeline/Intelligence D1 and canonical PostgreSQL) are
+# applied only by the separately approved schema-prerequisites workflow. A code release
+# verifies they are present and fails closed otherwise; it never changes them.
+# PostgreSQL owners need PRODUCTION_SCHEMA_DATABASE_URL reaching the production Hyperdrive origin.
+node scripts/release/production-owner-schema.mjs verify "$REPORT_DIR/owner-schema-verified.json" "${TARGETS[@]}"
 for integration_owner in gateway connector; do
   if [[ " ${TARGETS[*]} " == *" $integration_owner "* ]]; then
     node scripts/release/managed-integrations-version.mjs "$integration_owner" preflight
@@ -218,7 +223,7 @@ pnpm run test:deployment-policy
 pnpm run check:deployment-policy
 node --test scripts/release/circleci-release-plan.test.mjs scripts/release/github-production.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/production-memory-schema.test.mjs scripts/release/production-pipeline-cache-schema.test.mjs scripts/release/production-continuity-schema.test.mjs scripts/release/production-managed-connections-schema.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/managed-integrations-version.test.mjs scripts/release/connector-candidate.test.mjs scripts/release/source-credentials.test.mjs scripts/release/fabric-release-artifacts.test.mjs scripts/release/platform-bootstrap.test.mjs scripts/release/bootstrap-platform-production.test.mjs scripts/release/gateway-version.test.mjs scripts/release/mcp-gateway-version.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/opennext-preview-props.test.mjs scripts/circleci/frontend-theme.test.mjs scripts/release/push-release-tag.test.mjs
 pnpm run check:architecture
-node --test scripts/release/tenants-version.test.mjs scripts/release/production-tenants-schema.test.mjs
+node --test scripts/release/tenants-version.test.mjs scripts/release/production-tenants-schema.test.mjs scripts/release/production-owner-schema.test.mjs
 node --test scripts/check-governed-wiring-bindings.test.mjs
 pnpm run check:governed-wiring-bindings
 pnpm run fabric:check
