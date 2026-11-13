@@ -95,7 +95,7 @@ The fabric consumes governed Spine data. Its training source is:
 execution → readback → reconciliation → verified outcome → training signal
 ```
 
-An agent scratchpad, a raw provider response, and an unreconciled action are excluded. Provider acknowledgement stays an observation until reconciliation, which is the same rule as ADR-2026-11-13-01.
+An agent scratchpad, a raw provider response, and an unreconciled action are excluded. Reconciliation alone does not accept a training example: the source has to be the verified outcome. A blank source, an unrecognized source, and an earlier step on the path stay out. Provider acknowledgement stays an observation until reconciliation, which is the same rule as ADR-2026-11-13-01.
 
 There is one fabric and several models. One network does not learn every target.
 

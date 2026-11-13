@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-13 — Training examples are verified outcomes only
+
+- A reconciled flag is not a training example. The source has to be `verified-outcome`. A blank source, an unrecognized source, and an earlier step on the path stay out.
+- Local proof: learning-fabric contract tests. No model was trained and no Worker was deployed. [Evidence](evidence/2026-11-13/learning-fabric.md).
+
 ## 2026-11-13 — Full-sync countdown and event heartbeat
 
 - The first-data countdown includes only providers that still have no full sync. A later delta sync reads as sync in progress. Cancelling the workbench event stream, or a failed write on it, clears the heartbeat timer.
