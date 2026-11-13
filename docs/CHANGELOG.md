@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Planning notes use the console color system
+
+- Role marks, product badges, and status fills on the estate planning notes use primary, success, warning, and danger. Saturated labels use the theme foreground so they stay readable in light and dark. The second display headline uses the display face at the console title size. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Planning notes fill the page and live actions use the link button
 
 - Commercial, pricing, capability, intelligence, and cumulative planning notes drop the 1280px and 1440px columns and share the page inset with the heading. Their header actions use the shared outline button. Control reconciliation, registry sources, Twin intake, and the draft reload use the shared link button. Twin pagination no longer underlines on hover. Unbound module states fill the console body. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

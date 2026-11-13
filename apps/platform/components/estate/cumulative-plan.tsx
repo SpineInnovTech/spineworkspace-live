@@ -22,7 +22,7 @@ const GITHUB_ESTATE = [
   },
   {
     cat: "Published design system — use it, don't rebuild it",
-    color: "bg-emerald-600 text-white",
+    color: "bg-success/15 text-success",
     repos: [
       { name: "design-system", size: "136 KB", lang: "TypeScript", note: "Public. @spineworkspace/design-system v1.0.0 — --iw-* tokens, 47 primitives, Twin grammar. Import it, don't copy it.", action: "PUBLISHED" },
     ],
@@ -55,7 +55,7 @@ const GITHUB_ESTATE = [
   },
   {
     cat: "Auth, MCP & platform primitives",
-    color: "bg-violet-600 text-white",
+    color: "bg-primary text-primary-foreground",
     repos: [
       { name: "iw-spine-network-mcp", size: "3.5 MB", lang: "TypeScript", note: "Spine Network MCP — MCP server for spine. Now packages/spine-network.", action: "MIGRATED" },
       { name: "iw-mcppool-mcp-server", size: "—", lang: "TypeScript", note: "MCP Pool server — now services/mcp-pool. Check for pool logic not yet migrated.", action: "COMPARE" },
@@ -179,9 +179,9 @@ const CUMULATIVE_PLAN = [
 
 function StatusDot({ status }: { status: string }) {
   const map: Record<string, string> = {
-    closed: "bg-emerald-500", verified: "bg-emerald-500",
-    open: "bg-amber-500", partly: "bg-sky-500", superseded: "bg-muted-foreground",
-    live: "bg-emerald-500", build: "bg-muted-foreground",
+    closed: "bg-success", verified: "bg-success",
+    open: "bg-warning", partly: "bg-primary", superseded: "bg-muted-foreground",
+    live: "bg-success", build: "bg-muted-foreground",
   };
   return <span className={`inline-block h-2 w-2 rounded-full ${map[status] || "bg-border"}`} />;
 }
@@ -195,10 +195,10 @@ function SevBadge({ sev }: { sev: string }) {
 function ActionBadge({ action }: { action: string }) {
   const map: Record<string, string> = {
     "BUILD HERE": "bg-foreground text-background",
-    "PUBLISHED": "bg-emerald-600 text-white",
-    "HARVEST": "bg-amber-500 text-white",
-    "HARVEST UX": "bg-sky-600 text-white",
-    "MIGRATE": "bg-violet-600 text-white",
+    "PUBLISHED": "bg-success/15 text-success",
+    "HARVEST": "bg-warning/15 text-warning",
+    "HARVEST UX": "bg-primary/15 text-primary",
+    "MIGRATE": "bg-primary text-primary-foreground",
     "MIGRATED": "bg-[var(--success-muted)] text-[var(--success-muted-foreground)] ring-1 ring-success/40",
     "COMPARE": "bg-[var(--info-muted)] text-[var(--info-muted-foreground)] ring-1 ring-info/40",
     "KEEP": "bg-foreground text-background",

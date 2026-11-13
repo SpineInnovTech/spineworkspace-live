@@ -14,11 +14,6 @@ const ROLES = [
     department: "Executive",
     primaryEntity: "Strategic Objective",
     personas: ["Founder", "CEO", "COO"],
-    color: "#0ea5e9",
-    bg: "bg-sky-500",
-    lightBg: "bg-sky-500/10",
-    ring: "ring-sky-500/20",
-    text: "text-sky-400",
     toolCount: 1,
     cognitiveCount: 2,
     totalCaps: 3,
@@ -35,11 +30,6 @@ const ROLES = [
     department: "Sales",
     primaryEntity: "Opportunity",
     personas: ["SDR", "AE", "VP Sales"],
-    color: "#3b82f6",
-    bg: "bg-blue-500",
-    lightBg: "bg-blue-500/10",
-    ring: "ring-blue-500/20",
-    text: "text-blue-400",
     toolCount: 7,
     cognitiveCount: 3,
     totalCaps: 10,
@@ -56,11 +46,6 @@ const ROLES = [
     department: "Customer Success",
     primaryEntity: "Account",
     personas: ["CSM", "TAM", "VP CS"],
-    color: "#8b5cf6",
-    bg: "bg-violet-500",
-    lightBg: "bg-violet-500/10",
-    ring: "ring-violet-500/20",
-    text: "text-violet-400",
     toolCount: 5,
     cognitiveCount: 4,
     totalCaps: 9,
@@ -77,11 +62,6 @@ const ROLES = [
     department: "Support",
     primaryEntity: "Ticket",
     personas: ["Agent", "TSE", "Head Support"],
-    color: "#ec4899",
-    bg: "bg-pink-500",
-    lightBg: "bg-pink-500/10",
-    ring: "ring-pink-500/20",
-    text: "text-pink-400",
     toolCount: 3,
     cognitiveCount: 2,
     totalCaps: 5,
@@ -98,11 +78,6 @@ const ROLES = [
     department: "Marketing",
     primaryEntity: "Campaign",
     personas: ["Specialist", "Campaign Mgr", "CMO"],
-    color: "#f59e0b",
-    bg: "bg-amber-500",
-    lightBg: "bg-amber-500/10",
-    ring: "ring-amber-500/20",
-    text: "text-amber-400",
     toolCount: 2,
     cognitiveCount: 3,
     totalCaps: 5,
@@ -119,11 +94,6 @@ const ROLES = [
     department: "Delivery",
     primaryEntity: "Project",
     personas: ["PM", "Program Mgr", "PMO"],
-    color: "#10b981",
-    bg: "bg-emerald-500",
-    lightBg: "bg-emerald-500/10",
-    ring: "ring-emerald-500/20",
-    text: "text-emerald-400",
     toolCount: 4,
     cognitiveCount: 2,
     totalCaps: 6,
@@ -140,11 +110,6 @@ const ROLES = [
     department: "Operations",
     primaryEntity: "Process",
     personas: ["Ops Analyst", "COO", "Chief Staff"],
-    color: "#6366f1",
-    bg: "bg-indigo-500",
-    lightBg: "bg-indigo-500/10",
-    ring: "ring-indigo-500/20",
-    text: "text-indigo-400",
     toolCount: 3,
     cognitiveCount: 3,
     totalCaps: 6,
@@ -161,11 +126,6 @@ const ROLES = [
     department: "Engineering",
     primaryEntity: "Service",
     personas: ["Engineer", "PM", "VP Eng"],
-    color: "#06b6d4",
-    bg: "bg-cyan-500",
-    lightBg: "bg-cyan-500/10",
-    ring: "ring-cyan-500/20",
-    text: "text-cyan-400",
     toolCount: 4,
     cognitiveCount: 3,
     totalCaps: 7,
@@ -182,11 +142,6 @@ const ROLES = [
     department: "People",
     primaryEntity: "Employee",
     personas: ["HR Spec", "Recruiter", "Head People"],
-    color: "#f97316",
-    bg: "bg-orange-500",
-    lightBg: "bg-orange-500/10",
-    ring: "ring-orange-500/20",
-    text: "text-orange-400",
     toolCount: 3,
     cognitiveCount: 2,
     totalCaps: 5,
@@ -203,11 +158,6 @@ const ROLES = [
     department: "Finance",
     primaryEntity: "Invoice",
     personas: ["Analyst", "Controller", "CFO"],
-    color: "#84cc16",
-    bg: "bg-lime-500",
-    lightBg: "bg-lime-500/10",
-    ring: "ring-lime-500/20",
-    text: "text-lime-400",
     toolCount: 3,
     cognitiveCount: 1,
     totalCaps: 4,
@@ -224,11 +174,6 @@ const ROLES = [
     department: "Legal",
     primaryEntity: "Contract",
     personas: ["Counsel", "Contract Mgr", "GC"],
-    color: "#a855f7",
-    bg: "bg-purple-500",
-    lightBg: "bg-purple-500/10",
-    ring: "ring-purple-500/20",
-    text: "text-purple-400",
     toolCount: 2,
     cognitiveCount: 2,
     totalCaps: 4,
@@ -245,11 +190,6 @@ const ROLES = [
     department: "Personal",
     primaryEntity: "Personal Task",
     personas: ["IC", "Founder Personal"],
-    color: "#71717a",
-    bg: "bg-muted-foreground",
-    lightBg: "bg-muted-foreground/10",
-    ring: "ring-muted-foreground/20",
-    text: "text-muted-foreground",
     toolCount: 2,
     cognitiveCount: 3,
     totalCaps: 5,
@@ -266,11 +206,6 @@ const ROLES = [
     department: "Operations",
     primaryEntity: "Incident",
     personas: ["Ops Eng", "SRE", "Ops Mgr"],
-    color: "#e11d48",
-    bg: "bg-rose-500",
-    lightBg: "bg-rose-500/10",
-    ring: "ring-rose-500/20",
-    text: "text-rose-400",
     toolCount: 3,
     cognitiveCount: 1,
     totalCaps: 4,
@@ -296,7 +231,6 @@ const TIERS = [
     label: "Free",
     price: "$0",
     priceNote: "per user/mo",
-    color: "zinc",
     includes: "Common shell only",
     capabilities: "Tool plane: view, search, basic CRUD",
     ai: "No AI",
@@ -308,7 +242,6 @@ const TIERS = [
     label: "Starter",
     price: "$99",
     priceNote: "per user/mo",
-    color: "emerald",
     includes: "1 role workbench",
     capabilities: "Tool plane + 1-2 AI features",
     ai: "Draft, Search, Summarize",
@@ -321,7 +254,6 @@ const TIERS = [
     label: "Pro",
     price: "$199",
     priceNote: "per user/mo",
-    color: "violet",
     includes: "3 role workbenches",
     capabilities: "Tool + Cognitive (3-4 AI features)",
     ai: "Forecast, Analyze, Generate, Personalize",
@@ -334,7 +266,6 @@ const TIERS = [
     label: "Enterprise",
     price: "$499",
     priceNote: "per user/mo",
-    color: "amber",
     includes: "All 13 workbenches",
     capabilities: "Full cognitive plane + custom Twins",
     ai: "All AI + custom models + autonomy",
@@ -366,10 +297,10 @@ export function CapabilityArchitecture() {
       <div className="px-4 lg:px-6 pb-6 pt-8">
         <div className="max-w-[760px]">
           <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-primary">
-            <span className="h-1.5 w-1.5 rounded-full bg-violet-600" />
+            <span className="h-1.5 w-1.5 rounded-full bg-primary" />
             You&apos;re right — the shell is common. AI is the product.
           </div>
-          <p className="mt-4 text-balance text-[32px] font-[650] leading-[0.95] tracking-[-0.03em] text-foreground md:text-[42px]">
+          <p className="mt-4 font-display text-balance text-3xl font-semibold tracking-tight text-foreground">
             One workbench shell.
             <br />
             <span className="text-muted-foreground">13 role projections. AI is the SKU.</span>
@@ -410,7 +341,7 @@ export function CapabilityArchitecture() {
             <div className="col-span-12 sm:col-span-6 lg:col-span-2 rounded-lg border border-primary/30 bg-primary/10 p-3">
               <div className="text-xs font-semibold text-primary">Work · role-specific</div>
               <div className="mt-2 text-[11px] leading-relaxed text-primary">16 views per role. This is where AI capabilities differentiate. Tool vs Cognitive.</div>
-              <div className="mt-2 inline-flex rounded-full bg-violet-600 px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-white">The product</div>
+              <div className="mt-2 inline-flex rounded-full bg-primary px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-primary-foreground">The product</div>
             </div>
           </div>
           <div className="mt-4 flex flex-wrap gap-2 text-xs">
@@ -441,12 +372,12 @@ export function CapabilityArchitecture() {
                 key={role.id}
                 onClick={() => setSelectedRole(role.id)}
                 className={`col-span-12 sm:col-span-6 lg:col-span-3 text-left rounded-lg border p-4 transition ${
-                  selectedRole === role.id ? "border-foreground bg-foreground text-background shadow-lg" : "border-border bg-card hover:border-border hover:shadow-sm"
+                  selectedRole === role.id ? "border-foreground bg-foreground text-background shadow-sm" : "border-border bg-card hover:border-border hover:shadow-sm"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-2.5">
-                    <span className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold text-white ${role.bg}`}>{role.shortLabel.slice(0, 2)}</span>
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">{role.shortLabel.slice(0, 2)}</span>
                     <div>
                       <div className={`text-sm font-semibold ${selectedRole === role.id ? "text-background" : "text-foreground"}`}>{role.label}</div>
                       <div className={`text-[11px] ${selectedRole === role.id ? "text-background/75" : "text-muted-foreground"}`}>{role.primaryEntity} · {role.department}</div>
@@ -457,7 +388,7 @@ export function CapabilityArchitecture() {
                 <div className={`mt-3 text-xs leading-relaxed ${selectedRole === role.id ? "text-background/75" : "text-muted-foreground"}`}>{role.description}</div>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {role.aiFeatures.slice(0, 3).map((f) => (
-                    <span key={f} className={`rounded-full px-2 py-1 text-[11px] font-medium ${selectedRole === role.id ? "bg-background/15 text-background ring-1 ring-background/30" : `${role.lightBg} ${role.text} ring-1 ${role.ring}`}`}>
+                    <span key={f} className={`rounded-full px-2 py-1 text-[11px] font-medium ${selectedRole === role.id ? "bg-background/15 text-background ring-1 ring-background/30" : "bg-primary/10 text-primary ring-1 ring-primary/20"}`}>
                       {f}
                     </span>
                   ))}
@@ -470,8 +401,8 @@ export function CapabilityArchitecture() {
                   </div>
                   <span className={`text-[11px] ${selectedRole === role.id ? "text-background/75" : "text-muted-foreground"}`}>·</span>
                   <div className="flex items-center gap-1">
-                    <span className="h-1.5 w-1.5 rounded-full bg-violet-500" />
-                    <span className={`text-[11px] font-medium ${selectedRole === role.id ? "text-violet-300 dark:text-violet-900" : "text-primary"}`}>{role.cognitiveCount} AI</span>
+                    <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                    <span className={`text-[11px] font-medium ${selectedRole === role.id ? "text-background" : "text-primary"}`}>{role.cognitiveCount} AI</span>
                   </div>
                   <span className={`ml-auto text-[11px] font-medium ${selectedRole === role.id ? "text-background/75" : "text-muted-foreground"}`}>{role.commercialTier}</span>
                 </div>
@@ -485,7 +416,7 @@ export function CapabilityArchitecture() {
               <div className="col-span-12 lg:col-span-8 rounded-lg border border-border bg-card p-6 shadow-sm">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <span className={`flex h-10 w-10 items-center justify-center rounded-lg text-sm font-bold text-white ${selected.bg}`}>{selected.shortLabel.slice(0, 2)}</span>
+                    <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">{selected.shortLabel.slice(0, 2)}</span>
                     <div>
                       <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">{selected.department} · {selected.primaryEntity}</div>
                       <div className="text-[18px] font-semibold tracking-tight text-foreground">{selected.label} Workbench</div>
@@ -514,7 +445,7 @@ export function CapabilityArchitecture() {
                     <div className="mt-1 text-xs text-primary">AI features you charge for. This is the commercial differentiator.</div>
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       {selected.aiFeatures.map((f) => (
-                        <span key={f} className="rounded-full bg-violet-600 px-2.5 py-1 text-xs font-semibold text-white">{f}</span>
+                        <span key={f} className="rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground">{f}</span>
                       ))}
                     </div>
                     <div className="mt-3 text-[11px] text-primary">{selected.cognitiveCount} AI capabilities · plane: cognitive · this is what you monetize</div>
@@ -548,9 +479,9 @@ export function CapabilityArchitecture() {
                       <span className="text-xs font-medium text-foreground">Tool only</span>
                       <span className="text-xs font-semibold text-foreground">Free</span>
                     </div>
-                    <div className="flex items-center justify-between rounded-lg bg-violet-600 px-3 py-2.5">
-                      <span className="text-xs font-semibold text-white">+ {selected.cognitiveCount} AI features</span>
-                      <span className="text-xs font-bold text-white">{selected.price}</span>
+                    <div className="flex items-center justify-between rounded-lg bg-primary px-3 py-2.5">
+                      <span className="text-xs font-semibold text-primary-foreground">+ {selected.cognitiveCount} AI features</span>
+                      <span className="text-xs font-bold text-primary-foreground">{selected.price}</span>
                     </div>
                     <div className="text-[11px] leading-relaxed text-muted-foreground">Customer pays for cognitive plane. Tool plane is the wedge to get them in.</div>
                   </div>
@@ -582,13 +513,13 @@ export function CapabilityArchitecture() {
                 <h2 className="text-[13px] font-semibold uppercase tracking-widest text-muted-foreground">Commercial tiers — charge by AI, not by workbench</h2>
                 <p className="mt-2 max-w-[640px] text-sm leading-relaxed text-muted-foreground">Tool plane is free (gets them in). Cognitive plane is the product. Tiers unlock more AI capabilities, not more workbenches — though Enterprise bundles all 13.</p>
               </div>
-              <span className="rounded-full bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white">AI is the SKU</span>
+              <span className="rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">AI is the SKU</span>
             </div>
 
             <div className="mt-6 grid grid-cols-12 gap-4">
               {TIERS.map((tier) => (
                 <div key={tier.id} className={`col-span-12 md:col-span-6 lg:col-span-3 rounded-lg border p-5 ${tier.popular ? "border-primary/40 bg-primary/10 shadow-md" : "border-border bg-muted"}`}>
-                  {tier.popular && <div className="inline-flex rounded-full bg-violet-600 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-white">Most popular</div>}
+                  {tier.popular && <div className="inline-flex rounded-full bg-primary px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-primary-foreground">Most popular</div>}
                   <div className={`text-sm font-semibold ${tier.popular ? "text-primary" : "text-foreground"} ${tier.popular ? "mt-2" : ""}`}>{tier.label}</div>
                   <div className="mt-1 flex items-baseline gap-1">
                     <span className={`text-2xl font-bold tracking-tight ${tier.popular ? "text-primary" : "text-foreground"}`}>{tier.price}</span>
@@ -605,7 +536,7 @@ export function CapabilityArchitecture() {
                     </div>
                     <div className="flex gap-2">
                       <span className={tier.popular ? "text-primary" : "text-muted-foreground"}>AI</span>
-                      <span className={`font-semibold ${tier.color === "violet" ? "text-primary" : tier.color === "emerald" ? "text-[var(--success-muted-foreground)]" : tier.color === "amber" ? "text-[var(--warning-muted-foreground)]" : "text-foreground"}`}>{tier.ai}</span>
+                      <span className={`font-semibold ${tier.popular ? "text-primary" : "text-foreground"}`}>{tier.ai}</span>
                     </div>
                     <div className="flex gap-2">
                       <span className={tier.popular ? "text-primary" : "text-muted-foreground"}>Best for</span>
@@ -613,7 +544,7 @@ export function CapabilityArchitecture() {
                     </div>
                   </div>
                   <p className={`mt-4 text-xs leading-5 ${tier.popular ? "text-primary" : "text-muted-foreground"}`}>Recorded label: {tier.cta}. Checkout is not on this page.</p>
-                  <Link href="/billing" className={`mt-3 inline-flex w-full items-center justify-center rounded-full px-4 py-2.5 text-sm font-semibold ${tier.popular ? "bg-violet-600 text-white hover:bg-violet-700" : "bg-foreground text-background hover:bg-foreground/90"}`}>Open billing</Link>
+                  <Link href="/billing" className={`mt-3 inline-flex w-full items-center justify-center rounded-full px-4 py-2.5 text-sm font-semibold ${tier.popular ? "bg-primary text-primary-foreground hover:bg-primary/90" : "bg-foreground text-background hover:bg-foreground/90"}`}>Open billing</Link>
                 </div>
               ))}
             </div>
@@ -626,7 +557,7 @@ export function CapabilityArchitecture() {
                   <span className="text-muted-foreground">→</span>
                   <span className="rounded-full bg-card px-3 py-2 font-medium text-foreground ring-1 ring-border">Entitlement: which roles + which AI?</span>
                   <span className="text-muted-foreground">→</span>
-                  <span className="rounded-full bg-violet-600 px-3 py-2 font-semibold text-white">Shell renders + AI features gated</span>
+                  <span className="rounded-full bg-primary px-3 py-2 font-semibold text-primary-foreground">Shell renders + AI features gated</span>
                 </div>
                 <div className="mt-4 grid grid-cols-3 gap-3 text-xs">
                   <div className="rounded-lg bg-card p-3 ring-1 ring-border">
@@ -637,9 +568,9 @@ export function CapabilityArchitecture() {
                     <div className="font-semibold text-foreground">Pro user</div>
                     <div className="mt-1 text-muted-foreground">3 roles + 3-4 AI features per role. $199/mo. Most will land here.</div>
                   </div>
-                  <div className="rounded-lg bg-violet-600 p-3 text-white">
+                  <div className="rounded-lg bg-primary p-3 text-primary-foreground">
                     <div className="font-semibold">Enterprise</div>
-                    <div className="mt-1 text-violet-100">All 13 + all AI + custom Twins. $499/mo. Land-and-expand target.</div>
+                    <div className="mt-1 text-primary-foreground/80">All 13 + all AI + custom Twins. $499/mo. Land-and-expand target.</div>
                   </div>
                 </div>
               </div>

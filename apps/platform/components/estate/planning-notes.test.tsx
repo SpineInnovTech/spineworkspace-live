@@ -100,6 +100,8 @@ describe("estate planning notes", () => {
     expect(container.innerHTML).not.toContain("bg-[#fafaf9]");
     expect(container.innerHTML).not.toContain("bg-zinc-900");
     expect(container.innerHTML).not.toContain("max-w-[1280px]");
+    expect(container.innerHTML).not.toContain("bg-pink-500");
+    expect(container.innerHTML).not.toContain("text-white");
   });
 
   it("does not mark recorded Vercel projects as currently live", async () => {
@@ -141,11 +143,11 @@ describe("estate planning notes", () => {
     expect(container.innerHTML).not.toContain("bg-zinc-900");
     expect(container.innerHTML).not.toContain("max-w-[1280px]");
     const owned = [...container.querySelectorAll("div")].filter((node) =>
-      node.className.includes("bg-violet-50") && node.className.includes("font-medium"),
+      node.className.includes("bg-primary/10") && node.className.includes("font-medium"),
     );
     expect(owned).toHaveLength(5);
     for (const cell of owned) {
-      expect(cell.className).toContain("text-violet-950");
+      expect(cell.className).toContain("text-primary");
       expect(cell.className).not.toContain("text-foreground");
     }
   });

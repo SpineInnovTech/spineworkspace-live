@@ -112,11 +112,11 @@ export function PricingStrategy() {
       {/* Hero */}
       <div className="px-4 lg:px-6 pb-6 pt-8">
         <div className="max-w-[760px]">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-[var(--success-muted-foreground)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-success/30 bg-success/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-[var(--success-muted-foreground)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-success" />
             You&apos;re right — per-connector pricing is wrong
           </div>
-          <p className="mt-4 text-balance text-[32px] font-[650] leading-[0.95] tracking-[-0.03em] text-foreground md:text-[42px]">
+          <p className="mt-4 font-display text-balance text-3xl font-semibold tracking-tight text-foreground">
             Connectors are free.
             <br />
             <span className="text-muted-foreground">You pay for data flowing through pipelines.</span>
@@ -126,7 +126,7 @@ export function PricingStrategy() {
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1.5 text-xs font-semibold text-background">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Unlimited connectors
+              <span className="h-1.5 w-1.5 rounded-full bg-success" /> Unlimited connectors
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground">
               Pay-as-you-go · no seat tax
@@ -139,9 +139,9 @@ export function PricingStrategy() {
 
         {/* Why per-connector is wrong */}
         <div className="mt-8 grid grid-cols-12 gap-3">
-          <div className="col-span-12 lg:col-span-6 rounded-lg border border-red-500/20 bg-red-500/5 p-5">
+          <div className="col-span-12 lg:col-span-6 rounded-lg border border-destructive/30 bg-destructive/10 p-5">
             <div className="flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-xs font-bold text-white">✕</span>
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-destructive text-xs font-bold text-primary-foreground">✕</span>
               <div className="text-xs font-semibold uppercase tracking-widest text-[var(--danger-muted-foreground)]">Per-connector pricing — why it fails</div>
             </div>
             <div className="mt-4 space-y-3 text-sm leading-relaxed text-muted-foreground">
@@ -163,9 +163,9 @@ export function PricingStrategy() {
               <div className="font-mono text-[var(--danger-muted-foreground)]">Customer moves 10k records → $0.05/record (insane)</div>
             </div>
           </div>
-          <div className="col-span-12 lg:col-span-6 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-5">
+          <div className="col-span-12 lg:col-span-6 rounded-lg border border-success/30 bg-success/10 p-5">
             <div className="flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 text-xs font-bold text-white">✓</span>
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-success text-xs font-bold text-primary-foreground">✓</span>
               <div className="text-xs font-semibold uppercase tracking-widest text-[var(--success-muted-foreground)]">Flow-based pricing — why it wins</div>
             </div>
             <div className="mt-4 space-y-3 text-sm leading-relaxed text-muted-foreground">
@@ -200,7 +200,7 @@ export function PricingStrategy() {
               <div className="flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-card text-xs">◈</span>
                 <div className="text-xs font-semibold text-foreground">1. Connectors</div>
-                <span className="ml-auto rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-white">FREE</span>
+                <span className="ml-auto rounded-full bg-success px-2 py-0.5 text-[10px] font-bold text-primary-foreground">FREE</span>
               </div>
               <div className="mt-3 text-xs leading-relaxed text-muted-foreground">Connect any source — Salesforce, Jira, Zendesk, etc. Unlimited. No charge to connect.</div>
               <div className="mt-3 flex flex-wrap gap-1">
@@ -212,22 +212,22 @@ export function PricingStrategy() {
             </div>
             <div className="col-span-12 sm:col-span-6 lg:col-span-3 rounded-lg border border-border bg-muted p-4">
               <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-500 text-xs text-white">⇄</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-xs text-primary-foreground">⇄</span>
                 <div className="text-xs font-semibold text-foreground">2. Pipelines</div>
                 <span className="ml-auto rounded-full border border-border bg-card px-2 py-0.5 text-[10px] font-bold text-foreground">INCLUDED</span>
               </div>
               <div className="mt-3 text-xs leading-relaxed text-muted-foreground">Define what flows: which entities, which events, which AI. Pipelines are config, not cost.</div>
               <div className="mt-3 space-y-1 text-[11px]">
-                <div className="flex items-center gap-1.5 text-muted-foreground"><span className="h-1 w-1 rounded-full bg-violet-500" /> Salesforce → Spine: Accounts, Opportunities</div>
-                <div className="flex items-center gap-1.5 text-muted-foreground"><span className="h-1 w-1 rounded-full bg-violet-500" /> Spine → Jira: Create ticket on churn risk</div>
+                <div className="flex items-center gap-1.5 text-muted-foreground"><span className="h-1 w-1 rounded-full bg-primary" /> Salesforce → Spine: Accounts, Opportunities</div>
+                <div className="flex items-center gap-1.5 text-muted-foreground"><span className="h-1 w-1 rounded-full bg-primary" /> Spine → Jira: Create ticket on churn risk</div>
               </div>
               <div className="mt-3 text-[11px] font-medium text-muted-foreground">→ $0 to configure</div>
             </div>
-            <div className="col-span-12 sm:col-span-6 lg:col-span-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-4">
+            <div className="col-span-12 sm:col-span-6 lg:col-span-3 rounded-lg border border-success/30 bg-success/10 p-4">
               <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500 text-xs text-white">≋</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-success text-xs text-primary-foreground">≋</span>
                 <div className="text-xs font-semibold text-foreground">3. Data Flow</div>
-                <span className="ml-auto rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-white">METERED</span>
+                <span className="ml-auto rounded-full bg-success px-2 py-0.5 text-[10px] font-bold text-primary-foreground">METERED</span>
               </div>
               <div className="mt-3 text-xs leading-relaxed text-muted-foreground">This is what you pay for: records synced, events processed, AI invoked, actions executed.</div>
               <div className="mt-3 space-y-1 text-[11px] font-medium">
@@ -253,13 +253,13 @@ export function PricingStrategy() {
             </div>
           </div>
           <div className="mt-4 flex flex-wrap gap-2 text-xs">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-3 py-1.5 font-semibold text-white">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-success px-3 py-1.5 font-semibold text-primary-foreground">
               <span className="h-1.5 w-1.5 rounded-full bg-white" /> Connectors: unlimited, free
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1.5 font-medium text-muted-foreground">
               Pipelines: config, not cost
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 font-medium text-[var(--success-muted-foreground)]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success/10 px-3 py-1.5 font-medium text-[var(--success-muted-foreground)]">
               Flow: metered, pay-as-you-go
             </span>
           </div>
@@ -386,7 +386,7 @@ export function PricingStrategy() {
                     <span>Flow total</span>
                     <span>${estimate.total.toFixed(2)}/mo</span>
                   </div>
-                  <div className="rounded-lg bg-emerald-500/10 p-3 text-xs">
+                  <div className="rounded-lg bg-success/10 p-3 text-xs">
                     <div className="font-semibold text-[var(--success-muted-foreground)]">{estimate.tier}</div>
                     <div className="mt-1 leading-relaxed text-muted-foreground">
                       {estimate.total < 299 ? "Your flow fits in Starter — $299/mo covers it with headroom." : estimate.total < 999 ? "Growth tier saves 20% on overage — $999/mo base." : estimate.total < 2999 ? "Scale tier saves 35% — $2,999/mo base." : "Enterprise custom pricing with volume discounts."}
@@ -416,7 +416,7 @@ export function PricingStrategy() {
           <div className="col-span-12 lg:col-span-8 rounded-lg border border-border bg-card p-5">
             <div className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">What counts as flow — and what doesn&apos;t</div>
             <div className="mt-4 grid grid-cols-12 gap-3 text-xs">
-              <div className="col-span-12 sm:col-span-6 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-4">
+              <div className="col-span-12 sm:col-span-6 rounded-lg border border-success/30 bg-success/10 p-4">
                 <div className="font-semibold text-[var(--success-muted-foreground)]">Counts (you pay)</div>
                 <div className="mt-2 space-y-1.5 leading-relaxed text-muted-foreground">
                   <div>• Record synced to Spine (contact, deal, ticket, invoice)</div>

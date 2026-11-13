@@ -131,11 +131,11 @@ export function CommercialPlaybook() {
       {/* Hero — the answer */}
       <div className="px-4 lg:px-6 pb-8 pt-10">
         <div className="max-w-[760px]">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-[var(--warning-muted-foreground)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-warning/40 bg-warning/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-[var(--warning-muted-foreground)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-warning" />
             You don&apos;t need to merge. You need a gateway.
           </div>
-          <p className="mt-4 text-balance text-[32px] font-[650] leading-[0.95] tracking-[-0.03em] text-foreground md:text-[42px]">
+          <p className="mt-4 font-display text-balance text-3xl font-semibold tracking-tight text-foreground">
             Keep 30 apps where they are.
             <br />
             <span className="text-muted-foreground">Sell them as one product.</span>
@@ -161,10 +161,10 @@ export function CommercialPlaybook() {
               <div>
                 <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">What you have today</div>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-[var(--success-muted-foreground)] ring-1 ring-emerald-500/20">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-3 py-1.5 text-xs font-medium text-[var(--success-muted-foreground)] ring-1 ring-success/30">
                     19 listed · Cloudflare · traffic not measured
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-500/10 px-3 py-1.5 text-xs font-medium text-primary ring-1 ring-violet-500/20">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary ring-1 ring-primary/30">
                     4 workbench addresses · Lovable/Firebase · billing is not measured
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground ring-1 ring-border">
@@ -179,7 +179,7 @@ export function CommercialPlaybook() {
               </div>
             </div>
           </div>
-          <div className="col-span-12 md:col-span-4 rounded-lg border border-amber-500/20 bg-amber-500/[0.06] p-5">
+          <div className="col-span-12 md:col-span-4 rounded-lg border border-warning/40 bg-warning/10 p-5">
             <div className="text-[11px] font-semibold uppercase tracking-widest text-[var(--warning-muted-foreground)]">Founder decision</div>
             <div className="mt-2 text-sm font-medium leading-snug text-foreground">Don&apos;t rebuild Lovable UX. Wrap it, bill it, harvest it later.</div>
             <div className="mt-2 text-xs leading-relaxed text-muted-foreground">Lovable gave you validated views for free. Rebuilding them now is waste. Gateway lets you charge while you harvest at leisure.</div>
@@ -206,9 +206,9 @@ export function CommercialPlaybook() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest ${
-                      group.color === "emerald" ? "bg-emerald-500/15 text-[var(--success-muted-foreground)] ring-1 ring-emerald-500/20" :
-                      group.color === "violet" ? "bg-violet-500/15 text-primary ring-1 ring-violet-500/20" :
-                      "bg-amber-500/15 text-[var(--warning-muted-foreground)] ring-1 ring-amber-500/20"
+                      group.color === "emerald" ? "bg-success/15 text-success ring-1 ring-success/30" :
+                      group.color === "violet" ? "bg-primary/15 text-primary ring-1 ring-primary/30" :
+                      "bg-warning/15 text-warning ring-1 ring-warning/40"
                     }`}>
                       {group.tag}
                     </div>
@@ -237,8 +237,8 @@ export function CommercialPlaybook() {
                           <div className="text-[11px] text-muted-foreground truncate">{item.url}</div>
                         </div>
                         <span className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-semibold ${
-                          item.readiness >= 80 ? "bg-emerald-500/15 text-[var(--success-muted-foreground)]" :
-                          item.readiness >= 50 ? "bg-amber-500/15 text-[var(--warning-muted-foreground)]" :
+                          item.readiness >= 80 ? "bg-success/15 text-success" :
+                          item.readiness >= 50 ? "bg-warning/15 text-[var(--warning-muted-foreground)]" :
                           "bg-muted text-muted-foreground"
                         }`}>
                           recorded {item.readiness}
@@ -313,7 +313,7 @@ export function CommercialPlaybook() {
                 ))}
               </ol>
 
-              <div className="mt-6 rounded-lg border border-amber-500/20 bg-amber-500/[0.07] p-4">
+              <div className="mt-6 rounded-lg border border-warning/40 bg-warning/10 p-4">
                 <div className="text-xs font-semibold text-[var(--warning-muted-foreground)]">Verdict</div>
                 <div className="mt-1 text-sm leading-relaxed text-muted-foreground">{path.verdict}</div>
               </div>
@@ -325,7 +325,7 @@ export function CommercialPlaybook() {
                 <ul className="mt-3 space-y-2">
                   {path.pros.map((pro) => (
                     <li key={pro} className="flex gap-2 text-sm text-muted-foreground">
-                      <span className="text-emerald-500">✓</span> {pro}
+                      <span className="text-success">✓</span> {pro}
                     </li>
                   ))}
                 </ul>
@@ -373,7 +373,7 @@ export function CommercialPlaybook() {
 
         <div className="mt-4 flex flex-wrap gap-2">
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" /> Recommended: A → B → C
+            <span className="h-2 w-2 rounded-full bg-success" /> Recommended: A → B → C
           </span>
           <span className="inline-flex items-center rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground">Start with A this week, B next sprint, C over quarters</span>
         </div>
@@ -394,7 +394,7 @@ export function CommercialPlaybook() {
                 { title: "4. Tenant header", desc: "Passing a tenant header from the gateway is a separate contract. This page does not confirm it.", done: false },
               ].map((item) => (
                 <div key={item.title} className="flex gap-3 rounded-lg border border-border bg-card p-4">
-                  <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ${item.done ? "bg-emerald-500 text-white" : "bg-muted text-muted-foreground border border-border"}`}>
+                  <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ${item.done ? "bg-success/15 text-success" : "bg-muted text-muted-foreground border border-border"}`}>
                     {item.done ? "✓" : "○"}
                   </span>
                   <div>
@@ -431,18 +431,18 @@ export function CommercialPlaybook() {
                     <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">CS Workbench</span>
                   </div>
                 </div>
-                <div className="rounded-lg border border-violet-500/30 bg-violet-500/[0.08] p-4">
+                <div className="rounded-lg border border-primary/30 bg-primary/10 p-4">
                   <div className="flex items-baseline justify-between">
-                    <span className="text-sm font-semibold text-foreground">Pro <span className="ml-1 rounded-full bg-violet-500 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-white">Most popular</span></span>
+                    <span className="text-sm font-semibold text-foreground">Pro <span className="ml-1 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-primary-foreground">Most popular</span></span>
                     <span className="text-sm font-semibold text-foreground">$499<span className="text-xs font-normal text-muted-foreground">/mo</span></span>
                   </div>
                   <div className="mt-1 text-xs text-muted-foreground">All workbenches · 20 seats · for RevOps + CS</div>
                   <div className="mt-2 flex flex-wrap gap-1">
-                    <span className="rounded-full bg-violet-500/20 px-2 py-0.5 text-[11px] text-primary">App</span>
-                    <span className="rounded-full bg-violet-500/20 px-2 py-0.5 text-[11px] text-primary">CS</span>
-                    <span className="rounded-full bg-violet-500/20 px-2 py-0.5 text-[11px] text-primary">Cockpit</span>
-                    <span className="rounded-full bg-violet-500/20 px-2 py-0.5 text-[11px] text-primary">TwinSpace</span>
-                    <span className="rounded-full bg-violet-500/20 px-2 py-0.5 text-[11px] text-primary">Ops</span>
+                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-primary">App</span>
+                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-primary">CS</span>
+                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-primary">Cockpit</span>
+                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-primary">TwinSpace</span>
+                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-primary">Ops</span>
                   </div>
                 </div>
                 <div className="rounded-lg border border-border bg-card p-4">
@@ -456,13 +456,13 @@ export function CommercialPlaybook() {
               <div className="mt-3 text-[11px] leading-relaxed text-muted-foreground">Gateway enforces entitlements. Customer pays once, sees only what they bought. No per-workbench billing.</div>
             </div>
 
-            <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/[0.06] p-5">
+            <div className="rounded-lg border border-success/30 bg-success/10 p-5">
               <div className="text-xs font-semibold uppercase tracking-widest text-[var(--success-muted-foreground)]">This week&apos;s action</div>
               <ol className="mt-3 space-y-2 text-sm leading-relaxed text-muted-foreground">
-                <li className="flex gap-2"><span className="text-emerald-500">1.</span> Create 4 Stripe products (30 min, no code)</li>
-                <li className="flex gap-2"><span className="text-emerald-500">2.</span> Add Descope gate to cs + business-cockpit (1 day)</li>
-                <li className="flex gap-2"><span className="text-emerald-500">3.</span> Put pricing on spineworkspace.com (this repo, 1 page)</li>
-                <li className="flex gap-2"><span className="text-emerald-500">4.</span> Sell to 3 design partners at $99 — learn, then build gateway</li>
+                <li className="flex gap-2"><span className="text-success">1.</span> Create 4 Stripe products (30 min, no code)</li>
+                <li className="flex gap-2"><span className="text-success">2.</span> Add Descope gate to cs + business-cockpit (1 day)</li>
+                <li className="flex gap-2"><span className="text-success">3.</span> Put pricing on spineworkspace.com (this repo, 1 page)</li>
+                <li className="flex gap-2"><span className="text-success">4.</span> Sell to 3 design partners at $99 — learn, then build gateway</li>
               </ol>
               <div className="mt-4 flex gap-2">
                 <Link href="/estate" className="inline-flex items-center rounded-full bg-foreground px-3.5 py-1.5 text-xs font-semibold text-background">View Estate Hub →</Link>
