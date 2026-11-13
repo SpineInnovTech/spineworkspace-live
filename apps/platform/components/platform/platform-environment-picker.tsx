@@ -7,7 +7,7 @@ import {
   CoreTableRow,
 } from "@spineworkspace/design-system";
 import type { EnvironmentPickerEntry } from "@spineworkspace/config/platform-bindings";
-import { ConsoleFact, consoleRecordTitleClass } from "@/components/console/console-fields";
+import { ConsoleFact, consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 
 type PlatformEnvironmentPickerProps = {
   activeSpineEnv: string;
@@ -70,7 +70,7 @@ export function PlatformEnvironmentPicker({
             const value = resolvedUrls[key];
             if (!value) return null;
             return (
-              <div key={key} className="rounded-md border border-border bg-muted p-3">
+              <div key={key} className={consoleRecordClass}>
                 <ConsoleFact label={key} value={value} mono />
               </div>
             );

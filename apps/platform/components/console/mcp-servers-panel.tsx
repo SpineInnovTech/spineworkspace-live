@@ -188,7 +188,7 @@ export function McpServersPanel({ scope, canManage }: { scope: string; canManage
                 ))}
             </ul>
           ) : servers ? (
-            <div className="rounded-md border border-dashed border-border bg-muted p-4">
+            <div className={consoleRecordClass}>
               <h3 className={consoleRecordTitleClass}>No registered MCP servers</h3>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 Register an existing HTTPS endpoint to record it for this tenant. This does not

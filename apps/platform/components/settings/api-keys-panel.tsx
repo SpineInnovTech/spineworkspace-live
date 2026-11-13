@@ -11,7 +11,7 @@ import {
   type ApiKeyRecord,
 } from "@spineworkspace/contracts";
 import { Button, Panel } from "@spineworkspace/design-system";
-import { ConsoleInput, consoleRecordTitleClass } from "@/components/console/console-fields";
+import { ConsoleInput, consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { useBoardScope } from "@/lib/board-scope-context";
 
@@ -342,7 +342,7 @@ function KeysSession({ scope }: { scope: string }) {
             </p>
             {data.truncated && <p role="status">Showing the latest 100 keys.</p>}
             <form
-              className="mt-4 grid gap-3 rounded-md border border-border bg-muted p-4"
+              className={`mt-4 grid gap-3 ${consoleRecordClass}`}
               onSubmit={(event) => {
                 event.preventDefault();
                 void issue();

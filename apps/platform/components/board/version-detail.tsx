@@ -30,7 +30,7 @@ import {
   validateConfigVersion,
   type ConfigVersion,
 } from "@/lib/board-client";
-import { ConsoleFact, consoleRecordTitleClass } from "@/components/console/console-fields";
+import { ConsoleFact, consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 import { ConsoleCrumb } from "@/components/console/module-page";
 import { WorkspaceConfigDiff } from "@/components/configuration/workspace-config-diff";
 import { isScopeActor, sameWorkspace, type WorkspaceConfigScope } from "@/components/configuration/workspace-config-scope";
@@ -204,13 +204,13 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                     {version.validation.issues.map((issue, index) => (
                       <li
                         key={`${issue.path}-${index}`}
-                        className="flex items-start gap-2 rounded-md border border-border bg-muted px-3 py-2"
+                        className={`flex items-start gap-2 ${consoleRecordClass}`}
                       >
                         <StatusPill tone={issue.severity === "error" ? "danger" : "warning"}>
                           {issue.severity}
                         </StatusPill>
                         <span className="min-w-0 text-sm leading-6">
-                          <span className="font-mono text-xs text-muted-foreground">{issue.path}</span>
+                          <span className="font-mono text-sm leading-6 text-muted-foreground">{issue.path}</span>
                           <span className="block text-foreground">{issue.message}</span>
                         </span>
                       </li>

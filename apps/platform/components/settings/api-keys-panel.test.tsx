@@ -96,6 +96,10 @@ it("renders truthful empty/loading/denial states without pretending keys exist",
   await render();
   expect(container.textContent).toContain("No API keys have been issued");
   expect(container.textContent).toContain("Server-to-server");
+  const form = container.querySelector("form");
+  expect(form?.className).toContain("rounded-lg");
+  expect(form?.className).toContain("bg-card");
+  expect(form?.className).not.toContain("bg-muted");
   respond = async () => Response.json({ error: "unavailable" }, { status: 503 });
   await act(async () => button("Refresh key status").click());
   expect(container.querySelector('[role="alert"]')).not.toBeNull();

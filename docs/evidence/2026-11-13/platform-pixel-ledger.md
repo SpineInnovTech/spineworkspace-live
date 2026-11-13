@@ -153,6 +153,10 @@ The schema, route, and mapping filters, the workspace version comparison and dra
 
 Integrations no longer repeats a second page title under the console heading. The connect steps stay. Capability cards, schema and route details, policy definitions, knowledge results, context domains, MCP server rows, the tool inventory, governance plan details, and the evidence loading line now use a muted inset on the console border. Schema, route, policy, capability, and knowledge search, plus the MCP server name and endpoint, use `ConsoleInput`. The connected-tools note uses the console card. Capability and Integration Manager tests passed, and platform typecheck passed. These screens were not opened in a signed-in browser.
 
+## Evidence, deployment URLs, and validation issues, 2026-11-13
+
+The evidence loading note, resolved deployment URL tiles, validation issues, the API key form, and the empty MCP registry use the console card. A validation path uses the 14px mono line. Domain-access confirmation, schema disclosures, and other confirmation wells stay on the muted inset. `pnpm exec vitest run` in `apps/platform` — 114 files, 785/785. `pnpm exec tsc --noEmit` in `apps/platform` was clean. A local stylesheet render is in `console-record-wells-1440.png`. That render is not an authenticated open. Verdict remains PARTIALLY COMPLETE.
+
 ## Schema catalogue and Fabric lists, 2026-11-13
 
 The canonical object list and its field table use the console card: 8px radius and the card surface. The selected object title uses the panel title. Fabric equivalence rows, capability parity rows, and manifest rows use that same card. Nested confirmation wells, comparison tiles, and table cell type stay as they were. `pnpm exec vitest run` in `apps/platform` — 110 files, 781/781. `pnpm exec tsc --noEmit` in `apps/platform` was clean. A local stylesheet render is in `console-schema-card-1440.png`. That render is not an authenticated open. Verdict remains PARTIALLY COMPLETE.

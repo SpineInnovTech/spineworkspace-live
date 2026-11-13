@@ -3,6 +3,7 @@
 import Link from "next/link";
 import useSWR from "swr";
 import { Banner, Button, consoleFieldLabelClass, Panel } from "@spineworkspace/design-system";
+import { consoleRecordClass } from "./console-fields";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
 
@@ -58,12 +59,9 @@ export function EvidenceStatus({ error, loading }: { error: unknown; loading: bo
     );
   if (loading)
     return (
-      <p
-        role="status"
-        className="rounded-md border border-border bg-muted p-4 text-sm leading-6 text-muted-foreground"
-      >
-        Reading workspace evidence…
-      </p>
+      <div role="status" className={consoleRecordClass}>
+        <p className="text-sm leading-6 text-muted-foreground">Reading workspace evidence…</p>
+      </div>
     );
   return null;
 }
