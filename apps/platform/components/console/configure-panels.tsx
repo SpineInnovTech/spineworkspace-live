@@ -3,7 +3,19 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { CanonicalObjectRegistration } from "@spineworkspace/spine-schema";
-import { Banner, Input, Label, Panel, StatusPill } from "@spineworkspace/design-system";
+import {
+  Banner,
+  CoreTable,
+  CoreTableBody,
+  CoreTableCell,
+  CoreTableHead,
+  CoreTableHeader,
+  CoreTableRow,
+  Input,
+  Label,
+  Panel,
+  StatusPill,
+} from "@spineworkspace/design-system";
 import type {
   CompiledPolicyCatalogue,
   RouteCatalogue,
@@ -11,7 +23,6 @@ import type {
 } from "@/lib/configure-evidence";
 import { EvidenceStatus, Metric, RefreshEvidence, useConsoleEvidence } from "./evidence-client";
 
-const cell = "border-b border-border px-3 py-3 text-left align-top text-sm";
 const selectClass = "h-9 rounded-md border border-input bg-background px-3 text-sm";
 
 function Search({
@@ -209,38 +220,38 @@ export function SchemasPanel({
                 <StatusPill tone="neutral">canonical definition</StatusPill>
               </div>
               <p className="text-sm leading-6 text-muted-foreground">{selected.description}</p>
-              <div className="overflow-x-auto rounded-lg border border-border">
-                <table className="w-full">
-                  <thead className="bg-muted/50">
-                    <tr>
+              <div className="overflow-hidden rounded-lg border border-border">
+                <CoreTable>
+                  <CoreTableHeader className="bg-muted/50">
+                    <CoreTableRow>
                       {["Field", "Type", "Required", "Meaning"].map((title) => (
-                        <th key={title} className={cell}>
+                        <CoreTableHead scope="col" key={title}>
                           {title}
-                        </th>
+                        </CoreTableHead>
                       ))}
-                    </tr>
-                  </thead>
-                  <tbody>
+                    </CoreTableRow>
+                  </CoreTableHeader>
+                  <CoreTableBody>
                     {selected.fields.map((field) => (
-                      <tr key={field.name}>
-                        <td className={`${cell} font-mono text-xs`}>{field.name}</td>
-                        <td className={cell}>
+                      <CoreTableRow key={field.name}>
+                        <CoreTableCell className="font-mono text-xs">{field.name}</CoreTableCell>
+                        <CoreTableCell>
                           {field.type}
                           {field.unit ? ` (${field.unit})` : ""}
-                        </td>
-                        <td className={cell}>{field.required ? "Yes" : "No"}</td>
-                        <td className={cell}>
+                        </CoreTableCell>
+                        <CoreTableCell>{field.required ? "Yes" : "No"}</CoreTableCell>
+                        <CoreTableCell>
                           {field.description}
                           {field.enum_values?.length ? (
                             <p className="mt-1 text-xs text-muted-foreground">
                               Values: {field.enum_values.join(", ")}
                             </p>
                           ) : null}
-                        </td>
-                      </tr>
+                        </CoreTableCell>
+                      </CoreTableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </CoreTableBody>
+                </CoreTable>
               </div>
               {selected.lifecycle_stages?.length ? (
                 <div>
@@ -471,30 +482,30 @@ export function MappingsPanel({ rows }: { rows: ProviderClassification[] }) {
             </select>
           </div>
         </div>
-        <div className="overflow-x-auto rounded-lg border border-border">
-          <table className="w-full">
-            <thead className="bg-muted/50">
-              <tr>
+        <div className="overflow-hidden rounded-lg border border-border">
+          <CoreTable>
+            <CoreTableHeader className="bg-muted/50">
+              <CoreTableRow>
                 {["Provider", "Provider object", "Classification", "Source state"].map((title) => (
-                  <th className={cell} key={title}>
+                  <CoreTableHead scope="col" key={title}>
                     {title}
-                  </th>
+                  </CoreTableHead>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
+              </CoreTableRow>
+            </CoreTableHeader>
+            <CoreTableBody>
               {filtered.map((row) => (
-                <tr key={`${row.provider}:${row.object}`}>
-                  <td className={cell}>{row.provider}</td>
-                  <td className={`${cell} font-mono text-xs`}>{row.object}</td>
-                  <td className={cell}>{row.classification.replaceAll("_", " ").toLowerCase()}</td>
-                  <td className={cell}>
+                <CoreTableRow key={`${row.provider}:${row.object}`}>
+                  <CoreTableCell>{row.provider}</CoreTableCell>
+                  <CoreTableCell className="font-mono text-xs">{row.object}</CoreTableCell>
+                  <CoreTableCell>{row.classification.replaceAll("_", " ").toLowerCase()}</CoreTableCell>
+                  <CoreTableCell>
                     <StatusPill tone="neutral">definition</StatusPill>
-                  </td>
-                </tr>
+                  </CoreTableCell>
+                </CoreTableRow>
               ))}
-            </tbody>
-          </table>
+            </CoreTableBody>
+          </CoreTable>
         </div>
         {!filtered.length ? (
           <p className="mt-3 text-sm text-muted-foreground">

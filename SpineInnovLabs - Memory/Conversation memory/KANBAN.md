@@ -2,7 +2,7 @@
 
 ## Current — 2026-11-13
 
-- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Twin Home uses the console frame. Model routes, continuity, reconciliation, and pipeline runs use the shared table. Verdict remains PARTIALLY COMPLETE. No deploy.
+- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Routed console lists use the shared table. Twin objective history keeps its stylesheet. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
 
 ## Now
 

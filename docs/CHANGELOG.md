@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Remaining console lists use the shared table
+
+- Tenant, release, registry, API-check, domain-role, schema, mapping, fabric-lens, and environment-binding lists use the shared table. Twin objective history keeps its own stylesheet. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Twin Home and owner tables share the console frame
 
 - Twin Home uses the console page heading and breadcrumb. Model routes, continuity runs, operator reconciliation, and pipeline runs use the shared table. The commercial checklist no longer marks auth or Stripe setup as complete. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

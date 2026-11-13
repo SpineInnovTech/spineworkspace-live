@@ -2,7 +2,18 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import useSWR from "swr";
-import { Banner, Button, Panel, StatusPill } from "@spineworkspace/design-system";
+import {
+  Banner,
+  Button,
+  CoreTable,
+  CoreTableBody,
+  CoreTableCell,
+  CoreTableHead,
+  CoreTableHeader,
+  CoreTableRow,
+  Panel,
+  StatusPill,
+} from "@spineworkspace/design-system";
 import {
   parseControlEvidence,
   type ControlCommand,
@@ -42,7 +53,6 @@ async function readEvidence([view, scope]: [ControlView, string]): Promise<Contr
   if (!data) throw new ControlReadError(503);
   return data;
 }
-const cell = "border-b border-border p-3 text-left align-top text-sm";
 const when = (v: string) => new Date(v).toLocaleString();
 const input = "w-full rounded-md border border-border bg-background p-2 text-sm";
 type Draft = Exclude<ControlCommand, { operation: "create_incident" }>;
@@ -191,10 +201,10 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
               title="Tenant directory"
               description="Actual tenant and workspace records. Renaming changes only the display name; it does not grant access, provision resources or change a plan."
             >
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr>
+              <div>
+                <CoreTable>
+                  <CoreTableHeader>
+                    <CoreTableRow>
                       {[
                         "Tenant",
                         "Plan / state",
@@ -202,31 +212,31 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                         "Last changed",
                         "Manage",
                       ].map((v) => (
-                        <th className={cell} key={v}>
+                        <CoreTableHead scope="col" key={v}>
                           {v}
-                        </th>
+                        </CoreTableHead>
                       ))}
-                    </tr>
-                  </thead>
-                  <tbody>
+                    </CoreTableRow>
+                  </CoreTableHeader>
+                  <CoreTableBody>
                     {data.tenants
                       .filter((t) => search(t.id, t.name, t.slug))
                       .map((t) => (
-                        <tr key={t.id}>
-                          <td className={cell}>
+                        <CoreTableRow key={t.id}>
+                          <CoreTableCell>
                             <strong>{t.name}</strong>
                             <div className="break-all text-xs text-muted-foreground">
                               {t.id} · {t.slug}
                             </div>
-                          </td>
-                          <td className={cell}>
+                          </CoreTableCell>
+                          <CoreTableCell>
                             {t.plan} / {t.status}
-                          </td>
-                          <td className={cell}>
+                          </CoreTableCell>
+                          <CoreTableCell>
                             {t.memberCount} / {t.workspaceCount}
-                          </td>
-                          <td className={cell}>{when(t.updatedAt)}</td>
-                          <td className={cell}>
+                          </CoreTableCell>
+                          <CoreTableCell>{when(t.updatedAt)}</CoreTableCell>
+                          <CoreTableCell>
                             {canWrite ? (
                               <Button
                                 variant="outline"
@@ -246,11 +256,11 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                             ) : (
                               "Read access"
                             )}
-                          </td>
-                        </tr>
+                          </CoreTableCell>
+                        </CoreTableRow>
                       ))}
-                  </tbody>
-                </table>
+                  </CoreTableBody>
+                </CoreTable>
                 {!data.tenants.length ? (
                   <p className="py-4 text-sm">No tenants have been recorded.</p>
                 ) : null}
@@ -265,10 +275,10 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
               title="Release ledger"
               description="Deployment MCP records. A record review is an operator acknowledgement; it does not deploy, roll back, or prove the current live version."
             >
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr>
+              <div>
+                <CoreTable>
+                  <CoreTableHeader>
+                    <CoreTableRow>
                       {[
                         "Service / environment",
                         "Artifact",
@@ -276,32 +286,32 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                         "Review",
                         "Inspect",
                       ].map((v) => (
-                        <th className={cell} key={v}>
+                        <CoreTableHead scope="col" key={v}>
                           {v}
-                        </th>
+                        </CoreTableHead>
                       ))}
-                    </tr>
-                  </thead>
-                  <tbody>
+                    </CoreTableRow>
+                  </CoreTableHeader>
+                  <CoreTableBody>
                     {data.releases
                       .filter((r) => search(r.id, r.service, r.environment, r.version))
                       .map((r) => (
-                        <tr key={r.id}>
-                          <td className={cell}>
+                        <CoreTableRow key={r.id}>
+                          <CoreTableCell>
                             <strong>{r.service}</strong>
                             <div>
                               {r.environment} · {r.provider}
                             </div>
                             <div className="text-xs">{when(r.updatedAt)}</div>
-                          </td>
-                          <td className={cell}>
+                          </CoreTableCell>
+                          <CoreTableCell>
                             <span className="break-all">{r.version}</span>
                             <div className="break-all font-mono text-xs">
                               {r.commit ?? "No commit recorded"}
                             </div>
-                          </td>
-                          <td className={cell}>{r.status}</td>
-                          <td className={cell}>
+                          </CoreTableCell>
+                          <CoreTableCell>{r.status}</CoreTableCell>
+                          <CoreTableCell>
                             {r.review ? (
                               <>
                                 <span>{r.review.verdict.replaceAll("_", " ")}</span>
@@ -318,8 +328,8 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                             ) : (
                               "Not reviewed"
                             )}
-                          </td>
-                          <td className={cell}>
+                          </CoreTableCell>
+                          <CoreTableCell>
                             {canWrite ? (
                               <Button
                                 variant="outline"
@@ -339,11 +349,11 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                             ) : (
                               "Read access"
                             )}
-                          </td>
-                        </tr>
+                          </CoreTableCell>
+                        </CoreTableRow>
                       ))}
-                  </tbody>
-                </table>
+                  </CoreTableBody>
+                </CoreTable>
                 {!data.releases.length ? (
                   <p className="py-4 text-sm">No deployment records exist in this environment.</p>
                 ) : null}

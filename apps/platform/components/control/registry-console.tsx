@@ -1,7 +1,18 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Banner, Button, Panel, StatusPill } from "@spineworkspace/design-system";
+import {
+  Banner,
+  Button,
+  CoreTable,
+  CoreTableBody,
+  CoreTableCell,
+  CoreTableHead,
+  CoreTableHeader,
+  CoreTableRow,
+  Panel,
+  StatusPill,
+} from "@spineworkspace/design-system";
 import {
   parseRegistryConsole,
   parseRegistryReviewRead,
@@ -43,7 +54,6 @@ async function read(scope: string, path = "") {
     throw new ReadError(503);
   return body.data;
 }
-const cell = "border-b border-border p-3 text-left text-sm align-top";
 function Records({
   title,
   rows,
@@ -61,34 +71,32 @@ function Records({
       {rows.length === 0 ? (
         <p>No records reported in this scope.</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr>
-                {["Identity", "Kind / version", "Owner state", "References"].map((v) => (
-                  <th key={v} className={cell}>
-                    {v}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((v) => (
-                <tr key={`${v.kind}:${v.id}`}>
-                  <td className={cell}>{v.id}</td>
-                  <td className={cell}>
-                    {v.kind} · {v.version ?? "version not reported"}
-                  </td>
-                  <td className={cell}>{v.state}</td>
-                  <td className={cell}>
-                    {[v.capabilityId, v.bindingId, v.transport].filter(Boolean).join(" · ") ||
-                      "None reported"}
-                  </td>
-                </tr>
+        <CoreTable>
+          <CoreTableHeader>
+            <CoreTableRow>
+              {["Identity", "Kind / version", "Owner state", "References"].map((v) => (
+                <CoreTableHead scope="col" key={v}>
+                  {v}
+                </CoreTableHead>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </CoreTableRow>
+          </CoreTableHeader>
+          <CoreTableBody>
+            {rows.map((v) => (
+              <CoreTableRow key={`${v.kind}:${v.id}`}>
+                <CoreTableCell>{v.id}</CoreTableCell>
+                <CoreTableCell>
+                  {v.kind} · {v.version ?? "version not reported"}
+                </CoreTableCell>
+                <CoreTableCell>{v.state}</CoreTableCell>
+                <CoreTableCell>
+                  {[v.capabilityId, v.bindingId, v.transport].filter(Boolean).join(" · ") ||
+                    "None reported"}
+                </CoreTableCell>
+              </CoreTableRow>
+            ))}
+          </CoreTableBody>
+        </CoreTable>
       )}
     </Panel>
   );

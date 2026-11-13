@@ -1,6 +1,15 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Banner, Panel } from "@spineworkspace/design-system";
+import {
+  Banner,
+  CoreTable,
+  CoreTableBody,
+  CoreTableCell,
+  CoreTableHead,
+  CoreTableHeader,
+  CoreTableRow,
+  Panel,
+} from "@spineworkspace/design-system";
 import {
   parseDeveloperConsoleSnapshot,
   type DeveloperConsoleSnapshot,
@@ -264,36 +273,34 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                   observation.
                 </p>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-sm">
-                    <thead>
-                      <tr>
-                        {["Operation", "Status", "Time", "Recorded"].map((title) => (
-                          <th className="p-2" key={title}>
-                            {title}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {data.requests.map((item) => (
-                        <tr className="border-t" key={item.id}>
-                          <td className="p-2">
-                            <p>
-                              {item.method} {item.path}
-                            </p>
-                            <p className="font-mono text-xs text-muted-foreground">{item.id}</p>
-                          </td>
-                          <td className="p-2">{item.statusCode ?? item.state}</td>
-                          <td className="p-2">
-                            {item.durationMs === null ? "Pending" : `${item.durationMs} ms`}
-                          </td>
-                          <td className="p-2">{new Date(item.createdAt).toLocaleString()}</td>
-                        </tr>
+                <CoreTable>
+                  <CoreTableHeader>
+                    <CoreTableRow>
+                      {["Operation", "Status", "Time", "Recorded"].map((title) => (
+                        <CoreTableHead scope="col" key={title}>
+                          {title}
+                        </CoreTableHead>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
+                    </CoreTableRow>
+                  </CoreTableHeader>
+                  <CoreTableBody>
+                    {data.requests.map((item) => (
+                      <CoreTableRow key={item.id}>
+                        <CoreTableCell>
+                          <p>
+                            {item.method} {item.path}
+                          </p>
+                          <p className="font-mono text-xs text-muted-foreground">{item.id}</p>
+                        </CoreTableCell>
+                        <CoreTableCell>{item.statusCode ?? item.state}</CoreTableCell>
+                        <CoreTableCell>
+                          {item.durationMs === null ? "Pending" : `${item.durationMs} ms`}
+                        </CoreTableCell>
+                        <CoreTableCell>{new Date(item.createdAt).toLocaleString()}</CoreTableCell>
+                      </CoreTableRow>
+                    ))}
+                  </CoreTableBody>
+                </CoreTable>
               )}
             </Panel>
           )}

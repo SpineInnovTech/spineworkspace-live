@@ -1,3 +1,11 @@
+import {
+  CoreTable,
+  CoreTableBody,
+  CoreTableCell,
+  CoreTableHead,
+  CoreTableHeader,
+  CoreTableRow,
+} from "@spineworkspace/design-system";
 import type { EnvironmentPickerEntry } from "@spineworkspace/config/platform-bindings";
 
 type PlatformEnvironmentPickerProps = {
@@ -30,34 +38,32 @@ export function PlatformEnvironmentPicker({
         </p>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-border text-xs uppercase tracking-wide text-muted-foreground">
-              <th className="py-2 pr-4 font-medium">SPINE_ENV</th>
-              <th className="py-2 pr-4 font-medium">Label</th>
-              <th className="py-2 pr-4 font-medium">Deployment</th>
-              <th className="py-2 font-medium">Public sites env</th>
-            </tr>
-          </thead>
-          <tbody>
-            {entries.map((entry) => {
-              const isActive = entry.spine_env === activeSpineEnv;
-              return (
-                <tr
-                  key={entry.spine_env}
-                  className={isActive ? "bg-muted/50 font-medium" : undefined}
-                >
-                  <td className="py-2 pr-4 font-mono text-xs">{entry.spine_env}</td>
-                  <td className="py-2 pr-4">{entry.label}</td>
-                  <td className="py-2 pr-4 font-mono text-xs">{entry.deployment}</td>
-                  <td className="py-2 font-mono text-xs">{entry.public_sites_env}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      <CoreTable>
+        <CoreTableHeader>
+          <CoreTableRow>
+            <CoreTableHead scope="col">SPINE_ENV</CoreTableHead>
+            <CoreTableHead scope="col">Label</CoreTableHead>
+            <CoreTableHead scope="col">Deployment</CoreTableHead>
+            <CoreTableHead scope="col">Public sites env</CoreTableHead>
+          </CoreTableRow>
+        </CoreTableHeader>
+        <CoreTableBody>
+          {entries.map((entry) => {
+            const isActive = entry.spine_env === activeSpineEnv;
+            return (
+              <CoreTableRow
+                key={entry.spine_env}
+                className={isActive ? "bg-muted/50 font-medium" : undefined}
+              >
+                <CoreTableCell className="font-mono text-xs">{entry.spine_env}</CoreTableCell>
+                <CoreTableCell>{entry.label}</CoreTableCell>
+                <CoreTableCell className="font-mono text-xs">{entry.deployment}</CoreTableCell>
+                <CoreTableCell className="font-mono text-xs">{entry.public_sites_env}</CoreTableCell>
+              </CoreTableRow>
+            );
+          })}
+        </CoreTableBody>
+      </CoreTable>
 
       <div>
         <h3 className="text-sm font-medium">Resolved URLs (active environment)</h3>
