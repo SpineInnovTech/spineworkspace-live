@@ -26,6 +26,10 @@ it("presents actual stages, recorded evidence and admin workflow controls", asyn
   const pipelineView = container.querySelector('[aria-label="Pipeline views"] [aria-current="page"]');
   expect(pipelineView?.textContent).toBe("Stage observations");
   expect(pipelineView?.className).toContain("bg-primary");
+  const stage = [...container.querySelectorAll("button")].find((item) => item.textContent?.includes("Stage 8"));
+  expect(stage?.className).toContain("rounded-lg");
+  expect(stage?.className).toContain("shadow-sm");
+  expect(stage?.querySelector("span")?.className).toContain("tracking-[0.16em]");
   await act(async () => button("Refresh").click()); expect(requests.at(-1)?.init?.cache).toBe("no-store");
   await render(); expect(button("Pause new intake")).toBeTruthy(); expect(container.textContent).toContain("not a general business automation builder");
 });

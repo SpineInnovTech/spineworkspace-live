@@ -66,6 +66,8 @@ async function search(value: string) {
 it("offers a visible asset empty state when only route contribution text matches", async () => {
   await render();
   await search("customer changes");
+  const metric = [...container.querySelectorAll("p")].find((item) => item.textContent === "Activated routes");
+  expect(metric?.className).toContain("tracking-[0.16em]");
   expect(container.querySelectorAll("article")).toHaveLength(0);
   expect(container.textContent).toContain("No connector assets match this search.");
 });

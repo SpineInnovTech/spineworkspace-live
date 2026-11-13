@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Capability metrics and pipeline stages use the console card
+
+- Capability, context, and configure metrics use the console eyebrow and a mono 18px number. Pipeline stage choices use the console card, and the stage number uses that eyebrow. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Console centers share one field label
 
 - Routed definition labels and the continuity, governance, and developer counts use one exported console field label, the same 11px semibold 0.16em eyebrow as the page header. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

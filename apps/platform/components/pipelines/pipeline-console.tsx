@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import useSWR from "swr";
-import { Banner, Button, CoreTable, CoreTableBody, CoreTableCell, CoreTableHead, CoreTableHeader, CoreTableRow, Panel, StatusPill } from "@spineworkspace/design-system";
+import { Banner, Button, consoleFieldLabelClass, CoreTable, CoreTableBody, CoreTableCell, CoreTableHead, CoreTableHeader, CoreTableRow, Panel, StatusPill } from "@spineworkspace/design-system";
 import { ConsoleSelect } from "@/components/console/console-fields";
 import { PIPELINE_STAGES, parsePipelineConsoleEvidence, type PipelineConsoleEvidence } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
@@ -91,9 +91,9 @@ function PipelineSession({ scope, mode, canManage }: { scope: string; mode: Mode
       {mode === "overview" ? <Panel title="Observed normalization stages" description="Choose a stage to inspect its most recent recorded runs. No observation is shown as healthy by default.">
         <div className="grid gap-2 sm:grid-cols-4 xl:grid-cols-8">{PIPELINE_STAGES.map((id, index) => {
           const observations = data.runs.filter(run => run.latestStage === id);
-          return <button key={id} type="button" aria-pressed={stage === id} onClick={() => setStage(stage === id ? "all" : id)} className="group rounded-md border border-border bg-card p-3 text-left focus-visible:outline focus-visible:outline-2 aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">
-            <span className="block text-xs text-muted-foreground group-aria-pressed:text-background/75">Stage {index + 1}</span><strong className="block capitalize">{id}</strong>
-            <span className="text-xs">{observations.length ? `${observations.length} latest run checkpoints` : "No recorded observation"}</span>
+          return <button key={id} type="button" aria-pressed={stage === id} onClick={() => setStage(stage === id ? "all" : id)} className="group rounded-lg border border-border bg-card p-3 text-left shadow-sm focus-visible:outline focus-visible:outline-2 aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">
+            <span className={`${consoleFieldLabelClass} block group-aria-pressed:text-background/75`}>Stage {index + 1}</span><strong className="mt-1 block capitalize">{id}</strong>
+            <span className="mt-1 block text-xs text-muted-foreground group-aria-pressed:text-background/75">{observations.length ? `${observations.length} latest run checkpoints` : "No recorded observation"}</span>
           </button>;
         })}</div>
       </Panel> : null}

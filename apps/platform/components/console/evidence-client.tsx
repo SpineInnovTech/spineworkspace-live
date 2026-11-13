@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import useSWR from "swr";
-import { Banner, Button, Panel } from "@spineworkspace/design-system";
+import { Banner, Button, consoleFieldLabelClass, Panel } from "@spineworkspace/design-system";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
 
@@ -87,8 +87,8 @@ export function Metric({
 }) {
   return (
     <Panel>
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="mt-2 text-2xl font-semibold">{value}</p>
+      <p className={consoleFieldLabelClass}>{label}</p>
+      <p className="mt-2 font-mono text-lg font-semibold tabular-nums text-foreground">{value}</p>
       <p className="mt-1 text-xs leading-5 text-muted-foreground">{detail}</p>
     </Panel>
   );
