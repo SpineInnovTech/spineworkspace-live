@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Configuration Fabric uses the console heading
+
+- The compiled-configuration screens share the console page heading, breadcrumb, and binding badge. The screen switcher stays under that heading. The Configure group links to the fabric. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Remaining console lists use the shared table
 
 - Tenant, release, registry, API-check, domain-role, schema, mapping, fabric-lens, and environment-binding lists use the shared table. Twin objective history keeps its own stylesheet. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

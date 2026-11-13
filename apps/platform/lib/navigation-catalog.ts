@@ -200,6 +200,15 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         binding: "bound",
         description: "Bundled artifact and effective deployment values",
       },
+      {
+        id: "configuration-fabric",
+        label: "Configuration Fabric",
+        route: "/platform/configuration-fabric",
+        roles: MANAGE,
+        binding: "bound",
+        description:
+          "Compiled configuration for the selected lane. These screens show layers, definitions, and check results. They do not edit the configuration.",
+      },
     ],
   },
   {

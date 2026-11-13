@@ -65,6 +65,10 @@ The overview Connections card and the old `/connections` board page both read th
 
 `/platform/mcp-pool` had been sent to `/extensions`, which is the connector catalog. It now opens `/capabilities/mcp-pool`. `/platform/ai-models` opens `/intelligence/models` rather than Capability Manager. The other retired `/platform/<section>` urls use the same destination table as the section page. Configuration Fabric stays on its own pages. The authenticated console was not opened.
 
+## Configuration Fabric heading, 2026-11-13
+
+`/platform/configuration-fabric` and its screens used a separate page heading whose breadcrumb said "Platform". They now use `ConsolePage`, so the heading is Configuration Fabric, the breadcrumb is Console › Configure › Configuration Fabric, and the screen switcher stays in the page body. The Configure group includes this route. A component test renders one `h1`. The authenticated page was not opened. The screens still read the compiled artifact and do not edit it.
+
 ## Shared console tables, continued
 
 The control tenant and release lists, registry records, saved API checks, domain roles, schema fields, connector classifications, fabric lenses, and environment bindings use `CoreTable`. The Twin objective history keeps `styles.table` because that view has its own layout. `components/ui/table.tsx` remains the local primitive used by `EntityTable`. That component is not imported by a route.
