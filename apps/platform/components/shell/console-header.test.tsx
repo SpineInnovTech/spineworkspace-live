@@ -4,11 +4,14 @@ import { act, type AnchorHTMLAttributes, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PLATFORM_SCOPE_TOOLTIP } from "@/lib/platform-ux";
+import type { NavGroup } from "@/lib/navigation-catalog";
 import { ConsoleHeader } from "./console-header";
 import type { ViewerFacts } from "./console-shell";
 
+const { push } = vi.hoisted(() => ({ push: vi.fn() }));
+
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push }),
 }));
 vi.mock("next/link", () => ({
   default: ({
@@ -71,4 +74,84 @@ it("keeps tenant, workspace, and environment in one scope control", () => {
   expect(scope?.getAttribute("title")).toBe(PLATFORM_SCOPE_TOOLTIP);
   expect(scope?.getAttribute("aria-label")).toContain("tenant-a / workspace-a");
   expect(host.textContent).not.toContain("Current workspace");
+});
+
+const groups: NavGroup[] = [
+  {
+    id: "govern",
+    label: "Govern",
+    route: "/govern",
+    icon: "shield",
+    defaultOpen: true,
+    destinations: [
+      { id: "approvals", label: "Approvals", route: "/govern/approvals", roles: [], binding: "bound" },
+      { id: "audit", label: "Audit Log", route: "/govern/audit", roles: [], binding: "bound" },
+    ],
+  },
+  {
+    id: "integrate",
+    label: "Integrate",
+    route: "/integrate",
+    icon: "plug",
+    defaultOpen: false,
+    destinations: [
+      { id: "connections", label: "Connections", route: "/integrate", roles: [], binding: "bound" },
+    ],
+  },
+];
+
+function renderHeader() {
+  act(() => {
+    root.render(
+      <ConsoleHeader
+        viewer={viewer}
+        groups={groups}
+        controlGroup={null}
+        surface="console"
+        navigationOpen={false}
+        twinOpen={false}
+        onMenuClick={() => undefined}
+        onTwinClick={() => undefined}
+      />
+    );
+  });
+}
+
+function typeQuery(value: string) {
+  const input = host.querySelector<HTMLInputElement>('input[role="combobox"]');
+  if (!input) throw new Error("command input missing");
+  act(() => {
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+    setter?.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  return input;
+}
+
+it("filters the page list and opens the matching page", () => {
+  push.mockReset();
+  renderHeader();
+  act(() => {
+    host.querySelector<HTMLButtonElement>('button[aria-label="Go to a page (⌘K)"]')?.click();
+  });
+  expect(host.textContent).toContain("Approvals");
+  expect(host.textContent).toContain("Connections");
+  const input = typeQuery("audit");
+  expect(host.textContent).toContain("Audit Log");
+  expect(host.textContent).toContain("Govern");
+  expect(host.textContent).not.toContain("Approvals");
+  expect(host.textContent).not.toContain("Connections");
+  act(() => {
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  });
+  expect(push).toHaveBeenCalledWith("/govern/audit");
+});
+
+it("says when no page matches", () => {
+  renderHeader();
+  act(() => {
+    host.querySelector<HTMLButtonElement>('button[aria-label="Go to a page (⌘K)"]')?.click();
+  });
+  typeQuery("not-a-page");
+  expect(host.textContent).toContain("No matching page.");
 });

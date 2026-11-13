@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Console page jump filters the navigation catalog
+
+- The console header opens a page list drawn from the signed-in navigation. Typing filters that list, and Enter opens the highlighted page. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Workspace drafts and record details share the console breadcrumb
 
 - Workspace Drafts uses the console heading. Connection and configuration-version details use the same breadcrumb and keep one record heading. `/platform/api-keys` opens Developers. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

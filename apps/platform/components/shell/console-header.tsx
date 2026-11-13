@@ -63,7 +63,7 @@ export function ConsoleHeader({
     const all = controlGroup ? [...groups, controlGroup] : groups;
     return all.flatMap((group) =>
       group.destinations.map((dest) => ({
-        id: dest.id,
+        id: `${group.id}:${dest.id}`,
         label: dest.label,
         hint: dest.route,
         group: group.label,
@@ -109,11 +109,11 @@ export function ConsoleHeader({
       <button
         type="button"
         onClick={() => setCommandOpen(true)}
-        aria-label="Search the console (⌘K)"
+        aria-label="Go to a page (⌘K)"
         className="ml-auto flex h-8 min-w-0 flex-1 max-w-xs items-center gap-2 rounded-md border border-border bg-muted/40 px-2.5 text-xs text-muted-foreground hover:bg-muted md:ml-2"
       >
         <Search className="h-3.5 w-3.5 shrink-0" />
-        <span className="truncate">Search…</span>
+        <span className="truncate">Go to a page</span>
         <kbd className="ml-auto hidden rounded border border-border bg-card px-1 font-mono text-[10px] md:inline">
           ⌘K
         </kbd>
@@ -130,7 +130,7 @@ export function ConsoleHeader({
             role="dialog"
             aria-label="Console search"
           >
-            <CommandBar items={commands} placeholder="Go to…" />
+            <CommandBar items={commands} placeholder="Go to a page" emptyMessage="No matching page." />
           </div>
         </div>
       ) : null}
