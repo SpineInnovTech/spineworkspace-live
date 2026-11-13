@@ -1,4 +1,5 @@
 import { BoardSurfaceView } from "@/components/board/board-surface-view";
+import { ConsolePage } from "@/components/console/module-page";
 
 export const metadata = {
   title: "Health — SpineWorkspace Platform",
@@ -6,14 +7,21 @@ export const metadata = {
 
 export default function HealthPage() {
   return (
-    <BoardSurfaceView
-      surfaceId="health"
+    <ConsolePage
+      route="/health"
       title="Health"
       description="Observed readiness of the layers this workspace depends on."
-      drilldowns={[
-        { href: "/capabilities", label: "Capabilities" },
-        { href: "/usage", label: "Usage" },
-      ]}
-    />
+    >
+      <BoardSurfaceView
+        framed
+        surfaceId="health"
+        title="Health"
+        description="Observed readiness of the layers this workspace depends on."
+        drilldowns={[
+          { href: "/capabilities", label: "Capabilities" },
+          { href: "/usage", label: "Usage" },
+        ]}
+      />
+    </ConsolePage>
   );
 }

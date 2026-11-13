@@ -3,9 +3,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-import { allCustomerRoutes } from "./navigation-catalog";
+import { allCustomerRoutes, CUSTOMER_NAV_GROUPS } from "./navigation-catalog";
+import { legacyPlatformRedirects, platformSectionRedirects } from "./legacy-platform-redirects";
 import { platformRouteManifest } from "./platform-route-manifest";
-import { resolvePlatformSection } from "./platform-sections";
+import { PLATFORM_SECTIONS, resolvePlatformSection } from "./platform-sections";
+import nextConfig from "../next.config.mjs";
 
 const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../app");
 
@@ -79,6 +81,59 @@ describe("navigation catalog", () => {
   it("does not link the same route twice", () => {
     const routes = allCustomerRoutes();
     expect(new Set(routes).size).toBe(routes.length);
+  });
+
+  it("sends legacy board urls to the catalog owner", () => {
+    const byPath = new Map(manifest.map((entry) => [entry.path, entry]));
+    expect(byPath.get("/hosts")).toMatchObject({ kind: "redirect", redirectsTo: "/integrate/hosts" });
+    expect(byPath.get("/members")).toMatchObject({ kind: "redirect", redirectsTo: "/admin/members" });
+    expect(byPath.get("/runs")).toMatchObject({ kind: "redirect", redirectsTo: "/pipelines/runs" });
+    expect(byPath.get("/extensions")).toMatchObject({ kind: "redirect", redirectsTo: "/integrate/marketplace" });
+    expect(byPath.get("/context/mappings")).toMatchObject({ kind: "redirect", redirectsTo: "/configure/mappings" });
+    expect(byPath.get("/context/sources")).toMatchObject({ kind: "redirect", redirectsTo: "/context" });
+    expect(byPath.get("/marketplace")).toMatchObject({ kind: "redirect", redirectsTo: "/integrate/marketplace" });
+    expect(byPath.get("/governance")).toMatchObject({ kind: "redirect", redirectsTo: "/govern/approvals" });
+    expect(byPath.get("/architecture")?.kind).toBe("page");
+    expect(byPath.get("/tailadmin-architecture")).toMatchObject({
+      kind: "redirect",
+      redirectsTo: "/architecture",
+    });
+  });
+
+  it("sends retired platform urls to the catalog owner, and keeps MCP Pool off the connector catalog", async () => {
+    const byPath = new Map(manifest.map((entry) => [entry.path, entry]));
+    expect(byPath.get("/platform")).toMatchObject({ kind: "redirect", redirectsTo: "/overview" });
+    expect(byPath.get("/platform/api-keys")).toMatchObject({
+      kind: "redirect",
+      redirectsTo: "/developers/keys",
+    });
+    for (const [section, destination] of Object.entries(platformSectionRedirects)) {
+      expect(byPath.get(`/platform/${section}`), section).toMatchObject({
+        kind: "redirect",
+        redirectsTo: destination,
+      });
+      expect(destination).not.toBe("/extensions");
+    }
+    expect(byPath.get("/platform/configuration-fabric")?.kind).toBe("page");
+    expect(Object.keys(platformSectionRedirects).sort()).toEqual([...PLATFORM_SECTIONS].sort());
+    if (!nextConfig.redirects) throw new Error("next config has no redirects");
+    const fromNext = await nextConfig.redirects();
+    expect(fromNext).toEqual(
+      legacyPlatformRedirects().map(([source, destination]) => ({
+        source,
+        destination,
+        permanent: false,
+      })),
+    );
+  });
+
+  it("keeps provider connection ownership in Integration Manager", () => {
+    const destinations = CUSTOMER_NAV_GROUPS.flatMap((group) => group.destinations);
+    const mcp = destinations.find((destination) => destination.id === "mcp-pool");
+    const manager = destinations.find((destination) => destination.id === "integration-manager");
+    expect(mcp?.description).toContain("Provider connections stay in Integration Manager");
+    expect(mcp?.description?.toLowerCase()).not.toContain("connect github");
+    expect(manager?.description).toContain("ConnectionBindings");
   });
 
   it("only treats a /platform/<slug> destination as a page when the slug is a known section", () => {

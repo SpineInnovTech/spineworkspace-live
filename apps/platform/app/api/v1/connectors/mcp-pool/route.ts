@@ -17,7 +17,7 @@
  * Query params:
  *   profile  "dev" | "customer-zero"  (default: "customer-zero")
  *   format   "manifest" | "client-config"  (default: "manifest")
- *            - "manifest"       → typed McpPoolManifest (full metadata)
+ *            - "manifest"       → MCP runtime projection (no provider credentials)
  *            - "client-config"  → mcpServers shape for claude_desktop_config.json
  *   repoRoot string  (dev profile only) override the local repo root path
  *
@@ -25,7 +25,7 @@
  */
 
 import { type NextRequest, NextResponse } from "next/server";
-import { buildManifest, toClientConfig } from "@spineworkspace/connectors/mcp-pool";
+import { buildManifest, toClientConfig, toRuntimeManifest } from "@spineworkspace/connectors/mcp-pool";
 import { resolveActor } from "@/lib/server/session";
 import { verifyApiKeyBySecret } from "@/lib/server/api-keys";
 
@@ -68,7 +68,7 @@ export async function GET(req: NextRequest) {
     });
   }
 
-  return NextResponse.json(manifest, {
+  return NextResponse.json(toRuntimeManifest(manifest), {
     headers: { "Cache-Control": "no-store" },
   });
 }

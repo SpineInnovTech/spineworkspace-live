@@ -5,6 +5,7 @@ import { ArrowRight, RefreshCw } from "lucide-react";
 import {
   Banner,
   Button,
+  consoleFieldLabelClass,
   PageHeader,
   Panel,
   StatusPill,
@@ -25,59 +26,52 @@ import { AsOfStamp, SurfaceSkeleton, formatStamp, stateLabel, stateTone } from "
 function SummaryCard({ summary }: { summary: BoardSummary }) {
   const unreadable = summary.value === "—";
   return (
-    <div className="flex flex-col justify-between gap-3 rounded-lg border border-border bg-card p-4">
+    <div className="flex flex-col justify-between gap-3 rounded-lg border border-border bg-card p-4 shadow-sm">
       <div className="space-y-2">
         <div className="flex items-start justify-between gap-2">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <p className={consoleFieldLabelClass}>
             {summary.label}
           </p>
           <StatusPill tone={stateTone(summary.state)}>{stateLabel(summary.state)}</StatusPill>
         </div>
         <p
           className={cn(
-            "text-2xl font-semibold tracking-tight",
+            "font-mono text-lg font-semibold tabular-nums",
             unreadable ? "text-muted-foreground" : "text-foreground"
           )}
         >
           {summary.value}
         </p>
-        <p className="text-pretty text-xs leading-5 text-muted-foreground">{summary.detail}</p>
+        <p className="text-pretty text-sm leading-6 text-muted-foreground">{summary.detail}</p>
       </div>
       <div className="space-y-2">
         <AsOfStamp value={summary.asOf} source={summary.source} />
-        <Link
-          href={summary.drilldown.href}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-        >
-          {summary.drilldown.label}
-          <ArrowRight className="size-3.5" aria-hidden />
-        </Link>
+        <Button asChild variant="link" className="h-auto px-0">
+          <Link href={summary.drilldown.href}>
+            {summary.drilldown.label}
+            <ArrowRight className="size-3.5" aria-hidden />
+          </Link>
+        </Button>
       </div>
     </div>
   );
 }
 
-export function OverviewBoard() {
+export function OverviewCenter() {
   const scope = useBoardScope();
   const { data: cached, error, isLoading, mutate } = useBoardOverview(scope);
   const data = scope && !error ? cached : undefined;
   const apiError = error as BoardApiError | undefined;
 
   return (
-    <div className="flex min-h-full flex-col">
-      <PageHeader
-        title="Overview"
-        description="Workspace metadata, connections, capabilities, business context, decisions and usage for this workspace."
-        actions={
-          <Button variant="outline" size="sm" onClick={() => void mutate()} disabled={!scope || isLoading}>
-            <RefreshCw className="mr-1.5 size-3.5" aria-hidden />
-            Refresh
-          </Button>
-        }
-      />
-
-      <div className="flex-1 space-y-4 p-4 lg:p-6">
-        {!scope ? <Banner variant="warning" title="Workspace scope unavailable">Reload this page to verify your workspace before reading its overview.</Banner> : null}
+    <section aria-label="Workspace overview" className="space-y-4">
+      <div className="flex items-center justify-end">
+        <Button variant="outline" size="sm" onClick={() => void mutate()} disabled={!scope || isLoading}>
+          <RefreshCw className="mr-1.5 size-3.5" aria-hidden />
+          Refresh
+        </Button>
+      </div>
+      {!scope ? <Banner variant="warning" title="Workspace scope unavailable">Reload this page to verify your workspace before reading its overview.</Banner> : null}
         {apiError ? (
           <Banner
             variant={apiError.status === 403 ? "destructive" : "warning"}
@@ -95,25 +89,25 @@ export function OverviewBoard() {
 
         {data ? (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-4 shadow-sm">
               <dl className="flex flex-wrap gap-x-6 gap-y-1">
                 <div>
-                  <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                  <dt className={consoleFieldLabelClass}>
                     Tenant
                   </dt>
-                  <dd className="font-mono text-xs text-foreground">{data.tenantId}</dd>
+                  <dd className="mt-1 font-mono text-sm leading-6 text-foreground">{data.tenantId}</dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                  <dt className={consoleFieldLabelClass}>
                     Workspace
                   </dt>
-                  <dd className="font-mono text-xs text-foreground">{data.workspaceId}</dd>
+                  <dd className="mt-1 font-mono text-sm leading-6 text-foreground">{data.workspaceId}</dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                  <dt className={consoleFieldLabelClass}>
                     Your role
                   </dt>
-                  <dd className="font-mono text-xs text-foreground">{data.role}</dd>
+                  <dd className="mt-1 font-mono text-sm leading-6 text-foreground">{data.role}</dd>
                 </div>
               </dl>
               <AsOfStamp value={data.asOf} />
@@ -125,11 +119,24 @@ export function OverviewBoard() {
               ))}
             </div>
 
-            <p className="font-mono text-[11px] text-muted-foreground">
+            <p className="font-mono text-sm leading-6 text-muted-foreground">
               trace {data.traceId} · generated {formatStamp(data.asOf)}
             </p>
           </>
         ) : null}
+    </section>
+  );
+}
+
+export function OverviewBoard() {
+  return (
+    <div className="flex min-h-full flex-col">
+      <PageHeader
+        title="Overview"
+        description="Workspace metadata, connections, capabilities, business context, decisions and usage for this workspace."
+      />
+      <div className="flex-1 px-4 py-4 lg:px-6">
+        <OverviewCenter />
       </div>
     </div>
   );

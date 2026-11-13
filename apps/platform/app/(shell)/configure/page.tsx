@@ -1,6 +1,6 @@
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import Link from "next/link";
-import { Banner, Panel } from "@spineworkspace/design-system";
+import { Banner, Button, Panel } from "@spineworkspace/design-system";
 import { ConsolePage } from "@/components/console/module-page";
 import { PlatformEnvironmentPicker } from "@/components/platform/platform-environment-picker";
 import { loadPlatformUrlBindingsSnapshot } from "@/lib/server/platform-url-bindings";
@@ -17,13 +17,13 @@ export default async function ConfigureEnvironmentPage() {
       <div className="flex flex-col gap-4">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           <Panel title="Workspace configuration" description="Create and validate versioned workspace documents. Review the applied version and its latest recorded runtime readback.">
-            <Link href="/configuration" className="text-sm font-medium text-primary hover:underline">Open workspace versions →</Link>
+            <Button asChild variant="link" className="h-auto px-0"><Link href="/configuration">Open workspace versions →</Link></Button>
           </Panel>
           <Panel title="Runtime activation" description="Configure supported runtime settings through a workspace activation run. Review the run checkpoints and independent verification in the Activation Hub.">
-            <Link href="/integrate/activate" className="text-sm font-medium text-primary hover:underline">Open Activation Hub →</Link>
+            <Button asChild variant="link" className="h-auto px-0"><Link href="/integrate/activate">Open Activation Hub →</Link></Button>
           </Panel>
           <Panel title="Compiled Configuration Fabric" description="Inspect the compiled artifact bundled for the current deployment lane. The release owner manages the source definitions in Git.">
-            <Link href="/configure/versions" className="text-sm font-medium text-primary hover:underline">Open compiled version →</Link>
+            <Button asChild variant="link" className="h-auto px-0"><Link href="/configure/versions">Open compiled version →</Link></Button>
           </Panel>
         </div>
         {bindings ? (

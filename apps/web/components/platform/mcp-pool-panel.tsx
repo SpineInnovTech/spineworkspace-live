@@ -8,7 +8,6 @@ import type {
 } from "@spineworkspace/contracts";
 import { SPINE_NETWORK_RATIFIED_TOOLS } from "@spineworkspace/contracts";
 import { PlatformSurfacePanel } from "@/components/platform/platform-surface-panel";
-import { ConnectHostDrawer } from "@/components/platform/connect-host-drawer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,7 +26,6 @@ export function McpPoolPanel() {
   const [state, setState] = useState<"loading" | "ready" | "denied" | "error">("loading");
   const [copied, setCopied] = useState(false);
   const [activeTab, setActiveTab] = useState("continuity");
-  const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -141,6 +139,21 @@ export function McpPoolPanel() {
 
   return (
     <div className="space-y-6">
+      <nav aria-label="MCP Pool" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        {[
+          ["MCP Servers", "Registered endpoints and transports."],
+          ["Tools", "Discovered tool names."],
+          ["Capability mappings", "Tools mapped to canonical capabilities."],
+          ["Runtime health", "Protocol version and runtime health."],
+          ["Binding eligibility", "Open only while the ConnectionBinding is valid."],
+        ].map(([title, detail]) => (
+          <div key={title} className="rounded-lg border p-3">
+            <h3 className="text-sm font-semibold">{title}</h3>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">{detail}</p>
+          </div>
+        ))}
+      </nav>
+
       {/* 1. Spine Network MCP Bridge Configuration */}
       <Card>
         <CardHeader className="pb-3">
@@ -152,9 +165,6 @@ export function McpPoolPanel() {
               </CardTitle>
             </div>
             <div className="flex items-center gap-2">
-              <Button variant="default" size="sm" onClick={() => setDrawerOpen(true)}>
-                Connect AI Host
-              </Button>
               <Button
                 variant="outline"
                 size="sm"
@@ -176,7 +186,8 @@ export function McpPoolPanel() {
             </div>
           </div>
           <CardDescription>
-            Connect any standard MCP host (ChatGPT, Claude, Cursor, Devin) to Spine Network at{" "}
+            Spine Network runtime endpoint. Provider accounts such as GitHub are connected in
+            Connection Fabric, not from this pool.{" "}
             <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
               {data.spineNetworkMcp?.endpoint ?? "https://mcp.spineworkspace.com"}
             </code>
@@ -306,7 +317,8 @@ export function McpPoolPanel() {
         <div>
           <h3 className="text-sm font-semibold">Connected Environments Discovered via Spine Network</h3>
           <p className="text-xs text-muted-foreground">
-            Host runtimes and SaaS providers discovered across the Connected Ecosystem.
+            Host runtimes discovered for this pool. SaaS providers such as GitHub stay on
+            Connection Fabric. There is no provider connect action here.
           </p>
         </div>
 
@@ -398,14 +410,6 @@ export function McpPoolPanel() {
           </div>
         </details>
 
-        <ConnectHostDrawer
-          open={drawerOpen}
-          onOpenChange={setDrawerOpen}
-          tenantId={data.spineNetworkMcp?.tenantId}
-          organizationId={data.spineNetworkMcp?.organizationId}
-          clientId={data.spineNetworkMcp?.clientId}
-          accountId={data.spineNetworkMcp?.accountId ?? undefined}
-        />
       </div>
     );
   }

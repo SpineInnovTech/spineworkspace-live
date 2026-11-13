@@ -1,38 +1,25 @@
 /**
- * Legacy `/platform/*` control-plane routes are retired in favour of the
- * Board's own paths. Each one is redirected rather than deleted so existing
- * links and bookmarks keep resolving to the surface that replaced it.
+ * Retired `/platform/*` urls open the catalog screen that owns that capability.
+ * The table lives in `lib/legacy-platform-redirects.json` so the route manifest
+ * and the section page use the same destinations.
  */
-const legacyPlatformRedirects = [
-  ["/platform", "/overview"],
-  ["/platform/integration-manager", "/connections"],
-  ["/platform/connector-marketplace", "/marketplace"],
-  ["/platform/activation-hub", "/activation"],
-  ["/platform/capability-manager", "/capabilities"],
-  ["/platform/mcp-pool", "/extensions"],
-  ["/platform/ai-models", "/capabilities"],
-  ["/platform/knowledge", "/knowledge"],
-  ["/platform/memory-continuity", "/memory"],
-  ["/platform/context-assembly", "/context"],
-  ["/platform/automation", "/automations"],
-  ["/platform/pipelines", "/pipelines"],
-  ["/platform/governance", "/governance"],
-  ["/platform/observability", "/health"],
-  ["/platform/audit", "/audit"],
-  ["/platform/policies", "/governance"],
-  ["/platform/organizations", "/organization"],
-  ["/platform/users", "/members"],
-  ["/platform/roles", "/roles"],
-  ["/platform/billing", "/billing"],
-  ["/platform/deployments", "/health"],
-  ["/platform/api-keys", "/developer"],
-  ["/platform/security", "/security"],
-];
+import redirects from "./lib/legacy-platform-redirects.json" with { type: "json" };
+
+function legacyPlatformRedirects() {
+  return [
+    redirects.root,
+    redirects.apiKeys,
+    ...Object.entries(redirects.sections).map(([section, destination]) => [
+      `/platform/${section}`,
+      destination,
+    ]),
+  ];
+}
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   async redirects() {
-    return legacyPlatformRedirects.map(([source, destination]) => ({
+    return legacyPlatformRedirects().map(([source, destination]) => ({
       source,
       destination,
       permanent: false,

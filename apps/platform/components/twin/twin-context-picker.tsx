@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { Button } from "@spineworkspace/design-system";
+import { ConsoleSelect, consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 import type {
   TwinContextRecordOption,
   TwinContextRecordRef,
@@ -14,8 +15,6 @@ interface PickerResponse {
   records?: TwinContextRecordOption[];
   error?: string;
 }
-
-const selectClass = "h-9 w-full rounded-md border border-input bg-background px-2 text-sm";
 
 export function TwinContextPicker({ value, onChange, disabled }: {
   value: TwinContextRecordRef | null;
@@ -72,58 +71,58 @@ export function TwinContextPicker({ value, onChange, disabled }: {
   }
 
   return (
-    <details className="rounded-md border border-border p-3" onToggle={(event) => {
+    <details className={consoleRecordClass} onToggle={(event) => {
       if (event.currentTarget.open && domains === null && !pending && !error && !disabled) void load("", "");
     }}>
-      <summary className="cursor-pointer text-sm font-medium">Choose business context</summary>
+      <summary className={`cursor-pointer ${consoleRecordTitleClass}`}>Choose business context</summary>
       <div className="mt-3 space-y-2">
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground">
           Choose a domain and view to see up to 20 records you own in this workspace.
         </p>
         <fieldset disabled={disabled || pending} className="grid gap-2 sm:grid-cols-3">
           <div className="grid min-w-0 gap-1 text-sm">
             <label htmlFor={`${fieldId}-domain`}>Domain</label>
-            <select id={`${fieldId}-domain`} className={selectClass} value={projection} onChange={(event) => selectProjection(event.target.value)}>
+            <ConsoleSelect id={`${fieldId}-domain`} className="mt-0" value={projection} onChange={(event) => selectProjection(event.target.value)}>
               <option value="">Select a domain</option>
               {domains?.map((domain) => <option key={domain} value={domain}>{domain.replaceAll("-", " ")}</option>)}
-            </select>
+            </ConsoleSelect>
           </div>
           <div className="grid min-w-0 gap-1 text-sm">
             <label htmlFor={`${fieldId}-view`}>View</label>
-            <select id={`${fieldId}-view`} className={selectClass} value={view} disabled={views.length === 0}
+            <ConsoleSelect id={`${fieldId}-view`} className="mt-0" value={view} disabled={views.length === 0}
               onChange={(event) => selectView(event.target.value)}>
               <option value="">Select a view</option>
               {views.map((option) => <option key={option.path} value={option.path}>{option.label}</option>)}
-            </select>
+            </ConsoleSelect>
           </div>
           <div className="grid min-w-0 gap-1 text-sm">
             <label htmlFor={`${fieldId}-record`}>Business record</label>
-            <select id={`${fieldId}-record`} className={selectClass} value={value?.id ?? ""} disabled={records.length === 0}
+            <ConsoleSelect id={`${fieldId}-record`} className="mt-0" value={value?.id ?? ""} disabled={records.length === 0}
               onChange={(event) => {
                 const record = records.find((entry) => entry.id === event.target.value);
                 onChange(record ? { projection, view, id: record.id, type: record.type } : null);
               }}>
               <option value="">Select a record</option>
               {records.map((record) => <option key={record.id} value={record.id}>{record.label}</option>)}
-            </select>
+            </ConsoleSelect>
           </div>
         </fieldset>
-        {pending ? <p role="status" className="text-xs text-muted-foreground">Loading business context…</p> : null}
+        {pending ? <p role="status" className="text-sm leading-6 text-muted-foreground">Loading business context…</p> : null}
         {error ? (
           <div className="flex flex-wrap items-center gap-2">
-            <p role="alert" className="text-xs text-destructive">{error}</p>
+            <p role="alert" className="text-sm leading-6 text-destructive">{error}</p>
             <Button type="button" size="sm" variant="outline" disabled={pending || disabled}
               onClick={() => void load(projection, view)}>Retry</Button>
           </div>
         ) : null}
         {!pending && !error && domains?.length === 0 ? (
-          <p className="text-xs text-muted-foreground">No domains are available in this session.</p>
+          <p className="text-sm leading-6 text-muted-foreground">No domains are available in this session.</p>
         ) : null}
         {!pending && !error && projection && views.length === 0 ? (
-          <p className="text-xs text-muted-foreground">No compatible views are available in this domain.</p>
+          <p className="text-sm leading-6 text-muted-foreground">No compatible views are available in this domain.</p>
         ) : null}
         {!pending && !error && view && records.length === 0 ? (
-          <p className="text-xs text-muted-foreground">No owned records are available in this view.</p>
+          <p className="text-sm leading-6 text-muted-foreground">No owned records are available in this view.</p>
         ) : null}
       </div>
     </details>

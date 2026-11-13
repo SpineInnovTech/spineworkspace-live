@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { configurationPayloadSchema } from "@spineworkspace/contracts";
 import { Banner, Button, Input, Label, Panel, Textarea } from "@spineworkspace/design-system";
+import { ConsoleSelect } from "@/components/console/console-fields";
 import type { BoardScope } from "@/lib/board-scope";
 import { BoardApiError, saveDraft, type ConfigVersion } from "@/lib/board-client";
 import { compareWorkspaceDocuments, WorkspaceConfigDiff } from "./workspace-config-diff";
 
 const EMPTY_DOCUMENT = { workspace: { name: "" } };
-const SELECT_CLASS = "h-9 w-full rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 function asObject(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value)
@@ -102,10 +102,10 @@ export function WorkspaceDraftEditor({
         <fieldset className="space-y-4" disabled={saving}>
           <div className="space-y-1">
             <Label htmlFor="draft-source">Starting document</Label>
-            <select
+            <ConsoleSelect
               id="draft-source"
               aria-describedby="draft-source-help"
-              className={SELECT_CLASS}
+              className="mt-0"
               value={base?.id ?? ""}
               onChange={(event) => loadBase(event.target.value)}
             >
@@ -116,16 +116,16 @@ export function WorkspaceDraftEditor({
               {versions.map((version) => (
                 <option key={version.id} value={version.id}>v{version.version} · {version.status}</option>
               ))}
-            </select>
-            <p id="draft-source-help" className="text-xs text-muted-foreground">
+            </ConsoleSelect>
+            <p id="draft-source-help" className="text-sm leading-6 text-muted-foreground">
               Changing the source replaces unsaved edits. Inheritance and effective defaults require the compiler owner.
             </p>
             {stale && base ? (
               <Banner variant="warning" title="Source version changed">
                 Review the current version history.{" "}
-                <button type="button" className="font-medium underline" onClick={() => loadBase(base.id)}>
+                <Button type="button" variant="link" className="h-auto px-0" onClick={() => loadBase(base.id)}>
                   Reload starting document
-                </button>
+                </Button>
               </Banner>
             ) : null}
           </div>
@@ -152,7 +152,7 @@ export function WorkspaceDraftEditor({
                 aria-describedby="config-payload-help"
                 aria-invalid={!document}
               />
-              <p id="config-payload-help" className="text-xs text-muted-foreground">
+              <p id="config-payload-help" className="text-sm leading-6 text-muted-foreground">
                 Only workspace.name (1–200 characters) is supported. Keep credentials and other settings in their dedicated controls.
               </p>
             </div>
@@ -168,15 +168,15 @@ export function WorkspaceDraftEditor({
                     onChange={(event) => updateDocument({ workspace: { ...workspace, name: event.target.value } })}
                   />
                 ) : (
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm leading-6 text-muted-foreground">
                     The saved shape is invalid. Repair the workspace name in the advanced document.
                   </p>
                 )}
               </div>
-              <p className="text-sm text-muted-foreground">
-                This workflow changes the workspace name. <Link href="/integrate" className="underline">Connect tools</Link>,{" "}
-                <Link href="/govern/policies" className="underline">manage policies</Link> and{" "}
-                <Link href="/integrate/activate" className="underline">activate the runtime</Link> in their dedicated controls.
+              <p className="text-sm leading-6 text-muted-foreground">
+                This workflow changes the workspace name. <Button asChild variant="link" className="h-auto px-0"><Link href="/integrate">Connect tools</Link></Button>,{" "}
+                <Button asChild variant="link" className="h-auto px-0"><Link href="/govern/policies">manage policies</Link></Button> and{" "}
+                <Button asChild variant="link" className="h-auto px-0"><Link href="/integrate/activate">activate the runtime</Link></Button> in their dedicated controls.
               </p>
             </div>
           ) : null}

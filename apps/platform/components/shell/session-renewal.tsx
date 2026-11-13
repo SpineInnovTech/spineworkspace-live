@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { mutate } from "swr";
 import { createBrowserSessionBridge, createSessionRenewal, type BrowserSessionScope, type RenewalStatus } from "@spineworkspace/sdk/browser-session";
 import { registerConsoleSessionBridge } from "@/lib/session-renewal";
+import { Button } from "@spineworkspace/design-system";
 import { platformLoginUrl } from "@/lib/platform-login";
 
 /** Keeps the mounted Work/page intact while the auth owner renews its credential. */
@@ -52,12 +53,12 @@ export function PlatformSessionRenewal({ scope, ownerOrigin, loginUrl }: {
     };
   }, [ownerOrigin, scope.userId, scope.tenantId, scope.workspaceId, router, attempt]);
   if (status === "ready" || status === "renewing") return null;
-  return <section role="alert" aria-label="Platform session" className="m-4 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-background px-4 py-3 text-sm">
+  return <section role="alert" aria-label="Platform session" className="m-4 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-background px-4 py-3 text-sm leading-6">
     <p className="flex-1">{status === "sign-in-required" ? "Your session needs a new sign-in. Your current work remains open." : "We couldn't renew your session. Check your connection and try again."}</p>
-    {status === "unavailable" ? <button type="button" className="min-h-11 px-2 underline" onClick={() => void retry.current()}>Try again</button> : null}
-    {loginUrl ? <a className="inline-flex min-h-11 items-center px-2 underline" href={loginUrl} onClick={event => {
+    {status === "unavailable" ? <Button type="button" variant="outline" onClick={() => void retry.current()}>Try again</Button> : null}
+    {loginUrl ? <Button asChild><a href={loginUrl} onClick={event => {
       const destination = platformLoginUrl(loginUrl, window.location.pathname + window.location.search + window.location.hash);
       if (destination) event.currentTarget.href = destination;
-    }}>Sign in</a> : null}
+    }}>Sign in</a></Button> : null}
   </section>;
 }

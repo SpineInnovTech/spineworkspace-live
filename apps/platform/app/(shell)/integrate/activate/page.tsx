@@ -1,5 +1,6 @@
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import Link from "next/link";
+import { Button } from "@spineworkspace/design-system";
 import { RuntimeActivation } from "@/components/activation/runtime-activation";
 import { PersonalActivation } from "@/components/activation/personal-activation";
 import { ConsolePage } from "@/components/console/module-page";
@@ -19,9 +20,9 @@ export default async function ActivationHubPage({
       route="/integrate/activate"
       description="Start or resume a workspace activation run and inspect the evidence from each step."
       actions={
-        <Link href="/readiness" className="text-sm font-medium text-primary hover:underline">
-          Workspace readiness
-        </Link>
+        <Button asChild variant="link" className="h-auto px-0">
+          <Link href="/readiness">Workspace readiness</Link>
+        </Button>
       }
     >
       <RuntimeActivation

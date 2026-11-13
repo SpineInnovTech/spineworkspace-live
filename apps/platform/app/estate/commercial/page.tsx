@@ -4,7 +4,7 @@ import { CommercialPlaybook } from "@/components/estate/commercial-playbook";
 export const metadata: Metadata = {
   title: "Commercial Playbook — Monetize Without Merging | SpineWorkspace",
   description:
-    "How to make 30 SpineWorkspace surfaces commercial without merging codebases. Three paths, per-workbench pricing, and the minimal technical checklist to start charging.",
+    "Planning notes about recorded addresses. This page does not measure traffic or revenue and does not start a charge.",
 };
 
 export default function CommercialPage() {

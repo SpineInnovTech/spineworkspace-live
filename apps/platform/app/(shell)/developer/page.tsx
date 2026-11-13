@@ -1,4 +1,5 @@
 import { BoardSurfaceView } from "@/components/board/board-surface-view";
+import { ConsolePage } from "@/components/console/module-page";
 
 export const metadata = {
   title: "Developer — SpineWorkspace Platform",
@@ -6,14 +7,21 @@ export const metadata = {
 
 export default function DeveloperPage() {
   return (
-    <BoardSurfaceView
-      surfaceId="developer"
+    <ConsolePage
+      route="/developer"
       title="Developer"
       description="Programmatic access and the ingress this deployment is bound to."
-      drilldowns={[
-        { href: "/settings", label: "Settings" },
-        { href: "/health", label: "Health" },
-      ]}
-    />
+    >
+      <BoardSurfaceView
+        framed
+        surfaceId="developer"
+        title="Developer"
+        description="Programmatic access and the ingress this deployment is bound to."
+        drilldowns={[
+          { href: "/developers/keys", label: "Settings" },
+          { href: "/health", label: "Health" },
+        ]}
+      />
+    </ConsolePage>
   );
 }

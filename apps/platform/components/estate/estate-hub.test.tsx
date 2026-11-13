@@ -1,0 +1,69 @@
+// @vitest-environment jsdom
+
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, expect, it } from "vitest";
+import { EstateHub } from "./estate-hub";
+
+let container: HTMLDivElement;
+let root: Root;
+
+beforeEach(() => {
+  container = document.createElement("div");
+  document.body.appendChild(container);
+  root = createRoot(container);
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+});
+
+it("lists recorded surfaces without presenting analytics or incidents as live", async () => {
+  await act(async () => {
+    root.render(<EstateHub />);
+  });
+  const text = container.textContent ?? "";
+  expect(text).toContain("Planning notes · not a live read");
+  expect(text).toContain("Not read");
+  expect(text).toContain("SpineWorkspace");
+  expect(text).toContain("Showing 30 of 30 surfaces");
+  expect(container.querySelectorAll("h1")).toHaveLength(1);
+  expect(text).toContain("recorded note");
+  expect(text).not.toContain(" · Ready");
+  expect(text).not.toContain("Vercel Ready");
+  expect(text).not.toContain("Live snapshot");
+  expect(text).not.toContain("21,231");
+  expect(text).not.toContain("visits 24h");
+  expect(text).not.toContain("Vercel API");
+  expect(text).not.toContain("5,286");
+  const control = container.querySelector('a[href="/control"]');
+  expect(control?.textContent).toContain("Open Control Board");
+  expect(control?.className).toContain("bg-primary");
+  expect(control?.className).not.toContain("rounded-full");
+  expect(text).not.toContain("Add to sidebar");
+  expect(container.innerHTML).not.toContain("bg-[#f38020]");
+  expect(container.innerHTML).not.toContain("bg-[#ff3b30]");
+  expect(container.innerHTML).not.toContain("#ffca28");
+  expect(container.innerHTML).toContain("shadow-sm");
+  const stats = [...container.querySelectorAll("div")].find(
+    (node) => node.className.includes("rounded-lg") && node.textContent?.includes("Total surfaces"),
+  );
+  expect(stats?.parentElement?.parentElement?.className).toContain("py-4");
+  expect(stats?.parentElement?.parentElement?.className).not.toContain("py-5");
+  expect(container.innerHTML).not.toContain("tracking-widest");
+  expect(container.innerHTML).not.toContain("max-w-[1440px]");
+  expect(container.innerHTML).not.toContain("bg-zinc-900");
+  expect(container.innerHTML).not.toContain("bg-white");
+  const selectedCount = [...container.querySelectorAll("button span")].find((node) =>
+    node.parentElement?.className.includes("bg-foreground"),
+  );
+  expect(selectedCount?.className).toContain("text-background");
+  expect(selectedCount?.className).not.toContain("text-white");
+  expect(container.querySelector("select")?.className).toContain("border-border");
+  const recordedCount = [...container.querySelectorAll("span")].find((node) => node.textContent === "30");
+  expect(recordedCount?.className).toContain("font-mono");
+  expect(recordedCount?.className).toContain("text-lg");
+  expect(recordedCount?.className).not.toContain("text-2xl");
+  expect(container.innerHTML).not.toContain("text-[10px]");
+});

@@ -47,7 +47,7 @@ export function SourcePanel({ surfaceId, title, scope, rowId, description }: {
             <AsOfStamp value={data.asOf} source={data.source} />
             <SurfaceStateNotice surface={data} />
             {rowId && rows.length === 0 && (data.state === "ready" || data.state === "partial") ? (
-              <p className="text-sm text-muted-foreground">The source reports no workspace sync binding with this exact reference ID.</p>
+              <p className="text-sm leading-6 text-muted-foreground">The source reports no workspace sync binding with this exact reference ID.</p>
             ) : null}
             <SurfaceTable surface={{ ...data, rows }} />
           </>

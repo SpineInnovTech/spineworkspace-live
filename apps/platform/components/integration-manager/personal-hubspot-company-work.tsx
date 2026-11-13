@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Banner, Button } from "@spineworkspace/design-system";
+import { ConsoleInput, ConsoleTextarea, consoleRecordTitleClass } from "@/components/console/console-fields";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 
 interface WorkPlan {
@@ -119,22 +120,22 @@ export function PersonalHubSpotCompanyWork({ path, scope, grantId, companyId, po
 
   return (
     <details className="mt-3 rounded-md border border-border p-3">
-      <summary className="cursor-pointer text-sm font-medium">Prepare a governed description update</summary>
+      <summary className={`cursor-pointer ${consoleRecordTitleClass}`}>Prepare a governed description update</summary>
       <div className="mt-3 space-y-3">
         {!review && !plan ? (
           <form onSubmit={(event) => void prepare(event)} className="grid max-w-xl gap-3">
-            <label className="grid gap-1 text-sm">
+            <label className="grid gap-1 text-sm leading-6">
               Active Work ID you own in this workspace
-              <input
+              <ConsoleInput
                 required maxLength={240} value={workId} onChange={(event) => setWorkId(event.target.value)}
-                disabled={busy} className="h-9 rounded-md border border-border bg-background px-2"
+                disabled={busy} className="mt-0"
               />
             </label>
-            <label className="grid gap-1 text-sm">
+            <label className="grid gap-1 text-sm leading-6">
               Proposed company description
-              <textarea
+              <ConsoleTextarea
                 required maxLength={2000} rows={3} value={description} onChange={(event) => setDescription(event.target.value)}
-                disabled={busy} className="rounded-md border border-border bg-background p-2"
+                disabled={busy} className="mt-0"
               />
             </label>
             <Button type="submit" className="w-fit" disabled={busy || !workId.trim() || !description.trim()}>
@@ -148,9 +149,9 @@ export function PersonalHubSpotCompanyWork({ path, scope, grantId, companyId, po
             <Banner variant="warning" title="Review the exact provider update">
               Approval requests a write to company {companyId} in HubSpot account {portalId}. Govern checks your current approval permission.
             </Banner>
-            <p className="break-words text-sm">Work {plan.work.title} ({plan.work.id})</p>
-            <p className="break-words font-mono text-xs text-muted-foreground">{plan.planId}</p>
-            <p className="whitespace-pre-wrap break-words rounded-md border border-border p-3 text-sm">{plan.description}</p>
+            <p className="break-words text-sm leading-6">Work {plan.work.title} ({plan.work.id})</p>
+            <p className="break-words font-mono text-sm leading-6 text-muted-foreground">{plan.planId}</p>
+            <p className="whitespace-pre-wrap break-words rounded-md border border-border p-3 text-sm leading-6">{plan.description}</p>
             <div className="flex flex-wrap gap-2">
               <Button onClick={() => void approve()} disabled={busy}>Approve and run update</Button>
               <Button variant="outline" onClick={() => { setReview(false); setPlan(null); }} disabled={busy}>Back to draft</Button>
@@ -158,9 +159,9 @@ export function PersonalHubSpotCompanyWork({ path, scope, grantId, companyId, po
           </div>
         ) : null}
 
-        {plan && busy ? <p role="status" className="text-sm">Checking approval, execution, and readback…</p> : null}
-        {feedback ? <p role={feedback.error ? "alert" : "status"} className="text-sm">{feedback.text}</p> : null}
-        {twinHref ? <Link href={twinHref} prefetch={false} className="text-sm font-medium text-primary underline underline-offset-2">Open this Work in Twin</Link> : null}
+        {plan && busy ? <p role="status" className="text-sm leading-6">Checking approval, execution, and readback…</p> : null}
+        {feedback ? <p role={feedback.error ? "alert" : "status"} className="text-sm leading-6">{feedback.text}</p> : null}
+        {twinHref ? <Button asChild variant="link" className="h-auto px-0"><Link href={twinHref} prefetch={false}>Open this Work in Twin</Link></Button> : null}
       </div>
     </details>
   );

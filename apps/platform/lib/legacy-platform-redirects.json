@@ -1,0 +1,28 @@
+{
+  "root": ["/platform", "/overview"],
+  "apiKeys": ["/platform/api-keys", "/developers/keys"],
+  "sections": {
+    "integration-manager": "/integrate",
+    "connector-marketplace": "/integrate/marketplace",
+    "activation-hub": "/integrate/activate",
+    "capability-manager": "/capabilities",
+    "mcp-pool": "/capabilities/mcp-pool",
+    "ai-models": "/intelligence/models",
+    "knowledge": "/context/knowledge",
+    "memory-continuity": "/context/continuity",
+    "context-assembly": "/intelligence/twin",
+    "automation": "/pipelines/workflows",
+    "pipelines": "/pipelines",
+    "governance": "/govern/approvals",
+    "observability": "/govern/observability",
+    "audit": "/govern/audit",
+    "policies": "/govern/policies",
+    "organizations": "/admin/organizations",
+    "users": "/admin/members",
+    "roles": "/admin/members",
+    "billing": "/admin/billing",
+    "deployments": "/control/releases",
+    "security": "/admin/security",
+    "settings": "/developers/keys"
+  }
+}

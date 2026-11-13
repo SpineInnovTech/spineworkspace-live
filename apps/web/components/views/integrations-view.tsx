@@ -42,6 +42,19 @@ export function IntegrationsView() {
           already has the tool, or use a managed connection when one is configured.
         </p>
       </div>
+      <nav aria-label="Connection Fabric" className="grid gap-3 sm:grid-cols-2">
+        {[
+          ["Host Connections", "Discover a connection the host already has, then consent it."],
+          ["Direct Connections", "Used only when no host connection exists."],
+          ["ConnectionBindings", "Provider identity, consent, scopes, health, and revocation."],
+          ["Workspace Connections", "The workspace grant that references one ConnectionBinding."],
+        ].map(([title, detail]) => (
+          <div key={title} className="rounded-lg border border-border px-4 py-3">
+            <h2 className="text-sm font-semibold text-foreground">{title}</h2>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">{detail}</p>
+          </div>
+        ))}
+      </nav>
       <Card>
         <CardHeader>
           <CardTitle>Link a host</CardTitle>

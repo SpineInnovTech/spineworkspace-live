@@ -4,12 +4,14 @@ import Link from "next/link";
 
 import {
   Banner,
+  Button,
   CoreTable,
   CoreTableBody,
   CoreTableCell,
   CoreTableHead,
   CoreTableHeader,
   CoreTableRow,
+  consoleFieldLabelClass,
   EmptyState,
   StatusPill,
   cn,
@@ -17,6 +19,7 @@ import {
 } from "@spineworkspace/design-system";
 
 import type { BoardColumn, BoardRow, BoardSurface, BoardSurfaceState } from "@/lib/board-client";
+import { consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 
 /**
  * Shared rendering for Board surfaces.
@@ -78,7 +81,7 @@ export function formatStamp(value: string | null | undefined): string {
 
 export function AsOfStamp({ value, source }: { value: string; source?: string }) {
   return (
-    <p className="font-mono text-[11px] text-muted-foreground">
+    <p className="font-mono text-sm leading-6 text-muted-foreground">
       as of {formatStamp(value)}
       {source ? ` · ${source}` : ""}
     </p>
@@ -115,11 +118,11 @@ function Cell({
     return <StatusPill tone={tone ?? "neutral"}>{value || "unknown"}</StatusPill>;
   }
   if (column.format === "mono") {
-    return <span className="font-mono text-xs text-foreground">{value || "—"}</span>;
+    return <span className="font-mono text-sm leading-6 text-foreground">{value || "—"}</span>;
   }
   if (column.format === "timestamp") {
     return (
-      <time className="font-mono text-xs text-muted-foreground" dateTime={value}>
+      <time className="font-mono text-sm leading-6 text-muted-foreground" dateTime={value}>
         {formatStamp(value)}
       </time>
     );
@@ -146,9 +149,11 @@ export function SurfaceTable({ surface }: { surface: BoardSurface }) {
             {surface.columns.map((column, index) => (
               <CoreTableCell key={column.key} className={cn(index === 0 && "font-medium")}>
                 {index === 0 && row.href ? (
-                  <Link href={row.href} className="text-primary hover:underline">
-                    <Cell column={column} value={row.cells[column.key] ?? ""} tone={row.tone} />
-                  </Link>
+                  <Button asChild variant="link" className="h-auto px-0">
+                    <Link href={row.href}>
+                      <Cell column={column} value={row.cells[column.key] ?? ""} tone={row.tone} />
+                    </Link>
+                  </Button>
                 ) : (
                   <Cell column={column} value={row.cells[column.key] ?? ""} tone={row.tone} />
                 )}
@@ -167,8 +172,8 @@ export function SurfaceFacts({ surface }: { surface: BoardSurface }) {
     <dl className="flex flex-wrap gap-x-6 gap-y-2">
       {surface.facts.map((fact) => (
         <div key={fact.label} className="min-w-0">
-          <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">{fact.label}</dt>
-          <dd className="font-mono text-sm text-foreground">{fact.value}</dd>
+          <dt className={consoleFieldLabelClass}>{fact.label}</dt>
+          <dd className="mt-1 font-mono text-sm leading-6 text-foreground">{fact.value}</dd>
         </div>
       ))}
     </dl>
@@ -194,9 +199,9 @@ export function ProjectionProvenance({ surface }: { surface: BoardSurface }) {
   if (!projection) return null;
   const { snapshot, resolution } = projection;
   return (
-    <section aria-label="Projection provenance" className="space-y-3 rounded-md border border-border bg-muted/40 p-3">
+    <section aria-label="Projection provenance" className={`space-y-3 ${consoleRecordClass}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="text-xs font-medium text-foreground">Projection provenance</h3>
+        <h3 className={consoleRecordTitleClass}>Projection provenance</h3>
         <StatusPill tone={snapshot.expired ? "danger" : "neutral"}>
           {snapshot.expired ? "Snapshot expired" : "Rebuildable snapshot"}
         </StatusPill>
@@ -206,10 +211,10 @@ export function ProjectionProvenance({ surface }: { surface: BoardSurface }) {
           const input = resolution[key];
           return (
             <div key={key} className="min-w-0">
-              <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</dt>
+              <dt className={consoleFieldLabelClass}>{label}</dt>
               <dd
                 className={cn(
-                  "font-mono text-xs",
+                  "mt-1 font-mono text-sm leading-6",
                   input.status === "resolved" ? "text-foreground" : "text-muted-foreground"
                 )}
               >
@@ -219,18 +224,18 @@ export function ProjectionProvenance({ surface }: { surface: BoardSurface }) {
           );
         })}
         <div className="min-w-0">
-          <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Context hash</dt>
-          <dd className="truncate font-mono text-xs text-foreground">{snapshot.contextHash ?? "not reported"}</dd>
+          <dt className={consoleFieldLabelClass}>Context hash</dt>
+          <dd className="mt-1 truncate font-mono text-sm leading-6 text-foreground">{snapshot.contextHash ?? "not reported"}</dd>
         </div>
         <div className="min-w-0">
-          <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Freshness at</dt>
-          <dd className="font-mono text-xs text-foreground">
+          <dt className={consoleFieldLabelClass}>Freshness at</dt>
+          <dd className="mt-1 font-mono text-sm leading-6 text-foreground">
             {snapshot.freshnessAt ? formatStamp(snapshot.freshnessAt) : "not reported"}
           </dd>
         </div>
         <div className="min-w-0">
-          <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Expires at</dt>
-          <dd className="font-mono text-xs text-foreground">
+          <dt className={consoleFieldLabelClass}>Expires at</dt>
+          <dd className="mt-1 font-mono text-sm leading-6 text-foreground">
             {snapshot.expiresAt ? formatStamp(snapshot.expiresAt) : "not reported"}
           </dd>
         </div>

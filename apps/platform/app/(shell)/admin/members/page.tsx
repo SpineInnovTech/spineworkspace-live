@@ -11,7 +11,7 @@ export default async function MembersPage() {
   const members = await readMembers(viewer);
   return (
     <ConsolePage route="/admin/members" description="Review organization membership roles and pending invitations.">
-      <div className="max-w-5xl space-y-4">
+      <div className="space-y-4">
         <Panel title="Member directory" description="Membership states and roles are returned by Tenancy.">
           <AccessData state={members}>
             {(records) => (

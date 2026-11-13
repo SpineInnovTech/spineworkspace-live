@@ -19,6 +19,11 @@ async function render(nextScope = scope) { await act(async () => root.render(<SW
 function refresh() { const found = [...container.querySelectorAll("button")].find(item => item.textContent?.includes("Refresh operator evidence")); if (!found) throw new Error("Missing refresh"); return found; }
 it("renders bounded operational evidence and verified observer authority without action controls", async () => {
   await render(); expect(container.textContent).toContain("customer-tenant"); expect(container.textContent).toContain("correlation-a"); expect(container.textContent).toContain("Tenants verified observer access"); expect(container.textContent).toContain("Not recorded");
+  const workspace = [...container.querySelectorAll("div")].find((node) => node.textContent === "customer-workspace");
+  expect(workspace?.className).toContain("font-mono");
+  expect(workspace?.className).toContain("text-sm");
+  expect(workspace?.className).toContain("leading-6");
+  expect(workspace?.className).not.toContain("text-xs");
   expect(container.querySelectorAll("button")).toHaveLength(1); expect(container.textContent).not.toContain("Approve");
 });
 it.each([401, 403, 409, 503])("suppresses prior cross-tenant records after HTTP%s", async status => {

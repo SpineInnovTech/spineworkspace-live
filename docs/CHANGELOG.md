@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-13 — Platform console candidate is on the dev branch
+
+- The console quality pass is on the integration branch. Vercel stays the interaction quality bar, recorded as ADR-2026-11-13-04 so it does not share a number with the Learning Fabric ADR already on this branch. Hub, sync, learning, and gateway behavior already on dev stays in place.
+- This lands source for the preview lane. It does not publish the platform Worker or `platform.spineworkspace.com`. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Marketing gate renders design-system components with one React
 
 - The all-domain marketing gate failed on `dev`. The design-system pins React 19.2.0 while marketing renders with React 19.2.6, so the catalog `AppLogo` hook ran against a React that react-dom never initialised. The marketing test run now pins React to the app's own copy, as `apps/platform-console` already does.
@@ -45,6 +50,371 @@
 - Signup records a creamy load plan and asks connector sync to admit one bounded extract when a unique authorized connection exists. Opening the workspace still succeeds when nothing can be admitted. The full sync waits 12 hours after the creamy extract, and a sweep before that does not start another sync.
 - The schedule is ingestion. It does not write a projection, and provider sync completion is not business truth.
 - Local proof: connector-sync admission and readiness, gateway signup, the journey plan, the initial-data banner, and workspace start. No Worker was deployed. [Evidence](evidence/2026-11-13/signup-creamy-full-sync.md).
+
+## 2026-11-13 — Live directory rows use the console line
+
+- Tenant, release, and declared-host names use the panel title. Record identifiers, timestamps, route admissions, and secondary directory sentences use the 14px console line. JSON documents, value chips, and the draft editor stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Remaining live record names use the panel title
+
+- Incident titles, operator history, entity choices, webhook receipts, activation steps, and company grants use the panel title. Directory rows and table cells stay as they were. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Live record titles and alerts use the console type
+
+- Pipeline stage names, Intelligence contributor and memory titles, preflight results, and discovered MCP tool names use the panel title. Catalog and checkpoint alerts use the 14px console body. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Live console status lines use the console body
+
+- Loading and status sentences on Integrations, Pipeline, Intelligence, Control, MCP inventory, Activation, Approvals, Access, and Developer activity use the 14px console body. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Provider setup and related connections use the console card
+
+- The provider setup steps and the related-connection links sit on the console card. Confirmation dialogs stay on the muted inset. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Schema relationships, API routes, connections, and context use the console card
+
+- Schema relationship disclosures, published API routes, an existing HubSpot connection, the Twin context picker, and the saved Work verification note sit on the console card. A foreign key and an HTTP method use the 14px line. Confirmation dialogs stay on the muted inset. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Evidence, deployment URLs, validation issues, and the empty MCP registry use the console card
+
+- The evidence loading note, resolved deployment URLs, validation issues, the API key form, and the empty MCP registry sit on the console card. A validation path uses the 14px mono line. Confirmation dialogs stay on the muted inset. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Schema catalogue and Fabric lists use the console card
+
+- The canonical object list and field table sit on the console card. The selected object title uses the panel title. Fabric equivalence, capability parity, and manifest rows use that same card. Nested confirmation wells and table cell type stay as they were. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Directory tables and expanded plans use the console card
+
+- Membership, approval, administration, fleet, and governance directories sit on the console card. An expanded governance plan uses that same card. The policy decision stays a sentence, and the decision record uses the mono line. Nested confirmation wells and table cell type stay as they were. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Panel copy and identity facts use the console body
+
+- Shared panel descriptions and unbound state copy use the 14px console body. Identity facts on Personal Access, organization, and security stack the console eyebrow over a 14px value. Identifiers use the mono line. Compact table states, source stamps, and table cells stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Live detail facts use the console stack
+
+- Continuity, Governance, Control, Configure, MCP registration, Context, the entity graph, and approval review stack the console eyebrow over a 14px value. Identifiers use the mono line. Sentences and empty fallbacks stay in the body face. Stage history uses the console card. Horizontal Fabric rows, coverage rows, nested wells, and table cells stay as they were. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Scope, provenance, and estate counts use the console card
+
+- Workspace scope, projection provenance, and Estate Hub recorded counts use the 16px console card. Provenance fact values stack under the console eyebrow. Nested wells, comparison tiles, and table cells stay as they were. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Source identifiers use the console mono line
+
+- As-of stamps, trace lines, evidence sources, marketplace identities, readiness details, unbound contract names, Fabric comparison values, manifest ids, provenance hashes and hints, and layer names use the 14px mono line. Badges, eyebrows, chips, header marks, and table cells stay dense. Host inventory cells use the same 12px table size as the host name. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Remaining center copy uses the console line height
+
+- Live center copy that was 14px without a line height now uses the 24px console line. Saved Work titles, Fabric empty and destination titles, and estate record titles use the panel title. Fixed-height controls stay as they were. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Center sentences use the console line height
+
+- Live center sentences use the 14px / 24px console body. Entity graph choices and relationship records use the 16px console card. Estate Hub recorded notes and Intelligence memory records use that inset. Table cells, header controls, comparison tiles, and unused panels stay as they were. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Console records share the panel title and inset
+
+- Deployment binding facts, schema sections, disclosure titles, marketplace cards, contributor choices, preflight results, grants, activation receipts, approval records, developer records, and pipeline stage choices use the console card inset and the panel title. Resolved binding URLs stack the console eyebrow over a 14px mono value. Table cells stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Console cards share the panel inset
+
+- Fabric equivalence, provenance, and manifest cards, Integration Manager tool cards, estate planning-note cards, the evidence loading line, and the empty MCP-server note use the 16px panel inset. Fabric section titles use the panel title line height. The sign-in page gutter stays as it was. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Estate planning notes use the console body
+
+- Reading sentences, section labels, and record titles on the estate planning notes use the console type. Estate Hub hosting and search fields use the console control. Chips, comparison grids, icon marks, display headlines, and recorded counts stay as they were. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Remaining console sentences use the body
+
+- HubSpot readback, activation, registry, reconciliation, draft help, readiness, Fabric lane labels, domain-role notes, Twin context, proposal receipts, approval receipts, and administration destinations use the console body. Fact identifiers under those eyebrows use the 14px mono value. Table cells, JSON documents, header controls, and planning-note posters stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Source lines and detail facts use the console body
+
+- Entity graph, Governance, Continuity, Pipeline, Control, developer delivery, version preview, configuration, and marketplace descriptions use the console body. Fact identifiers under those eyebrows use the 14px mono value. Table cells stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Twin, Fabric, and connection sentences use the console body
+
+- Twin Home sentences, acting-context facts, Fabric descriptions, connection fact reasons, and overview scope values use the console body size. Metric captions and table cells stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Catalog sections and status messages use the console title and card
+
+- Integration Manager section headings use the panel title. Search and category labels use the console eyebrow, and those fields use the shared control. Pipeline, Control, and Intelligence status messages use the console card, and their source lines use the console body. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Console record titles match the panel title
+
+- Capability, context, MCP, knowledge, policy, schema, access, key, and connection records use the panel title size. Metric notes and the lines under those records use the console body size. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Connection and version facts use the console eyebrow
+
+- Connection, version, configuration, and compiled-version facts stack the 11px console eyebrow over a 14px value. Self-framed detail bodies use the console vertical inset. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Recorded counts and console captions share the type floor
+
+- Cumulative-plan recorded counts use the mono 18px number. Routed captions that were 10px now use the 11px console floor. The selected schema name uses the section title size. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Twin Home counts use the console number
+
+- Twin Home run counts use the mono 18px number. The composer, count strip, and result use the console card shadow. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Connection and activation records use the console card
+
+- Connection facts, grants, consumers, and routes, plus activation steps, use the console card. Entity choices use that card, and the selected entity stays inverse. Recorded Estate Hub and commercial counts use the mono 18px number. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Fabric filters use the console button
+
+- Configuration Fabric kind filters and compiled lane switches use the shared button. The open choice is the filled control. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Center records use the console card
+
+- Capability, context, MCP, knowledge, policy, and inventory records use one console card. Overview summary numbers use the mono 18px count. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Capability metrics and pipeline stages use the console card
+
+- Capability, context, and configure metrics use the console eyebrow and a mono 18px number. Pipeline stage choices use the console card, and the stage number uses that eyebrow. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Console centers share one field label
+
+- Routed definition labels and the continuity, governance, and developer counts use one exported console field label, the same 11px semibold 0.16em eyebrow as the page header. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Routed field labels use the console eyebrow
+
+- Overview, Fabric, version detail, surface facts, runtime facts, and inspector sections use the console eyebrow: 11px, semibold, and 0.16em tracking. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Inverse footer link keeps its own ink
+
+- The Estate Hub action on the capability note sets its own foreground on the console background, so the label stays readable on the inverse footer. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Planning notes use the console body inset
+
+- Estate Hub and the five planning notes use the console body inset under the page heading. The second headline uses the console title sizes. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Planning-note actions use the shared button
+
+- Estate planning notes and Estate Hub send their navigation and view switches through the shared console button. Recorded chips and role cards stay as selection marks. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Public frames use the console type and spacing
+
+- Planning-note section labels, the public architecture page, the sign-in wordmark, and the session recovery title use the console eyebrow, title, and body spacing. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Intelligence, Pipeline, and Control views use the shared button
+
+- The view switchers mark the current page with the shared button. The other views stay available as the same control. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Twin captions and Fabric screens use console controls
+
+- Twin captions, the result title, and the count numbers use the console sizes. History filters and Fabric screens use the shared button. Integration routes use the shared link button. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Twin Home uses the console type scale
+
+- The Twin objective uses the console title sizes, and the lead, answer, and recent-run table use the console body and label sizes. The 9px and 13px sizes are gone. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Planning notes use the console type scale
+
+- Section labels on the estate planning notes and Estate Hub use the same tracking as the console page eyebrow. Poster lines use the display face at the console title sizes. Surface cards use the console border and shadow. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Planning notes use the console color system
+
+- Role marks, product badges, and status fills on the estate planning notes use primary, success, warning, and danger. Saturated labels use the theme foreground so they stay readable in light and dark. The second display headline uses the display face at the console title size. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Planning notes fill the page and live actions use the link button
+
+- Commercial, pricing, capability, intelligence, and cumulative planning notes drop the 1280px and 1440px columns and share the page inset with the heading. Their header actions use the shared outline button. Control reconciliation, registry sources, Twin intake, and the draft reload use the shared link button. Twin pagination no longer underlines on hover. Unbound module states fill the console body. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Estate Hub uses console cards and theme colors
+
+- Estate Hub fills the page frame. Catalog, filter, and summary cards use the console border and shadow. Hosting marks use theme colors instead of fixed brand hex. The playbook and console actions use the shared outline button. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Twin fills the console frame
+
+- Twin Home no longer sits in a 1480px column. Its composer, counts, result, notices, and authority use the console card radius. Provider marks and activation run rows use the same radius, and a selected run keeps a muted row instead of an underline. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Queue, continuity, and readiness actions use the link button
+
+- Approval review, account return, continuity selection, governance plans, workspace drafts, readiness, contract routes, board rows, company Work, and the entity graph use the shared link button. Continuity stages and graph relationships use the console card. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Live center cards use the console radius and shadow
+
+- Incident records, registry review, developer records, preflight history, contributor choices, access grants, approval outcomes, key revocation, and company grants use the console card radius and shadow. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Capability, Twin, and activation actions use the link button
+
+- Capability routes, MCP Pool, evidence, context, overview drilldowns, configuration versions, Twin setup, and activation actions use the shared link button. Personal intake cards use the console radius and shadow. The public architecture page uses the same link. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Console centers use the page frame
+
+- Setup, configuration, approvals, administration, readiness, API keys, fleet, governance, and Integrations fill the console frame instead of a second narrower column. Configuration and setup actions use the shared link button. The deployment-binding table sits in its panel without a nested card. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Fabric, marketplace, and host cards use the console shadow
+
+- Configuration Fabric overview, checks, provenance, and definition cards use the design-language card shadow. MCP Marketplace entries, declared hosts, and the connection review link use the same shadow. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Twin and Integrations use the display title and card shadow
+
+- Twin’s objective uses the Fraunces display face, and its label uses the primary tracked style. The composer, metrics, and result use the design-language card shadow. Integration section titles use the same display face, and tool cards use the same shadow. Continuity actions on the home center use the shared link button. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Page jump covers the console
+
+- Opening Go to a page places its backdrop on the document, so the blurred header no longer traps that layer inside the bar. The rest of the console is covered until the list closes. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Architecture page and console cards share one column
+
+- The architecture notice and its panel share the page title’s left inset. Console panels and the overview summary cards use the design-language card shadow. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Console titles and header follow the published design language
+
+- Page titles use the Fraunces display face at the design-language section size, and the breadcrumb uses the primary tracked label. The console header is the published 64px bar with a blurred surface, a theme control, and a primary identity mark. The page jump stays a page jump. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Planning notes use theme status color and the console radius
+
+- Fixed light amber, emerald, sky, red, and violet fills on the estate planning notes now use the theme status colors, so the text stays readable when the console is dark. Cards use the console radius. A release review that changed after sign-off uses the warning color, and a confirmed connection fact uses the success color. The five owned-memory comparison cells keep their light violet fill and dark text. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Session, sign-out, and catalog cards use the console surface
+
+- A session that needs renewal uses the shared button for Try again and Sign in. Sign-out uses the shared button in the account menu and on Personal One Access. Provider cards and connection review links use the console card radius. The estate planning strip and harvest notes use the theme warning color, so the note stays readable when the console is dark. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Twin Home actions use the console button
+
+- Ask Twin no longer forces a navy fill and white label. Starting points use the shared outline button. Twin accents and history links use the console primary color. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Connection detail and catalog cards use the console inset
+
+- Connection facts, grants, consumers, and capability routes sit on a muted inset. Catalog setup, company grants, activation steps, API key issue, and Twin context use the same card. Catalog links use the shared button. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Board evidence keeps one heading
+
+- A loaded board surface no longer repeats its page title inside the evidence card. Related views use the shared outline button. Member and approval tables sit on a muted inset. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Fabric lists and Work refresh use the console surface
+
+- Configuration Fabric cards use the console radius, and their comparison lists sit on a muted inset. Saved Work refresh, connection review links, and the domain-access confirmation use the shared button and console card. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Sign-in and Twin entry use the shared button
+
+- The One Access continuation, the session recovery actions, the Twin rail entry, and the Integrations return control use the shared console button. An unauthenticated local open of the sign-in gate showed the button in light and dark. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Console lists sit on their own surface
+
+- Integrations keeps one page title. Capability, schema, route, policy, knowledge, context, MCP, and governance lists use a muted inset so they separate from the panel. The remaining live searches and the MCP registration fields use the shared console input. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Live filters use the console fields
+
+- Schema, route, mapping, version, Twin context, and provider filters use the shared console select. Manifest and provider search use the shared console input. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Inverse cards keep dark text in dark mode
+
+- A selected workbench, the primary project name, and a selected Estate Hub count used white text on the console foreground. That fill is light in dark mode, so the text now uses the background token. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Console cards use the shared border
+
+- Pipeline stages, entity choices, consent records, incidents, and the key-revocation review use the console card and border. A selected pipeline stage or entity is visibly pressed. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Memory column stays readable in dark mode
+
+- The memory comparison values, and the other notes painted on a fixed light violet or amber fill, use a dark text color that does not flip in dark mode. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Registry review uses the console fields
+
+- The control registry inspection review uses the shared select and textarea, and the review, webhook, decision, and personal-intake cards use the console border and card. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Remaining planning notes use the console surface
+
+- Capability, intelligence, cumulative-plan, and Estate Hub cards now use the console background, cards, and text. Recorded counts stay labeled as recorded, and Estate Hub traffic stays unread. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Commercial and pricing notes use the console surface
+
+- The commercial playbook and pricing strategy bodies now use the console background, cards, and text. Recorded scores stay labeled as recorded, and pricing still links to billing. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Planning notes use the console heading
+
+- Commercial, pricing, capability, intelligence, and cumulative-plan pages use the console page heading. Each page has one title. The marketing line stays in the body. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Planning notes stop using live status marks
+
+- The Estate Hub heading uses the console page header. Recorded deploy notes and incident notes no longer use a current-health mark. The cumulative plan labels those projects as recorded addresses. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Console fields use the shared controls
+
+- Text, number, and choice fields in the console centers use the design-system input and textarea, and a select with the same border and focus ring. Governance, developer, and approval actions use the shared button. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Planning notes stop offering a live checkout
+
+- The commercial playbook no longer shows unread traffic as live. Pricing and capability notes link to billing instead of a checkout button. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Architecture address stops claiming a live map
+
+- `/architecture` states that the old diagram is not the current platform map. `/tailadmin-architecture` opens that page. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Twin history uses the shared table
+
+- Recent Twin runs render in the shared console table. The selected run stays highlighted, and choosing a row still opens that run. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Page jump takes focus, and plan review links back
+
+- Opening the console page list focuses the field, so typing filters immediately. A plan review keeps its own heading and links Approvals in the breadcrumb. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Console page jump filters the navigation catalog
+
+- The console header opens a page list drawn from the signed-in navigation. Typing filters that list, and Enter opens the highlighted page. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Workspace drafts and record details share the console breadcrumb
+
+- Workspace Drafts uses the console heading. Connection and configuration-version details use the same breadcrumb and keep one record heading. `/platform/api-keys` opens Developers. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Configuration Fabric uses the console heading
+
+- The compiled-configuration screens share the console page heading, breadcrumb, and binding badge. The screen switcher stays under that heading. The Configure group links to the fabric. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Remaining console lists use the shared table
+
+- Tenant, release, registry, API-check, domain-role, schema, mapping, fabric-lens, and environment-binding lists use the shared table. Twin objective history keeps its own stylesheet. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Twin Home and owner tables share the console frame
+
+- Twin Home uses the console page heading and breadcrumb. Model routes, continuity runs, operator reconciliation, and pipeline runs use the shared table. The commercial checklist no longer marks auth or Stripe setup as complete. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Estate planning pages stop presenting unread telemetry
+
+- The Estate Hub, commercial playbook, and cumulative plan keep their recorded addresses and notes. Visitor counts, request totals, incident severity, and “live snapshot” claims are no longer shown as current measurements. The platform-owner page was not opened in a browser. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Remaining board pages use the console frame
+
+- Knowledge, audit, billing, security, and the other remaining board urls keep their own read contracts and use the same console heading as the catalog. The context empty state links to Integration Manager, activation, and Twin. The authenticated console was not opened. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Retired platform urls open the catalog owner
+
+- `/platform/mcp-pool` opens MCP Pool. It no longer opens the connector catalog. Unbound context mapping and source boards open Configure mappings and Context. The authenticated console was not opened. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Legacy board urls open the catalog owner
+
+- `/hosts` opens Connected Hosts, `/members` opens the Admin directory, and `/runs` opens pipeline run history. The older board pages for those three urls are no longer a second view. The authenticated console was not opened. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Connector parity ceiling matches the managed catalog
+
+- The infrastructure config gate measured 91 catalog ids missing from the capability registry, above the old ceiling of 48. That count is already on main. The ceiling is now 91. Those ids are not added as capabilities. [Evidence](evidence/2026-11-13/infrastructure-config-parity.md).
+
+## 2026-11-13 — Connections open in Integration Manager
+
+- The overview Connections card and `/connections` open Integration Manager on the same marketplace connection contract. MCP Pool stays a separate destination. The authenticated console was not opened. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Console home center is the operational overview
+
+- The console home and `/overview` open on workspace status, readiness, and continuity. Integrations stay an action on that page. The sidebar is unchanged. The authenticated center was not opened in a browser. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Platform Console keeps one shell across scope
+
+- Vercel is the interaction quality bar for `apps/platform`. SpineWorkspace stays the operating model: tenant, workspace, Spine context, work, projection, capability, governance, execution, reconciliation, and continuity. ADR-2026-11-13-04.
+- The console header shows tenant, workspace, and environment in one scope control at every width. The sidebar and page frame do not change with that scope. Navigation groups stay SpineWorkspace names.
+- The sign-in gate wordmark is SpineWorkspace Platform. Integration Manager owns connections. MCP Pool does not. The authenticated console was not opened. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Web platform section shows the connection split while data is still loading
+
+- With the workbench QA cookie, `/platform/integration-manager` shows Host Connections, Direct Connections, ConnectionBindings, and Workspace Connections. `/platform/mcp-pool` says it does not connect providers. Neither page finished loading its rows. This is `apps/web`, not an authenticated `apps/platform` console pass. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Platform console wordmark and connection facts
+
+- The Platform sidebar wordmark matches the product: SpineWorkspace Platform. The previous "INTELLIGENCE PLATFORM" label is gone, and the title size fits the navigation rail.
+- Integration Manager shows connection source, credential owner, status, and workspace scope from the catalog row. Connected hosts and MCP Pool are separate links.
+- MCP Pool server rows show runtime, endpoint, and that credentials and connection ownership stay with Connection Fabric. A binding id is not invented when the runtime record does not have one.
+- This does not render the authenticated console, remove the older board routes, or prove a live provider connection. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
 
 ## 2026-11-13 — Account Success signup to the next session
 

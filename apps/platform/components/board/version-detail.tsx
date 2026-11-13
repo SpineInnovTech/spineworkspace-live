@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, RefreshCw, RotateCcw, ScanEye, ShieldCheck } from "lucide-react";
+import { CheckCircle2, RefreshCw, RotateCcw, ScanEye, ShieldCheck } from "lucide-react";
 import {
   Banner,
   Button,
@@ -12,8 +12,7 @@ import {
   CoreTableHead,
   CoreTableHeader,
   CoreTableRow,
-  Field,
-  FieldGroup,
+  consoleFieldLabelClass,
   PageHeader,
   Panel,
   StatusPill,
@@ -31,6 +30,8 @@ import {
   validateConfigVersion,
   type ConfigVersion,
 } from "@/lib/board-client";
+import { ConsoleFact, consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
+import { ConsoleCrumb } from "@/components/console/module-page";
 import { WorkspaceConfigDiff } from "@/components/configuration/workspace-config-diff";
 import { isScopeActor, sameWorkspace, type WorkspaceConfigScope } from "@/components/configuration/workspace-config-scope";
 import { AsOfStamp, SurfaceSkeleton, formatStamp } from "./board-states";
@@ -112,12 +113,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
       <PageHeader
         title={version ? `Configuration v${version.version}` : "Configuration version"}
         description="Review saved configuration, apply supported workspace metadata, and independently read it back."
-        breadcrumb={
-          <Link href="/configuration" className="inline-flex items-center gap-1 hover:underline">
-            <ArrowLeft className="size-3" aria-hidden />
-            Configuration
-          </Link>
-        }
+        breadcrumb={<ConsoleCrumb route="/configuration" linkCurrent />}
         actions={
           <div className="flex items-center gap-2">
             {version ? <StatusPill tone={STATUS_TONE[version.status]}>{version.status}</StatusPill> : null}
@@ -129,7 +125,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
         }
       />
 
-      <div className="flex-1 space-y-4 p-4 lg:p-6">
+      <div className="flex-1 space-y-4 px-4 py-4 lg:px-6">
         {apiError ? (
           <Banner
             variant={apiError instanceof BoardApiError && [401, 403].includes(apiError.status) ? "destructive" : "warning"}
@@ -148,7 +144,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
           <Banner variant={action.kind === "done" ? "success" : "warning"} title={action.kind === "done" ? "Action completed" : "Review result"}>
             {action.message}
             {action.versionId ? (
-              <>{" "}<Link className="underline" href={`/configuration/versions/${action.versionId}`}>Open the new draft</Link></>
+              <>{" "}<Button asChild variant="link" className="h-auto px-0"><Link href={`/configuration/versions/${action.versionId}`}>Open the new draft</Link></Button></>
             ) : null}
           </Banner>
         ) : null}
@@ -166,32 +162,31 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
         {version ? (
           <>
             <Panel title="Version facts">
-              <FieldGroup columns={3} className="grid-cols-1 [&>div]:min-w-0 [&>div]:flex-col [&>div]:items-start [&>div]:gap-1 [&>div>span:last-child]:max-w-full [&>div>span:last-child]:whitespace-normal">
-                <Field label="Status" value={<StatusPill tone={STATUS_TONE[version.status]}>{version.status}</StatusPill>} />
-                <Field label="Created" value={formatStamp(version.createdAt)} mono />
-                <Field label="Created by" value={version.createdBy} mono />
-                <Field label="Validated" value={formatStamp(version.validatedAt)} mono />
-                <Field label="Activated" value={formatStamp(version.activatedAt)} mono />
-                <Field label="Superseded" value={formatStamp(version.supersededAt)} mono />
-                <Field label="Payload hash" value={<span className="break-all">{version.payloadHash}</span>} mono />
-                <Field label="Workspace" value={version.workspaceId} mono />
-                <Field
+              <div className="grid gap-x-6 gap-y-4 sm:grid-cols-3">
+                <ConsoleFact label="Status" value={<StatusPill tone={STATUS_TONE[version.status]}>{version.status}</StatusPill>} />
+                <ConsoleFact label="Created" value={formatStamp(version.createdAt)} mono />
+                <ConsoleFact label="Created by" value={version.createdBy} mono />
+                <ConsoleFact label="Validated" value={formatStamp(version.validatedAt)} mono />
+                <ConsoleFact label="Activated" value={formatStamp(version.activatedAt)} mono />
+                <ConsoleFact label="Superseded" value={formatStamp(version.supersededAt)} mono />
+                <ConsoleFact label="Payload hash" value={version.payloadHash} mono />
+                <ConsoleFact label="Workspace" value={version.workspaceId} mono />
+                <ConsoleFact
                   label="Rollback of"
                   value={
                     version.rollbackOf ? (
-                      <Link
-                        href={`/configuration/versions/${version.rollbackOf}`}
-                        className="text-primary hover:underline"
-                      >
-                        {version.rollbackOf}
-                      </Link>
+                      <Button asChild variant="link" className="h-auto px-0">
+                        <Link href={`/configuration/versions/${version.rollbackOf}`}>
+                          {version.rollbackOf}
+                        </Link>
+                      </Button>
                     ) : (
                       "—"
                     )
                   }
                   mono
                 />
-              </FieldGroup>
+              </div>
             </Panel>
 
             {version.validation ? (
@@ -209,13 +204,13 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                     {version.validation.issues.map((issue, index) => (
                       <li
                         key={`${issue.path}-${index}`}
-                        className="flex items-start gap-2 rounded-md border border-border px-3 py-2"
+                        className={`flex items-start gap-2 ${consoleRecordClass}`}
                       >
                         <StatusPill tone={issue.severity === "error" ? "danger" : "warning"}>
                           {issue.severity}
                         </StatusPill>
-                        <span className="min-w-0 text-sm">
-                          <span className="font-mono text-xs text-muted-foreground">{issue.path}</span>
+                        <span className="min-w-0 text-sm leading-6">
+                          <span className="font-mono text-sm leading-6 text-muted-foreground">{issue.path}</span>
                           <span className="block text-foreground">{issue.message}</span>
                         </span>
                       </li>
@@ -245,7 +240,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                     </StatusPill>
                     <AsOfStamp value={version.observation.observedAt} source={version.observation.source} />
                   </div>
-                  <p className="text-sm text-muted-foreground">{version.observation.detail}</p>
+                  <p className="text-sm leading-6 text-muted-foreground">{version.observation.detail}</p>
                 </div>
               ) : (
                 <Banner variant="warning" title="Not observed">
@@ -282,18 +277,18 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                   <WorkspaceConfigDiff changes={preview.changes} title="Changes from the active workspace configuration" />
                   <dl className="flex flex-wrap gap-x-6 gap-y-2">
                     <div>
-                      <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                      <dt className={consoleFieldLabelClass}>
                         New capabilities
                       </dt>
-                      <dd className="font-mono text-xs">
+                      <dd className="mt-1 font-mono text-sm leading-6">
                         {preview.affectedCapabilities.join(", ") || "none"}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                      <dt className={consoleFieldLabelClass}>
                         New connections
                       </dt>
-                      <dd className="font-mono text-xs">
+                      <dd className="mt-1 font-mono text-sm leading-6">
                         {preview.affectedConnections.join(", ") || "none"}
                       </dd>
                     </div>
@@ -312,9 +307,9 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                   server rejects those actions from your role regardless of what this page shows.
                 </Banner>
               ) : null}
-              <p className="mb-3 text-sm text-muted-foreground">
+              <p className="mb-3 text-sm leading-6 text-muted-foreground">
                 Apply supports workspace.name only; other sections are blocked. This does not establish runtime readiness. Use the{" "}
-                <Link href="/integrate/activate" className="font-medium text-primary hover:underline">Activation Hub</Link>
+                <Button asChild variant="link" className="h-auto px-0"><Link href="/integrate/activate">Activation Hub</Link></Button>
                 {" "}for supported runtime settings, checkpoints, and independent verification.
               </p>
               <div className="flex flex-wrap items-center gap-2">
@@ -388,7 +383,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                 </Button>
               </div>
               {action.kind === "busy" ? (
-                <p className="mt-3 text-xs text-muted-foreground" role="status">
+                <p className="mt-3 text-sm leading-6 text-muted-foreground" role="status">
                   {action.action} in progress…
                 </p>
               ) : null}
@@ -397,7 +392,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
             {mayConfigure ? (
               <Panel title="Saved workspace document">
                 <details>
-                  <summary className="cursor-pointer text-sm font-medium">Advanced JSON</summary>
+                  <summary className={`cursor-pointer ${consoleRecordTitleClass}`}>Advanced JSON</summary>
                   <pre className="mt-3 max-h-80 overflow-auto rounded-md bg-muted p-3 font-mono text-xs text-foreground">
                     {JSON.stringify(version.payload, null, 2)}
                   </pre>
@@ -420,7 +415,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                     {events.map((event) => (
                       <CoreTableRow key={event.id}>
                         <CoreTableCell>{event.action}</CoreTableCell>
-                        <CoreTableCell className="font-mono text-xs">{event.actorId}</CoreTableCell>
+                        <CoreTableCell className="font-mono text-sm leading-6">{event.actorId}</CoreTableCell>
                         <CoreTableCell>
                           <StatusPill
                             tone={
@@ -434,7 +429,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                             {event.outcome}
                           </StatusPill>
                         </CoreTableCell>
-                        <CoreTableCell className="font-mono text-xs text-muted-foreground">
+                        <CoreTableCell className="font-mono text-sm leading-6 text-muted-foreground">
                           {formatStamp(event.occurredAt)}
                         </CoreTableCell>
                       </CoreTableRow>
@@ -442,7 +437,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                   </CoreTableBody>
                 </CoreTable>
               ) : (
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm leading-6 text-muted-foreground">
                   {!canReadAudit
                     ? "Your role cannot read the audit trail."
                     : audit.error

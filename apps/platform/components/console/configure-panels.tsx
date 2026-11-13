@@ -3,16 +3,27 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { CanonicalObjectRegistration } from "@spineworkspace/spine-schema";
-import { Banner, Input, Label, Panel, StatusPill } from "@spineworkspace/design-system";
+import {
+  Banner,
+  CoreTable,
+  CoreTableBody,
+  CoreTableCell,
+  CoreTableHead,
+  CoreTableHeader,
+  CoreTableRow,
+  Button,
+  consoleFieldLabelClass,
+  Label,
+  Panel,
+  StatusPill,
+} from "@spineworkspace/design-system";
 import type {
   CompiledPolicyCatalogue,
   RouteCatalogue,
   WorkspaceSchemaEvidence,
 } from "@/lib/configure-evidence";
 import { EvidenceStatus, Metric, RefreshEvidence, useConsoleEvidence } from "./evidence-client";
-
-const cell = "border-b border-border px-3 py-3 text-left align-top text-sm";
-const selectClass = "h-9 rounded-md border border-input bg-background px-3 text-sm";
+import { consoleFactMonoClass, consoleFactValueClass, consoleRecordClass, consoleRecordTitleClass, ConsoleInput, ConsoleSelect } from "./console-fields";
 
 function Search({
   id,
@@ -28,8 +39,9 @@ function Search({
   return (
     <div className="max-w-md flex-1 space-y-1">
       <Label htmlFor={id}>{label}</Label>
-      <Input
+      <ConsoleInput
         id={id}
+        className="mt-0"
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder="Search…"
@@ -48,7 +60,7 @@ function Tags({ values, empty = "None declared" }: { values: readonly string[]; 
       ))}
     </div>
   ) : (
-    <p className="text-sm text-muted-foreground">{empty}</p>
+    <p className="text-sm leading-6 text-muted-foreground">{empty}</p>
   );
 }
 
@@ -65,7 +77,7 @@ function WorkspaceSchema({ scope }: { scope: string }) {
       </div>
       <EvidenceStatus error={read.error} loading={read.isLoading} />
       {data?.state === "absent" ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground">
           No validated schema version is recorded for this workspace. The canonical definitions
           below remain available to inspect.
         </p>
@@ -73,33 +85,33 @@ function WorkspaceSchema({ scope }: { scope: string }) {
       {data?.state === "present" ? (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
-            <h3 className="font-medium">Version {data.record.version}</h3>
+            <h3 className={consoleRecordTitleClass}>Version {data.record.version}</h3>
             <StatusPill tone="neutral">validated</StatusPill>
-            <span className="text-xs text-muted-foreground">{data.record.createdAt}</span>
+            <span className="text-sm leading-6 text-muted-foreground">{data.record.createdAt}</span>
           </div>
-          <dl className="grid gap-3 text-sm sm:grid-cols-2">
+          <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
             <div>
-              <dt className="text-xs text-muted-foreground">Workspace</dt>
-              <dd className="break-all">{data.record.workspaceId}</dd>
+              <dt className={consoleFieldLabelClass}>Workspace</dt>
+              <dd className={consoleFactMonoClass}>{data.record.workspaceId}</dd>
             </div>
             <div>
-              <dt className="text-xs text-muted-foreground">Content hash</dt>
-              <dd className="break-all font-mono text-xs">{data.record.contentHash}</dd>
+              <dt className={consoleFieldLabelClass}>Content hash</dt>
+              <dd className={consoleFactMonoClass}>{data.record.contentHash}</dd>
             </div>
           </dl>
           <div>
-            <h4 className="mb-2 text-sm font-medium">Entity types</h4>
+            <h4 className={`mb-2 ${consoleRecordTitleClass}`}>Entity types</h4>
             <Tags values={data.record.schema.entityTypes} />
           </div>
           <div>
-            <h4 className="mb-2 text-sm font-medium">Domains</h4>
+            <h4 className={`mb-2 ${consoleRecordTitleClass}`}>Domains</h4>
             <Tags values={data.record.schema.domains} />
           </div>
           <div>
-            <h4 className="mb-2 text-sm font-medium">Capability references</h4>
+            <h4 className={`mb-2 ${consoleRecordTitleClass}`}>Capability references</h4>
             <Tags values={data.record.schema.capabilities} />
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm leading-6 text-muted-foreground">
             Validation records the schema version. Connection activation and runtime readiness are
             verified separately.
           </p>
@@ -161,9 +173,9 @@ export function SchemasPanel({
           />
           <div className="space-y-1">
             <Label htmlFor="schema-domain">Domain</Label>
-            <select
+            <ConsoleSelect
               id="schema-domain"
-              className={selectClass}
+              className="mt-0 w-auto min-w-48"
               value={domain}
               onChange={(event) => setDomain(event.target.value)}
             >
@@ -171,13 +183,13 @@ export function SchemasPanel({
               {domains.map((value) => (
                 <option key={value}>{value}</option>
               ))}
-            </select>
+            </ConsoleSelect>
           </div>
         </div>
         <div className="grid gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
           <nav
             aria-label="Canonical objects"
-            className="max-h-[640px] space-y-1 overflow-y-auto rounded-lg border border-border p-2"
+            className="max-h-[640px] space-y-1 overflow-y-auto rounded-lg border border-border bg-card p-2"
           >
             {filtered.map((item) => (
               <button
@@ -185,92 +197,92 @@ export function SchemasPanel({
                 type="button"
                 aria-pressed={selected?.object_type === item.object_type}
                 onClick={() => setSelection(item.object_type)}
-                className={`w-full rounded-md px-3 py-2.5 text-left ${selected?.object_type === item.object_type ? "bg-primary/10 text-primary" : "hover:bg-muted"}`}
+                className={`w-full rounded-md px-3 py-2.5 text-left ${selected?.object_type === item.object_type ? "bg-primary/10 text-primary" : "hover:bg-accent"}`}
               >
-                <span className="block text-sm font-medium">{item.object_type}</span>
-                <span className="text-xs text-muted-foreground">
+                <span className={`block ${consoleRecordTitleClass}`}>{item.object_type}</span>
+                <span className="text-sm leading-6 text-muted-foreground">
                   {item.kind} · {item.fields.length} fields
                 </span>
               </button>
             ))}
             {!filtered.length ? (
-              <p className="p-3 text-sm text-muted-foreground">No definitions match this search.</p>
+              <p className="p-3 text-sm leading-6 text-muted-foreground">No definitions match this search.</p>
             ) : null}
           </nav>
           {selected ? (
             <article className="min-w-0 space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h3 className="text-xl font-semibold">{selected.object_type}</h3>
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  <h3 className={consoleRecordTitleClass}>{selected.object_type}</h3>
+                  <p className="mt-1 text-sm leading-6 text-muted-foreground">
                     {selected.primary_domain} · {selected.kind}
                   </p>
                 </div>
                 <StatusPill tone="neutral">canonical definition</StatusPill>
               </div>
               <p className="text-sm leading-6 text-muted-foreground">{selected.description}</p>
-              <div className="overflow-x-auto rounded-lg border border-border">
-                <table className="w-full">
-                  <thead className="bg-muted/50">
-                    <tr>
+              <div className="overflow-hidden rounded-lg border border-border bg-card">
+                <CoreTable>
+                  <CoreTableHeader className="bg-muted/50">
+                    <CoreTableRow>
                       {["Field", "Type", "Required", "Meaning"].map((title) => (
-                        <th key={title} className={cell}>
+                        <CoreTableHead scope="col" key={title}>
                           {title}
-                        </th>
+                        </CoreTableHead>
                       ))}
-                    </tr>
-                  </thead>
-                  <tbody>
+                    </CoreTableRow>
+                  </CoreTableHeader>
+                  <CoreTableBody>
                     {selected.fields.map((field) => (
-                      <tr key={field.name}>
-                        <td className={`${cell} font-mono text-xs`}>{field.name}</td>
-                        <td className={cell}>
+                      <CoreTableRow key={field.name}>
+                        <CoreTableCell className="font-mono text-sm leading-6">{field.name}</CoreTableCell>
+                        <CoreTableCell>
                           {field.type}
                           {field.unit ? ` (${field.unit})` : ""}
-                        </td>
-                        <td className={cell}>{field.required ? "Yes" : "No"}</td>
-                        <td className={cell}>
+                        </CoreTableCell>
+                        <CoreTableCell>{field.required ? "Yes" : "No"}</CoreTableCell>
+                        <CoreTableCell>
                           {field.description}
                           {field.enum_values?.length ? (
-                            <p className="mt-1 text-xs text-muted-foreground">
+                            <p className="mt-1 text-sm leading-6 text-muted-foreground">
                               Values: {field.enum_values.join(", ")}
                             </p>
                           ) : null}
-                        </td>
-                      </tr>
+                        </CoreTableCell>
+                      </CoreTableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </CoreTableBody>
+                </CoreTable>
               </div>
               {selected.lifecycle_stages?.length ? (
                 <div>
-                  <h4 className="mb-2 text-sm font-medium">Lifecycle</h4>
+                  <h4 className={`mb-2 ${consoleRecordTitleClass}`}>Lifecycle</h4>
                   <Tags values={selected.lifecycle_stages} />
                 </div>
               ) : null}
-              <details className="rounded-lg border border-border p-3">
-                <summary className="cursor-pointer text-sm font-medium">
+              <details className={consoleRecordClass}>
+                <summary className={`cursor-pointer ${consoleRecordTitleClass}`}>
                   Relationships and decision context
                 </summary>
                 <div className="mt-3 space-y-4">
-                  <ul className="space-y-2 text-sm">
+                  <ul className="space-y-2 text-sm leading-6">
                     {selected.relationships.map((relation, index) => (
                       <li key={index}>
                         <strong>{relation.target_object}</strong> ·{" "}
                         {relation.relationship_type.replaceAll("_", " ")}
                         <p className="text-muted-foreground">{relation.description}</p>
                         {relation.fk_field ? (
-                          <code className="text-xs">{relation.fk_field}</code>
+                          <code className="font-mono text-sm leading-6">{relation.fk_field}</code>
                         ) : null}
                       </li>
                     ))}
                   </ul>
                   <div>
-                    <h4 className="mb-2 text-sm font-medium">Related KPIs</h4>
+                    <h4 className={`mb-2 ${consoleRecordTitleClass}`}>Related KPIs</h4>
                     <Tags values={selected.related_kpis} />
                   </div>
                   <div>
-                    <h4 className="mb-2 text-sm font-medium">Related signals</h4>
+                    <h4 className={`mb-2 ${consoleRecordTitleClass}`}>Related signals</h4>
                     <Tags values={selected.related_signals} />
                   </div>
                 </div>
@@ -324,9 +336,9 @@ export function RoutesPanel({ scope }: { scope: string }) {
           />
           <div className="space-y-1">
             <Label htmlFor="route-service">Service</Label>
-            <select
+            <ConsoleSelect
               id="route-service"
-              className={selectClass}
+              className="mt-0 w-auto min-w-48"
               value={service}
               onChange={(event) => setService(event.target.value)}
             >
@@ -334,24 +346,24 @@ export function RoutesPanel({ scope }: { scope: string }) {
               {services.map((value) => (
                 <option key={value}>{value}</option>
               ))}
-            </select>
+            </ConsoleSelect>
           </div>
         </div>
         <div className="space-y-2">
           {routes.map((route) => (
-            <details key={route.id} className="rounded-lg border border-border p-4">
+            <details key={route.id} className={consoleRecordClass}>
               <summary className="cursor-pointer">
-                <span className="mr-3 inline-block min-w-14 text-xs font-semibold text-primary">
+                <span className="mr-3 inline-block min-w-14 text-sm font-semibold leading-6 text-primary">
                   {route.method}
                 </span>
-                <code className="break-all text-sm">{route.path}</code>
-                <p className="mt-2 text-sm text-muted-foreground">{route.summary}</p>
+                <code className="break-all text-sm leading-6">{route.path}</code>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{route.summary}</p>
               </summary>
               <div className="mt-4 space-y-4 border-t border-border pt-4">
                 {route.description ? (
                   <p className="text-sm leading-6">{route.description}</p>
                 ) : null}
-                <dl className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
                   {[
                     ["Owner", route.owner],
                     ["Audience", route.audience],
@@ -364,25 +376,25 @@ export function RoutesPanel({ scope }: { scope: string }) {
                     ["SDK method", route.sdk ?? "Not declared"],
                   ].map(([title, value]) => (
                     <div key={title}>
-                      <dt className="text-xs text-muted-foreground">{title}</dt>
-                      <dd className="break-all">{value}</dd>
+                      <dt className={consoleFieldLabelClass}>{title}</dt>
+                      <dd className={consoleFactValueClass}>{value}</dd>
                     </div>
                   ))}
                 </dl>
                 {route.permissions.length ? (
                   <div>
-                    <h4 className="mb-2 text-sm font-medium">Required permissions</h4>
+                    <h4 className={`mb-2 ${consoleRecordTitleClass}`}>Required permissions</h4>
                     <Tags values={route.permissions} />
                   </div>
                 ) : null}
-                <div className="rounded-md bg-muted/50 p-3 text-sm">
+                <div className="rounded-md bg-muted/50 p-3 text-sm leading-6">
                   <p>
                     Documented response: <strong>{route.success.status}</strong> ·{" "}
                     {route.success.schema}
                   </p>
                   <p className="mt-1 break-all">Readback: {route.readback || "Not declared"}</p>
                   {route.errors.length ? (
-                    <p className="mt-2 text-xs text-muted-foreground">
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
                       Errors:{" "}
                       {route.errors.map((error) => `${error.status} ${error.code}`).join(" · ")}
                     </p>
@@ -393,10 +405,10 @@ export function RoutesPanel({ scope }: { scope: string }) {
           ))}
         </div>
         {data && !routes.length ? (
-          <p className="text-sm text-muted-foreground">No route contracts match this search.</p>
+          <p className="text-sm leading-6 text-muted-foreground">No route contracts match this search.</p>
         ) : null}
         {!data && !read.isLoading ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm leading-6 text-muted-foreground">
             The route catalogue has not been confirmed for this environment. Refresh to request it
             again.
           </p>
@@ -458,9 +470,9 @@ export function MappingsPanel({ rows }: { rows: ProviderClassification[] }) {
           />
           <div className="space-y-1">
             <Label htmlFor="mapping-provider">Provider</Label>
-            <select
+            <ConsoleSelect
               id="mapping-provider"
-              className={selectClass}
+              className="mt-0 w-auto min-w-48"
               value={provider}
               onChange={(event) => setProvider(event.target.value)}
             >
@@ -468,36 +480,36 @@ export function MappingsPanel({ rows }: { rows: ProviderClassification[] }) {
               {providers.map((value) => (
                 <option key={value}>{value}</option>
               ))}
-            </select>
+            </ConsoleSelect>
           </div>
         </div>
-        <div className="overflow-x-auto rounded-lg border border-border">
-          <table className="w-full">
-            <thead className="bg-muted/50">
-              <tr>
+        <div className="overflow-hidden rounded-lg border border-border">
+          <CoreTable>
+            <CoreTableHeader className="bg-muted/50">
+              <CoreTableRow>
                 {["Provider", "Provider object", "Classification", "Source state"].map((title) => (
-                  <th className={cell} key={title}>
+                  <CoreTableHead scope="col" key={title}>
                     {title}
-                  </th>
+                  </CoreTableHead>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
+              </CoreTableRow>
+            </CoreTableHeader>
+            <CoreTableBody>
               {filtered.map((row) => (
-                <tr key={`${row.provider}:${row.object}`}>
-                  <td className={cell}>{row.provider}</td>
-                  <td className={`${cell} font-mono text-xs`}>{row.object}</td>
-                  <td className={cell}>{row.classification.replaceAll("_", " ").toLowerCase()}</td>
-                  <td className={cell}>
+                <CoreTableRow key={`${row.provider}:${row.object}`}>
+                  <CoreTableCell>{row.provider}</CoreTableCell>
+                  <CoreTableCell className="font-mono text-sm leading-6">{row.object}</CoreTableCell>
+                  <CoreTableCell>{row.classification.replaceAll("_", " ").toLowerCase()}</CoreTableCell>
+                  <CoreTableCell>
                     <StatusPill tone="neutral">definition</StatusPill>
-                  </td>
-                </tr>
+                  </CoreTableCell>
+                </CoreTableRow>
               ))}
-            </tbody>
-          </table>
+            </CoreTableBody>
+          </CoreTable>
         </div>
         {!filtered.length ? (
-          <p className="mt-3 text-sm text-muted-foreground">
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">
             No classifications match this search.
           </p>
         ) : null}
@@ -512,12 +524,9 @@ export function MappingsPanel({ rows }: { rows: ProviderClassification[] }) {
           Console has no authorized owner read for those workspace records yet; the definitions
           above do not stand in for them.
         </p>
-        <Link
-          href="/configure/schemas"
-          className="mt-3 inline-block text-sm text-primary hover:underline"
-        >
-          Inspect canonical target fields
-        </Link>
+        <Button asChild variant="link" className="mt-3 h-auto px-0">
+          <Link href="/configure/schemas">Inspect canonical target fields</Link>
+        </Button>
       </Panel>
     </div>
   );
@@ -527,10 +536,10 @@ export function PoliciesPanel({ model }: { model: CompiledPolicyCatalogue }) {
   if (model.state !== "ready")
     return (
       <Panel title="Compiled policy definitions">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground">
           No readable compiled policy catalogue is available for this environment.
         </p>
-        <p className="mt-2 text-xs text-muted-foreground">
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">
           Available compiled lanes: {model.availableLanes.join(", ") || "none"}
         </p>
       </Panel>
@@ -567,23 +576,23 @@ export function PoliciesPanel({ model }: { model: CompiledPolicyCatalogue }) {
         <div className="grid gap-3 lg:grid-cols-2">
           {policies.map((policy) => {
             return (
-              <article key={policy.id} className="space-y-4 rounded-lg border border-border p-4">
+              <article key={policy.id} className={`${consoleRecordClass} space-y-4`}>
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-semibold">{policy.id}</h3>
+                  <h3 className={consoleRecordTitleClass}>{policy.id}</h3>
                   <StatusPill tone="neutral">compiled definition</StatusPill>
                 </div>
-                <dl className="grid grid-cols-2 gap-3 text-sm">
+                <dl className="grid grid-cols-2 gap-x-6 gap-y-4">
                   <div>
-                    <dt className="text-xs text-muted-foreground">Version</dt>
-                    <dd>{policy.version ?? "Not declared"}</dd>
+                    <dt className={consoleFieldLabelClass}>Version</dt>
+                    <dd className={consoleFactValueClass}>{policy.version ?? "Not declared"}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-muted-foreground">Owner</dt>
-                    <dd>{policy.owner ?? "Not declared"}</dd>
+                    <dt className={consoleFieldLabelClass}>Owner</dt>
+                    <dd className={consoleFactValueClass}>{policy.owner ?? "Not declared"}</dd>
                   </div>
                 </dl>
                 <div>
-                  <h4 className="mb-2 text-sm font-medium">
+                  <h4 className={`mb-2 ${consoleRecordTitleClass}`}>
                     Capability references in the artifact
                   </h4>
                   <Tags
@@ -591,7 +600,7 @@ export function PoliciesPanel({ model }: { model: CompiledPolicyCatalogue }) {
                     empty="No capability references included in this artifact."
                   />
                 </div>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm leading-6 text-muted-foreground">
                   Rule details and effective workspace decisions are not included in this definition
                   summary.
                 </p>
@@ -600,32 +609,31 @@ export function PoliciesPanel({ model }: { model: CompiledPolicyCatalogue }) {
           })}
         </div>
         {!policies.length ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm leading-6 text-muted-foreground">
             No policy definitions are included in this artifact.
           </p>
         ) : null}
       </Panel>
       <Panel title="Configuration identity">
-        <dl className="space-y-3 text-sm">
+        <dl className="space-y-3 text-sm leading-6">
           <div>
-            <dt className="text-xs text-muted-foreground">Effective configuration hash</dt>
-            <dd className="break-all font-mono text-xs">{model.effectiveConfigSha}</dd>
+            <dt className={consoleFieldLabelClass}>Effective configuration hash</dt>
+            <dd className={consoleFactMonoClass}>{model.effectiveConfigSha}</dd>
           </div>
           <div>
-            <dt className="text-xs text-muted-foreground">Environment configuration hash</dt>
-            <dd className="break-all font-mono text-xs">{model.envConfigSha}</dd>
+            <dt className={consoleFieldLabelClass}>Environment configuration hash</dt>
+            <dd className={consoleFactMonoClass}>{model.envConfigSha}</dd>
           </div>
         </dl>
-        <div className="mt-4 flex flex-wrap gap-4 text-sm">
-          <Link
-            href={`/platform/configuration-fabric/manifests?lane=${encodeURIComponent(model.lane)}`}
-            className="text-primary hover:underline"
-          >
-            Inspect compiled definitions
-          </Link>
-          <Link href="/govern/approvals" className="text-primary hover:underline">
-            Review governed decisions
-          </Link>
+        <div className="mt-4 flex flex-wrap gap-4 text-sm leading-6">
+          <Button asChild variant="link" className="h-auto px-0">
+            <Link href={`/platform/configuration-fabric/manifests?lane=${encodeURIComponent(model.lane)}`}>
+              Inspect compiled definitions
+            </Link>
+          </Button>
+          <Button asChild variant="link" className="h-auto px-0">
+            <Link href="/govern/approvals">Review governed decisions</Link>
+          </Button>
         </div>
       </Panel>
     </div>

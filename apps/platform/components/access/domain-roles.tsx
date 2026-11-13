@@ -1,6 +1,17 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Banner, Button, Panel } from "@spineworkspace/design-system";
+import {
+  Banner,
+  Button,
+  CoreTable,
+  CoreTableBody,
+  CoreTableCell,
+  CoreTableHead,
+  CoreTableHeader,
+  CoreTableRow,
+  Panel,
+} from "@spineworkspace/design-system";
+import { ConsoleSelect } from "@/components/console/console-fields";
 import {
   parseDomainRoleAck,
   parseDomainRoles,
@@ -180,22 +191,22 @@ function DomainRolesSession({
   const reviewedDomain = data?.domains.find((domain) => domain.id === review?.domainId);
   return (
     <Panel title="Domain access">
-      <div className="space-y-4 p-4">
+      <div className="space-y-4">
         <p>
           {readOnly
             ? "Your current organization-wide domain access, read from your membership."
             : "Choose which business domains a member may open. These organization-wide decisions apply in every workspace."}{" "}
           Personal Work and organization administration are separate.
         </p>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground">
           Viewers can read permitted domain context. Contributors can prepare domain Work; existing
           approvals, connector permissions, and execution checks still apply.
         </p>
         <Button onClick={() => void refresh()} disabled={busy}>
           Refresh domain access
         </Button>
-        {busy && !data ? <p role="status">Checking current domain access…</p> : null}
-        {notice ? <p role="status">{notice}</p> : null}
+        {busy && !data ? <p role="status" className="text-sm leading-6 text-muted-foreground">Checking current domain access…</p> : null}
+        {notice ? <p role="status" className="text-sm leading-6">{notice}</p> : null}
         {uncertain && pending ? (
           <Button disabled={busy} onClick={() => void save(pending, false)}>
             Retry confirmation
@@ -211,12 +222,12 @@ function DomainRolesSession({
             {canManage ? (
               <label className="flex flex-col gap-2">
                 Member
-                <select
+                <ConsoleSelect
                   aria-label="Member"
+                  className="max-w-lg"
                   value={data.target.id}
                   disabled={busy || uncertain}
                   onChange={(event) => selectMember(event.target.value)}
-                  className="rounded border border-border bg-background p-2"
                 >
                   {!data.members.some((entry) => entry.id === data.target.id) ? (
                     <option value={data.target.id}>{data.target.name}</option>
@@ -226,7 +237,7 @@ function DomainRolesSession({
                       {entry.name} · {entry.membershipRole}
                     </option>
                   ))}
-                </select>
+                </ConsoleSelect>
               </label>
             ) : (
               <p>
@@ -238,7 +249,7 @@ function DomainRolesSession({
               <div
                 role="dialog"
                 aria-label="Confirm domain access change"
-                className="space-y-3 rounded border border-border p-4"
+                className="space-y-3 rounded-md border border-border bg-muted p-4"
               >
                 <p>
                   Change {data.target.name}’s access to {reviewedDomain.label} from{" "}
@@ -272,63 +283,61 @@ function DomainRolesSession({
                 </Button>
               </div>
             ) : null}
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr>
-                    <th className="p-2">Domain</th>
-                    <th className="p-2">Access</th>
-                    <th className="p-2">Decision</th>
-                    {canManage ? <th className="p-2">Change access</th> : null}
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.domains.map((domain) => (
-                    <tr key={domain.id} className="border-t border-border">
-                      <td className="p-2">{domain.label}</td>
-                      <td className="p-2">{labels[domain.role]}</td>
-                      <td className="p-2">
-                        {domain.source === "explicit"
-                          ? `Recorded ${new Date(domain.changedAt!).toLocaleString()}`
-                          : domain.source === "invalid"
-                            ? "Access policy requires repair"
-                            : "Current membership"}
-                      </td>
-                      {canManage ? (
-                        <td className="p-2">
-                          <select
-                            aria-label={`Access for ${domain.label}`}
-                            value={domain.role}
-                            disabled={busy || uncertain || Boolean(review)}
-                            className="rounded border border-border bg-background p-2"
-                            onChange={(event) => {
-                              const role = event.target.value;
-                              if (
-                                role === "viewer" ||
-                                role === "contributor" ||
-                                role === "revoked"
-                              ) {
-                                setNotice(null);
-                                setReview({
-                                  domainId: domain.id,
-                                  role,
-                                  revision: data.target.revision,
-                                });
-                              }
-                            }}
-                          >
-                            <option value="revoked">No access</option>
-                            <option value="viewer">Viewer</option>
-                            <option value="contributor">Contributor</option>
-                          </select>
-                        </td>
-                      ) : null}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="text-xs text-muted-foreground">
+            <CoreTable>
+              <CoreTableHeader>
+                <CoreTableRow>
+                  <CoreTableHead scope="col">Domain</CoreTableHead>
+                  <CoreTableHead scope="col">Access</CoreTableHead>
+                  <CoreTableHead scope="col">Decision</CoreTableHead>
+                  {canManage ? <CoreTableHead scope="col">Change access</CoreTableHead> : null}
+                </CoreTableRow>
+              </CoreTableHeader>
+              <CoreTableBody>
+                {data.domains.map((domain) => (
+                  <CoreTableRow key={domain.id}>
+                    <CoreTableCell>{domain.label}</CoreTableCell>
+                    <CoreTableCell>{labels[domain.role]}</CoreTableCell>
+                    <CoreTableCell>
+                      {domain.source === "explicit"
+                        ? `Recorded ${new Date(domain.changedAt!).toLocaleString()}`
+                        : domain.source === "invalid"
+                          ? "Access policy requires repair"
+                          : "Current membership"}
+                    </CoreTableCell>
+                    {canManage ? (
+                      <CoreTableCell>
+                        <ConsoleSelect
+                          aria-label={`Access for ${domain.label}`}
+                          className="mt-0 w-auto min-w-36"
+                          value={domain.role}
+                          disabled={busy || uncertain || Boolean(review)}
+                          onChange={(event) => {
+                            const role = event.target.value;
+                            if (
+                              role === "viewer" ||
+                              role === "contributor" ||
+                              role === "revoked"
+                            ) {
+                              setNotice(null);
+                              setReview({
+                                domainId: domain.id,
+                                role,
+                                revision: data.target.revision,
+                              });
+                            }
+                          }}
+                        >
+                          <option value="revoked">No access</option>
+                          <option value="viewer">Viewer</option>
+                          <option value="contributor">Contributor</option>
+                        </ConsoleSelect>
+                      </CoreTableCell>
+                    ) : null}
+                  </CoreTableRow>
+                ))}
+              </CoreTableBody>
+            </CoreTable>
+            <p className="text-sm leading-6 text-muted-foreground">
               Current membership read: {new Date(data.observedAt).toLocaleString()}. Domain roles
               are separate from provider setup and data availability.
             </p>

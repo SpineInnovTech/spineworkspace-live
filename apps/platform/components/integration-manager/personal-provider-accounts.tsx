@@ -146,17 +146,17 @@ export function PersonalProviderAccounts({
   return (
     <div className="space-y-3" aria-label="Your personal provider accounts">
       {accounts.isLoading ? (
-        <p role="status" className="text-sm text-muted-foreground">
+        <p role="status" className="text-sm leading-6 text-muted-foreground">
           Checking your personal accounts…
         </p>
       ) : null}
       {accounts.error ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-sm leading-6 text-destructive">
           Personal account authorization could not be checked. Refresh before relying on its status.
         </p>
       ) : null}
       {notice ? (
-        <p role="status" className="text-sm text-muted-foreground">
+        <p role="status" className="text-sm leading-6 text-muted-foreground">
           {notice}
         </p>
       ) : null}
@@ -171,7 +171,7 @@ export function PersonalProviderAccounts({
               <StatusPill tone={account.state === "authorized" ? "success" : "neutral"}>
                 {LABELS[account.state]}
               </StatusPill>
-              <p className="my-3 text-sm text-muted-foreground">
+              <p className="my-3 text-sm leading-6 text-muted-foreground">
                 Authorization is checked with the provider broker. Data imports, approved actions
                 and records in Spine require separate verification.
               </p>
@@ -197,7 +197,7 @@ export function PersonalProviderAccounts({
                 ) : null}
               </div>
               {removal?.id === account.id ? (
-                <div className="mt-3 space-y-2 rounded-md border border-border p-3 text-sm">
+                <div className="mt-3 space-y-2 rounded-md border border-border bg-muted p-3 text-sm leading-6">
                   <p>Remove Spine access for {account.name} in this workspace? Future operations through this connection will be blocked. Previously imported data and your provider account remain.</p>
                   <div className="flex flex-wrap gap-2">
                     <Button variant="destructive" disabled={Boolean(pending)} onClick={() => void act(removal, true)}>Confirm removal</Button>

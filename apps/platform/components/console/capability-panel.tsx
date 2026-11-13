@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Banner, Input, Label, Panel, StatusPill } from "@spineworkspace/design-system";
+import { Banner, Button, consoleFieldLabelClass, Label, Panel, StatusPill } from "@spineworkspace/design-system";
+import { consoleRecordClass, consoleRecordTitleClass, ConsoleInput } from "./console-fields";
 import type { EcosystemEvidence } from "@/lib/console-evidence";
 import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
 import {
@@ -79,8 +80,9 @@ export function CapabilityPanel({
           >
             <div className="mb-4 max-w-md space-y-1">
               <Label htmlFor="capability-filter">Find a capability or provider</Label>
-              <Input
+              <ConsoleInput
                 id="capability-filter"
+                className="mt-0"
                 placeholder="Search this workspace…"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
@@ -89,27 +91,24 @@ export function CapabilityPanel({
             {mode === "assets" ? (
               <div className="grid gap-3 lg:grid-cols-2">
                 {assets.map((item) => (
-                  <article key={item.provider} className="rounded-lg border border-border p-4">
+                  <article key={item.provider} className={consoleRecordClass}>
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-medium">{item.provider}</h3>
+                      <h3 className={consoleRecordTitleClass}>{item.provider}</h3>
                       <StatusPill tone="neutral">connector</StatusPill>
                     </div>
-                    <p className="mt-2 text-xs text-muted-foreground">
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
                       Registry status: {item.health}
                     </p>
-                    <ul className="mt-3 space-y-2 text-sm">
+                    <ul className="mt-3 space-y-2 text-sm leading-6">
                       {item.activatedCapabilityIds.map((id) => (
                         <li key={id} className="break-all">
                           {id}
                         </li>
                       ))}
                     </ul>
-                    <Link
-                      href="/integrate"
-                      className="mt-4 inline-block text-sm text-primary hover:underline"
-                    >
-                      Review connection evidence
-                    </Link>
+                    <Button asChild variant="link" className="mt-4 h-auto px-0">
+                      <Link href="/integrate">Review connection evidence</Link>
+                    </Button>
                   </article>
                 ))}
               </div>
@@ -118,12 +117,12 @@ export function CapabilityPanel({
                 {routes.map((route) => (
                   <article
                     key={`${route.provider}:${route.capabilityId}`}
-                    className="rounded-lg border border-border p-4"
+                    className={consoleRecordClass}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="text-xs text-muted-foreground">{route.provider}</p>
-                        <h3 className="mt-1 break-all font-medium">{route.capabilityId}</h3>
+                        <p className={consoleFieldLabelClass}>{route.provider}</p>
+                        <h3 className={`mt-1 break-all ${consoleRecordTitleClass}`}>{route.capabilityId}</h3>
                       </div>
                       <StatusPill tone="neutral">activated</StatusPill>
                     </div>
@@ -131,10 +130,10 @@ export function CapabilityPanel({
                       {route.contribution}
                     </p>
                     <details className="mt-3" open={mode === "network"}>
-                      <summary className="cursor-pointer text-sm text-primary">
+                      <summary className="cursor-pointer text-sm leading-6 text-primary">
                         Inspect execution route
                       </summary>
-                      <ol className="mt-3 space-y-2 border-l border-border pl-4 text-xs">
+                      <ol className="mt-3 space-y-2 border-l border-border pl-4 text-sm leading-6">
                         {route.path.map((step, index) => (
                           <li key={`${index}:${step}`}>
                             <span className="mr-2 text-muted-foreground">{index + 1}.</span>
@@ -142,27 +141,24 @@ export function CapabilityPanel({
                           </li>
                         ))}
                       </ol>
-                      <p className="mt-3 text-xs text-muted-foreground">
+                      <p className="mt-3 text-sm leading-6 text-muted-foreground">
                         Connection registry: {route.health.state}. This is not an execution receipt.
                       </p>
                     </details>
-                    <Link
-                      href={TWIN_HOME_ROUTE}
-                      className="mt-4 inline-block text-sm text-primary hover:underline"
-                    >
-                      Choose context in Twin
-                    </Link>
+                    <Button asChild variant="link" className="mt-4 h-auto px-0">
+                      <Link href={TWIN_HOME_ROUTE}>Choose context in Twin</Link>
+                    </Button>
                   </article>
                 ))}
               </div>
             )}
             {!total ? (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm leading-6 text-muted-foreground">
                 No activated {mode === "assets" ? "connector assets" : "routes"} are reported. Open
                 an activation run to connect an authorized source to this workspace.
               </p>
             ) : !matched ? (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm leading-6 text-muted-foreground">
                 No {mode === "assets" ? "connector assets" : "capabilities"} match this search.
               </p>
             ) : null}
@@ -172,9 +168,9 @@ export function CapabilityPanel({
               title="MCP assets"
               description="Endpoint registration and discovery have a separate lifecycle from activated business capabilities."
             >
-              <Link href="/capabilities/mcp-pool" className="text-sm text-primary hover:underline">
-                Open registered MCP servers
-              </Link>
+              <Button asChild variant="link" className="h-auto px-0">
+                <Link href="/capabilities/mcp-pool">Open registered MCP servers</Link>
+              </Button>
             </Panel>
           ) : null}
         </>

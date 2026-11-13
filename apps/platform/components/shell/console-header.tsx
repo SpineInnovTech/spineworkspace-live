@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Bot, Building2, HelpCircle, Menu, Search, UserRound } from "lucide-react";
-import { CommandBar, PlatformBadge, type CommandItem } from "@spineworkspace/design-system";
+import { CommandBar, PlatformBadge, ThemeToggle, type CommandItem } from "@spineworkspace/design-system";
 import { SignOutButton } from "@/components/access/sign-out-button";
 import type { NavGroup } from "@/lib/navigation-catalog";
+import { PLATFORM_SCOPE_TOOLTIP, platformScopeLabel } from "@/lib/platform-ux";
 import type { ViewerFacts } from "./console-shell";
 
 export function ConsoleHeader({
@@ -62,7 +64,7 @@ export function ConsoleHeader({
     const all = controlGroup ? [...groups, controlGroup] : groups;
     return all.flatMap((group) =>
       group.destinations.map((dest) => ({
-        id: dest.id,
+        id: `${group.id}:${dest.id}`,
         label: dest.label,
         hint: dest.route,
         group: group.label,
@@ -75,7 +77,7 @@ export function ConsoleHeader({
   }, [groups, controlGroup, router]);
 
   return (
-    <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border bg-background px-3 lg:px-4">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-border bg-background/90 px-4 backdrop-blur-md sm:px-6">
       <button
         id="console-navigation-toggle"
         type="button"
@@ -88,25 +90,18 @@ export function ConsoleHeader({
         <Menu className="h-4 w-4" />
       </button>
 
-      <div className="hidden min-w-0 items-center gap-3 md:flex">
-        <Link
-          href="/account"
-          aria-label="Review current workspace and access"
-          title={`Organization: ${viewer.tenantId}\nWorkspace: ${viewer.workspaceId}`}
-          className="flex min-w-0 max-w-56 items-center gap-2 rounded-md px-2 py-1 text-xs hover:bg-accent"
-        >
-          <Building2 className="h-4 w-4 shrink-0 text-muted-foreground" />
-          <span className="min-w-0">
-            <span className="block font-medium">Current workspace</span>
-            <span className="block truncate text-[11px] text-muted-foreground">
-              {viewer.workspaceId}
-            </span>
-          </span>
-        </Link>
-        <span className="shrink-0 rounded border border-border px-2 py-1 text-[11px] capitalize text-muted-foreground">
+      <Link
+        href="/account"
+        aria-label={`Scope ${platformScopeLabel(viewer.tenantId, viewer.workspaceId)}, ${viewer.environment}`}
+        title={PLATFORM_SCOPE_TOOLTIP}
+        className="flex h-8 min-w-0 max-w-36 items-center gap-1.5 rounded-md border border-border px-2 text-xs hover:bg-accent sm:max-w-52 lg:max-w-xs"
+      >
+        <Building2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+        <span className="min-w-0 truncate">{platformScopeLabel(viewer.tenantId, viewer.workspaceId)}</span>
+        <span className="hidden shrink-0 rounded border border-border px-1.5 py-0.5 text-[11px] capitalize text-muted-foreground md:inline">
           {viewer.environment}
         </span>
-      </div>
+      </Link>
 
       {surface === "control" ? (
         <PlatformBadge variant="primary">Control Board</PlatformBadge>
@@ -115,31 +110,34 @@ export function ConsoleHeader({
       <button
         type="button"
         onClick={() => setCommandOpen(true)}
-        aria-label="Search the console (⌘K)"
-        className="ml-auto flex h-8 w-full max-w-xs items-center gap-2 rounded-md border border-border bg-muted/40 px-2.5 text-xs text-muted-foreground hover:bg-muted md:ml-2"
+        aria-label="Go to a page (⌘K)"
+        className="ml-auto flex h-9 min-w-0 max-w-xs flex-1 items-center gap-2 rounded-md border border-border bg-card px-3 text-sm text-muted-foreground shadow-xs hover:bg-muted md:ml-2"
       >
         <Search className="h-3.5 w-3.5 shrink-0" />
-        <span className="truncate">Search…</span>
-        <kbd className="ml-auto hidden rounded border border-border bg-card px-1 font-mono text-[10px] md:inline">
+        <span className="truncate">Go to a page</span>
+        <kbd className="ml-auto hidden rounded border border-border bg-card px-1 font-mono text-[11px] md:inline">
           ⌘K
         </kbd>
       </button>
 
-      {commandOpen ? (
-        <div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/20 pt-[12vh]"
-          onClick={() => setCommandOpen(false)}
-        >
-          <div
-            className="w-full max-w-lg"
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-label="Console search"
-          >
-            <CommandBar items={commands} placeholder="Go to…" />
-          </div>
-        </div>
-      ) : null}
+      {commandOpen
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-50 flex items-start justify-center bg-black/20 pt-[12vh]"
+              onClick={() => setCommandOpen(false)}
+            >
+              <div
+                className="w-full max-w-lg"
+                onClick={(e) => e.stopPropagation()}
+                role="dialog"
+                aria-label="Console search"
+              >
+                <CommandBar items={commands} placeholder="Go to a page" emptyMessage="No matching page." />
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
 
       <div className="flex shrink-0 items-center gap-0.5 md:ml-1">
         {surface === "console" ? (
@@ -159,12 +157,13 @@ export function ConsoleHeader({
             <span className="hidden lg:inline">Twin</span>
           </button>
         ) : null}
+        <ThemeToggle />
         <a
           href="https://docs.spineworkspace.com"
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Help and documentation"
-          className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+          className="flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
         >
           <HelpCircle className="h-4 w-4" />
         </a>
@@ -174,9 +173,10 @@ export function ConsoleHeader({
             onClick={() => setUserMenuOpen((v) => !v)}
             aria-label="Account menu"
             aria-expanded={userMenuOpen}
-            className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+            className="flex size-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground"
           >
-            <UserRound className="h-4 w-4" />
+            <span className="sr-only">{viewer.userId}</span>
+            {viewer.userId.trim().slice(0, 1).toUpperCase() || <UserRound className="h-4 w-4" />}
           </button>
           {userMenuOpen ? (
             <div className="absolute right-0 top-full z-20 mt-1 w-64 rounded-md border border-border bg-popover py-1 text-popover-foreground shadow-lg">
@@ -188,7 +188,7 @@ export function ConsoleHeader({
                 <p className="truncate text-xs text-muted-foreground">
                   Workspace {viewer.workspaceId}
                 </p>
-                <p className="mt-1 text-[10px] text-muted-foreground">via One Access session</p>
+                <p className="mt-1 text-[11px] text-muted-foreground">via One Access session</p>
               </div>
               <Link
                 href="/account"

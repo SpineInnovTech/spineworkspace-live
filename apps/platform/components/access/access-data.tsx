@@ -21,9 +21,9 @@ export function AccessTable({
   rows: { id: string; cells: ReactNode[] }[];
   empty: string;
 }) {
-  if (rows.length === 0) return <p className="text-sm text-muted-foreground">{empty}</p>;
+  if (rows.length === 0) return <p className="text-sm leading-6 text-muted-foreground">{empty}</p>;
   return (
-    <div className="overflow-x-auto rounded-md border border-border">
+    <div className="overflow-x-auto rounded-lg border border-border bg-card">
       <CoreTable>
         <CoreTableHeader>
           <CoreTableRow>{headers.map((header) => <CoreTableHead key={header} scope="col">{header}</CoreTableHead>)}</CoreTableRow>

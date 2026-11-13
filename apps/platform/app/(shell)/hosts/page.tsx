@@ -1,19 +1,6 @@
-import { BoardSurfaceView } from "@/components/board/board-surface-view";
+import { redirect } from "next/navigation";
 
-export const metadata = {
-  title: "Hosts — SpineWorkspace Platform",
-};
-
+/** Connected hosts are owned by Integration Manager. */
 export default function HostsPage() {
-  return (
-    <BoardSurfaceView
-      surfaceId="hosts"
-      title="Hosts"
-      description="Host clients that can reach this tenant's connections."
-      drilldowns={[
-        { href: "/connections", label: "Connections" },
-        { href: "/marketplace", label: "Marketplace" },
-      ]}
-    />
-  );
+  redirect("/integrate/hosts");
 }

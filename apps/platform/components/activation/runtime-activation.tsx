@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import useSWR from "swr";
 import { Banner, Button, Input, Label, Panel, StatusPill } from "@spineworkspace/design-system";
+import { ConsoleSelect, consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 
 type Source = { id: string; name: string; health: string };
@@ -45,8 +46,6 @@ type Run = RunSummary & {
 };
 
 const PATH = "/integrate/activate";
-const SELECT =
-  "h-9 w-full rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const runHref = (runId: string) => `${PATH}?run=${encodeURIComponent(runId)}`;
 const display = (value: string) => value.replaceAll("_", " ");
 const tone = (status: string) =>
@@ -124,19 +123,19 @@ function ConfigurationFields() {
     <div className="grid gap-3 sm:grid-cols-2">
       <div className="space-y-1">
         <Label htmlFor="activation-posture">Governance posture</Label>
-        <select id="activation-posture" name="posture" className={SELECT}>
+        <ConsoleSelect id="activation-posture" name="posture" className="mt-0">
           <option value="standard">Standard</option>
           <option value="strict">Strict</option>
           <option value="adaptive">Adaptive</option>
-        </select>
+        </ConsoleSelect>
       </div>
       <div className="space-y-1">
         <Label htmlFor="activation-depth">Projection depth</Label>
-        <select id="activation-depth" name="depth" className={SELECT} defaultValue="standard">
+        <ConsoleSelect id="activation-depth" name="depth" className="mt-0" defaultValue="standard">
           <option value="summary">Summary</option>
           <option value="standard">Standard</option>
           <option value="deep">Deep</option>
-        </select>
+        </ConsoleSelect>
       </div>
       <div className="space-y-1">
         <Label htmlFor="activation-agents">Agent IDs</Label>
@@ -147,26 +146,26 @@ function ConfigurationFields() {
           required
           aria-describedby="activation-agents-help"
         />
-        <p id="activation-agents-help" className="text-xs text-muted-foreground">
+        <p id="activation-agents-help" className="text-sm leading-6 text-muted-foreground">
           Separate IDs with commas. Gateway enforces agent access from your workspace role.
         </p>
       </div>
       <div className="space-y-1">
         <Label htmlFor="activation-retention">Working memory retention</Label>
-        <select id="activation-retention" name="retention" className={SELECT} defaultValue="7">
+        <ConsoleSelect id="activation-retention" name="retention" className="mt-0" defaultValue="7">
           {[1, 7, 30].map((days) => (
             <option key={days} value={days}>
               {days} {days === 1 ? "day" : "days"}
             </option>
           ))}
-        </select>
+        </ConsoleSelect>
       </div>
       <div className="space-y-1">
         <Label htmlFor="activation-approver">Organizational memory reviewer</Label>
-        <select id="activation-approver" name="approver" className={SELECT}>
+        <ConsoleSelect id="activation-approver" name="approver" className="mt-0">
           <option value="reviewer">Reviewer</option>
           <option value="owner">Owner</option>
-        </select>
+        </ConsoleSelect>
       </div>
       <Label className="flex items-center gap-2">
         <input type="checkbox" name="personalMemory" /> Enable personal memory
@@ -291,9 +290,9 @@ export function RuntimeActivation({
       <Banner variant="info" title="Runtime activation">
         Runs use owner-confirmed connections and verify saved activation settings and context
         coverage. Workspace documents have a separate lifecycle.{" "}
-        <Link className="font-medium underline" href="/configuration">
-          Open workspace drafts
-        </Link>
+        <Button asChild variant="link" className="h-auto px-0">
+          <Link href="/configuration">Open workspace drafts</Link>
+        </Button>
       </Banner>
 
       {canManage ? (
@@ -306,23 +305,23 @@ export function RuntimeActivation({
               {statusMessage(sources.error)}
             </Banner>
           ) : sources.isLoading ? (
-            <p role="status">Loading connections…</p>
+            <p role="status" className="text-sm leading-6 text-muted-foreground">Loading connections…</p>
           ) : !sources.data?.sources.length ? (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm leading-6 text-muted-foreground">
               No eligible workspace connections.{" "}
-              <Link href="/integrate" className="underline">
-                Open Integration Manager
-              </Link>
+              <Button asChild variant="link" className="h-auto px-0">
+                <Link href="/integrate">Open Integration Manager</Link>
+              </Button>
             </p>
           ) : (
             <form onSubmit={start} className="space-y-3">
               <div className="space-y-1">
                 <Label htmlFor="activation-source">Workspace connection</Label>
-                <select
+                <ConsoleSelect
                   id="activation-source"
                   value={sourceRef}
                   onChange={(event) => setSourceRef(event.target.value)}
-                  className={SELECT}
+                  className="mt-0"
                   disabled={pending}
                   required
                 >
@@ -332,7 +331,7 @@ export function RuntimeActivation({
                       {source.name} · {source.id}
                     </option>
                   ))}
-                </select>
+                </ConsoleSelect>
               </div>
               <Button type="submit" disabled={!sourceRef || pending}>
                 Start run
@@ -365,9 +364,9 @@ export function RuntimeActivation({
             {statusMessage(runs.error)}
           </Banner>
         ) : runs.isLoading ? (
-          <p role="status">Loading runs…</p>
+          <p role="status" className="text-sm leading-6 text-muted-foreground">Loading runs…</p>
         ) : !runs.data?.runs.length ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm leading-6 text-muted-foreground">
             No activation runs recorded in this workspace.
           </p>
         ) : (
@@ -377,14 +376,14 @@ export function RuntimeActivation({
               .map((item) => (
                 <li key={item.runId}>
                   <Link
-                    className="flex flex-wrap items-center gap-2 py-2 hover:underline"
+                    className="-mx-2 flex flex-wrap items-center gap-2 rounded-md px-2 py-2 hover:bg-muted aria-[current=page]:bg-muted"
                     href={runHref(item.runId)}
                     scroll={false}
                     aria-current={runId === item.runId ? "page" : undefined}
                   >
                     <StatusPill tone={tone(item.status)}>{display(item.status)}</StatusPill>
-                    <span className="break-all text-sm">{item.sourceRef}</span>
-                    <span className="text-xs text-muted-foreground">{item.updatedAt}</span>
+                    <span className="break-all text-sm leading-6">{item.sourceRef}</span>
+                    <span className="text-sm leading-6 text-muted-foreground">{item.updatedAt}</span>
                   </Link>
                 </li>
               ))}
@@ -397,7 +396,7 @@ export function RuntimeActivation({
           {statusMessage(selected.error)}
         </Banner>
       ) : null}
-      {selected.isLoading ? <p role="status">Loading run detail…</p> : null}
+      {selected.isLoading ? <p role="status" className="text-sm leading-6 text-muted-foreground">Loading run detail…</p> : null}
       {run ? (
         <Panel
           title="Run detail"
@@ -416,35 +415,35 @@ export function RuntimeActivation({
               </Banner>
             ) : null}
             {run.configVersion !== null && run.planHash ? (
-              <p className="break-all text-xs text-muted-foreground">
+              <p className="break-all text-sm leading-6 text-muted-foreground">
                 Activation configuration v{run.configVersion} · {run.planHash}
               </p>
             ) : null}
             {run.coverage ? (
-              <p className="text-sm">
+              <p className="text-sm leading-6">
                 Required coverage is {run.coverage.overall}. {run.coverage.required.covered} of{" "}
                 {run.coverage.required.total} current.
               </p>
             ) : (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm leading-6 text-muted-foreground">
                 Coverage has not been evaluated by its owner.
               </p>
             )}
             <ol className="space-y-2">
               {run.steps.map((item) => (
-                <li key={item.stepId} className="rounded-md border border-border p-3">
+                <li key={item.stepId} className={consoleRecordClass}>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">{item.label}</span>
+                    <span className={consoleRecordTitleClass}>{item.label}</span>
                     <StatusPill tone={tone(item.status)}>{display(item.status)}</StatusPill>
                     {item.attempt > 0 ? (
-                      <span className="text-xs text-muted-foreground">Attempt {item.attempt}</span>
+                      <span className="text-sm leading-6 text-muted-foreground">Attempt {item.attempt}</span>
                     ) : null}
                   </div>
                   {item.detail ? (
-                    <p className="mt-1 text-sm text-muted-foreground">{item.detail}</p>
+                    <p className="mt-1 text-sm leading-6 text-muted-foreground">{item.detail}</p>
                   ) : null}
                   {item.evidence.length ? (
-                    <details className="mt-2 text-xs">
+                    <details className="mt-2 text-sm leading-6">
                       <summary className="cursor-pointer">
                         Evidence ({item.evidence.length})
                       </summary>
@@ -462,14 +461,14 @@ export function RuntimeActivation({
               ))}
             </ol>
             {run.sourceKind !== "connection" ? (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm leading-6 text-muted-foreground">
                 This earlier run uses a legacy source reference. Start a run with an exact workspace
                 connection to continue here.
               </p>
             ) : null}
             {canManage && run.sourceKind === "connection" && claimed ? (
               <div className="space-y-2">
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm leading-6 text-muted-foreground">
                   This step is still recorded as running. Recovery is available after five minutes
                   if its worker did not finish; current work cannot be replaced.
                 </p>
@@ -498,9 +497,9 @@ export function RuntimeActivation({
                 <fieldset disabled={pending} className="space-y-3">
                   {current.stepId === "consent" ? (
                     <div className="space-y-2">
-                      <p className="text-sm font-medium">Owner-confirmed scopes</p>
+                      <p className={consoleRecordTitleClass}>Owner-confirmed scopes</p>
                       {reviewedScopes.length ? (
-                        <ul className="space-y-1 text-sm">
+                        <ul className="space-y-1 text-sm leading-6">
                           {reviewedScopes.map((scope) => (
                             <li key={scope} className="break-all font-mono">
                               {scope}
@@ -508,7 +507,7 @@ export function RuntimeActivation({
                           ))}
                         </ul>
                       ) : (
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-sm leading-6 text-muted-foreground">
                           The discovery response did not include any grants to review.
                         </p>
                       )}

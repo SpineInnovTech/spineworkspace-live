@@ -59,7 +59,7 @@ export function ConsoleShell({ viewer, groups, controlGroup, surface, session, c
         {session && <PlatformSessionRenewal scope={{ userId: viewer.userId, tenantId: viewer.tenantId, workspaceId: viewer.workspaceId }}
           ownerOrigin={session.ownerOrigin} loginUrl={session.loginUrl} />}
         <div className="flex min-h-0 flex-1">
-          <main id="console-main" tabIndex={-1} className="min-w-0 flex-1 overflow-y-auto">{children}</main>
+          <main id="console-main" tabIndex={-1} className="min-w-0 flex-1 overflow-y-auto bg-muted/40">{children}</main>
           {surface === "console" && twinOpen ? <TwinRail viewer={viewer} onClose={() => setTwinOpen(false)} /> : null}
         </div>
       </div>

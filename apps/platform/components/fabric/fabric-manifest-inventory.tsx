@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 
-import { Badge } from "@spineworkspace/design-system";
+import { Badge, Button, consoleFieldLabelClass } from "@spineworkspace/design-system";
+import { ConsoleInput } from "@/components/console/console-fields";
 
 import { groupManifestsByKind, type FabricManifestSummary } from "@/lib/fabric-artifact";
 
@@ -37,17 +38,17 @@ export function FabricManifestInventory({ manifests }: { manifests: FabricManife
   return (
     <section
       aria-labelledby="fabric-manifests-heading"
-      className="rounded-xl border border-border bg-card p-5"
+      className="rounded-lg border border-border bg-card p-4 shadow-sm"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="fabric-manifests-heading" className="text-sm font-semibold text-foreground">
+        <h2 id="fabric-manifests-heading" className="text-sm font-semibold leading-6 tracking-tight text-foreground">
           Manifest inventory
         </h2>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground">
           {manifests.length} definitions across {grouped.length} kinds
         </p>
       </div>
-      <p className="mt-1 max-w-2xl text-xs leading-5 text-muted-foreground">
+      <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
         Every definition the compiler loaded for this lane. Definitions are declarative and versioned
         in Git; this surface reads the compiled result and never edits it.
       </p>
@@ -59,49 +60,43 @@ export function FabricManifestInventory({ manifests }: { manifests: FabricManife
             className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
             aria-hidden
           />
-          <input
+          <ConsoleInput
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search by id, kind, owner, or version"
-            className="w-full rounded-md border border-border bg-background py-1.5 pl-8 pr-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="mt-0 py-1.5 pl-8 pr-2.5"
           />
         </label>
 
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by kind">
-          <button
+          <Button
             type="button"
+            size="sm"
+            variant={activeKind === null ? "default" : "ghost"}
             onClick={() => setActiveKind(null)}
             aria-pressed={activeKind === null}
-            className={
-              activeKind === null
-                ? "rounded-full border border-primary bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground"
-                : "rounded-full border border-border bg-background px-2.5 py-1 text-xs text-muted-foreground hover:bg-muted"
-            }
           >
             All kinds
-          </button>
+          </Button>
           {grouped.map((group) => (
-            <button
+            <Button
               key={group.kind}
               type="button"
+              size="sm"
+              variant={activeKind === group.kind ? "default" : "ghost"}
               onClick={() => setActiveKind(group.kind === activeKind ? null : group.kind)}
               aria-pressed={activeKind === group.kind}
-              className={
-                activeKind === group.kind
-                  ? "rounded-full border border-primary bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground"
-                  : "rounded-full border border-border bg-background px-2.5 py-1 text-xs text-muted-foreground hover:bg-muted"
-              }
             >
               {group.kind}
-              <span className="ml-1.5 font-mono text-[10px] opacity-70">{group.entries.length}</span>
-            </button>
+              <span className="font-mono text-[11px]">{group.entries.length}</span>
+            </Button>
           ))}
         </div>
       </div>
 
       <div className="mt-4 flex flex-col gap-4">
         {visible.length === 0 ? (
-          <p className="rounded-md border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground">
+          <p className="rounded-md border border-dashed border-border px-3 py-6 text-center text-sm leading-6 text-muted-foreground">
             {manifests.length === 0
               ? "The compiler loaded no manifests for this lane."
               : `No manifests match “${query}”.`}
@@ -109,31 +104,31 @@ export function FabricManifestInventory({ manifests }: { manifests: FabricManife
         ) : (
           visible.map((group) => (
             <div key={group.kind}>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <h3 className={consoleFieldLabelClass}>
                 {group.kind}
               </h3>
-              <ul className="mt-1.5 divide-y divide-border rounded-md border border-border">
+              <ul className="mt-1.5 divide-y divide-border rounded-lg border border-border bg-card">
                 {group.entries.map((entry) => (
                   <li
                     key={`${group.kind}/${entry.id}`}
                     className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
                   >
                     <div className="min-w-0">
-                      <p className="truncate font-mono text-xs text-foreground">{entry.id}</p>
+                      <p className="truncate font-mono text-sm leading-6 text-foreground">{entry.id}</p>
                       {entry.extends?.length ? (
-                        <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                        <p className="mt-0.5 truncate text-sm leading-6 text-muted-foreground">
                           extends {entry.extends.join(", ")}
                         </p>
                       ) : null}
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
                       {entry.owner ? (
-                        <Badge variant="secondary" className="text-[10px]">
+                        <Badge variant="secondary" className="text-[11px]">
                           {entry.owner}
                         </Badge>
                       ) : null}
                       {entry.version ? (
-                        <span className="font-mono text-[11px] text-muted-foreground">
+                        <span className="font-mono text-sm leading-6 text-muted-foreground">
                           v{entry.version}
                         </span>
                       ) : null}
@@ -147,7 +142,7 @@ export function FabricManifestInventory({ manifests }: { manifests: FabricManife
       </div>
 
       {query || activeKind ? (
-        <p className="mt-3 text-xs text-muted-foreground">
+        <p className="mt-3 text-sm leading-6 text-muted-foreground">
           Showing {totalVisible} of {manifests.length} definitions
         </p>
       ) : null}

@@ -2,7 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import useSWR from "swr";
-import { Banner, Button, Input, Label, Panel } from "@spineworkspace/design-system";
+import { Banner, Button, Label, Panel } from "@spineworkspace/design-system";
+import { consoleRecordClass, consoleRecordTitleClass, ConsoleInput } from "./console-fields";
 import type { KnowledgeSearchEvidence } from "@/lib/knowledge-evidence";
 import { EvidenceStatus, evidenceRequest, RefreshEvidence } from "./evidence-client";
 
@@ -32,8 +33,9 @@ export function KnowledgePanel({ scope }: { scope: string }) {
         <form onSubmit={search} className="flex flex-wrap items-end gap-3">
           <div className="min-w-0 flex-1 space-y-1">
             <Label htmlFor="knowledge-query">Search text</Label>
-            <Input
+            <ConsoleInput
               id="knowledge-query"
+              className="mt-0"
               value={query}
               maxLength={1000}
               onChange={(event) => setQuery(event.target.value)}
@@ -45,7 +47,7 @@ export function KnowledgePanel({ scope }: { scope: string }) {
           </Button>
         </form>
         {!submitted ? (
-          <p className="mt-4 text-sm text-muted-foreground">
+          <p className="mt-4 text-sm leading-6 text-muted-foreground">
             Enter a search to read authorized knowledge. No search has been run yet.
           </p>
         ) : null}
@@ -66,18 +68,18 @@ export function KnowledgePanel({ scope }: { scope: string }) {
           description={`${data.results.length} result${data.results.length === 1 ? "" : "s"} shown for “${data.query}”`}
         >
           {data.results.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm leading-6 text-muted-foreground">
               No authorized knowledge matched this search. Try another phrase or review your
               connected sources.
             </p>
           ) : (
             <ul className="space-y-4">
               {data.results.map((item) => (
-                <li key={item.id} className="rounded-lg border border-border p-4">
-                  <h3 className="break-words font-medium">
+                <li key={item.id} className={consoleRecordClass}>
+                  <h3 className={`break-words ${consoleRecordTitleClass}`}>
                     {item.sourceName || "Source document"}
                   </h3>
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  <p className="mt-1 text-sm leading-6 text-muted-foreground">
                     {item.sourceType}
                     {item.governanceState ? ` · ${item.governanceState.replaceAll("_", " ")}` : ""}
                   </p>
@@ -85,7 +87,7 @@ export function KnowledgePanel({ scope }: { scope: string }) {
                     {item.content}
                   </p>
                   {item.entityId ? (
-                    <p className="mt-3 break-all text-xs text-muted-foreground">
+                    <p className="mt-3 break-all text-sm leading-6 text-muted-foreground">
                       {item.entityType || "Entity"}: {item.entityId}
                     </p>
                   ) : null}

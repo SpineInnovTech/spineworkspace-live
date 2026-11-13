@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, GitBranch, Layers, ShieldCheck, Terminal } from "lucide-react";
 
-import { Panel } from "@spineworkspace/design-system";
+import { consoleFieldLabelClass, Panel } from "@spineworkspace/design-system";
+import { consoleRecordTitleClass } from "@/components/console/console-fields";
 
 import { shortSha, type FabricLaneArtifact } from "@/lib/fabric-artifact";
 import { FABRIC_SCREENS, fabricHref } from "@/lib/fabric-screens";
@@ -20,9 +21,9 @@ function Stat({
   icon: React.ComponentType<{ className?: string }>;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
+    <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</p>
+        <p className={consoleFieldLabelClass}>{label}</p>
         <Icon className="size-4 text-muted-foreground" aria-hidden />
       </div>
       <p
@@ -31,7 +32,7 @@ function Stat({
       >
         {value}
       </p>
-      {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-sm leading-6 text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
@@ -98,14 +99,14 @@ export function FabricOverview({ artifact, lane }: { artifact: FabricLaneArtifac
           <li key={screen.id}>
             <Link
               href={fabricHref(screen.path, lane)}
-              className="flex h-full items-start gap-3 rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary/30 hover:bg-accent"
+              className="flex h-full items-start gap-3 rounded-lg border border-border bg-card p-4 shadow-sm transition-colors hover:border-primary/30 hover:bg-accent"
             >
               <span className="min-w-0 flex-1">
-                <span className="text-sm font-medium text-foreground">{screen.label}</span>
-                <span className="mt-0.5 block font-mono text-xs text-foreground/80">
+                <span className={consoleRecordTitleClass}>{screen.label}</span>
+                <span className="mt-0.5 block font-mono text-sm leading-6 text-foreground/80">
                   {screenSummary(screen.id, artifact)}
                 </span>
-                <span className="mt-1 block text-xs leading-5 text-muted-foreground">
+                <span className="mt-1 block text-sm leading-6 text-muted-foreground">
                   {screen.description}
                 </span>
               </span>
@@ -119,7 +120,7 @@ export function FabricOverview({ artifact, lane }: { artifact: FabricLaneArtifac
         title="Changing configuration"
         description="Definitions are declarative and versioned in Git. Nothing on this surface edits them."
       >
-        <ol className="flex flex-col gap-1.5 text-xs text-muted-foreground">
+        <ol className="flex flex-col gap-1.5 text-sm leading-6 text-muted-foreground">
           <li>
             <span className="font-mono text-foreground">1.</span> Edit the manifest under{" "}
             <code className="font-mono text-foreground">config/</code> and open a pull request.

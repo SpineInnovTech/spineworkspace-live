@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Button } from "@spineworkspace/design-system";
+
+import { EstateNoteHeader } from "./estate-note-header";
 
 // Commercial portfolio - grouped by monetization potential, not hosting
 const PORTFOLIO = [
@@ -12,9 +15,9 @@ const PORTFOLIO = [
     count: 19,
     revenue: "Primary",
     color: "emerald",
-    description: "19 Cloudflare surfaces already live with traffic. This IS the product — marketing + app + 16 workflow doors.",
+    description: "19 recorded Cloudflare addresses. This page does not measure traffic.",
     items: [
-      { name: "SpineWorkspace App", url: "app.spineworkspace.com", visitors: 5286, price: "$49-199/seat", buyer: "CS / Ops teams", readiness: 85, note: "Sign-in live. Add Stripe → charge tomorrow." },
+      { name: "SpineWorkspace App", url: "app.spineworkspace.com", visitors: 5286, price: "$49-199/seat", buyer: "CS / Ops teams", readiness: 85, note: "Recorded product address. Billing is not measured here." },
       { name: "16 Workflow Pages", url: "*.spineworkspace.com", visitors: 4045, price: "Included in suite", buyer: "All 13 domains", readiness: 90, note: "Already routing. Gate with entitlements." },
       { name: "SpineWorkspace.com", url: "spineworkspace.com", visitors: 4045, price: "Marketing", buyer: "Inbound", readiness: 95, note: "Keep as is. Add pricing + checkout." },
     ],
@@ -32,7 +35,7 @@ const PORTFOLIO = [
     items: [
       { name: "Customer Success Workbench", url: "cs.spineworkspace.com", visitors: 0, price: "$99-299/mo", buyer: "CS leaders", readiness: 60, note: "Lovable UX is good. Wrap with auth + billing, keep hosted there." },
       { name: "Business Cockpit", url: "business-cockpit.spineworkspace.com", visitors: 0, price: "$149-499/mo", buyer: "Founders / COOs", readiness: 55, note: "Executive dashboard. High ACV. Needs tenant isolation." },
-      { name: "TwinSpace", url: "twinspace.spineworkspace.com", visitors: 98, price: "$49-199/mo", buyer: "AI-forward teams", readiness: 40, note: "Degraded (98 blocks). Fix WAF, then monetize continuity." },
+      { name: "TwinSpace", url: "twinspace.spineworkspace.com", visitors: 98, price: "$49-199/mo", buyer: "AI-forward teams", readiness: 40, note: "Recorded address. Availability is not checked here." },
       { name: "IntegrateWise Ops", url: "ops.integratewise.ai", visitors: 0, price: "$199-599/mo", buyer: "Ops / RevOps", readiness: 50, note: "Separate CF account. Keep separate, bill via gateway." },
     ],
     action: "Don't rebuild. Add gateway auth in front (Cloudflare Access or Descope). Bill via Stripe, proxy to Lovable origin.",
@@ -116,98 +119,80 @@ export function CommercialPlaybook() {
   const [expandedGroup, setExpandedGroup] = useState<string | null>("suite");
 
   return (
-    <div className="min-h-screen bg-[#0a0a0b] text-zinc-100">
-      {/* Top bar */}
-      <div className="sticky top-0 z-20 border-b border-zinc-800 bg-[#0a0a0b]/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-4 px-6 py-3.5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-zinc-900">
-              <span className="text-[13px] font-bold tracking-tight">S</span>
-            </div>
-            <div className="hidden sm:block">
-              <div className="text-[13px] font-semibold tracking-tight">Commercial Playbook</div>
-              <div className="text-[11px] text-zinc-500">Monetize 30 surfaces without merging code</div>
-            </div>
-            <span className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-400">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              1,030 uniques · 21k req/day · live
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link href="/estate" className="hidden sm:inline-flex items-center rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-zinc-300 hover:bg-zinc-800">
-              Estate Hub
-            </Link>
-            <Link href="/overview" className="inline-flex items-center rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-900 hover:bg-zinc-100">
-              Platform Console →
-            </Link>
-          </div>
-        </div>
-      </div>
+    <div className="min-h-screen bg-background text-foreground">
+      <EstateNoteHeader
+        title="Commercial Playbook"
+        description="Planning notes · traffic and revenue are not measured. Recorded addresses stay where they are."
+        links={[
+          { href: "/estate", label: "Estate Hub" },
+          { href: "/overview", label: "Platform Console" },
+        ]}
+      />
 
       {/* Hero — the answer */}
-      <div className="mx-auto max-w-[1280px] px-6 pb-8 pt-10">
+      <div className="px-4 py-4 lg:px-6">
         <div className="max-w-[760px]">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-amber-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-warning/40 bg-warning/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--warning-muted-foreground)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-warning" />
             You don&apos;t need to merge. You need a gateway.
           </div>
-          <h1 className="mt-4 text-balance text-[32px] font-[650] leading-[0.95] tracking-[-0.03em] text-white md:text-[42px]">
+          <p className="mt-4 font-display text-balance text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             Keep 30 apps where they are.
             <br />
-            <span className="text-zinc-500">Sell them as one product.</span>
-          </h1>
-          <p className="mt-4 max-w-[640px] text-[15px] leading-relaxed text-zinc-400">
-            Your 19 Cloudflare surfaces already get 1k uniques/day. Your 4 Lovable workbenches have the UX customers pay for. Merging codebases delays revenue by months. A gateway makes them feel unified in weeks — with zero migration.
+            <span className="text-muted-foreground">Sell them as one product.</span>
+          </p>
+          <p className="mt-4 max-w-[640px] text-sm leading-6 text-muted-foreground">
+            The recorded catalog lists 19 Cloudflare addresses and 4 Lovable workbench addresses. This page does not measure traffic or revenue. Merging codebases is a separate decision from how those addresses are linked.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
-            <a href="#paths" className="inline-flex items-center rounded-full bg-white px-4 py-2 text-sm font-semibold text-zinc-900 hover:bg-zinc-100">
-              See 3 paths →
-            </a>
-            <a href="#portfolio" className="inline-flex items-center rounded-full border border-zinc-800 bg-zinc-900 px-4 py-2 text-sm font-medium text-zinc-300 hover:bg-zinc-800">
-              Portfolio breakdown
-            </a>
-            <span className="inline-flex items-center rounded-full border border-zinc-800 px-3 py-2 text-xs text-zinc-500">No code merge required</span>
+            <Button asChild size="sm">
+              <a href="#paths">See 3 paths</a>
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <a href="#portfolio">Portfolio breakdown</a>
+            </Button>
+            <span className="inline-flex items-center rounded-full border border-border px-3 py-2 text-[11px] text-muted-foreground">No code merge required</span>
           </div>
         </div>
 
         {/* Key metric */}
         <div className="mt-8 grid grid-cols-12 gap-3">
-          <div className="col-span-12 md:col-span-8 rounded-[20px] border border-zinc-800 bg-zinc-900/50 p-5">
+          <div className="col-span-12 md:col-span-8 rounded-lg border border-border bg-card p-4 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <div className="text-[11px] font-semibold uppercase tracking-widest text-zinc-500">What you have today</div>
+                <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">What you have today</div>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-400 ring-1 ring-emerald-500/20">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> 19 live · Cloudflare · 5,286 app visits/day
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-3 py-1.5 text-[11px] font-medium text-[var(--success-muted-foreground)] ring-1 ring-success/30">
+                    19 listed · Cloudflare · traffic not measured
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-500/10 px-3 py-1.5 text-xs font-medium text-violet-300 ring-1 ring-violet-500/20">
-                    4 workbenches · Lovable/Firebase · ready to bill
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-[11px] font-medium text-primary ring-1 ring-primary/30">
+                    4 workbench addresses · Lovable/Firebase · billing is not measured
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-400 ring-1 ring-zinc-700">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-[11px] font-medium text-muted-foreground ring-1 ring-border">
                     7 experiments · Vercel · harvest, don&apos;t sell
                   </span>
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-[11px] font-semibold uppercase tracking-widest text-zinc-500">Fastest path to $10k MRR</div>
-                <div className="mt-1 text-2xl font-semibold tracking-tight text-white">7 days</div>
-                <div className="text-xs text-zinc-500">Stripe on 4 workbenches, no gateway</div>
+                <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Illustrative target, not measured revenue</div>
+                <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">7 days</div>
+                <div className="text-sm leading-6 text-muted-foreground">Stripe on 4 workbenches, no gateway</div>
               </div>
             </div>
           </div>
-          <div className="col-span-12 md:col-span-4 rounded-[20px] border border-amber-500/20 bg-amber-500/[0.06] p-5">
-            <div className="text-[11px] font-semibold uppercase tracking-widest text-amber-400">Founder decision</div>
-            <div className="mt-2 text-sm font-medium leading-snug text-white">Don&apos;t rebuild Lovable UX. Wrap it, bill it, harvest it later.</div>
-            <div className="mt-2 text-xs leading-relaxed text-zinc-400">Lovable gave you validated views for free. Rebuilding them now is waste. Gateway lets you charge while you harvest at leisure.</div>
+          <div className="col-span-12 md:col-span-4 rounded-lg border border-warning/40 bg-warning/10 p-4">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--warning-muted-foreground)]">Founder decision</div>
+            <div className="mt-2 text-sm leading-6 font-medium leading-snug text-foreground">Don&apos;t rebuild Lovable UX. Wrap it, bill it, harvest it later.</div>
+            <div className="mt-2 text-sm leading-6 text-muted-foreground">Lovable gave you validated views for free. Rebuilding them now is waste. Gateway lets you charge while you harvest at leisure.</div>
           </div>
         </div>
       </div>
 
       {/* Portfolio — grouped by commercial potential */}
-      <div id="portfolio" className="mx-auto max-w-[1280px] px-6 py-8">
+      <div id="portfolio" className="px-4 py-4 lg:px-6">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="text-[13px] font-semibold uppercase tracking-widest text-zinc-500">Portfolio — grouped by how you sell it</h2>
-          <span className="text-xs text-zinc-600">Click to expand pricing & readiness</span>
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Portfolio — grouped by how you sell it</h2>
+          <span className="text-sm leading-6 text-muted-foreground">Recorded prices. Scores are not a current measurement.</span>
         </div>
 
         <div className="mt-4 grid grid-cols-12 gap-4">
@@ -215,67 +200,67 @@ export function CommercialPlaybook() {
             <div key={group.id} className="col-span-12 md:col-span-4">
               <button
                 onClick={() => setExpandedGroup(expandedGroup === group.id ? null : group.id)}
-                className={`group w-full text-left rounded-[20px] border p-5 text-left transition ${
-                  expandedGroup === group.id ? "border-zinc-700 bg-zinc-900" : "border-zinc-800 bg-zinc-900/40 hover:bg-zinc-900 hover:border-zinc-700"
+                className={`group w-full text-left rounded-lg border p-4 text-left transition ${
+                  expandedGroup === group.id ? "border-foreground bg-card" : "border-border bg-card hover:bg-accent"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <div className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest ${
-                      group.color === "emerald" ? "bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/20" :
-                      group.color === "violet" ? "bg-violet-500/15 text-violet-300 ring-1 ring-violet-500/20" :
-                      "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/20"
+                    <div className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.16em] ${
+                      group.color === "emerald" ? "bg-success/15 text-success ring-1 ring-success/30" :
+                      group.color === "violet" ? "bg-primary/15 text-primary ring-1 ring-primary/30" :
+                      "bg-warning/15 text-warning ring-1 ring-warning/40"
                     }`}>
                       {group.tag}
                     </div>
-                    <div className="mt-2 text-[17px] font-semibold tracking-tight text-white">{group.label}</div>
-                    <div className="text-xs text-zinc-500">{group.count} surfaces · {group.revenue}</div>
+                    <div className="mt-2 font-display text-lg font-semibold tracking-tight text-foreground">{group.label}</div>
+                    <div className="text-sm leading-6 text-muted-foreground">{group.count} surfaces · {group.revenue}</div>
                   </div>
-                  <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs transition ${expandedGroup === group.id ? "border-zinc-600 bg-zinc-800 text-white" : "border-zinc-800 bg-zinc-900 text-zinc-500 group-hover:border-zinc-700"}`}>
+                  <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs transition ${expandedGroup === group.id ? "border-foreground bg-foreground text-background" : "border-border bg-card text-muted-foreground"}`}>
                     {expandedGroup === group.id ? "−" : "+"}
                   </span>
                 </div>
-                <p className="mt-3 text-xs leading-relaxed text-zinc-400">{group.description}</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">{group.description}</p>
                 <div className="mt-3 flex items-center gap-2 text-[11px]">
-                  <span className="font-medium text-zinc-300">{group.effort}</span>
-                  <span className="text-zinc-600">·</span>
-                  <span className="text-zinc-500 truncate">{group.action.slice(0, 48)}…</span>
+                  <span className="font-medium text-muted-foreground">{group.effort}</span>
+                  <span className="text-muted-foreground">·</span>
+                  <span className="text-muted-foreground truncate">{group.action.slice(0, 48)}…</span>
                 </div>
               </button>
 
               {expandedGroup === group.id && (
                 <div className="mt-3 space-y-2">
                   {group.items.map((item) => (
-                    <div key={item.name} className="rounded-2xl border border-zinc-800 bg-[#111113] p-4">
+                    <div key={item.name} className="rounded-lg border border-border bg-card p-4 shadow-sm">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <div className="text-sm font-medium text-white truncate">{item.name}</div>
-                          <div className="text-[11px] text-zinc-500 truncate">{item.url} {item.visitors ? `· ${item.visitors.toLocaleString()} visits` : ""}</div>
+                          <div className="text-sm leading-6 font-medium text-foreground truncate">{item.name}</div>
+                          <div className="text-[11px] text-muted-foreground truncate">{item.url}</div>
                         </div>
                         <span className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-semibold ${
-                          item.readiness >= 80 ? "bg-emerald-500/15 text-emerald-400" :
-                          item.readiness >= 50 ? "bg-amber-500/15 text-amber-300" :
-                          "bg-zinc-800 text-zinc-400"
+                          item.readiness >= 80 ? "bg-success/15 text-success" :
+                          item.readiness >= 50 ? "bg-warning/15 text-[var(--warning-muted-foreground)]" :
+                          "bg-muted text-muted-foreground"
                         }`}>
-                          {item.readiness}% ready
+                          recorded {item.readiness}
                         </span>
                       </div>
                       <div className="mt-3 grid grid-cols-2 gap-2">
-                        <div className="rounded-xl bg-zinc-900 px-3 py-2">
-                          <div className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">Price</div>
-                          <div className="mt-1 text-xs font-medium text-white">{item.price}</div>
+                        <div className="rounded-lg bg-card px-3 py-2">
+                          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Price</div>
+                          <div className="mt-1 text-sm leading-6 font-medium text-foreground">{item.price}</div>
                         </div>
-                        <div className="rounded-xl bg-zinc-900 px-3 py-2">
-                          <div className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">Buyer</div>
-                          <div className="mt-1 text-xs font-medium text-white">{item.buyer}</div>
+                        <div className="rounded-lg bg-card px-3 py-2">
+                          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Buyer</div>
+                          <div className="mt-1 text-sm leading-6 font-medium text-foreground">{item.buyer}</div>
                         </div>
                       </div>
-                      <div className="mt-2 text-[11px] leading-relaxed text-zinc-500">{item.note}</div>
+                      <div className="mt-2 text-sm leading-6 text-muted-foreground">{item.note}</div>
                     </div>
                   ))}
-                  <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-3">
-                    <div className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">Next step</div>
-                    <div className="mt-1 text-xs leading-relaxed text-zinc-300">{group.action}</div>
+                  <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
+                    <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Next step</div>
+                    <div className="mt-1 text-sm leading-6 text-muted-foreground">{group.action}</div>
                   </div>
                 </div>
               )}
@@ -285,90 +270,91 @@ export function CommercialPlaybook() {
       </div>
 
       {/* Three paths */}
-      <div id="paths" className="mx-auto max-w-[1280px] px-6 py-8">
-        <h2 className="text-[13px] font-semibold uppercase tracking-widest text-zinc-500">Three paths — pick one, don&apos;t merge</h2>
-        <p className="mt-2 max-w-[720px] text-sm leading-relaxed text-zinc-400">
+      <div id="paths" className="px-4 py-4 lg:px-6">
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Three paths — pick one, don&apos;t merge</h2>
+        <p className="mt-2 max-w-[720px] text-sm leading-6 text-muted-foreground">
           All three keep codebases separate. Difference is how customers experience them: 4 logins (A), 1 login via gateway (B), or 1 codebase eventually (C). Start with A, graduate to B, harvest to C.
         </p>
 
         <div className="mt-4 flex gap-2 overflow-x-auto pb-2">
           {PATHS.map((p) => (
-            <button
+            <Button
               key={p.id}
+              type="button"
+              size="sm"
+              variant={activePath === p.id ? "default" : "ghost"}
+              aria-pressed={activePath === p.id}
               onClick={() => setActivePath(p.id)}
-              className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${
-                activePath === p.id ? "bg-white text-zinc-900" : "border border-zinc-800 bg-zinc-900 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200"
-              }`}
             >
               {p.title}
-            </button>
+            </Button>
           ))}
         </div>
 
         {PATHS.filter(p => p.id === activePath).map((path) => (
           <div key={path.id} className="mt-4 grid grid-cols-12 gap-4">
-            <div className="col-span-12 lg:col-span-7 rounded-[20px] border border-zinc-800 bg-zinc-900 p-6">
+            <div className="col-span-12 lg:col-span-7 rounded-lg border border-border bg-card p-4 shadow-sm">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-widest text-zinc-500">{path.subtitle}</div>
-                  <div className="mt-1 text-[20px] font-semibold tracking-tight text-white">{path.title}</div>
-                  <div className="mt-1 text-xs text-zinc-500">Best for: {path.bestFor}</div>
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{path.subtitle}</div>
+                  <div className="mt-1 font-display text-xl font-semibold tracking-tight text-foreground">{path.title}</div>
+                  <div className="mt-1 text-sm leading-6 text-muted-foreground">Best for: {path.bestFor}</div>
                 </div>
                 <div className="flex gap-2">
-                  <span className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900">{path.time}</span>
-                  <span className="rounded-full border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-300">{path.cost}</span>
+                  <span className="rounded-full bg-foreground px-3 py-1.5 text-[11px] font-semibold text-background">{path.time}</span>
+                  <span className="rounded-full border border-border bg-muted px-3 py-1.5 text-[11px] font-medium text-muted-foreground">{path.cost}</span>
                 </div>
               </div>
 
               <ol className="mt-6 space-y-3">
                 {path.steps.map((step, i) => (
                   <li key={i} className="flex gap-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-zinc-900">{i + 1}</span>
-                    <span className="pt-0.5 text-sm leading-relaxed text-zinc-300">{step}</span>
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-foreground text-[11px] font-bold text-background">{i + 1}</span>
+                    <span className="pt-0.5 text-sm leading-6 text-muted-foreground">{step}</span>
                   </li>
                 ))}
               </ol>
 
-              <div className="mt-6 rounded-2xl border border-amber-500/20 bg-amber-500/[0.07] p-4">
-                <div className="text-xs font-semibold text-amber-300">Verdict</div>
-                <div className="mt-1 text-sm leading-relaxed text-zinc-300">{path.verdict}</div>
+              <div className="mt-6 rounded-lg border border-warning/40 bg-warning/10 p-4">
+                <div className="text-sm font-semibold leading-6 tracking-tight text-[var(--warning-muted-foreground)]">Verdict</div>
+                <div className="mt-1 text-sm leading-6 text-muted-foreground">{path.verdict}</div>
               </div>
             </div>
 
             <div className="col-span-12 lg:col-span-5 space-y-4">
-              <div className="rounded-[20px] border border-zinc-800 bg-zinc-900/50 p-5">
-                <div className="text-xs font-semibold uppercase tracking-widest text-emerald-400">Pros</div>
+              <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--success-muted-foreground)]">Pros</div>
                 <ul className="mt-3 space-y-2">
                   {path.pros.map((pro) => (
-                    <li key={pro} className="flex gap-2 text-sm text-zinc-300">
-                      <span className="text-emerald-500">✓</span> {pro}
+                    <li key={pro} className="flex gap-2 text-sm leading-6 text-muted-foreground">
+                      <span className="text-success">✓</span> {pro}
                     </li>
                   ))}
                 </ul>
               </div>
-              <div className="rounded-[20px] border border-zinc-800 bg-zinc-900/50 p-5">
-                <div className="text-xs font-semibold uppercase tracking-widest text-zinc-500">Cons</div>
+              <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Cons</div>
                 <ul className="mt-3 space-y-2">
                   {path.cons.map((con) => (
-                    <li key={con} className="flex gap-2 text-sm text-zinc-400">
-                      <span className="text-zinc-600">—</span> {con}
+                    <li key={con} className="flex gap-2 text-sm leading-6 text-muted-foreground">
+                      <span className="text-muted-foreground">—</span> {con}
                     </li>
                   ))}
                 </ul>
               </div>
-              <div className="rounded-[20px] border border-zinc-800 bg-[#111113] p-5">
-                <div className="text-xs font-semibold uppercase tracking-widest text-zinc-500">What you need to build</div>
-                <div className="mt-3 space-y-2 text-xs leading-relaxed text-zinc-400">
+              <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">What you need to build</div>
+                <div className="mt-3 space-y-2 text-sm leading-6 text-muted-foreground">
                   {path.id === "standalone" && (
                     <>
                       <div>• Stripe products (4) + Descope project (1) — no code</div>
-                      <div>• Add 2 env vars to each origin: <code className="rounded bg-zinc-800 px-1 py-0.5 text-zinc-300">DESCOPE_PROJECT_ID</code> + <code className="rounded bg-zinc-800 px-1 py-0.5 text-zinc-300">STRIPE_PRICE_ID</code></div>
+                      <div>• Add 2 env vars to each origin: <code className="rounded bg-muted px-1 py-0.5 text-muted-foreground">DESCOPE_PROJECT_ID</code> + <code className="rounded bg-muted px-1 py-0.5 text-muted-foreground">STRIPE_PRICE_ID</code></div>
                       <div>• Gate routes with middleware — 20 lines per app</div>
                     </>
                   )}
                   {path.id === "gateway" && (
                     <>
-                      <div>• One Cloudflare Worker: <code className="rounded bg-zinc-800 px-1 py-0.5 text-zinc-300">gateway.spineworkspace.com</code></div>
+                      <div>• One Cloudflare Worker: <code className="rounded bg-muted px-1 py-0.5 text-muted-foreground">gateway.spineworkspace.com</code></div>
                       <div>• Descope SSO + entitlement table (D1 or Neon) + Stripe billing</div>
                       <div>• Proxy table: path → origin (Lovable, Vercel, Workers)</div>
                       <div>• Customer sees one nav, one bill — origins stay separate</div>
@@ -377,7 +363,7 @@ export function CommercialPlaybook() {
                   {path.id === "harvest" && (
                     <>
                       <div>• Gateway already live (Path B) — customers unaffected</div>
-                      <div>• Each sprint: pick one Lovable view → rebuild in <code className="rounded bg-zinc-800 px-1 py-0.5 text-zinc-300">packages/workbenches</code></div>
+                      <div>• Each sprint: pick one Lovable view → rebuild in <code className="rounded bg-muted px-1 py-0.5 text-muted-foreground">packages/workbenches</code></div>
                       <div>• Ship to Cloudflare, flip gateway route — zero downtime</div>
                     </>
                   )}
@@ -388,101 +374,105 @@ export function CommercialPlaybook() {
         ))}
 
         <div className="mt-4 flex flex-wrap gap-2">
-          <span className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-400">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" /> Recommended: A → B → C
+          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-[11px] text-muted-foreground">
+            <span className="h-2 w-2 rounded-full bg-success" /> Recommended: A → B → C
           </span>
-          <span className="inline-flex items-center rounded-full border border-zinc-800 px-3 py-1.5 text-xs text-zinc-500">Start with A this week, B next sprint, C over quarters</span>
+          <span className="inline-flex items-center rounded-full border border-border px-3 py-1.5 text-[11px] text-muted-foreground">Start with A this week, B next sprint, C over quarters</span>
         </div>
       </div>
 
       {/* Minimal checklist to charge */}
-      <div className="mx-auto max-w-[1280px] px-6 py-8">
+      <div className="px-4 py-4 lg:px-6">
         <div className="grid grid-cols-12 gap-4">
-          <div className="col-span-12 lg:col-span-7 rounded-[20px] border border-zinc-800 bg-zinc-900 p-6">
-            <h3 className="text-sm font-semibold text-white">Minimal checklist to start charging — without merging</h3>
-            <p className="mt-1 text-xs leading-relaxed text-zinc-500">You don&apos;t need multi-tenancy, RBAC, or a unified DB to charge. You need 4 things per workbench.</p>
+          <div className="col-span-12 lg:col-span-7 rounded-lg border border-border bg-card p-4 shadow-sm">
+            <h3 className="text-sm font-semibold leading-6 tracking-tight text-foreground">Illustrative checklist — nothing here is recorded as complete</h3>
+            <p className="mt-1 text-sm leading-6 text-muted-foreground">These are planning notes. This page does not read auth, billing, or entitlement state.</p>
 
             <div className="mt-5 space-y-3">
               {[
-                { title: "1. Auth gate", desc: "Descope (you already have DESCOPE_PROJECT_ID) in front of each origin. One project, all workbenches. 1 env var.", done: true },
-                { title: "2. Stripe product", desc: "Create 4 Stripe products: CS Workbench $99, Cockpit $149, TwinSpace $49, Ops $199. No code — dashboard only.", done: true },
-                { title: "3. Entitlement check", desc: "Middleware: if user has Stripe subscription → allow, else → /pricing. 20 lines. Copy-paste per origin.", done: false },
-                { title: "4. Tenant header", desc: "Pass TENANT_HEADER (you already have it) from gateway/auth to origin. Origin scopes queries by tenant. No DB merge.", done: true },
+                { title: "1. Auth gate", desc: "One access project in front of each origin is a planning note, not a recorded setup.", done: false },
+                { title: "2. Stripe product", desc: "Prices below are examples. This page does not read Stripe products.", done: false },
+                { title: "3. Entitlement check", desc: "A subscription check is not wired by this page.", done: false },
+                { title: "4. Tenant header", desc: "Passing a tenant header from the gateway is a separate contract. This page does not confirm it.", done: false },
               ].map((item) => (
-                <div key={item.title} className="flex gap-3 rounded-2xl border border-zinc-800 bg-[#111113] p-4">
-                  <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ${item.done ? "bg-emerald-500 text-white" : "bg-zinc-800 text-zinc-500 border border-zinc-700"}`}>
+                <div key={item.title} className="flex gap-3 rounded-lg border border-border bg-card p-4 shadow-sm">
+                  <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ${item.done ? "bg-success/15 text-success" : "bg-muted text-muted-foreground border border-border"}`}>
                     {item.done ? "✓" : "○"}
                   </span>
                   <div>
-                    <div className="text-sm font-medium text-white">{item.title}</div>
-                    <div className="mt-1 text-xs leading-relaxed text-zinc-400">{item.desc}</div>
+                    <div className="text-sm leading-6 font-medium text-foreground">{item.title}</div>
+                    <div className="mt-1 text-sm leading-6 text-muted-foreground">{item.desc}</div>
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="mt-4 rounded-2xl bg-white p-4 text-zinc-900">
-              <div className="text-xs font-semibold uppercase tracking-widest text-zinc-500">What you DON&apos;T need</div>
+            <div className="mt-4 rounded-lg border border-border bg-muted p-4 text-foreground">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">What you DON&apos;T need</div>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {["No DB merge", "No monorepo", "No rewrite", "No unified UI", "No migration"].map((t) => (
-                  <span key={t} className="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-700">{t}</span>
+                  <span key={t} className="rounded-full bg-background px-2.5 py-1 text-[11px] font-medium text-foreground">{t}</span>
                 ))}
               </div>
-              <div className="mt-2 text-xs leading-relaxed text-zinc-600">Those are Path C optimizations. They don&apos;t block revenue. Ship Path A/B first, harvest later.</div>
+              <div className="mt-2 text-sm leading-6 text-muted-foreground">Those are Path C optimizations. They don&apos;t block revenue. Ship Path A/B first, harvest later.</div>
             </div>
           </div>
 
           <div className="col-span-12 lg:col-span-5 space-y-4">
-            <div className="rounded-[20px] border border-zinc-800 bg-zinc-900/50 p-5">
-              <h4 className="text-xs font-semibold uppercase tracking-widest text-zinc-500">Pricing architecture</h4>
+            <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
+              <h4 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Pricing architecture</h4>
               <div className="mt-4 space-y-3">
-                <div className="rounded-2xl border border-zinc-800 bg-[#111113] p-4">
+                <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
                   <div className="flex items-baseline justify-between">
-                    <span className="text-sm font-semibold text-white">Starter</span>
-                    <span className="text-sm font-semibold text-white">$199<span className="text-xs font-normal text-zinc-500">/mo</span></span>
+                    <span className="text-sm font-semibold leading-6 tracking-tight text-foreground">Starter</span>
+                    <span className="text-sm font-semibold leading-6 tracking-tight text-foreground">$199<span className="text-sm leading-6 font-normal text-muted-foreground">/mo</span></span>
                   </div>
-                  <div className="mt-1 text-xs text-zinc-500">App + 1 workbench · 5 seats · for small CS teams</div>
+                  <div className="mt-1 text-sm leading-6 text-muted-foreground">App + 1 workbench · 5 seats · for small CS teams</div>
                   <div className="mt-2 flex flex-wrap gap-1">
-                    <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-[11px] text-zinc-300">App</span>
-                    <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-[11px] text-zinc-300">CS Workbench</span>
+                    <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">App</span>
+                    <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">CS Workbench</span>
                   </div>
                 </div>
-                <div className="rounded-2xl border border-violet-500/30 bg-violet-500/[0.08] p-4">
+                <div className="rounded-lg border border-primary/30 bg-primary/10 p-4">
                   <div className="flex items-baseline justify-between">
-                    <span className="text-sm font-semibold text-white">Pro <span className="ml-1 rounded-full bg-violet-500 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-white">Most popular</span></span>
-                    <span className="text-sm font-semibold text-white">$499<span className="text-xs font-normal text-zinc-500">/mo</span></span>
+                    <span className="text-sm font-semibold leading-6 tracking-tight text-foreground">Pro <span className="ml-1 rounded-full bg-primary px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-foreground">Most popular</span></span>
+                    <span className="text-sm font-semibold leading-6 tracking-tight text-foreground">$499<span className="text-sm leading-6 font-normal text-muted-foreground">/mo</span></span>
                   </div>
-                  <div className="mt-1 text-xs text-zinc-400">All workbenches · 20 seats · for RevOps + CS</div>
+                  <div className="mt-1 text-sm leading-6 text-muted-foreground">All workbenches · 20 seats · for RevOps + CS</div>
                   <div className="mt-2 flex flex-wrap gap-1">
-                    <span className="rounded-full bg-violet-500/20 px-2 py-0.5 text-[11px] text-violet-200">App</span>
-                    <span className="rounded-full bg-violet-500/20 px-2 py-0.5 text-[11px] text-violet-200">CS</span>
-                    <span className="rounded-full bg-violet-500/20 px-2 py-0.5 text-[11px] text-violet-200">Cockpit</span>
-                    <span className="rounded-full bg-violet-500/20 px-2 py-0.5 text-[11px] text-violet-200">TwinSpace</span>
-                    <span className="rounded-full bg-violet-500/20 px-2 py-0.5 text-[11px] text-violet-200">Ops</span>
+                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-primary">App</span>
+                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-primary">CS</span>
+                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-primary">Cockpit</span>
+                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-primary">TwinSpace</span>
+                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-primary">Ops</span>
                   </div>
                 </div>
-                <div className="rounded-2xl border border-zinc-800 bg-[#111113] p-4">
+                <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
                   <div className="flex items-baseline justify-between">
-                    <span className="text-sm font-semibold text-white">Enterprise</span>
-                    <span className="text-sm font-semibold text-white">Custom</span>
+                    <span className="text-sm font-semibold leading-6 tracking-tight text-foreground">Enterprise</span>
+                    <span className="text-sm font-semibold leading-6 tracking-tight text-foreground">Custom</span>
                   </div>
-                  <div className="mt-1 text-xs text-zinc-500">All workbenches + SSO + SLA · for 100+ seat orgs</div>
+                  <div className="mt-1 text-sm leading-6 text-muted-foreground">All workbenches + SSO + SLA · for 100+ seat orgs</div>
                 </div>
               </div>
-              <div className="mt-3 text-[11px] leading-relaxed text-zinc-500">Gateway enforces entitlements. Customer pays once, sees only what they bought. No per-workbench billing.</div>
+              <div className="mt-3 text-sm leading-6 text-muted-foreground">Gateway enforces entitlements. Customer pays once, sees only what they bought. No per-workbench billing.</div>
             </div>
 
-            <div className="rounded-[20px] border border-emerald-500/20 bg-emerald-500/[0.06] p-5">
-              <div className="text-xs font-semibold uppercase tracking-widest text-emerald-400">This week&apos;s action</div>
-              <ol className="mt-3 space-y-2 text-sm leading-relaxed text-zinc-300">
-                <li className="flex gap-2"><span className="text-emerald-500">1.</span> Create 4 Stripe products (30 min, no code)</li>
-                <li className="flex gap-2"><span className="text-emerald-500">2.</span> Add Descope gate to cs + business-cockpit (1 day)</li>
-                <li className="flex gap-2"><span className="text-emerald-500">3.</span> Put pricing on spineworkspace.com (this repo, 1 page)</li>
-                <li className="flex gap-2"><span className="text-emerald-500">4.</span> Sell to 3 design partners at $99 — learn, then build gateway</li>
+            <div className="rounded-lg border border-success/30 bg-success/10 p-4">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--success-muted-foreground)]">This week&apos;s action</div>
+              <ol className="mt-3 space-y-2 text-sm leading-6 text-muted-foreground">
+                <li className="flex gap-2"><span className="text-success">1.</span> Create 4 Stripe products (30 min, no code)</li>
+                <li className="flex gap-2"><span className="text-success">2.</span> Add Descope gate to cs + business-cockpit (1 day)</li>
+                <li className="flex gap-2"><span className="text-success">3.</span> Put pricing on spineworkspace.com (this repo, 1 page)</li>
+                <li className="flex gap-2"><span className="text-success">4.</span> Sell to 3 design partners at $99 — learn, then build gateway</li>
               </ol>
               <div className="mt-4 flex gap-2">
-                <Link href="/estate" className="inline-flex items-center rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-900">View Estate Hub →</Link>
-                <a href="https://app.spineworkspace.com" target="_blank" rel="noreferrer" className="inline-flex items-center rounded-full border border-zinc-700 bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-zinc-300">Open App ↗</a>
+                <Button asChild size="sm">
+                  <Link href="/estate">View Estate Hub</Link>
+                </Button>
+                <Button asChild variant="outline" size="sm">
+                  <a href="https://app.spineworkspace.com" target="_blank" rel="noreferrer">Open App</a>
+                </Button>
               </div>
             </div>
           </div>
@@ -490,12 +480,12 @@ export function CommercialPlaybook() {
       </div>
 
       {/* Footer */}
-      <div className="border-t border-zinc-800 py-6">
-        <div className="mx-auto max-w-[1280px] px-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-600">
+      <div className="border-t border-border py-4">
+        <div className="px-4 lg:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm leading-6 text-muted-foreground">
             <span>SpineWorkspace Commercial Playbook · No merge required · Gateway architecture · Nov 2026</span>
             <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> 30 surfaces · 1 gateway · 1 bill
+              30 surfaces · 1 gateway · 1 bill
             </span>
           </div>
         </div>

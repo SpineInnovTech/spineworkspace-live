@@ -1,6 +1,6 @@
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import Link from "next/link";
-import { InspectorField, InspectorFields, Panel } from "@spineworkspace/design-system";
+import { Button, InspectorField, InspectorFields, Panel } from "@spineworkspace/design-system";
 import { AccessData } from "@/components/access/access-data";
 import { getAdministrationViewer, readFederation } from "@/components/access/owner-api";
 import { ConsolePage } from "@/components/console/module-page";
@@ -12,7 +12,7 @@ export default async function SecurityPage() {
   const federation = await readFederation(viewer);
   return (
     <ConsolePage route="/admin/security" description="Review federation settings and organization audit evidence.">
-      <div className="max-w-3xl space-y-4">
+      <div className="space-y-4">
         <Panel title="Single sign-on configuration" description="Settings recorded by Tenancy for this organization.">
           <AccessData state={federation}>
             {(settings) => (
@@ -26,7 +26,7 @@ export default async function SecurityPage() {
           </AccessData>
         </Panel>
         <Panel title="Organization audit" description="Inspect governance events in the current tenant.">
-          <Link href="/govern/audit" className="text-sm font-medium text-primary underline underline-offset-4">Open audit trail</Link>
+          <Button asChild variant="link" className="h-auto px-0"><Link href="/govern/audit">Open audit trail</Link></Button>
         </Panel>
       </div>
     </ConsolePage>

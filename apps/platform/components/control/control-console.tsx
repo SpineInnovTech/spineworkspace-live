@@ -2,7 +2,20 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import useSWR from "swr";
-import { Banner, Button, Panel, StatusPill } from "@spineworkspace/design-system";
+import {
+  Banner,
+  Button,
+  CoreTable,
+  CoreTableBody,
+  CoreTableCell,
+  CoreTableHead,
+  CoreTableHeader,
+  CoreTableRow,
+  consoleFieldLabelClass,
+  Panel,
+  StatusPill,
+} from "@spineworkspace/design-system";
+import { ConsoleInput, ConsoleSelect, ConsoleTextarea, consoleFactMonoClass, consoleFactValueClass, consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 import {
   parseControlEvidence,
   type ControlCommand,
@@ -42,9 +55,7 @@ async function readEvidence([view, scope]: [ControlView, string]): Promise<Contr
   if (!data) throw new ControlReadError(503);
   return data;
 }
-const cell = "border-b border-border p-3 text-left align-top text-sm";
 const when = (v: string) => new Date(v).toLocaleString();
-const input = "w-full rounded-md border border-border bg-background p-2 text-sm";
 type Draft = Exclude<ControlCommand, { operation: "create_incident" }>;
 function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
   const read = useSWR([view, scope], readEvidence, {
@@ -123,15 +134,17 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
   }
   return (
     <div className="space-y-4">
-      <nav aria-label="Operator views" className="flex flex-wrap gap-4 text-sm">
+      <nav aria-label="Operator views" className="flex flex-wrap items-center gap-1 border-b border-border pb-3">
         {(["tenants", "releases", "incidents", "access"] as const).map((v) => (
-          <Link href={`/control/${v}`} key={v}>
-            {v === "access" ? "Access diagnostics" : v[0].toUpperCase() + v.slice(1)}
-          </Link>
+          <Button key={v} asChild variant={view === v ? "default" : "ghost"} size="sm">
+            <Link href={`/control/${v}`} aria-current={view === v ? "page" : undefined}>
+              {v === "access" ? "Access diagnostics" : v[0].toUpperCase() + v.slice(1)}
+            </Link>
+          </Button>
         ))}
       </nav>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground">
           Platform operator evidence. Each request checks a current operator grant and active
           membership.
         </p>
@@ -147,7 +160,7 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
           Refresh
         </Button>
       </div>
-      {read.isLoading ? <p role="status">Checking operator access and records…</p> : null}
+      {read.isLoading ? <p role="status" className="text-sm leading-6 text-muted-foreground">Checking operator access and records…</p> : null}
       {read.error ? (
         <Banner
           variant="warning"
@@ -162,13 +175,13 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
         </Banner>
       ) : null}
       {message ? (
-        <p role="status" className="rounded-md border p-3 text-sm">
+        <p role="status" className={`${consoleRecordClass} text-sm leading-6`}>
           {message}
         </p>
       ) : null}
       {data ? (
         <>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm leading-6 text-muted-foreground">
             Checked {when(data.observedAt)} ·{" "}
             {data.truncated
               ? "latest 100 records in each list; older records omitted"
@@ -176,11 +189,10 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
             · {data.authority.role}
           </p>
           {view !== "access" ? (
-            <label className="block max-w-lg text-sm">
+            <label className="block max-w-lg text-sm leading-6">
               Filter visible records
-              <input
+              <ConsoleInput
                 aria-label="Filter visible records"
-                className={input}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -191,10 +203,10 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
               title="Tenant directory"
               description="Actual tenant and workspace records. Renaming changes only the display name; it does not grant access, provision resources or change a plan."
             >
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr>
+              <div>
+                <CoreTable>
+                  <CoreTableHeader>
+                    <CoreTableRow>
                       {[
                         "Tenant",
                         "Plan / state",
@@ -202,31 +214,31 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                         "Last changed",
                         "Manage",
                       ].map((v) => (
-                        <th className={cell} key={v}>
+                        <CoreTableHead scope="col" key={v}>
                           {v}
-                        </th>
+                        </CoreTableHead>
                       ))}
-                    </tr>
-                  </thead>
-                  <tbody>
+                    </CoreTableRow>
+                  </CoreTableHeader>
+                  <CoreTableBody>
                     {data.tenants
                       .filter((t) => search(t.id, t.name, t.slug))
                       .map((t) => (
-                        <tr key={t.id}>
-                          <td className={cell}>
-                            <strong>{t.name}</strong>
-                            <div className="break-all text-xs text-muted-foreground">
+                        <CoreTableRow key={t.id}>
+                          <CoreTableCell>
+                            <strong className={consoleRecordTitleClass}>{t.name}</strong>
+                            <div className="break-all font-mono text-sm leading-6 text-muted-foreground">
                               {t.id} · {t.slug}
                             </div>
-                          </td>
-                          <td className={cell}>
+                          </CoreTableCell>
+                          <CoreTableCell>
                             {t.plan} / {t.status}
-                          </td>
-                          <td className={cell}>
+                          </CoreTableCell>
+                          <CoreTableCell>
                             {t.memberCount} / {t.workspaceCount}
-                          </td>
-                          <td className={cell}>{when(t.updatedAt)}</td>
-                          <td className={cell}>
+                          </CoreTableCell>
+                          <CoreTableCell>{when(t.updatedAt)}</CoreTableCell>
+                          <CoreTableCell>
                             {canWrite ? (
                               <Button
                                 variant="outline"
@@ -246,18 +258,18 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                             ) : (
                               "Read access"
                             )}
-                          </td>
-                        </tr>
+                          </CoreTableCell>
+                        </CoreTableRow>
                       ))}
-                  </tbody>
-                </table>
+                  </CoreTableBody>
+                </CoreTable>
                 {!data.tenants.length ? (
-                  <p className="py-4 text-sm">No tenants have been recorded.</p>
+                  <p className="py-4 text-sm leading-6">No tenants have been recorded.</p>
                 ) : null}
               </div>
-              <Link className="mt-4 block text-sm underline" href="/control/reconciliation">
-                Open configuration reconciliation
-              </Link>
+              <Button asChild variant="link" className="mt-4 h-auto px-0">
+                <Link href="/control/reconciliation">Open configuration reconciliation</Link>
+              </Button>
             </Panel>
           ) : null}
           {view === "releases" ? (
@@ -265,10 +277,10 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
               title="Release ledger"
               description="Deployment MCP records. A record review is an operator acknowledgement; it does not deploy, roll back, or prove the current live version."
             >
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr>
+              <div>
+                <CoreTable>
+                  <CoreTableHeader>
+                    <CoreTableRow>
                       {[
                         "Service / environment",
                         "Artifact",
@@ -276,41 +288,41 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                         "Review",
                         "Inspect",
                       ].map((v) => (
-                        <th className={cell} key={v}>
+                        <CoreTableHead scope="col" key={v}>
                           {v}
-                        </th>
+                        </CoreTableHead>
                       ))}
-                    </tr>
-                  </thead>
-                  <tbody>
+                    </CoreTableRow>
+                  </CoreTableHeader>
+                  <CoreTableBody>
                     {data.releases
                       .filter((r) => search(r.id, r.service, r.environment, r.version))
                       .map((r) => (
-                        <tr key={r.id}>
-                          <td className={cell}>
-                            <strong>{r.service}</strong>
+                        <CoreTableRow key={r.id}>
+                          <CoreTableCell>
+                            <strong className={consoleRecordTitleClass}>{r.service}</strong>
                             <div>
                               {r.environment} · {r.provider}
                             </div>
-                            <div className="text-xs">{when(r.updatedAt)}</div>
-                          </td>
-                          <td className={cell}>
+                            <div className="text-sm leading-6 text-muted-foreground">{when(r.updatedAt)}</div>
+                          </CoreTableCell>
+                          <CoreTableCell>
                             <span className="break-all">{r.version}</span>
-                            <div className="break-all font-mono text-xs">
+                            <div className="break-all font-mono text-sm leading-6 text-muted-foreground">
                               {r.commit ?? "No commit recorded"}
                             </div>
-                          </td>
-                          <td className={cell}>{r.status}</td>
-                          <td className={cell}>
+                          </CoreTableCell>
+                          <CoreTableCell>{r.status}</CoreTableCell>
+                          <CoreTableCell>
                             {r.review ? (
                               <>
                                 <span>{r.review.verdict.replaceAll("_", " ")}</span>
-                                <div className="text-xs">
+                                <div className="text-sm leading-6 text-muted-foreground">
                                   {r.review.by} · {when(r.review.at)}
                                 </div>
                                 <p>{r.review.reason}</p>
                                 {r.review.revision !== r.revision ? (
-                                  <p className="text-xs text-amber-700">
+                                  <p className="text-sm leading-6 text-[var(--warning-muted-foreground)]">
                                     Record changed after this review.
                                   </p>
                                 ) : null}
@@ -318,8 +330,8 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                             ) : (
                               "Not reviewed"
                             )}
-                          </td>
-                          <td className={cell}>
+                          </CoreTableCell>
+                          <CoreTableCell>
                             {canWrite ? (
                               <Button
                                 variant="outline"
@@ -339,13 +351,13 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                             ) : (
                               "Read access"
                             )}
-                          </td>
-                        </tr>
+                          </CoreTableCell>
+                        </CoreTableRow>
                       ))}
-                  </tbody>
-                </table>
+                  </CoreTableBody>
+                </CoreTable>
                 {!data.releases.length ? (
-                  <p className="py-4 text-sm">No deployment records exist in this environment.</p>
+                  <p className="py-4 text-sm leading-6">No deployment records exist in this environment.</p>
                 ) : null}
               </div>
             </Panel>
@@ -371,15 +383,15 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                 {data.incidents
                   .filter((i) => search(i.id, i.title, i.tenantId, i.state))
                   .map((i) => (
-                    <article className="rounded-md border p-4" key={i.id}>
+                    <article className="rounded-lg border border-border bg-card p-4 shadow-sm" key={i.id}>
                       <div className="flex flex-wrap items-center gap-3">
-                        <strong>{i.title}</strong>
+                        <strong className={consoleRecordTitleClass}>{i.title}</strong>
                         <StatusPill tone={i.state === "resolved" ? "neutral" : "warning"}>
                           {i.state}
                         </StatusPill>
-                        <span className="text-sm">{i.severity}</span>
+                        <span className="text-sm leading-6">{i.severity}</span>
                       </div>
-                      <p className="break-all text-xs text-muted-foreground">
+                      <p className="break-all text-sm leading-6 text-muted-foreground">
                         {i.id} · tenant {i.tenantId} · revision {i.revision} · {when(i.updatedAt)}{" "}
                         by {i.updatedBy}
                       </p>
@@ -418,7 +430,7 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                   ))}
               </div>
               {!data.incidents.length ? (
-                <p className="py-4 text-sm">
+                <p className="py-4 text-sm leading-6">
                   No incidents have been recorded. This is not a service health assertion.
                 </p>
               ) : null}
@@ -429,39 +441,39 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
               title="Your current operator authority"
               description="Read from Tenants for this request. Product sign-in, tenant membership and the separate operator grant must all remain valid."
             >
-              <dl className="grid gap-3 text-sm sm:grid-cols-2">
+              <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
                 <div>
-                  <dt>Principal</dt>
-                  <dd className="break-all">{data.scope.principalId}</dd>
+                  <dt className={consoleFieldLabelClass}>Principal</dt>
+                  <dd className={consoleFactMonoClass}>{data.scope.principalId}</dd>
                 </div>
                 <div>
-                  <dt>Operator tenant / selected workspace</dt>
-                  <dd className="break-all">
+                  <dt className={consoleFieldLabelClass}>Operator tenant / selected workspace</dt>
+                  <dd className={consoleFactMonoClass}>
                     {data.scope.tenantId} / {data.scope.workspaceId}
                   </dd>
                 </div>
                 <div>
-                  <dt>Granted role</dt>
-                  <dd>{data.authority.role}</dd>
+                  <dt className={consoleFieldLabelClass}>Granted role</dt>
+                  <dd className={consoleFactValueClass}>{data.authority.role}</dd>
                 </div>
                 <div>
-                  <dt>Granted by</dt>
-                  <dd>{data.authority.grantedBy}</dd>
+                  <dt className={consoleFieldLabelClass}>Granted by</dt>
+                  <dd className={consoleFactMonoClass}>{data.authority.grantedBy}</dd>
                 </div>
                 <div>
-                  <dt>Granted at</dt>
-                  <dd>{when(data.authority.grantedAt)}</dd>
+                  <dt className={consoleFieldLabelClass}>Granted at</dt>
+                  <dd className={consoleFactValueClass}>{when(data.authority.grantedAt)}</dd>
                 </div>
                 <div>
-                  <dt>Expires</dt>
-                  <dd>
+                  <dt className={consoleFieldLabelClass}>Expires</dt>
+                  <dd className={consoleFactValueClass}>
                     {data.authority.expiresAt
                       ? when(data.authority.expiresAt)
                       : "No expiry recorded"}
                   </dd>
                 </div>
               </dl>
-              <p className="mt-4 text-sm">
+              <p className="mt-4 text-sm leading-6">
                 Operator enrollment and revocation require reviewed administration. This page cannot
                 grant privileges to its viewer.
               </p>
@@ -497,28 +509,26 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                 }}
               >
                 {draft ? (
-                  <p className="break-all text-sm">
+                  <p className="break-all text-sm leading-6">
                     Record {draft.targetId}
                     {draft.operation === "transition_incident" ? ` → ${draft.state}` : ""}
                   </p>
                 ) : null}
                 {draft?.operation === "rename_tenant" ? (
-                  <label className="block text-sm">
+                  <label className="block text-sm leading-6">
                     Display name
-                    <input
+                    <ConsoleInput
                       required
                       maxLength={160}
-                      className={input}
                       value={draft.name}
                       onChange={(e) => setDraft({ ...draft, name: e.target.value })}
                     />
                   </label>
                 ) : null}
                 {draft?.operation === "review_release" ? (
-                  <label className="block text-sm">
+                  <label className="block text-sm leading-6">
                     Review decision
-                    <select
-                      className={input}
+                    <ConsoleSelect
                       value={draft.verdict}
                       onChange={(e) =>
                         setDraft({
@@ -529,56 +539,52 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                     >
                       <option value="accepted">Record reviewed</option>
                       <option value="needs_attention">Needs attention</option>
-                    </select>
+                    </ConsoleSelect>
                   </label>
                 ) : null}
                 {create ? (
                   <>
-                    <label className="block text-sm">
+                    <label className="block text-sm leading-6">
                       Affected tenant ID
-                      <input
+                      <ConsoleInput
                         required
                         maxLength={240}
-                        className={input}
                         value={tenantId}
                         onChange={(e) => setTenantId(e.target.value)}
                       />
                     </label>
-                    <label className="block text-sm">
+                    <label className="block text-sm leading-6">
                       Incident title
-                      <input
+                      <ConsoleInput
                         required
                         maxLength={200}
-                        className={input}
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
                       />
                     </label>
-                    <label className="block text-sm">
+                    <label className="block text-sm leading-6">
                       Severity
-                      <select
-                        className={input}
+                      <ConsoleSelect
                         value={severity}
                         onChange={(e) => setSeverity(e.target.value as ControlIncident["severity"])}
                       >
                         {["low", "medium", "high", "critical"].map((s) => (
                           <option key={s}>{s}</option>
                         ))}
-                      </select>
+                      </ConsoleSelect>
                     </label>
                   </>
                 ) : null}
-                <label className="block text-sm">
+                <label className="block text-sm leading-6">
                   Audit note
-                  <textarea
+                  <ConsoleTextarea
                     required
                     maxLength={1000}
-                    className={input}
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                   />
                 </label>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm leading-6 text-muted-foreground">
                   Use an operational summary. Keep credentials and customer data out of incident
                   titles and notes.
                 </p>
@@ -606,15 +612,15 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
             description="Recorded operator actions, with actor and reason. This list is bounded independently from the records above."
           >
             {!data.events.length ? (
-              <p className="text-sm">No operator changes have been recorded for this view.</p>
+              <p className="text-sm leading-6">No operator changes have been recorded for this view.</p>
             ) : (
               <ol className="space-y-3">
                 {data.events.map((e) => (
-                  <li className="border-b pb-3 text-sm" key={e.id}>
-                    <strong>{e.operation.replaceAll("_", " ")}</strong>
+                  <li className="border-b pb-3 text-sm leading-6" key={e.id}>
+                    <strong className={`block ${consoleRecordTitleClass}`}>{e.operation.replaceAll("_", " ")}</strong>
                     <p className="break-all">{e.targetId}</p>
                     <p>{e.reason}</p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-sm leading-6 text-muted-foreground">
                       {e.actorId} · {when(e.at)} · {e.id}
                     </p>
                   </li>

@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import useSWR from "swr";
 import { Banner, Button, Panel, StatusPill } from "@spineworkspace/design-system";
+import { consoleRecordClass, consoleRecordTitleClass } from "./console-fields";
 import { parseMcpInventorySnapshot, type McpInventorySnapshot } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 const message: Record<string, string> = {
@@ -122,7 +123,7 @@ export function McpInventoryPanel({
       description="Review the exact tool inventory before enabling it for this workspace."
     >
       <div className="space-y-4">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground">
           Inventory activation records your review. Dynamic HTTPS servers still require a governed
           invocation adapter before their tools can run; prewired service capabilities retain their
           existing runtime.
@@ -135,7 +136,7 @@ export function McpInventoryPanel({
             {read.error instanceof Error ? read.error.message : "Try again later."}
           </Banner>
         ) : read.isLoading ? (
-          <p role="status">Reading tool inventory…</p>
+          <p role="status" className="text-sm leading-6 text-muted-foreground">Reading tool inventory…</p>
         ) : null}
         {error ? (
           <Banner variant="warning" title="MCP action needs attention">
@@ -143,7 +144,7 @@ export function McpInventoryPanel({
           </Banner>
         ) : null}
         {confirmed ? (
-          <p role="status">
+          <p role="status" className="text-sm leading-6">
             Readback confirms {confirmed.name}: {confirmed.state.replaceAll("_", " ")}.
           </p>
         ) : null}
@@ -154,31 +155,31 @@ export function McpInventoryPanel({
           </Banner>
         ) : null}
         {data?.items.map((item) => (
-          <article key={item.serverId} className="space-y-2 rounded-lg border border-border p-3">
+          <article key={item.serverId} className={`${consoleRecordClass} space-y-2`}>
             <div className="flex gap-2">
-              <h3 className="font-medium">{item.name}</h3>
+              <h3 className={consoleRecordTitleClass}>{item.name}</h3>
               <StatusPill tone={item.state === "active" ? "success" : "neutral"}>
                 {item.state === "active" ? "Inventory active" : item.state}
               </StatusPill>
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm leading-6 text-muted-foreground">
               Revision {item.revision} · {item.tools.length} discovered tools · {item.updatedAt}
             </p>
             {item.lastError ? (
-              <p className="text-sm">
+              <p className="text-sm leading-6">
                 Discovery: {item.lastError.replaceAll("_", " ")}. Authentication-required servers
                 need a supported connection owner; this form does not accept credentials.
               </p>
             ) : null}
             {item.snapshotHash ? (
               <details>
-                <summary className="cursor-pointer text-sm">Review tools and snapshot</summary>
-                <p className="break-all font-mono text-xs">{item.snapshotHash}</p>
+                <summary className="cursor-pointer text-sm leading-6">Review tools and snapshot</summary>
+                <p className="break-all font-mono text-sm leading-6">{item.snapshotHash}</p>
                 <ul>
                   {item.tools.map((tool) => (
                     <li key={tool.name} className="my-2">
-                      <strong>{tool.name}</strong>
-                      <p className="text-sm">{tool.description}</p>
+                      <strong className={consoleRecordTitleClass}>{tool.name}</strong>
+                      <p className="text-sm leading-6">{tool.description}</p>
                       <pre className="overflow-x-auto whitespace-pre-wrap text-xs">
                         {JSON.stringify(tool.inputSchema, null, 2)}
                       </pre>
@@ -188,7 +189,7 @@ export function McpInventoryPanel({
               </details>
             ) : null}
             {canManage && ["discovered", "paused"].includes(item.state) && item.snapshotHash ? (
-              <label className="flex gap-2 text-sm">
+              <label className="flex gap-2 text-sm leading-6">
                 <input
                   type="checkbox"
                   checked={reviewed[item.serverId] === `${item.revision}:${item.snapshotHash}`}

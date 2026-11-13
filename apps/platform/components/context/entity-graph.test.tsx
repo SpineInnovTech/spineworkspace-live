@@ -19,7 +19,16 @@ afterEach(async () => { await act(async () => root.unmount()); container.remove(
 async function render(nextScope = scope) { await act(async () => root.render(<SWRConfig value={{ provider: () => cache, dedupingInterval: 0 }}><BoardScopeProvider scope={nextScope}><EntityGraph /></BoardScopeProvider></SWRConfig>)); }
 function button(text: string) { const found = [...container.querySelectorAll("button")].find(item => item.textContent?.includes(text)); if (!found) throw new Error(`Missing ${text}`); return found; }
 it("lets the viewer select a node, inspect real directed links and follow its neighbor", async () => {
-  await render(); await act(async () => button("Private fixture a").click()); expect(container.querySelector('svg[role="img"]')).toBeTruthy(); expect(container.textContent).toContain("a → depends_on → Private fixture b"); expect(container.textContent).toContain("Evidence reference");
+  await render();
+  const entity = button("Private fixture a");
+  const title = entity.querySelector("strong");
+  expect(entity.className).toContain("rounded-lg");
+  expect(entity.className).toContain("shadow-sm");
+  expect(title?.className).toContain("text-sm");
+  expect(title?.className).toContain("font-semibold");
+  expect(title?.className).toContain("leading-6");
+  expect(title?.className).toContain("group-aria-pressed:text-background");
+  await act(async () => entity.click()); expect(container.querySelector('svg[role="img"]')).toBeTruthy(); expect(container.textContent).toContain("a → depends_on → Private fixture b"); expect(container.textContent).toContain("Evidence reference");
   await act(async () => button("Inspect Private fixture b").click()); expect(container.textContent).toContain("Private fixture b: relationships");
 });
 it.each([401, 403, 409, 503])("hides the previous graph after HTTP %s refresh failure", async status => {

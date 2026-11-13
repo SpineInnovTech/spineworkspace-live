@@ -8,9 +8,7 @@ export default async function ReadinessPage() {
   if (!viewer) return <SessionRecovery />;
   return (
     <ConsolePage route="/readiness">
-      <div className="max-w-3xl">
-        <ReadinessClient scope={viewer} full />
-      </div>
+      <ReadinessClient scope={viewer} full />
     </ConsolePage>
   );
 }

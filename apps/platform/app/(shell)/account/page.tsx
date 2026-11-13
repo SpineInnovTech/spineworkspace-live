@@ -1,6 +1,7 @@
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import {
   Banner,
+  Button,
   InspectorField,
   InspectorFields,
   Panel,
@@ -41,7 +42,7 @@ export default async function PersonalAccessPage({
       title="Personal One Access"
       description="Review your identity, organization memberships and host consent."
     >
-      <div className="grid max-w-5xl grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel title="Your identity">
           <AccessData state={identity}>
             {(data) => (
@@ -120,9 +121,9 @@ export default async function PersonalAccessPage({
           <AccessGrants />
         </section>
         {returnTo ? (
-          <Link className="text-primary underline lg:col-span-2" href={returnTo}>
-            Return to your Work
-          </Link>
+          <Button asChild variant="link" className="h-auto justify-start px-0 lg:col-span-2">
+            <Link href={returnTo}>Return to your Work</Link>
+          </Button>
         ) : null}
 
         <Banner variant="info" title="Additional account controls" className="lg:col-span-2">

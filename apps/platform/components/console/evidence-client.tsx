@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import useSWR from "swr";
-import { Banner, Button, Panel } from "@spineworkspace/design-system";
+import { Banner, Button, consoleFieldLabelClass, Panel } from "@spineworkspace/design-system";
+import { consoleRecordClass } from "./console-fields";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
 
@@ -58,12 +59,9 @@ export function EvidenceStatus({ error, loading }: { error: unknown; loading: bo
     );
   if (loading)
     return (
-      <p
-        role="status"
-        className="rounded-lg border border-border p-6 text-sm text-muted-foreground"
-      >
-        Reading workspace evidence…
-      </p>
+      <div role="status" className={consoleRecordClass}>
+        <p className="text-sm leading-6 text-muted-foreground">Reading workspace evidence…</p>
+      </div>
     );
   return null;
 }
@@ -87,25 +85,25 @@ export function Metric({
 }) {
   return (
     <Panel>
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="mt-2 text-2xl font-semibold">{value}</p>
-      <p className="mt-1 text-xs leading-5 text-muted-foreground">{detail}</p>
+      <p className={consoleFieldLabelClass}>{label}</p>
+      <p className="mt-2 font-mono text-lg font-semibold tabular-nums text-foreground">{value}</p>
+      <p className="mt-1 text-sm leading-6 text-muted-foreground">{detail}</p>
     </Panel>
   );
 }
 
 export function EvidenceLinks() {
   return (
-    <nav aria-label="Continue in the platform" className="flex flex-wrap gap-3 text-sm">
-      <Link href="/integrate" className="font-medium text-primary hover:underline">
-        Manage connections
-      </Link>
-      <Link href="/integrate/activate" className="font-medium text-primary hover:underline">
-        Open activation runs
-      </Link>
-      <Link href={TWIN_HOME_ROUTE} className="font-medium text-primary hover:underline">
-        Continue with Twin
-      </Link>
+    <nav aria-label="Continue in the platform" className="flex flex-wrap gap-4 text-sm leading-6">
+      <Button asChild variant="link" className="h-auto px-0">
+        <Link href="/integrate">Manage connections</Link>
+      </Button>
+      <Button asChild variant="link" className="h-auto px-0">
+        <Link href="/integrate/activate">Open activation runs</Link>
+      </Button>
+      <Button asChild variant="link" className="h-auto px-0">
+        <Link href={TWIN_HOME_ROUTE}>Continue with Twin</Link>
+      </Button>
     </nav>
   );
 }

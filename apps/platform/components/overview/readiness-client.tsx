@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  Button,
   errorState,
   denied,
   ok,
@@ -63,6 +64,7 @@ function deriveItems(d: WorkspaceDiscoveryProjection): ReadinessItem[] {
       label: "Tenant and workspace bound",
       state: d.tenantId && d.workspaceId ? "ready" : "blocked",
       detail: `${d.tenantId} / ${d.workspaceId}`,
+      href: "/admin/organizations",
     },
     {
       id: "navigation",
@@ -99,9 +101,9 @@ export function ReadinessClient({ scope, full = false }: { scope: DiscoveryScope
       description="What the Gateway says about this workspace."
       actions={
         !full ? (
-          <Link href="/readiness" className="text-xs font-medium text-primary hover:underline">
-            Full checklist
-          </Link>
+          <Button asChild variant="link" className="h-auto px-0">
+            <Link href="/readiness">Full checklist</Link>
+          </Button>
         ) : undefined
       }
     >
@@ -116,9 +118,9 @@ export function ReadinessClient({ scope, full = false }: { scope: DiscoveryScope
           state={state}
           compact
           bindAction={
-            <Link href="/integrate/activate" className="text-xs font-medium text-primary hover:underline">
-              Activation Hub
-            </Link>
+            <Button asChild variant="link" className="h-auto px-0">
+              <Link href="/integrate/activate">Activation Hub</Link>
+            </Button>
           }
         >
           {(d) => {
@@ -127,16 +129,16 @@ export function ReadinessClient({ scope, full = false }: { scope: DiscoveryScope
               <div className="flex flex-col gap-3">
                 <ul className="flex flex-col divide-y divide-border">
                   {items.map((it) => (
-                    <li key={it.id} className="flex items-center gap-3 py-2 text-xs">
+                    <li key={it.id} className="flex items-center gap-3 py-2 text-sm leading-6">
                       <StatusDot tone={tone[it.state]} />
                       <span className="font-medium text-foreground">{it.label}</span>
-                      <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-muted-foreground">
+                      <span className="min-w-0 flex-1 truncate font-mono text-sm leading-6 text-muted-foreground">
                         {it.detail}
                       </span>
                       {it.href ? (
-                        <Link href={it.href} className="shrink-0 text-primary hover:underline">
-                          Open
-                        </Link>
+                        <Button asChild variant="link" className="h-auto shrink-0 px-0">
+                          <Link href={it.href}>Open</Link>
+                        </Button>
                       ) : null}
                     </li>
                   ))}

@@ -8,6 +8,10 @@
 
 ## 2026-10-09 (remaining gaps)
 
+## Current — 2026-11-13
+
+- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Workspace scope, projection provenance, and Estate Hub recorded counts use the 16px console card. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
+
 ## Now
 
 - `dev` @ `575c4c579` (through #399). Working tree has the remaining-gaps evidence update (uncommitted).

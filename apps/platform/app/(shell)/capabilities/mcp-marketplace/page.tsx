@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { AssetTypeBadge, Banner, PlatformBadge, SourceStamp } from "@spineworkspace/design-system";
+import { AssetTypeBadge, Banner, Button, PlatformBadge, SourceStamp } from "@spineworkspace/design-system";
+import { consoleRecordTitleClass } from "@/components/console/console-fields";
 import { ConsolePage } from "@/components/console/module-page";
 import { MCP_SERVERS } from "@/lib/mcp-server-registry";
 
@@ -18,9 +19,9 @@ export default function McpMarketplacePage() {
       <div className="flex flex-col gap-3">
         <Banner variant="info" title="Catalog">
           Reference entries describe available servers.{" "}
-          <Link href="/capabilities/mcp-pool" className="underline">
-            Open the tenant registry
-          </Link>{" "}
+          <Button asChild variant="link" className="h-auto px-0">
+            <Link href="/capabilities/mcp-pool">Open the tenant registry</Link>
+          </Button>{" "}
           to register an existing endpoint and inspect its discovery status. Registration does not
           grant tool access.
         </Banner>
@@ -28,18 +29,18 @@ export default function McpMarketplacePage() {
           {servers.map((s) => (
             <li
               key={s.id}
-              className="flex flex-col gap-2 rounded-lg border border-border bg-card p-3"
+              className="flex flex-col gap-2 rounded-lg border border-border bg-card p-4 shadow-sm"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">{s.name}</p>
-                  <p className="truncate font-mono text-[10px] text-muted-foreground">
+                  <p className={`truncate ${consoleRecordTitleClass}`}>{s.name}</p>
+                  <p className="truncate font-mono text-sm leading-6 text-muted-foreground">
                     {s.id} · v{s.version} · {s.vendor}
                   </p>
                 </div>
                 <PlatformBadge variant={statusTone[s.status]}>{s.status}</PlatformBadge>
               </div>
-              <p className="line-clamp-2 text-xs leading-5 text-muted-foreground">
+              <p className="line-clamp-2 text-sm leading-6 text-muted-foreground">
                 {s.description}
               </p>
               <div className="mt-auto flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">

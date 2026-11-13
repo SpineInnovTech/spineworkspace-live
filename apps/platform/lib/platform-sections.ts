@@ -2,7 +2,9 @@
  * Canonical control-plane sections. These are the routes the platform shell
  * already links to. Sources distinguish verified workspace discovery from the
  * reference MCP catalog. Sections without authoritative evidence stay unbound.
+ * Each section opens the catalog screen in `legacy-platform-redirects.json`.
  */
+import { platformSectionRedirects } from "./legacy-platform-redirects";
 
 export const PLATFORM_SECTIONS = [
   "integration-manager",
@@ -38,7 +40,7 @@ export type PlatformSectionCopy = {
   title: string;
   description: string;
   source: PlatformSectionSource;
-  /** Real screen that owns this section; the catch-all route redirects there instead of rendering an empty view. */
+  /** Catalog screen that owns this section. The catch-all route redirects there. */
   redirectTo?: string;
 };
 
@@ -54,7 +56,6 @@ const SECTIONS: Record<PlatformSectionId, PlatformSectionCopy> = {
     title: "Connector Marketplace",
     description: "Connection discovery and permissions are not available in this view yet.",
     source: "unbound",
-    redirectTo: "/marketplace",
   },
   "activation-hub": {
     id: "activation-hub",
@@ -67,7 +68,6 @@ const SECTIONS: Record<PlatformSectionId, PlatformSectionCopy> = {
     title: "Capability Manager",
     description: "No live capability source is bound on this surface.",
     source: "unbound",
-    redirectTo: "/admin/capabilities",
   },
   "mcp-pool": {
     id: "mcp-pool",
@@ -81,7 +81,6 @@ const SECTIONS: Record<PlatformSectionId, PlatformSectionCopy> = {
     title: "AI Models",
     description: "No live model source is bound on this surface.",
     source: "unbound",
-    redirectTo: "/admin/brain",
   },
   knowledge: {
     id: "knowledge",
@@ -112,7 +111,6 @@ const SECTIONS: Record<PlatformSectionId, PlatformSectionCopy> = {
     title: "Governance",
     description: "No live governance queue is bound on this surface.",
     source: "unbound",
-    redirectTo: "/governance",
   },
   observability: {
     id: "observability",
@@ -143,7 +141,6 @@ const SECTIONS: Record<PlatformSectionId, PlatformSectionCopy> = {
     title: "Organizations",
     description: "No live organization projection is bound on this surface.",
     source: "unbound",
-    redirectTo: "/tenants",
   },
   users: {
     id: "users",
@@ -180,7 +177,6 @@ const SECTIONS: Record<PlatformSectionId, PlatformSectionCopy> = {
     title: "Platform Settings",
     description: "No live platform settings projection is bound on this surface.",
     source: "unbound",
-    redirectTo: "/settings",
   },
 };
 
@@ -188,6 +184,7 @@ export function resolvePlatformSection(
   slug: string | undefined | null
 ): PlatformSectionCopy | null {
   const key = (slug ?? "").trim().toLowerCase();
-  if (Object.hasOwn(SECTIONS, key)) return SECTIONS[key as PlatformSectionId];
-  return null;
+  if (!Object.hasOwn(SECTIONS, key)) return null;
+  const section = SECTIONS[key as PlatformSectionId];
+  return { ...section, redirectTo: platformSectionRedirects[section.id] };
 }

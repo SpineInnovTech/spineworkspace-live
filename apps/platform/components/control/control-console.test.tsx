@@ -89,9 +89,57 @@ async function note(value: string) {
     element.dispatchEvent(new Event("input", { bubbles: true }));
   });
 }
+it("uses the panel title for an incident and a recorded operator action", async () => {
+  data = fixture("incidents");
+  data.incidents = [
+    {
+      id: "inc-fixture",
+      tenantId: "ops",
+      title: "Fixture drift",
+      severity: "high",
+      state: "open",
+      revision: 1,
+      createdBy: "operator",
+      createdAt: "2026-11-10T00:00:00Z",
+      updatedBy: "operator",
+      updatedAt: "2026-11-10T00:00:00Z",
+    },
+  ];
+  data.events = [
+    {
+      id: "evt-fixture",
+      operation: "record_incident",
+      targetId: "inc-fixture",
+      actorId: "operator",
+      at: "2026-11-10T00:00:00Z",
+      reason: "Recorded from the fixture",
+    },
+  ];
+  await render(scope, "incidents");
+  const incident = [...container.querySelectorAll("strong")].find((node) => node.textContent === "Fixture drift");
+  const action = [...container.querySelectorAll("strong")].find((node) => node.textContent === "record incident");
+  expect(incident?.className).toContain("text-sm");
+  expect(incident?.className).toContain("font-semibold");
+  expect(incident?.className).toContain("leading-6");
+  expect(action?.className).toContain("text-sm");
+  expect(action?.className).toContain("font-semibold");
+  expect(action?.className).toContain("leading-6");
+});
 it("shows actual records, source times and operational controls", async () => {
   await render();
+  const operatorView = container.querySelector('[aria-label="Operator views"] [aria-current="page"]');
+  expect(operatorView?.textContent).toBe("Tenants");
+  expect(operatorView?.className).toContain("bg-primary");
   expect(container.textContent).toContain("Fixture Tenant");
+  const tenant = [...container.querySelectorAll("strong")].find((node) => node.textContent === "Fixture Tenant");
+  const identifier = [...container.querySelectorAll("div")].find((node) => node.textContent === "tenant-fixture · fixture");
+  expect(tenant?.className).toContain("text-sm");
+  expect(tenant?.className).toContain("font-semibold");
+  expect(tenant?.className).toContain("leading-6");
+  expect(identifier?.className).toContain("font-mono");
+  expect(identifier?.className).toContain("text-sm");
+  expect(identifier?.className).toContain("leading-6");
+  expect(identifier?.className).not.toContain("text-xs");
   expect(container.textContent).toContain("2 / 1");
   expect(button("Rename")).toBeTruthy();
   expect(container.textContent).toContain("Immutable change history");
@@ -111,6 +159,11 @@ it.each(["tenantId", "workspaceId", "userId"] as const)(
     respond = () => new Promise(() => {});
     await render({ ...scope, [key]: "new" });
     expect(container.textContent).not.toContain("Fixture Tenant");
+    const status = [...container.querySelectorAll('[role="status"]')].find((node) =>
+      node.textContent?.includes("Checking operator access")
+    );
+    expect(status?.className).toContain("text-sm");
+    expect(status?.className).toContain("leading-6");
   }
 );
 it("requires a separate immutable audit read before confirming mutation", async () => {
