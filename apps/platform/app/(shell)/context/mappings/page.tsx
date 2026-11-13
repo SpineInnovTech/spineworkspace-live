@@ -1,19 +1,6 @@
-import { BoardSurfaceView } from "@/components/board/board-surface-view";
+import { redirect } from "next/navigation";
 
-export const metadata = {
-  title: "Context Mappings — SpineWorkspace Platform",
-};
-
+/** No context-service mapping contract is bound. Configure owns provider classifications. */
 export default function ContextMappingsPage() {
-  return (
-    <BoardSurfaceView
-      surfaceId="context/mappings"
-      title="Context Mappings"
-      description="Field mappings from source systems into the Spine schema."
-      drilldowns={[
-        { href: "/context", label: "Business context" },
-        { href: "/context/quality", label: "Context quality" },
-      ]}
-    />
-  );
+  redirect("/configure/mappings");
 }

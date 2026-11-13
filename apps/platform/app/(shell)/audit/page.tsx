@@ -12,7 +12,7 @@ export default function AuditPage() {
       description="Append-only record of every Board action in this tenant."
       drilldowns={[
         { href: "/security", label: "Security" },
-        { href: "/governance", label: "Governance" },
+        { href: "/govern/approvals", label: "Governance" },
       ]}
     />
   );

@@ -15,17 +15,17 @@ interface PlatformHeaderProps {
 }
 
 const commands = [
-  { label: "Go to Overview", href: "/platform" },
-  { label: "Connected Ecosystem", href: "/platform/connector-marketplace" },
-  { label: "Integration Manager", href: "/platform/integration-manager" },
-  { label: "Knowledge", href: "/platform/knowledge" },
-  { label: "Memory & Continuity", href: "/platform/memory-continuity" },
-  { label: "Capability Manager", href: "/platform/capability-manager" },
-  { label: "MCP Pool", href: "/platform/mcp-pool" },
-  { label: "Automation", href: "/platform/automation" },
-  { label: "Pipelines", href: "/platform/pipelines" },
-  { label: "Approvals", href: "/platform/governance" },
-  { label: "Audit Log", href: "/platform/audit" },
+  { label: "Go to Overview", href: "/overview" },
+  { label: "Connected Ecosystem", href: "/integrate/marketplace" },
+  { label: "Integration Manager", href: "/integrate" },
+  { label: "Knowledge", href: "/context/knowledge" },
+  { label: "Memory & Continuity", href: "/context/continuity" },
+  { label: "Capability Manager", href: "/capabilities" },
+  { label: "MCP Pool", href: "/capabilities/mcp-pool" },
+  { label: "Automation", href: "/pipelines/workflows" },
+  { label: "Pipelines", href: "/pipelines" },
+  { label: "Approvals", href: "/govern/approvals" },
+  { label: "Audit Log", href: "/govern/audit" },
 ];
 
 export function PlatformHeader({
@@ -171,7 +171,7 @@ export function PlatformHeader({
                 ) : null}
               </div>
               <Link
-                href="/platform"
+                href="/overview"
                 className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-accent"
                 onClick={() => setUserMenuOpen(false)}
               >

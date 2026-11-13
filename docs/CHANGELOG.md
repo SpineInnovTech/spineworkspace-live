@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Retired platform urls open the catalog owner
+
+- `/platform/mcp-pool` opens MCP Pool. It no longer opens the connector catalog. Unbound context mapping and source boards open Configure mappings and Context. The authenticated console was not opened. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Legacy board urls open the catalog owner
 
 - `/hosts` opens Connected Hosts, `/members` opens the Admin directory, and `/runs` opens pipeline run history. The older board pages for those three urls are no longer a second view. The authenticated console was not opened. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

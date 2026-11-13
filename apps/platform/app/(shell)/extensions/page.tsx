@@ -1,19 +1,6 @@
-import { BoardSurfaceView } from "@/components/board/board-surface-view";
+import { redirect } from "next/navigation";
 
-export const metadata = {
-  title: "Extensions — SpineWorkspace Platform",
-};
-
+/** Installed extensions are the connector catalog. MCP Pool is a separate screen. */
 export default function ExtensionsPage() {
-  return (
-    <BoardSurfaceView
-      surfaceId="extensions"
-      title="Extensions"
-      description="Connector catalog entries available to this tenant."
-      drilldowns={[
-        { href: "/marketplace", label: "Marketplace" },
-        { href: "/integrate?view=connections", label: "Connections" },
-      ]}
-    />
-  );
+  redirect("/integrate/marketplace");
 }

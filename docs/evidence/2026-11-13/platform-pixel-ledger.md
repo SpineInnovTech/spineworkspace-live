@@ -9,7 +9,7 @@ This is an inventory, not a completion claim.
 - Authenticated shell: `ConsoleShell` in `(shell)` and `(control)` layouts. Viewer comes from a Gateway-verified session. There is no local QA bypass.
 - Navigation source: `apps/platform/lib/navigation-catalog.ts` (ten customer groups plus Control Board).
 - Shared page chrome for catalog modules: `ConsolePage` (`PageHeader`, breadcrumb, binding badge).
-- Parallel surface: `BoardSurfaceView` still renders older routes such as `/knowledge`, `/audit`, `/billing`, and `/security`. `/connections`, `/hosts`, `/members`, and `/runs` redirect to the catalog owner.
+- Parallel surface: `BoardSurfaceView` still renders older routes such as `/knowledge`, `/audit`, `/billing`, and `/security`. `/connections`, `/hosts`, `/members`, `/runs`, `/extensions`, `/context/mappings`, and `/context/sources` redirect to the catalog owner. Retired `/platform/*` urls, including MCP Pool, open the catalog screen for that capability.
 - Unused second shell: `AppShell` / `AuthorizedSidebar` have no route importer.
 - Design system: `@spineworkspace/design-system` (`PageHeader`, `Panel`, `Button`, `StatusPill`, `Banner`, `CoreTable`, `CommandBar`). The sidebar uses a local CSS module on top of that system.
 - Sign-in gate wordmark is SpineWorkspace / Platform. The sidebar wordmark matches. There is no local sign-in form.
@@ -59,9 +59,15 @@ The overview Connections card and the old `/connections` board page both read th
 
 `/hosts` redirects to `/integrate/hosts`, which already reads the host inventory contract and lists declared hosts. `/members` redirects to `/admin/members`. The old members board reports that no membership directory contract is bound and does not invent a list. `/runs` redirects to `/pipelines/runs`, which lists recorded pipeline runs. Related drilldowns on the remaining board pages use those catalog urls. Knowledge, audit, billing, and security stay on their board pages because those screens read a different contract than the catalog page with the same name. The authenticated console was not opened.
 
+## Catalog ownership for unbound board urls and retired platform urls, 2026-11-13
+
+`/context/mappings` and `/context/sources` always reported that no context-service read contract is bound. `/context/mappings` now opens Configure mappings, which reads registered provider classifications. `/context/sources` opens Context, which reports domain coverage, freshness, and when a source last reported. `/extensions` opened a second connector catalog; it now opens `/integrate/marketplace`. `/marketplace` and `/governance` already redirected in their page files and are recorded as redirects to `/integrate/marketplace` and `/govern/approvals`.
+
+`/platform/mcp-pool` had been sent to `/extensions`, which is the connector catalog. It now opens `/capabilities/mcp-pool`. `/platform/ai-models` opens `/intelligence/models` rather than Capability Manager. The other retired `/platform/<section>` urls use the same destination table as the section page. Configuration Fabric stays on its own pages. The authenticated console was not opened.
+
 ## Not proven
 
 - No authenticated browser pass of `apps/platform` across desktop widths.
 - No live provider connection, revocation, or MCP binding readback.
-- `/knowledge`, `/audit`, `/billing`, and `/security` still render the older board. Their catalog pages read a different contract.
+- `/knowledge`, `/audit`, `/billing`, `/security`, `/usage`, `/organization`, `/workspaces`, and `/automations` still render the older board. Their catalog pages read a different contract.
 - Actions on unopened routes were not classified.

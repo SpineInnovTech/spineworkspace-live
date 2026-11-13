@@ -1,5 +1,9 @@
 # SpineInnovLabs continuity Kanban — 2026-10-09 (remaining gaps)
 
+## Current — 2026-11-13
+
+- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Retired `/platform/*` urls, including MCP Pool, open the catalog owner. Unbound context boards open Configure mappings and Context. Verdict remains PARTIALLY COMPLETE. No deploy.
+
 ## Now
 
 - `dev` @ `575c4c579` (through #399). Working tree has the remaining-gaps evidence update (uncommitted).

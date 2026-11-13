@@ -1,19 +1,6 @@
-import { BoardSurfaceView } from "@/components/board/board-surface-view";
+import { redirect } from "next/navigation";
 
-export const metadata = {
-  title: "Context Sources — SpineWorkspace Platform",
-};
-
+/** No context-service source contract is bound. Context reports source evidence. */
 export default function ContextSourcesPage() {
-  return (
-    <BoardSurfaceView
-      surfaceId="context/sources"
-      title="Context Sources"
-      description="Source systems contributing to business context."
-      drilldowns={[
-        { href: "/context", label: "Business context" },
-        { href: "/context/mappings", label: "Mappings" },
-      ]}
-    />
-  );
+  redirect("/context");
 }
