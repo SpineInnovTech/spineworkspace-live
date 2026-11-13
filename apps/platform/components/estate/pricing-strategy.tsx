@@ -209,7 +209,7 @@ export function PricingStrategy() {
                   <span key={c.name} className="rounded-full bg-card px-2 py-1 text-[11px] font-medium text-muted-foreground ring-1 ring-border">{c.icon} {c.name}</span>
                 ))}
               </div>
-              <div className="mt-3 text-[11px] font-medium text-[var(--success-muted-foreground)]">→ $0 to connect</div>
+              <div className="mt-3 text-sm font-medium leading-6 text-[var(--success-muted-foreground)]">→ $0 to connect</div>
             </div>
             <div className="col-span-12 sm:col-span-6 lg:col-span-3 rounded-lg border border-border bg-muted p-4">
               <div className="flex items-center gap-2">
@@ -218,11 +218,11 @@ export function PricingStrategy() {
                 <span className="ml-auto rounded-full border border-border bg-card px-2 py-0.5 text-[11px] font-bold text-foreground">INCLUDED</span>
               </div>
               <div className="mt-3 text-sm leading-6 text-muted-foreground">Define what flows: which entities, which events, which AI. Pipelines are config, not cost.</div>
-              <div className="mt-3 space-y-1 text-[11px]">
+              <div className="mt-3 space-y-1 text-sm leading-6">
                 <div className="flex items-center gap-1.5 text-muted-foreground"><span className="h-1 w-1 rounded-full bg-primary" /> Salesforce → Spine: Accounts, Opportunities</div>
                 <div className="flex items-center gap-1.5 text-muted-foreground"><span className="h-1 w-1 rounded-full bg-primary" /> Spine → Jira: Create ticket on churn risk</div>
               </div>
-              <div className="mt-3 text-[11px] font-medium text-muted-foreground">→ $0 to configure</div>
+              <div className="mt-3 text-sm font-medium leading-6 text-muted-foreground">→ $0 to configure</div>
             </div>
             <div className="col-span-12 sm:col-span-6 lg:col-span-3 rounded-lg border border-success/30 bg-success/10 p-4">
               <div className="flex items-center gap-2">
@@ -236,7 +236,7 @@ export function PricingStrategy() {
                 <div className="flex justify-between text-muted-foreground"><span>Events processed</span><span className="text-[var(--success-muted-foreground)]">$0.30 / 1k</span></div>
                 <div className="flex justify-between text-muted-foreground"><span>AI invocations</span><span className="text-[var(--success-muted-foreground)]">$2.00 / 1k</span></div>
               </div>
-              <div className="mt-3 text-[11px] font-medium text-[var(--success-muted-foreground)]">→ Pay for flow</div>
+              <div className="mt-3 text-sm font-medium leading-6 text-[var(--success-muted-foreground)]">→ Pay for flow</div>
             </div>
             <div className="col-span-12 sm:col-span-6 lg:col-span-3 rounded-lg border border-border bg-muted p-4">
               <div className="flex items-center gap-2">
@@ -245,12 +245,12 @@ export function PricingStrategy() {
                 <span className="ml-auto rounded-full bg-foreground px-2 py-0.5 text-[11px] font-bold text-background">PAY-AS-YOU-GO</span>
               </div>
               <div className="mt-3 text-sm leading-6 text-muted-foreground">Monthly bill = flow × rate. Tiers give volume discounts. No seat tax, no connector tax.</div>
-              <div className="mt-3 rounded-lg bg-card p-2.5 text-[11px]">
+              <div className="mt-3 rounded-lg bg-card p-2.5 font-mono text-sm leading-6">
                 <div className="font-mono text-muted-foreground">250k records × $0.50/1k = $125</div>
                 <div className="font-mono text-muted-foreground">100k events × $0.30/1k = $30</div>
                 <div className="font-mono font-semibold text-foreground">Total: $155 + tier base</div>
               </div>
-              <div className="mt-3 text-[11px] font-medium text-foreground">→ Aligned with value</div>
+              <div className="mt-3 text-sm font-medium leading-6 text-foreground">→ Aligned with value</div>
             </div>
           </div>
           <div className="mt-4 flex flex-wrap gap-2 text-sm leading-6">
@@ -279,7 +279,7 @@ export function PricingStrategy() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">{tier.label}</div>
-                  <div className="text-[11px] text-muted-foreground">{tier.bestFor}</div>
+                  <div className="text-sm leading-6 text-muted-foreground">{tier.bestFor}</div>
                 </div>
                 {tier.popular ? <span className="rounded-full bg-foreground px-2 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-background">Most popular</span> : null}
               </div>
@@ -312,7 +312,7 @@ export function PricingStrategy() {
               <Button asChild className="mt-3 w-full">
                 <Link href="/billing">Open billing</Link>
               </Button>
-              <div className="mt-3 text-center text-[11px] text-muted-foreground">Unlimited connectors · pay for flow</div>
+              <div className="mt-3 text-center text-sm leading-6 text-muted-foreground">Unlimited connectors · pay for flow</div>
             </div>
           ))}
         </div>

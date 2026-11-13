@@ -100,7 +100,7 @@ export function IntelligenceMemory() {
             <div className="mt-4 rounded-lg bg-muted p-3 text-sm leading-6">
               <div className="font-semibold text-foreground">Selected: {INTELLIGENCE_PROVIDERS[selectedProvider].name} — {INTELLIGENCE_PROVIDERS[selectedProvider].model}</div>
               <div className="mt-1 text-sm leading-6 text-muted-foreground">You bring your API key. Spine routes Twin, agents, and capabilities through it. Token cost is pass-through — we don&apos;t mark up intelligence.</div>
-              <div className="mt-2 font-mono text-[11px] text-muted-foreground">Your OpenAI bill: $0.03/1k tokens → you pay OpenAI directly</div>
+              <div className="mt-2 font-mono text-sm leading-6 text-muted-foreground">Your OpenAI bill: $0.03/1k tokens → you pay OpenAI directly</div>
             </div>
             <div className="mt-4 flex gap-2 text-sm leading-6">
               <span className="inline-flex items-center gap-1 rounded-full bg-[var(--warning-muted)] px-2 py-1 font-medium text-[var(--warning-muted-foreground)]">⚡ Swap anytime</span>
@@ -133,7 +133,7 @@ export function IntelligenceMemory() {
             <div className="mt-4 rounded-lg bg-card p-4 text-sm leading-6">
               <div className="font-semibold text-foreground">Your memory, portable</div>
               <div className="mt-1 text-sm leading-6 text-muted-foreground">Switch model vendors? Memory stays. Cancel Spine? Export your continuity as JSON, take it anywhere. Intelligence is rented, memory is yours — forever.</div>
-              <div className="mt-2 font-mono text-[11px] text-primary">Your Spine export: continuity.json → 2.4M records, 18 months of decisions</div>
+              <div className="mt-2 font-mono text-sm leading-6 text-primary">Your Spine export: continuity.json → 2.4M records, 18 months of decisions</div>
             </div>
             <div className="mt-4 flex gap-2 text-sm leading-6">
               <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-1 font-medium text-primary-foreground">✓ You own it</span>
@@ -165,13 +165,13 @@ export function IntelligenceMemory() {
                     <span className={`flex h-6 w-6 items-center justify-center rounded-lg text-xs text-primary-foreground ${p.color}`}>{p.icon}</span>
                     <div>
                       <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">{p.name}</div>
-                      <div className="text-[11px] text-muted-foreground">{p.model} · rented</div>
+                      <div className="text-sm leading-6 text-muted-foreground">{p.model} · rented</div>
                     </div>
-                    <span className="ml-auto text-[11px] font-medium text-muted-foreground">$0.03/1k</span>
+                    <span className="ml-auto text-sm font-medium leading-6 text-muted-foreground">$0.03/1k</span>
                   </div>
                 ))}
               </div>
-              <div className="mt-3 text-[11px] font-medium text-muted-foreground">→ You pay them directly</div>
+              <div className="mt-3 text-sm font-medium leading-6 text-muted-foreground">→ You pay them directly</div>
             </div>
 
             <div className="col-span-12 lg:col-span-4 rounded-lg border border-primary/30 bg-primary/10 p-4">
@@ -184,18 +184,18 @@ export function IntelligenceMemory() {
               <div className="mt-3 space-y-1.5">
                 <div className="rounded-lg bg-card p-2.5 ring-1 ring-primary/30">
                   <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">Context Assembly</div>
-                  <div className="text-[11px] text-muted-foreground">Gather business context → send to rented LLM</div>
+                  <div className="text-sm leading-6 text-muted-foreground">Gather business context → send to rented LLM</div>
                 </div>
                 <div className="rounded-lg bg-card p-2.5 ring-1 ring-primary/30">
                   <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">Twin & Agents</div>
-                  <div className="text-[11px] text-muted-foreground">Invoke intelligence → get proposal → govern</div>
+                  <div className="text-sm leading-6 text-muted-foreground">Invoke intelligence → get proposal → govern</div>
                 </div>
                 <div className="rounded-lg bg-card p-2.5 ring-1 ring-primary/30">
                   <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">Continuity Capture</div>
-                  <div className="text-[11px] text-muted-foreground">Save decision + evidence → your memory</div>
+                  <div className="text-sm leading-6 text-muted-foreground">Save decision + evidence → your memory</div>
                 </div>
               </div>
-              <div className="mt-3 text-[11px] font-medium text-primary">→ We orchestrate, you own</div>
+              <div className="mt-3 text-sm font-medium leading-6 text-primary">→ We orchestrate, you own</div>
             </div>
 
             <div className={`col-span-12 lg:col-span-4 rounded-lg border p-4 transition ${showMemory ? "border-primary/30 bg-primary text-primary-foreground" : "border-border bg-muted text-foreground"}`}>
@@ -209,11 +209,11 @@ export function IntelligenceMemory() {
                 {MEMORY_LAYERS.slice(0, 3).map((m) => (
                   <div key={m.label} className={`rounded-lg p-2.5 ${showMemory ? "bg-background/15 ring-1 ring-primary-foreground/20" : "bg-card ring-1 ring-border"}`}>
                     <div className={`text-sm font-semibold leading-6 tracking-tight ${showMemory ? "text-primary-foreground" : "text-foreground"}`}>{m.label}</div>
-                    <div className={`text-[11px] ${showMemory ? "text-primary-foreground/80" : "text-muted-foreground"}`}>{m.desc}</div>
+                    <div className={`text-sm leading-6 ${showMemory ? "text-primary-foreground/80" : "text-muted-foreground"}`}>{m.desc}</div>
                   </div>
                 ))}
               </div>
-              <div className={`mt-3 text-[11px] font-medium ${showMemory ? "text-primary-foreground" : "text-muted-foreground"}`}>→ You own it forever</div>
+              <div className={`mt-3 text-sm font-medium leading-6 ${showMemory ? "text-primary-foreground" : "text-muted-foreground"}`}>→ You own it forever</div>
             </div>
           </div>
           <div className="mt-4 flex flex-wrap gap-2 text-sm leading-6">

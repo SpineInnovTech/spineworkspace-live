@@ -66,4 +66,15 @@ it("lists recorded surfaces without presenting analytics or incidents as live", 
   expect(recordedCount?.className).toContain("text-lg");
   expect(recordedCount?.className).not.toContain("text-2xl");
   expect(container.innerHTML).not.toContain("text-[10px]");
+  const footer = [...container.querySelectorAll("div")].find((node) =>
+    node.textContent?.startsWith("Static planning notes dated"),
+  );
+  expect(footer?.className).toContain("text-sm");
+  expect(footer?.className).toContain("leading-6");
+  expect(footer?.className).not.toContain("text-[11px]");
+  const codePaths = [...container.querySelectorAll("div")].find((node) =>
+    node.textContent?.includes("packages/workbenches/src/*") && node.className.includes("font-mono"),
+  );
+  expect(codePaths?.className).toContain("text-sm");
+  expect(codePaths?.className).not.toContain("text-[11px]");
 });

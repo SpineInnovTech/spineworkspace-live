@@ -439,7 +439,7 @@ export function CapabilityArchitecture() {
                         <span key={i} className="rounded-full bg-card px-2.5 py-1 text-[11px] font-medium text-foreground ring-1 ring-border">Tool {i + 1}</span>
                       ))}
                     </div>
-                    <div className="mt-3 text-[11px] text-muted-foreground">{selected.toolCount} capabilities · governance: allowed / approval_required</div>
+                    <div className="mt-3 text-sm leading-6 text-muted-foreground">{selected.toolCount} capabilities · governance: allowed / approval_required</div>
                   </div>
                   <div className="col-span-12 md:col-span-6 rounded-lg border border-primary/30 bg-primary/10 p-4">
                     <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">Cognitive plane — the SKU</div>
@@ -449,7 +449,7 @@ export function CapabilityArchitecture() {
                         <span key={f} className="rounded-full bg-primary px-2.5 py-1 text-[11px] font-semibold text-primary-foreground">{f}</span>
                       ))}
                     </div>
-                    <div className="mt-3 text-[11px] text-primary">{selected.cognitiveCount} AI capabilities · plane: cognitive · this is what you monetize</div>
+                    <div className="mt-3 text-sm leading-6 text-primary">{selected.cognitiveCount} AI capabilities · plane: cognitive · this is what you monetize</div>
                   </div>
                 </div>
 

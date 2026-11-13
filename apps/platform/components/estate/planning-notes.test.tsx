@@ -78,6 +78,12 @@ describe("estate planning notes", () => {
     expect(container.innerHTML).not.toContain("bg-[#0a0a0b]");
     expect(container.innerHTML).not.toContain("max-w-[1280px]");
     expect(container.innerHTML).not.toContain("text-[10px]");
+    const flow = [...container.querySelectorAll("div")].find(
+      (node) => node.textContent === "Unlimited connectors · pay for flow",
+    );
+    expect(flow?.className).toContain("text-sm");
+    expect(flow?.className).toContain("leading-6");
+    expect(flow?.className).not.toContain("text-[11px]");
   });
 
   it("does not sell a capability tier from the planning note", async () => {
@@ -101,6 +107,12 @@ describe("estate planning notes", () => {
       expect(chip.className).toContain("text-background");
       expect(chip.className).not.toContain("text-white");
     }
+    const plane = [...container.querySelectorAll("div")].find(
+      (node) => node.children.length === 0 && node.textContent?.includes("this is what you monetize"),
+    );
+    expect(plane?.className).toContain("text-sm");
+    expect(plane?.className).toContain("leading-6");
+    expect(plane?.className).not.toContain("text-[11px]");
     const tiers = [...container.querySelectorAll("button")].find((button) =>
       button.textContent?.includes("Commercial Tiers"),
     );
@@ -155,6 +167,17 @@ describe("estate planning notes", () => {
     expect(mainRepo?.className).toContain("font-mono");
     expect(mainRepo?.className).toContain("text-lg");
     expect(mainRepo?.className).not.toContain("text-foreground");
+    const peak = [...container.querySelectorAll("div")].find((node) =>
+      node.textContent?.startsWith("Peak day 2026-10-03"),
+    );
+    expect(peak?.className).toContain("text-sm");
+    expect(peak?.className).toContain("leading-6");
+    expect(peak?.className).not.toContain("text-[11px]");
+    const invariant = [...container.querySelectorAll("div")].find(
+      (node) => node.textContent === "Humans govern. AI helps. Spine preserves continuity.",
+    );
+    expect(invariant?.className).toContain("text-sm");
+    expect(invariant?.className).not.toContain("text-[11px]");
   });
 
   it("gives the intelligence note one console heading", async () => {
@@ -170,6 +193,15 @@ describe("estate planning notes", () => {
     expect(container.innerHTML).not.toContain("max-w-[1280px]");
     expect(container.innerHTML).not.toContain("text-[10px]");
     expect(container.innerHTML).not.toContain("tracking-widest");
+    const pay = [...container.querySelectorAll("div")].find((node) => node.textContent === "→ You pay them directly");
+    expect(pay?.className).toContain("text-sm");
+    expect(pay?.className).toContain("leading-6");
+    expect(pay?.className).not.toContain("text-[11px]");
+    const bill = [...container.querySelectorAll("div")].find((node) =>
+      node.textContent?.startsWith("Your OpenAI bill:"),
+    );
+    expect(bill?.className).toContain("text-sm");
+    expect(bill?.className).not.toContain("text-[11px]");
     expect(container.innerHTML).toContain("font-display");
     const owned = [...container.querySelectorAll("div")].filter((node) =>
       node.className.includes("bg-primary/10") && node.className.includes("font-medium"),

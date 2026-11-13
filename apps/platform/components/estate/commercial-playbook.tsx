@@ -221,7 +221,7 @@ export function CommercialPlaybook() {
                   </span>
                 </div>
                 <p className="mt-3 text-sm leading-6 text-muted-foreground">{group.description}</p>
-                <div className="mt-3 flex items-center gap-2 text-[11px]">
+                <div className="mt-3 flex items-center gap-2 text-sm leading-6">
                   <span className="font-medium text-muted-foreground">{group.effort}</span>
                   <span className="text-muted-foreground">·</span>
                   <span className="text-muted-foreground truncate">{group.action.slice(0, 48)}…</span>
@@ -235,7 +235,7 @@ export function CommercialPlaybook() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <div className="text-sm leading-6 font-medium text-foreground truncate">{item.name}</div>
-                          <div className="text-[11px] text-muted-foreground truncate">{item.url}</div>
+                          <div className="truncate text-sm leading-6 text-muted-foreground">{item.url}</div>
                         </div>
                         <span className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-semibold ${
                           item.readiness >= 80 ? "bg-success/15 text-success" :

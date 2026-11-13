@@ -174,7 +174,7 @@ export function EstateHub() {
                     <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Tier 2 — Unified Dev</div>
                     <div className="mt-1 text-sm leading-6 font-medium text-foreground">Vercel · spineworkspace-live</div>
                     <div className="mt-1 text-sm leading-6 text-muted-foreground">This repo. The <span className="font-semibold">only</span> place to build new workbench UI. All 18 domain workbenches live here as code (packages/workbenches).</div>
-                    <div className="mt-2 text-[11px] font-medium text-foreground">→ Build here. Ship to Cloudflare.</div>
+                    <div className="mt-2 text-sm font-medium leading-6 text-foreground">→ Build here. Ship to Cloudflare.</div>
                   </div>
 
                   <div className="rounded-lg border border-warning/40 bg-warning/10 p-3.5 text-warning">
@@ -218,7 +218,7 @@ export function EstateHub() {
 
               <div className="rounded-lg bg-foreground p-4 text-background">
                 <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-background/70">Where code lives</h3>
-                <div className="mt-3 space-y-2 font-mono text-[11px] leading-6">
+                <div className="mt-3 space-y-2 font-mono text-sm leading-6">
                   <div className="flex justify-between"><span className="text-background/70">18 workbenches</span><span>packages/workbenches/src/*</span></div>
                   <div className="flex justify-between"><span className="text-background/70">Nav config</span><span>workbench-config</span></div>
                   <div className="flex justify-between"><span className="text-background/70">App shell</span><span>apps/web/app/workspace</span></div>
@@ -226,7 +226,7 @@ export function EstateHub() {
                   <div className="flex justify-between"><span className="text-background/70">Backend</span><span>services/* (Workers)</span></div>
                 </div>
                 <div className="mt-4 rounded-lg bg-background/15 p-3">
-                  <div className="text-[11px] font-medium">This page is a static list.</div>
+                  <div className="text-sm font-medium leading-6">This page is a static list.</div>
                   <div className="mt-1 text-sm leading-6 text-background/80">It does not read deploy, analytics, or incident APIs. Verified controls stay on the Control Board.</div>
                 </div>
               </div>
@@ -307,20 +307,20 @@ export function EstateHub() {
                           <HostingBadge hosting={item.hosting} />
                         </div>
                         <div className="mt-3 space-y-1 border-t border-border pt-3">
-                          <div className="flex items-center justify-between text-[11px]">
+                          <div className="flex items-center justify-between text-sm leading-6">
                             <span className="font-medium text-muted-foreground">Source</span>
                             <span className="truncate pl-2 font-mono text-foreground">{item.source}</span>
                           </div>
-                          <div className="flex items-center justify-between text-[11px]">
+                          <div className="flex items-center justify-between text-sm leading-6">
                             <span className="font-medium text-muted-foreground">Note</span>
                             <span className="text-foreground">{item.lastDeploy}</span>
                           </div>
                         </div>
                         {item.id === 19 && (
-                          <div className="mt-3 rounded-lg bg-muted px-3 py-2 text-[11px] font-medium text-foreground ring-1 ring-border">Recorded product app address. Traffic is not measured here.</div>
+                          <div className="mt-3 rounded-lg bg-muted px-3 py-2 text-sm font-medium leading-6 text-foreground ring-1 ring-border">Recorded product app address. Traffic is not measured here.</div>
                         )}
                         {item.id === 20 && (
-                          <div className="mt-3 rounded-lg bg-foreground px-3 py-2 text-[11px] font-medium text-background">★ You are here — build new workbenches in this project</div>
+                          <div className="mt-3 rounded-lg bg-foreground px-3 py-2 text-sm font-medium leading-6 text-background">★ You are here — build new workbenches in this project</div>
                         )}
                         {item.id === 26 && (
                           <div className="mt-3 rounded-lg bg-warning/10 px-3 py-2 text-sm leading-6 text-warning ring-1 ring-warning/40">
@@ -379,7 +379,7 @@ export function EstateHub() {
               </div>
             </div>
 
-            <div className="mt-6 text-center text-[11px] text-muted-foreground">Static planning notes dated 2026-11-03. This page does not call Vercel, Cloudflare, or HTTPS checks.</div>
+            <div className="mt-6 text-center text-sm leading-6 text-muted-foreground">Static planning notes dated 2026-11-03. This page does not call Vercel, Cloudflare, or HTTPS checks.</div>
           </div>
         </div>
       </div>

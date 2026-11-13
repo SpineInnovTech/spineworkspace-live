@@ -282,14 +282,14 @@ export function CumulativePlan() {
                   <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">Oct 1,786</div>
                 </div>
               </div>
-              <div className="mt-3 text-center text-[11px] text-muted-foreground">Peak day 2026-10-03 — 261 commits · 52-day streak</div>
+              <div className="mt-3 text-center text-sm leading-6 text-muted-foreground">Peak day 2026-10-03 — 261 commits · 52-day streak</div>
             </div>
           </div>
 
           <div className="mt-6 rounded-lg border border-border bg-background p-4">
             <div className="flex items-center justify-between">
               <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground">Commits per month — spineworkspace-live (the monorepo)</div>
-              <div className="text-[11px] text-muted-foreground">Dec 63 · Jan 8 · Feb 45 · Mar 313 · Apr 637 · May 124 · Jun 588 · Jul 526 · Aug 416 · Sep 755 · Oct 1,786 · Nov 200</div>
+              <div className="text-sm leading-6 text-muted-foreground">Dec 63 · Jan 8 · Feb 45 · Mar 313 · Apr 637 · May 124 · Jun 588 · Jul 526 · Aug 416 · Sep 755 · Oct 1,786 · Nov 200</div>
             </div>
             <div className="mt-3 flex items-end gap-1.5">
               {MONTHS.map(m => (
@@ -375,13 +375,13 @@ export function CumulativePlan() {
                     <span className={`truncate text-sm font-semibold leading-6 tracking-tight ${p.status === "PRIMARY" ? "text-background" : "text-foreground"}`}>{p.name}</span>
                     <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-bold ${p.status === "PRIMARY" ? "bg-card text-foreground" : "bg-muted text-muted-foreground ring-1 ring-border"}`}>{p.status}</span>
                   </div>
-                  <div className={`mt-0.5 truncate text-[11px] ${p.status === "PRIMARY" ? "text-background/75" : "text-muted-foreground"}`}>{p.url}</div>
+                  <div className={`mt-0.5 truncate text-sm leading-6 ${p.status === "PRIMARY" ? "text-background/75" : "text-muted-foreground"}`}>{p.url}</div>
                   <div className={`mt-1 text-sm leading-6 ${p.status === "PRIMARY" ? "text-background/75" : "text-muted-foreground"}`}>{p.note}</div>
                 </div>
               </div>
             ))}
           </div>
-          <div className="mt-3 text-[11px] text-muted-foreground">Full list: <Button asChild variant="link" className="h-auto px-0 text-[11px]"><Link href="/estate">Estate Hub</Link></Button> lists recorded addresses and sources. It does not measure health or visitors.</div>
+          <div className="mt-3 text-sm leading-6 text-muted-foreground">Full list: <Button asChild variant="link" className="h-auto px-0 text-sm leading-6"><Link href="/estate">Estate Hub</Link></Button> lists recorded addresses and sources. It does not measure health or visitors.</div>
         </div>
 
         {/* ── What’s published vs what’s missing ── */}
@@ -421,7 +421,7 @@ export function CumulativePlan() {
                   <div className="mt-1 text-sm leading-6 text-background/80">Invocation → context assembly → proposal → approval → verification receipt. Platform governance badges/banners. One Access / connector / grant surfaces.</div>
                 </div>
               </div>
-              <div className="mt-3 text-[11px] text-muted-foreground">Package: <code className="rounded bg-muted px-1 py-0.5">SpineInnovTech/design-system</code> · Public · Updated 2026-11-03</div>
+              <div className="mt-3 text-sm leading-6 text-muted-foreground">Package: <code className="rounded bg-muted px-1 py-0.5">SpineInnovTech/design-system</code> · Public · Updated 2026-11-03</div>
             </div>
           </div>
 
@@ -459,7 +459,7 @@ export function CumulativePlan() {
                   );
                 })}
               </div>
-              <div className="mt-3 text-[11px] text-muted-foreground">Full register: <code className="rounded bg-muted px-1 py-0.5">docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md</code> (1,459 lines)</div>
+              <div className="mt-3 text-sm leading-6 text-muted-foreground">Full register: <code className="rounded bg-muted px-1 py-0.5">docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md</code> (1,459 lines)</div>
             </div>
           </div>
         </div>
@@ -540,7 +540,7 @@ export function CumulativePlan() {
               <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-background/70">The invariant</div>
               <div className="mt-2 text-sm font-medium leading-6">Shared business reality; separate participant continuity; governed promotion between scopes.</div>
               <div className="mt-2 text-sm leading-6 text-background/80">Humans and AI operate over the same Business Context Spine. They receive different projections. They retain separate continuity. Nothing crosses except by governed promotion.</div>
-              <div className="mt-3 text-[11px] font-medium text-background/75">Humans govern. AI helps. Spine preserves continuity.</div>
+              <div className="mt-3 text-sm font-medium leading-6 text-background/75">Humans govern. AI helps. Spine preserves continuity.</div>
             </div>
           </div>
         </div>
@@ -578,7 +578,7 @@ export function CumulativePlan() {
           </div>
         </div>
 
-        <div className="mt-6 text-center text-[11px] text-muted-foreground">
+        <div className="mt-6 text-center text-sm leading-6 text-muted-foreground">
           SpineWorkspace — Human Workbench + AI Workbench + Shared Business Context + Separate Continuity + Governed Execution · 59 repos · 71 Vercel projects · Canon 2026-08-31 · Re-survey 2026-11-03 · Full org verified 2026-11-04
         </div>
       </div>
