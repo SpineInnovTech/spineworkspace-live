@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Web platform section shows the connection split while data is still loading
+
+- With the workbench QA cookie, `/platform/integration-manager` shows Host Connections, Direct Connections, ConnectionBindings, and Workspace Connections. `/platform/mcp-pool` says it does not connect providers. Neither page finished loading its rows. This is `apps/web`, not an authenticated `apps/platform` console pass. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Freeze the workbench hub, spokes, commands, and events
 
 - Spine Fabric is the business-state hub. Gateway is transport only. Governance stays the policy authority. Domain projections are the spokes. ADR-2026-11-13-01.

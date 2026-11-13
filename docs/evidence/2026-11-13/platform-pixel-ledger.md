@@ -30,9 +30,20 @@ Status for all of the following is `partial` until each route is opened, its act
 
 `/`, `/account`, `/activation`, `/activity`, `/adaptation`, `/admin`, `/admin/access`, `/admin/agents`, `/admin/billing`, `/admin/brain`, `/admin/capabilities`, `/admin/members`, `/admin/organizations`, `/admin/security`, `/admin/tenants`, `/agents`, `/approvals`, `/architecture`, `/audit`, `/automations`, `/billing`, `/capabilities`, `/capabilities/assets`, `/capabilities/mcp-marketplace`, `/capabilities/mcp-pool`, `/capabilities/network`, `/command-center`, `/communications`, `/configuration`, `/configuration/versions/[id]`, `/configure`, `/configure/discovery`, `/configure/mappings`, `/configure/policies`, `/configure/routes`, `/configure/schemas`, `/configure/versions`, `/connections`, `/connections/[id]`, `/connectors`, `/context`, `/context/continuity`, `/context/graph`, `/context/knowledge`, `/context/mappings`, `/context/memory-providers`, `/context/quality`, `/context/sources`, `/control`, `/control/access`, `/control/fleet`, `/control/incidents`, `/control/reconciliation`, `/control/registries`, `/control/releases`, `/control/tenants`, `/developer`, `/developers`, `/developers/keys`, `/developers/logs`, `/developers/playground`, `/developers/usage`, `/developers/webhooks`, `/environment`, `/estate`, `/estate/capabilities`, `/estate/commercial`, `/estate/cumulative-plan`, `/estate/intelligence`, `/estate/pricing`, `/extensions`, `/govern`, `/govern/approvals`, `/govern/approvals/[planId]`, `/govern/audit`, `/govern/executions`, `/govern/observability`, `/govern/policies`, `/govern/traces`, `/governance`, `/health`, `/hosts`, `/integrate`, `/integrate/activate`, `/integrate/connections/[id]`, `/integrate/hosts`, `/integrate/marketplace`, `/intelligence`, `/intelligence/domains`, `/intelligence/models`, `/intelligence/playground`, `/intelligence/routing`, `/intelligence/twin`, `/intelligence/twin/agents`, `/knowledge`, `/marketplace`, `/members`, `/memory`, `/my-work`, `/network`, `/network/mcp`, `/onboarding`, `/organization`, `/overview`, `/pipelines`, `/pipelines/reconciliation`, `/pipelines/runs`, `/pipelines/workflows`, `/platform`, `/platform/api-keys`, `/platform/configuration-fabric`, `/platform/configuration-fabric/checks`, `/platform/configuration-fabric/layers`, `/platform/configuration-fabric/lenses`, `/platform/configuration-fabric/manifests`, `/platform/configuration-fabric/provenance`, `/platform/configuration-fabric/variables`, `/platform/integration-manager`, `/platform/[section]`, `/readiness`, `/roles`, `/runs`, `/security`, `/settings`, `/tailadmin-architecture`, `/tenants`, `/twin`, `/usage`, `/workbench`, `/workspace`, `/workspaces`.
 
+## Web platform section, QA cookie, 2026-11-13
+
+Opened in Chrome at `http://127.0.0.1:3000` with the workbench QA cookie. This is `apps/web`, not the `apps/platform` console on port 3002.
+
+| Route | What was on screen | What was not |
+| --- | --- | --- |
+| `/platform/integration-manager` | Cards for Host Connections, Direct Connections, ConnectionBindings, and Workspace Connections. Direct Connections says SpineWorkspace OAuth is used only when no host connection exists. | The connection list stayed on "Loading connections...". No provider row, health, or revocation was visible. |
+| `/platform/mcp-pool` | The page says it covers MCP servers, tools, capability mappings, runtime health, and binding eligibility, and that it does not connect providers. No "Connect GitHub" and no "Connect AI Host". | The body stayed on "Loading MCP pool evidence...". No server row or binding id was visible. |
+
+Screenshots: `integrations-connection-fabric.png`, `mcp-pool-runtime.png`.
+
 ## Not proven
 
-- No authenticated browser pass across desktop widths.
+- No authenticated browser pass of `apps/platform` across desktop widths.
 - No live provider connection, revocation, or MCP binding readback.
 - Duplicate board routes were recorded, not removed.
 - Actions on unopened routes were not classified.
