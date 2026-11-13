@@ -264,9 +264,9 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                   <p className="py-4 text-sm">No tenants have been recorded.</p>
                 ) : null}
               </div>
-              <Link className="mt-4 block text-sm underline" href="/control/reconciliation">
-                Open configuration reconciliation
-              </Link>
+              <Button asChild variant="link" className="mt-4 h-auto px-0">
+                <Link href="/control/reconciliation">Open configuration reconciliation</Link>
+              </Button>
             </Panel>
           ) : null}
           {view === "releases" ? (

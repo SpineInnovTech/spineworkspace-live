@@ -54,7 +54,7 @@
 .pagination { display: flex; justify-content: space-between; gap: 14px; margin-top: 12px; font-size: 11px; }
 .pagination:empty { display: none; }
 .pagination a { display: inline-flex; align-items: center; gap: 6px; color: var(--primary); }
-.pagination a:hover { text-decoration: underline; }
+.pagination a:hover { color: color-mix(in srgb, var(--primary) 80%, var(--foreground)); }
 .pagination span { color: var(--muted-foreground); }
 .businessContext { margin-bottom: 16px; padding: 12px; border: 1px solid var(--border); border-radius: var(--iw-radius); font-size: 11px; line-height: 1.7; overflow-wrap: anywhere; }
 .businessContext h4 { font-weight: 600; margin-bottom: 4px; }

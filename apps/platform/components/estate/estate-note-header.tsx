@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PageHeader } from "@spineworkspace/design-system";
+import { Button, PageHeader } from "@spineworkspace/design-system";
 
 /**
  * Planning-note heading. These pages sit outside the console shell because
@@ -22,13 +22,9 @@ export function EstateNoteHeader({
       actions={
         <>
           {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="inline-flex items-center rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent"
-            >
-              {link.label}
-            </Link>
+            <Button asChild key={link.href} variant="outline" size="sm">
+              <Link href={link.href}>{link.label}</Link>
+            </Button>
           ))}
         </>
       }

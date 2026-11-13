@@ -46,6 +46,7 @@ describe("estate planning notes", () => {
     expect(container.querySelector('a[href="/overview"]')).not.toBeNull();
     expect(container.firstElementChild?.className).toContain("bg-background");
     expect(container.innerHTML).not.toContain("bg-[#0a0a0b]");
+    expect(container.innerHTML).not.toContain("max-w-[1280px]");
   });
 
   it("sends recorded prices to billing instead of a checkout button", async () => {
@@ -62,6 +63,7 @@ describe("estate planning notes", () => {
     expect(container.querySelector("button")).toBeNull();
     expect(container.firstElementChild?.className).toContain("bg-background");
     expect(container.innerHTML).not.toContain("bg-[#0a0a0b]");
+    expect(container.innerHTML).not.toContain("max-w-[1280px]");
   });
 
   it("does not sell a capability tier from the planning note", async () => {
@@ -97,6 +99,7 @@ describe("estate planning notes", () => {
     expect(container.firstElementChild?.className).toContain("bg-background");
     expect(container.innerHTML).not.toContain("bg-[#fafaf9]");
     expect(container.innerHTML).not.toContain("bg-zinc-900");
+    expect(container.innerHTML).not.toContain("max-w-[1280px]");
   });
 
   it("does not mark recorded Vercel projects as currently live", async () => {
@@ -123,6 +126,7 @@ describe("estate planning notes", () => {
     expect(container.firstElementChild?.className).toContain("bg-background");
     expect(container.innerHTML).not.toContain("bg-[#fafaf9]");
     expect(container.innerHTML).not.toContain("bg-zinc-900");
+    expect(container.innerHTML).not.toContain("max-w-[1440px]");
   });
 
   it("gives the intelligence note one console heading", async () => {
@@ -135,6 +139,7 @@ describe("estate planning notes", () => {
     expect(container.firstElementChild?.className).toContain("bg-background");
     expect(container.innerHTML).not.toContain("bg-[#fafaf9]");
     expect(container.innerHTML).not.toContain("bg-zinc-900");
+    expect(container.innerHTML).not.toContain("max-w-[1280px]");
     const owned = [...container.querySelectorAll("div")].filter((node) =>
       node.className.includes("bg-violet-50") && node.className.includes("font-medium"),
     );

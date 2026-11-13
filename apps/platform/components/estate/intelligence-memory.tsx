@@ -45,7 +45,7 @@ export function IntelligenceMemory() {
       />
 
       {/* Hero — the principle */}
-      <div className="mx-auto max-w-[1280px] px-6 pb-6 pt-8">
+      <div className="px-4 lg:px-6 pb-6 pt-8">
         <div className="max-w-[760px]">
           <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-primary">
             <span className="h-1.5 w-1.5 rounded-full bg-violet-600" />
@@ -230,7 +230,7 @@ export function IntelligenceMemory() {
       </div>
 
       {/* Comparison table */}
-      <div className="mx-auto max-w-[1280px] px-6 pb-6">
+      <div className="px-4 lg:px-6 pb-6">
         <div className="rounded-lg border border-border bg-card p-5">
           <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Rented vs Owned — side by side</div>
           <div className="mt-4 overflow-hidden rounded-lg border border-border">
@@ -261,7 +261,7 @@ export function IntelligenceMemory() {
       </div>
 
       {/* Commercial model */}
-      <div className="mx-auto max-w-[1280px] px-6 pb-8">
+      <div className="px-4 lg:px-6 pb-8">
         <div className="grid grid-cols-12 gap-3">
           <div className="col-span-12 lg:col-span-8 rounded-lg border border-border bg-card p-5">
             <div className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Commercial model — we charge for memory, not intelligence</div>

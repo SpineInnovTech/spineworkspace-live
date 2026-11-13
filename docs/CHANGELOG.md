@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Planning notes fill the page and live actions use the link button
+
+- Commercial, pricing, capability, intelligence, and cumulative planning notes drop the 1280px and 1440px columns and share the page inset with the heading. Their header actions use the shared outline button. Control reconciliation, registry sources, Twin intake, and the draft reload use the shared link button. Twin pagination no longer underlines on hover. Unbound module states fill the console body. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Estate Hub uses console cards and theme colors
 
 - Estate Hub fills the page frame. Catalog, filter, and summary cards use the console border and shadow. Hosting marks use theme colors instead of fixed brand hex. The playbook and console actions use the shared outline button. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

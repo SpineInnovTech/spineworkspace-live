@@ -88,12 +88,11 @@ export function PersonalIntakeReadback({
         >
           Refresh intake receipt
         </Button>
-        <Link
-          className="text-sm underline"
-          href={`/integrate/activate?${new URLSearchParams({ workId: reference.workId })}`}
-        >
-          Open Activation
-        </Link>
+        <Button asChild variant="link" className="h-auto px-0">
+          <Link href={`/integrate/activate?${new URLSearchParams({ workId: reference.workId })}`}>
+            Open Activation
+          </Link>
+        </Button>
       </div>
     </Panel>
   );

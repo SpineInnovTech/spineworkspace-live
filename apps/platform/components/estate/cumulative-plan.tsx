@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Button } from "@spineworkspace/design-system";
 
 import { EstateNoteHeader } from "./estate-note-header";
 
@@ -221,7 +222,7 @@ export function CumulativePlan() {
         ]}
       />
       <div className="border-b bg-card">
-        <div className="mx-auto max-w-[1440px] px-6 py-8">
+        <div className="px-4 lg:px-6 py-8">
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div className="max-w-[760px]">
               <div className="inline-flex items-center gap-2 rounded-full bg-foreground px-3 py-1 text-[11px] font-semibold tracking-wide text-background">
@@ -296,7 +297,7 @@ export function CumulativePlan() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1440px] px-6 py-6">
+      <div className="px-4 lg:px-6 py-6">
         {/* ── Full GitHub estate — 59 repos ── */}
         <div className="rounded-lg border bg-card p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
@@ -374,7 +375,7 @@ export function CumulativePlan() {
               </div>
             ))}
           </div>
-          <div className="mt-3 text-[11px] text-muted-foreground">Full list: <Link href="/estate" className="font-medium text-foreground underline">Estate Hub</Link> lists recorded addresses and sources. It does not measure health or visitors.</div>
+          <div className="mt-3 text-[11px] text-muted-foreground">Full list: <Button asChild variant="link" className="h-auto px-0 text-[11px]"><Link href="/estate">Estate Hub</Link></Button> lists recorded addresses and sources. It does not measure health or visitors.</div>
         </div>
 
         {/* ── What’s published vs what’s missing ── */}

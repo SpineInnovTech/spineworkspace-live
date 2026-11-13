@@ -381,23 +381,31 @@ function RegistrySession({ scope }: { scope: string }) {
               Definitions remain versioned in Git. Capability metadata remains in Integration
               Management. Review receipts are immutable records owned by Tenants operator audit.
             </p>
-            <div className="flex flex-wrap gap-4 text-sm underline">
-              <a
-                href="https://github.com/SpineInnovTech/spineworkspace-live/tree/main/config"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Review definition sources
-              </a>
-              <a
-                href="https://github.com/SpineInnovTech/spineworkspace-live/blob/main/docs/canon/REPO-LAYOUT-CONFIG-MAP.md"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Registry ownership map
-              </a>
-              <Link href="/capabilities">Inspect capability eligibility</Link>
-              <Link href="/integrate/hosts">Inspect host connections</Link>
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+              <Button asChild variant="link" className="h-auto px-0">
+                <a
+                  href="https://github.com/SpineInnovTech/spineworkspace-live/tree/main/config"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Review definition sources
+                </a>
+              </Button>
+              <Button asChild variant="link" className="h-auto px-0">
+                <a
+                  href="https://github.com/SpineInnovTech/spineworkspace-live/blob/main/docs/canon/REPO-LAYOUT-CONFIG-MAP.md"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Registry ownership map
+                </a>
+              </Button>
+              <Button asChild variant="link" className="h-auto px-0">
+                <Link href="/capabilities">Inspect capability eligibility</Link>
+              </Button>
+              <Button asChild variant="link" className="h-auto px-0">
+                <Link href="/integrate/hosts">Inspect host connections</Link>
+              </Button>
             </div>
           </Panel>
           <Panel

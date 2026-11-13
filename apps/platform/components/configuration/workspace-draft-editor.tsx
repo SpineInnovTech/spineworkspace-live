@@ -123,9 +123,9 @@ export function WorkspaceDraftEditor({
             {stale && base ? (
               <Banner variant="warning" title="Source version changed">
                 Review the current version history.{" "}
-                <button type="button" className="font-medium underline" onClick={() => loadBase(base.id)}>
+                <Button type="button" variant="link" className="h-auto px-0" onClick={() => loadBase(base.id)}>
                   Reload starting document
-                </button>
+                </Button>
               </Banner>
             ) : null}
           </div>

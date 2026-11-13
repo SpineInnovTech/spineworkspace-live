@@ -129,7 +129,7 @@ export function CommercialPlaybook() {
       />
 
       {/* Hero — the answer */}
-      <div className="mx-auto max-w-[1280px] px-6 pb-8 pt-10">
+      <div className="px-4 lg:px-6 pb-8 pt-10">
         <div className="max-w-[760px]">
           <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-[var(--warning-muted-foreground)]">
             <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
@@ -188,7 +188,7 @@ export function CommercialPlaybook() {
       </div>
 
       {/* Portfolio — grouped by commercial potential */}
-      <div id="portfolio" className="mx-auto max-w-[1280px] px-6 py-8">
+      <div id="portfolio" className="px-4 lg:px-6 py-8">
         <div className="flex items-baseline justify-between gap-4">
           <h2 className="text-[13px] font-semibold uppercase tracking-widest text-muted-foreground">Portfolio — grouped by how you sell it</h2>
           <span className="text-xs text-muted-foreground">Recorded prices. Scores are not a current measurement.</span>
@@ -269,7 +269,7 @@ export function CommercialPlaybook() {
       </div>
 
       {/* Three paths */}
-      <div id="paths" className="mx-auto max-w-[1280px] px-6 py-8">
+      <div id="paths" className="px-4 lg:px-6 py-8">
         <h2 className="text-[13px] font-semibold uppercase tracking-widest text-muted-foreground">Three paths — pick one, don&apos;t merge</h2>
         <p className="mt-2 max-w-[720px] text-sm leading-relaxed text-muted-foreground">
           All three keep codebases separate. Difference is how customers experience them: 4 logins (A), 1 login via gateway (B), or 1 codebase eventually (C). Start with A, graduate to B, harvest to C.
@@ -380,7 +380,7 @@ export function CommercialPlaybook() {
       </div>
 
       {/* Minimal checklist to charge */}
-      <div className="mx-auto max-w-[1280px] px-6 py-8">
+      <div className="px-4 lg:px-6 py-8">
         <div className="grid grid-cols-12 gap-4">
           <div className="col-span-12 lg:col-span-7 rounded-lg border border-border bg-card p-6">
             <h3 className="text-sm font-semibold text-foreground">Illustrative checklist — nothing here is recorded as complete</h3>
@@ -475,7 +475,7 @@ export function CommercialPlaybook() {
 
       {/* Footer */}
       <div className="border-t border-border py-6">
-        <div className="mx-auto max-w-[1280px] px-6">
+        <div className="px-4 lg:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
             <span>SpineWorkspace Commercial Playbook · No merge required · Gateway architecture · Nov 2026</span>
             <span className="flex items-center gap-2">

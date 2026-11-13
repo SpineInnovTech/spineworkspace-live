@@ -157,6 +157,10 @@ Integrations no longer repeats a second page title under the console heading. Th
 
 The sign-in continuation, the session recovery retry and sign-in actions, the Twin rail entry, and the Integrations return control use the shared console button. The sign-in gate was opened locally without a session, in light and with the dark class applied. The button label is Continue with One Access, and its address is the One Access login URL. Session recovery and the Twin rail were not opened in the browser. A signed-in console was not opened.
 
+## Planning frames and remaining link actions, 2026-11-13
+
+The five estate planning notes used 1280px or 1440px columns inside a full-width heading. Those columns are gone, and the section inset matches the heading. Header actions use the shared outline button. The cumulative-plan sentence link uses the shared link button. Control reconciliation, registry source links, Twin intake, and the draft reload use the shared link button. Twin pagination keeps the primary color and drops the hover underline. Unbound module copy fills the console body. Planning-note, Estate Hub, Twin, intake, control, and registry tests passed: 6 files, 35/35. `pnpm exec tsc --noEmit` in `apps/platform` was clean. These signed-in pages were not opened. The planning notes still use their recorded violet, amber, and emerald marks. Verdict remains PARTIALLY COMPLETE.
+
 ## Estate Hub cards, 2026-11-13
 
 Estate Hub used a 1440px column and fixed orange, red, and amber hosting marks. The column is gone. Summary, filter, catalog, and playbook cards use the console border and shadow. Hosting marks use primary, foreground, destructive, warning, and muted. The playbook and console actions use the shared outline button. Estate Hub and planning-note tests passed: 2 files, 6/6. `pnpm exec tsc --noEmit` in `apps/platform` was clean. The signed-in Estate Hub was not opened. Verdict remains PARTIALLY COMPLETE.
