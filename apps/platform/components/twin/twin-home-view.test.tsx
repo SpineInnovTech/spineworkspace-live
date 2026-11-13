@@ -125,4 +125,7 @@ it("uses the console title and body sizes", () => {
   expect(css).not.toContain("font: 10px");
   expect(css).toContain("font-size: 0.75rem");
   expect(css).toContain("font-size: 0.875rem");
+  expect(css).toContain(".metric strong { font-family: var(--iw-font-mono), ui-monospace, monospace; font-size: 1.125rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; color: var(--foreground); }");
+  expect(css).not.toContain("0 1px 3px 0 rgb(0 0 0 / 0.1)");
+  expect(css).toContain("box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05)");
 });

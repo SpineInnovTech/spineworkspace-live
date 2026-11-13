@@ -157,6 +157,10 @@ Integrations no longer repeats a second page title under the console heading. Th
 
 The sign-in continuation, the session recovery retry and sign-in actions, the Twin rail entry, and the Integrations return control use the shared console button. The sign-in gate was opened locally without a session, in light and with the dark class applied. The button label is Continue with One Access, and its address is the One Access login URL. Session recovery and the Twin rail were not opened in the browser. A signed-in console was not opened.
 
+## Twin Home counts, 2026-11-13
+
+Twin Home run counts were 24px. They now use the mono 18px number used by the other console metrics. The composer, count strip, and result use the console card shadow. Twin Home view tests — 1 file, 2/2. A local stylesheet render of the count strip is in `twin-metrics-1440.png`. That render is not an authenticated open of `/intelligence/twin`. Verdict remains PARTIALLY COMPLETE.
+
 ## Connection and activation records, 2026-11-13
 
 Connection facts, grants, consumers, and capability routes use the console card. Activation steps use the same card. Entity choices use the card, and the selected entity stays on the inverse fill. Estate Hub recorded counts and the commercial illustrative target use the mono 18px number. Entity graph, Estate Hub, planning-note, activation, connection-detail, and breadcrumb tests — 6 files, 21/21. `pnpm exec tsc --noEmit` in `apps/platform` was clean. A local stylesheet render of those cards is in `console-records-1440.png`. That render is not an authenticated open. Verdict remains PARTIALLY COMPLETE.

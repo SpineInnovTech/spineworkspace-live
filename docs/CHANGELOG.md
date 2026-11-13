@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Twin Home counts use the console number
+
+- Twin Home run counts use the mono 18px number. The composer, count strip, and result use the console card shadow. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Connection and activation records use the console card
 
 - Connection facts, grants, consumers, and routes, plus activation steps, use the console card. Entity choices use that card, and the selected entity stays inverse. Recorded Estate Hub and commercial counts use the mono 18px number. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
