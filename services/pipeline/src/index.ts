@@ -1,3 +1,4 @@
+import { handlePersonalContinuity } from "./personal-continuity";
 import { drainHeldPipelineIntake } from "./pipeline-intake-hold";
 import { handlePipelineConsole } from "./pipeline-console";
 import { handleOperatorReconciliation } from "./operator-reconciliation";
@@ -1659,6 +1660,10 @@ export default {
 
     if (url.pathname === "/internal/activation/hydration-coverage") {
       return handleHydrationCoverage(request, env.CACHE_DB, env.SERVICE_SECRET);
+    }
+
+    if (url.pathname === "/internal/personal-continuity" || url.pathname.startsWith("/internal/personal-continuity/")) {
+      return handlePersonalContinuity(request, env);
     }
 
     if (url.pathname === "/internal/operator/reconciliation") return handleOperatorReconciliation(request, env);

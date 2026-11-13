@@ -244,7 +244,7 @@ app.post("/v1/policies", async (c) => {
         {
           success: false,
           error: "Validation error",
-          details: error.errors,
+          details: error.issues,
         },
         400
       );
@@ -299,7 +299,7 @@ app.put("/v1/policies/:id", async (c) => {
         {
           success: false,
           error: "Validation error",
-          details: error.errors,
+          details: error.issues,
         },
         400
       );
@@ -419,13 +419,13 @@ app.post("/v1/check", async (c) => {
   } catch (error: any) {
     if (error instanceof z.ZodError) {
       logWithContext(correlationId, "warn", "Governance validation error", {
-        errors: error.errors,
+        errors: error.issues,
       });
       return c.json(
         {
           success: false,
           error: "Validation error",
-          details: error.errors,
+          details: error.issues,
           correlation_id: correlationId,
         },
         400
@@ -473,7 +473,7 @@ app.post("/v1/approve", async (c) => {
         {
           success: false,
           error: "Validation error",
-          details: error.errors,
+          details: error.issues,
         },
         400
       );
@@ -512,7 +512,7 @@ app.post("/v1/reject", async (c) => {
         {
           success: false,
           error: "Validation error",
-          details: error.errors,
+          details: error.issues,
         },
         400
       );
@@ -588,7 +588,7 @@ app.get("/v1/audit", async (c) => {
         {
           success: false,
           error: "Validation error",
-          details: error.errors,
+          details: error.issues,
         },
         400
       );

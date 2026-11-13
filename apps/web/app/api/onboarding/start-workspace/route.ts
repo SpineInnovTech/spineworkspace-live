@@ -2,6 +2,7 @@
 import { verifiedOnboardingProgress } from "@/lib/onboarding/verified-progress";
 import { NextRequest, NextResponse } from "next/server";
 import {
+  accountSuccessResponsibility,
   estateProjectionIdForLabel,
   workProfileHomePath,
   workRoleOption,
@@ -9,6 +10,7 @@ import {
   resolveOperationalProjection,
   defaultViewForProjection,
 } from "@spineworkspace/workbench-config";
+import { signupDataLoadPlan } from "@spineworkspace/types";
 import { bearerFromRequestHeaders } from "@/lib/session";
 import { configuredGatewayOrigin, resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 import { readWorkspaceIdentity } from "@/lib/server/workspace-identity";
@@ -108,6 +110,7 @@ export async function POST(request: NextRequest) {
     "entryDomain",
     "entry_domain",
     "domain",
+    "responsibility",
   ];
   if (
     !body ||
@@ -133,6 +136,11 @@ export async function POST(request: NextRequest) {
   }
   const option = workRoleOption((body as { role?: unknown }).role);
   if (!option) return json({ error: "work_role_invalid" }, 400);
+  const requestedResponsibility = (body as { responsibility?: unknown }).responsibility;
+  const responsibility = accountSuccessResponsibility(requestedResponsibility);
+  if (requestedResponsibility !== undefined && (!responsibility || responsibility.workRole !== option.role)) {
+    return json({ error: "work_role_invalid" }, 400);
+  }
   const entryProjection =
     typeof rawEntryDomain === "string"
       ? resolveSolutionEntry(
@@ -166,6 +174,7 @@ export async function POST(request: NextRequest) {
     const workProfile = {
       role: option.role,
       projectionId: canonicalDomain,
+      ...(responsibility ? { responsibility: responsibility.id } : {}),
       industry:
         typeof typedBody.industry === "string" && typedBody.industry.trim()
           ? typedBody.industry.trim()
@@ -175,7 +184,10 @@ export async function POST(request: NextRequest) {
           ? typedBody.organization.trim()
           : "Acme Cloud",
     };
-    const response = json({ tenantId: "tenant-acme", workProfile, next: nextDestination }, 200);
+    const response = json(
+      { tenantId: "tenant-acme", workProfile, next: nextDestination, dataLoad: signupDataLoadPlan(new Date().toISOString()) },
+      200
+    );
     const onboardingCookieValue = await encodeOnboardingState(
       verifiedOnboardingProgress({ userId: "qa-user-001", tenantId: "tenant-acme", workProfile })
     );
@@ -267,6 +279,7 @@ export async function POST(request: NextRequest) {
       role: (body as { role: unknown }).role,
       industry: context.industry,
       organization: context.organization,
+      ...(responsibility ? { responsibility: responsibility.id } : {}),
     };
     const updateRes = await (
       await resolveGatewayFetcher()
@@ -311,10 +324,23 @@ export async function POST(request: NextRequest) {
           : `/workspace/work/${canonical}/${defaultView}`;
     }
 
+    const openedAt = new Date().toISOString();
+    // Admission is a schedule. A missing connection must not block the workspace.
+    const admit = await resolveGatewayFetcher();
+    await Promise.resolve(
+      admit(`${origin}/api/v1/workspace/initial-data`, {
+        method: "POST",
+        headers: { authorization: bearer, "content-type": "application/json" },
+        body: "{}",
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      })
+    ).catch(() => null);
     const response = json({
       tenantId: user.tenantId,
       workProfile: user.workProfile,
       next: nextDestination,
+      dataLoad: signupDataLoadPlan(openedAt),
     });
     const onboardingCookieValue = await encodeOnboardingState(verifiedOnboardingProgress(user));
     response.cookies.set(ONBOARDING_COOKIE, onboardingCookieValue, onboardingCookieOptions());

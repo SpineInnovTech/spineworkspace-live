@@ -1,3 +1,4 @@
+import { PlatformFeatures } from "@spineworkspace/design-system";
 import { HomeHeroPreview } from "@/components/home/home-hero-preview";
 import { HomeMarquee } from "@/components/home/home-marquee";
 import { PageHero } from "@/components/page-hero";
@@ -64,6 +65,7 @@ export function ProductHome() {
       </section>
 
       <HomeMarquee />
+      <PlatformFeatures />
       <FeatureBento />
       <SolutionLinks />
       <MarketingClose />

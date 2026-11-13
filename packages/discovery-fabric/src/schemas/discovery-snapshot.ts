@@ -11,7 +11,7 @@ const discoveredEntitySchema = z
     id: z.string().min(1),
     kind: z.enum(["tool", "mcp", "plugin", "skill", "agent", "model", "workflow", "host"]),
     name: z.string().min(1),
-    raw: z.record(z.unknown()).optional(),
+    raw: z.record(z.string(), z.unknown()).optional(),
   })
   .strict();
 

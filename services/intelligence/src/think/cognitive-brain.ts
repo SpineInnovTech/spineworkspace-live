@@ -652,9 +652,9 @@ const ContextToTruthSchema = z
       .array(
         z.object({
           type: z.string(),
-          data: z.record(z.any()).optional(),
+          data: z.record(z.string(), z.any()).optional(),
           name: z.string().optional(),
-          properties: z.record(z.any()).optional(),
+          properties: z.record(z.string(), z.any()).optional(),
         })
       )
       .optional(),

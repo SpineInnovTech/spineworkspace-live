@@ -2,7 +2,7 @@ import { z } from "zod";
 const tool = z.object({
   name: z.string().regex(/^[a-zA-Z0-9_.-]{1,128}$/),
   description: z.string().max(2000),
-  inputSchema: z.record(z.unknown()),
+  inputSchema: z.record(z.string(), z.unknown()),
 });
 export const mcpInventorySnapshot = z.object({
   version: z.literal("mcp-inventory.v1"),

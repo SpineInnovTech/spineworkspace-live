@@ -9,7 +9,7 @@ operation that is published but missing here fails the build.
 
 - Contract version: `spineworkspace-platform-contract.v2`
 - API version: `v1`
-- Operations: 132
+- Operations: 137
 
 ## How to read a row
 
@@ -436,3 +436,19 @@ These additive operations preserve the existing identity and consent owners. Inv
 Key issuance returns 201 initially and 200 on an idempotent replay; replay never reveals the secret. A lost one-time secret requires revoking the retained key and issuing a new key. Keys only support the two bounded metadata-read routes. Key reads write usage audits.
 
 Domain-role decisions apply to the organization membership; current workspace selection guards the session. Contributor permits bounded preparation within the selected domain, never approval or external execution. Canonical record authorization remains an additional boundary. Registry review records inspection evidence only; activation remains with its owning workflow.
+
+## Personal continuity
+
+These operations require a verified product session, exact expected workspace and current Personal context. Machine keys and host principals cannot access Personal records. Use the same request key for an identical command and independently read the exact record before confirming completion.
+
+| operationId | Method | Path | Audience | Auth | Stability | Behavior | SDK |
+|---|---|---|---|---|---|---|---|
+| `personal_context_select` | POST | `/api/v1/personal-continuity/context` | workbench | bearer | additive | sync | — |
+| `personal_memory_list` | GET | `/api/v1/personal-continuity` | workbench | bearer | additive | sync | — |
+| `personal_memory_save` | POST | `/api/v1/personal-continuity` | workbench | bearer | additive | sync | — |
+| `personal_memory_read` | GET | `/api/v1/personal-continuity/{recordId}` | workbench | bearer | additive | sync | — |
+| `personal_memory_forget` | DELETE | `/api/v1/personal-continuity/{recordId}` | workbench | bearer | additive | sync | — |
+
+Twin ask/chat accept `personal_memory_id` for an exact owned note; saved contents are fetched by the owner and current authorization is rechecked after inference. AI answers are not automatically saved. Forgetting clears title/content while retaining minimal provenance and receipts. See the [Personal continuity contract](../../apps/platform/docs/PERSONAL-CONTINUITY.md).
+
+Approval outcomes may additionally include `execution.refusal`: an immutable stop before provider dispatch. It never means completion or permits retrying a consumed approval; a new plan is required.

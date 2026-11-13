@@ -47,6 +47,9 @@ describe("Platform contract generation", () => {
       ["/api/v1/keys/{keyId}", "delete", "ApiKeyRevoke"],
       ["/api/v1/access/domain-roles/{memberId}", "put", "DomainRoleCommand"],
       ["/api/v1/control-registries", "post", "RegistryReviewCommand"],
+      ["/api/v1/personal-continuity/context", "post", "PersonalContextSelect"],
+      ["/api/v1/personal-continuity", "post", "PersonalMemorySave"],
+      ["/api/v1/personal-continuity/{recordId}", "delete", "PersonalMemoryDelete"],
     ]) {
       const route = spec.paths[path][method];
       expect(route.requestBody?.content["application/json"].schema).toEqual({
@@ -64,6 +67,8 @@ describe("Platform contract generation", () => {
       "/api/v1/keys/{keyId}",
       "/api/v1/access/domain-roles/{memberId}",
       "/api/v1/control-registries/reviews/{requestKey}",
+      "/api/v1/personal-continuity",
+      "/api/v1/personal-continuity/{recordId}",
     ]) {
       expect(spec.paths[path].get.responses).toHaveProperty("200");
     }

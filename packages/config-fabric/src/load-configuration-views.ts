@@ -53,7 +53,7 @@ const configurationViewSchema = z
           .regex(/^[a-z0-9][a-z0-9.-]*$/, "metadata.id must be lowercase stable id"),
         version: z.string().optional(),
         owner: z.string().optional(),
-        labels: z.record(z.string()).optional(),
+        labels: z.record(z.string(), z.string()).optional(),
       })
       .strict(),
     extends: z.array(z.string().min(1)).optional(),

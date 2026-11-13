@@ -59,10 +59,11 @@ export function parseConfigurationLifecycleReply<K extends ConfigurationReplyKin
 ): z.infer<(typeof configurationLifecycleDataSchemas)[K]> | null {
   const envelope = z.object({ format: z.literal("configuration-lifecycle.v1"),
     scope: z.object({ tenantId: identifier, workspaceId: identifier, principalId: identifier }).strict(),
-    asOf: instant, data: configurationLifecycleDataSchemas[kind] }).strict().safeParse(value);
+    asOf: instant, data: z.unknown() }).strict().safeParse(value);
   if (!envelope.success || Object.entries(expected).some(([key, item]) => envelope.data.scope[key as keyof ConfigurationScope] !== item)) return null;
-  const data = envelope.data.data;
-  if (!data) return null;
+  const parsed = configurationLifecycleDataSchemas[kind].safeParse(envelope.data.data);
+  if (!parsed.success) return null;
+  const data = parsed.data;
   const versions = "versions" in data ? data.versions : "version" in data && data.version ? [data.version] : [];
   if (versions.some(version => version.tenantId !== expected.tenantId || version.workspaceId !== expected.workspaceId)) return null;
   if ("events" in data && data.events.some(event => event.tenantId !== expected.tenantId || event.workspaceId !== expected.workspaceId)) return null;
@@ -71,9 +72,17 @@ export function parseConfigurationLifecycleReply<K extends ConfigurationReplyKin
     data.versions.filter(version => version.status === "active" || version.status === "observed").some(version => version.id !== data.activeVersionId))) return null;
   if ((kind === "apply" || kind === "active" || kind === "observe") && "version" in data && data.version &&
     !["active", "observed"].includes(data.version.status)) return null;
-  if ("validation" in data && (JSON.stringify(data.validation) !== JSON.stringify(data.version.validation) ||
-    data.version.status !== (data.validation.valid ? "validated" : "rejected"))) return null;
-  if ("observation" in data && (JSON.stringify(data.observation) !== JSON.stringify(data.version.observation) ||
-    data.version.status !== (data.observation.state === "verified" ? "observed" : "active"))) return null;
+  if ("validation" in data) {
+    const validation = configurationValidationSchema.safeParse(data.validation);
+    if (!validation.success || !("version" in data) || !data.version ||
+      JSON.stringify(validation.data) !== JSON.stringify(data.version.validation) ||
+      data.version.status !== (validation.data.valid ? "validated" : "rejected")) return null;
+  }
+  if ("observation" in data) {
+    const observation = configurationObservationSchema.safeParse(data.observation);
+    if (!observation.success || !("version" in data) || !data.version ||
+      JSON.stringify(observation.data) !== JSON.stringify(data.version.observation) ||
+      data.version.status !== (observation.data.state === "verified" ? "observed" : "active")) return null;
+  }
   return data as z.infer<(typeof configurationLifecycleDataSchemas)[K]>;
 }

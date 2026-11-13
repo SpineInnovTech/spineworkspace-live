@@ -56,6 +56,7 @@ it("keeps the Workbench usable while waiting and refreshes only when projected r
     await vi.advanceTimersByTimeAsync(5000);
   });
   expect(mocks.refresh).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole("status").textContent).toMatch(/Full sync in 12 hours/);
   await act(async () => {
     await vi.advanceTimersByTimeAsync(5000);
   });
@@ -69,6 +70,31 @@ it("keeps the Workbench usable while waiting and refreshes only when projected r
   });
   expect(mocks.refresh).toHaveBeenCalledTimes(2);
   expect(screen.queryByRole("status")).toBeNull();
+});
+it("counts the full sync only for providers that have not finished one", async () => {
+  const pendingAt = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  const completedAt = new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString();
+  state = {
+    providers: [
+      { state: "healthy", lastCreamyAt: completedAt, lastFullSyncAt: completedAt },
+      { state: "healthy", lastCreamyAt: pendingAt, coverage: "bounded" },
+    ],
+    projection: { status: "ready", records: 2 },
+  };
+  render(<WorkspaceInitialData scope="a" />);
+  await drain();
+  expect(screen.getByRole("status").textContent).toMatch(/Full sync in 11 hours/);
+});
+it("keeps a later delta sync from reading as a due full sync", async () => {
+  const completedAt = new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString();
+  state = {
+    providers: [{ state: "syncing", lastCreamyAt: completedAt, lastFullSyncAt: completedAt }],
+    projection: { status: "ready", records: 2 },
+  };
+  render(<WorkspaceInitialData scope="a" />);
+  await drain();
+  expect(screen.getByRole("status").textContent).toMatch(/Sync in progress/);
+  expect(screen.getByRole("status").textContent).not.toMatch(/Full sync is due/);
 });
 it("provides a resumable setup link with the original work view", async () => {
   render(<WorkspaceInitialData scope="a" />);

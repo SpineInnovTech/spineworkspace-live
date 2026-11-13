@@ -736,7 +736,10 @@ function seedEntitiesForProfile(profile, { accountId = null } = {}) {
   const tenantId = profile.dimensions?.tenantId ?? "tenant-demo";
   const seedId = accountId ?? `mock-${projectionId}-1`;
 
-  if (projectionId === "account-success" && seedEntityType === "account") {
+  if (
+    (projectionId === "account-success" || projectionId === "technical-account-success") &&
+    seedEntityType === "account"
+  ) {
     const northwindId = "demo-uat-acme-acct-northwind";
     const focusId = accountId ?? profile.dimensions?.activeEntityId ?? northwindId;
     const focusName = focusId === "spine-acme" ? "Acme Corp" : "Northwind Logistics (DEMO)";
@@ -752,10 +755,15 @@ function seedEntitiesForProfile(profile, { accountId = null } = {}) {
           csm: "Demo CSM",
           arr: 184_000,
           health_score: 38,
+          health_score_change: -4,
+          industry_vertical: "SaaS",
+          contract_type: "Annual",
+          days_to_renewal: 21,
           status: "at_risk",
           renewal_date: new Date(Date.now() + 21 * 86_400_000).toISOString().slice(0, 10),
           last_touch: new Date().toISOString(),
-          metadata: { is_demo: true, source: "uat_seed", risk: "high" },
+          load_phase: "creamy",
+          metadata: { is_demo: true, source: "uat_seed", risk: "high", load_phase: "creamy" },
         },
         {
           id: "demo-uat-acme-acct-globex",
@@ -766,8 +774,13 @@ function seedEntitiesForProfile(profile, { accountId = null } = {}) {
           industry: "Retail",
           arr: 92_000,
           health_score: 64,
+          health_score_change: 2,
+          industry_vertical: "Retail",
+          contract_type: "Annual",
+          days_to_renewal: 45,
           status: "watch",
-          metadata: { is_demo: true, source: "uat_seed" },
+          load_phase: "creamy",
+          metadata: { is_demo: true, source: "uat_seed", load_phase: "creamy" },
         },
         {
           id: "demo-uat-acme-acct-initech",
@@ -778,8 +791,13 @@ function seedEntitiesForProfile(profile, { accountId = null } = {}) {
           industry: "Healthcare",
           arr: 128_000,
           health_score: 86,
+          health_score_change: 6,
+          industry_vertical: "Healthcare",
+          contract_type: "Annual",
+          days_to_renewal: 90,
           status: "healthy",
-          metadata: { is_demo: true, source: "uat_seed" },
+          load_phase: "creamy",
+          metadata: { is_demo: true, source: "uat_seed", load_phase: "creamy" },
         },
       ]),
     };
@@ -1465,13 +1483,30 @@ const server = createServer(async (req, res) => {
     return;
   }
 
-  // Empty authorized connection inventory: fixture projection rows are not a
-  // successful host sync. This models the real initial-data contract honestly.
+  // Signup projects the creamy account slice immediately. Full sync stays due
+  // 12 hours later. These rows are the local creamy layer, not a host OAuth sync.
   if (url.pathname === "/api/v1/workspace/initial-data" && ["GET", "POST"].includes(req.method)) {
     if (!identity?.tenant_id || identity.needsTenantSelection) {
       json(res, identity ? 403 : 401, { error: "membership_required" }); return;
     }
-    json(res, 200, { providers: [] });
+    const creamyStartedAt = new Date().toISOString();
+    json(res, 200, {
+      providers: [
+        {
+          provider: "spine",
+          state: "healthy",
+          phase: "creamy",
+          lastCreamyAt: creamyStartedAt,
+          coverage: "bounded",
+        },
+      ],
+      dataLoad: {
+        phase: "creamy",
+        creamyStartedAt,
+        fullSyncDelayHours: 12,
+        fullSyncDueAt: new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString(),
+      },
+    });
     return;
   }
 

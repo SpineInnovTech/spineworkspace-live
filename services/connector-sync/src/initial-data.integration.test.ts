@@ -119,7 +119,7 @@ function fixture() {
     state: () => JSON.parse(kv.get("sync:tenant-a:hubspot") || "{}"),
   };
 }
-it("verified entry admits one run across concurrent mounts and returning sessions, then schedules bound full sync", async () => {
+it("verified entry admits one creamy run, then schedules full sync 12 hours later", async () => {
   const f = fixture();
   const first = await Promise.all([f.start(), f.start()]);
   const a = await first[0].json(),
@@ -144,6 +144,11 @@ it("verified entry admits one run across concurrent mounts and returning session
   f.restart();
   await f.start();
   expect(f.send).toHaveBeenCalledTimes(1);
+  const creamyAt = Date.parse(f.state().last_creamy_at);
+  await f.sweep();
+  expect(f.queue).toHaveLength(0);
+  vi.useFakeTimers();
+  vi.setSystemTime(creamyAt + 12 * 60 * 60 * 1000 + 60_000);
   await f.sweep();
   expect(f.queue[0]).toMatchObject({
     phase: "full",

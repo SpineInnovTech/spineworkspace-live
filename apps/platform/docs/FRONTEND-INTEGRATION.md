@@ -5,7 +5,7 @@ other frontends own their product views. All of them use Gateway identity and
 service contracts; a frontend must not copy Platform's connection or
 configuration database into its own store.
 
-## Current completion boundary — 2026-11-10
+## Current completion boundary — 2026-11-11
 
 The Platform is not ready for an unrestricted frontend cutover. The current
 local audit and completion backlog are in
@@ -20,7 +20,8 @@ whole platform or its current live release.
 - Frontends use a verified user session and current Gateway membership. The
   Console's previous process-local API keys are retired: they did not provide
   durable, scoped authority. Existing keys issued by that preview mechanism
-  stop authenticating; durable key issuance is still unavailable.
+  stop authenticating. Durable, scoped key issuance and revocation now use the retained
+  owner with independent readback; machine keys do not grant Personal session access.
 - A Lovable project editor URL is not a deployed browser origin. Exact client
   origins, trusted session exchange, workspace selection, expiry, sign-out and
   revoked access need verification before the frontend is connected. CORS
@@ -31,14 +32,23 @@ whole platform or its current live release.
   business records or approved memory.
 - The workspace approval queue opens a saved-plan workflow with durable
   approve/reject, governed execution and independent outcome readback. Central
-  execution plans lack authoritative domain provenance: an explicit domain-role
-  policy currently blocks those plans rather than inferring a domain from the
-  current lens. See [domain approval readiness](DOMAIN-ROLES-READINESS.md).
+  execution plans bind supported targets to the canonical Work, related entity,
+  domain and intake evidence, then recheck current roles and target ownership.
+  Unsupported or legacy unattributed plans remain blocked under explicit domain
+  policy. Durable refusal receipts preserve consumed claims and require a new plan.
+  See [domain approval readiness](DOMAIN-ROLES-READINESS.md).
 - HubSpot reconnect reuses the single matching owned broker connection, with
-  independent status readback. Concurrent first-time authorization still needs
-  a durable session lifecycle to prevent duplicate broker sessions. Provider
+  independent status readback. The retained intent/flow/grant lifecycle governs
+  first-time authorization. Provider
   credentials remain in Nango; live provider acceptance has not been replaced
   by fixture tests.
+
+- Personal continuity publishes session-only save/list/read/forget/context operations
+  and optional exact-note Twin resume. AI output is not automatically saved. See
+  [PERSONAL-CONTINUITY.md](PERSONAL-CONTINUITY.md).
+- The existing L1 declarations constrain the retained Integration Management owner.
+  Registry snapshot reviews attest inspected state; they do not grant execution
+  or approve newly discovered writes. Current bindings and Govern remain required.
 
 ## Connection flow
 

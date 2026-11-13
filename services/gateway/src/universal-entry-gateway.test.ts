@@ -634,6 +634,24 @@ describe.skipIf(!DatabaseSync)("semantic host facade authority", () => {
       expect(forwarded).toHaveBeenCalledOnce();
     } finally { raw.close(); }
   });
+  it("clears the workbench event heartbeat when the client cancels the stream", async () => {
+    const raw = sqliteDb();
+    const clear = vi.spyOn(globalThis, "clearInterval");
+    try {
+      const configured = env(raw);
+      const bearer = await token("stream-member", "stream-member@example.test");
+      const onboard = await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), configured, ctx);
+      expect(onboard.status).toBe(201);
+      const response = await gateway.fetch(call("/api/v1/workbench/events/stream", bearer), configured, ctx);
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-type")).toContain("text/event-stream");
+      await response.body?.cancel();
+      expect(clear).toHaveBeenCalled();
+    } finally {
+      clear.mockRestore();
+      raw.close();
+    }
+  });
   it("retires legacy host ingestion without forwarding to Loader", async () => {
     const raw = sqliteDb();
     try {

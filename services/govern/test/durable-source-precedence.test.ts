@@ -233,6 +233,9 @@ async function prepare(options: {
   permissions?: string;
 }) {
   const db = new FakeD1();
+  db.tables.tenants.push({id:tenantId,status:"active"});
+  db.tables.workspaces.push({id:workspaceId,tenant_id:tenantId});
+  db.tables.tenant_users.push({id:"membership_001",principal_id:"actor_001",tenant_id:tenantId,status:"active",role:"manager",metadata:null});
   for (const source of options.connections) seedConnection(db, source);
 
   const env = {

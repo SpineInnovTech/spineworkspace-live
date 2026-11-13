@@ -24,10 +24,12 @@ import { resolveIdentityProjectIdForRuntime } from "./effective-config-boot";
 import { resolveIdentityPrincipal } from "./identity-principal";
 import { neonAuthBaseUrlFromEnv, tenantMembershipRowId } from "@spineworkspace/types";
 import { profileFromMembershipRows } from "./tenant-membership-profile";
-import { domainAccessPolicy, canonicalDomainIds, WORK_ROLE_OPTIONS, workProfileFromMetadata, workProfileHomePath, workRoleOption } from "@spineworkspace/workbench-config";
+import { accountSuccessResponsibility, domainAccessPolicy, canonicalDomainIds, WORK_ROLE_OPTIONS, workProfileFromMetadata, workProfileHomePath, workRoleOption } from "@spineworkspace/workbench-config";
 import { roleGrantFor } from "./domain-grants";
 import { ensureVerifiedTenantMembership } from "./tenant-membership-sync";
 import { provisionExternalWorkspace } from "./external-workspace";
+import { routeInitialData } from "./initial-data";
+import { signupDataLoadPlan } from "@spineworkspace/types";
 
 // A legacy row id can link a principal only while explicit authority is absent.
 const SQL_VERIFIED_PRINCIPAL_MATCH = "(principal_id = ? OR (id = ? AND COALESCE(principal_id, '') = ''))";
@@ -133,6 +135,7 @@ async function handleSignup(request: Request, env: Env): Promise<Response> {
     return json({ error: "account_exists_sign_in_required", message: "Sign in to use your existing account." }, 409);
   }
   const userId = crypto.randomUUID();
+  const dataLoad = signupDataLoadPlan(now);
 
   // Check slug uniqueness
   const slugExists = await tenantsDb
@@ -149,9 +152,16 @@ async function handleSignup(request: Request, env: Env): Promise<Response> {
     tenantsDb
       .prepare(
         `INSERT INTO tenants (id, name, slug, plan, status, settings, metadata, created_at, updated_at)
-         VALUES (?, ?, ?, 'free', 'active', '{}', '{}', ?, ?)`
+         VALUES (?, ?, ?, 'free', 'active', '{}', ?, ?, ?)`
       )
-      .bind(tenantId, company_name || name, tenantSlug, now, now),
+      .bind(
+        tenantId,
+        company_name || name,
+        tenantSlug,
+        JSON.stringify({ data_load: dataLoad }),
+        now,
+        now
+      ),
 
     tenantsDb
       .prepare(
@@ -197,9 +207,24 @@ async function handleSignup(request: Request, env: Env): Promise<Response> {
     userId,
     action: "auth.signup",
     resource: `user:${userId}`,
-    detail: { email, provider: "password" },
+    detail: { email, provider: "password", data_load: dataLoad.phase },
     ipAddress: extractClientIp(request),
   });
+
+  if (env.CONNECTOR_SYNC) {
+    try {
+      await routeInitialData(
+        new Request("https://gateway.internal/api/v1/workspace/initial-data", {
+          method: "POST",
+          body: "{}",
+        }),
+        env,
+        { tenantId, workspaceId, userId }
+      );
+    } catch {
+      // Workspace entry retries the creamy admission. Signup still succeeds.
+    }
+  }
 
   return json(
     {
@@ -207,6 +232,7 @@ async function handleSignup(request: Request, env: Env): Promise<Response> {
       user: { id: userId, email, name, role: "owner" },
       tenant: { id: tenantId, name: company_name || name, slug: tenantSlug, plan: "free" },
       workspace: { id: workspaceId, name: "Default" },
+      dataLoad,
     },
     201
   );
@@ -618,9 +644,11 @@ async function updateWorkProfile(token: string, patch: Record<string, unknown>, 
     ? workRoleOption((requested as { role?: unknown }).role) : null;
   if (!option) return json({ error: "work_role_invalid" }, 400);
   const context = requested as Record<string, unknown>;
-  if (Object.keys(context).some((key) => !["role", "projectionId", "industry", "organization"].includes(key)) ||
+  const responsibility = accountSuccessResponsibility(context.responsibility);
+  if (Object.keys(context).some((key) => !["role", "projectionId", "industry", "organization", "responsibility"].includes(key)) ||
       (context.industry !== undefined && (typeof context.industry !== "string" || !context.industry.trim() || context.industry.length > 100)) ||
-      (context.organization !== undefined && (typeof context.organization !== "string" || !context.organization.trim() || context.organization.length > 200))) {
+      (context.organization !== undefined && (typeof context.organization !== "string" || !context.organization.trim() || context.organization.length > 200)) ||
+      (context.responsibility !== undefined && (!responsibility || responsibility.workRole !== option.role))) {
     return json({ error: "work_profile_fields_invalid" }, 400);
   }
   const db = getTenantsDb(env);
@@ -704,6 +732,7 @@ async function updateWorkProfile(token: string, patch: Record<string, unknown>, 
   const workProfile = { role: option.role, projectionId: option.projectionId,
     ...(typeof context.industry === "string" ? { industry: context.industry.trim() } : {}),
     ...(typeof context.organization === "string" ? { organization: context.organization.trim() } : {}),
+    ...(responsibility ? { responsibility: responsibility.id } : {}),
   };
   const updatedAllowedDomains = Array.from(new Set([...existingAllowed, option.projectionId, "personal"]));
 

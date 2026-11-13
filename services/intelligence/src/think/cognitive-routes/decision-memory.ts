@@ -29,15 +29,15 @@ const DecisionCreateSchema = z.object({
   entity_type: z.string(),
   entity_id: z.string().uuid(),
   action_type: z.string(),
-  action_params: z.record(z.any()).optional(),
-  context_snapshot: z.record(z.any()).optional(),
+  action_params: z.record(z.string(), z.any()).optional(),
+  context_snapshot: z.record(z.string(), z.any()).optional(),
   evidence_ids: z.array(z.string().uuid()).optional(),
   actual_reason: z.string(),
   alternatives_considered: z.array(z.string()).optional(),
   confidence_at_decision: z.number().min(0).max(1),
   trust_score_at_decision: z.number().min(0).max(1).optional(),
   autonomy_level_at_decision: z.number().min(0).max(3).optional(),
-  policy_snapshot: z.record(z.any()).optional(),
+  policy_snapshot: z.record(z.string(), z.any()).optional(),
 });
 
 const DecisionFeedbackSchema = z.object({
@@ -164,7 +164,7 @@ decisionMemoryRoutes.post("/", async (c) => {
     return c.json({ id, success: true }, 201);
   } catch (err: any) {
     if (err instanceof z.ZodError) {
-      return c.json({ error: "Validation error", details: err.errors }, 400);
+      return c.json({ error: "Validation error", details: err.issues }, 400);
     }
     return c.json({ error: err.message }, 500);
   }
@@ -200,7 +200,7 @@ decisionMemoryRoutes.patch("/:id/feedback", async (c) => {
     return c.json({ id, was_correct, success: true });
   } catch (err: any) {
     if (err instanceof z.ZodError) {
-      return c.json({ error: "Validation error", details: err.errors }, 400);
+      return c.json({ error: "Validation error", details: err.issues }, 400);
     }
     return c.json({ error: err.message }, 500);
   }

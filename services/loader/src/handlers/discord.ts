@@ -5,12 +5,12 @@ import { z } from "zod";
 const DiscordInteractionSchema = z.object({
   id: z.string(),
   type: z.number(),
-  data: z.record(z.unknown()).optional(),
+  data: z.record(z.string(), z.unknown()).optional(),
   token: z.string().optional(),
   guild_id: z.string().optional(),
   channel_id: z.string().optional(),
-  member: z.record(z.unknown()).optional(),
-  user: z.record(z.unknown()).optional(),
+  member: z.record(z.string(), z.unknown()).optional(),
+  user: z.record(z.string(), z.unknown()).optional(),
 });
 
 function normalizeDiscordEvent(data: z.infer<typeof DiscordInteractionSchema>) {

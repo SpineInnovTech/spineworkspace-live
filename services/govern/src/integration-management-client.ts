@@ -1,3 +1,9 @@
+import {
+  isRegistrySemantic,
+  isRegistryTool,
+  isRegistryRoute,
+  isRegistryBinding,
+} from "@spineworkspace/capability";
 /**
  * Service-bound client for Integration Management's durable capability registry.
  *
@@ -55,10 +61,6 @@ export class IntegrationManagementRegistryClient
     this.baseUrl = (options.baseUrl ?? "http://integration-management").replace(/\/$/, "");
     this.headers = {
       "content-type": "application/json",
-      // Service-binding fetches do not reliably inject cf-worker in this
-      // estate, so the caller stamps the internal trust assertion itself.
-      // Public callers cannot forge it — the edge strips inbound cf-worker.
-      "cf-worker": "spineworkspace-govern-worker",
     };
     if (options.serviceSecret) {
       this.headers["x-service-secret"] = options.serviceSecret;
@@ -92,8 +94,18 @@ export class IntegrationManagementRegistryClient
     );
     if (res.status === 404) return undefined;
     this.assertAvailable(res);
-    const body = (await res.json()) as { found: boolean; capability?: SemanticCapability };
-    return body.found ? body.capability : undefined;
+    const body: unknown = await res.json();
+    if (
+      !body ||
+      typeof body !== "object" ||
+      !("found" in body) ||
+      body.found !== true ||
+      !("capability" in body) ||
+      !isRegistrySemantic(body.capability) ||
+      body.capability.id !== capabilityId
+    )
+      throw new CapabilityRegistryUnavailableError(502);
+    return body.capability;
   }
 
   async listTools(capabilityId?: string): Promise<readonly ToolCapability[]> {
@@ -130,21 +142,19 @@ export class IntegrationManagementRegistryClient
     this.allSemanticsPromise ??= this.fetch("/api/v1/capability-registry/semantics").then(
       async (res) => {
         this.assertAvailable(res);
-        const body = (await res.json()) as { semantics: SemanticCapability[] };
-        return body.semantics ?? [];
+        const body: unknown = await res.json();
+        return readRows(body, "semantics", isRegistrySemantic);
       }
     );
     return this.allSemanticsPromise;
   }
 
   private prefetchTools(): Promise<readonly ToolCapability[]> {
-    this.allToolsPromise ??= this.fetch("/api/v1/capability-registry/tools").then(
-      async (res) => {
-        this.assertAvailable(res);
-        const body = (await res.json()) as { tools: ToolCapability[] };
-        return body.tools ?? [];
-      }
-    );
+    this.allToolsPromise ??= this.fetch("/api/v1/capability-registry/tools").then(async (res) => {
+      this.assertAvailable(res);
+      const body: unknown = await res.json();
+      return readRows(body, "tools", isRegistryTool);
+    });
     return this.allToolsPromise;
   }
 
@@ -159,8 +169,8 @@ export class IntegrationManagementRegistryClient
         headers: { "x-tenant-id": tenantId, "x-workspace-id": workspaceId },
       }).then(async (res) => {
         this.assertAvailable(res);
-        const body = (await res.json()) as { routes: CapabilityRouteDescriptor[] };
-        return body.routes ?? [];
+        const body: unknown = await res.json();
+        return readRows(body, "routes", isRegistryRoute);
       });
       this.allRoutesCache.set(key, cached);
     }
@@ -178,8 +188,11 @@ export class IntegrationManagementRegistryClient
         headers: { "x-tenant-id": tenantId, "x-workspace-id": workspaceId },
       }).then(async (res) => {
         this.assertAvailable(res);
-        const body = (await res.json()) as { bindings: ConnectionBinding[] };
-        return body.bindings ?? [];
+        const body: unknown = await res.json();
+        const rows = readRows(body, "bindings", isRegistryBinding);
+        if (rows.some((row) => row.tenantId !== tenantId || row.workspaceId !== workspaceId))
+          throw new CapabilityRegistryUnavailableError(502);
+        return rows;
       });
       this.allBindingsCache.set(key, cached);
     }
@@ -195,7 +208,22 @@ export class IntegrationManagementRegistryClient
   private async fetch(path: string, init?: RequestInit): Promise<Response> {
     return this.fetcher.fetch(`${this.baseUrl}${path}`, {
       ...init,
+      signal: AbortSignal.timeout(10_000),
+      redirect: "error",
       headers: { ...this.headers, ...init?.headers },
     });
   }
+}
+
+function readRows<T>(
+  body: unknown,
+  key: string,
+  guard: (value: unknown) => value is T
+): readonly T[] {
+  if (!body || typeof body !== "object" || Array.isArray(body))
+    throw new CapabilityRegistryUnavailableError(502);
+  const value = (body as Record<string, unknown>)[key];
+  if (!Array.isArray(value) || value.length > 10000 || !value.every(guard))
+    throw new CapabilityRegistryUnavailableError(502);
+  return value;
 }

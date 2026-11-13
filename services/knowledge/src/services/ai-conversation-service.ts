@@ -26,7 +26,7 @@ export const AddMessageSchema = z.object({
   content: z.string(),
   tool_calls: z.array(z.any()).optional(),
   tool_results: z.array(z.any()).optional(),
-  metadata: z.record(z.any()).optional(),
+  metadata: z.record(z.string(), z.any()).optional(),
   tokens_used: z.number().optional(),
 });
 

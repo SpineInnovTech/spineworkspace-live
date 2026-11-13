@@ -177,6 +177,7 @@ it.each(["personal", "adopted"])("grants one company through %s authorization, v
     initializeWorkStore(edge);
     authority.exec(migration("013_capability_fabric_authority"));
     authority.exec(load("services/govern/migrations/001_human_decisions.sql"));
+    authority.exec(load("services/govern/migrations/003_execution_refusals.sql"));
     edge.exec(migration("013_capability_fabric_authority"));
     edge.exec(migration("014_connection_binding_authorization_status"));
     edge.exec(migration("031_managed_connection_intents"));

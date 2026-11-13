@@ -73,60 +73,60 @@ const CATEGORY_TO_FLOW: Record<string, "A" | "B" | "C"> = {
   llm: "C",
 };
 
-const CONNECTOR_LOGOS: Record<string, { slug: string; color?: string }> = {
+const CONNECTOR_LOGOS: Record<string, { slug?: string; domain?: string; color?: string }> = {
   // CRM
   salesforce: { slug: "salesforce", color: "00A1E0" },
   hubspot: { slug: "hubspot", color: "FF7A59" },
-  pipedrive: { slug: "pipedrive", color: "00B67A" },
+  pipedrive: { domain: "pipedrive.com" },
   "zoho-crm": { slug: "zoho", color: "00A1E0" },
-  freshsales: { slug: "freshworks", color: "0052CC" },
-  close: { slug: "close", color: "00E676" },
+  freshsales: { domain: "freshworks.com" },
+  close: { domain: "close.com" },
 
   // Support
   zendesk: { slug: "zendesk", color: "03363D" },
   intercom: { slug: "intercom", color: "0057FF" },
   helpscout: { slug: "helpscout", color: "3197D6" },
-  front: { slug: "front", color: "000000" },
-  freshdesk: { slug: "freshworks", color: "0052CC" },
-  kustomer: { slug: "kustomer", color: "23A393" },
+  front: { domain: "front.com" },
+  freshdesk: { domain: "freshworks.com" },
+  kustomer: { domain: "kustomer.com" },
 
   // Communication
   slack: { slug: "slack", color: "4A154B" },
-  "microsoft-teams": { slug: "microsoftteams", color: "6264A7" },
+  "microsoft-teams": { domain: "teams.microsoft.com" },
   zoom: { slug: "zoom", color: "2D8CFF" },
   twilio: { slug: "twilio", color: "F22F46" },
   discord: { slug: "discord", color: "5865F2" },
   "whatsapp-business": { slug: "whatsapp", color: "25D366" },
   gmail: { slug: "gmail", color: "EA4335" },
-  outlook: { slug: "microsoftoutlook", color: "0078D4" },
+  outlook: { domain: "outlook.live.com" },
   "google-calendar": { slug: "googlecalendar", color: "4285F4" },
 
   // Marketing
   "hubspot-marketing": { slug: "hubspot", color: "FF7A59" },
-  braze: { slug: "braze", color: "F52875" },
+  braze: { domain: "braze.com" },
   sendgrid: { slug: "sendgrid", color: "1A82E2" },
   mailchimp: { slug: "mailchimp", color: "FFE01B" },
-  marketo: { slug: "marketo", color: "3B7CFF" },
-  "customer-io": { slug: "customerdotio", color: "FF6600" },
-  segment: { slug: "segment", color: "52ADC8" },
+  marketo: { domain: "marketo.com" },
+  "customer-io": { domain: "customer.io" },
+  segment: { domain: "segment.com" },
 
   // Finance
   quickbooks: { slug: "quickbooks", color: "2CA01C" },
   xero: { slug: "xero", color: "13B5EA" },
-  freshbooks: { slug: "freshbooks", color: "0075FF" },
-  chargebee: { slug: "chargebee", color: "5423F2" },
+  freshbooks: { domain: "freshbooks.com" },
+  chargebee: { domain: "chargebee.com" },
   stripe: { slug: "stripe", color: "635BFF" },
   paddle: { slug: "paddle", color: "000000" },
-  tally: { slug: "tally", color: "0077B5" },
+  tally: { domain: "tallysolutions.com" },
   razorpay: { slug: "razorpay", color: "0B49CD" },
 
   // Analytics
   "google-analytics": { slug: "googleanalytics", color: "E37400" },
-  amplitude: { slug: "amplitude", color: "1F2329" },
-  heap: { slug: "heap", color: "4C00FF" },
+  amplitude: { domain: "amplitude.com" },
+  heap: { domain: "heap.io" },
   mixpanel: { slug: "mixpanel", color: "4F46E5" },
   metabase: { slug: "metabase", color: "509EE3" },
-  tableau: { slug: "tableau", color: "E8762D" },
+  tableau: { domain: "tableau.com" },
 
   // Engineering
   github: { slug: "github", color: "181717" },
@@ -140,7 +140,7 @@ const CONNECTOR_LOGOS: Record<string, { slug: string; color?: string }> = {
   "google-drive": { slug: "googledrive", color: "4285F4" },
   "google-sheets": { slug: "googlesheets", color: "34A853" },
   dropbox: { slug: "dropbox", color: "0061FF" },
-  onedrive: { slug: "microsoftonedrive", color: "0078D4" },
+  onedrive: { domain: "onedrive.live.com" },
   airtable: { slug: "airtable", color: "185ADB" },
   calendly: { slug: "calendly", color: "006BFF" },
 
@@ -148,13 +148,13 @@ const CONNECTOR_LOGOS: Record<string, { slug: string; color?: string }> = {
   shopify: { slug: "shopify", color: "7AB55C" },
   woocommerce: { slug: "woocommerce", color: "96588A" },
   bigcommerce: { slug: "bigcommerce", color: "121118" },
-  shiprocket: { slug: "shiprocket", color: "2F3E50" },
+  shiprocket: { domain: "shiprocket.in" },
 
   // AI
   openai: { slug: "openai", color: "412991" },
   anthropic: { slug: "anthropic", color: "D4A537" },
   perplexity: { slug: "perplexity", color: "2E77D0" },
-  cohere: { slug: "cohere", color: "323539" },
+  cohere: { domain: "cohere.com" },
 
   // Fallbacks & aliases
   google: { slug: "google", color: "4285F4" },
@@ -165,10 +165,11 @@ const CONNECTOR_LOGOS: Record<string, { slug: string; color?: string }> = {
 function getConnectorLogoUrl(id: string): string {
   const normalizedId = id.toLowerCase();
   const config = CONNECTOR_LOGOS[normalizedId];
-  if (config) {
-    return `https://cdn.simpleicons.org/${config.slug}/${config.color || ""}`;
+  if (config?.slug) {
+    return `https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/${config.slug}.svg`;
   }
-  return `https://cdn.simpleicons.org/${normalizedId}`;
+  const domain = config?.domain ?? `${normalizedId}.com`;
+  return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`;
 }
 
 interface ConnectorLogoProps {

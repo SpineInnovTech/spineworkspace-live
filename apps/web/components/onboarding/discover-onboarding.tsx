@@ -4,7 +4,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  ACCOUNT_SUCCESS_RESPONSIBILITIES,
+  ROLE_PROJECTION_QUESTIONS,
   WORK_ROLE_OPTIONS,
+  isAccountSuccessProjection,
   workProfileFromMetadata,
   safeWorkspacePath,
   estateProjectionIdForLabel,
@@ -109,9 +112,12 @@ export function DiscoverOnboarding({
   const [availableDomains, setAvailableDomains] = useState<string[]>([]);
   const explicitDomain =
     domainFromWorkspaceEntryPath(nextPath) || initialEntryDomain || queryDomain || selectedDomain;
-  const [phase, setPhase] = useState<"finding" | "choosing" | "preparing" | "opening" | "error">(
-    "finding"
-  );
+  const [phase, setPhase] = useState<
+    "finding" | "choosing" | "responsibility" | "preparing" | "opening" | "error"
+  >("finding");
+  const [responsibilities, setResponsibilities] = useState<
+    (typeof ACCOUNT_SUCCESS_RESPONSIBILITIES)[number][]
+  >([]);
   const [domainLabel, setDomainLabel] = useState(
     explicitDomain ? resolveDomainLabel(explicitDomain) : ""
   );
@@ -175,6 +181,19 @@ export function DiscoverOnboarding({
         const sameProfile =
           existing?.projectionId === canonical &&
           permitted.some((option) => option.role === existing.role);
+        if (isAccountSuccessProjection(canonical) && !sameProfile) {
+          const choices = ACCOUNT_SUCCESS_RESPONSIBILITIES.filter((item) =>
+            permitted.some((option) => option.role === item.workRole)
+          );
+          if (!choices.length) {
+            throw new EntryError(
+              "This account doesn't have access to this workbench. Sign in with an authorized account."
+            );
+          }
+          setResponsibilities(choices);
+          setPhase("responsibility");
+          return;
+        }
         const role = sameProfile
           ? existing.role
           : permitted.find((option) => option.role === DOMAIN_TO_DEFAULT_ROLE[canonical])?.role ||
@@ -237,9 +256,10 @@ export function DiscoverOnboarding({
         )
           throw new EntryError("We couldn't verify workspace access. Try again or sign in again.");
         if (!active()) return;
-        const destination = startSetup && !next.startsWith("/workspace/setup")
-          ? `/workspace/setup?${new URLSearchParams({ next })}`
-          : next;
+        const destination =
+          startSetup && !isAccountSuccessProjection(canonical) && !next.startsWith("/workspace/setup")
+            ? `/workspace/setup?${new URLSearchParams({ next })}`
+            : next;
         setDestination(destination);
         setPhase("opening");
         router.replace(destination);
@@ -293,6 +313,8 @@ export function DiscoverOnboarding({
           <h1 className="text-2xl font-semibold tracking-tight">
             {phase === "choosing"
               ? "Where would you like to work?"
+              : phase === "responsibility"
+                ? "What are you responsible for?"
               : phase === "error"
                 ? "Let's get you in"
                 : phase === "opening"
@@ -305,7 +327,92 @@ export function DiscoverOnboarding({
               {tenantName}
             </p>
           ) : null}
-          {phase === "choosing" ? (
+          {phase === "responsibility" ? (
+            <div className="mt-6 grid gap-2">
+              <ul className="mb-2 space-y-1 text-sm text-[#526479] dark:text-slate-400">
+                {ROLE_PROJECTION_QUESTIONS.map((question) => (
+                  <li key={question}>{question}</li>
+                ))}
+              </ul>
+              {responsibilities.map((item) => (
+                <Button
+                  key={item.id}
+                  variant="outline"
+                  className="min-h-11 justify-between"
+                  onClick={() => {
+                    setPhase("preparing");
+                    const projectionId = item.projectionId;
+                    const fallback = `/workspace/work/${projectionId}/${resolveSolutionEntry(projectionId)?.defaultView ?? "dashboard"}`;
+                    const safeNext = safeWorkspacePath(nextPath);
+                    const requestedDomain = domainFromWorkspaceEntryPath(safeNext);
+                    const next =
+                      safeNext && (!requestedDomain || requestedDomain === projectionId)
+                        ? safeNext
+                        : fallback;
+                    void (async () => {
+                      try {
+                        const saved = await fetch("/api/onboarding/start-workspace", {
+                          method: "POST",
+                          headers: { "content-type": "application/json" },
+                          body: JSON.stringify({
+                            role: item.workRole,
+                            entryDomain: projectionId,
+                            responsibility: item.id,
+                          }),
+                        });
+                        if (saved.status === 401) {
+                          router.replace(signInHref);
+                          return;
+                        }
+                        const result = (await saved.json().catch(() => null)) as {
+                          workProfile?: WorkProfile;
+                        } | null;
+                        const profile = workProfileFromMetadata({ work_profile: result?.workProfile });
+                        if (
+                          !saved.ok ||
+                          profile?.role !== item.workRole ||
+                          profile.projectionId !== projectionId ||
+                          profile.responsibility !== item.id
+                        ) {
+                          throw new EntryError("We couldn't save your workspace. Try again to continue.");
+                        }
+                        const progress = await fetch("/api/onboarding/state", { cache: "no-store" });
+                        if (progress.status === 401) {
+                          router.replace(signInHref);
+                          return;
+                        }
+                        const confirmed = (await progress.json().catch(() => null)) as {
+                          state?: { profileReady?: boolean; profile?: { department?: string } };
+                        } | null;
+                        if (
+                          !progress.ok ||
+                          !confirmed?.state?.profileReady ||
+                          confirmed.state.profile?.department !== projectionId
+                        ) {
+                          throw new EntryError(
+                            "We couldn't verify workspace access. Try again or sign in again."
+                          );
+                        }
+                        setDestination(next);
+                        setPhase("opening");
+                        router.replace(next);
+                      } catch (failure) {
+                        setError(
+                          failure instanceof EntryError
+                            ? failure.message
+                            : "We couldn't reach your workspace. Check your connection and try again."
+                        );
+                        setPhase("error");
+                      }
+                    })();
+                  }}
+                >
+                  {item.label}
+                  <ArrowRight className="size-4" aria-hidden />
+                </Button>
+              ))}
+            </div>
+          ) : phase === "choosing" ? (
             <div className="mt-6 grid gap-2" aria-label="Available workbenches">
               {availableDomains.map((domain) => (
                 <Button

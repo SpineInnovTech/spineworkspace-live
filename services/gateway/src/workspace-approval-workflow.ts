@@ -1,3 +1,4 @@
+import { executableDomainAccess } from "@spineworkspace/workbench-config";
 import { assertPlanDomainAuthority, PlanDomainAuthorityDenied } from "@spineworkspace/capability";
 import { parseApprovalOutcome, reviewableActionInput, type ApprovalOutcome } from "@spineworkspace/contracts";
 import { z } from "zod";
@@ -17,8 +18,8 @@ const decisionInput = z.object({
 const commandPlan = z.object({
   actorType: z.literal("human"), actorId: z.string().min(1).max(240),
   connectionId: z.string().min(1).max(240), idempotencyKey: z.string().min(1).max(1_000),
-  normalizedInput: z.record(z.unknown()), route: z.enum(["connector", "mcp_pool"]),
-  expectedEffects: z.array(z.object({ assertions: z.record(z.unknown()).optional() })),
+  normalizedInput: z.record(z.string(), z.unknown()), route: z.enum(["connector", "mcp_pool"]),
+  expectedEffects: z.array(z.object({ assertions: z.record(z.string(), z.unknown()).optional() })),
 });
 function reply(body: unknown, status = 200) {
   return Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
@@ -78,15 +79,15 @@ export async function handleWorkspaceApprovalWorkflow(request: Request, scope: A
       return reply({ error: "complete_action_review_required" }, 409);
     if (parsed.data.decision === "approve" && !deps.hermes) return reply({ error: "execution_service_unavailable" }, 503);
     if (!deps.db) return reply({ error: "domain_authority_unavailable" }, 503);
-    await assertPlanDomainAuthority(deps.db, plan, scope.actorId);
+    await assertPlanDomainAuthority(deps.db, plan, scope.actorId, executableDomainAccess);
     const decision = await govern.fetch(new Request(`https://govern/v1/approvals/${planId}/decide`, {
       method: "POST", headers, body: JSON.stringify(parsed.data), redirect: "error", signal: AbortSignal.timeout(10_000),
     }));
     if (!decision.ok) {
       const denied: unknown = await decision.json().catch(() => null);
       const code = denied && typeof denied === "object" && "error" in denied ? denied.error : null;
-      const domainCode = (decision.status === 409 && code === "plan_domain_context_required") ||
-        (decision.status === 403 && (code === "domain_policy_invalid" || code === "domain_membership_required"));
+      const domainCode = (decision.status === 409 && (code === "plan_domain_context_required" || code === "plan_domain_changed")) ||
+        (decision.status === 403 && (code === "domain_policy_invalid" || code === "domain_membership_required" || code === "domain_contributor_required"));
       // A failed later read cannot erase the owner's definite refusal. Return
       // no evidence when that read is denied/unavailable; never reuse prior data.
       const currentOutcome = domainCode ? await readOutcome().catch(() => null) : await readOutcome();
@@ -101,7 +102,7 @@ export async function handleWorkspaceApprovalWorkflow(request: Request, scope: A
     if (parsed.data.decision === "approve" && !saved.execution && command.success && deps.hermes) {
       const token = ownerReply && typeof ownerReply === "object" && "approval_token" in ownerReply ? ownerReply.approval_token : undefined;
       if (typeof token !== "string" || !token) return reply({ error: "approval_handoff_unavailable", outcome: await readOutcome() }, 503);
-      await assertPlanDomainAuthority(deps.db, plan, scope.actorId);
+      await assertPlanDomainAuthority(deps.db, plan, scope.actorId, executableDomainAccess);
       try {
         const dispatch = await deps.hermes.fetch(new Request("https://hermes/execute", {
           method: "POST", headers, redirect: "error", signal: AbortSignal.timeout(20_000),

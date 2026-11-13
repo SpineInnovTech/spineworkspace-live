@@ -1,3 +1,4 @@
+import { executableDomainAccess } from "@spineworkspace/workbench-config";
 /** Fresh authority over the immutable approved plan, immediately before dispatch. */
 import {
   canApprove,
@@ -58,6 +59,7 @@ export async function assertFreshExecutionAuthority(input: {
   plan: ExecutionPlan;
   decision: GovernanceDecision;
   approvedBy?: string;
+  assertWorkDomain?: (plan: ExecutionPlan) => Promise<void>;
 }): Promise<void> {
   const { db, connectionsDb, fabric, plan, decision } = input;
   if (isDecisionExpired(decision, new Date())) return deny("decision_expired");
@@ -72,7 +74,11 @@ export async function assertFreshExecutionAuthority(input: {
   if (plan.actorType !== "human" || decision.decision === "bounded_delegation")
     return deny("verified_actor_delegation_required");
   const actor = await member(connectionsDb, plan, plan.actorId);
-  await assertPlanDomainAuthority(connectionsDb, plan, input.approvedBy);
+  if (plan.domainAuthority) {
+    if (!input.assertWorkDomain) throw new Error("work_domain_owner_unavailable");
+    await input.assertWorkDomain(plan);
+  }
+  await assertPlanDomainAuthority(connectionsDb, plan, input.approvedBy, executableDomainAccess);
   const policy = await new D1PolicySource(db).snapshotFor(plan.tenantId);
   if (
     policy.id !== decision.policySnapshotId ||
@@ -108,6 +114,7 @@ export async function assertFreshExecutionAuthority(input: {
     context: {
       correlationId: plan.correlationId,
       origin: "workbench",
+      domainAuthority: plan.domainAuthority,
       workId: plan.workId,
       entityId: plan.entityId,
     },
@@ -129,6 +136,7 @@ export async function assertFreshExecutionAuthority(input: {
   }
   // Re-resolution may veto this plan but may never substitute another route.
   if (
+    (plan.domainAuthority && fresh.resolved.toolCapability.provider !== plan.domainAuthority.target.provider) ||
     fresh.plan.connectionId !== plan.connectionId ||
     fresh.plan.toolCapabilityId !== plan.toolCapabilityId ||
     fresh.plan.route !== plan.route ||
@@ -146,7 +154,11 @@ export async function assertFreshExecutionAuthority(input: {
   // Binding/policy resolution crosses async owner boundaries. Do not carry an
   // earlier active tenant, membership, workspace or approver into dispatch.
   const finalActor = await member(connectionsDb, plan, plan.actorId);
-  await assertPlanDomainAuthority(connectionsDb, plan, input.approvedBy);
+  if (plan.domainAuthority) {
+    if (!input.assertWorkDomain) throw new Error("work_domain_owner_unavailable");
+    await input.assertWorkDomain(plan);
+  }
+  await assertPlanDomainAuthority(connectionsDb, plan, input.approvedBy, executableDomainAccess);
   if (JSON.stringify(finalActor.roles) !== JSON.stringify(actor.roles) ||
       JSON.stringify(finalActor.permissions) !== JSON.stringify(actor.permissions))
     return deny("actor_authority_changed");

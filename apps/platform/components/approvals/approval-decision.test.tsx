@@ -75,3 +75,17 @@ it("reloaded claim-only evidence remains unconfirmed without inventing refusal o
   expect(container.textContent).not.toContain("provider failure");
   expect(container.textContent).not.toContain("Approve and execute");
 });
+it("reloads durable refusal evidence without offering an unsafe execution retry", async () => {
+  const value = workflow(true);
+  const refusal = { id: "ref_exec_fixture", tenantId: scope.tenantId, workspaceId: scope.workspaceId, executionId: "exec_fixture",
+    executionPlanId: planId, governanceDecisionId: "gvd_fixture", planHash, reason: "execution_authority_revoked",
+    refusedAt: "2026-11-11T00:02:00Z", providerDispatched: false, requiresNewPlan: true };
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ workflow: { ...value, outcome: { ...value.outcome,
+    execution: { ...value.outcome.execution, refusal } } } })));
+  await render();
+  expect(container.textContent).toContain("Stopped before provider dispatch");
+  expect(container.textContent).toContain("ref_exec_fixture");
+  expect(container.textContent).not.toContain("completion are unconfirmed");
+  expect(container.textContent).not.toContain("Approve and execute");
+  expect(writes).toBe(0);
+});

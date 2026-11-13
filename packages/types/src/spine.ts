@@ -6,7 +6,7 @@ export const SpineEventSchema = z.object({
   source: z.enum(["stripe", "slack", "discord", "notion", "attio", "github", "custom"]),
   type: z.string(),
   timestamp: z.string(),
-  payload: z.record(z.unknown()),
+  payload: z.record(z.string(), z.unknown()),
   metadata: z
     .object({
       raw_event_id: z.string().optional(),
@@ -23,7 +23,7 @@ export const ActionRequestSchema = z.object({
   id: z.string().uuid(),
   type: z.string(),
   priority: z.enum(["low", "medium", "high", "critical"]).default("medium"),
-  payload: z.record(z.unknown()),
+  payload: z.record(z.string(), z.unknown()),
   source_event_id: z.string().uuid().optional(),
   created_at: z.string(),
 });

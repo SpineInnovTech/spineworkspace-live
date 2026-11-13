@@ -11,7 +11,7 @@ for (const [name, manifest] of [
   ["Agents", "services/iw-agent-runtime/node_modules/agents/package.json"],
   ["shadcn", "apps/marketing/node_modules/shadcn/package.json"],
 ]) {
-  test(`${name} resolves the patched SDK and accepts its existing Zod3 schemas`, async (t) => {
+  test(`${name} resolves the patched SDK and accepts its migrated Zod4 schemas`, async (t) => {
     const consumer = createRequire(realpathSync(resolve(root, manifest)));
     const load = (module) => import(pathToFileURL(consumer.resolve(module)).href);
     const [{ McpServer }, { Client }, { InMemoryTransport }] = await Promise.all([
@@ -28,6 +28,7 @@ for (const [name, manifest] of [
       "1.32.2"
     );
     const { z } = consumer("zod");
+    assert.equal(typeof z.ipv4, "function", "Consumer must resolve the Zod4 API");
     let executions = 0;
     const forbiddenFetch = t.mock.method(globalThis, "fetch", async () => {
       throw new Error("This compatibility fixture must not contact a network service");

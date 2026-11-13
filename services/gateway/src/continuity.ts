@@ -26,7 +26,7 @@ export const StateCheckpointSchema = z.object({
   components: z.array(
     z.object({
       name: z.string(),
-      state: z.record(z.any()),
+      state: z.record(z.string(), z.any()),
       checksum: z.string(),
     })
   ),
@@ -130,7 +130,7 @@ export const BackupSchema = z.object({
     verifiedAt: z.date().optional(),
     integrity: z.string().optional(),
   }),
-  metadata: z.record(z.any()),
+  metadata: z.record(z.string(), z.any()),
 });
 
 export type Backup = z.infer<typeof BackupSchema>;

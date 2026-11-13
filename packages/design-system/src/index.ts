@@ -7,6 +7,16 @@
 // ===== Foundation =====
 export { iwTokens } from "./foundation/tokens";
 export type { IwTokens } from "./foundation/tokens";
+export {
+  APP_FAVICON_CDN,
+  APP_LOGO_CDN,
+  API_LAYERS,
+  DESIGN_PLANES,
+  PLATFORM_APPS,
+  appLogoUrl,
+  appsForLayer,
+} from "./foundation/app-logos";
+export type { ApiLayer, CatalogApp } from "./foundation/app-logos";
 
 // ===== Core (primitives) — Complete shadcn/ui + custom =====
 export * from "./components/ui/accordion";
@@ -133,6 +143,8 @@ export { RoleMatrix } from "./platform/role-matrix";
 export type { RoleDecision, RoleMatrixRow } from "./platform/role-matrix";
 export { StageRail } from "./platform/stage-rail";
 export type { RailStage, StageState } from "./platform/stage-rail";
+export { AppLogo } from "./platform/app-logo";
+export { PlatformFeatures } from "./platform/platform-features";
 export type {
   AccessContext,
   CrossAppUrls,

@@ -147,6 +147,31 @@ export interface SyncQueueMessage {
   trace_id: string;
 }
 
+/** Creamy extract starts at signup. The full source sync waits this long. */
+export const FULL_SYNC_DELAY_HOURS = 12;
+
+export interface SignupDataLoad {
+  phase: "creamy";
+  creamyStartedAt: string;
+  fullSyncDueAt: string;
+  fullSyncDelayHours: number;
+}
+
+export function signupDataLoadPlan(signedUpAt: string): SignupDataLoad {
+  const parsed = Date.parse(signedUpAt);
+  const creamyStartedAt = Number.isFinite(parsed)
+    ? new Date(parsed).toISOString()
+    : new Date().toISOString();
+  return {
+    phase: "creamy",
+    creamyStartedAt,
+    fullSyncDueAt: new Date(
+      Date.parse(creamyStartedAt) + FULL_SYNC_DELAY_HOURS * 60 * 60 * 1000
+    ).toISOString(),
+    fullSyncDelayHours: FULL_SYNC_DELAY_HOURS,
+  };
+}
+
 /**
  * PIPELINE_QUEUE message — sent by loader/connector-sync to the 8-stage pipeline.
  * Each message is one record to be processed.

@@ -57,15 +57,59 @@ describe("IntegrationManagementRegistryClient", () => {
   });
 
   it("returns undefined only for an authoritative 404", async () => {
-    const client = new IntegrationManagementRegistryClient({ fetcher: new FakeFetcher() });
+    const client = new IntegrationManagementRegistryClient({
+      fetcher: new FakeFetcher(),
+    });
 
     await expect(client.getSemantic("missing.capability")).resolves.toBeUndefined();
   });
 
   it("propagates registry 5xx as authority unavailability instead of no capability", async () => {
-    const client = new IntegrationManagementRegistryClient({ fetcher: new FakeFetcher() });
+    const client = new IntegrationManagementRegistryClient({
+      fetcher: new FakeFetcher(),
+    });
 
     await expect(client.getSemantic("outage.capability")).rejects.toBeInstanceOf(
+      CapabilityRegistryUnavailableError
+    );
+  });
+});
+
+describe("malformed registry evidence is never empty availability", () => {
+  it.each(["tools", "semantics", "routes", "bindings"])(
+    "rejects missing %s arrays",
+    async (key) => {
+      const client = new IntegrationManagementRegistryClient({
+        fetcher: { fetch: async () => Response.json({}) },
+      });
+      const operation =
+        key === "tools"
+          ? client.listTools()
+          : key === "semantics"
+            ? client.listSemantic()
+            : key === "routes"
+              ? client.listRoutes({
+                  tenantId: "t",
+                  workspaceId: "w",
+                  capabilityId: "crm.account.read",
+                })
+              : client.listBindings({ tenantId: "t", workspaceId: "w" });
+      await expect(operation).rejects.toBeInstanceOf(CapabilityRegistryUnavailableError);
+    }
+  );
+  it("rejects malformed tool authorization fields", async () => {
+    const client = new IntegrationManagementRegistryClient({
+      fetcher: {
+        fetch: async () => Response.json({ tools: [{ id: "forged", enabled: true }] }),
+      },
+    });
+    await expect(client.listTools()).rejects.toBeInstanceOf(CapabilityRegistryUnavailableError);
+  });
+  it("rejects a successful semantic response for another id", async () => {
+    const client = new IntegrationManagementRegistryClient({
+      fetcher: { fetch: async () => Response.json({ found: false }) },
+    });
+    await expect(client.getSemantic("crm.account.read")).rejects.toBeInstanceOf(
       CapabilityRegistryUnavailableError
     );
   });

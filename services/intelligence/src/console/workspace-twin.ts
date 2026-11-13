@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { readTwinCommand, readTwinDomainContext, parseTwinDomainContext, sameTwinDomainContext, type TwinDomainContext, parseContextGraphEvidence, WorkspaceTwinAnswerSchema, WorkspaceTwinPlanSchema, WorkspaceTwinSignalsSchema, type WorkspaceTwinPlan } from "@spineworkspace/contracts";
+import { readTwinCommand, readTwinDomainContext, PersonalMemoryIdSchema, parseTwinDomainContext, sameTwinDomainContext, type TwinDomainContext, parseContextGraphEvidence, WorkspaceTwinAnswerSchema, WorkspaceTwinPlanSchema, WorkspaceTwinSignalsSchema, type WorkspaceTwinPlan } from "@spineworkspace/contracts";
 import { handleWorkspaceTwinChat, workspaceTwinContext, type WorkspaceTwinEnv } from "./workspace-twin-chat";
 import { intelligenceDigest } from "./intelligence-console";
 import { privateIntelligenceScope, readIntelligenceControl, type IntelligenceWorkspaceScope } from "./workspace-policy";
 import { runWorkspaceContributor } from "./contributor-runtime";
 const ref = z.string().trim().min(1).max(240);
 const focus = z.object({ entityId: ref.optional(), entityType: ref.optional(), workId: ref.optional(), domain: ref.optional() }).passthrough();
-const askInput = z.object({ query: z.string().trim().min(1).max(8000), entity_id: ref.optional(), account_id: ref.optional(), entity: ref.optional(), context: z.object({ focus }).strict().optional() }).strict();
+const askInput = z.object({ query: z.string().trim().min(1).max(8000), personal_memory_id: PersonalMemoryIdSchema.optional(), entity_id: ref.optional(), account_id: ref.optional(), entity: ref.optional(), context: z.object({ focus }).strict().optional() }).strict();
 const planInput = z.object({ objective: z.string().trim().min(1).max(8000), request_key: ref, context: z.object({ focus }).strict().optional() }).strict();
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
 const scopeValue = (scope: IntelligenceWorkspaceScope) => ({ tenantId: scope.tenantId, workspaceId: scope.workspaceId, principalId: scope.principalId });
@@ -27,7 +27,7 @@ async function readPlan(env: WorkspaceTwinEnv, scope: IntelligenceWorkspaceScope
 async function ask(request: Request, env: WorkspaceTwinEnv, scope: IntelligenceWorkspaceScope, input: z.infer<typeof askInput>) {
   const references = [input.entity_id, input.account_id, input.context?.focus.entityId].filter((value): value is string => value !== undefined);
   if (new Set(references).size > 1) return reply({ error: "conflicting_entity_references" }, 400);
-  const response = await handleWorkspaceTwinChat(new Request(request.url, { method: "POST", headers: request.headers, body: JSON.stringify({ message: input.query, ...(references[0] ? { entity_id: references[0] } : {}) }), signal: request.signal }), env);
+  const response = await handleWorkspaceTwinChat(new Request(request.url, { method: "POST", headers: request.headers, body: JSON.stringify({ message: input.query, ...(input.personal_memory_id ? { personal_memory_id: input.personal_memory_id } : {}), ...(references[0] ? { entity_id: references[0] } : {}) }), signal: request.signal }), env);
   if (!response.ok) return response;
   // Consume only the bounded, typed owner stream. A partial answer is never
   // converted into a successful JSON answer after an error or missing completion.
@@ -38,6 +38,7 @@ async function ask(request: Request, env: WorkspaceTwinEnv, scope: IntelligenceW
     if (value.type === "error") failed = true;
     if (value.type === "twin_complete") complete = true;
     if (value.type === "twin_chunk" && "content" in value && typeof value.content === "string") text += value.content;
+    if (value.type === "personal_context" && "record" in value && value.record && typeof value.record === "object" && "id" in value.record && typeof value.record.id === "string") citations.push(`personal-continuity:${value.record.id}`);
     if (value.type === "context" && "entity" in value && value.entity && typeof value.entity === "object" && "evidence_ref" in value.entity && typeof value.entity.evidence_ref === "string") citations.push(value.entity.evidence_ref);
   }
   if (failed || !complete || !text.trim()) return reply({ error: "workspace_twin_answer_unavailable" }, 503);
@@ -88,8 +89,8 @@ export async function handleWorkspaceTwinOperation(request: Request, env: Worksp
     if (request.method === "GET" && /^plans\/tpl_[a-f0-9]{64}$/.test(suffix)) { const saved = await readPlan(env, scope, suffix.slice(6), access); return saved ? reply(saved) : reply({ error: "plan_not_completed_or_visible" }, 404); }
     if (request.method !== "POST" || !["ask", "assign", "signals"].includes(suffix)) return reply({ error: "route_not_found" }, 404);
     let body: unknown; try { body = await readTwinCommand(request); } catch { return reply({ error: "invalid_twin_request" }, 400); }
-    if (access.mode === "restricted" && suffix === "signals") return reply({ error: "twin_domain_evidence_not_supported" }, 409);
-    if (access.mode === "restricted" && body && typeof body === "object" && ("entity_id" in body || "account_id" in body || "entity" in body || ("context" in body && body.context && typeof body.context === "object" && "focus" in body.context && body.context.focus && typeof body.context.focus === "object" && "entityId" in body.context.focus))) return reply({ error: "twin_domain_evidence_not_supported" }, 409);
+    if ((access.mode === "restricted" || access.domainId === "personal") && suffix === "signals") return reply({ error: "twin_domain_evidence_not_supported" }, 409);
+    if ((access.mode === "restricted" || access.domainId === "personal") && body && typeof body === "object" && ("entity_id" in body || "account_id" in body || "entity" in body || ("context" in body && body.context && typeof body.context === "object" && "focus" in body.context && body.context.focus && typeof body.context.focus === "object" && "entityId" in body.context.focus))) return reply({ error: "twin_domain_evidence_not_supported" }, 409);
     if (suffix === "signals") return z.object({}).strict().safeParse(body).success ? await signals(env, scope) : reply({ error: "invalid_twin_request" }, 400);
     if (suffix === "ask") { const parsed = askInput.safeParse(body); return parsed.success ? await ask(request, env, scope, parsed.data) : reply({ error: "invalid_twin_request" }, 400); }
     const parsed = planInput.safeParse(body); return parsed.success ? await plan(env, scope, parsed.data, access) : reply({ error: "invalid_twin_request" }, 400);

@@ -104,7 +104,7 @@ export const FlowCConfigSchema = z.object({
   rules: z.array(FlowCRuleSchema).default([]),
 
   /** Notification settings */
-  notifications: FlowCNotificationsSchema.default({}),
+  notifications: FlowCNotificationsSchema.prefault({}),
 
   /** Allowed entity types for entity linking */
   allowed_entity_types: z.array(z.string()).default(["account", "contact", "opportunity"]),

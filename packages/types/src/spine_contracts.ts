@@ -33,7 +33,7 @@ const SpineBaseSchema = z.object({
   created_at: z.string().datetime(),
   updated_at: z.string().datetime(),
   metadata: z.object({
-    raw: z.record(z.unknown()).describe("Original provider payload"),
+    raw: z.record(z.string(), z.unknown()).describe("Original provider payload"),
   }),
 });
 
@@ -155,7 +155,7 @@ export const IntegrationSchema = z.object({
   ]),
   name: z.string().min(1).max(100),
   credentials_ref: z.string().optional().describe("Reference to encrypted credentials"),
-  config: z.record(z.unknown()).default({}),
+  config: z.record(z.string(), z.unknown()).default({}),
   status: z.enum(["active", "paused", "error", "disconnected"]).default("active"),
   last_sync: z.string().datetime().optional(),
   sync_frequency: z.enum(["realtime", "hourly", "daily", "weekly", "manual"]).default("hourly"),

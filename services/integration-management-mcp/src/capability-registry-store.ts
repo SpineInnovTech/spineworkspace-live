@@ -1,3 +1,15 @@
+import {
+  canonicalize,
+  isRegistryTool,
+  isRegistryRoute,
+  isRegistryBinding,
+} from "@spineworkspace/capability";
+import {
+  canonicalSemantic,
+  requireCanonicalSemantic,
+  admitCanonicalTool,
+  RegistryAuthorityError,
+} from "./canonical-registry-authority";
 import type {
   CapabilityMetadataLookup,
   CapabilityRouteDescriptor,
@@ -37,8 +49,7 @@ export interface HostEnvironmentAsset {
   readonly transport?: "mcp" | "host_api" | "native_oauth" | "local" | "a2a";
   readonly capabilityClasses: readonly string[];
   readonly lifecycleState: "discovered" | "attached" | "retired";
-  readonly authorizationState:
-    | "unknown" | "authenticated" | "unauthorized" | "expired" | "revoked";
+  readonly authorizationState: "unknown" | "authenticated" | "unauthorized" | "expired" | "revoked";
   readonly healthState: "unknown" | "healthy" | "degraded" | "unavailable";
   readonly observedAt?: string;
   readonly inventoryEpoch?: number;
@@ -74,6 +85,8 @@ interface ToolRow extends Record<string, unknown> {
   route: ToolCapability["route"] | null;
   transport: ToolCapability["transport"] | null;
   source_kind: CapabilitySourceKind;
+  registration_origin: CapabilityToolRegistration["registrationOrigin"];
+  review_status: CapabilityToolRegistration["reviewStatus"];
 }
 
 interface RouteRow extends Record<string, unknown> {
@@ -148,6 +161,7 @@ export class NeonCapabilityRegistryStore
           FROM spine.connection_binding b
           JOIN platform.capability_routes r
             ON r.connection_binding_id = b.id
+            AND r.tenant_id = b.tenant_id AND r.workspace_id = b.workspace_id
           WHERE b.tenant_id = ${query.tenantId}
             AND b.workspace_id = ${query.workspaceId}
             AND r.capability_id = ${query.capabilityId}
@@ -163,7 +177,15 @@ export class NeonCapabilityRegistryStore
             AND workspace_id = ${query.workspaceId}
           ORDER BY id
         `) as BindingRow[]);
-    return rows.map(toBinding);
+    return rows.map(toBinding).map((binding) => {
+      if (
+        !isRegistryBinding(binding) ||
+        binding.tenantId !== query.tenantId ||
+        binding.workspaceId !== query.workspaceId
+      )
+        throw new RegistryAuthorityError("binding_metadata_invalid", 503);
+      return binding;
+    });
   }
 
   async getSemantic(capabilityId: string): Promise<SemanticCapability | undefined> {
@@ -176,7 +198,7 @@ export class NeonCapabilityRegistryStore
          AND status = 'active'
        LIMIT 1
     `) as SemanticRow[];
-    return rows[0] ? toSemantic(rows[0]) : undefined;
+    return rows[0] ? canonicalSemantic(rows[0].id) : undefined;
   }
 
   async listTools(capabilityId?: string): Promise<readonly ToolCapability[]> {
@@ -184,7 +206,7 @@ export class NeonCapabilityRegistryStore
       ? ((await this.sql`
           SELECT id, capability_id, provider, version, connection_type, operation,
                  input_schema, output_schema, risk_class, reversibility,
-                 effect_signature, scopes, enabled, route, transport, source_kind
+                 effect_signature, scopes, enabled, route, transport, source_kind, registration_origin, review_status
             FROM platform.tool_capabilities
            WHERE capability_id = ${capabilityId}
            ORDER BY id
@@ -192,11 +214,19 @@ export class NeonCapabilityRegistryStore
       : ((await this.sql`
           SELECT id, capability_id, provider, version, connection_type, operation,
                  input_schema, output_schema, risk_class, reversibility,
-                 effect_signature, scopes, enabled, route, transport, source_kind
+                 effect_signature, scopes, enabled, route, transport, source_kind, registration_origin, review_status
             FROM platform.tool_capabilities
            ORDER BY capability_id, id
         `) as ToolRow[]);
-    return rows.map(toTool);
+    return rows.map((row) => {
+      const tool = toTool(row);
+      if (!isRegistryTool(tool)) throw new RegistryAuthorityError("tool_metadata_invalid", 503);
+      return admitCanonicalTool(tool, {
+        sourceKind: row.source_kind,
+        registrationOrigin: row.registration_origin,
+        reviewStatus: row.review_status,
+      }).tool;
+    });
   }
 
   async listSemantics(): Promise<readonly SemanticCapability[]> {
@@ -208,7 +238,10 @@ export class NeonCapabilityRegistryStore
        WHERE status = 'active'
        ORDER BY id
     `) as SemanticRow[];
-    return rows.map(toSemantic);
+    return rows.flatMap((row) => {
+      const value = canonicalSemantic(row.id);
+      return value ? [value] : [];
+    });
   }
 
   async listRoutes(query: {
@@ -226,6 +259,9 @@ export class NeonCapabilityRegistryStore
              AND workspace_id = ${query.workspaceId}
              AND capability_id = ${query.capabilityId}
              AND enabled = TRUE
+             AND EXISTS (SELECT 1 FROM spine.connection_binding b WHERE b.id = platform.capability_routes.connection_binding_id
+               AND b.tenant_id = platform.capability_routes.tenant_id AND b.workspace_id = platform.capability_routes.workspace_id
+               AND b.transport = platform.capability_routes.transport)
            ORDER BY route_id
         `) as RouteRow[])
       : ((await this.sql`
@@ -236,12 +272,19 @@ export class NeonCapabilityRegistryStore
            WHERE tenant_id = ${query.tenantId}
              AND workspace_id = ${query.workspaceId}
              AND enabled = TRUE
+             AND EXISTS (SELECT 1 FROM spine.connection_binding b WHERE b.id = platform.capability_routes.connection_binding_id
+               AND b.tenant_id = platform.capability_routes.tenant_id AND b.workspace_id = platform.capability_routes.workspace_id
+               AND b.transport = platform.capability_routes.transport)
            ORDER BY route_id
         `) as RouteRow[]);
-    return rows.map(toRoute);
+    return rows.map(toRoute).map((route) => {
+      if (!isRegistryRoute(route)) throw new RegistryAuthorityError("route_metadata_invalid", 503);
+      return route;
+    });
   }
 
-  async upsertSemantic(capability: SemanticCapability, version = "1"): Promise<void> {
+  async upsertSemantic(input: SemanticCapability, version = "1"): Promise<void> {
+    const capability = requireCanonicalSemantic(input);
     await this.sql`
       INSERT INTO platform.semantic_capabilities (
         id, domain, name, description, input_schema, output_schema,
@@ -269,22 +312,20 @@ export class NeonCapabilityRegistryStore
         status = EXCLUDED.status,
         updated_at = now()
     `;
+    const saved = await this.getSemantic(capability.id);
+    if (!saved || canonicalize(saved) !== canonicalize(capability))
+      throw new RegistryAuthorityError("semantic_readback_conflict");
   }
 
   async upsertTool(tool: ToolCapability, registration: CapabilityToolRegistration): Promise<void> {
-    if (tool.sourceKind && tool.sourceKind !== registration.sourceKind) {
-      throw new Error(
-        `Tool ${tool.id} sourceKind ${tool.sourceKind} does not match registration ${registration.sourceKind}`
-      );
-    }
-
-    // Discovery != execution. A discovered mutating tool is disabled until its
-    // review is explicitly approved even if the caller supplied enabled:true.
-    const enabled =
-      tool.enabled &&
-      (registration.registrationOrigin !== "discovered" ||
-        tool.riskClass === "read" ||
-        registration.reviewStatus === "approved");
+    if (!isRegistryTool(tool)) throw new RegistryAuthorityError("tool_metadata_invalid", 400);
+    tool = {
+      ...tool,
+      sourceKind: tool.sourceKind ?? registration.sourceKind,
+      route: tool.route ?? "connector",
+    };
+    const { tool: admitted } = admitCanonicalTool(tool, registration);
+    const enabled = admitted.enabled;
 
     await this.sql`
       INSERT INTO platform.tool_capabilities (
@@ -323,6 +364,9 @@ export class NeonCapabilityRegistryStore
         review_status = EXCLUDED.review_status,
         updated_at = now()
     `;
+    const saved = (await this.listTools(tool.capabilityId)).find((row) => row.id === tool.id);
+    if (!saved || canonicalize(saved) !== canonicalize(admitted))
+      throw new RegistryAuthorityError("tool_readback_conflict");
   }
 
   async upsertRoute(
@@ -330,24 +374,25 @@ export class NeonCapabilityRegistryStore
     tenantId: string,
     workspaceId: string
   ): Promise<void> {
-    await this.sql`
+    if (!isRegistryRoute(route)) throw new RegistryAuthorityError("route_metadata_invalid", 400);
+    if (!canonicalSemantic(route.capabilityId))
+      throw new RegistryAuthorityError("semantic_not_declared");
+    const accepted = await this.sql`
       INSERT INTO platform.capability_routes (
         route_id, tenant_id, workspace_id, capability_id, connection_binding_id,
         tool_or_action_name, transport, risk_class, requires_approval,
         allowed_roles, allowed_task_types, estimated_cost, latency_class,
         enabled, created_at, updated_at
-      ) VALUES (
+      ) SELECT
         ${route.routeId}, ${tenantId}, ${workspaceId}, ${route.capabilityId},
         ${route.connectionBindingId}, ${route.toolOrActionName}, ${route.transport},
         ${route.riskClass}, ${route.requiresApproval}, ${[...route.allowedRoles]},
         ${[...route.allowedTaskTypes]}, ${route.estimatedCost ?? null},
         ${route.latencyClass ?? null}, TRUE, now(), now()
-      )
+      FROM spine.connection_binding b
+      WHERE b.id = ${route.connectionBindingId} AND b.tenant_id = ${tenantId}
+        AND b.workspace_id = ${workspaceId} AND b.transport = ${route.transport}
       ON CONFLICT (route_id) DO UPDATE SET
-        tenant_id = EXCLUDED.tenant_id,
-        workspace_id = EXCLUDED.workspace_id,
-        capability_id = EXCLUDED.capability_id,
-        connection_binding_id = EXCLUDED.connection_binding_id,
         tool_or_action_name = EXCLUDED.tool_or_action_name,
         transport = EXCLUDED.transport,
         risk_class = EXCLUDED.risk_class,
@@ -358,7 +403,23 @@ export class NeonCapabilityRegistryStore
         latency_class = EXCLUDED.latency_class,
         enabled = TRUE,
         updated_at = now()
+      WHERE platform.capability_routes.tenant_id = EXCLUDED.tenant_id
+        AND platform.capability_routes.workspace_id = EXCLUDED.workspace_id
+        AND platform.capability_routes.capability_id = EXCLUDED.capability_id
+        AND platform.capability_routes.connection_binding_id = EXCLUDED.connection_binding_id
+      RETURNING route_id
     `;
+    if (accepted.length !== 1)
+      throw new RegistryAuthorityError("route_binding_or_identity_conflict");
+    const saved = (
+      await this.listRoutes({
+        tenantId,
+        workspaceId,
+        capabilityId: route.capabilityId,
+      })
+    ).find((row) => row.routeId === route.routeId);
+    if (!saved || canonicalize(saved) !== canonicalize(route))
+      throw new RegistryAuthorityError("route_readback_conflict");
   }
 
   // ── Host Connected Environment inventory (discovery plane) ──────────────
@@ -421,20 +482,6 @@ export class NeonCapabilityRegistryStore
   }
 }
 
-function toSemantic(row: SemanticRow): SemanticCapability {
-  return Object.freeze({
-    id: row.id,
-    domain: row.domain,
-    name: row.name,
-    description: row.description,
-    inputSchema: asJsonSchema(row.input_schema),
-    outputSchema: row.output_schema == null ? undefined : asJsonSchema(row.output_schema),
-    semanticIntent: row.semantic_intent ?? undefined,
-    evidenceRequirements: Object.freeze(asStringArray(row.evidence_requirements)),
-    policyRefs: Object.freeze(asStringArray(row.policy_refs)),
-  });
-}
-
 function toTool(row: ToolRow): ToolCapability {
   const signature = asObject(row.effect_signature);
   return Object.freeze({
@@ -451,14 +498,14 @@ function toTool(row: ToolRow): ToolCapability {
     effectSignature: {
       kind: String(signature.kind ?? ""),
       operation: String(
-        signature.operation ?? "read"
+        signature.operation ?? ""
       ) as ToolCapability["effectSignature"]["operation"],
       targetType: String(signature.targetType ?? ""),
     },
     scopes: Object.freeze(asStringArray(row.scopes)),
-    enabled: Boolean(row.enabled),
+    enabled: row.enabled,
     sourceKind: row.source_kind,
-    route: row.route ?? undefined,
+    route: row.route ?? "connector",
     transport: row.transport ?? undefined,
   });
 }
@@ -471,7 +518,7 @@ function toRoute(row: RouteRow): CapabilityRouteDescriptor {
     toolOrActionName: row.tool_or_action_name,
     transport: row.transport,
     riskClass: row.risk_class,
-    requiresApproval: Boolean(row.requires_approval),
+    requiresApproval: row.requires_approval,
     allowedRoles: Object.freeze(asStringArray(row.allowed_roles)),
     allowedTaskTypes: Object.freeze(asStringArray(row.allowed_task_types)),
     estimatedCost: row.estimated_cost ?? undefined,
@@ -484,35 +531,31 @@ function asJsonSchema(value: unknown): JSONSchema {
 }
 
 function asObject(value: unknown): Record<string, unknown> {
-  if (value && typeof value === "object" && !Array.isArray(value)) {
+  if (typeof value === "string") {
+    try {
+      value = JSON.parse(value);
+    } catch {
+      throw new RegistryAuthorityError("registry_metadata_invalid", 503);
+    }
+  }
+  if (value && typeof value === "object" && !Array.isArray(value))
     return value as Record<string, unknown>;
-  }
-  if (typeof value === "string") {
-    try {
-      const parsed: unknown = JSON.parse(value);
-      return parsed && typeof parsed === "object" && !Array.isArray(parsed)
-        ? (parsed as Record<string, unknown>)
-        : {};
-    } catch {
-      return {};
-    }
-  }
-  return {};
+  throw new RegistryAuthorityError("registry_metadata_invalid", 503);
 }
-
 function asStringArray(value: unknown): string[] {
-  if (Array.isArray(value)) return value.filter((item): item is string => typeof item === "string");
   if (typeof value === "string") {
     try {
-      const parsed: unknown = JSON.parse(value);
-      if (Array.isArray(parsed)) {
-        return parsed.filter((item): item is string => typeof item === "string");
-      }
+      value = JSON.parse(value);
     } catch {
-      return [];
+      throw new RegistryAuthorityError("registry_metadata_invalid", 503);
     }
   }
-  return [];
+  if (
+    Array.isArray(value) &&
+    value.every((item): item is string => typeof item === "string" && !!item.trim())
+  )
+    return value;
+  throw new RegistryAuthorityError("registry_metadata_invalid", 503);
 }
 
 function toHostAsset(row: HostAssetRow): HostEnvironmentAsset {
@@ -543,10 +586,16 @@ function toBinding(row: BindingRow): ConnectionBinding {
     transport: row.transport,
     authorizationStatus: row.authorization_status,
     grantedScopes: Object.freeze(asStringArray(row.granted_scopes)),
-    discoveredAt: row.discovered_at,
-    expiresAt: row.expires_at ?? undefined,
+    discoveredAt: timestamp(row.discovered_at),
+    expiresAt: row.expires_at == null ? undefined : timestamp(row.expires_at),
     capabilityVersion: row.capability_version,
     health: row.health,
     policyRefs: Object.freeze(asStringArray(row.policy_refs)),
   });
+}
+
+function timestamp(value: unknown): string {
+  if (value instanceof Date) return value.toISOString();
+  if (typeof value === "string") return value;
+  throw new RegistryAuthorityError("binding_timestamp_invalid", 503);
 }

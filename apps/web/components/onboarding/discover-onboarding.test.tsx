@@ -43,7 +43,6 @@ describe("automatic workbench entry", () => {
     await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith(`/workspace/setup?${new URLSearchParams({ next })}`));
   });
   it.each([
-    ["cs-manager", "account-success"], ["tam", "technical-account-success"],
     ["sales-rep", "sales"], ["revops", "revops"], ["marketing", "marketing"],
     ["content", "content"], ["service", "service"], ["support", "support"],
     ["engineering", "productengineering"], ["finance", "finance"],
@@ -60,6 +59,56 @@ describe("automatic workbench entry", () => {
     expect(screen.queryByRole("combobox")).toBeNull();
     expect(screen.queryByRole("heading", { name: "Where would you like to work?" })).toBeNull();
   });
+  it("asks which Account Success responsibility applies, then opens that workbench", async () => {
+    const fetcher = vi.fn(async (url: string, init?: RequestInit) =>
+      url.endsWith("/state")
+        ? ready("technical-account-success")
+        : init?.method === "POST"
+          ? Response.json({
+              workProfile: {
+                role: "tam",
+                projectionId: "technical-account-success",
+                responsibility: "tam",
+              },
+            })
+          : Response.json({ availableWorkRoles: ["cs-manager", "tam"], workProfile: null })
+    );
+    vi.stubGlobal("fetch", fetcher);
+    render(<DiscoverOnboarding entryDomain="account-success" nextPath="/workspace/work/account-success/dashboard" startSetup />);
+    expect(await screen.findByRole("heading", { name: "What are you responsible for?" })).toBeTruthy();
+    expect(screen.getByText("What can I see?")).toBeTruthy();
+    expect(navigation.replace).not.toHaveBeenCalled();
+    expect(fetcher.mock.calls.some((call) => call[1]?.method === "POST")).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "TAM" }));
+    await waitFor(() =>
+      expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/technical-account-success/dashboard")
+    );
+    expect(navigation.replace.mock.calls.some((call) => String(call[0]).startsWith("/workspace/setup"))).toBe(false);
+    expect(JSON.parse(fetcher.mock.calls.find((call) => call[1]?.method === "POST")![1]!.body as string)).toEqual({
+      role: "tam",
+      entryDomain: "technical-account-success",
+      responsibility: "tam",
+    });
+  });
+
+  it("returns an Account Success profile to the same workbench without asking again", async () => {
+    const fetcher = vi.fn(async (url: string) =>
+      url.endsWith("/state")
+        ? ready("account-success")
+        : Response.json({
+            availableWorkRoles: ["cs-manager"],
+            workProfile: { role: "cs-manager", projectionId: "account-success", responsibility: "csm" },
+          })
+    );
+    vi.stubGlobal("fetch", fetcher);
+    render(<DiscoverOnboarding entryDomain="account-success" />);
+    await waitFor(() =>
+      expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/account-success/dashboard")
+    );
+    expect(screen.queryByRole("heading", { name: "What are you responsible for?" })).toBeNull();
+    expect(fetcher.mock.calls.some((call) => call[1]?.method === "POST")).toBe(false);
+  });
+
   it("asks once for a domain on generic first entry without silently choosing Account Success", async () => {
     const fetcher = fixture();
     render(<DiscoverOnboarding />);

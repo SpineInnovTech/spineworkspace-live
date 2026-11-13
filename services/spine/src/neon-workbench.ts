@@ -106,7 +106,7 @@ const CreateActivitySchema = z.object({
   priority: z.enum(["low", "medium", "high", "critical"]).default("medium"),
   dueAt: z.string().datetime({ offset: true }).optional(),
   relatedCanonicalId: z.string().trim().min(1).max(200).optional(),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 const UpdateActivitySchema = z
@@ -118,7 +118,7 @@ const UpdateActivitySchema = z
     dueAt: z.string().datetime({ offset: true }).nullable().optional(),
     assignedTo: z.string().trim().min(1).max(200).nullable().optional(),
     relatedCanonicalId: z.string().trim().min(1).max(200).nullable().optional(),
-    metadata: z.record(z.unknown()).optional(),
+    metadata: z.record(z.string(), z.unknown()).optional(),
   })
   .refine((patch) => Object.keys(patch).length > 0, "At least one field is required");
 

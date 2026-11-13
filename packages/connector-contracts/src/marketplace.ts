@@ -401,7 +401,7 @@ export const ConnectConnectionSchema = z
       .enum(["host", "integration-manager", "customer-owned", "unspecified"])
       .default("unspecified"),
     requestedScopes: z.array(scopeSchema).max(128).default([]),
-    consent: z.record(z.unknown()).default({}),
+    consent: z.record(z.string(), z.unknown()).default({}),
     capabilityVersion: z.string().trim().min(1).max(64).default("1"),
     provenance: z
       .object({
