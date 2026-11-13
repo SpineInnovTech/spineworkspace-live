@@ -92,6 +92,7 @@ function render(selected: IntelligenceRunRecord | null) {
 
 it("lists recent Twin runs in the shared table and opens the selected run", () => {
   render(run);
+  expect(container.querySelector("#twin-objective-heading")?.className).toContain("font-display");
   const headers = [...container.querySelectorAll("th")].map((node) => node.textContent);
   expect(headers).toEqual(["Objective", "State", "Created"]);
   const row = container.querySelector("tr[data-selected]");

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Twin and Integrations use the display title and card shadow
+
+- Twin’s objective uses the Fraunces display face, and its label uses the primary tracked style. The composer, metrics, and result use the design-language card shadow. Integration section titles use the same display face, and tool cards use the same shadow. Continuity actions on the home center use the shared link button. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Page jump covers the console
 
 - Opening Go to a page places its backdrop on the document, so the blurred header no longer traps that layer inside the bar. The rest of the console is covered until the list closes. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

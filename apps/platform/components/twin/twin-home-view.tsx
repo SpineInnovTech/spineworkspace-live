@@ -71,7 +71,7 @@ export function TwinHomeView(props: TwinHomeViewProps) {
         <div className={styles.primary}>
           <section className={styles.objective} aria-labelledby="twin-objective-heading">
             <div className={styles.eyebrow}><Sparkles size={15} aria-hidden="true" /> YOUR SHARED INTELLIGENCE</div>
-            <h2 id="twin-objective-heading">What should we work on?</h2>
+            <h2 id="twin-objective-heading" className="font-display">What should we work on?</h2>
             <p className={styles.lead}>Start with an objective. Keep the context, decisions and evidence together.</p>
             <form onSubmit={props.onSubmit} className={styles.composer} aria-busy={busy}>
               <label className={styles.srOnly} htmlFor="twin-objective">Your objective for Twin</label>

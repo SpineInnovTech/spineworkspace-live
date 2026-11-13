@@ -179,6 +179,8 @@ it("opens the governed connection list when the overview asks for it", async () 
   const selected = button("My connections");
   expect(selected?.getAttribute("aria-pressed")).toBe("true");
   expect(container.textContent).toContain("Connected accounts and tools");
+  const heading = [...container.querySelectorAll("h2")].find((node) => node.textContent === "Connected accounts and tools");
+  expect(heading?.className).toContain("font-display");
   expect(container.querySelector("input")).toBeNull();
 });
 

@@ -157,6 +157,10 @@ Integrations no longer repeats a second page title under the console heading. Th
 
 The sign-in continuation, the session recovery retry and sign-in actions, the Twin rail entry, and the Integrations return control use the shared console button. The sign-in gate was opened locally without a session, in light and with the dark class applied. The button label is Continue with One Access, and its address is the One Access login URL. Session recovery and the Twin rail were not opened in the browser. A signed-in console was not opened.
 
+## Twin and Integrations center, 2026-11-13
+
+Twin’s objective title uses the display face, and its section label uses the primary tracked style from the published design language. The composer, metric strip, and result card use the same small card shadow as console panels. Integration section titles use the display face. Tool cards and the setup-required group use that card shadow. Home continuity actions use the shared link button. Twin Home, Integration Manager, and continuity console tests passed: 3 files, 29/29. These screens were not opened in a signed-in browser. Verdict remains PARTIALLY COMPLETE.
+
 ## Page jump backdrop, 2026-11-13
 
 The page-jump layer was a fixed child of the blurred header. A backdrop filter makes that header the containing block, so the dimmer stayed inside the 64px bar and the page underneath stayed clickable. The layer now portals to `document.body`. The header test checks that the overlay’s parent is `document.body` and that the header does not contain it. Console header tests passed: 1 file, 4/4. A signed-in browser pass of the open list is still open. Verdict remains PARTIALLY COMPLETE.

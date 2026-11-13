@@ -701,7 +701,7 @@ export function IntegrationManager({
               ) : null}
               {providerGroups.ready.length > 0 ? (
                 <section className="space-y-3" aria-label="Ready to connect">
-                  <h2 className="text-lg font-semibold">Ready to connect</h2>
+                  <h2 className="font-display text-xl font-semibold tracking-tight">Ready to connect</h2>
                   <p className="text-sm text-muted-foreground">
                     Sign-in setup is verified. Choose a tool to authorize your own account.
                   </p>
@@ -710,7 +710,7 @@ export function IntegrationManager({
               ) : null}
               {providerGroups.accountReview.length > 0 ? (
                 <section className="space-y-3" aria-label="Review account access">
-                  <h2 className="text-lg font-semibold">Review account access</h2>
+                  <h2 className="font-display text-xl font-semibold tracking-tight">Review account access</h2>
                   <p className="text-sm text-muted-foreground">
                     These tools have a separate authorization and permissions check.
                   </p>
@@ -722,7 +722,7 @@ export function IntegrationManager({
               ) : null}
               {providerGroups.setup.length > 0 ? (
                 <details
-                  className="space-y-4 rounded-lg border border-border bg-card p-5"
+                  className="space-y-4 rounded-lg border border-border bg-card p-5 shadow-sm"
                   open={Boolean(query || category !== "all") || undefined}
                 >
                   <summary className="cursor-pointer font-semibold">
@@ -771,7 +771,7 @@ export function IntegrationManager({
       {view === "connections" ? (
         <section className="space-y-4" aria-label="Your connections">
           <div>
-            <h2 className="text-lg font-semibold">Connected accounts and tools</h2>
+            <h2 className="font-display text-xl font-semibold tracking-tight">Connected accounts and tools</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Connections you are permitted to inspect in this workspace. Open a connection to
               review its owner, access and consumers.
@@ -934,7 +934,7 @@ function ProviderGrid({
           type="button"
           key={provider.id}
           onClick={() => onSelect(provider.id)}
-          className="group flex flex-col rounded-lg border border-border bg-card p-5 text-left transition-colors hover:border-primary/50 hover:bg-muted/30 focus-visible:outline-2 focus-visible:outline-primary"
+          className="group flex flex-col rounded-lg border border-border bg-card p-5 text-left shadow-sm transition-colors hover:border-primary/50 hover:bg-muted/30 focus-visible:outline-2 focus-visible:outline-primary"
           aria-label={`View ${provider.name}`}
         >
           <div className="mb-4 flex w-full items-start justify-between gap-3">
