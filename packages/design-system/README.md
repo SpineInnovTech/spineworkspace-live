@@ -49,7 +49,11 @@ All design decisions are CSS variables in `--iw-*` namespace. shadcn aliases (`-
 | `--iw-bg-card` | `#FFFFFF` | `#161A22` | Cards, panels |
 | `--iw-border` | `#E8E8E9` | `#262B35` | Default border |
 | `--iw-text-primary` | `#032D60` | `#E6E8EC` | Primary text |
-| `--iw-primary` | `#0176D3` | `#3B82F6` | Primary action — Salesforce blue |
+| `--iw-primary` | `#0176D3` | `#3B82F6` | Primary action — Salesforce Lightning blue |
+| `--iw-slds-brand` | `#0176D3` | `#1B96FF` | Salesforce record chrome |
+| `--iw-mule-blue` | `#00A0DF` | `#1AB9E8` | MuleSoft API-path accent |
+
+Work records use the Salesforce Lightning path. Connections use the MuleSoft order: Experience API, Process API, System API. App marks load from the Simple Icons CDN (`simple-icons@15.22.0` on jsDelivr). Apps that release does not publish use the Google favicon CDN.
 | `--iw-success` | `#0D9488` | `#2DD4BF` | Success / healthy |
 | `--iw-warning` | `#F97316` | `#FB923C` | Warning / pending |
 | `--iw-danger` | `#DC2626` | `#F87171` | Danger / denied |
