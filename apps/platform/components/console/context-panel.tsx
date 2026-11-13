@@ -91,7 +91,7 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
                   const ready = trust?.coverage === "met" && trust.quality === "current";
                   if (gapsOnly && ready) return null;
                   return (
-                    <article key={domain.domain} className="rounded-lg border border-border p-4">
+                    <article key={domain.domain} className="rounded-md border border-border bg-muted p-4">
                       <div className="flex items-start justify-between gap-2">
                         <h3 className="font-medium capitalize">{label(domain.domain)}</h3>
                         <StatusPill tone={ready ? "success" : "warning"}>

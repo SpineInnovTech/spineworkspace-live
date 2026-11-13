@@ -60,7 +60,7 @@ export function EvidenceStatus({ error, loading }: { error: unknown; loading: bo
     return (
       <p
         role="status"
-        className="rounded-lg border border-border p-6 text-sm text-muted-foreground"
+        className="rounded-md border border-border bg-muted p-6 text-sm text-muted-foreground"
       >
         Reading workspace evidence…
       </p>

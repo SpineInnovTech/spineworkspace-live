@@ -328,18 +328,12 @@ export function IntegrationManager({
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
-      <section className="rounded-2xl border border-border bg-card p-5 sm:p-7">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="max-w-2xl space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-              Your connected workspace
-            </p>
-            <h2 className="text-2xl font-semibold tracking-tight">Bring your tools together</h2>
-            <p className="text-sm leading-6 text-muted-foreground">
-              Find the apps your team uses, connect your own account, and decide what Spine can
-              access. Review each connection before enabling data or actions.
-            </p>
-          </div>
+      <section aria-label="How to connect a tool" className="rounded-md border border-border bg-card p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+            Choose a tool, authorize your account, review what Spine can access, then verify data
+            and actions.
+          </p>
           <Button
             variant="outline"
             onClick={() =>
@@ -356,7 +350,7 @@ export function IntegrationManager({
             Refresh connections
           </Button>
         </div>
-        <ol className="mt-6 grid gap-3 text-sm sm:grid-cols-4">
+        <ol className="mt-4 grid gap-3 text-sm sm:grid-cols-4">
           {[
             "Choose a tool",
             "Authorize your account",

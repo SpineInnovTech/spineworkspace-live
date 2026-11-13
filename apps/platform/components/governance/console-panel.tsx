@@ -20,7 +20,7 @@ function stateLabel(row: GovernanceConsoleRow): string {
   return row.policyDecision === "blocked" ? "Blocked by policy" : row.policyDecision === "allowed" ? "Allowed · not dispatched" : "Awaiting review";
 }
 function PlanDetails({ row }: { row: GovernanceConsoleRow }) {
-  return <details className="rounded-lg border border-border p-3">
+  return <details className="rounded-md border border-border bg-muted p-3">
     <summary className="cursor-pointer text-sm font-medium">{row.capabilityId} · {stateLabel(row)}</summary>
     <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
       <div><dt className="text-muted-foreground">Plan</dt><dd className="break-all">{row.planId}</dd></div>

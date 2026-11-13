@@ -2,7 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import useSWR from "swr";
-import { Banner, Button, Input, Label, Panel } from "@spineworkspace/design-system";
+import { Banner, Button, Label, Panel } from "@spineworkspace/design-system";
+import { ConsoleInput } from "./console-fields";
 import type { KnowledgeSearchEvidence } from "@/lib/knowledge-evidence";
 import { EvidenceStatus, evidenceRequest, RefreshEvidence } from "./evidence-client";
 
@@ -32,8 +33,9 @@ export function KnowledgePanel({ scope }: { scope: string }) {
         <form onSubmit={search} className="flex flex-wrap items-end gap-3">
           <div className="min-w-0 flex-1 space-y-1">
             <Label htmlFor="knowledge-query">Search text</Label>
-            <Input
+            <ConsoleInput
               id="knowledge-query"
+              className="mt-0"
               value={query}
               maxLength={1000}
               onChange={(event) => setQuery(event.target.value)}
@@ -73,7 +75,7 @@ export function KnowledgePanel({ scope }: { scope: string }) {
           ) : (
             <ul className="space-y-4">
               {data.results.map((item) => (
-                <li key={item.id} className="rounded-lg border border-border p-4">
+                <li key={item.id} className="rounded-md border border-border bg-muted p-4">
                   <h3 className="break-words font-medium">
                     {item.sourceName || "Source document"}
                   </h3>

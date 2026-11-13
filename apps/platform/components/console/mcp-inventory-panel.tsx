@@ -154,7 +154,7 @@ export function McpInventoryPanel({
           </Banner>
         ) : null}
         {data?.items.map((item) => (
-          <article key={item.serverId} className="space-y-2 rounded-lg border border-border p-3">
+          <article key={item.serverId} className="space-y-2 rounded-md border border-border bg-muted p-3">
             <div className="flex gap-2">
               <h3 className="font-medium">{item.name}</h3>
               <StatusPill tone={item.state === "active" ? "success" : "neutral"}>

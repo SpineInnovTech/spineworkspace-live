@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
-import { Banner, Button, Input, Label, Panel, StatusPill } from "@spineworkspace/design-system";
+import { Banner, Button, Label, Panel, StatusPill } from "@spineworkspace/design-system";
+import { ConsoleInput } from "./console-fields";
 import { RuntimeFacts } from "./runtime-facts";
 import { readMcpRegistration, type McpServer } from "@/lib/console-evidence";
 import { McpInventoryPanel } from "./mcp-inventory-panel";
@@ -113,8 +114,9 @@ export function McpServersPanel({ scope, canManage }: { scope: string; canManage
         >
           <div className="mb-4 space-y-1">
             <Label htmlFor="mcp-filter">Find a server</Label>
-            <Input
+            <ConsoleInput
               id="mcp-filter"
+              className="mt-0"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search by name or endpoint…"
@@ -127,7 +129,7 @@ export function McpServersPanel({ scope, canManage }: { scope: string; canManage
                   `${server.name} ${server.url}`.toLowerCase().includes(search.toLowerCase())
                 )
                 .map((server) => (
-                  <li key={server.id} className="rounded-lg border border-border p-4">
+                  <li key={server.id} className="rounded-md border border-border bg-muted p-4">
                     <div className="flex items-start justify-between gap-2">
                       <h3 className="font-medium">{server.name}</h3>
                       <StatusPill
@@ -186,7 +188,7 @@ export function McpServersPanel({ scope, canManage }: { scope: string; canManage
                 ))}
             </ul>
           ) : servers ? (
-            <div className="rounded-lg border border-dashed border-border p-6">
+            <div className="rounded-md border border-dashed border-border bg-muted p-6">
               <h3 className="font-medium">No registered MCP servers</h3>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 Register an existing HTTPS endpoint to record it for this tenant. This does not
@@ -211,8 +213,9 @@ export function McpServersPanel({ scope, canManage }: { scope: string; canManage
                 <fieldset disabled={pending || needsReadback} className="space-y-3">
                   <div className="space-y-1">
                     <Label htmlFor="mcp-name">Server name</Label>
-                    <Input
+                    <ConsoleInput
                       id="mcp-name"
+                      className="mt-0"
                       required
                       maxLength={120}
                       value={name}
@@ -222,8 +225,9 @@ export function McpServersPanel({ scope, canManage }: { scope: string; canManage
                   </div>
                   <div className="space-y-1">
                     <Label htmlFor="mcp-url">HTTPS endpoint</Label>
-                    <Input
+                    <ConsoleInput
                       id="mcp-url"
+                      className="mt-0"
                       type="url"
                       required
                       maxLength={2048}

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Banner, Input, Label, Panel, StatusPill } from "@spineworkspace/design-system";
+import { Banner, Label, Panel, StatusPill } from "@spineworkspace/design-system";
+import { ConsoleInput } from "./console-fields";
 import type { EcosystemEvidence } from "@/lib/console-evidence";
 import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
 import {
@@ -79,8 +80,9 @@ export function CapabilityPanel({
           >
             <div className="mb-4 max-w-md space-y-1">
               <Label htmlFor="capability-filter">Find a capability or provider</Label>
-              <Input
+              <ConsoleInput
                 id="capability-filter"
+                className="mt-0"
                 placeholder="Search this workspace…"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
@@ -89,7 +91,7 @@ export function CapabilityPanel({
             {mode === "assets" ? (
               <div className="grid gap-3 lg:grid-cols-2">
                 {assets.map((item) => (
-                  <article key={item.provider} className="rounded-lg border border-border p-4">
+                  <article key={item.provider} className="rounded-md border border-border bg-muted p-4">
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="font-medium">{item.provider}</h3>
                       <StatusPill tone="neutral">connector</StatusPill>
@@ -118,7 +120,7 @@ export function CapabilityPanel({
                 {routes.map((route) => (
                   <article
                     key={`${route.provider}:${route.capabilityId}`}
-                    className="rounded-lg border border-border p-4"
+                    className="rounded-md border border-border bg-muted p-4"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>

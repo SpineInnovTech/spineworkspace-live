@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Console lists sit on their own surface
+
+- Integrations keeps one page title. Capability, schema, route, policy, knowledge, context, MCP, and governance lists use a muted inset so they separate from the panel. The remaining live searches and the MCP registration fields use the shared console input. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Live filters use the console fields
 
 - Schema, route, mapping, version, Twin context, and provider filters use the shared console select. Manifest and provider search use the shared console input. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

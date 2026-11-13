@@ -149,6 +149,10 @@ A selected role workbench, its feature chips, the primary recorded project name,
 
 The schema, route, and mapping filters, the workspace version comparison and draft source, the Twin context picker, and the provider category filter now use `ConsoleSelect`. Provider search and the manifest search use `ConsoleInput`. The Estate Hub host filter stays a catalog pill. Integration Manager tests passed after the design-system input mock was added. Platform typecheck passed. These screens were not opened in a signed-in browser.
 
+## Console list surfaces, 2026-11-13
+
+Integrations no longer repeats a second page title under the console heading. The connect steps stay. Capability cards, schema and route details, policy definitions, knowledge results, context domains, MCP server rows, the tool inventory, governance plan details, and the evidence loading line now use a muted inset on the console border. Schema, route, policy, capability, and knowledge search, plus the MCP server name and endpoint, use `ConsoleInput`. The connected-tools note uses the console card. Capability and Integration Manager tests passed, and platform typecheck passed. These screens were not opened in a signed-in browser.
+
 ## Not proven
 
 - No authenticated browser pass of `apps/platform` across desktop widths.
