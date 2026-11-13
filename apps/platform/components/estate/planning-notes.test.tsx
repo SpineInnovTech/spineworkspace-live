@@ -1,0 +1,70 @@
+/**
+ * @vitest-environment jsdom
+ */
+import { createRoot, type Root } from "react-dom/client";
+import { act } from "react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { CommercialPlaybook } from "./commercial-playbook";
+import { PricingStrategy } from "./pricing-strategy";
+import { CapabilityArchitecture } from "./capability-architecture";
+
+describe("estate planning notes", () => {
+  let container: HTMLDivElement;
+  let root: Root;
+
+  beforeEach(() => {
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(async () => {
+    await act(async () => {
+      root.unmount();
+    });
+    container.remove();
+  });
+
+  it("does not present unread traffic as a live commercial measurement", async () => {
+    await act(async () => {
+      root.render(<CommercialPlaybook />);
+    });
+    const text = container.textContent ?? "";
+    expect(text).toContain("traffic and revenue are not measured");
+    expect(text).not.toContain("1,030 uniques");
+    expect(text).not.toContain("21k req/day");
+    expect(text).not.toContain("% ready");
+    expect(text).toContain("recorded 85");
+    expect(container.querySelector('a[href="/overview"]')).not.toBeNull();
+  });
+
+  it("sends recorded prices to billing instead of a checkout button", async () => {
+    await act(async () => {
+      root.render(<PricingStrategy />);
+    });
+    const text = container.textContent ?? "";
+    expect(text).toContain("Checkout is not on this page.");
+    expect(text).toContain("Illustrative arithmetic");
+    expect(text).not.toContain("Live estimate");
+    expect(text).not.toContain("Start free — pay for flow");
+    expect(container.querySelectorAll('a[href="/billing"]').length).toBeGreaterThan(0);
+    expect(container.querySelector("button")).toBeNull();
+  });
+
+  it("does not sell a capability tier from the planning note", async () => {
+    await act(async () => {
+      root.render(<CapabilityArchitecture />);
+    });
+    expect(container.textContent).toContain("recorded score");
+    expect(container.textContent).not.toContain("% ready");
+    const tiers = [...container.querySelectorAll("button")].find((button) =>
+      button.textContent?.includes("Commercial Tiers"),
+    );
+    expect(tiers).toBeDefined();
+    await act(async () => {
+      tiers?.click();
+    });
+    expect(container.textContent).toContain("Checkout is not on this page.");
+    expect(container.querySelectorAll('a[href="/billing"]').length).toBeGreaterThan(0);
+  });
+});

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Planning notes stop offering a live checkout
+
+- The commercial playbook no longer shows unread traffic as live. Pricing and capability notes link to billing instead of a checkout button. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Architecture address stops claiming a live map
 
 - `/architecture` states that the old diagram is not the current platform map. `/tailadmin-architecture` opens that page. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

@@ -323,9 +323,15 @@ export function PricingStrategy() {
                   <span className={`font-semibold ${tier.popular ? "text-zinc-900" : "text-white"}`}>{tier.overage}</span>
                 </div>
               </div>
-              <button className={`mt-5 w-full rounded-full py-2.5 text-sm font-semibold ${tier.popular ? "bg-zinc-900 text-white hover:bg-zinc-800" : "bg-white text-zinc-900 hover:bg-zinc-100"}`}>
-                {tier.cta}
-              </button>
+              <p className={`mt-5 text-xs leading-5 ${tier.popular ? "text-zinc-600" : "text-zinc-400"}`}>
+                Recorded label: {tier.cta}. Checkout is not on this page.
+              </p>
+              <Link
+                href="/billing"
+                className={`mt-3 inline-flex w-full items-center justify-center rounded-full py-2.5 text-sm font-semibold ${tier.popular ? "bg-zinc-900 text-white hover:bg-zinc-800" : "bg-white text-zinc-900 hover:bg-zinc-100"}`}
+              >
+                Open billing
+              </Link>
               <div className={`mt-3 text-center text-[11px] ${tier.popular ? "text-zinc-500" : "text-zinc-500"}`}>Unlimited connectors · pay for flow</div>
             </div>
           ))}
@@ -340,7 +346,7 @@ export function PricingStrategy() {
               <div className="text-sm font-semibold text-white">Pay-as-you-go calculator — estimate your flow</div>
               <div className="text-xs text-zinc-500">Adjust sliders to see your monthly cost. Connectors always free.</div>
             </div>
-            <span className="rounded-full bg-emerald-500 px-3 py-1 text-xs font-semibold text-white">Live estimate</span>
+            <span className="rounded-full border border-zinc-700 px-3 py-1 text-xs font-semibold text-zinc-300">Illustrative arithmetic</span>
           </div>
           <div className="mt-6 grid grid-cols-12 gap-6">
             <div className="col-span-12 lg:col-span-7 space-y-5">
@@ -408,8 +414,8 @@ export function PricingStrategy() {
                     Connectors: <span className="font-semibold text-emerald-400">unlimited, $0</span> · Pipelines: <span className="font-semibold text-white">included</span> · You pay only for flow.
                   </div>
                 </div>
-                <button className="mt-4 w-full rounded-full bg-white py-2.5 text-sm font-semibold text-zinc-900 hover:bg-zinc-100">Start free — pay for flow</button>
-                <div className="mt-2 text-center text-[11px] text-zinc-600">No connector tax · no seat tax · cancel anytime</div>
+                <p className="mt-4 text-xs leading-5 text-zinc-400">Checkout is not on this page. The figures above are arithmetic on the sliders.</p>
+                <Link href="/billing" className="mt-3 inline-flex w-full items-center justify-center rounded-full bg-white py-2.5 text-sm font-semibold text-zinc-900 hover:bg-zinc-100">Open billing</Link>
               </div>
               <div className="mt-3 rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
                 <div className="text-xs font-semibold text-white">Why this is fair</div>

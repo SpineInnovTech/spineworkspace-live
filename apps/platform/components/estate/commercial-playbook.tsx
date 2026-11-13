@@ -12,7 +12,7 @@ const PORTFOLIO = [
     count: 19,
     revenue: "Primary",
     color: "emerald",
-    description: "19 Cloudflare surfaces already live with traffic. This IS the product — marketing + app + 16 workflow doors.",
+    description: "19 recorded Cloudflare addresses. This page does not measure traffic.",
     items: [
       { name: "SpineWorkspace App", url: "app.spineworkspace.com", visitors: 5286, price: "$49-199/seat", buyer: "CS / Ops teams", readiness: 85, note: "Recorded product address. Billing is not measured here." },
       { name: "16 Workflow Pages", url: "*.spineworkspace.com", visitors: 4045, price: "Included in suite", buyer: "All 13 domains", readiness: 90, note: "Already routing. Gate with entitlements." },
@@ -128,9 +128,8 @@ export function CommercialPlaybook() {
               <div className="text-[13px] font-semibold tracking-tight">Commercial Playbook</div>
               <div className="text-[11px] text-zinc-500">Monetize 30 surfaces without merging code</div>
             </div>
-            <span className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-400">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              1,030 uniques · 21k req/day · live
+            <span className="hidden md:inline-flex items-center rounded-full border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-400">
+              Planning notes · traffic and revenue are not measured
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -181,7 +180,7 @@ export function CommercialPlaybook() {
                     19 listed · Cloudflare · traffic not measured
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-500/10 px-3 py-1.5 text-xs font-medium text-violet-300 ring-1 ring-violet-500/20">
-                    4 workbenches · Lovable/Firebase · ready to bill
+                    4 workbench addresses · Lovable/Firebase · billing is not measured
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-400 ring-1 ring-zinc-700">
                     7 experiments · Vercel · harvest, don&apos;t sell
@@ -207,7 +206,7 @@ export function CommercialPlaybook() {
       <div id="portfolio" className="mx-auto max-w-[1280px] px-6 py-8">
         <div className="flex items-baseline justify-between gap-4">
           <h2 className="text-[13px] font-semibold uppercase tracking-widest text-zinc-500">Portfolio — grouped by how you sell it</h2>
-          <span className="text-xs text-zinc-600">Click to expand pricing & readiness</span>
+          <span className="text-xs text-zinc-600">Recorded prices. Scores are not a current measurement.</span>
         </div>
 
         <div className="mt-4 grid grid-cols-12 gap-4">
@@ -257,7 +256,7 @@ export function CommercialPlaybook() {
                           item.readiness >= 50 ? "bg-amber-500/15 text-amber-300" :
                           "bg-zinc-800 text-zinc-400"
                         }`}>
-                          {item.readiness}% ready
+                          recorded {item.readiness}
                         </span>
                       </div>
                       <div className="mt-3 grid grid-cols-2 gap-2">
