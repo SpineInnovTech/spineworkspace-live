@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import useSWR from "swr";
-import { Banner, Button, Panel, StatusPill } from "@spineworkspace/design-system";
+import { Banner, Button, CoreTable, CoreTableBody, CoreTableCell, CoreTableHead, CoreTableHeader, CoreTableRow, Panel, StatusPill } from "@spineworkspace/design-system";
 import { PIPELINE_STAGES, parsePipelineConsoleEvidence, type PipelineConsoleEvidence } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { useBoardScope } from "@/lib/board-scope-context";
@@ -22,7 +22,6 @@ async function readEvidence([path, scope]: [string, string]): Promise<PipelineCo
   if (!parsed) throw new PipelineReadError(503);
   return parsed;
 }
-const cell = "border-b border-border p-3 text-left align-top text-sm";
 const when = (value: string) => new Date(value).toLocaleString();
 function observation(value: string) { return value.replaceAll("_", " "); }
 function PipelineSession({ scope, mode, canManage }: { scope: string; mode: Mode; canManage: boolean }) {
@@ -88,14 +87,14 @@ function PipelineSession({ scope, mode, canManage }: { scope: string; mode: Mode
       </Panel> : null}
       <Panel title="Recorded runs" description="Each row follows one source record and trace in the current workspace. Input payloads remain private.">
         <div className="mb-3 flex items-center gap-3"><label htmlFor="pipeline-stage-filter" className="text-sm">Latest stage</label><select id="pipeline-stage-filter" value={stage} onChange={event => setStage(event.target.value)} className="rounded-md border p-2 text-sm"><option value="all">All stages</option>{PIPELINE_STAGES.map(id => <option key={id} value={id}>{id}</option>)}</select></div>
-        {!runs.length ? <p className="py-4 text-sm">{data.runs.length ? "No recorded runs match this stage." : "No workspace-scoped pipeline runs have been recorded yet. Connect a source and admit data to start collecting evidence."}</p> : <div className="overflow-x-auto"><table className="w-full"><thead><tr>{["Trace / source", "Trigger / runs as", "Latest checkpoint", "Processed / errors", "Last observed", "Inspect"].map(label => <th className={cell} key={label}>{label}</th>)}</tr></thead>
-          <tbody>{runs.map(run => <tr key={run.id}><td className={cell}><span className="font-mono text-xs">{run.traceId}</span><div>{run.source}</div></td><td className={cell}>{run.sourceType}<div className="text-xs text-muted-foreground">{run.runsAs ?? "No user attribution recorded"}</div></td><td className={cell}>{run.latestStage}<div>{observation(run.latestObservation)}</div></td><td className={cell}>{run.checkpointCount} / {run.errorCount}</td><td className={cell}>{when(run.lastObservedAt)}</td><td className={cell}><Button variant="outline" onClick={() => setSelected(run.id)}>Inspect run</Button></td></tr>)}</tbody></table></div>}
+        {!runs.length ? <p className="py-4 text-sm">{data.runs.length ? "No recorded runs match this stage." : "No workspace-scoped pipeline runs have been recorded yet. Connect a source and admit data to start collecting evidence."}</p> : <CoreTable><CoreTableHeader><CoreTableRow>{["Trace / source", "Trigger / runs as", "Latest checkpoint", "Processed / errors", "Last observed", "Inspect"].map(label => <CoreTableHead scope="col" key={label}>{label}</CoreTableHead>)}</CoreTableRow></CoreTableHeader>
+          <CoreTableBody>{runs.map(run => <CoreTableRow key={run.id}><CoreTableCell><span className="font-mono text-xs">{run.traceId}</span><div>{run.source}</div></CoreTableCell><CoreTableCell>{run.sourceType}<div className="text-xs text-muted-foreground">{run.runsAs ?? "No user attribution recorded"}</div></CoreTableCell><CoreTableCell>{run.latestStage}<div>{observation(run.latestObservation)}</div></CoreTableCell><CoreTableCell>{run.checkpointCount} / {run.errorCount}</CoreTableCell><CoreTableCell>{when(run.lastObservedAt)}</CoreTableCell><CoreTableCell><Button variant="outline" onClick={() => setSelected(run.id)}>Inspect run</Button></CoreTableCell></CoreTableRow>)}</CoreTableBody></CoreTable>}
       </Panel>
       {selected ? <Panel title="Run checkpoints" description="Observed attempts and durations from the Pipeline owner.">
         <div className="mb-3"><Button variant="outline" onClick={() => setSelected(null)}>Close run</Button></div>
         {detail.isLoading ? <p role="status">Reading checkpoints…</p> : null}
         {detail.error ? <p role="alert">This run could not be read for the current workspace. Previous checkpoints are hidden.</p> : null}
-        {selectedData ? <><p className="mb-3 text-xs text-muted-foreground">{selectedData.runs[0]?.id} · checked {when(selectedData.observedAt)}{selectedData.truncated ? " · first 500 observations only" : ""}</p><div className="overflow-x-auto"><table className="w-full"><thead><tr>{["Stage", "Attempt", "Observation", "Duration", "Observed at"].map(label => <th className={cell} key={label}>{label}</th>)}</tr></thead><tbody>{selectedData.steps.map(step => <tr key={step.id}><td className={cell}>{step.stage}</td><td className={cell}>{step.attempt}</td><td className={cell}>{observation(step.observation)}</td><td className={cell}>{step.durationMs === null ? "Not completed" : `${step.durationMs} ms`}</td><td className={cell}>{when(step.observedAt)}</td></tr>)}</tbody></table></div></> : null}
+        {selectedData ? <><p className="mb-3 text-xs text-muted-foreground">{selectedData.runs[0]?.id} · checked {when(selectedData.observedAt)}{selectedData.truncated ? " · first 500 observations only" : ""}</p><CoreTable><CoreTableHeader><CoreTableRow>{["Stage", "Attempt", "Observation", "Duration", "Observed at"].map(label => <CoreTableHead scope="col" key={label}>{label}</CoreTableHead>)}</CoreTableRow></CoreTableHeader><CoreTableBody>{selectedData.steps.map(step => <CoreTableRow key={step.id}><CoreTableCell>{step.stage}</CoreTableCell><CoreTableCell>{step.attempt}</CoreTableCell><CoreTableCell>{observation(step.observation)}</CoreTableCell><CoreTableCell>{step.durationMs === null ? "Not completed" : `${step.durationMs} ms`}</CoreTableCell><CoreTableCell>{when(step.observedAt)}</CoreTableCell></CoreTableRow>)}</CoreTableBody></CoreTable></> : null}
       </Panel> : null}
     </> : null}
   </div>;

@@ -1,6 +1,7 @@
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import Link from "next/link";
-import { AuthorityChain, Banner, PageHeader, Panel } from "@spineworkspace/design-system";
+import { AuthorityChain, Banner, Panel } from "@spineworkspace/design-system";
+import { ConsolePage } from "@/components/console/module-page";
 import { HubSpotWorkReadback } from "@/components/twin/hubspot-work-readback";
 import { ApprovalWorkReadback } from "@/components/twin/approval-work-readback";
 import { PersonalIntakeReadback } from "@/components/twin/personal-intake-readback";
@@ -47,10 +48,11 @@ export default async function TwinPage({ searchParams }: {
 
 
   return (
-    <div className="flex min-h-full flex-col">
-      <PageHeader title="Twin Home" description="Your objectives, evidence and continuity. One Twin, acting within your access."
-        breadcrumb={<nav aria-label="Breadcrumb"><Link href="/" className="hover:text-foreground">Platform</Link><span aria-hidden="true"> / </span><span>Twin Home</span></nav>} />
-      <div className="flex-1 px-4 py-5 lg:px-6">
+    <ConsolePage
+      route="/intelligence/twin"
+      title="Twin Home"
+      description="Your objectives, evidence and continuity. One Twin, acting within your access."
+    >
         {canReadConsoleData(viewer) && workReference ? (
           <HubSpotWorkReadback key={scope} scope={boardScopeKey(viewer)} reference={workReference} />
         ) : null}
@@ -83,7 +85,6 @@ export default async function TwinPage({ searchParams }: {
             </div>
           }
         />
-      </div>
-    </div>
+    </ConsolePage>
   );
 }

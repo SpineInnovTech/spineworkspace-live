@@ -65,6 +65,12 @@ The overview Connections card and the old `/connections` board page both read th
 
 `/platform/mcp-pool` had been sent to `/extensions`, which is the connector catalog. It now opens `/capabilities/mcp-pool`. `/platform/ai-models` opens `/intelligence/models` rather than Capability Manager. The other retired `/platform/<section>` urls use the same destination table as the section page. Configuration Fabric stays on its own pages. The authenticated console was not opened.
 
+## Console center tables, 2026-11-13
+
+Twin Home uses `ConsolePage`, so the page has one heading and the Intelligence breadcrumb. The model-route, continuity, operator-reconciliation, and pipeline-run tables use `CoreTable`. A component test renders Twin Home with one `h1`. The authenticated page was not opened.
+
+The commercial checklist no longer shows auth, Stripe, or tenant setup as complete. The cumulative plan counts are labeled recorded notes.
+
 ## Estate planning notes, 2026-11-13
 
 `/estate` is a platform-owner planning catalog. It listed 30 recorded addresses and also showed a pulsing “Live snapshot”, visitor and request totals, health dots, and a footer that named the Vercel API, the Cloudflare API, and live HTTPS checks. Those measurements are not bound to the page. The hub now says the analytics and incident tiles are not read, and the commercial playbook and cumulative plan use the same rule for traffic and inventory counts. The authenticated owner page was not opened. A component test renders the hub.

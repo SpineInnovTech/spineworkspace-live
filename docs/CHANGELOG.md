@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Twin Home and owner tables share the console frame
+
+- Twin Home uses the console page heading and breadcrumb. Model routes, continuity runs, operator reconciliation, and pipeline runs use the shared table. The commercial checklist no longer marks auth or Stripe setup as complete. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Estate planning pages stop presenting unread telemetry
 
 - The Estate Hub, commercial playbook, and cumulative plan keep their recorded addresses and notes. Visitor counts, request totals, incident severity, and “live snapshot” claims are no longer shown as current measurements. The platform-owner page was not opened in a browser. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

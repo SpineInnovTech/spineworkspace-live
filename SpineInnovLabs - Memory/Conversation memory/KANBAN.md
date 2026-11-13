@@ -2,7 +2,7 @@
 
 ## Current — 2026-11-13
 
-- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Estate planning pages no longer present unread visitor, request, or incident numbers as current measurements. Verdict remains PARTIALLY COMPLETE. No deploy.
+- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Twin Home uses the console frame. Model routes, continuity, reconciliation, and pipeline runs use the shared table. Verdict remains PARTIALLY COMPLETE. No deploy.
 
 ## Now
 

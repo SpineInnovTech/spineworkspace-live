@@ -230,11 +230,11 @@ export function CumulativePlan() {
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link href="/estate" className="rounded-full bg-zinc-900 px-4 py-1.5 text-xs font-medium text-white hover:bg-zinc-800">← Estate Hub</Link>
                 <a href="https://dev.spineworkspace.com" target="_blank" rel="noreferrer" className="rounded-full border bg-white px-4 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">dev.spineworkspace.com ↗</a>
-                <a href="https://github.com/SpineInnovTech" target="_blank" rel="noreferrer" className="rounded-full border bg-white px-4 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">59 repos on GitHub ↗</a>
+                <a href="https://github.com/SpineInnovTech" target="_blank" rel="noreferrer" className="rounded-full border bg-white px-4 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">GitHub organization ↗</a>
               </div>
             </div>
             <div className="shrink-0 rounded-2xl border bg-[#fafaf9] p-4">
-              <div className="text-[11px] font-semibold uppercase tracking-widest text-zinc-500">Verified 2026-11-04 · Full org</div>
+              <div className="text-[11px] font-semibold uppercase tracking-widest text-zinc-500">Recorded notes · not rechecked</div>
               <div className="mt-2 grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-xl bg-white px-3 py-3 ring-1 ring-zinc-200">
                   <div className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">GitHub repos</div>

@@ -14,7 +14,7 @@ const PORTFOLIO = [
     color: "emerald",
     description: "19 Cloudflare surfaces already live with traffic. This IS the product — marketing + app + 16 workflow doors.",
     items: [
-      { name: "SpineWorkspace App", url: "app.spineworkspace.com", visitors: 5286, price: "$49-199/seat", buyer: "CS / Ops teams", readiness: 85, note: "Sign-in live. Add Stripe → charge tomorrow." },
+      { name: "SpineWorkspace App", url: "app.spineworkspace.com", visitors: 5286, price: "$49-199/seat", buyer: "CS / Ops teams", readiness: 85, note: "Recorded product address. Billing is not measured here." },
       { name: "16 Workflow Pages", url: "*.spineworkspace.com", visitors: 4045, price: "Included in suite", buyer: "All 13 domains", readiness: 90, note: "Already routing. Gate with entitlements." },
       { name: "SpineWorkspace.com", url: "spineworkspace.com", visitors: 4045, price: "Marketing", buyer: "Inbound", readiness: 95, note: "Keep as is. Add pricing + checkout." },
     ],
@@ -32,7 +32,7 @@ const PORTFOLIO = [
     items: [
       { name: "Customer Success Workbench", url: "cs.spineworkspace.com", visitors: 0, price: "$99-299/mo", buyer: "CS leaders", readiness: 60, note: "Lovable UX is good. Wrap with auth + billing, keep hosted there." },
       { name: "Business Cockpit", url: "business-cockpit.spineworkspace.com", visitors: 0, price: "$149-499/mo", buyer: "Founders / COOs", readiness: 55, note: "Executive dashboard. High ACV. Needs tenant isolation." },
-      { name: "TwinSpace", url: "twinspace.spineworkspace.com", visitors: 98, price: "$49-199/mo", buyer: "AI-forward teams", readiness: 40, note: "Degraded (98 blocks). Fix WAF, then monetize continuity." },
+      { name: "TwinSpace", url: "twinspace.spineworkspace.com", visitors: 98, price: "$49-199/mo", buyer: "AI-forward teams", readiness: 40, note: "Recorded address. Availability is not checked here." },
       { name: "IntegrateWise Ops", url: "ops.integratewise.ai", visitors: 0, price: "$199-599/mo", buyer: "Ops / RevOps", readiness: 50, note: "Separate CF account. Keep separate, bill via gateway." },
     ],
     action: "Don't rebuild. Add gateway auth in front (Cloudflare Access or Descope). Bill via Stripe, proxy to Lovable origin.",
@@ -399,15 +399,15 @@ export function CommercialPlaybook() {
       <div className="mx-auto max-w-[1280px] px-6 py-8">
         <div className="grid grid-cols-12 gap-4">
           <div className="col-span-12 lg:col-span-7 rounded-[20px] border border-zinc-800 bg-zinc-900 p-6">
-            <h3 className="text-sm font-semibold text-white">Minimal checklist to start charging — without merging</h3>
-            <p className="mt-1 text-xs leading-relaxed text-zinc-500">You don&apos;t need multi-tenancy, RBAC, or a unified DB to charge. You need 4 things per workbench.</p>
+            <h3 className="text-sm font-semibold text-white">Illustrative checklist — nothing here is recorded as complete</h3>
+            <p className="mt-1 text-xs leading-relaxed text-zinc-500">These are planning notes. This page does not read auth, billing, or entitlement state.</p>
 
             <div className="mt-5 space-y-3">
               {[
-                { title: "1. Auth gate", desc: "Descope (you already have DESCOPE_PROJECT_ID) in front of each origin. One project, all workbenches. 1 env var.", done: true },
-                { title: "2. Stripe product", desc: "Create 4 Stripe products: CS Workbench $99, Cockpit $149, TwinSpace $49, Ops $199. No code — dashboard only.", done: true },
-                { title: "3. Entitlement check", desc: "Middleware: if user has Stripe subscription → allow, else → /pricing. 20 lines. Copy-paste per origin.", done: false },
-                { title: "4. Tenant header", desc: "Pass TENANT_HEADER (you already have it) from gateway/auth to origin. Origin scopes queries by tenant. No DB merge.", done: true },
+                { title: "1. Auth gate", desc: "One access project in front of each origin is a planning note, not a recorded setup.", done: false },
+                { title: "2. Stripe product", desc: "Prices below are examples. This page does not read Stripe products.", done: false },
+                { title: "3. Entitlement check", desc: "A subscription check is not wired by this page.", done: false },
+                { title: "4. Tenant header", desc: "Passing a tenant header from the gateway is a separate contract. This page does not confirm it.", done: false },
               ].map((item) => (
                 <div key={item.title} className="flex gap-3 rounded-2xl border border-zinc-800 bg-[#111113] p-4">
                   <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ${item.done ? "bg-emerald-500 text-white" : "bg-zinc-800 text-zinc-500 border border-zinc-700"}`}>
