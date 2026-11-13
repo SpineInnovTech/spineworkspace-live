@@ -113,6 +113,50 @@ it("keeps one console heading when a board surface is framed", async () => {
   expect(container.textContent).toContain("Console");
 });
 
+it("renders projection provenance as a console card", async () => {
+  const unresolved = { status: "unresolved" as const };
+  nextResponse = async () =>
+    Response.json({
+      ok: true,
+      data: {
+        ...surface,
+        projection: {
+          projectionId: "proj-fixture",
+          resolution: {
+            role: { status: "resolved", value: "admin" },
+            department: unresolved,
+            industry: unresolved,
+            connectorCategory: unresolved,
+            activeContext: unresolved,
+            policy: unresolved,
+          },
+          snapshot: { contextHash: "abc", freshnessAt: null, expiresAt: null, expired: false },
+          coverage: "partial",
+          quality: "recorded",
+          confidence: null,
+        },
+      },
+    });
+  await render();
+  const provenance = container.querySelector('[aria-label="Projection provenance"]');
+  expect(provenance?.className).toContain("rounded-lg");
+  expect(provenance?.className).toContain("bg-card");
+  expect(provenance?.className).toContain("p-4");
+  expect(provenance?.className).toContain("shadow-sm");
+  expect(provenance?.className).not.toContain("bg-muted/40");
+  expect(container.textContent).toContain("admin");
+  expect(container.textContent).toContain("unresolved");
+});
+
+it("uses the console card inset for workspace scope", async () => {
+  nextResponse = async () => Response.json({ ok: true, data: overview });
+  await render(scope, "overview");
+  const tenant = [...container.querySelectorAll("dd")].find((node) => node.textContent === scope.tenantId);
+  const card = tenant?.closest("dl")?.parentElement;
+  expect(card?.className).toContain("p-4");
+  expect(card?.className).not.toContain("py-3");
+});
+
 it("does not repeat the loaded surface title under the page heading", async () => {
   await render();
   const titles = [...container.querySelectorAll("h1,h2,h3")].map((node) => node.textContent);

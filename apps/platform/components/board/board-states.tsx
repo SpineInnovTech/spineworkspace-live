@@ -19,7 +19,7 @@ import {
 } from "@spineworkspace/design-system";
 
 import type { BoardColumn, BoardRow, BoardSurface, BoardSurfaceState } from "@/lib/board-client";
-import { consoleRecordTitleClass } from "@/components/console/console-fields";
+import { consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 
 /**
  * Shared rendering for Board surfaces.
@@ -173,7 +173,7 @@ export function SurfaceFacts({ surface }: { surface: BoardSurface }) {
       {surface.facts.map((fact) => (
         <div key={fact.label} className="min-w-0">
           <dt className={consoleFieldLabelClass}>{fact.label}</dt>
-          <dd className="font-mono text-sm leading-6 text-foreground">{fact.value}</dd>
+          <dd className="mt-1 font-mono text-sm leading-6 text-foreground">{fact.value}</dd>
         </div>
       ))}
     </dl>
@@ -199,7 +199,7 @@ export function ProjectionProvenance({ surface }: { surface: BoardSurface }) {
   if (!projection) return null;
   const { snapshot, resolution } = projection;
   return (
-    <section aria-label="Projection provenance" className="space-y-3 rounded-md border border-border bg-muted/40 p-3">
+    <section aria-label="Projection provenance" className={`space-y-3 ${consoleRecordClass}`}>
       <div className="flex flex-wrap items-center gap-2">
         <h3 className={consoleRecordTitleClass}>Projection provenance</h3>
         <StatusPill tone={snapshot.expired ? "danger" : "neutral"}>
@@ -214,7 +214,7 @@ export function ProjectionProvenance({ surface }: { surface: BoardSurface }) {
               <dt className={consoleFieldLabelClass}>{label}</dt>
               <dd
                 className={cn(
-                  "font-mono text-sm leading-6",
+                  "mt-1 font-mono text-sm leading-6",
                   input.status === "resolved" ? "text-foreground" : "text-muted-foreground"
                 )}
               >

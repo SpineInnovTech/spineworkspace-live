@@ -89,7 +89,7 @@ export function OverviewCenter() {
 
         {data ? (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-4 shadow-sm">
               <dl className="flex flex-wrap gap-x-6 gap-y-1">
                 <div>
                   <dt className={consoleFieldLabelClass}>

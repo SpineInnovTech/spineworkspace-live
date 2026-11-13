@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Scope, provenance, and estate counts use the console card
+
+- Workspace scope, projection provenance, and Estate Hub recorded counts use the 16px console card. Provenance fact values stack under the console eyebrow. Nested wells, comparison tiles, and table cells stay as they were. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Source identifiers use the console mono line
 
 - As-of stamps, trace lines, evidence sources, marketplace identities, readiness details, unbound contract names, Fabric comparison values, manifest ids, provenance hashes and hints, and layer names use the 14px mono line. Badges, eyebrows, chips, header marks, and table cells stay dense. Host inventory cells use the same 12px table size as the host name. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

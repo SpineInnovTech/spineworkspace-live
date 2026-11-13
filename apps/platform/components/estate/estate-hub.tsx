@@ -120,29 +120,29 @@ export function EstateHub() {
 
       <div className="px-4 py-4 lg:px-6">
           <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-            <div className="rounded-lg border border-border bg-card shadow-sm px-4 py-3">
+            <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
               <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Total surfaces</div>
               <div className="mt-1 flex items-baseline gap-2">
                 <span className="font-mono text-lg font-semibold tabular-nums text-foreground">30</span>
                 <span className="text-sm leading-6 text-muted-foreground">listed</span>
               </div>
             </div>
-            <div className="rounded-lg border border-border bg-card shadow-sm px-4 py-3">
+            <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
               <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Production</div>
               <div className="mt-1 flex items-baseline gap-2">
                 <span className="font-mono text-lg font-semibold tabular-nums text-foreground">19</span>
                 <span className="text-sm leading-6 text-muted-foreground">listed on Cloudflare Workers</span>
               </div>
             </div>
-            <div className="rounded-lg border border-border bg-card shadow-sm px-4 py-3">
+            <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
               <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Visitors 24h</div>
               <div className="mt-1 text-sm leading-6 font-medium text-foreground">Not read</div>
             </div>
-            <div className="rounded-lg border border-border bg-card shadow-sm px-4 py-3">
+            <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
               <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Requests 24h</div>
               <div className="mt-1 text-sm leading-6 font-medium text-foreground">Not read</div>
             </div>
-            <div className="rounded-lg border border-border bg-card shadow-sm px-4 py-3">
+            <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
               <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Open issues</div>
               <div className="mt-1 text-sm leading-6 font-medium text-foreground">Not read</div>
             </div>
