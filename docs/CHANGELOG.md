@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Directory tables and expanded plans use the console card
+
+- Membership, approval, administration, fleet, and governance directories sit on the console card. An expanded governance plan uses that same card. The policy decision stays a sentence, and the decision record uses the mono line. Nested confirmation wells and table cell type stay as they were. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Panel copy and identity facts use the console body
 
 - Shared panel descriptions and unbound state copy use the 14px console body. Identity facts on Personal Access, organization, and security stack the console eyebrow over a 14px value. Identifiers use the mono line. Compact table states, source stamps, and table cells stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
