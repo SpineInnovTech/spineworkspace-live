@@ -33,6 +33,10 @@ describe("Account Success signup to continuity", () => {
   it("carries one new user from signup through the next session", () => {
     let journey = createAccountSuccessJourney();
     journey = apply(journey, { type: "sign_up", signupCase: "new_customer" });
+    expect(journey.dataLoad).toMatchObject({ phase: "creamy", fullSyncDelayHours: 12 });
+    expect(
+      Date.parse(journey.dataLoad!.fullSyncDueAt) - Date.parse(journey.dataLoad!.creamyStartedAt)
+    ).toBe(12 * 60 * 60 * 1000);
     journey = apply(journey, {
       type: "verify_identity",
       authority: "one_access",

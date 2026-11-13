@@ -106,7 +106,7 @@ describe("Empirical Challenger: API Route Adversarial & Privilege Escalation Har
     expect(sentProfilePayload.primary_category).toBe("services");
     expect(upstream.fetch.mock.calls.map((c) => new URL(c[0]).pathname)).toEqual([
       "/api/v1/auth/me", "/api/v1/spine/organization/profile", "/api/v1/spine/organization/profile",
-      "/api/v1/auth/update", "/api/v1/auth/me",
+      "/api/v1/auth/update", "/api/v1/auth/me", "/api/v1/workspace/initial-data",
     ]);
   });
 

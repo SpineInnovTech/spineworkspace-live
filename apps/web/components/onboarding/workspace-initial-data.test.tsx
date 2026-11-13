@@ -56,6 +56,7 @@ it("keeps the Workbench usable while waiting and refreshes only when projected r
     await vi.advanceTimersByTimeAsync(5000);
   });
   expect(mocks.refresh).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole("status").textContent).toMatch(/Full sync in 12 hours/);
   await act(async () => {
     await vi.advanceTimersByTimeAsync(5000);
   });

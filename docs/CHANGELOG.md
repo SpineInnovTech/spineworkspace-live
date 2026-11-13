@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-13 — Creamy data load, then full sync in 12 hours
+
+- Signup records a creamy load plan and asks connector sync to admit one bounded extract when a unique authorized connection exists. Opening the workspace still succeeds when nothing can be admitted. The full sync waits 12 hours after the creamy extract, and a sweep before that does not start another sync.
+- The schedule is ingestion. It does not write a projection, and provider sync completion is not business truth.
+- Local proof: connector-sync admission and readiness, gateway signup, the journey plan, the initial-data banner, and workspace start. No Worker was deployed. [Evidence](evidence/2026-11-13/signup-creamy-full-sync.md).
+
 ## 2026-11-13 — Account Success signup to the next session
 
 - Account Success and Technical Account Success share one governed sequence from signup through the next work session. The workbench asks which responsibility applies, opens that projection, and shows an empty home until customer context exists. Discovery does not bind or ingest. A proposal is not execution, and a provider acknowledgement is not complete until readback matches.

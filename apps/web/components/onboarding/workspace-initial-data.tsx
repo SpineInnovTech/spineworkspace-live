@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState, useRef } from "react";
+import { FULL_SYNC_DELAY_HOURS } from "@spineworkspace/types";
 import { refreshWorkProjectionSurface } from "@/lib/workbench/governed-capability-flow";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 interface Status {
@@ -57,6 +58,18 @@ function readStatus(value: unknown): Status | null {
   )
     return null;
   return value as Status;
+}
+function fullSyncLabel(providers: Status["providers"]): string {
+  const started = (providers ?? [])
+    .map((provider) => Date.parse(provider.lastCreamyAt ?? ""))
+    .filter((value) => Number.isFinite(value));
+  if (started.length === 0) {
+    return `Your first data is ready · Full sync in ${FULL_SYNC_DELAY_HOURS} hours`;
+  }
+  const due = Math.min(...started) + FULL_SYNC_DELAY_HOURS * 60 * 60 * 1000;
+  const hoursLeft = Math.ceil((due - Date.now()) / (60 * 60 * 1000));
+  if (hoursLeft <= 0) return "Your first data is ready · Full sync is due";
+  return `Your first data is ready · Full sync in ${hoursLeft} ${hoursLeft === 1 ? "hour" : "hours"}`;
 }
 interface InitialDataProps { scope: string; presentation?: "banner" | "setup"; nextPath?: string }
 /** The setup page owns its monitor; don't mount a second admission/poll loop in its layout. */
@@ -201,7 +214,7 @@ function InitialDataMonitor({ scope, presentation = "banner", nextPath }: Initia
                 : hostPending
                   ? "Your data is available · Host sync pending"
                   : providers.length
-                    ? "Your first data is ready · Background sync continues"
+                    ? fullSyncLabel(providers)
                     : "Your data is available"
               : hostPending
                 ? "Waiting for data from your connected host"

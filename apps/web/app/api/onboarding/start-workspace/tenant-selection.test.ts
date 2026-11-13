@@ -63,9 +63,12 @@ describe("selected organization through profile setup", () => {
       // Profile endpoints use the real auth handler; workspace confirmation
       // now also calls the real authenticated Gateway actor route. Do not
       // replace that membership/workspace check with a fabricated actor.
-      if (new URL(request.url).pathname.startsWith("/api/v1/auth/")) return routeAuthRequest(request, env);
+      const path = new URL(request.url).pathname;
+      if (path.startsWith("/api/v1/auth/")) return routeAuthRequest(request, env);
       const response = await gateway.fetch(request, env, { waitUntil: vi.fn(), passThroughOnException: vi.fn() } as unknown as ExecutionContext);
-      actorReply = { status: response.status, body: await response.clone().json() };
+      if (path === "/api/v1/workbench/actor") {
+        actorReply = { status: response.status, body: await response.clone().json() };
+      }
       return response;
     } } };
   });
@@ -96,7 +99,7 @@ describe("selected organization through profile setup", () => {
     expect(raw.prepare("SELECT * FROM tenant_users WHERE tenant_id='tenant-a'").get()).toEqual(beforeA);
     expect(requests.map((request) => [new URL(request.url).pathname, request.headers.get("x-tenant-id")])).toEqual([
       ["/api/v1/auth/me", "tenant-b"], ["/api/v1/auth/update", "tenant-b"], ["/api/v1/auth/me", "tenant-b"],
-      ["/api/v1/workbench/actor", "tenant-b"],
+      ["/api/v1/workbench/actor", "tenant-b"], ["/api/v1/workspace/initial-data", "tenant-b"],
     ]);
     expect(await resolvePostAuthDestination(bearer, next, "tenant-b")).toMatchObject({ tenantId: "tenant-b", needsWorkProfile: false, returnTo: next });
   });
