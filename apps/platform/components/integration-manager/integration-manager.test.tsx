@@ -182,8 +182,26 @@ it("opens the governed connection list when the overview asks for it", async () 
   expect(selected?.getAttribute("aria-pressed")).toBe("true");
   expect(container.textContent).toContain("Connected accounts and tools");
   const heading = [...container.querySelectorAll("h2")].find((node) => node.textContent === "Connected accounts and tools");
-  expect(heading?.className).toContain("font-display");
+  expect(heading?.className).toContain("text-sm");
+  expect(heading?.className).toContain("font-semibold");
+  expect(heading?.className).toContain("leading-6");
+  expect(heading?.className).not.toContain("font-display");
+  expect(heading?.className).not.toContain("text-xl");
   expect(container.querySelector("input")).toBeNull();
+});
+
+it("labels the tool catalog with the console eyebrow and the shared field", async () => {
+  await render(true, "", "browse");
+  const search = container.querySelector("label[for='provider-search'] span");
+  expect(search?.textContent).toBe("Search tools");
+  expect(search?.className).toContain("text-[11px]");
+  expect(search?.className).toContain("tracking-[0.16em]");
+  const input = container.querySelector("#provider-search");
+  expect(input?.className).not.toContain("h-10");
+  expect(input?.className).not.toContain("rounded-lg");
+  const category = container.querySelector("label[for='provider-category'] span");
+  expect(category?.textContent).toBe("Category");
+  expect(category?.className).toContain("uppercase");
 });
 
 it("reauthorizes expired HubSpot consent and confirms it only after fresh status readback", async () => {

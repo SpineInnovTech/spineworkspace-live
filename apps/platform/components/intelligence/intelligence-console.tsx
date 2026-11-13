@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import useSWR from "swr";
 import { Banner, Button, CoreTable, CoreTableBody, CoreTableCell, CoreTableHead, CoreTableHeader, CoreTableRow, Panel } from "@spineworkspace/design-system";
-import { ConsoleInput, ConsoleSelect, ConsoleTextarea } from "@/components/console/console-fields";
+import { ConsoleInput, ConsoleSelect, ConsoleTextarea, consoleRecordClass } from "@/components/console/console-fields";
 import { CONTRIBUTOR_IDS, parseIntelligenceConsoleEvidence, type IntelligenceConsoleEvidence, type WorkspaceIntelligencePolicy } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { useBoardScope } from "@/lib/board-scope-context";
@@ -80,8 +80,8 @@ function IntelligenceSession({ scope, mode, canManage }: { scope: string; mode: 
     <div className="flex items-center justify-between gap-3"><p className="text-sm text-muted-foreground">Workspace controls for the governed Twin runtime. Credentials stay with the server owner.</p><Button variant="outline" disabled={read.isValidating || busy} onClick={() => void read.mutate().catch(() => undefined)}>Refresh intelligence</Button></div>
     {read.isLoading ? <p role="status">Reading workspace intelligence…</p> : null}
     {read.error ? <Banner variant="warning" title="Intelligence evidence unavailable">The current workspace could not be verified. Previous settings and results are hidden.</Banner> : null}
-    {message && !read.error ? <p role="status" className="rounded-md border border-border bg-card p-3 text-sm">{message}</p> : null}
-    {data ? <><p className="text-xs text-muted-foreground">Intelligence owner · checked {new Date(data.observedAt).toLocaleString()} · revision {data.control.revision}{data.control.updatedAt ? ` · changed ${new Date(data.control.updatedAt).toLocaleString()} by ${data.control.updatedBy}` : " · default policy: routing, contributors and memory disabled"}</p>
+    {message && !read.error ? <p role="status" className={`${consoleRecordClass} text-sm leading-6`}>{message}</p> : null}
+    {data ? <><p className="text-sm leading-6 text-muted-foreground">Intelligence owner · checked {new Date(data.observedAt).toLocaleString()} · revision {data.control.revision}{data.control.updatedAt ? ` · changed ${new Date(data.control.updatedAt).toLocaleString()} by ${data.control.updatedBy}` : " · default policy: routing, contributors and memory disabled"}</p>
       {mode === "playground" ? <Playground data={data} busy={busy} submit={(prompt, context, contributor) => mutate("previews", { prompt, context, contributor })} /> : <Settings key={data.control.revision} data={data} mode={mode} busy={busy || read.isValidating} canManage={canManage} save={policy => mutate("policy", { policy })} />}
     </> : null}
   </div>;

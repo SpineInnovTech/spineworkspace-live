@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import useSWR from "swr";
 import { Banner, Button, consoleFieldLabelClass, CoreTable, CoreTableBody, CoreTableCell, CoreTableHead, CoreTableHeader, CoreTableRow, Panel, StatusPill } from "@spineworkspace/design-system";
-import { ConsoleSelect } from "@/components/console/console-fields";
+import { ConsoleSelect, consoleRecordClass } from "@/components/console/console-fields";
 import { PIPELINE_STAGES, parsePipelineConsoleEvidence, type PipelineConsoleEvidence } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { useBoardScope } from "@/lib/board-scope-context";
@@ -73,9 +73,9 @@ function PipelineSession({ scope, mode, canManage }: { scope: string; mode: Mode
       <Button variant="outline" disabled={read.isValidating || busy} onClick={() => { setMessage(null); void read.mutate().catch(() => undefined); void detail.mutate().catch(() => undefined); }}>Refresh</Button></div>
     {read.isLoading ? <p role="status">Reading pipeline evidence…</p> : null}
     {read.error ? <Banner variant="warning" title={read.error instanceof PipelineReadError && [401, 403].includes(read.error.status) ? "Pipeline access unavailable" : "Pipeline evidence unavailable"}>The current workspace could not be verified. Refresh to retry; previous records are hidden.</Banner> : null}
-    {message ? <p role="status" className="rounded-md border border-border bg-card p-3 text-sm">{message}</p> : null}
+    {message ? <p role="status" className={`${consoleRecordClass} text-sm leading-6`}>{message}</p> : null}
     {data ? <>
-      <p className="text-xs text-muted-foreground">Source: Pipeline observation ledger · checked {when(data.observedAt)} · {data.truncated ? "latest 100 runs; older records not shown" : `${data.runs.length} recorded runs`}</p>
+      <p className="text-sm leading-6 text-muted-foreground">Source: Pipeline observation ledger · checked {when(data.observedAt)} · {data.truncated ? "latest 100 runs; older records not shown" : `${data.runs.length} recorded runs`}</p>
       {mode === "workflows" ? <Panel title="Event-driven normalization" description="The built-in workflow processes admitted source events through the eight normalization stages. This is not a general business automation builder.">
         <div className="space-y-4">
           <div className="flex flex-wrap gap-4"><StatusPill tone={data.workflow.enabled ? "info" : "warning"}>{data.workflow.enabled ? "Intake enabled" : "Intake paused"}</StatusPill>

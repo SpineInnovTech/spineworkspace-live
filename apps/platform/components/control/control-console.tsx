@@ -15,7 +15,7 @@ import {
   Panel,
   StatusPill,
 } from "@spineworkspace/design-system";
-import { ConsoleInput, ConsoleSelect, ConsoleTextarea } from "@/components/console/console-fields";
+import { ConsoleInput, ConsoleSelect, ConsoleTextarea, consoleRecordClass } from "@/components/console/console-fields";
 import {
   parseControlEvidence,
   type ControlCommand,
@@ -175,13 +175,13 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
         </Banner>
       ) : null}
       {message ? (
-        <p role="status" className="rounded-md border border-border bg-card p-3 text-sm">
+        <p role="status" className={`${consoleRecordClass} text-sm leading-6`}>
           {message}
         </p>
       ) : null}
       {data ? (
         <>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm leading-6 text-muted-foreground">
             Checked {when(data.observedAt)} ·{" "}
             {data.truncated
               ? "latest 100 records in each list; older records omitted"

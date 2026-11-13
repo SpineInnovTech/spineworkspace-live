@@ -658,32 +658,29 @@ export function IntegrationManager({
             <>
               <div className="flex flex-wrap items-end gap-3">
                 <label
-                  className="relative flex min-w-60 flex-1 flex-col gap-2 text-sm font-medium"
+                  className="relative flex min-w-60 flex-1 flex-col gap-2"
                   htmlFor="provider-search"
                 >
-                  Search tools
+                  <span className={consoleFieldLabelClass}>Search tools</span>
                   <div className="relative">
-                    <Search className="pointer-events-none absolute left-3 top-3 size-4 text-muted-foreground" />
+                    <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-muted-foreground" />
                     <ConsoleInput
                       id="provider-search"
                       type="search"
                       value={query}
                       onChange={(event) => setQuery(event.target.value)}
                       placeholder="Search apps, categories or data"
-                      className="mt-0 h-10 rounded-lg pl-9 font-normal"
+                      className="mt-0 pl-9 font-normal"
                     />
                   </div>
                 </label>
-                <label
-                  className="flex min-w-48 flex-col gap-2 text-sm font-medium"
-                  htmlFor="provider-category"
-                >
-                  Category
+                <label className="flex min-w-48 flex-col gap-2" htmlFor="provider-category">
+                  <span className={consoleFieldLabelClass}>Category</span>
                   <ConsoleSelect
                     id="provider-category"
                     value={category}
                     onChange={(event) => setCategory(event.target.value)}
-                    className="mt-0 h-10 rounded-lg font-normal"
+                    className="mt-0 font-normal"
                   >
                     <option value="all">All categories</option>
                     {categories.map((item) => (
@@ -703,8 +700,8 @@ export function IntegrationManager({
               ) : null}
               {providerGroups.ready.length > 0 ? (
                 <section className="space-y-3" aria-label="Ready to connect">
-                  <h2 className="font-display text-xl font-semibold tracking-tight">Ready to connect</h2>
-                  <p className="text-sm text-muted-foreground">
+                  <h2 className={consoleRecordTitleClass}>Ready to connect</h2>
+                  <p className="text-sm leading-6 text-muted-foreground">
                     Sign-in setup is verified. Choose a tool to authorize your own account.
                   </p>
                   <ProviderGrid providers={providerGroups.ready} onSelect={chooseProvider} />
@@ -712,8 +709,8 @@ export function IntegrationManager({
               ) : null}
               {providerGroups.accountReview.length > 0 ? (
                 <section className="space-y-3" aria-label="Review account access">
-                  <h2 className="font-display text-xl font-semibold tracking-tight">Review account access</h2>
-                  <p className="text-sm text-muted-foreground">
+                  <h2 className={consoleRecordTitleClass}>Review account access</h2>
+                  <p className="text-sm leading-6 text-muted-foreground">
                     These tools have a separate authorization and permissions check.
                   </p>
                   <ProviderGrid
@@ -727,10 +724,10 @@ export function IntegrationManager({
                   className="space-y-4 rounded-lg border border-border bg-card p-5 shadow-sm"
                   open={Boolean(query || category !== "all") || undefined}
                 >
-                  <summary className="cursor-pointer font-semibold">
+                  <summary className={`cursor-pointer ${consoleRecordTitleClass}`}>
                     More tools · setup required ({providerGroups.setup.length})
                   </summary>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm leading-6 text-muted-foreground">
                     These are catalog entries. Open a tool to see what is needed before you can
                     connect.
                   </p>
@@ -773,8 +770,8 @@ export function IntegrationManager({
       {view === "connections" ? (
         <section className="space-y-4" aria-label="Your connections">
           <div>
-            <h2 className="font-display text-xl font-semibold tracking-tight">Connected accounts and tools</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <h2 className={consoleRecordTitleClass}>Connected accounts and tools</h2>
+            <p className="mt-1 text-sm leading-6 text-muted-foreground">
               Connections you are permitted to inspect in this workspace. Open a connection to
               review its owner, access and consumers.
             </p>

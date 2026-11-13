@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Catalog sections and status messages use the console title and card
+
+- Integration Manager section headings use the panel title. Search and category labels use the console eyebrow, and those fields use the shared control. Pipeline, Control, and Intelligence status messages use the console card, and their source lines use the console body. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Console record titles match the panel title
 
 - Capability, context, MCP, knowledge, policy, schema, access, key, and connection records use the panel title size. Metric notes and the lines under those records use the console body size. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
