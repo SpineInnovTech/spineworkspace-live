@@ -8,7 +8,6 @@ import { DomainRoles } from "@/components/access/domain-roles";
 import { TwinHomeClient } from "@/components/twin/twin-home-client";
 import { WorkspaceTwinHome } from "@/components/twin/workspace-twin-home";
 import { TWIN_PROPOSAL_ID } from "@/lib/workspace-twin";
-import { TWIN_HISTORY_CURSOR } from "@/lib/twin-home-model";
 import { CUSTOMER_NAV_GROUPS, visibleGroupsForRole } from "@/lib/navigation-catalog";
 import { canReadConsoleData, getViewer } from "@/lib/server/viewer";
 import { boardScopeKey } from "@/lib/board-scope";
@@ -34,7 +33,6 @@ export default async function TwinPage({ searchParams }: {
 
   const params = await searchParams;
   const { grantId, workId, planId, personalActivationId, twinProposalId } = params;
-  const historyCursor = typeof params.cursor === "string" ? params.cursor : null;
   const scope = JSON.stringify([viewer.tenantId, viewer.workspaceId, viewer.userId, viewer.profile, viewer.environment]);
   const workReference = typeof grantId === "string" && RUN_ID.test(grantId) &&
     typeof workId === "string" && workId.length > 0 && workId.length <= 240 &&
@@ -92,8 +90,6 @@ export default async function TwinPage({ searchParams }: {
           links={links}
           authorityPanel={authorityPanel()}
           canUseRuntime={canReadConsoleData(viewer)}
-          cursor={historyCursor}
-          invalidCursor={historyCursor !== null && !TWIN_HISTORY_CURSOR.test(historyCursor)}
           proposalPanel={
             <WorkspaceTwinHome
               links={links}

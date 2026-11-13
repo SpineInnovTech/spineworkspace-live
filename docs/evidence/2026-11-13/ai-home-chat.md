@@ -4,7 +4,7 @@
 
 ## What changed
 
-`/intelligence/twin` mounts the existing durable-run client, `TwinHomeClient`, inside a three-pane chat shell. The workspace Twin proposal form stays in the evidence rail. Work-link readbacks remain when a saved Work reference is present. No second Twin runtime was added.
+`/intelligence/twin` mounts a three-pane chat shell. Ask and admitted records use `/api/v1/workspace-twin`. The retired `/api/v1/twin` route remains HTTP 410. Session answers are not stored as durable run history. Saved proposals stay on the workspace Twin assign path. Work-link readbacks remain when a saved Work reference is present.
 
 ## Checks
 

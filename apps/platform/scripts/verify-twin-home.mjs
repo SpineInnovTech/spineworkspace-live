@@ -149,75 +149,95 @@ navTest('pin projection is idempotent and keeps route segments distinct', () => 
 
 const apiUrl = new URL('../lib/twin-home-api.ts', import.meta.url);
 const api = existsSync(apiUrl) ? await import(apiUrl.href) : {};
-test('authenticated Twin API adapter exists', () => assert.equal(typeof api.readTwinHistory, 'function'));
-const apiTest = (name, fn) => test(name, { skip: !api.readTwinHistory }, fn);
-apiTest('reads use the existing route with credentials and no browser cache', async () => {
+const boardScope = encodeURIComponent(JSON.stringify([actor.tenantId, actor.workspaceId, actor.userId]));
+const owner = { tenantId: actor.tenantId, workspaceId: actor.workspaceId, principalId: actor.userId };
+test('workspace Twin API adapter exists', () => {
+  assert.equal(typeof api.submitTwinObjective, 'function');
+  assert.equal(typeof api.readTwinSignals, 'function');
+  assert.equal(typeof api.readTwinHistory, 'undefined');
+});
+const apiTest = (name, fn) => test(name, { skip: !api.submitTwinObjective }, fn);
+function answerEnvelope(extra = {}) {
+  return {
+    scope: boardScope,
+    data: {
+      version: 'workspace-twin-answer.v1',
+      scope: owner,
+      response: 'A bounded answer.',
+      citations: ['ev-1'],
+      canonicalAuthority: false,
+      ...extra,
+    },
+  };
+}
+apiTest('signals use the supported route with credentials and no browser cache', async () => {
   let seen;
-  const fake = async (url, init) => { seen = { url, init }; return new Response(JSON.stringify({ runs: [run()], durability: 'durable' })); };
-  const result = await api.readTwinHistory(actor, new AbortController().signal, fake);
-  assert.equal(result.runs.length, 1);
-  assert.equal(seen.url, '/api/v1/twin');
+  const fake = async (url, init) => {
+    seen = { url, init };
+    return new Response(JSON.stringify({
+      scope: boardScope,
+      data: { version: 'workspace-twin-signals.v1', scope: owner, source: 'canonical_admission', observedAt: '2026-11-13T02:00:00.000Z', inferencePerformed: false, truncated: false, signals: [] },
+    }));
+  };
+  const result = await api.readTwinSignals(boardScope, new AbortController().signal, fake);
+  assert.equal(result.signals.length, 0);
+  assert.equal(seen.url, '/api/v1/workspace-twin/signals');
   assert.equal(seen.init.credentials, 'same-origin');
   assert.equal(seen.init.cache, 'no-store');
+  assert.equal(seen.init.headers['x-platform-board-scope'], boardScope);
 });
-apiTest('pagination forwards only the cursor and rejects malformed links before a request', async () => {
-  const cursor = '00000000-0000-0000-0000-000000000001';
-  let seen, calls = 0;
-  const fake = async (url, init) => { calls++; seen = { url, init }; return new Response(JSON.stringify({ runs: [], durability: 'durable', nextCursor: null })); };
-  const result = await api.readTwinHistory(actor, new AbortController().signal, fake, cursor);
-  assert.equal(seen.url, `/api/v1/twin?cursor=${cursor}`);
-  assert.equal(result.nextCursor, null);
-  assert.equal(seen.init.body, undefined);
-  await assert.rejects(api.readTwinHistory(actor, new AbortController().signal, fake, 'foreign&tenantId=other'), e => e.kind === 'error');
-  assert.equal(calls, 1);
+apiTest('the retired twin route is not requested', async () => {
+  let url = '';
+  const fake = async (next) => { url = next; return new Response('', { status: 410 }); };
+  await assert.rejects(api.readTwinSignals(boardScope, new AbortController().signal, fake));
+  assert.equal(url, '/api/v1/workspace-twin/signals');
+  await assert.rejects(api.submitTwinObjective(boardScope, 'Review this', '', new AbortController().signal, fake), (error) => error.kind === 'error');
+  assert.equal(url, '/api/v1/workspace-twin/ask');
 });
 apiTest('401 and 403 have distinct states', async () => {
-  await assert.rejects(api.readTwinHistory(actor, new AbortController().signal, async () => new Response('', { status: 401 })), e => e.kind === 'expired');
-  await assert.rejects(api.readTwinHistory(actor, new AbortController().signal, async () => new Response('', { status: 403 })), e => e.kind === 'denied');
+  await assert.rejects(api.readTwinSignals(boardScope, new AbortController().signal, async () => new Response('', { status: 401 })), (error) => error.kind === 'expired');
+  await assert.rejects(api.readTwinSignals(boardScope, new AbortController().signal, async () => new Response('', { status: 403 })), (error) => error.kind === 'denied');
 });
 apiTest('POST is never retried automatically and does not transmit actor claims', async () => {
-  let calls = 0, body;
-  const fake = async (_, init) => { calls++; body = JSON.parse(init.body); throw new Error('timeout'); };
-  await assert.rejects(api.submitTwinObjective(actor, 'Review this', '', new AbortController().signal, fake), e => e.kind === 'unknown');
+  let calls = 0, body, headers;
+  const fake = async (_url, init) => { calls++; body = JSON.parse(init.body); headers = init.headers; throw new Error('timeout'); };
+  await assert.rejects(api.submitTwinObjective(boardScope, 'Review this', 'notes', new AbortController().signal, fake), (error) => error.kind === 'unknown');
   assert.equal(calls, 1);
-  assert.deepEqual(Object.keys(body).sort(), ['anchors', 'intent', 'question']);
+  assert.deepEqual(Object.keys(body).sort(), ['query']);
+  assert.match(body.query, /Context supplied by you:\nnotes/);
+  assert.equal(headers['x-platform-board-scope'], boardScope);
+  assert.equal(body.tenantId, undefined);
+  assert.equal(body.principalId, undefined);
 });
-apiTest('a successful HTTP response still needs a valid scoped record', async () => {
-  await assert.rejects(api.submitTwinObjective(actor, 'Review this', '', new AbortController().signal, async () => new Response(JSON.stringify({ record: run({ principalId: 'other' }) }))), e => e.kind === 'unknown');
+apiTest('a successful HTTP response still needs the current scope', async () => {
+  await assert.rejects(api.submitTwinObjective(boardScope, 'Review this', '', new AbortController().signal, async () => new Response(JSON.stringify(answerEnvelope({ scope: { ...owner, principalId: 'other' } })))), (error) => error.kind === 'unknown');
 });
-apiTest('submission carries business selection and returns validated source and assembly observations', async () => {
-  const reference = { projection: 'account-success', view: 'accounts/all', id: 'company-1', type: 'account' };
-  const summary = { label: 'Company One', observedAt: '2026-11-09T01:00:00Z', assembledAt: '2026-11-09T02:00:00Z', freshness: 'recent' };
+apiTest('submission can name an admitted record and returns the confirmed answer', async () => {
   let body;
-  const fake = async (_, init) => { body = JSON.parse(init.body); return new Response(JSON.stringify({ record: run(), businessContext: summary })); };
-  const result = await api.submitTwinObjective(actor, 'Review company', 'My supporting text', new AbortController().signal, fake, reference);
-  assert.deepEqual(body.contextRecord, reference);
-  assert.equal(body.anchors[0].source, 'user-provided');
-  assert.deepEqual(result.businessContext, summary);
-  assert.equal(result.record.workspaceId, actor.workspaceId);
+  const fake = async (_url, init) => { body = JSON.parse(init.body); return new Response(JSON.stringify(answerEnvelope())); };
+  const result = await api.submitTwinObjective(boardScope, 'Review company', '', new AbortController().signal, fake, 'account-1');
+  assert.equal(body.entity_id, 'account-1');
+  assert.equal(result.response, 'A bounded answer.');
+  assert.equal(result.canonicalAuthority, false);
 });
-apiTest('malformed business summary and foreign-workspace success remain unconfirmed without retry', async () => {
-  for (const response of [
-    { record: run(), businessContext: { label: 'old', observedAt: 'not-a-date' } },
-    { record: run({ workspaceId: 'workspace-b' }) },
-  ]) {
-    let calls = 0;
-    await assert.rejects(api.submitTwinObjective(actor, 'Review company', '', new AbortController().signal, async () => {
-      calls++; return new Response(JSON.stringify(response));
-    }), e => e.kind === 'unknown');
-    assert.equal(calls, 1);
-  }
+apiTest('a foreign workspace answer remains unconfirmed without retry', async () => {
+  let calls = 0;
+  await assert.rejects(api.submitTwinObjective(boardScope, 'Review company', '', new AbortController().signal, async () => {
+    calls++;
+    return new Response(JSON.stringify(answerEnvelope({ scope: { ...owner, workspaceId: 'workspace-b' } })));
+  }), (error) => error.kind === 'unknown');
+  assert.equal(calls, 1);
 });
 apiTest('HTTP failure and cancellation never automatically retry an objective', async () => {
   for (const status of [500, 503]) {
     let calls = 0;
-    await assert.rejects(api.submitTwinObjective(actor, 'Review company', '', new AbortController().signal, async () => {
+    await assert.rejects(api.submitTwinObjective(boardScope, 'Review company', '', new AbortController().signal, async () => {
       calls++; return new Response('', { status });
-    }), e => e.kind === 'unknown');
+    }), (error) => error.kind === 'unknown');
     assert.equal(calls, 1);
   }
   const aborted = new AbortController(); aborted.abort();
-  await assert.rejects(api.submitTwinObjective(actor, 'Review company', '', aborted.signal, async () => { throw aborted.signal.reason; }), e => e.kind === 'unknown');
+  await assert.rejects(api.submitTwinObjective(boardScope, 'Review company', '', aborted.signal, async () => { throw aborted.signal.reason; }), (error) => error.kind === 'unknown');
 });
 
 test('Twin Home presenter exists and distinguishes answers from external actions', () => {

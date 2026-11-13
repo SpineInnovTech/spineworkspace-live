@@ -62,7 +62,6 @@ function props(extra: Partial<TwinHomeViewProps> = {}): TwinHomeViewProps {
     checkedAt: "2026-11-13T02:01:00.000Z",
     question: "",
     evidence: "",
-    contextRecord: null,
     businessContext: null,
     cursor: null,
     nextCursor: null,
@@ -74,7 +73,6 @@ function props(extra: Partial<TwinHomeViewProps> = {}): TwinHomeViewProps {
     uncertain: false,
     onQuestion: () => {},
     onEvidence: () => {},
-    onContextRecord: () => {},
     onFilter: () => {},
     onSelect: () => {},
     onRefresh: () => {},
@@ -113,7 +111,7 @@ it("renders a selected run as a conversation thread", async () => {
   expect(thread?.textContent).toContain("Summarize this evidence");
   expect(thread?.textContent).toContain("A bounded answer.");
   expect(container.textContent).toContain("fixture-model");
-  expect(container.textContent).not.toContain("Model unavailable");
+  expect(container.textContent).not.toContain("This service did not report a model route.");
 });
 
 it("keeps denied history distinct from an empty window", async () => {
@@ -122,7 +120,7 @@ it("keeps denied history distinct from an empty window", async () => {
   expect(container.textContent).not.toContain("No runs for you in this history window");
 
   await render({ historyState: "ready", runs: [] });
-  expect(container.querySelector("[data-history-state='ready']")?.textContent).toContain("No runs for you in this history window");
+  expect(container.querySelector("[data-history-state='ready']")?.textContent).toContain("No answers in this session");
   expect(container.textContent).not.toContain("History is not available with this access");
 });
 
@@ -160,6 +158,6 @@ it("selects a loaded chat and clears it for a new chat", async () => {
 it("says the model is unavailable when a run has no route", async () => {
   const record = run();
   await render({ runs: [record], selected: record });
-  expect(container.textContent).toContain("Model unavailable");
+  expect(container.textContent).toContain("This service did not report a model route.");
   expect(container.querySelector("a[href='/intelligence/routing']")).not.toBeNull();
 });

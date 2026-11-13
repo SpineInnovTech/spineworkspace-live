@@ -7,8 +7,7 @@ import { Button, Panel, StatusPill, Textarea, type StatusTone } from "@spinework
 import type { IntelligenceRunRecord } from "@spineworkspace/cloudflare-adapters";
 import { describeTwinRun, summarizeTwinRuns, TWIN_EVIDENCE_LIMIT, TWIN_QUESTION_LIMIT } from "@/lib/twin-home-model";
 import type { ViewerFacts } from "@/components/shell/console-shell";
-import type { TwinContextRecordRef, TwinContextSummary } from "@/lib/twin/context-record";
-import { TwinContextPicker } from "./twin-context-picker";
+import type { TwinContextSummary } from "@/lib/twin/context-record";
 import styles from "./twin-home.module.css";
 
 export type HomeFilter = "all" | "attention" | "progress" | "answers";
@@ -26,7 +25,9 @@ export interface TwinHomeViewProps {
   checkedAt: string | null;
   question: string;
   evidence: string;
-  contextRecord: TwinContextRecordRef | null;
+  entities?: Array<{ id: string; entityId: string; label: string }>;
+  entityId?: string;
+  onEntity?: (entityId: string) => void;
   businessContext: TwinContextSummary | null;
   cursor: string | null;
   nextCursor: string | null;
@@ -38,7 +39,6 @@ export interface TwinHomeViewProps {
   uncertain: boolean;
   onQuestion: (value: string) => void;
   onEvidence: (value: string) => void;
-  onContextRecord: (value: TwinContextRecordRef | null) => void;
   onFilter: (filter: HomeFilter) => void;
   onSelect: (run: IntelligenceRunRecord | null) => void;
   onRefresh: () => void;
@@ -123,7 +123,7 @@ export function TwinHomeView(props: TwinHomeViewProps) {
             ) : !hasHistory ? (
               <div className={styles.empty}><History size={20} aria-hidden="true" /><strong>{historyEmptyCopy(historyState).title}</strong><span>{historyEmptyCopy(historyState).detail}</span></div>
             ) : visible.length === 0 ? (
-              <div className={styles.empty}><History size={20} aria-hidden="true" /><strong>{query ? "No chats match this search in the loaded window" : runs.length ? "No runs match this view" : "No runs for you in this history window"}</strong><span>{query ? "Clear the search to see the loaded chats." : runs.length ? "Choose another filter to inspect the loaded records." : "Start an objective. This is a recent window, not your complete Work history."}</span></div>
+              <div className={styles.empty}><History size={20} aria-hidden="true" /><strong>{query ? "No chats match this search in this session" : runs.length ? "No runs match this view" : "No answers in this session"}</strong><span>{query ? "Clear the search to see this session." : runs.length ? "Choose another filter to inspect this session." : "Start an objective. Saved run history is not loaded from the retired Twin route."}</span></div>
             ) : visible.map((run) => {
               const status = describeTwinRun(run);
               const current = selected?.runId === run.runId;
@@ -145,7 +145,7 @@ export function TwinHomeView(props: TwinHomeViewProps) {
                 busy ? <span aria-disabled="true">Older runs</span> : <Link href={`/intelligence/twin?${new URLSearchParams({ cursor: props.nextCursor })}`} prefetch={false}>Older runs <ArrowRight size={13} aria-hidden="true" /></Link>
               ) : null}
             </nav>
-            <div className={styles.sourceLine}><code>{hasHistory && !props.checkedAt ? "POST /api/v1/twin" : "GET /api/v1/twin"}</code><span>{props.checkedAt ? `History checked ${time(props.checkedAt)}` : hasHistory ? "Current response only" : "Not checked"}</span></div>
+            <div className={styles.sourceLine}><code>POST /api/v1/workspace-twin/ask</code><span>{props.checkedAt ? `Records checked ${time(props.checkedAt)}` : "Records not checked"}</span></div>
             {props.durability === "ephemeral" ? <p className={styles.sourceIssue}>Durable storage is not available. A response can be shown in this session, but saved history and cross-session continuity are not guaranteed.</p> : null}
           </footer>
         </aside>
@@ -160,7 +160,7 @@ export function TwinHomeView(props: TwinHomeViewProps) {
               {selected?.route?.modelId ? (
                 <p>This run used <code>{selected.route.modelId}</code>.</p>
               ) : (
-                <p>{selected ? "Model unavailable." : "The runtime chooses a model route when you send."} <Link href="/intelligence/routing">Review model routing</Link></p>
+                <p>{selected ? "This service did not report a model route." : "The workspace Twin service chooses the model route when you send."} <Link href="/intelligence/routing">Review model routing</Link></p>
               )}
               {selected ? <button type="button" className={styles.iconButton} onClick={() => props.onSelect(null)} aria-label="Close run details"><X size={16} aria-hidden="true" /></button> : null}
             </div>
@@ -187,7 +187,7 @@ export function TwinHomeView(props: TwinHomeViewProps) {
                   ) : (
                     <p className={styles.answer}>{selected.blockedReason ? `This run did not return an answer: ${selected.blockedReason.replaceAll("_", " ")}.` : "This run has no confirmed answer yet. Refresh the history to inspect its current state."}</p>
                   )}
-                  <p className={styles.metaLine}><span>Work <code>{selected.workId}</code></span><span>Policy <code>{selected.policyVersion}</code></span></p>
+                  <p className={styles.metaLine}>{selected.workId === "session" ? <span>Session answer only</span> : <span>Work <code>{selected.workId}</code></span>}<span>Policy <code>{selected.policyVersion}</code></span></p>
                 </article>
               </>
             ) : (
@@ -225,10 +225,15 @@ export function TwinHomeView(props: TwinHomeViewProps) {
                 rows={3} maxLength={TWIN_EVIDENCE_LIMIT} disabled={!permitted || busy} />
               <p>Up to 4,000 characters of supporting text can accompany your selected business record.</p>
             </details>
-            {permitted ? <TwinContextPicker
-              key={JSON.stringify([viewer.tenantId, viewer.workspaceId, viewer.userId, viewer.profile])}
-              value={props.contextRecord} onChange={props.onContextRecord} disabled={busy || props.uncertain}
-            /> : null}
+            {props.entities ? (
+              <label className={styles.entitySelect}>
+                Admitted business record
+                <select aria-label="Admitted business record" value={props.entityId ?? ""} onChange={(event) => props.onEntity?.(event.target.value)} disabled={!permitted || busy || props.uncertain}>
+                  <option value="">No business record selected</option>
+                  {props.entities.map((row) => <option key={row.id} value={row.entityId}>{row.label}</option>)}
+                </select>
+              </label>
+            ) : null}
             <div className={styles.composerActions}>
               <span id="twin-objective-length" className={styles.length}>{question.length.toLocaleString()} / 2,000</span>
               <Button type="submit" disabled={!canSend} className={styles.send}>

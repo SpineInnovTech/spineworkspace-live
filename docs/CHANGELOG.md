@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-13 — AI Home uses the supported workspace Twin service
+
+- The chat composer and admitted-record list call `/api/v1/workspace-twin/ask` and `/api/v1/workspace-twin/signals`. The retired `/api/v1/twin` route stays a 410. Session answers are not described as durable run history.
+- Proof: `pnpm --filter ./apps/platform test` — vitest 733 passed and Twin scripts 43 passed, including adapter checks that the retired `/api/v1/twin` route is not requested.
+
 ## 2026-11-13 — Platform AI Home chat shell
 
 - The retained Platform Twin Home at `/intelligence/twin` now opens as AI Home: a chat list, conversation, and evidence rail over the existing Twin run API. Saved proposals still go through the workspace Twin service and are labeled as suggestions, not approvals. Work-link readbacks stay on the page when a saved Work reference is present.
