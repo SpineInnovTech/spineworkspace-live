@@ -157,6 +157,10 @@ Integrations no longer repeats a second page title under the console heading. Th
 
 The sign-in continuation, the session recovery retry and sign-in actions, the Twin rail entry, and the Integrations return control use the shared console button. The sign-in gate was opened locally without a session, in light and with the dark class applied. The button label is Continue with One Access, and its address is the One Access login URL. Session recovery and the Twin rail were not opened in the browser. A signed-in console was not opened.
 
+## Fabric and Work surfaces, 2026-11-13
+
+Configuration Fabric overview, checks, provenance, and manifest inventory use the console card radius. Equivalence, capability parity, and manifest rows use a muted inset on that card. Version validation issues use the same inset. Saved Work refresh uses the shared outline button. Connection review links use the shared link button. Domain access drops the extra panel padding, and its confirmation sits on a muted inset. Capability, Integration Manager, domain access, version detail, and Twin page tests passed, and platform typecheck passed. These screens were not opened in a signed-in browser.
+
 ## Not proven
 
 - No authenticated browser pass of `apps/platform` across desktop widths.

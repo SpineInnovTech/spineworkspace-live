@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { Banner, Panel } from "@spineworkspace/design-system";
+import { Banner, Button, Panel } from "@spineworkspace/design-system";
 import { parseApprovalWorkResumption, type ApprovalWorkResumption } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER, boardScopeKey, type BoardScope } from "@/lib/board-scope";
 
@@ -35,7 +35,7 @@ export function ApprovalWorkReadback({ scope, reference }: { scope: BoardScope; 
   return <Panel title="Saved Work context" description="The same owned Work item, verified against its decision, execution receipt and recorded continuity.">
     <div className="space-y-3">
       {error && <Banner variant="warning" title="Work context unavailable">{error}</Banner>}
-      {loading && <p role="status">Verifying saved Work context…</p>}
+      {loading && <p role="status" className="rounded-md border border-border bg-muted px-3 py-2 text-sm">Verifying saved Work context…</p>}
       {result && <>
         <h2 className="font-semibold">{result.work.title}</h2>
         <p className="text-sm">Work: <code className="break-all">{result.work.id}</code> · {result.work.state}</p>
@@ -43,7 +43,7 @@ export function ApprovalWorkReadback({ scope, reference }: { scope: BoardScope; 
         {result.continuity.runId && <p className="text-sm">Continuity record: <code className="break-all">{result.continuity.runId}</code></p>}
         <p className="text-sm text-muted-foreground">Reading this context does not create a new Work item or repeat the action.</p>
       </>}
-      <button className="rounded border px-3 py-2 text-sm disabled:opacity-50" disabled={loading} onClick={() => setAttempt((value) => value + 1)}>Refresh Work context</button>
+      <Button variant="outline" disabled={loading} onClick={() => setAttempt((value) => value + 1)}>Refresh Work context</Button>
     </div>
   </Panel>;
 }

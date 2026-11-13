@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Banner, Label, Panel, StatusPill } from "@spineworkspace/design-system";
+import { Banner, Button, Label, Panel, StatusPill } from "@spineworkspace/design-system";
 import { ConsoleInput } from "./console-fields";
 import type { EcosystemEvidence } from "@/lib/console-evidence";
 import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
@@ -106,12 +106,9 @@ export function CapabilityPanel({
                         </li>
                       ))}
                     </ul>
-                    <Link
-                      href="/integrate"
-                      className="mt-4 inline-block text-sm text-primary hover:underline"
-                    >
-                      Review connection evidence
-                    </Link>
+                    <Button asChild variant="link" className="mt-4 h-auto px-0">
+                      <Link href="/integrate">Review connection evidence</Link>
+                    </Button>
                   </article>
                 ))}
               </div>

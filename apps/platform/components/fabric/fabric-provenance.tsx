@@ -30,7 +30,7 @@ export function FabricProvenance({ artifact }: { artifact: FabricLaneArtifact })
   return (
     <section
       aria-labelledby="fabric-provenance-heading"
-      className="rounded-xl border border-border bg-card p-5"
+      className="rounded-lg border border-border bg-card p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="fabric-provenance-heading" className="text-sm font-semibold text-foreground">

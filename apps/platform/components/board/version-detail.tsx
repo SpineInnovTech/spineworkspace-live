@@ -205,7 +205,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                     {version.validation.issues.map((issue, index) => (
                       <li
                         key={`${issue.path}-${index}`}
-                        className="flex items-start gap-2 rounded-md border border-border px-3 py-2"
+                        className="flex items-start gap-2 rounded-md border border-border bg-muted px-3 py-2"
                       >
                         <StatusPill tone={issue.severity === "error" ? "danger" : "warning"}>
                           {issue.severity}

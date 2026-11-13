@@ -36,7 +36,7 @@ export function FabricChecks({ artifact }: { artifact: FabricLaneArtifact }) {
     <div className="grid gap-4 lg:grid-cols-2">
       <section
         aria-labelledby="fabric-equivalence-heading"
-        className="rounded-xl border border-border bg-card p-5"
+        className="rounded-lg border border-border bg-card p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="fabric-equivalence-heading" className="text-sm font-semibold text-foreground">
@@ -56,7 +56,7 @@ export function FabricChecks({ artifact }: { artifact: FabricLaneArtifact }) {
           </p>
         ) : (
           <>
-            <ul className="mt-3 divide-y divide-border rounded-md border border-border">
+            <ul className="mt-3 divide-y divide-border rounded-md border border-border bg-muted">
               {equivalence.comparisons.map((row) => (
                 <li key={row.key} className="px-3 py-2">
                   <div className="flex items-center gap-2">
@@ -91,7 +91,7 @@ export function FabricChecks({ artifact }: { artifact: FabricLaneArtifact }) {
 
       <section
         aria-labelledby="fabric-parity-heading"
-        className="rounded-xl border border-border bg-card p-5"
+        className="rounded-lg border border-border bg-card p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="fabric-parity-heading" className="text-sm font-semibold text-foreground">
@@ -110,7 +110,7 @@ export function FabricChecks({ artifact }: { artifact: FabricLaneArtifact }) {
           </p>
         ) : (
           <>
-            <ul className="mt-3 divide-y divide-border rounded-md border border-border">
+            <ul className="mt-3 divide-y divide-border rounded-md border border-border bg-muted">
               {capabilityParity.rows.map((row) => (
                 <li
                   key={row.capabilityId}

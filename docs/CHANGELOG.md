@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Fabric lists and Work refresh use the console surface
+
+- Configuration Fabric cards use the console radius, and their comparison lists sit on a muted inset. Saved Work refresh, connection review links, and the domain-access confirmation use the shared button and console card. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Sign-in and Twin entry use the shared button
 
 - The One Access continuation, the session recovery actions, the Twin rail entry, and the Integrations return control use the shared console button. An unauthenticated local open of the sign-in gate showed the button in light and dark. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

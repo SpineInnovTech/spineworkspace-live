@@ -38,7 +38,7 @@ export function FabricManifestInventory({ manifests }: { manifests: FabricManife
   return (
     <section
       aria-labelledby="fabric-manifests-heading"
-      className="rounded-xl border border-border bg-card p-5"
+      className="rounded-lg border border-border bg-card p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="fabric-manifests-heading" className="text-sm font-semibold text-foreground">
@@ -113,7 +113,7 @@ export function FabricManifestInventory({ manifests }: { manifests: FabricManife
               <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {group.kind}
               </h3>
-              <ul className="mt-1.5 divide-y divide-border rounded-md border border-border">
+              <ul className="mt-1.5 divide-y divide-border rounded-md border border-border bg-muted">
                 {group.entries.map((entry) => (
                   <li
                     key={`${group.kind}/${entry.id}`}

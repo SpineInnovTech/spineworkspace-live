@@ -191,7 +191,7 @@ function DomainRolesSession({
   const reviewedDomain = data?.domains.find((domain) => domain.id === review?.domainId);
   return (
     <Panel title="Domain access">
-      <div className="space-y-4 p-4">
+      <div className="space-y-4">
         <p>
           {readOnly
             ? "Your current organization-wide domain access, read from your membership."
@@ -249,7 +249,7 @@ function DomainRolesSession({
               <div
                 role="dialog"
                 aria-label="Confirm domain access change"
-                className="space-y-3 rounded border border-border p-4"
+                className="space-y-3 rounded-md border border-border bg-muted p-4"
               >
                 <p>
                   Change {data.target.name}’s access to {reviewedDomain.label} from{" "}

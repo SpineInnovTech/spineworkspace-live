@@ -478,14 +478,11 @@ export function IntegrationManager({
                           </li>
                         </ol>
                         {canInspectSync ? (
-                          <a
-                            href="https://app.nango.dev"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-3 inline-flex items-center gap-1 font-medium text-primary"
-                          >
-                            Open connection settings <ArrowUpRight className="size-3.5" />
-                          </a>
+                          <Button asChild variant="link" className="mt-3 h-auto px-0">
+                            <a href="https://app.nango.dev" target="_blank" rel="noopener noreferrer">
+                              Open connection settings <ArrowUpRight className="size-3.5" />
+                            </a>
+                          </Button>
                         ) : null}
                       </>
                     ) : (
@@ -865,12 +862,11 @@ export function IntegrationManager({
                       </div>
                     ))}
                   </dl>
-                  <Link
-                    href={row.href || `/integrate/connections/${encodeURIComponent(row.id)}`}
-                    className="inline-flex items-center gap-2 text-sm font-medium text-primary"
-                  >
-                    Review connection <ArrowUpRight className="size-4" />
-                  </Link>
+                  <Button asChild variant="link" className="h-auto px-0">
+                    <Link href={row.href || `/integrate/connections/${encodeURIComponent(row.id)}`}>
+                      Review connection <ArrowUpRight className="size-4" />
+                    </Link>
+                  </Button>
                 </Panel>
               ))}
             </div>
@@ -892,12 +888,11 @@ export function IntegrationManager({
                   import and actions are shown separately so you can see what is ready and what
                   still needs approval.
                 </p>
-                <Link
-                  href="/integrate/activate"
-                  className="inline-flex items-center gap-1 font-medium text-primary"
-                >
-                  Check runtime activation <ArrowUpRight className="size-4" />
-                </Link>
+                <Button asChild variant="link" className="h-auto px-0">
+                  <Link href="/integrate/activate">
+                    Check runtime activation <ArrowUpRight className="size-4" />
+                  </Link>
+                </Button>
               </div>
             </div>
           </Panel>
