@@ -599,6 +599,29 @@
       ],
       "auth": "descope-accesskey:DESCOPE_HOST_KEY_KIRO via local-mcppool (X-IW-Host)",
       "requiredSecretRefs": []
+    },
+    {
+      "id": "lovable",
+      "kind": "ai-host",
+      "host_family": "lovable",
+      "name": "Lovable",
+      "mcp": {
+        "paths": [],
+        "extractor": "serverMap",
+        "key": "mcpServers"
+      },
+      "skills": [],
+      "plugins": [],
+      "context_files": [],
+      "agents": [],
+      "chat_stores": [],
+      "memory_stores": [],
+      "models": [],
+      "accounts": [],
+      "auth": "descope-accesskey:env:DESCOPE_HOST_KEY_LOVABLE",
+      "requiredSecretRefs": [
+        "DESCOPE_HOST_KEY_LOVABLE"
+      ]
     }
   ]
 }
