@@ -28,6 +28,7 @@ import {
 import { compareWorkspaceDocuments, WorkspaceConfigDiff } from "@/components/configuration/workspace-config-diff";
 import { isScopeActor, sameWorkspace, type WorkspaceConfigScope } from "@/components/configuration/workspace-config-scope";
 import { WorkspaceDraftEditor } from "@/components/configuration/workspace-draft-editor";
+import { ConsoleSelect } from "@/components/console/console-fields";
 import { AsOfStamp, SurfaceSkeleton, formatStamp } from "./board-states";
 
 const STATUS_TONE: Record<ConfigVersion["status"], "success" | "warning" | "danger" | "info" | "neutral"> = {
@@ -67,9 +68,9 @@ function CompareVersions({ versions }: { versions: ConfigVersion[] }) {
           ].map(({ id, label, value, update }) => (
             <div key={id} className="space-y-1">
               <Label htmlFor={id}>{label}</Label>
-              <select
+              <ConsoleSelect
                 id={id}
-                className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="mt-0"
                 value={versions.some((version) => version.id === value) ? value : ""}
                 onChange={(event) => update(event.target.value)}
               >
@@ -77,7 +78,7 @@ function CompareVersions({ versions }: { versions: ConfigVersion[] }) {
                 {versions.map((version) => (
                   <option key={version.id} value={version.id}>v{version.version} · {version.status}</option>
                 ))}
-              </select>
+                </ConsoleSelect>
             </div>
           ))}
         </div>

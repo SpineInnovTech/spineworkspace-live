@@ -22,8 +22,7 @@ import type {
   WorkspaceSchemaEvidence,
 } from "@/lib/configure-evidence";
 import { EvidenceStatus, Metric, RefreshEvidence, useConsoleEvidence } from "./evidence-client";
-
-const selectClass = "h-9 rounded-md border border-input bg-background px-3 text-sm";
+import { ConsoleSelect } from "./console-fields";
 
 function Search({
   id,
@@ -172,9 +171,9 @@ export function SchemasPanel({
           />
           <div className="space-y-1">
             <Label htmlFor="schema-domain">Domain</Label>
-            <select
+            <ConsoleSelect
               id="schema-domain"
-              className={selectClass}
+              className="mt-0 w-auto min-w-48"
               value={domain}
               onChange={(event) => setDomain(event.target.value)}
             >
@@ -182,7 +181,7 @@ export function SchemasPanel({
               {domains.map((value) => (
                 <option key={value}>{value}</option>
               ))}
-            </select>
+            </ConsoleSelect>
           </div>
         </div>
         <div className="grid gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
@@ -335,9 +334,9 @@ export function RoutesPanel({ scope }: { scope: string }) {
           />
           <div className="space-y-1">
             <Label htmlFor="route-service">Service</Label>
-            <select
+            <ConsoleSelect
               id="route-service"
-              className={selectClass}
+              className="mt-0 w-auto min-w-48"
               value={service}
               onChange={(event) => setService(event.target.value)}
             >
@@ -345,7 +344,7 @@ export function RoutesPanel({ scope }: { scope: string }) {
               {services.map((value) => (
                 <option key={value}>{value}</option>
               ))}
-            </select>
+            </ConsoleSelect>
           </div>
         </div>
         <div className="space-y-2">
@@ -469,9 +468,9 @@ export function MappingsPanel({ rows }: { rows: ProviderClassification[] }) {
           />
           <div className="space-y-1">
             <Label htmlFor="mapping-provider">Provider</Label>
-            <select
+            <ConsoleSelect
               id="mapping-provider"
-              className={selectClass}
+              className="mt-0 w-auto min-w-48"
               value={provider}
               onChange={(event) => setProvider(event.target.value)}
             >
@@ -479,7 +478,7 @@ export function MappingsPanel({ rows }: { rows: ProviderClassification[] }) {
               {providers.map((value) => (
                 <option key={value}>{value}</option>
               ))}
-            </select>
+            </ConsoleSelect>
           </div>
         </div>
         <div className="overflow-hidden rounded-lg border border-border">

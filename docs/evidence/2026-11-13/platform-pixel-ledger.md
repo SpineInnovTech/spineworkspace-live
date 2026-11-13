@@ -145,6 +145,10 @@ Pipeline stage choices, entity graph rows, continuity stage history, contributor
 
 A selected role workbench, its feature chips, the primary recorded project name, and a selected Estate Hub count used white text on `bg-foreground`. That fill stays light in dark mode, so the white copy disappeared. Those lines now use the background token, which stays dark on the light fill. The selected AI count uses a dark violet in dark mode. Estate Hub filter controls use the console border. Planning-note and Estate Hub tests cover the class choice. A local dark render of the same token pairing showed dark text on the light cards. That render is not an authenticated open of `/estate`.
 
+## Shared filter fields, 2026-11-13
+
+The schema, route, and mapping filters, the workspace version comparison and draft source, the Twin context picker, and the provider category filter now use `ConsoleSelect`. Provider search and the manifest search use `ConsoleInput`. The Estate Hub host filter stays a catalog pill. Integration Manager tests passed after the design-system input mock was added. Platform typecheck passed. These screens were not opened in a signed-in browser.
+
 ## Not proven
 
 - No authenticated browser pass of `apps/platform` across desktop widths.

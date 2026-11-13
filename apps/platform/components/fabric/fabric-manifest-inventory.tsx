@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 
 import { Badge } from "@spineworkspace/design-system";
+import { ConsoleInput } from "@/components/console/console-fields";
 
 import { groupManifestsByKind, type FabricManifestSummary } from "@/lib/fabric-artifact";
 
@@ -59,11 +60,11 @@ export function FabricManifestInventory({ manifests }: { manifests: FabricManife
             className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
             aria-hidden
           />
-          <input
+          <ConsoleInput
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search by id, kind, owner, or version"
-            className="w-full rounded-md border border-border bg-background py-1.5 pl-8 pr-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="mt-0 py-1.5 pl-8 pr-2.5"
           />
         </label>
 

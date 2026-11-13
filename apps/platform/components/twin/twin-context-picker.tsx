@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { Button } from "@spineworkspace/design-system";
+import { ConsoleSelect } from "@/components/console/console-fields";
 import type {
   TwinContextRecordOption,
   TwinContextRecordRef,
@@ -14,8 +15,6 @@ interface PickerResponse {
   records?: TwinContextRecordOption[];
   error?: string;
 }
-
-const selectClass = "h-9 w-full rounded-md border border-input bg-background px-2 text-sm";
 
 export function TwinContextPicker({ value, onChange, disabled }: {
   value: TwinContextRecordRef | null;
@@ -83,29 +82,29 @@ export function TwinContextPicker({ value, onChange, disabled }: {
         <fieldset disabled={disabled || pending} className="grid gap-2 sm:grid-cols-3">
           <div className="grid min-w-0 gap-1 text-sm">
             <label htmlFor={`${fieldId}-domain`}>Domain</label>
-            <select id={`${fieldId}-domain`} className={selectClass} value={projection} onChange={(event) => selectProjection(event.target.value)}>
+            <ConsoleSelect id={`${fieldId}-domain`} className="mt-0" value={projection} onChange={(event) => selectProjection(event.target.value)}>
               <option value="">Select a domain</option>
               {domains?.map((domain) => <option key={domain} value={domain}>{domain.replaceAll("-", " ")}</option>)}
-            </select>
+            </ConsoleSelect>
           </div>
           <div className="grid min-w-0 gap-1 text-sm">
             <label htmlFor={`${fieldId}-view`}>View</label>
-            <select id={`${fieldId}-view`} className={selectClass} value={view} disabled={views.length === 0}
+            <ConsoleSelect id={`${fieldId}-view`} className="mt-0" value={view} disabled={views.length === 0}
               onChange={(event) => selectView(event.target.value)}>
               <option value="">Select a view</option>
               {views.map((option) => <option key={option.path} value={option.path}>{option.label}</option>)}
-            </select>
+            </ConsoleSelect>
           </div>
           <div className="grid min-w-0 gap-1 text-sm">
             <label htmlFor={`${fieldId}-record`}>Business record</label>
-            <select id={`${fieldId}-record`} className={selectClass} value={value?.id ?? ""} disabled={records.length === 0}
+            <ConsoleSelect id={`${fieldId}-record`} className="mt-0" value={value?.id ?? ""} disabled={records.length === 0}
               onChange={(event) => {
                 const record = records.find((entry) => entry.id === event.target.value);
                 onChange(record ? { projection, view, id: record.id, type: record.type } : null);
               }}>
               <option value="">Select a record</option>
               {records.map((record) => <option key={record.id} value={record.id}>{record.label}</option>)}
-            </select>
+            </ConsoleSelect>
           </div>
         </fieldset>
         {pending ? <p role="status" className="text-xs text-muted-foreground">Loading business context…</p> : null}

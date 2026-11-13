@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowUpRight, Check, Link2, Search, ShieldCheck } from "luci
 import useSWR, { mutate } from "swr";
 import type { PersonalHubSpotAuthorization } from "@spineworkspace/contracts";
 import { Banner, Button, Panel, StatusPill } from "@spineworkspace/design-system";
+import { ConsoleInput, ConsoleSelect } from "@/components/console/console-fields";
 import { RuntimeFacts } from "@/components/console/runtime-facts";
 
 import { PersonalHubSpotCompanyGrants } from "./personal-hubspot-company-grants";
@@ -674,13 +675,13 @@ export function IntegrationManager({
                   Search tools
                   <div className="relative">
                     <Search className="pointer-events-none absolute left-3 top-3 size-4 text-muted-foreground" />
-                    <input
+                    <ConsoleInput
                       id="provider-search"
                       type="search"
                       value={query}
                       onChange={(event) => setQuery(event.target.value)}
                       placeholder="Search apps, categories or data"
-                      className="h-10 w-full rounded-lg border border-input bg-background pl-9 pr-3 font-normal"
+                      className="mt-0 h-10 rounded-lg pl-9 font-normal"
                     />
                   </div>
                 </label>
@@ -689,11 +690,11 @@ export function IntegrationManager({
                   htmlFor="provider-category"
                 >
                   Category
-                  <select
+                  <ConsoleSelect
                     id="provider-category"
                     value={category}
                     onChange={(event) => setCategory(event.target.value)}
-                    className="h-10 rounded-lg border border-input bg-background px-3 font-normal"
+                    className="mt-0 h-10 rounded-lg font-normal"
                   >
                     <option value="all">All categories</option>
                     {categories.map((item) => (
@@ -701,7 +702,7 @@ export function IntegrationManager({
                         {item}
                       </option>
                     ))}
-                  </select>
+                  </ConsoleSelect>
                 </label>
               </div>
               {catalog.data && !catalogUnavailable ? (

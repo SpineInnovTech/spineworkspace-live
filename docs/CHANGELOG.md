@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Live filters use the console fields
+
+- Schema, route, mapping, version, Twin context, and provider filters use the shared console select. Manifest and provider search use the shared console input. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Inverse cards keep dark text in dark mode
 
 - A selected workbench, the primary project name, and a selected Estate Hub count used white text on the console foreground. That fill is light in dark mode, so the text now uses the background token. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

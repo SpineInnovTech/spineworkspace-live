@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { configurationPayloadSchema } from "@spineworkspace/contracts";
 import { Banner, Button, Input, Label, Panel, Textarea } from "@spineworkspace/design-system";
+import { ConsoleSelect } from "@/components/console/console-fields";
 import type { BoardScope } from "@/lib/board-scope";
 import { BoardApiError, saveDraft, type ConfigVersion } from "@/lib/board-client";
 import { compareWorkspaceDocuments, WorkspaceConfigDiff } from "./workspace-config-diff";
 
 const EMPTY_DOCUMENT = { workspace: { name: "" } };
-const SELECT_CLASS = "h-9 w-full rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 function asObject(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value)
@@ -102,10 +102,10 @@ export function WorkspaceDraftEditor({
         <fieldset className="space-y-4" disabled={saving}>
           <div className="space-y-1">
             <Label htmlFor="draft-source">Starting document</Label>
-            <select
+            <ConsoleSelect
               id="draft-source"
               aria-describedby="draft-source-help"
-              className={SELECT_CLASS}
+              className="mt-0"
               value={base?.id ?? ""}
               onChange={(event) => loadBase(event.target.value)}
             >
@@ -116,7 +116,7 @@ export function WorkspaceDraftEditor({
               {versions.map((version) => (
                 <option key={version.id} value={version.id}>v{version.version} · {version.status}</option>
               ))}
-            </select>
+            </ConsoleSelect>
             <p id="draft-source-help" className="text-xs text-muted-foreground">
               Changing the source replaces unsaved edits. Inheritance and effective defaults require the compiler owner.
             </p>

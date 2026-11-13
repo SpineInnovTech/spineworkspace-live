@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, createElement, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { act, createElement, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { SWRConfig } from "swr";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -44,6 +44,7 @@ vi.mock("@spineworkspace/design-system", () => ({
   Banner: ({ title, children }: { title: string; children: ReactNode }) =>
     createElement("aside", null, title, children),
   StatusPill: ({ children }: { children: ReactNode }) => createElement("span", null, children),
+  Input: (props: InputHTMLAttributes<HTMLInputElement>) => createElement("input", props),
 }));
 vi.mock("./personal-hubspot-company-grants", () => ({
   PersonalHubSpotCompanyGrants: ({ authorized }: { authorized: boolean }) =>
