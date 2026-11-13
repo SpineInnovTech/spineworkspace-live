@@ -78,14 +78,14 @@ Cursor can attach the SSE transport directly:
     "spine-network": {
       "url": "https://gateway.spineworkspace.com/api/v1/mcp/sse",
       "headers": {
-        "Authorization": "Bearer ${SPINE_AUTH_TOKEN}"
+        "Authorization": "Bearer ${env:SPINE_AUTH_TOKEN}"
       }
     }
   }
 }
 ```
 
-Place that in the workspace `.cursor/mcp.json` or in Cursor's global MCP settings. The value is the session token from the environment, not a token committed in git.
+Place that in the workspace `.cursor/mcp.json` or in Cursor's global MCP settings. Cursor expands `${env:SPINE_AUTH_TOKEN}` from the environment. A bare `${SPINE_AUTH_TOKEN}` is sent as text, so the gateway rejects it even when the variable is set. The session stays in the environment. It is not committed.
 
 Claude Desktop (`claude_desktop_config.json`):
 
@@ -100,12 +100,14 @@ Claude Desktop (`claude_desktop_config.json`):
       "args": ["-y", "@spineworkspace/mcp-bridge"],
       "env": {
         "SPINE_GATEWAY_URL": "https://gateway.spineworkspace.com",
-        "SPINE_AUTH_TOKEN": "${SPINE_AUTH_TOKEN}"
+        "SPINE_AUTH_TOKEN": "<one-auth-session-on-this-machine>"
       }
     }
   }
 }
 ```
+
+Replace `<one-auth-session-on-this-machine>` in the local file with the session. Claude Desktop writes that env block through as text. `${SPINE_AUTH_TOKEN}` and `${env:SPINE_AUTH_TOKEN}` are not expanded there, and either string would be sent as the bearer token.
 
 Zed (`~/.config/zed/settings.json`) starts the same bridge. The process environment must carry `SPINE_GATEWAY_URL` and `SPINE_AUTH_TOKEN`. The bridge reads those variables. `settings.gateway_url` records the same origin for the editor.
 

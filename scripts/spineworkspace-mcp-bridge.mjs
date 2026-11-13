@@ -264,7 +264,6 @@ export function localHostManifests(gatewayUrl = "https://gateway.spineworkspace.
           args: ["-y", "@spineworkspace/mcp-bridge"],
           env: {
             SPINE_GATEWAY_URL: origin,
-            SPINE_AUTH_TOKEN: "${SPINE_AUTH_TOKEN}",
           },
         },
       },
@@ -274,7 +273,7 @@ export function localHostManifests(gatewayUrl = "https://gateway.spineworkspace.
         "spine-network": {
           url: `${origin}/api/v1/mcp/sse`,
           headers: {
-            Authorization: "Bearer ${SPINE_AUTH_TOKEN}",
+            Authorization: "Bearer ${env:SPINE_AUTH_TOKEN}",
           },
         },
       },
@@ -291,7 +290,6 @@ export function localHostManifests(gatewayUrl = "https://gateway.spineworkspace.
           },
           env: {
             SPINE_GATEWAY_URL: origin,
-            SPINE_AUTH_TOKEN: "${SPINE_AUTH_TOKEN}",
           },
         },
       },

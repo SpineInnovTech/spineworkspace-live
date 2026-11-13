@@ -125,10 +125,17 @@ describe("spineworkspace-mcp-bridge unit tests", () => {
       const manifests = localHostManifests();
       const serialized = JSON.stringify(manifests);
       assert.equal(manifests.cursor.mcpServers["spine-network"].url, "https://gateway.spineworkspace.com/api/v1/mcp/sse");
+      assert.equal(
+        manifests.cursor.mcpServers["spine-network"].headers.Authorization,
+        "Bearer ${env:SPINE_AUTH_TOKEN}",
+      );
       assert.equal(manifests.claudeDesktop.mcpServers["spine-network"].env.SPINE_GATEWAY_URL, "https://gateway.spineworkspace.com");
+      assert.equal(manifests.claudeDesktop.mcpServers["spine-network"].env.SPINE_AUTH_TOKEN, undefined);
       assert.equal(manifests.zed.context_servers["spine-network"].settings.gateway_url, "https://gateway.spineworkspace.com");
+      assert.equal(manifests.zed.context_servers["spine-network"].env.SPINE_AUTH_TOKEN, undefined);
       assert.equal(manifests.claudeDesktop.mcpServers["spine-network"].args[1], "@spineworkspace/mcp-bridge");
       assert.doesNotMatch(serialized, /eyJ|Bearer [A-Za-z0-9_-]{20,}/);
+      assert.doesNotMatch(serialized, /\$\{SPINE_AUTH_TOKEN\}/);
     });
   });
 

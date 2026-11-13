@@ -21,8 +21,14 @@
   — 25/25 pass. `node scripts/check-architecture-boundaries.mjs --strict` —
   all rules pass, including R9 and R27.
   [Evidence](evidence/2026-11-13/local-mcp-development.md).
+- Cursor manifests reference the session as `${env:SPINE_AUTH_TOKEN}`. Cursor
+  expands that form. A bare `${SPINE_AUTH_TOKEN}` is sent as text and the
+  gateway rejects it. Claude Desktop and Zed receive the session as a real
+  env value written on that machine.
 - Boundary: no deploy, no live membership read, no npm publish. A session
-  without a scope still fails closed at the connector.
+  without a scope still fails closed at the connector. GitHub Actions on
+  this branch did not start because the account billing limit blocked the
+  jobs. That billing block is outside this change.
 - Trace: SPINE-CAP → SPINE-AUTH.
 
 ## 2026-11-11 — Reviewed candidate compatibility and verification

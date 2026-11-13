@@ -26,6 +26,7 @@ Source-only routing and bridge aliases. No deployment, no token material, no cus
 - A bare `https://gateway.spineworkspace.com` resolves to `https://gateway.spineworkspace.com/api/v1/mcp`.
 - An unset URL still resolves to `https://mcp.spineworkspace.com/mcp`.
 - Claude, Cursor, and Zed manifests contain no bearer secret.
+- The Cursor header is `Bearer ${env:SPINE_AUTH_TOKEN}`. The serialized manifests do not contain the unexpanded `${SPINE_AUTH_TOKEN}` form.
 - The script and `packages/mcp-bridge/bin/spineworkspace-mcp-bridge.mjs` both answer `initialize`. Stderr from the alias run does not echo the session value.
 
 ## Not proven
