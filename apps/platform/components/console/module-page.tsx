@@ -115,7 +115,7 @@ export function ModuleUnbound({ route, extra }: { route: string; extra?: ReactNo
         state={state}
         bindAction={
           contract ? (
-            <span className="font-mono text-[11px] text-muted-foreground">
+            <span className="font-mono text-sm leading-6 text-muted-foreground">
               contract: {contract}
             </span>
           ) : undefined

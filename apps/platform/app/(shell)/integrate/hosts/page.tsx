@@ -55,9 +55,9 @@ export default async function ConnectedHostsPage() {
                   <CoreTableCell>
                     <PlatformBadge variant="neutral">{h.type}</PlatformBadge>
                   </CoreTableCell>
-                  <CoreTableCell className="font-mono text-[11px] text-muted-foreground">{h.endpoint}</CoreTableCell>
-                  <CoreTableCell className="font-mono text-[11px] text-muted-foreground">{h.apiVersion}</CoreTableCell>
-                  <CoreTableCell className="font-mono text-[11px] text-muted-foreground">{h.discoveryUrl}</CoreTableCell>
+                  <CoreTableCell className="font-mono text-xs text-muted-foreground">{h.endpoint}</CoreTableCell>
+                  <CoreTableCell className="font-mono text-xs text-muted-foreground">{h.apiVersion}</CoreTableCell>
+                  <CoreTableCell className="font-mono text-xs text-muted-foreground">{h.discoveryUrl}</CoreTableCell>
                   <CoreTableCell>
                     <PlatformBadge variant="unbound">{h.status} · unverified</PlatformBadge>
                   </CoreTableCell>

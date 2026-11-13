@@ -15,10 +15,10 @@ function ProvenanceRow({
     <div className="flex flex-col gap-1 border-b border-border py-2.5 last:border-b-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
       <dt className={consoleFieldLabelClass}>{label}</dt>
       <dd className="min-w-0 text-right">
-        <span className="break-all font-mono text-xs text-foreground" title={value}>
+        <span className="break-all font-mono text-sm leading-6 text-foreground" title={value}>
           {value}
         </span>
-        {hint ? <span className="mt-0.5 block text-[11px] text-muted-foreground">{hint}</span> : null}
+        {hint ? <span className="mt-0.5 block text-sm leading-6 text-muted-foreground">{hint}</span> : null}
       </dd>
     </div>
   );
@@ -70,7 +70,7 @@ export function FabricProvenance({ artifact }: { artifact: FabricLaneArtifact })
         />
       </dl>
 
-      <p className="mt-3 font-mono text-[11px] text-muted-foreground">
+      <p className="mt-3 font-mono text-sm leading-6 text-muted-foreground">
         {shortSha(provenance.effectiveConfigSha, 16)} · {provenance.sourceDefinitions.length}{" "}
         source definitions
       </p>

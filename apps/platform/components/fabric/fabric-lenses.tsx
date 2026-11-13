@@ -37,7 +37,7 @@ export function FabricLenses({ artifact }: { artifact: FabricLaneArtifact }) {
               <CoreTableRow key={key}>
                 <CoreTableCell>
                   <span className="font-medium text-foreground">{lens.label}</span>
-                  <span className="ml-1.5 font-mono text-[11px] text-muted-foreground">{key}</span>
+                  <span className="ml-1.5 font-mono text-sm leading-6 text-muted-foreground">{key}</span>
                 </CoreTableCell>
                 <CoreTableCell className="font-mono text-muted-foreground">{lens.projectionId}</CoreTableCell>
                 <CoreTableCell className="font-mono text-muted-foreground">{lens.hostTemplate}</CoreTableCell>

@@ -81,7 +81,7 @@ export function formatStamp(value: string | null | undefined): string {
 
 export function AsOfStamp({ value, source }: { value: string; source?: string }) {
   return (
-    <p className="font-mono text-[11px] text-muted-foreground">
+    <p className="font-mono text-sm leading-6 text-muted-foreground">
       as of {formatStamp(value)}
       {source ? ` · ${source}` : ""}
     </p>

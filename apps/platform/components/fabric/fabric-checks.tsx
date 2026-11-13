@@ -61,18 +61,18 @@ export function FabricChecks({ artifact }: { artifact: FabricLaneArtifact }) {
                 <li key={row.key} className="px-3 py-2">
                   <div className="flex items-center gap-2">
                     <StatusIcon equal={row.equal} />
-                    <span className="min-w-0 flex-1 truncate font-mono text-xs text-foreground">
+                    <span className="min-w-0 flex-1 truncate font-mono text-sm leading-6 text-foreground">
                       {row.key}
                     </span>
                   </div>
-                  <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 pl-5.5 text-[11px]">
+                  <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 pl-5.5">
                     <dt className={consoleFieldLabelClass}>compiled</dt>
-                    <dd className="truncate font-mono text-foreground" title={row.compiled}>
+                    <dd className="truncate font-mono text-sm leading-6 text-foreground" title={row.compiled}>
                       {row.compiled || "—"}
                     </dd>
                     <dt className={consoleFieldLabelClass}>runtime</dt>
                     <dd
-                      className="truncate font-mono text-foreground"
+                      className="truncate font-mono text-sm leading-6 text-foreground"
                       title={row.runtimeAuthority}
                     >
                       {row.runtimeAuthority || "—"}
@@ -118,7 +118,7 @@ export function FabricChecks({ artifact }: { artifact: FabricLaneArtifact }) {
                 >
                   <div className="flex min-w-0 items-center gap-2">
                     <StatusIcon equal={row.equal} />
-                    <span className="truncate font-mono text-xs text-foreground">
+                    <span className="truncate font-mono text-sm leading-6 text-foreground">
                       {row.capabilityId}
                     </span>
                   </div>

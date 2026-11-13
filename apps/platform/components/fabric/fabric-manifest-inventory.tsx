@@ -114,9 +114,9 @@ export function FabricManifestInventory({ manifests }: { manifests: FabricManife
                     className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
                   >
                     <div className="min-w-0">
-                      <p className="truncate font-mono text-xs text-foreground">{entry.id}</p>
+                      <p className="truncate font-mono text-sm leading-6 text-foreground">{entry.id}</p>
                       {entry.extends?.length ? (
-                        <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                        <p className="mt-0.5 truncate text-sm leading-6 text-muted-foreground">
                           extends {entry.extends.join(", ")}
                         </p>
                       ) : null}
@@ -128,7 +128,7 @@ export function FabricManifestInventory({ manifests }: { manifests: FabricManife
                         </Badge>
                       ) : null}
                       {entry.version ? (
-                        <span className="font-mono text-[11px] text-muted-foreground">
+                        <span className="font-mono text-sm leading-6 text-muted-foreground">
                           v{entry.version}
                         </span>
                       ) : null}

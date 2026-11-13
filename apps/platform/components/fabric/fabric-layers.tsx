@@ -23,7 +23,7 @@ export function FabricLayers({ artifact }: { artifact: FabricLaneArtifact }) {
                 <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted font-mono text-[11px] text-muted-foreground">
                   {index + 1}
                 </span>
-                <span className="truncate font-mono text-xs text-foreground">{layer}</span>
+                <span className="truncate font-mono text-sm leading-6 text-foreground">{layer}</span>
               </li>
             ))}
           </ol>

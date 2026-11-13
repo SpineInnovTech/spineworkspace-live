@@ -132,7 +132,7 @@ export function ReadinessClient({ scope, full = false }: { scope: DiscoveryScope
                     <li key={it.id} className="flex items-center gap-3 py-2 text-sm leading-6">
                       <StatusDot tone={tone[it.state]} />
                       <span className="font-medium text-foreground">{it.label}</span>
-                      <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-muted-foreground">
+                      <span className="min-w-0 flex-1 truncate font-mono text-sm leading-6 text-muted-foreground">
                         {it.detail}
                       </span>
                       {it.href ? (

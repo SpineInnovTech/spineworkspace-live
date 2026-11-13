@@ -36,7 +36,7 @@ export function ContractRoutesTable({
     <StateSurface
       state={state}
       bindAction={
-        <span className="font-mono text-[11px] text-muted-foreground">env: INTELLIGENCE_URL</span>
+        <span className="font-mono text-sm leading-6 text-muted-foreground">env: INTELLIGENCE_URL</span>
       }
     >
       {(contract, stale) => {

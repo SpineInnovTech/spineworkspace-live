@@ -111,7 +111,7 @@ export function ConnectionDetail({ connectionId, scope, canInspectSync }: {
                       </StatusPill>
                     </dt>
                     <dd className="mt-1 text-sm leading-6 text-muted-foreground">{fact.reason}</dd>
-                    {fact.evidenceSource ? <dd className="mt-1 font-mono text-[11px] text-muted-foreground">{fact.evidenceSource} · {fact.observedAt || "time not reported"}</dd> : null}
+                    {fact.evidenceSource ? <dd className="mt-1 font-mono text-sm leading-6 text-muted-foreground">{fact.evidenceSource} · {fact.observedAt || "time not reported"}</dd> : null}
                   </div>
                 ))}
               </dl>

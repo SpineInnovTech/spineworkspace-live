@@ -119,7 +119,7 @@ export function OverviewCenter() {
               ))}
             </div>
 
-            <p className="font-mono text-[11px] text-muted-foreground">
+            <p className="font-mono text-sm leading-6 text-muted-foreground">
               trace {data.traceId} · generated {formatStamp(data.asOf)}
             </p>
           </>
