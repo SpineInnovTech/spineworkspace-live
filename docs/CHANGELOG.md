@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Queue, continuity, and readiness actions use the link button
+
+- Approval review, account return, continuity selection, governance plans, workspace drafts, readiness, contract routes, board rows, company Work, and the entity graph use the shared link button. Continuity stages and graph relationships use the console card. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Live center cards use the console radius and shadow
 
 - Incident records, registry review, developer records, preflight history, contributor choices, access grants, approval outcomes, key revocation, and company grants use the console card radius and shadow. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

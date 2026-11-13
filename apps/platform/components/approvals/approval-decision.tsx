@@ -103,8 +103,9 @@ export function ApprovalDecision({ scope, planId, planHash }: { scope: BoardScop
       {!workflow ? <p role="status">{error ? "Current authority is unavailable. Decision controls are paused." : "Loading current decision authority…"}</p> : <>
         <p role="status" className="font-medium">{outcomeStatus(workflow.outcome)}</p>
         {outcome?.work_id && <p className="text-sm">Work item retained: <span className="font-mono break-all">{outcome.work_id}</span></p>}
-        {outcome?.work_id && <Link className="inline-block text-sm text-primary underline" prefetch={false}
-          href={{ pathname: "/intelligence/twin", query: { workId: outcome.work_id, planId } }}>Open saved Work context</Link>}
+        {outcome?.work_id && <Button asChild variant="link" className="h-auto px-0">
+          <Link prefetch={false} href={{ pathname: "/intelligence/twin", query: { workId: outcome.work_id, planId } }}>Open saved Work context</Link>
+        </Button>}
         {outcome?.history.map((item) => <div key={item.id} className="rounded-lg border border-border bg-card p-3 text-sm shadow-sm">
           <p>{item.decision === "approve" ? "Approved" : "Rejected"} by {item.decided_by} · {formatAccessTime(item.decided_at)}</p>
           {item.reason && <p className="whitespace-pre-wrap">{item.reason}</p>}

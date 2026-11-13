@@ -73,7 +73,9 @@ export function HubSpotWorkReadback({ reference, scope }: { reference: HubSpotWo
         <Button type="button" variant="outline" size="sm" disabled={isValidating} onClick={() => void mutate().catch(() => null)}>
           Refresh readback
         </Button>
-        <Link href="/integrate" className="text-xs font-medium text-primary hover:underline">Open Integration Manager</Link>
+        <Button asChild variant="link" className="h-auto px-0 text-xs">
+          <Link href="/integrate">Open Integration Manager</Link>
+        </Button>
       </div>
     </Panel>
   );

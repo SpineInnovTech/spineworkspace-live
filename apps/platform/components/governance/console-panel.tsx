@@ -126,7 +126,7 @@ export function GovernanceConsolePanel({ view, scope, initial }: {
           <AccessTable headers={["Capability", "Requested", "Risk", "Recorded state", "Action"]} empty={filter ? "No loaded plans match this filter." : "No matching governed records have been saved in this workspace."}
             rows={rows.map(row => ({ id: row.planId, cells: [row.capabilityId, formatAccessTime(row.requestedAt), row.risk,
               <PlatformBadge key="state" variant={row.outcome.complete ? "success" : "neutral"}>{stateLabel(row)}</PlatformBadge>,
-              view === "activity" ? "Inspect below" : <Link key="review" className="text-primary underline" href={`/govern/approvals/${encodeURIComponent(row.planId)}`} prefetch={false}>Open plan</Link>] }))} />
+              view === "activity" ? "Inspect below" : <Button asChild key="review" variant="link" className="h-auto px-0"><Link href={`/govern/approvals/${encodeURIComponent(row.planId)}`} prefetch={false}>Open plan</Link></Button>] }))} />
           <div className="mt-4 space-y-3">{rows.map(row => <PlanDetails key={row.planId} row={row} />)}</div>
         </Panel>
       </>}

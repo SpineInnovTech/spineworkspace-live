@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  Button,
   errorState,
   denied,
   ok,
@@ -100,9 +101,9 @@ export function ReadinessClient({ scope, full = false }: { scope: DiscoveryScope
       description="What the Gateway says about this workspace."
       actions={
         !full ? (
-          <Link href="/readiness" className="text-xs font-medium text-primary hover:underline">
-            Full checklist
-          </Link>
+          <Button asChild variant="link" className="h-auto px-0 text-xs">
+            <Link href="/readiness">Full checklist</Link>
+          </Button>
         ) : undefined
       }
     >
@@ -117,9 +118,9 @@ export function ReadinessClient({ scope, full = false }: { scope: DiscoveryScope
           state={state}
           compact
           bindAction={
-            <Link href="/integrate/activate" className="text-xs font-medium text-primary hover:underline">
-              Activation Hub
-            </Link>
+            <Button asChild variant="link" className="h-auto px-0 text-xs">
+              <Link href="/integrate/activate">Activation Hub</Link>
+            </Button>
           }
         >
           {(d) => {
@@ -135,9 +136,9 @@ export function ReadinessClient({ scope, full = false }: { scope: DiscoveryScope
                         {it.detail}
                       </span>
                       {it.href ? (
-                        <Link href={it.href} className="shrink-0 text-primary hover:underline">
-                          Open
-                        </Link>
+                        <Button asChild variant="link" className="h-auto shrink-0 px-0">
+                          <Link href={it.href}>Open</Link>
+                        </Button>
                       ) : null}
                     </li>
                   ))}

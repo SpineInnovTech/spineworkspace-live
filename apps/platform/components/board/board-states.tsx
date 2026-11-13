@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import {
   Banner,
+  Button,
   CoreTable,
   CoreTableBody,
   CoreTableCell,
@@ -146,9 +147,11 @@ export function SurfaceTable({ surface }: { surface: BoardSurface }) {
             {surface.columns.map((column, index) => (
               <CoreTableCell key={column.key} className={cn(index === 0 && "font-medium")}>
                 {index === 0 && row.href ? (
-                  <Link href={row.href} className="text-primary hover:underline">
-                    <Cell column={column} value={row.cells[column.key] ?? ""} tone={row.tone} />
-                  </Link>
+                  <Button asChild variant="link" className="h-auto px-0">
+                    <Link href={row.href}>
+                      <Cell column={column} value={row.cells[column.key] ?? ""} tone={row.tone} />
+                    </Link>
+                  </Button>
                 ) : (
                   <Cell column={column} value={row.cells[column.key] ?? ""} tone={row.tone} />
                 )}

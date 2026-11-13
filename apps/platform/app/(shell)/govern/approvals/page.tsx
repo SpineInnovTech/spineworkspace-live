@@ -36,15 +36,17 @@ export default async function ApprovalsPage() {
                   formatAccessTime(row.issuedAt),
                   formatAccessTime(row.expiresAt),
                   row.kind === "workspace"
-                    ? <Link key="review" href={`/govern/approvals/${encodeURIComponent(row.planId)}`} prefetch={false}
-                        className="font-medium text-primary underline underline-offset-4">Review and decide · {row.risk} risk</Link>
+                    ? <Button asChild key="review" variant="link" className="h-auto px-0">
+                        <Link href={`/govern/approvals/${encodeURIComponent(row.planId)}`} prefetch={false}>
+                          Review and decide · {row.risk} risk
+                        </Link>
+                      </Button>
                     : row.work
-                      ? <Link
-                          key="work"
-                          href={{ pathname: "/intelligence/twin", query: { ...row.work } }}
-                          prefetch={false}
-                          className="font-medium text-primary underline underline-offset-4"
-                        >Open Work in Twin</Link>
+                      ? <Button asChild key="work" variant="link" className="h-auto px-0">
+                          <Link href={{ pathname: "/intelligence/twin", query: { ...row.work } }} prefetch={false}>
+                            Open Work in Twin
+                          </Link>
+                        </Button>
                       : "Review restricted to the grant owner",
                 ],
               }))}

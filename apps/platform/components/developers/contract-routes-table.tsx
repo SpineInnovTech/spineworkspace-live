@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  Button,
   DataTable,
   PlatformBadge,
   SourceStamp,
@@ -51,9 +52,11 @@ export function ContractRoutesTable({
               <span aria-hidden>·</span>
               <span>{rows.length} routes</span>
               <span aria-hidden>·</span>
-              <Link href={`${contract.baseUrl}/v1/openapi.json`} className="text-primary hover:underline" target="_blank" rel="noreferrer">
-                OpenAPI 3.1
-              </Link>
+              <Button asChild variant="link" className="h-auto px-0">
+                <Link href={`${contract.baseUrl}/v1/openapi.json`} target="_blank" rel="noreferrer">
+                  OpenAPI 3.1
+                </Link>
+              </Button>
             </div>
             <DataTable
               columns={columns}

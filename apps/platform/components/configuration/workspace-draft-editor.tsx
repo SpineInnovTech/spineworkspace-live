@@ -174,9 +174,9 @@ export function WorkspaceDraftEditor({
                 )}
               </div>
               <p className="text-sm text-muted-foreground">
-                This workflow changes the workspace name. <Link href="/integrate" className="underline">Connect tools</Link>,{" "}
-                <Link href="/govern/policies" className="underline">manage policies</Link> and{" "}
-                <Link href="/integrate/activate" className="underline">activate the runtime</Link> in their dedicated controls.
+                This workflow changes the workspace name. <Button asChild variant="link" className="h-auto px-0"><Link href="/integrate">Connect tools</Link></Button>,{" "}
+                <Button asChild variant="link" className="h-auto px-0"><Link href="/govern/policies">manage policies</Link></Button> and{" "}
+                <Button asChild variant="link" className="h-auto px-0"><Link href="/integrate/activate">activate the runtime</Link></Button> in their dedicated controls.
               </p>
             </div>
           ) : null}
