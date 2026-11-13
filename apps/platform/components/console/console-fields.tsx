@@ -1,10 +1,40 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { twMerge } from "tailwind-merge";
 import { Input, Textarea } from "@spineworkspace/design-system";
 
 /** A record on a console center. Same radius, border, and shadow as Panel. */
 export const consoleRecordClass =
   "rounded-lg border border-border bg-card p-4 text-card-foreground shadow-sm";
+
+/** Same 11px eyebrow as `consoleFieldLabelClass`, kept local so partial design-system mocks still load this module. */
+const factLabelClass =
+  "text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground";
+
+/** Stacked fact on a console detail. The label is the console eyebrow. */
+export function ConsoleFact({
+  label,
+  value,
+  mono = false,
+}: {
+  label: string;
+  value: ReactNode;
+  mono?: boolean;
+}) {
+  return (
+    <div className="min-w-0">
+      <p className={factLabelClass}>{label}</p>
+      <div
+        className={
+          mono
+            ? "mt-1 break-all font-mono text-sm text-foreground"
+            : "mt-1 break-words text-sm font-medium text-foreground"
+        }
+      >
+        {value}
+      </div>
+    </div>
+  );
+}
 
 const selectClass =
   "border-input mt-1 h-9 w-full min-w-0 rounded-md border bg-transparent px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50";

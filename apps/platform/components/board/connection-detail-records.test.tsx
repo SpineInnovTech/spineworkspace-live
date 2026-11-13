@@ -78,4 +78,9 @@ it("renders connection facts, grants, consumers, and routes as console cards", a
   expect(container.textContent).toContain("crm.account.read");
   expect(container.textContent).toContain("Authorization is current.");
   expect(cards.every((node) => !node.className.includes("bg-muted"))).toBe(true);
+  const idLabel = [...container.querySelectorAll("p")].find((node) => node.textContent === "Connection id");
+  expect(idLabel?.className).toContain("text-[11px]");
+  expect(idLabel?.className).toContain("tracking-[0.16em]");
+  expect(container.innerHTML).toContain("px-4 py-4 lg:px-6");
+  expect(container.innerHTML).not.toContain("lg:p-6");
 });

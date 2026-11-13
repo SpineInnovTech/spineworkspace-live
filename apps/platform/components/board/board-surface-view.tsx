@@ -126,7 +126,7 @@ export function BoardSurfaceView({
         description={data?.description ?? description}
         actions={refresh}
       />
-      <div className="flex-1 space-y-4 p-4 lg:p-6">{evidence}</div>
+      <div className="flex-1 space-y-4 px-4 py-4 lg:px-6">{evidence}</div>
     </div>
   );
 }

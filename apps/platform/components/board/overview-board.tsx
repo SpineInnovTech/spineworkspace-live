@@ -135,7 +135,7 @@ export function OverviewBoard() {
         title="Overview"
         description="Workspace metadata, connections, capabilities, business context, decisions and usage for this workspace."
       />
-      <div className="flex-1 p-4 lg:p-6">
+      <div className="flex-1 px-4 py-4 lg:px-6">
         <OverviewCenter />
       </div>
     </div>

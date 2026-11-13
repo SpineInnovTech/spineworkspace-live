@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Connection and version facts use the console eyebrow
+
+- Connection, version, configuration, and compiled-version facts stack the 11px console eyebrow over a 14px value. Self-framed detail bodies use the console vertical inset. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Recorded counts and console captions share the type floor
 
 - Cumulative-plan recorded counts use the mono 18px number. Routed captions that were 10px now use the 11px console floor. The selected schema name uses the section title size. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

@@ -13,8 +13,6 @@ import {
   CoreTableHeader,
   CoreTableRow,
   EmptyState,
-  Field,
-  FieldGroup,
   Label,
   Panel,
   StatusPill,
@@ -28,7 +26,7 @@ import {
 import { compareWorkspaceDocuments, WorkspaceConfigDiff } from "@/components/configuration/workspace-config-diff";
 import { isScopeActor, sameWorkspace, type WorkspaceConfigScope } from "@/components/configuration/workspace-config-scope";
 import { WorkspaceDraftEditor } from "@/components/configuration/workspace-draft-editor";
-import { ConsoleSelect } from "@/components/console/console-fields";
+import { ConsoleFact, ConsoleSelect } from "@/components/console/console-fields";
 import { AsOfStamp, SurfaceSkeleton, formatStamp } from "./board-states";
 
 const STATUS_TONE: Record<ConfigVersion["status"], "success" | "warning" | "danger" | "info" | "neutral"> = {
@@ -83,10 +81,10 @@ function CompareVersions({ versions }: { versions: ConfigVersion[] }) {
         </div>
         {before && after ? (
           <>
-            <FieldGroup columns={2} className="grid-cols-1 [&>div]:min-w-0 [&>div]:flex-col [&>div]:items-start [&>div]:gap-1 [&>div>span:last-child]:max-w-full [&>div>span:last-child]:whitespace-normal">
-              <Field label={`v${before.version} payload hash`} value={<span className="break-all">{before.payloadHash}</span>} mono />
-              <Field label={`v${after.version} payload hash`} value={<span className="break-all">{after.payloadHash}</span>} mono />
-            </FieldGroup>
+            <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+              <ConsoleFact label={`v${before.version} payload hash`} value={before.payloadHash} mono />
+              <ConsoleFact label={`v${after.version} payload hash`} value={after.payloadHash} mono />
+            </div>
             <WorkspaceConfigDiff title={`v${before.version} → v${after.version}`} changes={compareWorkspaceDocuments(before.payload, after.payload)} />
           </>
         ) : null}
@@ -139,15 +137,15 @@ export function ConfigurationBoard({ scope }: { scope: WorkspaceConfigScope }) {
               description={`Workspace ${data.workspaceId} · Platform Board records`}
               actions={<AsOfStamp value={data.asOf} />}
             >
-              <FieldGroup columns={3} className="grid-cols-1 [&>div]:min-w-0 [&>div]:flex-col [&>div]:items-start [&>div]:gap-1 [&>div>span:last-child]:max-w-full [&>div>span:last-child]:whitespace-normal">
-                <Field label="Latest draft or validated version" value={latestDesired
+              <div className="grid gap-x-6 gap-y-4 sm:grid-cols-3">
+                <ConsoleFact label="Latest draft or validated version" value={latestDesired
                   ? <><VersionLink version={latestDesired} /> <span className="text-muted-foreground">· {latestDesired.status}</span></>
                   : "No draft or validated version in this history"} />
-                <Field label="Applied version" value={active ? <VersionLink version={active} /> : "No active version in this history"} />
-                <Field label="Latest readback of applied version" value={active?.observation
+                <ConsoleFact label="Applied version" value={active ? <VersionLink version={active} /> : "No active version in this history"} />
+                <ConsoleFact label="Latest readback of applied version" value={active?.observation
                   ? `${active.observation.state} · ${formatStamp(active.observation.observedAt)}`
                   : "No recorded readback"} />
-              </FieldGroup>
+              </div>
               <p className="mt-3 text-xs text-muted-foreground">
                 The <Button asChild variant="link" className="h-auto px-0"><Link href="/configure/versions">compiled deployment artifact</Link></Button> has its own release identity.
               </p>

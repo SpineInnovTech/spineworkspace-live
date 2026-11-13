@@ -3,14 +3,12 @@
 import {
   Banner,
   Button,
-  Field,
-  FieldGroup,
   PageHeader,
   Panel,
   StatusPill,
 } from "@spineworkspace/design-system";
 
-import { consoleRecordClass } from "@/components/console/console-fields";
+import { ConsoleFact, consoleRecordClass } from "@/components/console/console-fields";
 import { ConsoleCrumb } from "@/components/console/module-page";
 import { SourcePanel } from "@/components/integration-manager/source-panel";
 import { useConnectionDetail, type BoardApiError } from "@/lib/board-client";
@@ -57,7 +55,7 @@ export function ConnectionDetail({ connectionId, scope, canInspectSync }: {
         }
       />
 
-      <div className="flex-1 space-y-4 p-4 lg:p-6">
+      <div className="flex-1 space-y-4 px-4 py-4 lg:px-6">
         {apiError ? (
           <Banner
             variant={apiError.status === 403 ? "destructive" : "warning"}
@@ -76,27 +74,27 @@ export function ConnectionDetail({ connectionId, scope, canInspectSync }: {
         {connection ? (
           <>
             <Panel title="Connection reference" actions={data ? <AsOfStamp value={data.asOf} source={data.source} /> : null}>
-              <FieldGroup columns={3}>
-                <Field label="Connection id" value={connection.id} mono />
-                <Field label="Provider" value={connection.provider} mono />
-                <Field label="Authorization" value={<StatusPill tone={tone}>{connection.authorizationStatus}</StatusPill>} />
-                <Field label="Health" value={connection.health} />
-                <Field label="Workspace" value={connection.workspaceId} mono />
-                <Field label="Owner" value={connection.ownerId || "Not reported"} mono />
-                <Field label="Owner type" value={connection.ownerKind || "Not reported"} />
-                <Field label="External account" value="Account identity is held by the connection owner" />
-                <Field label="Transport" value={connection.transport} />
-                <Field label="Kind" value={connection.kind} />
-                <Field label="Credential custody" value={connection.custody} />
-                <Field label="Authorization authority" value={connection.authorityKind || "Not reported"} />
-                <Field label="Authority confirmed" value={formatStamp(connection.authorityConfirmedAt)} mono />
-                <Field label="Discovery source" value={connection.provenanceSource || "Not reported"} />
-                <Field label="Discovered at" value={formatStamp(connection.discoveredAt)} mono />
-                <Field label="Last updated" value={formatStamp(connection.updatedAt)} mono />
-                {connection.revokedAt ? <Field label="Reference revoked" value={formatStamp(connection.revokedAt)} mono /> : null}
-                <Field label="Requested scopes" value={connection.requestedScopes.length > 0 ? connection.requestedScopes.join(", ") : "none requested"} mono />
-                <Field label="Granted scopes" value={connection.grantedScopes.length > 0 ? connection.grantedScopes.join(", ") : "none granted"} mono />
-              </FieldGroup>
+              <div className="grid gap-x-6 gap-y-4 sm:grid-cols-3">
+                <ConsoleFact label="Connection id" value={connection.id} mono />
+                <ConsoleFact label="Provider" value={connection.provider} mono />
+                <ConsoleFact label="Authorization" value={<StatusPill tone={tone}>{connection.authorizationStatus}</StatusPill>} />
+                <ConsoleFact label="Health" value={connection.health} />
+                <ConsoleFact label="Workspace" value={connection.workspaceId} mono />
+                <ConsoleFact label="Owner" value={connection.ownerId || "Not reported"} mono />
+                <ConsoleFact label="Owner type" value={connection.ownerKind || "Not reported"} />
+                <ConsoleFact label="External account" value="Account identity is held by the connection owner" />
+                <ConsoleFact label="Transport" value={connection.transport} />
+                <ConsoleFact label="Kind" value={connection.kind} />
+                <ConsoleFact label="Credential custody" value={connection.custody} />
+                <ConsoleFact label="Authorization authority" value={connection.authorityKind || "Not reported"} />
+                <ConsoleFact label="Authority confirmed" value={formatStamp(connection.authorityConfirmedAt)} mono />
+                <ConsoleFact label="Discovery source" value={connection.provenanceSource || "Not reported"} />
+                <ConsoleFact label="Discovered at" value={formatStamp(connection.discoveredAt)} mono />
+                <ConsoleFact label="Last updated" value={formatStamp(connection.updatedAt)} mono />
+                {connection.revokedAt ? <ConsoleFact label="Reference revoked" value={formatStamp(connection.revokedAt)} mono /> : null}
+                <ConsoleFact label="Requested scopes" value={connection.requestedScopes.length > 0 ? connection.requestedScopes.join(", ") : "none requested"} mono />
+                <ConsoleFact label="Granted scopes" value={connection.grantedScopes.length > 0 ? connection.grantedScopes.join(", ") : "none granted"} mono />
+              </div>
               {connection.revokedAt ? (
                 <p className="mt-3 text-sm text-muted-foreground">The governed reference was revoked. Remote provider revocation is unverified.</p>
               ) : null}

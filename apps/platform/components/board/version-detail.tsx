@@ -13,8 +13,6 @@ import {
   CoreTableHeader,
   CoreTableRow,
   consoleFieldLabelClass,
-  Field,
-  FieldGroup,
   PageHeader,
   Panel,
   StatusPill,
@@ -32,6 +30,7 @@ import {
   validateConfigVersion,
   type ConfigVersion,
 } from "@/lib/board-client";
+import { ConsoleFact } from "@/components/console/console-fields";
 import { ConsoleCrumb } from "@/components/console/module-page";
 import { WorkspaceConfigDiff } from "@/components/configuration/workspace-config-diff";
 import { isScopeActor, sameWorkspace, type WorkspaceConfigScope } from "@/components/configuration/workspace-config-scope";
@@ -126,7 +125,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
         }
       />
 
-      <div className="flex-1 space-y-4 p-4 lg:p-6">
+      <div className="flex-1 space-y-4 px-4 py-4 lg:px-6">
         {apiError ? (
           <Banner
             variant={apiError instanceof BoardApiError && [401, 403].includes(apiError.status) ? "destructive" : "warning"}
@@ -163,16 +162,16 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
         {version ? (
           <>
             <Panel title="Version facts">
-              <FieldGroup columns={3} className="grid-cols-1 [&>div]:min-w-0 [&>div]:flex-col [&>div]:items-start [&>div]:gap-1 [&>div>span:last-child]:max-w-full [&>div>span:last-child]:whitespace-normal">
-                <Field label="Status" value={<StatusPill tone={STATUS_TONE[version.status]}>{version.status}</StatusPill>} />
-                <Field label="Created" value={formatStamp(version.createdAt)} mono />
-                <Field label="Created by" value={version.createdBy} mono />
-                <Field label="Validated" value={formatStamp(version.validatedAt)} mono />
-                <Field label="Activated" value={formatStamp(version.activatedAt)} mono />
-                <Field label="Superseded" value={formatStamp(version.supersededAt)} mono />
-                <Field label="Payload hash" value={<span className="break-all">{version.payloadHash}</span>} mono />
-                <Field label="Workspace" value={version.workspaceId} mono />
-                <Field
+              <div className="grid gap-x-6 gap-y-4 sm:grid-cols-3">
+                <ConsoleFact label="Status" value={<StatusPill tone={STATUS_TONE[version.status]}>{version.status}</StatusPill>} />
+                <ConsoleFact label="Created" value={formatStamp(version.createdAt)} mono />
+                <ConsoleFact label="Created by" value={version.createdBy} mono />
+                <ConsoleFact label="Validated" value={formatStamp(version.validatedAt)} mono />
+                <ConsoleFact label="Activated" value={formatStamp(version.activatedAt)} mono />
+                <ConsoleFact label="Superseded" value={formatStamp(version.supersededAt)} mono />
+                <ConsoleFact label="Payload hash" value={version.payloadHash} mono />
+                <ConsoleFact label="Workspace" value={version.workspaceId} mono />
+                <ConsoleFact
                   label="Rollback of"
                   value={
                     version.rollbackOf ? (
@@ -187,7 +186,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                   }
                   mono
                 />
-              </FieldGroup>
+              </div>
             </Panel>
 
             {version.validation ? (

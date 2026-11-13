@@ -16,7 +16,7 @@ export function OperatorOnlyNotice({ surface }: { surface: string }) {
         title="Not available in the Platform Board"
         description="This route is an operator surface and is not part of the customer management application."
       />
-      <div className="flex-1 space-y-4 p-4 lg:p-6">
+      <div className="flex-1 space-y-4 px-4 py-4 lg:px-6">
         <Banner variant="policy" title="Operator access required">
           {surface} is administered from the SpineWorkspace operator console. The Platform Board
           enforces tenant scope and cannot grant fleet-wide authority, so this route is closed here.
