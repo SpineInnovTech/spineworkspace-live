@@ -1,5 +1,9 @@
 # SpineInnovLabs continuity Kanban — 2026-10-09 (remaining gaps)
 
+## Current — 2026-11-13
+
+- Portfolio, public marketing, and domain workbenches leave product `main` on `cursor/extract-surfaces-df70` @ `7ce6eda8c`. Snapshot `cursor/surfaces-snapshot-df70` @ `13c1a70615`. Org repo not created. No deploy. DNS unchanged.
+
 ## Now
 
 - `dev` @ `575c4c579` (through #399). Working tree has the remaining-gaps evidence update (uncommitted).
