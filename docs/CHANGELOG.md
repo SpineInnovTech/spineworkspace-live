@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Legacy board urls open the catalog owner
+
+- `/hosts` opens Connected Hosts, `/members` opens the Admin directory, and `/runs` opens pipeline run history. The older board pages for those three urls are no longer a second view. The authenticated console was not opened. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Connector parity ceiling matches the managed catalog
 
 - The infrastructure config gate measured 91 catalog ids missing from the capability registry, above the old ceiling of 48. That count is already on main. The ceiling is now 91. Those ids are not added as capabilities. [Evidence](evidence/2026-11-13/infrastructure-config-parity.md).

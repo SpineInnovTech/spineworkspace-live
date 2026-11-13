@@ -9,7 +9,7 @@ This is an inventory, not a completion claim.
 - Authenticated shell: `ConsoleShell` in `(shell)` and `(control)` layouts. Viewer comes from a Gateway-verified session. There is no local QA bypass.
 - Navigation source: `apps/platform/lib/navigation-catalog.ts` (ten customer groups plus Control Board).
 - Shared page chrome for catalog modules: `ConsolePage` (`PageHeader`, breadcrumb, binding badge).
-- Parallel surface: `BoardSurfaceView` still renders older routes such as `/connections`, `/hosts`, `/knowledge`, `/audit`, and `/members`. Those routes are not the catalog destinations.
+- Parallel surface: `BoardSurfaceView` still renders older routes such as `/knowledge`, `/audit`, `/billing`, and `/security`. `/connections`, `/hosts`, `/members`, and `/runs` redirect to the catalog owner.
 - Unused second shell: `AppShell` / `AuthorizedSidebar` have no route importer.
 - Design system: `@spineworkspace/design-system` (`PageHeader`, `Panel`, `Button`, `StatusPill`, `Banner`, `CoreTable`, `CommandBar`). The sidebar uses a local CSS module on top of that system.
 - Sign-in gate wordmark is SpineWorkspace / Platform. The sidebar wordmark matches. There is no local sign-in form.
@@ -55,9 +55,13 @@ Sign-in gate at 1440px (`platform-sign-in-1440.png`) and 768px on `/integrate` (
 
 The overview Connections card and the old `/connections` board page both read the marketplace connection contract. Integration Manager already renders that same contract under My connections, and each row opens `/integrate/connections/:id`. `/connections` now redirects to `/integrate?view=connections`. MCP Pool stays a separate link on that page. The authenticated console was not opened for this change.
 
+## Catalog ownership for legacy board urls, 2026-11-13
+
+`/hosts` redirects to `/integrate/hosts`, which already reads the host inventory contract and lists declared hosts. `/members` redirects to `/admin/members`. The old members board reports that no membership directory contract is bound and does not invent a list. `/runs` redirects to `/pipelines/runs`, which lists recorded pipeline runs. Related drilldowns on the remaining board pages use those catalog urls. Knowledge, audit, billing, and security stay on their board pages because those screens read a different contract than the catalog page with the same name. The authenticated console was not opened.
+
 ## Not proven
 
 - No authenticated browser pass of `apps/platform` across desktop widths.
 - No live provider connection, revocation, or MCP binding readback.
-- Duplicate board routes were recorded, not removed.
+- `/knowledge`, `/audit`, `/billing`, and `/security` still render the older board. Their catalog pages read a different contract.
 - Actions on unopened routes were not classified.

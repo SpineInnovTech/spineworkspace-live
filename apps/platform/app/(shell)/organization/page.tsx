@@ -12,7 +12,7 @@ export default function OrganizationPage() {
       description="The tenant this session is bound to, its plan and your role in it."
       drilldowns={[
         { href: "/workspaces", label: "Workspaces" },
-        { href: "/members", label: "Members" },
+        { href: "/admin/members", label: "Members" },
         { href: "/roles", label: "Roles" },
       ]}
     />

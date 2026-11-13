@@ -11,7 +11,7 @@ export default function RolesPage() {
       title="Roles & Permissions"
       description="The role-to-permission policy the Board enforces on the server."
       drilldowns={[
-        { href: "/members", label: "Members" },
+        { href: "/admin/members", label: "Members" },
         { href: "/security", label: "Security" },
       ]}
     />

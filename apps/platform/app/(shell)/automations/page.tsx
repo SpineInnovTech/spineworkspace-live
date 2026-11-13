@@ -12,7 +12,7 @@ export default function AutomationsPage() {
       description="Workflows and triggers registered for this tenant."
       drilldowns={[
         { href: "/pipelines", label: "Pipelines" },
-        { href: "/runs", label: "Runs" },
+        { href: "/pipelines/runs", label: "Runs" },
       ]}
     />
   );

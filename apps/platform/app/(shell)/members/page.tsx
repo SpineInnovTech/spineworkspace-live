@@ -1,19 +1,6 @@
-import { BoardSurfaceView } from "@/components/board/board-surface-view";
+import { redirect } from "next/navigation";
 
-export const metadata = {
-  title: "Members — SpineWorkspace Platform",
-};
-
+/** Membership is owned by Admin. The board surface does not invent a member list. */
 export default function MembersPage() {
-  return (
-    <BoardSurfaceView
-      surfaceId="members"
-      title="Members"
-      description="People with access to this tenant."
-      drilldowns={[
-        { href: "/roles", label: "Roles & permissions" },
-        { href: "/security", label: "Security" },
-      ]}
-    />
-  );
+  redirect("/admin/members");
 }

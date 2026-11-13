@@ -81,6 +81,13 @@ describe("navigation catalog", () => {
     expect(new Set(routes).size).toBe(routes.length);
   });
 
+  it("sends legacy board urls to the catalog owner", () => {
+    const byPath = new Map(manifest.map((entry) => [entry.path, entry]));
+    expect(byPath.get("/hosts")).toMatchObject({ kind: "redirect", redirectsTo: "/integrate/hosts" });
+    expect(byPath.get("/members")).toMatchObject({ kind: "redirect", redirectsTo: "/admin/members" });
+    expect(byPath.get("/runs")).toMatchObject({ kind: "redirect", redirectsTo: "/pipelines/runs" });
+  });
+
   it("keeps provider connection ownership in Integration Manager", () => {
     const destinations = CUSTOMER_NAV_GROUPS.flatMap((group) => group.destinations);
     const mcp = destinations.find((destination) => destination.id === "mcp-pool");
