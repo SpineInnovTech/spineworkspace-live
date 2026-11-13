@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { D1Database } from "@cloudflare/workers-types";
 import {
   evaluateAgentContract,
+  mergeStoredAgentConfig,
   parseSpineAgentContract,
 } from "@spineworkspace/types/agent-contract";
 import { targetPermitsCapability } from "./context-boundary";
@@ -74,6 +75,18 @@ describe("Spine Agent contract", () => {
         memoryNamespaces: ["org_memory"],
       })
     ).toEqual({ allowed: false, reason: "memory_namespace_denied" });
+  });
+
+  it("keeps stored runtime settings when only the contract is updated", () => {
+    const merged = mergeStoredAgentConfig(
+      JSON.stringify({ target_workspace: "/repo", fail_closed: true, model: "twin" }),
+      undefined,
+      contract
+    );
+    expect(merged.target_workspace).toBe("/repo");
+    expect(merged.fail_closed).toBe(true);
+    expect(merged.model).toBe("twin");
+    expect(merged.spine_agent_contract).toEqual(contract);
   });
 
   it("does not let a declared wildcard bypass a missing or narrow contract", async () => {

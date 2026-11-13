@@ -88,6 +88,34 @@ export function parseSpineAgentContract(value: unknown): SpineAgentContract | nu
   };
 }
 
+function configObject(value: unknown): Record<string, unknown> {
+  if (typeof value === "string") {
+    try {
+      return configObject(JSON.parse(value));
+    } catch {
+      return {};
+    }
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  return value as Record<string, unknown>;
+}
+
+/**
+ * A contract update keeps the stored runtime settings. Keys in `patch` override
+ * stored keys, and the contract is written under `spine_agent_contract`.
+ */
+export function mergeStoredAgentConfig(
+  stored: unknown,
+  patch: unknown,
+  contract: SpineAgentContract
+): Record<string, unknown> {
+  return {
+    ...configObject(stored),
+    ...configObject(patch),
+    spine_agent_contract: contract,
+  };
+}
+
 export function contractFromRegistryMetadata(metadata: unknown): unknown {
   if (typeof metadata !== "string" || metadata.length === 0) return undefined;
   try {

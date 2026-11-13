@@ -11,6 +11,7 @@
  */
 
 import {
+  mergeStoredAgentConfig,
   parseSpineAgentContract,
   type SpineAgentContract,
 } from "../../../packages/types/src/agent-contract";
@@ -388,19 +389,19 @@ async function handleUpdateAgent(
   if (nextContract && nextContract.lifecycle_status !== "active") {
     body.status = "inactive";
   }
-  if (nextContract) {
-    body.config = { ...(body.config || {}), spine_agent_contract: nextContract };
-  }
 
   // Find existing agent to get target UUID id and tenant_id
   const existing = await env.DB.prepare(
-    "SELECT id, tenant_id, name, agent_type FROM agent_registry WHERE agent_id = ?"
+    "SELECT id, tenant_id, name, agent_type, config FROM agent_registry WHERE agent_id = ?"
   )
     .bind(agentId)
-    .first<{ id: string; tenant_id: string; name: string; agent_type: string }>();
+    .first<{ id: string; tenant_id: string; name: string; agent_type: string; config?: string | null }>();
 
   if (!existing) {
     return new Response(JSON.stringify({ error: "Agent not found" }), { status: 404, headers });
+  }
+  if (nextContract) {
+    body.config = mergeStoredAgentConfig(existing.config, body.config, nextContract);
   }
 
   const id = existing.id;
