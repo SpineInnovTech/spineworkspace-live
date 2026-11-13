@@ -4075,31 +4075,39 @@ const handler = {
     // notice may ask a view to re-read the Projection Service.
     if (url.pathname === "/api/v1/workbench/events/stream" && request.method === "GET") {
       const encoder = new TextEncoder();
+      let closed = false;
+      let interval: ReturnType<typeof setInterval> | undefined;
+      const stop = () => {
+        if (closed) return;
+        closed = true;
+        if (interval !== undefined) clearInterval(interval);
+      };
       const stream = new ReadableStream({
         start(controller) {
-          let closed = false;
           const connectedAt = new Date().toISOString();
           const enqueue = (frame: string) => {
             if (closed) return;
             try {
               controller.enqueue(encoder.encode(frame));
             } catch {
-              closed = true;
+              stop();
             }
           };
           enqueue(workbenchProjectionInitFrame(tenantId, connectedAt));
 
-          const interval = setInterval(() => {
+          interval = setInterval(() => {
             enqueue(`event: ping\ndata: {"ts":${Date.now()}}\n\n`);
           }, 15000);
 
           request.signal?.addEventListener("abort", () => {
-            closed = true;
-            clearInterval(interval);
+            stop();
             try {
               controller.close();
             } catch {}
           });
+        },
+        cancel() {
+          stop();
         },
       });
 

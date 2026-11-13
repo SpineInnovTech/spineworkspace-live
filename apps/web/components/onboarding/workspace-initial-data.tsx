@@ -60,7 +60,17 @@ function readStatus(value: unknown): Status | null {
   return value as Status;
 }
 function fullSyncLabel(providers: Status["providers"]): string {
-  const started = (providers ?? [])
+  const rows = providers ?? [];
+  const awaiting = rows.filter((provider) => provider.lastCreamyAt && !provider.lastFullSyncAt);
+  if (awaiting.length === 0) {
+    const syncing = rows.some((provider) =>
+      ["syncing", "started", "pending"].includes(provider.state),
+    );
+    return syncing
+      ? "Your data is available · Sync in progress"
+      : "Your data is available · Full sync complete";
+  }
+  const started = awaiting
     .map((provider) => Date.parse(provider.lastCreamyAt ?? ""))
     .filter((value) => Number.isFinite(value));
   if (started.length === 0) {

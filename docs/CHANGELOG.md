@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-13 — Full-sync countdown and event heartbeat
+
+- The first-data countdown includes only providers that still have no full sync. A later delta sync reads as sync in progress. Cancelling the workbench event stream, or a failed write on it, clears the heartbeat timer.
+- Local proof: workspace initial-data 19 tests, and the gateway stream cancel test. No Worker was deployed. [Evidence](evidence/2026-11-13/full-sync-countdown-heartbeat.md).
+
 ## 2026-11-13 — Learning Fabric around verified outcomes
 
 - Neural adaptation learns what is likely to be useful. Spine still decides what is true, Governance still decides what is allowed, and the Capability Fabric still decides what can be done. A model ranks eligible, authorized choices. It does not rewrite agents, permissions, or canonical records.
