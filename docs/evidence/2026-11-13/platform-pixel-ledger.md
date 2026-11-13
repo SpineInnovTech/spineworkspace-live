@@ -65,6 +65,10 @@ The overview Connections card and the old `/connections` board page both read th
 
 `/platform/mcp-pool` had been sent to `/extensions`, which is the connector catalog. It now opens `/capabilities/mcp-pool`. `/platform/ai-models` opens `/intelligence/models` rather than Capability Manager. The other retired `/platform/<section>` urls use the same destination table as the section page. Configuration Fabric stays on its own pages. The authenticated console was not opened.
 
+## Twin history table, 2026-11-13
+
+The recent-runs list on Twin Home uses the shared table. Objective, State, and Created stay the columns. The selected run keeps its highlight, and the row button still opens that run. The component test covers one loaded run. The authenticated Twin Home was not opened.
+
 ## Page jump focus and plan review, 2026-11-13
 
 Opening the page list focuses the field. Arrow Down moves the highlight, and Enter opens that page. The header test covers focus, Arrow Down, and Enter. A plan review heading stays "Review and decide", and Approvals in the breadcrumb links to the queue. The authenticated console was not opened.

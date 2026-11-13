@@ -1,0 +1,104 @@
+// @vitest-environment jsdom
+
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { IntelligenceRunRecord } from "@spineworkspace/cloudflare-adapters";
+import type { ViewerFacts } from "@/components/shell/console-shell";
+import { TwinHomeView } from "./twin-home-view";
+
+const viewer: ViewerFacts = {
+  userId: "user-a",
+  tenantId: "tenant-a",
+  workspaceId: "workspace-a",
+  profile: "operator",
+  platformOwner: false,
+  environment: "development",
+  via: "session",
+};
+
+const run: IntelligenceRunRecord = {
+  runId: "run-1",
+  workId: "work-1",
+  tenantId: "tenant-a",
+  principalId: "user-a",
+  intent: "ask",
+  question: "Which renewal needs evidence?",
+  state: "completed",
+  outcome: "answered",
+  anchorIds: [],
+  attempts: [],
+  proposals: [],
+  promptVersion: "twin-grounded-answer/1",
+  policyVersion: "intelligence-run-policy/1",
+  persistence: "durable",
+  createdAt: "2026-11-13T12:00:00.000Z",
+};
+
+const onSelect = vi.fn();
+
+let container: HTMLDivElement;
+let root: Root;
+
+beforeEach(() => {
+  onSelect.mockReset();
+  container = document.createElement("div");
+  document.body.appendChild(container);
+  root = createRoot(container);
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+});
+
+function render(selected: IntelligenceRunRecord | null) {
+  act(() => {
+    root.render(
+      <TwinHomeView
+        viewer={viewer}
+        links={[]}
+        authorityPanel={null}
+        runs={[run]}
+        selected={selected}
+        historyState="ready"
+        historyMessage=""
+        durability="durable"
+        checkedAt="2026-11-13T12:05:00.000Z"
+        question=""
+        evidence=""
+        contextRecord={null}
+        businessContext={null}
+        cursor={null}
+        nextCursor={null}
+        invalidCursor={false}
+        filter="all"
+        busy={false}
+        permitted={false}
+        submissionMessage=""
+        uncertain={false}
+        onQuestion={() => undefined}
+        onEvidence={() => undefined}
+        onContextRecord={() => undefined}
+        onFilter={() => undefined}
+        onSelect={onSelect}
+        onRefresh={() => undefined}
+        onSubmit={(event) => event.preventDefault()}
+        onNewObjective={() => undefined}
+      />
+    );
+  });
+}
+
+it("lists recent Twin runs in the shared table and opens the selected run", () => {
+  render(run);
+  const headers = [...container.querySelectorAll("th")].map((node) => node.textContent);
+  expect(headers).toEqual(["Objective", "State", "Created"]);
+  const row = container.querySelector("tr[data-selected]");
+  expect(row?.textContent).toContain("Which renewal needs evidence?");
+  expect(row?.textContent).toContain("Answer ready");
+  act(() => {
+    container.querySelector<HTMLButtonElement>('button[aria-label="Inspect run: Which renewal needs evidence?"]')?.click();
+  });
+  expect(onSelect).toHaveBeenCalledWith(run);
+});

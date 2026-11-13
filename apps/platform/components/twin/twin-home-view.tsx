@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { FormEvent, ReactNode } from "react";
 import { ArrowRight, ArrowUp, Check, Clock3, FileText, History, Info, LoaderCircle, RefreshCw, ShieldCheck, Sparkles, X } from "lucide-react";
-import { Button, Panel, StatusPill, Textarea, type StatusTone } from "@spineworkspace/design-system";
+import { Button, CoreTable, CoreTableBody, CoreTableCell, CoreTableHead, CoreTableHeader, CoreTableRow, Panel, StatusPill, Textarea, type StatusTone } from "@spineworkspace/design-system";
 import type { IntelligenceRunRecord } from "@spineworkspace/cloudflare-adapters";
 import { describeTwinRun, summarizeTwinRuns, TWIN_EVIDENCE_LIMIT, TWIN_QUESTION_LIMIT } from "@/lib/twin-home-model";
 import type { ViewerFacts } from "@/components/shell/console-shell";
@@ -144,18 +144,36 @@ export function TwinHomeView(props: TwinHomeViewProps) {
             ) : filtered.length === 0 ? (
               <div className={styles.empty}><History size={24} aria-hidden="true" /><strong>{runs.length ? "No runs match this view" : "No runs for you in this history window"}</strong><span>{runs.length ? "Choose another filter to inspect the loaded records." : "Start an objective above. This is a recent window, not your complete Work history."}</span></div>
             ) : (
-              <div className={styles.tableWrap}>
-                <table className={styles.table}><thead><tr><th scope="col">Objective</th><th scope="col">State</th><th scope="col">Created</th></tr></thead>
-                  <tbody>{filtered.map((run) => {
+              <CoreTable className={styles.table}>
+                <CoreTableHeader>
+                  <CoreTableRow>
+                    <CoreTableHead scope="col">Objective</CoreTableHead>
+                    <CoreTableHead scope="col">State</CoreTableHead>
+                    <CoreTableHead scope="col">Created</CoreTableHead>
+                  </CoreTableRow>
+                </CoreTableHeader>
+                <CoreTableBody>
+                  {filtered.map((run) => {
                     const status = describeTwinRun(run);
-                    return <tr key={run.runId} data-selected={selected?.runId === run.runId || undefined}>
-                      <td><button type="button" onClick={() => props.onSelect(run)} aria-label={`Inspect run: ${run.question}`}><span>{run.question}</span><code>{run.workId}</code></button></td>
-                      <td><StatusPill tone={status.tone as StatusTone}>{status.label}</StatusPill></td>
-                      <td><time dateTime={run.createdAt} title={run.createdAt}>{time(run.createdAt)}</time></td>
-                    </tr>;
-                  })}</tbody>
-                </table>
-              </div>
+                    return (
+                      <CoreTableRow key={run.runId} data-selected={selected?.runId === run.runId || undefined}>
+                        <CoreTableCell>
+                          <button type="button" onClick={() => props.onSelect(run)} aria-label={`Inspect run: ${run.question}`}>
+                            <span>{run.question}</span>
+                            <code>{run.workId}</code>
+                          </button>
+                        </CoreTableCell>
+                        <CoreTableCell>
+                          <StatusPill tone={status.tone as StatusTone}>{status.label}</StatusPill>
+                        </CoreTableCell>
+                        <CoreTableCell>
+                          <time dateTime={run.createdAt} title={run.createdAt}>{time(run.createdAt)}</time>
+                        </CoreTableCell>
+                      </CoreTableRow>
+                    );
+                  })}
+                </CoreTableBody>
+              </CoreTable>
             )}
             <nav className={styles.pagination} aria-label="Twin history pages">
               {props.cursor || props.invalidCursor ? (

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Twin history uses the shared table
+
+- Recent Twin runs render in the shared console table. The selected run stays highlighted, and choosing a row still opens that run. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Page jump takes focus, and plan review links back
 
 - Opening the console page list focuses the field, so typing filters immediately. A plan review keeps its own heading and links Approvals in the breadcrumb. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
