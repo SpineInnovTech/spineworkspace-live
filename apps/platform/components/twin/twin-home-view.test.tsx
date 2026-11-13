@@ -104,6 +104,9 @@ it("lists recent Twin runs in the shared table and opens the selected run", () =
     container.querySelector<HTMLButtonElement>('button[aria-label="Inspect run: Which renewal needs evidence?"]')?.click();
   });
   expect(onSelect).toHaveBeenCalledWith(run);
+  const pressed = container.querySelector('[aria-label="Filter your recent Twin runs"] [aria-pressed="true"]');
+  expect(pressed?.textContent).toBe("All recent");
+  expect(pressed?.className).toContain("bg-primary");
 });
 
 it("uses the console title and body sizes", () => {
@@ -112,5 +115,14 @@ it("uses the console title and body sizes", () => {
   expect(css).toContain("font-size: 1.875rem");
   expect(css).not.toContain("clamp(24px");
   expect(css).not.toContain("font-size: 9px");
+  expect(css).not.toContain("font-size: 10px");
+  expect(css).not.toContain("font-size: 11px");
   expect(css).not.toContain("font-size: 13px");
+  expect(css).not.toContain("font-size: 12px");
+  expect(css).not.toContain("font-size: 14px");
+  expect(css).not.toContain("font-size: 16px");
+  expect(css).not.toContain("font-size: 24px");
+  expect(css).not.toContain("font: 10px");
+  expect(css).toContain("font-size: 0.75rem");
+  expect(css).toContain("font-size: 0.875rem");
 });

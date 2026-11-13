@@ -137,7 +137,18 @@ export function TwinHomeView(props: TwinHomeViewProps) {
           <Panel title="Continue from recent work" description="Inspect the same Work reference and its latest available run. Opening a result does not replay it."
             actions={<Button type="button" variant="ghost" size="sm" onClick={props.onRefresh} disabled={busy || historyState === "loading" || historyState === "refreshing"} aria-label="Refresh your recent Twin runs"><RefreshCw size={14} className={historyState === "refreshing" ? styles.spin : undefined} aria-hidden="true" /> Refresh</Button>}>
             <div className={styles.filters} aria-label="Filter your recent Twin runs">
-              {FILTERS.map((filter) => <button type="button" key={filter.id} onClick={() => props.onFilter(filter.id)} aria-pressed={props.filter === filter.id}>{filter.label}</button>)}
+              {FILTERS.map((filter) => (
+                <Button
+                  type="button"
+                  key={filter.id}
+                  size="sm"
+                  variant={props.filter === filter.id ? "default" : "ghost"}
+                  onClick={() => props.onFilter(filter.id)}
+                  aria-pressed={props.filter === filter.id}
+                >
+                  {filter.label}
+                </Button>
+              ))}
             </div>
             {props.historyMessage ? <p role="status" className={styles.sourceIssue}>{props.historyMessage}</p> : null}
             {historyState === "loading" ? (

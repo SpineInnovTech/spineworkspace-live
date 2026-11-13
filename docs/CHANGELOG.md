@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Twin captions and Fabric screens use console controls
+
+- Twin captions, the result title, and the count numbers use the console sizes. History filters and Fabric screens use the shared button. Integration routes use the shared link button. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Twin Home uses the console type scale
 
 - The Twin objective uses the console title sizes, and the lead, answer, and recent-run table use the console body and label sizes. The 9px and 13px sizes are gone. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

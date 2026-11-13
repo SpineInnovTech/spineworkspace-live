@@ -389,16 +389,18 @@ export function IntegrationManager({
             </Button>
           ))}
         </nav>
-        <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-          <Link href="/integrate/hosts" className="hover:text-foreground">
-            Connected hosts
-          </Link>
-          <Link href="/capabilities/mcp-pool" className="hover:text-foreground">
-            MCP Pool
-          </Link>
-          <Link href="/integrate/activate" className="hover:text-foreground">
-            Activation <ArrowUpRight className="inline size-3.5" />
-          </Link>
+        <div className="flex flex-wrap items-center gap-4">
+          <Button asChild variant="link" className="h-auto px-0">
+            <Link href="/integrate/hosts">Connected hosts</Link>
+          </Button>
+          <Button asChild variant="link" className="h-auto px-0">
+            <Link href="/capabilities/mcp-pool">MCP Pool</Link>
+          </Button>
+          <Button asChild variant="link" className="h-auto px-0">
+            <Link href="/integrate/activate">
+              Activation <ArrowUpRight className="size-3.5" />
+            </Link>
+          </Button>
         </div>
       </div>
 
