@@ -32,9 +32,6 @@ import {
   connectors,
   originLabel,
   connectorTypeLabel,
-  extendedCatalog,
-  extendedCatalogCategories,
-  connectCategoryCounts,
   type Connector,
   type ConnectorCategory,
   type ConnectorOrigin,
@@ -42,6 +39,7 @@ import {
   type ExtendedCategory,
   type ExtendedConnector,
 } from "@/lib/data";
+import { managedConnectorCatalog as extendedCatalog, managedConnectorCategories as extendedCatalogCategories } from "@/lib/managed-connectors";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 

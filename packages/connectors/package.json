@@ -21,6 +21,10 @@
       "types": "./src/catalog-types.ts",
       "default": "./src/catalog-types.ts"
     },
+    "./managed-provision": {
+      "types": "./src/managed-provision.ts",
+      "default": "./src/managed-provision.ts"
+    },
     "./provider-object-class": {
       "types": "./src/provider-object-class.ts",
       "default": "./src/provider-object-class.ts"
