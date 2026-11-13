@@ -48,7 +48,6 @@ const PAGES: ReadonlyArray<[path: string, area: string]> = [
   ["/billing", "Console"],
   ["/configuration", "Console"],
   ["/configuration/versions/current", "Console"],
-  ["/connections", "Console"],
   ["/integrate/connections/default", "Console"],
   ["/context/mappings", "Console"],
   ["/context/quality", "Console"],
@@ -80,6 +79,7 @@ const REDIRECTS: ReadonlyArray<[path: string, to: string]> = [
   ["/approvals", "/govern/approvals"],
   ["/activation", "/integrate/activate"],
   ["/connectors", "/integrate"],
+  ["/connections", "/integrate"],
   ["/platform/integration-manager", "/integrate"],
 ];
 

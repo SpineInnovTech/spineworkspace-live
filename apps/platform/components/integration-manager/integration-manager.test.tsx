@@ -145,7 +145,11 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-async function render(canConnect = true, initialProvider = "hubspot") {
+async function render(
+  canConnect = true,
+  initialProvider = "hubspot",
+  initialView: "browse" | "connections" | "activity" = "browse"
+) {
   await act(async () => {
     root.render(
       createElement(
@@ -156,6 +160,7 @@ async function render(canConnect = true, initialProvider = "hubspot") {
           canConnect,
           canInspectSync: false,
           initialProvider,
+          initialView,
         })
       )
     );
@@ -167,6 +172,14 @@ function button(label: string) {
     (item) => item.textContent === label
   );
 }
+
+it("opens the governed connection list when the overview asks for it", async () => {
+  await render(true, "", "connections");
+  const selected = button("My connections");
+  expect(selected?.getAttribute("aria-pressed")).toBe("true");
+  expect(container.textContent).toContain("Connected accounts and tools");
+  expect(container.querySelector("input")).toBeNull();
+});
 
 it("reauthorizes expired HubSpot consent and confirms it only after fresh status readback", async () => {
   await render();

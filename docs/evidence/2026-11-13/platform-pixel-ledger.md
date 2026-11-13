@@ -51,6 +51,10 @@ Vercel is recorded as the Platform Console quality bar in ADR-2026-11-13-02. The
 
 Sign-in gate at 1440px (`platform-sign-in-1440.png`) and 768px on `/integrate` (`platform-sign-in-768.png`) shows SpineWorkspace Platform, "Sign in required", and the unset `ONE_ACCESS_LOGIN_URL` message. `/capabilities/mcp-pool` on port 3002 returns that same gate without a Gateway session. Chrome was stopped after each screenshot because the debugging port kept the process open.
 
+## Connection ownership, 2026-11-13
+
+The overview Connections card and the old `/connections` board page both read the marketplace connection contract. Integration Manager already renders that same contract under My connections, and each row opens `/integrate/connections/:id`. `/connections` now redirects to `/integrate?view=connections`. MCP Pool stays a separate link on that page. The authenticated console was not opened for this change.
+
 ## Not proven
 
 - No authenticated browser pass of `apps/platform` across desktop widths.

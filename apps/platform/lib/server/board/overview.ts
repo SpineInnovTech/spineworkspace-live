@@ -172,7 +172,7 @@ export async function buildOverview(ctx: SurfaceContext): Promise<BoardOverview>
         id: "connections",
         label: "Connections",
         surface: "connections",
-        drilldown: { href: "/connections", label: "Open connections" },
+        drilldown: { href: "/integrate?view=connections", label: "Open connections" },
         value: (surface) => {
           if (surface.state !== "ready" && surface.state !== "empty") return "";
           const connected = surface.rows.filter(

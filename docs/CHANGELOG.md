@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Connections open in Integration Manager
+
+- The overview Connections card and `/connections` open Integration Manager on the same marketplace connection contract. MCP Pool stays a separate destination. The authenticated console was not opened. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Console home center is the operational overview
 
 - The console home and `/overview` open on workspace status, readiness, and continuity. Integrations stay an action on that page. The sidebar is unchanged. The authenticated center was not opened in a browser. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

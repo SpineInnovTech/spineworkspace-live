@@ -11,7 +11,7 @@ export default function HostsPage() {
       title="Hosts"
       description="Host clients that can reach this tenant's connections."
       drilldowns={[
-        { href: "/connections", label: "Connections" },
+        { href: "/integrate?view=connections", label: "Connections" },
         { href: "/marketplace", label: "Marketplace" },
       ]}
     />

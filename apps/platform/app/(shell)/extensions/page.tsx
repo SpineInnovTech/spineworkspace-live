@@ -12,7 +12,7 @@ export default function ExtensionsPage() {
       description="Connector catalog entries available to this tenant."
       drilldowns={[
         { href: "/marketplace", label: "Marketplace" },
-        { href: "/connections", label: "Connections" },
+        { href: "/integrate?view=connections", label: "Connections" },
       ]}
     />
   );

@@ -1,20 +1,6 @@
-import { BoardSurfaceView } from "@/components/board/board-surface-view";
+import { redirect } from "next/navigation";
 
-export const metadata = {
-  title: "Connections — SpineWorkspace Platform",
-};
-
+/** Provider connections are owned by Integration Manager. */
 export default function ConnectionsPage() {
-  return (
-    <BoardSurfaceView
-      surfaceId="connections"
-      title="Connections"
-      description="Managed connections for this tenant, as reported by the connector marketplace."
-      drilldowns={[
-        { href: "/marketplace", label: "Marketplace" },
-        { href: "/hosts", label: "Hosts" },
-        { href: "/activation", label: "Activation" },
-      ]}
-    />
-  );
+  redirect("/integrate?view=connections");
 }

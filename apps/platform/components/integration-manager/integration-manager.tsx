@@ -84,13 +84,15 @@ export function IntegrationManager({
   canInspectSync,
   canConnect,
   initialProvider = "",
+  initialView = "browse",
 }: {
   scope: string;
   canInspectSync: boolean;
   canConnect: boolean;
   initialProvider?: string;
+  initialView?: "browse" | "connections" | "activity";
 }) {
-  const [view, setView] = useState<"browse" | "connections" | "activity">("browse");
+  const [view, setView] = useState<"browse" | "connections" | "activity">(initialView);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [connectorId, setConnectorId] = useState(initialProvider);
