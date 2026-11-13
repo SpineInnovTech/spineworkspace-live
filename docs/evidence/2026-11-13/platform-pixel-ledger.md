@@ -157,6 +157,10 @@ Integrations no longer repeats a second page title under the console heading. Th
 
 The sign-in continuation, the session recovery retry and sign-in actions, the Twin rail entry, and the Integrations return control use the shared console button. The sign-in gate was opened locally without a session, in light and with the dark class applied. The button label is Continue with One Access, and its address is the One Access login URL. Session recovery and the Twin rail were not opened in the browser. A signed-in console was not opened.
 
+## Page jump backdrop, 2026-11-13
+
+The page-jump layer was a fixed child of the blurred header. A backdrop filter makes that header the containing block, so the dimmer stayed inside the 64px bar and the page underneath stayed clickable. The layer now portals to `document.body`. The header test checks that the overlay’s parent is `document.body` and that the header does not contain it. Console header tests passed: 1 file, 4/4. A signed-in browser pass of the open list is still open. Verdict remains PARTIALLY COMPLETE.
+
 ## Architecture column and card elevation, 2026-11-13
 
 The public architecture page centered its notice and panel in a narrower column, so they did not share the title’s left edge. That column now uses the same inset as the title. A 1440px browser check in light and dark measured the title, notice, and panel at the same left edge (24px). The title computed as Fraunces at 30px. Light text is navy `rgb(3, 45, 96)` on `rgb(243, 246, 249)`. Dark text is `rgb(230, 232, 236)` on `rgb(15, 17, 21)`. Console panels and the overview summary cards use the design-language card shadow. Architecture and board-surface tests passed: 2 files, 16/16. `pnpm exec tsc --noEmit` in `apps/platform` was clean. This page is outside the signed-in console shell. Verdict remains PARTIALLY COMPLETE.

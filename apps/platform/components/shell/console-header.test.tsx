@@ -120,8 +120,15 @@ function renderHeader() {
   });
 }
 
+function commandOverlay() {
+  const dialog = document.body.querySelector('[aria-label="Console search"]');
+  const overlay = dialog?.parentElement;
+  if (!overlay) throw new Error("page jump overlay missing");
+  return overlay;
+}
+
 function typeQuery(value: string) {
-  const input = host.querySelector<HTMLInputElement>('input[role="combobox"]');
+  const input = document.body.querySelector<HTMLInputElement>('input[role="combobox"]');
   if (!input) throw new Error("command input missing");
   act(() => {
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
@@ -137,13 +144,16 @@ it("filters the page list and opens the matching page", () => {
   act(() => {
     host.querySelector<HTMLButtonElement>('button[aria-label="Go to a page (⌘K)"]')?.click();
   });
-  expect(host.textContent).toContain("Approvals");
-  expect(host.textContent).toContain("Connections");
+  const overlay = commandOverlay();
+  expect(overlay.parentElement).toBe(document.body);
+  expect(host.querySelector("header")?.contains(overlay)).toBe(false);
+  expect(document.body.textContent).toContain("Approvals");
+  expect(document.body.textContent).toContain("Connections");
   const input = typeQuery("audit");
-  expect(host.textContent).toContain("Audit Log");
-  expect(host.textContent).toContain("Govern");
-  expect(host.textContent).not.toContain("Approvals");
-  expect(host.textContent).not.toContain("Connections");
+  expect(document.body.textContent).toContain("Audit Log");
+  expect(document.body.textContent).toContain("Govern");
+  expect(document.body.textContent).not.toContain("Approvals");
+  expect(document.body.textContent).not.toContain("Connections");
   act(() => {
     input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
   });
@@ -156,12 +166,12 @@ it("focuses the page list and opens the next page with the arrow keys", () => {
   act(() => {
     host.querySelector<HTMLButtonElement>('button[aria-label="Go to a page (⌘K)"]')?.click();
   });
-  const input = host.querySelector<HTMLInputElement>('input[role="combobox"]');
+  const input = document.body.querySelector<HTMLInputElement>('input[role="combobox"]');
   expect(document.activeElement).toBe(input);
   act(() => {
     input?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
   });
-  expect(host.querySelector('[aria-selected="true"]')?.textContent).toContain("Audit Log");
+  expect(document.body.querySelector('[aria-selected="true"]')?.textContent).toContain("Audit Log");
   act(() => {
     input?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
   });
@@ -174,5 +184,5 @@ it("says when no page matches", () => {
     host.querySelector<HTMLButtonElement>('button[aria-label="Go to a page (⌘K)"]')?.click();
   });
   typeQuery("not-a-page");
-  expect(host.textContent).toContain("No matching page.");
+  expect(document.body.textContent).toContain("No matching page.");
 });

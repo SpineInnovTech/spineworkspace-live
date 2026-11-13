@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Page jump covers the console
+
+- Opening Go to a page places its backdrop on the document, so the blurred header no longer traps that layer inside the bar. The rest of the console is covered until the list closes. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Architecture page and console cards share one column
 
 - The architecture notice and its panel share the page title’s left inset. Console panels and the overview summary cards use the design-language card shadow. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

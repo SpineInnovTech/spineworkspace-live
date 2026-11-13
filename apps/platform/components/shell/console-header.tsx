@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Bot, Building2, HelpCircle, Menu, Search, UserRound } from "lucide-react";
 import { CommandBar, PlatformBadge, ThemeToggle, type CommandItem } from "@spineworkspace/design-system";
 import { SignOutButton } from "@/components/access/sign-out-button";
@@ -119,21 +120,24 @@ export function ConsoleHeader({
         </kbd>
       </button>
 
-      {commandOpen ? (
-        <div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/20 pt-[12vh]"
-          onClick={() => setCommandOpen(false)}
-        >
-          <div
-            className="w-full max-w-lg"
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-label="Console search"
-          >
-            <CommandBar items={commands} placeholder="Go to a page" emptyMessage="No matching page." />
-          </div>
-        </div>
-      ) : null}
+      {commandOpen
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-50 flex items-start justify-center bg-black/20 pt-[12vh]"
+              onClick={() => setCommandOpen(false)}
+            >
+              <div
+                className="w-full max-w-lg"
+                onClick={(e) => e.stopPropagation()}
+                role="dialog"
+                aria-label="Console search"
+              >
+                <CommandBar items={commands} placeholder="Go to a page" emptyMessage="No matching page." />
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
 
       <div className="flex shrink-0 items-center gap-0.5 md:ml-1">
         {surface === "console" ? (
