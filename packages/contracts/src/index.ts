@@ -35,6 +35,9 @@ export * from "./governance-console";
 // Tenant MCP Pool configuration
 export * from "./tenant-mcp-pool";
 
+// Learning Fabric: usefulness ranks, not truth or permission
+export * from "./learning-fabric";
+
 // MCP Project Configuration (tenant-scoped MCP pools)
 export * from "./mcp-project-config";
 

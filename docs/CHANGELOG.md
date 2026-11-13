@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-13 — Learning Fabric ranks usefulness from verified outcomes
+
+- Neural adaptation learns around agents. Spine stays what is true, Governance stays what is allowed, and the Capability Fabric stays what can be done. ADR-2026-11-13-03.
+- A learning signal is a reconciled outcome. Scratchpads, provider responses, pending reconciliation, and demo rows are refused. A model may recommend a policy change and cannot apply one. Route ranking does not execute.
+- No network is trained and no weights are stored. Context retrieval, capability ranking, recommendation ranking, agent routing, and projection personalization are the later order of work. [Evidence](evidence/2026-11-13/learning-fabric.md).
+
 ## 2026-11-13 — Platform Console keeps one shell across scope
 
 - Vercel is the interaction quality bar for `apps/platform`. SpineWorkspace stays the operating model: tenant, workspace, Spine context, work, projection, capability, governance, execution, reconciliation, and continuity. ADR-2026-11-13-02.

@@ -443,6 +443,8 @@ Spine Fabric is the business-state hub. Gateway only routes. Governance stays th
 
 The Platform Console uses Vercel as an interaction quality bar only. Tenant, workspace, account, and work stay one shell. The Vercel team, project, and deployment model is not the SpineWorkspace architecture. ADR-2026-11-13-02.
 
+The Learning Fabric ranks usefulness from verified Spine outcomes. It does not decide truth, permission, or execution, and it does not update neural weights on the request path. ADR-2026-11-13-03.
+
 ---
 
 ## 13. Repository boundaries (SpineInnovTech/spineworkspace-live)
