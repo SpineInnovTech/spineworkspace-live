@@ -71,6 +71,20 @@ describe("estate planning notes", () => {
     expectOneHeading(container, "Capability Architecture");
     expect(container.textContent).toContain("recorded score");
     expect(container.textContent).not.toContain("% ready");
+    const sales = [...container.querySelectorAll("button")].find(
+      (button) => button.className.includes("bg-foreground") && button.textContent?.includes("Sales"),
+    );
+    const salesTitle = [...(sales?.querySelectorAll("div") ?? [])].find((node) => node.textContent === "Sales");
+    expect(salesTitle?.className).toContain("text-background");
+    expect(salesTitle?.className).not.toContain("text-white");
+    const selectedChips = [...(sales?.querySelectorAll("span") ?? [])].filter((node) =>
+      node.className.includes("bg-background/15"),
+    );
+    expect(selectedChips.length).toBeGreaterThan(0);
+    for (const chip of selectedChips) {
+      expect(chip.className).toContain("text-background");
+      expect(chip.className).not.toContain("text-white");
+    }
     const tiers = [...container.querySelectorAll("button")].find((button) =>
       button.textContent?.includes("Commercial Tiers"),
     );
@@ -98,6 +112,14 @@ describe("estate planning notes", () => {
     const badges = [...container.querySelectorAll("span")].map((node) => node.textContent?.trim());
     expect(badges).toContain("RECORDED");
     expect(badges).not.toContain("LIVE");
+    const primaryCard = [...container.querySelectorAll("div")].find(
+      (node) => node.className.includes("bg-foreground") && node.textContent?.includes("PRIMARY"),
+    );
+    const primaryName = [...(primaryCard?.querySelectorAll("span") ?? [])].find(
+      (node) => node.textContent === "spineworkspace-live",
+    );
+    expect(primaryName?.className).toContain("text-background");
+    expect(primaryName?.className).not.toContain("text-white");
     expect(container.firstElementChild?.className).toContain("bg-background");
     expect(container.innerHTML).not.toContain("bg-[#fafaf9]");
     expect(container.innerHTML).not.toContain("bg-zinc-900");

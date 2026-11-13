@@ -141,6 +141,10 @@ The memory comparison column used `text-foreground` on `bg-violet-50`. Violet-50
 
 Pipeline stage choices, entity graph rows, continuity stage history, contributor and preflight cards, consent records, operator incidents, and the key-revocation review used a bare border. They now use the console card and border. A selected pipeline stage and a selected entity use the console foreground so the choice is visible, with the secondary line kept light. Component tests for those consoles passed. The signed-in routes were not opened.
 
+## Inverse card text, 2026-11-13
+
+A selected role workbench, its feature chips, the primary recorded project name, and a selected Estate Hub count used white text on `bg-foreground`. That fill stays light in dark mode, so the white copy disappeared. Those lines now use the background token, which stays dark on the light fill. The selected AI count uses a dark violet in dark mode. Estate Hub filter controls use the console border. Planning-note and Estate Hub tests cover the class choice. A local dark render of the same token pairing showed dark text on the light cards. That render is not an authenticated open of `/estate`.
+
 ## Not proven
 
 - No authenticated browser pass of `apps/platform` across desktop widths.

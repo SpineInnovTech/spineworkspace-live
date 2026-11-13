@@ -448,7 +448,7 @@ export function CapabilityArchitecture() {
                   <div className="flex items-center gap-2.5">
                     <span className={`flex h-8 w-8 items-center justify-center rounded-xl text-xs font-bold text-white ${role.bg}`}>{role.shortLabel.slice(0, 2)}</span>
                     <div>
-                      <div className={`text-sm font-semibold ${selectedRole === role.id ? "text-white" : "text-foreground"}`}>{role.label}</div>
+                      <div className={`text-sm font-semibold ${selectedRole === role.id ? "text-background" : "text-foreground"}`}>{role.label}</div>
                       <div className={`text-[11px] ${selectedRole === role.id ? "text-background/75" : "text-muted-foreground"}`}>{role.primaryEntity} · {role.department}</div>
                     </div>
                   </div>
@@ -457,7 +457,7 @@ export function CapabilityArchitecture() {
                 <div className={`mt-3 text-xs leading-relaxed ${selectedRole === role.id ? "text-background/75" : "text-muted-foreground"}`}>{role.description}</div>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {role.aiFeatures.slice(0, 3).map((f) => (
-                    <span key={f} className={`rounded-full px-2 py-1 text-[11px] font-medium ${selectedRole === role.id ? "bg-background/15 text-white ring-1 ring-white/15" : `${role.lightBg} ${role.text} ring-1 ${role.ring}`}`}>
+                    <span key={f} className={`rounded-full px-2 py-1 text-[11px] font-medium ${selectedRole === role.id ? "bg-background/15 text-background ring-1 ring-background/30" : `${role.lightBg} ${role.text} ring-1 ${role.ring}`}`}>
                       {f}
                     </span>
                   ))}
@@ -471,9 +471,9 @@ export function CapabilityArchitecture() {
                   <span className={`text-[11px] ${selectedRole === role.id ? "text-background/75" : "text-muted-foreground"}`}>·</span>
                   <div className="flex items-center gap-1">
                     <span className="h-1.5 w-1.5 rounded-full bg-violet-500" />
-                    <span className={`text-[11px] font-medium ${selectedRole === role.id ? "text-violet-300" : "text-violet-600"}`}>{role.cognitiveCount} AI</span>
+                    <span className={`text-[11px] font-medium ${selectedRole === role.id ? "text-violet-300 dark:text-violet-900" : "text-violet-600"}`}>{role.cognitiveCount} AI</span>
                   </div>
-                  <span className="ml-auto text-[11px] font-medium text-muted-foreground">{role.commercialTier}</span>
+                  <span className={`ml-auto text-[11px] font-medium ${selectedRole === role.id ? "text-background/75" : "text-muted-foreground"}`}>{role.commercialTier}</span>
                 </div>
               </button>
             ))}

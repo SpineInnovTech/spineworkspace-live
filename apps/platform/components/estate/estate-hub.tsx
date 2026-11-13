@@ -247,12 +247,12 @@ export function EstateHub() {
                         activeCategory === cat.id ? "bg-foreground text-background" : "bg-muted text-muted-foreground hover:bg-accent"
                       }`}
                     >
-                      {cat.label} <span className={`ml-1 rounded-full px-1.5 py-0.5 text-[10px] ${activeCategory === cat.id ? "bg-background/20 text-white" : "bg-card text-muted-foreground"}`}>{cat.count}</span>
+                      {cat.label} <span className={`ml-1 rounded-full px-1.5 py-0.5 text-[10px] ${activeCategory === cat.id ? "bg-background/20 text-background" : "bg-card text-muted-foreground"}`}>{cat.count}</span>
                     </button>
                   ))}
                 </div>
                 <div className="flex items-center gap-2">
-                  <select value={hostFilter} onChange={(e) => setHostFilter(e.target.value)} className="rounded-full border bg-card px-3 py-1.5 text-xs font-medium text-foreground">
+                  <select value={hostFilter} onChange={(e) => setHostFilter(e.target.value)} className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground">
                     <option value="all">All hosting</option>
                     <option value="Cloudflare Workers">Cloudflare Workers</option>
                     <option value="Vercel">Vercel</option>
@@ -264,7 +264,7 @@ export function EstateHub() {
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       placeholder="Search workbenches…"
-                      className="w-48 rounded-full border bg-muted px-3 py-1.5 pl-8 text-xs placeholder:text-muted-foreground focus:bg-card focus:outline-none focus:ring-2 focus:ring-foreground/10"
+                      className="w-48 rounded-full border border-border bg-muted px-3 py-1.5 pl-8 text-xs text-foreground placeholder:text-muted-foreground focus:bg-card focus:outline-none focus:ring-2 focus:ring-foreground/10"
                     />
                     <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>

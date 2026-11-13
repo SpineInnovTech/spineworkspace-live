@@ -365,7 +365,7 @@ export function CumulativePlan() {
               <div key={p.name} className={`flex gap-3 rounded-xl border p-3 ${p.status === "PRIMARY" ? "bg-foreground text-background border-foreground" : "border-border bg-card"}`}>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className={`truncate text-xs font-semibold ${p.status === "PRIMARY" ? "text-white" : "text-foreground"}`}>{p.name}</span>
+                    <span className={`truncate text-xs font-semibold ${p.status === "PRIMARY" ? "text-background" : "text-foreground"}`}>{p.name}</span>
                     <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${p.status === "PRIMARY" ? "bg-card text-foreground" : "bg-muted text-muted-foreground ring-1 ring-border"}`}>{p.status}</span>
                   </div>
                   <div className={`mt-0.5 truncate text-[11px] ${p.status === "PRIMARY" ? "text-background/75" : "text-muted-foreground"}`}>{p.url}</div>

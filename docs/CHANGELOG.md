@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Inverse cards keep dark text in dark mode
+
+- A selected workbench, the primary project name, and a selected Estate Hub count used white text on the console foreground. That fill is light in dark mode, so the text now uses the background token. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Console cards use the shared border
 
 - Pipeline stages, entity choices, consent records, incidents, and the key-revocation review use the console card and border. A selected pipeline stage or entity is visibly pressed. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

@@ -41,4 +41,10 @@ it("lists recorded surfaces without presenting analytics or incidents as live", 
   expect(text).not.toContain("Add to sidebar");
   expect(container.innerHTML).not.toContain("bg-zinc-900");
   expect(container.innerHTML).not.toContain("bg-white");
+  const selectedCount = [...container.querySelectorAll("button span")].find((node) =>
+    node.parentElement?.className.includes("bg-foreground"),
+  );
+  expect(selectedCount?.className).toContain("text-background");
+  expect(selectedCount?.className).not.toContain("text-white");
+  expect(container.querySelector("select")?.className).toContain("border-border");
 });
