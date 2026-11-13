@@ -3,7 +3,65 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolvePostAuthDestination, resolvePostAuthReturnTo, safeReturnTo } from "@/lib/auth/post-auth-destination";
 import { resolveMarketingAuthEntry } from "@/lib/auth/marketing-entry";
 import { onboardingEntryDomain } from "@/lib/onboarding/entry-context";
-import { WORKSPACE_LENS_DOORS, lensPostAuthNextPath, lensSignInUrl, lensSignUpUrl } from "../../../marketing/lib/workspace-lenses";
+import {
+  estateProjectionIdForLabel,
+  resolveSolutionEntry,
+  safeWorkspacePath,
+} from "@spineworkspace/workbench-config";
+
+const LENS_HOST_LABELS = [
+  "account-success",
+  "technical-account-success",
+  "businessops",
+  "finance",
+  "sales",
+  "revops",
+  "marketing",
+  "content",
+  "service",
+  "productengineering",
+  "personal",
+  "humanresources",
+  "legal",
+  "support",
+  "founderops",
+  "ops",
+] as const;
+
+const DEDICATED_WORK_ENTRY: Readonly<Record<string, string>> = {
+  personal: "/workspace/personal/notes",
+  "account-success": "/workspace/work/account-success/dashboard",
+  "technical-account-success": "/workspace/work/technical-account-success/dashboard",
+  founderops: "/workspace/work/founderops/company-overview",
+};
+
+function lensPostAuthNextPath(hostLabel: string): string {
+  const dedicated = DEDICATED_WORK_ENTRY[hostLabel];
+  if (dedicated) return dedicated;
+  const entry = resolveSolutionEntry(hostLabel);
+  if (!entry) return "/workspace/my-work";
+  return `/workspace/work/${entry.operationalProjection}/${entry.defaultView}`;
+}
+
+function lensAuthUrl(target: "login" | "signup", hostLabel: string, requested?: string | null): string {
+  const next = safeWorkspacePath(requested) ?? lensPostAuthNextPath(hostLabel);
+  const origin = "https://app.spineworkspace.com";
+  const destination = new URL(next, origin);
+  if (!next.startsWith("/") || next.startsWith("//") || next.includes("\\")
+    || destination.origin !== origin || !/^\/workspace(?:\/|$)/.test(destination.pathname)) {
+    throw new Error("Auth return paths must stay within the workspace");
+  }
+  const params = new URLSearchParams({ next });
+  if (LENS_HOST_LABELS.includes(hostLabel as (typeof LENS_HOST_LABELS)[number])) params.set("entry_domain", hostLabel);
+  return `${origin}/${target}?${params.toString()}`;
+}
+
+const WORKSPACE_LENS_DOORS = LENS_HOST_LABELS.map((hostLabel) => ({
+  hostLabel,
+  projectionId: estateProjectionIdForLabel(hostLabel) ?? hostLabel,
+}));
+const lensSignInUrl = (hostLabel: string, requested?: string | null) => lensAuthUrl("login", hostLabel, requested);
+const lensSignUpUrl = (hostLabel: string, requested?: string | null) => lensAuthUrl("signup", hostLabel, requested);
 
 const GENERIC_RETURNS = ["/workspace", "/workspace/", "/workspace/my-work", "/workspace/my-work/"]
   .flatMap((path) => [path, `${path}?filter=assigned#today`]);

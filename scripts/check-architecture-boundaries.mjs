@@ -719,7 +719,7 @@ check("R18", "No retired canon terminology in user-facing surfaces", () => {
   } catch {
     /* no baseline → everything is enforced */
   }
-  for (const dir of ["apps/marketing", "apps/web", "apps/docs", "apps/activation"]) {
+  for (const dir of ["apps/web", "apps/docs", "apps/activation"]) {
     scan(join(ROOT, dir), /\.(ts|tsx|mdx|md|json)$/, (file) => {
       const rel = relative(ROOT, file);
       if (
@@ -746,7 +746,7 @@ check("R18", "No retired canon terminology in user-facing surfaces", () => {
     });
   }
   // Preserve compact spelling outside the explicitly authorized marketing scope.
-  for (const dir of ["apps/marketing", "apps/web", "apps/docs", "apps/activation"]) {
+  for (const dir of ["apps/web", "apps/docs", "apps/activation"]) {
     scan(join(ROOT, dir), /\.(ts|tsx|mdx|md|json)$/, (file) => {
       const rel = relative(ROOT, file);
       if (rel.includes("_archive") || rel.includes("node_modules")) return;

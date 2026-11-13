@@ -195,7 +195,6 @@ export const OWNERSHIP: readonly OwnershipEntry[] = [
       "services/projection",
       "packages/projection-engine",
       "packages/projection-contracts",
-      "packages/workbenches",
       "packages/workbench-config",
     ],
     status: "UNVERIFIED",

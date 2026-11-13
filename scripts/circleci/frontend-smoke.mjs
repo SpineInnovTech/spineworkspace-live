@@ -1,16 +1,16 @@
 import { chromium } from "@playwright/test";
-import { experimental_readRawConfig } from "wrangler";
-import { solutionDoors, assertDomainAuth, assertDomainRedirect, assertNeonAuthSurface } from "./frontend-smoke-contract.mjs";
+import { assertNeonAuthSurface } from "./frontend-smoke-contract.mjs";
 import { publicEntryFailure } from "./frontend-entry.mjs";
 import { verifyAuthLayout } from "./frontend-auth-layout.mjs";
-import { isSolutionActive } from "../../apps/marketing/lib/solution-availability.ts";
 
 const target = process.argv[2];
 const environment = process.argv[3] || "test";
-if (!["--preflight", "web", "marketing", "platform"].includes(target) || !["test", "prod"].includes(environment))
-  throw new Error("Expected --preflight|web|marketing|platform [test|prod]");
+if (target === "marketing") {
+  throw new Error("The marketing site moved to the surfaces repository and is no longer smoked from this repo.");
+}
+if (!["--preflight", "web", "platform"].includes(target) || !["test", "prod"].includes(environment))
+  throw new Error("Expected --preflight|web|platform [test|prod]");
 const app = `https://app.${environment === "test" ? "test." : ""}spineworkspace.com`;
-const apex = environment === "test" ? "https://marketing-site.test.spineworkspace.com" : "https://spineworkspace.com";
 const browser = await chromium.launch(process.env.PLAYWRIGHT_EXECUTABLE_PATH
   ? { executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH } : {});
 try {
@@ -60,36 +60,6 @@ try {
       }
       const denied = await page.request.get(`${consoleOrigin}/api/v1/integration-manager/providers`);
       if (denied.status() !== 401) throw new Error("Platform integration API is not protected");
-    } else {
-      await visit(apex);
-      if (environment === "prod") await visit("https://www.spineworkspace.com");
-      const { rawConfig } = experimental_readRawConfig({ config: "apps/marketing/wrangler.jsonc" });
-      for (const { pattern, host, entry } of solutionDoors(rawConfig.env.prod)) {
-        const url = environment === "prod" ? `https://${pattern}/`
-          : `${apex}/solutions/${entry.publicSolutionSlug}?preview=1`;
-        await visit(url);
-        await page.locator("#workbench").waitFor();
-        if (!isSolutionActive(host)) {
-          if (!(await page.title()).includes("Coming soon")) throw new Error(`Coming-soon door ${host} has stale launch metadata`);
-          await page.getByText(/Coming soon/, { exact: false }).first().waitFor();
-          await page.getByRole("form", { name: /waitlist$/ }).waitFor();
-          if (await page.locator("#pricing, #features").count()) throw new Error(`Coming-soon door ${host} advertises an active release`);
-          console.log(JSON.stringify({ target, environment, domain: host, status: "coming_soon_entry_verified", authenticated_journey: false }));
-          continue;
-        }
-        for (const action of ["login", "signup"]) {
-          const link = page.locator(`a[href^="${app}/${action}?"]`).first();
-          await link.waitFor({ timeout: 15000 });
-          assertDomainAuth(await link.getAttribute("href"), app, action, host, entry);
-          if (environment === "prod") {
-            const redirect = await page.request.get(`https://${pattern}/${action}`, {
-              maxRedirects: 0, timeout: 30000,
-            });
-            assertDomainRedirect(redirect.status(), redirect.headers().location, app, action, host, entry);
-          }
-        }
-        console.log(JSON.stringify({ target, environment, domain: host, status: "rendered_entry_verified", authenticated_journey: false }));
-      }
     }
     if (errors.length) throw new Error(`Frontend has ${errors.length} browser exceptions: ${errors.join("; ")}`);
     console.log(JSON.stringify({ target, environment, status: "rendered_entry_verified", authenticated_journey: false }));

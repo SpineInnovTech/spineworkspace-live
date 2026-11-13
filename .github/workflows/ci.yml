@@ -12,10 +12,8 @@ name: CI — Build & Validate
 #     promotion, connector, projection engine, public MCP) is a BLOCKING gate in
 #     the `governed-chain` job below, along with the architecture boundaries.
 #     Those are the platform's safety invariants, not a health signal.
-#   - @spineworkspace/marketing is the canonical marketing site for spineworkspace.com
-#     (deployed to Firebase Hosting via deploy-marketing.yml) and is included in the
-#     blocking gate below.
-#   - @spineworkspace/portfolio was deprecated and absorbed into apps/platform.
+#   - Portfolio, the public marketing site, and the domain workbench package
+#     live in the surfaces repository. This workflow builds the product repo.
 
 on:
   pull_request:

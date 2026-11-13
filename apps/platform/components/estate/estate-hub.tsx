@@ -206,7 +206,7 @@ export function EstateHub() {
                   <div className="rounded-xl border bg-[#fafaf9] p-3.5">
                     <div className="text-[11px] font-semibold uppercase tracking-widest text-zinc-500">Tier 2 — Unified Dev</div>
                     <div className="mt-1 text-sm font-medium text-zinc-900">Vercel · spineworkspace-live</div>
-                    <div className="mt-1 text-xs leading-relaxed text-zinc-600">This repo. The <span className="font-semibold">only</span> place to build new workbench UI. All 18 domain workbenches live here as code (packages/workbenches).</div>
+                    <div className="mt-1 text-xs leading-relaxed text-zinc-600">This repo holds the product workbench in apps/web. Domain workbench definitions, the public site, and the portfolio live in the surfaces repository.</div>
                     <div className="mt-2 text-[11px] font-medium text-zinc-900">→ Build here. Ship to Cloudflare.</div>
                   </div>
 
@@ -236,7 +236,7 @@ export function EstateHub() {
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-[11px] font-bold text-white">2</span>
                     <div>
                       <div className="text-xs font-semibold text-zinc-900">Harvest Lovable UX</div>
-                      <div className="text-xs leading-relaxed text-zinc-600">Open cs / business-cockpit / TwinSpace side-by-side. Copy the best views into <code className="rounded bg-zinc-100 px-1 py-0.5 text-[11px]">packages/workbenches</code> as real projections.</div>
+                      <div className="text-xs leading-relaxed text-zinc-600">Open cs / business-cockpit / TwinSpace side-by-side. Copy the best views into the domain workbench package in spineworkspace-surfaces as real projections.</div>
                     </div>
                   </li>
                   <li className="flex gap-3">
@@ -252,10 +252,10 @@ export function EstateHub() {
               <div className="rounded-2xl bg-zinc-900 p-5 text-white">
                 <h3 className="text-xs font-semibold uppercase tracking-widest text-zinc-400">Where code lives</h3>
                 <div className="mt-3 space-y-2 font-mono text-[11px] leading-relaxed">
-                  <div className="flex justify-between"><span className="text-zinc-400">18 workbenches</span><span className="text-white">packages/workbenches/src/*</span></div>
+                  <div className="flex justify-between"><span className="text-zinc-400">Domain workbenches</span><span className="text-white">spineworkspace-surfaces</span></div>
                   <div className="flex justify-between"><span className="text-zinc-400">Nav config</span><span className="text-white">workbench-config</span></div>
                   <div className="flex justify-between"><span className="text-zinc-400">App shell</span><span className="text-white">apps/web/app/workspace</span></div>
-                  <div className="flex justify-between"><span className="text-zinc-400">Marketing</span><span className="text-white">apps/marketing</span></div>
+                  <div className="flex justify-between"><span className="text-zinc-400">Marketing</span><span className="text-white">spineworkspace-surfaces</span></div>
                   <div className="flex justify-between"><span className="text-zinc-400">Backend</span><span className="text-white">services/* (Workers)</span></div>
                 </div>
                 <div className="mt-4 rounded-xl bg-white/10 p-3">
@@ -368,7 +368,7 @@ export function EstateHub() {
                         )}
                         {item.id === 26 && (
                           <div className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-900 ring-1 ring-amber-200">
-                            Harvest candidate — real CS UX to port into <code className="rounded bg-white px-1">packages/workbenches/cs</code>
+                            Harvest candidate — real CS UX to port into the domain workbench package in spineworkspace-surfaces
                           </div>
                         )}
                       </a>
@@ -410,8 +410,8 @@ export function EstateHub() {
               </div>
               <div className="rounded-2xl border bg-white p-5">
                 <h4 className="text-sm font-semibold text-zinc-900">For builders</h4>
-                <p className="mt-1 text-xs leading-relaxed text-zinc-600">Don&apos;t create a new Vercel project. Add a workbench in <code className="rounded bg-zinc-100 px-1 py-0.5">packages/workbenches</code> and it appears in the unified app.</p>
-                <div className="mt-3 text-xs font-medium text-zinc-900">→ See packages/workbenches/src/*</div>
+                <p className="mt-1 text-xs leading-relaxed text-zinc-600">Product workbench UI stays in apps/web. Domain definitions, the public site, and the portfolio are edited in the surfaces repository.</p>
+                <div className="mt-3 text-xs font-medium text-zinc-900">→ spineworkspace-surfaces</div>
               </div>
               <div className="rounded-2xl bg-zinc-900 p-5 text-white">
                 <h4 className="text-sm font-semibold">Next step</h4>

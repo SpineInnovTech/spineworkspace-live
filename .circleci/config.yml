@@ -44,7 +44,7 @@ parameters:
   release_services:
     type: string
     default: ""
-    description: Explicit comma-separated production targets; web and marketing are released together.
+    description: Explicit comma-separated production targets.
   release_service:
     type: string
     default: ""
@@ -84,7 +84,7 @@ parameters:
       (gateway must use component=gateway).
   deploy_pages_target:
     type: enum
-    enum: ["", "web", "marketing"]
+    enum: ["", "web"]
     default: "web"
     description: Frontend Worker application for component=pages (compatibility name).
   dry_run:
@@ -256,9 +256,6 @@ jobs:
       - run:
           name: Proof echo effect contract (hard gate)
           command: pnpm --filter @spineworkspace/capability exec vitest run src/catalog-proof-echo.test.ts --reporter=junit --outputFile=/tmp/circleci-test-results/catalog-proof-echo.xml
-      - run:
-          name: All-domain marketing entry (hard gate)
-          command: pnpm --filter @spineworkspace/marketing test
       - run:
           name: Configuration Fabric bootstrap F0/F2 (hard gate)
           command: pnpm run fabric:check
@@ -596,7 +593,7 @@ jobs:
               if (!d || typeof d !== "object" || Array.isArray(d) || Object.keys(d).length !== 3 ||
                   d["**"] !== false || d.main !== true || d.dev !== true)
                 fail("vercel.json must keep git.deploymentEnabled = { \"**\": false, \"main\": true, \"dev\": true }");
-              for (const s of ["web", "marketing", "gateway"]) if (!c.services?.[s]) fail("missing service: " + s);
+              for (const s of ["web", "gateway"]) if (!c.services?.[s]) fail("missing service: " + s);
               if (c.services.gateway.entrypoint !== "src/index.ts") fail("gateway entrypoint changed");
               for (const s of Object.values(c.services)) for (const k of ["buildCommand", "devCommand"]) if (/\bvercel\b/.test(s[k] || "")) fail(k + " must not invoke the Vercel CLI");
               console.log("vercel.json OK: services=" + Object.keys(c.services).join(","));
@@ -612,10 +609,6 @@ jobs:
           command: |
             pnpm --filter @spineworkspace/vercel-gateway exec vitest run src/index.test.ts
             pnpm --filter @spineworkspace/vercel-gateway run typecheck
-      - run:
-          name: Marketing entry tests (hard gate)
-          command: pnpm --filter @spineworkspace/marketing test
-
   deploy-vercel-dev:
     executor: node
     environment:

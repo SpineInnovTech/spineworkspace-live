@@ -8,10 +8,6 @@
     "command": "pnpm --filter @spineworkspace/capability exec vitest run src/catalog-proof-echo.test.ts --reporter=junit --outputFile=/tmp/circleci-test-results/catalog-proof-echo.xml"
   },
   {
-    "name": "All-domain marketing entry (hard gate)",
-    "command": "pnpm --filter @spineworkspace/marketing test"
-  },
-  {
     "name": "Configuration Fabric bootstrap F0/F2 (hard gate)",
     "command": "pnpm run fabric:check"
   },

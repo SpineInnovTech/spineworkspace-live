@@ -4,7 +4,7 @@
  */
 
 import type { ContextFrame } from "@spineworkspace/context";
-import { DOMAIN_WORKBENCH_MAP, type WorkbenchDomain } from "@spineworkspace/workbenches";
+import { DOMAIN_WORKBENCH_MAP, type WorkbenchDomain } from "./domain-workbench-map";
 
 import { routeProjectionState } from "./invalidation-routes";
 

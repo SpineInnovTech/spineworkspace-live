@@ -61,19 +61,19 @@ describe("circleci-release-plan", () => {
     assert.deepEqual(selectTargets(["services/mcp-pool/src/index.ts"]), ["mcp-pool"]);
   });
 
-  test("marketing changes select marketing and shared frontend changes retain both apps", () => {
-    assert.deepEqual(selectTargets(["apps/marketing/app/page.tsx"]), [
-      "marketing",
-    ]);
+  test("moved portfolio, marketing, and workbench paths do not select a product release", () => {
+    assert.deepEqual(selectTargets(["apps/marketing/app/page.tsx"]), []);
+    assert.deepEqual(selectTargets(["apps/portfolio/app/page.tsx"]), []);
+    assert.deepEqual(selectTargets(["packages/workbenches/src/index.ts"]), []);
     assert.deepEqual(
       selectTargets(["apps/web/app/page.tsx", "apps/marketing/app/page.tsx"]),
-      ["marketing", "web"],
+      ["web"],
     );
-    assert.ok(
-      selectTargets([
-        "packages/workbench-config/src/solution-entry-contract.ts",
-      ]).includes("marketing"),
-    );
+    const shared = selectTargets([
+      "packages/workbench-config/src/solution-entry-contract.ts",
+    ]);
+    assert.ok(shared.includes("web"));
+    assert.equal(shared.includes("marketing"), false);
   });
 
   for (const service of ["spine", "govern", "signals"]) {
@@ -171,10 +171,7 @@ test("backend and frontend targets resolve to their actual config types", () => 
     type: "backend",
     config: "apps/mcp-servers/wrangler.toml",
   });
-  assert.deepEqual(releaseTarget("marketing"), {
-    type: "frontend",
-    config: "apps/marketing/wrangler.jsonc",
-  });
+  assert.throws(() => releaseTarget("marketing"), /Unsupported release target/);
   assert.deepEqual(releaseTarget("web"), {
     type: "frontend",
     config: "apps/web/wrangler.jsonc",
@@ -333,7 +330,7 @@ test("config reader parses actual TOML and JSONC rather than service-name text",
   const directory = await mkdtemp(join(tmpdir(), "release-target-types-"));
   t.after(() => rm(directory, { recursive: true, force: true }));
   await mkdir(join(directory, "services/signals"), { recursive: true });
-  await mkdir(join(directory, "apps/marketing"), { recursive: true });
+  await mkdir(join(directory, "apps/web"), { recursive: true });
   await writeFile(
     join(directory, "services/signals/wrangler.toml"),
     `
@@ -348,44 +345,44 @@ name = "spineworkspace-signals"
 `,
   );
   await writeFile(
-    join(directory, "apps/marketing/wrangler.jsonc"),
+    join(directory, "apps/web/wrangler.jsonc"),
     `{
     // OpenNext is a frontend Worker, not a services directory.
-    "name": "spineworkspace-marketing",
+    "name": "spineworkspace-web",
     "main": ".open-next/worker.js",
     "env": {
-      "test": { "name": "spineworkspace-marketing-test" },
-      "prod": { "name": "spineworkspace-marketing" }
+      "test": { "name": "spineworkspace-web-test" },
+      "prod": { "name": "spineworkspace-web" }
     }
   }`,
   );
-  const configs = readReleaseTargetConfigs(["signals", "marketing"], directory);
+  const configs = readReleaseTargetConfigs(["signals", "web"], directory);
   assert.deepEqual(validateReleaseTargetConfigs(configs, "test"), []);
   assert.deepEqual(validateReleaseTargetConfigs(configs, "prod"), [
     "signals: missing explicit env.prod",
   ]);
 });
 
-test("on-demand targets are bounded, explicit and coordinate frontend ownership", () => {
-  assert.deepEqual(explicitReleaseTargets("marketing,web"), ["web", "marketing"]);
+test("on-demand targets are bounded and explicit", () => {
+  assert.deepEqual(explicitReleaseTargets("web"), ["web"]);
   assert.deepEqual(explicitReleaseTargets("gateway,spine"), ["spine", "gateway"]);
-  assert.deepEqual(explicitReleaseTargets("marketing,web,gateway,mcp-gateway,mcp-connector"),
-    ["mcp-connector", "mcp-gateway", "gateway", "web", "marketing"]);
-  for (const invalid of ["", "unknown", "web", "marketing", "gateway,gateway", "gateway,", "../web"]) {
+  assert.deepEqual(explicitReleaseTargets("web,gateway,mcp-gateway,mcp-connector"),
+    ["mcp-connector", "mcp-gateway", "gateway", "web"]);
+  for (const invalid of ["", "unknown", "marketing", "gateway,gateway", "gateway,", "../web"]) {
     assert.throws(() => explicitReleaseTargets(invalid));
   }
 });
 
 test("named entrypoint providers precede their selected consumers without widening the batch", () => {
-  const expected = ["pipeline", "continuity", "mcp-connector", "context-fetch", "gateway", "web", "marketing"];
-  for (const input of [expected, [...expected].reverse(), ["web", "mcp-connector", "marketing", "gateway", "context-fetch", "continuity", "pipeline"]])
+  const expected = ["pipeline", "continuity", "mcp-connector", "context-fetch", "gateway", "web"];
+  for (const input of [expected, [...expected].reverse(), ["web", "mcp-connector", "gateway", "context-fetch", "continuity", "pipeline"]])
     assert.deepEqual(explicitReleaseTargets(input.join(",")), expected);
   const all = releaseDeploymentTargets(SERVICES);
   for (const [consumer, providers] of Object.entries(RELEASE_DEPENDENCIES))
     for (const provider of providers) assert.ok(all.indexOf(provider) < all.indexOf(consumer));
   assert.deepEqual(explicitReleaseTargets("mcp-connector"), ["mcp-connector"]);
-  assert.deepEqual(explicitReleaseTargets("web,marketing"), ["web", "marketing"]);
-  assert.deepEqual(releaseBuildTargets(expected).slice(-2), ["marketing", "web"]);
+  assert.deepEqual(explicitReleaseTargets("web"), ["web"]);
+  assert.deepEqual(releaseBuildTargets(expected).slice(-1), ["web"]);
 });
 
 test("actual publication loop uploads frontends after providers and reverses completed mutations on failure", async (t) => {
@@ -396,8 +393,8 @@ test("actual publication loop uploads frontends after providers and reverses com
   const end = source.indexOf('\ndeclare -A DEPLOYED_VERSION=()', start);
   const rollback = source.slice(source.indexOf("rollback_published() {"), source.indexOf("trap 'rollback_published"));
   assert.ok(start >= 0 && end > start && rollback.includes("rollback_service"));
-  const order = explicitReleaseTargets("web,marketing,gateway,mcp-connector,context-fetch,continuity,pipeline,tenants");
-  for (const scenario of ["success", "marketing-upload-fails", "marketing-activation-fails"]) {
+  const order = explicitReleaseTargets("web,gateway,mcp-connector,context-fetch,continuity,pipeline,tenants");
+  for (const scenario of ["success", "web-upload-fails", "web-activation-fails"]) {
     const report = join(directory, scenario);
     await mkdir(report);
     await writeFile(join(report, "frontend-routes.json"), "{}");
@@ -405,7 +402,7 @@ test("actual publication loop uploads frontends after providers and reverses com
     const shell = [
       'set -Eeuo pipefail',
       `TARGETS=(${order.join(" ")})`,
-      'FRONTENDS=(web marketing)',
+      'FRONTENDS=(web)',
       'declare -A PREVIOUS_VERSION=() FRONTEND_VERSION=()',
       'for service in "${TARGETS[@]}"; do PREVIOUS_VERSION[$service]="previous-$service"; done',
       'PUBLISHED=()',
@@ -428,8 +425,8 @@ test("actual publication loop uploads frontends after providers and reverses com
       '}',
       'pnpm() {',
       '  record "pnpm $*"',
-      '  if [[ "$*" == *"opennextjs-cloudflare upload"* && "$*" == *"@spineworkspace/marketing"* && "$SCENARIO" == marketing-upload-fails ]]; then return 17; fi',
-      '  if [[ "$*" == *"versions deploy candidate-marketing@100%"* && "$SCENARIO" == marketing-activation-fails ]]; then return 18; fi',
+      '  if [[ "$*" == *"opennextjs-cloudflare upload"* && "$*" == *"@spineworkspace/web"* && "$SCENARIO" == web-upload-fails ]]; then return 17; fi',
+      '  if [[ "$*" == *"versions deploy candidate-web@100%"* && "$SCENARIO" == web-activation-fails ]]; then return 18; fi',
       '  return 0',
       '}',
       rollback,
@@ -440,7 +437,7 @@ test("actual publication loop uploads frontends after providers and reverses com
     const result = spawnSync(bash, ["-c", shell], {
       cwd: root, encoding: "utf8", env: { PATH: "/usr/bin:/bin", REPORT_DIR: report, RELEASE_CALLS: calls, SCENARIO: scenario },
     });
-    assert.equal(result.status, scenario === "success" ? 0 : scenario === "marketing-upload-fails" ? 17 : 18, result.stderr);
+    assert.equal(result.status, scenario === "success" ? 0 : scenario === "web-upload-fails" ? 17 : 18, result.stderr);
     const events = (await readFile(calls, "utf8")).trim().split("\n");
     const at = fragment => events.findIndex(line => line.includes(fragment));
     const pipeline = at("--service pipeline --confirm-production");
@@ -449,28 +446,23 @@ test("actual publication loop uploads frontends after providers and reverses com
     const gateway = at("--service gateway --confirm-production");
     const tenants = at("wrangler deploy -c services/tenants/wrangler.toml --env production --keep-vars --tag");
     const uploadWeb = at("@spineworkspace/web exec opennextjs-cloudflare upload");
-    const uploadMarketing = at("@spineworkspace/marketing exec opennextjs-cloudflare upload");
     assert.ok(pipeline >= 0 && continuity > pipeline && connector > continuity && gateway > connector);
     assert.ok(tenants > connector && gateway > tenants);
     assert.ok(at("tenants-version.mjs previous-tenants") > tenants && at("tenants-version.mjs previous-tenants") < gateway);
-    assert.ok(uploadWeb > gateway && uploadMarketing > uploadWeb);
+    assert.ok(uploadWeb > gateway);
     const activationWeb = at("versions deploy candidate-web@100%");
-    const activationMarketing = at("versions deploy candidate-marketing@100%");
-    if (scenario === "marketing-upload-fails") {
+    if (scenario === "web-upload-fails") {
       assert.equal(activationWeb, -1);
-      assert.equal(activationMarketing, -1);
     } else {
       assert.ok(at("frontend-version.mjs uploaded web") > uploadWeb);
-      assert.ok(at("frontend-version.mjs uploaded marketing") > uploadMarketing);
-      assert.ok(activationWeb > at("frontend-version.mjs uploaded marketing"));
-      assert.ok(activationMarketing > activationWeb);
+      assert.ok(activationWeb > at("frontend-version.mjs uploaded web"));
     }
     if (scenario === "success") {
-      assert.ok(at("frontend-routes.mjs apply") > activationMarketing);
+      assert.ok(at("frontend-routes.mjs apply") > activationWeb);
       assert.equal(events.at(-1), `published ${order.join(" ")}`);
       assert.equal(events.filter(line => line.startsWith("rollback ")).length, 0);
     } else {
-      const published = scenario === "marketing-upload-fails" ? order.slice(0, -2) : order;
+      const published = scenario === "web-upload-fails" ? order.slice(0, -1) : order;
       assert.deepEqual(events.filter(line => line.startsWith("rollback ")),
         [...published].reverse().map(service => `rollback ${service} previous-${service}`));
       assert.ok(at("frontend-routes.mjs restore") > at(`rollback ${published[0]} `));
@@ -481,7 +473,7 @@ test("actual publication loop uploads frontends after providers and reverses com
 });
 
 test("a frontend name cannot disguise an unsupported backend source directory", () => {
-  for (const target of ["web", "marketing"]) {
+  for (const target of ["web", "platform"]) {
     assert.throws(
       () => selectTargets([`services/${target}/src/index.ts`]),
       /Unmapped service/,
@@ -595,14 +587,13 @@ test("MCP connector source and active version require exact identity stores and 
   assert.throws(() => assertMcpConnectorBindings(wrongType, connector, gateway), /CONTINUITY_MEMORY/);
 });
 
-test("frontend builds run Marketing then Web while activation retains its dependency order", () => {
-  const targets = explicitReleaseTargets("marketing,web,gateway,mcp-connector,mcp-gateway");
-  assert.deepEqual(targets.slice(-2), ["web", "marketing"]);
+test("frontend builds run Web while activation retains its dependency order", () => {
+  const targets = explicitReleaseTargets("web,gateway,mcp-connector,mcp-gateway");
+  assert.deepEqual(targets.slice(-1), ["web"]);
   assert.deepEqual(releaseBuildTargets(targets), [
-    ...targets.slice(0, -2), "marketing", "web",
+    ...targets.slice(0, -1), "web",
   ]);
   assert.deepEqual(releaseBuildTargets(["gateway"]), ["gateway"]);
-  assert.deepEqual(releaseBuildTargets(["marketing"]), ["marketing"]);
   assert.deepEqual(releaseBuildTargets(["web"]), ["web"]);
 });
 
@@ -611,7 +602,7 @@ node() { printf 'node %s\\n' "$*" >> "$RELEASE_CALLS"; }`;
 const fixtureNamedCommands = `pnpm() { printf 'pnpm %s\\n' "$*" >> "$RELEASE_CALLS"; }
 node() { printf 'node %s\\n' "$*" >> "$RELEASE_CALLS"; }`;
 
-test("the actual release build loop builds Marketing before Web", async (t) => {
+test("the actual release build loop builds Web", async (t) => {
   const directory = await mkdtemp(join(tmpdir(), "frontend-build-order-"));
   t.after(() => rm(directory, { recursive: true, force: true }));
   const source = await readFile(join(root, "scripts/release/circleci-production.sh"), "utf8");
@@ -619,15 +610,12 @@ test("the actual release build loop builds Marketing before Web", async (t) => {
   const end = source.indexOf("\ndone", start) + 5;
   assert.ok(start >= 0 && end > start);
   const calls = join(directory, "calls.txt");
-  const order = releaseBuildTargets(explicitReleaseTargets("web,marketing"));
+  const order = releaseBuildTargets(explicitReleaseTargets("web"));
   const result = spawnSync(bash, ["-c", `set -e\n${fixtureCommands}\nBUILD_TARGETS=(${order.join(" ")})\n${source.slice(start, end)}`], {
     cwd: root, encoding: "utf8", env: { PATH: "/usr/bin:/bin", RELEASE_CALLS: calls },
   });
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual((await readFile(calls, "utf8")).trim().split("\n"), [
-    "--filter @spineworkspace/marketing test",
-    "--filter @spineworkspace/marketing build:cf:prod",
-    "exec wrangler deploy -c apps/marketing/wrangler.jsonc --env prod --dry-run",
     "--filter @spineworkspace/web build:cf:prod",
     "exec wrangler deploy -c apps/web/wrangler.jsonc --env prod --dry-run",
   ]);
@@ -657,8 +645,8 @@ test("MCP and Tenants source checks run before their respective deployment dry-r
   ]);
   assert.ok(source.indexOf('node scripts/release/mcp-connector-version.mjs "$(active_version mcp-connector)"')
     < source.indexOf('pnpm run release:verify'));
-  assert.match(source, /liveSmokeCheck: \["gateway", "mcp-gateway", "web", "marketing", "platform"\]/);
-  assert.match(source, /bindingCheck: \["gateway", "connector", "mcp-gateway", "mcp-connector", "tenants", "web", "marketing", "platform"\]/);
+  assert.match(source, /liveSmokeCheck: \["gateway", "mcp-gateway", "web", "platform"\]/);
+  assert.match(source, /bindingCheck: \["gateway", "connector", "mcp-gateway", "mcp-connector", "tenants", "web", "platform"\]/);
 });
 
 test("Tenants rollback restores the exact prior version in its production lane", async (t) => {
@@ -824,13 +812,13 @@ test("validation-only exits without a marker; a planned failure emits FAILED", a
 });
 
 
-test("Platform is independently selected and ordered after selected Gateway without breaking the Web pair", () => {
+test("Platform is independently selected and ordered after selected Gateway", () => {
   assert.deepEqual(selectTargets(["apps/platform/app/(console)/integrate/page.tsx"]), ["platform"]);
   assert.deepEqual(releaseTarget("platform"), { type: "frontend", config: "apps/platform/wrangler.jsonc" });
   assert.deepEqual(explicitReleaseTargets("platform"), ["platform"]);
   assert.deepEqual(explicitReleaseTargets("platform,gateway,connector"), ["connector", "gateway", "platform"]);
-  assert.deepEqual(explicitReleaseTargets("platform,marketing,web"), ["web", "marketing", "platform"]);
-  for (const invalid of ["platform,web", "platform,marketing"]) assert.throws(() => explicitReleaseTargets(invalid), /coordinated release/);
+  assert.deepEqual(explicitReleaseTargets("platform,web"), ["web", "platform"]);
+  assert.throws(() => explicitReleaseTargets("platform,marketing"), /registered production services/);
   const configs = readReleaseTargetConfigs(["web", "platform"], root);
   assert.equal(configs.web.env.prod.routes.some(route => route.pattern === "platform.spineworkspace.com"), false);
   assert.deepEqual(configs.platform.env.prod.routes, [{ pattern: "platform.spineworkspace.com", custom_domain: true }]);

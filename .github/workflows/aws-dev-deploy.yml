@@ -64,7 +64,7 @@ jobs:
           REPO="${PROJECT}/${ENV}/${SERVICE}"
           IMAGE="${ECR_REGISTRY}/${REPO}:${IMAGE_TAG}"
 
-          if [ "$SERVICE" = "web" ] || [ "$SERVICE" = "marketing" ] || [ "$SERVICE" = "platform" ] || [ "$SERVICE" = "auth" ]; then
+          if [ "$SERVICE" = "web" ] || [ "$SERVICE" = "platform" ] || [ "$SERVICE" = "auth" ]; then
             docker build -f deploy/docker/web.Dockerfile -t "$IMAGE" .
           else
             docker build -f deploy/docker/node-service.Dockerfile --build-arg SERVICE_DIR="services/${SERVICE}" -t "$IMAGE" .

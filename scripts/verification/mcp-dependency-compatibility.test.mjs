@@ -9,7 +9,6 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
 for (const [name, manifest] of [
   ["Agents", "services/iw-agent-runtime/node_modules/agents/package.json"],
-  ["shadcn", "apps/marketing/node_modules/shadcn/package.json"],
 ]) {
   test(`${name} resolves the patched SDK and accepts its existing Zod3 schemas`, async (t) => {
     const consumer = createRequire(realpathSync(resolve(root, manifest)));

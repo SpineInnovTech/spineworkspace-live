@@ -1,0 +1,76 @@
+{
+  "routes": [
+    {
+      "pattern": "spineworkspace.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.spineworkspace.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "account-success.spineworkspace.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "technical-account-success.spineworkspace.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "sales.spineworkspace.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "revops.spineworkspace.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "marketing.spineworkspace.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "content.spineworkspace.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "service.spineworkspace.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "support.spineworkspace.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "productengineering.spineworkspace.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "finance.spineworkspace.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "humanresources.spineworkspace.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "legal.spineworkspace.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "founderops.spineworkspace.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "businessops.spineworkspace.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "ops.spineworkspace.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "personal.spineworkspace.com",
+      "custom_domain": true
+    }
+  ]
+}

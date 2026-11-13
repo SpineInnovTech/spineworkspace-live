@@ -21,6 +21,9 @@ import { verificationEnvironment } from "../run-verification.mjs";
 const directory = fileURLToPath(new URL(".", import.meta.url)),
   repo = resolve(directory, "../../..");
 const marketingEntry = process.argv.includes("--marketing-entry");
+if (marketingEntry) {
+  throw new Error("The marketing site moved to the surfaces repository. This repo no longer starts it.");
+}
 const output = process.argv[2]
   ? resolve(process.argv[2])
   : mkdtempSync(join(tmpdir(), "spine-auth-entry-proof-"));

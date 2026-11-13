@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 const MINIMUM = [1, 20, 12];
-const importers = ["apps/web", "apps/marketing"];
+const importers = ["apps/web"];
 
 function compare(left, right) {
   for (let index = 0; index < 3; index += 1) {
@@ -36,7 +36,7 @@ function adapterPin(lock, importer) {
   return { specifier: match[1], version: match[2] };
 }
 
-test("web and marketing resolve an OpenNext release that inlines preview-props.json", () => {
+test("web resolves an OpenNext release that inlines preview-props.json", () => {
   const lock = readFileSync("pnpm-lock.yaml", "utf8");
   for (const importer of importers) {
     const pkg = JSON.parse(readFileSync(`${importer}/package.json`, "utf8"));

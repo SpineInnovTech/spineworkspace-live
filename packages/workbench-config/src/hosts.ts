@@ -8,7 +8,7 @@ export const SHARED_HOSTS = [
   {
     hostname: "www.spineworkspace.com",
     surface: "public_marketing",
-    owner: "apps/marketing",
+    owner: "spineworkspace-surfaces",
   },
   { hostname: "auth.spineworkspace.com", surface: "one_access", owner: "apps/auth" },
   {

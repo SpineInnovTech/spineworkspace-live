@@ -64,7 +64,6 @@
     "@spineworkspace/projection-engine": "workspace:*",
     "@spineworkspace/types": "workspace:*",
     "@spineworkspace/workbench-config": "workspace:*",
-    "@spineworkspace/workbenches": "workspace:*",
     "@supabase/ssr": "0.8.0",
     "@supabase/supabase-js": "latest",
     "@vercel/connect": "2.7.0",

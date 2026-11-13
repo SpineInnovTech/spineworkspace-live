@@ -1184,7 +1184,7 @@ function PatternsSection() {
           <div className="space-y-3">
             {[
               { name: "Workbench", app: "apps/web", density: "Comfortable", desc: "Primary workspace — accounts, work, KPIs" },
-              { name: "Marketing", app: "apps/marketing", density: "Comfortable", desc: "Public site — 13 solution doors" },
+              { name: "Marketing", app: "spineworkspace-surfaces", density: "Comfortable", desc: "Public site — 13 solution doors, separate repository" },
               { name: "Platform Console", app: "apps/platform-console", density: "Compact", desc: "Admin — connectors, grants, matrix" },
               { name: "One Access", app: "apps/auth", density: "Compact", desc: "Auth — tenant, environment, grants" },
             ].map((s) => (

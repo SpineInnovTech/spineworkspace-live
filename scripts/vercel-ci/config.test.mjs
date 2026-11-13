@@ -21,7 +21,7 @@ test("CI has a supported pinned Turbo and frozen install without changing deploy
   assert.equal(pkg.devDependencies.turbo, "2.11.7");
   assert.equal(vercel.ci.bootstrapping.installCommand, "pnpm install --frozen-lockfile");
   assert.deepEqual(vercel.ci.bootstrapping.installEnv, {});
-  assert.deepEqual(Object.keys(vercel.services).sort(), ["gateway", "marketing", "web"]);
+  assert.deepEqual(Object.keys(vercel.services).sort(), ["gateway", "web"]);
   assert.equal(pkg.scripts["ci:release-gate"], "node scripts/vercel-ci/release-gate.mjs");
 });
 
@@ -32,7 +32,7 @@ test("automatic Git deployments allow dev and main only, including slash-named b
 });
 
 test("root gate preserves every CircleCI hard gate and rejects drift", () => {
-  assert.equal(validateGates(gates, circle).length, 11);
+  assert.equal(validateGates(gates, circle).length, 10);
   assert.throws(() => validateGates(gates.slice(1), circle), /drifted/);
   const changed = structuredClone(gates);
   changed[0].command += "\ntrue";

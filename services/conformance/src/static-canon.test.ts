@@ -84,7 +84,7 @@ describe("GATE-09 · the UI does not execute against providers", () => {
     const hits = grepRepo(
       /fetch\s*\(\s*[`'"]https?:\/\/[^`'"]*\b(salesforce|force\.com|hubapi|hubspot|zendesk|slack\.com|googleapis|graph\.microsoft)\b/i,
       {
-        roots: ["packages/ui", "packages/workbenches", "packages/workbench-config", "apps"],
+        roots: ["packages/ui", "packages/workbench-config", "apps"],
         exclude: ["apps/web/app/api/", "apps/platform-console/app/api/"],
       }
     );
@@ -402,7 +402,6 @@ describe("GATE-02 · projections are Spine-backed, never fixtures", () => {
         roots: [
           "services/projection",
           "packages/projection-engine",
-          "packages/workbenches",
           "packages/workbench-config",
         ],
       }
@@ -457,7 +456,6 @@ describe("the canon scans are actually scanning something", () => {
       "packages/adapters",
       "packages/connectors",
       "packages/projection-engine",
-      "packages/workbenches",
       "packages/ui",
       "packages/omni-router",
       "packages/spine-entities",

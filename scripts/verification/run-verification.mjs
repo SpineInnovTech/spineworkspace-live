@@ -227,7 +227,7 @@ export function runVerification(
     } else {
       requireFile("scripts/circleci/frontend-smoke.mjs");
       // Public HTTPS only: no login, publication, provider writes or source-SHA certification.
-      for (const target of ["web", "marketing"]) {
+      for (const target of ["web"]) {
         run(`Production ${target} public entry smoke`, "node", [
           "scripts/circleci/frontend-smoke.mjs",
           target,

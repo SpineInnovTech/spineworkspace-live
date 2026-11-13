@@ -110,9 +110,6 @@ while IFS= read -r file; do
     apps/web/*)
       append_service "web"
       ;;
-    apps/marketing/*)
-      append_service "marketing"
-      ;;
   esac
   if touches_gateway "$file"; then
     INCLUDE_GATEWAY=true
@@ -132,9 +129,6 @@ else
     case "$file" in
       apps/web/*)
         append_service "web"
-        ;;
-      apps/marketing/*)
-        append_service "marketing"
         ;;
       services/*)
         svc=$(echo "$file" | cut -d/ -f2)

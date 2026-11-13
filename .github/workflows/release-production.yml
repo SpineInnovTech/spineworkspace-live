@@ -13,9 +13,9 @@ on:
         required: true
         type: string
       services:
-        description: "Explicit registered targets; Web and Marketing stay paired"
+        description: "Explicit registered targets"
         required: true
-        default: "mcp-connector,mcp-gateway,gateway,web,marketing"
+        default: "mcp-connector,mcp-gateway,gateway,web"
         type: string
       dry_run:
         description: "Validate and build only"

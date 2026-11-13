@@ -13,9 +13,7 @@
   "dependencies": {
     "@spineworkspace/context": "workspace:*",
     "@spineworkspace/projection-contracts": "workspace:*",
-    "@spineworkspace/projection-engine": "workspace:*",
-    "@spineworkspace/workbenches": "workspace:*",
-    "@spineworkspace/workbench-config": "workspace:*"
+    "@spineworkspace/projection-engine": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.4.0",

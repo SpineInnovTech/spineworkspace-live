@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
-import { experimental_readRawConfig } from "wrangler";
 import { solutionDoors, assertDomainAuth, assertDomainRedirect, assertNeonAuthSurface } from "./frontend-smoke-contract.mjs";
-const config = experimental_readRawConfig({ config: "apps/marketing/wrangler.jsonc" }).rawConfig.env.prod;
+const config = JSON.parse(readFileSync(new URL("./fixtures/marketing-prod-routes.json", import.meta.url), "utf8"));
 test("smoke covers all configured canonical and additional doors", () => {
   assert.equal(solutionDoors(config).length, 16);
   const missing = { ...config, routes: config.routes.filter(route => route.pattern !== "legal.spineworkspace.com") };

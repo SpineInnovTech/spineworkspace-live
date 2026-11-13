@@ -27,6 +27,7 @@ export async function checkGovernedUrlLiterals(root = repositoryRoot) {
     try {
       source = await readFile(absolute, "utf8");
     } catch (error) {
+      if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") continue;
       violations.push(
         `${relative}: unreadable (${error instanceof Error ? error.message : String(error)})`
       );

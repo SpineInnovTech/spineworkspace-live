@@ -27,7 +27,7 @@ export const BACKEND_SERVICES = [
   "tenants",
   "gateway",
 ];
-export const SERVICES = [...BACKEND_SERVICES, "marketing", "web", "platform"];
+export const SERVICES = [...BACKEND_SERVICES, "web", "platform"];
 
 // A binding to a newly introduced named entrypoint cannot be uploaded until
 // its provider is live. These edges order the explicitly reviewed batch only;
@@ -36,7 +36,6 @@ export const RELEASE_DEPENDENCIES = Object.freeze({
   "mcp-connector": ["continuity"],
   "context-fetch": ["pipeline"],
   web: ["pipeline", "gateway"],
-  marketing: ["web"],
   platform: ["gateway"],
   gateway: ["connector", "tenants"],
   connector: ["loader"],
@@ -56,7 +55,7 @@ export function releaseDeploymentTargets(targets) {
     visited.add(target);
     ordered.push(target);
   };
-  for (const target of [...BACKEND_SERVICES, "web", "marketing", "platform"]) visit(target);
+  for (const target of [...BACKEND_SERVICES, "web", "platform"]) visit(target);
   return ordered;
 }
 
@@ -78,7 +77,7 @@ export function releaseTarget(target) {
   if (BACKEND_SERVICES.includes(target)) {
     return { type: "backend", config: `services/${target}/wrangler.toml` };
   }
-  if (["web", "marketing", "platform"].includes(target)) {
+  if (["web", "platform"].includes(target)) {
     return { type: "frontend", config: `apps/${target}/wrangler.jsonc` };
   }
   throw new Error(`Unsupported release target: ${target}`);
@@ -175,10 +174,13 @@ const GATEWAY_OPERATIONAL_MIGRATIONS = new Set([
   "sql-migrations/d1/036_connection_authorization_fail_closed.sql",
 ]);
 
+const MOVED_SURFACE_PREFIXES = ["apps/marketing/", "apps/portfolio/", "packages/workbenches/"];
+
 export function selectTargets(changedPaths) {
   const paths = [
     ...new Set(changedPaths.map((name) => name.trim()).filter(Boolean)),
-  ];
+  ].filter((name) => !MOVED_SURFACE_PREFIXES.some((prefix) => name.startsWith(prefix)));
+  if (paths.length === 0) return [];
   const shared = paths.some((name) => {
     if (
       CONSERVATIVE_SHARED_FILES.has(name) ||
@@ -226,10 +228,6 @@ export function selectTargets(changedPaths) {
       targets.add("platform");
       continue;
     }
-    if (name.startsWith("apps/marketing/")) {
-      targets.add("marketing");
-      continue;
-    }
     if (name.startsWith("apps/mcp-servers/")) {
       targets.add("mcp-gateway");
       continue;
@@ -264,16 +262,14 @@ export function explicitReleaseTargets(value) {
   if (!targets.length || targets.some(s => !SERVICES.includes(s)))
     throw new Error("release_services must list registered production services");
   if (new Set(targets).size !== targets.length) throw new Error("Duplicate release target");
-  if (targets.includes("web") !== targets.includes("marketing"))
-    throw new Error("Web and Marketing require a coordinated release");
   return releaseDeploymentTargets(targets);
 }
 
 export function releaseBuildTargets(targets) {
   // Build Marketing first among the frontends, independently of activation order.
   return [
-    ...targets.filter(service => !["web", "marketing", "platform"].includes(service)),
-    ...["marketing", "web", "platform"].filter(service => targets.includes(service)),
+    ...targets.filter(service => !["web", "platform"].includes(service)),
+    ...["web", "platform"].filter(service => targets.includes(service)),
   ];
 }
 

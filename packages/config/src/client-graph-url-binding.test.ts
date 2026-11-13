@@ -9,7 +9,6 @@ const repoRoot = join(configSrc, "..", "..", "..");
 
 const CLIENT_GRAPH_FILES = [
   "packages/config/src/runtime-url-binding.ts",
-  "apps/marketing/lib/runtime-url-bindings.ts",
   "apps/platform/lib/runtime-url-bindings.ts",
   "apps/web/lib/platform/control-plane-origin.ts",
 ];

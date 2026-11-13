@@ -42,6 +42,6 @@ test("fails when proxy embeds a product URL", async () => {
   assert.ok(violations.some((v) => v.includes("proxy.ts")));
 });
 
-test("checks the actual Marketing entry files in the repository", async () => {
+test("does not flag the repository when the marketing entry files are absent or clean", async () => {
   assert.deepEqual(await checkGovernedUrlLiterals(), []);
 });

@@ -17,7 +17,6 @@ on:
         type: choice
         options:
           - web
-          - marketing
       environment:
         description: "Release surface"
         required: true
@@ -110,10 +109,6 @@ jobs:
           NEXT_PUBLIC_LANDING_URL: ${{ secrets.VITE_LANDING_URL }}
           NEXT_PUBLIC_DESCOPE_PROJECT_ID: ${{ secrets.VITE_DESCOPE_PROJECT_ID }}
 
-      - name: Build marketing
-        if: ${{ inputs.target == 'marketing' }}
-        run: pnpm --filter @spineworkspace/marketing build
-
       - name: Publish selected Pages application
         if: ${{ inputs.dry_run != true }}
         env:
@@ -130,13 +125,8 @@ jobs:
             fi
           fi
 
-          if [ "${{ inputs.target }}" = "web" ]; then
-            project="spineworkspace"
-            output="apps/web/out"
-          else
-            project="spineworkspace-marketing"
-            output="apps/marketing/out"
-          fi
+          project="spineworkspace"
+          output="apps/web/out"
 
           pnpm exec wrangler pages deploy "$output" \
             --project-name="$project" \

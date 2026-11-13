@@ -132,9 +132,9 @@ export const SETUP_STEPS: SetupStep[] = [
       },
       {
         label: "marketing",
-        value: "apps/marketing",
-        detail: "spineworkspace.com and the solution subdomains",
-        status: "ready",
+        value: "spineworkspace-surfaces",
+        detail: "Public site and solution doors live in the surfaces repository. This project does not build them.",
+        status: "excluded",
       },
     ],
   },

@@ -192,7 +192,6 @@ test("production scope only invokes existing read-only prod entry smoke and neve
     f.calls.map(({ command, args }) => [command, ...args]),
     [
       ["node", "scripts/circleci/frontend-smoke.mjs", "web", "prod"],
-      ["node", "scripts/circleci/frontend-smoke.mjs", "marketing", "prod"],
     ]
   );
   assert.equal(result.authenticatedJourney, "not_verified");

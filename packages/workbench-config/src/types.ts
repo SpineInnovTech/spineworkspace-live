@@ -313,7 +313,7 @@ export interface SharedHostDefinition {
     | "platform_administration_api"
     | "platform_console";
   owner:
-    | "apps/marketing"
+    | "spineworkspace-surfaces"
     | "apps/auth"
     | "apps/platform"
     | "apps/platform-console"

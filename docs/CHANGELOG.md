@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-13 — Portfolio, marketing, and domain workbenches leave product main
+
+- The public portfolio, the public marketing site, and the domain workbench definitions move out of this repository as one surfaces snapshot. The product Workbench stays in `apps/web`. The projection service keeps titles, subdomains, and public solution URLs. Full view and KPI definitions leave with the workbench package.
+- This repository no longer builds or releases the marketing site. The existing marketing worker remains an external route owner. No Worker was deployed and no DNS record was changed. [Evidence](evidence/2026-11-13/surfaces-extraction.md).
+
 ## 2026-11-13 — Training examples are verified outcomes only
 
 - A reconciled flag is not a training example. The source has to be `verified-outcome`. A blank source, an unrecognized source, and an earlier step on the path stay out.

@@ -54,7 +54,6 @@ test('Axios transport removes a cross-realm custom credential on a loopback cros
 
 for (const [label, importer, chain, major] of [
   ['Express4', 'packages/descope-mcp', ['express', 'body-parser'], '1'],
-  ['Express5', 'apps/marketing', ['shadcn', '@modelcontextprotocol/sdk', 'express', 'body-parser'], '2'],
 ]) test(`${label} keeps its body-parser major and parses valid gzip while rejecting malformed bytes`, async () => {
   const item = dependency(importer, chain); assert.equal(item.package.version.split('.')[0], major);
   const parser = item.load().json({ limit: '16kb' });
@@ -98,17 +97,7 @@ test('Agent TOML parser rejects the formerly nonterminating comment fixture in a
   assert.equal(child.error, undefined); assert.equal(child.status, 0, child.stderr);
 });
 
-test('MCP rate-limit address parser preserves ordinary IP behavior without decimal leading-zero ambiguity', () => {
-  const { Address4 } = dependency('apps/marketing', ['shadcn', '@modelcontextprotocol/sdk', 'express-rate-limit', 'ip-address']).load();
-  assert.equal(new Address4('192.0.2.1').correctForm(), '192.0.2.1');
-  let ambiguous;
-  try { ambiguous = new Address4('010.0.0.1').correctForm(); } catch { ambiguous = null; }
-  assert.notEqual(ambiguous, '10.0.0.1');
-});
-
-test('Frontend build tools preserve browserslist queries and source-map roundtrips', () => {
-  const browserslist = dependency('apps/marketing', ['shadcn', 'browserslist']).load();
-  assert.ok(browserslist('last 1 chrome version').every(entry => entry.startsWith('chrome ')));
+test('Frontend build tools preserve source-map roundtrips', () => {
   const { SourceMapGenerator, SourceMapConsumer } = dependency('apps/web', ['postcss', 'source-map-js']).load();
   const generator = new SourceMapGenerator({ file: 'bundle.js' }); generator.addMapping({ generated: { line: 1, column: 0 }, original: { line: 3, column: 2 }, source: 'fixture.js' });
   const consumer = new SourceMapConsumer(generator.toJSON()); assert.deepEqual(consumer.originalPositionFor({ line: 1, column: 0 }), { source: 'fixture.js', line: 3, column: 2, name: null });
@@ -117,7 +106,6 @@ test('Frontend build tools preserve browserslist queries and source-map roundtri
 test('Certificate, diagnostic, compression and temporary-file importers retain their APIs', async () => {
   const expo = ['expo', '@expo/cli'];
   const forge = dependency('apps/mobile', [...expo, 'node-forge']).load(); const digest = forge.md.sha256.create(); digest.update('fixture'); assert.equal(digest.digest().toHex().length, 64);
-  const info = dependency('apps/marketing', ['shadcn', '@dotenvx/dotenvx', 'systeminformation']).load(); assert.equal(typeof info.services, 'function');
   const compression = dependency('apps/mobile', [...expo, 'compression']).load(); assert.equal(typeof compression(), 'function');
   const tmp = dependency('apps/desktop', ['electron-builder', 'app-builder-lib', '@malept/flatpak-bundler', 'tmp-promise']).load();
   const file = await tmp.file({ prefix: 'spine-patch-fixture-' }); try { assert.ok(existsSync(file.path)); } finally { await file.cleanup(); }

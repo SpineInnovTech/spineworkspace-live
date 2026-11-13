@@ -37,7 +37,7 @@ describe("runtime ownership", () => {
     }
   });
 
-  it("keeps preview on marketing, web, and the gateway stand-in", () => {
-    expect(manifest.previewServices).toEqual(["web", "marketing", "gateway"]);
+  it("keeps preview on web and the gateway stand-in", () => {
+    expect(manifest.previewServices).toEqual(["web", "gateway"]);
   });
 });

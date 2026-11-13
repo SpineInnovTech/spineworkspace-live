@@ -33,10 +33,6 @@
       "description": "OpenNext Cloudflare Worker + Assets"
     },
     {
-      "name": "marketing",
-      "description": "Cloudflare Pages marketing application"
-    },
-    {
       "name": "gateway",
       "description": "API Gateway with deployment-hash guard"
     },
