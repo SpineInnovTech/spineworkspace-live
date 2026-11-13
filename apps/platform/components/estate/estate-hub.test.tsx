@@ -39,6 +39,11 @@ it("lists recorded surfaces without presenting analytics or incidents as live", 
   expect(text).not.toContain("5,286");
   expect(container.querySelector('a[href="/control"]')?.textContent).toContain("Open Control Board");
   expect(text).not.toContain("Add to sidebar");
+  expect(container.innerHTML).not.toContain("bg-[#f38020]");
+  expect(container.innerHTML).not.toContain("bg-[#ff3b30]");
+  expect(container.innerHTML).not.toContain("#ffca28");
+  expect(container.innerHTML).toContain("shadow-sm");
+  expect(container.innerHTML).not.toContain("max-w-[1440px]");
   expect(container.innerHTML).not.toContain("bg-zinc-900");
   expect(container.innerHTML).not.toContain("bg-white");
   const selectedCount = [...container.querySelectorAll("button span")].find((node) =>

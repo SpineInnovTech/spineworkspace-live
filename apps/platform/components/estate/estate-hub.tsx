@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import { PageHeader } from "@spineworkspace/design-system";
+import { Button, PageHeader } from "@spineworkspace/design-system";
 
 type CatalogItem = {
   id: number;
@@ -60,11 +60,11 @@ const CATEGORIES = [
 ];
 
 const HOSTING_COLOR: Record<string, string> = {
-  "Cloudflare Workers": "bg-[#f38020]/10 text-[#f38020] border-[#f38020]/20",
-  Vercel: "bg-foreground text-background border-foreground",
-  Lovable: "bg-[#ff3b30]/10 text-[#ff3b30] border-[#ff3b30]/20",
-  Firebase: "bg-[#ffca28]/15 text-[#e65100] border-[#ffca28]/30",
-  "External (Cloudflare-protected)": "bg-muted text-muted-foreground border-border",
+  "Cloudflare Workers": "border-primary/30 bg-primary/10 text-primary",
+  Vercel: "border-foreground bg-foreground text-background",
+  Lovable: "border-destructive/30 bg-destructive/10 text-destructive",
+  Firebase: "border-warning/40 bg-warning/15 text-warning",
+  "External (Cloudflare-protected)": "border-border bg-muted text-muted-foreground",
 };
 
 function HostingBadge({ hosting }: { hosting: string }) {
@@ -108,52 +108,52 @@ export function EstateHub() {
         description="Planning notes · not a live read. Recorded catalog of 30 SpineWorkspace surfaces. This page does not measure traffic, deploys, or incidents."
         actions={
           <>
-            <Link href="/estate/commercial" className="inline-flex items-center rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent">
-              Commercial Playbook
-            </Link>
-            <Link href="/overview" className="inline-flex items-center rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent">
-              Platform Console
-            </Link>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/estate/commercial">Commercial Playbook</Link>
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/overview">Platform Console</Link>
+            </Button>
           </>
         }
       />
 
       <div className="px-4 py-5 lg:px-6">
           <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-            <div className="rounded-lg border bg-card px-4 py-3">
+            <div className="rounded-lg border border-border bg-card shadow-sm px-4 py-3">
               <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Total surfaces</div>
               <div className="mt-1 flex items-baseline gap-2">
                 <span className="text-2xl font-semibold tracking-tight text-foreground">30</span>
                 <span className="text-xs text-muted-foreground">listed</span>
               </div>
             </div>
-            <div className="rounded-lg border bg-card px-4 py-3">
+            <div className="rounded-lg border border-border bg-card shadow-sm px-4 py-3">
               <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Production</div>
               <div className="mt-1 flex items-baseline gap-2">
                 <span className="text-2xl font-semibold tracking-tight text-foreground">19</span>
                 <span className="text-xs text-muted-foreground">listed on Cloudflare Workers</span>
               </div>
             </div>
-            <div className="rounded-lg border bg-card px-4 py-3">
+            <div className="rounded-lg border border-border bg-card shadow-sm px-4 py-3">
               <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Visitors 24h</div>
               <div className="mt-1 text-sm font-medium text-foreground">Not read</div>
             </div>
-            <div className="rounded-lg border bg-card px-4 py-3">
+            <div className="rounded-lg border border-border bg-card shadow-sm px-4 py-3">
               <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Requests 24h</div>
               <div className="mt-1 text-sm font-medium text-foreground">Not read</div>
             </div>
-            <div className="rounded-lg border bg-card px-4 py-3">
+            <div className="rounded-lg border border-border bg-card shadow-sm px-4 py-3">
               <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Open issues</div>
               <div className="mt-1 text-sm font-medium text-foreground">Not read</div>
             </div>
           </div>
 
-      <div className="mx-auto max-w-[1440px] py-6">
+      <div className="py-6">
         <div className="grid grid-cols-12 gap-6">
           {/* Left: Strategy */}
           <div className="col-span-12 lg:col-span-3">
             <div className="sticky top-4 space-y-4">
-              <div className="rounded-lg border bg-card p-5">
+              <div className="rounded-lg border border-border bg-card shadow-sm p-5">
                 <h2 className="text-xs font-semibold uppercase tracking-widest text-foreground">How to use them</h2>
                 <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                   You don&apos;t need to rebuild. You need a <span className="font-semibold text-foreground">routing layer</span> that makes the 30 surfaces feel like one product.
@@ -189,7 +189,7 @@ export function EstateHub() {
                 </div>
               </div>
 
-              <div className="rounded-lg border bg-card p-5">
+              <div className="rounded-lg border border-border bg-card shadow-sm p-5">
                 <h3 className="text-xs font-semibold uppercase tracking-widest text-foreground">3-step playbook</h3>
                 <ol className="mt-3 space-y-3">
                   <li className="flex gap-3">
@@ -236,7 +236,7 @@ export function EstateHub() {
           {/* Right: Catalog */}
           <div className="col-span-12 lg:col-span-9">
             {/* Filters */}
-            <div className="rounded-lg border bg-card p-4">
+            <div className="rounded-lg border border-border bg-card shadow-sm p-4">
               <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <div className="flex flex-wrap gap-1.5">
                   {CATEGORIES.map((cat) => (
@@ -294,7 +294,7 @@ export function EstateHub() {
                         href={item.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="group relative flex flex-col rounded-lg border bg-card p-4 transition hover:border-border hover:shadow-sm"
+                        className="group relative flex flex-col rounded-lg border border-border bg-card p-4 shadow-sm transition hover:border-primary/30"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <h3 className="text-sm font-semibold leading-tight text-foreground group-hover:text-foreground">{item.name}</h3>
@@ -306,7 +306,7 @@ export function EstateHub() {
                         <div className="mt-3 flex flex-wrap gap-1.5">
                           <HostingBadge hosting={item.hosting} />
                         </div>
-                        <div className="mt-3 space-y-1 border-t pt-3">
+                        <div className="mt-3 space-y-1 border-t border-border pt-3">
                           <div className="flex items-center justify-between text-[11px]">
                             <span className="font-medium text-muted-foreground">Source</span>
                             <span className="truncate pl-2 font-mono text-foreground">{item.source}</span>
@@ -360,12 +360,12 @@ export function EstateHub() {
 
             {/* Bottom CTA */}
             <div className="mt-6 grid gap-4 md:grid-cols-3">
-              <div className="rounded-lg border bg-card p-5">
+              <div className="rounded-lg border border-border bg-card shadow-sm p-5">
                 <h4 className="text-sm font-semibold text-foreground">For users</h4>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Bookmark this Estate Hub. It&apos;s your launcher — every workbench, one search. No more guessing URLs.</p>
                 <div className="mt-3 text-xs font-medium text-foreground">→ Share: /estate</div>
               </div>
-              <div className="rounded-lg border bg-card p-5">
+              <div className="rounded-lg border border-border bg-card shadow-sm p-5">
                 <h4 className="text-sm font-semibold text-foreground">For builders</h4>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Don&apos;t create a new Vercel project. Add a workbench in <code className="rounded bg-muted px-1 py-0.5">packages/workbenches</code> and it appears in the unified app.</p>
                 <div className="mt-3 text-xs font-medium text-foreground">→ See packages/workbenches/src/*</div>

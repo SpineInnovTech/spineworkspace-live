@@ -157,6 +157,10 @@ Integrations no longer repeats a second page title under the console heading. Th
 
 The sign-in continuation, the session recovery retry and sign-in actions, the Twin rail entry, and the Integrations return control use the shared console button. The sign-in gate was opened locally without a session, in light and with the dark class applied. The button label is Continue with One Access, and its address is the One Access login URL. Session recovery and the Twin rail were not opened in the browser. A signed-in console was not opened.
 
+## Estate Hub cards, 2026-11-13
+
+Estate Hub used a 1440px column and fixed orange, red, and amber hosting marks. The column is gone. Summary, filter, catalog, and playbook cards use the console border and shadow. Hosting marks use primary, foreground, destructive, warning, and muted. The playbook and console actions use the shared outline button. Estate Hub and planning-note tests passed: 2 files, 6/6. `pnpm exec tsc --noEmit` in `apps/platform` was clean. The signed-in Estate Hub was not opened. Verdict remains PARTIALLY COMPLETE.
+
 ## Twin frame, 2026-11-13
 
 Twin Home used a 1480px centered column and a 12px composer inside the console page. The column is gone, and the composer, counts, result, notices, and authority panel use the 8px console radius. Provider marks use that radius. An activation run row highlights with the muted surface instead of an underline. Twin, workspace Twin, activation, and Integration Manager tests passed: 4 files, 29/29. `pnpm exec tsc --noEmit` in `apps/platform` was clean. Twin Home and Activation were not opened in a signed-in browser. Verdict remains PARTIALLY COMPLETE.
