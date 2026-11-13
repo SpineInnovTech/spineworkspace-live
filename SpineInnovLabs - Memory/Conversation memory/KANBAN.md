@@ -2,7 +2,7 @@
 
 ## Current — 2026-11-13
 
-- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Planning notes use the console surface. Light violet and amber notes keep dark text in dark mode. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
+- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Live console cards use the shared border, and a selected pipeline stage or entity is visibly pressed. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
 
 ## Now
 

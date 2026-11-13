@@ -62,7 +62,7 @@ function PipelineSession({ scope, mode, canManage }: { scope: string; mode: Mode
       <Button variant="outline" disabled={read.isValidating || busy} onClick={() => { setMessage(null); void read.mutate().catch(() => undefined); void detail.mutate().catch(() => undefined); }}>Refresh</Button></div>
     {read.isLoading ? <p role="status">Reading pipeline evidence…</p> : null}
     {read.error ? <Banner variant="warning" title={read.error instanceof PipelineReadError && [401, 403].includes(read.error.status) ? "Pipeline access unavailable" : "Pipeline evidence unavailable"}>The current workspace could not be verified. Refresh to retry; previous records are hidden.</Banner> : null}
-    {message ? <p role="status" className="rounded-md border p-3 text-sm">{message}</p> : null}
+    {message ? <p role="status" className="rounded-md border border-border bg-card p-3 text-sm">{message}</p> : null}
     {data ? <>
       <p className="text-xs text-muted-foreground">Source: Pipeline observation ledger · checked {when(data.observedAt)} · {data.truncated ? "latest 100 runs; older records not shown" : `${data.runs.length} recorded runs`}</p>
       {mode === "workflows" ? <Panel title="Event-driven normalization" description="The built-in workflow processes admitted source events through the eight normalization stages. This is not a general business automation builder.">
@@ -80,8 +80,8 @@ function PipelineSession({ scope, mode, canManage }: { scope: string; mode: Mode
       {mode === "overview" ? <Panel title="Observed normalization stages" description="Choose a stage to inspect its most recent recorded runs. No observation is shown as healthy by default.">
         <div className="grid gap-2 sm:grid-cols-4 xl:grid-cols-8">{PIPELINE_STAGES.map((id, index) => {
           const observations = data.runs.filter(run => run.latestStage === id);
-          return <button key={id} type="button" aria-pressed={stage === id} onClick={() => setStage(stage === id ? "all" : id)} className="rounded-md border p-3 text-left focus-visible:outline focus-visible:outline-2">
-            <span className="block text-xs text-muted-foreground">Stage {index + 1}</span><strong className="block capitalize">{id}</strong>
+          return <button key={id} type="button" aria-pressed={stage === id} onClick={() => setStage(stage === id ? "all" : id)} className="group rounded-md border border-border bg-card p-3 text-left focus-visible:outline focus-visible:outline-2 aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">
+            <span className="block text-xs text-muted-foreground group-aria-pressed:text-background/75">Stage {index + 1}</span><strong className="block capitalize">{id}</strong>
             <span className="text-xs">{observations.length ? `${observations.length} latest run checkpoints` : "No recorded observation"}</span>
           </button>;
         })}</div>

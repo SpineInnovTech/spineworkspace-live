@@ -362,7 +362,7 @@ export function CumulativePlan() {
           </div>
           <div className="mt-4 grid grid-cols-1 gap-2 md:grid-cols-2">
             {VERCEL_PROJECTS.map(p => (
-              <div key={p.name} className={`flex gap-3 rounded-xl border p-3 ${p.status === "PRIMARY" ? "bg-foreground text-background border-foreground" : "bg-card"}`}>
+              <div key={p.name} className={`flex gap-3 rounded-xl border p-3 ${p.status === "PRIMARY" ? "bg-foreground text-background border-foreground" : "border-border bg-card"}`}>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className={`truncate text-xs font-semibold ${p.status === "PRIMARY" ? "text-white" : "text-foreground"}`}>{p.name}</span>

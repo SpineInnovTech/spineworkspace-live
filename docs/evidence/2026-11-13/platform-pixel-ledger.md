@@ -137,6 +137,10 @@ The control registry inspection review was a plain bordered select and textarea.
 
 The memory comparison column used `text-foreground` on `bg-violet-50`. Violet-50 stays light, and the foreground token becomes near-white in dark mode, so the five owned values were unreadable. Those values, and the other copy that sits directly on that light violet fill, now use violet-950 or violet-800. The Estate Hub harvest note uses amber-950 on its light amber fill. The popular capability tier and the cumulative-plan gap rows do the same for their fixed light fills. Text on cards that follow the theme still uses the foreground token. A local dark render of the comparison table, styled with the platform stylesheet, showed dark text on the light violet column. That render is not an authenticated open of `/estate/intelligence`.
 
+## Console card borders, 2026-11-13
+
+Pipeline stage choices, entity graph rows, continuity stage history, contributor and preflight cards, consent records, operator incidents, and the key-revocation review used a bare border. They now use the console card and border. A selected pipeline stage and a selected entity use the console foreground so the choice is visible, with the secondary line kept light. Component tests for those consoles passed. The signed-in routes were not opened.
+
 ## Not proven
 
 - No authenticated browser pass of `apps/platform` across desktop widths.
