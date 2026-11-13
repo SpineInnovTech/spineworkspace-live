@@ -95,19 +95,19 @@ const GITHUB_ESTATE = [
 
 const VERCEL_PROJECTS = [
   { name: "spineworkspace-live", url: "https://dev.spineworkspace.com", status: "PRIMARY", note: "The monorepo — where we build. All new workbenches ship here." },
-  { name: "project-memory-summary", url: "https://org-memory.spineworkspace.com", status: "LIVE", note: "Org memory — 00-09 corpus. Keep as reference." },
-  { name: "integratewise-ai-workspace", url: "https://ai-workspace.spineworkspace.com", status: "LIVE", note: "AI Workspace — Twin Chat origins. Harvest UX." },
-  { name: "integratewise-live-desktop", url: "https://platform.integratewise.ai", status: "LIVE", note: "Desktop — platform.integratewise.ai. Check vs apps/desktop." },
-  { name: "integratewise-web / integratewise-platform", url: "https://app.iw-torso.ai / https://platform.iw-torso.ai", status: "LIVE", note: "Torso — legacy platform. Route via Estate Hub, don't rebuild." },
-  { name: "integratewise-one-access", url: "https://auth.iw-torso.ai", status: "LIVE", note: "One Access — auth.iw-torso.ai. Now apps/one-access. Migrate." },
-  { name: "twinchat", url: "https://twinchat-ten.vercel.app", status: "LIVE", note: "TwinChat — standalone Twin. Now in apps/web. Archive after harvest." },
-  { name: "integratewise-os", url: "https://integratewise-os-alpha.vercel.app", status: "LIVE", note: "Pre-rebrand OS alpha. Historical." },
-  { name: "customer-zero", url: "https://zerocustomer.vercel.app", status: "LIVE", note: "Customer Zero — beta tenant. Keep as reference." },
-  { name: "integratewise-march", url: "https://integratewise-march-spineinnovtech-4270.vercel.app", status: "LIVE", note: "March — first monorepo. Historical." },
-  { name: "integratewise-spine", url: "https://integratewise-spine.vercel.app", status: "LIVE", note: "Spine — spine experiments. Now packages/spine-schema." },
-  { name: "business-intelligence", url: "https://business-intelligence-spineinnovtech-4270.vercel.app", status: "LIVE", note: "BI — business intelligence views. Harvest KPIs." },
-  { name: "accountsuccess", url: "https://accountsuccess.vercel.app", status: "LIVE", note: "Account Success — CS views. Harvest into CS workbench." },
-  { name: "spinemarketing", url: "https://spinemarketing-omega.vercel.app", status: "LIVE", note: "Spine marketing — marketing site. Consolidate into apps/marketing." },
+  { name: "project-memory-summary", url: "https://org-memory.spineworkspace.com", status: "RECORDED", note: "Org memory — 00-09 corpus. Keep as reference." },
+  { name: "integratewise-ai-workspace", url: "https://ai-workspace.spineworkspace.com", status: "RECORDED", note: "AI Workspace — Twin Chat origins. Harvest UX." },
+  { name: "integratewise-live-desktop", url: "https://platform.integratewise.ai", status: "RECORDED", note: "Desktop — platform.integratewise.ai. Check vs apps/desktop." },
+  { name: "integratewise-web / integratewise-platform", url: "https://app.iw-torso.ai / https://platform.iw-torso.ai", status: "RECORDED", note: "Torso — legacy platform. Route via Estate Hub, don't rebuild." },
+  { name: "integratewise-one-access", url: "https://auth.iw-torso.ai", status: "RECORDED", note: "One Access — auth.iw-torso.ai. Now apps/one-access. Migrate." },
+  { name: "twinchat", url: "https://twinchat-ten.vercel.app", status: "RECORDED", note: "TwinChat — standalone Twin. Now in apps/web. Archive after harvest." },
+  { name: "integratewise-os", url: "https://integratewise-os-alpha.vercel.app", status: "RECORDED", note: "Pre-rebrand OS alpha. Historical." },
+  { name: "customer-zero", url: "https://zerocustomer.vercel.app", status: "RECORDED", note: "Customer Zero — beta tenant. Keep as reference." },
+  { name: "integratewise-march", url: "https://integratewise-march-spineinnovtech-4270.vercel.app", status: "RECORDED", note: "March — first monorepo. Historical." },
+  { name: "integratewise-spine", url: "https://integratewise-spine.vercel.app", status: "RECORDED", note: "Spine — spine experiments. Now packages/spine-schema." },
+  { name: "business-intelligence", url: "https://business-intelligence-spineinnovtech-4270.vercel.app", status: "RECORDED", note: "BI — business intelligence views. Harvest KPIs." },
+  { name: "accountsuccess", url: "https://accountsuccess.vercel.app", status: "RECORDED", note: "Account Success — CS views. Harvest into CS workbench." },
+  { name: "spinemarketing", url: "https://spinemarketing-omega.vercel.app", status: "RECORDED", note: "Spine marketing — marketing site. Consolidate into apps/marketing." },
   { name: "marketing-website", url: "—", status: "NO URL", note: "Marketing website — no deployment. Check if needed." },
   { name: "+ 56 more Vercel projects", url: "—", status: "MIXED", note: "Consolidated, deprecated, and experiment projects. Most are DEPLOYMENT_NOT_FOUND or consolidated. See full list in Estate Hub." },
 ];
@@ -156,7 +156,7 @@ const CUMULATIVE_PLAN = [
     lane: "B — Make the estate one product (PARALLEL, NOT BLOCKING)",
     why: "71 Vercel projects, 30+ Cloudflare Workers. Customers see fragments. But don't migrate them — route them. Estate Hub is the front door. Zero migration, zero delay to main product.",
     steps: [
-      { what: "Estate Hub as the front door", owner: "apps/web/app/estate", doneWhen: "Every surface catalogued with hosting, source, health, visitors. Users discover workbenches here, deep-link out. Zero migration.", gap: "—" },
+      { what: "Estate Hub as the front door", owner: "apps/platform/app/estate", doneWhen: "Every surface listed with recorded hosting and source. The list does not measure health or visitors. Users discover workbenches here, then deep-link out.", gap: "—" },
       { what: "Single auth across the estate", owner: "one-access + gateway", doneWhen: "One principal, one session, every surface. Clerk/Descope/Neon → one. Gateway strips caller identity.", gap: "G-28" },
       { what: "Host estate self-reporting", owner: "mcp-pool + gateway", doneWhen: "Every host reports discovered sources via re-minted DESCOPE_HOST_KEY_* with host_adapter claim.", gap: "G-29, G-14" },
       { what: "Lovable UX — only if workbench is blocked", owner: "packages/workbenches", doneWhen: "Only harvest Lovable views if a workbench is blocked. Otherwise, build new with --iw-* tokens. Don't delay main product for UX polish.", gap: "—" },
@@ -244,7 +244,7 @@ export function CumulativePlan() {
                 <div className="rounded-xl bg-white px-3 py-3 ring-1 ring-zinc-200">
                   <div className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">Vercel projects</div>
                   <div className="text-xl font-semibold tracking-tight text-zinc-900">71</div>
-                  <div className="text-[11px] text-zinc-500">~15 live URLs</div>
+                  <div className="text-[11px] text-zinc-500">~15 recorded addresses</div>
                 </div>
                 <div className="rounded-xl bg-zinc-900 px-3 py-3 text-white">
                   <div className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">Main repo</div>
@@ -353,11 +353,11 @@ export function CumulativePlan() {
           </div>
           <div className="mt-4 grid grid-cols-1 gap-2 md:grid-cols-2">
             {VERCEL_PROJECTS.map(p => (
-              <div key={p.name} className={`flex gap-3 rounded-xl border p-3 ${p.status === "PRIMARY" ? "bg-zinc-900 text-white border-zinc-900" : p.status === "LIVE" ? "bg-white" : "bg-[#fafaf9]"}`}>
+              <div key={p.name} className={`flex gap-3 rounded-xl border p-3 ${p.status === "PRIMARY" ? "bg-zinc-900 text-white border-zinc-900" : "bg-white"}`}>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className={`truncate text-xs font-semibold ${p.status === "PRIMARY" ? "text-white" : "text-zinc-900"}`}>{p.name}</span>
-                    <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${p.status === "PRIMARY" ? "bg-white text-zinc-900" : p.status === "LIVE" ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200" : "bg-zinc-100 text-zinc-500 ring-1 ring-zinc-200"}`}>{p.status}</span>
+                    <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${p.status === "PRIMARY" ? "bg-white text-zinc-900" : "bg-zinc-100 text-zinc-600 ring-1 ring-zinc-200"}`}>{p.status}</span>
                   </div>
                   <div className={`mt-0.5 truncate text-[11px] ${p.status === "PRIMARY" ? "text-zinc-400" : "text-zinc-500"}`}>{p.url}</div>
                   <div className={`mt-1 text-xs leading-relaxed ${p.status === "PRIMARY" ? "text-zinc-300" : "text-zinc-600"}`}>{p.note}</div>
@@ -365,7 +365,7 @@ export function CumulativePlan() {
               </div>
             ))}
           </div>
-          <div className="mt-3 text-[11px] text-zinc-500">Full list: <Link href="/estate" className="font-medium text-zinc-700 underline">Estate Hub</Link> catalogues all 71 with hosting, source, health, and deep links. No migration — just routing.</div>
+          <div className="mt-3 text-[11px] text-zinc-500">Full list: <Link href="/estate" className="font-medium text-zinc-700 underline">Estate Hub</Link> lists recorded addresses and sources. It does not measure health or visitors.</div>
         </div>
 
         {/* ── What’s published vs what’s missing ── */}

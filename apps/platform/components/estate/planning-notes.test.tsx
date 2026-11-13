@@ -5,6 +5,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { CommercialPlaybook } from "./commercial-playbook";
+import { CumulativePlan } from "./cumulative-plan";
 import { PricingStrategy } from "./pricing-strategy";
 import { CapabilityArchitecture } from "./capability-architecture";
 
@@ -66,5 +67,19 @@ describe("estate planning notes", () => {
     });
     expect(container.textContent).toContain("Checkout is not on this page.");
     expect(container.querySelectorAll('a[href="/billing"]').length).toBeGreaterThan(0);
+  });
+
+  it("does not mark recorded Vercel projects as currently live", async () => {
+    await act(async () => {
+      root.render(<CumulativePlan />);
+    });
+    const text = container.textContent ?? "";
+    expect(text).toContain("NOT A LIVE INVENTORY");
+    expect(text).toContain("RECORDED");
+    expect(text).toContain("~15 recorded addresses");
+    expect(text).not.toContain("health, visitors");
+    const badges = [...container.querySelectorAll("span")].map((node) => node.textContent?.trim());
+    expect(badges).toContain("RECORDED");
+    expect(badges).not.toContain("LIVE");
   });
 });

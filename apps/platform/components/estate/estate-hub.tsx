@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
+import { PageHeader } from "@spineworkspace/design-system";
 
 type CatalogItem = {
   id: number;
@@ -34,12 +35,12 @@ const CATALOG: CatalogItem[] = [
   { id: 17, name: "Ops page", url: "https://ops.spineworkspace.com", category: "Marketing · Workflow pages", hosting: "Cloudflare Workers", source: "Worker: spineworkspace-marketing", lastDeploy: "2026-11-01" },
   { id: 18, name: "Personal page", url: "https://personal.spineworkspace.com", category: "Marketing · Workflow pages", hosting: "Cloudflare Workers", source: "Worker: spineworkspace-marketing", lastDeploy: "2026-11-01" },
   { id: 19, name: "SpineWorkspace App", url: "https://app.spineworkspace.com", category: "Product app", hosting: "Cloudflare Workers", source: "Worker: spineworkspace-web", lastDeploy: "2026-11-03" },
-  { id: 20, name: "Unified SpineWorkspace V1 — Dev", url: "https://dev.spineworkspace.com/", category: "Unified & Testing", hosting: "Vercel", source: "Project: spineworkspace-live", lastDeploy: "2026-11-03 11:13 UTC · Ready", vercelProjectId: "prj_aphJ2tBFllAtmWD2TRH4wNbW3ozz" },
-  { id: 21, name: "Organization Memory", url: "https://org-memory.spineworkspace.com", category: "AI & Continuity", hosting: "Vercel", source: "Project: project-memory-summary", lastDeploy: "2026-11-03 15:14 UTC · Ready", vercelProjectId: "prj_HfEPAFEDqqhgItSCQm5aNpU4cUyY" },
-  { id: 22, name: "SpineWorkOS", url: "https://spineworkos.vercel.app", category: "Unified & Testing", hosting: "Vercel", source: "Project: integratewise-os", lastDeploy: "2026-11-02 20:26 UTC · Ready", vercelProjectId: "prj_eLy3QxHQw1Uq9oEdY2tk7PQCFeNn" },
-  { id: 23, name: "SpineOS", url: "https://spineos.spineworkspace.com", category: "Unified & Testing", hosting: "Vercel", source: "Project: integratewise-os", lastDeploy: "2026-11-02 20:26 UTC · Ready", vercelProjectId: "prj_eLy3QxHQw1Uq9oEdY2tk7PQCFeNn" },
-  { id: 24, name: "Customer Zero", url: "https://zerocustomer.spineworkspace.com/", category: "Unified & Testing", hosting: "Vercel", source: "Project: customer-zero", lastDeploy: "2026-11-02 20:24 UTC · Ready", vercelProjectId: "prj_x39lyg35cG6NLCd2zxQK6TUu6scm" },
-  { id: 25, name: "IntegrateWise Branding", url: "https://integratewise-branding-blush.vercel.app/", category: "Branding", hosting: "Vercel", source: "Project: integratewise-branding", lastDeploy: "2026-11-02 21:50 UTC · Ready", vercelProjectId: "prj_LLOEiaK62hYGLVvTCQHZpEGdRvvE" },
+  { id: 20, name: "Unified SpineWorkspace V1 — Dev", url: "https://dev.spineworkspace.com/", category: "Unified & Testing", hosting: "Vercel", source: "Project: spineworkspace-live", lastDeploy: "2026-11-03 11:13 UTC · recorded note", vercelProjectId: "prj_aphJ2tBFllAtmWD2TRH4wNbW3ozz" },
+  { id: 21, name: "Organization Memory", url: "https://org-memory.spineworkspace.com", category: "AI & Continuity", hosting: "Vercel", source: "Project: project-memory-summary", lastDeploy: "2026-11-03 15:14 UTC · recorded note", vercelProjectId: "prj_HfEPAFEDqqhgItSCQm5aNpU4cUyY" },
+  { id: 22, name: "SpineWorkOS", url: "https://spineworkos.vercel.app", category: "Unified & Testing", hosting: "Vercel", source: "Project: integratewise-os", lastDeploy: "2026-11-02 20:26 UTC · recorded note", vercelProjectId: "prj_eLy3QxHQw1Uq9oEdY2tk7PQCFeNn" },
+  { id: 23, name: "SpineOS", url: "https://spineos.spineworkspace.com", category: "Unified & Testing", hosting: "Vercel", source: "Project: integratewise-os", lastDeploy: "2026-11-02 20:26 UTC · recorded note", vercelProjectId: "prj_eLy3QxHQw1Uq9oEdY2tk7PQCFeNn" },
+  { id: 24, name: "Customer Zero", url: "https://zerocustomer.spineworkspace.com/", category: "Unified & Testing", hosting: "Vercel", source: "Project: customer-zero", lastDeploy: "2026-11-02 20:24 UTC · recorded note", vercelProjectId: "prj_x39lyg35cG6NLCd2zxQK6TUu6scm" },
+  { id: 25, name: "IntegrateWise Branding", url: "https://integratewise-branding-blush.vercel.app/", category: "Branding", hosting: "Vercel", source: "Project: integratewise-branding", lastDeploy: "2026-11-02 21:50 UTC · recorded note", vercelProjectId: "prj_LLOEiaK62hYGLVvTCQHZpEGdRvvE" },
   { id: 26, name: "Customer Success Workbench", url: "https://cs.spineworkspace.com", category: "Human Workbench", hosting: "Lovable", source: "Lovable-hosted (DNS verified)", lastDeploy: "Not available (no Lovable connector)" },
   { id: 27, name: "Business Cockpit", url: "https://business-cockpit.spineworkspace.com", category: "Human Workbench", hosting: "Lovable", source: "Lovable-hosted (DNS verified)", lastDeploy: "Not available (no Lovable connector)" },
   { id: 28, name: "TwinSpace", url: "https://twinspace.spineworkspace.com/", category: "AI & Continuity", hosting: "Lovable", source: "Lovable-hosted (DNS recorded)", lastDeploy: "Not available (no Lovable connector)" },
@@ -101,38 +102,24 @@ export function EstateHub() {
   }, [filtered]);
 
   return (
-    <div className="min-h-screen bg-[#fafaf9]">
-      {/* Header */}
-      <div className="sticky top-0 z-20 border-b bg-white/80 backdrop-blur-xl">
-        <div className="mx-auto max-w-[1440px] px-6 py-4">
-          <div className="flex items-center justify-between gap-6">
-            <div className="flex items-center gap-4">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-900 text-white">
-                <span className="text-sm font-bold tracking-tight">S</span>
-              </div>
-              <div>
-                <h1 className="text-[15px] font-semibold tracking-tight text-zinc-900">Estate Hub</h1>
-                <p className="text-xs text-zinc-500">All 30 SpineWorkspace surfaces — one catalog</p>
-              </div>
-              <span className="hidden md:inline-flex items-center rounded-full bg-zinc-100 px-2.5 py-1 text-[11px] font-medium text-zinc-700 ring-1 ring-zinc-200">
-                Planning notes · not a live read
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Link href="/estate/commercial" className="hidden sm:inline-flex items-center rounded-full bg-amber-500 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-600">
-                Commercial Playbook →
-              </Link>
-              <Link href="/overview" className="hidden sm:inline-flex items-center rounded-full border bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
-                Platform Console
-              </Link>
-              <a href="https://dev.spineworkspace.com" target="_blank" rel="noreferrer" className="inline-flex items-center rounded-full bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-zinc-800">
-                Open Dev ↗
-              </a>
-            </div>
-          </div>
+    <div className="min-h-screen bg-background">
+      <PageHeader
+        title="Estate Hub"
+        description="Planning notes · not a live read. Recorded catalog of 30 SpineWorkspace surfaces. This page does not measure traffic, deploys, or incidents."
+        actions={
+          <>
+            <Link href="/estate/commercial" className="inline-flex items-center rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent">
+              Commercial Playbook
+            </Link>
+            <Link href="/overview" className="inline-flex items-center rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent">
+              Platform Console
+            </Link>
+          </>
+        }
+      />
 
-          {/* Stats bar */}
-          <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-5">
+      <div className="px-4 py-5 lg:px-6">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
             <div className="rounded-2xl border bg-white px-4 py-3">
               <div className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">Total surfaces</div>
               <div className="mt-1 flex items-baseline gap-2">
@@ -160,14 +147,12 @@ export function EstateHub() {
               <div className="mt-1 text-sm font-medium text-zinc-700">Not read</div>
             </div>
           </div>
-        </div>
-      </div>
 
-      <div className="mx-auto max-w-[1440px] px-6 py-6">
+      <div className="mx-auto max-w-[1440px] py-6">
         <div className="grid grid-cols-12 gap-6">
           {/* Left: Strategy */}
           <div className="col-span-12 lg:col-span-3">
-            <div className="sticky top-[168px] space-y-4">
+            <div className="sticky top-4 space-y-4">
               <div className="rounded-2xl border bg-white p-5">
                 <h2 className="text-xs font-semibold uppercase tracking-widest text-zinc-900">How to use them</h2>
                 <p className="mt-2 text-xs leading-relaxed text-zinc-600">
@@ -355,20 +340,20 @@ export function EstateHub() {
               <p className="mt-2 text-xs leading-relaxed text-amber-950">These notes are not rechecked. They are not the current incident list.</p>
               <div className="mt-3 grid gap-2 md:grid-cols-2">
                 <div className="rounded-xl bg-white p-3 ring-1 ring-amber-200">
-                  <div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-red-500" /><span className="text-xs font-semibold text-zinc-900">Continuity build failed</span><span className="ml-auto rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-zinc-700">recorded</span></div>
-                  <div className="mt-1 text-xs text-zinc-600">continuity.spineworkspace.com returns 404 — latest Vercel build failed 2026-11-02</div>
+                  <div className="flex items-center gap-2"><span className="text-xs font-semibold text-zinc-900">Continuity build failed</span><span className="ml-auto rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-zinc-700">recorded</span></div>
+                  <div className="mt-1 text-xs text-zinc-600">A 2026-11-02 note recorded a failed build for continuity.spineworkspace.com. This page does not recheck it.</div>
                 </div>
                 <div className="rounded-xl bg-white p-3 ring-1 ring-amber-200">
-                  <div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-red-500" /><span className="text-xs font-semibold text-zinc-900">AI Native Integration — no build</span><span className="ml-auto rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-zinc-700">recorded</span></div>
-                  <div className="mt-1 text-xs text-zinc-600">All 3 recent Vercel builds failed — not in catalog, hidden</div>
+                  <div className="flex items-center gap-2"><span className="text-xs font-semibold text-zinc-900">AI Native Integration — no build</span><span className="ml-auto rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-zinc-700">recorded</span></div>
+                  <div className="mt-1 text-xs text-zinc-600">A 2026-11-03 note recorded failed builds. This page does not recheck them, and the address is not in the catalog.</div>
                 </div>
                 <div className="rounded-xl bg-white p-3 ring-1 ring-amber-200">
-                  <div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-red-500" /><span className="text-xs font-semibold text-zinc-900">AI Workspace — DNS missing</span><span className="ml-auto rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-zinc-700">recorded</span></div>
-                  <div className="mt-1 text-xs text-zinc-600">Vercel Ready but no Cloudflare DNS for ai-workspace.spineworkspace.com</div>
+                  <div className="flex items-center gap-2"><span className="text-xs font-semibold text-zinc-900">AI Workspace — DNS missing</span><span className="ml-auto rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-zinc-700">recorded</span></div>
+                  <div className="mt-1 text-xs text-zinc-600">A 2026-11-03 note said Cloudflare DNS was missing for ai-workspace.spineworkspace.com. This page does not recheck it.</div>
                 </div>
                 <div className="rounded-xl bg-white p-3 ring-1 ring-amber-200">
-                  <div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-amber-500" /><span className="text-xs font-semibold text-zinc-900">TwinSpace — 98 blocked</span><span className="ml-auto rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-zinc-700">recorded</span></div>
-                  <div className="mt-1 text-xs text-zinc-600">403s at edge in 24h — WAF or auth misconfig on Lovable host</div>
+                  <div className="flex items-center gap-2"><span className="text-xs font-semibold text-zinc-900">TwinSpace — recorded 403 note</span><span className="ml-auto rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-zinc-700">recorded</span></div>
+                  <div className="mt-1 text-xs text-zinc-600">A 2026-11-03 note recorded 403 responses at the edge. This page does not recheck them.</div>
                 </div>
               </div>
             </div>
@@ -395,6 +380,7 @@ export function EstateHub() {
             <div className="mt-6 text-center text-[11px] text-zinc-400">Static planning notes dated 2026-11-03. This page does not call Vercel, Cloudflare, or HTTPS checks.</div>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

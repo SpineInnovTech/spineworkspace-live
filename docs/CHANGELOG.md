@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Planning notes stop using live status marks
+
+- The Estate Hub heading uses the console page header. Recorded deploy notes and incident notes no longer use a current-health mark. The cumulative plan labels those projects as recorded addresses. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Console fields use the shared controls
 
 - Text, number, and choice fields in the console centers use the design-system input and textarea, and a select with the same border and focus ring. Governance, developer, and approval actions use the shared button. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

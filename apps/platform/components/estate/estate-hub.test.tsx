@@ -28,6 +28,10 @@ it("lists recorded surfaces without presenting analytics or incidents as live", 
   expect(text).toContain("Not read");
   expect(text).toContain("SpineWorkspace");
   expect(text).toContain("Showing 30 of 30 surfaces");
+  expect(container.querySelectorAll("h1")).toHaveLength(1);
+  expect(text).toContain("recorded note");
+  expect(text).not.toContain(" · Ready");
+  expect(text).not.toContain("Vercel Ready");
   expect(text).not.toContain("Live snapshot");
   expect(text).not.toContain("21,231");
   expect(text).not.toContain("visits 24h");
