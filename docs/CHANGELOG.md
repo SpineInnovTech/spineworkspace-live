@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-13 — Salesforce and MuleSoft platform features
+
+- The design system now has two planes: Salesforce Lightning for the work-record path, and MuleSoft API-led connectivity for Experience, Process, and System layers.
+- The home page shows those planes and the connector catalog. App marks load from the Simple Icons 15.22.0 CDN, with the Google favicon CDN for apps that release does not publish. A listed app is a catalog entry, not a live connection.
+- Trace: SPINE-UI, SPINE-ECO
+- Boundary: no connector credentials, no new provider adapters, and no claim that MuleSoft or Salesforce is installed in a workspace.
+
 ## 2026-11-11 — Owner-schema release tooling and migration 113 repair
 
 - Migration 113 now follows `public.spine_entities.id`'s actual key type: `uuid` in production (from 001), `text` where 080 created it. It is never converted. A production-shaped UUID-key regression fails 3/3 before the fix; four local PostgreSQL suites pass 30/30 after it.

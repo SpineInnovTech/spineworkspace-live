@@ -47,6 +47,20 @@ export const iwTokens = {
     sans: "var(--iw-font-sans)",
     mono: "var(--iw-font-mono)",
   },
+  slds: {
+    brand: "var(--iw-slds-brand)",
+    navy: "var(--iw-slds-navy)",
+    canvas: "var(--iw-slds-canvas)",
+    border: "var(--iw-slds-border)",
+    text: "var(--iw-slds-text)",
+  },
+  mule: {
+    blue: "var(--iw-mule-blue)",
+    navy: "var(--iw-mule-navy)",
+    experience: "var(--iw-layer-experience)",
+    process: "var(--iw-layer-process)",
+    system: "var(--iw-layer-system)",
+  },
 } as const;
 
 export type IwTokens = typeof iwTokens;
