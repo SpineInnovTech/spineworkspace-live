@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-13 — Marketing gate renders design-system components with one React
+
+- The all-domain marketing gate failed on `dev`. The design-system pins React 19.2.0 while marketing renders with React 19.2.6, so the catalog `AppLogo` hook ran against a React that react-dom never initialised. The marketing test run now pins React to the app's own copy, as `apps/platform-console` already does.
+- With the component rendering, the Platform features section was found missing the bounded-width class that the marketing layout guardrail checks. Its inner container now carries `mx-auto max-w-[1180px]`, the same 1180px width its stylesheet already set, so the rendered layout is unchanged.
+- Proof: marketing tests 513/513 (2 failed on `dev` at `93c124e5`); design-system and marketing `tsc --noEmit` clean; platform-console tests 89/89. Not proven: the production marketing build was not run for this change. Path: SPINE-UI → SPINE-OPS.
+
 ## 2026-11-13 — core-engine refuses ungoverned execution
 
 - `services/core-engine` `POST /v1/execute` reported any valid payload as `completed` without Governance, Hermes or provider readback, and used the tenant `default` when none was sent. The route now answers `410` with `ungoverned_execution_refused`. `/health` is unchanged. No caller of the route exists in the repository.

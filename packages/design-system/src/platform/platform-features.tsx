@@ -20,7 +20,7 @@ export function PlatformFeatures() {
 
   return (
     <section className="iw-platform-features" aria-labelledby="platform-features-title">
-      <div className="iw-platform-features__inner">
+      <div className="iw-platform-features__inner mx-auto max-w-[1180px]">
         <header className="iw-platform-features__header">
           <AppLogo id={salesforce.id} name={salesforce.name} className="iw-app-logo iw-app-logo--plane" />
           <div>
