@@ -157,6 +157,10 @@ Integrations no longer repeats a second page title under the console heading. Th
 
 The sign-in continuation, the session recovery retry and sign-in actions, the Twin rail entry, and the Integrations return control use the shared console button. The sign-in gate was opened locally without a session, in light and with the dark class applied. The button label is Continue with One Access, and its address is the One Access login URL. Session recovery and the Twin rail were not opened in the browser. A signed-in console was not opened.
 
+## Center card elevation, 2026-11-13
+
+Incident records, the registry review, developer webhook and log records, preflight history, contributor choices, access grants, approval outcomes, key revocation, and company grants use the console radius and shadow. Status strips and pressed stage controls keep the smaller control radius. Intelligence, control, registry, approvals, API keys, access grants, developer console, and company-grant tests passed: 8 files, 108/108. `pnpm exec tsc --noEmit` in `apps/platform` was clean before the preflight assertion; the assertion run was 15/15. These screens were not opened in a signed-in browser. Verdict remains PARTIALLY COMPLETE.
+
 ## Shared link actions, 2026-11-13
 
 Capability routes, MCP registration, evidence continuation, context setup, overview drilldowns, compiled policy and schema actions, workspace version links, Twin setup, and activation actions use the shared link button. Personal intake cards use the console radius and shadow. A 1440px light render of `/architecture` shows the title in Fraunces, the notice and panel on the same 24px inset, and the console link in primary `#0176D3` at 14px. Capability, activation, Twin, overview, version, and architecture tests passed: 9 files, 42/42. `pnpm exec tsc --noEmit` in `apps/platform` was clean. Signed-in capability, Twin, and activation screens were not opened. Verdict remains PARTIALLY COMPLETE.

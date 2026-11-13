@@ -375,7 +375,7 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                 ) : (
                   <div className="space-y-3">
                     {data.webhooks.map((hook) => (
-                      <article key={hook.id} className="rounded-md border border-border bg-card p-3">
+                      <article key={hook.id} className="rounded-lg border border-border bg-card p-3 shadow-sm">
                         <p className="font-medium">{hook.name}</p>
                         <p className="break-all text-sm">{hook.url}</p>
                         <p className="mt-1 text-sm">
@@ -426,7 +426,7 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                 ) : (
                   <div className="space-y-3">
                     {data.deliveries.map((item) => (
-                      <article key={item.id} className="rounded-md border border-border bg-card p-3 text-sm">
+                      <article key={item.id} className="rounded-lg border border-border bg-card p-3 text-sm shadow-sm">
                         <p className="font-medium">
                           {item.receiptVerified ? "Receiver acknowledgement verified" : item.state}
                         </p>

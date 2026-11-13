@@ -105,12 +105,12 @@ export function ApprovalDecision({ scope, planId, planHash }: { scope: BoardScop
         {outcome?.work_id && <p className="text-sm">Work item retained: <span className="font-mono break-all">{outcome.work_id}</span></p>}
         {outcome?.work_id && <Link className="inline-block text-sm text-primary underline" prefetch={false}
           href={{ pathname: "/intelligence/twin", query: { workId: outcome.work_id, planId } }}>Open saved Work context</Link>}
-        {outcome?.history.map((item) => <div key={item.id} className="rounded-md border border-border bg-card p-3 text-sm">
+        {outcome?.history.map((item) => <div key={item.id} className="rounded-lg border border-border bg-card p-3 text-sm shadow-sm">
           <p>{item.decision === "approve" ? "Approved" : "Rejected"} by {item.decided_by} · {formatAccessTime(item.decided_at)}</p>
           {item.reason && <p className="whitespace-pre-wrap">{item.reason}</p>}
           <p className="font-mono text-xs break-all">Decision receipt: {item.id}</p>
         </div>)}
-        {outcome?.execution && <div className="rounded-md border border-border bg-card p-3 text-sm">
+        {outcome?.execution && <div className="rounded-lg border border-border bg-card p-3 text-sm shadow-sm">
           <p>Execution: <span className="font-mono break-all">{outcome.execution.id}</span></p>
           {outcome.execution.receipt ? <>
             <p>Receipt: <span className="font-mono break-all">{outcome.execution.receipt.id}</span></p>

@@ -126,7 +126,7 @@ export function PersonalHubSpotCompanyGrants({ scope, authorized }: { scope: str
           {grants.data.grants.map((grant) => {
             const suffix = `/${encodeURIComponent(grant.grantId)}`;
             return (
-              <li key={grant.grantId} className="rounded-md border border-border bg-card p-3 text-sm">
+              <li key={grant.grantId} className="rounded-lg border border-border bg-card p-3 text-sm shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <p className="font-medium">Company {grant.companyId}</p>

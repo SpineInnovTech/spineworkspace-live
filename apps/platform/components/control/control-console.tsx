@@ -380,7 +380,7 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                 {data.incidents
                   .filter((i) => search(i.id, i.title, i.tenantId, i.state))
                   .map((i) => (
-                    <article className="rounded-md border border-border bg-card p-4" key={i.id}>
+                    <article className="rounded-lg border border-border bg-card p-4 shadow-sm" key={i.id}>
                       <div className="flex flex-wrap items-center gap-3">
                         <strong>{i.title}</strong>
                         <StatusPill tone={i.state === "resolved" ? "neutral" : "warning"}>

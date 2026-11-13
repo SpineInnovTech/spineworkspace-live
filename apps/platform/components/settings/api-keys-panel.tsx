@@ -460,7 +460,7 @@ function KeysSession({ scope }: { scope: string }) {
               </ul>
             )}
             {revoke && (
-              <section aria-label="Review key revocation" className="mt-4 rounded-md border border-border bg-card p-4">
+              <section aria-label="Review key revocation" className="mt-4 rounded-lg border border-border bg-card p-4 shadow-sm">
                 <p>Revoke “{revoke.name}”? Applications using this key will lose access.</p>
                 <div className="mt-3 flex gap-2">
                   <Button disabled={busy} onClick={() => void confirmRevoke()}>

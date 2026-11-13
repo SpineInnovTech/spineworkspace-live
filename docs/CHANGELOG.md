@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Live center cards use the console radius and shadow
+
+- Incident records, registry review, developer records, preflight history, contributor choices, access grants, approval outcomes, key revocation, and company grants use the console card radius and shadow. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Capability, Twin, and activation actions use the link button
 
 - Capability routes, MCP Pool, evidence, context, overview drilldowns, configuration versions, Twin setup, and activation actions use the shared link button. Personal intake cards use the console radius and shadow. The public architecture page uses the same link. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

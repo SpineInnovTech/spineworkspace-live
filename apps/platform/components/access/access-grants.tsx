@@ -203,7 +203,7 @@ function GrantsSession({ scope }: { scope: string }) {
           <section
             role="dialog"
             aria-labelledby="consent-revoke-title"
-            className="space-y-3 rounded-md border border-border bg-card p-4"
+            className="space-y-3 rounded-lg border border-border bg-card p-4 shadow-sm"
           >
             <h3 id="consent-revoke-title" className="font-medium">
               Review continuity revocation
@@ -249,7 +249,7 @@ function GrantsSession({ scope }: { scope: string }) {
             {data.records.length ? (
               <ul className="space-y-3">
                 {data.records.map((record) => (
-                  <li key={record.id} className="rounded-md border border-border bg-card p-4">
+                  <li key={record.id} className="rounded-lg border border-border bg-card p-4 shadow-sm">
                     <h3 className="font-medium">{record.host ?? record.clientId}</h3>
                     <p className="text-sm">
                       {record.effective

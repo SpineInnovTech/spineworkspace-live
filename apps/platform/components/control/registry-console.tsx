@@ -319,7 +319,7 @@ function RegistrySession({ scope }: { scope: string }) {
         <section
           role="dialog"
           aria-label="Review exact registry snapshot"
-          className="space-y-3 rounded-md border border-border bg-card p-4"
+          className="space-y-3 rounded-lg border border-border bg-card p-4 shadow-sm"
         >
           <p>
             Review snapshot <span className="break-all font-mono">{data.snapshotHash}</span> from{" "}
