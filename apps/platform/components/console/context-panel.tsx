@@ -190,21 +190,21 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
         >
           <ol className="list-inside list-decimal space-y-2 text-sm text-muted-foreground">
             <li>
-              <Link href="/integrate" className="font-medium text-primary hover:underline">
-                Review your available connections in Integration Manager.
-              </Link>
+              <Button asChild variant="link" className="h-auto px-0">
+                <Link href="/integrate">Review your available connections in Integration Manager.</Link>
+              </Button>
             </li>
             <li>
-              <Link href="/integrate/activate" className="font-medium text-primary hover:underline">
-                Open an activation run
-              </Link>{" "}
+              <Button asChild variant="link" className="h-auto px-0">
+                <Link href="/integrate/activate">Open an activation run</Link>
+              </Button>{" "}
               to inspect hydration and coverage.
             </li>
             <li>
               Return here to review domain evidence, then continue in{" "}
-              <Link href={TWIN_HOME_ROUTE} className="font-medium text-primary hover:underline">
-                Twin
-              </Link>
+              <Button asChild variant="link" className="h-auto px-0">
+                <Link href={TWIN_HOME_ROUTE}>Twin</Link>
+              </Button>
               .
             </li>
           </ol>

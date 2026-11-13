@@ -182,9 +182,9 @@ export function PersonalActivation({
         ) : !grants.error && grants.data?.length === 0 ? (
           <p>
             No personal company grants.{" "}
-            <Link className="underline" href="/integrate">
-              Connect a tool and choose a company
-            </Link>
+            <Button asChild variant="link" className="h-auto px-0">
+              <Link href="/integrate">Connect a tool and choose a company</Link>
+            </Button>
           </p>
         ) : null}
         <Button
@@ -200,7 +200,7 @@ export function PersonalActivation({
         {data?.activations.map((item) => (
           <div
             key={item.id}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-card p-2"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card p-3 shadow-sm"
           >
             <span className="text-sm">
               Company {item.companyId} · Work {item.workId} · {item.state.replaceAll("_", " ")}
@@ -211,7 +211,7 @@ export function PersonalActivation({
           </div>
         ))}
         {selected && data?.activations.some((item) => item.id === selected.id) && !grants.error ? (
-          <div className="space-y-2 rounded-md border border-border bg-card p-3">
+          <div className="space-y-2 rounded-lg border border-border bg-card p-3 shadow-sm">
             <p>
               Work {selected.workId} · Company {selected.companyId}
             </p>
@@ -233,12 +233,11 @@ export function PersonalActivation({
                 Import or retry this company
               </Button>
             )}
-            <Link
-              className="block text-sm underline"
-              href={`/intelligence/twin?${new URLSearchParams({ workId: selected.workId, personalActivationId: selected.id })}`}
-            >
-              Resume this Work in Twin
-            </Link>
+            <Button asChild variant="link" className="h-auto px-0">
+              <Link href={`/intelligence/twin?${new URLSearchParams({ workId: selected.workId, personalActivationId: selected.id })}`}>
+                Resume this Work in Twin
+              </Link>
+            </Button>
           </div>
         ) : null}
       </div>

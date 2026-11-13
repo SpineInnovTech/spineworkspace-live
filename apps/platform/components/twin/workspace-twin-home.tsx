@@ -419,13 +419,9 @@ function WorkspaceTwinSession({
             </p>
             <p className="break-all text-xs">Proposal {plan.planId}</p>
             {savedLink ? (
-              <Link
-                href={savedLink}
-                prefetch={false}
-                className="mt-3 inline-block text-sm underline"
-              >
-                Reopen saved proposal
-              </Link>
+              <Button asChild variant="link" className="mt-3 h-auto px-0">
+                <Link href={savedLink} prefetch={false}>Reopen saved proposal</Link>
+              </Button>
             ) : null}
           </Panel>
         ) : null}
@@ -460,17 +456,17 @@ function WorkspaceTwinSession({
             An admitted model route is required for answers. Saved proposals also require the
             planner contributor. Domain access and current Work context still apply.
           </p>
-          <div className="mt-3 flex flex-col gap-2 text-sm">
-            <Link href="/intelligence/routing" className="underline">
-              Review model routing
-            </Link>
-            <Link href="/intelligence/twin/agents" className="underline">
-              Review contributors
-            </Link>
+          <div className="mt-3 flex flex-col items-start gap-2 text-sm">
+            <Button asChild variant="link" className="h-auto px-0">
+              <Link href="/intelligence/routing">Review model routing</Link>
+            </Button>
+            <Button asChild variant="link" className="h-auto px-0">
+              <Link href="/intelligence/twin/agents">Review contributors</Link>
+            </Button>
             {links.map((link) => (
-              <Link key={link.href} href={link.href} className="underline">
-                {link.label}
-              </Link>
+              <Button asChild key={link.href} variant="link" className="h-auto px-0">
+                <Link href={link.href}>{link.label}</Link>
+              </Button>
             ))}
           </div>
         </Panel>

@@ -157,6 +157,10 @@ Integrations no longer repeats a second page title under the console heading. Th
 
 The sign-in continuation, the session recovery retry and sign-in actions, the Twin rail entry, and the Integrations return control use the shared console button. The sign-in gate was opened locally without a session, in light and with the dark class applied. The button label is Continue with One Access, and its address is the One Access login URL. Session recovery and the Twin rail were not opened in the browser. A signed-in console was not opened.
 
+## Shared link actions, 2026-11-13
+
+Capability routes, MCP registration, evidence continuation, context setup, overview drilldowns, compiled policy and schema actions, workspace version links, Twin setup, and activation actions use the shared link button. Personal intake cards use the console radius and shadow. A 1440px light render of `/architecture` shows the title in Fraunces, the notice and panel on the same 24px inset, and the console link in primary `#0176D3` at 14px. Capability, activation, Twin, overview, version, and architecture tests passed: 9 files, 42/42. `pnpm exec tsc --noEmit` in `apps/platform` was clean. Signed-in capability, Twin, and activation screens were not opened. Verdict remains PARTIALLY COMPLETE.
+
 ## Console frame, 2026-11-13
 
 Live console centers that capped their body at a second max width now use the same frame as the page title. Affected surfaces: onboarding, readiness, approvals and approval review, account, administration, members, organizations, billing, security, API keys, fleet readiness, governance evidence, and Integration Manager. Configuration Manager, compiled versions, onboarding, MCP Marketplace, the approval header, and organization security use the shared link button. The deployment binding list no longer draws a card inside the Deployment bindings panel. Onboarding, approval, Integration Manager, and governance console tests passed: 4 files, 44/44. `pnpm exec tsc --noEmit` in `apps/platform` was clean. These screens were not opened in a signed-in browser. Verdict remains PARTIALLY COMPLETE.

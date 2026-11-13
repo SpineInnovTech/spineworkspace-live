@@ -144,7 +144,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
           <Banner variant={action.kind === "done" ? "success" : "warning"} title={action.kind === "done" ? "Action completed" : "Review result"}>
             {action.message}
             {action.versionId ? (
-              <>{" "}<Link className="underline" href={`/configuration/versions/${action.versionId}`}>Open the new draft</Link></>
+              <>{" "}<Button asChild variant="link" className="h-auto px-0"><Link href={`/configuration/versions/${action.versionId}`}>Open the new draft</Link></Button></>
             ) : null}
           </Banner>
         ) : null}
@@ -175,12 +175,11 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                   label="Rollback of"
                   value={
                     version.rollbackOf ? (
-                      <Link
-                        href={`/configuration/versions/${version.rollbackOf}`}
-                        className="text-primary hover:underline"
-                      >
-                        {version.rollbackOf}
-                      </Link>
+                      <Button asChild variant="link" className="h-auto px-0">
+                        <Link href={`/configuration/versions/${version.rollbackOf}`}>
+                          {version.rollbackOf}
+                        </Link>
+                      </Button>
                     ) : (
                       "—"
                     )
@@ -310,7 +309,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
               ) : null}
               <p className="mb-3 text-sm text-muted-foreground">
                 Apply supports workspace.name only; other sections are blocked. This does not establish runtime readiness. Use the{" "}
-                <Link href="/integrate/activate" className="font-medium text-primary hover:underline">Activation Hub</Link>
+                <Button asChild variant="link" className="h-auto px-0"><Link href="/integrate/activate">Activation Hub</Link></Button>
                 {" "}for supported runtime settings, checkpoints, and independent verification.
               </p>
               <div className="flex flex-wrap items-center gap-2">

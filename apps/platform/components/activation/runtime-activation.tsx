@@ -290,9 +290,9 @@ export function RuntimeActivation({
       <Banner variant="info" title="Runtime activation">
         Runs use owner-confirmed connections and verify saved activation settings and context
         coverage. Workspace documents have a separate lifecycle.{" "}
-        <Link className="font-medium underline" href="/configuration">
-          Open workspace drafts
-        </Link>
+        <Button asChild variant="link" className="h-auto px-0">
+          <Link href="/configuration">Open workspace drafts</Link>
+        </Button>
       </Banner>
 
       {canManage ? (
@@ -309,9 +309,9 @@ export function RuntimeActivation({
           ) : !sources.data?.sources.length ? (
             <p className="text-sm text-muted-foreground">
               No eligible workspace connections.{" "}
-              <Link href="/integrate" className="underline">
-                Open Integration Manager
-              </Link>
+              <Button asChild variant="link" className="h-auto px-0">
+                <Link href="/integrate">Open Integration Manager</Link>
+              </Button>
             </p>
           ) : (
             <form onSubmit={start} className="space-y-3">

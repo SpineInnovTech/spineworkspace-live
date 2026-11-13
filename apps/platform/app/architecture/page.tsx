@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Banner, PageHeader, Panel } from "@spineworkspace/design-system";
+import { Banner, Button, PageHeader, Panel } from "@spineworkspace/design-system";
 
 export const metadata: Metadata = {
   title: "Architecture — SpineWorkspace Platform",
@@ -25,9 +25,9 @@ export default function ArchitecturePage() {
           that have an owner.
         </Banner>
         <Panel title="Open the console">
-          <a href="/" className="text-sm font-medium text-primary hover:underline">
-            SpineWorkspace Platform
-          </a>
+          <Button asChild variant="link" className="h-auto px-0">
+            <a href="/">SpineWorkspace Platform</a>
+          </Button>
         </Panel>
       </div>
     </main>

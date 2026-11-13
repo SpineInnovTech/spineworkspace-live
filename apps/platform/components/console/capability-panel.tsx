@@ -117,7 +117,7 @@ export function CapabilityPanel({
                 {routes.map((route) => (
                   <article
                     key={`${route.provider}:${route.capabilityId}`}
-                    className="rounded-md border border-border bg-muted p-4"
+                    className="rounded-lg border border-border bg-muted p-4"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
@@ -145,12 +145,9 @@ export function CapabilityPanel({
                         Connection registry: {route.health.state}. This is not an execution receipt.
                       </p>
                     </details>
-                    <Link
-                      href={TWIN_HOME_ROUTE}
-                      className="mt-4 inline-block text-sm text-primary hover:underline"
-                    >
-                      Choose context in Twin
-                    </Link>
+                    <Button asChild variant="link" className="mt-4 h-auto px-0">
+                      <Link href={TWIN_HOME_ROUTE}>Choose context in Twin</Link>
+                    </Button>
                   </article>
                 ))}
               </div>
@@ -171,9 +168,9 @@ export function CapabilityPanel({
               title="MCP assets"
               description="Endpoint registration and discovery have a separate lifecycle from activated business capabilities."
             >
-              <Link href="/capabilities/mcp-pool" className="text-sm text-primary hover:underline">
-                Open registered MCP servers
-              </Link>
+              <Button asChild variant="link" className="h-auto px-0">
+                <Link href="/capabilities/mcp-pool">Open registered MCP servers</Link>
+              </Button>
             </Panel>
           ) : null}
         </>

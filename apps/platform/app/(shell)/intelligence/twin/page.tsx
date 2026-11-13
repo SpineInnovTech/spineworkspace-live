@@ -1,6 +1,6 @@
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import Link from "next/link";
-import { AuthorityChain, Banner, Panel } from "@spineworkspace/design-system";
+import { AuthorityChain, Banner, Button, Panel } from "@spineworkspace/design-system";
 import { ConsolePage } from "@/components/console/module-page";
 import { HubSpotWorkReadback } from "@/components/twin/hubspot-work-readback";
 import { ApprovalWorkReadback } from "@/components/twin/approval-work-readback";
@@ -62,7 +62,7 @@ export default async function TwinPage({ searchParams }: {
           key={JSON.stringify([scope, personalReference])} scope={boardScopeKey(viewer)} reference={personalReference} /> : null}
         {hasWorkReference && !workReference && !approvalReference && !personalReference ? (
           <Banner variant="warning" title="Work link is incomplete">
-            Open the saved plan from <Link href="/integrate" className="underline">Integration Manager</Link>.
+            Open the saved plan from <Button asChild variant="link" className="h-auto px-0"><Link href="/integrate">Integration Manager</Link></Button>.
           </Banner>
         ) : null}
         <WorkspaceTwinHome key={scope} links={links}
@@ -81,7 +81,7 @@ export default async function TwinPage({ searchParams }: {
                 <p className="mt-3 text-xs leading-5 text-muted-foreground">A denied operation stays denied. Propose-only actions require a separately authorized approver; Twin does not inherit the approver&apos;s role.</p>
               </Panel>
               {canReadConsoleData(viewer) ? <DomainRoles readOnly /> : null}
-              <Link href="/intelligence/domains" className="text-sm underline">Review and manage domain access</Link>
+              <Button asChild variant="link" className="h-auto px-0"><Link href="/intelligence/domains">Review and manage domain access</Link></Button>
             </div>
           }
         />

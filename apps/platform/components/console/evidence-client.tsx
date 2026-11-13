@@ -96,16 +96,16 @@ export function Metric({
 
 export function EvidenceLinks() {
   return (
-    <nav aria-label="Continue in the platform" className="flex flex-wrap gap-3 text-sm">
-      <Link href="/integrate" className="font-medium text-primary hover:underline">
-        Manage connections
-      </Link>
-      <Link href="/integrate/activate" className="font-medium text-primary hover:underline">
-        Open activation runs
-      </Link>
-      <Link href={TWIN_HOME_ROUTE} className="font-medium text-primary hover:underline">
-        Continue with Twin
-      </Link>
+    <nav aria-label="Continue in the platform" className="flex flex-wrap gap-4 text-sm">
+      <Button asChild variant="link" className="h-auto px-0">
+        <Link href="/integrate">Manage connections</Link>
+      </Button>
+      <Button asChild variant="link" className="h-auto px-0">
+        <Link href="/integrate/activate">Open activation runs</Link>
+      </Button>
+      <Button asChild variant="link" className="h-auto px-0">
+        <Link href={TWIN_HOME_ROUTE}>Continue with Twin</Link>
+      </Button>
     </nav>
   );
 }

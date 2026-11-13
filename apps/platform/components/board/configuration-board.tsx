@@ -42,13 +42,12 @@ const STATUS_TONE: Record<ConfigVersion["status"], "success" | "warning" | "dang
 
 function VersionLink({ version }: { version: ConfigVersion }) {
   return (
-    <Link
-      href={`/configuration/versions/${version.id}`}
-      className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline"
-    >
-      v{version.version}
-      <ArrowRight className="size-3.5" aria-hidden />
-    </Link>
+    <Button asChild variant="link" className="h-auto px-0">
+      <Link href={`/configuration/versions/${version.id}`}>
+        v{version.version}
+        <ArrowRight className="size-3.5" aria-hidden />
+      </Link>
+    </Button>
   );
 }
 
@@ -150,7 +149,7 @@ export function ConfigurationBoard({ scope }: { scope: WorkspaceConfigScope }) {
                   : "No recorded readback"} />
               </FieldGroup>
               <p className="mt-3 text-xs text-muted-foreground">
-                The <Link className="text-primary underline" href="/configure/versions">compiled deployment artifact</Link> has its own release identity.
+                The <Button asChild variant="link" className="h-auto px-0"><Link href="/configure/versions">compiled deployment artifact</Link></Button> has its own release identity.
               </p>
             </Panel>
 

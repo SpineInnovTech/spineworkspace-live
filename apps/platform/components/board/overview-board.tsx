@@ -45,13 +45,12 @@ function SummaryCard({ summary }: { summary: BoardSummary }) {
       </div>
       <div className="space-y-2">
         <AsOfStamp value={summary.asOf} source={summary.source} />
-        <Link
-          href={summary.drilldown.href}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-        >
-          {summary.drilldown.label}
-          <ArrowRight className="size-3.5" aria-hidden />
-        </Link>
+        <Button asChild variant="link" className="h-auto px-0">
+          <Link href={summary.drilldown.href}>
+            {summary.drilldown.label}
+            <ArrowRight className="size-3.5" aria-hidden />
+          </Link>
+        </Button>
       </div>
     </div>
   );

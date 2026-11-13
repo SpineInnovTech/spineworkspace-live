@@ -11,6 +11,7 @@ import {
   CoreTableHead,
   CoreTableHeader,
   CoreTableRow,
+  Button,
   Label,
   Panel,
   StatusPill,
@@ -522,12 +523,9 @@ export function MappingsPanel({ rows }: { rows: ProviderClassification[] }) {
           Console has no authorized owner read for those workspace records yet; the definitions
           above do not stand in for them.
         </p>
-        <Link
-          href="/configure/schemas"
-          className="mt-3 inline-block text-sm text-primary hover:underline"
-        >
-          Inspect canonical target fields
-        </Link>
+        <Button asChild variant="link" className="mt-3 h-auto px-0">
+          <Link href="/configure/schemas">Inspect canonical target fields</Link>
+        </Button>
       </Panel>
     </div>
   );
@@ -627,15 +625,14 @@ export function PoliciesPanel({ model }: { model: CompiledPolicyCatalogue }) {
           </div>
         </dl>
         <div className="mt-4 flex flex-wrap gap-4 text-sm">
-          <Link
-            href={`/platform/configuration-fabric/manifests?lane=${encodeURIComponent(model.lane)}`}
-            className="text-primary hover:underline"
-          >
-            Inspect compiled definitions
-          </Link>
-          <Link href="/govern/approvals" className="text-primary hover:underline">
-            Review governed decisions
-          </Link>
+          <Button asChild variant="link" className="h-auto px-0">
+            <Link href={`/platform/configuration-fabric/manifests?lane=${encodeURIComponent(model.lane)}`}>
+              Inspect compiled definitions
+            </Link>
+          </Button>
+          <Button asChild variant="link" className="h-auto px-0">
+            <Link href="/govern/approvals">Review governed decisions</Link>
+          </Button>
         </div>
       </Panel>
     </div>

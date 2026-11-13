@@ -157,9 +157,9 @@ export function McpServersPanel({ scope, canManage }: { scope: string; canManage
                         ]}
                       />
                     </div>
-                    <Link href="/integrate" className="mt-3 inline-block text-sm text-primary hover:underline">
-                      Manage the provider connection
-                    </Link>
+                    <Button asChild variant="link" className="mt-3 h-auto px-0">
+                      <Link href="/integrate">Manage the provider connection</Link>
+                    </Button>
                     <p className="mt-3 text-xs text-muted-foreground">
                       {server.status === "pending_discovery"
                         ? "Endpoint registered. Workspace discovery and review are tracked in the tool inventory above."
@@ -259,12 +259,9 @@ export function McpServersPanel({ scope, canManage }: { scope: string; canManage
               <li>Establish discovery and authorized access through the owning integration.</li>
               <li>Review activated routes before selecting context in Twin.</li>
             </ol>
-            <Link
-              href="/capabilities/network"
-              className="mt-4 inline-block text-sm text-primary hover:underline"
-            >
-              Inspect activated routes
-            </Link>
+            <Button asChild variant="link" className="mt-4 h-auto px-0">
+              <Link href="/capabilities/network">Inspect activated routes</Link>
+            </Button>
           </Panel>
         </div>
       </div>

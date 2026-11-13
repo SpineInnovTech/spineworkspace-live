@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Capability, Twin, and activation actions use the link button
+
+- Capability routes, MCP Pool, evidence, context, overview drilldowns, configuration versions, Twin setup, and activation actions use the shared link button. Personal intake cards use the console radius and shadow. The public architecture page uses the same link. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Console centers use the page frame
 
 - Setup, configuration, approvals, administration, readiness, API keys, fleet, governance, and Integrations fill the console frame instead of a second narrower column. Configuration and setup actions use the shared link button. The deployment-binding table sits in its panel without a nested card. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
