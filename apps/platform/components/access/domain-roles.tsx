@@ -11,6 +11,7 @@ import {
   CoreTableRow,
   Panel,
 } from "@spineworkspace/design-system";
+import { ConsoleSelect } from "@/components/console/console-fields";
 import {
   parseDomainRoleAck,
   parseDomainRoles,
@@ -221,12 +222,12 @@ function DomainRolesSession({
             {canManage ? (
               <label className="flex flex-col gap-2">
                 Member
-                <select
+                <ConsoleSelect
                   aria-label="Member"
+                  className="max-w-lg"
                   value={data.target.id}
                   disabled={busy || uncertain}
                   onChange={(event) => selectMember(event.target.value)}
-                  className="rounded border border-border bg-background p-2"
                 >
                   {!data.members.some((entry) => entry.id === data.target.id) ? (
                     <option value={data.target.id}>{data.target.name}</option>
@@ -236,7 +237,7 @@ function DomainRolesSession({
                       {entry.name} · {entry.membershipRole}
                     </option>
                   ))}
-                </select>
+                </ConsoleSelect>
               </label>
             ) : (
               <p>
@@ -305,11 +306,11 @@ function DomainRolesSession({
                     </CoreTableCell>
                     {canManage ? (
                       <CoreTableCell>
-                        <select
+                        <ConsoleSelect
                           aria-label={`Access for ${domain.label}`}
+                          className="mt-0 w-auto min-w-36"
                           value={domain.role}
                           disabled={busy || uncertain || Boolean(review)}
-                          className="rounded border border-border bg-background p-2"
                           onChange={(event) => {
                             const role = event.target.value;
                             if (
@@ -329,7 +330,7 @@ function DomainRolesSession({
                           <option value="revoked">No access</option>
                           <option value="viewer">Viewer</option>
                           <option value="contributor">Contributor</option>
-                        </select>
+                        </ConsoleSelect>
                       </CoreTableCell>
                     ) : null}
                   </CoreTableRow>

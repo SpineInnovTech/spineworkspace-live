@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Banner, Button } from "@spineworkspace/design-system";
+import { ConsoleInput, ConsoleTextarea } from "@/components/console/console-fields";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 
 interface WorkPlan {
@@ -125,16 +126,16 @@ export function PersonalHubSpotCompanyWork({ path, scope, grantId, companyId, po
           <form onSubmit={(event) => void prepare(event)} className="grid max-w-xl gap-3">
             <label className="grid gap-1 text-sm">
               Active Work ID you own in this workspace
-              <input
+              <ConsoleInput
                 required maxLength={240} value={workId} onChange={(event) => setWorkId(event.target.value)}
-                disabled={busy} className="h-9 rounded-md border border-border bg-background px-2"
+                disabled={busy} className="mt-0"
               />
             </label>
             <label className="grid gap-1 text-sm">
               Proposed company description
-              <textarea
+              <ConsoleTextarea
                 required maxLength={2000} rows={3} value={description} onChange={(event) => setDescription(event.target.value)}
-                disabled={busy} className="rounded-md border border-border bg-background p-2"
+                disabled={busy} className="mt-0"
               />
             </label>
             <Button type="submit" className="w-fit" disabled={busy || !workId.trim() || !description.trim()}>

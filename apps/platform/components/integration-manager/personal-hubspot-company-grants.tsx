@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import useSWR from "swr";
 import { Button, Panel } from "@spineworkspace/design-system";
+import { ConsoleInput } from "@/components/console/console-fields";
 
 import { PersonalHubSpotCompanyWork } from "./personal-hubspot-company-work";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
@@ -105,9 +106,9 @@ export function PersonalHubSpotCompanyGrants({ scope, authorized }: { scope: str
         <form onSubmit={create} className="flex flex-wrap items-end gap-3">
           <label htmlFor="hubspot-company-id" className="flex flex-col gap-1 text-sm">
             HubSpot company ID
-            <input id="hubspot-company-id" required pattern="[1-9][0-9]{0,19}" inputMode="numeric"
+            <ConsoleInput id="hubspot-company-id" required pattern="[1-9][0-9]{0,19}" inputMode="numeric"
               value={companyId} onChange={(event) => setCompanyId(event.target.value)}
-              className="h-9 rounded-md border border-border bg-background px-2" />
+              className="mt-0 w-48" />
           </label>
           <label className="flex min-h-9 items-center gap-2 text-sm">
             <input type="checkbox" checked={allowUpdate} onChange={(event) => setAllowUpdate(event.target.checked)} />

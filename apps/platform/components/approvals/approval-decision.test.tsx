@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
-import { act, type ReactNode } from "react";
+import { act, type ButtonHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ApprovalDecision } from "./approval-decision";
 vi.mock("@spineworkspace/design-system", () => ({
   Panel: ({children}: {children: ReactNode}) => <section>{children}</section>,
   Banner: ({children}: {children: ReactNode}) => <aside>{children}</aside>,
+  Button: ({ children, variant: _variant, size: _size, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: string; size?: string }) => <button {...props}>{children}</button>,
+  Textarea: (props: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea {...props} />,
 }));
 const scope = {tenantId: "tenant", workspaceId: "workspace", userId: "reviewer"};
 const planId = "xpl_fixture", planHash = "a".repeat(64);

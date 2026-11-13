@@ -1,0 +1,28 @@
+import type { ComponentProps } from "react";
+import { twMerge } from "tailwind-merge";
+import { Input, Textarea } from "@spineworkspace/design-system";
+
+const selectClass =
+  "border-input mt-1 h-9 w-full min-w-0 rounded-md border bg-transparent px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50";
+
+function withClass(base: string, className?: string) {
+  return twMerge(base, className);
+}
+
+/** Text field for console centers. Uses the design-system input. */
+export function ConsoleInput({ className, ...props }: ComponentProps<typeof Input>) {
+  return <Input className={withClass("mt-1", className)} {...props} />;
+}
+
+/** Multi-line field for console centers. Uses the design-system textarea. */
+export function ConsoleTextarea({ className, ...props }: ComponentProps<typeof Textarea>) {
+  return <Textarea className={withClass("mt-1", className)} {...props} />;
+}
+
+/**
+ * Native select styled with the same border, height, and focus ring as Input.
+ * Keeps the browser select so existing option values and change events stay intact.
+ */
+export function ConsoleSelect({ className, ...props }: ComponentProps<"select">) {
+  return <select data-slot="select" className={withClass(selectClass, className)} {...props} />;
+}

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import useSWR from "swr";
 import { Banner, Button, Panel } from "@spineworkspace/design-system";
+import { ConsoleInput } from "@/components/console/console-fields";
 import { parseContextGraphEvidence, type ContextGraphEvidence } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { useBoardScope } from "@/lib/board-scope-context";
@@ -33,7 +34,7 @@ function GraphSession({ scope }: { scope: string }) {
       <p className="text-xs text-muted-foreground">Canonical Pipeline owner · checked {new Date(data.observedAt).toLocaleString()} · {data.nodes.length} admitted nodes · {data.edges.length} relationships{data.truncated ? " · bounded to 100 nodes and 200 relationships; additional records are not shown" : ""}</p>
       <div className="grid gap-4 lg:grid-cols-[minmax(240px,1fr)_2fr]">
         <Panel title="Workspace entities" description="Search the admitted records in this graph.">
-          <label className="block text-sm" htmlFor="graph-search">Find an entity</label><input id="graph-search" value={query} onChange={event => setQuery(event.target.value)} className="my-2 w-full rounded-md border p-2" />
+          <label className="block text-sm" htmlFor="graph-search">Find an entity<ConsoleInput id="graph-search" value={query} onChange={event => setQuery(event.target.value)} /></label>
           {!data.nodes.length ? <p className="text-sm">No current canonical records have workspace admission evidence yet. Tenant-wide legacy records are not included.</p> : !matches.length ? <p>No matching entity in this graph.</p> : <ul className="max-h-[36rem] space-y-2 overflow-y-auto">{matches.map(node => <li key={node.id}><button type="button" aria-pressed={node.id === selectedId} onClick={() => setSelectedId(node.id)} className="w-full rounded-md border p-3 text-left"><strong className="block">{node.label}</strong><span className="text-xs text-muted-foreground">{node.type} · version {node.version}</span></button></li>)}</ul>}
         </Panel>
         <Panel title={selected ? `${selected.label}: relationships` : "Inspect an entity"} description="The graph follows recorded directed relationships; it does not infer missing links.">

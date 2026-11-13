@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import useSWR from "swr";
 import { Banner, Button, CoreTable, CoreTableBody, CoreTableCell, CoreTableHead, CoreTableHeader, CoreTableRow, Panel } from "@spineworkspace/design-system";
+import { ConsoleInput } from "@/components/console/console-fields";
 import { parseContinuityConsoleEvidence, type ContinuityConsoleEvidence } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { useBoardScope } from "@/lib/board-scope-context";
@@ -33,7 +34,7 @@ function ContinuitySession({ scope, mode }: { scope: string; mode: Mode }) {
       </div><div className="mt-4 flex gap-4 text-sm"><Link href="/context/continuity">Inspect continuity</Link><Link href="/pipelines/reconciliation">Review reconciliation</Link></div></Panel> : null}
       <Panel title={mode === "reconciliation" ? "Recorded verification and reconciliation" : "Continuity runs"} description="These are persisted owner observations. Reconciliation alone does not prove current Work readiness or approve an action.">
         {data.runs.length === 0 ? <p className="text-sm">No continuity records with current ownership and workspace evidence were found for your Work.</p> : <>
-          <label className="block text-sm">Filter your records<input className="ml-3 rounded-md border p-2" value={query} onChange={event => setQuery(event.target.value)} placeholder="Work, run or recorded state" /></label>
+          <label className="block max-w-lg text-sm">Filter your records<ConsoleInput value={query} onChange={event => setQuery(event.target.value)} placeholder="Work, run or recorded state" /></label>
           <div className="mt-3"><CoreTable><CoreTableHeader><CoreTableRow><CoreTableHead scope="col">Work / run</CoreTableHead><CoreTableHead scope="col">Stage / status</CoreTableHead><CoreTableHead scope="col">Verification</CoreTableHead><CoreTableHead scope="col">Reconciliation</CoreTableHead><CoreTableHead scope="col">Updated</CoreTableHead></CoreTableRow></CoreTableHeader><CoreTableBody>{runs.map(run => <CoreTableRow key={run.runId}><CoreTableCell><button className="text-left text-primary underline" onClick={() => setSelectedId(run.runId)}>{run.workTitle}</button><p className="break-all text-xs text-muted-foreground">{run.runId}</p></CoreTableCell><CoreTableCell>{run.currentStage}<div>{run.status}</div></CoreTableCell><CoreTableCell>{run.verificationState ?? "Not recorded"}</CoreTableCell><CoreTableCell>{run.reconciliationState ?? "Not recorded"}</CoreTableCell><CoreTableCell>{time(run.updatedAt)}</CoreTableCell></CoreTableRow>)}</CoreTableBody></CoreTable></div>
           {!runs.length ? <p className="mt-3 text-sm">No shown records match this filter.</p> : null}
         </>}

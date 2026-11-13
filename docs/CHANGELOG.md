@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Console fields use the shared controls
+
+- Text, number, and choice fields in the console centers use the design-system input and textarea, and a select with the same border and focus ring. Governance, developer, and approval actions use the shared button. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Planning notes stop offering a live checkout
 
 - The commercial playbook no longer shows unread traffic as live. Pricing and capability notes link to billing instead of a checkout button. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

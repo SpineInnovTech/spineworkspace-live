@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Banner,
+  Button,
   CoreTable,
   CoreTableBody,
   CoreTableCell,
@@ -15,6 +16,7 @@ import {
   type DeveloperConsoleSnapshot,
   type DeveloperWebhook,
 } from "@spineworkspace/contracts";
+import { ConsoleInput, ConsoleSelect } from "@/components/console/console-fields";
 import { BOARD_SCOPE_HEADER, boardScopeKey, type BoardScope } from "@/lib/board-scope";
 export type DeveloperPanel = "playground" | "webhooks" | "logs" | "usage";
 const labels: Record<string, string> = {
@@ -26,7 +28,6 @@ const labels: Record<string, string> = {
   authentication_required: "Sign in again to continue.",
   request_key_conflict: "This request changed. Refresh before trying again.",
 };
-const button = "rounded-md border border-border px-3 py-2 text-sm disabled:opacity-50";
 export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: DeveloperPanel }) {
   const scopeKey = boardScopeKey(scope),
     scopeRef = useRef(scopeKey);
@@ -179,9 +180,9 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
           Activity covers API checks made in this Console. It is not total API traffic or a billing
           meter.
         </p>
-        <button className={button} onClick={() => void refresh()} disabled={busy}>
+        <Button type="button" variant="outline" size="sm" onClick={() => void refresh()} disabled={busy}>
           Refresh saved activity
-        </button>
+        </Button>
       </div>
       {!data ? (
         <Panel title="Developer activity">
@@ -207,9 +208,8 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
               >
                 <label className="block text-sm">
                   Operation
-                  <select
+                  <ConsoleSelect
                     aria-label="API operation"
-                    className="mt-1 block w-full rounded border bg-background p-2"
                     value={operation}
                     onChange={(event) => setOperation(event.target.value)}
                   >
@@ -218,11 +218,11 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                         {item.label} — {item.method} {item.path}
                       </option>
                     ))}
-                  </select>
+                  </ConsoleSelect>
                 </label>
-                <button type="submit" disabled={busy || !data.operations.length} className={button}>
+                <Button type="submit" disabled={busy || !data.operations.length}>
                   {busy ? "Checking…" : "Run read check"}
-                </button>
+                </Button>
               </form>
               {result !== null && (
                 <pre
@@ -325,33 +325,30 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                 >
                   <label className="text-sm">
                     Name
-                    <input
+                    <ConsoleInput
                       required
                       maxLength={120}
-                      className="mt-1 block w-full rounded border bg-background p-2"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                     />
                   </label>
                   <label className="text-sm">
                     HTTPS receiver URL
-                    <input
+                    <ConsoleInput
                       required
                       type="url"
-                      className="mt-1 block w-full rounded border bg-background p-2"
                       value={url}
                       onChange={(e) => setUrl(e.target.value)}
                     />
                   </label>
                   <label className="text-sm">
                     Receiver signing secret
-                    <input
+                    <ConsoleInput
                       required
                       type="password"
                       autoComplete="new-password"
                       minLength={32}
                       maxLength={256}
-                      className="mt-1 block w-full rounded border bg-background p-2"
                       value={secret}
                       onChange={(e) => setSecret(e.target.value)}
                     />
@@ -361,13 +358,12 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                     returned here. Approved origins:{" "}
                     {data.webhookRuntime.allowedOrigins.join(", ") || "None configured"}.
                   </p>
-                  <button
-                    className={button}
+                  <Button
                     disabled={busy || !data.webhookRuntime.available}
                     type="submit"
                   >
                     Save paused endpoint
-                  </button>
+                  </Button>
                 </form>
               </Panel>
               <Panel
@@ -380,7 +376,7 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                   <div className="space-y-3">
                     {data.webhooks.map((hook) => (
                       <article key={hook.id} className="rounded border p-3">
-                        <h3 className="font-medium">{hook.name}</h3>
+                        <p className="font-medium">{hook.name}</p>
                         <p className="break-all text-sm">{hook.url}</p>
                         <p className="mt-1 text-sm">
                           {hook.state} · revision {hook.revision} · {hook.eventType}
@@ -388,8 +384,10 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                         <div className="mt-3 flex gap-2">
                           {hook.state !== "revoked" && (
                             <>
-                              <button
-                                className={button}
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
                                 disabled={
                                   busy ||
                                   (hook.state === "paused" && !data.webhookRuntime.available)
@@ -399,14 +397,16 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                                 }
                               >
                                 {hook.state === "active" ? "Pause" : "Activate"}
-                              </button>
-                              <button
-                                className={button}
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
                                 disabled={busy}
                                 onClick={() => void update(hook, "revoked")}
                               >
                                 Revoke
-                              </button>
+                              </Button>
                             </>
                           )}
                         </div>
@@ -436,13 +436,16 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                         </p>
                         <p className="break-all text-xs">Payload digest: {item.payloadSha256}</p>
                         {["retry", "queued"].includes(item.state) && (
-                          <button
-                            className={`${button} mt-2`}
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="mt-2"
                             disabled={busy || !data.webhookRuntime.available}
                             onClick={() => void mutate(`deliveries/${item.id}/retry`, "POST", {})}
                           >
                             Retry same delivery
-                          </button>
+                          </Button>
                         )}
                       </article>
                     ))}

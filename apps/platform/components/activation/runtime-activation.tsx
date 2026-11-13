@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import useSWR from "swr";
 import { Banner, Button, Input, Label, Panel, StatusPill } from "@spineworkspace/design-system";
+import { ConsoleSelect } from "@/components/console/console-fields";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 
 type Source = { id: string; name: string; health: string };
@@ -45,8 +46,6 @@ type Run = RunSummary & {
 };
 
 const PATH = "/integrate/activate";
-const SELECT =
-  "h-9 w-full rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const runHref = (runId: string) => `${PATH}?run=${encodeURIComponent(runId)}`;
 const display = (value: string) => value.replaceAll("_", " ");
 const tone = (status: string) =>
@@ -124,19 +123,19 @@ function ConfigurationFields() {
     <div className="grid gap-3 sm:grid-cols-2">
       <div className="space-y-1">
         <Label htmlFor="activation-posture">Governance posture</Label>
-        <select id="activation-posture" name="posture" className={SELECT}>
+        <ConsoleSelect id="activation-posture" name="posture" className="mt-0">
           <option value="standard">Standard</option>
           <option value="strict">Strict</option>
           <option value="adaptive">Adaptive</option>
-        </select>
+        </ConsoleSelect>
       </div>
       <div className="space-y-1">
         <Label htmlFor="activation-depth">Projection depth</Label>
-        <select id="activation-depth" name="depth" className={SELECT} defaultValue="standard">
+        <ConsoleSelect id="activation-depth" name="depth" className="mt-0" defaultValue="standard">
           <option value="summary">Summary</option>
           <option value="standard">Standard</option>
           <option value="deep">Deep</option>
-        </select>
+        </ConsoleSelect>
       </div>
       <div className="space-y-1">
         <Label htmlFor="activation-agents">Agent IDs</Label>
@@ -153,20 +152,20 @@ function ConfigurationFields() {
       </div>
       <div className="space-y-1">
         <Label htmlFor="activation-retention">Working memory retention</Label>
-        <select id="activation-retention" name="retention" className={SELECT} defaultValue="7">
+        <ConsoleSelect id="activation-retention" name="retention" className="mt-0" defaultValue="7">
           {[1, 7, 30].map((days) => (
             <option key={days} value={days}>
               {days} {days === 1 ? "day" : "days"}
             </option>
           ))}
-        </select>
+        </ConsoleSelect>
       </div>
       <div className="space-y-1">
         <Label htmlFor="activation-approver">Organizational memory reviewer</Label>
-        <select id="activation-approver" name="approver" className={SELECT}>
+        <ConsoleSelect id="activation-approver" name="approver" className="mt-0">
           <option value="reviewer">Reviewer</option>
           <option value="owner">Owner</option>
-        </select>
+        </ConsoleSelect>
       </div>
       <Label className="flex items-center gap-2">
         <input type="checkbox" name="personalMemory" /> Enable personal memory
@@ -318,11 +317,11 @@ export function RuntimeActivation({
             <form onSubmit={start} className="space-y-3">
               <div className="space-y-1">
                 <Label htmlFor="activation-source">Workspace connection</Label>
-                <select
+                <ConsoleSelect
                   id="activation-source"
                   value={sourceRef}
                   onChange={(event) => setSourceRef(event.target.value)}
-                  className={SELECT}
+                  className="mt-0"
                   disabled={pending}
                   required
                 >
@@ -332,7 +331,7 @@ export function RuntimeActivation({
                       {source.name} · {source.id}
                     </option>
                   ))}
-                </select>
+                </ConsoleSelect>
               </div>
               <Button type="submit" disabled={!sourceRef || pending}>
                 Start run

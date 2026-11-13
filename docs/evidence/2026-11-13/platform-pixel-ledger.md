@@ -109,6 +109,10 @@ The commercial playbook no longer shows a green badge of unread uniques and requ
 
 `/architecture` no longer renders the unsigned service grid or its CDN logos. The page says the old illustration is not the current platform map and links to the console. `/tailadmin-architecture` redirects to `/architecture`, so that address no longer uses the TailAdmin title. The diagram component file remains in the repo and is not imported by a route. A component test checks the heading and that the page does not contain the old claim. The page was not opened in a browser.
 
+## Console fields, 2026-11-13
+
+Continuity, reconciliation, the entity graph, intelligence settings and preflight, pipeline stage filters, the control console, developer checks and receivers, API key issue, domain access, Twin business context, HubSpot company grants, personal and runtime activation, and approval notes were using bare inputs and selects. Those fields now use the design-system input and textarea. Choice lists use a native select with the same border, height, and focus ring, so existing option values stay intact. Governance refresh and policy save, developer actions, and approval decisions use the shared button. Icon search bars that already sit in a bordered field, and the block editor’s transparent writing fields, stay as they are. Component tests cover the shared slots and the centers that already had tests. The authenticated pages were not opened.
+
 ## Not proven
 
 - No authenticated browser pass of `apps/platform` across desktop widths.

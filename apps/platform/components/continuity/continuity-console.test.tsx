@@ -18,7 +18,7 @@ afterEach(async () => { await act(async () => root.unmount()); container.remove(
 async function render(mode: "summary" | "continuity" | "reconciliation" = "continuity", nextScope = scope) { await act(async () => root.render(<SWRConfig value={{ provider: () => cache, dedupingInterval: 0 }}><BoardScopeProvider scope={nextScope}><ContinuityConsole mode={mode} /></BoardScopeProvider></SWRConfig>)); }
 function button(text: string) { const found = [...container.querySelectorAll("button")].find(item => item.textContent?.includes(text)); if (!found) throw new Error(`Missing ${text}`); return found; }
 it.each(["summary", "continuity", "reconciliation"] as const)("renders %s only from owned workspace evidence", async mode => {
-  await render(mode); expect(container.textContent).toContain("Your Work in this workspace"); expect(container.textContent).toContain("pending_verification"); expect(container.textContent).not.toContain("Promotion candidates");
+  await render(mode); expect(container.textContent).toContain("Your Work in this workspace"); expect(container.textContent).toContain("pending_verification"); expect(container.textContent).not.toContain("Promotion candidates"); expect(container.querySelector("[data-slot=input]")).toBeTruthy();
   await act(async () => button("Private fixture Work").click()); expect(container.textContent).toContain("recorded run"); expect(container.querySelector('a[href="/govern/approvals/xpl_fixture"]')).toBeTruthy(); expect(container.textContent).toContain("Not recorded");
 });
 it.each([401, 403, 409, 503])("suppresses previous private rows, counts and selected detail after HTTP%s", async status => {

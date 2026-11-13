@@ -2,6 +2,7 @@
 import { useState } from "react";
 import useSWR from "swr";
 import { Banner, Button, CoreTable, CoreTableBody, CoreTableCell, CoreTableHead, CoreTableHeader, CoreTableRow, Panel } from "@spineworkspace/design-system";
+import { ConsoleInput } from "@/components/console/console-fields";
 import { parseOperatorReconciliation, type OperatorReconciliationEvidence } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { useBoardScope } from "@/lib/board-scope-context";
@@ -23,7 +24,7 @@ function ReconciliationSession({ scope }: { scope: string }) {
     {data ? <Panel title="Reconciliation failures" description="Only operational identifiers, recorded states and timestamps are exposed. Customer Work titles, business data and raw errors are excluded.">
       <p className="text-xs text-muted-foreground">Tenants verified {data.authority.role} access at {new Date(data.authority.verifiedAt).toLocaleString()} · Pipeline checked {new Date(data.observedAt).toLocaleString()} · {data.failures.length} records shown{data.truncated ? " · additional records exist outside this window" : ""}</p>
       {!data.failures.length ? <p className="mt-3 text-sm">No failed or mismatched records with current workspace evidence were returned by the owner.</p> : <>
-        <label className="mt-3 block text-sm">Filter operational identifiers<input className="ml-3 rounded-md border p-2" value={query} onChange={event => setQuery(event.target.value)} /></label>
+        <label className="mt-3 block max-w-lg text-sm">Filter operational identifiers<ConsoleInput value={query} onChange={event => setQuery(event.target.value)} /></label>
         <div className="mt-3"><CoreTable><CoreTableHeader><CoreTableRow><CoreTableHead scope="col">Tenant / workspace</CoreTableHead><CoreTableHead scope="col">Run / correlation</CoreTableHead><CoreTableHead scope="col">Stage / status</CoreTableHead><CoreTableHead scope="col">Verification / reconciliation</CoreTableHead><CoreTableHead scope="col">Updated</CoreTableHead></CoreTableRow></CoreTableHeader><CoreTableBody>{rows.map(row => <CoreTableRow key={`${row.tenantId}:${row.runId}`}><CoreTableCell className="break-all">{row.tenantId}<div className="text-xs">{row.workspaceId}</div></CoreTableCell><CoreTableCell className="break-all">{row.runId}<div className="text-xs">{row.correlationId}</div></CoreTableCell><CoreTableCell>{row.stage}<div>{row.status}</div></CoreTableCell><CoreTableCell>{row.verificationState ?? "Not recorded"}<div>{row.reconciliationState ?? "Not recorded"}</div></CoreTableCell><CoreTableCell>{new Date(row.updatedAt).toLocaleString()}</CoreTableCell></CoreTableRow>)}</CoreTableBody></CoreTable></div>
         {!rows.length ? <p className="mt-3 text-sm">No shown records match this filter.</p> : null}
       </>}

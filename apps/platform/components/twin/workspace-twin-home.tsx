@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Banner, Button, Panel, Textarea } from "@spineworkspace/design-system";
+import { ConsoleSelect } from "@/components/console/console-fields";
 import type {
   WorkspaceTwinAnswer,
   WorkspaceTwinPlan,
@@ -321,9 +322,8 @@ function WorkspaceTwinSession({
             </label>
             <label className="grid gap-2 text-sm">
               Business context
-              <select
+              <ConsoleSelect
                 aria-label="Business context"
-                className="rounded border bg-background p-2"
                 value={entity}
                 onChange={(event) => setEntity(event.target.value)}
                 disabled={busy || denied || !!pending || !records}
@@ -334,7 +334,7 @@ function WorkspaceTwinSession({
                     {row.label} · {row.entityType} · version {row.version}
                   </option>
                 ))}
-              </select>
+              </ConsoleSelect>
             </label>
             <p className="text-xs text-muted-foreground">
               Records come from canonical admissions in this workspace. Access is checked again when

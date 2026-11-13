@@ -14,6 +14,7 @@ import {
   Panel,
   StatusPill,
 } from "@spineworkspace/design-system";
+import { ConsoleInput, ConsoleSelect, ConsoleTextarea } from "@/components/console/console-fields";
 import {
   parseControlEvidence,
   type ControlCommand,
@@ -54,7 +55,6 @@ async function readEvidence([view, scope]: [ControlView, string]): Promise<Contr
   return data;
 }
 const when = (v: string) => new Date(v).toLocaleString();
-const input = "w-full rounded-md border border-border bg-background p-2 text-sm";
 type Draft = Exclude<ControlCommand, { operation: "create_incident" }>;
 function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
   const read = useSWR([view, scope], readEvidence, {
@@ -188,9 +188,8 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
           {view !== "access" ? (
             <label className="block max-w-lg text-sm">
               Filter visible records
-              <input
+              <ConsoleInput
                 aria-label="Filter visible records"
-                className={input}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -515,10 +514,9 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                 {draft?.operation === "rename_tenant" ? (
                   <label className="block text-sm">
                     Display name
-                    <input
+                    <ConsoleInput
                       required
                       maxLength={160}
-                      className={input}
                       value={draft.name}
                       onChange={(e) => setDraft({ ...draft, name: e.target.value })}
                     />
@@ -527,8 +525,7 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                 {draft?.operation === "review_release" ? (
                   <label className="block text-sm">
                     Review decision
-                    <select
-                      className={input}
+                    <ConsoleSelect
                       value={draft.verdict}
                       onChange={(e) =>
                         setDraft({
@@ -539,51 +536,47 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                     >
                       <option value="accepted">Record reviewed</option>
                       <option value="needs_attention">Needs attention</option>
-                    </select>
+                    </ConsoleSelect>
                   </label>
                 ) : null}
                 {create ? (
                   <>
                     <label className="block text-sm">
                       Affected tenant ID
-                      <input
+                      <ConsoleInput
                         required
                         maxLength={240}
-                        className={input}
                         value={tenantId}
                         onChange={(e) => setTenantId(e.target.value)}
                       />
                     </label>
                     <label className="block text-sm">
                       Incident title
-                      <input
+                      <ConsoleInput
                         required
                         maxLength={200}
-                        className={input}
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
                       />
                     </label>
                     <label className="block text-sm">
                       Severity
-                      <select
-                        className={input}
+                      <ConsoleSelect
                         value={severity}
                         onChange={(e) => setSeverity(e.target.value as ControlIncident["severity"])}
                       >
                         {["low", "medium", "high", "critical"].map((s) => (
                           <option key={s}>{s}</option>
                         ))}
-                      </select>
+                      </ConsoleSelect>
                     </label>
                   </>
                 ) : null}
                 <label className="block text-sm">
                   Audit note
-                  <textarea
+                  <ConsoleTextarea
                     required
                     maxLength={1000}
-                    className={input}
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                   />

@@ -11,6 +11,7 @@ import {
   type ApiKeyRecord,
 } from "@spineworkspace/contracts";
 import { Button, Panel } from "@spineworkspace/design-system";
+import { ConsoleInput } from "@/components/console/console-fields";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { useBoardScope } from "@/lib/board-scope-context";
 
@@ -349,8 +350,7 @@ function KeysSession({ scope }: { scope: string }) {
             >
               <label className="text-sm">
                 Key name
-                <input
-                  className="mt-1 block w-full rounded-md border bg-background p-2"
+                <ConsoleInput
                   value={name}
                   maxLength={80}
                   disabled={busy}
@@ -362,8 +362,8 @@ function KeysSession({ scope }: { scope: string }) {
               </label>
               <label className="text-sm">
                 Expires in days
-                <input
-                  className="mt-1 block w-28 rounded-md border bg-background p-2"
+                <ConsoleInput
+                  className="w-28"
                   type="number"
                   min={1}
                   max={90}

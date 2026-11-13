@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import useSWR from "swr";
 import { Banner, Button, Panel } from "@spineworkspace/design-system";
+import { ConsoleInput, ConsoleSelect } from "@/components/console/console-fields";
 import {
   parsePersonalActivationEvidence,
   type PersonalActivation as Activation,
@@ -148,12 +149,12 @@ export function PersonalActivation({
           <form className="space-y-2" onSubmit={start}>
             <label className="grid gap-1 text-sm">
               Your company grant
-              <select
+              <ConsoleSelect
                 required
                 value={grantId}
                 onChange={(event) => setGrantId(event.target.value)}
                 disabled={busy}
-                className="rounded border p-2"
+                className="mt-0"
               >
                 <option value="">Choose a company</option>
                 {grants.data.map((grant) => (
@@ -161,17 +162,17 @@ export function PersonalActivation({
                     Company {grant.companyId}
                   </option>
                 ))}
-              </select>
+              </ConsoleSelect>
             </label>
             <label className="grid gap-1 text-sm">
               Existing Work reference
-              <input
+              <ConsoleInput
                 required
                 maxLength={240}
                 value={workId}
                 onChange={(event) => setWorkId(event.target.value)}
                 disabled={busy}
-                className="rounded border p-2"
+                className="mt-0"
               />
             </label>
             <Button disabled={busy || !workId.trim() || !grantId}>

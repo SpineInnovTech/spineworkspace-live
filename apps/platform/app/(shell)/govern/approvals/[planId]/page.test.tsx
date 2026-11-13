@@ -1,4 +1,4 @@
-import { createElement, type ReactNode } from "react";
+import { createElement, type ButtonHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
 
@@ -37,7 +37,19 @@ vi.mock("@/components/shell/session-recovery", () => ({
 vi.mock("@spineworkspace/design-system", () => {
   const panel = ({ title, children }: { title?: string; children: ReactNode }) =>
     createElement("section", null, title, children);
-  return { Banner: panel, Panel: panel, PlatformBadge: panel };
+  return {
+    Banner: panel,
+    Panel: panel,
+    PlatformBadge: panel,
+    Button: ({
+      variant: _variant,
+      size: _size,
+      ...props
+    }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: string; size?: string }) =>
+      createElement("button", props),
+    Textarea: (props: TextareaHTMLAttributes<HTMLTextAreaElement>) =>
+      createElement("textarea", props),
+  };
 });
 vi.mock("@/components/access/access-data", () => ({
   formatAccessTime: (value: string) => value,

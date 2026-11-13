@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import useSWR from "swr";
 import { Banner, Button, CoreTable, CoreTableBody, CoreTableCell, CoreTableHead, CoreTableHeader, CoreTableRow, Panel, StatusPill } from "@spineworkspace/design-system";
+import { ConsoleSelect } from "@/components/console/console-fields";
 import { PIPELINE_STAGES, parsePipelineConsoleEvidence, type PipelineConsoleEvidence } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { useBoardScope } from "@/lib/board-scope-context";
@@ -86,7 +87,7 @@ function PipelineSession({ scope, mode, canManage }: { scope: string; mode: Mode
         })}</div>
       </Panel> : null}
       <Panel title="Recorded runs" description="Each row follows one source record and trace in the current workspace. Input payloads remain private.">
-        <div className="mb-3 flex items-center gap-3"><label htmlFor="pipeline-stage-filter" className="text-sm">Latest stage</label><select id="pipeline-stage-filter" value={stage} onChange={event => setStage(event.target.value)} className="rounded-md border p-2 text-sm"><option value="all">All stages</option>{PIPELINE_STAGES.map(id => <option key={id} value={id}>{id}</option>)}</select></div>
+        <div className="mb-3 flex items-center gap-3"><label htmlFor="pipeline-stage-filter" className="text-sm">Latest stage</label><ConsoleSelect id="pipeline-stage-filter" className="mt-0 w-auto min-w-48" value={stage} onChange={event => setStage(event.target.value)}><option value="all">All stages</option>{PIPELINE_STAGES.map(id => <option key={id} value={id}>{id}</option>)}</ConsoleSelect></div>
         {!runs.length ? <p className="py-4 text-sm">{data.runs.length ? "No recorded runs match this stage." : "No workspace-scoped pipeline runs have been recorded yet. Connect a source and admit data to start collecting evidence."}</p> : <CoreTable><CoreTableHeader><CoreTableRow>{["Trace / source", "Trigger / runs as", "Latest checkpoint", "Processed / errors", "Last observed", "Inspect"].map(label => <CoreTableHead scope="col" key={label}>{label}</CoreTableHead>)}</CoreTableRow></CoreTableHeader>
           <CoreTableBody>{runs.map(run => <CoreTableRow key={run.id}><CoreTableCell><span className="font-mono text-xs">{run.traceId}</span><div>{run.source}</div></CoreTableCell><CoreTableCell>{run.sourceType}<div className="text-xs text-muted-foreground">{run.runsAs ?? "No user attribution recorded"}</div></CoreTableCell><CoreTableCell>{run.latestStage}<div>{observation(run.latestObservation)}</div></CoreTableCell><CoreTableCell>{run.checkpointCount} / {run.errorCount}</CoreTableCell><CoreTableCell>{when(run.lastObservedAt)}</CoreTableCell><CoreTableCell><Button variant="outline" onClick={() => setSelected(run.id)}>Inspect run</Button></CoreTableCell></CoreTableRow>)}</CoreTableBody></CoreTable>}
       </Panel>
