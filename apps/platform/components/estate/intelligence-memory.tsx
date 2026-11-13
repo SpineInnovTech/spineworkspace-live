@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 
+import { EstateNoteHeader } from "./estate-note-header";
+
 const INTELLIGENCE_PROVIDERS = [
   { name: "OpenAI", model: "Frontier models", icon: "◐", color: "bg-zinc-900", rented: true },
   { name: "Anthropic", model: "Frontier models", icon: "◑", color: "bg-orange-600", rented: true },
@@ -32,35 +34,15 @@ export function IntelligenceMemory() {
 
   return (
     <div className="min-h-screen bg-[#fafaf9] text-zinc-900">
-      {/* Top bar */}
-      <div className="sticky top-0 z-20 border-b border-zinc-200 bg-white/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-4 px-6 py-3.5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-white">
-              <span className="text-[13px] font-bold tracking-tight">S</span>
-            </div>
-            <div className="hidden sm:block">
-              <div className="text-[13px] font-semibold tracking-tight text-zinc-900">Intelligence & Memory</div>
-              <div className="text-[11px] text-zinc-500">Rented vs Owned</div>
-            </div>
-            <span className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[11px] font-medium text-zinc-600">
-              <span className="h-1.5 w-1.5 rounded-full bg-violet-500" />
-              BYO Intelligence · Your Memory
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link href="/estate" className="hidden sm:inline-flex items-center rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
-              Estate
-            </Link>
-            <Link href="/estate/pricing" className="hidden sm:inline-flex items-center rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
-              Pricing
-            </Link>
-            <Link href="/overview" className="inline-flex items-center rounded-full bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800">
-              Platform Console →
-            </Link>
-          </div>
-        </div>
-      </div>
+      <EstateNoteHeader
+        title="Intelligence and memory"
+        description="Planning notes. This page does not measure model usage or memory size."
+        links={[
+          { href: "/estate", label: "Estate" },
+          { href: "/estate/pricing", label: "Pricing" },
+          { href: "/overview", label: "Platform Console" },
+        ]}
+      />
 
       {/* Hero — the principle */}
       <div className="mx-auto max-w-[1280px] px-6 pb-6 pt-8">
@@ -69,11 +51,11 @@ export function IntelligenceMemory() {
             <span className="h-1.5 w-1.5 rounded-full bg-violet-600" />
             Your principle — built
           </div>
-          <h1 className="mt-4 text-balance text-[32px] font-[650] leading-[0.95] tracking-[-0.03em] text-zinc-900 md:text-[42px]">
+          <p className="mt-4 text-balance text-[32px] font-[650] leading-[0.95] tracking-[-0.03em] text-zinc-900 md:text-[42px]">
             Intelligence is rented.
             <br />
             <span className="text-violet-600">Memory is yours.</span>
-          </h1>
+          </p>
           <p className="mt-4 max-w-[640px] text-[15px] leading-relaxed text-zinc-600">
             Bring your own intelligence — OpenAI, Anthropic, Gemini, or self-hosted. Spine doesn&apos;t sell you a model, it keeps your memory. <span className="font-semibold text-zinc-900">Every decision, every context, every outcome stays yours</span>, no matter which intelligence you rent tomorrow.
           </p>

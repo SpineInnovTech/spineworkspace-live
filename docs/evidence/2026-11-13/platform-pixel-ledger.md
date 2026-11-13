@@ -117,6 +117,10 @@ Continuity, reconciliation, the entity graph, intelligence settings and prefligh
 
 The Estate Hub now uses the console page heading, so the page has one title and the old mark in the corner is gone. Catalog notes that previously ended in "Ready", and the colored marks on the 2026-11-03 incident notes, now read as recorded notes. The cumulative plan no longer paints those Vercel projects with a green "LIVE" badge. Their label is "RECORDED", and the hub step no longer says the catalog measures health or visitors. Component tests cover the single heading, the recorded deploy note, and the absence of a "LIVE" badge. Unauthenticated `GET /estate` is still 404. The owner page was not opened.
 
+## Planning-note headings, 2026-11-13
+
+Commercial, pricing, capability, intelligence, and cumulative-plan pages were using a separate sticky bar and a second title. Each page now uses the console page heading, so there is one `h1`. The marketing line remains in the body. The commercial and pricing bodies still use the dark planning layout. The capability, intelligence, and cumulative-plan bodies still use the cream card layout. Component tests check the single heading, the recorded-score label, the billing links, and the absence of a checkout button. These pages stay behind the platform-owner gate and were not opened in a browser.
+
 ## Not proven
 
 - No authenticated browser pass of `apps/platform` across desktop widths.

@@ -4,10 +4,16 @@
 import { createRoot, type Root } from "react-dom/client";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { CapabilityArchitecture } from "./capability-architecture";
 import { CommercialPlaybook } from "./commercial-playbook";
 import { CumulativePlan } from "./cumulative-plan";
+import { IntelligenceMemory } from "./intelligence-memory";
 import { PricingStrategy } from "./pricing-strategy";
-import { CapabilityArchitecture } from "./capability-architecture";
+
+function expectOneHeading(container: HTMLElement, title: string) {
+  const headings = [...container.querySelectorAll("h1")].map((node) => node.textContent?.trim());
+  expect(headings).toEqual([title]);
+}
 
 describe("estate planning notes", () => {
   let container: HTMLDivElement;
@@ -31,6 +37,7 @@ describe("estate planning notes", () => {
       root.render(<CommercialPlaybook />);
     });
     const text = container.textContent ?? "";
+    expectOneHeading(container, "Commercial Playbook");
     expect(text).toContain("traffic and revenue are not measured");
     expect(text).not.toContain("1,030 uniques");
     expect(text).not.toContain("21k req/day");
@@ -44,6 +51,7 @@ describe("estate planning notes", () => {
       root.render(<PricingStrategy />);
     });
     const text = container.textContent ?? "";
+    expectOneHeading(container, "Pricing Strategy");
     expect(text).toContain("Checkout is not on this page.");
     expect(text).toContain("Illustrative arithmetic");
     expect(text).not.toContain("Live estimate");
@@ -56,6 +64,7 @@ describe("estate planning notes", () => {
     await act(async () => {
       root.render(<CapabilityArchitecture />);
     });
+    expectOneHeading(container, "Capability Architecture");
     expect(container.textContent).toContain("recorded score");
     expect(container.textContent).not.toContain("% ready");
     const tiers = [...container.querySelectorAll("button")].find((button) =>
@@ -74,6 +83,7 @@ describe("estate planning notes", () => {
       root.render(<CumulativePlan />);
     });
     const text = container.textContent ?? "";
+    expectOneHeading(container, "Cumulative plan");
     expect(text).toContain("NOT A LIVE INVENTORY");
     expect(text).toContain("RECORDED");
     expect(text).toContain("~15 recorded addresses");
@@ -81,5 +91,14 @@ describe("estate planning notes", () => {
     const badges = [...container.querySelectorAll("span")].map((node) => node.textContent?.trim());
     expect(badges).toContain("RECORDED");
     expect(badges).not.toContain("LIVE");
+  });
+
+  it("gives the intelligence note one console heading", async () => {
+    await act(async () => {
+      root.render(<IntelligenceMemory />);
+    });
+    expectOneHeading(container, "Intelligence and memory");
+    expect(container.textContent).toContain("does not measure model usage or memory size");
+    expect(container.querySelector('a[href="/overview"]')).not.toBeNull();
   });
 });

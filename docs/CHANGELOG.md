@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Planning notes use the console heading
+
+- Commercial, pricing, capability, intelligence, and cumulative-plan pages use the console page heading. Each page has one title. The marketing line stays in the body. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Planning notes stop using live status marks
 
 - The Estate Hub heading uses the console page header. Recorded deploy notes and incident notes no longer use a current-health mark. The cumulative plan labels those projects as recorded addresses. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

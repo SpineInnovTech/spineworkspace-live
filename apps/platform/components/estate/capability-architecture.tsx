@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 
+import { EstateNoteHeader } from "./estate-note-header";
+
 // 13 role-based workbenches — common shell, different AI capabilities
 const ROLES = [
   {
@@ -350,35 +352,15 @@ export function CapabilityArchitecture() {
 
   return (
     <div className="min-h-screen bg-[#fafaf9] text-zinc-900">
-      {/* Top bar */}
-      <div className="sticky top-0 z-20 border-b border-zinc-200 bg-white/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-4 px-6 py-3.5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-white">
-              <span className="text-[13px] font-bold tracking-tight">S</span>
-            </div>
-            <div className="hidden sm:block">
-              <div className="text-[13px] font-semibold tracking-tight">Capability Architecture</div>
-              <div className="text-[11px] text-zinc-500">13 workbenches · one shell · AI as the product</div>
-            </div>
-            <span className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[11px] font-medium text-zinc-600">
-              <span className="h-1.5 w-1.5 rounded-full bg-violet-500" />
-              Common shell + 13 projections
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link href="/estate" className="hidden sm:inline-flex items-center rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
-              Estate
-            </Link>
-            <Link href="/estate/commercial" className="hidden sm:inline-flex items-center rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
-              Playbook
-            </Link>
-            <Link href="/overview" className="inline-flex items-center rounded-full bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800">
-              Platform Console →
-            </Link>
-          </div>
-        </div>
-      </div>
+      <EstateNoteHeader
+        title="Capability Architecture"
+        description="Planning notes for one shell and 13 role projections. Recorded scores are not a current measurement."
+        links={[
+          { href: "/estate", label: "Estate" },
+          { href: "/estate/commercial", label: "Playbook" },
+          { href: "/overview", label: "Platform Console" },
+        ]}
+      />
 
       {/* Hero */}
       <div className="mx-auto max-w-[1280px] px-6 pb-6 pt-8">
@@ -387,11 +369,11 @@ export function CapabilityArchitecture() {
             <span className="h-1.5 w-1.5 rounded-full bg-violet-600" />
             You&apos;re right — the shell is common. AI is the product.
           </div>
-          <h1 className="mt-4 text-balance text-[32px] font-[650] leading-[0.95] tracking-[-0.03em] text-zinc-900 md:text-[42px]">
+          <p className="mt-4 text-balance text-[32px] font-[650] leading-[0.95] tracking-[-0.03em] text-zinc-900 md:text-[42px]">
             One workbench shell.
             <br />
             <span className="text-zinc-400">13 role projections. AI is the SKU.</span>
-          </h1>
+          </p>
           <p className="mt-4 max-w-[640px] text-[15px] leading-relaxed text-zinc-600">
             Every role sees the same Home, My Work, Communications, and Platform. What changes is the <span className="font-semibold text-zinc-900">Work</span> section — 16 views per role, powered by different AI capabilities. Tool plane is table stakes. Cognitive plane is what you charge for.
           </p>

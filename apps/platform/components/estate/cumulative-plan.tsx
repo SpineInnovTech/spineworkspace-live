@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 
+import { EstateNoteHeader } from "./estate-note-header";
+
 const MONTHS = [
   { m: "Dec", c: 63 }, { m: "Jan", c: 8 }, { m: "Feb", c: 45 }, { m: "Mar", c: 313 },
   { m: "Apr", c: 637 }, { m: "May", c: 124 }, { m: "Jun", c: 588 }, { m: "Jul", c: 526 },
@@ -210,7 +212,14 @@ export function CumulativePlan() {
   const maxC = Math.max(...MONTHS.map(m => m.c));
   return (
     <div className="min-h-screen bg-[#fafaf9]">
-      {/* ── Hero — full org ── */}
+      <EstateNoteHeader
+        title="Cumulative plan"
+        description="Planning notes. NOT A LIVE INVENTORY. These repository and project counts are not rechecked."
+        links={[
+          { href: "/estate", label: "Estate Hub" },
+          { href: "/overview", label: "Platform Console" },
+        ]}
+      />
       <div className="border-b bg-white">
         <div className="mx-auto max-w-[1440px] px-6 py-8">
           <div className="flex flex-wrap items-start justify-between gap-6">
@@ -218,10 +227,10 @@ export function CumulativePlan() {
               <div className="inline-flex items-center gap-2 rounded-full bg-zinc-900 px-3 py-1 text-[11px] font-semibold tracking-wide text-white">
                 CUMULATIVE PLAN — PLANNING NOTES · NOT A LIVE INVENTORY
               </div>
-              <h1 className="mt-3 text-[28px] font-semibold tracking-tight text-zinc-900 md:text-[34px]">
+              <p className="mt-3 text-[28px] font-semibold tracking-tight text-zinc-900 md:text-[34px]">
                 We didn&apos;t start last week.
                 <span className="block text-zinc-500">One monorepo to finish. 58 repos archived.</span>
-              </h1>
+              </p>
               <p className="mt-3 text-sm leading-relaxed text-zinc-600">
                 This page records planning notes about GitHub repositories and Vercel projects in{" "}
                 <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs font-medium">SpineInnovTech</code>. It does not recheck those inventories. The working product stays in{" "}

@@ -3,6 +3,8 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 
+import { EstateNoteHeader } from "./estate-note-header";
+
 const TIERS = [
   {
     id: "starter",
@@ -97,35 +99,15 @@ export function PricingStrategy() {
 
   return (
     <div className="min-h-screen bg-[#0a0a0b] text-zinc-100">
-      {/* Top bar */}
-      <div className="sticky top-0 z-20 border-b border-zinc-800 bg-zinc-950/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-4 px-6 py-3.5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-zinc-900">
-              <span className="text-[13px] font-bold tracking-tight">S</span>
-            </div>
-            <div className="hidden sm:block">
-              <div className="text-[13px] font-semibold tracking-tight text-white">Pricing Strategy</div>
-              <div className="text-[11px] text-zinc-500">Pay for flow, not connectors</div>
-            </div>
-            <span className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-400">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Usage-based · pay-as-you-go
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link href="/estate" className="hidden sm:inline-flex items-center rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-zinc-300 hover:bg-zinc-800">
-              Estate
-            </Link>
-            <Link href="/estate/capabilities" className="hidden sm:inline-flex items-center rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-zinc-300 hover:bg-zinc-800">
-              Capabilities
-            </Link>
-            <Link href="/overview" className="inline-flex items-center rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-900 hover:bg-zinc-100">
-              Platform Console →
-            </Link>
-          </div>
-        </div>
-      </div>
+      <EstateNoteHeader
+        title="Pricing Strategy"
+        description="Planning notes for usage-based prices. Checkout is not on this page."
+        links={[
+          { href: "/estate", label: "Estate" },
+          { href: "/estate/capabilities", label: "Capabilities" },
+          { href: "/overview", label: "Platform Console" },
+        ]}
+      />
 
       {/* Hero */}
       <div className="mx-auto max-w-[1280px] px-6 pb-6 pt-8">
@@ -134,11 +116,11 @@ export function PricingStrategy() {
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             You&apos;re right — per-connector pricing is wrong
           </div>
-          <h1 className="mt-4 text-balance text-[32px] font-[650] leading-[0.95] tracking-[-0.03em] text-white md:text-[42px]">
+          <p className="mt-4 text-balance text-[32px] font-[650] leading-[0.95] tracking-[-0.03em] text-white md:text-[42px]">
             Connectors are free.
             <br />
             <span className="text-zinc-500">You pay for data flowing through pipelines.</span>
-          </h1>
+          </p>
           <p className="mt-4 max-w-[640px] text-[15px] leading-relaxed text-zinc-400">
             Per-connector pricing punishes exploration. A customer with 10 connectors moving 10k records pays more than one with 2 connectors moving 1M records — backwards. <span className="font-semibold text-white">Spine charges for flow</span>: records synced, events processed, AI invoked, actions executed. Connectors are unlimited.
           </p>
