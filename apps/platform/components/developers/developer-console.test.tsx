@@ -142,6 +142,11 @@ it("suppresses duplicate clicks and reads durable evidence before showing a resu
   await act(async () => finish?.());
   expect(calls.at(-1)?.init?.method).not.toBe("POST");
   expect(container.textContent).toContain("dck_saved");
+  const receipt = [...container.querySelectorAll("p")].find((node) => node.textContent === "dck_saved");
+  expect(receipt?.className).toContain("font-mono");
+  expect(receipt?.className).toContain("text-sm");
+  expect(receipt?.className).toContain("leading-6");
+  expect(receipt?.className).not.toContain("text-xs");
   expect(container.textContent).toContain("read-result");
 });
 it("does not show mutation success when independent readback fails", async () => {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Live directory rows use the console line
+
+- Tenant, release, and declared-host names use the panel title. Record identifiers, timestamps, route admissions, and secondary directory sentences use the 14px console line. JSON documents, value chips, and the draft editor stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Remaining live record names use the panel title
 
 - Incident titles, operator history, entity choices, webhook receipts, activation steps, and company grants use the panel title. Directory rows and table cells stay as they were. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

@@ -53,10 +53,10 @@ export function PlatformEnvironmentPicker({
                 key={entry.spine_env}
                 className={isActive ? "bg-muted/50 font-medium" : undefined}
               >
-                <CoreTableCell className="font-mono text-xs">{entry.spine_env}</CoreTableCell>
+                <CoreTableCell className="font-mono text-sm leading-6">{entry.spine_env}</CoreTableCell>
                 <CoreTableCell>{entry.label}</CoreTableCell>
-                <CoreTableCell className="font-mono text-xs">{entry.deployment}</CoreTableCell>
-                <CoreTableCell className="font-mono text-xs">{entry.public_sites_env}</CoreTableCell>
+                <CoreTableCell className="font-mono text-sm leading-6">{entry.deployment}</CoreTableCell>
+                <CoreTableCell className="font-mono text-sm leading-6">{entry.public_sites_env}</CoreTableCell>
               </CoreTableRow>
             );
           })}

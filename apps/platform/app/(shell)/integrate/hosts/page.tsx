@@ -51,13 +51,13 @@ export default async function ConnectedHostsPage() {
             <CoreTableBody>
               {hosts.map((h) => (
                 <CoreTableRow key={h.id}>
-                  <CoreTableCell className="text-xs font-medium">{h.name}</CoreTableCell>
+                  <CoreTableCell className={consoleRecordTitleClass}>{h.name}</CoreTableCell>
                   <CoreTableCell>
                     <PlatformBadge variant="neutral">{h.type}</PlatformBadge>
                   </CoreTableCell>
-                  <CoreTableCell className="font-mono text-xs text-muted-foreground">{h.endpoint}</CoreTableCell>
-                  <CoreTableCell className="font-mono text-xs text-muted-foreground">{h.apiVersion}</CoreTableCell>
-                  <CoreTableCell className="font-mono text-xs text-muted-foreground">{h.discoveryUrl}</CoreTableCell>
+                  <CoreTableCell className="font-mono text-sm leading-6 text-muted-foreground">{h.endpoint}</CoreTableCell>
+                  <CoreTableCell className="font-mono text-sm leading-6 text-muted-foreground">{h.apiVersion}</CoreTableCell>
+                  <CoreTableCell className="font-mono text-sm leading-6 text-muted-foreground">{h.discoveryUrl}</CoreTableCell>
                   <CoreTableCell>
                     <PlatformBadge variant="unbound">{h.status} · unverified</PlatformBadge>
                   </CoreTableCell>

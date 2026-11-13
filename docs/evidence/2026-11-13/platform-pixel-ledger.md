@@ -153,6 +153,10 @@ The schema, route, and mapping filters, the workspace version comparison and dra
 
 Integrations no longer repeats a second page title under the console heading. The connect steps stay. Capability cards, schema and route details, policy definitions, knowledge results, context domains, MCP server rows, the tool inventory, governance plan details, and the evidence loading line now use a muted inset on the console border. Schema, route, policy, capability, and knowledge search, plus the MCP server name and endpoint, use `ConsoleInput`. The connected-tools note uses the console card. Capability and Integration Manager tests passed, and platform typecheck passed. These screens were not opened in a signed-in browser.
 
+## Live directory rows, 2026-11-13
+
+Tenant names, release services, and declared-host names use the panel title. Board identifiers and timestamps, pipeline traces, reconciliation ids, API-check ids, continuity run ids, model-route admissions, schema field and object names, version actors and times, environment lanes, configuration stamps, and host endpoints use the 14px console line. Identifiers use the mono face. Shared table headers stay 12px. JSON documents, schema value chips, step marks, and the draft editor stay dense. `pnpm exec vitest run` in `apps/platform` — 116 files, 798/798. `pnpm exec tsc --noEmit` in `apps/platform` was clean. A local stylesheet of those rows is in `console-directory-rows-1440.png`. That render is not an authenticated open. Verdict remains PARTIALLY COMPLETE.
+
 ## Remaining live record names, 2026-11-13
 
 Incident titles, recorded operator actions, workspace entity names, webhook receivers, acknowledged deliveries, activation steps, and HubSpot company grants use the panel title. Directory rows and table cells stay as they were. `pnpm exec vitest run` in `apps/platform` — 116 files, 796/796. `pnpm exec tsc --noEmit` in `apps/platform` was clean. A local stylesheet of those names is in `console-live-names-1440.png`. That render is not an authenticated open. Verdict remains PARTIALLY COMPLETE.

@@ -37,6 +37,13 @@ it("uses the console body when the model catalog is unavailable", async () => {
   expect(routeLabel?.className).toContain("text-sm");
   expect(routeLabel?.className).toContain("leading-6");
 });
+it("uses the console body for a model route admission", async () => {
+  await render("routing");
+  const admission = [...container.querySelectorAll("div")].find((node) => node.textContent === "Blocked by current policy");
+  expect(admission?.className).toContain("text-sm");
+  expect(admission?.className).toContain("leading-6");
+  expect(admission?.className).not.toContain("text-xs");
+});
 it("uses the panel title for contributor and memory records", async () => {
   await render("contributors");
   const title = [...container.querySelectorAll("strong")].find((item) => item.textContent === "analyst");

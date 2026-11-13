@@ -291,7 +291,7 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                           <p>
                             {item.method} {item.path}
                           </p>
-                          <p className="font-mono text-xs text-muted-foreground">{item.id}</p>
+                          <p className="break-all font-mono text-sm leading-6 text-muted-foreground">{item.id}</p>
                         </CoreTableCell>
                         <CoreTableCell>{item.statusCode ?? item.state}</CoreTableCell>
                         <CoreTableCell>

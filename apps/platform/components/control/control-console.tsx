@@ -226,8 +226,8 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                       .map((t) => (
                         <CoreTableRow key={t.id}>
                           <CoreTableCell>
-                            <strong>{t.name}</strong>
-                            <div className="break-all text-xs text-muted-foreground">
+                            <strong className={consoleRecordTitleClass}>{t.name}</strong>
+                            <div className="break-all font-mono text-sm leading-6 text-muted-foreground">
                               {t.id} · {t.slug}
                             </div>
                           </CoreTableCell>
@@ -300,15 +300,15 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                       .map((r) => (
                         <CoreTableRow key={r.id}>
                           <CoreTableCell>
-                            <strong>{r.service}</strong>
+                            <strong className={consoleRecordTitleClass}>{r.service}</strong>
                             <div>
                               {r.environment} · {r.provider}
                             </div>
-                            <div className="text-xs">{when(r.updatedAt)}</div>
+                            <div className="text-sm leading-6 text-muted-foreground">{when(r.updatedAt)}</div>
                           </CoreTableCell>
                           <CoreTableCell>
                             <span className="break-all">{r.version}</span>
-                            <div className="break-all font-mono text-xs">
+                            <div className="break-all font-mono text-sm leading-6 text-muted-foreground">
                               {r.commit ?? "No commit recorded"}
                             </div>
                           </CoreTableCell>
@@ -317,12 +317,12 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                             {r.review ? (
                               <>
                                 <span>{r.review.verdict.replaceAll("_", " ")}</span>
-                                <div className="text-xs">
+                                <div className="text-sm leading-6 text-muted-foreground">
                                   {r.review.by} · {when(r.review.at)}
                                 </div>
                                 <p>{r.review.reason}</p>
                                 {r.review.revision !== r.revision ? (
-                                  <p className="text-xs text-[var(--warning-muted-foreground)]">
+                                  <p className="text-sm leading-6 text-[var(--warning-muted-foreground)]">
                                     Record changed after this review.
                                   </p>
                                 ) : null}

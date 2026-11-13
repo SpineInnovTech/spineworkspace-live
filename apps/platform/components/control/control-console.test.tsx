@@ -131,6 +131,15 @@ it("shows actual records, source times and operational controls", async () => {
   expect(operatorView?.textContent).toBe("Tenants");
   expect(operatorView?.className).toContain("bg-primary");
   expect(container.textContent).toContain("Fixture Tenant");
+  const tenant = [...container.querySelectorAll("strong")].find((node) => node.textContent === "Fixture Tenant");
+  const identifier = [...container.querySelectorAll("div")].find((node) => node.textContent === "tenant-fixture · fixture");
+  expect(tenant?.className).toContain("text-sm");
+  expect(tenant?.className).toContain("font-semibold");
+  expect(tenant?.className).toContain("leading-6");
+  expect(identifier?.className).toContain("font-mono");
+  expect(identifier?.className).toContain("text-sm");
+  expect(identifier?.className).toContain("leading-6");
+  expect(identifier?.className).not.toContain("text-xs");
   expect(container.textContent).toContain("2 / 1");
   expect(button("Rename")).toBeTruthy();
   expect(container.textContent).toContain("Immutable change history");

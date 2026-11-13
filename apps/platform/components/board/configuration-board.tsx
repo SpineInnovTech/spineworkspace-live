@@ -174,8 +174,8 @@ export function ConfigurationBoard({ scope }: { scope: WorkspaceConfigScope }) {
                         <CoreTableCell>
                           <StatusPill tone={STATUS_TONE[version.status]}>{version.status}</StatusPill>
                         </CoreTableCell>
-                        <CoreTableCell className="font-mono text-xs text-muted-foreground">{formatStamp(version.createdAt)}</CoreTableCell>
-                        <CoreTableCell className="font-mono text-xs text-muted-foreground">{formatStamp(version.activatedAt)}</CoreTableCell>
+                        <CoreTableCell className="font-mono text-sm leading-6 text-muted-foreground">{formatStamp(version.createdAt)}</CoreTableCell>
+                        <CoreTableCell className="font-mono text-sm leading-6 text-muted-foreground">{formatStamp(version.activatedAt)}</CoreTableCell>
                       </CoreTableRow>
                     ))}
                   </CoreTableBody>

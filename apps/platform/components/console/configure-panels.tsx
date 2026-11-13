@@ -235,7 +235,7 @@ export function SchemasPanel({
                   <CoreTableBody>
                     {selected.fields.map((field) => (
                       <CoreTableRow key={field.name}>
-                        <CoreTableCell className="font-mono text-xs">{field.name}</CoreTableCell>
+                        <CoreTableCell className="font-mono text-sm leading-6">{field.name}</CoreTableCell>
                         <CoreTableCell>
                           {field.type}
                           {field.unit ? ` (${field.unit})` : ""}
@@ -244,7 +244,7 @@ export function SchemasPanel({
                         <CoreTableCell>
                           {field.description}
                           {field.enum_values?.length ? (
-                            <p className="mt-1 text-xs text-muted-foreground">
+                            <p className="mt-1 text-sm leading-6 text-muted-foreground">
                               Values: {field.enum_values.join(", ")}
                             </p>
                           ) : null}
@@ -498,7 +498,7 @@ export function MappingsPanel({ rows }: { rows: ProviderClassification[] }) {
               {filtered.map((row) => (
                 <CoreTableRow key={`${row.provider}:${row.object}`}>
                   <CoreTableCell>{row.provider}</CoreTableCell>
-                  <CoreTableCell className="font-mono text-xs">{row.object}</CoreTableCell>
+                  <CoreTableCell className="font-mono text-sm leading-6">{row.object}</CoreTableCell>
                   <CoreTableCell>{row.classification.replaceAll("_", " ").toLowerCase()}</CoreTableCell>
                   <CoreTableCell>
                     <StatusPill tone="neutral">definition</StatusPill>

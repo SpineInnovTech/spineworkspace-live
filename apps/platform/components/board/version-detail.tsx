@@ -415,7 +415,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                     {events.map((event) => (
                       <CoreTableRow key={event.id}>
                         <CoreTableCell>{event.action}</CoreTableCell>
-                        <CoreTableCell className="font-mono text-xs">{event.actorId}</CoreTableCell>
+                        <CoreTableCell className="font-mono text-sm leading-6">{event.actorId}</CoreTableCell>
                         <CoreTableCell>
                           <StatusPill
                             tone={
@@ -429,7 +429,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                             {event.outcome}
                           </StatusPill>
                         </CoreTableCell>
-                        <CoreTableCell className="font-mono text-xs text-muted-foreground">
+                        <CoreTableCell className="font-mono text-sm leading-6 text-muted-foreground">
                           {formatStamp(event.occurredAt)}
                         </CoreTableCell>
                       </CoreTableRow>

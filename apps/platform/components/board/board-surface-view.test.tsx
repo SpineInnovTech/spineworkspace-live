@@ -157,6 +157,42 @@ it("uses the console card inset for workspace scope", async () => {
   expect(card?.className).not.toContain("py-3");
 });
 
+it("uses the console mono line for a directory identifier", async () => {
+  nextResponse = async () =>
+    Response.json({
+      ok: true,
+      data: {
+        ...surface,
+        columns: [
+          { key: "source", label: "Source" },
+          { key: "id", label: "Record", format: "mono" },
+          { key: "seen", label: "Seen", format: "timestamp" },
+        ],
+        rows: [
+          {
+            id: "private-row",
+            cells: {
+              source: "Previously authorized fixture source",
+              id: "rec-fixture",
+              seen: "2026-11-10T10:00:00.000Z",
+            },
+          },
+        ],
+      },
+    });
+  await render();
+  const identifier = [...container.querySelectorAll("span")].find((node) => node.textContent === "rec-fixture");
+  const seen = container.querySelector("time");
+  expect(identifier?.className).toContain("font-mono");
+  expect(identifier?.className).toContain("text-sm");
+  expect(identifier?.className).toContain("leading-6");
+  expect(identifier?.className).not.toContain("text-xs");
+  expect(seen?.className).toContain("font-mono");
+  expect(seen?.className).toContain("text-sm");
+  expect(seen?.className).toContain("leading-6");
+  expect(seen?.getAttribute("dateTime")).toBe("2026-11-10T10:00:00.000Z");
+});
+
 it("does not repeat the loaded surface title under the page heading", async () => {
   await render();
   const titles = [...container.querySelectorAll("h1,h2,h3")].map((node) => node.textContent);

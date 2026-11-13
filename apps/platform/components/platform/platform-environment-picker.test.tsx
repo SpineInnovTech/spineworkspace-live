@@ -46,4 +46,9 @@ it("puts resolved deployment URLs on the console card", async () => {
   expect(tile?.className).toContain("bg-card");
   expect(tile?.className).toContain("p-4");
   expect(tile?.className).not.toContain("bg-muted");
+  const lane = [...container.querySelectorAll("td")].find((node) => node.textContent === "dev");
+  expect(lane?.className).toContain("font-mono");
+  expect(lane?.className).toContain("text-sm");
+  expect(lane?.className).toContain("leading-6");
+  expect(lane?.className).not.toContain("text-xs");
 });

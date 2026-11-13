@@ -118,11 +118,11 @@ function Cell({
     return <StatusPill tone={tone ?? "neutral"}>{value || "unknown"}</StatusPill>;
   }
   if (column.format === "mono") {
-    return <span className="font-mono text-xs text-foreground">{value || "—"}</span>;
+    return <span className="font-mono text-sm leading-6 text-foreground">{value || "—"}</span>;
   }
   if (column.format === "timestamp") {
     return (
-      <time className="font-mono text-xs text-muted-foreground" dateTime={value}>
+      <time className="font-mono text-sm leading-6 text-muted-foreground" dateTime={value}>
         {formatStamp(value)}
       </time>
     );

@@ -40,6 +40,11 @@ it("uses the console body while pipeline evidence is loading", async () => {
 });
 it("presents actual stages, recorded evidence and admin workflow controls", async () => {
   await render(scope, true, "overview"); expect(container.textContent).toContain("private-trace-fixture"); expect(container.textContent).toContain("Stage 8"); expect(container.textContent).toContain("sectorize");
+  const trace = [...container.querySelectorAll("span")].find((node) => node.textContent === "private-trace-fixture");
+  expect(trace?.className).toContain("font-mono");
+  expect(trace?.className).toContain("text-sm");
+  expect(trace?.className).toContain("leading-6");
+  expect(trace?.className).not.toContain("text-xs");
   const pipelineView = container.querySelector('[aria-label="Pipeline views"] [aria-current="page"]');
   expect(pipelineView?.textContent).toBe("Stage observations");
   expect(pipelineView?.className).toContain("bg-primary");
