@@ -20,7 +20,7 @@ export async function readWorkspaceApprovalQueue(db: D1Like, actor: ActorContext
     `SELECT p.tool_capability_id AS toolCapabilityId, p.capability_id AS capabilityId,
             p.id AS planId, p.risk_class AS risk, d.issued_at AS issuedAt, d.expires_at AS expiresAt,
             CASE WHEN p.actor_id = ? AND p.tool_capability_id = ? THEN p.connection_id END AS grantId,
-            CASE WHEN p.actor_id = ? AND p.tool_capability_id = ? AND json_valid(p.plan_json)
+            CASE WHEN p.actor_id = ? AND json_valid(p.plan_json)
                  THEN json_extract(p.plan_json, '$.workId') END AS workId
      FROM governance_decisions d
      JOIN execution_plans p ON p.id = d.execution_plan_id AND p.tenant_id = d.tenant_id
@@ -35,7 +35,7 @@ export async function readWorkspaceApprovalQueue(db: D1Like, actor: ActorContext
          WHERE r.tenant_id = p.tenant_id AND r.workspace_id = p.workspace_id AND r.execution_plan_id = p.id)
      ORDER BY d.issued_at DESC, d.id DESC
      LIMIT ?`,
-  ).bind(actor.actorId, PERSONAL_HUBSPOT_UPDATE_TOOL, actor.actorId, PERSONAL_HUBSPOT_UPDATE_TOOL,
+  ).bind(actor.actorId, PERSONAL_HUBSPOT_UPDATE_TOOL, actor.actorId,
     actor.tenantId, actor.workspaceId, PAGE_SIZE + 1).all<ApprovalRow>();
   if (!Array.isArray(results)) throw new Error("approval_query_unavailable");
 
@@ -48,7 +48,10 @@ export async function readWorkspaceApprovalQueue(db: D1Like, actor: ActorContext
         ? { grantId, planId, workId } : undefined;
       return { kind: "personal_hubspot", issuedAt, expiresAt, ...(work ? { work } : {}) };
     }
-    return { kind: "workspace", issuedAt, expiresAt, capabilityId: row.capabilityId, planId: row.planId, risk: row.risk };
+    const workId = typeof row.workId === "string" && row.workId.trim() && row.workId.length <= 240
+      ? row.workId : undefined;
+    return { kind: "workspace", issuedAt, expiresAt, capabilityId: row.capabilityId, planId: row.planId, risk: row.risk,
+      ...(workId ? { workId } : {}) };
   });
   return { scope: { tenantId: actor.tenantId, workspaceId: actor.workspaceId }, approvals, truncated: results.length > PAGE_SIZE };
 }

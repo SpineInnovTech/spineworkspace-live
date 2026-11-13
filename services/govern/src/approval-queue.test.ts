@@ -91,6 +91,8 @@ it("returns only unexpired decisions paired to an exact plan in the actor's work
     approvals: [{ kind: "workspace", planId: "xpl_visible", capabilityId: "ticket.create", risk: "medium", issuedAt: ISSUED, expiresAt: EXPIRY }],
     truncated: false,
   });
+  const owner = await request(PATH, { "x-actor-id": "fixture-owner", "x-actor-roles": "Owner" });
+  expect(await owner.json()).toMatchObject({ approvals: [{ kind: "workspace", planId: "xpl_visible", workId: WORK }] });
 });
 
 it("redacts another actor's HubSpot plan and returns the safe readback reference only to its grant owner", async () => {

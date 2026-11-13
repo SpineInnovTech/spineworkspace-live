@@ -119,6 +119,8 @@ export function ApprovalDecision({ scope, planId, planHash }: { scope: BoardScop
             <p>Receipt: <span className="font-mono break-all">{outcome.execution.receipt.id}</span></p>
             <p>{outcome.execution.receipt.independent_readback_count} of {outcome.execution.receipt.expected_effect_count} effects independently verified</p>
           </> : <p>A durable execution claim exists, but dispatch and completion are unconfirmed. Do not retry or create a replacement plan until the owner has inspected its execution evidence.</p>}
+          <Link className="mt-2 inline-block text-primary underline" prefetch={false}
+            href={{ pathname: "/govern/executions", query: { planId } }}>Open execution record</Link>
         </div>}
         {workflow.inputReview.available ? <details open={!closed}>
           <summary className="font-medium cursor-pointer">Complete action inputs and verification conditions</summary>

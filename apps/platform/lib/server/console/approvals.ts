@@ -17,7 +17,7 @@ export interface ApprovalWorkReference {
 }
 
 type Approval = { issuedAt: string; expiresAt: string } & (
-  | { kind: "workspace"; capabilityId: string; planId: string; risk: string }
+  | { kind: "workspace"; capabilityId: string; planId: string; risk: string; workId?: string }
   | { kind: "personal_hubspot"; work?: ApprovalWorkReference }
 );
 type QueueResult =
@@ -68,6 +68,8 @@ function parseApproval(value: unknown): Approval | null {
     capabilityId: row.capabilityId,
     planId: row.planId,
     risk: row.risk,
+    ...(typeof row.workId === "string" && row.workId.trim() && row.workId.length <= 240
+      ? { workId: row.workId } : {}),
   };
 }
 

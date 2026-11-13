@@ -17,7 +17,10 @@ export default async function ApprovalsPage() {
     <ConsolePage
       route="/govern/approvals"
       description="See the Govern plans in this workspace that require approval and have no recorded dispatch."
-      actions={<Link href="/integrate" className="text-sm font-medium text-primary hover:underline">Open Integration Manager</Link>}
+      actions={<div className="flex flex-wrap gap-4 text-sm font-medium text-primary">
+        <Link href="/govern/executions" className="hover:underline">Execution receipts</Link>
+        <Link href="/integrate" className="hover:underline">Open Integration Manager</Link>
+      </div>}
     >
       <div className="max-w-6xl space-y-4">
         {queue.state === "denied" ? <Banner variant="warning" title="Approval queue access denied">Your current session cannot read this workspace queue.</Banner> : null}
@@ -26,13 +29,17 @@ export default async function ApprovalsPage() {
         {queue.state === "ready" ? (
           <Panel title="Workspace approval queue" description="Review complete action inputs, approve or reject an exact plan, and follow its execution receipt.">
             <AccessTable
-              headers={["Request", "Plan", "Requested", "Expires", "Review"]}
+              headers={["Request", "Plan", "Work", "Requested", "Expires", "Review"]}
               empty="Govern returned no unexpired plans requiring approval without a dispatch record."
               rows={queue.approvals.map((row, index) => ({
                 id: row.kind === "workspace" ? row.planId + index : `personal-${index}`,
                 cells: [
                   row.kind === "workspace" ? row.capabilityId : "Personal HubSpot update",
                   row.kind === "workspace" ? <code key="plan">{row.planId}</code> : <PlatformBadge key="plan" variant="neutral">Restricted</PlatformBadge>,
+                  row.kind === "workspace" && row.workId
+                    ? <Link key="work" href={{ pathname: "/intelligence/twin", query: { workId: row.workId, planId: row.planId } }}
+                        prefetch={false} className="text-primary underline underline-offset-4">Open in Twin</Link>
+                    : "—",
                   formatAccessTime(row.issuedAt),
                   formatAccessTime(row.expiresAt),
                   row.kind === "workspace"

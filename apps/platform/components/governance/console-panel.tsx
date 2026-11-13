@@ -20,8 +20,8 @@ function stateLabel(row: GovernanceConsoleRow): string {
   if (row.outcome.decision?.decision === "approve") return "Approved · not dispatched";
   return row.policyDecision === "blocked" ? "Blocked by policy" : row.policyDecision === "allowed" ? "Allowed · not dispatched" : "Awaiting review";
 }
-function PlanDetails({ row }: { row: GovernanceConsoleRow }) {
-  return <details className="rounded-lg border border-border p-3">
+function PlanDetails({ row, focusPlanId }: { row: GovernanceConsoleRow; focusPlanId?: string }) {
+  return <details className="rounded-lg border border-border p-3" open={row.planId === focusPlanId ? true : undefined}>
     <summary className="cursor-pointer text-sm font-medium">{row.capabilityId} · {stateLabel(row)}</summary>
     <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
       <div><dt className="text-muted-foreground">Plan</dt><dd className="break-all">{row.planId}</dd></div>
@@ -35,6 +35,8 @@ function PlanDetails({ row }: { row: GovernanceConsoleRow }) {
       <li>Plan saved · {formatAccessTime(row.requestedAt)}</li>
       {row.outcome.history.map(review => <li key={review.id}>{review.decision === "approve" ? "Approved" : "Rejected"} by {review.decided_by} · {formatAccessTime(review.decided_at)}<p className="text-muted-foreground">{review.reason || "No review note"}</p></li>)}
       {row.outcome.execution ? <li>Execution claimed · {formatAccessTime(row.outcome.execution.claimed_at)}</li> : null}
+      {row.outcome.execution?.refusal ? <li>Execution refused before provider dispatch · {formatAccessTime(row.outcome.execution.refusal.refusedAt)}
+        <p className="text-muted-foreground">{row.outcome.execution.refusal.reason.replaceAll("_", " ")} · receipt {row.outcome.execution.refusal.id}</p></li> : null}
       {row.outcome.execution?.receipt ? <li>Receipt {row.outcome.execution.receipt.id} · {formatAccessTime(row.outcome.execution.receipt.reconciled_at)}<p className="text-muted-foreground">{row.outcome.execution.receipt.independent_readback_count} of {row.outcome.execution.receipt.expected_effect_count} expected effects independently observed.</p></li> : null}
     </ol>
   </details>;
@@ -60,11 +62,11 @@ function PolicyEditor({ policy, busy, save }: { policy: GovernanceConsolePolicy;
   </form>;
 }
 
-export function GovernanceConsolePanel({ view, scope, initial }: {
-  view: GovernanceConsoleView; scope: GovernanceConsoleEvidence["scope"]; initial: GovernanceConsoleRead;
+export function GovernanceConsolePanel({ view, scope, initial, initialFilter = "" }: {
+  view: GovernanceConsoleView; scope: GovernanceConsoleEvidence["scope"]; initial: GovernanceConsoleRead; initialFilter?: string;
 }) {
   const [result, setResult] = useState(initial), [busy, setBusy] = useState(false), [message, setMessage] = useState("");
-  const [filter, setFilter] = useState("");
+  const [filter, setFilter] = useState(initialFilter);
   const alive = useRef(true), controller = useRef<AbortController | null>(null);
   const pending = useRef(false), currentScope = useBoardScope();
   const mutation = useRef<{ signature: string; key: string } | null>(null);
@@ -128,7 +130,7 @@ export function GovernanceConsolePanel({ view, scope, initial }: {
             rows={rows.map(row => ({ id: row.planId, cells: [row.capabilityId, formatAccessTime(row.requestedAt), row.risk,
               <PlatformBadge key="state" variant={row.outcome.complete ? "success" : "neutral"}>{stateLabel(row)}</PlatformBadge>,
               view === "activity" ? "Inspect below" : <Link key="review" className="text-primary underline" href={`/govern/approvals/${encodeURIComponent(row.planId)}`} prefetch={false}>Open plan</Link>] }))} />
-          <div className="mt-4 space-y-3">{rows.map(row => <PlanDetails key={row.planId} row={row} />)}</div>
+          <div className="mt-4 space-y-3">{rows.map(row => <PlanDetails key={row.planId} row={row} focusPlanId={initialFilter} />)}</div>
         </Panel>
       </>}
     </>}
