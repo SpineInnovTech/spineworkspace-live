@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Routed field labels use the console eyebrow
+
+- Overview, Fabric, version detail, surface facts, runtime facts, and inspector sections use the console eyebrow: 11px, semibold, and 0.16em tracking. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Inverse footer link keeps its own ink
 
 - The Estate Hub action on the capability note sets its own foreground on the console background, so the label stays readable on the inverse footer. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

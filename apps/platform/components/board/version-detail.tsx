@@ -277,7 +277,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                   <WorkspaceConfigDiff changes={preview.changes} title="Changes from the active workspace configuration" />
                   <dl className="flex flex-wrap gap-x-6 gap-y-2">
                     <div>
-                      <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                      <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                         New capabilities
                       </dt>
                       <dd className="font-mono text-xs">
@@ -285,7 +285,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                      <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                         New connections
                       </dt>
                       <dd className="font-mono text-xs">

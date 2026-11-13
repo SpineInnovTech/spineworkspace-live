@@ -71,5 +71,8 @@ it("gives fabric overview and check cards the console shadow", async () => {
   );
   expect(cards.length).toBeGreaterThanOrEqual(4);
   expect(container.textContent).toContain("Layers");
+  const lane = [...container.querySelectorAll("p")].find((node) => node.textContent === "Lane");
+  expect(lane?.className).toContain("tracking-[0.16em]");
+  expect(lane?.className).toContain("text-[11px]");
   expect(container.textContent).toContain("Gateway / web equivalence");
 });

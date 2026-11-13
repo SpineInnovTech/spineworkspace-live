@@ -88,7 +88,7 @@ export function InspectorSection({
 }) {
   return (
     <section className={cn("border-b border-border px-4 py-3 last:border-b-0", className)}>
-      <h3 className="mb-2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+      <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
         {title ?? sectionLabel[kind]}
       </h3>
       {children}

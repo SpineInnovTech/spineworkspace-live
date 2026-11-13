@@ -28,7 +28,7 @@ function SummaryCard({ summary }: { summary: BoardSummary }) {
     <div className="flex flex-col justify-between gap-3 rounded-lg border border-border bg-card p-4 shadow-sm">
       <div className="space-y-2">
         <div className="flex items-start justify-between gap-2">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
             {summary.label}
           </p>
           <StatusPill tone={stateTone(summary.state)}>{stateLabel(summary.state)}</StatusPill>
@@ -91,19 +91,19 @@ export function OverviewCenter() {
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 shadow-sm">
               <dl className="flex flex-wrap gap-x-6 gap-y-1">
                 <div>
-                  <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                     Tenant
                   </dt>
                   <dd className="font-mono text-xs text-foreground">{data.tenantId}</dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                     Workspace
                   </dt>
                   <dd className="font-mono text-xs text-foreground">{data.workspaceId}</dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                     Your role
                   </dt>
                   <dd className="font-mono text-xs text-foreground">{data.role}</dd>

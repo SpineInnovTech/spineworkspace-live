@@ -170,7 +170,7 @@ export function SurfaceFacts({ surface }: { surface: BoardSurface }) {
     <dl className="flex flex-wrap gap-x-6 gap-y-2">
       {surface.facts.map((fact) => (
         <div key={fact.label} className="min-w-0">
-          <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">{fact.label}</dt>
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{fact.label}</dt>
           <dd className="font-mono text-sm text-foreground">{fact.value}</dd>
         </div>
       ))}
@@ -209,7 +209,7 @@ export function ProjectionProvenance({ surface }: { surface: BoardSurface }) {
           const input = resolution[key];
           return (
             <div key={key} className="min-w-0">
-              <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</dt>
+              <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{label}</dt>
               <dd
                 className={cn(
                   "font-mono text-xs",
@@ -222,17 +222,17 @@ export function ProjectionProvenance({ surface }: { surface: BoardSurface }) {
           );
         })}
         <div className="min-w-0">
-          <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Context hash</dt>
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Context hash</dt>
           <dd className="truncate font-mono text-xs text-foreground">{snapshot.contextHash ?? "not reported"}</dd>
         </div>
         <div className="min-w-0">
-          <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Freshness at</dt>
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Freshness at</dt>
           <dd className="font-mono text-xs text-foreground">
             {snapshot.freshnessAt ? formatStamp(snapshot.freshnessAt) : "not reported"}
           </dd>
         </div>
         <div className="min-w-0">
-          <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Expires at</dt>
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Expires at</dt>
           <dd className="font-mono text-xs text-foreground">
             {snapshot.expiresAt ? formatStamp(snapshot.expiresAt) : "not reported"}
           </dd>

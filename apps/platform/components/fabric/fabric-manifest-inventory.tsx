@@ -110,7 +110,7 @@ export function FabricManifestInventory({ manifests }: { manifests: FabricManife
         ) : (
           visible.map((group) => (
             <div key={group.kind}>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                 {group.kind}
               </h3>
               <ul className="mt-1.5 divide-y divide-border rounded-md border border-border bg-muted">

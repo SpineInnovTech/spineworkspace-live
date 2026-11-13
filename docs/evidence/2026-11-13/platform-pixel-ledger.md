@@ -157,6 +157,10 @@ Integrations no longer repeats a second page title under the console heading. Th
 
 The sign-in continuation, the session recovery retry and sign-in actions, the Twin rail entry, and the Integrations return control use the shared console button. The sign-in gate was opened locally without a session, in light and with the dark class applied. The button label is Continue with One Access, and its address is the One Access login URL. Session recovery and the Twin rail were not opened in the browser. A signed-in console was not opened.
 
+## Routed field labels, 2026-11-13
+
+Overview summaries, Fabric stats and manifest groups, configuration-version facts, board surface facts, Integration Manager runtime facts, and inspector section titles use the console eyebrow (`text-[11px] font-semibold uppercase tracking-[0.16em]`). The Fabric overview test checks the Lane label. Fabric, board surface, and version-detail tests — 3 files, 18/18. `pnpm exec tsc --noEmit` in `apps/platform` was clean. The signed-in pages were not opened. Verdict remains PARTIALLY COMPLETE.
+
 ## Inverse footer link, 2026-11-13
 
 The Estate Hub action on the capability note is an outline button inside an inverse footer. The footer sets light text, and the button paints the console background without its own ink, so the label disappeared in light mode until hover. The button now sets the theme foreground on that background in both themes. The planning-note test checks the Estate Hub link classes. `pnpm exec tsc --noEmit` in `apps/platform` was clean. The signed-in page was not opened. Verdict remains PARTIALLY COMPLETE.
