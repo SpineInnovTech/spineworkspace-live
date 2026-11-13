@@ -80,7 +80,7 @@ export function Panel({
           <div>
             {title ? <h3 className="text-sm font-semibold leading-6">{title}</h3> : null}
             {description ? (
-              <p className="text-xs leading-5 text-muted-foreground">{description}</p>
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">{description}</p>
             ) : null}
           </div>
           {actions ? <div className="flex items-center gap-2">{actions}</div> : null}

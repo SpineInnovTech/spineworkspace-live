@@ -111,9 +111,17 @@ export function InspectorField({
   mono?: boolean;
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 py-1 text-xs">
-      <dt className="shrink-0 text-muted-foreground">{label}</dt>
-      <dd className={cn("min-w-0 truncate text-right text-foreground", mono && "font-mono")}>{value}</dd>
+    <div className="min-w-0 py-3 first:pt-0 last:pb-0">
+      <dt className={consoleFieldLabelClass}>{label}</dt>
+      <dd
+        className={
+          mono
+            ? "mt-1 break-all font-mono text-sm leading-6 text-foreground"
+            : "mt-1 break-words text-sm leading-6 font-medium text-foreground"
+        }
+      >
+        {value}
+      </dd>
     </div>
   );
 }

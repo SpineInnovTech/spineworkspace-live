@@ -127,9 +127,9 @@ function StateMessage({
     >
       <div className="flex items-center gap-2">
         <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
-        <p className={cn("font-medium", compact ? "text-xs" : "text-sm")}>{title}</p>
+        <p className={cn("font-medium", compact ? "text-xs" : "text-sm leading-6")}>{title}</p>
       </div>
-      <p className={cn("text-muted-foreground", compact ? "text-[11px] leading-4" : "text-xs leading-5")}>
+      <p className={cn("text-muted-foreground", compact ? "text-[11px] leading-4" : "text-sm leading-6")}>
         {description}
       </p>
       {action ? <div className="mt-1">{action}</div> : null}

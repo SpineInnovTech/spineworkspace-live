@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Panel copy and identity facts use the console body
+
+- Shared panel descriptions and unbound state copy use the 14px console body. Identity facts on Personal Access, organization, and security stack the console eyebrow over a 14px value. Identifiers use the mono line. Compact table states, source stamps, and table cells stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Live detail facts use the console stack
 
 - Continuity, Governance, Control, Configure, MCP registration, Context, the entity graph, and approval review stack the console eyebrow over a 14px value. Identifiers use the mono line. Sentences and empty fallbacks stay in the body face. Stage history uses the console card. Horizontal Fabric rows, coverage rows, nested wells, and table cells stay as they were. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
