@@ -108,7 +108,13 @@ export async function buildAuthority(
       },
     },
     actor: humanActor,
-    context: { correlationId: crypto.randomUUID(), origin: "workbench" },
+    context: {
+      correlationId: crypto.randomUUID(),
+      origin: "workbench",
+      workId: "wrk_spine_renewal",
+      entityId: "ent_account_spine",
+      entityType: "account",
+    },
     expectedEffects: [{ description: "Send the follow-up email.", assertions: { status: "SENT" } }],
   });
   if (!isHealthy(prepared)) throw new Error("prepare failed");

@@ -22,6 +22,39 @@ const neonRow = {
 };
 
 describe("EntityAssembler — injected Spine reader (Hyperdrive path)", () => {
+  it("does not treat a Pipeline API payload as the projection", async () => {
+    const fetch = async () => {
+      throw new Error("pipeline must not be called");
+    };
+    const assembler = new EntityAssembler({
+      PIPELINE: { fetch },
+      SPINE_ENTITY_READER: async () => [neonRow],
+    });
+    const entities = await assembler.assemble({
+      tenant_id: "iw-customer-zero",
+      department: "sales",
+    } as any);
+    expect(assembler.lastReadPath).toBe("hyperdrive");
+    expect(entities[0]?.id).toBe("canon_3y9j5a");
+  });
+
+  it("returns an empty projection when the only source is a Pipeline API", async () => {
+    const assembler = new EntityAssembler({
+      PIPELINE: {
+        fetch: async () =>
+          new Response(JSON.stringify([{ id: "api-only", entity_type: "account", name: "Live" }]), {
+            status: 200,
+          }),
+      },
+    });
+    const entities = await assembler.assemble({
+      tenant_id: "iw-customer-zero",
+      department: "sales",
+    } as any);
+    expect(entities).toEqual([]);
+    expect(assembler.lastReadPath).toBe("none");
+  });
+
   it("reads through SPINE_ENTITY_READER, scoped to the tenant, and records the path", async () => {
     const calls: Array<{ tenantId: string; entityTypes: readonly string[]; limit: number }> = [];
     const assembler = new EntityAssembler({

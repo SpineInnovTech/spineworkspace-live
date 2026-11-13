@@ -35,6 +35,7 @@ export * from "./fabric";
 export * from "./resolver";
 export * from "./source-providers";
 export * from "./spine-read-anchor";
+export * from "./spine-execution-gate";
 export * from "./outcome-verification";
 export * from "./host-capability-contract";
 export * from "./authority-lineage";

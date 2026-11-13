@@ -444,6 +444,7 @@ function authorityStatus(error: AuthorityError): 400 | 403 | 404 | 409 {
     case "approval_token_rejected":
       return 403;
     case "duplicate_execution":
+    case "spine_anchor_required":
       return 409;
     default:
       return 400;

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-13 — Spine hub, creamy signup, and event-driven workbench
+
+- Execution refuses with `spine_anchor_required` unless the plan names a real Spine work, entity, or account record. Demo ids and provider-API payloads are not anchors. Host prepare writes no handoff without a Spine work record.
+- Signup hydration loads the creamy slice immediately and stamps a full sync 12 hours later. The loader cron dispatches that full phase once, then records `full_sync_dispatched_at`.
+- Workbench projections read Spine (Hyperdrive, Neon, or D1). A Pipeline HTTP payload is not the projection.
+- The workbench event stream is hub-and-spoke: Spine Fabric is the hub, and work, KPI, signal, projection, and capability are spokes. An event asks a spoke to re-read Spine. It does not execute, and a provider API or demo event does not refresh the projection.
+- Signup shows labeled demo rows and tooltips until Spine entities arrive. Demo rows are not executable. This is not a live provider proof. [Evidence](evidence/2026-11-13/spine-hub-workbench.md).
+
 ## 2026-11-13 — Platform console wordmark and connection facts
 
 - The Platform sidebar wordmark matches the product: SpineWorkspace Platform. The previous "INTELLIGENCE PLATFORM" label is gone, and the title size fits the navigation rail.

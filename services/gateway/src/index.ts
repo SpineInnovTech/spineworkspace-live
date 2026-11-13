@@ -46,6 +46,7 @@ import { ACTIVATION_SOURCES_PATH, handleActivationRunRequest } from "./activatio
 import { activationConnectionPorts } from "./activation-sources";
 import { readActivationHydrationCoverage } from "./activation-hydration";
 import { hopContextInvalidation } from "./context-invalidate";
+import { workbenchHubInitEvent, workbenchHubInvalidationEvent } from "./workbench-hub-events";
 import { routeWorkspaceHttp } from "./workspace-http";
 import { configuredProjectionAudience } from "./projection-audience";
 import { neonAuthBaseUrlFromEnv, SQL_PRINCIPAL_MATCH } from "@spineworkspace/types";
@@ -4074,20 +4075,11 @@ const handler = {
       const encoder = new TextEncoder();
       const stream = new ReadableStream({
         start(controller) {
-          const initPayload = JSON.stringify({
-            status: "connected",
-            tenant_id: tenantId,
-            timestamp: new Date().toISOString(),
-            stream_protocol: "SSE/v1",
-          });
+          const now = new Date();
+          const initPayload = JSON.stringify(workbenchHubInitEvent(tenantId, now));
           controller.enqueue(encoder.encode(`event: init\ndata: ${initPayload}\n\n`));
 
-          const rehydratePayload = JSON.stringify({
-            tenant_id: tenantId,
-            event: "rehydrate",
-            entities: ["work", "kpi", "signal"],
-            timestamp: new Date().toISOString(),
-          });
+          const rehydratePayload = JSON.stringify(workbenchHubInvalidationEvent(tenantId, now));
           controller.enqueue(encoder.encode(`event: invalidation\ndata: ${rehydratePayload}\n\n`));
 
           const interval = setInterval(() => {

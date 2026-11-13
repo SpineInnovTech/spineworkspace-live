@@ -10,6 +10,7 @@
 
 import type { AuthorizedExecutionCommand, VerifyAuthorityInput } from "./authorization";
 import { AuthorityError, verifyAuthorizedCommand } from "./authorization";
+import { executableSpineAnchor } from "./spine-execution-gate";
 import type { ExecutionPlan } from "./execution-plan";
 import { isDecisionExpired, type GovernanceDecision } from "./governance";
 import type { ObservedEffect, ReconciliationResult } from "./reconciliation";
@@ -115,6 +116,18 @@ export async function executeGoverned(
     throw new AuthorityError("decision_expired", "Governance decision expired before provider dispatch");
   if (approval && (!Number.isFinite(Date.parse(approval.expiresAt)) || Date.parse(approval.expiresAt) <= dispatchTime))
     throw new AuthorityError("approval_token_rejected", "Approval token expired before provider dispatch", { approvalFailure: "token_expired" });
+
+  const spineAnchor = executableSpineAnchor({
+    workId: plan.workId,
+    entityId: plan.entityId,
+    normalizedInput: plan.normalizedInput,
+  });
+  if (!spineAnchor.ok) {
+    throw new AuthorityError(
+      "spine_anchor_required",
+      "Nothing executes without a Spine Fabric record."
+    );
+  }
 
   const adapter = input.adapters.get(plan.toolCapabilityId);
   if (!adapter) {
