@@ -200,7 +200,7 @@ export function PersonalActivation({
         {data?.activations.map((item) => (
           <div
             key={item.id}
-            className="flex flex-wrap items-center justify-between gap-2 rounded border p-2"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-card p-2"
           >
             <span className="text-sm">
               Company {item.companyId} · Work {item.workId} · {item.state.replaceAll("_", " ")}
@@ -211,7 +211,7 @@ export function PersonalActivation({
           </div>
         ))}
         {selected && data?.activations.some((item) => item.id === selected.id) && !grants.error ? (
-          <div className="space-y-2 rounded border p-3">
+          <div className="space-y-2 rounded-md border border-border bg-card p-3">
             <p>
               Work {selected.workId} · Company {selected.companyId}
             </p>

@@ -129,9 +129,13 @@ The commercial playbook and pricing strategy no longer use the dark canvas. Thei
 
 Capability architecture, intelligence and memory, the cumulative plan, and the Estate Hub cards now use the same console background, card, border, and text tokens. Inverse marks, such as the selected role, the main-repo count, and the Estate Hub production note, use the console foreground with light text. Saturated status marks stay on emerald, violet, amber, and sky. The cumulative plan still says the counts are not a live inventory, and the Vercel projects stay labeled recorded. The Estate Hub stats stay "Not read". Component tests check the console background and the absence of the cream and zinc-900 classes. A local render of the four components, styled with the platform stylesheet, showed the light page and one readable title. That render is not an authenticated open of `/estate`. Unauthenticated `GET /estate` remains 404.
 
+## Registry review fields, 2026-11-13
+
+The control registry inspection review was a plain bordered select and textarea. It now uses the shared console select and textarea. Confirming the review still posts the same inspection record and does not activate execution. Webhook receivers, decision history, and personal-intake rows use the console card and border. Component tests cover the registry review, developer console, personal activation, and approval decision. The authenticated routes were not opened.
+
 ## Not proven
 
 - No authenticated browser pass of `apps/platform` across desktop widths.
 - No live provider connection, revocation, or MCP binding readback.
 - `/knowledge`, `/audit`, `/billing`, `/security`, `/usage`, `/organization`, `/workspaces`, and `/automations` still read the older board contract. They share the console page frame. Their catalog pages read a different contract.
-- Actions on unopened routes were not classified.
+- Actions on routes that were not opened in a browser were classified from source only. The registry review, webhook pause and revoke, approval decision, and personal intake inspection are real owner actions. Their authenticated screens were not opened.

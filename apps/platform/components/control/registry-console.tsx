@@ -24,6 +24,7 @@ import {
 } from "@spineworkspace/contracts";
 import { useBoardScope } from "@/lib/board-scope-context";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
+import { ConsoleSelect, ConsoleTextarea } from "@/components/console/console-fields";
 
 class ReadError extends Error {
   constructor(readonly status: number) {
@@ -318,32 +319,30 @@ function RegistrySession({ scope }: { scope: string }) {
         <section
           role="dialog"
           aria-label="Review exact registry snapshot"
-          className="rounded border p-4 space-y-3"
+          className="space-y-3 rounded-md border border-border bg-card p-4"
         >
           <p>
             Review snapshot <span className="break-all font-mono">{data.snapshotHash}</span> from{" "}
             {data.observedAt}. This records your inspection only.
           </p>
-          <label className="block">
+          <label className="block text-sm">
             Assessment
-            <select
+            <ConsoleSelect
               aria-label="Assessment"
               value={verdict}
               onChange={(e) => setVerdict(e.target.value as RegistryReviewCommand["verdict"])}
-              className="block border p-2"
             >
               <option value="reviewed">Reviewed</option>
               <option value="needs_attention">Needs attention</option>
-            </select>
+            </ConsoleSelect>
           </label>
-          <label className="block">
+          <label className="block text-sm">
             Review note
-            <textarea
+            <ConsoleTextarea
               aria-label="Review note"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               maxLength={1000}
-              className="block w-full border p-2"
             />
           </label>
           <Button

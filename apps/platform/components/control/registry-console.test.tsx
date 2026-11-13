@@ -156,6 +156,8 @@ async function render(next = viewer) {
 }
 async function review() {
   await act(async () => button("Review snapshot").click());
+  expect(container.querySelector("textarea")?.getAttribute("data-slot")).toBe("textarea");
+  expect(container.querySelector("select")?.getAttribute("data-slot")).toBe("select");
   await act(async () => {
     const area = container.querySelector("textarea")!;
     Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set?.call(
