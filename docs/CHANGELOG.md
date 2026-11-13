@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-13 — Work loop ledger and Spine Agent contract
+
+- The sixteen-stage human–AI loop now maps onto the nine ContinuityRun stages. A provider acknowledgement stays in `execution`. The Twin AI home remains `/intelligence/twin`; the human Daily Brief remains `/workspace/home`.
+- A Spine Agent needs a contract before context release, capability selection, registration, or agent dispatch. Disabled and retired agents keep their identity and cannot take new work. An agent namespace cannot be one of the shared memory planes. Updating only the contract keeps the agent's stored runtime settings. Registry reads and writes require `x-tenant-id` and stay inside that tenant.
+- Trace: SPINE-TWIN, SPINE-GOV, SPINE-EXEC, SPINE-MEM
+- Boundary: no live connector round trip, no production backfill, and the two agent registries are not yet one row. [Evidence](evidence/2026-11-13/work-loop-agent-contract.md).
+
 ## 2026-11-13 — Salesforce and MuleSoft platform features
 
 - The design system now has two planes: Salesforce Lightning for the work-record path, and MuleSoft API-led connectivity for Experience, Process, and System layers.

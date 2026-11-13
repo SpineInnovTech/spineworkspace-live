@@ -9,6 +9,10 @@
     ".": {
       "import": "./src/index.ts",
       "types": "./src/index.ts"
+    },
+    "./agent-contract": {
+      "import": "./src/agent-contract.ts",
+      "types": "./src/agent-contract.ts"
     }
   },
   "scripts": {
