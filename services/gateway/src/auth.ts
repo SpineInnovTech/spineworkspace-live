@@ -24,7 +24,7 @@ import { resolveIdentityProjectIdForRuntime } from "./effective-config-boot";
 import { resolveIdentityPrincipal } from "./identity-principal";
 import { neonAuthBaseUrlFromEnv, tenantMembershipRowId } from "@spineworkspace/types";
 import { profileFromMembershipRows } from "./tenant-membership-profile";
-import { domainAccessPolicy, canonicalDomainIds, WORK_ROLE_OPTIONS, workProfileFromMetadata, workProfileHomePath, workRoleOption } from "@spineworkspace/workbench-config";
+import { accountSuccessResponsibility, domainAccessPolicy, canonicalDomainIds, WORK_ROLE_OPTIONS, workProfileFromMetadata, workProfileHomePath, workRoleOption } from "@spineworkspace/workbench-config";
 import { roleGrantFor } from "./domain-grants";
 import { ensureVerifiedTenantMembership } from "./tenant-membership-sync";
 import { provisionExternalWorkspace } from "./external-workspace";
@@ -618,9 +618,11 @@ async function updateWorkProfile(token: string, patch: Record<string, unknown>, 
     ? workRoleOption((requested as { role?: unknown }).role) : null;
   if (!option) return json({ error: "work_role_invalid" }, 400);
   const context = requested as Record<string, unknown>;
-  if (Object.keys(context).some((key) => !["role", "projectionId", "industry", "organization"].includes(key)) ||
+  const responsibility = accountSuccessResponsibility(context.responsibility);
+  if (Object.keys(context).some((key) => !["role", "projectionId", "industry", "organization", "responsibility"].includes(key)) ||
       (context.industry !== undefined && (typeof context.industry !== "string" || !context.industry.trim() || context.industry.length > 100)) ||
-      (context.organization !== undefined && (typeof context.organization !== "string" || !context.organization.trim() || context.organization.length > 200))) {
+      (context.organization !== undefined && (typeof context.organization !== "string" || !context.organization.trim() || context.organization.length > 200)) ||
+      (context.responsibility !== undefined && (!responsibility || responsibility.workRole !== option.role))) {
     return json({ error: "work_profile_fields_invalid" }, 400);
   }
   const db = getTenantsDb(env);
@@ -704,6 +706,7 @@ async function updateWorkProfile(token: string, patch: Record<string, unknown>, 
   const workProfile = { role: option.role, projectionId: option.projectionId,
     ...(typeof context.industry === "string" ? { industry: context.industry.trim() } : {}),
     ...(typeof context.organization === "string" ? { organization: context.organization.trim() } : {}),
+    ...(responsibility ? { responsibility: responsibility.id } : {}),
   };
   const updatedAllowedDomains = Array.from(new Set([...existingAllowed, option.projectionId, "personal"]));
 

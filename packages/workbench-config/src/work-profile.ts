@@ -22,7 +22,45 @@ export const WORK_ROLE_OPTIONS = [
 ] as const;
 
 export type WorkRole = (typeof WORK_ROLE_OPTIONS)[number]["role"];
-export interface WorkProfile { role: WorkRole; projectionId: string; industry?: string; organization?: string }
+
+/** Responsibilities inside Account Success. They narrow the first projection; they do not grant authority. */
+export const ACCOUNT_SUCCESS_RESPONSIBILITIES = [
+  { id: "csm", label: "Customer Success Manager", workRole: "cs-manager", projectionId: "account-success" },
+  { id: "cs_leader", label: "CS Leader", workRole: "cs-manager", projectionId: "account-success" },
+  { id: "head_of_customer_success", label: "Head of Customer Success", workRole: "cs-manager", projectionId: "account-success" },
+  { id: "executive_sponsor", label: "Executive Sponsor", workRole: "cs-manager", projectionId: "account-success" },
+  { id: "renewal_manager", label: "Renewal Manager", workRole: "cs-manager", projectionId: "account-success" },
+  { id: "cs_operations", label: "CS Operations", workRole: "cs-manager", projectionId: "account-success" },
+  { id: "tam", label: "TAM", workRole: "tam", projectionId: "technical-account-success" },
+  { id: "tam_leader", label: "TAM Leader", workRole: "tam", projectionId: "technical-account-success" },
+] as const;
+
+export type AccountSuccessResponsibilityId = (typeof ACCOUNT_SUCCESS_RESPONSIBILITIES)[number]["id"];
+
+export const ROLE_PROJECTION_QUESTIONS = [
+  "What can I see?",
+  "What work belongs to me?",
+  "What can I do?",
+  "What requires approval?",
+] as const;
+
+export function accountSuccessResponsibility(value: unknown) {
+  return typeof value === "string"
+    ? ACCOUNT_SUCCESS_RESPONSIBILITIES.find((item) => item.id === value) ?? null
+    : null;
+}
+
+export function isAccountSuccessProjection(projectionId: string): boolean {
+  return projectionId === "account-success" || projectionId === "technical-account-success";
+}
+
+export interface WorkProfile {
+  role: WorkRole;
+  projectionId: string;
+  industry?: string;
+  organization?: string;
+  responsibility?: AccountSuccessResponsibilityId;
+}
 
 export function workRoleOption(value: unknown) {
   return typeof value === "string" ? WORK_ROLE_OPTIONS.find((option) => option.role === value) ?? null : null;
@@ -39,10 +77,12 @@ export function workProfileFromMetadata(value: unknown): WorkProfile | null {
   const option = workRoleOption((profile as { role?: unknown }).role);
   // The projection is derived from the role registry, never from a posted id.
   if (!option) return null;
-  const context = profile as { industry?: unknown; organization?: unknown };
+  const context = profile as { industry?: unknown; organization?: unknown; responsibility?: unknown };
+  const responsibility = accountSuccessResponsibility(context.responsibility);
   return { role: option.role, projectionId: option.projectionId,
     ...(typeof context.industry === "string" && context.industry.trim() ? { industry: context.industry } : {}),
     ...(typeof context.organization === "string" && context.organization.trim() ? { organization: context.organization } : {}),
+    ...(responsibility && responsibility.workRole === option.role ? { responsibility: responsibility.id } : {}),
   };
 }
 
