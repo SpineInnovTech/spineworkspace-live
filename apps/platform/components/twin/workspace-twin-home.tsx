@@ -308,7 +308,7 @@ function WorkspaceTwinSession({
               if (enabled) void submit("ask");
             }}
           >
-            <label className="grid gap-2 text-sm">
+            <label className="grid gap-2 text-sm leading-6">
               Your objective for Twin
               <Textarea
                 aria-label="Your objective for Twin"
@@ -320,7 +320,7 @@ function WorkspaceTwinSession({
                 placeholder="Describe an objective, evidence to consider or a question…"
               />
             </label>
-            <label className="grid gap-2 text-sm">
+            <label className="grid gap-2 text-sm leading-6">
               Business context
               <ConsoleSelect
                 aria-label="Business context"
@@ -355,12 +355,12 @@ function WorkspaceTwinSession({
             </div>
           </form>
           {busy ? (
-            <p role="status" className="mt-3 text-sm">
+            <p role="status" className="mt-3 text-sm leading-6">
               Checking the workspace service…
             </p>
           ) : null}
           {notice ? (
-            <p role="status" className="mt-3 text-sm">
+            <p role="status" className="mt-3 text-sm leading-6">
               {notice}
             </p>
           ) : null}
@@ -395,7 +395,7 @@ function WorkspaceTwinSession({
             title="Twin answer"
             description="Current response only; no saved Work or execution claim."
           >
-            <p className="whitespace-pre-wrap text-sm">{answer.response}</p>
+            <p className="whitespace-pre-wrap text-sm leading-6">{answer.response}</p>
             {answer.citations.length ? (
               <details className="mt-4 text-sm leading-6">
                 <summary>Evidence references</summary>
@@ -413,7 +413,7 @@ function WorkspaceTwinSession({
             title="Saved proposal"
             description="Read independently from the owning service. A proposal does not approve or execute actions."
           >
-            <p className="whitespace-pre-wrap text-sm">{plan.proposal.text}</p>
+            <p className="whitespace-pre-wrap text-sm leading-6">{plan.proposal.text}</p>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
               Created {plan.createdAt} · policy revision {plan.policyRevision}
             </p>
@@ -434,7 +434,7 @@ function WorkspaceTwinSession({
           }
         >
           {records ? (
-            <p className="text-sm">
+            <p className="text-sm leading-6">
               {records.signals.length
                 ? `${records.signals.length} admitted records in this bounded window.`
                 : "No admitted records were returned in this workspace window."}{" "}
@@ -442,9 +442,9 @@ function WorkspaceTwinSession({
               {records.observedAt}. This read performs no inference.
             </p>
           ) : (
-            <p className="text-sm">Evidence has not been confirmed. No empty result is assumed.</p>
+            <p className="text-sm leading-6">Evidence has not been confirmed. No empty result is assumed.</p>
           )}
-          <p className="mt-3 text-sm">
+          <p className="mt-3 text-sm leading-6">
             Saved proposals reopen by their exact link. Existing governed Work readback remains
             above when you arrive with a Work reference.
           </p>
@@ -452,11 +452,11 @@ function WorkspaceTwinSession({
       </div>
       <aside className="space-y-5" aria-label="Twin access and setup">
         <Panel title="Runtime setup">
-          <p className="text-sm">
+          <p className="text-sm leading-6">
             An admitted model route is required for answers. Saved proposals also require the
             planner contributor. Domain access and current Work context still apply.
           </p>
-          <div className="mt-3 flex flex-col items-start gap-2 text-sm">
+          <div className="mt-3 flex flex-col items-start gap-2 text-sm leading-6">
             <Button asChild variant="link" className="h-auto px-0">
               <Link href="/intelligence/routing">Review model routing</Link>
             </Button>

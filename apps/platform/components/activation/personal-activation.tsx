@@ -147,7 +147,7 @@ export function PersonalActivation({
         ) : null}
         {!runs.error && !grants.error && grants.data?.length ? (
           <form className="space-y-2" onSubmit={start}>
-            <label className="grid gap-1 text-sm">
+            <label className="grid gap-1 text-sm leading-6">
               Your company grant
               <ConsoleSelect
                 required
@@ -164,7 +164,7 @@ export function PersonalActivation({
                 ))}
               </ConsoleSelect>
             </label>
-            <label className="grid gap-1 text-sm">
+            <label className="grid gap-1 text-sm leading-6">
               Existing Work reference
               <ConsoleInput
                 required
@@ -202,7 +202,7 @@ export function PersonalActivation({
             key={item.id}
             className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card p-4 shadow-sm"
           >
-            <span className="text-sm">
+            <span className="text-sm leading-6">
               Company {item.companyId} · Work {item.workId} · {item.state.replaceAll("_", " ")}
             </span>
             <Button variant="outline" disabled={busy} onClick={() => void act(`/${item.id}`)}>

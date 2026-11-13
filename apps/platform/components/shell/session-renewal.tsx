@@ -53,7 +53,7 @@ export function PlatformSessionRenewal({ scope, ownerOrigin, loginUrl }: {
     };
   }, [ownerOrigin, scope.userId, scope.tenantId, scope.workspaceId, router, attempt]);
   if (status === "ready" || status === "renewing") return null;
-  return <section role="alert" aria-label="Platform session" className="m-4 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-background px-4 py-3 text-sm">
+  return <section role="alert" aria-label="Platform session" className="m-4 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-background px-4 py-3 text-sm leading-6">
     <p className="flex-1">{status === "sign-in-required" ? "Your session needs a new sign-in. Your current work remains open." : "We couldn't renew your session. Check your connection and try again."}</p>
     {status === "unavailable" ? <Button type="button" variant="outline" onClick={() => void retry.current()}>Try again</Button> : null}
     {loginUrl ? <Button asChild><a href={loginUrl} onClick={event => {

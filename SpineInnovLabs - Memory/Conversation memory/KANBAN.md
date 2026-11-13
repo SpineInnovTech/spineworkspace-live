@@ -2,7 +2,7 @@
 
 ## Current — 2026-11-13
 
-- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Live center sentences use the 14px / 24px console body. Entity graph cards and the remaining estate records use the 16px inset. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
+- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Remaining live center copy uses the 14px / 24px console line. Saved Work titles and Fabric empty and destination titles use the panel title. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
 
 ## Now
 

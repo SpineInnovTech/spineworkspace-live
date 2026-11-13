@@ -166,20 +166,20 @@ export function McpInventoryPanel({
               Revision {item.revision} · {item.tools.length} discovered tools · {item.updatedAt}
             </p>
             {item.lastError ? (
-              <p className="text-sm">
+              <p className="text-sm leading-6">
                 Discovery: {item.lastError.replaceAll("_", " ")}. Authentication-required servers
                 need a supported connection owner; this form does not accept credentials.
               </p>
             ) : null}
             {item.snapshotHash ? (
               <details>
-                <summary className="cursor-pointer text-sm">Review tools and snapshot</summary>
-                <p className="break-all font-mono text-sm">{item.snapshotHash}</p>
+                <summary className="cursor-pointer text-sm leading-6">Review tools and snapshot</summary>
+                <p className="break-all font-mono text-sm leading-6">{item.snapshotHash}</p>
                 <ul>
                   {item.tools.map((tool) => (
                     <li key={tool.name} className="my-2">
                       <strong>{tool.name}</strong>
-                      <p className="text-sm">{tool.description}</p>
+                      <p className="text-sm leading-6">{tool.description}</p>
                       <pre className="overflow-x-auto whitespace-pre-wrap text-xs">
                         {JSON.stringify(tool.inputSchema, null, 2)}
                       </pre>
@@ -189,7 +189,7 @@ export function McpInventoryPanel({
               </details>
             ) : null}
             {canManage && ["discovered", "paused"].includes(item.state) && item.snapshotHash ? (
-              <label className="flex gap-2 text-sm">
+              <label className="flex gap-2 text-sm leading-6">
                 <input
                   type="checkbox"
                   checked={reviewed[item.serverId] === `${item.revision}:${item.snapshotHash}`}

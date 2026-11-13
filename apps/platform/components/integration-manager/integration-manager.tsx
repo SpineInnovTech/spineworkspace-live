@@ -350,7 +350,7 @@ export function IntegrationManager({
             Refresh connections
           </Button>
         </div>
-        <ol className="mt-4 grid gap-3 text-sm sm:grid-cols-4">
+        <ol className="mt-4 grid gap-3 text-sm leading-6 sm:grid-cols-4">
           {[
             "Choose a tool",
             "Authorize your account",
@@ -460,7 +460,7 @@ export function IntegrationManager({
                   ) : null}
                 </div>
                 {!hubspotSelected && !providerReady && selectedProvider.status !== "disabled" ? (
-                  <div className="mt-4 rounded-lg border border-border bg-muted/30 p-4 text-sm">
+                  <div className="mt-4 rounded-lg border border-border bg-muted/30 p-4 text-sm leading-6">
                     <h3 className={consoleRecordTitleClass}>Set up {selectedProvider.name}</h3>
                     {selectedProvider.method === "nango" &&
                     selectedProvider.connectionScope !== "workspace" ? (
@@ -503,7 +503,7 @@ export function IntegrationManager({
                   </p>
                 ) : null}
                 {feedback?.mode === "workspace" && feedback.error ? (
-                  <p role="alert" className="mt-3 text-sm text-destructive">
+                  <p role="alert" className="mt-3 text-sm leading-6 text-destructive">
                     {feedback.error}
                   </p>
                 ) : null}
@@ -537,12 +537,12 @@ export function IntegrationManager({
                       }
                     >
                       {adoption.error ? (
-                        <p role="alert" className="text-sm">
+                        <p role="alert" className="text-sm leading-6">
                           {adoption.error.message}
                         </p>
                       ) : null}
                       {adopted && !adoption.error ? (
-                        <p className="text-sm">
+                        <p className="text-sm leading-6">
                           {adopted.label} · HubSpot account {adopted.portalId} · Confirmed for your
                           company grants
                         </p>
@@ -551,7 +551,7 @@ export function IntegrationManager({
                         ? adoption.data?.available.map((source) => (
                             <div
                               key={source.reference}
-                              className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-muted p-3 text-sm"
+                              className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-muted p-3 text-sm leading-6"
                             >
                               <span>
                                 {source.label} · HubSpot account {source.portalId}
@@ -565,7 +565,7 @@ export function IntegrationManager({
                           ))
                         : null}
                       {adoptionNotice ? (
-                        <p role="alert" className="mt-2 text-sm">
+                        <p role="alert" className="mt-2 text-sm leading-6">
                           {adoptionNotice}
                         </p>
                       ) : null}
@@ -647,7 +647,7 @@ export function IntegrationManager({
                   <Link
                     key={row.id}
                     href={row.href || `/integrate/connections/${encodeURIComponent(row.id)}`}
-                    className="flex items-center justify-between rounded-lg border border-border bg-card p-4 text-sm font-medium shadow-sm"
+                    className="flex items-center justify-between rounded-lg border border-border bg-card p-4 text-sm leading-6 font-medium shadow-sm"
                   >
                     Review {row.cells.connection || selectedProvider.name} permissions{" "}
                     <ArrowUpRight className="size-4" />
@@ -734,7 +734,7 @@ export function IntegrationManager({
                   <ProviderGrid providers={providerGroups.setup} onSelect={chooseProvider} />
                 </details>
               ) : null}
-              <div className="flex flex-wrap items-center gap-4 rounded-lg border border-border bg-muted p-4 text-sm">
+              <div className="flex flex-wrap items-center gap-4 rounded-lg border border-border bg-muted p-4 text-sm leading-6">
                 <span className="text-muted-foreground">
                   Looking for a different kind of connection?
                 </span>
@@ -787,7 +787,7 @@ export function IntegrationManager({
               title={ownHubSpot.name}
               description="Your provider authorization for this workspace"
             >
-              <p className="text-sm font-medium">{ownHubSpot.status}</p>
+              <p className="text-sm leading-6 font-medium">{ownHubSpot.status}</p>
               <p className="my-3 text-sm leading-6 text-muted-foreground">
                 Account access is recorded separately from data imports and action permissions.
                 Review company grants to continue setup.
@@ -835,7 +835,7 @@ export function IntegrationManager({
                   <StatusPill tone={row.tone ?? "neutral"}>
                     {row.cells.authorization || "Not checked"}
                   </StatusPill>
-                  <dl className="my-4 grid grid-cols-2 gap-3 text-sm">
+                  <dl className="my-4 grid grid-cols-2 gap-3 text-sm leading-6">
                     {(
                       [
                         ["connected", "Account access"],
@@ -953,7 +953,7 @@ function ProviderGrid({
                 ? `Connect ${provider.entities} to your work.`
                 : `Review ${provider.name} account access and connection options.`)}
           </p>
-          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 text-sm leading-6 font-medium text-muted-foreground">
             <Link2 className="size-3.5" />
             {providerAvailability(provider)}
           </span>

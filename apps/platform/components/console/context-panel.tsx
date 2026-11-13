@@ -101,7 +101,7 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
                             : domain.coverage}
                         </StatusPill>
                       </div>
-                      <dl className="mt-3 space-y-2 text-sm">
+                      <dl className="mt-3 space-y-2 text-sm leading-6">
                         <div className="flex justify-between gap-3">
                           <dt className={consoleFieldLabelClass}>Coverage</dt>
                           <dd>{domain.coverage}</dd>
@@ -124,7 +124,7 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
                           ))}
                         </ul>
                       ) : null}
-                      <details className="mt-3 text-sm">
+                      <details className="mt-3 text-sm leading-6">
                         <summary className="cursor-pointer text-primary">Inspect evidence</summary>
                         <dl className="mt-2 space-y-2 break-all">
                           <div>
@@ -156,14 +156,14 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
               </p>
             )}
             {gapsOnly && domains.length > 0 && current === domains.length ? (
-              <p className="text-sm">No coverage or freshness gaps in this snapshot.</p>
+              <p className="text-sm leading-6">No coverage or freshness gaps in this snapshot.</p>
             ) : null}
           </Panel>
           <Panel
             title="Snapshot provenance"
             description="A rebuildable view of canonical state. Memory and retrieved content do not become canonical facts here."
           >
-            <dl className="grid gap-3 text-sm sm:grid-cols-2">
+            <dl className="grid gap-3 text-sm leading-6 sm:grid-cols-2">
               <div>
                 <dt className={consoleFieldLabelClass}>Snapshot</dt>
                 <dd className="mt-1 break-all">{evidence.snapshot.snapshotId}</dd>

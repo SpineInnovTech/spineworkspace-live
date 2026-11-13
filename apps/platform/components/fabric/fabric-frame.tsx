@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 
 import { Badge, Button } from "@spineworkspace/design-system";
+import { consoleRecordTitleClass } from "@/components/console/console-fields";
 
 import type { FabricLaneArtifact, FabricReadModel } from "@/lib/fabric-artifact";
 import { fabricHref } from "@/lib/fabric-screens";
@@ -53,7 +54,7 @@ function Unavailable({
       <div className="flex size-10 items-center justify-center rounded-full bg-muted text-warning">
         <AlertTriangle className="size-5" aria-hidden />
       </div>
-      <p className="text-sm font-medium text-foreground">No compiled configuration to show</p>
+      <p className={consoleRecordTitleClass}>No compiled configuration to show</p>
       <p className="max-w-md text-sm leading-6 text-muted-foreground">{notice}</p>
       {availableLanes.length > 0 ? (
         <div className="flex items-center gap-1.5" role="group" aria-label="Compiled lanes">
@@ -67,7 +68,7 @@ function Unavailable({
           ))}
         </div>
       ) : null}
-      <code className="rounded-md border border-border bg-background px-2.5 py-1.5 font-mono text-sm text-foreground">
+      <code className="rounded-md border border-border bg-background px-2.5 py-1.5 font-mono text-sm leading-6 text-foreground">
         pnpm fabric:compile
       </code>
     </div>

@@ -182,7 +182,7 @@ export function CommercialPlaybook() {
           </div>
           <div className="col-span-12 md:col-span-4 rounded-lg border border-warning/40 bg-warning/10 p-4">
             <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--warning-muted-foreground)]">Founder decision</div>
-            <div className="mt-2 text-sm font-medium leading-snug text-foreground">Don&apos;t rebuild Lovable UX. Wrap it, bill it, harvest it later.</div>
+            <div className="mt-2 text-sm leading-6 font-medium leading-snug text-foreground">Don&apos;t rebuild Lovable UX. Wrap it, bill it, harvest it later.</div>
             <div className="mt-2 text-sm leading-6 text-muted-foreground">Lovable gave you validated views for free. Rebuilding them now is waste. Gateway lets you charge while you harvest at leisure.</div>
           </div>
         </div>
@@ -234,7 +234,7 @@ export function CommercialPlaybook() {
                     <div key={item.name} className="rounded-lg border border-border bg-card p-4 shadow-sm">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <div className="text-sm font-medium text-foreground truncate">{item.name}</div>
+                          <div className="text-sm leading-6 font-medium text-foreground truncate">{item.name}</div>
                           <div className="text-[11px] text-muted-foreground truncate">{item.url}</div>
                         </div>
                         <span className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-semibold ${
@@ -316,7 +316,7 @@ export function CommercialPlaybook() {
               </ol>
 
               <div className="mt-6 rounded-lg border border-warning/40 bg-warning/10 p-4">
-                <div className="text-sm leading-6 font-semibold text-[var(--warning-muted-foreground)]">Verdict</div>
+                <div className="text-sm font-semibold leading-6 tracking-tight text-[var(--warning-muted-foreground)]">Verdict</div>
                 <div className="mt-1 text-sm leading-6 text-muted-foreground">{path.verdict}</div>
               </div>
             </div>
@@ -385,7 +385,7 @@ export function CommercialPlaybook() {
       <div className="px-4 py-4 lg:px-6">
         <div className="grid grid-cols-12 gap-4">
           <div className="col-span-12 lg:col-span-7 rounded-lg border border-border bg-card p-4 shadow-sm">
-            <h3 className="text-sm font-semibold leading-6 text-foreground">Illustrative checklist — nothing here is recorded as complete</h3>
+            <h3 className="text-sm font-semibold leading-6 tracking-tight text-foreground">Illustrative checklist — nothing here is recorded as complete</h3>
             <p className="mt-1 text-sm leading-6 text-muted-foreground">These are planning notes. This page does not read auth, billing, or entitlement state.</p>
 
             <div className="mt-5 space-y-3">
@@ -400,7 +400,7 @@ export function CommercialPlaybook() {
                     {item.done ? "✓" : "○"}
                   </span>
                   <div>
-                    <div className="text-sm font-medium text-foreground">{item.title}</div>
+                    <div className="text-sm leading-6 font-medium text-foreground">{item.title}</div>
                     <div className="mt-1 text-sm leading-6 text-muted-foreground">{item.desc}</div>
                   </div>
                 </div>
@@ -424,8 +424,8 @@ export function CommercialPlaybook() {
               <div className="mt-4 space-y-3">
                 <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
                   <div className="flex items-baseline justify-between">
-                    <span className="text-sm font-semibold leading-6 text-foreground">Starter</span>
-                    <span className="text-sm font-semibold leading-6 text-foreground">$199<span className="text-sm leading-6 font-normal text-muted-foreground">/mo</span></span>
+                    <span className="text-sm font-semibold leading-6 tracking-tight text-foreground">Starter</span>
+                    <span className="text-sm font-semibold leading-6 tracking-tight text-foreground">$199<span className="text-sm leading-6 font-normal text-muted-foreground">/mo</span></span>
                   </div>
                   <div className="mt-1 text-sm leading-6 text-muted-foreground">App + 1 workbench · 5 seats · for small CS teams</div>
                   <div className="mt-2 flex flex-wrap gap-1">
@@ -435,8 +435,8 @@ export function CommercialPlaybook() {
                 </div>
                 <div className="rounded-lg border border-primary/30 bg-primary/10 p-4">
                   <div className="flex items-baseline justify-between">
-                    <span className="text-sm font-semibold leading-6 text-foreground">Pro <span className="ml-1 rounded-full bg-primary px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-foreground">Most popular</span></span>
-                    <span className="text-sm font-semibold leading-6 text-foreground">$499<span className="text-sm leading-6 font-normal text-muted-foreground">/mo</span></span>
+                    <span className="text-sm font-semibold leading-6 tracking-tight text-foreground">Pro <span className="ml-1 rounded-full bg-primary px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-foreground">Most popular</span></span>
+                    <span className="text-sm font-semibold leading-6 tracking-tight text-foreground">$499<span className="text-sm leading-6 font-normal text-muted-foreground">/mo</span></span>
                   </div>
                   <div className="mt-1 text-sm leading-6 text-muted-foreground">All workbenches · 20 seats · for RevOps + CS</div>
                   <div className="mt-2 flex flex-wrap gap-1">
@@ -449,8 +449,8 @@ export function CommercialPlaybook() {
                 </div>
                 <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
                   <div className="flex items-baseline justify-between">
-                    <span className="text-sm font-semibold leading-6 text-foreground">Enterprise</span>
-                    <span className="text-sm font-semibold leading-6 text-foreground">Custom</span>
+                    <span className="text-sm font-semibold leading-6 tracking-tight text-foreground">Enterprise</span>
+                    <span className="text-sm font-semibold leading-6 tracking-tight text-foreground">Custom</span>
                   </div>
                   <div className="mt-1 text-sm leading-6 text-muted-foreground">All workbenches + SSO + SLA · for 100+ seat orgs</div>
                 </div>

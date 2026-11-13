@@ -9,7 +9,7 @@ export function RuntimeFacts({ items }: { items: { label: string; value: string 
           <dt className={consoleFieldLabelClass}>
             {item.label}
           </dt>
-          <dd className="mt-1 break-words text-sm text-foreground">{item.value}</dd>
+          <dd className="mt-1 break-words text-sm leading-6 text-foreground">{item.value}</dd>
         </div>
       ))}
     </dl>

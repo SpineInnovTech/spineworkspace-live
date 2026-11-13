@@ -325,7 +325,7 @@ function RegistrySession({ scope }: { scope: string }) {
             Review snapshot <span className="break-all font-mono">{data.snapshotHash}</span> from{" "}
             {data.observedAt}. This records your inspection only.
           </p>
-          <label className="block text-sm">
+          <label className="block text-sm leading-6">
             Assessment
             <ConsoleSelect
               aria-label="Assessment"
@@ -336,7 +336,7 @@ function RegistrySession({ scope }: { scope: string }) {
               <option value="needs_attention">Needs attention</option>
             </ConsoleSelect>
           </label>
-          <label className="block text-sm">
+          <label className="block text-sm leading-6">
             Review note
             <ConsoleTextarea
               aria-label="Review note"
@@ -428,7 +428,7 @@ function RegistrySession({ scope }: { scope: string }) {
             {data.truncated ? <p>Only the latest 100 reviews are shown.</p> : null}
             {data.reviews.length ? (
               data.reviews.map((v) => (
-                <article key={v.id} className="border-b py-3 text-sm">
+                <article key={v.id} className="border-b py-3 text-sm leading-6">
                   <p>
                     {v.verdict} · {v.actorId} · {v.createdAt}
                   </p>

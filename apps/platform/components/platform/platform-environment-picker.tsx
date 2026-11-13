@@ -31,9 +31,9 @@ export function PlatformEnvironmentPicker({
   return (
     <div className="space-y-4">
       <p className="text-sm leading-6 text-muted-foreground">
-        Compiled from <code className="font-mono text-sm text-foreground">config/platform-bindings.yaml</code>. Active{" "}
+        Compiled from <code className="font-mono text-sm leading-6 text-foreground">config/platform-bindings.yaml</code>. Active{" "}
         <span className="font-medium text-foreground">{activeSpineEnv}</span> — switching lanes
-        requires redeploy with the matching <code className="font-mono text-sm text-foreground">SPINE_ENV</code>.
+        requires redeploy with the matching <code className="font-mono text-sm leading-6 text-foreground">SPINE_ENV</code>.
       </p>
 
       <CoreTable>

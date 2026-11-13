@@ -165,7 +165,7 @@ export function McpServersPanel({ scope, canManage }: { scope: string; canManage
                         ? "Endpoint registered. Workspace discovery and review are tracked in the tool inventory above."
                         : "Registry status only. Review activated capability evidence before using this endpoint for work."}
                     </p>
-                    <details className="mt-3 text-sm">
+                    <details className="mt-3 text-sm leading-6">
                       <summary className="cursor-pointer text-primary">
                         Registration details
                       </summary>

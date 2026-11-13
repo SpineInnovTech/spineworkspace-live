@@ -96,7 +96,7 @@ export function Metric({
 
 export function EvidenceLinks() {
   return (
-    <nav aria-label="Continue in the platform" className="flex flex-wrap gap-4 text-sm">
+    <nav aria-label="Continue in the platform" className="flex flex-wrap gap-4 text-sm leading-6">
       <Button asChild variant="link" className="h-auto px-0">
         <Link href="/integrate">Manage connections</Link>
       </Button>

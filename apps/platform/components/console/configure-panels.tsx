@@ -89,14 +89,14 @@ function WorkspaceSchema({ scope }: { scope: string }) {
             <StatusPill tone="neutral">validated</StatusPill>
             <span className="text-sm leading-6 text-muted-foreground">{data.record.createdAt}</span>
           </div>
-          <dl className="grid gap-3 text-sm sm:grid-cols-2">
+          <dl className="grid gap-3 text-sm leading-6 sm:grid-cols-2">
             <div>
               <dt className={consoleFieldLabelClass}>Workspace</dt>
               <dd className="break-all">{data.record.workspaceId}</dd>
             </div>
             <div>
               <dt className={consoleFieldLabelClass}>Content hash</dt>
-              <dd className="mt-1 break-all font-mono text-sm">{data.record.contentHash}</dd>
+              <dd className="mt-1 break-all font-mono text-sm leading-6">{data.record.contentHash}</dd>
             </div>
           </dl>
           <div>
@@ -265,7 +265,7 @@ export function SchemasPanel({
                   Relationships and decision context
                 </summary>
                 <div className="mt-3 space-y-4">
-                  <ul className="space-y-2 text-sm">
+                  <ul className="space-y-2 text-sm leading-6">
                     {selected.relationships.map((relation, index) => (
                       <li key={index}>
                         <strong>{relation.target_object}</strong> ·{" "}
@@ -356,14 +356,14 @@ export function RoutesPanel({ scope }: { scope: string }) {
                 <span className="mr-3 inline-block min-w-14 text-xs font-semibold text-primary">
                   {route.method}
                 </span>
-                <code className="break-all text-sm">{route.path}</code>
+                <code className="break-all text-sm leading-6">{route.path}</code>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">{route.summary}</p>
               </summary>
               <div className="mt-4 space-y-4 border-t border-border pt-4">
                 {route.description ? (
                   <p className="text-sm leading-6">{route.description}</p>
                 ) : null}
-                <dl className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                <dl className="grid gap-3 text-sm leading-6 sm:grid-cols-2 lg:grid-cols-3">
                   {[
                     ["Owner", route.owner],
                     ["Audience", route.audience],
@@ -387,7 +387,7 @@ export function RoutesPanel({ scope }: { scope: string }) {
                     <Tags values={route.permissions} />
                   </div>
                 ) : null}
-                <div className="rounded-md bg-muted/50 p-3 text-sm">
+                <div className="rounded-md bg-muted/50 p-3 text-sm leading-6">
                   <p>
                     Documented response: <strong>{route.success.status}</strong> ·{" "}
                     {route.success.schema}
@@ -581,7 +581,7 @@ export function PoliciesPanel({ model }: { model: CompiledPolicyCatalogue }) {
                   <h3 className={consoleRecordTitleClass}>{policy.id}</h3>
                   <StatusPill tone="neutral">compiled definition</StatusPill>
                 </div>
-                <dl className="grid grid-cols-2 gap-3 text-sm">
+                <dl className="grid grid-cols-2 gap-3 text-sm leading-6">
                   <div>
                     <dt className={consoleFieldLabelClass}>Version</dt>
                     <dd>{policy.version ?? "Not declared"}</dd>
@@ -615,17 +615,17 @@ export function PoliciesPanel({ model }: { model: CompiledPolicyCatalogue }) {
         ) : null}
       </Panel>
       <Panel title="Configuration identity">
-        <dl className="space-y-3 text-sm">
+        <dl className="space-y-3 text-sm leading-6">
           <div>
             <dt className={consoleFieldLabelClass}>Effective configuration hash</dt>
-            <dd className="mt-1 break-all font-mono text-sm">{model.effectiveConfigSha}</dd>
+            <dd className="mt-1 break-all font-mono text-sm leading-6">{model.effectiveConfigSha}</dd>
           </div>
           <div>
             <dt className={consoleFieldLabelClass}>Environment configuration hash</dt>
-            <dd className="mt-1 break-all font-mono text-sm">{model.envConfigSha}</dd>
+            <dd className="mt-1 break-all font-mono text-sm leading-6">{model.envConfigSha}</dd>
           </div>
         </dl>
-        <div className="mt-4 flex flex-wrap gap-4 text-sm">
+        <div className="mt-4 flex flex-wrap gap-4 text-sm leading-6">
           <Button asChild variant="link" className="h-auto px-0">
             <Link href={`/platform/configuration-fabric/manifests?lane=${encodeURIComponent(model.lane)}`}>
               Inspect compiled definitions

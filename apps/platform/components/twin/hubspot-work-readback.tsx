@@ -3,6 +3,7 @@
 import Link from "next/link";
 import useSWR from "swr";
 import { Banner, Button, consoleFieldLabelClass, Panel, PlatformBadge } from "@spineworkspace/design-system";
+import { consoleRecordTitleClass } from "@/components/console/console-fields";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 
 export interface HubSpotWorkReference {
@@ -55,17 +56,17 @@ export function HubSpotWorkReadback({ reference, scope }: { reference: HubSpotWo
       {data && !error ? (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="min-w-0 break-words text-sm font-semibold">{data.work.title}</h3>
+            <h3 className={`min-w-0 break-words ${consoleRecordTitleClass}`}>{data.work.title}</h3>
             <PlatformBadge variant={data.state === "reconciled" ? "success" : "neutral"}>
               {data.state.replaceAll("_", " ")}
             </PlatformBadge>
           </div>
-          <dl className="grid gap-3 text-sm sm:grid-cols-2">
-            <div><dt className={consoleFieldLabelClass}>Work ID</dt><dd className="mt-1 break-all font-mono">{data.work.id}</dd></div>
-            <div><dt className={consoleFieldLabelClass}>HubSpot company</dt><dd className="mt-1 break-all font-mono">{data.companyId}</dd></div>
-            <div><dt className={consoleFieldLabelClass}>Plan</dt><dd className="mt-1 break-all font-mono">{data.planId}</dd></div>
-            <div><dt className={consoleFieldLabelClass}>Receipt</dt><dd className="mt-1 break-all font-mono">{data.receipt?.id ?? "Awaiting receipt"}</dd></div>
-            <div><dt className={consoleFieldLabelClass}>Continuity run</dt><dd className="mt-1 break-all font-mono">{data.continuityRunId ?? "Awaiting continuity evidence"}</dd></div>
+          <dl className="grid gap-3 text-sm leading-6 sm:grid-cols-2">
+            <div><dt className={consoleFieldLabelClass}>Work ID</dt><dd className="mt-1 break-all font-mono text-sm leading-6">{data.work.id}</dd></div>
+            <div><dt className={consoleFieldLabelClass}>HubSpot company</dt><dd className="mt-1 break-all font-mono text-sm leading-6">{data.companyId}</dd></div>
+            <div><dt className={consoleFieldLabelClass}>Plan</dt><dd className="mt-1 break-all font-mono text-sm leading-6">{data.planId}</dd></div>
+            <div><dt className={consoleFieldLabelClass}>Receipt</dt><dd className="mt-1 break-all font-mono text-sm leading-6">{data.receipt?.id ?? "Awaiting receipt"}</dd></div>
+            <div><dt className={consoleFieldLabelClass}>Continuity run</dt><dd className="mt-1 break-all font-mono text-sm leading-6">{data.continuityRunId ?? "Awaiting continuity evidence"}</dd></div>
           </dl>
         </div>
       ) : null}

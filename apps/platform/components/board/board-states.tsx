@@ -173,7 +173,7 @@ export function SurfaceFacts({ surface }: { surface: BoardSurface }) {
       {surface.facts.map((fact) => (
         <div key={fact.label} className="min-w-0">
           <dt className={consoleFieldLabelClass}>{fact.label}</dt>
-          <dd className="font-mono text-sm text-foreground">{fact.value}</dd>
+          <dd className="font-mono text-sm leading-6 text-foreground">{fact.value}</dd>
         </div>
       ))}
     </dl>
@@ -214,7 +214,7 @@ export function ProjectionProvenance({ surface }: { surface: BoardSurface }) {
               <dt className={consoleFieldLabelClass}>{label}</dt>
               <dd
                 className={cn(
-                  "font-mono text-sm",
+                  "font-mono text-sm leading-6",
                   input.status === "resolved" ? "text-foreground" : "text-muted-foreground"
                 )}
               >
@@ -225,17 +225,17 @@ export function ProjectionProvenance({ surface }: { surface: BoardSurface }) {
         })}
         <div className="min-w-0">
           <dt className={consoleFieldLabelClass}>Context hash</dt>
-          <dd className="mt-1 truncate font-mono text-sm text-foreground">{snapshot.contextHash ?? "not reported"}</dd>
+          <dd className="mt-1 truncate font-mono text-sm leading-6 text-foreground">{snapshot.contextHash ?? "not reported"}</dd>
         </div>
         <div className="min-w-0">
           <dt className={consoleFieldLabelClass}>Freshness at</dt>
-          <dd className="mt-1 font-mono text-sm text-foreground">
+          <dd className="mt-1 font-mono text-sm leading-6 text-foreground">
             {snapshot.freshnessAt ? formatStamp(snapshot.freshnessAt) : "not reported"}
           </dd>
         </div>
         <div className="min-w-0">
           <dt className={consoleFieldLabelClass}>Expires at</dt>
-          <dd className="mt-1 font-mono text-sm text-foreground">
+          <dd className="mt-1 font-mono text-sm leading-6 text-foreground">
             {snapshot.expiresAt ? formatStamp(snapshot.expiresAt) : "not reported"}
           </dd>
         </div>

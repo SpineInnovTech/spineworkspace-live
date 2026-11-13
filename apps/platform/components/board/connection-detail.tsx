@@ -104,7 +104,7 @@ export function ConnectionDetail({ connectionId, scope, canInspectSync }: {
               <dl className="grid gap-3 sm:grid-cols-2">
                 {Object.entries(connection.facts).map(([name, fact]) => (
                   <div key={name} className={consoleRecordClass}>
-                    <dt className="flex items-center justify-between gap-2 text-sm font-medium capitalize">
+                    <dt className="flex items-center justify-between gap-2 text-sm leading-6 font-medium capitalize">
                       {name}
                       <StatusPill tone={fact.state === "yes" ? "success" : fact.state === "no" ? "danger" : "neutral"}>
                         {fact.state}
@@ -119,10 +119,10 @@ export function ConnectionDetail({ connectionId, scope, canInspectSync }: {
 
             <Panel title="Scope grants" description="Scope and lifecycle as reported by the connection owner.">
               {connection.grants.length > 0 ? (
-                <ul className="space-y-2 text-sm">
+                <ul className="space-y-2 text-sm leading-6">
                   {connection.grants.map((grant) => (
                     <li key={grant.id} className={`${consoleRecordClass} space-y-1`}>
-                      <p className="break-all font-mono text-sm">{grant.id}</p>
+                      <p className="break-all font-mono text-sm leading-6">{grant.id}</p>
                       <p>{grant.status} · {grant.scopes.length ? grant.scopes.join(", ") : "No scopes reported"}</p>
                       <p className="text-sm leading-6 text-muted-foreground">
                         Granted {formatStamp(grant.grantedAt)} · Expiry {grant.expiresAt ? formatStamp(grant.expiresAt) : "not reported"}
@@ -136,7 +136,7 @@ export function ConnectionDetail({ connectionId, scope, canInspectSync }: {
 
             <Panel title="Consumers" description="Current and historical consumer bindings reported for this connection.">
               {connection.consumers.length > 0 ? (
-                <ul className="space-y-2 text-sm">
+                <ul className="space-y-2 text-sm leading-6">
                   {connection.consumers.map((consumer) => (
                     <li key={consumer.id} className={`${consoleRecordClass} space-y-1`}>
                       <div className="flex flex-wrap justify-between gap-2">
@@ -155,7 +155,7 @@ export function ConnectionDetail({ connectionId, scope, canInspectSync }: {
             <Panel title="Capability routes" description="A declared route can execute only after Capability Fabric enables it, with approval still checked at use time.">
               <p className="mb-2 text-sm leading-6 text-muted-foreground">Capability version {connection.capabilityVersion || "not reported"}</p>
               {connection.capabilityRoutes.length > 0 ? (
-                <ul className="space-y-2 text-sm">
+                <ul className="space-y-2 text-sm leading-6">
                   {connection.capabilityRoutes.map((route) => (
                     <li key={route.id} className={`${consoleRecordClass} flex flex-wrap justify-between gap-3`}>
                       <span>{route.capabilityId} <span className="text-muted-foreground">· {route.operation} · {route.riskClass}</span></span>

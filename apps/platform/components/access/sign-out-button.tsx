@@ -25,7 +25,7 @@ export function SignOutButton({ compact = false }: { compact?: boolean }) {
       <Button type="button" variant={compact ? "ghost" : "outline"} onClick={handleSignOut} disabled={pending} className={compact ? "h-auto w-full justify-start px-3 py-2 text-destructive" : "text-destructive"}>
         {pending ? "Signing out…" : "Sign out of this browser"}
       </Button>
-      {error ? <p role="alert" className={compact ? "px-3 pb-2 text-sm text-destructive" : "text-sm text-destructive"}>Sign-out could not be confirmed. Try again.</p> : null}
+      {error ? <p role="alert" className={compact ? "px-3 pb-2 text-sm leading-6 text-destructive" : "text-sm leading-6 text-destructive"}>Sign-out could not be confirmed. Try again.</p> : null}
     </div>
   );
 }

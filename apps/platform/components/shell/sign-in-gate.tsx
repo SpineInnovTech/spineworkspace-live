@@ -13,7 +13,7 @@ export function SignInGate({ loginUrl }: { loginUrl: string | null }) {
         <div className="mb-4 flex items-center gap-2">
           <LogoMark size="sm" />
           <div className="leading-none">
-            <p className="text-sm font-semibold">SpineWorkspace</p>
+            <p className="text-sm font-semibold leading-6 tracking-tight">SpineWorkspace</p>
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               Platform
             </p>
@@ -27,7 +27,7 @@ export function SignInGate({ loginUrl }: { loginUrl: string | null }) {
           ) : (
             <p className="text-sm leading-6 text-muted-foreground">
               Sign-in is not configured for this deployment. Set{" "}
-              <code className="font-mono text-sm">ONE_ACCESS_LOGIN_URL</code> to the One Auth entry
+              <code className="font-mono text-sm leading-6">ONE_ACCESS_LOGIN_URL</code> to the One Auth entry
               point.
             </p>
           )}

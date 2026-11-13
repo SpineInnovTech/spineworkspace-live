@@ -95,19 +95,19 @@ export function OverviewCenter() {
                   <dt className={consoleFieldLabelClass}>
                     Tenant
                   </dt>
-                  <dd className="mt-1 font-mono text-sm text-foreground">{data.tenantId}</dd>
+                  <dd className="mt-1 font-mono text-sm leading-6 text-foreground">{data.tenantId}</dd>
                 </div>
                 <div>
                   <dt className={consoleFieldLabelClass}>
                     Workspace
                   </dt>
-                  <dd className="mt-1 font-mono text-sm text-foreground">{data.workspaceId}</dd>
+                  <dd className="mt-1 font-mono text-sm leading-6 text-foreground">{data.workspaceId}</dd>
                 </div>
                 <div>
                   <dt className={consoleFieldLabelClass}>
                     Your role
                   </dt>
-                  <dd className="mt-1 font-mono text-sm text-foreground">{data.role}</dd>
+                  <dd className="mt-1 font-mono text-sm leading-6 text-foreground">{data.role}</dd>
                 </div>
               </dl>
               <AsOfStamp value={data.asOf} />

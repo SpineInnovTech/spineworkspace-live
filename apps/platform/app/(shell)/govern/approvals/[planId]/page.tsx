@@ -37,7 +37,7 @@ export default async function ApprovalReviewPage({
               title={result.review.capabilityId}
               description="Saved by Govern; the complete plan hash is checked before this summary is shown."
             >
-              <dl className="grid gap-3 text-sm sm:grid-cols-2">
+              <dl className="grid gap-3 text-sm leading-6 sm:grid-cols-2">
                 <div>
                   <dt className={consoleFieldLabelClass}>Plan</dt>
                   <dd className="break-all font-mono">{result.review.planId}</dd>

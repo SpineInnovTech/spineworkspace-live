@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, GitBranch, Layers, ShieldCheck, Terminal } from "lucide-react";
 
 import { consoleFieldLabelClass, Panel } from "@spineworkspace/design-system";
+import { consoleRecordTitleClass } from "@/components/console/console-fields";
 
 import { shortSha, type FabricLaneArtifact } from "@/lib/fabric-artifact";
 import { FABRIC_SCREENS, fabricHref } from "@/lib/fabric-screens";
@@ -101,8 +102,8 @@ export function FabricOverview({ artifact, lane }: { artifact: FabricLaneArtifac
               className="flex h-full items-start gap-3 rounded-lg border border-border bg-card p-4 shadow-sm transition-colors hover:border-primary/30 hover:bg-accent"
             >
               <span className="min-w-0 flex-1">
-                <span className="text-sm font-medium text-foreground">{screen.label}</span>
-                <span className="mt-0.5 block font-mono text-sm text-foreground/80">
+                <span className={consoleRecordTitleClass}>{screen.label}</span>
+                <span className="mt-0.5 block font-mono text-sm leading-6 text-foreground/80">
                   {screenSummary(screen.id, artifact)}
                 </span>
                 <span className="mt-1 block text-sm leading-6 text-muted-foreground">

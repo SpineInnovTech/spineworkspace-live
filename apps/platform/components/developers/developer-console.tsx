@@ -207,7 +207,7 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                   void mutate("checks", "POST", { operationId: operation }, true);
                 }}
               >
-                <label className="block text-sm">
+                <label className="block text-sm leading-6">
                   Operation
                   <ConsoleSelect
                     aria-label="API operation"
@@ -259,7 +259,7 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                 ))}
               </dl>
               {data.usage.requests === 0 && (
-                <p className="mt-4 text-sm">No Console API checks were recorded in this period.</p>
+                <p className="mt-4 text-sm leading-6">No Console API checks were recorded in this period.</p>
               )}
             </Panel>
           )}
@@ -269,7 +269,7 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
               description="The most recent 50 workspace checks, read from the durable owner."
             >
               {data.requests.length === 0 ? (
-                <p className="text-sm">
+                <p className="text-sm leading-6">
                   No API checks have been recorded. Run a read check to create the first
                   observation.
                 </p>
@@ -324,7 +324,7 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                     void mutate("webhooks", "POST", { name, url, signingSecret: secret }, true);
                   }}
                 >
-                  <label className="text-sm">
+                  <label className="text-sm leading-6">
                     Name
                     <ConsoleInput
                       required
@@ -333,7 +333,7 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                       onChange={(e) => setName(e.target.value)}
                     />
                   </label>
-                  <label className="text-sm">
+                  <label className="text-sm leading-6">
                     HTTPS receiver URL
                     <ConsoleInput
                       required
@@ -342,7 +342,7 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                       onChange={(e) => setUrl(e.target.value)}
                     />
                   </label>
-                  <label className="text-sm">
+                  <label className="text-sm leading-6">
                     Receiver signing secret
                     <ConsoleInput
                       required
@@ -372,14 +372,14 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                 description="Pause stops new claims. A request already in flight may finish. Revocation is permanent."
               >
                 {data.webhooks.length === 0 ? (
-                  <p className="text-sm">No receivers are registered in this workspace.</p>
+                  <p className="text-sm leading-6">No receivers are registered in this workspace.</p>
                 ) : (
                   <div className="space-y-3">
                     {data.webhooks.map((hook) => (
                       <article key={hook.id} className="rounded-lg border border-border bg-card p-4 shadow-sm">
                         <p className="font-medium">{hook.name}</p>
-                        <p className="break-all text-sm">{hook.url}</p>
-                        <p className="mt-1 text-sm">
+                        <p className="break-all text-sm leading-6">{hook.url}</p>
+                        <p className="mt-1 text-sm leading-6">
                           {hook.state} · revision {hook.revision} · {hook.eventType}
                         </p>
                         <div className="mt-3 flex gap-2">
@@ -421,17 +421,17 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                 description="A verified receipt acknowledges the event and payload digest. It does not prove a provider business effect."
               >
                 {data.deliveries.length === 0 ? (
-                  <p className="text-sm">
+                  <p className="text-sm leading-6">
                     No deliveries have been queued. Activate a receiver, then run a read check.
                   </p>
                 ) : (
                   <div className="space-y-3">
                     {data.deliveries.map((item) => (
-                      <article key={item.id} className="rounded-lg border border-border bg-card p-4 text-sm shadow-sm">
+                      <article key={item.id} className="rounded-lg border border-border bg-card p-4 text-sm leading-6 shadow-sm">
                         <p className="font-medium">
                           {item.receiptVerified ? "Receiver acknowledgement verified" : item.state}
                         </p>
-                        <p className="break-all font-mono text-sm">{item.id}</p>
+                        <p className="break-all font-mono text-sm leading-6">{item.id}</p>
                         <p>
                           {item.attempts} delivery attempt{item.attempts === 1 ? "" : "s"}
                         </p>

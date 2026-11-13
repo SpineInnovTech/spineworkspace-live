@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Remaining center copy uses the console line height
+
+- Live center copy that was 14px without a line height now uses the 24px console line. Saved Work titles, Fabric empty and destination titles, and estate record titles use the panel title. Fixed-height controls stay as they were. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Center sentences use the console line height
 
 - Live center sentences use the 14px / 24px console body. Entity graph choices and relationship records use the 16px console card. Estate Hub recorded notes and Intelligence memory records use that inset. Table cells, header controls, comparison tiles, and unused panels stay as they were. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

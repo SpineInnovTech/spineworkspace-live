@@ -382,7 +382,7 @@ export function RuntimeActivation({
                     aria-current={runId === item.runId ? "page" : undefined}
                   >
                     <StatusPill tone={tone(item.status)}>{display(item.status)}</StatusPill>
-                    <span className="break-all text-sm">{item.sourceRef}</span>
+                    <span className="break-all text-sm leading-6">{item.sourceRef}</span>
                     <span className="text-sm leading-6 text-muted-foreground">{item.updatedAt}</span>
                   </Link>
                 </li>
@@ -420,7 +420,7 @@ export function RuntimeActivation({
               </p>
             ) : null}
             {run.coverage ? (
-              <p className="text-sm">
+              <p className="text-sm leading-6">
                 Required coverage is {run.coverage.overall}. {run.coverage.required.covered} of{" "}
                 {run.coverage.required.total} current.
               </p>
@@ -499,7 +499,7 @@ export function RuntimeActivation({
                     <div className="space-y-2">
                       <p className={consoleRecordTitleClass}>Owner-confirmed scopes</p>
                       {reviewedScopes.length ? (
-                        <ul className="space-y-1 text-sm">
+                        <ul className="space-y-1 text-sm leading-6">
                           {reviewedScopes.map((scope) => (
                             <li key={scope} className="break-all font-mono">
                               {scope}

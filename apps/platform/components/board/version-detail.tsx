@@ -209,7 +209,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                         <StatusPill tone={issue.severity === "error" ? "danger" : "warning"}>
                           {issue.severity}
                         </StatusPill>
-                        <span className="min-w-0 text-sm">
+                        <span className="min-w-0 text-sm leading-6">
                           <span className="font-mono text-xs text-muted-foreground">{issue.path}</span>
                           <span className="block text-foreground">{issue.message}</span>
                         </span>
@@ -280,7 +280,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                       <dt className={consoleFieldLabelClass}>
                         New capabilities
                       </dt>
-                      <dd className="mt-1 font-mono text-sm">
+                      <dd className="mt-1 font-mono text-sm leading-6">
                         {preview.affectedCapabilities.join(", ") || "none"}
                       </dd>
                     </div>
@@ -288,7 +288,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                       <dt className={consoleFieldLabelClass}>
                         New connections
                       </dt>
-                      <dd className="mt-1 font-mono text-sm">
+                      <dd className="mt-1 font-mono text-sm leading-6">
                         {preview.affectedConnections.join(", ") || "none"}
                       </dd>
                     </div>

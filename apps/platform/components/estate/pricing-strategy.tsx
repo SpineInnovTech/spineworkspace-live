@@ -200,7 +200,7 @@ export function PricingStrategy() {
             <div className="col-span-12 sm:col-span-6 lg:col-span-3 rounded-lg border border-border bg-muted p-4">
               <div className="flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-card text-xs">◈</span>
-                <div className="text-sm leading-6 font-semibold text-foreground">1. Connectors</div>
+                <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">1. Connectors</div>
                 <span className="ml-auto rounded-full bg-success px-2 py-0.5 text-[11px] font-bold text-primary-foreground">FREE</span>
               </div>
               <div className="mt-3 text-sm leading-6 text-muted-foreground">Connect any source — Salesforce, Jira, Zendesk, etc. Unlimited. No charge to connect.</div>
@@ -214,7 +214,7 @@ export function PricingStrategy() {
             <div className="col-span-12 sm:col-span-6 lg:col-span-3 rounded-lg border border-border bg-muted p-4">
               <div className="flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-xs text-primary-foreground">⇄</span>
-                <div className="text-sm leading-6 font-semibold text-foreground">2. Pipelines</div>
+                <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">2. Pipelines</div>
                 <span className="ml-auto rounded-full border border-border bg-card px-2 py-0.5 text-[11px] font-bold text-foreground">INCLUDED</span>
               </div>
               <div className="mt-3 text-sm leading-6 text-muted-foreground">Define what flows: which entities, which events, which AI. Pipelines are config, not cost.</div>
@@ -227,7 +227,7 @@ export function PricingStrategy() {
             <div className="col-span-12 sm:col-span-6 lg:col-span-3 rounded-lg border border-success/30 bg-success/10 p-4">
               <div className="flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-success text-xs text-primary-foreground">≋</span>
-                <div className="text-sm leading-6 font-semibold text-foreground">3. Data Flow</div>
+                <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">3. Data Flow</div>
                 <span className="ml-auto rounded-full bg-success px-2 py-0.5 text-[11px] font-bold text-primary-foreground">METERED</span>
               </div>
               <div className="mt-3 text-sm leading-6 text-muted-foreground">This is what you pay for: records synced, events processed, AI invoked, actions executed.</div>
@@ -241,7 +241,7 @@ export function PricingStrategy() {
             <div className="col-span-12 sm:col-span-6 lg:col-span-3 rounded-lg border border-border bg-muted p-4">
               <div className="flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-foreground text-xs text-background">$</span>
-                <div className="text-sm leading-6 font-semibold text-foreground">4. Billing</div>
+                <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">4. Billing</div>
                 <span className="ml-auto rounded-full bg-foreground px-2 py-0.5 text-[11px] font-bold text-background">PAY-AS-YOU-GO</span>
               </div>
               <div className="mt-3 text-sm leading-6 text-muted-foreground">Monthly bill = flow × rate. Tiers give volume discounts. No seat tax, no connector tax.</div>
@@ -278,7 +278,7 @@ export function PricingStrategy() {
             <div key={tier.id} className={`col-span-12 sm:col-span-6 lg:col-span-3 rounded-lg border border-border bg-card p-4 shadow-sm text-foreground ${tier.popular ? "border-foreground" : "border-border"}`}>
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <div className="text-sm font-semibold leading-6 text-foreground">{tier.label}</div>
+                  <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">{tier.label}</div>
                   <div className="text-[11px] text-muted-foreground">{tier.bestFor}</div>
                 </div>
                 {tier.popular ? <span className="rounded-full bg-foreground px-2 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-background">Most popular</span> : null}
@@ -323,7 +323,7 @@ export function PricingStrategy() {
         <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="text-sm font-semibold leading-6 text-foreground">Pay-as-you-go calculator — estimate your flow</div>
+              <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">Pay-as-you-go calculator — estimate your flow</div>
               <div className="text-sm leading-6 text-muted-foreground">Adjust sliders to see your monthly cost. Connectors always free.</div>
             </div>
             <span className="rounded-full border border-border px-3 py-1 text-[11px] font-semibold text-muted-foreground">Illustrative arithmetic</span>
@@ -340,7 +340,7 @@ export function PricingStrategy() {
                   <div className="flex items-center justify-between gap-3">
                     <div className="text-sm leading-6 font-medium text-muted-foreground">{item.label}</div>
                     <div className="flex items-center gap-2">
-                      <span className="text-sm leading-6 font-semibold text-foreground">{item.value.toLocaleString()} {item.unit}</span>
+                      <span className="text-sm font-semibold leading-6 tracking-tight text-foreground">{item.value.toLocaleString()} {item.unit}</span>
                       <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">{item.price}</span>
                     </div>
                   </div>
@@ -363,7 +363,7 @@ export function PricingStrategy() {
             <div className="col-span-12 lg:col-span-5">
               <div className="rounded-lg border border-border bg-muted p-4">
                 <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Your monthly estimate</div>
-                <div className="mt-4 space-y-2 text-sm">
+                <div className="mt-4 space-y-2 text-sm leading-6">
                   <div className="flex justify-between text-muted-foreground">
                     <span>Records: {(records / 1000).toLocaleString()}k × $0.50</span>
                     <span className="font-medium text-foreground">${estimate.recordsCost.toFixed(2)}</span>
@@ -380,7 +380,7 @@ export function PricingStrategy() {
                     <span>Actions: {(actions / 1000).toLocaleString()}k × $1.00</span>
                     <span className="font-medium text-foreground">${estimate.actionsCost.toFixed(2)}</span>
                   </div>
-                  <div className="flex justify-between border-t border-border pt-3 text-sm font-semibold leading-6 text-foreground">
+                  <div className="flex justify-between border-t border-border pt-3 text-sm font-semibold leading-6 tracking-tight text-foreground">
                     <span>Flow total</span>
                     <span>${estimate.total.toFixed(2)}/mo</span>
                   </div>
@@ -400,7 +400,7 @@ export function PricingStrategy() {
                 </Button>
               </div>
               <div className="mt-3 rounded-lg border border-border bg-muted p-4">
-                <div className="text-sm leading-6 font-semibold text-foreground">Why this is fair</div>
+                <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">Why this is fair</div>
                 <div className="mt-2 space-y-1.5 text-sm leading-6 text-muted-foreground">
                   <div>• Small team, 3 connectors, 50k records → <span className="font-semibold text-foreground">$25/mo</span> (not $150)</div>
                   <div>• Large org, 20 connectors, 2M records → <span className="font-semibold text-foreground">$1,000/mo</span> (not $1,000 + $1,000 connector tax)</div>

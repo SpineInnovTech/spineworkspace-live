@@ -57,14 +57,14 @@ export function PersonalIntakeReadback({
       title="Resume personal company Work"
       description="Your existing Work and independently read company intake receipt."
     >
-      {isLoading ? <p role="status">Reading the current Work and intake receipt…</p> : null}
+      {isLoading ? <p role="status" className="text-sm leading-6 text-muted-foreground">Reading the current Work and intake receipt…</p> : null}
       {error ? (
         <Banner variant="warning" title="Work readback unavailable">
           {error.message}
         </Banner>
       ) : null}
       {data && !error ? (
-        <div className="space-y-2 text-sm">
+        <div className="space-y-2 text-sm leading-6">
           <p>Work {data.workId}</p>
           <p>Company {data.companyId}</p>
           <p role="status">

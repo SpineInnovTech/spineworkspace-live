@@ -17,7 +17,7 @@ export default async function BillingPage() {
         <AccessData state={entitlements}>
           {(data) => (
             <div className="space-y-5">
-              <p className="text-sm">Effective plan <PlatformBadge variant="primary">{data.plan}</PlatformBadge></p>
+              <p className="text-sm leading-6">Effective plan <PlatformBadge variant="primary">{data.plan}</PlatformBadge></p>
               <AccessTable
                 headers={["Plan limit", "Value"]}
                 empty="Billing reported no numeric limits."

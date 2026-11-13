@@ -189,7 +189,7 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
             · {data.authority.role}
           </p>
           {view !== "access" ? (
-            <label className="block max-w-lg text-sm">
+            <label className="block max-w-lg text-sm leading-6">
               Filter visible records
               <ConsoleInput
                 aria-label="Filter visible records"
@@ -264,7 +264,7 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                   </CoreTableBody>
                 </CoreTable>
                 {!data.tenants.length ? (
-                  <p className="py-4 text-sm">No tenants have been recorded.</p>
+                  <p className="py-4 text-sm leading-6">No tenants have been recorded.</p>
                 ) : null}
               </div>
               <Button asChild variant="link" className="mt-4 h-auto px-0">
@@ -357,7 +357,7 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                   </CoreTableBody>
                 </CoreTable>
                 {!data.releases.length ? (
-                  <p className="py-4 text-sm">No deployment records exist in this environment.</p>
+                  <p className="py-4 text-sm leading-6">No deployment records exist in this environment.</p>
                 ) : null}
               </div>
             </Panel>
@@ -389,7 +389,7 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                         <StatusPill tone={i.state === "resolved" ? "neutral" : "warning"}>
                           {i.state}
                         </StatusPill>
-                        <span className="text-sm">{i.severity}</span>
+                        <span className="text-sm leading-6">{i.severity}</span>
                       </div>
                       <p className="break-all text-sm leading-6 text-muted-foreground">
                         {i.id} · tenant {i.tenantId} · revision {i.revision} · {when(i.updatedAt)}{" "}
@@ -430,7 +430,7 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                   ))}
               </div>
               {!data.incidents.length ? (
-                <p className="py-4 text-sm">
+                <p className="py-4 text-sm leading-6">
                   No incidents have been recorded. This is not a service health assertion.
                 </p>
               ) : null}
@@ -441,7 +441,7 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
               title="Your current operator authority"
               description="Read from Tenants for this request. Product sign-in, tenant membership and the separate operator grant must all remain valid."
             >
-              <dl className="grid gap-3 text-sm sm:grid-cols-2">
+              <dl className="grid gap-3 text-sm leading-6 sm:grid-cols-2">
                 <div>
                   <dt className={consoleFieldLabelClass}>Principal</dt>
                   <dd className="break-all">{data.scope.principalId}</dd>
@@ -473,7 +473,7 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                   </dd>
                 </div>
               </dl>
-              <p className="mt-4 text-sm">
+              <p className="mt-4 text-sm leading-6">
                 Operator enrollment and revocation require reviewed administration. This page cannot
                 grant privileges to its viewer.
               </p>
@@ -509,13 +509,13 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                 }}
               >
                 {draft ? (
-                  <p className="break-all text-sm">
+                  <p className="break-all text-sm leading-6">
                     Record {draft.targetId}
                     {draft.operation === "transition_incident" ? ` → ${draft.state}` : ""}
                   </p>
                 ) : null}
                 {draft?.operation === "rename_tenant" ? (
-                  <label className="block text-sm">
+                  <label className="block text-sm leading-6">
                     Display name
                     <ConsoleInput
                       required
@@ -526,7 +526,7 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                   </label>
                 ) : null}
                 {draft?.operation === "review_release" ? (
-                  <label className="block text-sm">
+                  <label className="block text-sm leading-6">
                     Review decision
                     <ConsoleSelect
                       value={draft.verdict}
@@ -544,7 +544,7 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                 ) : null}
                 {create ? (
                   <>
-                    <label className="block text-sm">
+                    <label className="block text-sm leading-6">
                       Affected tenant ID
                       <ConsoleInput
                         required
@@ -553,7 +553,7 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                         onChange={(e) => setTenantId(e.target.value)}
                       />
                     </label>
-                    <label className="block text-sm">
+                    <label className="block text-sm leading-6">
                       Incident title
                       <ConsoleInput
                         required
@@ -562,7 +562,7 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                         onChange={(e) => setTitle(e.target.value)}
                       />
                     </label>
-                    <label className="block text-sm">
+                    <label className="block text-sm leading-6">
                       Severity
                       <ConsoleSelect
                         value={severity}
@@ -575,7 +575,7 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                     </label>
                   </>
                 ) : null}
-                <label className="block text-sm">
+                <label className="block text-sm leading-6">
                   Audit note
                   <ConsoleTextarea
                     required
@@ -612,11 +612,11 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
             description="Recorded operator actions, with actor and reason. This list is bounded independently from the records above."
           >
             {!data.events.length ? (
-              <p className="text-sm">No operator changes have been recorded for this view.</p>
+              <p className="text-sm leading-6">No operator changes have been recorded for this view.</p>
             ) : (
               <ol className="space-y-3">
                 {data.events.map((e) => (
-                  <li className="border-b pb-3 text-sm" key={e.id}>
+                  <li className="border-b pb-3 text-sm leading-6" key={e.id}>
                     <strong>{e.operation.replaceAll("_", " ")}</strong>
                     <p className="break-all">{e.targetId}</p>
                     <p>{e.reason}</p>

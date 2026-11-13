@@ -41,7 +41,7 @@ export function FabricManifestInventory({ manifests }: { manifests: FabricManife
       className="rounded-lg border border-border bg-card p-4 shadow-sm"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="fabric-manifests-heading" className="text-sm font-semibold leading-6 text-foreground">
+        <h2 id="fabric-manifests-heading" className="text-sm font-semibold leading-6 tracking-tight text-foreground">
           Manifest inventory
         </h2>
         <p className="text-sm leading-6 text-muted-foreground">

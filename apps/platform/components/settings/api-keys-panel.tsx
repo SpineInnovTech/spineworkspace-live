@@ -320,12 +320,12 @@ function KeysSession({ scope }: { scope: string }) {
           server; never in frontend code.
         </p>
         {error && (
-          <p role="alert" className="mt-3 text-sm text-destructive">
+          <p role="alert" className="mt-3 text-sm leading-6 text-destructive">
             {error}
           </p>
         )}
         {notice && (
-          <p role="status" className="mt-3 text-sm">
+          <p role="status" className="mt-3 text-sm leading-6">
             {notice}
           </p>
         )}
@@ -334,7 +334,7 @@ function KeysSession({ scope }: { scope: string }) {
             Refresh key status
           </Button>
         </div>
-        {!data && !error && <p className="mt-3 text-sm">Loading verified keys…</p>}
+        {!data && !error && <p className="mt-3 text-sm leading-6">Loading verified keys…</p>}
         {data && (
           <>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
@@ -348,7 +348,7 @@ function KeysSession({ scope }: { scope: string }) {
                 void issue();
               }}
             >
-              <label className="text-sm">
+              <label className="text-sm leading-6">
                 Key name
                 <ConsoleInput
                   value={name}
@@ -360,7 +360,7 @@ function KeysSession({ scope }: { scope: string }) {
                   }}
                 />
               </label>
-              <label className="text-sm">
+              <label className="text-sm leading-6">
                 Expires in days
                 <ConsoleInput
                   className="w-28"
@@ -378,7 +378,7 @@ function KeysSession({ scope }: { scope: string }) {
               <fieldset disabled={busy}>
                 <legend className={consoleRecordTitleClass}>Read permissions</legend>
                 {(["workspace:read", "activation:read"] as const).map((permission) => (
-                  <label key={permission} className="mt-2 flex items-center gap-2 text-sm">
+                  <label key={permission} className="mt-2 flex items-center gap-2 text-sm leading-6">
                     <input
                       type="checkbox"
                       checked={permissions.includes(permission)}
@@ -435,14 +435,14 @@ function KeysSession({ scope }: { scope: string }) {
               </section>
             )}
             {data.records.length === 0 ? (
-              <p className="mt-4 text-sm">No API keys have been issued for this workspace.</p>
+              <p className="mt-4 text-sm leading-6">No API keys have been issued for this workspace.</p>
             ) : (
               <ul className="mt-4 divide-y rounded-md border">
                 {data.records.map((record) => (
                   <li key={record.id} className="space-y-2 p-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <h3 className={consoleRecordTitleClass}>{record.name}</h3>
-                      <span className="text-sm">{record.status.replaceAll("_", " ")}</span>
+                      <span className="text-sm leading-6">{record.status.replaceAll("_", " ")}</span>
                     </div>
                     <p className="text-sm leading-6 text-muted-foreground">
                       {record.prefix}… · {record.permissions.join(", ")}
@@ -476,7 +476,7 @@ function KeysSession({ scope }: { scope: string }) {
         )}
       </Panel>
       <Panel title="Use from your server">
-        <p className="text-sm">
+        <p className="text-sm leading-6">
           Send the key in the Authorization bearer header, your organization in x-tenant-id, and
           this workspace in x-expected-workspace-id. Use GET /api/v1/key-access/workspace or GET
           /api/v1/key-access/activation for the permission you selected. Browser sign-in and

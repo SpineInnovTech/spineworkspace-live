@@ -329,7 +329,7 @@ export function CapabilityArchitecture() {
           <div className="mt-4 grid grid-cols-12 gap-3">
             {COMMON_SHELL.map((group) => (
               <div key={group.id} className="col-span-12 sm:col-span-6 lg:col-span-2 rounded-lg border border-border bg-muted p-3">
-                <div className="text-sm leading-6 font-semibold text-foreground">{group.label}</div>
+                <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">{group.label}</div>
                 <div className="mt-2 flex flex-wrap gap-1">
                   {group.items.map((item) => (
                     <span key={item} className="rounded-full bg-card px-2 py-1 text-[11px] font-medium text-muted-foreground ring-1 ring-border">
@@ -340,7 +340,7 @@ export function CapabilityArchitecture() {
               </div>
             ))}
             <div className="col-span-12 sm:col-span-6 lg:col-span-2 rounded-lg border border-primary/30 bg-primary/10 p-3">
-              <div className="text-sm leading-6 font-semibold text-primary">Work · role-specific</div>
+              <div className="text-sm font-semibold leading-6 tracking-tight text-primary">Work · role-specific</div>
               <div className="mt-2 text-sm leading-6 text-primary">16 views per role. This is where AI capabilities differentiate. Tool vs Cognitive.</div>
               <div className="mt-2 inline-flex rounded-full bg-primary px-2 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-foreground">The product</div>
             </div>
@@ -380,7 +380,7 @@ export function CapabilityArchitecture() {
                   <div className="flex items-center gap-2.5">
                     <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">{role.shortLabel.slice(0, 2)}</span>
                     <div>
-                      <div className={`text-sm font-semibold leading-6 ${selectedRole === role.id ? "text-background" : "text-foreground"}`}>{role.label}</div>
+                      <div className={`text-sm font-semibold leading-6 tracking-tight ${selectedRole === role.id ? "text-background" : "text-foreground"}`}>{role.label}</div>
                       <div className={`text-[11px] ${selectedRole === role.id ? "text-background/75" : "text-muted-foreground"}`}>{role.primaryEntity} · {role.department}</div>
                     </div>
                   </div>
@@ -417,7 +417,7 @@ export function CapabilityArchitecture() {
               <div className="col-span-12 lg:col-span-8 rounded-lg border border-border bg-card p-4 shadow-sm">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">{selected.shortLabel.slice(0, 2)}</span>
+                    <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-sm leading-6 font-bold text-primary-foreground">{selected.shortLabel.slice(0, 2)}</span>
                     <div>
                       <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{selected.department} · {selected.primaryEntity}</div>
                       <div className="font-display text-lg font-semibold tracking-tight text-foreground">{selected.label} Workbench</div>
@@ -478,10 +478,10 @@ export function CapabilityArchitecture() {
                   <div className="mt-3 space-y-2">
                     <div className="flex items-center justify-between rounded-lg bg-muted px-3 py-2.5">
                       <span className="text-sm leading-6 font-medium text-foreground">Tool only</span>
-                      <span className="text-sm leading-6 font-semibold text-foreground">Free</span>
+                      <span className="text-sm font-semibold leading-6 tracking-tight text-foreground">Free</span>
                     </div>
                     <div className="flex items-center justify-between rounded-lg bg-primary px-3 py-2.5">
-                      <span className="text-sm leading-6 font-semibold text-primary-foreground">+ {selected.cognitiveCount} AI features</span>
+                      <span className="text-sm font-semibold leading-6 tracking-tight text-primary-foreground">+ {selected.cognitiveCount} AI features</span>
                       <span className="text-sm leading-6 font-bold text-primary-foreground">{selected.price}</span>
                     </div>
                     <div className="text-sm leading-6 text-muted-foreground">Customer pays for cognitive plane. Tool plane is the wedge to get them in.</div>
@@ -490,7 +490,7 @@ export function CapabilityArchitecture() {
 
                 <div className="rounded-lg border border-warning/40 bg-[var(--warning-muted)] p-4">
                   <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--warning-muted-foreground)]">Founder insight</div>
-                  <div className="mt-2 text-sm font-medium leading-snug text-[var(--warning-muted-foreground)]">Don&apos;t sell 13 workbenches. Sell AI capabilities.</div>
+                  <div className="mt-2 text-sm leading-6 font-medium leading-snug text-[var(--warning-muted-foreground)]">Don&apos;t sell 13 workbenches. Sell AI capabilities.</div>
                   <div className="mt-2 text-sm leading-6 text-[var(--warning-muted-foreground)]">Shell is free — it&apos;s the same for everyone. What&apos;s scarce is Deal Risk, Churn Predict, Content Generate. Package those as add-ons, not workbenches.</div>
                 </div>
 
@@ -521,7 +521,7 @@ export function CapabilityArchitecture() {
               {TIERS.map((tier) => (
                 <div key={tier.id} className={`col-span-12 md:col-span-6 lg:col-span-3 rounded-lg border p-4 ${tier.popular ? "border-primary/40 bg-primary/10 shadow-sm" : "border-border bg-muted"}`}>
                   {tier.popular && <div className="inline-flex rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-foreground">Most popular</div>}
-                  <div className={`text-sm font-semibold leading-6 ${tier.popular ? "text-primary" : "text-foreground"} ${tier.popular ? "mt-2" : ""}`}>{tier.label}</div>
+                  <div className={`text-sm font-semibold leading-6 tracking-tight ${tier.popular ? "text-primary" : "text-foreground"} ${tier.popular ? "mt-2" : ""}`}>{tier.label}</div>
                   <div className="mt-1 flex items-baseline gap-1">
                     <span className={`font-display text-2xl font-semibold tracking-tight ${tier.popular ? "text-primary" : "text-foreground"}`}>{tier.price}</span>
                     <span className={`text-sm leading-6 ${tier.popular ? "text-primary" : "text-muted-foreground"}`}>{tier.priceNote}</span>
@@ -579,7 +579,7 @@ export function CapabilityArchitecture() {
               </div>
               <div className="col-span-12 lg:col-span-4 rounded-lg border border-warning/40 bg-[var(--warning-muted)] p-4">
                 <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--warning-muted-foreground)]">Why this beats &quot;sell workbenches&quot;</div>
-                <div className="mt-2 text-sm font-medium text-[var(--warning-muted-foreground)]">Workbenches are not the product. Capabilities are.</div>
+                <div className="mt-2 text-sm leading-6 font-medium text-[var(--warning-muted-foreground)]">Workbenches are not the product. Capabilities are.</div>
                 <ul className="mt-3 space-y-1.5 text-sm leading-6 text-[var(--warning-muted-foreground)]">
                   <li>· Selling &quot;Sales Workbench $149&quot; caps you at 13 SKUs</li>
                   <li>· Selling &quot;Deal Risk AI $29 + Forecast $49&quot; is infinite SKUs</li>
@@ -601,7 +601,7 @@ export function CapabilityArchitecture() {
                 { label: "Tenant isolation", desc: "TENANT_HEADER + RLS. Same DB, isolated rows." },
               ].map((item) => (
                 <div key={item.label} className="col-span-12 sm:col-span-6 lg:col-span-3 rounded-lg border border-border bg-muted p-4">
-                  <div className="text-sm leading-6 font-semibold text-foreground">{item.label}</div>
+                  <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">{item.label}</div>
                   <div className="mt-1 text-sm leading-6 text-muted-foreground">{item.desc}</div>
                 </div>
               ))}

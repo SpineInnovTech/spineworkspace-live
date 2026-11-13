@@ -99,7 +99,7 @@ export function CapabilityPanel({
                     <p className="mt-2 text-sm leading-6 text-muted-foreground">
                       Registry status: {item.health}
                     </p>
-                    <ul className="mt-3 space-y-2 text-sm">
+                    <ul className="mt-3 space-y-2 text-sm leading-6">
                       {item.activatedCapabilityIds.map((id) => (
                         <li key={id} className="break-all">
                           {id}
@@ -130,7 +130,7 @@ export function CapabilityPanel({
                       {route.contribution}
                     </p>
                     <details className="mt-3" open={mode === "network"}>
-                      <summary className="cursor-pointer text-sm text-primary">
+                      <summary className="cursor-pointer text-sm leading-6 text-primary">
                         Inspect execution route
                       </summary>
                       <ol className="mt-3 space-y-2 border-l border-border pl-4 text-sm leading-6">

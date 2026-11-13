@@ -215,7 +215,7 @@ function GrantsSession({ scope }: { scope: string }) {
                   Revoke {reviewed.host ?? reviewed.clientId}&apos;s continuity access across this
                   organization?
                 </p>
-                <p className="text-sm">
+                <p className="text-sm leading-6">
                   Scopes: {reviewed.scopes.join(", ") || "None recorded"}. Provider connections and
                   MCP OAuth tokens remain managed separately.
                 </p>
@@ -252,14 +252,14 @@ function GrantsSession({ scope }: { scope: string }) {
                 {data.records.map((record) => (
                   <li key={record.id} className="rounded-lg border border-border bg-card p-4 shadow-sm">
                     <h3 className={consoleRecordTitleClass}>{record.host ?? record.clientId}</h3>
-                    <p className="text-sm">
+                    <p className="text-sm leading-6">
                       {record.effective
                         ? "Active continuity access"
                         : record.decision === "granted"
                           ? "Inactive or expired continuity access"
                           : `${record.decision} continuity access`}
                     </p>
-                    <p className="mt-1 break-all text-sm">
+                    <p className="mt-1 break-all text-sm leading-6">
                       Scopes: {record.scopes.join(", ") || "None recorded"}
                     </p>
                     <p className="text-sm leading-6 text-muted-foreground">
