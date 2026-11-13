@@ -44,6 +44,8 @@ describe("estate planning notes", () => {
     expect(text).not.toContain("% ready");
     expect(text).toContain("recorded 85");
     expect(container.querySelector('a[href="/overview"]')).not.toBeNull();
+    expect(container.firstElementChild?.className).toContain("bg-background");
+    expect(container.innerHTML).not.toContain("bg-[#0a0a0b]");
   });
 
   it("sends recorded prices to billing instead of a checkout button", async () => {
@@ -58,6 +60,8 @@ describe("estate planning notes", () => {
     expect(text).not.toContain("Start free — pay for flow");
     expect(container.querySelectorAll('a[href="/billing"]').length).toBeGreaterThan(0);
     expect(container.querySelector("button")).toBeNull();
+    expect(container.firstElementChild?.className).toContain("bg-background");
+    expect(container.innerHTML).not.toContain("bg-[#0a0a0b]");
   });
 
   it("does not sell a capability tier from the planning note", async () => {

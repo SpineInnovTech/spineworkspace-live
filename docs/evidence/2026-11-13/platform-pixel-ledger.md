@@ -121,9 +121,14 @@ The Estate Hub now uses the console page heading, so the page has one title and 
 
 Commercial, pricing, capability, intelligence, and cumulative-plan pages were using a separate sticky bar and a second title. Each page now uses the console page heading, so there is one `h1`. The marketing line remains in the body. The commercial and pricing bodies still use the dark planning layout. The capability, intelligence, and cumulative-plan bodies still use the cream card layout. Component tests check the single heading, the recorded-score label, the billing links, and the absence of a checkout button. These pages stay behind the platform-owner gate and were not opened in a browser.
 
+## Planning-note surfaces, 2026-11-13
+
+The commercial playbook and pricing strategy no longer use the dark canvas. Their bodies use the console background, card, border, and text tokens, with the same page heading as the rest of the console. Selected portfolio groups and the popular price tier keep a visible border. Saturated status marks stay white on emerald, red, or violet. Recorded scores stay labeled as recorded. Pricing still has no checkout button and links to billing. Component tests check the light surface class and the existing truthfulness copy. A local render of those two components, styled with the platform stylesheet, showed the light page, one title, and the billing links. That render is not an authenticated open of `/estate/commercial` or `/estate/pricing`. Unauthenticated `GET /estate` remains 404. The capability, intelligence, and cumulative-plan bodies still use the cream card layout.
+
 ## Not proven
 
 - No authenticated browser pass of `apps/platform` across desktop widths.
 - No live provider connection, revocation, or MCP binding readback.
 - `/knowledge`, `/audit`, `/billing`, `/security`, `/usage`, `/organization`, `/workspaces`, and `/automations` still read the older board contract. They share the console page frame. Their catalog pages read a different contract.
 - Actions on unopened routes were not classified.
+- Capability, intelligence, and cumulative-plan bodies still use the cream card layout. Estate Hub cards still use zinc surfaces under the console heading.

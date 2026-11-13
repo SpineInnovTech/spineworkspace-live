@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Commercial and pricing notes use the console surface
+
+- The commercial playbook and pricing strategy bodies now use the console background, cards, and text. Recorded scores stay labeled as recorded, and pricing still links to billing. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Planning notes use the console heading
 
 - Commercial, pricing, capability, intelligence, and cumulative-plan pages use the console page heading. Each page has one title. The marketing line stays in the body. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
