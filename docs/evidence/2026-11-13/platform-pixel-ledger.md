@@ -159,7 +159,7 @@ The sign-in continuation, the session recovery retry and sign-in actions, the Tw
 
 ## Directory tables and expanded plans, 2026-11-13
 
-Membership, approval, administration, fleet, and governance directories use the console card: 8px radius and the card surface. An expanded governance plan uses that same card. The policy decision is a sentence. The decision record, plan, correlation, policy version, work item, and execution identifiers use the 14px mono line. Nested confirmation wells, comparison tiles, and table cell type stay as they were. `pnpm exec vitest run` in `apps/platform` — 109 files, 779/779. `pnpm exec tsc --noEmit` in `apps/platform` was clean. A local stylesheet render is in `console-directory-card-1440.png`. That render is not an authenticated open. The CircleCI gate on `6d70fc4b3` was still pending when this pass started. Verdict remains PARTIALLY COMPLETE.
+Membership, approval, administration, fleet, and governance directories use the console card: 8px radius and the card surface. An expanded governance plan uses that same card. The policy decision is a sentence. The decision record, plan, correlation, policy version, work item, and execution identifiers use the 14px mono line. Nested confirmation wells, comparison tiles, and table cell type stay as they were. `pnpm exec vitest run` in `apps/platform` — 109 files, 779/779. `pnpm exec tsc --noEmit` in `apps/platform` was clean. A local stylesheet render is in `console-directory-card-1440.png`. That render is not an authenticated open. The CircleCI gate on `6d70fc4b3` later reported `error` with no description. The job log is not available in this environment. Verdict remains PARTIALLY COMPLETE.
 
 ## Panel copy and identity facts, 2026-11-13
 

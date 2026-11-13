@@ -16,8 +16,8 @@ Directory tables used by memberships, approvals, administration, fleet, and gove
 
 ## Boundary
 
-Nested confirmation wells and table cell type stay as they were. Signed-in routes were not opened. The CircleCI gate on `6d70fc4b3` was still pending. Verdict remains PARTIALLY COMPLETE. No deploy.
+Nested confirmation wells and table cell type stay as they were. Signed-in routes were not opened. The CircleCI gate on `6d70fc4b3` later reported `error` with no description, and the job log is not available here. Verdict remains PARTIALLY COMPLETE. No deploy.
 
 ## Next
 
-Open the signed-in account, approvals, and governance centers in light and dark. Read the CircleCI gate for `6d70fc4b3` when it finishes.
+Open the signed-in account, approvals, and governance centers in light and dark. The CircleCI gate on `6d70fc4b3` reported `error` with no description. Read the job when a CircleCI token is available.
