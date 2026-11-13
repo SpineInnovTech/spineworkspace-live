@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Fabric filters use the console button
+
+- Configuration Fabric kind filters and compiled lane switches use the shared button. The open choice is the filled control. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Center records use the console card
 
 - Capability, context, MCP, knowledge, policy, and inventory records use one console card. Overview summary numbers use the mono 18px count. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

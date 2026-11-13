@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 
-import { Badge, consoleFieldLabelClass } from "@spineworkspace/design-system";
+import { Badge, Button, consoleFieldLabelClass } from "@spineworkspace/design-system";
 import { ConsoleInput } from "@/components/console/console-fields";
 
 import { groupManifestsByKind, type FabricManifestSummary } from "@/lib/fabric-artifact";
@@ -69,33 +69,27 @@ export function FabricManifestInventory({ manifests }: { manifests: FabricManife
         </label>
 
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by kind">
-          <button
+          <Button
             type="button"
+            size="sm"
+            variant={activeKind === null ? "default" : "ghost"}
             onClick={() => setActiveKind(null)}
             aria-pressed={activeKind === null}
-            className={
-              activeKind === null
-                ? "rounded-full border border-primary bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground"
-                : "rounded-full border border-border bg-background px-2.5 py-1 text-xs text-muted-foreground hover:bg-muted"
-            }
           >
             All kinds
-          </button>
+          </Button>
           {grouped.map((group) => (
-            <button
+            <Button
               key={group.kind}
               type="button"
+              size="sm"
+              variant={activeKind === group.kind ? "default" : "ghost"}
               onClick={() => setActiveKind(group.kind === activeKind ? null : group.kind)}
               aria-pressed={activeKind === group.kind}
-              className={
-                activeKind === group.kind
-                  ? "rounded-full border border-primary bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground"
-                  : "rounded-full border border-border bg-background px-2.5 py-1 text-xs text-muted-foreground hover:bg-muted"
-              }
             >
               {group.kind}
-              <span className="ml-1.5 font-mono text-[10px] opacity-70">{group.entries.length}</span>
-            </button>
+              <span className="font-mono text-[10px]">{group.entries.length}</span>
+            </Button>
           ))}
         </div>
       </div>

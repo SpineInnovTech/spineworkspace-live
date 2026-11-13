@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 
-import { Badge } from "@spineworkspace/design-system";
+import { Badge, Button } from "@spineworkspace/design-system";
 
 import type { FabricLaneArtifact, FabricReadModel } from "@/lib/fabric-artifact";
 import { fabricHref } from "@/lib/fabric-screens";
@@ -22,18 +22,15 @@ function LaneSwitcher({
     <div className="flex items-center gap-1.5" role="group" aria-label="Compiled lane">
       <span className="text-xs text-muted-foreground">Lane</span>
       {availableLanes.map((option) => (
-        <Link
-          key={option}
-          href={fabricHref(path, option)}
-          aria-current={option === lane ? "true" : undefined}
-          className={
-            option === lane
-              ? "rounded-full border border-primary bg-primary px-2.5 py-1 font-mono text-xs text-primary-foreground"
-              : "rounded-full border border-border bg-background px-2.5 py-1 font-mono text-xs text-muted-foreground hover:bg-muted"
-          }
-        >
-          {option}
-        </Link>
+        <Button key={option} asChild variant={option === lane ? "default" : "ghost"} size="sm">
+          <Link
+            href={fabricHref(path, option)}
+            aria-current={option === lane ? "true" : undefined}
+            className="font-mono"
+          >
+            {option}
+          </Link>
+        </Button>
       ))}
     </div>
   );
@@ -62,13 +59,11 @@ function Unavailable({
         <div className="flex items-center gap-1.5" role="group" aria-label="Compiled lanes">
           <span className="text-xs text-muted-foreground">View compiled lane</span>
           {availableLanes.map((option) => (
-            <Link
-              key={option}
-              href={fabricHref(path, option)}
-              className="rounded-full border border-border bg-background px-2.5 py-1 font-mono text-xs text-foreground hover:bg-muted"
-            >
-              {option}
-            </Link>
+            <Button key={option} asChild variant="outline" size="sm">
+              <Link href={fabricHref(path, option)} className="font-mono">
+                {option}
+              </Link>
+            </Button>
           ))}
         </div>
       ) : null}

@@ -157,6 +157,10 @@ Integrations no longer repeats a second page title under the console heading. Th
 
 The sign-in continuation, the session recovery retry and sign-in actions, the Twin rail entry, and the Integrations return control use the shared console button. The sign-in gate was opened locally without a session, in light and with the dark class applied. The button label is Continue with One Access, and its address is the One Access login URL. Session recovery and the Twin rail were not opened in the browser. A signed-in console was not opened.
 
+## Fabric controls, 2026-11-13
+
+Manifest kind filters and compiled lane switches use the shared button. The selected kind and the current lane use the filled control. The unavailable-lane choice uses the outline control. Fabric control and overview tests — 2 files, 3/3. `pnpm exec tsc --noEmit` in `apps/platform` was clean. The signed-in pages were not opened. Verdict remains PARTIALLY COMPLETE.
+
 ## Center records, 2026-11-13
 
 Capability assets and routes, context domains, registered MCP servers, knowledge results, compiled policies, and MCP inventory rows use `consoleRecordClass`: 8px radius, card surface, and the card shadow. A capability provider name uses the console eyebrow. Overview summary numbers use the mono 18px count. Capability, MCP inventory, console fields, overview, and board-surface tests — 5 files, 34/34. `pnpm exec tsc --noEmit` in `apps/platform` was clean. The signed-in pages were not opened. Verdict remains PARTIALLY COMPLETE.
