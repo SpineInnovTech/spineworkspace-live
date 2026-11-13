@@ -424,14 +424,10 @@ export function IntegrationManager({
               className="space-y-4"
               aria-label={`${selectedProvider.name} connection details`}
             >
-              <button
-                type="button"
-                onClick={() => chooseProvider("")}
-                className="inline-flex items-center gap-2 text-sm font-medium text-primary"
-              >
+              <Button type="button" variant="link" className="h-auto px-0" onClick={() => chooseProvider("")}>
                 <ArrowLeft className="size-4" />
                 Back to all tools
-              </button>
+              </Button>
               <Panel
                 title={selectedProvider.name}
                 description={`${selectedProvider.category} · ${selectedProvider.entities ? `Works with ${selectedProvider.entities}` : "Review account access and setup below."}`}

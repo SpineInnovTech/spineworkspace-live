@@ -2,7 +2,7 @@
 
 ## Current — 2026-11-13
 
-- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Console lists use a muted inset, and the remaining live searches use the shared input. Integrations keeps one page title. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
+- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Sign-in, session recovery, the Twin rail, and the Integrations return control use the shared button. The unauthenticated sign-in gate was opened in light and dark. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
 
 ## Now
 

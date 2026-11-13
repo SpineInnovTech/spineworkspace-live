@@ -20,7 +20,11 @@ vi.mock("@spineworkspace/design-system", () => {
     description?: string;
     children: ReactNode;
   }) => createElement("section", null, createElement("h2", null, title), description, children);
-  return { Banner: section, Panel: section };
+  return {
+    Banner: section,
+    Panel: section,
+    Button: ({ children }: { children: ReactNode }) => createElement("span", null, children),
+  };
 });
 
 import OnboardingPage from "./page";

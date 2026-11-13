@@ -1,5 +1,5 @@
 import { platformLoginUrl } from "@/lib/platform-login";
-import { LogoMark, Panel } from "@spineworkspace/design-system";
+import { Button, LogoMark, Panel } from "@spineworkspace/design-system";
 
 /**
  * Rendered when production receives no One Access session. One Auth is the
@@ -21,12 +21,9 @@ export function SignInGate({ loginUrl }: { loginUrl: string | null }) {
         </div>
         <Panel title="Sign in required" description="This console reads your One Access session.">
           {destination ? (
-            <a
-              href={destination}
-              className="inline-flex h-9 items-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-            >
-              Continue with One Access
-            </a>
+            <Button asChild>
+              <a href={destination}>Continue with One Access</a>
+            </Button>
           ) : (
             <p className="text-sm leading-6 text-muted-foreground">
               Sign-in is not configured for this deployment. Set{" "}

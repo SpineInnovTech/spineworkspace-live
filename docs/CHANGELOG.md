@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Sign-in and Twin entry use the shared button
+
+- The One Access continuation, the session recovery actions, the Twin rail entry, and the Integrations return control use the shared console button. An unauthenticated local open of the sign-in gate showed the button in light and dark. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Console lists sit on their own surface
 
 - Integrations keeps one page title. Capability, schema, route, policy, knowledge, context, MCP, and governance lists use a muted inset so they separate from the panel. The remaining live searches and the MCP registration fields use the shared console input. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
