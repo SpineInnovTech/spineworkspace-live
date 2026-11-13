@@ -216,17 +216,16 @@ export function CumulativePlan() {
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div className="max-w-[760px]">
               <div className="inline-flex items-center gap-2 rounded-full bg-zinc-900 px-3 py-1 text-[11px] font-semibold tracking-wide text-white">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                CUMULATIVE PLAN — FULL ESTATE · 59 REPOS · 71 VERCEL PROJECTS · 10 MONTHS
+                CUMULATIVE PLAN — PLANNING NOTES · NOT A LIVE INVENTORY
               </div>
               <h1 className="mt-3 text-[28px] font-semibold tracking-tight text-zinc-900 md:text-[34px]">
                 We didn&apos;t start last week.
                 <span className="block text-zinc-500">One monorepo to finish. 58 repos archived.</span>
               </h1>
               <p className="mt-3 text-sm leading-relaxed text-zinc-600">
-                This page maps <span className="font-semibold text-zinc-900">all 59 GitHub repos and 71 Vercel projects</span> in{" "}
-                <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs font-medium">SpineInnovTech</code> — but the plan is focused:{" "}
-                <span className="font-semibold text-zinc-900">build in spineworkspace-live (355 MB, 5,390 commits), archive the rest.</span> Harvesting 58 repos delays the workbench. Verified 2026-11-04 via <code className="rounded bg-zinc-100 px-1 py-0.5 text-xs">gh repo list</code> + <code className="rounded bg-zinc-100 px-1 py-0.5 text-xs">vercel projects ls</code>.
+                This page records planning notes about GitHub repositories and Vercel projects in{" "}
+                <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs font-medium">SpineInnovTech</code>. It does not recheck those inventories. The working product stays in{" "}
+                <span className="font-semibold text-zinc-900">spineworkspace-live</span>.
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link href="/estate" className="rounded-full bg-zinc-900 px-4 py-1.5 text-xs font-medium text-white hover:bg-zinc-800">← Estate Hub</Link>

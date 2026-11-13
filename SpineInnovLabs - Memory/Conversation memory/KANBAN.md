@@ -2,7 +2,7 @@
 
 ## Current — 2026-11-13
 
-- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. The remaining board pages share the console frame and keep their own read contracts. Context and readiness empty states link to the owning console pages. Verdict remains PARTIALLY COMPLETE. No deploy.
+- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Estate planning pages no longer present unread visitor, request, or incident numbers as current measurements. Verdict remains PARTIALLY COMPLETE. No deploy.
 
 ## Now
 

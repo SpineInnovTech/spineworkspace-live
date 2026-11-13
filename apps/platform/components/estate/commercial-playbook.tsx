@@ -157,7 +157,7 @@ export function CommercialPlaybook() {
             <span className="text-zinc-500">Sell them as one product.</span>
           </h1>
           <p className="mt-4 max-w-[640px] text-[15px] leading-relaxed text-zinc-400">
-            Your 19 Cloudflare surfaces already get 1k uniques/day. Your 4 Lovable workbenches have the UX customers pay for. Merging codebases delays revenue by months. A gateway makes them feel unified in weeks — with zero migration.
+            The recorded catalog lists 19 Cloudflare addresses and 4 Lovable workbench addresses. This page does not measure traffic or revenue. Merging codebases is a separate decision from how those addresses are linked.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             <a href="#paths" className="inline-flex items-center rounded-full bg-white px-4 py-2 text-sm font-semibold text-zinc-900 hover:bg-zinc-100">
@@ -178,7 +178,7 @@ export function CommercialPlaybook() {
                 <div className="text-[11px] font-semibold uppercase tracking-widest text-zinc-500">What you have today</div>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-400 ring-1 ring-emerald-500/20">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> 19 live · Cloudflare · 5,286 app visits/day
+                    19 listed · Cloudflare · traffic not measured
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-500/10 px-3 py-1.5 text-xs font-medium text-violet-300 ring-1 ring-violet-500/20">
                     4 workbenches · Lovable/Firebase · ready to bill
@@ -189,7 +189,7 @@ export function CommercialPlaybook() {
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-[11px] font-semibold uppercase tracking-widest text-zinc-500">Fastest path to $10k MRR</div>
+                <div className="text-[11px] font-semibold uppercase tracking-widest text-zinc-500">Illustrative target, not measured revenue</div>
                 <div className="mt-1 text-2xl font-semibold tracking-tight text-white">7 days</div>
                 <div className="text-xs text-zinc-500">Stripe on 4 workbenches, no gateway</div>
               </div>
@@ -250,7 +250,7 @@ export function CommercialPlaybook() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <div className="text-sm font-medium text-white truncate">{item.name}</div>
-                          <div className="text-[11px] text-zinc-500 truncate">{item.url} {item.visitors ? `· ${item.visitors.toLocaleString()} visits` : ""}</div>
+                          <div className="text-[11px] text-zinc-500 truncate">{item.url}</div>
                         </div>
                         <span className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-semibold ${
                           item.readiness >= 80 ? "bg-emerald-500/15 text-emerald-400" :

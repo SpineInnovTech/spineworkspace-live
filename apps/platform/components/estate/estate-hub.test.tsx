@@ -1,0 +1,38 @@
+// @vitest-environment jsdom
+
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, expect, it } from "vitest";
+import { EstateHub } from "./estate-hub";
+
+let container: HTMLDivElement;
+let root: Root;
+
+beforeEach(() => {
+  container = document.createElement("div");
+  document.body.appendChild(container);
+  root = createRoot(container);
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+});
+
+it("lists recorded surfaces without presenting analytics or incidents as live", async () => {
+  await act(async () => {
+    root.render(<EstateHub />);
+  });
+  const text = container.textContent ?? "";
+  expect(text).toContain("Planning notes · not a live read");
+  expect(text).toContain("Not read");
+  expect(text).toContain("SpineWorkspace");
+  expect(text).toContain("Showing 30 of 30 surfaces");
+  expect(text).not.toContain("Live snapshot");
+  expect(text).not.toContain("21,231");
+  expect(text).not.toContain("visits 24h");
+  expect(text).not.toContain("Vercel API");
+  expect(text).not.toContain("5,286");
+  expect(container.querySelector('a[href="/control"]')?.textContent).toContain("Open Control Board");
+  expect(text).not.toContain("Add to sidebar");
+});
