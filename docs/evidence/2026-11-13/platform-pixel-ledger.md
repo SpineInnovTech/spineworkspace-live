@@ -125,10 +125,13 @@ Commercial, pricing, capability, intelligence, and cumulative-plan pages were us
 
 The commercial playbook and pricing strategy no longer use the dark canvas. Their bodies use the console background, card, border, and text tokens, with the same page heading as the rest of the console. Selected portfolio groups and the popular price tier keep a visible border. Saturated status marks stay white on emerald, red, or violet. Recorded scores stay labeled as recorded. Pricing still has no checkout button and links to billing. Component tests check the light surface class and the existing truthfulness copy. A local render of those two components, styled with the platform stylesheet, showed the light page, one title, and the billing links. That render is not an authenticated open of `/estate/commercial` or `/estate/pricing`. Unauthenticated `GET /estate` remains 404. The capability, intelligence, and cumulative-plan bodies still use the cream card layout.
 
+## Planning-note surfaces, continued, 2026-11-13
+
+Capability architecture, intelligence and memory, the cumulative plan, and the Estate Hub cards now use the same console background, card, border, and text tokens. Inverse marks, such as the selected role, the main-repo count, and the Estate Hub production note, use the console foreground with light text. Saturated status marks stay on emerald, violet, amber, and sky. The cumulative plan still says the counts are not a live inventory, and the Vercel projects stay labeled recorded. The Estate Hub stats stay "Not read". Component tests check the console background and the absence of the cream and zinc-900 classes. A local render of the four components, styled with the platform stylesheet, showed the light page and one readable title. That render is not an authenticated open of `/estate`. Unauthenticated `GET /estate` remains 404.
+
 ## Not proven
 
 - No authenticated browser pass of `apps/platform` across desktop widths.
 - No live provider connection, revocation, or MCP binding readback.
 - `/knowledge`, `/audit`, `/billing`, `/security`, `/usage`, `/organization`, `/workspaces`, and `/automations` still read the older board contract. They share the console page frame. Their catalog pages read a different contract.
 - Actions on unopened routes were not classified.
-- Capability, intelligence, and cumulative-plan bodies still use the cream card layout. Estate Hub cards still use zinc surfaces under the console heading.

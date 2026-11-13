@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Remaining planning notes use the console surface
+
+- Capability, intelligence, cumulative-plan, and Estate Hub cards now use the console background, cards, and text. Recorded counts stay labeled as recorded, and Estate Hub traffic stays unread. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Commercial and pricing notes use the console surface
 
 - The commercial playbook and pricing strategy bodies now use the console background, cards, and text. Recorded scores stay labeled as recorded, and pricing still links to billing. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

@@ -80,6 +80,9 @@ describe("estate planning notes", () => {
     });
     expect(container.textContent).toContain("Checkout is not on this page.");
     expect(container.querySelectorAll('a[href="/billing"]').length).toBeGreaterThan(0);
+    expect(container.firstElementChild?.className).toContain("bg-background");
+    expect(container.innerHTML).not.toContain("bg-[#fafaf9]");
+    expect(container.innerHTML).not.toContain("bg-zinc-900");
   });
 
   it("does not mark recorded Vercel projects as currently live", async () => {
@@ -95,6 +98,9 @@ describe("estate planning notes", () => {
     const badges = [...container.querySelectorAll("span")].map((node) => node.textContent?.trim());
     expect(badges).toContain("RECORDED");
     expect(badges).not.toContain("LIVE");
+    expect(container.firstElementChild?.className).toContain("bg-background");
+    expect(container.innerHTML).not.toContain("bg-[#fafaf9]");
+    expect(container.innerHTML).not.toContain("bg-zinc-900");
   });
 
   it("gives the intelligence note one console heading", async () => {
@@ -104,5 +110,8 @@ describe("estate planning notes", () => {
     expectOneHeading(container, "Intelligence and memory");
     expect(container.textContent).toContain("does not measure model usage or memory size");
     expect(container.querySelector('a[href="/overview"]')).not.toBeNull();
+    expect(container.firstElementChild?.className).toContain("bg-background");
+    expect(container.innerHTML).not.toContain("bg-[#fafaf9]");
+    expect(container.innerHTML).not.toContain("bg-zinc-900");
   });
 });

@@ -61,15 +61,15 @@ const CATEGORIES = [
 
 const HOSTING_COLOR: Record<string, string> = {
   "Cloudflare Workers": "bg-[#f38020]/10 text-[#f38020] border-[#f38020]/20",
-  Vercel: "bg-black text-white border-black",
+  Vercel: "bg-foreground text-background border-foreground",
   Lovable: "bg-[#ff3b30]/10 text-[#ff3b30] border-[#ff3b30]/20",
   Firebase: "bg-[#ffca28]/15 text-[#e65100] border-[#ffca28]/30",
-  "External (Cloudflare-protected)": "bg-zinc-100 text-zinc-600 border-zinc-200",
+  "External (Cloudflare-protected)": "bg-muted text-muted-foreground border-border",
 };
 
 function HostingBadge({ hosting }: { hosting: string }) {
   return (
-    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase ${HOSTING_COLOR[hosting] || "bg-zinc-100 text-zinc-600 border-zinc-200"}`}>
+    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase ${HOSTING_COLOR[hosting] || "bg-muted text-muted-foreground border-border"}`}>
       {hosting}
     </span>
   );
@@ -120,31 +120,31 @@ export function EstateHub() {
 
       <div className="px-4 py-5 lg:px-6">
           <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-            <div className="rounded-2xl border bg-white px-4 py-3">
-              <div className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">Total surfaces</div>
+            <div className="rounded-2xl border bg-card px-4 py-3">
+              <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Total surfaces</div>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-2xl font-semibold tracking-tight text-zinc-900">30</span>
-                <span className="text-xs text-zinc-500">listed</span>
+                <span className="text-2xl font-semibold tracking-tight text-foreground">30</span>
+                <span className="text-xs text-muted-foreground">listed</span>
               </div>
             </div>
-            <div className="rounded-2xl border bg-white px-4 py-3">
-              <div className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">Production</div>
+            <div className="rounded-2xl border bg-card px-4 py-3">
+              <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Production</div>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-2xl font-semibold tracking-tight text-zinc-900">19</span>
-                <span className="text-xs text-zinc-500">listed on Cloudflare Workers</span>
+                <span className="text-2xl font-semibold tracking-tight text-foreground">19</span>
+                <span className="text-xs text-muted-foreground">listed on Cloudflare Workers</span>
               </div>
             </div>
-            <div className="rounded-2xl border bg-white px-4 py-3">
-              <div className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">Visitors 24h</div>
-              <div className="mt-1 text-sm font-medium text-zinc-700">Not read</div>
+            <div className="rounded-2xl border bg-card px-4 py-3">
+              <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Visitors 24h</div>
+              <div className="mt-1 text-sm font-medium text-foreground">Not read</div>
             </div>
-            <div className="rounded-2xl border bg-white px-4 py-3">
-              <div className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">Requests 24h</div>
-              <div className="mt-1 text-sm font-medium text-zinc-700">Not read</div>
+            <div className="rounded-2xl border bg-card px-4 py-3">
+              <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Requests 24h</div>
+              <div className="mt-1 text-sm font-medium text-foreground">Not read</div>
             </div>
-            <div className="rounded-2xl border bg-white px-4 py-3">
-              <div className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">Open issues</div>
-              <div className="mt-1 text-sm font-medium text-zinc-700">Not read</div>
+            <div className="rounded-2xl border bg-card px-4 py-3">
+              <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Open issues</div>
+              <div className="mt-1 text-sm font-medium text-foreground">Not read</div>
             </div>
           </div>
 
@@ -153,81 +153,81 @@ export function EstateHub() {
           {/* Left: Strategy */}
           <div className="col-span-12 lg:col-span-3">
             <div className="sticky top-4 space-y-4">
-              <div className="rounded-2xl border bg-white p-5">
-                <h2 className="text-xs font-semibold uppercase tracking-widest text-zinc-900">How to use them</h2>
-                <p className="mt-2 text-xs leading-relaxed text-zinc-600">
-                  You don&apos;t need to rebuild. You need a <span className="font-semibold text-zinc-900">routing layer</span> that makes the 30 surfaces feel like one product.
+              <div className="rounded-2xl border bg-card p-5">
+                <h2 className="text-xs font-semibold uppercase tracking-widest text-foreground">How to use them</h2>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                  You don&apos;t need to rebuild. You need a <span className="font-semibold text-foreground">routing layer</span> that makes the 30 surfaces feel like one product.
                 </p>
 
                 <div className="mt-4 space-y-3">
-                  <div className="rounded-xl bg-zinc-900 p-3.5 text-white">
-                    <div className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">Tier 1 — Production</div>
+                  <div className="rounded-xl bg-foreground p-3.5 text-background">
+                    <div className="text-[11px] font-semibold uppercase tracking-widest text-background/70">Tier 1 — Production</div>
                     <div className="mt-1 text-sm font-medium">Cloudflare Workers</div>
-                    <div className="mt-1 text-xs leading-relaxed text-zinc-400">Recorded marketing and app hosts. This page does not measure whether they are serving traffic.</div>
+                    <div className="mt-1 text-xs leading-relaxed text-background/80">Recorded marketing and app hosts. This page does not measure whether they are serving traffic.</div>
                     <div className="mt-2 flex flex-wrap gap-1.5">
-                      <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-medium">spineworkspace.com</span>
-                      <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-medium">app.spineworkspace.com</span>
+                      <span className="rounded-full bg-background/15 px-2 py-0.5 text-[10px] font-medium">spineworkspace.com</span>
+                      <span className="rounded-full bg-background/15 px-2 py-0.5 text-[10px] font-medium">app.spineworkspace.com</span>
                     </div>
                   </div>
 
-                  <div className="rounded-xl border bg-[#fafaf9] p-3.5">
-                    <div className="text-[11px] font-semibold uppercase tracking-widest text-zinc-500">Tier 2 — Unified Dev</div>
-                    <div className="mt-1 text-sm font-medium text-zinc-900">Vercel · spineworkspace-live</div>
-                    <div className="mt-1 text-xs leading-relaxed text-zinc-600">This repo. The <span className="font-semibold">only</span> place to build new workbench UI. All 18 domain workbenches live here as code (packages/workbenches).</div>
-                    <div className="mt-2 text-[11px] font-medium text-zinc-900">→ Build here. Ship to Cloudflare.</div>
+                  <div className="rounded-xl border bg-background p-3.5">
+                    <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Tier 2 — Unified Dev</div>
+                    <div className="mt-1 text-sm font-medium text-foreground">Vercel · spineworkspace-live</div>
+                    <div className="mt-1 text-xs leading-relaxed text-muted-foreground">This repo. The <span className="font-semibold">only</span> place to build new workbench UI. All 18 domain workbenches live here as code (packages/workbenches).</div>
+                    <div className="mt-2 text-[11px] font-medium text-foreground">→ Build here. Ship to Cloudflare.</div>
                   </div>
 
                   <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5">
                     <div className="text-[11px] font-semibold uppercase tracking-widest text-amber-700">Tier 3 — Harvest</div>
-                    <div className="mt-1 text-sm font-medium text-zinc-900">Lovable / Firebase</div>
-                    <div className="mt-1 text-xs leading-relaxed text-zinc-700">4 human workbenches with real UX to steal. Don&apos;t maintain — <span className="font-semibold">extract patterns</span> and rebuild in Tier 2.</div>
+                    <div className="mt-1 text-sm font-medium text-foreground">Lovable / Firebase</div>
+                    <div className="mt-1 text-xs leading-relaxed text-foreground">4 human workbenches with real UX to steal. Don&apos;t maintain — <span className="font-semibold">extract patterns</span> and rebuild in Tier 2.</div>
                     <div className="mt-2 flex flex-wrap gap-1.5">
-                      <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-medium border">cs.spineworkspace.com</span>
-                      <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-medium border">TwinSpace</span>
+                      <span className="rounded-full bg-card px-2 py-0.5 text-[10px] font-medium border">cs.spineworkspace.com</span>
+                      <span className="rounded-full bg-card px-2 py-0.5 text-[10px] font-medium border">TwinSpace</span>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-2xl border bg-white p-5">
-                <h3 className="text-xs font-semibold uppercase tracking-widest text-zinc-900">3-step playbook</h3>
+              <div className="rounded-2xl border bg-card p-5">
+                <h3 className="text-xs font-semibold uppercase tracking-widest text-foreground">3-step playbook</h3>
                 <ol className="mt-3 space-y-3">
                   <li className="flex gap-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-[11px] font-bold text-white">1</span>
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-foreground text-[11px] font-bold text-background">1</span>
                     <div>
-                      <div className="text-xs font-semibold text-zinc-900">Link, don&apos;t rebuild</div>
-                      <div className="text-xs leading-relaxed text-zinc-600">Add every surface to this Estate Hub. Users discover workbenches here, then deep-link out. Zero migration.</div>
+                      <div className="text-xs font-semibold text-foreground">Link, don&apos;t rebuild</div>
+                      <div className="text-xs leading-relaxed text-muted-foreground">Add every surface to this Estate Hub. Users discover workbenches here, then deep-link out. Zero migration.</div>
                     </div>
                   </li>
                   <li className="flex gap-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-[11px] font-bold text-white">2</span>
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-foreground text-[11px] font-bold text-background">2</span>
                     <div>
-                      <div className="text-xs font-semibold text-zinc-900">Harvest Lovable UX</div>
-                      <div className="text-xs leading-relaxed text-zinc-600">Open cs / business-cockpit / TwinSpace side-by-side. Copy the best views into <code className="rounded bg-zinc-100 px-1 py-0.5 text-[11px]">packages/workbenches</code> as real projections.</div>
+                      <div className="text-xs font-semibold text-foreground">Harvest Lovable UX</div>
+                      <div className="text-xs leading-relaxed text-muted-foreground">Open cs / business-cockpit / TwinSpace side-by-side. Copy the best views into <code className="rounded bg-muted px-1 py-0.5 text-[11px]">packages/workbenches</code> as real projections.</div>
                     </div>
                   </li>
                   <li className="flex gap-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-[11px] font-bold text-white">3</span>
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-foreground text-[11px] font-bold text-background">3</span>
                     <div>
-                      <div className="text-xs font-semibold text-zinc-900">Consolidate hosting</div>
-                      <div className="text-xs leading-relaxed text-zinc-600">When a workbench is rebuilt in Tier 2, flip its DNS from Lovable → Cloudflare. One hosting plane.</div>
+                      <div className="text-xs font-semibold text-foreground">Consolidate hosting</div>
+                      <div className="text-xs leading-relaxed text-muted-foreground">When a workbench is rebuilt in Tier 2, flip its DNS from Lovable → Cloudflare. One hosting plane.</div>
                     </div>
                   </li>
                 </ol>
               </div>
 
-              <div className="rounded-2xl bg-zinc-900 p-5 text-white">
-                <h3 className="text-xs font-semibold uppercase tracking-widest text-zinc-400">Where code lives</h3>
+              <div className="rounded-2xl bg-foreground p-5 text-background">
+                <h3 className="text-xs font-semibold uppercase tracking-widest text-background/70">Where code lives</h3>
                 <div className="mt-3 space-y-2 font-mono text-[11px] leading-relaxed">
-                  <div className="flex justify-between"><span className="text-zinc-400">18 workbenches</span><span className="text-white">packages/workbenches/src/*</span></div>
-                  <div className="flex justify-between"><span className="text-zinc-400">Nav config</span><span className="text-white">workbench-config</span></div>
-                  <div className="flex justify-between"><span className="text-zinc-400">App shell</span><span className="text-white">apps/web/app/workspace</span></div>
-                  <div className="flex justify-between"><span className="text-zinc-400">Marketing</span><span className="text-white">apps/marketing</span></div>
-                  <div className="flex justify-between"><span className="text-zinc-400">Backend</span><span className="text-white">services/* (Workers)</span></div>
+                  <div className="flex justify-between"><span className="text-background/70">18 workbenches</span><span>packages/workbenches/src/*</span></div>
+                  <div className="flex justify-between"><span className="text-background/70">Nav config</span><span>workbench-config</span></div>
+                  <div className="flex justify-between"><span className="text-background/70">App shell</span><span>apps/web/app/workspace</span></div>
+                  <div className="flex justify-between"><span className="text-background/70">Marketing</span><span>apps/marketing</span></div>
+                  <div className="flex justify-between"><span className="text-background/70">Backend</span><span>services/* (Workers)</span></div>
                 </div>
-                <div className="mt-4 rounded-xl bg-white/10 p-3">
-                  <div className="text-[11px] font-medium text-white">This page is a static list.</div>
-                  <div className="mt-1 text-xs leading-relaxed text-zinc-400">It does not read deploy, analytics, or incident APIs. Verified controls stay on the Control Board.</div>
+                <div className="mt-4 rounded-xl bg-background/15 p-3">
+                  <div className="text-[11px] font-medium">This page is a static list.</div>
+                  <div className="mt-1 text-xs leading-relaxed text-background/80">It does not read deploy, analytics, or incident APIs. Verified controls stay on the Control Board.</div>
                 </div>
               </div>
             </div>
@@ -236,7 +236,7 @@ export function EstateHub() {
           {/* Right: Catalog */}
           <div className="col-span-12 lg:col-span-9">
             {/* Filters */}
-            <div className="rounded-2xl border bg-white p-4">
+            <div className="rounded-2xl border bg-card p-4">
               <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <div className="flex flex-wrap gap-1.5">
                   {CATEGORIES.map((cat) => (
@@ -244,15 +244,15 @@ export function EstateHub() {
                       key={cat.id}
                       onClick={() => setActiveCategory(cat.id)}
                       className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
-                        activeCategory === cat.id ? "bg-zinc-900 text-white" : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+                        activeCategory === cat.id ? "bg-foreground text-background" : "bg-muted text-muted-foreground hover:bg-accent"
                       }`}
                     >
-                      {cat.label} <span className={`ml-1 rounded-full px-1.5 py-0.5 text-[10px] ${activeCategory === cat.id ? "bg-white/20 text-white" : "bg-white text-zinc-600"}`}>{cat.count}</span>
+                      {cat.label} <span className={`ml-1 rounded-full px-1.5 py-0.5 text-[10px] ${activeCategory === cat.id ? "bg-background/20 text-white" : "bg-card text-muted-foreground"}`}>{cat.count}</span>
                     </button>
                   ))}
                 </div>
                 <div className="flex items-center gap-2">
-                  <select value={hostFilter} onChange={(e) => setHostFilter(e.target.value)} className="rounded-full border bg-white px-3 py-1.5 text-xs font-medium text-zinc-700">
+                  <select value={hostFilter} onChange={(e) => setHostFilter(e.target.value)} className="rounded-full border bg-card px-3 py-1.5 text-xs font-medium text-foreground">
                     <option value="all">All hosting</option>
                     <option value="Cloudflare Workers">Cloudflare Workers</option>
                     <option value="Vercel">Vercel</option>
@@ -264,15 +264,15 @@ export function EstateHub() {
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       placeholder="Search workbenches…"
-                      className="w-48 rounded-full border bg-zinc-50 px-3 py-1.5 pl-8 text-xs placeholder:text-zinc-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900/10"
+                      className="w-48 rounded-full border bg-muted px-3 py-1.5 pl-8 text-xs placeholder:text-muted-foreground focus:bg-card focus:outline-none focus:ring-2 focus:ring-foreground/10"
                     />
-                    <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400">
+                    <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
                     </span>
                   </div>
                 </div>
               </div>
-              <div className="mt-3 flex items-center justify-between text-xs text-zinc-500">
+              <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
                 <span>Showing {filtered.length} of 30 surfaces</span>
                 <span className="hidden sm:inline">Opens the recorded address. Availability is not checked.</span>
               </div>
@@ -283,9 +283,9 @@ export function EstateHub() {
               {Object.entries(grouped).map(([category, items]) => (
                 <div key={category}>
                   <div className="mb-3 flex items-center gap-2">
-                    <h2 className="text-xs font-semibold uppercase tracking-widest text-zinc-900">{category}</h2>
-                    <span className="rounded-full bg-zinc-900 px-2 py-0.5 text-[10px] font-bold text-white">{items.length}</span>
-                    <div className="h-px flex-1 bg-zinc-200" />
+                    <h2 className="text-xs font-semibold uppercase tracking-widest text-foreground">{category}</h2>
+                    <span className="rounded-full bg-foreground px-2 py-0.5 text-[10px] font-bold text-background">{items.length}</span>
+                    <div className="h-px flex-1 bg-muted" />
                   </div>
                   <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                     {items.map((item) => (
@@ -294,37 +294,37 @@ export function EstateHub() {
                         href={item.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="group relative flex flex-col rounded-2xl border bg-white p-4 transition hover:border-zinc-300 hover:shadow-sm"
+                        className="group relative flex flex-col rounded-2xl border bg-card p-4 transition hover:border-border hover:shadow-sm"
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <h3 className="text-sm font-semibold leading-tight text-zinc-900 group-hover:text-zinc-700">{item.name}</h3>
-                          <span className="shrink-0 text-zinc-400 group-hover:text-zinc-900">
+                          <h3 className="text-sm font-semibold leading-tight text-foreground group-hover:text-foreground">{item.name}</h3>
+                          <span className="shrink-0 text-muted-foreground group-hover:text-foreground">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 17 17 7" /><path d="M7 7h10v10" /></svg>
                           </span>
                         </div>
-                        <div className="mt-1 truncate text-xs text-zinc-500">{item.url.replace("https://", "")}</div>
+                        <div className="mt-1 truncate text-xs text-muted-foreground">{item.url.replace("https://", "")}</div>
                         <div className="mt-3 flex flex-wrap gap-1.5">
                           <HostingBadge hosting={item.hosting} />
                         </div>
                         <div className="mt-3 space-y-1 border-t pt-3">
                           <div className="flex items-center justify-between text-[11px]">
-                            <span className="font-medium text-zinc-500">Source</span>
-                            <span className="truncate pl-2 font-mono text-zinc-700">{item.source}</span>
+                            <span className="font-medium text-muted-foreground">Source</span>
+                            <span className="truncate pl-2 font-mono text-foreground">{item.source}</span>
                           </div>
                           <div className="flex items-center justify-between text-[11px]">
-                            <span className="font-medium text-zinc-500">Note</span>
-                            <span className="text-zinc-700">{item.lastDeploy}</span>
+                            <span className="font-medium text-muted-foreground">Note</span>
+                            <span className="text-foreground">{item.lastDeploy}</span>
                           </div>
                         </div>
                         {item.id === 19 && (
-                          <div className="mt-3 rounded-xl bg-zinc-50 px-3 py-2 text-[11px] font-medium text-zinc-800 ring-1 ring-zinc-200">Recorded product app address. Traffic is not measured here.</div>
+                          <div className="mt-3 rounded-xl bg-muted px-3 py-2 text-[11px] font-medium text-foreground ring-1 ring-border">Recorded product app address. Traffic is not measured here.</div>
                         )}
                         {item.id === 20 && (
-                          <div className="mt-3 rounded-xl bg-zinc-900 px-3 py-2 text-[11px] font-medium text-white">★ You are here — build new workbenches in this project</div>
+                          <div className="mt-3 rounded-xl bg-foreground px-3 py-2 text-[11px] font-medium text-background">★ You are here — build new workbenches in this project</div>
                         )}
                         {item.id === 26 && (
                           <div className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-900 ring-1 ring-amber-200">
-                            Harvest candidate — real CS UX to port into <code className="rounded bg-white px-1">packages/workbenches/cs</code>
+                            Harvest candidate — real CS UX to port into <code className="rounded bg-card px-1">packages/workbenches/cs</code>
                           </div>
                         )}
                       </a>
@@ -339,45 +339,45 @@ export function EstateHub() {
               <h3 className="text-xs font-semibold uppercase tracking-widest text-amber-900">Notes recorded on 2026-11-03</h3>
               <p className="mt-2 text-xs leading-relaxed text-amber-950">These notes are not rechecked. They are not the current incident list.</p>
               <div className="mt-3 grid gap-2 md:grid-cols-2">
-                <div className="rounded-xl bg-white p-3 ring-1 ring-amber-200">
-                  <div className="flex items-center gap-2"><span className="text-xs font-semibold text-zinc-900">Continuity build failed</span><span className="ml-auto rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-zinc-700">recorded</span></div>
-                  <div className="mt-1 text-xs text-zinc-600">A 2026-11-02 note recorded a failed build for continuity.spineworkspace.com. This page does not recheck it.</div>
+                <div className="rounded-xl bg-card p-3 ring-1 ring-amber-200">
+                  <div className="flex items-center gap-2"><span className="text-xs font-semibold text-foreground">Continuity build failed</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-foreground">recorded</span></div>
+                  <div className="mt-1 text-xs text-muted-foreground">A 2026-11-02 note recorded a failed build for continuity.spineworkspace.com. This page does not recheck it.</div>
                 </div>
-                <div className="rounded-xl bg-white p-3 ring-1 ring-amber-200">
-                  <div className="flex items-center gap-2"><span className="text-xs font-semibold text-zinc-900">AI Native Integration — no build</span><span className="ml-auto rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-zinc-700">recorded</span></div>
-                  <div className="mt-1 text-xs text-zinc-600">A 2026-11-03 note recorded failed builds. This page does not recheck them, and the address is not in the catalog.</div>
+                <div className="rounded-xl bg-card p-3 ring-1 ring-amber-200">
+                  <div className="flex items-center gap-2"><span className="text-xs font-semibold text-foreground">AI Native Integration — no build</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-foreground">recorded</span></div>
+                  <div className="mt-1 text-xs text-muted-foreground">A 2026-11-03 note recorded failed builds. This page does not recheck them, and the address is not in the catalog.</div>
                 </div>
-                <div className="rounded-xl bg-white p-3 ring-1 ring-amber-200">
-                  <div className="flex items-center gap-2"><span className="text-xs font-semibold text-zinc-900">AI Workspace — DNS missing</span><span className="ml-auto rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-zinc-700">recorded</span></div>
-                  <div className="mt-1 text-xs text-zinc-600">A 2026-11-03 note said Cloudflare DNS was missing for ai-workspace.spineworkspace.com. This page does not recheck it.</div>
+                <div className="rounded-xl bg-card p-3 ring-1 ring-amber-200">
+                  <div className="flex items-center gap-2"><span className="text-xs font-semibold text-foreground">AI Workspace — DNS missing</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-foreground">recorded</span></div>
+                  <div className="mt-1 text-xs text-muted-foreground">A 2026-11-03 note said Cloudflare DNS was missing for ai-workspace.spineworkspace.com. This page does not recheck it.</div>
                 </div>
-                <div className="rounded-xl bg-white p-3 ring-1 ring-amber-200">
-                  <div className="flex items-center gap-2"><span className="text-xs font-semibold text-zinc-900">TwinSpace — recorded 403 note</span><span className="ml-auto rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-zinc-700">recorded</span></div>
-                  <div className="mt-1 text-xs text-zinc-600">A 2026-11-03 note recorded 403 responses at the edge. This page does not recheck them.</div>
+                <div className="rounded-xl bg-card p-3 ring-1 ring-amber-200">
+                  <div className="flex items-center gap-2"><span className="text-xs font-semibold text-foreground">TwinSpace — recorded 403 note</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-foreground">recorded</span></div>
+                  <div className="mt-1 text-xs text-muted-foreground">A 2026-11-03 note recorded 403 responses at the edge. This page does not recheck them.</div>
                 </div>
               </div>
             </div>
 
             {/* Bottom CTA */}
             <div className="mt-6 grid gap-4 md:grid-cols-3">
-              <div className="rounded-2xl border bg-white p-5">
-                <h4 className="text-sm font-semibold text-zinc-900">For users</h4>
-                <p className="mt-1 text-xs leading-relaxed text-zinc-600">Bookmark this Estate Hub. It&apos;s your launcher — every workbench, one search. No more guessing URLs.</p>
-                <div className="mt-3 text-xs font-medium text-zinc-900">→ Share: /estate</div>
+              <div className="rounded-2xl border bg-card p-5">
+                <h4 className="text-sm font-semibold text-foreground">For users</h4>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Bookmark this Estate Hub. It&apos;s your launcher — every workbench, one search. No more guessing URLs.</p>
+                <div className="mt-3 text-xs font-medium text-foreground">→ Share: /estate</div>
               </div>
-              <div className="rounded-2xl border bg-white p-5">
-                <h4 className="text-sm font-semibold text-zinc-900">For builders</h4>
-                <p className="mt-1 text-xs leading-relaxed text-zinc-600">Don&apos;t create a new Vercel project. Add a workbench in <code className="rounded bg-zinc-100 px-1 py-0.5">packages/workbenches</code> and it appears in the unified app.</p>
-                <div className="mt-3 text-xs font-medium text-zinc-900">→ See packages/workbenches/src/*</div>
+              <div className="rounded-2xl border bg-card p-5">
+                <h4 className="text-sm font-semibold text-foreground">For builders</h4>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Don&apos;t create a new Vercel project. Add a workbench in <code className="rounded bg-muted px-1 py-0.5">packages/workbenches</code> and it appears in the unified app.</p>
+                <div className="mt-3 text-xs font-medium text-foreground">→ See packages/workbenches/src/*</div>
               </div>
-              <div className="rounded-2xl bg-zinc-900 p-5 text-white">
+              <div className="rounded-2xl bg-foreground p-5 text-background">
                 <h4 className="text-sm font-semibold">Next step</h4>
-                <p className="mt-1 text-xs leading-relaxed text-zinc-400">Verified tenant, release, and incident controls stay on the Control Board.</p>
-                <Link href="/control" className="mt-3 inline-flex rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900">Open Control Board</Link>
+                <p className="mt-1 text-xs leading-relaxed text-background/80">Verified tenant, release, and incident controls stay on the Control Board.</p>
+                <Link href="/control" className="mt-3 inline-flex rounded-full bg-card px-3 py-1.5 text-xs font-semibold text-foreground">Open Control Board</Link>
               </div>
             </div>
 
-            <div className="mt-6 text-center text-[11px] text-zinc-400">Static planning notes dated 2026-11-03. This page does not call Vercel, Cloudflare, or HTTPS checks.</div>
+            <div className="mt-6 text-center text-[11px] text-muted-foreground">Static planning notes dated 2026-11-03. This page does not call Vercel, Cloudflare, or HTTPS checks.</div>
           </div>
         </div>
       </div>
