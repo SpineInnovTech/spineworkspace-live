@@ -1,4 +1,13 @@
-# SpineInnovLabs continuity Kanban — 2026-10-09 (remaining gaps)
+# SpineInnovLabs continuity Kanban
+
+## 2026-11-13 — Local MCP development
+
+- Gateway workbench transport: `/api/v1/mcp` and `/api/v1/mcp/sse` forward to the existing connector after the app session is verified.
+- Bridge aliases: `SPINE_GATEWAY_URL`, `SPINE_AUTH_TOKEN`. Public MCP host unchanged.
+- Handoff: `2026-11-13/session-local-mcp-development-cursor-handoff.md`.
+- Not deployed. `@spineworkspace/mcp-bridge` is private.
+
+## 2026-10-09 (remaining gaps)
 
 ## Now
 

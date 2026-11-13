@@ -6,8 +6,11 @@ import { dirname, join } from "node:path";
 import {
   validateConfig,
   normalizeEndpoints,
+  resolveBridgeUrl,
+  resolveBridgeEndpoints,
   getScopedHeaders,
   buildTokenExchangeBody,
+  localHostManifests,
 } from "./spineworkspace-mcp-bridge.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -54,6 +57,15 @@ describe("spineworkspace-mcp-bridge unit tests", () => {
       assert.equal(res.valid, true);
       assert.deepEqual(res.missing, []);
     });
+
+    it("accepts the One Auth session alias without tenant client credentials", () => {
+      const res = validateConfig({
+        SPINE_AUTH_TOKEN: "session-token",
+        SPINE_GATEWAY_URL: "https://gateway.spineworkspace.com",
+      });
+      assert.equal(res.valid, true);
+      assert.deepEqual(res.missing, []);
+    });
   });
 
   describe("normalizeEndpoints", () => {
@@ -83,6 +95,40 @@ describe("spineworkspace-mcp-bridge unit tests", () => {
       assert.equal(res.origin, "http://localhost:8787");
       assert.equal(res.mcpEndpoint, "http://localhost:8787/mcp");
       assert.equal(res.tokenEndpoint, "http://localhost:8787/oauth/token");
+    });
+
+    it("sends a bare gateway origin to the workbench MCP API", () => {
+      const res = resolveBridgeEndpoints({
+        SPINE_GATEWAY_URL: "https://gateway.spineworkspace.com/",
+      });
+      assert.equal(res.origin, "https://gateway.spineworkspace.com");
+      assert.equal(res.mcpEndpoint, "https://gateway.spineworkspace.com/api/v1/mcp");
+    });
+
+    it("keeps the public MCP host when the gateway alias is absent", () => {
+      assert.equal(resolveBridgeUrl({}), "https://mcp.spineworkspace.com");
+      const res = resolveBridgeEndpoints({});
+      assert.equal(res.mcpEndpoint, "https://mcp.spineworkspace.com/mcp");
+    });
+
+    it("prefers the gateway alias over the legacy MCP url", () => {
+      const res = resolveBridgeEndpoints({
+        SPINE_GATEWAY_URL: "https://gateway.spineworkspace.com",
+        SPINEWORKSPACE_MCP_URL: "https://mcp.spineworkspace.com",
+      });
+      assert.equal(res.mcpEndpoint, "https://gateway.spineworkspace.com/api/v1/mcp");
+    });
+  });
+
+  describe("local host manifests", () => {
+    it("points Claude, Cursor, and Zed at the gateway without embedding a token", () => {
+      const manifests = localHostManifests();
+      const serialized = JSON.stringify(manifests);
+      assert.equal(manifests.cursor.mcpServers["spine-network"].url, "https://gateway.spineworkspace.com/api/v1/mcp/sse");
+      assert.equal(manifests.claudeDesktop.mcpServers["spine-network"].env.SPINE_GATEWAY_URL, "https://gateway.spineworkspace.com");
+      assert.equal(manifests.zed.context_servers["spine-network"].settings.gateway_url, "https://gateway.spineworkspace.com");
+      assert.equal(manifests.claudeDesktop.mcpServers["spine-network"].args[1], "@spineworkspace/mcp-bridge");
+      assert.doesNotMatch(serialized, /eyJ|Bearer [A-Za-z0-9_-]{20,}/);
     });
   });
 
@@ -160,6 +206,61 @@ describe("spineworkspace-mcp-bridge unit tests", () => {
       assert.notEqual(exitCode, 0);
       assert.match(stderr, /Missing required environment variable/);
       assert.match(stderr, /SPINEWORKSPACE_TENANT_ID/);
+    });
+
+    it("starts from the One Auth alias and answers initialize", async () => {
+      const child = spawn(process.execPath, [bridgeScriptPath], {
+        env: {
+          PATH: process.env.PATH,
+          SPINE_GATEWAY_URL: "https://gateway.spineworkspace.com",
+          SPINE_AUTH_TOKEN: "session-token",
+        },
+      });
+
+      let stdout = "";
+      let stderr = "";
+      child.stdout.on("data", (chunk) => {
+        stdout += chunk.toString();
+      });
+      child.stderr.on("data", (chunk) => {
+        stderr += chunk.toString();
+      });
+
+      child.stdin.write(JSON.stringify({
+        jsonrpc: "2.0",
+        id: "alias-init",
+        method: "initialize",
+        params: {},
+      }) + "\n");
+
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      child.kill("SIGTERM");
+
+      assert.match(stdout, /"id":"alias-init"/);
+      assert.match(stderr, /https:\/\/gateway\.spineworkspace\.com\/api\/v1\/mcp/);
+      assert.doesNotMatch(stderr, /session-token/);
+    });
+
+    it("starts the workspace package bin and answers initialize", async () => {
+      const binPath = join(__dirname, "../packages/mcp-bridge/bin/spineworkspace-mcp-bridge.mjs");
+      const child = spawn(process.execPath, [binPath], {
+        env: {
+          PATH: process.env.PATH,
+          SPINE_AUTH_TOKEN: "session-token",
+        },
+      });
+      let stdout = "";
+      child.stdout.on("data", (chunk) => {
+        stdout += chunk.toString();
+      });
+      child.stdin.write(JSON.stringify({
+        jsonrpc: "2.0",
+        id: "bin-init",
+        method: "initialize",
+      }) + "\n");
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      child.kill("SIGTERM");
+      assert.match(stdout, /"id":"bin-init"/);
     });
 
     it("starts and responds to initialize JSON-RPC when configured with static token", async () => {

@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-11-13 — Local MCP development through the gateway
+
+- Desktop hosts can call the 29 ratified semantic tools through
+  `https://gateway.spineworkspace.com/api/v1/mcp` and the SSE pair
+  `/api/v1/mcp/sse` and `/api/v1/mcp/sse/message`. The gateway verifies the
+  signed app session, stamps tenant and user from that token, and forwards
+  to the existing connector. The public `/mcp` resource path still requires
+  an MCP-audience token. `/api/v1/mcp-inventory` and `/api/v1/mcp-pool` stay
+  separate routes.
+- The stdio bridge accepts `SPINE_GATEWAY_URL` and `SPINE_AUTH_TOKEN`. A bare
+  gateway origin posts JSON-RPC to `/api/v1/mcp`. With neither URL set, the
+  bridge still uses `https://mcp.spineworkspace.com/mcp`.
+- Local host manifests and the Lovable in-project server pattern are recorded
+  in `docs/operations/local-mcp-development.md`. The Lovable server stays in
+  the workbench project. `@spineworkspace/mcp-bridge` is a private workspace
+  bin over the existing script. It is not published.
+- Proof: `node --test scripts/spineworkspace-mcp-bridge.test.mjs` — 20/20 pass.
+  `pnpm --filter @spineworkspace/gateway exec vitest run src/mcp-endpoint-metadata.test.ts`
+  — 25/25 pass. `node scripts/check-architecture-boundaries.mjs --strict` —
+  all rules pass, including R9 and R27.
+  [Evidence](evidence/2026-11-13/local-mcp-development.md).
+- Boundary: no deploy, no live membership read, no npm publish. A session
+  without a scope still fails closed at the connector.
+- Trace: SPINE-CAP → SPINE-AUTH.
+
 ## 2026-11-11 — Reviewed candidate compatibility and verification
 
 - CircleCI 544 on `f455164cf` completed all 11 hard gates, 117 typecheck tasks, 19 lint tasks, 45 builds and 92 active unit tasks. Independent test-upload readback confirms 338 successful results. [Hosted evidence](evidence/2026-11-11/ci-544-verification.md). The source merge remained held for new review findings; this result does not certify subsequent repairs.

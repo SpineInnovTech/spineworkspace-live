@@ -1325,6 +1325,26 @@ function routeConnectorSyncStatusRequest(
   return fallbackConnectorSyncStatus(env, tenantId, provider);
 }
 
+/** Desktop MCP transports on the gateway API. Distinct from mcp-inventory and mcp-pool. */
+function isWorkbenchMcpTransport(pathname: string): boolean {
+  return pathname === "/api/v1/mcp"
+    || pathname === "/api/v1/mcp/sse"
+    || pathname === "/api/v1/mcp/sse/message";
+}
+
+async function advertiseGatewaySseMessagePath(response: Response, publicMessageUrl: string): Promise<Response> {
+  const contentType = response.headers.get("content-type") || "";
+  if (!contentType.includes("text/event-stream")) return response;
+  const text = await response.text();
+  const rewritten = text.replace(
+    /data:\s*(https?:\/\/\S+\/sse\/message)(\?\S*)?/g,
+    (_match, _url, query: string | undefined) => `data: ${publicMessageUrl}${query ?? ""}`,
+  );
+  const headers = new Headers(response.headers);
+  headers.delete("content-length");
+  return new Response(rewritten, { status: response.status, statusText: response.statusText, headers });
+}
+
 async function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
   // Strip any client-supplied internal markers. The connector trusts resolved
   // tenant/user headers only when this private service assertion is present.
@@ -1357,7 +1377,8 @@ async function routeConnectorRequest(request: Request, env: Env): Promise<Respon
     rewrittenPath === "/config/mcp-server" ||
     rewrittenPath.startsWith("/config/") ||
     rewrittenPath.startsWith("/v1/mcp/") ||
-    rewrittenPath.startsWith("/v1/continuity-bridge/");
+    rewrittenPath.startsWith("/v1/continuity-bridge/") ||
+    isWorkbenchMcpTransport(rewrittenPath);
 
   // Workbench → Gateway → IW-Spine-Network MCP. The connector is the single
   // deployed host for the semantic facade; identity arrives in trusted headers
@@ -1368,18 +1389,33 @@ async function routeConnectorRequest(request: Request, env: Env): Promise<Respon
     rewrittenPath = rewrittenPath.replace("/v1/spine-network/", "/v1/continuity-bridge/");
   } else if (rewrittenPath === "/api/v1/spine-network" || rewrittenPath === "/v1/spine-network") {
     rewrittenPath = "/";
+  } else if (rewrittenPath === "/api/v1/mcp") {
+    rewrittenPath = "/mcp";
+  } else if (rewrittenPath === "/api/v1/mcp/sse" || rewrittenPath === "/mcp/sse") {
+    rewrittenPath = "/sse";
+  } else if (rewrittenPath === "/api/v1/mcp/sse/message" || rewrittenPath === "/mcp/sse/message") {
+    rewrittenPath = "/sse/message";
   }
 
   if (isContinuityBridge) {
+    const publicSseMessagePath = url.pathname === "/api/v1/mcp/sse"
+      ? "/api/v1/mcp/sse/message"
+      : url.pathname === "/mcp/sse"
+        ? "/mcp/sse/message"
+        : null;
     const rewrittenUrl = new URL(request.url);
     rewrittenUrl.pathname = rewrittenPath;
     const rewrittenRequest = createForwardRequest(rewrittenUrl.toString(), request);
-    return resilientFetch(
+    const response = await resilientFetch(
       "spineworkspace-mcp-connector",
       env.MCP_CONNECTOR,
       rewrittenRequest,
       getTenantId(request)
     );
+    if (request.method === "GET" && publicSseMessagePath) {
+      return advertiseGatewaySseMessagePath(response, `${url.origin}${publicSseMessagePath}`);
+    }
+    return response;
   }
 
   // Backward compatibility for legacy tenant-scoped connector status route.
@@ -2436,6 +2472,7 @@ const handler = {
       // below. The transport routes keep their OAuth resource-server gate.
       (url.pathname.startsWith("/api/v1/spine-network/")
         && !(request.method === "POST" && url.pathname.startsWith("/api/v1/spine-network/tools/")))
+      || isWorkbenchMcpTransport(url.pathname)
     ) {
       if (!mcpOAuth) return mcpOAuthUnavailable();
       const mcpAuthHeader = request.headers.get("Authorization");
@@ -2458,9 +2495,9 @@ const handler = {
       }
 
       let result = await verifyMcpSurfaceJWT(mcpAuthHeader.slice(7), mcpOAuth, env);
-      if (!result.valid && url.pathname.startsWith("/api/v1/spine-network/")) {
-        // This application API preserves signed app-session entry. Public MCP
-        // transports above never receive this additional audience candidate.
+      if (!result.valid && (url.pathname.startsWith("/api/v1/spine-network/") || isWorkbenchMcpTransport(url.pathname))) {
+        // Workbench API transports accept the signed app session. The public
+        // /mcp resource path keeps the MCP audience only.
         const applicationOAuth = applicationBridgeOAuthSurface(mcpOAuth, env);
         if (applicationOAuth) result = await verifyMcpSurfaceJWT(mcpAuthHeader.slice(7), applicationOAuth, env);
       }
