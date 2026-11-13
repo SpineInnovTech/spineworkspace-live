@@ -107,7 +107,7 @@ export function FabricManifestInventory({ manifests }: { manifests: FabricManife
               <h3 className={consoleFieldLabelClass}>
                 {group.kind}
               </h3>
-              <ul className="mt-1.5 divide-y divide-border rounded-md border border-border bg-muted">
+              <ul className="mt-1.5 divide-y divide-border rounded-lg border border-border bg-card">
                 {group.entries.map((entry) => (
                   <li
                     key={`${group.kind}/${entry.id}`}

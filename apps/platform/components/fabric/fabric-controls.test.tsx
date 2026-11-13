@@ -77,6 +77,10 @@ it("uses console buttons for manifest kind filters", async () => {
   });
   expect(container.textContent).toContain("home");
   expect(container.textContent).not.toContain("access");
+  const list = container.querySelector("ul");
+  expect(list?.className).toContain("rounded-lg");
+  expect(list?.className).toContain("bg-card");
+  expect(list?.className).not.toContain("bg-muted");
 });
 
 it("uses console buttons for compiled lane switches", async () => {

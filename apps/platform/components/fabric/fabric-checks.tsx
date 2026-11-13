@@ -56,7 +56,7 @@ export function FabricChecks({ artifact }: { artifact: FabricLaneArtifact }) {
           </p>
         ) : (
           <>
-            <ul className="mt-3 divide-y divide-border rounded-md border border-border bg-muted">
+            <ul className="mt-3 divide-y divide-border rounded-lg border border-border bg-card">
               {equivalence.comparisons.map((row) => (
                 <li key={row.key} className="px-3 py-2">
                   <div className="flex items-center gap-2">
@@ -110,7 +110,7 @@ export function FabricChecks({ artifact }: { artifact: FabricLaneArtifact }) {
           </p>
         ) : (
           <>
-            <ul className="mt-3 divide-y divide-border rounded-md border border-border bg-muted">
+            <ul className="mt-3 divide-y divide-border rounded-lg border border-border bg-card">
               {capabilityParity.rows.map((row) => (
                 <li
                   key={row.capabilityId}

@@ -76,3 +76,45 @@ it("gives fabric overview and check cards the console shadow", async () => {
   expect(lane?.className).toContain("text-[11px]");
   expect(container.textContent).toContain("Gateway / web equivalence");
 });
+
+it("puts equivalence and parity rows on the console card", async () => {
+  const compared = {
+    ...artifact,
+    equivalence: {
+      result: "PASS" as const,
+      comparisons: [
+        {
+          key: "routes.home",
+          compiled: "home",
+          runtimeAuthority: "home",
+          authoritySource: "gateway",
+          equal: true,
+        },
+      ],
+    },
+    capabilityParity: {
+      result: "PASS" as const,
+      registryPath: "registry",
+      rows: [
+        {
+          capabilityId: "crm.account.read",
+          inBootstrapFabric: true,
+          inLegacyRegistry: true,
+          equal: true,
+        },
+      ],
+    },
+  };
+  await act(async () => {
+    root.render(createElement(FabricChecks, { artifact: compared }));
+  });
+  const lists = [...container.querySelectorAll("ul")];
+  expect(lists).toHaveLength(2);
+  for (const list of lists) {
+    expect(list.className).toContain("rounded-lg");
+    expect(list.className).toContain("bg-card");
+    expect(list.className).not.toContain("bg-muted");
+  }
+  expect(container.textContent).toContain("routes.home");
+  expect(container.textContent).toContain("crm.account.read");
+});

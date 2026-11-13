@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Schema catalogue and Fabric lists use the console card
+
+- The canonical object list and field table sit on the console card. The selected object title uses the panel title. Fabric equivalence, capability parity, and manifest rows use that same card. Nested confirmation wells and table cell type stay as they were. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Directory tables and expanded plans use the console card
 
 - Membership, approval, administration, fleet, and governance directories sit on the console card. An expanded governance plan uses that same card. The policy decision stays a sentence, and the decision record uses the mono line. Nested confirmation wells and table cell type stay as they were. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

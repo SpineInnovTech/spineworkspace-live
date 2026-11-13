@@ -189,7 +189,7 @@ export function SchemasPanel({
         <div className="grid gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
           <nav
             aria-label="Canonical objects"
-            className="max-h-[640px] space-y-1 overflow-y-auto rounded-md border border-border bg-muted p-2"
+            className="max-h-[640px] space-y-1 overflow-y-auto rounded-lg border border-border bg-card p-2"
           >
             {filtered.map((item) => (
               <button
@@ -213,7 +213,7 @@ export function SchemasPanel({
             <article className="min-w-0 space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h3 className="text-base font-semibold tracking-tight">{selected.object_type}</h3>
+                  <h3 className={consoleRecordTitleClass}>{selected.object_type}</h3>
                   <p className="mt-1 text-sm leading-6 text-muted-foreground">
                     {selected.primary_domain} · {selected.kind}
                   </p>
@@ -221,7 +221,7 @@ export function SchemasPanel({
                 <StatusPill tone="neutral">canonical definition</StatusPill>
               </div>
               <p className="text-sm leading-6 text-muted-foreground">{selected.description}</p>
-              <div className="overflow-hidden rounded-lg border border-border">
+              <div className="overflow-hidden rounded-lg border border-border bg-card">
                 <CoreTable>
                   <CoreTableHeader className="bg-muted/50">
                     <CoreTableRow>
