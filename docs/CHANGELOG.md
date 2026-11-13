@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Inverse footer link keeps its own ink
+
+- The Estate Hub action on the capability note sets its own foreground on the console background, so the label stays readable on the inverse footer. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Planning notes use the console body inset
 
 - Estate Hub and the five planning notes use the console body inset under the page heading. The second headline uses the console title sizes. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

@@ -157,6 +157,10 @@ Integrations no longer repeats a second page title under the console heading. Th
 
 The sign-in continuation, the session recovery retry and sign-in actions, the Twin rail entry, and the Integrations return control use the shared console button. The sign-in gate was opened locally without a session, in light and with the dark class applied. The button label is Continue with One Access, and its address is the One Access login URL. Session recovery and the Twin rail were not opened in the browser. A signed-in console was not opened.
 
+## Inverse footer link, 2026-11-13
+
+The Estate Hub action on the capability note is an outline button inside an inverse footer. The footer sets light text, and the button paints the console background without its own ink, so the label disappeared in light mode until hover. The button now sets the theme foreground on that background in both themes. The planning-note test checks the Estate Hub link classes. `pnpm exec tsc --noEmit` in `apps/platform` was clean. The signed-in page was not opened. Verdict remains PARTIALLY COMPLETE.
+
 ## Planning-note body inset, 2026-11-13
 
 Estate Hub and the five planning notes opened their bodies with 24px to 40px of padding under a heading that already uses the console header inset. Those sections now use the console body inset, `py-4` with `px-4 lg:px-6`. The second headline on each note uses the console title sizes, 24px and 30px. Price figures inside cards stay at their recorded size. Planning-note and Estate Hub tests passed: 2 files, 6/6. `pnpm exec tsc --noEmit` in `apps/platform` was clean. The signed-in estate pages were not opened. Verdict remains PARTIALLY COMPLETE.

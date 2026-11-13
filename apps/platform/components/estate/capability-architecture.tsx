@@ -620,7 +620,7 @@ export function CapabilityArchitecture() {
               <div className="mt-2 max-w-[640px] text-sm leading-relaxed text-background/80">You were right — don&apos;t sell workbenches, sell capabilities. Tool plane gets them in, cognitive plane is the product. One codebase, 13 projections, infinite packaging via entitlements.</div>
             </div>
             <div className="flex gap-2">
-              <Button asChild variant="outline" size="sm">
+              <Button asChild variant="outline" size="sm" className="bg-background text-foreground hover:text-accent-foreground dark:bg-background dark:text-foreground">
                 <Link href="/estate">Estate Hub</Link>
               </Button>
               <Button asChild size="sm">

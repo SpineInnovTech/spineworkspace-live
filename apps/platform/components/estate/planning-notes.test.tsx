@@ -105,6 +105,9 @@ describe("estate planning notes", () => {
     });
     expect(container.textContent).toContain("Checkout is not on this page.");
     expect(container.querySelectorAll('a[href="/billing"]').length).toBeGreaterThan(0);
+    const estateHub = [...container.querySelectorAll('a[href="/estate"]')].find((node) => node.textContent?.trim() === "Estate Hub");
+    expect(estateHub?.className).toContain("bg-background");
+    expect(estateHub?.className).toContain("text-foreground");
     expect(container.firstElementChild?.className).toContain("bg-background");
     expect(container.innerHTML).not.toContain("bg-[#fafaf9]");
     expect(container.innerHTML).not.toContain("bg-zinc-900");
