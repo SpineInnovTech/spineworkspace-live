@@ -5,6 +5,7 @@
 - The platform Connect catalog and the gateway managed-provider set now share one list of 100 OAuth connectors. Existing connector classes stay in place. The 62 providers that had no class register through one managed-provider connector, which does not store a credential or call the provider. HubSpot stays on its own authority path.
 - New seed rows in the transitional connector catalog are `beta`. They are not marked production-available. The YAML catalog is 116 rows because it also keeps API-key and legacy entries. `monday.com` stays on the existing `monday_com` row.
 - No remote seed, D1 write, or production deploy was run. Marketplace cards appear when the gateway returns the catalog; authorization still depends on the managed provider being configured for that account.
+- The catalog id `onedrive` resolves to the configured managed provider `one-drive`, so Connect can use that OAuth app.
 
 ## 2026-11-11 — Reviewed candidate compatibility and verification
 
