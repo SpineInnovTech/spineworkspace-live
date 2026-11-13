@@ -1,0 +1,466 @@
+# Platform YAML stack — behavioral SSOT (merged after config/base.yaml).
+# Declares behavior only. Lane values live in config/environments/ and config/deployments/.
+# Bootstrap: SPINE_ENV or CONFIG_LANE; optional CONFIG_DEPLOYMENT or deployment overlay name.
+#
+# Required domains (nothing below is owned by code):
+#   connectors, object_mappings, tools, api_endpoints, mcp, routes,
+#   plugins, skills, workflows, agents, models, workers,
+#   service_endpoints, environmental_variables, secrets, infra_tool_wiring
+#
+# Known change → YAML only.
+# New primitive type → register once, then YAML thereafter.
+# secrets and environmental_variables hold names and refs, never values.
+
+version: 1
+
+runtime:
+  fail_on_unknown_keys: true
+  reload: on_change
+  overlay_order:
+    - base
+    - environment
+    - deployment
+
+environmental_variables:
+  # logical name → process env name. Values are injected, never written here.
+  database_url: DATABASE_URL
+  session_secret: SESSION_SECRET
+  auth_provider_project_id: AUTH_PROVIDER_PROJECT_ID
+  # Vault secret id (Infisical key name); logical slot is auth_provider, not a product name.
+  auth_provider_management_key: DESCOPE_MANAGEMENT_KEY
+  infisical_client_id: INFISICAL_CLIENT_ID
+  infisical_client_secret: INFISICAL_CLIENT_SECRET
+  salesforce_client_id: SALESFORCE_CLIENT_ID
+  salesforce_client_secret: SALESFORCE_CLIENT_SECRET
+  groq_api_key: GROQ_API_KEY
+  openai_api_key: OPENAI_API_KEY
+  openrouter_api_key: OPENROUTER_API_KEY
+  secure_key: SECURE_KEY
+
+# Mule secure-properties: logical path → env logical name (vault key id). No vendor in secure:: paths.
+secure_property_bindings:
+  identity.managementKey: env.auth_provider_management_key
+  connector.salesforce: env.salesforce_client_secret
+  database: env.database_url
+  models.groq: env.groq_api_key
+  models.openai: env.openai_api_key
+  models.openrouter: env.openrouter_api_key
+  vault.bootstrap: env.infisical_client_secret
+
+# Route/method access policy (RAML securedBy). Not secret values — see secrets.access / secure:: below.
+traits:
+  authenticated:
+    auth: required
+  tenant_scoped:
+    tenant_resolution: required
+  governed_write:
+    governance: required
+    reconciliation: required
+  observable:
+    tracing: required
+    correlation_id: required
+  approval_required:
+    governance: required
+    human_approval: required
+  source_readback:
+    readback: required
+  reconciliation_required:
+    reconciliation: required
+
+resource_types:
+  read_api:
+    traits: [authenticated, tenant_scoped, observable]
+    gate: internal
+  governed_action:
+    traits: [authenticated, tenant_scoped, governed_write, observable]
+    gate: internal
+  public_read:
+    traits: [observable]
+    gate: public
+  business_tool:
+    traits: [authenticated, tenant_scoped, observable]
+  governed_tool:
+    traits: [authenticated, tenant_scoped, governed_write, observable]
+  mcp_surface:
+    traits: [authenticated, tenant_scoped, observable]
+    gate: internal
+  agent_profile:
+    traits: [authenticated, tenant_scoped, governed_write, observable]
+  workflow_run:
+    traits: [authenticated, tenant_scoped, governed_write, observable]
+  crm_connector:
+    capabilities: [account.read, contact.read]
+    context_domains: [customer]
+  crm_account_update:
+    # MuleSoft-style resource type. Concrete operation is adapter-only.
+    capabilityId: crm.account.update
+    businessObject: account
+    resourceType: crm.account
+    action: update
+    providerRef: "${provider:crm:account}"
+    traits: [authenticated, tenant_scoped, governed_write, approval_required, source_readback, reconciliation_required, observable]
+
+secrets:
+  provider: infisical
+  access: "secure::"
+  key: ${SECURE_KEY}
+  entries:
+    - id: database
+      secretRef: secure::database
+    - id: identity-management
+      secretRef: secure::identity.managementKey
+    - id: salesforce
+      secretRef: secure::connector.salesforce
+    - id: infisical-bootstrap
+      secretRef: secure::vault.bootstrap
+    - id: groq
+      secretRef: secure::models.groq
+    - id: openai
+      secretRef: secure::models.openai
+    - id: openrouter
+      secretRef: secure::models.openrouter
+
+infra_tool_wiring:
+  # Wiring between registered infra adapters. Changing adapter id is YAML if the type is registered.
+  identity:
+    adapter: descope
+    projectId: ${AUTH_PROVIDER_PROJECT_ID}
+    managementKey: secrets.identity-management
+    one_auth: one-auth
+  vault:
+    adapter: infisical
+    bootstrap: secrets.infisical-bootstrap
+  relational:
+    adapter: neon
+    connection: secrets.database
+  cache:
+    binding: CACHE
+  blob:
+    binding: EVIDENCE_BUCKET
+  queue:
+    binding: SPINE_EVENTS
+
+connectors:
+  - id: salesforce
+    resource_type: crm_connector
+    adapter: salesforce
+    enabled: true
+    credential: secrets.salesforce
+    objects: [Account, Contact, Opportunity, Case]
+  - id: webhook-ingress
+    adapter: cloudflare-webhook
+    enabled: true
+    credential: null
+    objects: [event]
+
+object_mappings:
+  - id: salesforce-account
+    connector: salesforce
+    source: Account
+    canonical: account
+    fields:
+      - from: Id
+        to: external_id
+      - from: Name
+        to: name
+      - from: Industry
+        to: industry
+  - id: salesforce-case
+    connector: salesforce
+    source: Case
+    canonical: support_case
+    fields:
+      - from: Id
+        to: external_id
+      - from: Subject
+        to: title
+      - from: AccountId
+        to: account_external_id
+
+tools:
+  - id: lookup-account
+    resource_type: business_tool
+    handler: spine.lookup
+    object: account
+  - id: assemble-context
+    resource_type: business_tool
+    handler: context.assemble
+    object: account
+  - id: submit-approval
+    resource_type: governed_tool
+    handler: govern.submit
+    object: action
+  - id: crm.account.update
+    resource_type: crm_account_update
+    handler: capability.resolve
+    object: account
+
+api_endpoints:
+  - id: capabilities
+    method: GET
+    path: /api/capabilities
+    handler: capability-registry
+    gate: internal
+  - id: context-entity
+    resource_type: read_api
+    method: GET
+    path: /api/context/entity/{id}
+    handler: context.assemble
+  - id: agents-invoke
+    method: POST
+    path: /api/agents/invoke
+    handler: agents.invoke
+    gate: internal
+  - id: projections-entity-360
+    method: GET
+    path: /api/projections/entity-360/{id}
+    handler: projection_authority
+    gate: internal
+    projection: entity_360
+
+mcp:
+  enabled_by: features.mcp
+  pool:
+    - id: spine-mcp
+      resource_type: mcp_surface
+      transport: streamable-http
+      endpoint: service_endpoints.spine-mcp
+      tools: [lookup-account, assemble-context]
+    - id: govern-mcp
+      resource_type: mcp_surface
+      transport: streamable-http
+      endpoint: service_endpoints.govern-mcp
+      tools: [submit-approval]
+
+routes:
+  - id: internal-docs
+    match: /internal/**
+    gate: internal
+    handler: docs
+  - id: govern-api
+    match: /api/govern/**
+    gate: internal
+    handler: govern
+  - id: projection-api
+    match: /api/projections/**
+    gate: internal
+    handler: projection_authority
+  - id: api
+    match: /api/**
+    gate: public
+    handler: api
+  - id: docs
+    match: /**
+    gate: public
+    handler: docs
+
+plugins:
+  - id: docs-search
+    enabled_by: features.search
+    mounts: [surfaces]
+  - id: entity-360-panel
+    enabled_by: features.entity_360
+    projection: entity_360
+    mounts: [workspace]
+
+skills:
+  - id: account-brief
+    tools: [lookup-account, assemble-context]
+    workflow: account-brief
+    model: fast
+  - id: approval-check
+    tools: [submit-approval]
+    workflow: govern-review
+    model: fast
+
+workflows:
+  - id: account-brief
+    resource_type: workflow_run
+    runner: hermes
+    steps: [assemble-context, draft, govern-review]
+  - id: govern-review
+    runner: hermes
+    steps: [classify-risk, route-tier, wait-approval]
+  - id: normalize-account
+    runner: spine
+    steps: [fetch, map, upsert]
+    mapping: salesforce-account
+
+agents:
+  - id: twin
+    resource_type: agent_profile
+    model: fast
+    skills: [account-brief, approval-check]
+    tools: [lookup-account, assemble-context, submit-approval]
+    mcp: [spine-mcp, govern-mcp]
+  - id: normalizer
+    model: fast
+    skills: []
+    workflows: [normalize-account]
+    tools: []
+
+models:
+  # All agent-facing aliases use OpenRouter's free capability router by default.
+  # The provider is a compiled runtime binding; never an agent identity.
+  default: fast
+  aliases:
+    fast:
+      provider: openrouter
+      model: openrouter/free
+      credential: secrets.openrouter
+    strong:
+      provider: openrouter
+      model: openrouter/free
+      credential: secrets.openrouter
+  providers:
+    openrouter:
+      credential: secrets.openrouter
+
+workers:
+  gateway:
+    id: gateway
+    deployment: null
+  spine:
+    id: spine
+    deployment: null
+  projection_authority:
+    id: projection-authority
+    binding: PROJECTION_AUTHORITY
+    deployment: null
+  continuity:
+    id: continuity
+    deployment: null
+  govern:
+    id: govern
+    deployment: null
+  hermes:
+    id: hermes
+    deployment: null
+
+service_endpoints:
+  - id: gateway
+    worker: gateway
+    path: /
+  - id: spine-mcp
+    worker: spine
+    path: /mcp
+  - id: govern-mcp
+    worker: govern
+    path: /mcp
+  - id: projection-authority
+    worker: projection_authority
+    path: /projections
+  - id: continuity
+    worker: continuity
+    path: /continuity
+bindings:
+  gateway:
+    projection_authority:
+      service: projection-authority
+    spine:
+      service: spine
+    continuity:
+      service: continuity
+    govern:
+      service: govern
+    hermes:
+      service: hermes
+
+features:
+  search: true
+  internal_docs: true
+  govern_gate: true
+  entity_360: true
+  one_auth: true
+  mcp: true
+
+visibility:
+  default: public
+  gates:
+    public:
+      auth: none
+    internal:
+      auth: staff
+      roles: [staff, ops, admin]
+    admin:
+      auth: staff
+      roles: [admin]
+
+surfaces:
+  - id: spine
+    path: /spine
+    title: Spine
+    visibility: public
+    source: content/public/spine
+  - id: workspace
+    path: /workspace
+    title: Workspace
+    visibility: public
+    source: content/public/workspace
+  - id: entity-360
+    path: /entity-360
+    title: Entity 360
+    visibility: public
+    source: content/public/entity-360
+    enabled_by: features.entity_360
+    projection: entity_360
+
+projections:
+  authority: projection-authority
+  entity_360:
+    enabled_by: features.entity_360
+    coverage:
+      required: [customer, commercial, support, communications, work]
+      supporting: [product_usage, documents, meetings, goals, kpis]
+      eligibility:
+        minimum_required_coverage: 1.0
+        partial_below: 1.0
+        unavailable_below: 0.4
+
+context:
+  domains:
+    - id: customer
+      required_for: [entity_360]
+    - id: commercial
+      required_for: [entity_360]
+    - id: support
+      required_for: [entity_360]
+    - id: communications
+      required_for: [entity_360]
+    - id: work
+      required_for: [entity_360]
+    - id: product_usage
+      required_for: []
+    - id: documents
+      required_for: []
+    - id: meetings
+      required_for: []
+    - id: goals
+      required_for: []
+    - id: kpis
+      required_for: []
+
+continuity:
+  worker: continuity
+  resume_on: [session, entity, approval]
+  store: infra_tool_wiring.relational
+
+govern:
+  enabled_by: features.govern_gate
+  worker: govern
+  default_tier: review
+  tiers:
+    - id: auto
+      auto_approve: true
+      max_risk: low
+    - id: review
+      auto_approve: false
+      approver_roles: [ops, admin]
+    - id: blocked
+      auto_approve: false
+      approver_roles: [admin]
+
+deployment:
+  lane: null
+  name: null
+  compile_targets: [wrangler, gateway]

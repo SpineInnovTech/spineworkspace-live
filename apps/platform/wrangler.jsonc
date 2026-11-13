@@ -1,0 +1,13 @@
+// Route-ownership snapshot from spineworkspace-live apps/platform.
+// This file is not a deploy config. The Platform Console stays in spineworkspace-live.
+{
+  "name": "spineworkspace-platform",
+  "env": {
+    "prod": {
+      "name": "spineworkspace-platform",
+      "routes": [
+        { "pattern": "platform.spineworkspace.com", "custom_domain": true }
+      ]
+    }
+  }
+}

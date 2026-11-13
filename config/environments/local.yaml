@@ -1,0 +1,14 @@
+env:
+  name: local
+  deploy: local
+  lane: primary
+
+features:
+  productionWrites: false
+  demoAuth: true
+
+identity:
+  descope:
+    projectId: P3KImUawqbaEhUX8Ihoep2ojGTNt
+    managementKey:
+      secretRef: DESCOPE_MANAGEMENT_KEY

@@ -1,0 +1,10 @@
+{
+  "name": "spineworkspace-surfaces",
+  "private": true,
+  "packageManager": "pnpm@10.4.1",
+  "scripts": {
+    "test:marketing": "pnpm --filter @spineworkspace/marketing test",
+    "typecheck:marketing": "pnpm --filter @spineworkspace/marketing typecheck",
+    "typecheck:portfolio": "pnpm --filter @spineworkspace/portfolio typecheck"
+  }
+}

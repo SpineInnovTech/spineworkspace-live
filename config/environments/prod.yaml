@@ -1,0 +1,39 @@
+env:
+  name: production
+  deploy: ""
+  lane: primary
+
+deployment:
+  lane: prod
+
+infra_tool_wiring:
+  identity:
+    baseUrl: https://api.descope.com
+    projectId: P3KImUawqbaEhUX8Ihoep2ojGTNt
+  vault:
+    site: https://app.infisical.com
+    project_env: prod
+  relational:
+    branch: prod
+  cache:
+    namespace: spineworkspace-prod
+  blob:
+    bucket: spineworkspace-evidence-prod
+
+service_endpoints:
+  - id: gateway
+    host: gateway.${env.deploy}.${domain.root}
+  - id: spine-mcp
+    host: spine.${env.deploy}.${domain.root}
+  - id: govern-mcp
+    host: govern.${env.deploy}.${domain.root}
+
+features:
+  productionWrites: true
+  demoAuth: false
+
+identity:
+  descope:
+    projectId: P3KImUawqbaEhUX8Ihoep2ojGTNt
+    managementKey:
+      secretRef: DESCOPE_MANAGEMENT_KEY

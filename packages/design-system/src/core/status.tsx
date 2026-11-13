@@ -1,0 +1,58 @@
+import type { ReactNode } from "react";
+import { cn } from "../lib/utils";
+
+export type StatusTone = "success" | "warning" | "danger" | "info" | "neutral";
+
+const dotTone: Record<StatusTone, string> = {
+  success: "bg-success",
+  warning: "bg-warning",
+  danger: "bg-destructive",
+  info: "bg-info",
+  neutral: "bg-muted-foreground",
+};
+
+const pillTone: Record<StatusTone, string> = {
+  success: "border-success/40 bg-success/10 text-success",
+  warning: "border-warning/40 bg-warning/10 text-warning",
+  danger: "border-destructive/40 bg-destructive/10 text-destructive",
+  info: "border-info/40 bg-info/10 text-info",
+  neutral: "border-border bg-muted text-muted-foreground",
+};
+
+export function StatusDot({
+  tone = "neutral",
+  className,
+}: {
+  tone?: StatusTone;
+  className?: string;
+}) {
+  return (
+    <span
+      aria-hidden
+      className={cn("inline-block h-2 w-2 shrink-0 rounded-full", dotTone[tone], className)}
+    />
+  );
+}
+
+export function StatusPill({
+  tone = "neutral",
+  children,
+  className,
+}: {
+  tone?: StatusTone;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium leading-5",
+        pillTone[tone],
+        className
+      )}
+    >
+      <StatusDot tone={tone} />
+      {children}
+    </span>
+  );
+}
