@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowUpRight, Check, Link2, Search, ShieldCheck } from "luci
 import useSWR, { mutate } from "swr";
 import type { PersonalHubSpotAuthorization } from "@spineworkspace/contracts";
 import { Banner, Button, Panel, StatusPill } from "@spineworkspace/design-system";
+import { RuntimeFacts } from "@/components/console/runtime-facts";
 
 import { PersonalHubSpotCompanyGrants } from "./personal-hubspot-company-grants";
 import {
@@ -19,6 +20,7 @@ import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { openProviderConnect } from "./open-provider-connect";
 import {
   catalogProviders,
+  connectionFacts,
   filterProviders,
   groupProviders,
   isBusinessProvider,
@@ -392,7 +394,10 @@ export function IntegrationManager({
         </nav>
         <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
           <Link href="/integrate/hosts" className="hover:text-foreground">
-            Hosts & MCP
+            Connected hosts
+          </Link>
+          <Link href="/capabilities/mcp-pool" className="hover:text-foreground">
+            MCP Pool
           </Link>
           <Link href="/integrate/activate" className="hover:text-foreground">
             Activation <ArrowUpRight className="inline size-3.5" />
@@ -439,6 +444,7 @@ export function IntegrationManager({
                     <StatusPill tone={providerReady ? "info" : "neutral"}>
                       {providerAvailability(selectedProvider)}
                     </StatusPill>
+                    <RuntimeFacts items={connectionFacts(selectedProvider)} />
                     <p className="text-sm text-muted-foreground">
                       {hubspotSelected
                         ? "Choose an approved account or authorize your own. Access to company data and approved actions is managed separately below."

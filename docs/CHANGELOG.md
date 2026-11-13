@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-13 — Platform console wordmark and connection facts
+
+- The Platform sidebar wordmark matches the product: SpineWorkspace Platform. The previous "INTELLIGENCE PLATFORM" label is gone, and the title size fits the navigation rail.
+- Integration Manager shows connection source, credential owner, status, and workspace scope from the catalog row. Connected hosts and MCP Pool are separate links.
+- MCP Pool server rows show runtime, endpoint, and that credentials and connection ownership stay with Connection Fabric. A binding id is not invented when the runtime record does not have one.
+- This does not render the authenticated console, remove the older board routes, or prove a live provider connection. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Provision 100 managed connectors
 
 - The platform Connect catalog and the gateway managed-provider set now share one list of 100 OAuth connectors. Existing connector classes stay in place. The 62 providers that had no class register through one managed-provider connector, which does not store a credential or call the provider. HubSpot stays on its own authority path.

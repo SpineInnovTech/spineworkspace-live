@@ -11,7 +11,7 @@ export function SignInGate({ loginUrl }: { loginUrl: string | null }) {
     <main className="flex min-h-dvh items-center justify-center bg-background p-6">
       <div className="w-full max-w-sm">
         <div className="mb-4 flex items-center gap-2">
-          <LogoMark className="h-7 w-7" />
+          <LogoMark size="sm" />
           <div className="leading-none">
             <p className="text-sm font-semibold">Spine</p>
             <p className="text-[10px] uppercase tracking-wider text-muted-foreground">

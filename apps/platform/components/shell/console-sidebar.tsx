@@ -31,8 +31,8 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
     <aside id="console-navigation" aria-label="Primary navigation" className={`${styles.sidebar} ${collapsed ? styles.collapsed : ""} ${isOpen ? styles.open : ""}`}>
       <div className={styles.brand}>
         <Link href={surface === "control" ? "/control" : "/"} aria-label="Spine Platform Console home" className={styles.brandLink}>
-          <LogoMark className={styles.logo} />
-          <span className={styles.brandText}><strong>Spine</strong><small>INTELLIGENCE PLATFORM</small></span>
+          <LogoMark size="sm" variant="on-dark" />
+          <span className={styles.brandText}><strong>SpineWorkspace</strong><small>Platform</small></span>
         </Link>
         <button type="button" className={styles.mobileClose} aria-label="Close navigation" onClick={onClose}><X aria-hidden="true" size={18} /></button>
       </div>

@@ -99,6 +99,41 @@ export function personalProviderRequest(
   return { connectorId: provider.id };
 }
 
+/**
+ * Connection facts shown on a provider detail. Values come only from the
+ * catalog row. A direct Nango method is not described as a host connection.
+ */
+export function connectionFacts(
+  provider: CatalogProvider
+): { label: string; value: string }[] {
+  const direct = provider.method === "nango";
+  const host = provider.method === "host" || provider.method === "host_connected";
+  return [
+    {
+      label: "Connection source",
+      value: direct ? "SpineWorkspace Direct" : host ? "Host connected" : "Catalog only",
+    },
+    {
+      label: "Credential owner",
+      value: direct
+        ? "Connection service. This screen does not store the provider credential."
+        : host
+          ? "Host"
+          : "Not established",
+    },
+    { label: "Status", value: providerAvailability(provider) },
+    {
+      label: "Workspace scope",
+      value:
+        provider.connectionScope === "personal"
+          ? "Personal account"
+          : provider.connectionScope === "workspace"
+            ? "Workspace"
+            : "Unverified",
+    },
+  ];
+}
+
 export function providerAvailability(provider: CatalogProvider): string {
   if (provider.status === "disabled") return "Disabled";
   if (isHubSpot(provider.id)) return "Check your account";

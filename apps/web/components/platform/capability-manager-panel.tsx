@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useConnectedEcosystem } from "@/lib/platform/connected-ecosystem-client";
 import {
   approveWorkbenchCapabilityPlan,
@@ -8,6 +9,19 @@ import {
 } from "@/lib/workbench/governed-capability-flow";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+
+function McpPoolRuntimeLink() {
+  return (
+    <p className="text-sm text-muted-foreground">
+      MCP Pool is the runtime under Capabilities. It registers servers, tools, mappings, health,
+      and binding eligibility. Provider connect stays on{" "}
+      <Link href="/platform/integration-manager" className="font-medium text-primary underline-offset-4 hover:underline">
+        Integrations
+      </Link>
+      .
+    </p>
+  );
+}
 
 export function CapabilityManagerPanel() {
   const { data, loading, error } = useConnectedEcosystem();
@@ -54,15 +68,19 @@ export function CapabilityManagerPanel() {
 
   if (routes.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
-        No activated capability routes reported for this tenant. Connect integrations via Activation
-        Hub evidence first.
-      </p>
+      <div className="space-y-3">
+        <McpPoolRuntimeLink />
+        <p className="text-sm text-muted-foreground">
+          No activated capability routes reported for this tenant. Connect integrations via Activation
+          Hub evidence first.
+        </p>
+      </div>
     );
   }
 
   return (
     <div className="space-y-4">
+      <McpPoolRuntimeLink />
       <p className="text-sm text-muted-foreground">
         Semantic capabilities from Gateway connected-ecosystem evidence. Actions use workbench
         invoke → govern → approve — never provider-direct execution.

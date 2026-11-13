@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { Banner, Button, Input, Label, Panel, StatusPill } from "@spineworkspace/design-system";
+import { RuntimeFacts } from "./runtime-facts";
 import { readMcpRegistration, type McpServer } from "@/lib/console-evidence";
 import { McpInventoryPanel } from "./mcp-inventory-panel";
 import {
@@ -137,9 +138,26 @@ export function McpServersPanel({ scope, canManage }: { scope: string; canManage
                           : label(server.status)}
                       </StatusPill>
                     </div>
-                    <p className="mt-2 break-all font-mono text-xs text-muted-foreground">
-                      {server.url}
-                    </p>
+                    <div className="mt-3">
+                      <RuntimeFacts
+                        items={[
+                          {
+                            label: "Runtime",
+                            value:
+                              server.status === "pending_discovery"
+                                ? "Registered"
+                                : label(server.status),
+                          },
+                          { label: "Endpoint", value: server.url },
+                          { label: "Connection source", value: "Connection Fabric" },
+                          { label: "Binding", value: "Not recorded on this runtime" },
+                          { label: "Credentials", value: "Not stored in MCP Pool" },
+                        ]}
+                      />
+                    </div>
+                    <Link href="/integrate" className="mt-3 inline-block text-sm text-primary hover:underline">
+                      Manage the provider connection
+                    </Link>
                     <p className="mt-3 text-xs text-muted-foreground">
                       {server.status === "pending_discovery"
                         ? "Endpoint registered. Workspace discovery and review are tracked in the tool inventory above."

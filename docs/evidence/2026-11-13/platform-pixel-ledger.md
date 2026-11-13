@@ -1,0 +1,38 @@
+# Platform pixel pass — route ledger
+
+Recorded 2026-11-13 before and during the first shell and connection-facts pass.
+This is an inventory, not a completion claim.
+
+## What the console actually is
+
+- Primary app: `apps/platform`, dev port 3002, host `platform.spineworkspace.com`.
+- Authenticated shell: `ConsoleShell` in `(shell)` and `(control)` layouts. Viewer comes from a Gateway-verified session. There is no local QA bypass.
+- Navigation source: `apps/platform/lib/navigation-catalog.ts` (ten customer groups plus Control Board).
+- Shared page chrome for catalog modules: `ConsolePage` (`PageHeader`, breadcrumb, binding badge).
+- Parallel surface: `BoardSurfaceView` still renders older routes such as `/connections`, `/hosts`, `/knowledge`, `/audit`, and `/members`. Those routes are not the catalog destinations.
+- Unused second shell: `AppShell` / `AuthorizedSidebar` have no route importer.
+- Design system: `@spineworkspace/design-system` (`PageHeader`, `Panel`, `Button`, `StatusPill`, `Banner`, `CoreTable`, `CommandBar`). The sidebar uses a local CSS module on top of that system.
+- Sign-in gate copy is "Platform Console". The sidebar wordmark previously said "INTELLIGENCE PLATFORM".
+
+## This pass
+
+| Route | Change | Rendered in browser |
+| --- | --- | --- |
+| Shell sidebar | Wordmark is SpineWorkspace / Platform. Title size fits the 240px rail. | Component test only. Authenticated shell was not opened. |
+| `/integrate` | Selected provider shows connection source, credential owner, status, and workspace scope from the catalog row. Hosts and MCP Pool are separate links. | Not rendered. Unit tests cover the fact values. |
+| `/capabilities/mcp-pool` | Each registered server lists runtime, endpoint, connection source, binding, and credentials. Provider connect stays on Integration Manager. Binding id is shown only as "Not recorded on this runtime". | Not rendered. |
+
+## Route inventory
+
+Every `page.tsx` under `apps/platform/app` is listed. Status `not-rendered` means this pass did not open it in a browser. Catalog routes that use `ConsolePage` are the current console. Board and estate routes are a second visual family.
+
+Status for all of the following is `partial` until each route is opened, its actions classified, and its responsive layout checked:
+
+`/`, `/account`, `/activation`, `/activity`, `/adaptation`, `/admin`, `/admin/access`, `/admin/agents`, `/admin/billing`, `/admin/brain`, `/admin/capabilities`, `/admin/members`, `/admin/organizations`, `/admin/security`, `/admin/tenants`, `/agents`, `/approvals`, `/architecture`, `/audit`, `/automations`, `/billing`, `/capabilities`, `/capabilities/assets`, `/capabilities/mcp-marketplace`, `/capabilities/mcp-pool`, `/capabilities/network`, `/command-center`, `/communications`, `/configuration`, `/configuration/versions/[id]`, `/configure`, `/configure/discovery`, `/configure/mappings`, `/configure/policies`, `/configure/routes`, `/configure/schemas`, `/configure/versions`, `/connections`, `/connections/[id]`, `/connectors`, `/context`, `/context/continuity`, `/context/graph`, `/context/knowledge`, `/context/mappings`, `/context/memory-providers`, `/context/quality`, `/context/sources`, `/control`, `/control/access`, `/control/fleet`, `/control/incidents`, `/control/reconciliation`, `/control/registries`, `/control/releases`, `/control/tenants`, `/developer`, `/developers`, `/developers/keys`, `/developers/logs`, `/developers/playground`, `/developers/usage`, `/developers/webhooks`, `/environment`, `/estate`, `/estate/capabilities`, `/estate/commercial`, `/estate/cumulative-plan`, `/estate/intelligence`, `/estate/pricing`, `/extensions`, `/govern`, `/govern/approvals`, `/govern/approvals/[planId]`, `/govern/audit`, `/govern/executions`, `/govern/observability`, `/govern/policies`, `/govern/traces`, `/governance`, `/health`, `/hosts`, `/integrate`, `/integrate/activate`, `/integrate/connections/[id]`, `/integrate/hosts`, `/integrate/marketplace`, `/intelligence`, `/intelligence/domains`, `/intelligence/models`, `/intelligence/playground`, `/intelligence/routing`, `/intelligence/twin`, `/intelligence/twin/agents`, `/knowledge`, `/marketplace`, `/members`, `/memory`, `/my-work`, `/network`, `/network/mcp`, `/onboarding`, `/organization`, `/overview`, `/pipelines`, `/pipelines/reconciliation`, `/pipelines/runs`, `/pipelines/workflows`, `/platform`, `/platform/api-keys`, `/platform/configuration-fabric`, `/platform/configuration-fabric/checks`, `/platform/configuration-fabric/layers`, `/platform/configuration-fabric/lenses`, `/platform/configuration-fabric/manifests`, `/platform/configuration-fabric/provenance`, `/platform/configuration-fabric/variables`, `/platform/integration-manager`, `/platform/[section]`, `/readiness`, `/roles`, `/runs`, `/security`, `/settings`, `/tailadmin-architecture`, `/tenants`, `/twin`, `/usage`, `/workbench`, `/workspace`, `/workspaces`.
+
+## Not proven
+
+- No authenticated browser pass across desktop widths.
+- No live provider connection, revocation, or MCP binding readback.
+- Duplicate board routes were recorded, not removed.
+- Actions on unopened routes were not classified.
