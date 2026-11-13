@@ -2,7 +2,7 @@
 import { useState } from "react";
 import useSWR from "swr";
 import { Banner, Button, consoleFieldLabelClass, Panel } from "@spineworkspace/design-system";
-import { ConsoleInput, consoleFactMonoClass, consoleFactValueClass } from "@/components/console/console-fields";
+import { ConsoleInput, consoleFactMonoClass, consoleFactValueClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 import { parseContextGraphEvidence, type ContextGraphEvidence } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { useBoardScope } from "@/lib/board-scope-context";
@@ -35,7 +35,7 @@ function GraphSession({ scope }: { scope: string }) {
       <div className="grid gap-4 lg:grid-cols-[minmax(240px,1fr)_2fr]">
         <Panel title="Workspace entities" description="Search the admitted records in this graph.">
           <label className="block text-sm leading-6" htmlFor="graph-search">Find an entity<ConsoleInput id="graph-search" value={query} onChange={event => setQuery(event.target.value)} /></label>
-          {!data.nodes.length ? <p className="text-sm leading-6 text-muted-foreground">No current canonical records have workspace admission evidence yet. Tenant-wide legacy records are not included.</p> : !matches.length ? <p className="text-sm leading-6 text-muted-foreground">No matching entity in this graph.</p> : <ul className="max-h-[36rem] space-y-2 overflow-y-auto">{matches.map(node => <li key={node.id}><button type="button" aria-pressed={node.id === selectedId} onClick={() => setSelectedId(node.id)} className="group w-full rounded-lg border border-border bg-card p-4 text-left shadow-sm aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background"><strong className="block text-sm leading-6">{node.label}</strong><span className="text-sm leading-6 text-muted-foreground group-aria-pressed:text-background/75">{node.type} · version {node.version}</span></button></li>)}</ul>}
+          {!data.nodes.length ? <p className="text-sm leading-6 text-muted-foreground">No current canonical records have workspace admission evidence yet. Tenant-wide legacy records are not included.</p> : !matches.length ? <p className="text-sm leading-6 text-muted-foreground">No matching entity in this graph.</p> : <ul className="max-h-[36rem] space-y-2 overflow-y-auto">{matches.map(node => <li key={node.id}><button type="button" aria-pressed={node.id === selectedId} onClick={() => setSelectedId(node.id)} className="group w-full rounded-lg border border-border bg-card p-4 text-left shadow-sm aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background"><strong className={`block ${consoleRecordTitleClass} group-aria-pressed:text-background`}>{node.label}</strong><span className="text-sm leading-6 text-muted-foreground group-aria-pressed:text-background/75">{node.type} · version {node.version}</span></button></li>)}</ul>}
         </Panel>
         <Panel title={selected ? `${selected.label}: relationships` : "Inspect an entity"} description="The graph follows recorded directed relationships; it does not infer missing links.">
           {selected ? <div className="space-y-4">

@@ -433,7 +433,7 @@ export function RuntimeActivation({
               {run.steps.map((item) => (
                 <li key={item.stepId} className={consoleRecordClass}>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">{item.label}</span>
+                    <span className={consoleRecordTitleClass}>{item.label}</span>
                     <StatusPill tone={tone(item.status)}>{display(item.status)}</StatusPill>
                     {item.attempt > 0 ? (
                       <span className="text-sm leading-6 text-muted-foreground">Attempt {item.attempt}</span>

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Remaining live record names use the panel title
+
+- Incident titles, operator history, entity choices, webhook receipts, activation steps, and company grants use the panel title. Directory rows and table cells stay as they were. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Live record titles and alerts use the console type
 
 - Pipeline stage names, Intelligence contributor and memory titles, preflight results, and discovered MCP tool names use the panel title. Catalog and checkpoint alerts use the 14px console body. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import useSWR from "swr";
 import { Button, Panel } from "@spineworkspace/design-system";
-import { ConsoleInput } from "@/components/console/console-fields";
+import { ConsoleInput, consoleRecordTitleClass } from "@/components/console/console-fields";
 
 import { PersonalHubSpotCompanyWork } from "./personal-hubspot-company-work";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
@@ -129,7 +129,7 @@ export function PersonalHubSpotCompanyGrants({ scope, authorized }: { scope: str
               <li key={grant.grantId} className="rounded-lg border border-border bg-card p-4 text-sm leading-6 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="font-medium">Company {grant.companyId}</p>
+                    <p className={consoleRecordTitleClass}>Company {grant.companyId}</p>
                     <p className="text-muted-foreground">HubSpot account {grant.portalId} · {grant.allowUpdate ? "Import and approved description updates" : "Import only"}</p>
                   </div>
                   <div className="flex flex-wrap gap-2">

@@ -21,8 +21,13 @@ function button(text: string) { const found = [...container.querySelectorAll("bu
 it("lets the viewer select a node, inspect real directed links and follow its neighbor", async () => {
   await render();
   const entity = button("Private fixture a");
+  const title = entity.querySelector("strong");
   expect(entity.className).toContain("rounded-lg");
   expect(entity.className).toContain("shadow-sm");
+  expect(title?.className).toContain("text-sm");
+  expect(title?.className).toContain("font-semibold");
+  expect(title?.className).toContain("leading-6");
+  expect(title?.className).toContain("group-aria-pressed:text-background");
   await act(async () => entity.click()); expect(container.querySelector('svg[role="img"]')).toBeTruthy(); expect(container.textContent).toContain("a → depends_on → Private fixture b"); expect(container.textContent).toContain("Evidence reference");
   await act(async () => button("Inspect Private fixture b").click()); expect(container.textContent).toContain("Private fixture b: relationships");
 });

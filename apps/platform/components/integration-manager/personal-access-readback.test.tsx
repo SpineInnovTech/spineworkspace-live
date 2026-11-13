@@ -83,7 +83,12 @@ it("hides stale provider authorization when the removal readback is denied", asy
 });
 
 it("checks the exact persisted company revocation receipt before announcing success", async () => {
-  await render("company"); await click("Review revocation"); expect(wrote).toBe(false);
+  await render("company");
+  const title = [...container.querySelectorAll("p")].find((node) => node.textContent === "Company 71021");
+  expect(title?.className).toContain("text-sm");
+  expect(title?.className).toContain("font-semibold");
+  expect(title?.className).toContain("leading-6");
+  await click("Review revocation"); expect(wrote).toBe(false);
   await click("Revoke company grant");
   expect(calls.some((call) => call.method === "GET" && call.path.endsWith(`/${id}/status`))).toBe(true);
   expect(container.textContent).toContain("Company grant revoked.");

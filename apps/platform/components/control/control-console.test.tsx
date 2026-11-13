@@ -89,6 +89,42 @@ async function note(value: string) {
     element.dispatchEvent(new Event("input", { bubbles: true }));
   });
 }
+it("uses the panel title for an incident and a recorded operator action", async () => {
+  data = fixture("incidents");
+  data.incidents = [
+    {
+      id: "inc-fixture",
+      tenantId: "ops",
+      title: "Fixture drift",
+      severity: "high",
+      state: "open",
+      revision: 1,
+      createdBy: "operator",
+      createdAt: "2026-11-10T00:00:00Z",
+      updatedBy: "operator",
+      updatedAt: "2026-11-10T00:00:00Z",
+    },
+  ];
+  data.events = [
+    {
+      id: "evt-fixture",
+      operation: "record_incident",
+      targetId: "inc-fixture",
+      actorId: "operator",
+      at: "2026-11-10T00:00:00Z",
+      reason: "Recorded from the fixture",
+    },
+  ];
+  await render(scope, "incidents");
+  const incident = [...container.querySelectorAll("strong")].find((node) => node.textContent === "Fixture drift");
+  const action = [...container.querySelectorAll("strong")].find((node) => node.textContent === "record incident");
+  expect(incident?.className).toContain("text-sm");
+  expect(incident?.className).toContain("font-semibold");
+  expect(incident?.className).toContain("leading-6");
+  expect(action?.className).toContain("text-sm");
+  expect(action?.className).toContain("font-semibold");
+  expect(action?.className).toContain("leading-6");
+});
 it("shows actual records, source times and operational controls", async () => {
   await render();
   const operatorView = container.querySelector('[aria-label="Operator views"] [aria-current="page"]');

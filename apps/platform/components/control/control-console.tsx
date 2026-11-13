@@ -15,7 +15,7 @@ import {
   Panel,
   StatusPill,
 } from "@spineworkspace/design-system";
-import { ConsoleInput, ConsoleSelect, ConsoleTextarea, consoleFactMonoClass, consoleFactValueClass, consoleRecordClass } from "@/components/console/console-fields";
+import { ConsoleInput, ConsoleSelect, ConsoleTextarea, consoleFactMonoClass, consoleFactValueClass, consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 import {
   parseControlEvidence,
   type ControlCommand,
@@ -385,7 +385,7 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                   .map((i) => (
                     <article className="rounded-lg border border-border bg-card p-4 shadow-sm" key={i.id}>
                       <div className="flex flex-wrap items-center gap-3">
-                        <strong>{i.title}</strong>
+                        <strong className={consoleRecordTitleClass}>{i.title}</strong>
                         <StatusPill tone={i.state === "resolved" ? "neutral" : "warning"}>
                           {i.state}
                         </StatusPill>
@@ -617,7 +617,7 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
               <ol className="space-y-3">
                 {data.events.map((e) => (
                   <li className="border-b pb-3 text-sm leading-6" key={e.id}>
-                    <strong>{e.operation.replaceAll("_", " ")}</strong>
+                    <strong className={`block ${consoleRecordTitleClass}`}>{e.operation.replaceAll("_", " ")}</strong>
                     <p className="break-all">{e.targetId}</p>
                     <p>{e.reason}</p>
                     <p className="text-sm leading-6 text-muted-foreground">

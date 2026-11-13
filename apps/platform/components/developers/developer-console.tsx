@@ -17,7 +17,7 @@ import {
   type DeveloperConsoleSnapshot,
   type DeveloperWebhook,
 } from "@spineworkspace/contracts";
-import { ConsoleInput, ConsoleSelect } from "@/components/console/console-fields";
+import { ConsoleInput, ConsoleSelect, consoleRecordTitleClass } from "@/components/console/console-fields";
 import { BOARD_SCOPE_HEADER, boardScopeKey, type BoardScope } from "@/lib/board-scope";
 export type DeveloperPanel = "playground" | "webhooks" | "logs" | "usage";
 const labels: Record<string, string> = {
@@ -377,7 +377,7 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                   <div className="space-y-3">
                     {data.webhooks.map((hook) => (
                       <article key={hook.id} className="rounded-lg border border-border bg-card p-4 shadow-sm">
-                        <p className="font-medium">{hook.name}</p>
+                        <p className={consoleRecordTitleClass}>{hook.name}</p>
                         <p className="break-all text-sm leading-6">{hook.url}</p>
                         <p className="mt-1 text-sm leading-6">
                           {hook.state} · revision {hook.revision} · {hook.eventType}
@@ -428,7 +428,7 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                   <div className="space-y-3">
                     {data.deliveries.map((item) => (
                       <article key={item.id} className="rounded-lg border border-border bg-card p-4 text-sm leading-6 shadow-sm">
-                        <p className="font-medium">
+                        <p className={consoleRecordTitleClass}>
                           {item.receiptVerified ? "Receiver acknowledgement verified" : item.state}
                         </p>
                         <p className="break-all font-mono text-sm leading-6">{item.id}</p>
