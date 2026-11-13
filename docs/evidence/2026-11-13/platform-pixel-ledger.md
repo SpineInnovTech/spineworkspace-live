@@ -153,6 +153,10 @@ The schema, route, and mapping filters, the workspace version comparison and dra
 
 Integrations no longer repeats a second page title under the console heading. The connect steps stay. Capability cards, schema and route details, policy definitions, knowledge results, context domains, MCP server rows, the tool inventory, governance plan details, and the evidence loading line now use a muted inset on the console border. Schema, route, policy, capability, and knowledge search, plus the MCP server name and endpoint, use `ConsoleInput`. The connected-tools note uses the console card. Capability and Integration Manager tests passed, and platform typecheck passed. These screens were not opened in a signed-in browser.
 
+## Provider setup and related connections, 2026-11-13
+
+The provider setup steps and the related-connection links on Integrations use the console card. Confirmation dialogs and the nested HubSpot grant well stay on the muted inset. `pnpm exec vitest run` in `apps/platform` — 116 files, 789/789. `pnpm exec tsc --noEmit` in `apps/platform` was clean. A local stylesheet render is in `console-setup-card-1440.png`. That render is not an authenticated open. Verdict remains PARTIALLY COMPLETE.
+
 ## Schema relationships, API routes, connections, and context, 2026-11-13
 
 Schema relationship disclosures, published API route records, an existing HubSpot connection row, the Twin context picker, and the saved Work verification note use the console card. A foreign key uses the 14px mono line. An HTTP method uses the 14px primary line. Domain-access confirmation, provider removal, and the nested HubSpot grant well stay on the muted inset. `pnpm exec vitest run` in `apps/platform` — 116 files, 788/788. `pnpm exec tsc --noEmit` in `apps/platform` was clean. A local stylesheet render is in `console-disclosures-1440.png`. That render is not an authenticated open. Verdict remains PARTIALLY COMPLETE.

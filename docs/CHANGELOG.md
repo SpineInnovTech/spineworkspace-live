@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Provider setup and related connections use the console card
+
+- The provider setup steps and the related-connection links sit on the console card. Confirmation dialogs stay on the muted inset. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Schema relationships, API routes, connections, and context use the console card
 
 - Schema relationship disclosures, published API routes, an existing HubSpot connection, the Twin context picker, and the saved Work verification note sit on the console card. A foreign key and an HTTP method use the 14px line. Confirmation dialogs stay on the muted inset. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

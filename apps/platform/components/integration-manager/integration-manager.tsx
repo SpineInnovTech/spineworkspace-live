@@ -460,7 +460,7 @@ export function IntegrationManager({
                   ) : null}
                 </div>
                 {!hubspotSelected && !providerReady && selectedProvider.status !== "disabled" ? (
-                  <div className="mt-4 rounded-lg border border-border bg-muted/30 p-4 text-sm leading-6">
+                  <div className={`mt-4 text-sm leading-6 ${consoleRecordClass}`}>
                     <h3 className={consoleRecordTitleClass}>Set up {selectedProvider.name}</h3>
                     {selectedProvider.method === "nango" &&
                     selectedProvider.connectionScope !== "workspace" ? (
@@ -734,7 +734,7 @@ export function IntegrationManager({
                   <ProviderGrid providers={providerGroups.setup} onSelect={chooseProvider} />
                 </details>
               ) : null}
-              <div className="flex flex-wrap items-center gap-4 rounded-lg border border-border bg-muted p-4 text-sm leading-6">
+              <div className={`flex flex-wrap items-center gap-4 text-sm leading-6 ${consoleRecordClass}`}>
                 <span className="text-muted-foreground">
                   Looking for a different kind of connection?
                 </span>

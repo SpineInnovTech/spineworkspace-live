@@ -66,6 +66,7 @@ vi.mock("@/lib/board-client", () => ({
         surface === "marketplace"
           ? [
               { id: "github", cells: { connector: "GitHub", category: "source_control", method: "nango", status: "available", authorizationReady: "true", connectionScope: "personal" } },
+              ...extraRows,
               {
                 id: "hubspot",
                 cells: {
@@ -95,6 +96,7 @@ const scope = "fixture-owned-workspace";
 let state: AuthorizationState;
 let providerAuthorized: boolean;
 const existingSource = { reference: "approved-fixture", revision: "r1", portalId: "42", label: "Approved company account" };
+let extraRows: Array<{ id: string; cells: Record<string, string> }> = [];
 let showAdoption: boolean;
 let adoptedSource: typeof existingSource | null;
 let root: Root;
@@ -106,6 +108,7 @@ beforeEach(() => {
   state = "reauthorization_required";
   providerAuthorized = false;
   showAdoption = false;
+  extraRows = [];
   adoptedSource = null;
   requests = [];
   onProviderEvent = undefined;
@@ -202,6 +205,38 @@ it("labels the tool catalog with the console eyebrow and the shared field", asyn
   const category = container.querySelector("label[for='provider-category'] span");
   expect(category?.textContent).toBe("Category");
   expect(category?.className).toContain("uppercase");
+  const related = [...container.querySelectorAll("div")].find(
+    (node) =>
+      node.className.includes("gap-4") &&
+      node.textContent?.includes("Looking for a different kind of connection?")
+  );
+  expect(related?.className).toContain("rounded-lg");
+  expect(related?.className).toContain("bg-card");
+  expect(related?.className).toContain("p-4");
+  expect(related?.className).not.toContain("bg-muted");
+});
+
+it("puts provider setup on the console card", async () => {
+  extraRows = [
+    {
+      id: "slack",
+      cells: {
+        connector: "Slack",
+        category: "chat",
+        method: "nango",
+        status: "available",
+        authorizationReady: "false",
+      },
+    },
+  ];
+  await render(true, "slack", "browse");
+  const setup = [...container.querySelectorAll("h3")].find(
+    (node) => node.textContent === "Set up Slack"
+  )?.parentElement;
+  expect(setup?.className).toContain("rounded-lg");
+  expect(setup?.className).toContain("bg-card");
+  expect(setup?.className).toContain("p-4");
+  expect(setup?.className).not.toContain("bg-muted");
 });
 
 it("reauthorizes expired HubSpot consent and confirms it only after fresh status readback", async () => {
