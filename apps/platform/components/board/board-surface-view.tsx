@@ -29,11 +29,14 @@ export function BoardSurfaceView({
   title,
   description,
   drilldowns,
+  framed = false,
 }: {
   surfaceId: string;
   title: string;
   description: string;
   drilldowns?: { href: string; label: string }[];
+  /** The page already supplies ConsolePage chrome. Skip the second header. */
+  framed?: boolean;
 }) {
   const scope = useBoardScope();
   const { data: cached, error, isLoading, mutate } = useBoardSurface(surfaceId, scope);
@@ -41,25 +44,21 @@ export function BoardSurfaceView({
   const canShowEvidence = data && !["denied", "unavailable", "not_configured"].includes(data.state);
   const apiError = error as BoardApiError | undefined;
 
-  return (
-    <div className="flex min-h-full flex-col">
-      <PageHeader
-        title={data?.title ?? title}
-        description={data?.description ?? description}
-        actions={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void mutate()}
-            disabled={!scope || isLoading}
-          >
-            <RefreshCw className="mr-1.5 size-3.5" aria-hidden />
-            Refresh
-          </Button>
-        }
-      />
+  const refresh = (
+    <Button
+      variant="outline"
+      size="sm"
+      onClick={() => void mutate()}
+      disabled={!scope || isLoading}
+    >
+      <RefreshCw className="mr-1.5 size-3.5" aria-hidden />
+      Refresh
+    </Button>
+  );
 
-      <div className="flex-1 space-y-4 p-4 lg:p-6">
+  const evidence = (
+    <>
+      {framed ? <div className="flex justify-end">{refresh}</div> : null}
         {!scope ? <Banner variant="warning" title="Workspace scope unavailable">Reload this page to verify your workspace before reading its records.</Banner> : null}
         {apiError ? (
           <Banner
@@ -117,7 +116,19 @@ export function BoardSurfaceView({
             <p className="font-mono text-[11px] text-muted-foreground">trace {data.traceId}</p>
           </>
         ) : null}
-      </div>
+    </>
+  );
+
+  if (framed) return <div className="space-y-4">{evidence}</div>;
+
+  return (
+    <div className="flex min-h-full flex-col">
+      <PageHeader
+        title={data?.title ?? title}
+        description={data?.description ?? description}
+        actions={refresh}
+      />
+      <div className="flex-1 space-y-4 p-4 lg:p-6">{evidence}</div>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { BoardSurfaceView } from "@/components/board/board-surface-view";
+import { ConsolePage } from "@/components/console/module-page";
 
 export const metadata = {
   title: "Billing — SpineWorkspace Platform",
@@ -6,14 +7,21 @@ export const metadata = {
 
 export default function BillingPage() {
   return (
-    <BoardSurfaceView
-      surfaceId="billing"
+    <ConsolePage
+      route="/billing"
       title="Billing"
       description="Plan and subscription as reported by the billing service."
-      drilldowns={[
-        { href: "/usage", label: "Usage" },
-        { href: "/settings", label: "Settings" },
-      ]}
-    />
+    >
+      <BoardSurfaceView
+        framed
+        surfaceId="billing"
+        title="Billing"
+        description="Plan and subscription as reported by the billing service."
+        drilldowns={[
+          { href: "/usage", label: "Usage" },
+          { href: "/developers/keys", label: "Settings" },
+        ]}
+      />
+    </ConsolePage>
   );
 }

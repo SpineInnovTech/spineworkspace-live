@@ -9,7 +9,7 @@ This is an inventory, not a completion claim.
 - Authenticated shell: `ConsoleShell` in `(shell)` and `(control)` layouts. Viewer comes from a Gateway-verified session. There is no local QA bypass.
 - Navigation source: `apps/platform/lib/navigation-catalog.ts` (ten customer groups plus Control Board).
 - Shared page chrome for catalog modules: `ConsolePage` (`PageHeader`, breadcrumb, binding badge).
-- Parallel surface: `BoardSurfaceView` still renders older routes such as `/knowledge`, `/audit`, `/billing`, and `/security`. `/connections`, `/hosts`, `/members`, `/runs`, `/extensions`, `/context/mappings`, and `/context/sources` redirect to the catalog owner. Retired `/platform/*` urls, including MCP Pool, open the catalog screen for that capability.
+- Parallel surface: `BoardSurfaceView` still reads older contracts for `/knowledge`, `/audit`, `/billing`, `/security`, `/usage`, `/organization`, `/workspaces`, and `/automations`. Those pages now use the console page frame, so the heading and breadcrumb match the catalog. `/connections`, `/hosts`, `/members`, `/runs`, `/extensions`, `/context/mappings`, and `/context/sources` redirect to the catalog owner. Retired `/platform/*` urls, including MCP Pool, open the catalog screen for that capability.
 - Unused second shell: `AppShell` / `AuthorizedSidebar` have no route importer.
 - Design system: `@spineworkspace/design-system` (`PageHeader`, `Panel`, `Button`, `StatusPill`, `Banner`, `CoreTable`, `CommandBar`). The sidebar uses a local CSS module on top of that system.
 - Sign-in gate wordmark is SpineWorkspace / Platform. The sidebar wordmark matches. There is no local sign-in form.
@@ -69,5 +69,5 @@ The overview Connections card and the old `/connections` board page both read th
 
 - No authenticated browser pass of `apps/platform` across desktop widths.
 - No live provider connection, revocation, or MCP binding readback.
-- `/knowledge`, `/audit`, `/billing`, `/security`, `/usage`, `/organization`, `/workspaces`, and `/automations` still render the older board. Their catalog pages read a different contract.
+- `/knowledge`, `/audit`, `/billing`, `/security`, `/usage`, `/organization`, `/workspaces`, and `/automations` still read the older board contract. They share the console page frame. Their catalog pages read a different contract.
 - Actions on unopened routes were not classified.

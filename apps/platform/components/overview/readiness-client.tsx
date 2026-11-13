@@ -63,6 +63,7 @@ function deriveItems(d: WorkspaceDiscoveryProjection): ReadinessItem[] {
       label: "Tenant and workspace bound",
       state: d.tenantId && d.workspaceId ? "ready" : "blocked",
       detail: `${d.tenantId} / ${d.workspaceId}`,
+      href: "/admin/organizations",
     },
     {
       id: "navigation",

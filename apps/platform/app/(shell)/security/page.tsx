@@ -1,4 +1,5 @@
 import { BoardSurfaceView } from "@/components/board/board-surface-view";
+import { ConsolePage } from "@/components/console/module-page";
 
 export const metadata = {
   title: "Security — SpineWorkspace Platform",
@@ -6,14 +7,21 @@ export const metadata = {
 
 export default function SecurityPage() {
   return (
-    <BoardSurfaceView
-      surfaceId="security"
+    <ConsolePage
+      route="/security"
       title="Security"
       description="Session provenance, enforced policy version and recent denied actions."
-      drilldowns={[
-        { href: "/audit", label: "Audit trail" },
-        { href: "/roles", label: "Roles" },
-      ]}
-    />
+    >
+      <BoardSurfaceView
+        framed
+        surfaceId="security"
+        title="Security"
+        description="Session provenance, enforced policy version and recent denied actions."
+        drilldowns={[
+          { href: "/audit", label: "Audit trail" },
+          { href: "/roles", label: "Roles" },
+        ]}
+      />
+    </ConsolePage>
   );
 }

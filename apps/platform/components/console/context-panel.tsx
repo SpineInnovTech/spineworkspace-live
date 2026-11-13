@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Banner, Button, Panel, StatusPill } from "@spineworkspace/design-system";
+import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
 import {
   evaluateSnapshotTrust,
   subscribeContextExpiry,
@@ -187,9 +189,24 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
           description="Context arrives through authorized connections and verified activation runs."
         >
           <ol className="list-inside list-decimal space-y-2 text-sm text-muted-foreground">
-            <li>Review your available connections in Integration Manager.</li>
-            <li>Open an activation run to inspect hydration and coverage.</li>
-            <li>Return here to review domain evidence, then continue in Twin.</li>
+            <li>
+              <Link href="/integrate" className="font-medium text-primary hover:underline">
+                Review your available connections in Integration Manager.
+              </Link>
+            </li>
+            <li>
+              <Link href="/integrate/activate" className="font-medium text-primary hover:underline">
+                Open an activation run
+              </Link>{" "}
+              to inspect hydration and coverage.
+            </li>
+            <li>
+              Return here to review domain evidence, then continue in{" "}
+              <Link href={TWIN_HOME_ROUTE} className="font-medium text-primary hover:underline">
+                Twin
+              </Link>
+              .
+            </li>
           </ol>
         </Panel>
       ) : null}

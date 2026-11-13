@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Remaining board pages use the console frame
+
+- Knowledge, audit, billing, security, and the other remaining board urls keep their own read contracts and use the same console heading as the catalog. The context empty state links to Integration Manager, activation, and Twin. The authenticated console was not opened. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Retired platform urls open the catalog owner
 
 - `/platform/mcp-pool` opens MCP Pool. It no longer opens the connector catalog. Unbound context mapping and source boards open Configure mappings and Context. The authenticated console was not opened. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

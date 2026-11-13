@@ -2,7 +2,7 @@
 
 ## Current — 2026-11-13
 
-- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Retired `/platform/*` urls, including MCP Pool, open the catalog owner. Unbound context boards open Configure mappings and Context. Verdict remains PARTIALLY COMPLETE. No deploy.
+- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. The remaining board pages share the console frame and keep their own read contracts. Context and readiness empty states link to the owning console pages. Verdict remains PARTIALLY COMPLETE. No deploy.
 
 ## Now
 

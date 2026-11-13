@@ -1,4 +1,5 @@
 import { BoardSurfaceView } from "@/components/board/board-surface-view";
+import { ConsolePage } from "@/components/console/module-page";
 
 export const metadata = {
   title: "Knowledge — SpineWorkspace Platform",
@@ -6,14 +7,21 @@ export const metadata = {
 
 export default function KnowledgePage() {
   return (
-    <BoardSurfaceView
-      surfaceId="knowledge"
+    <ConsolePage
+      route="/knowledge"
       title="Knowledge"
       description="Knowledge records published to this tenant."
-      drilldowns={[
-        { href: "/memory", label: "Memory" },
-        { href: "/context", label: "Business context" },
-      ]}
-    />
+    >
+      <BoardSurfaceView
+        framed
+        surfaceId="knowledge"
+        title="Knowledge"
+        description="Knowledge records published to this tenant."
+        drilldowns={[
+          { href: "/memory", label: "Memory" },
+          { href: "/context", label: "Business context" },
+        ]}
+      />
+    </ConsolePage>
   );
 }
