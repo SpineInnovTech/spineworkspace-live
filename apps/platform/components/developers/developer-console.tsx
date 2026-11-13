@@ -354,7 +354,7 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                       onChange={(e) => setSecret(e.target.value)}
                     />
                   </label>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-sm leading-6 text-muted-foreground">
                     Use the same secret on your receiving server. It is encrypted at rest and never
                     returned here. Approved origins:{" "}
                     {data.webhookRuntime.allowedOrigins.join(", ") || "None configured"}.
@@ -431,11 +431,11 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                         <p className="font-medium">
                           {item.receiptVerified ? "Receiver acknowledgement verified" : item.state}
                         </p>
-                        <p className="break-all font-mono text-xs">{item.id}</p>
+                        <p className="break-all font-mono text-sm">{item.id}</p>
                         <p>
                           {item.attempts} delivery attempt{item.attempts === 1 ? "" : "s"}
                         </p>
-                        <p className="break-all text-xs">Payload digest: {item.payloadSha256}</p>
+                        <p className="break-all text-sm leading-6">Payload digest: {item.payloadSha256}</p>
                         {["retry", "queued"].includes(item.state) && (
                           <Button
                             type="button"

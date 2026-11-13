@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Source lines and detail facts use the console body
+
+- Entity graph, Governance, Continuity, Pipeline, Control, developer delivery, version preview, configuration, and marketplace descriptions use the console body. Fact identifiers under those eyebrows use the 14px mono value. Table cells stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Twin, Fabric, and connection sentences use the console body
 
 - Twin Home sentences, acting-context facts, Fabric descriptions, connection fact reasons, and overview scope values use the console body size. Metric captions and table cells stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

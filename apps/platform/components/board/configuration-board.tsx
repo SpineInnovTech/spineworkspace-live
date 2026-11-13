@@ -146,7 +146,7 @@ export function ConfigurationBoard({ scope }: { scope: WorkspaceConfigScope }) {
                   ? `${active.observation.state} · ${formatStamp(active.observation.observedAt)}`
                   : "No recorded readback"} />
               </div>
-              <p className="mt-3 text-xs text-muted-foreground">
+              <p className="mt-3 text-sm leading-6 text-muted-foreground">
                 The <Button asChild variant="link" className="h-auto px-0"><Link href="/configure/versions">compiled deployment artifact</Link></Button> has its own release identity.
               </p>
             </Panel>

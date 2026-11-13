@@ -39,7 +39,7 @@ export default function McpMarketplacePage() {
                 </div>
                 <PlatformBadge variant={statusTone[s.status]}>{s.status}</PlatformBadge>
               </div>
-              <p className="line-clamp-2 text-xs leading-5 text-muted-foreground">
+              <p className="line-clamp-2 text-sm leading-6 text-muted-foreground">
                 {s.description}
               </p>
               <div className="mt-auto flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">

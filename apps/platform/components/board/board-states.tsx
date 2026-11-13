@@ -225,17 +225,17 @@ export function ProjectionProvenance({ surface }: { surface: BoardSurface }) {
         })}
         <div className="min-w-0">
           <dt className={consoleFieldLabelClass}>Context hash</dt>
-          <dd className="truncate font-mono text-xs text-foreground">{snapshot.contextHash ?? "not reported"}</dd>
+          <dd className="mt-1 truncate font-mono text-sm text-foreground">{snapshot.contextHash ?? "not reported"}</dd>
         </div>
         <div className="min-w-0">
           <dt className={consoleFieldLabelClass}>Freshness at</dt>
-          <dd className="font-mono text-xs text-foreground">
+          <dd className="mt-1 font-mono text-sm text-foreground">
             {snapshot.freshnessAt ? formatStamp(snapshot.freshnessAt) : "not reported"}
           </dd>
         </div>
         <div className="min-w-0">
           <dt className={consoleFieldLabelClass}>Expires at</dt>
-          <dd className="font-mono text-xs text-foreground">
+          <dd className="mt-1 font-mono text-sm text-foreground">
             {snapshot.expiresAt ? formatStamp(snapshot.expiresAt) : "not reported"}
           </dd>
         </div>

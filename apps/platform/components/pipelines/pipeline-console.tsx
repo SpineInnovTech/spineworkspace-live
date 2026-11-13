@@ -93,7 +93,7 @@ function PipelineSession({ scope, mode, canManage }: { scope: string; mode: Mode
           const observations = data.runs.filter(run => run.latestStage === id);
           return <button key={id} type="button" aria-pressed={stage === id} onClick={() => setStage(stage === id ? "all" : id)} className="group rounded-lg border border-border bg-card p-3 text-left shadow-sm focus-visible:outline focus-visible:outline-2 aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">
             <span className={`${consoleFieldLabelClass} block group-aria-pressed:text-background/75`}>Stage {index + 1}</span><strong className="mt-1 block capitalize">{id}</strong>
-            <span className="mt-1 block text-xs text-muted-foreground group-aria-pressed:text-background/75">{observations.length ? `${observations.length} latest run checkpoints` : "No recorded observation"}</span>
+            <span className="mt-1 block text-sm leading-6 text-muted-foreground group-aria-pressed:text-background/75">{observations.length ? `${observations.length} latest run checkpoints` : "No recorded observation"}</span>
           </button>;
         })}</div>
       </Panel> : null}
@@ -106,7 +106,7 @@ function PipelineSession({ scope, mode, canManage }: { scope: string; mode: Mode
         <div className="mb-3"><Button variant="outline" onClick={() => setSelected(null)}>Close run</Button></div>
         {detail.isLoading ? <p role="status">Reading checkpoints…</p> : null}
         {detail.error ? <p role="alert">This run could not be read for the current workspace. Previous checkpoints are hidden.</p> : null}
-        {selectedData ? <><p className="mb-3 text-xs text-muted-foreground">{selectedData.runs[0]?.id} · checked {when(selectedData.observedAt)}{selectedData.truncated ? " · first 500 observations only" : ""}</p><CoreTable><CoreTableHeader><CoreTableRow>{["Stage", "Attempt", "Observation", "Duration", "Observed at"].map(label => <CoreTableHead scope="col" key={label}>{label}</CoreTableHead>)}</CoreTableRow></CoreTableHeader><CoreTableBody>{selectedData.steps.map(step => <CoreTableRow key={step.id}><CoreTableCell>{step.stage}</CoreTableCell><CoreTableCell>{step.attempt}</CoreTableCell><CoreTableCell>{observation(step.observation)}</CoreTableCell><CoreTableCell>{step.durationMs === null ? "Not completed" : `${step.durationMs} ms`}</CoreTableCell><CoreTableCell>{when(step.observedAt)}</CoreTableCell></CoreTableRow>)}</CoreTableBody></CoreTable></> : null}
+        {selectedData ? <><p className="mb-3 text-sm leading-6 text-muted-foreground">{selectedData.runs[0]?.id} · checked {when(selectedData.observedAt)}{selectedData.truncated ? " · first 500 observations only" : ""}</p><CoreTable><CoreTableHeader><CoreTableRow>{["Stage", "Attempt", "Observation", "Duration", "Observed at"].map(label => <CoreTableHead scope="col" key={label}>{label}</CoreTableHead>)}</CoreTableRow></CoreTableHeader><CoreTableBody>{selectedData.steps.map(step => <CoreTableRow key={step.id}><CoreTableCell>{step.stage}</CoreTableCell><CoreTableCell>{step.attempt}</CoreTableCell><CoreTableCell>{observation(step.observation)}</CoreTableCell><CoreTableCell>{step.durationMs === null ? "Not completed" : `${step.durationMs} ms`}</CoreTableCell><CoreTableCell>{when(step.observedAt)}</CoreTableCell></CoreTableRow>)}</CoreTableBody></CoreTable></> : null}
       </Panel> : null}
     </> : null}
   </div>;

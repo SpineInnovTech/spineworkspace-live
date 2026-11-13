@@ -280,7 +280,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                       <dt className={consoleFieldLabelClass}>
                         New capabilities
                       </dt>
-                      <dd className="font-mono text-xs">
+                      <dd className="mt-1 font-mono text-sm">
                         {preview.affectedCapabilities.join(", ") || "none"}
                       </dd>
                     </div>
@@ -288,7 +288,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                       <dt className={consoleFieldLabelClass}>
                         New connections
                       </dt>
-                      <dd className="font-mono text-xs">
+                      <dd className="mt-1 font-mono text-sm">
                         {preview.affectedConnections.join(", ") || "none"}
                       </dd>
                     </div>
@@ -383,7 +383,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                 </Button>
               </div>
               {action.kind === "busy" ? (
-                <p className="mt-3 text-xs text-muted-foreground" role="status">
+                <p className="mt-3 text-sm leading-6 text-muted-foreground" role="status">
                   {action.action} in progress…
                 </p>
               ) : null}

@@ -391,7 +391,7 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                         </StatusPill>
                         <span className="text-sm">{i.severity}</span>
                       </div>
-                      <p className="break-all text-xs text-muted-foreground">
+                      <p className="break-all text-sm leading-6 text-muted-foreground">
                         {i.id} · tenant {i.tenantId} · revision {i.revision} · {when(i.updatedAt)}{" "}
                         by {i.updatedBy}
                       </p>
@@ -584,7 +584,7 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                     onChange={(e) => setReason(e.target.value)}
                   />
                 </label>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm leading-6 text-muted-foreground">
                   Use an operational summary. Keep credentials and customer data out of incident
                   titles and notes.
                 </p>
@@ -620,7 +620,7 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                     <strong>{e.operation.replaceAll("_", " ")}</strong>
                     <p className="break-all">{e.targetId}</p>
                     <p>{e.reason}</p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-sm leading-6 text-muted-foreground">
                       {e.actorId} · {when(e.at)} · {e.id}
                     </p>
                   </li>
