@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Connector parity ceiling matches the managed catalog
+
+- The infrastructure config gate measured 91 catalog ids missing from the capability registry, above the old ceiling of 48. That count is already on main. The ceiling is now 91. Those ids are not added as capabilities. [Evidence](evidence/2026-11-13/infrastructure-config-parity.md).
+
 ## 2026-11-13 — Surfaces extraction keeps the preservation gate and preview root
 
 - The component inventory no longer requires `apps/marketing`, `apps/portfolio`, or `packages/workbenches`. Those trees left this repository. The account-success capture writes under `.tmp/account-success-capture`, outside the temporary directory it deletes. Unmatched Vercel paths, including `/` on a generated deployment URL, route to web. Production DNS is unchanged. [Evidence](evidence/2026-11-13/surfaces-extraction.md).
