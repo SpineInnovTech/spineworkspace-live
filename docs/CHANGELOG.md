@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-13 — core-engine refuses ungoverned execution
+
+- `services/core-engine` `POST /v1/execute` reported any valid payload as `completed` without Governance, Hermes or provider readback, and used the tenant `default` when none was sent. The route now answers `410` with `ungoverned_execution_refused`. `/health` is unchanged. No caller of the route exists in the repository.
+- Proof: core-engine tests 4/4 and typecheck clean; `check:architecture` exit 0; release-plan tests 77/77. [Source evidence](evidence/2026-11-13/core-engine-ungoverned-execute-refused.md). Not proven: the deployed Worker `spineworkspace-core-engine` still contains the earlier route and its `workers.dev` address is enabled. `core-engine` is outside the release plan, so closing the deployed route is a separate approved action. Path: SPINE-EXEC → SPINE-GOV.
+
 ## 2026-11-13 — Derive managed connector seed rows from the provision list
 
 - The CI gate on `main` failed after the managed connector provision below. 53 managed rows had been copied by hand into the transitional seed YAML, which took its connector ids missing from the capability registry from 47 to 91 against a baseline of 48. The YAML is back to its 63 legacy rows. The baseline is unchanged.
