@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Console cards share the panel inset
+
+- Fabric equivalence, provenance, and manifest cards, Integration Manager tool cards, estate planning-note cards, the evidence loading line, and the empty MCP-server note use the 16px panel inset. Fabric section titles use the panel title line height. The sign-in page gutter stays as it was. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Estate planning notes use the console body
 
 - Reading sentences, section labels, and record titles on the estate planning notes use the console type. Estate Hub hosting and search fields use the console control. Chips, comparison grids, icon marks, display headlines, and recorded counts stay as they were. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

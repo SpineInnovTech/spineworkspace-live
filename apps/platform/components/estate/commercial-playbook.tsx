@@ -157,7 +157,7 @@ export function CommercialPlaybook() {
 
         {/* Key metric */}
         <div className="mt-8 grid grid-cols-12 gap-3">
-          <div className="col-span-12 md:col-span-8 rounded-lg border border-border bg-card p-5 shadow-sm">
+          <div className="col-span-12 md:col-span-8 rounded-lg border border-border bg-card p-4 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">What you have today</div>
@@ -180,7 +180,7 @@ export function CommercialPlaybook() {
               </div>
             </div>
           </div>
-          <div className="col-span-12 md:col-span-4 rounded-lg border border-warning/40 bg-warning/10 p-5">
+          <div className="col-span-12 md:col-span-4 rounded-lg border border-warning/40 bg-warning/10 p-4">
             <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--warning-muted-foreground)]">Founder decision</div>
             <div className="mt-2 text-sm font-medium leading-snug text-foreground">Don&apos;t rebuild Lovable UX. Wrap it, bill it, harvest it later.</div>
             <div className="mt-2 text-sm leading-6 text-muted-foreground">Lovable gave you validated views for free. Rebuilding them now is waste. Gateway lets you charge while you harvest at leisure.</div>
@@ -200,7 +200,7 @@ export function CommercialPlaybook() {
             <div key={group.id} className="col-span-12 md:col-span-4">
               <button
                 onClick={() => setExpandedGroup(expandedGroup === group.id ? null : group.id)}
-                className={`group w-full text-left rounded-lg border p-5 text-left transition ${
+                className={`group w-full text-left rounded-lg border p-4 text-left transition ${
                   expandedGroup === group.id ? "border-foreground bg-card" : "border-border bg-card hover:bg-accent"
                 }`}
               >
@@ -293,7 +293,7 @@ export function CommercialPlaybook() {
 
         {PATHS.filter(p => p.id === activePath).map((path) => (
           <div key={path.id} className="mt-4 grid grid-cols-12 gap-4">
-            <div className="col-span-12 lg:col-span-7 rounded-lg border border-border bg-card p-6 shadow-sm">
+            <div className="col-span-12 lg:col-span-7 rounded-lg border border-border bg-card p-4 shadow-sm">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{path.subtitle}</div>
@@ -322,7 +322,7 @@ export function CommercialPlaybook() {
             </div>
 
             <div className="col-span-12 lg:col-span-5 space-y-4">
-              <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
+              <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
                 <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--success-muted-foreground)]">Pros</div>
                 <ul className="mt-3 space-y-2">
                   {path.pros.map((pro) => (
@@ -332,7 +332,7 @@ export function CommercialPlaybook() {
                   ))}
                 </ul>
               </div>
-              <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
+              <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
                 <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Cons</div>
                 <ul className="mt-3 space-y-2">
                   {path.cons.map((con) => (
@@ -342,7 +342,7 @@ export function CommercialPlaybook() {
                   ))}
                 </ul>
               </div>
-              <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
+              <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
                 <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">What you need to build</div>
                 <div className="mt-3 space-y-2 text-sm leading-6 text-muted-foreground">
                   {path.id === "standalone" && (
@@ -384,7 +384,7 @@ export function CommercialPlaybook() {
       {/* Minimal checklist to charge */}
       <div className="px-4 py-4 lg:px-6">
         <div className="grid grid-cols-12 gap-4">
-          <div className="col-span-12 lg:col-span-7 rounded-lg border border-border bg-card p-6 shadow-sm">
+          <div className="col-span-12 lg:col-span-7 rounded-lg border border-border bg-card p-4 shadow-sm">
             <h3 className="text-sm font-semibold leading-6 text-foreground">Illustrative checklist — nothing here is recorded as complete</h3>
             <p className="mt-1 text-sm leading-6 text-muted-foreground">These are planning notes. This page does not read auth, billing, or entitlement state.</p>
 
@@ -419,7 +419,7 @@ export function CommercialPlaybook() {
           </div>
 
           <div className="col-span-12 lg:col-span-5 space-y-4">
-            <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
+            <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
               <h4 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Pricing architecture</h4>
               <div className="mt-4 space-y-3">
                 <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
@@ -458,7 +458,7 @@ export function CommercialPlaybook() {
               <div className="mt-3 text-sm leading-6 text-muted-foreground">Gateway enforces entitlements. Customer pays once, sees only what they bought. No per-workbench billing.</div>
             </div>
 
-            <div className="rounded-lg border border-success/30 bg-success/10 p-5">
+            <div className="rounded-lg border border-success/30 bg-success/10 p-4">
               <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--success-muted-foreground)]">This week&apos;s action</div>
               <ol className="mt-3 space-y-2 text-sm leading-6 text-muted-foreground">
                 <li className="flex gap-2"><span className="text-success">1.</span> Create 4 Stripe products (30 min, no code)</li>

@@ -30,10 +30,10 @@ export function FabricProvenance({ artifact }: { artifact: FabricLaneArtifact })
   return (
     <section
       aria-labelledby="fabric-provenance-heading"
-      className="rounded-lg border border-border bg-card p-5 shadow-sm"
+      className="rounded-lg border border-border bg-card p-4 shadow-sm"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="fabric-provenance-heading" className="text-sm font-semibold text-foreground">
+        <h2 id="fabric-provenance-heading" className="text-sm font-semibold leading-6 text-foreground">
           Provenance
         </h2>
         <Badge variant="outline" className="font-mono text-[11px]">

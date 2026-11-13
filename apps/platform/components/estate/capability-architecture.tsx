@@ -321,7 +321,7 @@ export function CapabilityArchitecture() {
         </div>
 
         {/* Common shell visualization */}
-        <div className="mt-8 rounded-lg border border-border bg-card p-5 shadow-sm">
+        <div className="mt-8 rounded-lg border border-border bg-card p-4 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Common shell — every user gets this</div>
             <span className="rounded-full bg-foreground px-2.5 py-1 text-[11px] font-semibold text-background">Shared across all 13 · no extra cost</span>
@@ -414,7 +414,7 @@ export function CapabilityArchitecture() {
           {/* Selected role detail */}
           {selected && (
             <div className="mt-6 grid grid-cols-12 gap-4">
-              <div className="col-span-12 lg:col-span-8 rounded-lg border border-border bg-card p-6 shadow-sm">
+              <div className="col-span-12 lg:col-span-8 rounded-lg border border-border bg-card p-4 shadow-sm">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="flex items-center gap-3">
                     <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">{selected.shortLabel.slice(0, 2)}</span>
@@ -473,7 +473,7 @@ export function CapabilityArchitecture() {
               </div>
 
               <div className="col-span-12 lg:col-span-4 space-y-4">
-                <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
+                <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
                   <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Commercial packaging</div>
                   <div className="mt-3 space-y-2">
                     <div className="flex items-center justify-between rounded-lg bg-muted px-3 py-2.5">
@@ -488,13 +488,13 @@ export function CapabilityArchitecture() {
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-warning/40 bg-[var(--warning-muted)] p-5">
+                <div className="rounded-lg border border-warning/40 bg-[var(--warning-muted)] p-4">
                   <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--warning-muted-foreground)]">Founder insight</div>
                   <div className="mt-2 text-sm font-medium leading-snug text-[var(--warning-muted-foreground)]">Don&apos;t sell 13 workbenches. Sell AI capabilities.</div>
                   <div className="mt-2 text-sm leading-6 text-[var(--warning-muted-foreground)]">Shell is free — it&apos;s the same for everyone. What&apos;s scarce is Deal Risk, Churn Predict, Content Generate. Package those as add-ons, not workbenches.</div>
                 </div>
 
-                <div className="rounded-lg border border-border bg-foreground p-5 text-background">
+                <div className="rounded-lg border border-border bg-foreground p-4 text-background">
                   <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-background/70">Standalone = same shell, filtered Work</div>
                   <div className="mt-2 text-sm leading-6 text-background/80">Deploy {selected.id}.spineworkspace.com with full shell. User sees all common nav, but Work only shows {selected.label} views. Data isolated by tenant. No code fork — just entitlement filter.</div>
                   <div className="mt-3 inline-flex rounded-full bg-card px-3 py-1.5 text-[11px] font-semibold text-foreground">1 codebase → 13 deployments</div>
@@ -508,7 +508,7 @@ export function CapabilityArchitecture() {
       {/* Tiers view */}
       {viewMode === "tiers" && (
         <div className="px-4 pb-4 lg:px-6">
-          <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
+          <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Commercial tiers — charge by AI, not by workbench</h2>
@@ -519,7 +519,7 @@ export function CapabilityArchitecture() {
 
             <div className="mt-6 grid grid-cols-12 gap-4">
               {TIERS.map((tier) => (
-                <div key={tier.id} className={`col-span-12 md:col-span-6 lg:col-span-3 rounded-lg border p-5 ${tier.popular ? "border-primary/40 bg-primary/10 shadow-sm" : "border-border bg-muted"}`}>
+                <div key={tier.id} className={`col-span-12 md:col-span-6 lg:col-span-3 rounded-lg border p-4 ${tier.popular ? "border-primary/40 bg-primary/10 shadow-sm" : "border-border bg-muted"}`}>
                   {tier.popular && <div className="inline-flex rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-foreground">Most popular</div>}
                   <div className={`text-sm font-semibold leading-6 ${tier.popular ? "text-primary" : "text-foreground"} ${tier.popular ? "mt-2" : ""}`}>{tier.label}</div>
                   <div className="mt-1 flex items-baseline gap-1">
@@ -553,7 +553,7 @@ export function CapabilityArchitecture() {
             </div>
 
             <div className="mt-6 grid grid-cols-12 gap-4">
-              <div className="col-span-12 lg:col-span-8 rounded-lg border border-border bg-muted p-5">
+              <div className="col-span-12 lg:col-span-8 rounded-lg border border-border bg-muted p-4">
                 <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">How it works — one shell, entitlements unlock AI</div>
                 <div className="mt-4 flex flex-wrap items-center gap-2 text-sm leading-6">
                   <span className="rounded-full bg-card px-3 py-2 font-medium text-foreground ring-1 ring-border">User logs in → Descope</span>
@@ -577,7 +577,7 @@ export function CapabilityArchitecture() {
                   </div>
                 </div>
               </div>
-              <div className="col-span-12 lg:col-span-4 rounded-lg border border-warning/40 bg-[var(--warning-muted)] p-5">
+              <div className="col-span-12 lg:col-span-4 rounded-lg border border-warning/40 bg-[var(--warning-muted)] p-4">
                 <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--warning-muted-foreground)]">Why this beats &quot;sell workbenches&quot;</div>
                 <div className="mt-2 text-sm font-medium text-[var(--warning-muted-foreground)]">Workbenches are not the product. Capabilities are.</div>
                 <ul className="mt-3 space-y-1.5 text-sm leading-6 text-[var(--warning-muted-foreground)]">
@@ -590,7 +590,7 @@ export function CapabilityArchitecture() {
             </div>
           </div>
 
-          <div className="mt-6 rounded-lg border border-border bg-card p-6 shadow-sm">
+          <div className="mt-6 rounded-lg border border-border bg-card p-4 shadow-sm">
             <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Standalone deployments — same shell, filtered Work</h3>
             <p className="mt-2 max-w-[720px] text-sm leading-6 text-muted-foreground">Each role can deploy as standalone (sales.spineworkspace.com) without forking code. It&apos;s the same Next.js app — middleware checks hostname → resolves role → filters Work nav → checks entitlements → renders. Data isolated by tenant header. One codebase, 13 deployments, zero duplication.</p>
             <div className="mt-4 grid grid-cols-12 gap-3">
@@ -612,7 +612,7 @@ export function CapabilityArchitecture() {
 
       {/* Footer */}
       <div className="px-4 pb-4 lg:px-6">
-        <div className="rounded-lg border border-border bg-foreground p-6 text-background">
+        <div className="rounded-lg border border-border bg-foreground p-4 text-background">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-background/70">Your insight, built</div>

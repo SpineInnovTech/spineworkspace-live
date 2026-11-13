@@ -2,7 +2,7 @@
 
 ## Current — 2026-11-13
 
-- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Estate planning-note sentences, section labels, and record titles use the console type. Estate Hub hosting and search use the console control. Chips, comparison grids, icon marks, display headlines, and recorded counts stay as they were. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
+- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Fabric, Integration Manager, and estate planning-note cards use the 16px panel inset. Fabric section titles use the panel title line height. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
 
 ## Now
 

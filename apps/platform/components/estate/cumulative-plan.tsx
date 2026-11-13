@@ -305,7 +305,7 @@ export function CumulativePlan() {
 
       <div className="px-4 py-4 lg:px-6">
         {/* ── Full GitHub estate — 59 repos ── */}
-        <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
+        <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h2 className="text-sm font-semibold leading-6 tracking-tight text-foreground">Full GitHub estate — 59 repos (but build in 1)</h2>
@@ -353,7 +353,7 @@ export function CumulativePlan() {
         </div>
 
         {/* ── Vercel estate — 71 projects ── */}
-        <div className="mt-6 rounded-lg border border-border bg-card p-6 shadow-sm">
+        <div className="mt-6 rounded-lg border border-border bg-card p-4 shadow-sm">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h2 className="text-sm font-semibold leading-6 tracking-tight text-foreground">Vercel estate — 71 projects</h2>
@@ -387,7 +387,7 @@ export function CumulativePlan() {
         {/* ── What’s published vs what’s missing ── */}
         <div className="mt-6 grid grid-cols-12 gap-4">
           <div className="col-span-12 lg:col-span-5">
-            <div className="h-full rounded-lg border border-border bg-card p-6 shadow-sm">
+            <div className="h-full rounded-lg border border-border bg-card p-4 shadow-sm">
               <h2 className="text-sm font-semibold leading-6 tracking-tight text-foreground">What&apos;s published — design system v1.0</h2>
               <p className="mt-1 text-sm leading-6 text-muted-foreground">The workbench visual language is not a Figma file. It&apos;s a shipped package with tokens, components, and governance.</p>
               <div className="mt-4 space-y-3">
@@ -426,7 +426,7 @@ export function CumulativePlan() {
           </div>
 
           <div className="col-span-12 lg:col-span-7">
-            <div className="h-full rounded-lg border border-border bg-card p-6 shadow-sm">
+            <div className="h-full rounded-lg border border-border bg-card p-4 shadow-sm">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold leading-6 tracking-tight text-foreground">What&apos;s missing — gap register (29 gaps)</h2>
                 <span className="rounded-full bg-[var(--warning-muted)] px-2.5 py-1 text-[11px] font-semibold text-[var(--warning-muted-foreground)] ring-1 ring-warning/40">5 open critical/high · 6 closed · 3 verified</span>
@@ -465,7 +465,7 @@ export function CumulativePlan() {
         </div>
 
         {/* ── 11 phases ── */}
-        <div className="mt-6 rounded-lg border border-border bg-card p-6 shadow-sm">
+        <div className="mt-6 rounded-lg border border-border bg-card p-4 shadow-sm">
           <h2 className="text-sm font-semibold leading-6 tracking-tight text-foreground">11 phases — what each month actually built (spineworkspace-live)</h2>
           <div className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
             {PHASES.map(ph => (
@@ -481,7 +481,7 @@ export function CumulativePlan() {
         </div>
 
         {/* ── Cumulative plan — 4 lanes ── */}
-        <div className="mt-6 rounded-lg border border-border bg-card p-6 shadow-sm">
+        <div className="mt-6 rounded-lg border border-border bg-card p-4 shadow-sm">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h2 className="text-sm font-semibold leading-6 tracking-tight text-foreground">Cumulative plan — 3 lanes to workbench complete (focused)</h2>
@@ -546,7 +546,7 @@ export function CumulativePlan() {
         </div>
 
         {/* ── What 10 months can do — focused ── */}
-        <div className="mt-6 rounded-lg border border-border bg-card p-6 shadow-sm">
+        <div className="mt-6 rounded-lg border border-border bg-card p-4 shadow-sm">
           <h2 className="text-sm font-semibold leading-6 tracking-tight text-foreground">What 10 months of work means — focus, not harvest</h2>
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
             <div className="rounded-lg border border-border bg-background p-4">

@@ -721,7 +721,7 @@ export function IntegrationManager({
               ) : null}
               {providerGroups.setup.length > 0 ? (
                 <details
-                  className="space-y-4 rounded-lg border border-border bg-card p-5 shadow-sm"
+                  className="space-y-4 rounded-lg border border-border bg-card p-4 shadow-sm"
                   open={Boolean(query || category !== "all") || undefined}
                 >
                   <summary className={`cursor-pointer ${consoleRecordTitleClass}`}>
@@ -933,7 +933,7 @@ function ProviderGrid({
           type="button"
           key={provider.id}
           onClick={() => onSelect(provider.id)}
-          className="group flex flex-col rounded-lg border border-border bg-card p-5 text-left shadow-sm transition-colors hover:border-primary/50 hover:bg-muted/30 focus-visible:outline-2 focus-visible:outline-primary"
+          className="group flex flex-col rounded-lg border border-border bg-card p-4 text-left shadow-sm transition-colors hover:border-primary/50 hover:bg-muted/30 focus-visible:outline-2 focus-visible:outline-primary"
           aria-label={`View ${provider.name}`}
         >
           <div className="mb-4 flex w-full items-start justify-between gap-3">

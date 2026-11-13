@@ -153,7 +153,7 @@ export function EstateHub() {
           {/* Left: Strategy */}
           <div className="col-span-12 lg:col-span-3">
             <div className="sticky top-4 space-y-4">
-              <div className="rounded-lg border border-border bg-card shadow-sm p-5">
+              <div className="rounded-lg border border-border bg-card shadow-sm p-4">
                 <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground">How to use them</h2>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">
                   You don&apos;t need to rebuild. You need a <span className="font-semibold text-foreground">routing layer</span> that makes the 30 surfaces feel like one product.
@@ -189,7 +189,7 @@ export function EstateHub() {
                 </div>
               </div>
 
-              <div className="rounded-lg border border-border bg-card shadow-sm p-5">
+              <div className="rounded-lg border border-border bg-card shadow-sm p-4">
                 <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground">3-step playbook</h3>
                 <ol className="mt-3 space-y-3">
                   <li className="flex gap-3">
@@ -216,7 +216,7 @@ export function EstateHub() {
                 </ol>
               </div>
 
-              <div className="rounded-lg bg-foreground p-5 text-background">
+              <div className="rounded-lg bg-foreground p-4 text-background">
                 <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-background/70">Where code lives</h3>
                 <div className="mt-3 space-y-2 font-mono text-[11px] leading-6">
                   <div className="flex justify-between"><span className="text-background/70">18 workbenches</span><span>packages/workbenches/src/*</span></div>
@@ -335,7 +335,7 @@ export function EstateHub() {
             </div>
 
             {/* Issues */}
-            <div className="mt-6 rounded-lg border border-warning/40 bg-warning/10 p-5 text-warning">
+            <div className="mt-6 rounded-lg border border-warning/40 bg-warning/10 p-4 text-warning">
               <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em]">Notes recorded on 2026-11-03</h3>
               <p className="mt-2 text-sm leading-6">These notes are not rechecked. They are not the current incident list.</p>
               <div className="mt-3 grid gap-2 md:grid-cols-2">
@@ -360,17 +360,17 @@ export function EstateHub() {
 
             {/* Bottom CTA */}
             <div className="mt-6 grid gap-4 md:grid-cols-3">
-              <div className="rounded-lg border border-border bg-card shadow-sm p-5">
+              <div className="rounded-lg border border-border bg-card shadow-sm p-4">
                 <h4 className="text-sm font-semibold leading-6 text-foreground">For users</h4>
                 <p className="mt-1 text-sm leading-6 text-muted-foreground">Bookmark this Estate Hub. It&apos;s your launcher — every workbench, one search. No more guessing URLs.</p>
                 <div className="mt-3 text-sm leading-6 font-medium text-foreground">→ Share: /estate</div>
               </div>
-              <div className="rounded-lg border border-border bg-card shadow-sm p-5">
+              <div className="rounded-lg border border-border bg-card shadow-sm p-4">
                 <h4 className="text-sm font-semibold leading-6 text-foreground">For builders</h4>
                 <p className="mt-1 text-sm leading-6 text-muted-foreground">Don&apos;t create a new Vercel project. Add a workbench in <code className="rounded bg-muted px-1 py-0.5">packages/workbenches</code> and it appears in the unified app.</p>
                 <div className="mt-3 text-sm leading-6 font-medium text-foreground">→ See packages/workbenches/src/*</div>
               </div>
-              <div className="rounded-lg bg-foreground p-5 text-background">
+              <div className="rounded-lg bg-foreground p-4 text-background">
                 <h4 className="text-sm font-semibold leading-6">Next step</h4>
                 <p className="mt-1 text-sm leading-6 text-background/80">Verified tenant, release, and incident controls stay on the Control Board.</p>
                 <Button asChild size="sm" className="mt-3">

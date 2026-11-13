@@ -36,10 +36,10 @@ export function FabricChecks({ artifact }: { artifact: FabricLaneArtifact }) {
     <div className="grid gap-4 lg:grid-cols-2">
       <section
         aria-labelledby="fabric-equivalence-heading"
-        className="rounded-lg border border-border bg-card p-5 shadow-sm"
+        className="rounded-lg border border-border bg-card p-4 shadow-sm"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="fabric-equivalence-heading" className="text-sm font-semibold text-foreground">
+          <h2 id="fabric-equivalence-heading" className="text-sm font-semibold leading-6 text-foreground">
             Gateway / web equivalence
           </h2>
           <ResultBadge result={equivalence.result} />
@@ -91,10 +91,10 @@ export function FabricChecks({ artifact }: { artifact: FabricLaneArtifact }) {
 
       <section
         aria-labelledby="fabric-parity-heading"
-        className="rounded-lg border border-border bg-card p-5 shadow-sm"
+        className="rounded-lg border border-border bg-card p-4 shadow-sm"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="fabric-parity-heading" className="text-sm font-semibold text-foreground">
+          <h2 id="fabric-parity-heading" className="text-sm font-semibold leading-6 text-foreground">
             Capability parity
           </h2>
           <ResultBadge result={capabilityParity.result} />
