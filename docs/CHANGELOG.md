@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Remaining console sentences use the body
+
+- HubSpot readback, activation, registry, reconciliation, draft help, readiness, Fabric lane labels, domain-role notes, Twin context, proposal receipts, approval receipts, and administration destinations use the console body. Fact identifiers under those eyebrows use the 14px mono value. Table cells, JSON documents, header controls, and planning-note posters stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Source lines and detail facts use the console body
 
 - Entity graph, Governance, Continuity, Pipeline, Control, developer delivery, version preview, configuration, and marketplace descriptions use the console body. Fact identifiers under those eyebrows use the 14px mono value. Table cells stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

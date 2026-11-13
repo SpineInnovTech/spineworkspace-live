@@ -78,7 +78,7 @@ export default async function TwinPage({ searchParams }: {
                   { kind: "agent", name: "Permitted domain agents", role: "≤ Twin", narrowedBy: "domain pack policy" },
                   { kind: "workflow", name: "Workflow steps", role: "≤ Agent", narrowedBy: "capability policy" },
                 ]} />
-                <p className="mt-3 text-xs leading-5 text-muted-foreground">A denied operation stays denied. Propose-only actions require a separately authorized approver; Twin does not inherit the approver&apos;s role.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">A denied operation stays denied. Propose-only actions require a separately authorized approver; Twin does not inherit the approver&apos;s role.</p>
               </Panel>
               {canReadConsoleData(viewer) ? <DomainRoles readOnly /> : null}
               <Button asChild variant="link" className="h-auto px-0"><Link href="/intelligence/domains">Review and manage domain access</Link></Button>

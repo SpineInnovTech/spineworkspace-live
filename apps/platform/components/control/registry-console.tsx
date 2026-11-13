@@ -66,7 +66,7 @@ function Records({
 }) {
   return (
     <Panel title={title} description={description}>
-      <p className="mb-2 text-xs text-muted-foreground">
+      <p className="mb-2 text-sm leading-6 text-muted-foreground">
         {rows.length} records reported by this owner
       </p>
       {rows.length === 0 ? (
@@ -373,10 +373,10 @@ function RegistrySession({ scope }: { scope: string }) {
               Compiler {data.snapshot.compiled.compilerVersion} ·{" "}
               {data.snapshot.compiled.environment} · {data.snapshot.compiled.authority} authority
             </p>
-            <p className="break-all font-mono text-xs">
+            <p className="break-all font-mono text-sm leading-6">
               Effective configuration: {data.snapshot.compiled.effectiveConfigSha}
             </p>
-            <p className="break-all font-mono text-xs">Snapshot: {data.snapshotHash}</p>
+            <p className="break-all font-mono text-sm leading-6">Snapshot: {data.snapshotHash}</p>
             <p className="my-2">
               Definitions remain versioned in Git. Capability metadata remains in Integration
               Management. Review receipts are immutable records owned by Tenants operator audit.
@@ -433,7 +433,7 @@ function RegistrySession({ scope }: { scope: string }) {
                     {v.verdict} · {v.actorId} · {v.createdAt}
                   </p>
                   <p>{v.reason}</p>
-                  <p className="break-all font-mono text-xs">{v.snapshotHash}</p>
+                  <p className="break-all font-mono text-sm leading-6">{v.snapshotHash}</p>
                 </article>
               ))
             ) : (

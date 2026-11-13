@@ -109,7 +109,7 @@ export function ApprovalDecision({ scope, planId, planHash }: { scope: BoardScop
         {outcome?.history.map((item) => <div key={item.id} className="rounded-lg border border-border bg-card p-3 text-sm shadow-sm">
           <p>{item.decision === "approve" ? "Approved" : "Rejected"} by {item.decided_by} · {formatAccessTime(item.decided_at)}</p>
           {item.reason && <p className="whitespace-pre-wrap">{item.reason}</p>}
-          <p className="font-mono text-xs break-all">Decision receipt: {item.id}</p>
+          <p className="break-all font-mono text-sm leading-6">Decision receipt: {item.id}</p>
         </div>)}
         {outcome?.execution && <div className="rounded-lg border border-border bg-card p-3 text-sm shadow-sm">
           <p>Execution: <span className="font-mono break-all">{outcome.execution.id}</span></p>

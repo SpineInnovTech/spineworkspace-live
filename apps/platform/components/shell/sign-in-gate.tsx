@@ -27,7 +27,7 @@ export function SignInGate({ loginUrl }: { loginUrl: string | null }) {
           ) : (
             <p className="text-sm leading-6 text-muted-foreground">
               Sign-in is not configured for this deployment. Set{" "}
-              <code className="font-mono text-xs">ONE_ACCESS_LOGIN_URL</code> to the One Auth entry
+              <code className="font-mono text-sm">ONE_ACCESS_LOGIN_URL</code> to the One Auth entry
               point.
             </p>
           )}

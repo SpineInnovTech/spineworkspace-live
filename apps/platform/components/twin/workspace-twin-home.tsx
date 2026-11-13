@@ -336,7 +336,7 @@ function WorkspaceTwinSession({
                 ))}
               </ConsoleSelect>
             </label>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm leading-6 text-muted-foreground">
               Records come from canonical admissions in this workspace. Access is checked again when
               you submit. Text you supply remains user context.
             </p>
@@ -397,7 +397,7 @@ function WorkspaceTwinSession({
           >
             <p className="whitespace-pre-wrap text-sm">{answer.response}</p>
             {answer.citations.length ? (
-              <details className="mt-4 text-xs">
+              <details className="mt-4 text-sm leading-6">
                 <summary>Evidence references</summary>
                 <ul>
                   {answer.citations.map((citation, index) => (
@@ -414,10 +414,10 @@ function WorkspaceTwinSession({
             description="Read independently from the owning service. A proposal does not approve or execute actions."
           >
             <p className="whitespace-pre-wrap text-sm">{plan.proposal.text}</p>
-            <p className="mt-3 text-xs text-muted-foreground">
+            <p className="mt-3 text-sm leading-6 text-muted-foreground">
               Created {plan.createdAt} · policy revision {plan.policyRevision}
             </p>
-            <p className="break-all text-xs">Proposal {plan.planId}</p>
+            <p className="break-all font-mono text-sm leading-6">Proposal {plan.planId}</p>
             {savedLink ? (
               <Button asChild variant="link" className="mt-3 h-auto px-0">
                 <Link href={savedLink} prefetch={false}>Reopen saved proposal</Link>

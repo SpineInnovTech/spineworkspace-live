@@ -62,7 +62,7 @@ export default async function ApprovalReviewPage({
                 </div>
                 <div>
                   <dt className={consoleFieldLabelClass}>Plan hash</dt>
-                  <dd className="break-all font-mono text-xs">{result.review.planHash}</dd>
+                  <dd className="break-all font-mono">{result.review.planHash}</dd>
                 </div>
               </dl>
             </Panel>

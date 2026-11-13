@@ -45,7 +45,7 @@ export function ContractRoutesTable({
           : contract.routes;
         return (
           <div className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-3 text-sm leading-6 text-muted-foreground">
               <span>
                 <span className="font-mono text-foreground">{contract.service}</span> v{contract.version}
               </span>

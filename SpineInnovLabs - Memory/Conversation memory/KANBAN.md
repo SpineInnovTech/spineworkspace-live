@@ -2,7 +2,7 @@
 
 ## Current — 2026-11-13
 
-- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Source lines and detail facts on the entity graph, Governance, Continuity, Pipeline, Control, and developer surfaces use the console body. Table cells stay dense. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
+- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Remaining live sentences on HubSpot readback, activation, registry, reconciliation, Twin, approvals, readiness, and administration use the console body. Table cells, JSON, header controls, and planning-note posters stay dense. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
 
 ## Now
 

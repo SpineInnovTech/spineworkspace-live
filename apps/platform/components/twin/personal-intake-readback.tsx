@@ -73,7 +73,7 @@ export function PersonalIntakeReadback({
               : "Intake is not yet verified. The same Work is retained."}
           </p>
           {data.receipt ? (
-            <p className="break-all text-xs">
+            <p className="break-all text-sm leading-6">
               {data.receipt.canonicalId} · canonical version {data.receipt.entityVersion} ·
               projection version {data.receipt.projectionVersion}
             </p>

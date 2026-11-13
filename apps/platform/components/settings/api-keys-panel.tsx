@@ -407,7 +407,7 @@ function KeysSession({ scope }: { scope: string }) {
                 className="mt-4 rounded-md border border-primary p-4"
               >
                 <p className="text-sm font-medium">Shown once</p>
-                <code className="mt-2 block break-all select-all text-xs">{secret}</code>
+                <code className="mt-2 block break-all select-all font-mono text-sm leading-6">{secret}</code>
                 <div className="mt-3 flex gap-2">
                   <Button
                     variant="secondary"

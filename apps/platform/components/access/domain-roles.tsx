@@ -337,7 +337,7 @@ function DomainRolesSession({
                 ))}
               </CoreTableBody>
             </CoreTable>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm leading-6 text-muted-foreground">
               Current membership read: {new Date(data.observedAt).toLocaleString()}. Domain roles
               are separate from provider setup and data availability.
             </p>

@@ -80,7 +80,7 @@ export function BoardSurfaceView({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <StatusPill tone={stateTone(data.state)}>{stateLabel(data.state)}</StatusPill>
-                <span className="text-xs text-muted-foreground">{data.source}</span>
+                <span className="text-sm leading-6 text-muted-foreground">{data.source}</span>
               </div>
               <AsOfStamp value={data.asOf} />
             </div>

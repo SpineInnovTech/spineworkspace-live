@@ -11,14 +11,14 @@ export function TwinRail({ viewer, onClose }: { viewer: ViewerFacts; onClose: ()
       <Inspector title="Twin" subtitle="The same Twin, wherever you work" onClose={onClose}>
         <InspectorSection kind="identity" title="Acting context">
           <ActingAs principal={viewer.userId} role={viewer.profile} tenant={viewer.tenantId} environment={viewer.environment} className="w-full" />
-          <p className="mt-3 text-xs leading-5 text-muted-foreground">Requests use your verified session. The Twin cannot expand your permissions.</p>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">Requests use your verified session. The Twin cannot expand your permissions.</p>
         </InspectorSection>
         <InspectorSection kind="state" title="Start or inspect an objective">
           <p className="text-sm leading-6">Twin Home brings objectives, recent runs and evidence together. Model responses are not external actions.</p>
           <Button asChild className="mt-4">
             <Link href="/intelligence/twin" onClick={onClose}>Open Twin Home</Link>
           </Button>
-          <p className="mt-4 text-xs leading-5 text-muted-foreground">Automatic attachment of the selected page or record is not yet bound. No page content is sent from this rail.</p>
+          <p className="mt-4 text-sm leading-6 text-muted-foreground">Automatic attachment of the selected page or record is not yet bound. No page content is sent from this rail.</p>
         </InspectorSection>
       </Inspector>
     </div>

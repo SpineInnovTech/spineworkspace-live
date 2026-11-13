@@ -16,7 +16,7 @@ export default async function AdminIndexPage() {
           <li key={destination.id}>
             <Link href={destination.route} className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-accent/60">
               <span className="font-medium">{destination.label}</span>
-              <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{destination.description ?? destination.contractName}</span>
+              <span className="min-w-0 flex-1 truncate text-sm leading-6 text-muted-foreground">{destination.description ?? destination.contractName}</span>
               <BindingBadge binding={destination.binding} />
             </Link>
           </li>

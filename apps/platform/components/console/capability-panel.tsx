@@ -133,7 +133,7 @@ export function CapabilityPanel({
                       <summary className="cursor-pointer text-sm text-primary">
                         Inspect execution route
                       </summary>
-                      <ol className="mt-3 space-y-2 border-l border-border pl-4 text-xs">
+                      <ol className="mt-3 space-y-2 border-l border-border pl-4 text-sm leading-6">
                         {route.path.map((step, index) => (
                           <li key={`${index}:${step}`}>
                             <span className="mr-2 text-muted-foreground">{index + 1}.</span>

@@ -20,7 +20,7 @@ function LaneSwitcher({
 
   return (
     <div className="flex items-center gap-1.5" role="group" aria-label="Compiled lane">
-      <span className="text-xs text-muted-foreground">Lane</span>
+      <span className="text-sm leading-6 text-muted-foreground">Lane</span>
       {availableLanes.map((option) => (
         <Button key={option} asChild variant={option === lane ? "default" : "ghost"} size="sm">
           <Link
@@ -57,7 +57,7 @@ function Unavailable({
       <p className="max-w-md text-sm leading-6 text-muted-foreground">{notice}</p>
       {availableLanes.length > 0 ? (
         <div className="flex items-center gap-1.5" role="group" aria-label="Compiled lanes">
-          <span className="text-xs text-muted-foreground">View compiled lane</span>
+          <span className="text-sm leading-6 text-muted-foreground">View compiled lane</span>
           {availableLanes.map((option) => (
             <Button key={option} asChild variant="outline" size="sm">
               <Link href={fabricHref(path, option)} className="font-mono">
@@ -67,7 +67,7 @@ function Unavailable({
           ))}
         </div>
       ) : null}
-      <code className="rounded-md border border-border bg-background px-2.5 py-1.5 font-mono text-xs text-foreground">
+      <code className="rounded-md border border-border bg-background px-2.5 py-1.5 font-mono text-sm text-foreground">
         pnpm fabric:compile
       </code>
     </div>

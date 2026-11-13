@@ -146,7 +146,7 @@ function ConfigurationFields() {
           required
           aria-describedby="activation-agents-help"
         />
-        <p id="activation-agents-help" className="text-xs text-muted-foreground">
+        <p id="activation-agents-help" className="text-sm leading-6 text-muted-foreground">
           Separate IDs with commas. Gateway enforces agent access from your workspace role.
         </p>
       </div>
@@ -383,7 +383,7 @@ export function RuntimeActivation({
                   >
                     <StatusPill tone={tone(item.status)}>{display(item.status)}</StatusPill>
                     <span className="break-all text-sm">{item.sourceRef}</span>
-                    <span className="text-xs text-muted-foreground">{item.updatedAt}</span>
+                    <span className="text-sm leading-6 text-muted-foreground">{item.updatedAt}</span>
                   </Link>
                 </li>
               ))}
@@ -415,7 +415,7 @@ export function RuntimeActivation({
               </Banner>
             ) : null}
             {run.configVersion !== null && run.planHash ? (
-              <p className="break-all text-xs text-muted-foreground">
+              <p className="break-all text-sm leading-6 text-muted-foreground">
                 Activation configuration v{run.configVersion} · {run.planHash}
               </p>
             ) : null}
@@ -436,14 +436,14 @@ export function RuntimeActivation({
                     <span className="font-medium">{item.label}</span>
                     <StatusPill tone={tone(item.status)}>{display(item.status)}</StatusPill>
                     {item.attempt > 0 ? (
-                      <span className="text-xs text-muted-foreground">Attempt {item.attempt}</span>
+                      <span className="text-sm leading-6 text-muted-foreground">Attempt {item.attempt}</span>
                     ) : null}
                   </div>
                   {item.detail ? (
                     <p className="mt-1 text-sm text-muted-foreground">{item.detail}</p>
                   ) : null}
                   {item.evidence.length ? (
-                    <details className="mt-2 text-xs">
+                    <details className="mt-2 text-sm leading-6">
                       <summary className="cursor-pointer">
                         Evidence ({item.evidence.length})
                       </summary>

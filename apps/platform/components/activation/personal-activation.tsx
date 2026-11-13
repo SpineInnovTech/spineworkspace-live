@@ -221,7 +221,7 @@ export function PersonalActivation({
                 : `Intake ${selected.state.replaceAll("_", " ")}. Canonical persistence is not yet verified.`}
             </p>
             {selected.receipt ? (
-              <p className="break-all text-xs">
+              <p className="break-all text-sm leading-6">
                 {selected.receipt.canonicalId} · canonical version {selected.receipt.entityVersion}{" "}
                 · projection version {selected.receipt.projectionVersion}
               </p>

@@ -117,7 +117,7 @@ export function WorkspaceDraftEditor({
                 <option key={version.id} value={version.id}>v{version.version} · {version.status}</option>
               ))}
             </ConsoleSelect>
-            <p id="draft-source-help" className="text-xs text-muted-foreground">
+            <p id="draft-source-help" className="text-sm leading-6 text-muted-foreground">
               Changing the source replaces unsaved edits. Inheritance and effective defaults require the compiler owner.
             </p>
             {stale && base ? (
@@ -152,7 +152,7 @@ export function WorkspaceDraftEditor({
                 aria-describedby="config-payload-help"
                 aria-invalid={!document}
               />
-              <p id="config-payload-help" className="text-xs text-muted-foreground">
+              <p id="config-payload-help" className="text-sm leading-6 text-muted-foreground">
                 Only workspace.name (1–200 characters) is supported. Keep credentials and other settings in their dedicated controls.
               </p>
             </div>

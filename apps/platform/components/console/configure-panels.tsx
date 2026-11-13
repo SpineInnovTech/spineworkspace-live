@@ -200,7 +200,7 @@ export function SchemasPanel({
                 className={`w-full rounded-md px-3 py-2.5 text-left ${selected?.object_type === item.object_type ? "bg-primary/10 text-primary" : "hover:bg-accent"}`}
               >
                 <span className="block text-sm font-medium">{item.object_type}</span>
-                <span className="text-xs text-muted-foreground">
+                <span className="text-sm leading-6 text-muted-foreground">
                   {item.kind} · {item.fields.length} fields
                 </span>
               </button>

@@ -150,7 +150,7 @@ export function PersonalHubSpotCompanyWork({ path, scope, grantId, companyId, po
               Approval requests a write to company {companyId} in HubSpot account {portalId}. Govern checks your current approval permission.
             </Banner>
             <p className="break-words text-sm">Work {plan.work.title} ({plan.work.id})</p>
-            <p className="break-words font-mono text-xs text-muted-foreground">{plan.planId}</p>
+            <p className="break-words font-mono text-sm leading-6 text-muted-foreground">{plan.planId}</p>
             <p className="whitespace-pre-wrap break-words rounded-md border border-border p-3 text-sm">{plan.description}</p>
             <div className="flex flex-wrap gap-2">
               <Button onClick={() => void approve()} disabled={busy}>Approve and run update</Button>

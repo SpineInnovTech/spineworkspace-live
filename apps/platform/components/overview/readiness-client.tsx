@@ -101,7 +101,7 @@ export function ReadinessClient({ scope, full = false }: { scope: DiscoveryScope
       description="What the Gateway says about this workspace."
       actions={
         !full ? (
-          <Button asChild variant="link" className="h-auto px-0 text-xs">
+          <Button asChild variant="link" className="h-auto px-0">
             <Link href="/readiness">Full checklist</Link>
           </Button>
         ) : undefined
@@ -118,7 +118,7 @@ export function ReadinessClient({ scope, full = false }: { scope: DiscoveryScope
           state={state}
           compact
           bindAction={
-            <Button asChild variant="link" className="h-auto px-0 text-xs">
+            <Button asChild variant="link" className="h-auto px-0">
               <Link href="/integrate/activate">Activation Hub</Link>
             </Button>
           }
@@ -129,7 +129,7 @@ export function ReadinessClient({ scope, full = false }: { scope: DiscoveryScope
               <div className="flex flex-col gap-3">
                 <ul className="flex flex-col divide-y divide-border">
                   {items.map((it) => (
-                    <li key={it.id} className="flex items-center gap-3 py-2 text-xs">
+                    <li key={it.id} className="flex items-center gap-3 py-2 text-sm leading-6">
                       <StatusDot tone={tone[it.state]} />
                       <span className="font-medium text-foreground">{it.label}</span>
                       <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-muted-foreground">

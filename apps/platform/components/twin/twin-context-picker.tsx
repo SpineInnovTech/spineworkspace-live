@@ -76,7 +76,7 @@ export function TwinContextPicker({ value, onChange, disabled }: {
     }}>
       <summary className="cursor-pointer text-sm font-medium">Choose business context</summary>
       <div className="mt-3 space-y-2">
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground">
           Choose a domain and view to see up to 20 records you own in this workspace.
         </p>
         <fieldset disabled={disabled || pending} className="grid gap-2 sm:grid-cols-3">
@@ -107,22 +107,22 @@ export function TwinContextPicker({ value, onChange, disabled }: {
             </ConsoleSelect>
           </div>
         </fieldset>
-        {pending ? <p role="status" className="text-xs text-muted-foreground">Loading business context…</p> : null}
+        {pending ? <p role="status" className="text-sm leading-6 text-muted-foreground">Loading business context…</p> : null}
         {error ? (
           <div className="flex flex-wrap items-center gap-2">
-            <p role="alert" className="text-xs text-destructive">{error}</p>
+            <p role="alert" className="text-sm leading-6 text-destructive">{error}</p>
             <Button type="button" size="sm" variant="outline" disabled={pending || disabled}
               onClick={() => void load(projection, view)}>Retry</Button>
           </div>
         ) : null}
         {!pending && !error && domains?.length === 0 ? (
-          <p className="text-xs text-muted-foreground">No domains are available in this session.</p>
+          <p className="text-sm leading-6 text-muted-foreground">No domains are available in this session.</p>
         ) : null}
         {!pending && !error && projection && views.length === 0 ? (
-          <p className="text-xs text-muted-foreground">No compatible views are available in this domain.</p>
+          <p className="text-sm leading-6 text-muted-foreground">No compatible views are available in this domain.</p>
         ) : null}
         {!pending && !error && view && records.length === 0 ? (
-          <p className="text-xs text-muted-foreground">No owned records are available in this view.</p>
+          <p className="text-sm leading-6 text-muted-foreground">No owned records are available in this view.</p>
         ) : null}
       </div>
     </details>

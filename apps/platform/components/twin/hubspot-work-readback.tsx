@@ -60,12 +60,12 @@ export function HubSpotWorkReadback({ reference, scope }: { reference: HubSpotWo
               {data.state.replaceAll("_", " ")}
             </PlatformBadge>
           </div>
-          <dl className="grid gap-2 text-xs sm:grid-cols-2">
-            <div><dt className={consoleFieldLabelClass}>Work ID</dt><dd className="break-all font-mono">{data.work.id}</dd></div>
-            <div><dt className={consoleFieldLabelClass}>HubSpot company</dt><dd className="break-all font-mono">{data.companyId}</dd></div>
-            <div><dt className={consoleFieldLabelClass}>Plan</dt><dd className="break-all font-mono">{data.planId}</dd></div>
-            <div><dt className={consoleFieldLabelClass}>Receipt</dt><dd className="break-all font-mono">{data.receipt?.id ?? "Awaiting receipt"}</dd></div>
-            <div><dt className={consoleFieldLabelClass}>Continuity run</dt><dd className="break-all font-mono">{data.continuityRunId ?? "Awaiting continuity evidence"}</dd></div>
+          <dl className="grid gap-3 text-sm sm:grid-cols-2">
+            <div><dt className={consoleFieldLabelClass}>Work ID</dt><dd className="mt-1 break-all font-mono">{data.work.id}</dd></div>
+            <div><dt className={consoleFieldLabelClass}>HubSpot company</dt><dd className="mt-1 break-all font-mono">{data.companyId}</dd></div>
+            <div><dt className={consoleFieldLabelClass}>Plan</dt><dd className="mt-1 break-all font-mono">{data.planId}</dd></div>
+            <div><dt className={consoleFieldLabelClass}>Receipt</dt><dd className="mt-1 break-all font-mono">{data.receipt?.id ?? "Awaiting receipt"}</dd></div>
+            <div><dt className={consoleFieldLabelClass}>Continuity run</dt><dd className="mt-1 break-all font-mono">{data.continuityRunId ?? "Awaiting continuity evidence"}</dd></div>
           </dl>
         </div>
       ) : null}
@@ -73,7 +73,7 @@ export function HubSpotWorkReadback({ reference, scope }: { reference: HubSpotWo
         <Button type="button" variant="outline" size="sm" disabled={isValidating} onClick={() => void mutate().catch(() => null)}>
           Refresh readback
         </Button>
-        <Button asChild variant="link" className="h-auto px-0 text-xs">
+        <Button asChild variant="link" className="h-auto px-0">
           <Link href="/integrate">Open Integration Manager</Link>
         </Button>
       </div>
