@@ -7,6 +7,7 @@ import { Bot, Building2, HelpCircle, Menu, Search, UserRound } from "lucide-reac
 import { CommandBar, PlatformBadge, type CommandItem } from "@spineworkspace/design-system";
 import { SignOutButton } from "@/components/access/sign-out-button";
 import type { NavGroup } from "@/lib/navigation-catalog";
+import { PLATFORM_SCOPE_TOOLTIP, platformScopeLabel } from "@/lib/platform-ux";
 import type { ViewerFacts } from "./console-shell";
 
 export function ConsoleHeader({
@@ -88,25 +89,18 @@ export function ConsoleHeader({
         <Menu className="h-4 w-4" />
       </button>
 
-      <div className="hidden min-w-0 items-center gap-3 md:flex">
-        <Link
-          href="/account"
-          aria-label="Review current workspace and access"
-          title={`Organization: ${viewer.tenantId}\nWorkspace: ${viewer.workspaceId}`}
-          className="flex min-w-0 max-w-56 items-center gap-2 rounded-md px-2 py-1 text-xs hover:bg-accent"
-        >
-          <Building2 className="h-4 w-4 shrink-0 text-muted-foreground" />
-          <span className="min-w-0">
-            <span className="block font-medium">Current workspace</span>
-            <span className="block truncate text-[11px] text-muted-foreground">
-              {viewer.workspaceId}
-            </span>
-          </span>
-        </Link>
-        <span className="shrink-0 rounded border border-border px-2 py-1 text-[11px] capitalize text-muted-foreground">
+      <Link
+        href="/account"
+        aria-label={`Scope ${platformScopeLabel(viewer.tenantId, viewer.workspaceId)}, ${viewer.environment}`}
+        title={PLATFORM_SCOPE_TOOLTIP}
+        className="flex h-8 min-w-0 max-w-36 items-center gap-1.5 rounded-md border border-border px-2 text-xs hover:bg-accent sm:max-w-52 lg:max-w-xs"
+      >
+        <Building2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+        <span className="min-w-0 truncate">{platformScopeLabel(viewer.tenantId, viewer.workspaceId)}</span>
+        <span className="hidden shrink-0 rounded border border-border px-1.5 py-0.5 text-[10px] capitalize text-muted-foreground md:inline">
           {viewer.environment}
         </span>
-      </div>
+      </Link>
 
       {surface === "control" ? (
         <PlatformBadge variant="primary">Control Board</PlatformBadge>
@@ -116,7 +110,7 @@ export function ConsoleHeader({
         type="button"
         onClick={() => setCommandOpen(true)}
         aria-label="Search the console (⌘K)"
-        className="ml-auto flex h-8 w-full max-w-xs items-center gap-2 rounded-md border border-border bg-muted/40 px-2.5 text-xs text-muted-foreground hover:bg-muted md:ml-2"
+        className="ml-auto flex h-8 min-w-0 flex-1 max-w-xs items-center gap-2 rounded-md border border-border bg-muted/40 px-2.5 text-xs text-muted-foreground hover:bg-muted md:ml-2"
       >
         <Search className="h-3.5 w-3.5 shrink-0" />
         <span className="truncate">Search…</span>

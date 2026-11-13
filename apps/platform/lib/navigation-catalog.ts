@@ -10,6 +10,9 @@
  * deployment and live acceptance are separate), `contract` (needs an
  * authorized read contract — named in `contractName`), `unsupported` (no
  * backend capability exists yet).
+ *
+ * Group names stay SpineWorkspace ownership. Vercel is the console's
+ * interaction quality bar (ADR-2026-11-13-02), not a rename to Team or Project.
  */
 
 import type { UserProfile } from "./env";
@@ -97,7 +100,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/integrate",
         roles: [],
         binding: "bound",
-        description: "Active integrations and their state",
+        description: "Host connections, direct connections, ConnectionBindings, and workspace grants",
       },
       {
         id: "marketplace",
@@ -277,7 +280,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/capabilities/mcp-pool",
         roles: MANAGE,
         binding: "bound",
-        description: "Reference catalog; status unverified",
+        description: "MCP runtimes, tools, capability mappings, and binding eligibility. Provider connections stay in Integration Manager.",
       },
       {
         id: "mcp-marketplace",

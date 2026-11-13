@@ -12,7 +12,7 @@ This is an inventory, not a completion claim.
 - Parallel surface: `BoardSurfaceView` still renders older routes such as `/connections`, `/hosts`, `/knowledge`, `/audit`, and `/members`. Those routes are not the catalog destinations.
 - Unused second shell: `AppShell` / `AuthorizedSidebar` have no route importer.
 - Design system: `@spineworkspace/design-system` (`PageHeader`, `Panel`, `Button`, `StatusPill`, `Banner`, `CoreTable`, `CommandBar`). The sidebar uses a local CSS module on top of that system.
-- Sign-in gate copy is "Platform Console". The sidebar wordmark previously said "INTELLIGENCE PLATFORM".
+- Sign-in gate wordmark is SpineWorkspace / Platform. The sidebar wordmark matches. There is no local sign-in form.
 
 ## This pass
 
@@ -40,6 +40,12 @@ Opened in Chrome at `http://127.0.0.1:3000` with the workbench QA cookie. This i
 | `/platform/mcp-pool` | The page says it covers MCP servers, tools, capability mappings, runtime health, and binding eligibility, and that it does not connect providers. No "Connect GitHub" and no "Connect AI Host". | The body stayed on "Loading MCP pool evidence...". No server row or binding id was visible. |
 
 Screenshots: `integrations-connection-fabric.png`, `mcp-pool-runtime.png`.
+
+## Scope shell, 2026-11-13
+
+Vercel is recorded as the Platform Console quality bar in ADR-2026-11-13-02. The header scope control renders `tenant / workspace` plus the environment and links to `/account`. Component test only. The authenticated shell was not opened, so the control was not seen in the browser.
+
+Sign-in gate at 1440px (`platform-sign-in-1440.png`) and 768px on `/integrate` (`platform-sign-in-768.png`) shows SpineWorkspace Platform, "Sign in required", and the unset `ONE_ACCESS_LOGIN_URL` message. `/capabilities/mcp-pool` on port 3002 returns that same gate without a Gateway session. Chrome was stopped after each screenshot because the debugging port kept the process open.
 
 ## Not proven
 

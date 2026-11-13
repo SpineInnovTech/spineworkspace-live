@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-import { allCustomerRoutes } from "./navigation-catalog";
+import { allCustomerRoutes, CUSTOMER_NAV_GROUPS } from "./navigation-catalog";
 import { platformRouteManifest } from "./platform-route-manifest";
 import { resolvePlatformSection } from "./platform-sections";
 
@@ -79,6 +79,15 @@ describe("navigation catalog", () => {
   it("does not link the same route twice", () => {
     const routes = allCustomerRoutes();
     expect(new Set(routes).size).toBe(routes.length);
+  });
+
+  it("keeps provider connection ownership in Integration Manager", () => {
+    const destinations = CUSTOMER_NAV_GROUPS.flatMap((group) => group.destinations);
+    const mcp = destinations.find((destination) => destination.id === "mcp-pool");
+    const manager = destinations.find((destination) => destination.id === "integration-manager");
+    expect(mcp?.description).toContain("Provider connections stay in Integration Manager");
+    expect(mcp?.description?.toLowerCase()).not.toContain("connect github");
+    expect(manager?.description).toContain("ConnectionBindings");
   });
 
   it("only treats a /platform/<slug> destination as a page when the slug is a known section", () => {

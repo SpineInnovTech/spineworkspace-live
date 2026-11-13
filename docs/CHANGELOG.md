@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-13 — Platform Console keeps one shell across scope
+
+- Vercel is the interaction quality bar for `apps/platform`. SpineWorkspace stays the operating model: tenant, workspace, Spine context, work, projection, capability, governance, execution, reconciliation, and continuity. ADR-2026-11-13-02.
+- The console header shows tenant, workspace, and environment in one scope control at every width. The sidebar and page frame do not change with that scope. Navigation groups stay SpineWorkspace names.
+- The sign-in gate wordmark is SpineWorkspace Platform. Integration Manager owns connections. MCP Pool does not. The authenticated console was not opened. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Web platform section shows the connection split while data is still loading
 
 - With the workbench QA cookie, `/platform/integration-manager` shows Host Connections, Direct Connections, ConnectionBindings, and Workspace Connections. `/platform/mcp-pool` says it does not connect providers. Neither page finished loading its rows. This is `apps/web`, not an authenticated `apps/platform` console pass. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
