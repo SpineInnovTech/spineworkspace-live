@@ -2,7 +2,7 @@
 
 ## Current — 2026-11-13
 
-- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Twin Home counts use the mono 18px number. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
+- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Recorded cumulative-plan counts use the mono 18px number, and routed 10px captions use the 11px floor. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
 
 ## Now
 

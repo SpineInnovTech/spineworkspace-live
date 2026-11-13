@@ -98,7 +98,7 @@ export function ConsoleHeader({
       >
         <Building2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
         <span className="min-w-0 truncate">{platformScopeLabel(viewer.tenantId, viewer.workspaceId)}</span>
-        <span className="hidden shrink-0 rounded border border-border px-1.5 py-0.5 text-[10px] capitalize text-muted-foreground md:inline">
+        <span className="hidden shrink-0 rounded border border-border px-1.5 py-0.5 text-[11px] capitalize text-muted-foreground md:inline">
           {viewer.environment}
         </span>
       </Link>
@@ -115,7 +115,7 @@ export function ConsoleHeader({
       >
         <Search className="h-3.5 w-3.5 shrink-0" />
         <span className="truncate">Go to a page</span>
-        <kbd className="ml-auto hidden rounded border border-border bg-card px-1 font-mono text-[10px] md:inline">
+        <kbd className="ml-auto hidden rounded border border-border bg-card px-1 font-mono text-[11px] md:inline">
           ⌘K
         </kbd>
       </button>
@@ -188,7 +188,7 @@ export function ConsoleHeader({
                 <p className="truncate text-xs text-muted-foreground">
                   Workspace {viewer.workspaceId}
                 </p>
-                <p className="mt-1 text-[10px] text-muted-foreground">via One Access session</p>
+                <p className="mt-1 text-[11px] text-muted-foreground">via One Access session</p>
               </div>
               <Link
                 href="/account"

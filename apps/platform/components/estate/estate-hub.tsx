@@ -69,7 +69,7 @@ const HOSTING_COLOR: Record<string, string> = {
 
 function HostingBadge({ hosting }: { hosting: string }) {
   return (
-    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase ${HOSTING_COLOR[hosting] || "bg-muted text-muted-foreground border-border"}`}>
+    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase ${HOSTING_COLOR[hosting] || "bg-muted text-muted-foreground border-border"}`}>
       {hosting}
     </span>
   );
@@ -165,8 +165,8 @@ export function EstateHub() {
                     <div className="mt-1 text-sm font-medium">Cloudflare Workers</div>
                     <div className="mt-1 text-xs leading-relaxed text-background/80">Recorded marketing and app hosts. This page does not measure whether they are serving traffic.</div>
                     <div className="mt-2 flex flex-wrap gap-1.5">
-                      <span className="rounded-full bg-background/15 px-2 py-0.5 text-[10px] font-medium">spineworkspace.com</span>
-                      <span className="rounded-full bg-background/15 px-2 py-0.5 text-[10px] font-medium">app.spineworkspace.com</span>
+                      <span className="rounded-full bg-background/15 px-2 py-0.5 text-[11px] font-medium">spineworkspace.com</span>
+                      <span className="rounded-full bg-background/15 px-2 py-0.5 text-[11px] font-medium">app.spineworkspace.com</span>
                     </div>
                   </div>
 
@@ -182,8 +182,8 @@ export function EstateHub() {
                     <div className="mt-1 text-sm font-medium">Lovable / Firebase</div>
                     <div className="mt-1 text-xs leading-relaxed">4 human workbenches with real UX to steal. Don&apos;t maintain — <span className="font-semibold">extract patterns</span> and rebuild in Tier 2.</div>
                     <div className="mt-2 flex flex-wrap gap-1.5">
-                      <span className="rounded-full bg-card px-2 py-0.5 text-[10px] font-medium border">cs.spineworkspace.com</span>
-                      <span className="rounded-full bg-card px-2 py-0.5 text-[10px] font-medium border">TwinSpace</span>
+                      <span className="rounded-full bg-card px-2 py-0.5 text-[11px] font-medium border">cs.spineworkspace.com</span>
+                      <span className="rounded-full bg-card px-2 py-0.5 text-[11px] font-medium border">TwinSpace</span>
                     </div>
                   </div>
                 </div>
@@ -247,7 +247,7 @@ export function EstateHub() {
                         activeCategory === cat.id ? "bg-foreground text-background" : "bg-muted text-muted-foreground hover:bg-accent"
                       }`}
                     >
-                      {cat.label} <span className={`ml-1 rounded-full px-1.5 py-0.5 text-[10px] ${activeCategory === cat.id ? "bg-background/20 text-background" : "bg-card text-muted-foreground"}`}>{cat.count}</span>
+                      {cat.label} <span className={`ml-1 rounded-full px-1.5 py-0.5 text-[11px] ${activeCategory === cat.id ? "bg-background/20 text-background" : "bg-card text-muted-foreground"}`}>{cat.count}</span>
                     </button>
                   ))}
                 </div>
@@ -284,7 +284,7 @@ export function EstateHub() {
                 <div key={category}>
                   <div className="mb-3 flex items-center gap-2">
                     <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground">{category}</h2>
-                    <span className="rounded-full bg-foreground px-2 py-0.5 text-[10px] font-bold text-background">{items.length}</span>
+                    <span className="rounded-full bg-foreground px-2 py-0.5 text-[11px] font-bold text-background">{items.length}</span>
                     <div className="h-px flex-1 bg-muted" />
                   </div>
                   <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -340,19 +340,19 @@ export function EstateHub() {
               <p className="mt-2 text-xs leading-relaxed">These notes are not rechecked. They are not the current incident list.</p>
               <div className="mt-3 grid gap-2 md:grid-cols-2">
                 <div className="rounded-lg bg-card p-3 ring-1 ring-warning/40">
-                  <div className="flex items-center gap-2"><span className="text-xs font-semibold text-foreground">Continuity build failed</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-foreground">recorded</span></div>
+                  <div className="flex items-center gap-2"><span className="text-xs font-semibold text-foreground">Continuity build failed</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-foreground">recorded</span></div>
                   <div className="mt-1 text-xs text-muted-foreground">A 2026-11-02 note recorded a failed build for continuity.spineworkspace.com. This page does not recheck it.</div>
                 </div>
                 <div className="rounded-lg bg-card p-3 ring-1 ring-warning/40">
-                  <div className="flex items-center gap-2"><span className="text-xs font-semibold text-foreground">AI Native Integration — no build</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-foreground">recorded</span></div>
+                  <div className="flex items-center gap-2"><span className="text-xs font-semibold text-foreground">AI Native Integration — no build</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-foreground">recorded</span></div>
                   <div className="mt-1 text-xs text-muted-foreground">A 2026-11-03 note recorded failed builds. This page does not recheck them, and the address is not in the catalog.</div>
                 </div>
                 <div className="rounded-lg bg-card p-3 ring-1 ring-warning/40">
-                  <div className="flex items-center gap-2"><span className="text-xs font-semibold text-foreground">AI Workspace — DNS missing</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-foreground">recorded</span></div>
+                  <div className="flex items-center gap-2"><span className="text-xs font-semibold text-foreground">AI Workspace — DNS missing</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-foreground">recorded</span></div>
                   <div className="mt-1 text-xs text-muted-foreground">A 2026-11-03 note said Cloudflare DNS was missing for ai-workspace.spineworkspace.com. This page does not recheck it.</div>
                 </div>
                 <div className="rounded-lg bg-card p-3 ring-1 ring-warning/40">
-                  <div className="flex items-center gap-2"><span className="text-xs font-semibold text-foreground">TwinSpace — recorded 403 note</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-foreground">recorded</span></div>
+                  <div className="flex items-center gap-2"><span className="text-xs font-semibold text-foreground">TwinSpace — recorded 403 note</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-foreground">recorded</span></div>
                   <div className="mt-1 text-xs text-muted-foreground">A 2026-11-03 note recorded 403 responses at the edge. This page does not recheck them.</div>
                 </div>
               </div>

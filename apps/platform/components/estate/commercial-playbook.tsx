@@ -206,7 +206,7 @@ export function CommercialPlaybook() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <div className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] ${
+                    <div className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.16em] ${
                       group.color === "emerald" ? "bg-success/15 text-success ring-1 ring-success/30" :
                       group.color === "violet" ? "bg-primary/15 text-primary ring-1 ring-primary/30" :
                       "bg-warning/15 text-warning ring-1 ring-warning/40"
@@ -247,11 +247,11 @@ export function CommercialPlaybook() {
                       </div>
                       <div className="mt-3 grid grid-cols-2 gap-2">
                         <div className="rounded-lg bg-card px-3 py-2">
-                          <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Price</div>
+                          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Price</div>
                           <div className="mt-1 text-xs font-medium text-foreground">{item.price}</div>
                         </div>
                         <div className="rounded-lg bg-card px-3 py-2">
-                          <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Buyer</div>
+                          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Buyer</div>
                           <div className="mt-1 text-xs font-medium text-foreground">{item.buyer}</div>
                         </div>
                       </div>
@@ -435,7 +435,7 @@ export function CommercialPlaybook() {
                 </div>
                 <div className="rounded-lg border border-primary/30 bg-primary/10 p-4">
                   <div className="flex items-baseline justify-between">
-                    <span className="text-sm font-semibold text-foreground">Pro <span className="ml-1 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-primary-foreground">Most popular</span></span>
+                    <span className="text-sm font-semibold text-foreground">Pro <span className="ml-1 rounded-full bg-primary px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-foreground">Most popular</span></span>
                     <span className="text-sm font-semibold text-foreground">$499<span className="text-xs font-normal text-muted-foreground">/mo</span></span>
                   </div>
                   <div className="mt-1 text-xs text-muted-foreground">All workbenches · 20 seats · for RevOps + CS</div>

@@ -157,6 +157,10 @@ Integrations no longer repeats a second page title under the console heading. Th
 
 The sign-in continuation, the session recovery retry and sign-in actions, the Twin rail entry, and the Integrations return control use the shared console button. The sign-in gate was opened locally without a session, in light and with the dark class applied. The button label is Continue with One Access, and its address is the One Access login URL. Session recovery and the Twin rail were not opened in the browser. A signed-in console was not opened.
 
+## Recorded counts and caption floor, 2026-11-13
+
+The cumulative plan recorded 59 GitHub repos, 71 Vercel projects, 5,390 main-repo commits, 680 merged pull requests, 229 active days, and the October peak at mixed 20px and 14px sizes. Those figures now use the mono 18px number. The inverse main-repo figure keeps the light inherited text. Routed chips, badges, month labels, the marketplace caption, and the console header environment and command marks that were 10px now use the 11px floor. The selected schema name uses a 16px section title. Unused twin, network, overview, and governance panels were left alone. Planning-note, Estate Hub, Fabric control, and console header tests — 4 files, 12/12. `pnpm exec tsc --noEmit` in `apps/platform` was clean. A local stylesheet render is in `recorded-counts-1440.png`. That render is not an authenticated open of `/estate`. Verdict remains PARTIALLY COMPLETE.
+
 ## Twin Home counts, 2026-11-13
 
 Twin Home run counts were 24px. They now use the mono 18px number used by the other console metrics. The composer, count strip, and result use the console card shadow. Twin Home view tests — 1 file, 2/2. A local stylesheet render of the count strip is in `twin-metrics-1440.png`. That render is not an authenticated open of `/intelligence/twin`. Verdict remains PARTIALLY COMPLETE.

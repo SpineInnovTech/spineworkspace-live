@@ -69,6 +69,8 @@ it("uses console buttons for manifest kind filters", async () => {
     expect(button.className).not.toContain("rounded-full");
   }
   expect(filters[0]?.getAttribute("aria-pressed")).toBe("true");
+  expect(container.innerHTML).toContain("text-[11px]");
+  expect(container.innerHTML).not.toContain("text-[10px]");
 
   await act(async () => {
     filters.find((button) => button.textContent === "route1")?.click();

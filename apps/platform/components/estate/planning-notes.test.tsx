@@ -47,6 +47,7 @@ describe("estate planning notes", () => {
     expect(container.firstElementChild?.className).toContain("bg-background");
     expect(container.innerHTML).not.toContain("bg-[#0a0a0b]");
     expect(container.innerHTML).not.toContain("max-w-[1280px]");
+    expect(container.innerHTML).not.toContain("text-[10px]");
     const target = [...container.querySelectorAll("div")].find((node) => node.textContent === "7 days");
     expect(target?.className).toContain("font-mono");
     expect(target?.className).toContain("text-lg");
@@ -76,6 +77,7 @@ describe("estate planning notes", () => {
     expect(container.firstElementChild?.className).toContain("bg-background");
     expect(container.innerHTML).not.toContain("bg-[#0a0a0b]");
     expect(container.innerHTML).not.toContain("max-w-[1280px]");
+    expect(container.innerHTML).not.toContain("text-[10px]");
   });
 
   it("does not sell a capability tier from the planning note", async () => {
@@ -117,6 +119,7 @@ describe("estate planning notes", () => {
     expect(container.innerHTML).not.toContain("max-w-[1280px]");
     expect(container.innerHTML).not.toContain("bg-pink-500");
     expect(container.innerHTML).not.toContain("text-white");
+    expect(container.innerHTML).not.toContain("text-[10px]");
   });
 
   it("does not mark recorded Vercel projects as currently live", async () => {
@@ -144,6 +147,14 @@ describe("estate planning notes", () => {
     expect(container.innerHTML).not.toContain("bg-[#fafaf9]");
     expect(container.innerHTML).not.toContain("bg-zinc-900");
     expect(container.innerHTML).not.toContain("max-w-[1440px]");
+    expect(container.innerHTML).not.toContain("text-[10px]");
+    const repos = [...container.querySelectorAll("div")].find((node) => node.textContent === "59");
+    expect(repos?.className).toContain("font-mono");
+    expect(repos?.className).toContain("text-lg");
+    const mainRepo = [...container.querySelectorAll("div")].find((node) => node.textContent === "5,390");
+    expect(mainRepo?.className).toContain("font-mono");
+    expect(mainRepo?.className).toContain("text-lg");
+    expect(mainRepo?.className).not.toContain("text-foreground");
   });
 
   it("gives the intelligence note one console heading", async () => {
@@ -157,6 +168,7 @@ describe("estate planning notes", () => {
     expect(container.innerHTML).not.toContain("bg-[#fafaf9]");
     expect(container.innerHTML).not.toContain("bg-zinc-900");
     expect(container.innerHTML).not.toContain("max-w-[1280px]");
+    expect(container.innerHTML).not.toContain("text-[10px]");
     expect(container.innerHTML).not.toContain("tracking-widest");
     expect(container.innerHTML).toContain("font-display");
     const owned = [...container.querySelectorAll("div")].filter((node) =>

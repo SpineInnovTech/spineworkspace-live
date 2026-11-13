@@ -77,6 +77,9 @@ it("keeps tenant, workspace, and environment in one scope control", () => {
   expect(scope?.getAttribute("title")).toBe(PLATFORM_SCOPE_TOOLTIP);
   expect(scope?.getAttribute("aria-label")).toContain("tenant-a / workspace-a");
   expect(host.textContent).not.toContain("Current workspace");
+  const environment = [...host.querySelectorAll("span")].find((node) => node.textContent?.trim() === "development");
+  expect(environment?.className).toContain("text-[11px]");
+  expect(host.innerHTML).not.toContain("text-[10px]");
 });
 
 const groups: NavGroup[] = [

@@ -20,7 +20,7 @@ export function FabricLayers({ artifact }: { artifact: FabricLaneArtifact }) {
                 key={`${layer}-${index}`}
                 className="flex items-center gap-2.5 rounded-md border border-border bg-background px-3 py-2"
               >
-                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted font-mono text-[10px] text-muted-foreground">
+                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted font-mono text-[11px] text-muted-foreground">
                   {index + 1}
                 </span>
                 <span className="truncate font-mono text-xs text-foreground">{layer}</span>

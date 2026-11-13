@@ -342,7 +342,7 @@ export function CapabilityArchitecture() {
             <div className="col-span-12 sm:col-span-6 lg:col-span-2 rounded-lg border border-primary/30 bg-primary/10 p-3">
               <div className="text-xs font-semibold text-primary">Work · role-specific</div>
               <div className="mt-2 text-[11px] leading-relaxed text-primary">16 views per role. This is where AI capabilities differentiate. Tool vs Cognitive.</div>
-              <div className="mt-2 inline-flex rounded-full bg-primary px-2 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-primary-foreground">The product</div>
+              <div className="mt-2 inline-flex rounded-full bg-primary px-2 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-foreground">The product</div>
             </div>
           </div>
           <div className="mt-4 flex flex-wrap gap-2 text-xs">
@@ -520,7 +520,7 @@ export function CapabilityArchitecture() {
             <div className="mt-6 grid grid-cols-12 gap-4">
               {TIERS.map((tier) => (
                 <div key={tier.id} className={`col-span-12 md:col-span-6 lg:col-span-3 rounded-lg border p-5 ${tier.popular ? "border-primary/40 bg-primary/10 shadow-sm" : "border-border bg-muted"}`}>
-                  {tier.popular && <div className="inline-flex rounded-full bg-primary px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-primary-foreground">Most popular</div>}
+                  {tier.popular && <div className="inline-flex rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-foreground">Most popular</div>}
                   <div className={`text-sm font-semibold ${tier.popular ? "text-primary" : "text-foreground"} ${tier.popular ? "mt-2" : ""}`}>{tier.label}</div>
                   <div className="mt-1 flex items-baseline gap-1">
                     <span className={`font-display text-2xl font-semibold tracking-tight ${tier.popular ? "text-primary" : "text-foreground"}`}>{tier.price}</span>

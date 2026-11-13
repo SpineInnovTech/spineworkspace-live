@@ -88,7 +88,7 @@ export function FabricManifestInventory({ manifests }: { manifests: FabricManife
               aria-pressed={activeKind === group.kind}
             >
               {group.kind}
-              <span className="font-mono text-[10px]">{group.entries.length}</span>
+              <span className="font-mono text-[11px]">{group.entries.length}</span>
             </Button>
           ))}
         </div>
@@ -123,7 +123,7 @@ export function FabricManifestInventory({ manifests }: { manifests: FabricManife
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
                       {entry.owner ? (
-                        <Badge variant="secondary" className="text-[10px]">
+                        <Badge variant="secondary" className="text-[11px]">
                           {entry.owner}
                         </Badge>
                       ) : null}

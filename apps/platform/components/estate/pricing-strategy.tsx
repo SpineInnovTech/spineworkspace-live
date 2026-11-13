@@ -201,7 +201,7 @@ export function PricingStrategy() {
               <div className="flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-card text-xs">◈</span>
                 <div className="text-xs font-semibold text-foreground">1. Connectors</div>
-                <span className="ml-auto rounded-full bg-success px-2 py-0.5 text-[10px] font-bold text-primary-foreground">FREE</span>
+                <span className="ml-auto rounded-full bg-success px-2 py-0.5 text-[11px] font-bold text-primary-foreground">FREE</span>
               </div>
               <div className="mt-3 text-xs leading-relaxed text-muted-foreground">Connect any source — Salesforce, Jira, Zendesk, etc. Unlimited. No charge to connect.</div>
               <div className="mt-3 flex flex-wrap gap-1">
@@ -215,7 +215,7 @@ export function PricingStrategy() {
               <div className="flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-xs text-primary-foreground">⇄</span>
                 <div className="text-xs font-semibold text-foreground">2. Pipelines</div>
-                <span className="ml-auto rounded-full border border-border bg-card px-2 py-0.5 text-[10px] font-bold text-foreground">INCLUDED</span>
+                <span className="ml-auto rounded-full border border-border bg-card px-2 py-0.5 text-[11px] font-bold text-foreground">INCLUDED</span>
               </div>
               <div className="mt-3 text-xs leading-relaxed text-muted-foreground">Define what flows: which entities, which events, which AI. Pipelines are config, not cost.</div>
               <div className="mt-3 space-y-1 text-[11px]">
@@ -228,7 +228,7 @@ export function PricingStrategy() {
               <div className="flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-success text-xs text-primary-foreground">≋</span>
                 <div className="text-xs font-semibold text-foreground">3. Data Flow</div>
-                <span className="ml-auto rounded-full bg-success px-2 py-0.5 text-[10px] font-bold text-primary-foreground">METERED</span>
+                <span className="ml-auto rounded-full bg-success px-2 py-0.5 text-[11px] font-bold text-primary-foreground">METERED</span>
               </div>
               <div className="mt-3 text-xs leading-relaxed text-muted-foreground">This is what you pay for: records synced, events processed, AI invoked, actions executed.</div>
               <div className="mt-3 space-y-1 text-[11px] font-medium">
@@ -242,7 +242,7 @@ export function PricingStrategy() {
               <div className="flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-foreground text-xs text-background">$</span>
                 <div className="text-xs font-semibold text-foreground">4. Billing</div>
-                <span className="ml-auto rounded-full bg-foreground px-2 py-0.5 text-[10px] font-bold text-background">PAY-AS-YOU-GO</span>
+                <span className="ml-auto rounded-full bg-foreground px-2 py-0.5 text-[11px] font-bold text-background">PAY-AS-YOU-GO</span>
               </div>
               <div className="mt-3 text-xs leading-relaxed text-muted-foreground">Monthly bill = flow × rate. Tiers give volume discounts. No seat tax, no connector tax.</div>
               <div className="mt-3 rounded-lg bg-card p-2.5 text-[11px]">
@@ -281,7 +281,7 @@ export function PricingStrategy() {
                   <div className="text-sm font-semibold text-foreground">{tier.label}</div>
                   <div className="text-[11px] text-muted-foreground">{tier.bestFor}</div>
                 </div>
-                {tier.popular ? <span className="rounded-full bg-foreground px-2 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-background">Most popular</span> : null}
+                {tier.popular ? <span className="rounded-full bg-foreground px-2 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-background">Most popular</span> : null}
               </div>
               <div className="mt-4 flex items-baseline gap-1">
                 <span className="font-display text-3xl font-semibold tracking-tight text-foreground">{tier.price}</span>

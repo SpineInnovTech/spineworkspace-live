@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Recorded counts and console captions share the type floor
+
+- Cumulative-plan recorded counts use the mono 18px number. Routed captions that were 10px now use the 11px console floor. The selected schema name uses the section title size. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Twin Home counts use the console number
 
 - Twin Home run counts use the mono 18px number. The composer, count strip, and result use the console card shadow. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

@@ -86,7 +86,7 @@ function ChecksBadge({ artifact }: { artifact: FabricLaneArtifact }) {
   return (
     <Badge
       variant={status === "not-evaluated" ? "outline" : status === "passing" ? "success" : "warning"}
-      className="text-[10px]"
+      className="text-[11px]"
     >
       {status === "not-evaluated"
         ? "Equivalence not evaluated for this lane"

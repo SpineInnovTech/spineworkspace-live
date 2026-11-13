@@ -7,13 +7,13 @@ import type { FabricLaneArtifact } from "@/lib/fabric-artifact";
 function ResultBadge({ result }: { result: "PASS" | "FAIL" | "NOT_EVALUATED" }) {
   if (result === "NOT_EVALUATED") {
     return (
-      <Badge variant="outline" className="text-[10px]">
+      <Badge variant="outline" className="text-[11px]">
         not evaluated
       </Badge>
     );
   }
   return (
-    <Badge variant={result === "PASS" ? "success" : "error"} className="text-[10px]">
+    <Badge variant={result === "PASS" ? "success" : "error"} className="text-[11px]">
       {result}
     </Badge>
   );
@@ -124,11 +124,11 @@ export function FabricChecks({ artifact }: { artifact: FabricLaneArtifact }) {
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">
                     {row.policyRef ? (
-                      <Badge variant="outline" className="font-mono text-[10px]">
+                      <Badge variant="outline" className="font-mono text-[11px]">
                         {row.policyRef}
                       </Badge>
                     ) : null}
-                    <Badge variant={row.inLegacyRegistry ? "secondary" : "warning"} className="text-[10px]">
+                    <Badge variant={row.inLegacyRegistry ? "secondary" : "warning"} className="text-[11px]">
                       {row.inLegacyRegistry ? "in registry" : "missing"}
                     </Badge>
                   </div>

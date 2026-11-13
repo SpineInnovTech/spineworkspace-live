@@ -36,7 +36,7 @@ export function FabricProvenance({ artifact }: { artifact: FabricLaneArtifact })
         <h2 id="fabric-provenance-heading" className="text-sm font-semibold text-foreground">
           Provenance
         </h2>
-        <Badge variant="outline" className="font-mono text-[10px]">
+        <Badge variant="outline" className="font-mono text-[11px]">
           {provenance.compilerVersion}
         </Badge>
       </div>

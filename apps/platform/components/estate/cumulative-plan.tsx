@@ -187,9 +187,9 @@ function StatusDot({ status }: { status: string }) {
 }
 
 function SevBadge({ sev }: { sev: string }) {
-  if (sev === "—") return <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">—</span>;
+  if (sev === "—") return <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">—</span>;
   const c = sev === "CRITICAL" ? "bg-[var(--danger-muted)] text-[var(--danger-muted-foreground)] ring-danger/40" : sev === "HIGH" ? "bg-[var(--warning-muted)] text-[var(--warning-muted-foreground)] ring-warning/40" : "bg-muted text-muted-foreground ring-border";
-  return <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide ring-1 ${c}`}>{sev}</span>;
+  return <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold tracking-wide ring-1 ${c}`}>{sev}</span>;
 }
 
 function ActionBadge({ action }: { action: string }) {
@@ -206,7 +206,7 @@ function ActionBadge({ action }: { action: string }) {
     "ARCHIVE": "bg-muted text-muted-foreground ring-1 ring-border",
     "CONSOLIDATE": "bg-[var(--warning-muted)] text-[var(--warning-muted-foreground)] ring-1 ring-warning/40",
   };
-  return <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide ${map[action] || "bg-muted text-muted-foreground"}`}>{action}</span>;
+  return <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold tracking-wide ${map[action] || "bg-muted text-muted-foreground"}`}>{action}</span>;
 }
 
 export function CumulativePlan() {
@@ -254,32 +254,32 @@ export function CumulativePlan() {
               <div className="mt-2 grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-lg bg-card px-3 py-3 ring-1 ring-border">
                   <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">GitHub repos</div>
-                  <div className="text-xl font-semibold tracking-tight text-foreground">59</div>
+                  <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">59</div>
                   <div className="text-[11px] text-muted-foreground">~1.4 GB total</div>
                 </div>
                 <div className="rounded-lg bg-card px-3 py-3 ring-1 ring-border">
                   <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Vercel projects</div>
-                  <div className="text-xl font-semibold tracking-tight text-foreground">71</div>
+                  <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">71</div>
                   <div className="text-[11px] text-muted-foreground">~15 recorded addresses</div>
                 </div>
                 <div className="rounded-lg bg-foreground px-3 py-3 text-background">
                   <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-background/70">Main repo</div>
-                  <div className="text-xl font-semibold tracking-tight">5,390</div>
+                  <div className="mt-1 font-mono text-lg font-semibold tabular-nums">5,390</div>
                   <div className="text-[11px] text-background/75">commits · 355 MB</div>
                 </div>
               </div>
               <div className="mt-2 grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-lg bg-card px-3 py-2 ring-1 ring-border">
                   <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">PRs merged</div>
-                  <div className="text-sm font-semibold text-foreground">680</div>
+                  <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">680</div>
                 </div>
                 <div className="rounded-lg bg-card px-3 py-2 ring-1 ring-border">
                   <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Active days</div>
-                  <div className="text-sm font-semibold text-foreground">229</div>
+                  <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">229</div>
                 </div>
                 <div className="rounded-lg bg-card px-3 py-2 ring-1 ring-border">
                   <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Peak month</div>
-                  <div className="text-sm font-semibold text-foreground">Oct 1,786</div>
+                  <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">Oct 1,786</div>
                 </div>
               </div>
               <div className="mt-3 text-center text-[11px] text-muted-foreground">Peak day 2026-10-03 — 261 commits · 52-day streak</div>
@@ -295,7 +295,7 @@ export function CumulativePlan() {
               {MONTHS.map(m => (
                 <div key={m.m} className="flex flex-1 flex-col items-center gap-1.5">
                   <div className="w-full rounded-t-lg bg-foreground transition-all" style={{ height: `${Math.max(6, (m.c / maxC) * 72)}px`, opacity: m.m === "Oct" ? 1 : 0.85 }} title={`${m.m}: ${m.c}`} />
-                  <span className={`text-[10px] font-medium ${m.m === "Oct" ? "text-foreground font-bold" : "text-muted-foreground"}`}>{m.m}</span>
+                  <span className={`text-[11px] font-medium ${m.m === "Oct" ? "text-foreground font-bold" : "text-muted-foreground"}`}>{m.m}</span>
                 </div>
               ))}
             </div>
@@ -331,8 +331,8 @@ export function CumulativePlan() {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <span className="truncate text-xs font-semibold text-foreground">{r.name}</span>
-                          <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">{r.size}</span>
-                          <span className="shrink-0 rounded-full bg-card px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground ring-1 ring-border">{r.lang}</span>
+                          <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">{r.size}</span>
+                          <span className="shrink-0 rounded-full bg-card px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground ring-1 ring-border">{r.lang}</span>
                         </div>
                         <div className="mt-1 text-xs leading-relaxed text-muted-foreground">{r.note}</div>
                       </div>
@@ -373,7 +373,7 @@ export function CumulativePlan() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className={`truncate text-xs font-semibold ${p.status === "PRIMARY" ? "text-background" : "text-foreground"}`}>{p.name}</span>
-                    <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${p.status === "PRIMARY" ? "bg-card text-foreground" : "bg-muted text-muted-foreground ring-1 ring-border"}`}>{p.status}</span>
+                    <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-bold ${p.status === "PRIMARY" ? "bg-card text-foreground" : "bg-muted text-muted-foreground ring-1 ring-border"}`}>{p.status}</span>
                   </div>
                   <div className={`mt-0.5 truncate text-[11px] ${p.status === "PRIMARY" ? "text-background/75" : "text-muted-foreground"}`}>{p.url}</div>
                   <div className={`mt-1 text-xs leading-relaxed ${p.status === "PRIMARY" ? "text-background/75" : "text-muted-foreground"}`}>{p.note}</div>
@@ -454,7 +454,7 @@ export function CumulativePlan() {
                       <div className={`text-xs font-semibold leading-tight ${titleTone}`}>{g.title}</div>
                       <div className={`mt-1 text-xs leading-relaxed ${noteTone}`}>{g.note}</div>
                     </div>
-                    <div className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold uppercase tracking-wide ring-1 h-fit ${g.status === "closed" ? "bg-[var(--success-muted)] text-[var(--success-muted-foreground)] ring-success/40" : g.status === "verified" ? "bg-[var(--success-muted)] text-[var(--success-muted-foreground)] ring-success/40" : g.status === "open" ? "bg-[var(--warning-muted)] text-[var(--warning-muted-foreground)] ring-warning/40" : g.status === "partly" ? "bg-[var(--info-muted)] text-[var(--info-muted-foreground)] ring-info/40" : "bg-muted text-muted-foreground ring-border"}`}>{g.status}</div>
+                    <div className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-semibold uppercase tracking-wide ring-1 h-fit ${g.status === "closed" ? "bg-[var(--success-muted)] text-[var(--success-muted-foreground)] ring-success/40" : g.status === "verified" ? "bg-[var(--success-muted)] text-[var(--success-muted-foreground)] ring-success/40" : g.status === "open" ? "bg-[var(--warning-muted)] text-[var(--warning-muted-foreground)] ring-warning/40" : g.status === "partly" ? "bg-[var(--info-muted)] text-[var(--info-muted-foreground)] ring-info/40" : "bg-muted text-muted-foreground ring-border"}`}>{g.status}</div>
                   </div>
                   );
                 })}
@@ -472,7 +472,7 @@ export function CumulativePlan() {
               <div key={ph.name} className="rounded-lg border border-border bg-background p-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-foreground">{ph.name}</span>
-                  <span className="rounded-full bg-card px-2 py-0.5 text-[10px] font-medium text-muted-foreground ring-1 ring-border">{ph.when} · {ph.commits}</span>
+                  <span className="rounded-full bg-card px-2 py-0.5 text-[11px] font-medium text-muted-foreground ring-1 ring-border">{ph.when} · {ph.commits}</span>
                 </div>
                 <div className="mt-1 text-xs leading-relaxed text-muted-foreground">{ph.note}</div>
               </div>
@@ -504,8 +504,8 @@ export function CumulativePlan() {
                     <div key={s.what} className="rounded-lg border border-border bg-card p-3 shadow-sm">
                       <div className="text-xs font-semibold leading-tight text-foreground">{s.what}</div>
                       <div className="mt-1 flex flex-wrap gap-1.5">
-                        <span className="rounded-full bg-foreground px-2 py-0.5 text-[10px] font-medium text-background">{s.owner}</span>
-                        <span className="rounded-full bg-card px-2 py-0.5 text-[10px] font-medium text-muted-foreground ring-1 ring-border">{s.gap}</span>
+                        <span className="rounded-full bg-foreground px-2 py-0.5 text-[11px] font-medium text-background">{s.owner}</span>
+                        <span className="rounded-full bg-card px-2 py-0.5 text-[11px] font-medium text-muted-foreground ring-1 ring-border">{s.gap}</span>
                       </div>
                       <div className="mt-2 rounded-lg bg-background px-2.5 py-2 text-xs leading-relaxed text-muted-foreground">
                         <span className="font-semibold text-foreground">Done when:</span> {s.doneWhen}

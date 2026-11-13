@@ -213,7 +213,7 @@ export function SchemasPanel({
             <article className="min-w-0 space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h3 className="text-xl font-semibold">{selected.object_type}</h3>
+                  <h3 className="text-base font-semibold tracking-tight">{selected.object_type}</h3>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {selected.primary_domain} · {selected.kind}
                   </p>
