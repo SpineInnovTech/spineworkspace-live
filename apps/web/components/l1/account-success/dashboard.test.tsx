@@ -66,8 +66,8 @@ describe("Recovered Customer Success dashboard", () => {
   it("does not turn unrelated record counts into business KPI values or invent accounts", () => {
     state.data = { accounts: [], summary: { totalEntities: 24, readinessScore: 90 } };
     render(<AccountSuccessDashboard />);
-    expect(screen.getByText("Bring your accounts into view")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Set up a connection" }).getAttribute("href")).toBe("/workspace/setup#setup-connection");
+    expect(screen.getByText("No customer context yet")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Review host connections" }).getAttribute("href")).toBe("/workspace/work/account-success/dashboard?scope=team&team=t1&workId=w1&entity=a1&stage=host-discovery");
     expect(screen.queryByText("Health Distribution")).toBeNull();
     expect(screen.queryByText("Renewals (60d)")).toBeNull();
     expect(screen.queryByRole("button", { name: /Log Activity|Create Task|Add Account/ })).toBeNull();

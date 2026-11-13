@@ -2,6 +2,7 @@
 import { verifiedOnboardingProgress } from "@/lib/onboarding/verified-progress";
 import { NextRequest, NextResponse } from "next/server";
 import {
+  accountSuccessResponsibility,
   estateProjectionIdForLabel,
   workProfileHomePath,
   workRoleOption,
@@ -108,6 +109,7 @@ export async function POST(request: NextRequest) {
     "entryDomain",
     "entry_domain",
     "domain",
+    "responsibility",
   ];
   if (
     !body ||
@@ -133,6 +135,11 @@ export async function POST(request: NextRequest) {
   }
   const option = workRoleOption((body as { role?: unknown }).role);
   if (!option) return json({ error: "work_role_invalid" }, 400);
+  const requestedResponsibility = (body as { responsibility?: unknown }).responsibility;
+  const responsibility = accountSuccessResponsibility(requestedResponsibility);
+  if (requestedResponsibility !== undefined && (!responsibility || responsibility.workRole !== option.role)) {
+    return json({ error: "work_role_invalid" }, 400);
+  }
   const entryProjection =
     typeof rawEntryDomain === "string"
       ? resolveSolutionEntry(
@@ -166,6 +173,7 @@ export async function POST(request: NextRequest) {
     const workProfile = {
       role: option.role,
       projectionId: canonicalDomain,
+      ...(responsibility ? { responsibility: responsibility.id } : {}),
       industry:
         typeof typedBody.industry === "string" && typedBody.industry.trim()
           ? typedBody.industry.trim()
@@ -267,6 +275,7 @@ export async function POST(request: NextRequest) {
       role: (body as { role: unknown }).role,
       industry: context.industry,
       organization: context.organization,
+      ...(responsibility ? { responsibility: responsibility.id } : {}),
     };
     const updateRes = await (
       await resolveGatewayFetcher()

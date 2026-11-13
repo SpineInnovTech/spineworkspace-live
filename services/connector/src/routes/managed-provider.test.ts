@@ -215,6 +215,42 @@ describe("generic personal provider broker boundary", () => {
       "unavailable"
     );
   });
+  it("resolves the onedrive catalog id to the configured one-drive OAuth provider", async () => {
+    const fetcher = vi.fn(async (input: string | Request, init?: RequestInit) => {
+      expect(init?.redirect).toBe("manual");
+      const url = new URL(typeof input === "string" ? input : input.url);
+      if (url.pathname === "/integrations")
+        return Response.json({
+          data: [
+            {
+              unique_key: "one-drive",
+              provider: "one-drive",
+              updated_at: "2026-01-01T00:00:00Z",
+              missing_fields: [],
+            },
+          ],
+        });
+      if (url.pathname === "/providers")
+        return Response.json({ data: [{ name: "one-drive", auth_mode: "OAUTH2" }] });
+      throw new Error("unexpected broker request");
+    });
+    vi.stubGlobal("fetch", fetcher);
+    const response = await send("catalog", {
+      providers: ["onedrive"],
+      environment: "development",
+    });
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as {
+      providers: Array<{ id: string; integrationId: string; provider: string; configurationVersion: string }>;
+    };
+    expect(body.providers).toHaveLength(1);
+    expect(body.providers[0]).toMatchObject({
+      id: "onedrive",
+      integrationId: "one-drive",
+      provider: "one-drive",
+    });
+    expect(body.providers[0].configurationVersion).toMatch(/^nango-personal-v1:[a-f0-9]{64}$/);
+  });
   it("keeps special HubSpot ownership out of generic authorization", async () => {
     fixture();
     expect(

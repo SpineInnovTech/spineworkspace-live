@@ -238,6 +238,7 @@ export const NANGO_INTEGRATION_MAP: Record<string, string> = {
   outlook: "outlook",
   "google-calendar": "google-calendar",
   "google-drive": "google-drive",
+  onedrive: "one-drive",
   "one-drive": "one-drive",
   dropbox: "dropbox",
   box: "box",

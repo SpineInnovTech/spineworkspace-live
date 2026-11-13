@@ -6,6 +6,7 @@
  * Now powered by the 16-table CSM Intelligence data model.
  */
 import { useRouter, useSearchParams } from "next/navigation";
+import { EMPTY_ACCOUNT_SUCCESS_HOME, HOST_DISCOVERY_PROMPT } from "@/lib/account-success/signup-to-continuity";
 import Link from "next/link";
 import {
   HeartPulse,
@@ -94,12 +95,19 @@ export function AccountSuccessDashboard({
   }
 
   if (!accounts.length && !tasks.length && !engagements.length && !risks.length) {
+    const reviewingHost = search.get("stage") === "host-discovery";
+    const home = new URLSearchParams(search.toString());
+    home.delete("stage");
+    const discovery = new URLSearchParams(search.toString());
+    discovery.set("stage", "host-discovery");
+    const homeHref = `/workspace/work/account-success/dashboard${home.size ? `?${home}` : ""}`;
+    const discoveryHref = `/workspace/work/account-success/dashboard?${discovery}`;
     return <section className={`p-4 sm:p-6 ${className ?? ""}`} data-testid="account-success-dashboard">
       <div className="rounded-xl border border-dashed border-border bg-card p-6 sm:p-8">
-        <h2 className="text-xl font-semibold">Bring your accounts into view</h2>
-        <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">No account data is available in this view yet. Connect a source and confirm your access to see account health, renewals and follow-ups. Missing data is not a zero.</p>
-        <Link href="/workspace/setup#setup-connection" className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground">Set up a connection</Link>
-        <p className="mt-4 text-xs text-muted-foreground">Already connected? Check the connection status or ask your workspace owner to confirm access.</p>
+        <h2 className="text-xl font-semibold">{reviewingHost ? HOST_DISCOVERY_PROMPT.title : EMPTY_ACCOUNT_SUCCESS_HOME.title}</h2>
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">{reviewingHost ? HOST_DISCOVERY_PROMPT.body : EMPTY_ACCOUNT_SUCCESS_HOME.body}</p>
+        <Link href={reviewingHost ? homeHref : discoveryHref} className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground">{reviewingHost ? "Back to Account Success" : "Review host connections"}</Link>
+        {reviewingHost ? <p className="mt-4 text-xs text-muted-foreground">The active host has not reported tools. Nothing is connected until you review and consent.</p> : null}
       </div>
     </section>;
   }

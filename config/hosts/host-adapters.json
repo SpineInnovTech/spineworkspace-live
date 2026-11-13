@@ -619,6 +619,8 @@
       "models": [],
       "accounts": [],
       "auth": "descope-accesskey:env:DESCOPE_HOST_KEY_LOVABLE",
+      "project_id": "7961e42c-9b6e-465a-aaa1-e798fdba1f14",
+      "notes": "Connected Lovable project. Claude, Cursor, ChatGPT, and any other registered host can complete login. The token does not choose the host.",
       "requiredSecretRefs": [
         "DESCOPE_HOST_KEY_LOVABLE"
       ]

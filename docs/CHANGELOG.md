@@ -1,4 +1,8 @@
-# Changelog
+## 2026-11-13 — Account Success signup to the next session
+
+- Account Success and Technical Account Success share one governed sequence from signup through the next work session. The workbench asks which responsibility applies, opens that projection, and shows an empty home until customer context exists. Discovery does not bind or ingest. A proposal is not execution, and a provider acknowledgement is not complete until readback matches.
+- Login through the connected Lovable project can finish on any registered host. The issuer is configured on the gateway. Tenant, role, and host come from `lovable_identity_bindings`. A token claim cannot choose the host. Migration `041` is added and is not applied. No Worker was deployed.
+- Local proof: web journey and UI 49, workspace start route 43, Lovable auth 16, gateway and workbench typechecks clean. A local session saved the TAM responsibility onto Technical Account Success and rejected that responsibility on the Customer Success role. [Evidence](evidence/2026-11-13/account-success-signup-to-continuity.md).
 
 ## 2026-11-13 — Combined backend to frontend map
 
@@ -19,6 +23,13 @@
 - The home page shows those planes and the connector catalog. App marks load from the Simple Icons 15.22.0 CDN, with the Google favicon CDN for apps that release does not publish. A listed app is a catalog entry, not a live connection.
 - Trace: SPINE-UI, SPINE-ECO
 - Boundary: no connector credentials, no new provider adapters, and no claim that MuleSoft or Salesforce is installed in a workspace.
+
+## 2026-11-13 — Provision 100 managed connectors
+
+- The platform Connect catalog and the gateway managed-provider set now share one list of 100 OAuth connectors. Existing connector classes stay in place. The 62 providers that had no class register through one managed-provider connector, which does not store a credential or call the provider. HubSpot stays on its own authority path.
+- New seed rows in the transitional connector catalog are `beta`. They are not marked production-available. The YAML catalog is 116 rows because it also keeps API-key and legacy entries. `monday.com` stays on the existing `monday_com` row.
+- No remote seed, D1 write, or production deploy was run. Marketplace cards appear when the gateway returns the catalog; authorization still depends on the managed provider being configured for that account.
+- The catalog id `onedrive` resolves to the configured managed provider `one-drive`, so Connect can use that OAuth app.
 
 ## 2026-11-11 — Owner-schema release tooling and migration 113 repair
 
