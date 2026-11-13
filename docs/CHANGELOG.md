@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Fabric identifiers and catalog facts use the console line
+
+- Compiled section names, deployment variable names, and MCP catalog facts use the 14px console line. The compiled-lane status is a sentence at that size. Step marks, short badges, JSON documents, and the draft editor stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Live directory rows use the console line
 
 - Tenant, release, and declared-host names use the panel title. Record identifiers, timestamps, route admissions, and secondary directory sentences use the 14px console line. JSON documents, value chips, and the draft editor stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

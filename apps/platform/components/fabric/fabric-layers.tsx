@@ -43,7 +43,7 @@ export function FabricLayers({ artifact }: { artifact: FabricLaneArtifact }) {
             {artifact.effectiveSections.map((section) => (
               <li
                 key={section}
-                className="rounded-md border border-border bg-background px-2 py-1 font-mono text-[11px] text-muted-foreground"
+                className="rounded-md border border-border bg-background px-2 py-1 font-mono text-sm leading-6 text-muted-foreground"
               >
                 {section}
               </li>

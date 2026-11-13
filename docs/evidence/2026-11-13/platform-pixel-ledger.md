@@ -153,6 +153,10 @@ The schema, route, and mapping filters, the workspace version comparison and dra
 
 Integrations no longer repeats a second page title under the console heading. The connect steps stay. Capability cards, schema and route details, policy definitions, knowledge results, context domains, MCP server rows, the tool inventory, governance plan details, and the evidence loading line now use a muted inset on the console border. Schema, route, policy, capability, and knowledge search, plus the MCP server name and endpoint, use `ConsoleInput`. The connected-tools note uses the console card. Capability and Integration Manager tests passed, and platform typecheck passed. These screens were not opened in a signed-in browser.
 
+## Fabric identifiers and catalog facts, 2026-11-13
+
+Compiled section names and deployment variable names use the 14px mono line. MCP Marketplace tool, resource, and auth facts use the 14px console line. The compiled-lane status is a sentence at that size. Layer step marks, short result badges, JSON documents, schema value chips, and the draft editor stay dense. `pnpm exec vitest run` in `apps/platform` — 118 files, 801/801. `pnpm exec tsc --noEmit` in `apps/platform` was clean. A local stylesheet of those lines is in `console-fabric-identifiers-1440.png`. That render is not an authenticated open. Verdict remains PARTIALLY COMPLETE.
+
 ## Live directory rows, 2026-11-13
 
 Tenant names, release services, and declared-host names use the panel title. Board identifiers and timestamps, pipeline traces, reconciliation ids, API-check ids, continuity run ids, model-route admissions, schema field and object names, version actors and times, environment lanes, configuration stamps, and host endpoints use the 14px console line. Identifiers use the mono face. Shared table headers stay 12px. JSON documents, schema value chips, step marks, and the draft editor stay dense. `pnpm exec vitest run` in `apps/platform` — 116 files, 798/798. `pnpm exec tsc --noEmit` in `apps/platform` was clean. A local stylesheet of those rows is in `console-directory-rows-1440.png`. That render is not an authenticated open. Verdict remains PARTIALLY COMPLETE.

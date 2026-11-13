@@ -43,7 +43,7 @@ export default function McpMarketplacePage() {
               <p className="line-clamp-2 text-sm leading-6 text-muted-foreground">
                 {s.description}
               </p>
-              <div className="mt-auto flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+              <div className="mt-auto flex flex-wrap items-center gap-1.5 text-sm leading-6 text-muted-foreground">
                 <AssetTypeBadge type="mcp-server" />
                 <span>{s.tools.length} tools</span>
                 <span aria-hidden>·</span>
