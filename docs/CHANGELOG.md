@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-13 — Spine is the hub, projections are the spokes
+
+- The hub is the Spine Fabric. Gateway stays the access boundary, and Governance stays the authority for policy and consequences. The Workbench reads a projection from the Projection Service. It does not read raw Spine tables or compose business truth from SaaS APIs.
+- Immediate reads, capability resolution, policy checks, approvals, and command preparation stay request/response. Ingestion, projection rebuild, signals, continuity, audit, reconciliation, and live refresh are events. Consequential work stays a command until readback is reconciled. `projection.updated` names the projections the engine affected, and only those views re-read.
+- A connector sync completion is an observation, not a projection commit. The access stream does not invent a rehydrate. No Worker was deployed. [Evidence](evidence/2026-11-13/workbench-spine-hub-projection-spokes.md).
+
 ## 2026-11-13 — Creamy data load, then full sync in 12 hours
 
 - Signup records a creamy load plan and asks connector sync to admit one bounded extract when a unique authorized connection exists. Opening the workspace still succeeds when nothing can be admitted. The full sync waits 12 hours after the creamy extract, and a sweep before that does not start another sync.

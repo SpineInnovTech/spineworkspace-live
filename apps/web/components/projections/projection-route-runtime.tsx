@@ -18,6 +18,7 @@ import { canonicalWorkbenchMode, workbenchModePath, type WorkbenchMode } from "@
 import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
 import type { CanvasBlockDefinition } from "@/lib/projection-registry/registry";
 import { PublishNavSummary } from "@/lib/hooks/use-nav-summary";
+import { WorkbenchHubEvents } from "@/components/projections/workbench-hub-events";
 import { EditableDomainView } from "@/components/l1/shared/editable-domain-view";
 
 function PublishWorkbenchScope(_props: { scope: unknown }) {
@@ -232,6 +233,7 @@ export function ProjectionRouteRuntime({
   return (
     <>
       {/* Governed nav counts — published only when the canvas carried them. */}
+      <WorkbenchHubEvents projectionId={result.profile?.projectionId ?? ""} />
       <PublishNavSummary summary={result.navigationSummary ?? null} />
       <PublishWorkbenchScope scope={result.scopeAvailable ?? null} />
       <div className="flex h-full min-h-0">

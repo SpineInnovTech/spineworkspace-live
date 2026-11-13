@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { EntityAssembler } from "./entity-assembler";
 import { mapSpineEntityToView } from "../types/index";
@@ -20,6 +20,64 @@ const neonRow = {
   updated_at: "1790000500000",
   canonical_fields: null,
 };
+
+describe("EntityAssembler — Spine hub before pipeline API", () => {
+  it("projects stored Spine rows and does not call the pipeline API", async () => {
+    const fetch = vi.fn(async () =>
+      Response.json([{ id: "api-only", name: "API account", entity_type: "account" }])
+    );
+    const assembler = new EntityAssembler({
+      PIPELINE: { fetch },
+      SPINE_ENTITY_READER: async () => [neonRow],
+    });
+
+    const entities = await assembler.assemble({
+      tenant_id: "iw-customer-zero",
+      department: "sales",
+    } as any);
+
+    expect(fetch).not.toHaveBeenCalled();
+    expect(assembler.lastReadPath).toBe("hyperdrive");
+    expect(entities.map((entity) => entity.id)).toEqual(["canon_3y9j5a"]);
+  });
+
+  it("uses the pipeline API only when the hub has no rows", async () => {
+    const fetch = vi.fn(async () =>
+      Response.json([
+        {
+          canonical_id: "acct-api",
+          entity_type: "account",
+          tenant_id: "tenant-empty",
+          payload: { name: "API account" },
+          evidence_refs: [],
+          metadata: {
+            created_at: "2026-11-13T00:00:00.000Z",
+            updated_at: "2026-11-13T00:00:00.000Z",
+          },
+        },
+      ])
+    );
+    const assembler = new EntityAssembler({
+      PIPELINE: { fetch },
+      SPINE_ENTITY_READER: async () => [],
+      DB: {
+        prepare: (sql: string) => ({
+          all: async () => ({ results: sql.startsWith("PRAGMA") ? [] : [] }),
+          bind: () => ({ all: async () => ({ results: [] }) }),
+        }),
+      },
+    });
+
+    const entities = await assembler.assemble({
+      tenant_id: "tenant-empty",
+      department: "account-success",
+    } as any);
+
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(assembler.lastReadPath).toBe("pipeline");
+    expect(entities.map((entity) => entity.id)).toEqual(["acct-api"]);
+  });
+});
 
 describe("EntityAssembler — injected Spine reader (Hyperdrive path)", () => {
   it("reads through SPINE_ENTITY_READER, scoped to the tenant, and records the path", async () => {
