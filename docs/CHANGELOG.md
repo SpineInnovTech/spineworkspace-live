@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-13 — Homepage account-file layout
+
+- The apex homepage now leads with the canonical lines “Humans govern the business.” and “AI helps the work.” beside the existing workbench preview. The full lead and tagline are on the page. Shared heroes on other routes are unchanged.
+- Get started still opens the workspace chooser. Account Success still points at the app signup for that domain. How it works, the five platform parts, and the product tour stay on their existing routes.
+- No new claims, prices, or customers. Sample workbench images remain labeled as sample data. [Local proof](evidence/2026-11-13/marketing-home-ledger.md).
+
 ## 2026-11-13 — Provision 100 managed connectors
 
 - The platform Connect catalog and the gateway managed-provider set now share one list of 100 OAuth connectors. Existing connector classes stay in place. The 62 providers that had no class register through one managed-provider connector, which does not store a credential or call the provider. HubSpot stays on its own authority path.

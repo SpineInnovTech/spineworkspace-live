@@ -61,6 +61,61 @@ test("product gallery supports keyboard tabs and full-size viewing", async ({ pa
   await expect(enlarge).toBeFocused();
 });
 
+test("homepage actions reach the wired entry, explanation, platform, and tour routes", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+
+  const getStarted = page
+    .locator(".ws-page-hero-copy")
+    .getByRole("link", { name: "Get started", exact: true });
+  await Promise.all([page.waitForURL(/\/get-started$/, { timeout: 20_000 }), getStarted.click()]);
+  const choices = page.getByRole("region", { name: "Choose your workspace" });
+  const active = choices.getByRole("link", {
+    name: /Account Success Available for design partners/,
+  });
+  const signup = new URL((await active.getAttribute("href")) ?? "");
+  expect(signup.origin).toBe("https://app.spineworkspace.com");
+  expect(signup.pathname).toBe("/signup");
+  expect(signup.searchParams.get("entry_domain")).toBe("account-success");
+  expect(signup.searchParams.get("next")).toBe("/workspace/work/account-success/dashboard");
+
+  await page.goto("/");
+  await Promise.all([
+    page.waitForURL(/\/how-it-works$/, { timeout: 20_000 }),
+    page.getByRole("link", { name: "See how it works", exact: true }).click(),
+  ]);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "From sign-in to your next step." }),
+  ).toBeVisible();
+
+  for (const [name, path] of [
+    ["Fabric", "/platform/fabric"],
+    ["Workbench", "/platform/workbench"],
+    ["Twin", "/platform/twin"],
+    ["Runtime", "/platform/runtime"],
+    ["Spine Network", "/platform/spine-network"],
+  ] as const) {
+    await page.goto("/");
+    await Promise.all([
+      page.waitForURL(new RegExp(`${path}$`), { timeout: 20_000 }),
+      page.getByRole("navigation", { name: "Parts of the workspace" }).getByRole("link", { name, exact: true }).click(),
+    ]);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  }
+
+  await page.goto("/");
+  await Promise.all([
+    page.waitForURL(/\/demo$/, { timeout: 20_000 }),
+    page.getByRole("link", { name: "Take a product tour", exact: true }).click(),
+  ]);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "One workspace. Every team's work." }),
+  ).toBeVisible();
+});
+
 test("platform layer links, workflow CTA, and mobile navigation remain usable", async ({
   page,
 }) => {
