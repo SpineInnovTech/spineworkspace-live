@@ -150,7 +150,7 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
                 })}
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm leading-6 text-muted-foreground">
                 The owner has not reported any context domains. Open activation runs to inspect the
                 source and hydration steps.
               </p>
@@ -189,7 +189,7 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
           title="Connect context to this workspace"
           description="Context arrives through authorized connections and verified activation runs."
         >
-          <ol className="list-inside list-decimal space-y-2 text-sm text-muted-foreground">
+          <ol className="list-inside list-decimal space-y-2 text-sm leading-6 text-muted-foreground">
             <li>
               <Button asChild variant="link" className="h-auto px-0">
                 <Link href="/integrate">Review your available connections in Integration Manager.</Link>

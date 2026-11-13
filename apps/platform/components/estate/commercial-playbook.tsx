@@ -326,7 +326,7 @@ export function CommercialPlaybook() {
                 <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--success-muted-foreground)]">Pros</div>
                 <ul className="mt-3 space-y-2">
                   {path.pros.map((pro) => (
-                    <li key={pro} className="flex gap-2 text-sm text-muted-foreground">
+                    <li key={pro} className="flex gap-2 text-sm leading-6 text-muted-foreground">
                       <span className="text-success">✓</span> {pro}
                     </li>
                   ))}
@@ -336,7 +336,7 @@ export function CommercialPlaybook() {
                 <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Cons</div>
                 <ul className="mt-3 space-y-2">
                   {path.cons.map((con) => (
-                    <li key={con} className="flex gap-2 text-sm text-muted-foreground">
+                    <li key={con} className="flex gap-2 text-sm leading-6 text-muted-foreground">
                       <span className="text-muted-foreground">—</span> {con}
                     </li>
                   ))}

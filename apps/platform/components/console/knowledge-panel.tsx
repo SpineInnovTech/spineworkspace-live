@@ -47,7 +47,7 @@ export function KnowledgePanel({ scope }: { scope: string }) {
           </Button>
         </form>
         {!submitted ? (
-          <p className="mt-4 text-sm text-muted-foreground">
+          <p className="mt-4 text-sm leading-6 text-muted-foreground">
             Enter a search to read authorized knowledge. No search has been run yet.
           </p>
         ) : null}
@@ -68,7 +68,7 @@ export function KnowledgePanel({ scope }: { scope: string }) {
           description={`${data.results.length} result${data.results.length === 1 ? "" : "s"} shown for “${data.query}”`}
         >
           {data.results.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm leading-6 text-muted-foreground">
               No authorized knowledge matched this search. Try another phrase or review your
               connected sources.
             </p>

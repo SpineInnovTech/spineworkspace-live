@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Center sentences use the console line height
+
+- Live center sentences use the 14px / 24px console body. Entity graph choices and relationship records use the 16px console card. Estate Hub recorded notes and Intelligence memory records use that inset. Table cells, header controls, comparison tiles, and unused panels stay as they were. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Console records share the panel title and inset
 
 - Deployment binding facts, schema sections, disclosure titles, marketplace cards, contributor choices, preflight results, grants, activation receipts, approval records, developer records, and pipeline stage choices use the console card inset and the panel title. Resolved binding URLs stack the console eyebrow over a 14px mono value. Table cells stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

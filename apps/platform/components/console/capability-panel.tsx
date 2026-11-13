@@ -153,12 +153,12 @@ export function CapabilityPanel({
               </div>
             )}
             {!total ? (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm leading-6 text-muted-foreground">
                 No activated {mode === "assets" ? "connector assets" : "routes"} are reported. Open
                 an activation run to connect an authorized source to this workspace.
               </p>
             ) : !matched ? (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm leading-6 text-muted-foreground">
                 No {mode === "assets" ? "connector assets" : "capabilities"} match this search.
               </p>
             ) : null}

@@ -123,7 +123,7 @@ export function McpInventoryPanel({
       description="Review the exact tool inventory before enabling it for this workspace."
     >
       <div className="space-y-4">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground">
           Inventory activation records your review. Dynamic HTTPS servers still require a governed
           invocation adapter before their tools can run; prewired service capabilities retain their
           existing runtime.

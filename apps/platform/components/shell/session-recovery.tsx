@@ -10,7 +10,7 @@ export function SessionRecovery() {
         <h1 id="session-recovery-title" className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
           We couldn’t verify your session
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">
           This page could not load. Try again, or sign in to continue to your workspace.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">

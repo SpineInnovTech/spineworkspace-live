@@ -24,7 +24,7 @@ function ContinuitySession({ scope, mode }: { scope: string; mode: Mode }) {
   const selected = data?.runs.find(run => run.runId === selectedId);
   const runs = data?.runs.filter(run => `${run.runId} ${run.workId} ${run.workTitle} ${run.status} ${run.verificationState} ${run.reconciliationState}`.toLowerCase().includes(query.toLowerCase())) ?? [];
   return <div className="space-y-4">
-    <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted-foreground">Your Work in this workspace · up to 50 current owned continuity records</p><Button variant="outline" disabled={evidence.isValidating} onClick={() => void evidence.mutate().catch(() => undefined)}>Refresh continuity</Button></div>
+    <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm leading-6 text-muted-foreground">Your Work in this workspace · up to 50 current owned continuity records</p><Button variant="outline" disabled={evidence.isValidating} onClick={() => void evidence.mutate().catch(() => undefined)}>Refresh continuity</Button></div>
     {evidence.isLoading ? <p role="status">Reading your workspace continuity…</p> : null}
     {evidence.error ? <Banner variant="warning" title="Continuity evidence unavailable">The owner could not confirm your current workspace records. Previous data and counts are hidden.</Banner> : null}
     {data ? <>

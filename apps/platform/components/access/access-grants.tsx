@@ -161,7 +161,7 @@ function GrantsSession({ scope }: { scope: string }) {
     >
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm leading-6 text-muted-foreground">
             Organization-wide · current decision for each host · up to 100 records
           </p>
           <Button

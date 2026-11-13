@@ -28,7 +28,7 @@ export default async function BillingPage() {
                 empty="Billing returned no recorded usage for the last 30 days."
                 rows={data.usage.map(([name, value]) => ({ id: name, cells: [name, formatNumber.format(value)] }))}
               />
-              <p className="text-sm text-muted-foreground">Included features {data.features.join(", ") || "Unreported"}</p>
+              <p className="text-sm leading-6 text-muted-foreground">Included features {data.features.join(", ") || "Unreported"}</p>
             </div>
           )}
         </AccessData>

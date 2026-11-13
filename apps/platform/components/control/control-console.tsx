@@ -144,7 +144,7 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
         ))}
       </nav>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground">
           Platform operator evidence. Each request checks a current operator grant and active
           membership.
         </p>

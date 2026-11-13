@@ -22,7 +22,7 @@ export function OperatorOnlyNotice({ surface }: { surface: string }) {
           enforces tenant scope and cannot grant fleet-wide authority, so this route is closed here.
         </Banner>
         <Panel title="What to use instead">
-          <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+          <ul className="list-disc space-y-1 pl-5 text-sm leading-6 text-muted-foreground">
             <li>
               Tenant-scoped administration lives in the Board: organization, workspaces, members,
               roles, security and configuration.

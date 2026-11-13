@@ -96,7 +96,7 @@ export function FabricManifestInventory({ manifests }: { manifests: FabricManife
 
       <div className="mt-4 flex flex-col gap-4">
         {visible.length === 0 ? (
-          <p className="rounded-md border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground">
+          <p className="rounded-md border border-dashed border-border px-3 py-6 text-center text-sm leading-6 text-muted-foreground">
             {manifests.length === 0
               ? "The compiler loaded no manifests for this lane."
               : `No manifests match “${query}”.`}

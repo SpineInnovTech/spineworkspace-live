@@ -51,7 +51,7 @@ export default async function ApprovalsPage() {
                 ],
               }))}
             />
-            {queue.truncated ? <p className="mt-3 text-sm text-muted-foreground">Showing the newest 50 matching plans.</p> : null}
+            {queue.truncated ? <p className="mt-3 text-sm leading-6 text-muted-foreground">Showing the newest 50 matching plans.</p> : null}
           </Panel>
         ) : null}
       </div>

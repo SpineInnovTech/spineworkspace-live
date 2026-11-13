@@ -198,7 +198,7 @@ function DomainRolesSession({
             : "Choose which business domains a member may open. These organization-wide decisions apply in every workspace."}{" "}
           Personal Work and organization administration are separate.
         </p>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground">
           Viewers can read permitted domain context. Contributors can prepare domain Work; existing
           approvals, connector permissions, and execution checks still apply.
         </p>

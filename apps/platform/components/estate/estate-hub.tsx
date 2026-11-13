@@ -339,19 +339,19 @@ export function EstateHub() {
               <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em]">Notes recorded on 2026-11-03</h3>
               <p className="mt-2 text-sm leading-6">These notes are not rechecked. They are not the current incident list.</p>
               <div className="mt-3 grid gap-2 md:grid-cols-2">
-                <div className="rounded-lg bg-card p-3 ring-1 ring-warning/40">
+                <div className="rounded-lg bg-card p-4 ring-1 ring-warning/40">
                   <div className="flex items-center gap-2"><span className="text-sm leading-6 font-semibold text-foreground">Continuity build failed</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-foreground">recorded</span></div>
                   <div className="mt-1 text-sm leading-6 text-muted-foreground">A 2026-11-02 note recorded a failed build for continuity.spineworkspace.com. This page does not recheck it.</div>
                 </div>
-                <div className="rounded-lg bg-card p-3 ring-1 ring-warning/40">
+                <div className="rounded-lg bg-card p-4 ring-1 ring-warning/40">
                   <div className="flex items-center gap-2"><span className="text-sm leading-6 font-semibold text-foreground">AI Native Integration — no build</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-foreground">recorded</span></div>
                   <div className="mt-1 text-sm leading-6 text-muted-foreground">A 2026-11-03 note recorded failed builds. This page does not recheck them, and the address is not in the catalog.</div>
                 </div>
-                <div className="rounded-lg bg-card p-3 ring-1 ring-warning/40">
+                <div className="rounded-lg bg-card p-4 ring-1 ring-warning/40">
                   <div className="flex items-center gap-2"><span className="text-sm leading-6 font-semibold text-foreground">AI Workspace — DNS missing</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-foreground">recorded</span></div>
                   <div className="mt-1 text-sm leading-6 text-muted-foreground">A 2026-11-03 note said Cloudflare DNS was missing for ai-workspace.spineworkspace.com. This page does not recheck it.</div>
                 </div>
-                <div className="rounded-lg bg-card p-3 ring-1 ring-warning/40">
+                <div className="rounded-lg bg-card p-4 ring-1 ring-warning/40">
                   <div className="flex items-center gap-2"><span className="text-sm leading-6 font-semibold text-foreground">TwinSpace — recorded 403 note</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-foreground">recorded</span></div>
                   <div className="mt-1 text-sm leading-6 text-muted-foreground">A 2026-11-03 note recorded 403 responses at the edge. This page does not recheck them.</div>
                 </div>

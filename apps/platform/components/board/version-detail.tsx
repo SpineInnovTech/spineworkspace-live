@@ -240,7 +240,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                     </StatusPill>
                     <AsOfStamp value={version.observation.observedAt} source={version.observation.source} />
                   </div>
-                  <p className="text-sm text-muted-foreground">{version.observation.detail}</p>
+                  <p className="text-sm leading-6 text-muted-foreground">{version.observation.detail}</p>
                 </div>
               ) : (
                 <Banner variant="warning" title="Not observed">
@@ -307,7 +307,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                   server rejects those actions from your role regardless of what this page shows.
                 </Banner>
               ) : null}
-              <p className="mb-3 text-sm text-muted-foreground">
+              <p className="mb-3 text-sm leading-6 text-muted-foreground">
                 Apply supports workspace.name only; other sections are blocked. This does not establish runtime readiness. Use the{" "}
                 <Button asChild variant="link" className="h-auto px-0"><Link href="/integrate/activate">Activation Hub</Link></Button>
                 {" "}for supported runtime settings, checkpoints, and independent verification.
@@ -437,7 +437,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                   </CoreTableBody>
                 </CoreTable>
               ) : (
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm leading-6 text-muted-foreground">
                   {!canReadAudit
                     ? "Your role cannot read the audit trail."
                     : audit.error

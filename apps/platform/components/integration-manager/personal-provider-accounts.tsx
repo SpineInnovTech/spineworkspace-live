@@ -146,7 +146,7 @@ export function PersonalProviderAccounts({
   return (
     <div className="space-y-3" aria-label="Your personal provider accounts">
       {accounts.isLoading ? (
-        <p role="status" className="text-sm text-muted-foreground">
+        <p role="status" className="text-sm leading-6 text-muted-foreground">
           Checking your personal accounts…
         </p>
       ) : null}
@@ -156,7 +156,7 @@ export function PersonalProviderAccounts({
         </p>
       ) : null}
       {notice ? (
-        <p role="status" className="text-sm text-muted-foreground">
+        <p role="status" className="text-sm leading-6 text-muted-foreground">
           {notice}
         </p>
       ) : null}
@@ -171,7 +171,7 @@ export function PersonalProviderAccounts({
               <StatusPill tone={account.state === "authorized" ? "success" : "neutral"}>
                 {LABELS[account.state]}
               </StatusPill>
-              <p className="my-3 text-sm text-muted-foreground">
+              <p className="my-3 text-sm leading-6 text-muted-foreground">
                 Authorization is checked with the provider broker. Data imports, approved actions
                 and records in Spine require separate verification.
               </p>

@@ -307,7 +307,7 @@ export function RuntimeActivation({
           ) : sources.isLoading ? (
             <p role="status">Loading connections…</p>
           ) : !sources.data?.sources.length ? (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm leading-6 text-muted-foreground">
               No eligible workspace connections.{" "}
               <Button asChild variant="link" className="h-auto px-0">
                 <Link href="/integrate">Open Integration Manager</Link>
@@ -366,7 +366,7 @@ export function RuntimeActivation({
         ) : runs.isLoading ? (
           <p role="status">Loading runs…</p>
         ) : !runs.data?.runs.length ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm leading-6 text-muted-foreground">
             No activation runs recorded in this workspace.
           </p>
         ) : (
@@ -425,7 +425,7 @@ export function RuntimeActivation({
                 {run.coverage.required.total} current.
               </p>
             ) : (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm leading-6 text-muted-foreground">
                 Coverage has not been evaluated by its owner.
               </p>
             )}
@@ -440,7 +440,7 @@ export function RuntimeActivation({
                     ) : null}
                   </div>
                   {item.detail ? (
-                    <p className="mt-1 text-sm text-muted-foreground">{item.detail}</p>
+                    <p className="mt-1 text-sm leading-6 text-muted-foreground">{item.detail}</p>
                   ) : null}
                   {item.evidence.length ? (
                     <details className="mt-2 text-sm leading-6">
@@ -461,14 +461,14 @@ export function RuntimeActivation({
               ))}
             </ol>
             {run.sourceKind !== "connection" ? (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm leading-6 text-muted-foreground">
                 This earlier run uses a legacy source reference. Start a run with an exact workspace
                 connection to continue here.
               </p>
             ) : null}
             {canManage && run.sourceKind === "connection" && claimed ? (
               <div className="space-y-2">
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm leading-6 text-muted-foreground">
                   This step is still recorded as running. Recovery is available after five minutes
                   if its worker did not finish; current work cannot be replaced.
                 </p>
@@ -507,7 +507,7 @@ export function RuntimeActivation({
                           ))}
                         </ul>
                       ) : (
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-sm leading-6 text-muted-foreground">
                           The discovery response did not include any grants to review.
                         </p>
                       )}

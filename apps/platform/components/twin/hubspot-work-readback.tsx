@@ -50,7 +50,7 @@ export function HubSpotWorkReadback({ reference, scope }: { reference: HubSpotWo
 
   return (
     <Panel title="Resume HubSpot Work" description="Read the saved Work, its plan and the latest reconciliation receipt.">
-      {isLoading ? <p role="status" className="text-sm text-muted-foreground">Loading Work readback…</p> : null}
+      {isLoading ? <p role="status" className="text-sm leading-6 text-muted-foreground">Loading Work readback…</p> : null}
       {error ? <Banner variant="warning" title="Work readback unavailable">{error.message}</Banner> : null}
       {data && !error ? (
         <div className="space-y-3">

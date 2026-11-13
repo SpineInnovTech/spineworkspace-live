@@ -41,7 +41,7 @@ export function ApprovalWorkReadback({ scope, reference }: { scope: BoardScope; 
         <p className="text-sm">Work: <code className="break-all">{result.work.id}</code> · {result.work.state}</p>
         <p role="status">{result.continuity.state === "ready" ? "Work context restored with independently verified execution and saved continuity." : "Work context found. Execution or continuity recording is still pending."}</p>
         {result.continuity.runId && <p className="text-sm">Continuity record: <code className="break-all">{result.continuity.runId}</code></p>}
-        <p className="text-sm text-muted-foreground">Reading this context does not create a new Work item or repeat the action.</p>
+        <p className="text-sm leading-6 text-muted-foreground">Reading this context does not create a new Work item or repeat the action.</p>
       </>}
       <Button variant="outline" disabled={loading} onClick={() => setAttempt((value) => value + 1)}>Refresh Work context</Button>
     </div>

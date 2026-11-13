@@ -124,7 +124,7 @@ export function ApprovalDecision({ scope, planId, planHash }: { scope: BoardScop
         </details> : <Banner variant="warning" title="Full action review unavailable">This plan contains private or unsupported input. Approve it in its originating workflow; you can still reject it here.</Banner>}
         {!closed && <div className="space-y-3">
           <label className="block text-sm">{outcome?.decision?.decision === "approve" ? "Rejection note" : "Decision note"}<ConsoleTextarea maxLength={4_000} value={reason} disabled={busy} onChange={(event) => setReason(event.target.value)} /></label>
-          {outcome?.decision?.decision === "approve" && <p className="text-sm text-muted-foreground">Resuming keeps the original approval and note; it does not create a second decision.</p>}
+          {outcome?.decision?.decision === "approve" && <p className="text-sm leading-6 text-muted-foreground">Resuming keeps the original approval and note; it does not create a second decision.</p>}
           {workflow.inputReview.available && <label className="flex gap-2 text-sm"><input type="checkbox" checked={confirmed} disabled={busy} onChange={(event) => setConfirmed(event.target.checked)} />I reviewed the full inputs and declared effects, and authorize this exact action.</label>}
           <div className="flex gap-3">
             <Button type="button" disabled={busy || decisionBlocked || !confirmed || !workflow.inputReview.available} onClick={() => void decide("approve")}>{outcome?.decision ? "Resume approved execution" : "Approve and execute"}</Button>

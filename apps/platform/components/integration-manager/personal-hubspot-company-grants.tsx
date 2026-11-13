@@ -117,10 +117,10 @@ export function PersonalHubSpotCompanyGrants({ scope, authorized }: { scope: str
           <Button type="submit" disabled={busy || grants.isLoading || !/^[1-9][0-9]{0,19}$/.test(companyId.trim())}>Grant company access</Button>
         </form>
       ) : null}
-      {!authorized ? <p className="text-sm text-muted-foreground">Authorize HubSpot to add a company grant.</p> : null}
+      {!authorized ? <p className="text-sm leading-6 text-muted-foreground">Authorize HubSpot to add a company grant.</p> : null}
       {grants.isLoading ? <p role="status" className="mt-2 text-sm">Loading company grants…</p> : null}
       {grants.error ? <p role="alert" className="mt-2 text-sm">{grants.error.message}</p> : null}
-      {!grants.error && grants.data?.grants.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">You have no company grants.</p> : null}
+      {!grants.error && grants.data?.grants.length === 0 ? <p className="mt-2 text-sm leading-6 text-muted-foreground">You have no company grants.</p> : null}
       {!grants.error && grants.data?.grants.length ? (
         <ul className="mt-3 space-y-3">
           {grants.data.grants.map((grant) => {

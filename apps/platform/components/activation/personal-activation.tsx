@@ -130,7 +130,7 @@ export function PersonalActivation({
       description="Import one company using your own grant and retain the same Work. Your connection stays private."
     >
       <div className="space-y-3">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground">
           HubSpot company intake is supported here. Other personal providers remain
           authorization-only until their data owner is implemented. This does not save shared
           workspace activation settings.

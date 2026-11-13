@@ -121,7 +121,7 @@ export function IntelligenceMemory() {
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2">
               {MEMORY_LAYERS.map((m) => (
-                <div key={m.label} className="rounded-lg border border-primary/30 bg-card p-3">
+                <div key={m.label} className="rounded-lg border border-primary/30 bg-card p-4">
                   <div className="flex items-center gap-1.5">
                     <span className="flex h-5 w-5 items-center justify-center rounded-lg bg-primary text-[11px] text-primary-foreground">{m.icon}</span>
                     <span className="text-sm leading-6 font-semibold text-foreground">{m.label}</span>
@@ -130,7 +130,7 @@ export function IntelligenceMemory() {
                 </div>
               ))}
             </div>
-            <div className="mt-4 rounded-lg bg-card p-3 text-sm leading-6">
+            <div className="mt-4 rounded-lg bg-card p-4 text-sm leading-6">
               <div className="font-semibold text-foreground">Your memory, portable</div>
               <div className="mt-1 text-sm leading-6 text-muted-foreground">Switch model vendors? Memory stays. Cancel Spine? Export your continuity as JSON, take it anywhere. Intelligence is rented, memory is yours — forever.</div>
               <div className="mt-2 font-mono text-[11px] text-primary">Your Spine export: continuity.json → 2.4M records, 18 months of decisions</div>

@@ -96,7 +96,7 @@ export function ConnectionDetail({ connectionId, scope, canInspectSync }: {
                 <ConsoleFact label="Granted scopes" value={connection.grantedScopes.length > 0 ? connection.grantedScopes.join(", ") : "none granted"} mono />
               </div>
               {connection.revokedAt ? (
-                <p className="mt-3 text-sm text-muted-foreground">The governed reference was revoked. Remote provider revocation is unverified.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">The governed reference was revoked. Remote provider revocation is unverified.</p>
               ) : null}
             </Panel>
 
@@ -131,7 +131,7 @@ export function ConnectionDetail({ connectionId, scope, canInspectSync }: {
                     </li>
                   ))}
                 </ul>
-              ) : <p className="text-sm text-muted-foreground">No scope grants reported for this connection.</p>}
+              ) : <p className="text-sm leading-6 text-muted-foreground">No scope grants reported for this connection.</p>}
             </Panel>
 
             <Panel title="Consumers" description="Current and historical consumer bindings reported for this connection.">
@@ -149,7 +149,7 @@ export function ConnectionDetail({ connectionId, scope, canInspectSync }: {
                     </li>
                   ))}
                 </ul>
-              ) : <p className="text-sm text-muted-foreground">No consumers reported for this connection.</p>}
+              ) : <p className="text-sm leading-6 text-muted-foreground">No consumers reported for this connection.</p>}
             </Panel>
 
             <Panel title="Capability routes" description="A declared route can execute only after Capability Fabric enables it, with approval still checked at use time.">
@@ -163,7 +163,7 @@ export function ConnectionDetail({ connectionId, scope, canInspectSync }: {
                     </li>
                   ))}
                 </ul>
-              ) : <p className="text-sm text-muted-foreground">No capability routes reported.</p>}
+              ) : <p className="text-sm leading-6 text-muted-foreground">No capability routes reported.</p>}
             </Panel>
 
             {canInspectSync ? (

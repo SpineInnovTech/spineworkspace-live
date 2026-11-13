@@ -177,7 +177,7 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
         </Banner>
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground">
           Activity covers API checks made in this Console. It is not total API traffic or a billing
           meter.
         </p>

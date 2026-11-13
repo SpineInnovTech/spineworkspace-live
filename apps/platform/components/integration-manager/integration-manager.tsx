@@ -440,7 +440,7 @@ export function IntegrationManager({
                       {providerAvailability(selectedProvider)}
                     </StatusPill>
                     <RuntimeFacts items={connectionFacts(selectedProvider)} />
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm leading-6 text-muted-foreground">
                       {hubspotSelected
                         ? "Choose an approved account or authorize your own. Access to company data and approved actions is managed separately below."
                         : providerReady
@@ -497,7 +497,7 @@ export function IntegrationManager({
                   </div>
                 ) : null}
                 {replacingAuthorization ? (
-                  <p className="mt-3 text-sm text-muted-foreground">
+                  <p className="mt-3 text-sm leading-6 text-muted-foreground">
                     Reconnecting checks your existing provider account. After closing sign-in,
                     refresh connections to confirm its current access before trying again.
                   </p>
@@ -508,12 +508,12 @@ export function IntegrationManager({
                   </p>
                 ) : null}
                 {feedback?.mode === "workspace" && feedback.notice ? (
-                  <p role="status" className="mt-3 text-sm text-muted-foreground">
+                  <p role="status" className="mt-3 text-sm leading-6 text-muted-foreground">
                     {feedback.notice}
                   </p>
                 ) : null}
                 {!canConnect ? (
-                  <p className="mt-3 text-sm text-muted-foreground">
+                  <p className="mt-3 text-sm leading-6 text-muted-foreground">
                     Your role can inspect connections. Ask a workspace administrator for connection
                     access.
                   </p>
@@ -589,12 +589,12 @@ export function IntegrationManager({
                     >
                       <div className="flex flex-wrap items-center gap-3">
                         {personal.isLoading ? (
-                          <span role="status" className="text-sm text-muted-foreground">
+                          <span role="status" className="text-sm leading-6 text-muted-foreground">
                             Checking authorization…
                           </span>
                         ) : null}
                         {personal.error ? (
-                          <span role="alert" className="text-sm text-muted-foreground">
+                          <span role="alert" className="text-sm leading-6 text-muted-foreground">
                             {personal.error.message}
                           </span>
                         ) : null}
@@ -692,7 +692,7 @@ export function IntegrationManager({
                 </label>
               </div>
               {catalog.data && !catalogUnavailable ? (
-                <p role="status" className="text-sm text-muted-foreground">
+                <p role="status" className="text-sm leading-6 text-muted-foreground">
                   {providerGroups.ready.length} ready to connect ·{" "}
                   {providerGroups.accountReview.length} to review · {providerGroups.setup.length}{" "}
                   need setup
@@ -755,7 +755,7 @@ export function IntegrationManager({
                       ? "No tools match your filters"
                       : "No tools were reported"}
                   </h3>
-                  <p className="mt-2 text-sm text-muted-foreground">
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
                     {query || category !== "all"
                       ? "Try another search or choose all categories."
                       : "Refresh the catalog or ask your administrator to check the connection service."}
@@ -788,7 +788,7 @@ export function IntegrationManager({
               description="Your provider authorization for this workspace"
             >
               <p className="text-sm font-medium">{ownHubSpot.status}</p>
-              <p className="my-3 text-sm text-muted-foreground">
+              <p className="my-3 text-sm leading-6 text-muted-foreground">
                 Account access is recorded separately from data imports and action permissions.
                 Review company grants to continue setup.
               </p>
@@ -798,7 +798,7 @@ export function IntegrationManager({
             </Panel>
           ) : null}
           {personal.error || adoption.error ? (
-            <p role="status" className="text-sm text-muted-foreground">
+            <p role="status" className="text-sm leading-6 text-muted-foreground">
               Personal account authorization could not be checked. Refresh before relying on its
               status.
             </p>
@@ -881,7 +881,7 @@ export function IntegrationManager({
           >
             <div className="flex items-start gap-3">
               <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" />
-              <div className="space-y-2 text-sm text-muted-foreground">
+              <div className="space-y-2 text-sm leading-6 text-muted-foreground">
                 <p>
                   Review each connection's permissions and consumers under My connections. Data
                   import and actions are shown separately so you can see what is ready and what
@@ -903,7 +903,7 @@ export function IntegrationManager({
               description="Latest import status reported for this workspace."
             />
           ) : (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm leading-6 text-muted-foreground">
               Your workspace administrator can inspect data activity.
             </p>
           )}

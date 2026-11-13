@@ -168,12 +168,12 @@ export function WorkspaceDraftEditor({
                     onChange={(event) => updateDocument({ workspace: { ...workspace, name: event.target.value } })}
                   />
                 ) : (
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm leading-6 text-muted-foreground">
                     The saved shape is invalid. Repair the workspace name in the advanced document.
                   </p>
                 )}
               </div>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm leading-6 text-muted-foreground">
                 This workflow changes the workspace name. <Button asChild variant="link" className="h-auto px-0"><Link href="/integrate">Connect tools</Link></Button>,{" "}
                 <Button asChild variant="link" className="h-auto px-0"><Link href="/govern/policies">manage policies</Link></Button> and{" "}
                 <Button asChild variant="link" className="h-auto px-0"><Link href="/integrate/activate">activate the runtime</Link></Button> in their dedicated controls.

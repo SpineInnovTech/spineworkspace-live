@@ -314,7 +314,7 @@ function KeysSession({ scope }: { scope: string }) {
         title="Workspace API keys"
         description="Server-to-server access to this workspace’s details and activation status. Keys do not sign in users or authorize business actions."
       >
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground">
           An organization owner or administrator can issue a key for up to 90 days. Access also
           requires the issuer’s current membership and original role. Store keys only on your
           server; never in frontend code.

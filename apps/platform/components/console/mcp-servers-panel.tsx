@@ -91,7 +91,7 @@ export function McpServersPanel({ scope, canManage }: { scope: string; canManage
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground">
           Tenant endpoint registry · no credentials stored in this form
         </p>
         <RefreshEvidence
@@ -200,7 +200,7 @@ export function McpServersPanel({ scope, canManage }: { scope: string; canManage
           !servers.some((server) =>
             `${server.name} ${server.url}`.toLowerCase().includes(search.toLowerCase())
           ) ? (
-            <p className="text-sm text-muted-foreground">No servers match this search.</p>
+            <p className="text-sm leading-6 text-muted-foreground">No servers match this search.</p>
           ) : null}
         </Panel>
         <div className="space-y-4">
@@ -248,13 +248,13 @@ export function McpServersPanel({ scope, canManage }: { scope: string; canManage
             </Panel>
           ) : (
             <Panel title="Registration access">
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm leading-6 text-muted-foreground">
                 Workspace administrators can register endpoints. You can inspect existing records.
               </p>
             </Panel>
           )}
           <Panel title="From registration to governed work">
-            <ol className="list-inside list-decimal space-y-3 text-sm text-muted-foreground">
+            <ol className="list-inside list-decimal space-y-3 text-sm leading-6 text-muted-foreground">
               <li>Record the existing endpoint.</li>
               <li>Establish discovery and authorized access through the owning integration.</li>
               <li>Review activated routes before selecting context in Twin.</li>

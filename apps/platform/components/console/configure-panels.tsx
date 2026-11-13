@@ -60,7 +60,7 @@ function Tags({ values, empty = "None declared" }: { values: readonly string[]; 
       ))}
     </div>
   ) : (
-    <p className="text-sm text-muted-foreground">{empty}</p>
+    <p className="text-sm leading-6 text-muted-foreground">{empty}</p>
   );
 }
 
@@ -77,7 +77,7 @@ function WorkspaceSchema({ scope }: { scope: string }) {
       </div>
       <EvidenceStatus error={read.error} loading={read.isLoading} />
       {data?.state === "absent" ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground">
           No validated schema version is recorded for this workspace. The canonical definitions
           below remain available to inspect.
         </p>
@@ -206,7 +206,7 @@ export function SchemasPanel({
               </button>
             ))}
             {!filtered.length ? (
-              <p className="p-3 text-sm text-muted-foreground">No definitions match this search.</p>
+              <p className="p-3 text-sm leading-6 text-muted-foreground">No definitions match this search.</p>
             ) : null}
           </nav>
           {selected ? (
@@ -357,7 +357,7 @@ export function RoutesPanel({ scope }: { scope: string }) {
                   {route.method}
                 </span>
                 <code className="break-all text-sm">{route.path}</code>
-                <p className="mt-2 text-sm text-muted-foreground">{route.summary}</p>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{route.summary}</p>
               </summary>
               <div className="mt-4 space-y-4 border-t border-border pt-4">
                 {route.description ? (
@@ -405,10 +405,10 @@ export function RoutesPanel({ scope }: { scope: string }) {
           ))}
         </div>
         {data && !routes.length ? (
-          <p className="text-sm text-muted-foreground">No route contracts match this search.</p>
+          <p className="text-sm leading-6 text-muted-foreground">No route contracts match this search.</p>
         ) : null}
         {!data && !read.isLoading ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm leading-6 text-muted-foreground">
             The route catalogue has not been confirmed for this environment. Refresh to request it
             again.
           </p>
@@ -509,7 +509,7 @@ export function MappingsPanel({ rows }: { rows: ProviderClassification[] }) {
           </CoreTable>
         </div>
         {!filtered.length ? (
-          <p className="mt-3 text-sm text-muted-foreground">
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">
             No classifications match this search.
           </p>
         ) : null}
@@ -536,7 +536,7 @@ export function PoliciesPanel({ model }: { model: CompiledPolicyCatalogue }) {
   if (model.state !== "ready")
     return (
       <Panel title="Compiled policy definitions">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground">
           No readable compiled policy catalogue is available for this environment.
         </p>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
@@ -609,7 +609,7 @@ export function PoliciesPanel({ model }: { model: CompiledPolicyCatalogue }) {
           })}
         </div>
         {!policies.length ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm leading-6 text-muted-foreground">
             No policy definitions are included in this artifact.
           </p>
         ) : null}

@@ -69,7 +69,7 @@ function PipelineSession({ scope, mode, canManage }: { scope: string; mode: Mode
         <Link href="/pipelines/reconciliation">Reconciliation</Link>
       </Button>
     </nav>
-    <div className="flex items-center justify-between gap-3"><p className="text-sm text-muted-foreground">Workspace-scoped evidence from Pipeline. Checkpoints do not prove canonical acceptance or provider readback.</p>
+    <div className="flex items-center justify-between gap-3"><p className="text-sm leading-6 text-muted-foreground">Workspace-scoped evidence from Pipeline. Checkpoints do not prove canonical acceptance or provider readback.</p>
       <Button variant="outline" disabled={read.isValidating || busy} onClick={() => { setMessage(null); void read.mutate().catch(() => undefined); void detail.mutate().catch(() => undefined); }}>Refresh</Button></div>
     {read.isLoading ? <p role="status">Reading pipeline evidence…</p> : null}
     {read.error ? <Banner variant="warning" title={read.error instanceof PipelineReadError && [401, 403].includes(read.error.status) ? "Pipeline access unavailable" : "Pipeline evidence unavailable"}>The current workspace could not be verified. Refresh to retry; previous records are hidden.</Banner> : null}
@@ -82,10 +82,10 @@ function PipelineSession({ scope, mode, canManage }: { scope: string; mode: Mode
             <span className="text-sm">Revision {data.workflow.revision}</span><span className="text-sm">{data.workflow.pendingIntakeCount} retained intake records awaiting confirmed delivery</span></div>
           {data.workflow.deliveryUnconfirmedCount > 0 ? <p role="status" className="text-sm">Delivery remains unconfirmed for {data.workflow.deliveryUnconfirmedCount} retained records. Pipeline retries these records after the active delivery lease expires.</p> : null}
           <p className="text-sm">Trigger: admitted source event. Runs as the source authorization recorded at ingress; user attribution appears only when the event carries it.</p>
-          <p className="text-sm text-muted-foreground">{data.workflow.updatedAt ? `Last changed ${when(data.workflow.updatedAt)} by ${data.workflow.updatedBy}` : "No workspace override. The built-in intake policy is enabled."}</p>
+          <p className="text-sm leading-6 text-muted-foreground">{data.workflow.updatedAt ? `Last changed ${when(data.workflow.updatedAt)} by ${data.workflow.updatedBy}` : "No workspace override. The built-in intake policy is enabled."}</p>
           <p className="text-sm">Pausing affects only new intake in this workspace. Records stay in private Pipeline custody without an expiry until resumed; in-flight stages continue.</p>
           {canManage ? <Button disabled={busy || read.isValidating} onClick={() => void changeWorkflow()}>{busy ? "Verifying change…" : data.workflow.enabled ? "Pause new intake" : "Resume intake"}</Button>
-            : <p className="text-sm text-muted-foreground">A workspace owner or administrator can change intake.</p>}
+            : <p className="text-sm leading-6 text-muted-foreground">A workspace owner or administrator can change intake.</p>}
         </div>
       </Panel> : null}
       {mode === "overview" ? <Panel title="Observed normalization stages" description="Choose a stage to inspect its most recent recorded runs. No observation is shown as healthy by default.">
