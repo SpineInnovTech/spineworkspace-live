@@ -151,7 +151,7 @@ export function CommercialPlaybook() {
             <Button asChild variant="outline" size="sm">
               <a href="#portfolio">Portfolio breakdown</a>
             </Button>
-            <span className="inline-flex items-center rounded-full border border-border px-3 py-2 text-xs text-muted-foreground">No code merge required</span>
+            <span className="inline-flex items-center rounded-full border border-border px-3 py-2 text-[11px] text-muted-foreground">No code merge required</span>
           </div>
         </div>
 
@@ -162,13 +162,13 @@ export function CommercialPlaybook() {
               <div>
                 <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">What you have today</div>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-3 py-1.5 text-xs font-medium text-[var(--success-muted-foreground)] ring-1 ring-success/30">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-3 py-1.5 text-[11px] font-medium text-[var(--success-muted-foreground)] ring-1 ring-success/30">
                     19 listed · Cloudflare · traffic not measured
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary ring-1 ring-primary/30">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-[11px] font-medium text-primary ring-1 ring-primary/30">
                     4 workbench addresses · Lovable/Firebase · billing is not measured
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground ring-1 ring-border">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-[11px] font-medium text-muted-foreground ring-1 ring-border">
                     7 experiments · Vercel · harvest, don&apos;t sell
                   </span>
                 </div>
@@ -176,14 +176,14 @@ export function CommercialPlaybook() {
               <div className="text-right">
                 <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Illustrative target, not measured revenue</div>
                 <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">7 days</div>
-                <div className="text-xs text-muted-foreground">Stripe on 4 workbenches, no gateway</div>
+                <div className="text-sm leading-6 text-muted-foreground">Stripe on 4 workbenches, no gateway</div>
               </div>
             </div>
           </div>
           <div className="col-span-12 md:col-span-4 rounded-lg border border-warning/40 bg-warning/10 p-5">
             <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--warning-muted-foreground)]">Founder decision</div>
             <div className="mt-2 text-sm font-medium leading-snug text-foreground">Don&apos;t rebuild Lovable UX. Wrap it, bill it, harvest it later.</div>
-            <div className="mt-2 text-xs leading-relaxed text-muted-foreground">Lovable gave you validated views for free. Rebuilding them now is waste. Gateway lets you charge while you harvest at leisure.</div>
+            <div className="mt-2 text-sm leading-6 text-muted-foreground">Lovable gave you validated views for free. Rebuilding them now is waste. Gateway lets you charge while you harvest at leisure.</div>
           </div>
         </div>
       </div>
@@ -192,7 +192,7 @@ export function CommercialPlaybook() {
       <div id="portfolio" className="px-4 py-4 lg:px-6">
         <div className="flex items-baseline justify-between gap-4">
           <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Portfolio — grouped by how you sell it</h2>
-          <span className="text-xs text-muted-foreground">Recorded prices. Scores are not a current measurement.</span>
+          <span className="text-sm leading-6 text-muted-foreground">Recorded prices. Scores are not a current measurement.</span>
         </div>
 
         <div className="mt-4 grid grid-cols-12 gap-4">
@@ -214,13 +214,13 @@ export function CommercialPlaybook() {
                       {group.tag}
                     </div>
                     <div className="mt-2 font-display text-lg font-semibold tracking-tight text-foreground">{group.label}</div>
-                    <div className="text-xs text-muted-foreground">{group.count} surfaces · {group.revenue}</div>
+                    <div className="text-sm leading-6 text-muted-foreground">{group.count} surfaces · {group.revenue}</div>
                   </div>
                   <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs transition ${expandedGroup === group.id ? "border-foreground bg-foreground text-background" : "border-border bg-card text-muted-foreground"}`}>
                     {expandedGroup === group.id ? "−" : "+"}
                   </span>
                 </div>
-                <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{group.description}</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">{group.description}</p>
                 <div className="mt-3 flex items-center gap-2 text-[11px]">
                   <span className="font-medium text-muted-foreground">{group.effort}</span>
                   <span className="text-muted-foreground">·</span>
@@ -248,19 +248,19 @@ export function CommercialPlaybook() {
                       <div className="mt-3 grid grid-cols-2 gap-2">
                         <div className="rounded-lg bg-card px-3 py-2">
                           <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Price</div>
-                          <div className="mt-1 text-xs font-medium text-foreground">{item.price}</div>
+                          <div className="mt-1 text-sm leading-6 font-medium text-foreground">{item.price}</div>
                         </div>
                         <div className="rounded-lg bg-card px-3 py-2">
                           <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Buyer</div>
-                          <div className="mt-1 text-xs font-medium text-foreground">{item.buyer}</div>
+                          <div className="mt-1 text-sm leading-6 font-medium text-foreground">{item.buyer}</div>
                         </div>
                       </div>
-                      <div className="mt-2 text-[11px] leading-relaxed text-muted-foreground">{item.note}</div>
+                      <div className="mt-2 text-sm leading-6 text-muted-foreground">{item.note}</div>
                     </div>
                   ))}
                   <div className="rounded-lg border border-border bg-card p-3 shadow-sm">
                     <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Next step</div>
-                    <div className="mt-1 text-xs leading-relaxed text-muted-foreground">{group.action}</div>
+                    <div className="mt-1 text-sm leading-6 text-muted-foreground">{group.action}</div>
                   </div>
                 </div>
               )}
@@ -272,7 +272,7 @@ export function CommercialPlaybook() {
       {/* Three paths */}
       <div id="paths" className="px-4 py-4 lg:px-6">
         <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Three paths — pick one, don&apos;t merge</h2>
-        <p className="mt-2 max-w-[720px] text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-2 max-w-[720px] text-sm leading-6 text-muted-foreground">
           All three keep codebases separate. Difference is how customers experience them: 4 logins (A), 1 login via gateway (B), or 1 codebase eventually (C). Start with A, graduate to B, harvest to C.
         </p>
 
@@ -298,32 +298,32 @@ export function CommercialPlaybook() {
                 <div>
                   <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{path.subtitle}</div>
                   <div className="mt-1 font-display text-xl font-semibold tracking-tight text-foreground">{path.title}</div>
-                  <div className="mt-1 text-xs text-muted-foreground">Best for: {path.bestFor}</div>
+                  <div className="mt-1 text-sm leading-6 text-muted-foreground">Best for: {path.bestFor}</div>
                 </div>
                 <div className="flex gap-2">
-                  <span className="rounded-full bg-foreground px-3 py-1.5 text-xs font-semibold text-background">{path.time}</span>
-                  <span className="rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">{path.cost}</span>
+                  <span className="rounded-full bg-foreground px-3 py-1.5 text-[11px] font-semibold text-background">{path.time}</span>
+                  <span className="rounded-full border border-border bg-muted px-3 py-1.5 text-[11px] font-medium text-muted-foreground">{path.cost}</span>
                 </div>
               </div>
 
               <ol className="mt-6 space-y-3">
                 {path.steps.map((step, i) => (
                   <li key={i} className="flex gap-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-foreground text-xs font-bold text-background">{i + 1}</span>
-                    <span className="pt-0.5 text-sm leading-relaxed text-muted-foreground">{step}</span>
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-foreground text-[11px] font-bold text-background">{i + 1}</span>
+                    <span className="pt-0.5 text-sm leading-6 text-muted-foreground">{step}</span>
                   </li>
                 ))}
               </ol>
 
               <div className="mt-6 rounded-lg border border-warning/40 bg-warning/10 p-4">
-                <div className="text-xs font-semibold text-[var(--warning-muted-foreground)]">Verdict</div>
-                <div className="mt-1 text-sm leading-relaxed text-muted-foreground">{path.verdict}</div>
+                <div className="text-sm leading-6 font-semibold text-[var(--warning-muted-foreground)]">Verdict</div>
+                <div className="mt-1 text-sm leading-6 text-muted-foreground">{path.verdict}</div>
               </div>
             </div>
 
             <div className="col-span-12 lg:col-span-5 space-y-4">
               <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
-                <div className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--success-muted-foreground)]">Pros</div>
+                <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--success-muted-foreground)]">Pros</div>
                 <ul className="mt-3 space-y-2">
                   {path.pros.map((pro) => (
                     <li key={pro} className="flex gap-2 text-sm text-muted-foreground">
@@ -333,7 +333,7 @@ export function CommercialPlaybook() {
                 </ul>
               </div>
               <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
-                <div className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Cons</div>
+                <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Cons</div>
                 <ul className="mt-3 space-y-2">
                   {path.cons.map((con) => (
                     <li key={con} className="flex gap-2 text-sm text-muted-foreground">
@@ -343,8 +343,8 @@ export function CommercialPlaybook() {
                 </ul>
               </div>
               <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
-                <div className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">What you need to build</div>
-                <div className="mt-3 space-y-2 text-xs leading-relaxed text-muted-foreground">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">What you need to build</div>
+                <div className="mt-3 space-y-2 text-sm leading-6 text-muted-foreground">
                   {path.id === "standalone" && (
                     <>
                       <div>• Stripe products (4) + Descope project (1) — no code</div>
@@ -374,10 +374,10 @@ export function CommercialPlaybook() {
         ))}
 
         <div className="mt-4 flex flex-wrap gap-2">
-          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-[11px] text-muted-foreground">
             <span className="h-2 w-2 rounded-full bg-success" /> Recommended: A → B → C
           </span>
-          <span className="inline-flex items-center rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground">Start with A this week, B next sprint, C over quarters</span>
+          <span className="inline-flex items-center rounded-full border border-border px-3 py-1.5 text-[11px] text-muted-foreground">Start with A this week, B next sprint, C over quarters</span>
         </div>
       </div>
 
@@ -385,8 +385,8 @@ export function CommercialPlaybook() {
       <div className="px-4 py-4 lg:px-6">
         <div className="grid grid-cols-12 gap-4">
           <div className="col-span-12 lg:col-span-7 rounded-lg border border-border bg-card p-6 shadow-sm">
-            <h3 className="text-sm font-semibold text-foreground">Illustrative checklist — nothing here is recorded as complete</h3>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">These are planning notes. This page does not read auth, billing, or entitlement state.</p>
+            <h3 className="text-sm font-semibold leading-6 text-foreground">Illustrative checklist — nothing here is recorded as complete</h3>
+            <p className="mt-1 text-sm leading-6 text-muted-foreground">These are planning notes. This page does not read auth, billing, or entitlement state.</p>
 
             <div className="mt-5 space-y-3">
               {[
@@ -401,33 +401,33 @@ export function CommercialPlaybook() {
                   </span>
                   <div>
                     <div className="text-sm font-medium text-foreground">{item.title}</div>
-                    <div className="mt-1 text-xs leading-relaxed text-muted-foreground">{item.desc}</div>
+                    <div className="mt-1 text-sm leading-6 text-muted-foreground">{item.desc}</div>
                   </div>
                 </div>
               ))}
             </div>
 
             <div className="mt-4 rounded-lg border border-border bg-muted p-4 text-foreground">
-              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">What you DON&apos;T need</div>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">What you DON&apos;T need</div>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {["No DB merge", "No monorepo", "No rewrite", "No unified UI", "No migration"].map((t) => (
-                  <span key={t} className="rounded-full bg-background px-2.5 py-1 text-xs font-medium text-foreground">{t}</span>
+                  <span key={t} className="rounded-full bg-background px-2.5 py-1 text-[11px] font-medium text-foreground">{t}</span>
                 ))}
               </div>
-              <div className="mt-2 text-xs leading-relaxed text-muted-foreground">Those are Path C optimizations. They don&apos;t block revenue. Ship Path A/B first, harvest later.</div>
+              <div className="mt-2 text-sm leading-6 text-muted-foreground">Those are Path C optimizations. They don&apos;t block revenue. Ship Path A/B first, harvest later.</div>
             </div>
           </div>
 
           <div className="col-span-12 lg:col-span-5 space-y-4">
             <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
-              <h4 className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Pricing architecture</h4>
+              <h4 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Pricing architecture</h4>
               <div className="mt-4 space-y-3">
                 <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
                   <div className="flex items-baseline justify-between">
-                    <span className="text-sm font-semibold text-foreground">Starter</span>
-                    <span className="text-sm font-semibold text-foreground">$199<span className="text-xs font-normal text-muted-foreground">/mo</span></span>
+                    <span className="text-sm font-semibold leading-6 text-foreground">Starter</span>
+                    <span className="text-sm font-semibold leading-6 text-foreground">$199<span className="text-sm leading-6 font-normal text-muted-foreground">/mo</span></span>
                   </div>
-                  <div className="mt-1 text-xs text-muted-foreground">App + 1 workbench · 5 seats · for small CS teams</div>
+                  <div className="mt-1 text-sm leading-6 text-muted-foreground">App + 1 workbench · 5 seats · for small CS teams</div>
                   <div className="mt-2 flex flex-wrap gap-1">
                     <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">App</span>
                     <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">CS Workbench</span>
@@ -435,10 +435,10 @@ export function CommercialPlaybook() {
                 </div>
                 <div className="rounded-lg border border-primary/30 bg-primary/10 p-4">
                   <div className="flex items-baseline justify-between">
-                    <span className="text-sm font-semibold text-foreground">Pro <span className="ml-1 rounded-full bg-primary px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-foreground">Most popular</span></span>
-                    <span className="text-sm font-semibold text-foreground">$499<span className="text-xs font-normal text-muted-foreground">/mo</span></span>
+                    <span className="text-sm font-semibold leading-6 text-foreground">Pro <span className="ml-1 rounded-full bg-primary px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-foreground">Most popular</span></span>
+                    <span className="text-sm font-semibold leading-6 text-foreground">$499<span className="text-sm leading-6 font-normal text-muted-foreground">/mo</span></span>
                   </div>
-                  <div className="mt-1 text-xs text-muted-foreground">All workbenches · 20 seats · for RevOps + CS</div>
+                  <div className="mt-1 text-sm leading-6 text-muted-foreground">All workbenches · 20 seats · for RevOps + CS</div>
                   <div className="mt-2 flex flex-wrap gap-1">
                     <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-primary">App</span>
                     <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-primary">CS</span>
@@ -449,18 +449,18 @@ export function CommercialPlaybook() {
                 </div>
                 <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
                   <div className="flex items-baseline justify-between">
-                    <span className="text-sm font-semibold text-foreground">Enterprise</span>
-                    <span className="text-sm font-semibold text-foreground">Custom</span>
+                    <span className="text-sm font-semibold leading-6 text-foreground">Enterprise</span>
+                    <span className="text-sm font-semibold leading-6 text-foreground">Custom</span>
                   </div>
-                  <div className="mt-1 text-xs text-muted-foreground">All workbenches + SSO + SLA · for 100+ seat orgs</div>
+                  <div className="mt-1 text-sm leading-6 text-muted-foreground">All workbenches + SSO + SLA · for 100+ seat orgs</div>
                 </div>
               </div>
-              <div className="mt-3 text-[11px] leading-relaxed text-muted-foreground">Gateway enforces entitlements. Customer pays once, sees only what they bought. No per-workbench billing.</div>
+              <div className="mt-3 text-sm leading-6 text-muted-foreground">Gateway enforces entitlements. Customer pays once, sees only what they bought. No per-workbench billing.</div>
             </div>
 
             <div className="rounded-lg border border-success/30 bg-success/10 p-5">
-              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--success-muted-foreground)]">This week&apos;s action</div>
-              <ol className="mt-3 space-y-2 text-sm leading-relaxed text-muted-foreground">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--success-muted-foreground)]">This week&apos;s action</div>
+              <ol className="mt-3 space-y-2 text-sm leading-6 text-muted-foreground">
                 <li className="flex gap-2"><span className="text-success">1.</span> Create 4 Stripe products (30 min, no code)</li>
                 <li className="flex gap-2"><span className="text-success">2.</span> Add Descope gate to cs + business-cockpit (1 day)</li>
                 <li className="flex gap-2"><span className="text-success">3.</span> Put pricing on spineworkspace.com (this repo, 1 page)</li>
@@ -482,7 +482,7 @@ export function CommercialPlaybook() {
       {/* Footer */}
       <div className="border-t border-border py-4">
         <div className="px-4 lg:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm leading-6 text-muted-foreground">
             <span>SpineWorkspace Commercial Playbook · No merge required · Gateway architecture · Nov 2026</span>
             <span className="flex items-center gap-2">
               30 surfaces · 1 gateway · 1 bill

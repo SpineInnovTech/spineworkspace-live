@@ -2,7 +2,7 @@
 
 ## Current — 2026-11-13
 
-- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Remaining live sentences on HubSpot readback, activation, registry, reconciliation, Twin, approvals, readiness, and administration use the console body. Table cells, JSON, header controls, and planning-note posters stay dense. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
+- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Estate planning-note sentences, section labels, and record titles use the console type. Estate Hub hosting and search use the console control. Chips, comparison grids, icon marks, display headlines, and recorded counts stay as they were. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
 
 ## Now
 

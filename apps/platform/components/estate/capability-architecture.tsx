@@ -316,7 +316,7 @@ export function CapabilityArchitecture() {
             <Button type="button" size="sm" variant={viewMode === "tiers" ? "default" : "ghost"} aria-pressed={viewMode === "tiers"} onClick={() => setViewMode("tiers")}>
               Commercial Tiers
             </Button>
-            <span className="inline-flex items-center rounded-full border border-border bg-card px-3 py-2 text-xs text-muted-foreground">Standalone deployments · shared shell</span>
+            <span className="inline-flex items-center rounded-full border border-border bg-card px-3 py-2 text-[11px] text-muted-foreground">Standalone deployments · shared shell</span>
           </div>
         </div>
 
@@ -329,7 +329,7 @@ export function CapabilityArchitecture() {
           <div className="mt-4 grid grid-cols-12 gap-3">
             {COMMON_SHELL.map((group) => (
               <div key={group.id} className="col-span-12 sm:col-span-6 lg:col-span-2 rounded-lg border border-border bg-muted p-3">
-                <div className="text-xs font-semibold text-foreground">{group.label}</div>
+                <div className="text-sm leading-6 font-semibold text-foreground">{group.label}</div>
                 <div className="mt-2 flex flex-wrap gap-1">
                   {group.items.map((item) => (
                     <span key={item} className="rounded-full bg-card px-2 py-1 text-[11px] font-medium text-muted-foreground ring-1 ring-border">
@@ -340,12 +340,12 @@ export function CapabilityArchitecture() {
               </div>
             ))}
             <div className="col-span-12 sm:col-span-6 lg:col-span-2 rounded-lg border border-primary/30 bg-primary/10 p-3">
-              <div className="text-xs font-semibold text-primary">Work · role-specific</div>
-              <div className="mt-2 text-[11px] leading-relaxed text-primary">16 views per role. This is where AI capabilities differentiate. Tool vs Cognitive.</div>
+              <div className="text-sm leading-6 font-semibold text-primary">Work · role-specific</div>
+              <div className="mt-2 text-sm leading-6 text-primary">16 views per role. This is where AI capabilities differentiate. Tool vs Cognitive.</div>
               <div className="mt-2 inline-flex rounded-full bg-primary px-2 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-foreground">The product</div>
             </div>
           </div>
-          <div className="mt-4 flex flex-wrap gap-2 text-xs">
+          <div className="mt-4 flex flex-wrap gap-2 text-sm leading-6">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1.5 font-medium text-background">
               <span className="h-1.5 w-1.5 rounded-full bg-card" /> Shell: 1 codebase, 13 projections
             </span>
@@ -364,7 +364,7 @@ export function CapabilityArchitecture() {
         <div className="px-4 pb-4 lg:px-6">
           <div className="flex items-baseline justify-between gap-4">
             <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">13 role workbenches — click to see AI capabilities</h2>
-            <span className="hidden sm:inline text-xs text-muted-foreground">Tool plane = CRUD · Cognitive plane = AI (the SKU)</span>
+            <span className="hidden sm:inline text-sm leading-6 text-muted-foreground">Tool plane = CRUD · Cognitive plane = AI (the SKU)</span>
           </div>
 
           <div className="mt-4 grid grid-cols-12 gap-3">
@@ -380,13 +380,13 @@ export function CapabilityArchitecture() {
                   <div className="flex items-center gap-2.5">
                     <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">{role.shortLabel.slice(0, 2)}</span>
                     <div>
-                      <div className={`text-sm font-semibold ${selectedRole === role.id ? "text-background" : "text-foreground"}`}>{role.label}</div>
+                      <div className={`text-sm font-semibold leading-6 ${selectedRole === role.id ? "text-background" : "text-foreground"}`}>{role.label}</div>
                       <div className={`text-[11px] ${selectedRole === role.id ? "text-background/75" : "text-muted-foreground"}`}>{role.primaryEntity} · {role.department}</div>
                     </div>
                   </div>
                   <span className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-semibold ${selectedRole === role.id ? "bg-card text-foreground" : "bg-foreground text-background"}`}>{role.price}</span>
                 </div>
-                <div className={`mt-3 text-xs leading-relaxed ${selectedRole === role.id ? "text-background/75" : "text-muted-foreground"}`}>{role.description}</div>
+                <div className={`mt-3 text-sm leading-6 ${selectedRole === role.id ? "text-background/75" : "text-muted-foreground"}`}>{role.description}</div>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {role.aiFeatures.slice(0, 3).map((f) => (
                     <span key={f} className={`rounded-full px-2 py-1 text-[11px] font-medium ${selectedRole === role.id ? "bg-background/15 text-background ring-1 ring-background/30" : "bg-primary/10 text-primary ring-1 ring-primary/20"}`}>
@@ -421,32 +421,32 @@ export function CapabilityArchitecture() {
                     <div>
                       <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{selected.department} · {selected.primaryEntity}</div>
                       <div className="font-display text-lg font-semibold tracking-tight text-foreground">{selected.label} Workbench</div>
-                      <div className="text-xs text-muted-foreground">{selected.personas.join(" · ")} · 16 views · {selected.totalCaps} capabilities</div>
+                      <div className="text-sm leading-6 text-muted-foreground">{selected.personas.join(" · ")} · 16 views · {selected.totalCaps} capabilities</div>
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <span className="rounded-full bg-foreground px-3 py-1.5 text-xs font-semibold text-background">{selected.price} · {selected.commercialTier}</span>
-                    <span className={`rounded-full px-3 py-1.5 text-xs font-medium ${selected.readiness >= 80 ? "bg-[var(--success-muted)] text-[var(--success-muted-foreground)] ring-1 ring-success/40" : selected.readiness >= 60 ? "bg-[var(--warning-muted)] text-[var(--warning-muted-foreground)] ring-1 ring-warning/40" : "bg-muted text-muted-foreground ring-1 ring-border"}`}>recorded score {selected.readiness}</span>
+                    <span className="rounded-full bg-foreground px-3 py-1.5 text-[11px] font-semibold text-background">{selected.price} · {selected.commercialTier}</span>
+                    <span className={`rounded-full px-3 py-1.5 text-[11px] font-medium ${selected.readiness >= 80 ? "bg-[var(--success-muted)] text-[var(--success-muted-foreground)] ring-1 ring-success/40" : selected.readiness >= 60 ? "bg-[var(--warning-muted)] text-[var(--warning-muted-foreground)] ring-1 ring-warning/40" : "bg-muted text-muted-foreground ring-1 ring-border"}`}>recorded score {selected.readiness}</span>
                   </div>
                 </div>
 
                 <div className="mt-6 grid grid-cols-12 gap-4">
                   <div className="col-span-12 md:col-span-6 rounded-lg border border-border bg-muted p-4">
                     <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Tool plane — included</div>
-                    <div className="mt-1 text-xs text-muted-foreground">CRUD, create/update/close, log activity. Table stakes — every tier gets this.</div>
+                    <div className="mt-1 text-sm leading-6 text-muted-foreground">CRUD, create/update/close, log activity. Table stakes — every tier gets this.</div>
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       {Array.from({ length: selected.toolCount }).map((_, i) => (
-                        <span key={i} className="rounded-full bg-card px-2.5 py-1 text-xs font-medium text-foreground ring-1 ring-border">Tool {i + 1}</span>
+                        <span key={i} className="rounded-full bg-card px-2.5 py-1 text-[11px] font-medium text-foreground ring-1 ring-border">Tool {i + 1}</span>
                       ))}
                     </div>
                     <div className="mt-3 text-[11px] text-muted-foreground">{selected.toolCount} capabilities · governance: allowed / approval_required</div>
                   </div>
                   <div className="col-span-12 md:col-span-6 rounded-lg border border-primary/30 bg-primary/10 p-4">
                     <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">Cognitive plane — the SKU</div>
-                    <div className="mt-1 text-xs text-primary">AI features you charge for. This is the commercial differentiator.</div>
+                    <div className="mt-1 text-sm leading-6 text-primary">AI features you charge for. This is the commercial differentiator.</div>
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       {selected.aiFeatures.map((f) => (
-                        <span key={f} className="rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground">{f}</span>
+                        <span key={f} className="rounded-full bg-primary px-2.5 py-1 text-[11px] font-semibold text-primary-foreground">{f}</span>
                       ))}
                     </div>
                     <div className="mt-3 text-[11px] text-primary">{selected.cognitiveCount} AI capabilities · plane: cognitive · this is what you monetize</div>
@@ -458,15 +458,15 @@ export function CapabilityArchitecture() {
                   <div className="mt-2 grid grid-cols-12 gap-3 text-xs">
                     <div className="col-span-12 md:col-span-4 rounded-lg bg-muted p-3">
                       <div className="font-semibold text-foreground">Deploy</div>
-                      <div className="mt-1 leading-relaxed text-muted-foreground">{selected.label.toLowerCase()}.spineworkspace.com — same shell, filtered Work nav, tenant-isolated data</div>
+                      <div className="mt-1 text-sm leading-6 text-muted-foreground">{selected.label.toLowerCase()}.spineworkspace.com — same shell, filtered Work nav, tenant-isolated data</div>
                     </div>
                     <div className="col-span-12 md:col-span-4 rounded-lg bg-muted p-3">
                       <div className="font-semibold text-foreground">Gate</div>
-                      <div className="mt-1 leading-relaxed text-muted-foreground">Descope auth + entitlement check: does tenant have {selected.id} + cognitive tier?</div>
+                      <div className="mt-1 text-sm leading-6 text-muted-foreground">Descope auth + entitlement check: does tenant have {selected.id} + cognitive tier?</div>
                     </div>
                     <div className="col-span-12 md:col-span-4 rounded-lg bg-primary/10 p-3 ring-1 ring-primary/30">
                       <div className="font-semibold text-primary">Charge</div>
-                      <div className="mt-1 leading-relaxed text-primary">Tool plane free, cognitive per-feature. {selected.price} unlocks {selected.cognitiveCount} AI features.</div>
+                      <div className="mt-1 text-sm leading-6 text-primary">Tool plane free, cognitive per-feature. {selected.price} unlocks {selected.cognitiveCount} AI features.</div>
                     </div>
                   </div>
                 </div>
@@ -477,27 +477,27 @@ export function CapabilityArchitecture() {
                   <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Commercial packaging</div>
                   <div className="mt-3 space-y-2">
                     <div className="flex items-center justify-between rounded-lg bg-muted px-3 py-2.5">
-                      <span className="text-xs font-medium text-foreground">Tool only</span>
-                      <span className="text-xs font-semibold text-foreground">Free</span>
+                      <span className="text-sm leading-6 font-medium text-foreground">Tool only</span>
+                      <span className="text-sm leading-6 font-semibold text-foreground">Free</span>
                     </div>
                     <div className="flex items-center justify-between rounded-lg bg-primary px-3 py-2.5">
-                      <span className="text-xs font-semibold text-primary-foreground">+ {selected.cognitiveCount} AI features</span>
-                      <span className="text-xs font-bold text-primary-foreground">{selected.price}</span>
+                      <span className="text-sm leading-6 font-semibold text-primary-foreground">+ {selected.cognitiveCount} AI features</span>
+                      <span className="text-sm leading-6 font-bold text-primary-foreground">{selected.price}</span>
                     </div>
-                    <div className="text-[11px] leading-relaxed text-muted-foreground">Customer pays for cognitive plane. Tool plane is the wedge to get them in.</div>
+                    <div className="text-sm leading-6 text-muted-foreground">Customer pays for cognitive plane. Tool plane is the wedge to get them in.</div>
                   </div>
                 </div>
 
                 <div className="rounded-lg border border-warning/40 bg-[var(--warning-muted)] p-5">
                   <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--warning-muted-foreground)]">Founder insight</div>
                   <div className="mt-2 text-sm font-medium leading-snug text-[var(--warning-muted-foreground)]">Don&apos;t sell 13 workbenches. Sell AI capabilities.</div>
-                  <div className="mt-2 text-xs leading-relaxed text-[var(--warning-muted-foreground)]">Shell is free — it&apos;s the same for everyone. What&apos;s scarce is Deal Risk, Churn Predict, Content Generate. Package those as add-ons, not workbenches.</div>
+                  <div className="mt-2 text-sm leading-6 text-[var(--warning-muted-foreground)]">Shell is free — it&apos;s the same for everyone. What&apos;s scarce is Deal Risk, Churn Predict, Content Generate. Package those as add-ons, not workbenches.</div>
                 </div>
 
                 <div className="rounded-lg border border-border bg-foreground p-5 text-background">
                   <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-background/70">Standalone = same shell, filtered Work</div>
-                  <div className="mt-2 text-xs leading-relaxed text-background/80">Deploy {selected.id}.spineworkspace.com with full shell. User sees all common nav, but Work only shows {selected.label} views. Data isolated by tenant. No code fork — just entitlement filter.</div>
-                  <div className="mt-3 inline-flex rounded-full bg-card px-3 py-1.5 text-xs font-semibold text-foreground">1 codebase → 13 deployments</div>
+                  <div className="mt-2 text-sm leading-6 text-background/80">Deploy {selected.id}.spineworkspace.com with full shell. User sees all common nav, but Work only shows {selected.label} views. Data isolated by tenant. No code fork — just entitlement filter.</div>
+                  <div className="mt-3 inline-flex rounded-full bg-card px-3 py-1.5 text-[11px] font-semibold text-foreground">1 codebase → 13 deployments</div>
                 </div>
               </div>
             </div>
@@ -512,21 +512,21 @@ export function CapabilityArchitecture() {
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Commercial tiers — charge by AI, not by workbench</h2>
-                <p className="mt-2 max-w-[640px] text-sm leading-relaxed text-muted-foreground">Tool plane is free (gets them in). Cognitive plane is the product. Tiers unlock more AI capabilities, not more workbenches — though Enterprise bundles all 13.</p>
+                <p className="mt-2 max-w-[640px] text-sm leading-6 text-muted-foreground">Tool plane is free (gets them in). Cognitive plane is the product. Tiers unlock more AI capabilities, not more workbenches — though Enterprise bundles all 13.</p>
               </div>
-              <span className="rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">AI is the SKU</span>
+              <span className="rounded-full bg-primary px-3 py-1.5 text-[11px] font-semibold text-primary-foreground">AI is the SKU</span>
             </div>
 
             <div className="mt-6 grid grid-cols-12 gap-4">
               {TIERS.map((tier) => (
                 <div key={tier.id} className={`col-span-12 md:col-span-6 lg:col-span-3 rounded-lg border p-5 ${tier.popular ? "border-primary/40 bg-primary/10 shadow-sm" : "border-border bg-muted"}`}>
                   {tier.popular && <div className="inline-flex rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-foreground">Most popular</div>}
-                  <div className={`text-sm font-semibold ${tier.popular ? "text-primary" : "text-foreground"} ${tier.popular ? "mt-2" : ""}`}>{tier.label}</div>
+                  <div className={`text-sm font-semibold leading-6 ${tier.popular ? "text-primary" : "text-foreground"} ${tier.popular ? "mt-2" : ""}`}>{tier.label}</div>
                   <div className="mt-1 flex items-baseline gap-1">
                     <span className={`font-display text-2xl font-semibold tracking-tight ${tier.popular ? "text-primary" : "text-foreground"}`}>{tier.price}</span>
-                    <span className={`text-xs ${tier.popular ? "text-primary" : "text-muted-foreground"}`}>{tier.priceNote}</span>
+                    <span className={`text-sm leading-6 ${tier.popular ? "text-primary" : "text-muted-foreground"}`}>{tier.priceNote}</span>
                   </div>
-                  <div className="mt-4 space-y-2.5 text-xs">
+                  <div className="mt-4 space-y-2.5 text-sm leading-6">
                     <div className="flex gap-2">
                       <span className={tier.popular ? "text-primary" : "text-muted-foreground"}>Includes</span>
                       <span className={`font-medium ${tier.popular ? "text-primary" : "text-foreground"}`}>{tier.includes}</span>
@@ -544,7 +544,7 @@ export function CapabilityArchitecture() {
                       <span className={tier.popular ? "text-primary" : "text-muted-foreground"}>{tier.bestFor}</span>
                     </div>
                   </div>
-                  <p className={`mt-4 text-xs leading-5 ${tier.popular ? "text-primary" : "text-muted-foreground"}`}>Recorded label: {tier.cta}. Checkout is not on this page.</p>
+                  <p className={`mt-4 text-sm leading-6 ${tier.popular ? "text-primary" : "text-muted-foreground"}`}>Recorded label: {tier.cta}. Checkout is not on this page.</p>
                   <Button asChild className="mt-3 w-full">
                     <Link href="/billing">Open billing</Link>
                   </Button>
@@ -555,7 +555,7 @@ export function CapabilityArchitecture() {
             <div className="mt-6 grid grid-cols-12 gap-4">
               <div className="col-span-12 lg:col-span-8 rounded-lg border border-border bg-muted p-5">
                 <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">How it works — one shell, entitlements unlock AI</div>
-                <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+                <div className="mt-4 flex flex-wrap items-center gap-2 text-sm leading-6">
                   <span className="rounded-full bg-card px-3 py-2 font-medium text-foreground ring-1 ring-border">User logs in → Descope</span>
                   <span className="text-muted-foreground">→</span>
                   <span className="rounded-full bg-card px-3 py-2 font-medium text-foreground ring-1 ring-border">Entitlement: which roles + which AI?</span>
@@ -580,7 +580,7 @@ export function CapabilityArchitecture() {
               <div className="col-span-12 lg:col-span-4 rounded-lg border border-warning/40 bg-[var(--warning-muted)] p-5">
                 <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--warning-muted-foreground)]">Why this beats &quot;sell workbenches&quot;</div>
                 <div className="mt-2 text-sm font-medium text-[var(--warning-muted-foreground)]">Workbenches are not the product. Capabilities are.</div>
-                <ul className="mt-3 space-y-1.5 text-xs leading-relaxed text-[var(--warning-muted-foreground)]">
+                <ul className="mt-3 space-y-1.5 text-sm leading-6 text-[var(--warning-muted-foreground)]">
                   <li>· Selling &quot;Sales Workbench $149&quot; caps you at 13 SKUs</li>
                   <li>· Selling &quot;Deal Risk AI $29 + Forecast $49&quot; is infinite SKUs</li>
                   <li>· Customer buys AI they need, not role they are</li>
@@ -592,7 +592,7 @@ export function CapabilityArchitecture() {
 
           <div className="mt-6 rounded-lg border border-border bg-card p-6 shadow-sm">
             <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Standalone deployments — same shell, filtered Work</h3>
-            <p className="mt-2 max-w-[720px] text-sm leading-relaxed text-muted-foreground">Each role can deploy as standalone (sales.spineworkspace.com) without forking code. It&apos;s the same Next.js app — middleware checks hostname → resolves role → filters Work nav → checks entitlements → renders. Data isolated by tenant header. One codebase, 13 deployments, zero duplication.</p>
+            <p className="mt-2 max-w-[720px] text-sm leading-6 text-muted-foreground">Each role can deploy as standalone (sales.spineworkspace.com) without forking code. It&apos;s the same Next.js app — middleware checks hostname → resolves role → filters Work nav → checks entitlements → renders. Data isolated by tenant header. One codebase, 13 deployments, zero duplication.</p>
             <div className="mt-4 grid grid-cols-12 gap-3">
               {[
                 { label: "One codebase", desc: "apps/web + packages/workbenches. No fork per role." },
@@ -601,8 +601,8 @@ export function CapabilityArchitecture() {
                 { label: "Tenant isolation", desc: "TENANT_HEADER + RLS. Same DB, isolated rows." },
               ].map((item) => (
                 <div key={item.label} className="col-span-12 sm:col-span-6 lg:col-span-3 rounded-lg border border-border bg-muted p-4">
-                  <div className="text-xs font-semibold text-foreground">{item.label}</div>
-                  <div className="mt-1 text-xs leading-relaxed text-muted-foreground">{item.desc}</div>
+                  <div className="text-sm leading-6 font-semibold text-foreground">{item.label}</div>
+                  <div className="mt-1 text-sm leading-6 text-muted-foreground">{item.desc}</div>
                 </div>
               ))}
             </div>
@@ -617,7 +617,7 @@ export function CapabilityArchitecture() {
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-background/70">Your insight, built</div>
               <div className="mt-1 font-display text-lg font-semibold tracking-tight">Common shell, AI as the SKU, standalone via entitlements.</div>
-              <div className="mt-2 max-w-[640px] text-sm leading-relaxed text-background/80">You were right — don&apos;t sell workbenches, sell capabilities. Tool plane gets them in, cognitive plane is the product. One codebase, 13 projections, infinite packaging via entitlements.</div>
+              <div className="mt-2 max-w-[640px] text-sm leading-6 text-background/80">You were right — don&apos;t sell workbenches, sell capabilities. Tool plane gets them in, cognitive plane is the product. One codebase, 13 projections, infinite packaging via entitlements.</div>
             </div>
             <div className="flex gap-2">
               <Button asChild variant="outline" size="sm" className="bg-background text-foreground hover:text-accent-foreground dark:bg-background dark:text-foreground">

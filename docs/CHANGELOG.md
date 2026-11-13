@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Estate planning notes use the console body
+
+- Reading sentences, section labels, and record titles on the estate planning notes use the console type. Estate Hub hosting and search fields use the console control. Chips, comparison grids, icon marks, display headlines, and recorded counts stay as they were. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Remaining console sentences use the body
 
 - HubSpot readback, activation, registry, reconciliation, draft help, readiness, Fabric lane labels, domain-role notes, Twin context, proposal receipts, approval receipts, and administration destinations use the console body. Fact identifiers under those eyebrows use the 14px mono value. Table cells, JSON documents, header controls, and planning-note posters stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
