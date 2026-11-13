@@ -28,7 +28,8 @@ describe("Canvas stream lifecycle", () => {
     expect(result.current.isConnected).toBe(true);
     act(() => stream.send("invalidation", { tenant_id: "verified", entities: ["work"] }));
     act(() => stream.send("node_update", { node: { id: "authorized-record", status: "at-risk" } }));
-    expect(onEvent.mock.calls.map(([event]) => event.type)).toEqual(["invalidation", "node_update"]);
+    act(() => stream.send("projection.updated", { event: "projection.updated", source: "spine_outbox", projections: ["finance"] }));
+    expect(onEvent.mock.calls.map(([event]) => event.type)).toEqual(["invalidation", "node_update", "projection.updated"]);
     expect(onEvent.mock.calls[1][0].data.node.id).toBe("authorized-record");
     act(() => stream.onerror?.());
     expect(result.current.status).toBe("disconnected");

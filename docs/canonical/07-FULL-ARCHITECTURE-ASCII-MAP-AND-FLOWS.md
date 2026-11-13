@@ -406,7 +406,7 @@ EffectiveConfig
 Capability resolver
   discovered ≠ authorized ≠ executable
         ↓
-Projection Engine (sole composer — ADR projection-engine)
+Projection Engine (sole composer — ADR-2026-09-04-12, ADR-2026-11-13-01)
         ↓
 My Work · domain projections · Entity 360 · Twin context
         ↓
@@ -438,6 +438,8 @@ Source read-back · evidence
         ↓
 Reconcile → Work update → both workbenches rehydrate → next work
 ```
+
+Spine Fabric is the business-state hub. Gateway only routes. Governance stays the policy authority. The Workbench reads a projection, not a raw Spine table and not a provider API. After reconciliation, the canonical outbox emits `projection.updated` and the Projection Engine names the affected views. Approvals stay transactional commands. ADR-2026-11-13-01.
 
 ---
 

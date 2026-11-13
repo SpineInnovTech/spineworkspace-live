@@ -122,15 +122,16 @@ export function InteractiveCanvasSurface({
   const [activeInlineAction, setActiveInlineAction] = useState<"ask" | "assign" | null>(null);
   const [inlineInput, setInlineInput] = useState("");
 
-  // Spine events tell a spoke to re-read the projection. They do not carry
-  // provider rows and they do not execute.
+  // projection.updated names the views. The client does not choose them,
+  // and the event does not execute.
   const handleStreamEvent = useCallback((event: CanvasStreamEvent) => {
     if (event.type === "invalidation" && event.data?.initial === true) return;
+    const semantic = typeof event.data?.event === "string" ? event.data.event : event.type;
     const routed = routeSpineHubEvent({
-      type: event.type,
+      type: semantic,
       source: event.data?.source,
       demo: event.data?.demo,
-      spokes: event.data?.spokes,
+      projections: event.data?.projections,
     });
     if (routed.refreshProjection) onInvalidate?.();
   }, [onInvalidate]);
@@ -267,7 +268,7 @@ export function InteractiveCanvasSurface({
               />
               <span role="status" title={SPINE_HUB_TOOLTIP}>
                 {isStreamConnected
-                  ? "Spine hub · event-driven"
+                  ? "Spine hub · projections"
                   : streamStatus === "connecting"
                     ? "Connecting Spine hub…"
                     : "Spine hub unavailable"}

@@ -1,64 +1,124 @@
 /**
- * Workbench hub and spoke.
+ * Workbench hub and spoke. ADR-2026-11-13-01.
  *
- * Spine Fabric is the hub. Work, KPI, signal, projection, and capability
- * surfaces are spokes. A spoke refreshes only when the hub emits an event.
- * The event names which spoke should re-read the Spine projection. It does
- * not carry provider rows, and it never executes.
+ * Spine Fabric is the hub. Domain projections are the spokes. Gateway only
+ * routes. Governance remains the policy authority. Events propagate verified
+ * change. Commands govern consequential work.
  */
 
-export const WORKBENCH_SPOKES = ["projection", "work", "kpi", "signal", "capability"] as const;
+export const SPINE_HUB_PHRASE =
+  "Spine is the hub, projections are the spokes, events propagate verified change, and commands govern consequential work.";
 
-export type WorkbenchSpoke = (typeof WORKBENCH_SPOKES)[number];
-
-export const SPINE_HUB_EVENT_TYPES = [
-  "invalidation",
-  "signal",
-  "proposal",
-  "sync",
-  "node_update",
-  "canvas_hydrate",
+export const WORKBENCH_READ_PATH = [
+  "sources",
+  "loader_normalizer",
+  "pipeline",
+  "spine_fabric",
+  "canonical_outbox",
+  "projection_engine",
+  "projection_store",
+  "projection_service",
+  "workbench",
 ] as const;
 
+export const DIRECT_COMMAND_STEPS = [
+  "immediate_read",
+  "capability_resolution",
+  "policy_check",
+  "approval",
+  "command_preparation",
+] as const;
+
+export const EVENT_PROPAGATION_STEPS = [
+  "ingestion",
+  "projection_invalidation",
+  "signal",
+  "continuity",
+  "audit_evidence",
+  "reconciliation",
+  "live_ui_refresh",
+] as const;
+
+export const VERIFIED_CHANGE_EVENTS = [
+  "action.proposed",
+  "action.approved",
+  "execution.dispatched",
+  "provider.acknowledged",
+  "execution.reconciling",
+  "execution.reconciled",
+  "spine.promoted",
+  "projection.updated",
+] as const;
+
+export type VerifiedChangeEvent = (typeof VERIFIED_CHANGE_EVENTS)[number];
+
+export function interactionMode(step: string): "command" | "event" | "unknown" {
+  if ((DIRECT_COMMAND_STEPS as readonly string[]).includes(step)) return "command";
+  if ((EVENT_PROPAGATION_STEPS as readonly string[]).includes(step)) return "event";
+  return "unknown";
+}
+
 export interface SpineHubRoute {
-  spokes: WorkbenchSpoke[];
+  projections: string[];
   refreshProjection: boolean;
   executable: false;
   reason: string;
 }
 
-function isSpoke(value: unknown): value is WorkbenchSpoke {
-  return typeof value === "string" && (WORKBENCH_SPOKES as readonly string[]).includes(value);
+function namedProjections(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(
+    (item): item is string =>
+      typeof item === "string" && item.trim().length > 0 && !item.toLowerCase().startsWith("demo_"),
+  );
 }
 
+/**
+ * Apply a verified-change event. The client refreshes only the projection ids
+ * the Projection Engine already named on `projection.updated`.
+ */
 export function routeSpineHubEvent(event: {
   type: string;
   source?: unknown;
   demo?: unknown;
-  spokes?: unknown;
+  projections?: unknown;
 }): SpineHubRoute {
-  if (event.type === "ping" || event.type === "init") {
-    return { spokes: [], refreshProjection: false, executable: false, reason: "transport" };
+  const closed = (reason: string): SpineHubRoute => ({
+    projections: [],
+    refreshProjection: false,
+    executable: false,
+    reason,
+  });
+  if (event.type === "ping" || event.type === "init") return closed("transport");
+  if (
+    event.source === "provider_api" ||
+    event.source === "provider" ||
+    event.source === "demo" ||
+    event.demo === true
+  ) {
+    return closed("A provider observation or demo row is not a projection.");
   }
-  if (event.source === "provider_api" || event.source === "demo" || event.demo === true) {
-    return {
-      spokes: [],
-      refreshProjection: false,
-      executable: false,
-      reason: "A provider API call or demo row is not a Spine projection.",
-    };
+  if (event.type === "provider.acknowledged") {
+    return closed("Provider acknowledgement is not completion.");
   }
-  const known = (SPINE_HUB_EVENT_TYPES as readonly string[]).includes(event.type);
-  if (!known && event.source !== "spine") {
-    return { spokes: [], refreshProjection: false, executable: false, reason: "ignored" };
+  if (event.type !== "projection.updated") {
+    if ((VERIFIED_CHANGE_EVENTS as readonly string[]).includes(event.type)) {
+      return closed("Lifecycle event. The projection engine names the views that change.");
+    }
+    return closed("ignored");
   }
-  const requested = Array.isArray(event.spokes) ? event.spokes.filter(isSpoke) : [];
-  const spokes = requested.length > 0 ? requested : (["projection", "work", "signal"] as WorkbenchSpoke[]);
+  if (event.source !== "spine" && event.source !== "spine_outbox") {
+    return closed("A projection update comes from the Spine outbox.");
+  }
+  const projections = namedProjections(event.projections);
+  if (projections.length === 0) {
+    return closed("The projection engine did not name an affected view.");
+  }
   return {
-    spokes,
+    projections,
     refreshProjection: true,
     executable: false,
-    reason: "Re-read the Spine projection for the named spokes.",
+    reason: "Re-read the named projection. The client does not choose the view.",
   };
 }
 
@@ -82,9 +142,9 @@ export const SIGNUP_DEMO_RECORDS: readonly SignupDemoRecord[] = Object.freeze([
     label: "Renewal follow-up (demo work)",
     kind: "work" as const,
     tooltip:
-      "Demo work is not a Spine Fabric record. The workbench spoke shows it so the layout is visible. Actions stay closed until a real Spine work event arrives.",
+      "Demo work is not a Spine Fabric record. The workbench shows it so the layout is visible. Actions stay closed until a real Spine work record exists.",
   }),
 ]);
 
 export const SPINE_HUB_TOOLTIP =
-  "Spine Fabric is the hub. This spoke refreshes from Spine events. A provider API response is not the projection, and nothing executes without a Spine record. Signup loads the creamy slice now and the full sync within 12 hours.";
+  "Spine Fabric is the hub. Projections are the spokes. Events propagate verified change, and commands govern consequential work. Gateway only routes. A provider API response is not the projection. Signup loads the creamy slice now and the full sync within 12 hours.";

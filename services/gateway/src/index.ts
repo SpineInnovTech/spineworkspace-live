@@ -46,7 +46,7 @@ import { ACTIVATION_SOURCES_PATH, handleActivationRunRequest } from "./activatio
 import { activationConnectionPorts } from "./activation-sources";
 import { readActivationHydrationCoverage } from "./activation-hydration";
 import { hopContextInvalidation } from "./context-invalidate";
-import { workbenchHubInitEvent, workbenchHubInvalidationEvent } from "./workbench-hub-events";
+import { workbenchHubInitEvent } from "./workbench-hub-events";
 import { routeWorkspaceHttp } from "./workspace-http";
 import { configuredProjectionAudience } from "./projection-audience";
 import { neonAuthBaseUrlFromEnv, SQL_PRINCIPAL_MATCH } from "@spineworkspace/types";
@@ -4078,9 +4078,6 @@ const handler = {
           const now = new Date();
           const initPayload = JSON.stringify(workbenchHubInitEvent(tenantId, now));
           controller.enqueue(encoder.encode(`event: init\ndata: ${initPayload}\n\n`));
-
-          const rehydratePayload = JSON.stringify(workbenchHubInvalidationEvent(tenantId, now));
-          controller.enqueue(encoder.encode(`event: invalidation\ndata: ${rehydratePayload}\n\n`));
 
           const interval = setInterval(() => {
             try {

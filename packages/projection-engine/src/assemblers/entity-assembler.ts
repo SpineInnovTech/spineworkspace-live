@@ -13,8 +13,9 @@ import type { CanonicalEntityEnvelope } from "@spineworkspace/types";
  * - R2: Large documents, attachments
  * - Vector: Embeddings (not directly assembled here)
  *
- * Workbench projections read Spine only. A Pipeline or provider HTTP call is
- * not a projection source. Spokes re-read this store when a Spine event arrives.
+ * The Projection Engine reads Spine while it materializes a projection.
+ * The Workbench does not read these tables, and a Pipeline or provider HTTP
+ * call is not a projection source. projection.updated names the views.
  */
 export class EntityAssembler {
   /** Which Spine substrate served the most recent assemble() call. */

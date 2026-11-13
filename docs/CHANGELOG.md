@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-13 — Freeze the workbench hub, spokes, commands, and events
+
+- Spine Fabric is the business-state hub. Gateway is transport only. Governance stays the policy authority. Domain projections are the spokes. ADR-2026-11-13-01.
+- The Workbench read path is source, loader, pipeline, Spine, canonical outbox, Projection Engine, projection store, projection service, then the Workbench. The browser does not read raw Spine tables or a provider API to compose truth.
+- Immediate reads, capability resolution, policy checks, approvals, and command preparation stay request/response. Ingestion, projection rebuild, signals, continuity, audit, reconciliation, and live UI refresh are events.
+- The client refreshes a view only when `projection.updated` names that projection. Connecting the stream no longer emits a fabricated invalidation. Provider acknowledgement does not refresh a projection and is not completion. [Evidence](evidence/2026-11-13/spine-hub-workbench.md).
+
 ## 2026-11-13 — Spine hub, creamy signup, and event-driven workbench
 
 - Execution refuses with `spine_anchor_required` unless the plan names a real Spine work, entity, or account record. Demo ids and provider-API payloads are not anchors. Host prepare writes no handoff without a Spine work record.
