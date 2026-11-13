@@ -1,5 +1,5 @@
 /** Local browser fixtures only. Never installed in a Worker or used as live auth proof. */
-import { WORK_ROLE_OPTIONS } from "../packages/workbench-config/src/work-profile.ts";
+import { WORK_ROLE_OPTIONS, accountSuccessResponsibility } from "../packages/workbench-config/src/work-profile.ts";
 
 const ALL_DOMAINS = [...new Set(WORK_ROLE_OPTIONS.map((option) => option.projectionId))];
 const fixtureSessions = new Map();
@@ -41,8 +41,14 @@ export function updateFixtureProfile(identity, payload) {
   const profile = payload.work_profile;
   const option = identity.available_work_roles.find(option => option.role === profile?.role);
   if (!option) return { status: 403, body: { error: "work_role_denied" } };
+  const responsibility = accountSuccessResponsibility(profile?.responsibility);
+  if (profile?.responsibility !== undefined && (!responsibility || responsibility.workRole !== option.role)) {
+    return { status: 400, body: { error: "work_profile_fields_invalid" } };
+  }
   identity.work_profile = {
     role: option.role,
+    projectionId: option.projectionId,
+    ...(responsibility ? { responsibility: responsibility.id } : {}),
     ...(typeof profile.industry === "string" && profile.industry.trim() ? { industry: profile.industry.trim() } : {}),
     ...(typeof profile.organization === "string" && profile.organization.trim() ? { organization: profile.organization.trim() } : {}),
   };

@@ -277,8 +277,8 @@ export {
   getWorkNavigationForDomain,
 } from "./domain-workbenches";
 export type { DomainWorkbench, InternalSurface, CommonPlatformHost } from "./domain-workbenches";
-export { WORK_ROLE_OPTIONS, ORG_SPINE_DOMAINS, orgSpineNav, workRoleOption, workProfileFromMetadata, workProfileHomePath, workProfileEntryPath, safeWorkspacePath } from "./work-profile";
-export type { WorkProfile, WorkRole } from "./work-profile";
+export { ACCOUNT_SUCCESS_RESPONSIBILITIES, ROLE_PROJECTION_QUESTIONS, WORK_ROLE_OPTIONS, ORG_SPINE_DOMAINS, accountSuccessResponsibility, isAccountSuccessProjection, orgSpineNav, workRoleOption, workProfileFromMetadata, workProfileHomePath, workProfileEntryPath, safeWorkspacePath } from "./work-profile";
+export type { AccountSuccessResponsibilityId, WorkProfile, WorkRole } from "./work-profile";
 export {
   CORE_AGENT_IDS,
   DOMAIN_AGENT_DOMAINS,

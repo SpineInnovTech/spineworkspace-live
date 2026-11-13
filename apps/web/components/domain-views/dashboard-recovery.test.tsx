@@ -63,8 +63,8 @@ describe("Existing rich dashboards use supplied facts", () => {
   it("guides setup when every supplied collection is empty instead of showing measured zero work", () => {
     state.data = { accounts: [], engagements: [], tasks: [], risks: [] };
     render(<AccountSuccessDashboard />);
-    expect(screen.getByRole("heading", { name: "Bring your accounts into view" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Set up a connection" }).getAttribute("href")).toBe("/workspace/setup#setup-connection");
+    expect(screen.getByRole("heading", { name: "No customer context yet" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Review host connections" }).getAttribute("href")).toBe("/workspace/work/account-success/dashboard?scope=team&team=t1&workId=w1&stage=host-discovery");
     expect(screen.queryByText(/No engagements/)).toBeNull();
     expect(screen.queryByText(/0 overdue/)).toBeNull();
     expect(screen.queryByText("Renewals (60d)")).toBeNull();
