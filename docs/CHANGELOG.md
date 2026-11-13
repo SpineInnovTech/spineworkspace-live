@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-13 — Derive managed connector seed rows from the provision list
+
+- The CI gate on `main` failed after the managed connector provision below. 53 managed rows had been copied by hand into the transitional seed YAML, which took its connector ids missing from the capability registry from 47 to 91 against a baseline of 48. The YAML is back to its 63 legacy rows. The baseline is unchanged.
+- The four transitional seeds now read one shared loader. It appends the managed registrations from `MANAGED_CONNECTOR_PROVISION`, the list the Connect catalog and the gateway already use, so the managed list is written once. The four providers with an older seed spelling (`zoho_crm`, `microsoft_teams`, `google_analytics`, `monday_com`) keep their existing rows.
+- Each seed still emits 116 rows. Two `supported_entities` labels now follow the provision names: `Freshbooks` (the copied row said `FreshBooks`) and `Microsoft OneDrive` (the copied row said `OneDrive`). The first comment line of each generated file names both sources. This supersedes the "116 rows" YAML statement in the entry below.
+- Proof: `check:infrastructure-config-fabric` OK; `fabric:check` OK; connectors `registry.test.ts` 11/11; seed output diffed against `main` for all four seeds. Not proven: no seed was applied to Neon or D1, and the 47 remaining legacy ids are still absent from the capability registry. Path: SPINE-ECO → SPINE-OPS.
+
 ## 2026-11-13 — Provision 100 managed connectors
 
 - The platform Connect catalog and the gateway managed-provider set now share one list of 100 OAuth connectors. Existing connector classes stay in place. The 62 providers that had no class register through one managed-provider connector, which does not store a credential or call the provider. HubSpot stays on its own authority path.

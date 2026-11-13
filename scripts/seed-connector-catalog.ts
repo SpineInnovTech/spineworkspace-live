@@ -4,9 +4,7 @@
  * `config/capabilities/capability-registry.json` + connector D1. Do not import this
  * path from apps/services/packages — enforced by `check-developer-entry-points-alignment`.
  */
-import { readFileSync } from "fs";
-import { resolve } from "path";
-import { parse } from "yaml";
+import { loadSeedCatalog, SEED_SOURCE_COMMENT } from "./lib/connector-seed-catalog";
 
 interface Connector {
   id: string;
@@ -18,22 +16,13 @@ interface Connector {
   supported_entities?: string[];
 }
 
-function loadCatalog(): Connector[] {
-  const path = resolve("infrastructure/config/connectors/catalog.yaml");
-  const content = readFileSync(path, "utf-8");
-  const parsed = parse(content);
-  const connectors = parsed.connectors;
-  if (!connectors) return [];
-  return Array.isArray(connectors) ? connectors : Object.values(connectors);
-}
-
 function escapeSql(str: string): string {
   return str.replace(/'/g, "''");
 }
 
 function toSql(connectors: Connector[]): string {
   const lines: string[] = [];
-  lines.push("-- Generated from infrastructure/config/connectors/catalog.yaml");
+  lines.push(SEED_SOURCE_COMMENT);
   lines.push(
     '-- Run against Neon fortress DB: psql "$FORTRESS_DATABASE_URL" -f seed-connector-catalog.sql'
   );
@@ -85,7 +74,7 @@ function toSql(connectors: Connector[]): string {
 }
 
 function main() {
-  const connectors = loadCatalog();
+  const connectors: Connector[] = loadSeedCatalog();
   console.error(`Loaded ${connectors.length} connectors from catalog`);
   const sql = toSql(connectors);
   console.log(sql);

@@ -4,9 +4,7 @@
  * Transitional seed (URL-P2-A) — SSOT: capability-registry + connector D1; not for runtime imports.
  */
 
-import { readFileSync } from "fs";
-import { resolve } from "path";
-import { parse } from "yaml";
+import { loadSeedCatalog, SEED_SOURCE_COMMENT } from "./lib/connector-seed-catalog";
 
 interface Connector {
   id: string;
@@ -24,22 +22,13 @@ interface Connector {
   fields?: any[];
 }
 
-function loadCatalog(): Connector[] {
-  const path = resolve("infrastructure/config/connectors/catalog.yaml");
-  const content = readFileSync(path, "utf-8");
-  const parsed = parse(content);
-  const connectors = parsed.connectors;
-  if (!connectors) return [];
-  return Array.isArray(connectors) ? connectors : Object.values(connectors);
-}
-
 function escapeSql(str: string): string {
   return str.replace(/'/g, "''");
 }
 
 function toSql(connectors: Connector[]): string {
   const lines: string[] = [];
-  lines.push("-- Generated from infrastructure/config/connectors/catalog.yaml");
+  lines.push(SEED_SOURCE_COMMENT);
   lines.push(
     "-- Run against D1: npx wrangler d1 execute spineworkspace-spine-staging --remote --file=seed-d1.sql"
   );
@@ -140,7 +129,7 @@ CREATE TABLE IF NOT EXISTS spine_connector_catalog (
 }
 
 function main() {
-  const connectors = loadCatalog();
+  const connectors: Connector[] = loadSeedCatalog();
   console.error(`Loaded ${connectors.length} connectors from catalog`);
   const sql = toSql(connectors);
   console.log(sql);

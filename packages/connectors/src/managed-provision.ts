@@ -133,3 +133,52 @@ export const MANAGED_CONNECTOR_PROVISION: readonly ManagedConnectorProvision[] =
   { id: "netlify", name: "Netlify", description: "Sites, deploys, and form submissions.", category: "Developer", domain: "engineering", departments: ["Engineering", "Marketing"], industries: saas },
   { id: "microsoft-365", name: "Microsoft 365", description: "Users, mail, and workplace files.", category: "Productivity", domain: "productivity", departments: ["HR", "Product"], industries: services },
 ];
+
+/**
+ * Transitional seed catalog ids that name the same provider as a managed id
+ * under an older spelling. The seed keeps its existing row for these.
+ */
+export const MANAGED_CONNECTOR_SEED_ALIASES: Readonly<Record<string, string>> = {
+  "zoho-crm": "zoho_crm",
+  "microsoft-teams": "microsoft_teams",
+  "google-analytics": "google_analytics",
+  monday: "monday_com",
+};
+
+/** Row the transitional catalog seeds write for a managed registration. */
+export interface ManagedConnectorSeedRow {
+  id: string;
+  name: string;
+  category: string;
+  provider: string;
+  auth_type: "oauth2";
+  status: "beta";
+  description: string;
+  supported_entities: string[];
+  capabilities: string[];
+  connection_plane: "managed";
+}
+
+/**
+ * Seed rows for the managed registrations a seed catalog does not already
+ * list. Derived from MANAGED_CONNECTOR_PROVISION so the managed list is
+ * written once. Rows are `beta`: provisioned, not production-verified.
+ */
+export function managedConnectorSeedRows(existingIds: Iterable<string>): ManagedConnectorSeedRow[] {
+  const existing = new Set(existingIds);
+  return MANAGED_CONNECTOR_PROVISION.filter(
+    (entry) =>
+      !existing.has(entry.id) && !existing.has(MANAGED_CONNECTOR_SEED_ALIASES[entry.id] ?? entry.id)
+  ).map((entry) => ({
+    id: entry.id,
+    name: entry.name,
+    category: entry.domain,
+    provider: entry.id,
+    auth_type: "oauth2",
+    status: "beta",
+    description: entry.description,
+    supported_entities: [entry.name],
+    capabilities: ["read_entities"],
+    connection_plane: "managed",
+  }));
+}
