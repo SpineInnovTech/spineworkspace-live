@@ -87,7 +87,7 @@ The console header control reads "Go to a page". It lists the destinations alrea
 
 ## Shared console tables, continued
 
-The control tenant and release lists, registry records, saved API checks, domain roles, schema fields, connector classifications, fabric lenses, and environment bindings use `CoreTable`. The Twin objective history keeps `styles.table` because that view has its own layout. `components/ui/table.tsx` remains the local primitive used by `EntityTable`. That component is not imported by a route.
+The control tenant and release lists, registry records, saved API checks, domain roles, schema fields, connector classifications, fabric lenses, and environment bindings use `CoreTable`. Twin objective history also uses `CoreTable`; see the section below. `components/ui/table.tsx` remains the local primitive used by `EntityTable`. That component is not imported by a route.
 
 These changes were proven by component tests and `tsc`. The authenticated pages were not opened.
 
@@ -100,6 +100,10 @@ The commercial checklist no longer shows auth, Stripe, or tenant setup as comple
 ## Estate planning notes, 2026-11-13
 
 `/estate` is a platform-owner planning catalog. It listed 30 recorded addresses and also showed a pulsing “Live snapshot”, visitor and request totals, health dots, and a footer that named the Vercel API, the Cloudflare API, and live HTTPS checks. Those measurements are not bound to the page. The hub now says the analytics and incident tiles are not read, and the commercial playbook and cumulative plan use the same rule for traffic and inventory counts. The authenticated owner page was not opened. A component test renders the hub.
+
+## Architecture diagram, 2026-11-13
+
+`/architecture` no longer renders the unsigned service grid or its CDN logos. The page says the old illustration is not the current platform map and links to the console. `/tailadmin-architecture` redirects to `/architecture`, so that address no longer uses the TailAdmin title. The diagram component file remains in the repo and is not imported by a route. A component test checks the heading and that the page does not contain the old claim. The page was not opened in a browser.
 
 ## Not proven
 

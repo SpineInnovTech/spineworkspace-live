@@ -93,6 +93,11 @@ describe("navigation catalog", () => {
     expect(byPath.get("/context/sources")).toMatchObject({ kind: "redirect", redirectsTo: "/context" });
     expect(byPath.get("/marketplace")).toMatchObject({ kind: "redirect", redirectsTo: "/integrate/marketplace" });
     expect(byPath.get("/governance")).toMatchObject({ kind: "redirect", redirectsTo: "/govern/approvals" });
+    expect(byPath.get("/architecture")?.kind).toBe("page");
+    expect(byPath.get("/tailadmin-architecture")).toMatchObject({
+      kind: "redirect",
+      redirectsTo: "/architecture",
+    });
   });
 
   it("sends retired platform urls to the catalog owner, and keeps MCP Pool off the connector catalog", async () => {

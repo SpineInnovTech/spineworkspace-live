@@ -37,7 +37,6 @@ const PAGES: ReadonlyArray<[path: string, area: string]> = [
   ["/estate/cumulative-plan", "Operator planning"],
   ["/estate/intelligence", "Operator planning"],
   ["/estate/pricing", "Operator planning"],
-  ["/tailadmin-architecture", "Documentation"],
   ["/adaptation", "Console"],
   ["/audit", "Console"],
   ["/automations", "Console"],
@@ -80,6 +79,7 @@ const REDIRECTS: ReadonlyArray<[path: string, to: string]> = [
   ["/governance", "/govern/approvals"],
   ["/platform", "/overview"],
   ["/platform/api-keys", "/developers/keys"],
+  ["/tailadmin-architecture", "/architecture"],
 ];
 
 /** Every concrete URL the Platform app serves, with dynamic segments expanded. */

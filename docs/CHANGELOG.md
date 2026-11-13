@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Architecture address stops claiming a live map
+
+- `/architecture` states that the old diagram is not the current platform map. `/tailadmin-architecture` opens that page. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Twin history uses the shared table
 
 - Recent Twin runs render in the shared console table. The selected run stays highlighted, and choosing a row still opens that run. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
