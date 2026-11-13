@@ -178,7 +178,7 @@ export function McpInventoryPanel({
                 <ul>
                   {item.tools.map((tool) => (
                     <li key={tool.name} className="my-2">
-                      <strong>{tool.name}</strong>
+                      <strong className={consoleRecordTitleClass}>{tool.name}</strong>
                       <p className="text-sm leading-6">{tool.description}</p>
                       <pre className="overflow-x-auto whitespace-pre-wrap text-xs">
                         {JSON.stringify(tool.inputSchema, null, 2)}

@@ -87,6 +87,10 @@ it("uses the console body while the tool inventory is loading", async () => {
 it("renders untrusted tool metadata as text and names inventory versus execution readiness", async () => {
   await render();
   expect(container.textContent).toContain("company_read");
+  const tool = [...container.querySelectorAll("strong")].find((item) => item.textContent === "company_read");
+  expect(tool?.className).toContain("text-sm");
+  expect(tool?.className).toContain("font-semibold");
+  expect(tool?.className).toContain("leading-6");
   expect(container.textContent).toContain("governed invocation adapter");
   expect(container.querySelector("script")).toBeNull();
 });

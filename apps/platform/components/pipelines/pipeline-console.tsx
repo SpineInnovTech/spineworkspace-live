@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import useSWR from "swr";
 import { Banner, Button, consoleFieldLabelClass, CoreTable, CoreTableBody, CoreTableCell, CoreTableHead, CoreTableHeader, CoreTableRow, Panel, StatusPill } from "@spineworkspace/design-system";
-import { ConsoleSelect, consoleRecordClass } from "@/components/console/console-fields";
+import { ConsoleSelect, consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 import { PIPELINE_STAGES, parsePipelineConsoleEvidence, type PipelineConsoleEvidence } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { useBoardScope } from "@/lib/board-scope-context";
@@ -92,7 +92,7 @@ function PipelineSession({ scope, mode, canManage }: { scope: string; mode: Mode
         <div className="grid gap-2 sm:grid-cols-4 xl:grid-cols-8">{PIPELINE_STAGES.map((id, index) => {
           const observations = data.runs.filter(run => run.latestStage === id);
           return <button key={id} type="button" aria-pressed={stage === id} onClick={() => setStage(stage === id ? "all" : id)} className="group rounded-lg border border-border bg-card p-4 text-left shadow-sm focus-visible:outline focus-visible:outline-2 aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">
-            <span className={`${consoleFieldLabelClass} block group-aria-pressed:text-background/75`}>Stage {index + 1}</span><strong className="mt-1 block capitalize">{id}</strong>
+            <span className={`${consoleFieldLabelClass} block group-aria-pressed:text-background/75`}>Stage {index + 1}</span><strong className={`mt-1 block capitalize ${consoleRecordTitleClass} group-aria-pressed:text-background`}>{id}</strong>
             <span className="mt-1 block text-sm leading-6 text-muted-foreground group-aria-pressed:text-background/75">{observations.length ? `${observations.length} latest run checkpoints` : "No recorded observation"}</span>
           </button>;
         })}</div>
@@ -105,7 +105,7 @@ function PipelineSession({ scope, mode, canManage }: { scope: string; mode: Mode
       {selected ? <Panel title="Run checkpoints" description="Observed attempts and durations from the Pipeline owner.">
         <div className="mb-3"><Button variant="outline" onClick={() => setSelected(null)}>Close run</Button></div>
         {detail.isLoading ? <p role="status" className="text-sm leading-6 text-muted-foreground">Reading checkpoints…</p> : null}
-        {detail.error ? <p role="alert">This run could not be read for the current workspace. Previous checkpoints are hidden.</p> : null}
+        {detail.error ? <p role="alert" className="text-sm leading-6">This run could not be read for the current workspace. Previous checkpoints are hidden.</p> : null}
         {selectedData ? <><p className="mb-3 text-sm leading-6 text-muted-foreground">{selectedData.runs[0]?.id} · checked {when(selectedData.observedAt)}{selectedData.truncated ? " · first 500 observations only" : ""}</p><CoreTable><CoreTableHeader><CoreTableRow>{["Stage", "Attempt", "Observation", "Duration", "Observed at"].map(label => <CoreTableHead scope="col" key={label}>{label}</CoreTableHead>)}</CoreTableRow></CoreTableHeader><CoreTableBody>{selectedData.steps.map(step => <CoreTableRow key={step.id}><CoreTableCell>{step.stage}</CoreTableCell><CoreTableCell>{step.attempt}</CoreTableCell><CoreTableCell>{observation(step.observation)}</CoreTableCell><CoreTableCell>{step.durationMs === null ? "Not completed" : `${step.durationMs} ms`}</CoreTableCell><CoreTableCell>{when(step.observedAt)}</CoreTableCell></CoreTableRow>)}</CoreTableBody></CoreTable></> : null}
       </Panel> : null}
     </> : null}

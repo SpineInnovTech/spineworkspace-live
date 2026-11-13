@@ -153,6 +153,10 @@ The schema, route, and mapping filters, the workspace version comparison and dra
 
 Integrations no longer repeats a second page title under the console heading. The connect steps stay. Capability cards, schema and route details, policy definitions, knowledge results, context domains, MCP server rows, the tool inventory, governance plan details, and the evidence loading line now use a muted inset on the console border. Schema, route, policy, capability, and knowledge search, plus the MCP server name and endpoint, use `ConsoleInput`. The connected-tools note uses the console card. Capability and Integration Manager tests passed, and platform typecheck passed. These screens were not opened in a signed-in browser.
 
+## Live record titles and alerts, 2026-11-13
+
+Pipeline stage names, Intelligence contributor and memory titles, preflight results, and discovered MCP tool names use the panel title. The unavailable model catalog and an unreadable pipeline run use the 14px console body. Table cells and unused overview panels stay as they were. `pnpm exec vitest run` in `apps/platform` — 116 files, 795/795. `pnpm exec tsc --noEmit` in `apps/platform` was clean. A local stylesheet of the titles and alerts is in `console-record-titles-1440.png`. That render is not an authenticated open. Verdict remains PARTIALLY COMPLETE.
+
 ## Live console status lines, 2026-11-13
 
 Loading and status sentences on Integrations, Pipeline, Intelligence, Control, reconciliation, registries, MCP inventory, Activation, Approvals, Access, domain roles, and Developer activity use the 14px console body. Table cells and unused overview panels stay as they were. `pnpm exec vitest run` in `apps/platform` — 116 files, 792/792. `pnpm exec tsc --noEmit` in `apps/platform` was clean. A local stylesheet of the sentence size is in `console-status-body-1440.png`. That render is not an authenticated open. Verdict remains PARTIALLY COMPLETE.
