@@ -31,7 +31,7 @@ function Stat({
       >
         {value}
       </p>
-      {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-sm leading-6 text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
@@ -102,10 +102,10 @@ export function FabricOverview({ artifact, lane }: { artifact: FabricLaneArtifac
             >
               <span className="min-w-0 flex-1">
                 <span className="text-sm font-medium text-foreground">{screen.label}</span>
-                <span className="mt-0.5 block font-mono text-xs text-foreground/80">
+                <span className="mt-0.5 block font-mono text-sm text-foreground/80">
                   {screenSummary(screen.id, artifact)}
                 </span>
-                <span className="mt-1 block text-xs leading-5 text-muted-foreground">
+                <span className="mt-1 block text-sm leading-6 text-muted-foreground">
                   {screen.description}
                 </span>
               </span>
@@ -119,7 +119,7 @@ export function FabricOverview({ artifact, lane }: { artifact: FabricLaneArtifac
         title="Changing configuration"
         description="Definitions are declarative and versioned in Git. Nothing on this surface edits them."
       >
-        <ol className="flex flex-col gap-1.5 text-xs text-muted-foreground">
+        <ol className="flex flex-col gap-1.5 text-sm leading-6 text-muted-foreground">
           <li>
             <span className="font-mono text-foreground">1.</span> Edit the manifest under{" "}
             <code className="font-mono text-foreground">config/</code> and open a pull request.

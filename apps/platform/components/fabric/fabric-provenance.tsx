@@ -40,7 +40,7 @@ export function FabricProvenance({ artifact }: { artifact: FabricLaneArtifact })
           {provenance.compilerVersion}
         </Badge>
       </div>
-      <p className="mt-1 max-w-2xl text-xs leading-5 text-muted-foreground">
+      <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
         Bootstrap and discovery definitions compile into one effective identity. The Gateway boots
         from this same bundle, so these hashes describe the configuration the runtime actually
         loaded.

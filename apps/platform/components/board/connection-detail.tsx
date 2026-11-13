@@ -110,7 +110,7 @@ export function ConnectionDetail({ connectionId, scope, canInspectSync }: {
                         {fact.state}
                       </StatusPill>
                     </dt>
-                    <dd className="mt-1 text-xs text-muted-foreground">{fact.reason}</dd>
+                    <dd className="mt-1 text-sm leading-6 text-muted-foreground">{fact.reason}</dd>
                     {fact.evidenceSource ? <dd className="mt-1 font-mono text-[11px] text-muted-foreground">{fact.evidenceSource} · {fact.observedAt || "time not reported"}</dd> : null}
                   </div>
                 ))}
@@ -122,12 +122,12 @@ export function ConnectionDetail({ connectionId, scope, canInspectSync }: {
                 <ul className="space-y-2 text-sm">
                   {connection.grants.map((grant) => (
                     <li key={grant.id} className={`${consoleRecordClass} space-y-1`}>
-                      <p className="break-all font-mono text-xs">{grant.id}</p>
+                      <p className="break-all font-mono text-sm">{grant.id}</p>
                       <p>{grant.status} · {grant.scopes.length ? grant.scopes.join(", ") : "No scopes reported"}</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-sm leading-6 text-muted-foreground">
                         Granted {formatStamp(grant.grantedAt)} · Expiry {grant.expiresAt ? formatStamp(grant.expiresAt) : "not reported"}
                       </p>
-                      {grant.revokedAt ? <p className="text-xs text-muted-foreground">Revoked {formatStamp(grant.revokedAt)}</p> : null}
+                      {grant.revokedAt ? <p className="text-sm leading-6 text-muted-foreground">Revoked {formatStamp(grant.revokedAt)}</p> : null}
                     </li>
                   ))}
                 </ul>
@@ -143,7 +143,7 @@ export function ConnectionDetail({ connectionId, scope, canInspectSync }: {
                         <span>{consumer.label} <span className="text-muted-foreground">· {consumer.kind}</span></span>
                         <span>{consumer.status}</span>
                       </div>
-                      <p className="text-xs text-muted-foreground">Added {formatStamp(consumer.addedAt)}
+                      <p className="text-sm leading-6 text-muted-foreground">Added {formatStamp(consumer.addedAt)}
                         {consumer.revokedAt ? ` · Revoked ${formatStamp(consumer.revokedAt)}` : ""}
                       </p>
                     </li>
@@ -153,7 +153,7 @@ export function ConnectionDetail({ connectionId, scope, canInspectSync }: {
             </Panel>
 
             <Panel title="Capability routes" description="A declared route can execute only after Capability Fabric enables it, with approval still checked at use time.">
-              <p className="mb-2 text-xs text-muted-foreground">Capability version {connection.capabilityVersion || "not reported"}</p>
+              <p className="mb-2 text-sm leading-6 text-muted-foreground">Capability version {connection.capabilityVersion || "not reported"}</p>
               {connection.capabilityRoutes.length > 0 ? (
                 <ul className="space-y-2 text-sm">
                   {connection.capabilityRoutes.map((route) => (

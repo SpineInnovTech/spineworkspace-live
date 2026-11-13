@@ -2,7 +2,7 @@
 
 ## Current — 2026-11-13
 
-- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Integration Manager section headings match the panel title, catalog filters use the shared field, and Pipeline, Control, and Intelligence status messages use the console card. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
+- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Twin, Fabric, connection, and overview sentences use the console body. Metric captions and table cells stay dense. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
 
 ## Now
 

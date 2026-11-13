@@ -123,7 +123,11 @@ it("uses the console title and body sizes", () => {
   expect(css).not.toContain("font-size: 16px");
   expect(css).not.toContain("font-size: 24px");
   expect(css).not.toContain("font: 10px");
-  expect(css).toContain("font-size: 0.75rem");
+  expect(css).toContain(".metric span { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--muted-foreground); }");
+  expect(css).toContain(".table.table th { height: auto; padding: 10px 8px; font-weight: 500; color: var(--muted-foreground); font-size: 0.75rem; }");
+  expect(css).toContain(".scopeNote { display: flex; align-items: flex-start; gap: 7px; font-size: 0.875rem; line-height: 1.5rem;");
+  expect(css).toContain(".sourceLine { display: flex; flex-wrap: wrap; gap: 7px 14px; border-top: 1px solid var(--border); padding-top: 11px; margin-top: 12px; font-size: 0.875rem; line-height: 1.5rem;");
+  expect(css).toContain(".facts dt { color: var(--muted-foreground); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.16em; line-height: 1.2; text-transform: uppercase; }");
   expect(css).toContain("font-size: 0.875rem");
   expect(css).toContain(".metric strong { font-family: var(--iw-font-mono), ui-monospace, monospace; font-size: 1.125rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; color: var(--foreground); }");
   expect(css).not.toContain("0 1px 3px 0 rgb(0 0 0 / 0.1)");

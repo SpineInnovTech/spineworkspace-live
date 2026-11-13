@@ -44,14 +44,14 @@ export function FabricChecks({ artifact }: { artifact: FabricLaneArtifact }) {
           </h2>
           <ResultBadge result={equivalence.result} />
         </div>
-        <p className="mt-1 text-xs leading-5 text-muted-foreground">
+        <p className="mt-1 text-sm leading-6 text-muted-foreground">
           Compiled values compared against the runtime authority the services actually read. A
           mismatch here is the difference between canonical YAML, the compiled artifact, and the
           deployed revision.
         </p>
 
         {equivalence.comparisons.length === 0 ? (
-          <p className="mt-3 rounded-md border border-dashed border-border px-3 py-4 text-xs leading-5 text-muted-foreground">
+          <p className="mt-3 rounded-md border border-dashed border-border px-3 py-4 text-sm leading-6 text-muted-foreground">
             {equivalence.note ?? "No equivalence comparisons were recorded for this lane."}
           </p>
         ) : (
@@ -81,7 +81,7 @@ export function FabricChecks({ artifact }: { artifact: FabricLaneArtifact }) {
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-xs text-muted-foreground">
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
               {equivalence.comparisons.length - failingComparisons.length} of{" "}
               {equivalence.comparisons.length} comparisons match.
             </p>
@@ -99,13 +99,13 @@ export function FabricChecks({ artifact }: { artifact: FabricLaneArtifact }) {
           </h2>
           <ResultBadge result={capabilityParity.result} />
         </div>
-        <p className="mt-1 text-xs leading-5 text-muted-foreground">
+        <p className="mt-1 text-sm leading-6 text-muted-foreground">
           Every semantic capability declared in the fabric must also exist in the legacy registry
           before the fabric can take over as authority.
         </p>
 
         {capabilityParity.rows.length === 0 ? (
-          <p className="mt-3 rounded-md border border-dashed border-border px-3 py-4 text-xs text-muted-foreground">
+          <p className="mt-3 rounded-md border border-dashed border-border px-3 py-4 text-sm leading-6 text-muted-foreground">
             No capability manifests were compiled for this lane.
           </p>
         ) : (
@@ -135,7 +135,7 @@ export function FabricChecks({ artifact }: { artifact: FabricLaneArtifact }) {
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-xs text-muted-foreground">
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
               {capabilityParity.rows.length - failingCapabilities.length} of{" "}
               {capabilityParity.rows.length} capabilities present in the legacy registry.
             </p>

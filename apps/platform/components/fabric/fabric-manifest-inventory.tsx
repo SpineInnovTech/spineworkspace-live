@@ -44,11 +44,11 @@ export function FabricManifestInventory({ manifests }: { manifests: FabricManife
         <h2 id="fabric-manifests-heading" className="text-sm font-semibold text-foreground">
           Manifest inventory
         </h2>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground">
           {manifests.length} definitions across {grouped.length} kinds
         </p>
       </div>
-      <p className="mt-1 max-w-2xl text-xs leading-5 text-muted-foreground">
+      <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
         Every definition the compiler loaded for this lane. Definitions are declarative and versioned
         in Git; this surface reads the compiled result and never edits it.
       </p>
@@ -142,7 +142,7 @@ export function FabricManifestInventory({ manifests }: { manifests: FabricManife
       </div>
 
       {query || activeKind ? (
-        <p className="mt-3 text-xs text-muted-foreground">
+        <p className="mt-3 text-sm leading-6 text-muted-foreground">
           Showing {totalVisible} of {manifests.length} definitions
         </p>
       ) : null}

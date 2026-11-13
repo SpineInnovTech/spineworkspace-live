@@ -14,7 +14,7 @@ export function FabricVariables({ artifact }: { artifact: FabricLaneArtifact }) 
       }
     >
       {artifact.deploymentVarNames.length === 0 ? (
-        <p className="rounded-md border border-dashed border-border px-3 py-4 text-xs text-muted-foreground">
+        <p className="rounded-md border border-dashed border-border px-3 py-4 text-sm leading-6 text-muted-foreground">
           This lane generates no deployment variables.
         </p>
       ) : (

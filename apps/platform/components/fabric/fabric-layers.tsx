@@ -10,7 +10,7 @@ export function FabricLayers({ artifact }: { artifact: FabricLaneArtifact }) {
         description="Resolution order: base, then environment overlay, then deployment overlay. Later layers win."
       >
         {artifact.layers.length === 0 ? (
-          <p className="rounded-md border border-dashed border-border px-3 py-4 text-xs text-muted-foreground">
+          <p className="rounded-md border border-dashed border-border px-3 py-4 text-sm leading-6 text-muted-foreground">
             No layers were recorded for this lane.
           </p>
         ) : (
@@ -35,7 +35,7 @@ export function FabricLayers({ artifact }: { artifact: FabricLaneArtifact }) {
         description="The sections present in the compiled effective configuration after every layer is applied."
       >
         {artifact.effectiveSections.length === 0 ? (
-          <p className="rounded-md border border-dashed border-border px-3 py-4 text-xs text-muted-foreground">
+          <p className="rounded-md border border-dashed border-border px-3 py-4 text-sm leading-6 text-muted-foreground">
             This lane compiled no effective sections.
           </p>
         ) : (
