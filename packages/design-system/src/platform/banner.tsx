@@ -70,7 +70,10 @@ export function Panel({
 }) {
   return (
     <section
-      className={cn("rounded-lg border border-border bg-card text-card-foreground", className)}
+      className={cn(
+        "rounded-lg border border-border bg-card text-card-foreground shadow-sm",
+        className,
+      )}
     >
       {(title || actions) && (
         <header className="flex items-center justify-between gap-4 border-b border-border px-4 py-3">

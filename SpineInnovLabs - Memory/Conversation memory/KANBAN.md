@@ -2,7 +2,7 @@
 
 ## Current — 2026-11-13
 
-- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Console titles and the header follow the published design language (Fraunces section title, 64px blurred bar, theme control, primary identity mark). Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
+- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. The architecture page title, notice, and panel share one inset, and console cards use the design-language shadow. Titles and the header already follow the published design language. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
 
 ## Now
 

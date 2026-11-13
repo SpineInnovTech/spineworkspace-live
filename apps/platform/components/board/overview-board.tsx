@@ -25,7 +25,7 @@ import { AsOfStamp, SurfaceSkeleton, formatStamp, stateLabel, stateTone } from "
 function SummaryCard({ summary }: { summary: BoardSummary }) {
   const unreadable = summary.value === "—";
   return (
-    <div className="flex flex-col justify-between gap-3 rounded-lg border border-border bg-card p-4">
+    <div className="flex flex-col justify-between gap-3 rounded-lg border border-border bg-card p-4 shadow-sm">
       <div className="space-y-2">
         <div className="flex items-start justify-between gap-2">
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -89,7 +89,7 @@ export function OverviewCenter() {
 
         {data ? (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 shadow-sm">
               <dl className="flex flex-wrap gap-x-6 gap-y-1">
                 <div>
                   <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">

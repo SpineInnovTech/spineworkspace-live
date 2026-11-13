@@ -157,6 +157,10 @@ Integrations no longer repeats a second page title under the console heading. Th
 
 The sign-in continuation, the session recovery retry and sign-in actions, the Twin rail entry, and the Integrations return control use the shared console button. The sign-in gate was opened locally without a session, in light and with the dark class applied. The button label is Continue with One Access, and its address is the One Access login URL. Session recovery and the Twin rail were not opened in the browser. A signed-in console was not opened.
 
+## Architecture column and card elevation, 2026-11-13
+
+The public architecture page centered its notice and panel in a narrower column, so they did not share the title’s left edge. That column now uses the same inset as the title. A 1440px browser check in light and dark measured the title, notice, and panel at the same left edge (24px). The title computed as Fraunces at 30px. Light text is navy `rgb(3, 45, 96)` on `rgb(243, 246, 249)`. Dark text is `rgb(230, 232, 236)` on `rgb(15, 17, 21)`. Console panels and the overview summary cards use the design-language card shadow. Architecture and board-surface tests passed: 2 files, 16/16. `pnpm exec tsc --noEmit` in `apps/platform` was clean. This page is outside the signed-in console shell. Verdict remains PARTIALLY COMPLETE.
+
 ## Design-language header, 2026-11-13
 
 The published design language at the founder’s Figma site uses a Fraunces section title, a primary tracked label, and a 64px blurred header with a theme control and a primary identity mark. Console page titles and the console header now use that treatment. The page jump still opens console pages. Header and module-page tests passed, and `pnpm exec tsc --noEmit` in `apps/platform` was clean. The public architecture page rendered the new title classes. A signed-in console pass is still open.

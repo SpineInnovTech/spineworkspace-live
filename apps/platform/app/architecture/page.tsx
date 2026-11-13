@@ -19,7 +19,7 @@ export default function ArchitecturePage() {
           </a>
         }
       />
-      <div className="mx-auto max-w-3xl space-y-4 px-4 py-6 lg:px-6">
+      <div className="space-y-4 px-4 py-6 lg:px-6">
         <Banner variant="info" title="Not a live inventory">
           The previous diagram was not read from the platform. Open the console for the surfaces
           that have an owner.

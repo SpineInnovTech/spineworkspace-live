@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Architecture page and console cards share one column
+
+- The architecture notice and its panel share the page title’s left inset. Console panels and the overview summary cards use the design-language card shadow. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Console titles and header follow the published design language
 
 - Page titles use the Fraunces display face at the design-language section size, and the breadcrumb uses the primary tracked label. The console header is the published 64px bar with a blurred surface, a theme control, and a primary identity mark. The page jump stays a page jump. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
