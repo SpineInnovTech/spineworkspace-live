@@ -13,7 +13,7 @@ export default async function BillingPage() {
   const entitlements = await readEntitlements(viewer);
   return (
     <ConsolePage route="/admin/billing" title="Billing & Entitlements" description="Review the effective plan and recorded usage returned by Billing.">
-      <Panel title="Effective entitlements" className="max-w-4xl">
+      <Panel title="Effective entitlements">
         <AccessData state={entitlements}>
           {(data) => (
             <div className="space-y-5">

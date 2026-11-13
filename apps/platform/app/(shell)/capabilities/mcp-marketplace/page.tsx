@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AssetTypeBadge, Banner, PlatformBadge, SourceStamp } from "@spineworkspace/design-system";
+import { AssetTypeBadge, Banner, Button, PlatformBadge, SourceStamp } from "@spineworkspace/design-system";
 import { ConsolePage } from "@/components/console/module-page";
 import { MCP_SERVERS } from "@/lib/mcp-server-registry";
 
@@ -18,9 +18,9 @@ export default function McpMarketplacePage() {
       <div className="flex flex-col gap-3">
         <Banner variant="info" title="Catalog">
           Reference entries describe available servers.{" "}
-          <Link href="/capabilities/mcp-pool" className="underline">
-            Open the tenant registry
-          </Link>{" "}
+          <Button asChild variant="link" className="h-auto px-0">
+            <Link href="/capabilities/mcp-pool">Open the tenant registry</Link>
+          </Button>{" "}
           to register an existing endpoint and inspect its discovery status. Registration does not
           grant tool access.
         </Banner>

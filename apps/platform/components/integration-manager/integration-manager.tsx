@@ -327,8 +327,8 @@ export function IntegrationManager({
     : connectPhase === "waiting" ? "Complete sign-in…" : "Opening sign-in…";
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
-      <section aria-label="How to connect a tool" className="rounded-md border border-border bg-card p-4">
+    <div className="flex w-full flex-col gap-6">
+      <section aria-label="How to connect a tool" className="rounded-lg border border-border bg-card p-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
             Choose a tool, authorize your account, review what Spine can access, then verify data

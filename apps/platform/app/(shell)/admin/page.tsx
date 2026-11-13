@@ -11,7 +11,7 @@ export default async function AdminIndexPage() {
   const group = CUSTOMER_NAV_GROUPS.find((entry) => entry.id === "admin");
   return (
     <ConsolePage route="/admin" title="Administration" description="Manage the organization bound to your One Access session.">
-      <ul className="max-w-3xl divide-y divide-border rounded-lg border border-border bg-card">
+      <ul className="divide-y divide-border rounded-lg border border-border bg-card shadow-sm">
         {group?.destinations.filter((destination) => destination.route !== "/account").map((destination) => (
           <li key={destination.id}>
             <Link href={destination.route} className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-accent/60">

@@ -109,7 +109,7 @@ export function GovernanceConsolePanel({ view, scope, initial }: {
   const data = result.state === "ready" ? result.data : null;
   const rows = data?.rows.filter(row => `${row.capabilityId} ${row.planId} ${row.correlationId} ${row.outcome.work_id ?? ""}`.toLowerCase().includes(filter.toLowerCase())) ?? [];
   if (currentScope !== scopeKey) return <Banner variant="warning" title="Workspace changed">Previous records are hidden. Reload this page to verify the current workspace.</Banner>;
-  return <div className="max-w-6xl space-y-4">
+  return <div className="space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted-foreground">{view === "activity" ? "Your governed activity in this workspace." : view === "policies" ? "The effective tenant policy and its recorded changes." : "Workspace records from the Governance owner."}</p><Button type="button" variant="outline" size="sm" onClick={() => void refresh()} disabled={busy}>{busy ? "Checking…" : "Refresh evidence"}</Button></div>
     {message ? <p role="status" className="rounded-md border border-border p-3 text-sm">{message}</p> : null}
     {!data ? <Banner variant="warning" title={result.state === "denied" ? "Access needs to be verified" : "Governance records are unavailable"}>{result.state === "denied" ? "Your current session cannot read these records. Sign in again or ask a workspace administrator." : result.state === "unbound" ? "Gateway access to the Governance owner is not configured." : "The owner could not return verified records. Refresh to try again."}</Banner> : <>

@@ -1,7 +1,7 @@
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Banner, Panel, PlatformBadge } from "@spineworkspace/design-system";
+import { Banner, Button, Panel, PlatformBadge } from "@spineworkspace/design-system";
 import { AccessTable, formatAccessTime } from "@/components/access/access-data";
 import { ConsolePage } from "@/components/console/module-page";
 import { readApprovalQueue } from "@/lib/server/console/approvals";
@@ -17,9 +17,9 @@ export default async function ApprovalsPage() {
     <ConsolePage
       route="/govern/approvals"
       description="See the Govern plans in this workspace that require approval and have no recorded dispatch."
-      actions={<Link href="/integrate" className="text-sm font-medium text-primary hover:underline">Open Integration Manager</Link>}
+      actions={<Button asChild variant="link" className="h-auto px-0"><Link href="/integrate">Open Integration Manager</Link></Button>}
     >
-      <div className="max-w-6xl space-y-4">
+      <div className="space-y-4">
         {queue.state === "denied" ? <Banner variant="warning" title="Approval queue access denied">Your current session cannot read this workspace queue.</Banner> : null}
         {queue.state === "unbound" ? <Banner title="Approval queue is unavailable">Gateway ingress is required to reach Govern.</Banner> : null}
         {queue.state === "unavailable" ? <Banner variant="warning" title="Approval queue could not be loaded">Refresh to check Govern again.</Banner> : null}

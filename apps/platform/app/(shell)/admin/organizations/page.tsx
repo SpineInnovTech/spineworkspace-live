@@ -11,7 +11,7 @@ export default async function OrganizationsPage() {
   const [identity, workspaces] = await Promise.all([readIdentity(viewer), readWorkspaces(viewer)]);
   return (
     <ConsolePage route="/admin/organizations" description="Inspect the current organization and its workspace directory.">
-      <div className="max-w-5xl space-y-4">
+      <div className="space-y-4">
         <Panel title="Current organization">
           <AccessData state={identity}>
             {(data) => (

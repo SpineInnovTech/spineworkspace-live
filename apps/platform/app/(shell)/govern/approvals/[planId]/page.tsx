@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Banner, Panel, PlatformBadge } from "@spineworkspace/design-system";
+import { Banner, Button, Panel, PlatformBadge } from "@spineworkspace/design-system";
 import { ConsolePage } from "@/components/console/module-page";
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import { AccessTable, formatAccessTime } from "@/components/access/access-data";
@@ -25,12 +25,12 @@ export default async function ApprovalReviewPage({
       description="Review the exact action, record a decision, and follow its verified outcome."
       linkCurrent
       actions={
-        <Link href="/govern/approvals" className="text-sm font-medium text-primary underline">
-          Back to approval queue
-        </Link>
+        <Button asChild variant="link" className="h-auto px-0">
+          <Link href="/govern/approvals">Back to approval queue</Link>
+        </Button>
       }
     >
-      <div className="max-w-5xl space-y-4">
+      <div className="space-y-4">
         {result.state === "ready" ? (
           <>
             <Panel

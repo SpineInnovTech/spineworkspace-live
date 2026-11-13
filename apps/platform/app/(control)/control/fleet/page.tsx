@@ -51,7 +51,7 @@ export default async function FleetPage() {
 
   return (
     <ConsolePage route="/control/fleet" description="Inspect the most recent Gateway readiness probes for downstream services.">
-      <Panel title="Gateway readiness" className="max-w-4xl">
+      <Panel title="Gateway readiness">
         <AccessData state={readiness}>
           {(data) => (
             <>

@@ -41,7 +41,7 @@ export default async function PersonalAccessPage({
       title="Personal One Access"
       description="Review your identity, organization memberships and host consent."
     >
-      <div className="grid max-w-5xl grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel title="Your identity">
           <AccessData state={identity}>
             {(data) => (
