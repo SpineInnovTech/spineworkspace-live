@@ -179,8 +179,8 @@ export function EstateHub() {
 
                   <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5">
                     <div className="text-[11px] font-semibold uppercase tracking-widest text-amber-700">Tier 3 — Harvest</div>
-                    <div className="mt-1 text-sm font-medium text-foreground">Lovable / Firebase</div>
-                    <div className="mt-1 text-xs leading-relaxed text-foreground">4 human workbenches with real UX to steal. Don&apos;t maintain — <span className="font-semibold">extract patterns</span> and rebuild in Tier 2.</div>
+                    <div className="mt-1 text-sm font-medium text-amber-950">Lovable / Firebase</div>
+                    <div className="mt-1 text-xs leading-relaxed text-amber-900">4 human workbenches with real UX to steal. Don&apos;t maintain — <span className="font-semibold">extract patterns</span> and rebuild in Tier 2.</div>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       <span className="rounded-full bg-card px-2 py-0.5 text-[10px] font-medium border">cs.spineworkspace.com</span>
                       <span className="rounded-full bg-card px-2 py-0.5 text-[10px] font-medium border">TwinSpace</span>

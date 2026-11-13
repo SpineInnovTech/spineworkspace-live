@@ -592,27 +592,27 @@ export function CapabilityArchitecture() {
                   <div className={`text-sm font-semibold ${tier.popular ? "text-violet-950" : "text-foreground"} ${tier.popular ? "mt-2" : ""}`}>{tier.label}</div>
                   <div className="mt-1 flex items-baseline gap-1">
                     <span className={`text-2xl font-bold tracking-tight ${tier.popular ? "text-violet-950" : "text-foreground"}`}>{tier.price}</span>
-                    <span className="text-xs text-muted-foreground">{tier.priceNote}</span>
+                    <span className={`text-xs ${tier.popular ? "text-violet-800" : "text-muted-foreground"}`}>{tier.priceNote}</span>
                   </div>
                   <div className="mt-4 space-y-2.5 text-xs">
                     <div className="flex gap-2">
-                      <span className="text-muted-foreground">Includes</span>
-                      <span className="font-medium text-foreground">{tier.includes}</span>
+                      <span className={tier.popular ? "text-violet-800" : "text-muted-foreground"}>Includes</span>
+                      <span className={`font-medium ${tier.popular ? "text-violet-950" : "text-foreground"}`}>{tier.includes}</span>
                     </div>
                     <div className="flex gap-2">
-                      <span className="text-muted-foreground">Capabilities</span>
-                      <span className="font-medium text-foreground">{tier.capabilities}</span>
+                      <span className={tier.popular ? "text-violet-800" : "text-muted-foreground"}>Capabilities</span>
+                      <span className={`font-medium ${tier.popular ? "text-violet-950" : "text-foreground"}`}>{tier.capabilities}</span>
                     </div>
                     <div className="flex gap-2">
-                      <span className="text-muted-foreground">AI</span>
+                      <span className={tier.popular ? "text-violet-800" : "text-muted-foreground"}>AI</span>
                       <span className={`font-semibold ${tier.color === "violet" ? "text-violet-700" : tier.color === "emerald" ? "text-emerald-700" : tier.color === "amber" ? "text-amber-700" : "text-foreground"}`}>{tier.ai}</span>
                     </div>
                     <div className="flex gap-2">
-                      <span className="text-muted-foreground">Best for</span>
-                      <span className="text-muted-foreground">{tier.bestFor}</span>
+                      <span className={tier.popular ? "text-violet-800" : "text-muted-foreground"}>Best for</span>
+                      <span className={tier.popular ? "text-violet-800" : "text-muted-foreground"}>{tier.bestFor}</span>
                     </div>
                   </div>
-                  <p className="mt-4 text-xs leading-5 text-muted-foreground">Recorded label: {tier.cta}. Checkout is not on this page.</p>
+                  <p className={`mt-4 text-xs leading-5 ${tier.popular ? "text-violet-800" : "text-muted-foreground"}`}>Recorded label: {tier.cta}. Checkout is not on this page.</p>
                   <Link href="/billing" className={`mt-3 inline-flex w-full items-center justify-center rounded-full px-4 py-2.5 text-sm font-semibold ${tier.popular ? "bg-violet-600 text-white hover:bg-violet-700" : "bg-foreground text-background hover:bg-foreground/90"}`}>Open billing</Link>
                 </div>
               ))}

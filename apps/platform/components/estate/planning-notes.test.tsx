@@ -113,5 +113,13 @@ describe("estate planning notes", () => {
     expect(container.firstElementChild?.className).toContain("bg-background");
     expect(container.innerHTML).not.toContain("bg-[#fafaf9]");
     expect(container.innerHTML).not.toContain("bg-zinc-900");
+    const owned = [...container.querySelectorAll("div")].filter((node) =>
+      node.className.includes("bg-violet-50") && node.className.includes("font-medium"),
+    );
+    expect(owned).toHaveLength(5);
+    for (const cell of owned) {
+      expect(cell.className).toContain("text-violet-950");
+      expect(cell.className).not.toContain("text-foreground");
+    }
   });
 });

@@ -115,8 +115,8 @@ export function IntelligenceMemory() {
               <span className="ml-auto rounded-full bg-violet-600 px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-white">Permanent</span>
             </div>
             <div className="mt-4">
-              <div className="text-[22px] font-bold tracking-tight text-foreground">You own the memory.</div>
-              <div className="mt-1 text-sm leading-relaxed text-muted-foreground">Business context, continuity, work, evidence — everything Spine stores is yours. Export anytime, open format, no matter which intelligence you rented.</div>
+              <div className="text-[22px] font-bold tracking-tight text-violet-950">You own the memory.</div>
+              <div className="mt-1 text-sm leading-relaxed text-violet-800">Business context, continuity, work, evidence — everything Spine stores is yours. Export anytime, open format, no matter which intelligence you rented.</div>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2">
               {MEMORY_LAYERS.map((m) => (
@@ -176,10 +176,10 @@ export function IntelligenceMemory() {
             <div className="col-span-12 lg:col-span-4 rounded-2xl border border-violet-200 bg-violet-50 p-4">
               <div className="flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-600 text-xs text-white">⬣</span>
-                <div className="text-xs font-semibold text-foreground">Spine — Orchestration</div>
+                <div className="text-xs font-semibold text-violet-950">Spine — Orchestration</div>
                 <span className="ml-auto rounded-full bg-violet-600 px-2 py-0.5 text-[10px] font-bold text-white">YOURS</span>
               </div>
-              <div className="mt-3 text-xs leading-relaxed text-muted-foreground">Spine assembles context, routes to intelligence, captures memory. The fabric that makes rented intelligence useful.</div>
+              <div className="mt-3 text-xs leading-relaxed text-violet-800">Spine assembles context, routes to intelligence, captures memory. The fabric that makes rented intelligence useful.</div>
               <div className="mt-3 space-y-1.5">
                 <div className="rounded-xl bg-card p-2.5 ring-1 ring-violet-200">
                   <div className="text-xs font-semibold text-foreground">Context Assembly</div>
@@ -243,7 +243,7 @@ export function IntelligenceMemory() {
               <div key={row.aspect} className={`grid grid-cols-12 gap-0 text-sm ${i % 2 === 0 ? "bg-card" : "bg-muted"}`}>
                 <div className="col-span-4 p-3 font-medium text-foreground">{row.aspect}</div>
                 <div className="col-span-4 p-3 text-muted-foreground">{row.rented}</div>
-                <div className="col-span-4 p-3 bg-violet-50 font-medium text-foreground">{row.owned}</div>
+                <div className="col-span-4 p-3 bg-violet-50 font-medium text-violet-950">{row.owned}</div>
               </div>
             ))}
           </div>
@@ -254,7 +254,7 @@ export function IntelligenceMemory() {
             </div>
             <div className="col-span-12 sm:col-span-6 rounded-xl bg-violet-50 p-3">
               <div className="font-semibold text-violet-950">What this means for trust</div>
-              <div className="mt-1 leading-relaxed text-muted-foreground">Customer can leave any intelligence provider, never lose memory. Can leave Spine, take memory with them. <span className="font-semibold text-violet-950">No lock-in anywhere</span> — that&apos;s why they trust us with their business context.</div>
+              <div className="mt-1 leading-relaxed text-violet-800">Customer can leave any intelligence provider, never lose memory. Can leave Spine, take memory with them. <span className="font-semibold text-violet-950">No lock-in anywhere</span> — that&apos;s why they trust us with their business context.</div>
             </div>
           </div>
         </div>
@@ -278,8 +278,8 @@ export function IntelligenceMemory() {
               </div>
               <div className="col-span-12 sm:col-span-6 rounded-2xl border border-violet-200 bg-violet-50 p-4">
                 <div className="text-xs font-semibold text-violet-700">You pay us (memory & flow)</div>
-                <div className="mt-2 text-sm font-semibold text-foreground">Spine — storage, flow, continuity</div>
-                <div className="mt-1 text-xs leading-relaxed text-muted-foreground">Records stored, events processed, continuity preserved. That&apos;s our value.</div>
+                <div className="mt-2 text-sm font-semibold text-violet-950">Spine — storage, flow, continuity</div>
+                <div className="mt-1 text-xs leading-relaxed text-violet-800">Records stored, events processed, continuity preserved. That&apos;s our value.</div>
                 <div className="mt-3 rounded-xl bg-card p-2.5 text-xs">
                   <div className="font-mono text-muted-foreground">Records: $0.50/1k · Events: $0.30/1k</div>
                   <div className="font-mono text-muted-foreground">AI invocations: $2/1k (orchestration)</div>
@@ -315,7 +315,7 @@ export function IntelligenceMemory() {
             </div>
             <div className="mt-4 rounded-xl bg-violet-50 p-3 text-xs">
               <div className="font-semibold text-violet-950">Your words, built:</div>
-              <div className="mt-1 italic leading-relaxed text-foreground">&quot;Intelligence is rented and memory is yours&quot; — that&apos;s not a tagline, that&apos;s the architecture. Rented intelligence, owned memory, Spine in between.</div>
+              <div className="mt-1 italic leading-relaxed text-violet-950">&quot;Intelligence is rented and memory is yours&quot; — that&apos;s not a tagline, that&apos;s the architecture. Rented intelligence, owned memory, Spine in between.</div>
             </div>
             <div className="mt-4 flex gap-2">
               <Link href="/estate/pricing" className="flex-1 rounded-full border border-border bg-card py-2 text-center text-xs font-medium text-foreground hover:bg-accent">Pricing →</Link>

@@ -426,22 +426,31 @@ export function CumulativePlan() {
               </div>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Every gap was checked by reading the file it names. “Presence of code is not proof.” Re-survey 2026-11-03 against <code className="rounded bg-muted px-1 py-0.5 text-[11px]">696a650a</code>.</p>
               <div className="mt-4 max-h-[520px] space-y-1.5 overflow-auto pr-1">
-                {GAPS.map(g => (
-                  <div key={g.id} className={`flex gap-3 rounded-xl border p-3 ${g.status === "open" && (g.sev === "CRITICAL" || g.sev === "HIGH") ? "bg-amber-50/50 border-amber-200" : g.status === "closed" || g.status === "verified" ? "bg-emerald-50/40 border-emerald-200" : "bg-background"}`}>
+                {GAPS.map(g => {
+                  const tone = g.status === "open" && (g.sev === "CRITICAL" || g.sev === "HIGH")
+                    ? "amber"
+                    : g.status === "closed" || g.status === "verified"
+                      ? "emerald"
+                      : "plain";
+                  const titleTone = tone === "amber" ? "text-amber-950" : tone === "emerald" ? "text-emerald-950" : "text-foreground";
+                  const noteTone = tone === "amber" ? "text-amber-900" : tone === "emerald" ? "text-emerald-900" : "text-muted-foreground";
+                  return (
+                  <div key={g.id} className={`flex gap-3 rounded-xl border p-3 ${tone === "amber" ? "bg-amber-50/50 border-amber-200" : tone === "emerald" ? "bg-emerald-50/40 border-emerald-200" : "bg-background"}`}>
                     <div className="shrink-0">
                       <div className="flex items-center gap-1.5">
                         <StatusDot status={g.status} />
-                        <span className="text-[11px] font-bold tracking-wide text-foreground">{g.id}</span>
+                        <span className={`text-[11px] font-bold tracking-wide ${titleTone}`}>{g.id}</span>
                       </div>
                       <div className="mt-1"><SevBadge sev={g.sev} /></div>
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="text-xs font-semibold leading-tight text-foreground">{g.title}</div>
-                      <div className="mt-1 text-xs leading-relaxed text-muted-foreground">{g.note}</div>
+                      <div className={`text-xs font-semibold leading-tight ${titleTone}`}>{g.title}</div>
+                      <div className={`mt-1 text-xs leading-relaxed ${noteTone}`}>{g.note}</div>
                     </div>
                     <div className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold uppercase tracking-wide ring-1 h-fit ${g.status === "closed" ? "bg-emerald-50 text-emerald-700 ring-emerald-200" : g.status === "verified" ? "bg-emerald-50 text-emerald-700 ring-emerald-200" : g.status === "open" ? "bg-amber-50 text-amber-700 ring-amber-200" : g.status === "partly" ? "bg-sky-50 text-sky-700 ring-sky-200" : "bg-muted text-muted-foreground ring-border"}`}>{g.status}</div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
               <div className="mt-3 text-[11px] text-muted-foreground">Full register: <code className="rounded bg-muted px-1 py-0.5">docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md</code> (1,459 lines)</div>
             </div>

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Memory column stays readable in dark mode
+
+- The memory comparison values, and the other notes painted on a fixed light violet or amber fill, use a dark text color that does not flip in dark mode. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Registry review uses the console fields
 
 - The control registry inspection review uses the shared select and textarea, and the review, webhook, decision, and personal-intake cards use the console border and card. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
