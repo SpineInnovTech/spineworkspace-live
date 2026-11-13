@@ -4,6 +4,7 @@
 
 **Related:**
 
+- [ADR-2026-11-13-02](./ADR-2026-11-13-02-learning-fabric.md) — adaptive models rank usefulness; they do not become the hub
 - [ADR-2026-10-07-02](./ADR-2026-10-07-02-workbench-route-assembly.md) — one assembled projection per route
 - [ADR-2026-10-07-01](./ADR-2026-10-07-01-three-adapter-planes-and-store-contracts.md) — store contracts; projections are not a second source of truth
 - [ADR-2026-10-03-01](./ADR-2026-10-03-01-workbench-cloudflare-workers-edge-bff.md) — Workbench Edge BFF

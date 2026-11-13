@@ -11,6 +11,7 @@ export * from "./customer-zero";
 export * from "./platform-owner";
 export * from "./pipeline-contracts";
 export * from "./workbench-projection";
+export * from "./learning-fabric";
 export * from "./adaptive-schema";
 export * from "./schema";
 export * from "./schema-accessor";

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-13 — Learning Fabric around verified outcomes
+
+- Neural adaptation learns what is likely to be useful. Spine still decides what is true, Governance still decides what is allowed, and the Capability Fabric still decides what can be done. A model ranks eligible, authorized choices. It does not rewrite agents, permissions, or canonical records.
+- Training examples start at a reconciled outcome. Fast adaptation updates session statistics. Neural weights move only after offline training, a shadow test, and governance approval. Tenant adapters stay on their own tenant. The first five uses are context retrieval, capability ranking, recommendation ranking, agent routing, and projection personalization.
+- No model was trained and no Worker was deployed. [Evidence](evidence/2026-11-13/learning-fabric.md).
+
 ## 2026-11-13 — Spine is the hub, projections are the spokes
 
 - The hub is the Spine Fabric. Gateway stays the access boundary, and Governance stays the authority for policy and consequences. The Workbench reads a projection from the Projection Service. It does not read raw Spine tables or compose business truth from SaaS APIs.
