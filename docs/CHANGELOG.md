@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Page jump takes focus, and plan review links back
+
+- Opening the console page list focuses the field, so typing filters immediately. A plan review keeps its own heading and links Approvals in the breadcrumb. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Console page jump filters the navigation catalog
 
 - The console header opens a page list drawn from the signed-in navigation. Typing filters that list, and Enter opens the highlighted page. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

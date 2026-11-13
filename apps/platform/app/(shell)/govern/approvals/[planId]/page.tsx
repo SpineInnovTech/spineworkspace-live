@@ -23,6 +23,7 @@ export default async function ApprovalReviewPage({
       route="/govern/approvals"
       title="Review and decide"
       description="Review the exact action, record a decision, and follow its verified outcome."
+      linkCurrent
       actions={
         <Link href="/govern/approvals" className="text-sm font-medium text-primary underline">
           Back to approval queue

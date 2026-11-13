@@ -56,6 +56,7 @@ export function ConsolePage({
   description,
   actions,
   binding,
+  linkCurrent = false,
   children,
 }: {
   route: string;
@@ -63,6 +64,7 @@ export function ConsolePage({
   description?: string;
   actions?: ReactNode;
   binding?: Binding;
+  linkCurrent?: boolean;
   children: ReactNode;
 }) {
   const dest = findDestination(route)?.destination;
@@ -72,7 +74,7 @@ export function ConsolePage({
       <PageHeader
         title={title ?? dest?.label ?? "Console"}
         description={description ?? dest?.description}
-        breadcrumb={<ConsoleCrumb route={route} />}
+        breadcrumb={<ConsoleCrumb route={route} linkCurrent={linkCurrent} />}
         actions={
           <>
             {dest ? <BindingBadge binding={binding ?? dest.binding} /> : null}

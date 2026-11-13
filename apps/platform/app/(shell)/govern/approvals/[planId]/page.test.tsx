@@ -16,7 +16,20 @@ vi.mock("next/navigation", () => ({
   },
 }));
 vi.mock("@/components/console/module-page", () => ({
-  ConsolePage: ({ children }: { children: ReactNode }) => createElement("main", null, children),
+  ConsolePage: ({
+    children,
+    title,
+    linkCurrent,
+  }: {
+    children: ReactNode;
+    title?: string;
+    linkCurrent?: boolean;
+  }) =>
+    createElement(
+      "main",
+      { "data-title": title, "data-link-current": linkCurrent ? "yes" : "no" },
+      children
+    ),
 }));
 vi.mock("@/components/shell/session-recovery", () => ({
   SessionRecovery: () => createElement("p", null, "Verify your session to continue"),
@@ -77,6 +90,8 @@ beforeEach(() => {
 it("renders the saved effects before decision review and waits for fresh decision authority", async () => {
   const html = renderToStaticMarkup(await page());
   expect(readApprovalReview).toHaveBeenCalledWith(viewer, review.planId);
+  expect(html).toContain('data-title="Review and decide"');
+  expect(html).toContain('data-link-current="yes"');
   expect(html).toContain("Create the reviewed ticket");
   expect(html).toContain(review.planHash);
   expect(html).toContain("Decision and execution");

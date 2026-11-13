@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Search } from "lucide-react";
 import { cn } from "../lib/utils";
 
@@ -29,6 +29,10 @@ export function CommandBar({
 }) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
   const needle = query.trim().toLowerCase();
   const visible = useMemo(
     () => (needle ? items.filter((item) => matches(item, needle)) : items),
@@ -48,6 +52,7 @@ export function CommandBar({
       <div className="flex items-center gap-2 border-b px-3">
         <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
         <input
+          ref={inputRef}
           role="combobox"
           aria-expanded="true"
           aria-controls="iw-command-list"

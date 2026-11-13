@@ -147,6 +147,24 @@ it("filters the page list and opens the matching page", () => {
   expect(push).toHaveBeenCalledWith("/govern/audit");
 });
 
+it("focuses the page list and opens the next page with the arrow keys", () => {
+  push.mockReset();
+  renderHeader();
+  act(() => {
+    host.querySelector<HTMLButtonElement>('button[aria-label="Go to a page (⌘K)"]')?.click();
+  });
+  const input = host.querySelector<HTMLInputElement>('input[role="combobox"]');
+  expect(document.activeElement).toBe(input);
+  act(() => {
+    input?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+  });
+  expect(host.querySelector('[aria-selected="true"]')?.textContent).toContain("Audit Log");
+  act(() => {
+    input?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  });
+  expect(push).toHaveBeenCalledWith("/govern/audit");
+});
+
 it("says when no page matches", () => {
   renderHeader();
   act(() => {

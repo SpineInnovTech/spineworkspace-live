@@ -65,6 +65,10 @@ The overview Connections card and the old `/connections` board page both read th
 
 `/platform/mcp-pool` had been sent to `/extensions`, which is the connector catalog. It now opens `/capabilities/mcp-pool`. `/platform/ai-models` opens `/intelligence/models` rather than Capability Manager. The other retired `/platform/<section>` urls use the same destination table as the section page. Configuration Fabric stays on its own pages. The authenticated console was not opened.
 
+## Page jump focus and plan review, 2026-11-13
+
+Opening the page list focuses the field. Arrow Down moves the highlight, and Enter opens that page. The header test covers focus, Arrow Down, and Enter. A plan review heading stays "Review and decide", and Approvals in the breadcrumb links to the queue. The authenticated console was not opened.
+
 ## Page jump, 2026-11-13
 
 The console header control reads "Go to a page". It lists the destinations already in the signed-in navigation, grouped by the same names as the sidebar. Typing filters the list. Enter opens the highlighted page. A query with no match says "No matching page." The header test covers the filter and the open. The authenticated console was not opened in a browser.
