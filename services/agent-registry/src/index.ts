@@ -37,23 +37,49 @@ interface Agent {
   updated_at: string;
 }
 
-function seedContract(agent: {
-  agent_id: string;
-  description: string;
-  capabilities: string[];
-}): SpineAgentContract {
+function seedContract(
+  agent: {
+    agent_id: string;
+    description: string;
+    capabilities: string[];
+  },
+  tenantId: string
+): SpineAgentContract {
   return {
     agent_id: agent.agent_id,
-    tenant_id: "default",
+    tenant_id: tenantId,
     owner_id: "platform",
     purpose: agent.description,
     allowed_scopes: ["work", "context", "personal", "role", "team", "org"],
     capability_grants: agent.capabilities,
-    memory_namespace: `agent:${agent.agent_id}`,
+    memory_namespace:
+      tenantId === "default" ? `agent:${agent.agent_id}` : `agent:${tenantId}:${agent.agent_id}`,
     risk_policy: "governed-execution",
     lifecycle_status: "active",
     policy_version: "2026-11-13",
   };
+}
+
+function authorizedTenant(request: Request): string | null {
+  const tenant = request.headers.get("x-tenant-id")?.trim();
+  return tenant ? tenant : null;
+}
+
+function tenantRequired(headers: Record<string, string>): Response {
+  return new Response(
+    JSON.stringify({ error: "tenant_required", message: "x-tenant-id is required" }),
+    { status: 400, headers }
+  );
+}
+
+function tenantMismatch(headers: Record<string, string>): Response {
+  return new Response(
+    JSON.stringify({
+      error: "tenant_mismatch",
+      message: "Spine Agent contract tenant does not match x-tenant-id",
+    }),
+    { status: 403, headers }
+  );
 }
 
 function mapAgentType(type: string): string {
@@ -212,7 +238,7 @@ export default {
     try {
       // Route to appropriate handler
       if (path === "/api/agents" && request.method === "GET") {
-        return await handleListAgents(env, headers);
+        return await handleListAgents(request, env, headers);
       }
 
       if (path === "/api/agents" && request.method === "POST") {
@@ -221,7 +247,7 @@ export default {
 
       if (path.match(/^\/api\/agents\/[^/]+$/) && request.method === "GET") {
         const agentId = path.split("/").pop()!;
-        return await handleGetAgent(agentId, env, headers);
+        return await handleGetAgent(agentId, request, env, headers);
       }
 
       if (path.match(/^\/api\/agents\/[^/]+$/) && request.method === "PUT") {
@@ -231,11 +257,11 @@ export default {
 
       if (path.match(/^\/api\/agents\/[^/]+\/heartbeat$/) && request.method === "POST") {
         const agentId = path.split("/")[3];
-        return await handleHeartbeat(agentId, env, headers);
+        return await handleHeartbeat(agentId, request, env, headers);
       }
 
       if (path === "/api/agents/initialize" && request.method === "POST") {
-        return await handleInitializeAgents(env, headers);
+        return await handleInitializeAgents(request, env, headers);
       }
 
       return new Response(JSON.stringify({ error: "Not found" }), { status: 404, headers });
@@ -247,10 +273,18 @@ export default {
 
 // ─── Handlers ──────────────────────────────────────────────────────────────
 
-async function handleListAgents(env: Env, headers: Record<string, string>): Promise<Response> {
+async function handleListAgents(
+  request: Request,
+  env: Env,
+  headers: Record<string, string>
+): Promise<Response> {
+  const tenant = authorizedTenant(request);
+  if (!tenant) return tenantRequired(headers);
   const { results } = await env.DB.prepare(
-    "SELECT * FROM agent_registry ORDER BY created_at DESC"
-  ).all();
+    "SELECT * FROM agent_registry WHERE tenant_id = ? ORDER BY created_at DESC"
+  )
+    .bind(tenant)
+    .all();
   return new Response(JSON.stringify({ agents: results }), { headers });
 }
 
@@ -276,9 +310,25 @@ async function handleRegisterAgent(
     );
   }
 
+  const tenant = authorizedTenant(request);
+  if (!tenant) return tenantRequired(headers);
+  if (contract.tenant_id !== tenant) return tenantMismatch(headers);
+
+  const duplicate = await env.DB.prepare(
+    "SELECT id FROM agent_registry WHERE tenant_id = ? AND agent_id = ?"
+  )
+    .bind(tenant, body.agent_id)
+    .first<{ id: string }>();
+  if (duplicate) {
+    return new Response(JSON.stringify({ error: "agent_exists", agent_id: body.agent_id }), {
+      status: 409,
+      headers,
+    });
+  }
+
   const now = new Date().toISOString();
   const id = crypto.randomUUID();
-  const tid = contract.tenant_id;
+  const tid = tenant;
   const status = contract.lifecycle_status === "active" ? body.status || "active" : "inactive";
   const config = { ...(body.config || {}), spine_agent_contract: contract };
 
@@ -358,11 +408,16 @@ async function handleRegisterAgent(
 
 async function handleGetAgent(
   agentId: string,
+  request: Request,
   env: Env,
   headers: Record<string, string>
 ): Promise<Response> {
-  const { results } = await env.DB.prepare("SELECT * FROM agent_registry WHERE agent_id = ?")
-    .bind(agentId)
+  const tenant = authorizedTenant(request);
+  if (!tenant) return tenantRequired(headers);
+  const { results } = await env.DB.prepare(
+    "SELECT * FROM agent_registry WHERE tenant_id = ? AND agent_id = ? LIMIT 1"
+  )
+    .bind(tenant, agentId)
     .all();
 
   if (results.length === 0) {
@@ -390,11 +445,14 @@ async function handleUpdateAgent(
     body.status = "inactive";
   }
 
-  // Find existing agent to get target UUID id and tenant_id
+  const tenant = authorizedTenant(request);
+  if (!tenant) return tenantRequired(headers);
+  if (nextContract && nextContract.tenant_id !== tenant) return tenantMismatch(headers);
+
   const existing = await env.DB.prepare(
-    "SELECT id, tenant_id, name, agent_type, config FROM agent_registry WHERE agent_id = ?"
+    "SELECT id, tenant_id, name, agent_type, config FROM agent_registry WHERE tenant_id = ? AND agent_id = ?"
   )
-    .bind(agentId)
+    .bind(tenant, agentId)
     .first<{ id: string; tenant_id: string; name: string; agent_type: string; config?: string | null }>();
 
   if (!existing) {
@@ -405,7 +463,7 @@ async function handleUpdateAgent(
   }
 
   const id = existing.id;
-  const tid = existing.tenant_id || "default";
+  const tid = tenant;
 
   // 1. Update Supabase via Pipeline
   const updateData: Record<string, any> = {
@@ -471,9 +529,12 @@ async function handleUpdateAgent(
 
   updates.push("updated_at = ?");
   values.push(now);
-  values.push(agentId);
+  values.push(id);
+  values.push(tid);
 
-  await env.DB.prepare(`UPDATE agent_registry SET ${updates.join(", ")} WHERE agent_id = ?`)
+  await env.DB.prepare(
+    `UPDATE agent_registry SET ${updates.join(", ")} WHERE id = ? AND tenant_id = ?`
+  )
     .bind(...values)
     .run();
 
@@ -482,16 +543,18 @@ async function handleUpdateAgent(
 
 async function handleHeartbeat(
   agentId: string,
+  request: Request,
   env: Env,
   headers: Record<string, string>
 ): Promise<Response> {
+  const tenant = authorizedTenant(request);
+  if (!tenant) return tenantRequired(headers);
   const now = new Date().toISOString();
 
-  // Find existing agent to get target UUID id and tenant_id
   const existing = await env.DB.prepare(
-    "SELECT id, tenant_id, name, agent_type FROM agent_registry WHERE agent_id = ?"
+    "SELECT id, tenant_id, name, agent_type FROM agent_registry WHERE tenant_id = ? AND agent_id = ?"
   )
-    .bind(agentId)
+    .bind(tenant, agentId)
     .first<{ id: string; tenant_id: string; name: string; agent_type: string }>();
 
   if (!existing) {
@@ -499,7 +562,7 @@ async function handleHeartbeat(
   }
 
   const id = existing.id;
-  const tid = existing.tenant_id || "default";
+  const tid = tenant;
 
   // 1. Heartbeat to Supabase via Pipeline
   const pipelineRes = await env.PIPELINE.fetch("http://pipeline/v1/spine/agent", {
@@ -535,18 +598,21 @@ async function handleHeartbeat(
 
   // 2. Update D1
   await env.DB.prepare(
-    "UPDATE agent_registry SET last_heartbeat = ?, updated_at = ? WHERE agent_id = ?"
+    "UPDATE agent_registry SET last_heartbeat = ?, updated_at = ? WHERE id = ? AND tenant_id = ?"
   )
-    .bind(now, now, agentId)
+    .bind(now, now, id, tid)
     .run();
 
   return new Response(JSON.stringify({ agent_id: agentId, last_heartbeat: now }), { headers });
 }
 
 async function handleInitializeAgents(
+  request: Request,
   env: Env,
   headers: Record<string, string>
 ): Promise<Response> {
+  const tenant = authorizedTenant(request);
+  if (!tenant) return tenantRequired(headers);
   const now = new Date().toISOString();
   const results: string[] = [];
 
@@ -555,16 +621,17 @@ async function handleInitializeAgents(
       ...(agent.agent_id === "code-refactor-agent"
         ? { ...agent.config, target_workspace: env.REPO_ROOT || "." }
         : agent.config),
-      spine_agent_contract: seedContract(agent),
+      spine_agent_contract: seedContract(agent, tenant),
     };
-    // 1. Check D1 first
-    const existing = await env.DB.prepare("SELECT id FROM agent_registry WHERE agent_id = ?")
-      .bind(agent.agent_id)
+    const existing = await env.DB.prepare(
+      "SELECT id FROM agent_registry WHERE tenant_id = ? AND agent_id = ?"
+    )
+      .bind(tenant, agent.agent_id)
       .first<{ id: string }>();
 
     if (!existing) {
       const id = crypto.randomUUID();
-      const tid = "default";
+      const tid = tenant;
       const agentData = {
         id,
         tenant_id: tid,

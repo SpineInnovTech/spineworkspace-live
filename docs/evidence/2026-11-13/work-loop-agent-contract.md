@@ -42,4 +42,5 @@ when this note was written. This change does not edit that page or `/workspace/h
 
 No live connector round trip. No production registry backfill. The registration store and
 the context-boundary store are still two tables; a contract saved at registration is not
-automatically the row the boundary reads.
+automatically the row the boundary reads. `x-tenant-id` is the registry's tenant scope;
+this note does not prove that the gateway authenticated that header.
