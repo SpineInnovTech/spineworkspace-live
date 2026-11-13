@@ -112,7 +112,48 @@ you build.
 | Twin Workbench | `apps/platform/app/(shell)/twin` (a single page today). The `ContinuityRun` types are in `packages/spine-schema`. | The full component set in §2 is target state. Build it as a workspace, not a side panel. |
 | Platform Console | `apps/platform` (production runtime `spineworkspace-platform`), with `(shell)/integrate`, `configure`, `intelligence`, `capabilities`, `context`, `pipelines`, `govern`, `developers`, `admin` and `(control)/control` (Control Board). | Customer administration stays separate from operator Control (ADR-2026-11-04-02, consolidation note). |
 
-## 7. Relationship to earlier canon
+## 7. Host estate (founder list, 2026-11-13)
+
+A hostname may request a projection. It never grants authority (routing law in
+`packages/workbench-config/src/domain-estate.ts`).
+
+**Domain workbenches (external and internal).** These are Human Workbench
+projections on the common shell, and the Twin Workbench applies within the
+same domain:
+
+`account-success` · `technical-account-success` · `businessops` · `finance` ·
+`sales` · `marketing` · `content` · `service` · `productengineering` ·
+`personal` · `humanresources` · `legal` · `support` (legacy misspelling
+`suppport` is an alias) · `founderops` · `ops`
+
+**Common domains.** These are shared entry points and the control plane:
+
+| Host | Role | Experience |
+|---|---|---|
+| `auth` | One Access sign-in | Shared |
+| `onboarding` / `activation` | Onboarding and activation (`activation` is an alias) | Shared |
+| `connector` | Connector entry | Platform Console (Integrate) |
+| `platform` | Platform Console | Platform Console |
+| `mcp` | Spine Network MCP (`services/mcp-connector`) | Shared runtime |
+| `marketplace` | Capability and connector marketplace | Platform Console (Capabilities) |
+| `admin` | Administration and Control Board | Platform Console |
+
+**Internal (IW company).** `docs` · `brandstore` · `orgmemory` · `portfolio` ·
+`changelog` · `blog` · `admin`
+
+All hosts are under `spineworkspace.com`.
+
+### Differences from the code estate (open)
+
+| Item | Founder list | Code today |
+|---|---|---|
+| `businessops` | Domain workbench | Alias of `operations` (`WORK_ALIASES`) |
+| `ops`, `personal` | Domain workbenches | Work projections, but not in the 13 `CANONICAL_DOMAIN_SHELL_IDS` |
+| `revops` | Not listed | One of the 13 `CANONICAL_DOMAIN_SHELL_IDS` |
+| `brandstore` | Internal | `work-projection` with an "IW-internal" note |
+| `admin` | Common and internal | `internal` only |
+
+## 8. Relationship to earlier canon
 
 - This doc adds the Twin Workbench to `UI-UX-REFERENCE-GUIDE.md` §6 rule 1
   ("One Workbench, not many apps"). The Twin Workbench is a first-class
