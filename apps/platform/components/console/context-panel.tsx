@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Banner, Button, Panel, StatusPill } from "@spineworkspace/design-system";
+import { Banner, Button, consoleFieldLabelClass, Panel, StatusPill } from "@spineworkspace/design-system";
 import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
 import {
   evaluateSnapshotTrust,
@@ -102,17 +102,17 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
                       </div>
                       <dl className="mt-3 space-y-2 text-xs">
                         <div className="flex justify-between gap-3">
-                          <dt className="text-muted-foreground">Coverage</dt>
+                          <dt className={consoleFieldLabelClass}>Coverage</dt>
                           <dd>{domain.coverage}</dd>
                         </div>
                         <div>
-                          <dt className="text-muted-foreground">Source reported</dt>
+                          <dt className={consoleFieldLabelClass}>Source reported</dt>
                           <dd className="mt-1 break-all">
                             {domain.freshness.ownerReportedAt ?? "Not reported"}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-muted-foreground">Valid until</dt>
+                          <dt className={consoleFieldLabelClass}>Valid until</dt>
                           <dd className="mt-1 break-all">{domain.expiresAt ?? "Not reported"}</dd>
                         </div>
                       </dl>
@@ -127,11 +127,11 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
                         <summary className="cursor-pointer text-primary">Inspect evidence</summary>
                         <dl className="mt-2 space-y-2 break-all">
                           <div>
-                            <dt className="text-muted-foreground">Context hash</dt>
+                            <dt className={consoleFieldLabelClass}>Context hash</dt>
                             <dd>{domain.contextHash ?? "None"}</dd>
                           </div>
                           <div>
-                            <dt className="text-muted-foreground">Owner confidence</dt>
+                            <dt className={consoleFieldLabelClass}>Owner confidence</dt>
                             <dd>
                               {domain.coverage === "covered"
                                 ? `${Math.round(domain.confidence * 100)}%`
@@ -139,7 +139,7 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
                             </dd>
                           </div>
                           <div>
-                            <dt className="text-muted-foreground">Evaluated</dt>
+                            <dt className={consoleFieldLabelClass}>Evaluated</dt>
                             <dd>{domain.freshness.evaluatedAt}</dd>
                           </div>
                         </dl>
@@ -164,19 +164,19 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
           >
             <dl className="grid gap-3 text-xs sm:grid-cols-2">
               <div>
-                <dt className="text-muted-foreground">Snapshot</dt>
+                <dt className={consoleFieldLabelClass}>Snapshot</dt>
                 <dd className="mt-1 break-all">{evidence.snapshot.snapshotId}</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">State version</dt>
+                <dt className={consoleFieldLabelClass}>State version</dt>
                 <dd className="mt-1">{evidence.snapshot.stateVersion}</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">Composed</dt>
+                <dt className={consoleFieldLabelClass}>Composed</dt>
                 <dd className="mt-1">{evidence.snapshot.generatedAt}</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">Context hash</dt>
+                <dt className={consoleFieldLabelClass}>Context hash</dt>
                 <dd className="mt-1 break-all font-mono">{evidence.snapshot.contextHash}</dd>
               </div>
             </dl>

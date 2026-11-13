@@ -2,7 +2,7 @@
 
 ## Current — 2026-11-13
 
-- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Routed field labels and inspector sections use the console eyebrow. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
+- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Routed centers share one console field label. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
 
 ## Now
 

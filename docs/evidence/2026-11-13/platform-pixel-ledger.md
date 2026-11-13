@@ -157,6 +157,10 @@ Integrations no longer repeats a second page title under the console heading. Th
 
 The sign-in continuation, the session recovery retry and sign-in actions, the Twin rail entry, and the Integrations return control use the shared console button. The sign-in gate was opened locally without a session, in light and with the dark class applied. The button label is Continue with One Access, and its address is the One Access login URL. Session recovery and the Twin rail were not opened in the browser. A signed-in console was not opened.
 
+## Shared field label, 2026-11-13
+
+`consoleFieldLabelClass` in the design system is the console field label. Overview, Fabric, version detail, surface facts, runtime facts, inspector sections, Control access, Integrations, the entity graph, HubSpot readback, Governance, Continuity, developer usage, configure panels, context, MCP Pool, approval review, and Fabric provenance and checks use it. Continuity, Governance, and developer counts place that label above a mono 18px number. Fabric, board, version detail, Control, Integrations, Continuity, Governance, developer, graph, overview, and approval-review tests — 11 files, 101/101. `pnpm exec tsc --noEmit` in `apps/platform` was clean. The signed-in pages were not opened. Verdict remains PARTIALLY COMPLETE.
+
 ## Routed field labels, 2026-11-13
 
 Overview summaries, Fabric stats and manifest groups, configuration-version facts, board surface facts, Integration Manager runtime facts, and inspector section titles use the console eyebrow (`text-[11px] font-semibold uppercase tracking-[0.16em]`). The Fabric overview test checks the Lane label. Fabric, board surface, and version-detail tests — 3 files, 18/18. `pnpm exec tsc --noEmit` in `apps/platform` was clean. The signed-in pages were not opened. Verdict remains PARTIALLY COMPLETE.

@@ -3,6 +3,10 @@ import { X } from "lucide-react";
 import { cn } from "../lib/utils";
 import { IconButton } from "./banner";
 
+/** Field label on console centers. Same size and tracking as the page eyebrow. */
+export const consoleFieldLabelClass =
+  "text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground";
+
 /**
  * Right-rail detail inspector. Every platform object exposes the same seven
  * sections: identity, owner, configuration version, effective permissions,
@@ -88,7 +92,7 @@ export function InspectorSection({
 }) {
   return (
     <section className={cn("border-b border-border px-4 py-3 last:border-b-0", className)}>
-      <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+      <h3 className={cn("mb-2", consoleFieldLabelClass)}>
         {title ?? sectionLabel[kind]}
       </h3>
       {children}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Banner, Button, Panel, PlatformBadge } from "@spineworkspace/design-system";
+import { Banner, Button, consoleFieldLabelClass, Panel, PlatformBadge } from "@spineworkspace/design-system";
 import { parseGovernanceConsoleEvidence, type GovernanceConsoleEvidence, type GovernanceConsolePolicy,
   type GovernanceConsoleRow, type GovernanceConsoleView } from "@spineworkspace/contracts";
 import { AccessTable, formatAccessTime } from "@/components/access/access-data";
@@ -23,12 +23,12 @@ function PlanDetails({ row }: { row: GovernanceConsoleRow }) {
   return <details className="rounded-md border border-border bg-muted p-3">
     <summary className="cursor-pointer text-sm font-medium">{row.capabilityId} · {stateLabel(row)}</summary>
     <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-      <div><dt className="text-muted-foreground">Plan</dt><dd className="break-all">{row.planId}</dd></div>
-      <div><dt className="text-muted-foreground">Correlation</dt><dd className="break-all">{row.correlationId}</dd></div>
-      <div><dt className="text-muted-foreground">Policy decision</dt><dd>{row.policyDecision.replaceAll("_", " ")} · {row.outcome.governance_decision_id}</dd></div>
-      <div><dt className="text-muted-foreground">Policy version record</dt><dd className="break-all">{row.policySnapshotId}</dd></div>
-      <div><dt className="text-muted-foreground">Work item</dt><dd>{row.outcome.work_id ?? "No Work item attached"}</dd></div>
-      <div><dt className="text-muted-foreground">Execution</dt><dd>{row.outcome.execution?.id ?? "No dispatch recorded"}</dd></div>
+      <div><dt className={consoleFieldLabelClass}>Plan</dt><dd className="break-all">{row.planId}</dd></div>
+      <div><dt className={consoleFieldLabelClass}>Correlation</dt><dd className="break-all">{row.correlationId}</dd></div>
+      <div><dt className={consoleFieldLabelClass}>Policy decision</dt><dd>{row.policyDecision.replaceAll("_", " ")} · {row.outcome.governance_decision_id}</dd></div>
+      <div><dt className={consoleFieldLabelClass}>Policy version record</dt><dd className="break-all">{row.policySnapshotId}</dd></div>
+      <div><dt className={consoleFieldLabelClass}>Work item</dt><dd>{row.outcome.work_id ?? "No Work item attached"}</dd></div>
+      <div><dt className={consoleFieldLabelClass}>Execution</dt><dd>{row.outcome.execution?.id ?? "No dispatch recorded"}</dd></div>
     </dl>
     <ol className="mt-4 space-y-2 border-l border-border pl-4 text-sm">
       <li>Plan saved · {formatAccessTime(row.requestedAt)}</li>
@@ -114,9 +114,9 @@ export function GovernanceConsolePanel({ view, scope, initial }: {
     {message ? <p role="status" className="rounded-md border border-border p-3 text-sm">{message}</p> : null}
     {!data ? <Banner variant="warning" title={result.state === "denied" ? "Access needs to be verified" : "Governance records are unavailable"}>{result.state === "denied" ? "Your current session cannot read these records. Sign in again or ask a workspace administrator." : result.state === "unbound" ? "Gateway access to the Governance owner is not configured." : "The owner could not return verified records. Refresh to try again."}</Banner> : <>
       <p className="text-xs text-muted-foreground">Read at {formatAccessTime(data.asOf)}. {view !== "policies" ? `Counts cover these ${data.counts.sampleSize} loaded plans.` : "Policy changes apply across the tenant."} {data.truncated ? "Showing the newest 50 records; older history is not included." : ""}</p>
-      {view === "observability" ? <Panel title="Recorded workflow outcomes" description="Counts of the loaded plans, not service availability or platform health."><div className="grid grid-cols-2 gap-4 md:grid-cols-4">{[["Awaiting review", data.counts.awaitingReview], ["Approved", data.counts.approved], ["Rejected", data.counts.rejected], ["Blocked by policy", data.counts.policyBlocked], ["Dispatches", data.counts.claimed], ["Receipts", data.counts.receipts], ["Receipt pending", data.counts.unreceiptedClaims], ["Independently verified", data.counts.independentlyVerified]].map(([label, count]) => <div key={label}><p className="text-sm text-muted-foreground">{label}</p><p className="text-2xl font-semibold">{count}</p></div>)}</div></Panel> : null}
+      {view === "observability" ? <Panel title="Recorded workflow outcomes" description="Counts of the loaded plans, not service availability or platform health."><div className="grid grid-cols-2 gap-4 md:grid-cols-4">{[["Awaiting review", data.counts.awaitingReview], ["Approved", data.counts.approved], ["Rejected", data.counts.rejected], ["Blocked by policy", data.counts.policyBlocked], ["Dispatches", data.counts.claimed], ["Receipts", data.counts.receipts], ["Receipt pending", data.counts.unreceiptedClaims], ["Independently verified", data.counts.independentlyVerified]].map(([label, count]) => <div key={label}><p className={consoleFieldLabelClass}>{label}</p><p className="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">{count}</p></div>)}</div></Panel> : null}
       {view === "policies" && data.policy ? <>
-        <Panel title="Current policy" description={`${data.policy.source === "default" ? "Platform default" : "Saved tenant policy"} · ${data.policy.version}`}><dl className="grid gap-3 text-sm sm:grid-cols-2"><div><dt className="text-muted-foreground">Review threshold</dt><dd>{data.policy.approvalRiskThreshold} risk</dd></div><div><dt className="text-muted-foreground">Required evidence</dt><dd>{data.policy.evidenceRequirements.join(", ") || "None configured"}</dd></div><div><dt className="text-muted-foreground">Always reviewed reversibility</dt><dd>{data.policy.approvalReversibilities.join(", ") || "None configured"}</dd></div><div><dt className="text-muted-foreground">Blocked risk threshold</dt><dd>{data.policy.blockedRiskThreshold ?? "No additional threshold"}</dd></div></dl><p className="mt-3 break-all text-xs text-muted-foreground">Policy {data.policy.id} · fingerprint {data.policy.hash}</p></Panel>
+        <Panel title="Current policy" description={`${data.policy.source === "default" ? "Platform default" : "Saved tenant policy"} · ${data.policy.version}`}><dl className="grid gap-3 text-sm sm:grid-cols-2"><div><dt className={consoleFieldLabelClass}>Review threshold</dt><dd>{data.policy.approvalRiskThreshold} risk</dd></div><div><dt className={consoleFieldLabelClass}>Required evidence</dt><dd>{data.policy.evidenceRequirements.join(", ") || "None configured"}</dd></div><div><dt className={consoleFieldLabelClass}>Always reviewed reversibility</dt><dd>{data.policy.approvalReversibilities.join(", ") || "None configured"}</dd></div><div><dt className={consoleFieldLabelClass}>Blocked risk threshold</dt><dd>{data.policy.blockedRiskThreshold ?? "No additional threshold"}</dd></div></dl><p className="mt-3 break-all text-xs text-muted-foreground">Policy {data.policy.id} · fingerprint {data.policy.hash}</p></Panel>
         <Panel title="Change policy" description="Owner and Admin approval authority is retained. Every change stores the acting administrator and reason."><PolicyEditor key={data.policy.id} policy={data.policy} busy={busy} save={save} /></Panel>
         <Panel title="Policy change history"><AccessTable headers={["Version", "Changed", "Administrator", "Reason"]} empty="No policy changes have been recorded through this console." rows={(data.policyChanges ?? []).map(change => ({ id: change.id, cells: [change.version, formatAccessTime(change.changedAt), change.changedBy, change.reason] }))} /></Panel>
       </> : <>

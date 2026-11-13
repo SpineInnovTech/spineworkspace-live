@@ -122,7 +122,7 @@ export {
 export type { OperationalState, OperationalStateKind, SourceRef } from "./platform/operational-state";
 export { SourceStamp } from "./platform/source-stamp";
 export { StateSurface } from "./platform/state-surface";
-export { Inspector, InspectorSection, InspectorField, InspectorFields } from "./platform/inspector";
+export { consoleFieldLabelClass, Inspector, InspectorSection, InspectorField, InspectorFields } from "./platform/inspector";
 export type { InspectorSectionKind } from "./platform/inspector";
 export { OrgEnvSwitcher } from "./platform/switcher";
 // Role mapping: one identity, one authority chain.

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
-import { Banner, Button, Label, Panel, StatusPill } from "@spineworkspace/design-system";
+import { Banner, Button, consoleFieldLabelClass, Label, Panel, StatusPill } from "@spineworkspace/design-system";
 import { ConsoleInput } from "./console-fields";
 import { RuntimeFacts } from "./runtime-facts";
 import { readMcpRegistration, type McpServer } from "@/lib/console-evidence";
@@ -171,15 +171,15 @@ export function McpServersPanel({ scope, canManage }: { scope: string; canManage
                       </summary>
                       <dl className="mt-2 space-y-2">
                         <div>
-                          <dt className="text-muted-foreground">Record</dt>
+                          <dt className={consoleFieldLabelClass}>Record</dt>
                           <dd className="break-all">{server.id}</dd>
                         </div>
                         <div>
-                          <dt className="text-muted-foreground">Created</dt>
+                          <dt className={consoleFieldLabelClass}>Created</dt>
                           <dd>{server.createdAt}</dd>
                         </div>
                         <div>
-                          <dt className="text-muted-foreground">Updated</dt>
+                          <dt className={consoleFieldLabelClass}>Updated</dt>
                           <dd>{server.updatedAt}</dd>
                         </div>
                       </dl>

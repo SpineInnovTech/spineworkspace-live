@@ -12,6 +12,7 @@ import {
   CoreTableHeader,
   CoreTableRow,
   Button,
+  consoleFieldLabelClass,
   Label,
   Panel,
   StatusPill,
@@ -90,11 +91,11 @@ function WorkspaceSchema({ scope }: { scope: string }) {
           </div>
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-xs text-muted-foreground">Workspace</dt>
+              <dt className={consoleFieldLabelClass}>Workspace</dt>
               <dd className="break-all">{data.record.workspaceId}</dd>
             </div>
             <div>
-              <dt className="text-xs text-muted-foreground">Content hash</dt>
+              <dt className={consoleFieldLabelClass}>Content hash</dt>
               <dd className="break-all font-mono text-xs">{data.record.contentHash}</dd>
             </div>
           </dl>
@@ -375,7 +376,7 @@ export function RoutesPanel({ scope }: { scope: string }) {
                     ["SDK method", route.sdk ?? "Not declared"],
                   ].map(([title, value]) => (
                     <div key={title}>
-                      <dt className="text-xs text-muted-foreground">{title}</dt>
+                      <dt className={consoleFieldLabelClass}>{title}</dt>
                       <dd className="break-all">{value}</dd>
                     </div>
                   ))}
@@ -582,11 +583,11 @@ export function PoliciesPanel({ model }: { model: CompiledPolicyCatalogue }) {
                 </div>
                 <dl className="grid grid-cols-2 gap-3 text-sm">
                   <div>
-                    <dt className="text-xs text-muted-foreground">Version</dt>
+                    <dt className={consoleFieldLabelClass}>Version</dt>
                     <dd>{policy.version ?? "Not declared"}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-muted-foreground">Owner</dt>
+                    <dt className={consoleFieldLabelClass}>Owner</dt>
                     <dd>{policy.owner ?? "Not declared"}</dd>
                   </div>
                 </dl>
@@ -616,11 +617,11 @@ export function PoliciesPanel({ model }: { model: CompiledPolicyCatalogue }) {
       <Panel title="Configuration identity">
         <dl className="space-y-3 text-sm">
           <div>
-            <dt className="text-xs text-muted-foreground">Effective configuration hash</dt>
+            <dt className={consoleFieldLabelClass}>Effective configuration hash</dt>
             <dd className="break-all font-mono text-xs">{model.effectiveConfigSha}</dd>
           </div>
           <div>
-            <dt className="text-xs text-muted-foreground">Environment configuration hash</dt>
+            <dt className={consoleFieldLabelClass}>Environment configuration hash</dt>
             <dd className="break-all font-mono text-xs">{model.envConfigSha}</dd>
           </div>
         </dl>

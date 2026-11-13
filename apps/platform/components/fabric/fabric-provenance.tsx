@@ -1,4 +1,4 @@
-import { Badge } from "@spineworkspace/design-system";
+import { Badge, consoleFieldLabelClass } from "@spineworkspace/design-system";
 
 import { shortSha, type FabricLaneArtifact } from "@/lib/fabric-artifact";
 
@@ -13,7 +13,7 @@ function ProvenanceRow({
 }) {
   return (
     <div className="flex flex-col gap-1 border-b border-border py-2.5 last:border-b-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
+      <dt className={consoleFieldLabelClass}>{label}</dt>
       <dd className="min-w-0 text-right">
         <span className="break-all font-mono text-xs text-foreground" title={value}>
           {value}

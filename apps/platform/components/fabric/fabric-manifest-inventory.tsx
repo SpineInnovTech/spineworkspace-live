@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 
-import { Badge } from "@spineworkspace/design-system";
+import { Badge, consoleFieldLabelClass } from "@spineworkspace/design-system";
 import { ConsoleInput } from "@/components/console/console-fields";
 
 import { groupManifestsByKind, type FabricManifestSummary } from "@/lib/fabric-artifact";
@@ -110,7 +110,7 @@ export function FabricManifestInventory({ manifests }: { manifests: FabricManife
         ) : (
           visible.map((group) => (
             <div key={group.kind}>
-              <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              <h3 className={consoleFieldLabelClass}>
                 {group.kind}
               </h3>
               <ul className="mt-1.5 divide-y divide-border rounded-md border border-border bg-muted">

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Banner, Button, Panel, PlatformBadge } from "@spineworkspace/design-system";
+import { Banner, Button, consoleFieldLabelClass, Panel, PlatformBadge } from "@spineworkspace/design-system";
 import { ConsolePage } from "@/components/console/module-page";
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import { AccessTable, formatAccessTime } from "@/components/access/access-data";
@@ -39,29 +39,29 @@ export default async function ApprovalReviewPage({
             >
               <dl className="grid gap-3 text-sm sm:grid-cols-2">
                 <div>
-                  <dt className="text-muted-foreground">Plan</dt>
+                  <dt className={consoleFieldLabelClass}>Plan</dt>
                   <dd className="break-all font-mono">{result.review.planId}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Tool capability</dt>
+                  <dt className={consoleFieldLabelClass}>Tool capability</dt>
                   <dd>{result.review.toolCapabilityId}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Risk</dt>
+                  <dt className={consoleFieldLabelClass}>Risk</dt>
                   <dd>
                     <PlatformBadge variant="neutral">{result.review.risk}</PlatformBadge>
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Reversibility</dt>
+                  <dt className={consoleFieldLabelClass}>Reversibility</dt>
                   <dd>{result.review.reversibility}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Prepared</dt>
+                  <dt className={consoleFieldLabelClass}>Prepared</dt>
                   <dd>{formatAccessTime(result.review.createdAt)}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Plan hash</dt>
+                  <dt className={consoleFieldLabelClass}>Plan hash</dt>
                   <dd className="break-all font-mono text-xs">{result.review.planHash}</dd>
                 </div>
               </dl>

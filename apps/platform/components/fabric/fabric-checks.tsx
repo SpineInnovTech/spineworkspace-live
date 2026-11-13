@@ -1,6 +1,6 @@
 import { CheckCircle2, XCircle } from "lucide-react";
 
-import { Badge } from "@spineworkspace/design-system";
+import { Badge, consoleFieldLabelClass } from "@spineworkspace/design-system";
 
 import type { FabricLaneArtifact } from "@/lib/fabric-artifact";
 
@@ -66,11 +66,11 @@ export function FabricChecks({ artifact }: { artifact: FabricLaneArtifact }) {
                     </span>
                   </div>
                   <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 pl-5.5 text-[11px]">
-                    <dt className="text-muted-foreground">compiled</dt>
+                    <dt className={consoleFieldLabelClass}>compiled</dt>
                     <dd className="truncate font-mono text-foreground" title={row.compiled}>
                       {row.compiled || "—"}
                     </dd>
-                    <dt className="text-muted-foreground">runtime</dt>
+                    <dt className={consoleFieldLabelClass}>runtime</dt>
                     <dd
                       className="truncate font-mono text-foreground"
                       title={row.runtimeAuthority}

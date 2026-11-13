@@ -11,6 +11,7 @@ import {
   CoreTableHead,
   CoreTableHeader,
   CoreTableRow,
+  consoleFieldLabelClass,
   Panel,
   StatusPill,
 } from "@spineworkspace/design-system";
@@ -442,29 +443,29 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
             >
               <dl className="grid gap-3 text-sm sm:grid-cols-2">
                 <div>
-                  <dt>Principal</dt>
+                  <dt className={consoleFieldLabelClass}>Principal</dt>
                   <dd className="break-all">{data.scope.principalId}</dd>
                 </div>
                 <div>
-                  <dt>Operator tenant / selected workspace</dt>
+                  <dt className={consoleFieldLabelClass}>Operator tenant / selected workspace</dt>
                   <dd className="break-all">
                     {data.scope.tenantId} / {data.scope.workspaceId}
                   </dd>
                 </div>
                 <div>
-                  <dt>Granted role</dt>
+                  <dt className={consoleFieldLabelClass}>Granted role</dt>
                   <dd>{data.authority.role}</dd>
                 </div>
                 <div>
-                  <dt>Granted by</dt>
+                  <dt className={consoleFieldLabelClass}>Granted by</dt>
                   <dd>{data.authority.grantedBy}</dd>
                 </div>
                 <div>
-                  <dt>Granted at</dt>
+                  <dt className={consoleFieldLabelClass}>Granted at</dt>
                   <dd>{when(data.authority.grantedAt)}</dd>
                 </div>
                 <div>
-                  <dt>Expires</dt>
+                  <dt className={consoleFieldLabelClass}>Expires</dt>
                   <dd>
                     {data.authority.expiresAt
                       ? when(data.authority.expiresAt)

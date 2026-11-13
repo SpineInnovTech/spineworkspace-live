@@ -12,6 +12,7 @@ import {
   CoreTableHead,
   CoreTableHeader,
   CoreTableRow,
+  consoleFieldLabelClass,
   Field,
   FieldGroup,
   PageHeader,
@@ -277,7 +278,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                   <WorkspaceConfigDiff changes={preview.changes} title="Changes from the active workspace configuration" />
                   <dl className="flex flex-wrap gap-x-6 gap-y-2">
                     <div>
-                      <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                      <dt className={consoleFieldLabelClass}>
                         New capabilities
                       </dt>
                       <dd className="font-mono text-xs">
@@ -285,7 +286,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                      <dt className={consoleFieldLabelClass}>
                         New connections
                       </dt>
                       <dd className="font-mono text-xs">

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import useSWR from "swr";
-import { Banner, Button, CoreTable, CoreTableBody, CoreTableCell, CoreTableHead, CoreTableHeader, CoreTableRow, Panel } from "@spineworkspace/design-system";
+import { Banner, Button, consoleFieldLabelClass, CoreTable, CoreTableBody, CoreTableCell, CoreTableHead, CoreTableHeader, CoreTableRow, Panel } from "@spineworkspace/design-system";
 import { ConsoleInput } from "@/components/console/console-fields";
 import { parseContinuityConsoleEvidence, type ContinuityConsoleEvidence } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
@@ -30,7 +30,7 @@ function ContinuitySession({ scope, mode }: { scope: string; mode: Mode }) {
     {data ? <>
       <p className="text-xs text-muted-foreground">Pipeline owner · checked {time(data.observedAt)} · {data.runs.length} records shown{data.truncated ? " · more records exist outside this window" : ""}</p>
       {mode === "summary" ? <Panel title="Your Work continuity" description="Counts describe only the bounded records shown for your Work in this workspace."><div className="grid gap-3 sm:grid-cols-3">
-        <div><strong className="block text-xl">{data.runs.length}</strong><span className="text-sm">Recorded runs shown</span></div><div><strong className="block text-xl">{data.runs.filter(run => run.status === "failed").length}</strong><span className="text-sm">Recorded failed runs</span></div><div><strong className="block text-xl">{data.runs.filter(run => run.reconciliationState === "mismatch").length}</strong><span className="text-sm">Recorded mismatches</span></div>
+        <div><p className={consoleFieldLabelClass}>Recorded runs shown</p><strong className="mt-1 block font-mono text-lg font-semibold tabular-nums text-foreground">{data.runs.length}</strong></div><div><p className={consoleFieldLabelClass}>Recorded failed runs</p><strong className="mt-1 block font-mono text-lg font-semibold tabular-nums text-foreground">{data.runs.filter(run => run.status === "failed").length}</strong></div><div><p className={consoleFieldLabelClass}>Recorded mismatches</p><strong className="mt-1 block font-mono text-lg font-semibold tabular-nums text-foreground">{data.runs.filter(run => run.reconciliationState === "mismatch").length}</strong></div>
       </div><div className="mt-4 flex flex-wrap gap-4"><Button asChild variant="link" className="h-auto px-0"><Link href="/context/continuity">Inspect continuity</Link></Button><Button asChild variant="link" className="h-auto px-0"><Link href="/pipelines/reconciliation">Review reconciliation</Link></Button></div></Panel> : null}
       <Panel title={mode === "reconciliation" ? "Recorded verification and reconciliation" : "Continuity runs"} description="These are persisted owner observations. Reconciliation alone does not prove current Work readiness or approve an action.">
         {data.runs.length === 0 ? <p className="text-sm">No continuity records with current ownership and workspace evidence were found for your Work.</p> : <>
@@ -40,9 +40,9 @@ function ContinuitySession({ scope, mode }: { scope: string; mode: Mode }) {
         </>}
       </Panel>
       {selected ? <Panel title={`${selected.workTitle}: recorded run`} description="Inspect the persisted chain and open its governed review when available."><dl className="grid gap-2 text-sm sm:grid-cols-2">
-        <div><dt>Work</dt><dd className="break-all font-mono text-xs">{selected.workId}</dd></div><div><dt>Run</dt><dd className="break-all font-mono text-xs">{selected.runId}</dd></div>
-        <div><dt>Execution</dt><dd className="break-all">{selected.executionId ?? "Not recorded"}</dd></div><div><dt>Reconciliation receipt</dt><dd className="break-all">{selected.receiptId ?? "Not recorded"}</dd></div>
-        <div><dt>Started</dt><dd>{time(selected.startedAt)}</dd></div><div><dt>Completed</dt><dd>{time(selected.completedAt)}</dd></div><div><dt>Verified</dt><dd>{time(selected.verifiedAt)}</dd></div><div><dt>Reconciled</dt><dd>{time(selected.reconciledAt)}</dd></div><div><dt>Canonical refresh</dt><dd>{time(selected.canonicalRefreshAt)}</dd></div>
+        <div><dt className={consoleFieldLabelClass}>Work</dt><dd className="break-all font-mono text-xs">{selected.workId}</dd></div><div><dt className={consoleFieldLabelClass}>Run</dt><dd className="break-all font-mono text-xs">{selected.runId}</dd></div>
+        <div><dt className={consoleFieldLabelClass}>Execution</dt><dd className="break-all">{selected.executionId ?? "Not recorded"}</dd></div><div><dt className={consoleFieldLabelClass}>Reconciliation receipt</dt><dd className="break-all">{selected.receiptId ?? "Not recorded"}</dd></div>
+        <div><dt className={consoleFieldLabelClass}>Started</dt><dd>{time(selected.startedAt)}</dd></div><div><dt className={consoleFieldLabelClass}>Completed</dt><dd>{time(selected.completedAt)}</dd></div><div><dt className={consoleFieldLabelClass}>Verified</dt><dd>{time(selected.verifiedAt)}</dd></div><div><dt className={consoleFieldLabelClass}>Reconciled</dt><dd>{time(selected.reconciledAt)}</dd></div><div><dt className={consoleFieldLabelClass}>Canonical refresh</dt><dd>{time(selected.canonicalRefreshAt)}</dd></div>
       </dl><div className="mt-4 space-y-2">{selected.stages.length ? selected.stages.map((stage, index) => <p className="rounded-lg border border-border bg-card p-2 text-sm shadow-sm" key={`${stage.stage}:${stage.enteredAt}:${index}`}>{stage.stage} · {time(stage.enteredAt)}{stage.outcome ? ` · ${stage.outcome}` : ""}</p>) : <p className="text-sm">No stage history was recorded.</p>}{selected.stagesTruncated ? <p className="text-xs">The first 48 recorded transitions are shown.</p> : null}</div>
         {selected.planId ? <Button asChild variant="link" className="mt-4 h-auto px-0"><Link href={`/govern/approvals/${encodeURIComponent(selected.planId)}`}>Open governed plan review</Link></Button> : <p className="mt-4 text-sm">No governed plan reference was recorded for this run.</p>}
       </Panel> : null}

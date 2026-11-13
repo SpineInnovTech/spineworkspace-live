@@ -9,6 +9,7 @@ import {
   CoreTableHead,
   CoreTableHeader,
   CoreTableRow,
+  consoleFieldLabelClass,
   Panel,
 } from "@spineworkspace/design-system";
 import {
@@ -252,8 +253,8 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                   ],
                 ].map(([label, value]) => (
                   <div key={label}>
-                    <dt className="text-sm text-muted-foreground">{label}</dt>
-                    <dd className="mt-1 text-2xl font-semibold">{value}</dd>
+                    <dt className={consoleFieldLabelClass}>{label}</dt>
+                    <dd className="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">{value}</dd>
                   </div>
                 ))}
               </dl>

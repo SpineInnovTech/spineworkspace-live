@@ -14,6 +14,8 @@ vi.mock("@nangohq/frontend", () => ({
   },
 }));
 vi.mock("@spineworkspace/design-system", () => ({
+  consoleFieldLabelClass:
+    "text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground",
   Button: ({
     variant: _variant,
     size: _size,

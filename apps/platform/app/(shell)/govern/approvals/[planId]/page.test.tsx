@@ -38,6 +38,8 @@ vi.mock("@spineworkspace/design-system", () => {
   const panel = ({ title, children }: { title?: string; children: ReactNode }) =>
     createElement("section", null, title, children);
   return {
+    consoleFieldLabelClass:
+      "text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground",
     Banner: panel,
     Panel: panel,
     PlatformBadge: panel,

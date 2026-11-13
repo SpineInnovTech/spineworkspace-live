@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import useSWR from "swr";
-import { Banner, Button, Panel, PlatformBadge } from "@spineworkspace/design-system";
+import { Banner, Button, consoleFieldLabelClass, Panel, PlatformBadge } from "@spineworkspace/design-system";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 
 export interface HubSpotWorkReference {
@@ -61,11 +61,11 @@ export function HubSpotWorkReadback({ reference, scope }: { reference: HubSpotWo
             </PlatformBadge>
           </div>
           <dl className="grid gap-2 text-xs sm:grid-cols-2">
-            <div><dt className="text-muted-foreground">Work ID</dt><dd className="break-all font-mono">{data.work.id}</dd></div>
-            <div><dt className="text-muted-foreground">HubSpot company</dt><dd className="break-all font-mono">{data.companyId}</dd></div>
-            <div><dt className="text-muted-foreground">Plan</dt><dd className="break-all font-mono">{data.planId}</dd></div>
-            <div><dt className="text-muted-foreground">Receipt</dt><dd className="break-all font-mono">{data.receipt?.id ?? "Awaiting receipt"}</dd></div>
-            <div><dt className="text-muted-foreground">Continuity run</dt><dd className="break-all font-mono">{data.continuityRunId ?? "Awaiting continuity evidence"}</dd></div>
+            <div><dt className={consoleFieldLabelClass}>Work ID</dt><dd className="break-all font-mono">{data.work.id}</dd></div>
+            <div><dt className={consoleFieldLabelClass}>HubSpot company</dt><dd className="break-all font-mono">{data.companyId}</dd></div>
+            <div><dt className={consoleFieldLabelClass}>Plan</dt><dd className="break-all font-mono">{data.planId}</dd></div>
+            <div><dt className={consoleFieldLabelClass}>Receipt</dt><dd className="break-all font-mono">{data.receipt?.id ?? "Awaiting receipt"}</dd></div>
+            <div><dt className={consoleFieldLabelClass}>Continuity run</dt><dd className="break-all font-mono">{data.continuityRunId ?? "Awaiting continuity evidence"}</dd></div>
           </dl>
         </div>
       ) : null}

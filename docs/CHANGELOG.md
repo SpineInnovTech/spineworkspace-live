@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Console centers share one field label
+
+- Routed definition labels and the continuity, governance, and developer counts use one exported console field label, the same 11px semibold 0.16em eyebrow as the page header. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Routed field labels use the console eyebrow
 
 - Overview, Fabric, version detail, surface facts, runtime facts, and inspector sections use the console eyebrow: 11px, semibold, and 0.16em tracking. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

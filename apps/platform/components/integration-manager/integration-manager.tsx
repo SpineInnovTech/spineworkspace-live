@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Check, Link2, Search, ShieldCheck } from "lucide-react";
 import useSWR, { mutate } from "swr";
 import type { PersonalHubSpotAuthorization } from "@spineworkspace/contracts";
-import { Banner, Button, Panel, StatusPill } from "@spineworkspace/design-system";
+import { Banner, Button, consoleFieldLabelClass, Panel, StatusPill } from "@spineworkspace/design-system";
 import { ConsoleInput, ConsoleSelect } from "@/components/console/console-fields";
 import { RuntimeFacts } from "@/components/console/runtime-facts";
 
@@ -848,7 +848,7 @@ export function IntegrationManager({
                       ] as const
                     ).map(([key, label]) => (
                       <div key={key}>
-                        <dt className="text-xs text-muted-foreground">{label}</dt>
+                        <dt className={consoleFieldLabelClass}>{label}</dt>
                         <dd className="mt-1 inline-flex items-center gap-1 font-medium">
                           {row.cells[key] === "yes" ? (
                             <>

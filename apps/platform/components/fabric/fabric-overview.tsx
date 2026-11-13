@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, GitBranch, Layers, ShieldCheck, Terminal } from "lucide-react";
 
-import { Panel } from "@spineworkspace/design-system";
+import { consoleFieldLabelClass, Panel } from "@spineworkspace/design-system";
 
 import { shortSha, type FabricLaneArtifact } from "@/lib/fabric-artifact";
 import { FABRIC_SCREENS, fabricHref } from "@/lib/fabric-screens";
@@ -22,7 +22,7 @@ function Stat({
   return (
     <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{label}</p>
+        <p className={consoleFieldLabelClass}>{label}</p>
         <Icon className="size-4 text-muted-foreground" aria-hidden />
       </div>
       <p
