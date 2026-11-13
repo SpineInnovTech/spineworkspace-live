@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Workspace drafts and record details share the console breadcrumb
+
+- Workspace Drafts uses the console heading. Connection and configuration-version details use the same breadcrumb and keep one record heading. `/platform/api-keys` opens Developers. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Configuration Fabric uses the console heading
 
 - The compiled-configuration screens share the console page heading, breadcrumb, and binding badge. The screen switcher stays under that heading. The Configure group links to the fabric. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import {
   Banner,
   Button,
@@ -12,6 +10,7 @@ import {
   StatusPill,
 } from "@spineworkspace/design-system";
 
+import { ConsoleCrumb } from "@/components/console/module-page";
 import { SourcePanel } from "@/components/integration-manager/source-panel";
 import { useConnectionDetail, type BoardApiError } from "@/lib/board-client";
 import { AsOfStamp, formatStamp, SurfaceSkeleton } from "./board-states";
@@ -46,12 +45,7 @@ export function ConnectionDetail({ connectionId, scope, canInspectSync }: {
       <PageHeader
         title={connection?.displayName ?? "Connection"}
         description="Governed connection reference and independent facts reported by its owner."
-        breadcrumb={
-          <Link href="/integrate" className="inline-flex items-center gap-1 hover:underline">
-            <ArrowLeft className="size-3" aria-hidden />
-            Integration Manager
-          </Link>
-        }
+        breadcrumb={<ConsoleCrumb route="/integrate" />}
         actions={
           <>
             {connection ? <StatusPill tone={tone}>{connection.authorizationStatus}</StatusPill> : null}

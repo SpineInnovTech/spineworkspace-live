@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, RefreshCw, RotateCcw, ScanEye, ShieldCheck } from "lucide-react";
+import { CheckCircle2, RefreshCw, RotateCcw, ScanEye, ShieldCheck } from "lucide-react";
 import {
   Banner,
   Button,
@@ -31,6 +31,7 @@ import {
   validateConfigVersion,
   type ConfigVersion,
 } from "@/lib/board-client";
+import { ConsoleCrumb } from "@/components/console/module-page";
 import { WorkspaceConfigDiff } from "@/components/configuration/workspace-config-diff";
 import { isScopeActor, sameWorkspace, type WorkspaceConfigScope } from "@/components/configuration/workspace-config-scope";
 import { AsOfStamp, SurfaceSkeleton, formatStamp } from "./board-states";
@@ -112,12 +113,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
       <PageHeader
         title={version ? `Configuration v${version.version}` : "Configuration version"}
         description="Review saved configuration, apply supported workspace metadata, and independently read it back."
-        breadcrumb={
-          <Link href="/configuration" className="inline-flex items-center gap-1 hover:underline">
-            <ArrowLeft className="size-3" aria-hidden />
-            Configuration
-          </Link>
-        }
+        breadcrumb={<ConsoleCrumb route="/configuration" linkCurrent />}
         actions={
           <div className="flex items-center gap-2">
             {version ? <StatusPill tone={STATUS_TONE[version.status]}>{version.status}</StatusPill> : null}

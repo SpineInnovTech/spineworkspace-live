@@ -16,7 +16,6 @@ import {
   Field,
   FieldGroup,
   Label,
-  PageHeader,
   Panel,
   StatusPill,
 } from "@spineworkspace/design-system";
@@ -109,20 +108,15 @@ export function ConfigurationBoard({ scope }: { scope: WorkspaceConfigScope }) {
   const active = versions?.find((version) => version.status === "active" || version.status === "observed");
 
   return (
-    <div className="flex min-h-full flex-col">
-      <PageHeader
-        title="Workspace configuration"
-        description="Draft and compare saved workspace documents, review validation and inspect runtime readback."
-        breadcrumb={<Link href="/configure" className="hover:underline">Configuration Manager</Link>}
-        actions={
-          <Button variant="outline" size="sm" onClick={() => void Promise.allSettled([mutate(), refreshActor()])} disabled={isValidating || actorLoading}>
-            <RefreshCw className="mr-1.5 size-3.5" aria-hidden />
-            Refresh
-          </Button>
-        }
-      />
+    <div className="space-y-4">
+      <div className="flex justify-end">
+        <Button variant="outline" size="sm" onClick={() => void Promise.allSettled([mutate(), refreshActor()])} disabled={isValidating || actorLoading}>
+          <RefreshCw className="mr-1.5 size-3.5" aria-hidden />
+          Refresh
+        </Button>
+      </div>
 
-      <div className="flex-1 space-y-4 p-4 lg:p-6">
+      <div className="space-y-4">
         {requestError ? (
           <Banner
             variant={requestError instanceof BoardApiError && [401, 403].includes(requestError.status) ? "destructive" : "warning"}

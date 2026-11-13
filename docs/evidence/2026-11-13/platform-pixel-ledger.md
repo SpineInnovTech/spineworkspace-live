@@ -65,6 +65,10 @@ The overview Connections card and the old `/connections` board page both read th
 
 `/platform/mcp-pool` had been sent to `/extensions`, which is the connector catalog. It now opens `/capabilities/mcp-pool`. `/platform/ai-models` opens `/intelligence/models` rather than Capability Manager. The other retired `/platform/<section>` urls use the same destination table as the section page. Configuration Fabric stays on its own pages. The authenticated console was not opened.
 
+## Record headings, 2026-11-13
+
+`/configuration` uses the console heading Workspace Drafts. A connection detail keeps the connection name as its only heading, with the breadcrumb Console › Integrate. A configuration version keeps the version as its only heading, and Workspace Drafts in the breadcrumb links back. `/platform/api-keys` redirects to `/developers/keys`. Component tests cover the headings. The authenticated pages were not opened.
+
 ## Configuration Fabric heading, 2026-11-13
 
 `/platform/configuration-fabric` and its screens used a separate page heading whose breadcrumb said "Platform". They now use `ConsolePage`, so the heading is Configuration Fabric, the breadcrumb is Console › Configure › Configuration Fabric, and the screen switcher stays in the page body. The Configure group includes this route. A component test renders one `h1`. The authenticated page was not opened. The screens still read the compiled artifact and do not edit it.
