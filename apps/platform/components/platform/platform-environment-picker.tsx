@@ -7,6 +7,7 @@ import {
   CoreTableRow,
 } from "@spineworkspace/design-system";
 import type { EnvironmentPickerEntry } from "@spineworkspace/config/platform-bindings";
+import { ConsoleFact, consoleRecordTitleClass } from "@/components/console/console-fields";
 
 type PlatformEnvironmentPickerProps = {
   activeSpineEnv: string;
@@ -29,10 +30,10 @@ export function PlatformEnvironmentPicker({
 }: PlatformEnvironmentPickerProps) {
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
-        Compiled from <code className="text-xs">config/platform-bindings.yaml</code>. Active{" "}
+      <p className="text-sm leading-6 text-muted-foreground">
+        Compiled from <code className="font-mono text-sm text-foreground">config/platform-bindings.yaml</code>. Active{" "}
         <span className="font-medium text-foreground">{activeSpineEnv}</span> — switching lanes
-        requires redeploy with the matching <code className="text-xs">SPINE_ENV</code>.
+        requires redeploy with the matching <code className="font-mono text-sm text-foreground">SPINE_ENV</code>.
       </p>
 
       <CoreTable>
@@ -63,19 +64,18 @@ export function PlatformEnvironmentPicker({
       </CoreTable>
 
       <div>
-        <p className="text-sm font-medium">Resolved URLs (active environment)</p>
-        <dl className="mt-2 grid gap-2 text-xs sm:grid-cols-2">
+        <h3 className={consoleRecordTitleClass}>Resolved URLs (active environment)</h3>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {URL_KEYS.map((key) => {
             const value = resolvedUrls[key];
             if (!value) return null;
             return (
-              <div key={key} className="rounded-md border border-border px-3 py-2">
-                <dt className="font-mono text-muted-foreground">{key}</dt>
-                <dd className="mt-1 break-all font-mono text-foreground">{value}</dd>
+              <div key={key} className="rounded-md border border-border bg-muted p-3">
+                <ConsoleFact label={key} value={value} mono />
               </div>
             );
           })}
-        </dl>
+        </div>
       </div>
     </div>
   );

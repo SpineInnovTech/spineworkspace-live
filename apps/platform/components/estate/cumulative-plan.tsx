@@ -327,7 +327,7 @@ export function CumulativePlan() {
                 <div className={`inline-flex rounded-full px-3 py-1 text-[11px] font-bold tracking-wide ${group.color}`}>{group.cat} · {group.repos.length}</div>
                 <div className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2">
                   {group.repos.map(r => (
-                    <div key={r.name} className="flex gap-3 rounded-lg border border-border bg-card p-3 shadow-sm">
+                    <div key={r.name} className="flex gap-3 rounded-lg border border-border bg-card p-4 shadow-sm">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <span className="truncate text-sm leading-6 font-semibold text-foreground">{r.name}</span>
@@ -501,7 +501,7 @@ export function CumulativePlan() {
                 <p className="mt-3 text-sm leading-6 text-muted-foreground">{lane.why}</p>
                 <div className="mt-4 space-y-3">
                   {lane.steps.map(s => (
-                    <div key={s.what} className="rounded-lg border border-border bg-card p-3 shadow-sm">
+                    <div key={s.what} className="rounded-lg border border-border bg-card p-4 shadow-sm">
                       <div className="text-sm font-semibold leading-6 text-foreground">{s.what}</div>
                       <div className="mt-1 flex flex-wrap gap-1.5">
                         <span className="rounded-full bg-foreground px-2 py-0.5 text-[11px] font-medium text-background">{s.owner}</span>

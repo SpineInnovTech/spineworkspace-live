@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Banner, Button, Panel, Textarea } from "@spineworkspace/design-system";
-import { ConsoleSelect } from "@/components/console/console-fields";
+import { ConsoleSelect, consoleRecordTitleClass } from "@/components/console/console-fields";
 import type {
   WorkspaceTwinAnswer,
   WorkspaceTwinPlan,
@@ -471,7 +471,7 @@ function WorkspaceTwinSession({
           </div>
         </Panel>
         <details>
-          <summary className="cursor-pointer text-sm font-medium">
+          <summary className={`cursor-pointer ${consoleRecordTitleClass}`}>
             Inspect authority and domain access
           </summary>
           {authorityPanel}

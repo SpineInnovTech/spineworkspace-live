@@ -30,7 +30,7 @@ import {
   validateConfigVersion,
   type ConfigVersion,
 } from "@/lib/board-client";
-import { ConsoleFact } from "@/components/console/console-fields";
+import { ConsoleFact, consoleRecordTitleClass } from "@/components/console/console-fields";
 import { ConsoleCrumb } from "@/components/console/module-page";
 import { WorkspaceConfigDiff } from "@/components/configuration/workspace-config-diff";
 import { isScopeActor, sameWorkspace, type WorkspaceConfigScope } from "@/components/configuration/workspace-config-scope";
@@ -392,7 +392,7 @@ export function VersionDetail({ versionId, scope }: { versionId: string; scope: 
             {mayConfigure ? (
               <Panel title="Saved workspace document">
                 <details>
-                  <summary className="cursor-pointer text-sm font-medium">Advanced JSON</summary>
+                  <summary className={`cursor-pointer ${consoleRecordTitleClass}`}>Advanced JSON</summary>
                   <pre className="mt-3 max-h-80 overflow-auto rounded-md bg-muted p-3 font-mono text-xs text-foreground">
                     {JSON.stringify(version.payload, null, 2)}
                   </pre>

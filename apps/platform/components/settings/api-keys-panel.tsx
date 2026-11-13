@@ -376,7 +376,7 @@ function KeysSession({ scope }: { scope: string }) {
                 />
               </label>
               <fieldset disabled={busy}>
-                <legend className="text-sm font-medium">Read permissions</legend>
+                <legend className={consoleRecordTitleClass}>Read permissions</legend>
                 {(["workspace:read", "activation:read"] as const).map((permission) => (
                   <label key={permission} className="mt-2 flex items-center gap-2 text-sm">
                     <input
@@ -406,7 +406,7 @@ function KeysSession({ scope }: { scope: string }) {
                 aria-label="New API key"
                 className="mt-4 rounded-md border border-primary p-4"
               >
-                <p className="text-sm font-medium">Shown once</p>
+                <p className={consoleRecordTitleClass}>Shown once</p>
                 <code className="mt-2 block break-all select-all font-mono text-sm leading-6">{secret}</code>
                 <div className="mt-3 flex gap-2">
                   <Button

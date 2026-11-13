@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import useSWR from "swr";
 import { Banner, Button, Input, Label, Panel, StatusPill } from "@spineworkspace/design-system";
-import { ConsoleSelect, consoleRecordClass } from "@/components/console/console-fields";
+import { ConsoleSelect, consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 
 type Source = { id: string; name: string; health: string };
@@ -497,7 +497,7 @@ export function RuntimeActivation({
                 <fieldset disabled={pending} className="space-y-3">
                   {current.stepId === "consent" ? (
                     <div className="space-y-2">
-                      <p className="text-sm font-medium">Owner-confirmed scopes</p>
+                      <p className={consoleRecordTitleClass}>Owner-confirmed scopes</p>
                       {reviewedScopes.length ? (
                         <ul className="space-y-1 text-sm">
                           {reviewedScopes.map((scope) => (

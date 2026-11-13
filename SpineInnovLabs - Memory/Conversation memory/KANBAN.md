@@ -2,7 +2,7 @@
 
 ## Current — 2026-11-13
 
-- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Fabric, Integration Manager, and estate planning-note cards use the 16px panel inset. Fabric section titles use the panel title line height. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
+- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Live records that were still on a 12px inset now use the console card. Section and disclosure titles use the panel title. Deployment binding URLs stack the console eyebrow. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
 
 ## Now
 

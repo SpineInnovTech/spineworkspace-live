@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Console records share the panel title and inset
+
+- Deployment binding facts, schema sections, disclosure titles, marketplace cards, contributor choices, preflight results, grants, activation receipts, approval records, developer records, and pipeline stage choices use the console card inset and the panel title. Resolved binding URLs stack the console eyebrow over a 14px mono value. Table cells stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Console cards share the panel inset
 
 - Fabric equivalence, provenance, and manifest cards, Integration Manager tool cards, estate planning-note cards, the evidence loading line, and the empty MCP-server note use the 16px panel inset. Fabric section titles use the panel title line height. The sign-in page gutter stays as it was. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

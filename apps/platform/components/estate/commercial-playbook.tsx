@@ -258,7 +258,7 @@ export function CommercialPlaybook() {
                       <div className="mt-2 text-sm leading-6 text-muted-foreground">{item.note}</div>
                     </div>
                   ))}
-                  <div className="rounded-lg border border-border bg-card p-3 shadow-sm">
+                  <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
                     <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Next step</div>
                     <div className="mt-1 text-sm leading-6 text-muted-foreground">{group.action}</div>
                   </div>

@@ -106,12 +106,12 @@ export function ApprovalDecision({ scope, planId, planHash }: { scope: BoardScop
         {outcome?.work_id && <Button asChild variant="link" className="h-auto px-0">
           <Link prefetch={false} href={{ pathname: "/intelligence/twin", query: { workId: outcome.work_id, planId } }}>Open saved Work context</Link>
         </Button>}
-        {outcome?.history.map((item) => <div key={item.id} className="rounded-lg border border-border bg-card p-3 text-sm shadow-sm">
+        {outcome?.history.map((item) => <div key={item.id} className="rounded-lg border border-border bg-card p-4 text-sm shadow-sm">
           <p>{item.decision === "approve" ? "Approved" : "Rejected"} by {item.decided_by} · {formatAccessTime(item.decided_at)}</p>
           {item.reason && <p className="whitespace-pre-wrap">{item.reason}</p>}
           <p className="break-all font-mono text-sm leading-6">Decision receipt: {item.id}</p>
         </div>)}
-        {outcome?.execution && <div className="rounded-lg border border-border bg-card p-3 text-sm shadow-sm">
+        {outcome?.execution && <div className="rounded-lg border border-border bg-card p-4 text-sm shadow-sm">
           <p>Execution: <span className="font-mono break-all">{outcome.execution.id}</span></p>
           {outcome.execution.receipt ? <>
             <p>Receipt: <span className="font-mono break-all">{outcome.execution.receipt.id}</span></p>

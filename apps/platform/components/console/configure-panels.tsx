@@ -100,15 +100,15 @@ function WorkspaceSchema({ scope }: { scope: string }) {
             </div>
           </dl>
           <div>
-            <h4 className="mb-2 text-sm font-medium">Entity types</h4>
+            <h4 className={`mb-2 ${consoleRecordTitleClass}`}>Entity types</h4>
             <Tags values={data.record.schema.entityTypes} />
           </div>
           <div>
-            <h4 className="mb-2 text-sm font-medium">Domains</h4>
+            <h4 className={`mb-2 ${consoleRecordTitleClass}`}>Domains</h4>
             <Tags values={data.record.schema.domains} />
           </div>
           <div>
-            <h4 className="mb-2 text-sm font-medium">Capability references</h4>
+            <h4 className={`mb-2 ${consoleRecordTitleClass}`}>Capability references</h4>
             <Tags values={data.record.schema.capabilities} />
           </div>
           <p className="text-sm leading-6 text-muted-foreground">
@@ -199,7 +199,7 @@ export function SchemasPanel({
                 onClick={() => setSelection(item.object_type)}
                 className={`w-full rounded-md px-3 py-2.5 text-left ${selected?.object_type === item.object_type ? "bg-primary/10 text-primary" : "hover:bg-accent"}`}
               >
-                <span className="block text-sm font-medium">{item.object_type}</span>
+                <span className={`block ${consoleRecordTitleClass}`}>{item.object_type}</span>
                 <span className="text-sm leading-6 text-muted-foreground">
                   {item.kind} · {item.fields.length} fields
                 </span>
@@ -256,12 +256,12 @@ export function SchemasPanel({
               </div>
               {selected.lifecycle_stages?.length ? (
                 <div>
-                  <h4 className="mb-2 text-sm font-medium">Lifecycle</h4>
+                  <h4 className={`mb-2 ${consoleRecordTitleClass}`}>Lifecycle</h4>
                   <Tags values={selected.lifecycle_stages} />
                 </div>
               ) : null}
               <details className="rounded-md border border-border bg-muted p-3">
-                <summary className="cursor-pointer text-sm font-medium">
+                <summary className={`cursor-pointer ${consoleRecordTitleClass}`}>
                   Relationships and decision context
                 </summary>
                 <div className="mt-3 space-y-4">
@@ -278,11 +278,11 @@ export function SchemasPanel({
                     ))}
                   </ul>
                   <div>
-                    <h4 className="mb-2 text-sm font-medium">Related KPIs</h4>
+                    <h4 className={`mb-2 ${consoleRecordTitleClass}`}>Related KPIs</h4>
                     <Tags values={selected.related_kpis} />
                   </div>
                   <div>
-                    <h4 className="mb-2 text-sm font-medium">Related signals</h4>
+                    <h4 className={`mb-2 ${consoleRecordTitleClass}`}>Related signals</h4>
                     <Tags values={selected.related_signals} />
                   </div>
                 </div>
@@ -383,7 +383,7 @@ export function RoutesPanel({ scope }: { scope: string }) {
                 </dl>
                 {route.permissions.length ? (
                   <div>
-                    <h4 className="mb-2 text-sm font-medium">Required permissions</h4>
+                    <h4 className={`mb-2 ${consoleRecordTitleClass}`}>Required permissions</h4>
                     <Tags values={route.permissions} />
                   </div>
                 ) : null}
@@ -592,7 +592,7 @@ export function PoliciesPanel({ model }: { model: CompiledPolicyCatalogue }) {
                   </div>
                 </dl>
                 <div>
-                  <h4 className="mb-2 text-sm font-medium">
+                  <h4 className={`mb-2 ${consoleRecordTitleClass}`}>
                     Capability references in the artifact
                   </h4>
                   <Tags

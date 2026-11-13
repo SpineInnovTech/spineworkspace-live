@@ -8,7 +8,7 @@ import { parseGovernanceConsoleEvidence, type GovernanceConsoleEvidence, type Go
 import { AccessTable, formatAccessTime } from "@/components/access/access-data";
 import { BOARD_SCOPE_HEADER, boardScopeKey } from "@/lib/board-scope";
 import { useBoardScope } from "@/lib/board-scope-context";
-import { ConsoleInput, ConsoleTextarea } from "@/components/console/console-fields";
+import { ConsoleInput, ConsoleTextarea, consoleRecordTitleClass } from "@/components/console/console-fields";
 import type { GovernanceConsoleRead } from "@/lib/governance-console";
 
 function stateLabel(row: GovernanceConsoleRow): string {
@@ -21,7 +21,7 @@ function stateLabel(row: GovernanceConsoleRow): string {
 }
 function PlanDetails({ row }: { row: GovernanceConsoleRow }) {
   return <details className="rounded-md border border-border bg-muted p-3">
-    <summary className="cursor-pointer text-sm font-medium">{row.capabilityId} · {stateLabel(row)}</summary>
+    <summary className={`cursor-pointer ${consoleRecordTitleClass}`}>{row.capabilityId} · {stateLabel(row)}</summary>
     <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
       <div><dt className={consoleFieldLabelClass}>Plan</dt><dd className="break-all">{row.planId}</dd></div>
       <div><dt className={consoleFieldLabelClass}>Correlation</dt><dd className="break-all">{row.correlationId}</dd></div>

@@ -3,7 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Banner, Button } from "@spineworkspace/design-system";
-import { ConsoleInput, ConsoleTextarea } from "@/components/console/console-fields";
+import { ConsoleInput, ConsoleTextarea, consoleRecordTitleClass } from "@/components/console/console-fields";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 
 interface WorkPlan {
@@ -120,7 +120,7 @@ export function PersonalHubSpotCompanyWork({ path, scope, grantId, companyId, po
 
   return (
     <details className="mt-3 rounded-md border border-border p-3">
-      <summary className="cursor-pointer text-sm font-medium">Prepare a governed description update</summary>
+      <summary className={`cursor-pointer ${consoleRecordTitleClass}`}>Prepare a governed description update</summary>
       <div className="mt-3 space-y-3">
         {!review && !plan ? (
           <form onSubmit={(event) => void prepare(event)} className="grid max-w-xl gap-3">

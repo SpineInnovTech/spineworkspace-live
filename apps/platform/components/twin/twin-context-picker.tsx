@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { Button } from "@spineworkspace/design-system";
-import { ConsoleSelect } from "@/components/console/console-fields";
+import { ConsoleSelect, consoleRecordTitleClass } from "@/components/console/console-fields";
 import type {
   TwinContextRecordOption,
   TwinContextRecordRef,
@@ -74,7 +74,7 @@ export function TwinContextPicker({ value, onChange, disabled }: {
     <details className="rounded-md border border-border bg-muted p-3" onToggle={(event) => {
       if (event.currentTarget.open && domains === null && !pending && !error && !disabled) void load("", "");
     }}>
-      <summary className="cursor-pointer text-sm font-medium">Choose business context</summary>
+      <summary className={`cursor-pointer ${consoleRecordTitleClass}`}>Choose business context</summary>
       <div className="mt-3 space-y-2">
         <p className="text-sm leading-6 text-muted-foreground">
           Choose a domain and view to see up to 20 records you own in this workspace.

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AssetTypeBadge, Banner, Button, PlatformBadge, SourceStamp } from "@spineworkspace/design-system";
+import { consoleRecordTitleClass } from "@/components/console/console-fields";
 import { ConsolePage } from "@/components/console/module-page";
 import { MCP_SERVERS } from "@/lib/mcp-server-registry";
 
@@ -28,11 +29,11 @@ export default function McpMarketplacePage() {
           {servers.map((s) => (
             <li
               key={s.id}
-              className="flex flex-col gap-2 rounded-lg border border-border bg-card p-3 shadow-sm"
+              className="flex flex-col gap-2 rounded-lg border border-border bg-card p-4 shadow-sm"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">{s.name}</p>
+                  <p className={`truncate ${consoleRecordTitleClass}`}>{s.name}</p>
                   <p className="truncate font-mono text-[11px] text-muted-foreground">
                     {s.id} · v{s.version} · {s.vendor}
                   </p>
