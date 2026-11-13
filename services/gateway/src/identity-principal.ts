@@ -1,6 +1,7 @@
 /**
  * Product session facade. Neon Auth is the only user store.
  * A missing Neon Auth URL fails closed. Descope is not a fallback.
+ * Lovable Cloud sessions are accepted only when LOVABLE_CLOUD_AUTH_ISSUER is configured.
  */
 import { neonAuthBaseUrlFromEnv, verifyNeonAuthJwt } from "@spineworkspace/types";
 
@@ -8,8 +9,9 @@ import {
   mapDescopePrincipal,
   type VerifiedPrincipal,
 } from "./descope-auth";
+import { resolveLovableCloudPrincipal, type LovableCloudEnv } from "./lovable-cloud-auth";
 
-export type IdentitySessionEnv = {
+export type IdentitySessionEnv = LovableCloudEnv & {
   NEON_AUTH_URL?: string;
   NEON_AUTH_BASE_URL?: string;
 };
@@ -20,9 +22,8 @@ export async function resolveIdentityPrincipal(
   env: IdentitySessionEnv,
 ): Promise<VerifiedPrincipal | null> {
   const baseUrl = neonAuthBaseUrlFromEnv(env);
-  if (!baseUrl) return null;
-  const claims = await verifyNeonAuthJwt(bearerToken, baseUrl);
-  if (!claims) return null;
+  const claims = baseUrl ? await verifyNeonAuthJwt(bearerToken, baseUrl) : null;
+  if (!claims) return resolveLovableCloudPrincipal(bearerToken, env);
   // A selected claim cannot add a membership absent from the verified list.
   if (claims.tenantId && !claims.membershipTenantIds.includes(claims.tenantId)) return null;
   return mapDescopePrincipal(
