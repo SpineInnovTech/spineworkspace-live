@@ -76,6 +76,7 @@ describe("provider-neutral discovery and authorization", () => {
     const groups = groupProviders(providers);
     expect(groups.ready.map((provider) => provider.id)).toEqual(["slack"]);
     expect(groups.accountReview.map((provider) => provider.id)).toEqual(["hubspot"]);
+    expect(groups.published).toEqual([]);
     expect(groups.setup.map((provider) => provider.id)).toEqual(["github"]);
     expect(providerAvailability(groups.ready[0])).toBe("Ready to connect");
     expect(groupProviders([{ ...providers[2], status: "disabled" }]).accountReview).toEqual([]);
@@ -84,6 +85,9 @@ describe("provider-neutral discovery and authorization", () => {
     for (const category of ["ai_model", "ai", "llm"])
       expect(isBusinessProvider({ ...providers[0], category, method: "api_wrapper" })).toBe(false);
     expect(isBusinessProvider({ ...providers[0], method: "mcp" })).toBe(false);
+    expect(isBusinessProvider({ ...providers[0], id: "iw-spine-network", method: "mcp" })).toBe(
+      true
+    );
     expect(isBusinessProvider({ ...providers[0], method: "api_wrapper" })).toBe(true);
     expect(groupProviders([{ ...providers[1], category: "ai_model" }]).ready).toEqual([]);
   });
@@ -96,5 +100,29 @@ describe("provider-neutral discovery and authorization", () => {
     expect(providerSetupMessage({ ...providers[0], connectionScope: "workspace" })).toContain(
       "workspace connection"
     );
+  });
+  it("keeps the published Spine Network MCP visible without turning the listing into a connection", () => {
+    const network = catalogProviders([
+      {
+        id: "iw-spine-network",
+        cells: {
+          connector: "Spine Network MCP",
+          category: "mcp",
+          method: "mcp",
+          status: "available",
+          authorizationReady: "false",
+          connectionScope: "published",
+          description: "Published MCP connector",
+        },
+      },
+    ])[0];
+    expect(isBusinessProvider(network)).toBe(true);
+    expect(personalProviderRequest(network, true)).toBeNull();
+    expect(providerAvailability(network)).toBe("Available");
+    expect(providerSetupMessage(network)).toContain("does not install");
+    expect(groupProviders([network, ...providers]).published.map((provider) => provider.id)).toEqual([
+      "iw-spine-network",
+    ]);
+    expect(groupProviders([network]).setup).toEqual([]);
   });
 });

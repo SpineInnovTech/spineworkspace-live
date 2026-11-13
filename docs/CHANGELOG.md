@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-13 — Spine Network MCP in the marketplace catalog
+
+- The published Spine Network MCP connector (`iw-spine-network`) is now a row in every connector-catalog response, including `view=marketplace`. Department filters and the 50-item tray no longer drop it. Its status is `available`. Listing it does not mark it authorization-ready and does not open a personal Connect flow.
+- The platform marketplace shows it under Published. The Connect button and the Nango setup steps stay off that card.
+- Production catalog address remains `https://mcp.spineworkspace.com/mcp`. A local gateway can set `SPINE_NETWORK_MCP_URL` to an `http` or `https` address, which is how local Lovable dev points at its own `/mcp` server.
+- No production deploy, seed, or installation was run. [Local proof](evidence/2026-11-13/spine-network-marketplace.md).
+
 ## 2026-11-13 — Provision 100 managed connectors
 
 - The platform Connect catalog and the gateway managed-provider set now share one list of 100 OAuth connectors. Existing connector classes stay in place. The 62 providers that had no class register through one managed-provider connector, which does not store a credential or call the provider. HubSpot stays on its own authority path.

@@ -266,7 +266,29 @@ describe("personal provider intent authority", () => {
     expect(
       body.connectors.filter((item) => item.authorizationReady).map((item) => item.id)
     ).toEqual(["github"]);
-    expect(body.connectors.every((item) => item.connectionScope === "personal")).toBe(true);
+    expect(
+      body.connectors.filter((item) => item.id !== "iw-spine-network").every((item) => item.connectionScope === "personal")
+    ).toBe(true);
+    expect(body.connectors.find((item) => item.id === "iw-spine-network")).toMatchObject({
+      name: "Spine Network MCP",
+      status: "available",
+      authorizationReady: false,
+      connectionMethod: "mcp",
+      connectionScope: "published",
+      providerKey: "iw-spine-network",
+      key: "iw-spine-network",
+      endpoint: "https://mcp.spineworkspace.com/mcp",
+    });
+    const localCatalog = (await (
+      await getConnectorCatalog(
+        { DB: f.db, SPINE_NETWORK_MCP_URL: "http://127.0.0.1:3000/mcp" } as never,
+        undefined,
+        { marketplace: true, managedProviders: f.config }
+      )
+    ).json()) as { connectors: Array<{ id: string; endpoint?: string }> };
+    expect(localCatalog.connectors.find((item) => item.id === "iw-spine-network")?.endpoint).toBe(
+      "http://127.0.0.1:3000/mcp"
+    );
     const unavailable = await getConnectorCatalog({ DB: f.db } as never, undefined, {
       marketplace: true,
     });

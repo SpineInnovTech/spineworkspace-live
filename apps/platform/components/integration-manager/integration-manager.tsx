@@ -23,6 +23,7 @@ import {
   groupProviders,
   isBusinessProvider,
   isHubSpot,
+  isPublishedSpineNetwork,
   personalProviderRequest,
   providerAvailability,
   providerSetupMessage,
@@ -149,6 +150,7 @@ export function IntegrationManager({
       ? catalogProviders(catalog.data.rows).filter(isBusinessProvider)
       : [];
   const selectedProvider = providers.find((provider) => provider.id === connectorId);
+  const publishedNetwork = selectedProvider ? isPublishedSpineNetwork(selectedProvider) : false;
   const connectRequest = personalProviderRequest(selectedProvider, canConnect);
   const providerReady = Boolean(personalProviderRequest(selectedProvider, true));
   const replacingAuthorization =
@@ -447,7 +449,7 @@ export function IntegrationManager({
                           : providerSetupMessage(selectedProvider)}
                     </p>
                   </div>
-                  {!hubspotSelected ? (
+                  {!hubspotSelected && !publishedNetwork ? (
                     <Button
                       disabled={!connectRequest || Boolean(connecting)}
                       onClick={() => void connect("workspace")}
@@ -458,7 +460,7 @@ export function IntegrationManager({
                     </Button>
                   ) : null}
                 </div>
-                {!hubspotSelected && !providerReady && selectedProvider.status !== "disabled" ? (
+                {!hubspotSelected && !publishedNetwork && !providerReady && selectedProvider.status !== "disabled" ? (
                   <div className="mt-4 rounded-lg border border-border bg-muted/30 p-4 text-sm">
                     <h3 className="font-medium">Set up {selectedProvider.name}</h3>
                     {selectedProvider.method === "nango" &&
@@ -698,10 +700,20 @@ export function IntegrationManager({
               </div>
               {catalog.data && !catalogUnavailable ? (
                 <p role="status" className="text-sm text-muted-foreground">
-                  {providerGroups.ready.length} ready to connect ·{" "}
-                  {providerGroups.accountReview.length} to review · {providerGroups.setup.length}{" "}
-                  need setup
+                  {providerGroups.published.length} published · {providerGroups.ready.length} ready
+                  to connect · {providerGroups.accountReview.length} to review ·{" "}
+                  {providerGroups.setup.length} need setup
                 </p>
+              ) : null}
+              {providerGroups.published.length > 0 ? (
+                <section className="space-y-3" aria-label="Published">
+                  <h2 className="text-lg font-semibold">Published</h2>
+                  <p className="text-sm text-muted-foreground">
+                    Spine Network MCP is available in this marketplace. Opening it does not install
+                    the server or authorize a tool call.
+                  </p>
+                  <ProviderGrid providers={providerGroups.published} onSelect={chooseProvider} />
+                </section>
               ) : null}
               {providerGroups.ready.length > 0 ? (
                 <section className="space-y-3" aria-label="Ready to connect">
