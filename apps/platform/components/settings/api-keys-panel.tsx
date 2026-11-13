@@ -342,7 +342,7 @@ function KeysSession({ scope }: { scope: string }) {
             </p>
             {data.truncated && <p role="status">Showing the latest 100 keys.</p>}
             <form
-              className="mt-4 grid gap-3 rounded-md border border-border p-4"
+              className="mt-4 grid gap-3 rounded-md border border-border bg-muted p-4"
               onSubmit={(event) => {
                 event.preventDefault();
                 void issue();

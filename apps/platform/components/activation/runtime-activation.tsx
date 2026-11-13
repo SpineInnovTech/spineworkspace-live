@@ -431,7 +431,7 @@ export function RuntimeActivation({
             )}
             <ol className="space-y-2">
               {run.steps.map((item) => (
-                <li key={item.stepId} className="rounded-md border border-border p-3">
+                <li key={item.stepId} className="rounded-md border border-border bg-muted p-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{item.label}</span>
                     <StatusPill tone={tone(item.status)}>{display(item.status)}</StatusPill>

@@ -71,7 +71,7 @@ export function TwinContextPicker({ value, onChange, disabled }: {
   }
 
   return (
-    <details className="rounded-md border border-border p-3" onToggle={(event) => {
+    <details className="rounded-md border border-border bg-muted p-3" onToggle={(event) => {
       if (event.currentTarget.open && domains === null && !pending && !error && !disabled) void load("", "");
     }}>
       <summary className="cursor-pointer text-sm font-medium">Choose business context</summary>

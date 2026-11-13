@@ -126,7 +126,7 @@ export function PersonalHubSpotCompanyGrants({ scope, authorized }: { scope: str
           {grants.data.grants.map((grant) => {
             const suffix = `/${encodeURIComponent(grant.grantId)}`;
             return (
-              <li key={grant.grantId} className="rounded-md border border-border p-3 text-sm">
+              <li key={grant.grantId} className="rounded-md border border-border bg-card p-3 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <p className="font-medium">Company {grant.companyId}</p>
@@ -140,7 +140,7 @@ export function PersonalHubSpotCompanyGrants({ scope, authorized }: { scope: str
                   </div>
                 </div>
                 {revokingId === grant.grantId ? (
-                  <div className="mt-3 space-y-2 rounded-md border border-border p-3">
+                  <div className="mt-3 space-y-2 rounded-md border border-border bg-muted p-3">
                     <p>Revoke this company grant to stop future imports and description updates through it. Previously imported workspace context remains.</p>
                     <div className="flex flex-wrap gap-2">
                       <Button size="sm" variant="destructive" disabled={busy}

@@ -549,7 +549,7 @@ export function IntegrationManager({
                         ? adoption.data?.available.map((source) => (
                             <div
                               key={source.reference}
-                              className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border p-3 text-sm"
+                              className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-muted p-3 text-sm"
                             >
                               <span>
                                 {source.label} · HubSpot account {source.portalId}
@@ -722,7 +722,7 @@ export function IntegrationManager({
               ) : null}
               {providerGroups.setup.length > 0 ? (
                 <details
-                  className="space-y-4 rounded-xl border border-border p-5"
+                  className="space-y-4 rounded-lg border border-border bg-card p-5"
                   open={Boolean(query || category !== "all") || undefined}
                 >
                   <summary className="cursor-pointer font-semibold">
@@ -735,22 +735,22 @@ export function IntegrationManager({
                   <ProviderGrid providers={providerGroups.setup} onSelect={chooseProvider} />
                 </details>
               ) : null}
-              <div className="flex flex-wrap gap-4 rounded-xl bg-muted/40 p-4 text-sm">
+              <div className="flex flex-wrap items-center gap-4 rounded-lg border border-border bg-muted p-4 text-sm">
                 <span className="text-muted-foreground">
                   Looking for a different kind of connection?
                 </span>
-                <Link href="/intelligence/models" className="font-medium text-primary">
-                  AI models & providers
-                </Link>
-                <Link href="/capabilities/mcp-marketplace" className="font-medium text-primary">
-                  MCP servers
-                </Link>
-                <Link href="/integrate/hosts" className="font-medium text-primary">
-                  Connected hosts
-                </Link>
+                <Button asChild variant="link" className="h-auto px-0">
+                  <Link href="/intelligence/models">AI models & providers</Link>
+                </Button>
+                <Button asChild variant="link" className="h-auto px-0">
+                  <Link href="/capabilities/mcp-marketplace">MCP servers</Link>
+                </Button>
+                <Button asChild variant="link" className="h-auto px-0">
+                  <Link href="/integrate/hosts">Connected hosts</Link>
+                </Button>
               </div>
               {!catalog.isLoading && !catalogUnavailable && visibleProviders.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-border p-10 text-center">
+                <div className="rounded-lg border border-dashed border-border bg-card p-10 text-center">
                   <h3 className="font-medium">
                     {query || category !== "all"
                       ? "No tools match your filters"

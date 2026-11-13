@@ -197,7 +197,7 @@ export function PersonalProviderAccounts({
                 ) : null}
               </div>
               {removal?.id === account.id ? (
-                <div className="mt-3 space-y-2 rounded-md border border-border p-3 text-sm">
+                <div className="mt-3 space-y-2 rounded-md border border-border bg-muted p-3 text-sm">
                   <p>Remove Spine access for {account.name} in this workspace? Future operations through this connection will be blocked. Previously imported data and your provider account remain.</p>
                   <div className="flex flex-wrap gap-2">
                     <Button variant="destructive" disabled={Boolean(pending)} onClick={() => void act(removal, true)}>Confirm removal</Button>

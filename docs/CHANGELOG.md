@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Connection detail and catalog cards use the console inset
+
+- Connection facts, grants, consumers, and capability routes sit on a muted inset. Catalog setup, company grants, activation steps, API key issue, and Twin context use the same card. Catalog links use the shared button. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Board evidence keeps one heading
 
 - A loaded board surface no longer repeats its page title inside the evidence card. Related views use the shared outline button. Member and approval tables sit on a muted inset. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
