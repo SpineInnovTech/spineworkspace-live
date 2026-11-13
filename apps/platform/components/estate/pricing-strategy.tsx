@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
+import { Button } from "@spineworkspace/design-system";
 
 import { EstateNoteHeader } from "./estate-note-header";
 
@@ -308,12 +309,9 @@ export function PricingStrategy() {
               <p className="mt-5 text-xs leading-5 text-muted-foreground">
                 Recorded label: {tier.cta}. Checkout is not on this page.
               </p>
-              <Link
-                href="/billing"
-                className="mt-3 inline-flex w-full items-center justify-center rounded-full bg-foreground py-2.5 text-sm font-semibold text-background hover:bg-foreground/90"
-              >
-                Open billing
-              </Link>
+              <Button asChild className="mt-3 w-full">
+                <Link href="/billing">Open billing</Link>
+              </Button>
               <div className="mt-3 text-center text-[11px] text-muted-foreground">Unlimited connectors · pay for flow</div>
             </div>
           ))}
@@ -397,7 +395,9 @@ export function PricingStrategy() {
                   </div>
                 </div>
                 <p className="mt-4 text-xs leading-5 text-muted-foreground">Checkout is not on this page. The figures above are arithmetic on the sliders.</p>
-                <Link href="/billing" className="mt-3 inline-flex w-full items-center justify-center rounded-full bg-foreground py-2.5 text-sm font-semibold text-background hover:bg-foreground/90">Open billing</Link>
+                <Button asChild className="mt-3 w-full">
+                  <Link href="/billing">Open billing</Link>
+                </Button>
               </div>
               <div className="mt-3 rounded-lg border border-border bg-muted p-4">
                 <div className="text-xs font-semibold text-foreground">Why this is fair</div>
@@ -448,8 +448,12 @@ export function PricingStrategy() {
               <div className="mt-1 leading-relaxed text-muted-foreground">Connectors = doors. Pipelines = pipes. Flow = water. You don&apos;t charge for doors, you charge for water.</div>
             </div>
             <div className="mt-4 flex gap-2">
-              <Link href="/estate/capabilities" className="flex-1 rounded-full border border-border bg-muted py-2 text-center text-xs font-medium text-muted-foreground hover:bg-accent">Capabilities →</Link>
-              <Link href="/estate/commercial" className="flex-1 rounded-full bg-foreground py-2 text-center text-xs font-semibold text-background hover:bg-foreground/90">Playbook →</Link>
+              <Button asChild variant="outline" size="sm" className="flex-1">
+                <Link href="/estate/capabilities">Capabilities</Link>
+              </Button>
+              <Button asChild size="sm" className="flex-1">
+                <Link href="/estate/commercial">Playbook</Link>
+              </Button>
             </div>
           </div>
         </div>

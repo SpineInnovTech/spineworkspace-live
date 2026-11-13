@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Button } from "@spineworkspace/design-system";
 
 import { EstateNoteHeader } from "./estate-note-header";
 
@@ -146,9 +147,9 @@ export function IntelligenceMemory() {
         <div className="mt-6 rounded-lg border border-border bg-card p-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Architecture — how rented intelligence meets owned memory</div>
-            <button onClick={() => setShowMemory(!showMemory)} className="rounded-full bg-foreground px-3 py-1 text-xs font-medium text-background hover:bg-foreground/90">
-              {showMemory ? "Hide memory layer" : "Show memory layer"} →
-            </button>
+            <Button type="button" size="sm" variant={showMemory ? "default" : "outline"} aria-pressed={showMemory} onClick={() => setShowMemory(!showMemory)}>
+              {showMemory ? "Hide memory layer" : "Show memory layer"}
+            </Button>
           </div>
           <div className="mt-6 grid grid-cols-12 gap-3">
             <div className="col-span-12 lg:col-span-4 rounded-lg border border-border bg-muted p-4">
@@ -318,8 +319,12 @@ export function IntelligenceMemory() {
               <div className="mt-1 italic leading-relaxed text-primary">&quot;Intelligence is rented and memory is yours&quot; — that&apos;s not a tagline, that&apos;s the architecture. Rented intelligence, owned memory, Spine in between.</div>
             </div>
             <div className="mt-4 flex gap-2">
-              <Link href="/estate/pricing" className="flex-1 rounded-full border border-border bg-card py-2 text-center text-xs font-medium text-foreground hover:bg-accent">Pricing →</Link>
-              <Link href="/estate/capabilities" className="flex-1 rounded-full bg-foreground py-2 text-center text-xs font-semibold text-background hover:bg-foreground/90">Capabilities →</Link>
+              <Button asChild variant="outline" size="sm" className="flex-1">
+                <Link href="/estate/pricing">Pricing</Link>
+              </Button>
+              <Button asChild size="sm" className="flex-1">
+                <Link href="/estate/capabilities">Capabilities</Link>
+              </Button>
             </div>
           </div>
         </div>

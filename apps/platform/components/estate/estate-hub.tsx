@@ -373,7 +373,9 @@ export function EstateHub() {
               <div className="rounded-lg bg-foreground p-5 text-background">
                 <h4 className="text-sm font-semibold">Next step</h4>
                 <p className="mt-1 text-xs leading-relaxed text-background/80">Verified tenant, release, and incident controls stay on the Control Board.</p>
-                <Link href="/control" className="mt-3 inline-flex rounded-full bg-card px-3 py-1.5 text-xs font-semibold text-foreground">Open Control Board</Link>
+                <Button asChild size="sm" className="mt-3">
+                  <Link href="/control">Open Control Board</Link>
+                </Button>
               </div>
             </div>
 

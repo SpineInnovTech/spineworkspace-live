@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Planning-note actions use the shared button
+
+- Estate planning notes and Estate Hub send their navigation and view switches through the shared console button. Recorded chips and role cards stay as selection marks. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Public frames use the console type and spacing
 
 - Planning-note section labels, the public architecture page, the sign-in wordmark, and the session recovery title use the console eyebrow, title, and body spacing. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

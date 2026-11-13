@@ -59,7 +59,10 @@ describe("estate planning notes", () => {
     expect(text).toContain("Illustrative arithmetic");
     expect(text).not.toContain("Live estimate");
     expect(text).not.toContain("Start free — pay for flow");
-    expect(container.querySelectorAll('a[href="/billing"]').length).toBeGreaterThan(0);
+    const billing = container.querySelector('a[href="/billing"]');
+    expect(billing).not.toBeNull();
+    expect(billing?.className).toContain("bg-primary");
+    expect(billing?.className).not.toContain("rounded-full");
     expect(container.querySelector("button")).toBeNull();
     expect(container.firstElementChild?.className).toContain("bg-background");
     expect(container.innerHTML).not.toContain("bg-[#0a0a0b]");

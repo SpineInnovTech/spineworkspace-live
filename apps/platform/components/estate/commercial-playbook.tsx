@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Button } from "@spineworkspace/design-system";
 
 import { EstateNoteHeader } from "./estate-note-header";
 
@@ -144,12 +145,12 @@ export function CommercialPlaybook() {
             The recorded catalog lists 19 Cloudflare addresses and 4 Lovable workbench addresses. This page does not measure traffic or revenue. Merging codebases is a separate decision from how those addresses are linked.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
-            <a href="#paths" className="inline-flex items-center rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background hover:bg-foreground/90">
-              See 3 paths →
-            </a>
-            <a href="#portfolio" className="inline-flex items-center rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-accent">
-              Portfolio breakdown
-            </a>
+            <Button asChild size="sm">
+              <a href="#paths">See 3 paths</a>
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <a href="#portfolio">Portfolio breakdown</a>
+            </Button>
             <span className="inline-flex items-center rounded-full border border-border px-3 py-2 text-xs text-muted-foreground">No code merge required</span>
           </div>
         </div>
@@ -277,15 +278,16 @@ export function CommercialPlaybook() {
 
         <div className="mt-4 flex gap-2 overflow-x-auto pb-2">
           {PATHS.map((p) => (
-            <button
+            <Button
               key={p.id}
+              type="button"
+              size="sm"
+              variant={activePath === p.id ? "default" : "ghost"}
+              aria-pressed={activePath === p.id}
               onClick={() => setActivePath(p.id)}
-              className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${
-                activePath === p.id ? "bg-foreground text-background" : "border border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground"
-              }`}
             >
               {p.title}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -465,8 +467,12 @@ export function CommercialPlaybook() {
                 <li className="flex gap-2"><span className="text-success">4.</span> Sell to 3 design partners at $99 — learn, then build gateway</li>
               </ol>
               <div className="mt-4 flex gap-2">
-                <Link href="/estate" className="inline-flex items-center rounded-full bg-foreground px-3.5 py-1.5 text-xs font-semibold text-background">View Estate Hub →</Link>
-                <a href="https://app.spineworkspace.com" target="_blank" rel="noreferrer" className="inline-flex items-center rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-muted-foreground">Open App ↗</a>
+                <Button asChild size="sm">
+                  <Link href="/estate">View Estate Hub</Link>
+                </Button>
+                <Button asChild variant="outline" size="sm">
+                  <a href="https://app.spineworkspace.com" target="_blank" rel="noreferrer">Open App</a>
+                </Button>
               </div>
             </div>
           </div>

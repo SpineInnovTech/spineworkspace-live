@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Button } from "@spineworkspace/design-system";
 
 import { EstateNoteHeader } from "./estate-note-header";
 
@@ -309,12 +310,12 @@ export function CapabilityArchitecture() {
             Every role sees the same Home, My Work, Communications, and Platform. What changes is the <span className="font-semibold text-foreground">Work</span> section — 16 views per role, powered by different AI capabilities. Tool plane is table stakes. Cognitive plane is what you charge for.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
-            <button onClick={() => setViewMode("grid")} className={`inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold ${viewMode === "grid" ? "bg-foreground text-background" : "border border-border bg-card text-foreground hover:bg-accent"}`}>
+            <Button type="button" size="sm" variant={viewMode === "grid" ? "default" : "ghost"} aria-pressed={viewMode === "grid"} onClick={() => setViewMode("grid")}>
               13 Workbenches
-            </button>
-            <button onClick={() => setViewMode("tiers")} className={`inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold ${viewMode === "tiers" ? "bg-foreground text-background" : "border border-border bg-card text-foreground hover:bg-accent"}`}>
+            </Button>
+            <Button type="button" size="sm" variant={viewMode === "tiers" ? "default" : "ghost"} aria-pressed={viewMode === "tiers"} onClick={() => setViewMode("tiers")}>
               Commercial Tiers
-            </button>
+            </Button>
             <span className="inline-flex items-center rounded-full border border-border bg-card px-3 py-2 text-xs text-muted-foreground">Standalone deployments · shared shell</span>
           </div>
         </div>
@@ -544,7 +545,9 @@ export function CapabilityArchitecture() {
                     </div>
                   </div>
                   <p className={`mt-4 text-xs leading-5 ${tier.popular ? "text-primary" : "text-muted-foreground"}`}>Recorded label: {tier.cta}. Checkout is not on this page.</p>
-                  <Link href="/billing" className={`mt-3 inline-flex w-full items-center justify-center rounded-full px-4 py-2.5 text-sm font-semibold ${tier.popular ? "bg-primary text-primary-foreground hover:bg-primary/90" : "bg-foreground text-background hover:bg-foreground/90"}`}>Open billing</Link>
+                  <Button asChild className="mt-3 w-full">
+                    <Link href="/billing">Open billing</Link>
+                  </Button>
                 </div>
               ))}
             </div>
@@ -617,8 +620,12 @@ export function CapabilityArchitecture() {
               <div className="mt-2 max-w-[640px] text-sm leading-relaxed text-background/80">You were right — don&apos;t sell workbenches, sell capabilities. Tool plane gets them in, cognitive plane is the product. One codebase, 13 projections, infinite packaging via entitlements.</div>
             </div>
             <div className="flex gap-2">
-              <Link href="/estate" className="rounded-full bg-card px-4 py-2 text-sm font-semibold text-foreground hover:bg-accent">Estate Hub</Link>
-              <Link href="/estate/commercial" className="rounded-full border border-border bg-foreground/85 px-4 py-2 text-sm font-medium text-background hover:bg-foreground/80">Playbook</Link>
+              <Button asChild variant="outline" size="sm">
+                <Link href="/estate">Estate Hub</Link>
+              </Button>
+              <Button asChild size="sm">
+                <Link href="/estate/commercial">Playbook</Link>
+              </Button>
             </div>
           </div>
         </div>

@@ -157,6 +157,10 @@ Integrations no longer repeats a second page title under the console heading. Th
 
 The sign-in continuation, the session recovery retry and sign-in actions, the Twin rail entry, and the Integrations return control use the shared console button. The sign-in gate was opened locally without a session, in light and with the dark class applied. The button label is Continue with One Access, and its address is the One Access login URL. Session recovery and the Twin rail were not opened in the browser. A signed-in console was not opened.
 
+## Planning-note actions, 2026-11-13
+
+Pricing, capabilities, the commercial playbook, the cumulative plan, the intelligence note, and Estate Hub used custom pill links for navigation. Those actions now use the shared button. A filled button is the primary action, and the companion actions use the outline or ghost button. The workbench and tier switch, the commercial path switch, and the memory-layer toggle use the same control. Pricing still renders those actions as links, so the page has no checkout button. Catalog filter chips, provider chips, and the role cards stay as recorded selection marks. Planning-note and Estate Hub tests passed: 2 files, 6/6. `pnpm exec tsc --noEmit` in `apps/platform` was clean. The signed-in estate pages were not opened. Verdict remains PARTIALLY COMPLETE.
+
 ## Public frame type, 2026-11-13
 
 Planning-note section labels now use the 11px console eyebrow. The public architecture page body uses the console `py-4` inset. The sign-in wordmark uses the same 11px tracked eyebrow. Session recovery uses the console display title and the console body inset. Sign-in, planning-note, architecture, onboarding, and connection-scope tests passed: 5 files, 18/18. `pnpm exec tsc --noEmit` in `apps/platform` was clean. The served architecture page and the sign-in gate were opened at 1440 and 390. Estate planning notes stay behind the platform-owner gate, so those section labels were not opened in the browser. Verdict remains PARTIALLY COMPLETE.

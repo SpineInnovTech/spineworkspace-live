@@ -37,7 +37,10 @@ it("lists recorded surfaces without presenting analytics or incidents as live", 
   expect(text).not.toContain("visits 24h");
   expect(text).not.toContain("Vercel API");
   expect(text).not.toContain("5,286");
-  expect(container.querySelector('a[href="/control"]')?.textContent).toContain("Open Control Board");
+  const control = container.querySelector('a[href="/control"]');
+  expect(control?.textContent).toContain("Open Control Board");
+  expect(control?.className).toContain("bg-primary");
+  expect(control?.className).not.toContain("rounded-full");
   expect(text).not.toContain("Add to sidebar");
   expect(container.innerHTML).not.toContain("bg-[#f38020]");
   expect(container.innerHTML).not.toContain("bg-[#ff3b30]");

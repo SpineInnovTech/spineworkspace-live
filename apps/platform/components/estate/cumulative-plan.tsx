@@ -238,9 +238,15 @@ export function CumulativePlan() {
                 <span className="font-semibold text-foreground">spineworkspace-live</span>.
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
-                <Link href="/estate" className="rounded-full bg-foreground px-4 py-1.5 text-xs font-medium text-background hover:bg-foreground/90">← Estate Hub</Link>
-                <a href="https://dev.spineworkspace.com" target="_blank" rel="noreferrer" className="rounded-full border bg-card px-4 py-1.5 text-xs font-medium text-foreground hover:bg-accent">dev.spineworkspace.com ↗</a>
-                <a href="https://github.com/SpineInnovTech" target="_blank" rel="noreferrer" className="rounded-full border bg-card px-4 py-1.5 text-xs font-medium text-foreground hover:bg-accent">GitHub organization ↗</a>
+                <Button asChild size="sm">
+                  <Link href="/estate">Estate Hub</Link>
+                </Button>
+                <Button asChild variant="outline" size="sm">
+                  <a href="https://dev.spineworkspace.com" target="_blank" rel="noreferrer">dev.spineworkspace.com</a>
+                </Button>
+                <Button asChild variant="outline" size="sm">
+                  <a href="https://github.com/SpineInnovTech" target="_blank" rel="noreferrer">GitHub organization</a>
+                </Button>
               </div>
             </div>
             <div className="shrink-0 rounded-lg border border-border bg-background p-4">
@@ -557,10 +563,18 @@ export function CumulativePlan() {
             </div>
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link href="/estate" className="rounded-full bg-foreground px-4 py-1.5 text-xs font-medium text-background hover:bg-foreground/90">Back to Estate Hub</Link>
-            <Link href="/estate/intelligence" className="rounded-full border bg-card px-4 py-1.5 text-xs font-medium text-foreground hover:bg-accent">Intelligence →</Link>
-            <Link href="/estate/capabilities" className="rounded-full border bg-card px-4 py-1.5 text-xs font-medium text-foreground hover:bg-accent">Capabilities →</Link>
-            <Link href="/estate/pricing" className="rounded-full border bg-card px-4 py-1.5 text-xs font-medium text-foreground hover:bg-accent">Pricing →</Link>
+            <Button asChild size="sm">
+              <Link href="/estate">Back to Estate Hub</Link>
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/estate/intelligence">Intelligence</Link>
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/estate/capabilities">Capabilities</Link>
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/estate/pricing">Pricing</Link>
+            </Button>
           </div>
         </div>
 
