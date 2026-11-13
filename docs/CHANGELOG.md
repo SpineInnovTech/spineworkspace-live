@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Center records use the console card
+
+- Capability, context, MCP, knowledge, policy, and inventory records use one console card. Overview summary numbers use the mono 18px count. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Capability metrics and pipeline stages use the console card
 
 - Capability, context, and configure metrics use the console eyebrow and a mono 18px number. Pipeline stage choices use the console card, and the stage number uses that eyebrow. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

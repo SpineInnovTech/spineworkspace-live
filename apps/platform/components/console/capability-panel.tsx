@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Banner, Button, Label, Panel, StatusPill } from "@spineworkspace/design-system";
-import { ConsoleInput } from "./console-fields";
+import { Banner, Button, consoleFieldLabelClass, Label, Panel, StatusPill } from "@spineworkspace/design-system";
+import { consoleRecordClass, ConsoleInput } from "./console-fields";
 import type { EcosystemEvidence } from "@/lib/console-evidence";
 import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
 import {
@@ -91,7 +91,7 @@ export function CapabilityPanel({
             {mode === "assets" ? (
               <div className="grid gap-3 lg:grid-cols-2">
                 {assets.map((item) => (
-                  <article key={item.provider} className="rounded-md border border-border bg-muted p-4">
+                  <article key={item.provider} className={consoleRecordClass}>
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="font-medium">{item.provider}</h3>
                       <StatusPill tone="neutral">connector</StatusPill>
@@ -117,11 +117,11 @@ export function CapabilityPanel({
                 {routes.map((route) => (
                   <article
                     key={`${route.provider}:${route.capabilityId}`}
-                    className="rounded-lg border border-border bg-muted p-4"
+                    className={consoleRecordClass}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="text-xs text-muted-foreground">{route.provider}</p>
+                        <p className={consoleFieldLabelClass}>{route.provider}</p>
                         <h3 className="mt-1 break-all font-medium">{route.capabilityId}</h3>
                       </div>
                       <StatusPill tone="neutral">activated</StatusPill>

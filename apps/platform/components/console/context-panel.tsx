@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Banner, Button, consoleFieldLabelClass, Panel, StatusPill } from "@spineworkspace/design-system";
+import { consoleRecordClass } from "./console-fields";
 import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
 import {
   evaluateSnapshotTrust,
@@ -91,7 +92,7 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
                   const ready = trust?.coverage === "met" && trust.quality === "current";
                   if (gapsOnly && ready) return null;
                   return (
-                    <article key={domain.domain} className="rounded-md border border-border bg-muted p-4">
+                    <article key={domain.domain} className={consoleRecordClass}>
                       <div className="flex items-start justify-between gap-2">
                         <h3 className="font-medium capitalize">{label(domain.domain)}</h3>
                         <StatusPill tone={ready ? "success" : "warning"}>

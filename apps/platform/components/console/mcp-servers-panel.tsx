@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { Banner, Button, consoleFieldLabelClass, Label, Panel, StatusPill } from "@spineworkspace/design-system";
-import { ConsoleInput } from "./console-fields";
+import { consoleRecordClass, ConsoleInput } from "./console-fields";
 import { RuntimeFacts } from "./runtime-facts";
 import { readMcpRegistration, type McpServer } from "@/lib/console-evidence";
 import { McpInventoryPanel } from "./mcp-inventory-panel";
@@ -129,7 +129,7 @@ export function McpServersPanel({ scope, canManage }: { scope: string; canManage
                   `${server.name} ${server.url}`.toLowerCase().includes(search.toLowerCase())
                 )
                 .map((server) => (
-                  <li key={server.id} className="rounded-md border border-border bg-muted p-4">
+                  <li key={server.id} className={consoleRecordClass}>
                     <div className="flex items-start justify-between gap-2">
                       <h3 className="font-medium">{server.name}</h3>
                       <StatusPill

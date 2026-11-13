@@ -83,6 +83,8 @@ it("does not show a capability empty state for a matching asset without a matchi
   await render();
   await search("github");
   expect(container.querySelectorAll("article")).toHaveLength(1);
+  expect(container.querySelector("article")?.className).toContain("rounded-lg");
+  expect(container.querySelector("article")?.className).toContain("shadow-sm");
   expect(container.textContent).not.toContain("match this search");
 });
 it("reports empty connector assets separately from existing activated routes", async () => {
@@ -107,5 +109,11 @@ it.each(["capabilities", "network"] as const)(
       "/intelligence/twin",
       "/intelligence/twin",
     ]);
+    if (mode === "capabilities") {
+      const provider = [...container.querySelectorAll("p")].find((item) => item.textContent === "hubspot");
+      expect(provider?.className).toContain("tracking-[0.16em]");
+      expect(container.querySelector("article")?.className).toContain("bg-card");
+      expect(container.querySelector("article")?.className).toContain("shadow-sm");
+    }
   }
 );

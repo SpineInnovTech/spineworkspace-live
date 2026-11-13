@@ -23,7 +23,7 @@ import type {
   WorkspaceSchemaEvidence,
 } from "@/lib/configure-evidence";
 import { EvidenceStatus, Metric, RefreshEvidence, useConsoleEvidence } from "./evidence-client";
-import { ConsoleInput, ConsoleSelect } from "./console-fields";
+import { consoleRecordClass, ConsoleInput, ConsoleSelect } from "./console-fields";
 
 function Search({
   id,
@@ -576,7 +576,7 @@ export function PoliciesPanel({ model }: { model: CompiledPolicyCatalogue }) {
         <div className="grid gap-3 lg:grid-cols-2">
           {policies.map((policy) => {
             return (
-              <article key={policy.id} className="space-y-4 rounded-md border border-border bg-muted p-4">
+              <article key={policy.id} className={`${consoleRecordClass} space-y-4`}>
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-semibold">{policy.id}</h3>
                   <StatusPill tone="neutral">compiled definition</StatusPill>

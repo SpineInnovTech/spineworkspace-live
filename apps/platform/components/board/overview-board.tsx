@@ -36,7 +36,7 @@ function SummaryCard({ summary }: { summary: BoardSummary }) {
         </div>
         <p
           className={cn(
-            "text-2xl font-semibold tracking-tight",
+            "font-mono text-lg font-semibold tabular-nums",
             unreadable ? "text-muted-foreground" : "text-foreground"
           )}
         >

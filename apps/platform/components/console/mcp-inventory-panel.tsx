@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import useSWR from "swr";
 import { Banner, Button, Panel, StatusPill } from "@spineworkspace/design-system";
+import { consoleRecordClass } from "./console-fields";
 import { parseMcpInventorySnapshot, type McpInventorySnapshot } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 const message: Record<string, string> = {
@@ -154,7 +155,7 @@ export function McpInventoryPanel({
           </Banner>
         ) : null}
         {data?.items.map((item) => (
-          <article key={item.serverId} className="space-y-2 rounded-md border border-border bg-muted p-3">
+          <article key={item.serverId} className={`${consoleRecordClass} space-y-2`}>
             <div className="flex gap-2">
               <h3 className="font-medium">{item.name}</h3>
               <StatusPill tone={item.state === "active" ? "success" : "neutral"}>
