@@ -43,6 +43,7 @@ it("lists recorded surfaces without presenting analytics or incidents as live", 
   expect(container.innerHTML).not.toContain("bg-[#ff3b30]");
   expect(container.innerHTML).not.toContain("#ffca28");
   expect(container.innerHTML).toContain("shadow-sm");
+  expect(container.innerHTML).not.toContain("tracking-widest");
   expect(container.innerHTML).not.toContain("max-w-[1440px]");
   expect(container.innerHTML).not.toContain("bg-zinc-900");
   expect(container.innerHTML).not.toContain("bg-white");

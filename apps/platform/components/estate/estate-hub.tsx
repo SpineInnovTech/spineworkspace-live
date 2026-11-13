@@ -121,29 +121,29 @@ export function EstateHub() {
       <div className="px-4 py-5 lg:px-6">
           <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
             <div className="rounded-lg border border-border bg-card shadow-sm px-4 py-3">
-              <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Total surfaces</div>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Total surfaces</div>
               <div className="mt-1 flex items-baseline gap-2">
                 <span className="text-2xl font-semibold tracking-tight text-foreground">30</span>
                 <span className="text-xs text-muted-foreground">listed</span>
               </div>
             </div>
             <div className="rounded-lg border border-border bg-card shadow-sm px-4 py-3">
-              <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Production</div>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Production</div>
               <div className="mt-1 flex items-baseline gap-2">
                 <span className="text-2xl font-semibold tracking-tight text-foreground">19</span>
                 <span className="text-xs text-muted-foreground">listed on Cloudflare Workers</span>
               </div>
             </div>
             <div className="rounded-lg border border-border bg-card shadow-sm px-4 py-3">
-              <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Visitors 24h</div>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Visitors 24h</div>
               <div className="mt-1 text-sm font-medium text-foreground">Not read</div>
             </div>
             <div className="rounded-lg border border-border bg-card shadow-sm px-4 py-3">
-              <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Requests 24h</div>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Requests 24h</div>
               <div className="mt-1 text-sm font-medium text-foreground">Not read</div>
             </div>
             <div className="rounded-lg border border-border bg-card shadow-sm px-4 py-3">
-              <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Open issues</div>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Open issues</div>
               <div className="mt-1 text-sm font-medium text-foreground">Not read</div>
             </div>
           </div>
@@ -154,14 +154,14 @@ export function EstateHub() {
           <div className="col-span-12 lg:col-span-3">
             <div className="sticky top-4 space-y-4">
               <div className="rounded-lg border border-border bg-card shadow-sm p-5">
-                <h2 className="text-xs font-semibold uppercase tracking-widest text-foreground">How to use them</h2>
+                <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground">How to use them</h2>
                 <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                   You don&apos;t need to rebuild. You need a <span className="font-semibold text-foreground">routing layer</span> that makes the 30 surfaces feel like one product.
                 </p>
 
                 <div className="mt-4 space-y-3">
                   <div className="rounded-lg bg-foreground p-3.5 text-background">
-                    <div className="text-[11px] font-semibold uppercase tracking-widest text-background/70">Tier 1 — Production</div>
+                    <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-background/70">Tier 1 — Production</div>
                     <div className="mt-1 text-sm font-medium">Cloudflare Workers</div>
                     <div className="mt-1 text-xs leading-relaxed text-background/80">Recorded marketing and app hosts. This page does not measure whether they are serving traffic.</div>
                     <div className="mt-2 flex flex-wrap gap-1.5">
@@ -170,15 +170,15 @@ export function EstateHub() {
                     </div>
                   </div>
 
-                  <div className="rounded-lg border bg-background p-3.5">
-                    <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Tier 2 — Unified Dev</div>
+                  <div className="rounded-lg border border-border bg-background p-3.5">
+                    <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Tier 2 — Unified Dev</div>
                     <div className="mt-1 text-sm font-medium text-foreground">Vercel · spineworkspace-live</div>
                     <div className="mt-1 text-xs leading-relaxed text-muted-foreground">This repo. The <span className="font-semibold">only</span> place to build new workbench UI. All 18 domain workbenches live here as code (packages/workbenches).</div>
                     <div className="mt-2 text-[11px] font-medium text-foreground">→ Build here. Ship to Cloudflare.</div>
                   </div>
 
                   <div className="rounded-lg border border-warning/40 bg-warning/10 p-3.5 text-warning">
-                    <div className="text-[11px] font-semibold uppercase tracking-widest">Tier 3 — Harvest</div>
+                    <div className="text-[11px] font-semibold uppercase tracking-[0.16em]">Tier 3 — Harvest</div>
                     <div className="mt-1 text-sm font-medium">Lovable / Firebase</div>
                     <div className="mt-1 text-xs leading-relaxed">4 human workbenches with real UX to steal. Don&apos;t maintain — <span className="font-semibold">extract patterns</span> and rebuild in Tier 2.</div>
                     <div className="mt-2 flex flex-wrap gap-1.5">
@@ -190,7 +190,7 @@ export function EstateHub() {
               </div>
 
               <div className="rounded-lg border border-border bg-card shadow-sm p-5">
-                <h3 className="text-xs font-semibold uppercase tracking-widest text-foreground">3-step playbook</h3>
+                <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground">3-step playbook</h3>
                 <ol className="mt-3 space-y-3">
                   <li className="flex gap-3">
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-foreground text-[11px] font-bold text-background">1</span>
@@ -217,7 +217,7 @@ export function EstateHub() {
               </div>
 
               <div className="rounded-lg bg-foreground p-5 text-background">
-                <h3 className="text-xs font-semibold uppercase tracking-widest text-background/70">Where code lives</h3>
+                <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-background/70">Where code lives</h3>
                 <div className="mt-3 space-y-2 font-mono text-[11px] leading-relaxed">
                   <div className="flex justify-between"><span className="text-background/70">18 workbenches</span><span>packages/workbenches/src/*</span></div>
                   <div className="flex justify-between"><span className="text-background/70">Nav config</span><span>workbench-config</span></div>
@@ -283,7 +283,7 @@ export function EstateHub() {
               {Object.entries(grouped).map(([category, items]) => (
                 <div key={category}>
                   <div className="mb-3 flex items-center gap-2">
-                    <h2 className="text-xs font-semibold uppercase tracking-widest text-foreground">{category}</h2>
+                    <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground">{category}</h2>
                     <span className="rounded-full bg-foreground px-2 py-0.5 text-[10px] font-bold text-background">{items.length}</span>
                     <div className="h-px flex-1 bg-muted" />
                   </div>
@@ -336,7 +336,7 @@ export function EstateHub() {
 
             {/* Issues */}
             <div className="mt-6 rounded-lg border border-warning/40 bg-warning/10 p-5 text-warning">
-              <h3 className="text-xs font-semibold uppercase tracking-widest">Notes recorded on 2026-11-03</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-[0.16em]">Notes recorded on 2026-11-03</h3>
               <p className="mt-2 text-xs leading-relaxed">These notes are not rechecked. They are not the current incident list.</p>
               <div className="mt-3 grid gap-2 md:grid-cols-2">
                 <div className="rounded-lg bg-card p-3 ring-1 ring-warning/40">

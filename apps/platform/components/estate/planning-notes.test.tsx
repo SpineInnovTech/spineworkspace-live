@@ -142,6 +142,8 @@ describe("estate planning notes", () => {
     expect(container.innerHTML).not.toContain("bg-[#fafaf9]");
     expect(container.innerHTML).not.toContain("bg-zinc-900");
     expect(container.innerHTML).not.toContain("max-w-[1280px]");
+    expect(container.innerHTML).not.toContain("tracking-widest");
+    expect(container.innerHTML).toContain("font-display");
     const owned = [...container.querySelectorAll("div")].filter((node) =>
       node.className.includes("bg-primary/10") && node.className.includes("font-medium"),
     );

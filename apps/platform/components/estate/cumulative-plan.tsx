@@ -228,7 +228,7 @@ export function CumulativePlan() {
               <div className="inline-flex items-center gap-2 rounded-full bg-foreground px-3 py-1 text-[11px] font-semibold tracking-wide text-background">
                 CUMULATIVE PLAN — PLANNING NOTES · NOT A LIVE INVENTORY
               </div>
-              <p className="mt-3 text-[28px] font-semibold tracking-tight text-foreground md:text-[34px]">
+              <p className="mt-3 font-display text-3xl font-semibold tracking-tight text-foreground">
                 We didn&apos;t start last week.
                 <span className="block text-muted-foreground">One monorepo to finish. 58 repos archived.</span>
               </p>
@@ -243,36 +243,36 @@ export function CumulativePlan() {
                 <a href="https://github.com/SpineInnovTech" target="_blank" rel="noreferrer" className="rounded-full border bg-card px-4 py-1.5 text-xs font-medium text-foreground hover:bg-accent">GitHub organization ↗</a>
               </div>
             </div>
-            <div className="shrink-0 rounded-lg border bg-background p-4">
-              <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Recorded notes · not rechecked</div>
+            <div className="shrink-0 rounded-lg border border-border bg-background p-4">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Recorded notes · not rechecked</div>
               <div className="mt-2 grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-lg bg-card px-3 py-3 ring-1 ring-border">
-                  <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">GitHub repos</div>
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">GitHub repos</div>
                   <div className="text-xl font-semibold tracking-tight text-foreground">59</div>
                   <div className="text-[11px] text-muted-foreground">~1.4 GB total</div>
                 </div>
                 <div className="rounded-lg bg-card px-3 py-3 ring-1 ring-border">
-                  <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Vercel projects</div>
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Vercel projects</div>
                   <div className="text-xl font-semibold tracking-tight text-foreground">71</div>
                   <div className="text-[11px] text-muted-foreground">~15 recorded addresses</div>
                 </div>
                 <div className="rounded-lg bg-foreground px-3 py-3 text-background">
-                  <div className="text-[11px] font-semibold uppercase tracking-widest text-background/70">Main repo</div>
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-background/70">Main repo</div>
                   <div className="text-xl font-semibold tracking-tight">5,390</div>
                   <div className="text-[11px] text-background/75">commits · 355 MB</div>
                 </div>
               </div>
               <div className="mt-2 grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-lg bg-card px-3 py-2 ring-1 ring-border">
-                  <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">PRs merged</div>
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">PRs merged</div>
                   <div className="text-sm font-semibold text-foreground">680</div>
                 </div>
                 <div className="rounded-lg bg-card px-3 py-2 ring-1 ring-border">
-                  <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Active days</div>
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Active days</div>
                   <div className="text-sm font-semibold text-foreground">229</div>
                 </div>
                 <div className="rounded-lg bg-card px-3 py-2 ring-1 ring-border">
-                  <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Peak month</div>
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Peak month</div>
                   <div className="text-sm font-semibold text-foreground">Oct 1,786</div>
                 </div>
               </div>
@@ -280,9 +280,9 @@ export function CumulativePlan() {
             </div>
           </div>
 
-          <div className="mt-6 rounded-lg border bg-background p-4">
+          <div className="mt-6 rounded-lg border border-border bg-background p-4">
             <div className="flex items-center justify-between">
-              <div className="text-xs font-semibold uppercase tracking-widest text-foreground">Commits per month — spineworkspace-live (the monorepo)</div>
+              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground">Commits per month — spineworkspace-live (the monorepo)</div>
               <div className="text-[11px] text-muted-foreground">Dec 63 · Jan 8 · Feb 45 · Mar 313 · Apr 637 · May 124 · Jun 588 · Jul 526 · Aug 416 · Sep 755 · Oct 1,786 · Nov 200</div>
             </div>
             <div className="mt-3 flex items-end gap-1.5">
@@ -299,7 +299,7 @@ export function CumulativePlan() {
 
       <div className="px-4 lg:px-6 py-6">
         {/* ── Full GitHub estate — 59 repos ── */}
-        <div className="rounded-lg border bg-card p-6">
+        <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h2 className="text-sm font-semibold tracking-tight text-foreground">Full GitHub estate — 59 repos (but build in 1)</h2>
@@ -317,11 +317,11 @@ export function CumulativePlan() {
 
           <div className="mt-5 space-y-4">
             {GITHUB_ESTATE.map(group => (
-              <div key={group.cat} className="rounded-lg border bg-background p-4">
+              <div key={group.cat} className="rounded-lg border border-border bg-background p-4">
                 <div className={`inline-flex rounded-full px-3 py-1 text-[11px] font-bold tracking-wide ${group.color}`}>{group.cat} · {group.repos.length}</div>
                 <div className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2">
                   {group.repos.map(r => (
-                    <div key={r.name} className="flex gap-3 rounded-lg border bg-card p-3">
+                    <div key={r.name} className="flex gap-3 rounded-lg border border-border bg-card p-3 shadow-sm">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <span className="truncate text-xs font-semibold text-foreground">{r.name}</span>
@@ -347,7 +347,7 @@ export function CumulativePlan() {
         </div>
 
         {/* ── Vercel estate — 71 projects ── */}
-        <div className="mt-6 rounded-lg border bg-card p-6">
+        <div className="mt-6 rounded-lg border border-border bg-card p-6 shadow-sm">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h2 className="text-sm font-semibold tracking-tight text-foreground">Vercel estate — 71 projects</h2>
@@ -381,11 +381,11 @@ export function CumulativePlan() {
         {/* ── What’s published vs what’s missing ── */}
         <div className="mt-6 grid grid-cols-12 gap-4">
           <div className="col-span-12 lg:col-span-5">
-            <div className="h-full rounded-lg border bg-card p-6">
+            <div className="h-full rounded-lg border border-border bg-card p-6 shadow-sm">
               <h2 className="text-sm font-semibold tracking-tight text-foreground">What&apos;s published — design system v1.0</h2>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">The workbench visual language is not a Figma file. It&apos;s a shipped package with tokens, components, and governance.</p>
               <div className="mt-4 space-y-3">
-                <div className="rounded-lg border bg-background p-3">
+                <div className="rounded-lg border border-border bg-background p-3">
                   <div className="text-xs font-semibold text-foreground">Foundation — --iw-* tokens</div>
                   <div className="mt-1 grid grid-cols-3 gap-2 text-[11px]">
                     <div className="rounded-lg bg-card p-2 ring-1 ring-border"><div className="font-semibold text-foreground">Surfaces</div><div className="text-muted-foreground">bg-primary #F3F6F9, card #FFF, sunken #F3F4F6</div></div>
@@ -393,7 +393,7 @@ export function CumulativePlan() {
                     <div className="rounded-lg bg-card p-2 ring-1 ring-border"><div className="font-semibold text-foreground">Status</div><div className="text-muted-foreground">warning/info/success/danger fills + text</div></div>
                   </div>
                 </div>
-                <div className="rounded-lg border bg-background p-3">
+                <div className="rounded-lg border border-border bg-background p-3">
                   <div className="text-xs font-semibold text-foreground">Core primitives (47)</div>
                   <div className="mt-1 flex flex-wrap gap-1">
                     {["Button", "Card", "Dialog", "Tabs", "Select", "Avatar", "Progress", "ScrollArea", "Dropdown", "Switch", "Checkbox", "Separator", "Toast", "Label"].map(c => (
@@ -402,7 +402,7 @@ export function CumulativePlan() {
                     <span className="rounded-full bg-foreground px-2 py-0.5 text-[11px] font-medium text-background">+33 more</span>
                   </div>
                 </div>
-                <div className="rounded-lg border bg-background p-3">
+                <div className="rounded-lg border border-border bg-background p-3">
                   <div className="text-xs font-semibold text-foreground">Business-context components</div>
                   <div className="mt-1 flex flex-wrap gap-1">
                     {["EntityCard", "Field", "KPI", "WorkItem", "EvidenceRef", "EventTimeline", "Twin proposal", "Approval", "Verification receipt"].map(c => (
@@ -420,7 +420,7 @@ export function CumulativePlan() {
           </div>
 
           <div className="col-span-12 lg:col-span-7">
-            <div className="h-full rounded-lg border bg-card p-6">
+            <div className="h-full rounded-lg border border-border bg-card p-6 shadow-sm">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold tracking-tight text-foreground">What&apos;s missing — gap register (29 gaps)</h2>
                 <span className="rounded-full bg-[var(--warning-muted)] px-2.5 py-1 text-[11px] font-semibold text-[var(--warning-muted-foreground)] ring-1 ring-warning/40">5 open critical/high · 6 closed · 3 verified</span>
@@ -459,11 +459,11 @@ export function CumulativePlan() {
         </div>
 
         {/* ── 11 phases ── */}
-        <div className="mt-6 rounded-lg border bg-card p-6">
+        <div className="mt-6 rounded-lg border border-border bg-card p-6 shadow-sm">
           <h2 className="text-sm font-semibold tracking-tight text-foreground">11 phases — what each month actually built (spineworkspace-live)</h2>
           <div className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
             {PHASES.map(ph => (
-              <div key={ph.name} className="rounded-lg border bg-background p-3">
+              <div key={ph.name} className="rounded-lg border border-border bg-background p-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-foreground">{ph.name}</span>
                   <span className="rounded-full bg-card px-2 py-0.5 text-[10px] font-medium text-muted-foreground ring-1 ring-border">{ph.when} · {ph.commits}</span>
@@ -475,7 +475,7 @@ export function CumulativePlan() {
         </div>
 
         {/* ── Cumulative plan — 4 lanes ── */}
-        <div className="mt-6 rounded-lg border bg-card p-6">
+        <div className="mt-6 rounded-lg border border-border bg-card p-6 shadow-sm">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h2 className="text-sm font-semibold tracking-tight text-foreground">Cumulative plan — 3 lanes to workbench complete (focused)</h2>
@@ -488,14 +488,14 @@ export function CumulativePlan() {
 
           <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-3">
             {CUMULATIVE_PLAN.map(lane => (
-              <div key={lane.lane} className="rounded-lg border bg-background p-4">
+              <div key={lane.lane} className="rounded-lg border border-border bg-background p-4">
                 <div className="rounded-lg bg-foreground px-3 py-2 text-background">
                   <div className="text-xs font-semibold tracking-tight">{lane.lane}</div>
                 </div>
                 <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{lane.why}</p>
                 <div className="mt-4 space-y-3">
                   {lane.steps.map(s => (
-                    <div key={s.what} className="rounded-lg border bg-card p-3">
+                    <div key={s.what} className="rounded-lg border border-border bg-card p-3 shadow-sm">
                       <div className="text-xs font-semibold leading-tight text-foreground">{s.what}</div>
                       <div className="mt-1 flex flex-wrap gap-1.5">
                         <span className="rounded-full bg-foreground px-2 py-0.5 text-[10px] font-medium text-background">{s.owner}</span>
@@ -512,8 +512,8 @@ export function CumulativePlan() {
           </div>
 
           <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3">
-            <div className="rounded-lg border bg-card p-4">
-              <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">How we&apos;ll know it&apos;s real</div>
+            <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">How we&apos;ll know it&apos;s real</div>
               <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-foreground">
                 <li className="flex gap-2"><span className="text-success">✓</span> <span><code className="rounded bg-muted px-1 py-0.5 text-[11px]">verify:gateway-bindings</code> green on every PR</span></li>
                 <li className="flex gap-2"><span className="text-success">✓</span> <span><code className="rounded bg-muted px-1 py-0.5 text-[11px]">verify:spine-schema</code> + <code className="rounded bg-muted px-1 py-0.5 text-[11px]">verify:intelligence-govern</code> green</span></li>
@@ -521,8 +521,8 @@ export function CumulativePlan() {
                 <li className="flex gap-2"><span className="text-success">✓</span> <span>Public-path 200 on domain-scoped reads with real founder grant</span></li>
               </ul>
             </div>
-            <div className="rounded-lg border bg-card p-4">
-              <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">What we will NOT do</div>
+            <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">What we will NOT do</div>
               <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-foreground">
                 <li className="flex gap-2"><span className="text-muted-foreground">—</span> <span>Redesign Capability → Governance → Hermes (strongest part, per canon §5)</span></li>
                 <li className="flex gap-2"><span className="text-muted-foreground">—</span> <span>Rename DepartmentWorkbench (hostname/CORS, 315 files — bad trade)</span></li>
@@ -531,7 +531,7 @@ export function CumulativePlan() {
               </ul>
             </div>
             <div className="rounded-lg bg-foreground p-4 text-background">
-              <div className="text-[11px] font-semibold uppercase tracking-widest text-background/70">The invariant</div>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-background/70">The invariant</div>
               <div className="mt-2 text-sm font-medium leading-relaxed">Shared business reality; separate participant continuity; governed promotion between scopes.</div>
               <div className="mt-2 text-xs leading-relaxed text-background/80">Humans and AI operate over the same Business Context Spine. They receive different projections. They retain separate continuity. Nothing crosses except by governed promotion.</div>
               <div className="mt-3 text-[11px] font-medium text-background/75">Humans govern. AI helps. Spine preserves continuity.</div>
@@ -540,18 +540,18 @@ export function CumulativePlan() {
         </div>
 
         {/* ── What 10 months can do — focused ── */}
-        <div className="mt-6 rounded-lg border bg-card p-6">
+        <div className="mt-6 rounded-lg border border-border bg-card p-6 shadow-sm">
           <h2 className="text-sm font-semibold tracking-tight text-foreground">What 10 months of work means — focus, not harvest</h2>
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
-            <div className="rounded-lg border bg-background p-4">
+            <div className="rounded-lg border border-border bg-background p-4">
               <div className="text-xs font-semibold text-foreground">Don&apos;t rebuild — route</div>
               <div className="mt-1 text-xs leading-relaxed text-muted-foreground">Estate Hub makes 71 Vercel projects feel like one product. Every surface stays where it is; users discover workbenches in one place and deep-link out. Zero migration, zero delay.</div>
             </div>
-            <div className="rounded-lg border bg-background p-4">
+            <div className="rounded-lg border border-border bg-background p-4">
               <div className="text-xs font-semibold text-foreground">Don&apos;t harvest — build</div>
               <div className="mt-1 text-xs leading-relaxed text-muted-foreground">The 58 other repos are archive. Only revisit one if the main product is blocked. Harvesting delays workbench completion. Build new with --iw-* tokens.</div>
             </div>
-            <div className="rounded-lg border bg-background p-4">
+            <div className="rounded-lg border border-border bg-background p-4">
               <div className="text-xs font-semibold text-foreground">Design system is the moat</div>
               <div className="mt-1 text-xs leading-relaxed text-muted-foreground">v1.0 published. Every new workbench uses --iw-* tokens, not new colors. The 59 repos had 59 palettes; now there&apos;s one. Use it.</div>
             </div>

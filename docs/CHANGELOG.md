@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Planning notes use the console type scale
+
+- Section labels on the estate planning notes and Estate Hub use the same tracking as the console page eyebrow. Poster lines use the display face at the console title sizes. Surface cards use the console border and shadow. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Planning notes use the console color system
 
 - Role marks, product badges, and status fills on the estate planning notes use primary, success, warning, and danger. Saturated labels use the theme foreground so they stay readable in light and dark. The second display headline uses the display face at the console title size. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

@@ -47,7 +47,7 @@ export function IntelligenceMemory() {
       {/* Hero — the principle */}
       <div className="px-4 lg:px-6 pb-6 pt-8">
         <div className="max-w-[760px]">
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-primary">
+          <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
             <span className="h-1.5 w-1.5 rounded-full bg-primary" />
             Your principle — built
           </div>
@@ -56,7 +56,7 @@ export function IntelligenceMemory() {
             <br />
             <span className="text-primary">Memory is yours.</span>
           </p>
-          <p className="mt-4 max-w-[640px] text-[15px] leading-relaxed text-muted-foreground">
+          <p className="mt-4 max-w-[640px] text-sm leading-6 text-muted-foreground">
             Bring your own intelligence — OpenAI, Anthropic, Gemini, or self-hosted. Spine doesn&apos;t sell you a model, it keeps your memory. <span className="font-semibold text-foreground">Every decision, every context, every outcome stays yours</span>, no matter which intelligence you rent tomorrow.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
@@ -74,14 +74,14 @@ export function IntelligenceMemory() {
 
         {/* The split — rented vs owned */}
         <div className="mt-8 grid grid-cols-12 gap-3">
-          <div className="col-span-12 lg:col-span-6 rounded-lg border border-border bg-card p-5">
+          <div className="col-span-12 lg:col-span-6 rounded-lg border border-border bg-card p-5 shadow-sm">
             <div className="flex items-center gap-2">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-xs">◐</span>
-              <div className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Intelligence — rented</div>
-              <span className="ml-auto rounded-full bg-foreground px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-background">Ephemeral</span>
+              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Intelligence — rented</div>
+              <span className="ml-auto rounded-full bg-foreground px-2 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-background">Ephemeral</span>
             </div>
             <div className="mt-4">
-              <div className="text-[22px] font-bold tracking-tight text-foreground">You rent inference.</div>
+              <div className="font-display text-2xl font-semibold tracking-tight text-foreground">You rent inference.</div>
               <div className="mt-1 text-sm leading-relaxed text-muted-foreground">Models are commodities. One vendor today, another tomorrow, a third next quarter. You pay them directly, swap anytime. Spine orchestrates, doesn&apos;t own.</div>
             </div>
             <div className="mt-4 flex flex-wrap gap-1.5">
@@ -111,11 +111,11 @@ export function IntelligenceMemory() {
           <div className="col-span-12 lg:col-span-6 rounded-lg border border-primary/30 bg-primary/10 p-5">
             <div className="flex items-center gap-2">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">⬣</span>
-              <div className="text-xs font-semibold uppercase tracking-widest text-primary">Memory — yours</div>
-              <span className="ml-auto rounded-full bg-primary px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-primary-foreground">Permanent</span>
+              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Memory — yours</div>
+              <span className="ml-auto rounded-full bg-primary px-2 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-primary-foreground">Permanent</span>
             </div>
             <div className="mt-4">
-              <div className="text-[22px] font-bold tracking-tight text-primary">You own the memory.</div>
+              <div className="font-display text-2xl font-semibold tracking-tight text-primary">You own the memory.</div>
               <div className="mt-1 text-sm leading-relaxed text-primary">Business context, continuity, work, evidence — everything Spine stores is yours. Export anytime, open format, no matter which intelligence you rented.</div>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2">
@@ -143,9 +143,9 @@ export function IntelligenceMemory() {
         </div>
 
         {/* Architecture — how it works */}
-        <div className="mt-6 rounded-lg border border-border bg-card p-5">
+        <div className="mt-6 rounded-lg border border-border bg-card p-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Architecture — how rented intelligence meets owned memory</div>
+            <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Architecture — how rented intelligence meets owned memory</div>
             <button onClick={() => setShowMemory(!showMemory)} className="rounded-full bg-foreground px-3 py-1 text-xs font-medium text-background hover:bg-foreground/90">
               {showMemory ? "Hide memory layer" : "Show memory layer"} →
             </button>
@@ -231,10 +231,10 @@ export function IntelligenceMemory() {
 
       {/* Comparison table */}
       <div className="px-4 lg:px-6 pb-6">
-        <div className="rounded-lg border border-border bg-card p-5">
-          <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Rented vs Owned — side by side</div>
+        <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Rented vs Owned — side by side</div>
           <div className="mt-4 overflow-hidden rounded-lg border border-border">
-            <div className="grid grid-cols-12 gap-0 bg-muted text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+            <div className="grid grid-cols-12 gap-0 bg-muted text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               <div className="col-span-4 p-3">Aspect</div>
               <div className="col-span-4 p-3">Intelligence — rented</div>
               <div className="col-span-4 p-3 bg-primary/10 text-primary">Memory — yours</div>
@@ -263,8 +263,8 @@ export function IntelligenceMemory() {
       {/* Commercial model */}
       <div className="px-4 lg:px-6 pb-8">
         <div className="grid grid-cols-12 gap-3">
-          <div className="col-span-12 lg:col-span-8 rounded-lg border border-border bg-card p-5">
-            <div className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Commercial model — we charge for memory, not intelligence</div>
+          <div className="col-span-12 lg:col-span-8 rounded-lg border border-border bg-card p-5 shadow-sm">
+            <div className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Commercial model — we charge for memory, not intelligence</div>
             <div className="mt-4 grid grid-cols-12 gap-3">
               <div className="col-span-12 sm:col-span-6 rounded-lg border border-border bg-muted p-4">
                 <div className="text-xs font-semibold text-muted-foreground">You pay them (intelligence)</div>
@@ -297,8 +297,8 @@ export function IntelligenceMemory() {
               </div>
             </div>
           </div>
-          <div className="col-span-12 lg:col-span-4 rounded-lg border border-border bg-card p-5">
-            <div className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Why this wins</div>
+          <div className="col-span-12 lg:col-span-4 rounded-lg border border-border bg-card p-5 shadow-sm">
+            <div className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Why this wins</div>
             <div className="mt-4 space-y-3 text-sm leading-relaxed text-muted-foreground">
               <div className="flex gap-2">
                 <span className="text-primary">→</span>

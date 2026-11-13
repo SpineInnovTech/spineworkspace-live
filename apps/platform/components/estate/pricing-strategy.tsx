@@ -112,7 +112,7 @@ export function PricingStrategy() {
       {/* Hero */}
       <div className="px-4 lg:px-6 pb-6 pt-8">
         <div className="max-w-[760px]">
-          <div className="inline-flex items-center gap-2 rounded-full border border-success/30 bg-success/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-[var(--success-muted-foreground)]">
+          <div className="inline-flex items-center gap-2 rounded-full border border-success/30 bg-success/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--success-muted-foreground)]">
             <span className="h-1.5 w-1.5 rounded-full bg-success" />
             You&apos;re right — per-connector pricing is wrong
           </div>
@@ -121,7 +121,7 @@ export function PricingStrategy() {
             <br />
             <span className="text-muted-foreground">You pay for data flowing through pipelines.</span>
           </p>
-          <p className="mt-4 max-w-[640px] text-[15px] leading-relaxed text-muted-foreground">
+          <p className="mt-4 max-w-[640px] text-sm leading-6 text-muted-foreground">
             Per-connector pricing punishes exploration. A customer with 10 connectors moving 10k records pays more than one with 2 connectors moving 1M records — backwards. <span className="font-semibold text-foreground">Spine charges for flow</span>: records synced, events processed, AI invoked, actions executed. Connectors are unlimited.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
@@ -142,7 +142,7 @@ export function PricingStrategy() {
           <div className="col-span-12 lg:col-span-6 rounded-lg border border-destructive/30 bg-destructive/10 p-5">
             <div className="flex items-center gap-2">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-destructive text-xs font-bold text-primary-foreground">✕</span>
-              <div className="text-xs font-semibold uppercase tracking-widest text-[var(--danger-muted-foreground)]">Per-connector pricing — why it fails</div>
+              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--danger-muted-foreground)]">Per-connector pricing — why it fails</div>
             </div>
             <div className="mt-4 space-y-3 text-sm leading-relaxed text-muted-foreground">
               <div className="flex gap-2">
@@ -166,7 +166,7 @@ export function PricingStrategy() {
           <div className="col-span-12 lg:col-span-6 rounded-lg border border-success/30 bg-success/10 p-5">
             <div className="flex items-center gap-2">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-success text-xs font-bold text-primary-foreground">✓</span>
-              <div className="text-xs font-semibold uppercase tracking-widest text-[var(--success-muted-foreground)]">Flow-based pricing — why it wins</div>
+              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--success-muted-foreground)]">Flow-based pricing — why it wins</div>
             </div>
             <div className="mt-4 space-y-3 text-sm leading-relaxed text-muted-foreground">
               <div className="flex gap-2">
@@ -190,9 +190,9 @@ export function PricingStrategy() {
         </div>
 
         {/* How it works: connectors → pipelines → flow → billing */}
-        <div className="mt-6 rounded-lg border border-border bg-card p-5">
+        <div className="mt-6 rounded-lg border border-border bg-card p-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">How it works — connectors → pipelines → flow → billing</div>
+            <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">How it works — connectors → pipelines → flow → billing</div>
             <span className="rounded-full bg-foreground px-2.5 py-1 text-[11px] font-semibold text-background">You pay at the end, not the start</span>
           </div>
           <div className="mt-6 grid grid-cols-12 gap-3">
@@ -269,21 +269,21 @@ export function PricingStrategy() {
       {/* Pricing tiers */}
       <div className="px-4 lg:px-6 pb-6">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="text-[13px] font-semibold uppercase tracking-widest text-muted-foreground">Tiers — base + flow, not per-connector</h2>
+          <h2 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Tiers — base + flow, not per-connector</h2>
           <span className="hidden sm:inline text-xs text-muted-foreground">All tiers: unlimited connectors · pay for flow</span>
         </div>
         <div className="mt-4 grid grid-cols-12 gap-3">
           {TIERS.map((tier) => (
-            <div key={tier.id} className={`col-span-12 sm:col-span-6 lg:col-span-3 rounded-lg border bg-card p-5 text-foreground ${tier.popular ? "border-foreground" : "border-border"}`}>
+            <div key={tier.id} className={`col-span-12 sm:col-span-6 lg:col-span-3 rounded-lg border border-border bg-card p-5 shadow-sm text-foreground ${tier.popular ? "border-foreground" : "border-border"}`}>
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="text-sm font-semibold text-foreground">{tier.label}</div>
                   <div className="text-[11px] text-muted-foreground">{tier.bestFor}</div>
                 </div>
-                {tier.popular ? <span className="rounded-full bg-foreground px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-background">Most popular</span> : null}
+                {tier.popular ? <span className="rounded-full bg-foreground px-2 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-background">Most popular</span> : null}
               </div>
               <div className="mt-4 flex items-baseline gap-1">
-                <span className="text-[28px] font-bold tracking-tight text-foreground">{tier.price}</span>
+                <span className="font-display text-3xl font-semibold tracking-tight text-foreground">{tier.price}</span>
                 <span className="text-xs text-muted-foreground">{tier.period}</span>
               </div>
               <div className="mt-1 text-xs text-muted-foreground">{tier.flowIncluded}</div>
@@ -322,7 +322,7 @@ export function PricingStrategy() {
 
       {/* Interactive calculator */}
       <div className="px-4 lg:px-6 pb-8">
-        <div className="rounded-lg border border-border bg-card p-5">
+        <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="text-sm font-semibold text-foreground">Pay-as-you-go calculator — estimate your flow</div>
@@ -364,7 +364,7 @@ export function PricingStrategy() {
             </div>
             <div className="col-span-12 lg:col-span-5">
               <div className="rounded-lg border border-border bg-muted p-5">
-                <div className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Your monthly estimate</div>
+                <div className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Your monthly estimate</div>
                 <div className="mt-4 space-y-2 text-sm">
                   <div className="flex justify-between text-muted-foreground">
                     <span>Records: {(records / 1000).toLocaleString()}k × $0.50</span>
@@ -413,8 +413,8 @@ export function PricingStrategy() {
 
         {/* Bottom: what counts as flow */}
         <div className="mt-6 grid grid-cols-12 gap-3">
-          <div className="col-span-12 lg:col-span-8 rounded-lg border border-border bg-card p-5">
-            <div className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">What counts as flow — and what doesn&apos;t</div>
+          <div className="col-span-12 lg:col-span-8 rounded-lg border border-border bg-card p-5 shadow-sm">
+            <div className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">What counts as flow — and what doesn&apos;t</div>
             <div className="mt-4 grid grid-cols-12 gap-3 text-xs">
               <div className="col-span-12 sm:col-span-6 rounded-lg border border-success/30 bg-success/10 p-4">
                 <div className="font-semibold text-[var(--success-muted-foreground)]">Counts (you pay)</div>
@@ -438,8 +438,8 @@ export function PricingStrategy() {
               </div>
             </div>
           </div>
-          <div className="col-span-12 lg:col-span-4 rounded-lg border border-border bg-card p-5">
-            <div className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Number of connectors matters — but not for billing</div>
+          <div className="col-span-12 lg:col-span-4 rounded-lg border border-border bg-card p-5 shadow-sm">
+            <div className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Number of connectors matters — but not for billing</div>
             <div className="mt-3 text-sm leading-relaxed text-muted-foreground">
               More connectors = more <span className="font-semibold text-foreground">potential flow</span>, not more cost. A customer with 20 connectors but 100k records pays less than one with 3 connectors and 1M records. That&apos;s correct — value is in data, not connections.
             </div>

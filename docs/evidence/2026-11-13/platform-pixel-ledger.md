@@ -157,6 +157,10 @@ Integrations no longer repeats a second page title under the console heading. Th
 
 The sign-in continuation, the session recovery retry and sign-in actions, the Twin rail entry, and the Integrations return control use the shared console button. The sign-in gate was opened locally without a session, in light and with the dark class applied. The button label is Continue with One Access, and its address is the One Access login URL. Session recovery and the Twin rail were not opened in the browser. A signed-in console was not opened.
 
+## Planning note type, 2026-11-13
+
+Section labels on the estate planning notes and Estate Hub used a wider poster track. They now use the console eyebrow track. Poster lines use the display face at the console title sizes. Surface cards use the console border and shadow. Planning-note and Estate Hub tests passed: 2 files, 6/6. `pnpm exec tsc --noEmit` in `apps/platform` was clean. The signed-in pages were not opened. Verdict remains PARTIALLY COMPLETE.
+
 ## Planning note colors, 2026-11-13
 
 The planning notes rendered a rainbow of violet, emerald, amber, sky, and red marks, with white text that does not follow the dark theme. Rendered marks now use primary, success, warning, and danger. Labels on those fills use the theme foreground. Role workbenches share one primary mark, and the unused per-role color fields are gone. The large second headline uses the display face at the console title size. Planning-note and Estate Hub tests passed: 2 files, 6/6. `pnpm exec tsc --noEmit` in `apps/platform` was clean. The signed-in planning notes were not opened. Verdict remains PARTIALLY COMPLETE.
