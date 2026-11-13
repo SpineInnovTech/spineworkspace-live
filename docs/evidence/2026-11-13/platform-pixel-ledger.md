@@ -157,6 +157,10 @@ Integrations no longer repeats a second page title under the console heading. Th
 
 The sign-in continuation, the session recovery retry and sign-in actions, the Twin rail entry, and the Integrations return control use the shared console button. The sign-in gate was opened locally without a session, in light and with the dark class applied. The button label is Continue with One Access, and its address is the One Access login URL. Session recovery and the Twin rail were not opened in the browser. A signed-in console was not opened.
 
+## Twin frame, 2026-11-13
+
+Twin Home used a 1480px centered column and a 12px composer inside the console page. The column is gone, and the composer, counts, result, notices, and authority panel use the 8px console radius. Provider marks use that radius. An activation run row highlights with the muted surface instead of an underline. Twin, workspace Twin, activation, and Integration Manager tests passed: 4 files, 29/29. `pnpm exec tsc --noEmit` in `apps/platform` was clean. Twin Home and Activation were not opened in a signed-in browser. Verdict remains PARTIALLY COMPLETE.
+
 ## Queue and continuity actions, 2026-11-13
 
 Approval review, the account return, continuity run selection, governed plan links, workspace draft actions, readiness actions, published contract routes, board row links, company Work, the entity graph, and the estate planning notice use the shared link button. Continuity stage history and graph relationships use the console card. Approval, continuity, governance, entity graph, overview, and board-surface tests passed: 6 files, 55/55. `pnpm exec tsc --noEmit` in `apps/platform` was clean. These screens were not opened in a signed-in browser. Verdict remains PARTIALLY COMPLETE.

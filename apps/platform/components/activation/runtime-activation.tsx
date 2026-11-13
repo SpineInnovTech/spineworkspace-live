@@ -376,7 +376,7 @@ export function RuntimeActivation({
               .map((item) => (
                 <li key={item.runId}>
                   <Link
-                    className="flex flex-wrap items-center gap-2 py-2 hover:underline"
+                    className="-mx-2 flex flex-wrap items-center gap-2 rounded-md px-2 py-2 hover:bg-muted aria-[current=page]:bg-muted"
                     href={runHref(item.runId)}
                     scroll={false}
                     aria-current={runId === item.runId ? "page" : undefined}

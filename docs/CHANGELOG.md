@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Twin fills the console frame
+
+- Twin Home no longer sits in a 1480px column. Its composer, counts, result, notices, and authority use the console card radius. Provider marks and activation run rows use the same radius, and a selected run keeps a muted row instead of an underline. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Queue, continuity, and readiness actions use the link button
 
 - Approval review, account return, continuity selection, governance plans, workspace drafts, readiness, contract routes, board rows, company Work, and the entity graph use the shared link button. Continuity stages and graph relationships use the console card. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
