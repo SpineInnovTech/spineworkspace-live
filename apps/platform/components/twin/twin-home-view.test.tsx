@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -102,4 +104,13 @@ it("lists recent Twin runs in the shared table and opens the selected run", () =
     container.querySelector<HTMLButtonElement>('button[aria-label="Inspect run: Which renewal needs evidence?"]')?.click();
   });
   expect(onSelect).toHaveBeenCalledWith(run);
+});
+
+it("uses the console title and body sizes", () => {
+  const css = readFileSync(join(process.cwd(), "components/twin/twin-home.module.css"), "utf8");
+  expect(css).toContain("font-size: 1.5rem");
+  expect(css).toContain("font-size: 1.875rem");
+  expect(css).not.toContain("clamp(24px");
+  expect(css).not.toContain("font-size: 9px");
+  expect(css).not.toContain("font-size: 13px");
 });

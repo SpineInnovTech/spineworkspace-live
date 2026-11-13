@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Twin Home uses the console type scale
+
+- The Twin objective uses the console title sizes, and the lead, answer, and recent-run table use the console body and label sizes. The 9px and 13px sizes are gone. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Planning notes use the console type scale
 
 - Section labels on the estate planning notes and Estate Hub use the same tracking as the console page eyebrow. Poster lines use the display face at the console title sizes. Surface cards use the console border and shadow. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

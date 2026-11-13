@@ -157,6 +157,10 @@ Integrations no longer repeats a second page title under the console heading. Th
 
 The sign-in continuation, the session recovery retry and sign-in actions, the Twin rail entry, and the Integrations return control use the shared console button. The sign-in gate was opened locally without a session, in light and with the dark class applied. The button label is Continue with One Access, and its address is the One Access login URL. Session recovery and the Twin rail were not opened in the browser. A signed-in console was not opened.
 
+## Twin Home type, 2026-11-13
+
+Twin Home set its own title with a size that grew to 32px, and it used 9px and 13px text beside the console scale. The objective now uses the console title sizes, 24px and 30px. The lead, answer, and recent-run table use the console body and label sizes. Twin Home tests passed: 1 file, 2/2. `pnpm exec tsc --noEmit` in `apps/platform` was clean. The signed-in Twin Home was not opened. Verdict remains PARTIALLY COMPLETE.
+
 ## Planning note type, 2026-11-13
 
 Section labels on the estate planning notes and Estate Hub used a wider poster track. They now use the console eyebrow track. Poster lines use the display face at the console title sizes. Surface cards use the console border and shadow. Planning-note and Estate Hub tests passed: 2 files, 6/6. `pnpm exec tsc --noEmit` in `apps/platform` was clean. The signed-in pages were not opened. Verdict remains PARTIALLY COMPLETE.
