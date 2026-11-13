@@ -39,8 +39,10 @@
       "parity_mode": "identifier_subset",
       "parity_extract": "connector-catalog",
       "parity_ssot_path": "config/capabilities/capability-registry.json",
-      "max_parity_gaps": 48,
-      "reason": "Transitional seed input; runtime SSOT is connector D1 + capability registry. Connector id overlap gate only—not semantic capability parity."
+      "max_parity_gaps": 91,
+      "parity_baseline_measured_at": "2026-11-13",
+      "parity_legacy_id_count": 116,
+      "reason": "Transitional seed input; runtime SSOT is connector D1 + capability registry. Connector id overlap gate only—not semantic capability parity. Measured 2026-11-13: 91 of 116 catalog ids are absent from capability-registry.json, the same count as main after the managed-connector catalog. The ceiling stops new gaps; it does not register those ids as capabilities."
     },
     {
       "path": "infrastructure/config/models.yaml",

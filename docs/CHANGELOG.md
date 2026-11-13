@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Connector parity ceiling matches the managed catalog
+
+- The infrastructure config gate measured 91 catalog ids missing from the capability registry, above the old ceiling of 48. That count is already on main. The ceiling is now 91. Those ids are not added as capabilities. [Evidence](evidence/2026-11-13/infrastructure-config-parity.md).
+
 ## 2026-11-13 — Connections open in Integration Manager
 
 - The overview Connections card and `/connections` open Integration Manager on the same marketplace connection contract. MCP Pool stays a separate destination. The authenticated console was not opened. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
