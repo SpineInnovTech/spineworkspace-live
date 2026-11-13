@@ -123,14 +123,14 @@ export function EstateHub() {
             <div className="rounded-lg border border-border bg-card shadow-sm px-4 py-3">
               <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Total surfaces</div>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-2xl font-semibold tracking-tight text-foreground">30</span>
+                <span className="font-mono text-lg font-semibold tabular-nums text-foreground">30</span>
                 <span className="text-xs text-muted-foreground">listed</span>
               </div>
             </div>
             <div className="rounded-lg border border-border bg-card shadow-sm px-4 py-3">
               <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Production</div>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-2xl font-semibold tracking-tight text-foreground">19</span>
+                <span className="font-mono text-lg font-semibold tabular-nums text-foreground">19</span>
                 <span className="text-xs text-muted-foreground">listed on Cloudflare Workers</span>
               </div>
             </div>

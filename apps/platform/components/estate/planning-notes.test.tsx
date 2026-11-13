@@ -47,6 +47,9 @@ describe("estate planning notes", () => {
     expect(container.firstElementChild?.className).toContain("bg-background");
     expect(container.innerHTML).not.toContain("bg-[#0a0a0b]");
     expect(container.innerHTML).not.toContain("max-w-[1280px]");
+    const target = [...container.querySelectorAll("div")].find((node) => node.textContent === "7 days");
+    expect(target?.className).toContain("font-mono");
+    expect(target?.className).toContain("text-lg");
   });
 
   it("sends recorded prices to billing instead of a checkout button", async () => {

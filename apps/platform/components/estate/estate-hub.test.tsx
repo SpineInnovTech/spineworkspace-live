@@ -61,4 +61,8 @@ it("lists recorded surfaces without presenting analytics or incidents as live", 
   expect(selectedCount?.className).toContain("text-background");
   expect(selectedCount?.className).not.toContain("text-white");
   expect(container.querySelector("select")?.className).toContain("border-border");
+  const recordedCount = [...container.querySelectorAll("span")].find((node) => node.textContent === "30");
+  expect(recordedCount?.className).toContain("font-mono");
+  expect(recordedCount?.className).toContain("text-lg");
+  expect(recordedCount?.className).not.toContain("text-2xl");
 });

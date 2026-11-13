@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import useSWR from "swr";
 import { Banner, Button, Input, Label, Panel, StatusPill } from "@spineworkspace/design-system";
-import { ConsoleSelect } from "@/components/console/console-fields";
+import { ConsoleSelect, consoleRecordClass } from "@/components/console/console-fields";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 
 type Source = { id: string; name: string; health: string };
@@ -431,7 +431,7 @@ export function RuntimeActivation({
             )}
             <ol className="space-y-2">
               {run.steps.map((item) => (
-                <li key={item.stepId} className="rounded-md border border-border bg-muted p-3">
+                <li key={item.stepId} className={consoleRecordClass}>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{item.label}</span>
                     <StatusPill tone={tone(item.status)}>{display(item.status)}</StatusPill>

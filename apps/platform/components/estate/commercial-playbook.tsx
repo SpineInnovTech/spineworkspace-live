@@ -175,7 +175,7 @@ export function CommercialPlaybook() {
               </div>
               <div className="text-right">
                 <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Illustrative target, not measured revenue</div>
-                <div className="mt-1 text-2xl font-semibold tracking-tight text-foreground">7 days</div>
+                <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">7 days</div>
                 <div className="text-xs text-muted-foreground">Stripe on 4 workbenches, no gateway</div>
               </div>
             </div>
