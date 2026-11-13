@@ -71,7 +71,7 @@ function PipelineSession({ scope, mode, canManage }: { scope: string; mode: Mode
     </nav>
     <div className="flex items-center justify-between gap-3"><p className="text-sm leading-6 text-muted-foreground">Workspace-scoped evidence from Pipeline. Checkpoints do not prove canonical acceptance or provider readback.</p>
       <Button variant="outline" disabled={read.isValidating || busy} onClick={() => { setMessage(null); void read.mutate().catch(() => undefined); void detail.mutate().catch(() => undefined); }}>Refresh</Button></div>
-    {read.isLoading ? <p role="status">Reading pipeline evidence…</p> : null}
+    {read.isLoading ? <p role="status" className="text-sm leading-6 text-muted-foreground">Reading pipeline evidence…</p> : null}
     {read.error ? <Banner variant="warning" title={read.error instanceof PipelineReadError && [401, 403].includes(read.error.status) ? "Pipeline access unavailable" : "Pipeline evidence unavailable"}>The current workspace could not be verified. Refresh to retry; previous records are hidden.</Banner> : null}
     {message ? <p role="status" className={`${consoleRecordClass} text-sm leading-6`}>{message}</p> : null}
     {data ? <>
@@ -104,7 +104,7 @@ function PipelineSession({ scope, mode, canManage }: { scope: string; mode: Mode
       </Panel>
       {selected ? <Panel title="Run checkpoints" description="Observed attempts and durations from the Pipeline owner.">
         <div className="mb-3"><Button variant="outline" onClick={() => setSelected(null)}>Close run</Button></div>
-        {detail.isLoading ? <p role="status">Reading checkpoints…</p> : null}
+        {detail.isLoading ? <p role="status" className="text-sm leading-6 text-muted-foreground">Reading checkpoints…</p> : null}
         {detail.error ? <p role="alert">This run could not be read for the current workspace. Previous checkpoints are hidden.</p> : null}
         {selectedData ? <><p className="mb-3 text-sm leading-6 text-muted-foreground">{selectedData.runs[0]?.id} · checked {when(selectedData.observedAt)}{selectedData.truncated ? " · first 500 observations only" : ""}</p><CoreTable><CoreTableHeader><CoreTableRow>{["Stage", "Attempt", "Observation", "Duration", "Observed at"].map(label => <CoreTableHead scope="col" key={label}>{label}</CoreTableHead>)}</CoreTableRow></CoreTableHeader><CoreTableBody>{selectedData.steps.map(step => <CoreTableRow key={step.id}><CoreTableCell>{step.stage}</CoreTableCell><CoreTableCell>{step.attempt}</CoreTableCell><CoreTableCell>{observation(step.observation)}</CoreTableCell><CoreTableCell>{step.durationMs === null ? "Not completed" : `${step.durationMs} ms`}</CoreTableCell><CoreTableCell>{when(step.observedAt)}</CoreTableCell></CoreTableRow>)}</CoreTableBody></CoreTable></> : null}
       </Panel> : null}

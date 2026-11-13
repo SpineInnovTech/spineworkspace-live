@@ -19,7 +19,7 @@ function ReconciliationSession({ scope }: { scope: string }) {
   const data = evidence.error ? undefined : evidence.data, [query, setQuery] = useState("");
   const rows = data?.failures.filter(row => `${row.tenantId} ${row.workspaceId} ${row.runId} ${row.correlationId} ${row.status} ${row.verificationState} ${row.reconciliationState}`.toLowerCase().includes(query.toLowerCase())) ?? [];
   return <div className="space-y-4"><div className="flex items-center justify-between gap-3"><p className="text-sm leading-6">Operational failure records · separate platform operator authorization</p><Button variant="outline" disabled={evidence.isValidating} onClick={() => void evidence.mutate().catch(() => undefined)}>Refresh operator evidence</Button></div>
-    {evidence.isLoading ? <p role="status">Checking operator authority and current owner records…</p> : null}
+    {evidence.isLoading ? <p role="status" className="text-sm leading-6 text-muted-foreground">Checking operator authority and current owner records…</p> : null}
     {evidence.error ? <Banner variant="warning" title="Operator evidence unavailable">An active operator grant and available owner records are required. Previous results are hidden.</Banner> : null}
     {data ? <Panel title="Reconciliation failures" description="Only operational identifiers, recorded states and timestamps are exposed. Customer Work titles, business data and raw errors are excluded.">
       <p className="text-sm leading-6 text-muted-foreground">Tenants verified {data.authority.role} access at {new Date(data.authority.verifiedAt).toLocaleString()} · Pipeline checked {new Date(data.observedAt).toLocaleString()} · {data.failures.length} records shown{data.truncated ? " · additional records exist outside this window" : ""}</p>

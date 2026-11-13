@@ -110,6 +110,7 @@ it("renders the saved effects before decision review and waits for fresh decisio
   expect(html).toContain(review.planHash);
   expect(html).toContain("Decision and execution");
   expect(html).toContain("Loading current decision authority");
+  expect(html).toMatch(/role="status"[^>]*class="text-sm leading-6"|class="text-sm leading-6"[^>]*role="status"/);
   expect(html.indexOf("Declared effects")).toBeLessThan(html.indexOf("Decision and execution"));
   expect(html).not.toContain("Approve and execute");
   expect(html).not.toContain("<form");

@@ -78,7 +78,7 @@ function IntelligenceSession({ scope, mode, canManage }: { scope: string; mode: 
     ["memory", "/context/memory-providers", "Memory providers"],
   ] as const).map(([id, href, label]) => <Button key={id} asChild variant={mode === id ? "default" : "ghost"} size="sm"><Link href={href} aria-current={mode === id ? "page" : undefined}>{label}</Link></Button>)}</nav>
     <div className="flex items-center justify-between gap-3"><p className="text-sm leading-6 text-muted-foreground">Workspace controls for the governed Twin runtime. Credentials stay with the server owner.</p><Button variant="outline" disabled={read.isValidating || busy} onClick={() => void read.mutate().catch(() => undefined)}>Refresh intelligence</Button></div>
-    {read.isLoading ? <p role="status">Reading workspace intelligence…</p> : null}
+    {read.isLoading ? <p role="status" className="text-sm leading-6 text-muted-foreground">Reading workspace intelligence…</p> : null}
     {read.error ? <Banner variant="warning" title="Intelligence evidence unavailable">The current workspace could not be verified. Previous settings and results are hidden.</Banner> : null}
     {message && !read.error ? <p role="status" className={`${consoleRecordClass} text-sm leading-6`}>{message}</p> : null}
     {data ? <><p className="text-sm leading-6 text-muted-foreground">Intelligence owner · checked {new Date(data.observedAt).toLocaleString()} · revision {data.control.revision}{data.control.updatedAt ? ` · changed ${new Date(data.control.updatedAt).toLocaleString()} by ${data.control.updatedBy}` : " · default policy: routing, contributors and memory disabled"}</p>

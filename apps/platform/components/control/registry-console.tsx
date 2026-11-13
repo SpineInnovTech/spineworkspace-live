@@ -287,7 +287,7 @@ function RegistrySession({ scope }: { scope: string }) {
           </Button>
         ) : null}
       </div>
-      {loading ? <p role="status">Reading authoritative registries…</p> : null}
+      {loading ? <p role="status" className="text-sm leading-6 text-muted-foreground">Reading authoritative registries…</p> : null}
       {error ? (
         <Banner
           variant="warning"

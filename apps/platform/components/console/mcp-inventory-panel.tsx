@@ -136,7 +136,7 @@ export function McpInventoryPanel({
             {read.error instanceof Error ? read.error.message : "Try again later."}
           </Banner>
         ) : read.isLoading ? (
-          <p role="status">Reading tool inventory…</p>
+          <p role="status" className="text-sm leading-6 text-muted-foreground">Reading tool inventory…</p>
         ) : null}
         {error ? (
           <Banner variant="warning" title="MCP action needs attention">
@@ -144,7 +144,7 @@ export function McpInventoryPanel({
           </Banner>
         ) : null}
         {confirmed ? (
-          <p role="status">
+          <p role="status" className="text-sm leading-6">
             Readback confirms {confirmed.name}: {confirmed.state.replaceAll("_", " ")}.
           </p>
         ) : null}

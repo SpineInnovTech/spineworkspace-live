@@ -212,10 +212,10 @@ export function PersonalActivation({
         ))}
         {selected && data?.activations.some((item) => item.id === selected.id) && !grants.error ? (
           <div className="space-y-2 rounded-lg border border-border bg-card p-4 shadow-sm">
-            <p>
+            <p className="text-sm leading-6">
               Work {selected.workId} · Company {selected.companyId}
             </p>
-            <p role="status">
+            <p role="status" className="text-sm leading-6">
               {selected.state === "verified"
                 ? "Canonical receipt verified. The same Work can resume."
                 : `Intake ${selected.state.replaceAll("_", " ")}. Canonical persistence is not yet verified.`}

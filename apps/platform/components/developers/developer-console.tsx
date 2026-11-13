@@ -187,7 +187,7 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
       </div>
       {!data ? (
         <Panel title="Developer activity">
-          <p role="status">
+          <p role="status" className="text-sm leading-6">
             {error
               ? "Current evidence is unavailable. Controls are paused."
               : "Loading saved workspace activity…"}

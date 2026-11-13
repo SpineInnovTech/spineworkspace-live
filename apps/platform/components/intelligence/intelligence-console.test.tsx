@@ -18,6 +18,14 @@ beforeEach(() => {
 afterEach(async () => { await act(async () => root.unmount()); container.remove(); vi.unstubAllGlobals(); });
 async function render(mode: Mode = "routing", nextScope = scope, canManage = true) { await act(async () => root.render(<SWRConfig value={{ provider: () => cache, dedupingInterval: 0 }}><BoardScopeProvider scope={nextScope}><IntelligenceConsole mode={mode} canManage={canManage} /></BoardScopeProvider></SWRConfig>)); }
 function button(text: string) { const found = [...container.querySelectorAll("button")].find(item => item.textContent?.includes(text)); if (!found) throw new Error(`Missing ${text}`); return found; }
+it("uses the console body while intelligence evidence is loading", async () => {
+  respond = () => new Promise(() => {});
+  await render();
+  const status = container.querySelector('[role="status"]');
+  expect(status?.textContent).toContain("Reading workspace intelligence");
+  expect(status?.className).toContain("text-sm");
+  expect(status?.className).toContain("leading-6");
+});
 it.each(["routing", "contributors", "memory", "playground"] as const)("renders usable %s controls backed by owner evidence", async mode => {
   await render(mode); expect(container.textContent).toContain("Intelligence owner"); expect(container.textContent).not.toContain("evidence unavailable");
   const intelligenceView = container.querySelector('[aria-label="Intelligence controls"] [aria-current="page"]');

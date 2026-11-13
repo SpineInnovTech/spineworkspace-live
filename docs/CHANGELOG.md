@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Live console status lines use the console body
+
+- Loading and status sentences on Integrations, Pipeline, Intelligence, Control, MCP inventory, Activation, Approvals, Access, and Developer activity use the 14px console body. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Provider setup and related connections use the console card
 
 - The provider setup steps and the related-connection links sit on the console card. Confirmation dialogs stay on the muted inset. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

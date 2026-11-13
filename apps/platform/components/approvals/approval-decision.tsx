@@ -100,8 +100,8 @@ export function ApprovalDecision({ scope, planId, planHash }: { scope: BoardScop
     <div className="space-y-4">
       {error && <Banner variant="warning" title="Check current status">{error}</Banner>}
       <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void refresh()}>Refresh decision and receipt</Button>
-      {!workflow ? <p role="status">{error ? "Current authority is unavailable. Decision controls are paused." : "Loading current decision authority…"}</p> : <>
-        <p role="status" className="font-medium">{outcomeStatus(workflow.outcome)}</p>
+      {!workflow ? <p role="status" className="text-sm leading-6">{error ? "Current authority is unavailable. Decision controls are paused." : "Loading current decision authority…"}</p> : <>
+        <p role="status" className="text-sm font-medium leading-6">{outcomeStatus(workflow.outcome)}</p>
         {outcome?.work_id && <p className="text-sm leading-6">Work item retained: <span className="font-mono break-all">{outcome.work_id}</span></p>}
         {outcome?.work_id && <Button asChild variant="link" className="h-auto px-0">
           <Link prefetch={false} href={{ pathname: "/intelligence/twin", query: { workId: outcome.work_id, planId } }}>Open saved Work context</Link>

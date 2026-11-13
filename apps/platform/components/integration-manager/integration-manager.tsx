@@ -417,7 +417,7 @@ export function IntegrationManager({
             </Banner>
           ) : null}
           {catalog.isLoading && !catalog.data ? (
-            <p role="status" className="py-10 text-center text-muted-foreground">
+            <p role="status" className="py-10 text-center text-sm leading-6 text-muted-foreground">
               Loading your tool catalog…
             </p>
           ) : null}
@@ -808,7 +808,7 @@ export function IntegrationManager({
               Refresh to read their current state.
             </Banner>
           ) : references.isLoading ? (
-            <p role="status">Checking connections…</p>
+            <p role="status" className="text-sm leading-6 text-muted-foreground">Checking connections…</p>
           ) : connectionRows.length === 0 ? (
             <Panel
               title={

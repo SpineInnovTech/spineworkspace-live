@@ -305,7 +305,7 @@ export function RuntimeActivation({
               {statusMessage(sources.error)}
             </Banner>
           ) : sources.isLoading ? (
-            <p role="status">Loading connections…</p>
+            <p role="status" className="text-sm leading-6 text-muted-foreground">Loading connections…</p>
           ) : !sources.data?.sources.length ? (
             <p className="text-sm leading-6 text-muted-foreground">
               No eligible workspace connections.{" "}
@@ -364,7 +364,7 @@ export function RuntimeActivation({
             {statusMessage(runs.error)}
           </Banner>
         ) : runs.isLoading ? (
-          <p role="status">Loading runs…</p>
+          <p role="status" className="text-sm leading-6 text-muted-foreground">Loading runs…</p>
         ) : !runs.data?.runs.length ? (
           <p className="text-sm leading-6 text-muted-foreground">
             No activation runs recorded in this workspace.
@@ -396,7 +396,7 @@ export function RuntimeActivation({
           {statusMessage(selected.error)}
         </Banner>
       ) : null}
-      {selected.isLoading ? <p role="status">Loading run detail…</p> : null}
+      {selected.isLoading ? <p role="status" className="text-sm leading-6 text-muted-foreground">Loading run detail…</p> : null}
       {run ? (
         <Panel
           title="Run detail"

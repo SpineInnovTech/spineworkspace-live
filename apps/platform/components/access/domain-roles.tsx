@@ -205,8 +205,8 @@ function DomainRolesSession({
         <Button onClick={() => void refresh()} disabled={busy}>
           Refresh domain access
         </Button>
-        {busy && !data ? <p role="status">Checking current domain access…</p> : null}
-        {notice ? <p role="status">{notice}</p> : null}
+        {busy && !data ? <p role="status" className="text-sm leading-6 text-muted-foreground">Checking current domain access…</p> : null}
+        {notice ? <p role="status" className="text-sm leading-6">{notice}</p> : null}
         {uncertain && pending ? (
           <Button disabled={busy} onClick={() => void save(pending, false)}>
             Retry confirmation

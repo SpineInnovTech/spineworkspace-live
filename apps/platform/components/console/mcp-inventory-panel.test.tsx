@@ -75,6 +75,15 @@ function button(text: string) {
   if (!found) throw new Error(`missing ${text}`);
   return found;
 }
+it("uses the console body while the tool inventory is loading", async () => {
+  respond = () => new Promise(() => {});
+  await render();
+  const status = [...container.querySelectorAll('[role="status"]')].find((node) =>
+    node.textContent?.includes("Reading tool inventory")
+  );
+  expect(status?.className).toContain("text-sm");
+  expect(status?.className).toContain("leading-6");
+});
 it("renders untrusted tool metadata as text and names inventory versus execution readiness", async () => {
   await render();
   expect(container.textContent).toContain("company_read");

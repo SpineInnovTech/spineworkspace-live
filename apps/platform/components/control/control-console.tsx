@@ -160,7 +160,7 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
           Refresh
         </Button>
       </div>
-      {read.isLoading ? <p role="status">Checking operator access and records…</p> : null}
+      {read.isLoading ? <p role="status" className="text-sm leading-6 text-muted-foreground">Checking operator access and records…</p> : null}
       {read.error ? (
         <Banner
           variant="warning"

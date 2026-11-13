@@ -21,6 +21,14 @@ async function render(nextScope = scope, manage = true, mode: "overview" | "runs
   await act(async () => root.render(<SWRConfig value={{ provider: () => cache, dedupingInterval: 0 }}><BoardScopeProvider scope={nextScope}><PipelineConsole mode={mode} canManage={manage} /></BoardScopeProvider></SWRConfig>));
 }
 function button(label: string) { const found = [...container.querySelectorAll("button")].find(item => item.textContent === label); if (!found) throw new Error(`Missing button: ${label}`); return found; }
+it("uses the console body while pipeline evidence is loading", async () => {
+  respond = () => new Promise(() => {});
+  await render();
+  const status = container.querySelector('[role="status"]');
+  expect(status?.textContent).toContain("Reading pipeline evidence");
+  expect(status?.className).toContain("text-sm");
+  expect(status?.className).toContain("leading-6");
+});
 it("presents actual stages, recorded evidence and admin workflow controls", async () => {
   await render(scope, true, "overview"); expect(container.textContent).toContain("private-trace-fixture"); expect(container.textContent).toContain("Stage 8"); expect(container.textContent).toContain("sectorize");
   const pipelineView = container.querySelector('[aria-label="Pipeline views"] [aria-current="page"]');

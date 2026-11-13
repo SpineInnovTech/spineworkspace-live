@@ -114,6 +114,11 @@ it.each(["tenantId", "workspaceId", "userId"] as const)(
     respond = () => new Promise(() => {});
     await render({ ...scope, [key]: "new" });
     expect(container.textContent).not.toContain("Fixture Tenant");
+    const status = [...container.querySelectorAll('[role="status"]')].find((node) =>
+      node.textContent?.includes("Checking operator access")
+    );
+    expect(status?.className).toContain("text-sm");
+    expect(status?.className).toContain("leading-6");
   }
 );
 it("requires a separate immutable audit read before confirming mutation", async () => {

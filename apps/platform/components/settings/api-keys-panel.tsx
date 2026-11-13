@@ -340,7 +340,7 @@ function KeysSession({ scope }: { scope: string }) {
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
               Read from Tenants · {time(data.observedAt)}
             </p>
-            {data.truncated && <p role="status">Showing the latest 100 keys.</p>}
+            {data.truncated && <p role="status" className="text-sm leading-6 text-muted-foreground">Showing the latest 100 keys.</p>}
             <form
               className={`mt-4 grid gap-3 ${consoleRecordClass}`}
               onSubmit={(event) => {

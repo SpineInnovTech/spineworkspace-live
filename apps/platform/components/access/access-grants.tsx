@@ -175,7 +175,7 @@ function GrantsSession({ scope }: { scope: string }) {
             Refresh consent
           </Button>
         </div>
-        {evidence.isLoading ? <p role="status">Reading your consent records…</p> : null}
+        {evidence.isLoading ? <p role="status" className="text-sm leading-6 text-muted-foreground">Reading your consent records…</p> : null}
         {evidence.error ? (
           <Banner variant="warning" title="Consent records unavailable">
             Your current access could not be confirmed. Previous records are hidden.
