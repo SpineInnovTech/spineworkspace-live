@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-13 — Platform AI Home chat shell
+
+- The retained Platform Twin Home at `/intelligence/twin` now opens as AI Home: a chat list, conversation, and evidence rail over the existing Twin run API. Saved proposals still go through the workspace Twin service and are labeled as suggestions, not approvals. Work-link readbacks stay on the page when a saved Work reference is present.
+- What this does not prove: a signed-in browser send, a live model route, or governed execution. This environment has no One Access login URL, so the route shows the existing sign-in gate. Next.js client hydration also does not attach in this browser because the dev websocket handshake fails; chat selection and search are proven in the view test. Platform tests: 733 vitest cases and 43 Twin runtime cases passed.
+- Product path: Platform Twin Home → current Twin run history → model result and evidence → separate saved proposal. Trace: SPINE-UI → SPINE-TWIN.
+
 ## 2026-11-11 — Reviewed candidate compatibility and verification
 
 - CircleCI 544 on `f455164cf` completed all 11 hard gates, 117 typecheck tasks, 19 lint tasks, 45 builds and 92 active unit tasks. Independent test-upload readback confirms 338 successful results. [Hosted evidence](evidence/2026-11-11/ci-544-verification.md). The source merge remained held for new review findings; this result does not certify subsequent repairs.

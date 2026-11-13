@@ -8,10 +8,11 @@ import { ownsTwinRun } from "@/lib/twin-home-model";
 import type { TwinContextRecordRef, TwinContextSummary } from "@/lib/twin/context-record";
 import { TwinHomeView, type HistoryState, type HomeFilter } from "./twin-home-view";
 
-export function TwinHomeClient({ viewer, links, authorityPanel, canUseRuntime, cursor, invalidCursor }: {
+export function TwinHomeClient({ viewer, links, authorityPanel, proposalPanel, canUseRuntime, cursor, invalidCursor }: {
   viewer: ViewerFacts;
   links: Array<{ label: string; href: string }>;
   authorityPanel: ReactNode;
+  proposalPanel?: ReactNode;
   canUseRuntime: boolean;
   cursor: string | null;
   invalidCursor: boolean;
@@ -141,7 +142,7 @@ export function TwinHomeClient({ viewer, links, authorityPanel, canUseRuntime, c
   }
 
   return <TwinHomeView
-    viewer={viewer} links={links} authorityPanel={authorityPanel}
+    viewer={viewer} links={links} authorityPanel={authorityPanel} proposalPanel={proposalPanel}
     runs={runs.filter((run) => ownsTwinRun({ userId, tenantId, workspaceId }, run))}
     selected={selected && ownsTwinRun({ userId, tenantId, workspaceId }, selected) ? selected : null}
     historyState={historyState} historyMessage={historyMessage} durability={durability} checkedAt={checkedAt}
