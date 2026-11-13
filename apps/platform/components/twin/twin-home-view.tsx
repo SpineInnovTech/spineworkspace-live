@@ -111,7 +111,10 @@ export function TwinHomeView(props: TwinHomeViewProps) {
             ) : null}
             <div className={styles.starters} aria-label="Objective starting points">
               {["Summarize the context I provide", "Identify missing evidence", "Explain a blocked operation"].map((text) => (
-                <button type="button" key={text} onClick={() => props.onQuestion(text)} disabled={!permitted || busy}>{text}<ArrowRight size={13} aria-hidden="true" /></button>
+                <Button type="button" variant="outline" size="sm" key={text} onClick={() => props.onQuestion(text)} disabled={!permitted || busy}>
+                  {text}
+                  <ArrowRight size={13} aria-hidden="true" />
+                </Button>
               ))}
             </div>
           </section>

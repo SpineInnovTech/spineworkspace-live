@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Twin Home actions use the console button
+
+- Ask Twin no longer forces a navy fill and white label. Starting points use the shared outline button. Twin accents and history links use the console primary color. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Connection detail and catalog cards use the console inset
 
 - Connection facts, grants, consumers, and capability routes sit on a muted inset. Catalog setup, company grants, activation steps, API key issue, and Twin context use the same card. Catalog links use the shared button. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

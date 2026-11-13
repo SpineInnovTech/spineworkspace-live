@@ -157,6 +157,10 @@ Integrations no longer repeats a second page title under the console heading. Th
 
 The sign-in continuation, the session recovery retry and sign-in actions, the Twin rail entry, and the Integrations return control use the shared console button. The sign-in gate was opened locally without a session, in light and with the dark class applied. The button label is Continue with One Access, and its address is the One Access login URL. Session recovery and the Twin rail were not opened in the browser. A signed-in console was not opened.
 
+## Twin Home actions, 2026-11-13
+
+Ask Twin used a forced navy background and white label. It now uses the shared primary button. Objective starting points use the shared outline button. Selected counts, filters, focus, source notes, and history links use the console primary color instead of a separate blue. Twin Home, workspace Twin, and the Twin page tests passed. Twin Home was not opened in a signed-in browser.
+
 ## Connection detail and catalog cards, 2026-11-13
 
 Connection facts, scope grants, consumers, and capability routes sit on a muted inset inside their panels. An existing HubSpot authorization, a personal-account removal, an activation step, and the API key form use the same inset. A company grant is a card, and its revocation confirmation is the inset. Catalog setup and the empty tool state use the console card radius. The catalog links to models, MCP servers, and hosts use the shared link button. Twin context selection uses the muted inset. Integration Manager, personal access, Twin home, API keys, and activation tests passed. These screens were not opened in a signed-in browser.
