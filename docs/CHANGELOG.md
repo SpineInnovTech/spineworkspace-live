@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-11-13 — Marketing gate renders design-system components with one React
+
+- The all-domain marketing gate failed on `dev`. The design-system pins React 19.2.0 while marketing renders with React 19.2.6, so the catalog `AppLogo` hook ran against a React that react-dom never initialised. The marketing test run now pins React to the app's own copy, as `apps/platform-console` already does.
+- With the component rendering, the Platform features section was found missing the bounded-width class that the marketing layout guardrail checks. Its inner container now carries `mx-auto max-w-[1180px]`, the same 1180px width its stylesheet already set, so the rendered layout is unchanged.
+- Proof: marketing tests 513/513 (2 failed on `dev` at `93c124e5`); design-system and marketing `tsc --noEmit` clean; platform-console tests 89/89. Not proven: the production marketing build was not run for this change. Path: SPINE-UI → SPINE-OPS.
+
+## 2026-11-13 — core-engine refuses ungoverned execution
+
+- `services/core-engine` `POST /v1/execute` reported any valid payload as `completed` without Governance, Hermes or provider readback, and used the tenant `default` when none was sent. The route now answers `410` with `ungoverned_execution_refused`. `/health` is unchanged. No caller of the route exists in the repository.
+- Proof: core-engine tests 4/4 and typecheck clean; `check:architecture` exit 0; release-plan tests 77/77. [Source evidence](evidence/2026-11-13/core-engine-ungoverned-execute-refused.md). Not proven: the deployed Worker `spineworkspace-core-engine` still contains the earlier route and its `workers.dev` address is enabled. `core-engine` is outside the release plan, so closing the deployed route is a separate approved action. Path: SPINE-EXEC → SPINE-GOV.
+
+## 2026-11-13 — Derive managed connector seed rows from the provision list
+
+- The CI gate on `main` failed after the managed connector provision below. 53 managed rows had been copied by hand into the transitional seed YAML, which took its connector ids missing from the capability registry from 47 to 91 against a baseline of 48. The YAML is back to its 63 legacy rows. The baseline is unchanged.
+- The four transitional seeds now read one shared loader. It appends the managed registrations from `MANAGED_CONNECTOR_PROVISION`, the list the Connect catalog and the gateway already use, so the managed list is written once. The four providers with an older seed spelling (`zoho_crm`, `microsoft_teams`, `google_analytics`, `monday_com`) keep their existing rows.
+- Each seed still emits 116 rows. Two `supported_entities` labels now follow the provision names: `Freshbooks` (the copied row said `FreshBooks`) and `Microsoft OneDrive` (the copied row said `OneDrive`). The first comment line of each generated file names both sources. This supersedes the "116 rows" YAML statement in the entry below.
+- Proof: `check:infrastructure-config-fabric` OK; `fabric:check` OK; connectors `registry.test.ts` 11/11; seed output diffed against `main` for all four seeds. Not proven: no seed was applied to Neon or D1, and the 47 remaining legacy ids are still absent from the capability registry. Path: SPINE-ECO → SPINE-OPS.
+
 ## 2026-11-13 — Training examples are verified outcomes only
 
 - A reconciled flag is not a training example. The source has to be `verified-outcome`. A blank source, an unrecognized source, and an earlier step on the path stay out.

@@ -7,7 +7,11 @@ import {
   getSerializableCatalog,
   MCP_SERVERS,
 } from "./registry";
-import { MANAGED_CONNECTOR_PROVISION } from "./managed-provision";
+import {
+  MANAGED_CONNECTOR_PROVISION,
+  MANAGED_CONNECTOR_SEED_ALIASES,
+  managedConnectorSeedRows,
+} from "./managed-provision";
 
 const MIN_CATALOG_SIZE = 50;
 
@@ -79,6 +83,42 @@ describe("registry", () => {
       const catalog = getConnectorById(entry.id);
       expect(catalog?.authType).toBe("oauth");
       expect(catalog?.name).toBe(entry.name);
+    }
+  });
+
+  it("derives one beta seed row per managed connector the seed does not already list", () => {
+    const all = managedConnectorSeedRows([]);
+    expect(all.map((row) => row.id)).toEqual(MANAGED_CONNECTOR_PROVISION.map((entry) => entry.id));
+    for (const row of all) {
+      const entry = MANAGED_CONNECTOR_PROVISION.find((candidate) => candidate.id === row.id);
+      expect(row).toEqual({
+        id: entry?.id,
+        name: entry?.name,
+        category: entry?.domain,
+        provider: entry?.id,
+        auth_type: "oauth2",
+        status: "beta",
+        description: entry?.description,
+        supported_entities: [entry?.name],
+        capabilities: ["read_entities"],
+        connection_plane: "managed",
+      });
+    }
+
+    const listed = ["salesforce", "monday_com", "zoho_crm"];
+    const remaining = managedConnectorSeedRows(listed).map((row) => row.id);
+    expect(remaining).toHaveLength(97);
+    expect(remaining).not.toContain("salesforce");
+    expect(remaining).not.toContain("monday");
+    expect(remaining).not.toContain("zoho-crm");
+    expect(remaining).toContain("microsoft-teams");
+  });
+
+  it("aliases only managed ids to an older seed spelling", () => {
+    const managed = new Set(MANAGED_CONNECTOR_PROVISION.map((entry) => entry.id));
+    for (const [managedId, seedId] of Object.entries(MANAGED_CONNECTOR_SEED_ALIASES)) {
+      expect(managed.has(managedId)).toBe(true);
+      expect(managed.has(seedId)).toBe(false);
     }
   });
 
