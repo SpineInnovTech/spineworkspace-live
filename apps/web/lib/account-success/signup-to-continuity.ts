@@ -10,6 +10,7 @@ import {
   accountSuccessResponsibility,
   type AccountSuccessResponsibilityId,
 } from "@spineworkspace/workbench-config";
+import { signupDataLoadPlan, type SignupDataLoad } from "@spineworkspace/types";
 
 export { ACCOUNT_SUCCESS_RESPONSIBILITIES, accountSuccessResponsibility };
 export type { AccountSuccessResponsibilityId };
@@ -144,6 +145,7 @@ export interface AccountSuccessJourney {
   approvalId: string | null;
   execution: ExecutionStatus;
   continuity: { accountId: string; workId: string } | null;
+  dataLoad: SignupDataLoad | null;
 }
 
 export type JourneyResult =
@@ -169,6 +171,7 @@ export function createAccountSuccessJourney(): AccountSuccessJourney {
     approvalId: null,
     execution: "none",
     continuity: null,
+    dataLoad: null,
   };
 }
 
@@ -222,7 +225,15 @@ export function advanceAccountSuccessJourney(
       if (journey.stage !== "signup" || !SIGNUP_CASES.includes(action.signupCase as SignupCase)) {
         return refuse(journey, "signup_requires_one_access");
       }
-      return { ok: true, journey: { ...journey, stage: "one_access", signupCase: action.signupCase as SignupCase } };
+      return {
+        ok: true,
+        journey: {
+          ...journey,
+          stage: "one_access",
+          signupCase: action.signupCase as SignupCase,
+          dataLoad: signupDataLoadPlan(new Date().toISOString()),
+        },
+      };
     }
     case "verify_identity": {
       if (journey.stage !== "one_access" || action.authority !== "one_access" || typeof action.principalId !== "string") {

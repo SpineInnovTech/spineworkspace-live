@@ -5,20 +5,15 @@ import { mapSpineEntitiesToView } from "../types/index";
 import type { CanonicalEntityEnvelope } from "@spineworkspace/types";
 
 /**
- * Entity Assembler — Retrieves canonical entities from the Adaptive Spine.
+ * Entity Assembler — input to the Projection Engine, not a Workbench read.
  *
- * The Spine stores entities across multiple substrates:
- * - D1: Relational entities (accounts, contacts, deals, tasks)
- * - KV: Cached entities, sessions
- * - R2: Large documents, attachments
- * - Vector: Embeddings (not directly assembled here)
+ * The Workbench receives one projection from the Projection Service. It does
+ * not call this assembler and it does not read Spine tables.
  *
- * This assembler knows the communication hierarchy:
- * 1. In-process (if same worker)
- * 2. D1/KV/R2/DO direct access
- * 3. Service binding (Pipeline worker)
- * 4. Queue (async)
- * 5. External HTTP (browser/SaaS boundary only)
+ * When the engine composes and no materialized snapshot exists, canonical
+ * rows come first. A pipeline cache response is used only when canonical
+ * state has no rows for the request. That cache is not a SaaS API and it
+ * is not a second source of truth.
  */
 export class EntityAssembler {
   /** Which substrate served the most recent assemble() call (observability). */
@@ -67,11 +62,20 @@ export class EntityAssembler {
   };
 
   async assemble(request: LegacyProjectionRequest): Promise<any[]> {
+    const stored = await this.assembleFromHub(request);
+    if (stored.length > 0) return stored;
+    return this.assembleFromPipeline(request);
+  }
+
+  /**
+   * Empty-hub fallback. A pipeline response is not used when Spine already
+   * has rows for this tenant.
+   */
+  private async assembleFromPipeline(request: LegacyProjectionRequest): Promise<any[]> {
     const { tenant_id, department, options = {} } = request;
     const entityTypes = this.getEntityTypesForDepartment(department);
     const limit = options.entity_limit || 100;
 
-    // Primary read path: Service binding to Pipeline worker for policy-normalized entities
     if (this.env?.PIPELINE) {
       try {
         const res = await this.env.PIPELINE.fetch(
@@ -145,14 +149,20 @@ export class EntityAssembler {
           }
         }
       } catch (pipelineErr) {
-        console.warn(
-          "[EntityAssembler] Pipeline binding fetch failed, falling back to D1:",
-          pipelineErr
-        );
+        console.warn("[EntityAssembler] Pipeline binding fetch failed:", pipelineErr);
       }
     }
 
-    // Secondary read path: Neon Business Context Spine.
+    return [];
+  }
+
+  /** Hub read: Neon Business Context Spine, then the edge spine_entities table. */
+  private async assembleFromHub(request: LegacyProjectionRequest): Promise<any[]> {
+    const { tenant_id, department, options = {} } = request;
+    const entityTypes = this.getEntityTypesForDepartment(department);
+    const limit = options.entity_limit || 100;
+
+    // Neon Business Context Spine.
     //   (a) SPINE_ENTITY_READER — injected by the host Worker (Gateway wires it
     //       to Hyperdrive → Neon over TCP, pooled). Preferred.
     //   (b) DATABASE_URL — direct Neon HTTP driver, used when no pooled reader

@@ -49,7 +49,7 @@ import { readActivationHydrationCoverage } from "./activation-hydration";
 import { hopContextInvalidation } from "./context-invalidate";
 import { routeWorkspaceHttp } from "./workspace-http";
 import { configuredProjectionAudience } from "./projection-audience";
-import { neonAuthBaseUrlFromEnv, SQL_PRINCIPAL_MATCH } from "@spineworkspace/types";
+import { neonAuthBaseUrlFromEnv, SQL_PRINCIPAL_MATCH, workbenchProjectionInitFrame } from "@spineworkspace/types";
 import {
   findTenantPrimaryWorkspaceId,
   ensurePrimaryWorkspace,
@@ -4084,41 +4084,45 @@ const handler = {
       }
     }
 
-    // E2E-G08: SSE Invalidation stream for real-time Workbench rehydration
+    // Access boundary for Workbench events. This stream does not read Spine
+    // tables and does not author projection.updated. The Projection Engine
+    // names affected projections after a canonical promotion; only that
+    // notice may ask a view to re-read the Projection Service.
     if (url.pathname === "/api/v1/workbench/events/stream" && request.method === "GET") {
       const encoder = new TextEncoder();
+      let closed = false;
+      let interval: ReturnType<typeof setInterval> | undefined;
+      const stop = () => {
+        if (closed) return;
+        closed = true;
+        if (interval !== undefined) clearInterval(interval);
+      };
       const stream = new ReadableStream({
         start(controller) {
-          const initPayload = JSON.stringify({
-            status: "connected",
-            tenant_id: tenantId,
-            timestamp: new Date().toISOString(),
-            stream_protocol: "SSE/v1",
-          });
-          controller.enqueue(encoder.encode(`event: init\ndata: ${initPayload}\n\n`));
-
-          const rehydratePayload = JSON.stringify({
-            tenant_id: tenantId,
-            event: "rehydrate",
-            entities: ["work", "kpi", "signal"],
-            timestamp: new Date().toISOString(),
-          });
-          controller.enqueue(encoder.encode(`event: invalidation\ndata: ${rehydratePayload}\n\n`));
-
-          const interval = setInterval(() => {
+          const connectedAt = new Date().toISOString();
+          const enqueue = (frame: string) => {
+            if (closed) return;
             try {
-              controller.enqueue(encoder.encode(`event: ping\ndata: {"ts":${Date.now()}}\n\n`));
+              controller.enqueue(encoder.encode(frame));
             } catch {
-              clearInterval(interval);
+              stop();
             }
+          };
+          enqueue(workbenchProjectionInitFrame(tenantId, connectedAt));
+
+          interval = setInterval(() => {
+            enqueue(`event: ping\ndata: {"ts":${Date.now()}}\n\n`);
           }, 15000);
 
           request.signal?.addEventListener("abort", () => {
-            clearInterval(interval);
+            stop();
             try {
               controller.close();
             } catch {}
           });
+        },
+        cancel() {
+          stop();
         },
       });
 

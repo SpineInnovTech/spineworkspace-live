@@ -18,7 +18,7 @@
 
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import type { SyncQueueMessage } from "@spineworkspace/types";
+import { FULL_SYNC_DELAY_HOURS, type SyncQueueMessage } from "@spineworkspace/types";
 
 // ───────────────────────────────────────────────────────────────────────
 // Sync Checkpoints — Durable cursor tracking in Cloudflare D1
@@ -247,7 +247,7 @@ interface ConnectorStatus {
   lastCompletedJobId?: string;
 }
 
-const DEFAULT_FULL_SYNC_DELAY_HOURS = 0; // background work starts on the next scheduler sweep
+const DEFAULT_FULL_SYNC_DELAY_HOURS = FULL_SYNC_DELAY_HOURS;
 
 /**
  * KV TTL for connector status entries.
@@ -992,12 +992,10 @@ async function handleScheduled(env: Bindings): Promise<void> {
     }
 
     const creamyAt = status.last_creamy_at ? Date.parse(status.last_creamy_at) : Number.NaN;
-    const fullSyncDue =
-      Number.isFinite(creamyAt) &&
-      !status.last_full_sync_at &&
-      Date.now() - creamyAt >= fullSyncDelayMs;
+    const awaitingFullSync = Number.isFinite(creamyAt) && !status.last_full_sync_at;
+    if (awaitingFullSync && Date.now() - creamyAt < fullSyncDelayMs) continue;
 
-    if (fullSyncDue) {
+    if (awaitingFullSync) {
       const syncMsg = buildSyncMessage({
         tenantId,
         provider,

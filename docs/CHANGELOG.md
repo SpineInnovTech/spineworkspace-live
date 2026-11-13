@@ -1,3 +1,28 @@
+# Changelog
+
+## 2026-11-13 — Full-sync countdown and event heartbeat
+
+- The first-data countdown includes only providers that still have no full sync. A later delta sync reads as sync in progress. Cancelling the workbench event stream, or a failed write on it, clears the heartbeat timer.
+- Local proof: workspace initial-data 19 tests, and the gateway stream cancel test. No Worker was deployed. [Evidence](evidence/2026-11-13/full-sync-countdown-heartbeat.md).
+
+## 2026-11-13 — Learning Fabric around verified outcomes
+
+- Neural adaptation learns what is likely to be useful. Spine still decides what is true, Governance still decides what is allowed, and the Capability Fabric still decides what can be done. A model ranks eligible, authorized choices. It does not rewrite agents, permissions, or canonical records.
+- Training examples start at a reconciled outcome. Fast adaptation updates session statistics. Neural weights move only after offline training, a shadow test, and governance approval. Tenant adapters stay on their own tenant. The first five uses are context retrieval, capability ranking, recommendation ranking, agent routing, and projection personalization.
+- No model was trained and no Worker was deployed. [Evidence](evidence/2026-11-13/learning-fabric.md).
+
+## 2026-11-13 — Spine is the hub, projections are the spokes
+
+- The hub is the Spine Fabric. Gateway stays the access boundary, and Governance stays the authority for policy and consequences. The Workbench reads a projection from the Projection Service. It does not read raw Spine tables or compose business truth from SaaS APIs.
+- Immediate reads, capability resolution, policy checks, approvals, and command preparation stay request/response. Ingestion, projection rebuild, signals, continuity, audit, reconciliation, and live refresh are events. Consequential work stays a command until readback is reconciled. `projection.updated` names the projections the engine affected, and only those views re-read.
+- A connector sync completion is an observation, not a projection commit. The access stream does not invent a rehydrate. No Worker was deployed. [Evidence](evidence/2026-11-13/workbench-spine-hub-projection-spokes.md).
+
+## 2026-11-13 — Creamy data load, then full sync in 12 hours
+
+- Signup records a creamy load plan and asks connector sync to admit one bounded extract when a unique authorized connection exists. Opening the workspace still succeeds when nothing can be admitted. The full sync waits 12 hours after the creamy extract, and a sweep before that does not start another sync.
+- The schedule is ingestion. It does not write a projection, and provider sync completion is not business truth.
+- Local proof: connector-sync admission and readiness, gateway signup, the journey plan, the initial-data banner, and workspace start. No Worker was deployed. [Evidence](evidence/2026-11-13/signup-creamy-full-sync.md).
+
 ## 2026-11-13 — Account Success signup to the next session
 
 - Account Success and Technical Account Success share one governed sequence from signup through the next work session. The workbench asks which responsibility applies, opens that projection, and shows an empty home until customer context exists. Discovery does not bind or ingest. A proposal is not execution, and a provider acknowledgement is not complete until readback matches.

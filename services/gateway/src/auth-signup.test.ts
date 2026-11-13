@@ -103,6 +103,7 @@ describe("unauthenticated signup identity isolation", () => {
       token: string;
       user: { id: string; email: string };
       tenant: { id: string };
+      dataLoad: { phase: string; creamyStartedAt: string; fullSyncDueAt: string; fullSyncDelayHours: number };
     };
     const verified = await verifyJWT(
       body.token,
@@ -116,6 +117,11 @@ describe("unauthenticated signup identity isolation", () => {
     expect(body.user.id).not.toBe("existing-principal");
     expect(verified.payload?.tenant_id).toBe(body.tenant.id);
     expect(body.user.email).toBe("new@example.test");
+    expect(body.dataLoad).toMatchObject({ phase: "creamy", fullSyncDelayHours: 12 });
+    expect(Date.parse(body.dataLoad.fullSyncDueAt) - Date.parse(body.dataLoad.creamyStartedAt)).toBe(
+      12 * 60 * 60 * 1000
+    );
+    expect(JSON.parse((raw.prepare("SELECT metadata FROM tenants").get() as { metadata: string }).metadata).data_load.phase).toBe("creamy");
     expect(
       raw
         .prepare("SELECT COUNT(*) AS n FROM tenant_users WHERE principal_id='existing-principal'")
