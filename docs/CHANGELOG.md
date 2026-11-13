@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Public frames use the console type and spacing
+
+- Planning-note section labels, the public architecture page, the sign-in wordmark, and the session recovery title use the console eyebrow, title, and body spacing. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Intelligence, Pipeline, and Control views use the shared button
 
 - The view switchers mark the current page with the shared button. The other views stay available as the same control. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

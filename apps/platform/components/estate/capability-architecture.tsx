@@ -362,7 +362,7 @@ export function CapabilityArchitecture() {
       {viewMode === "grid" && (
         <div className="px-4 lg:px-6 pb-8">
           <div className="flex items-baseline justify-between gap-4">
-            <h2 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">13 role workbenches — click to see AI capabilities</h2>
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">13 role workbenches — click to see AI capabilities</h2>
             <span className="hidden sm:inline text-xs text-muted-foreground">Tool plane = CRUD · Cognitive plane = AI (the SKU)</span>
           </div>
 
@@ -510,7 +510,7 @@ export function CapabilityArchitecture() {
           <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <h2 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Commercial tiers — charge by AI, not by workbench</h2>
+                <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Commercial tiers — charge by AI, not by workbench</h2>
                 <p className="mt-2 max-w-[640px] text-sm leading-relaxed text-muted-foreground">Tool plane is free (gets them in). Cognitive plane is the product. Tiers unlock more AI capabilities, not more workbenches — though Enterprise bundles all 13.</p>
               </div>
               <span className="rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">AI is the SKU</span>
@@ -588,7 +588,7 @@ export function CapabilityArchitecture() {
           </div>
 
           <div className="mt-6 rounded-lg border border-border bg-card p-6 shadow-sm">
-            <h3 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Standalone deployments — same shell, filtered Work</h3>
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Standalone deployments — same shell, filtered Work</h3>
             <p className="mt-2 max-w-[720px] text-sm leading-relaxed text-muted-foreground">Each role can deploy as standalone (sales.spineworkspace.com) without forking code. It&apos;s the same Next.js app — middleware checks hostname → resolves role → filters Work nav → checks entitlements → renders. Data isolated by tenant header. One codebase, 13 deployments, zero duplication.</p>
             <div className="mt-4 grid grid-cols-12 gap-3">
               {[

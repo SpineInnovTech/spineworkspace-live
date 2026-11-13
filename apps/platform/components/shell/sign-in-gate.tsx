@@ -14,7 +14,7 @@ export function SignInGate({ loginUrl }: { loginUrl: string | null }) {
           <LogoMark size="sm" />
           <div className="leading-none">
             <p className="text-sm font-semibold">SpineWorkspace</p>
-            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               Platform
             </p>
           </div>

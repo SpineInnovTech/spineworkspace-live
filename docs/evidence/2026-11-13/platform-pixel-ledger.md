@@ -157,6 +157,10 @@ Integrations no longer repeats a second page title under the console heading. Th
 
 The sign-in continuation, the session recovery retry and sign-in actions, the Twin rail entry, and the Integrations return control use the shared console button. The sign-in gate was opened locally without a session, in light and with the dark class applied. The button label is Continue with One Access, and its address is the One Access login URL. Session recovery and the Twin rail were not opened in the browser. A signed-in console was not opened.
 
+## Public frame type, 2026-11-13
+
+Planning-note section labels now use the 11px console eyebrow. The public architecture page body uses the console `py-4` inset. The sign-in wordmark uses the same 11px tracked eyebrow. Session recovery uses the console display title and the console body inset. Sign-in, planning-note, architecture, onboarding, and connection-scope tests passed: 5 files, 18/18. `pnpm exec tsc --noEmit` in `apps/platform` was clean. The served architecture page and the sign-in gate were opened at 1440 and 390. Estate planning notes stay behind the platform-owner gate, so those section labels were not opened in the browser. Verdict remains PARTIALLY COMPLETE.
+
 ## Console view switchers, 2026-11-13
 
 Intelligence, Pipeline, and Control used plain text links for their views, with no current-page mark. Each switcher now uses the shared button. The open view is the filled button, and the other views stay on the same control. Intelligence, Pipeline, Control, and Fabric layout tests passed: 4 files, 38/38. `pnpm exec tsc --noEmit` in `apps/platform` was clean. The signed-in pages were not opened. Verdict remains PARTIALLY COMPLETE.

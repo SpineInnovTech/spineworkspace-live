@@ -5,9 +5,9 @@ import { platformLoginUrl } from "@/lib/platform-login";
 export function SessionRecovery() {
   const loginUrl = platformLoginUrl(process.env.ONE_ACCESS_LOGIN_URL ?? null);
   return (
-    <section className="m-6" aria-labelledby="session-recovery-title">
+    <section className="px-4 py-4 lg:px-6" aria-labelledby="session-recovery-title">
       <Panel>
-        <h1 id="session-recovery-title" className="text-xl font-semibold">
+        <h1 id="session-recovery-title" className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
           We couldn’t verify your session
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">

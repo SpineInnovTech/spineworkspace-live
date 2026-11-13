@@ -190,7 +190,7 @@ export function CommercialPlaybook() {
       {/* Portfolio — grouped by commercial potential */}
       <div id="portfolio" className="px-4 lg:px-6 py-8">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Portfolio — grouped by how you sell it</h2>
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Portfolio — grouped by how you sell it</h2>
           <span className="text-xs text-muted-foreground">Recorded prices. Scores are not a current measurement.</span>
         </div>
 
@@ -270,7 +270,7 @@ export function CommercialPlaybook() {
 
       {/* Three paths */}
       <div id="paths" className="px-4 lg:px-6 py-8">
-        <h2 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Three paths — pick one, don&apos;t merge</h2>
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Three paths — pick one, don&apos;t merge</h2>
         <p className="mt-2 max-w-[720px] text-sm leading-relaxed text-muted-foreground">
           All three keep codebases separate. Difference is how customers experience them: 4 logins (A), 1 login via gateway (B), or 1 codebase eventually (C). Start with A, graduate to B, harvest to C.
         </p>

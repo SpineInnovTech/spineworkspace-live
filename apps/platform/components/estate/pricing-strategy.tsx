@@ -269,7 +269,7 @@ export function PricingStrategy() {
       {/* Pricing tiers */}
       <div className="px-4 lg:px-6 pb-6">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Tiers — base + flow, not per-connector</h2>
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Tiers — base + flow, not per-connector</h2>
           <span className="hidden sm:inline text-xs text-muted-foreground">All tiers: unlimited connectors · pay for flow</span>
         </div>
         <div className="mt-4 grid grid-cols-12 gap-3">
