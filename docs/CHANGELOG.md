@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Planning notes use theme status color and the console radius
+
+- Fixed light amber, emerald, sky, red, and violet fills on the estate planning notes now use the theme status colors, so the text stays readable when the console is dark. Cards use the console radius. A release review that changed after sign-off uses the warning color, and a confirmed connection fact uses the success color. The five owned-memory comparison cells keep their light violet fill and dark text. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Session, sign-out, and catalog cards use the console surface
 
 - A session that needs renewal uses the shared button for Try again and Sign in. Sign-out uses the shared button in the account menu and on Personal One Access. Provider cards and connection review links use the console card radius. The estate planning strip and harvest notes use the theme warning color, so the note stays readable when the console is dark. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

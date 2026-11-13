@@ -319,7 +319,7 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
                                 </div>
                                 <p>{r.review.reason}</p>
                                 {r.review.revision !== r.revision ? (
-                                  <p className="text-xs text-amber-700">
+                                  <p className="text-xs text-[var(--warning-muted-foreground)]">
                                     Record changed after this review.
                                   </p>
                                 ) : null}

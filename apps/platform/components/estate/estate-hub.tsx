@@ -120,29 +120,29 @@ export function EstateHub() {
 
       <div className="px-4 py-5 lg:px-6">
           <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-            <div className="rounded-2xl border bg-card px-4 py-3">
+            <div className="rounded-lg border bg-card px-4 py-3">
               <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Total surfaces</div>
               <div className="mt-1 flex items-baseline gap-2">
                 <span className="text-2xl font-semibold tracking-tight text-foreground">30</span>
                 <span className="text-xs text-muted-foreground">listed</span>
               </div>
             </div>
-            <div className="rounded-2xl border bg-card px-4 py-3">
+            <div className="rounded-lg border bg-card px-4 py-3">
               <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Production</div>
               <div className="mt-1 flex items-baseline gap-2">
                 <span className="text-2xl font-semibold tracking-tight text-foreground">19</span>
                 <span className="text-xs text-muted-foreground">listed on Cloudflare Workers</span>
               </div>
             </div>
-            <div className="rounded-2xl border bg-card px-4 py-3">
+            <div className="rounded-lg border bg-card px-4 py-3">
               <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Visitors 24h</div>
               <div className="mt-1 text-sm font-medium text-foreground">Not read</div>
             </div>
-            <div className="rounded-2xl border bg-card px-4 py-3">
+            <div className="rounded-lg border bg-card px-4 py-3">
               <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Requests 24h</div>
               <div className="mt-1 text-sm font-medium text-foreground">Not read</div>
             </div>
-            <div className="rounded-2xl border bg-card px-4 py-3">
+            <div className="rounded-lg border bg-card px-4 py-3">
               <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Open issues</div>
               <div className="mt-1 text-sm font-medium text-foreground">Not read</div>
             </div>
@@ -153,14 +153,14 @@ export function EstateHub() {
           {/* Left: Strategy */}
           <div className="col-span-12 lg:col-span-3">
             <div className="sticky top-4 space-y-4">
-              <div className="rounded-2xl border bg-card p-5">
+              <div className="rounded-lg border bg-card p-5">
                 <h2 className="text-xs font-semibold uppercase tracking-widest text-foreground">How to use them</h2>
                 <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                   You don&apos;t need to rebuild. You need a <span className="font-semibold text-foreground">routing layer</span> that makes the 30 surfaces feel like one product.
                 </p>
 
                 <div className="mt-4 space-y-3">
-                  <div className="rounded-xl bg-foreground p-3.5 text-background">
+                  <div className="rounded-lg bg-foreground p-3.5 text-background">
                     <div className="text-[11px] font-semibold uppercase tracking-widest text-background/70">Tier 1 — Production</div>
                     <div className="mt-1 text-sm font-medium">Cloudflare Workers</div>
                     <div className="mt-1 text-xs leading-relaxed text-background/80">Recorded marketing and app hosts. This page does not measure whether they are serving traffic.</div>
@@ -170,7 +170,7 @@ export function EstateHub() {
                     </div>
                   </div>
 
-                  <div className="rounded-xl border bg-background p-3.5">
+                  <div className="rounded-lg border bg-background p-3.5">
                     <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Tier 2 — Unified Dev</div>
                     <div className="mt-1 text-sm font-medium text-foreground">Vercel · spineworkspace-live</div>
                     <div className="mt-1 text-xs leading-relaxed text-muted-foreground">This repo. The <span className="font-semibold">only</span> place to build new workbench UI. All 18 domain workbenches live here as code (packages/workbenches).</div>
@@ -189,7 +189,7 @@ export function EstateHub() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border bg-card p-5">
+              <div className="rounded-lg border bg-card p-5">
                 <h3 className="text-xs font-semibold uppercase tracking-widest text-foreground">3-step playbook</h3>
                 <ol className="mt-3 space-y-3">
                   <li className="flex gap-3">
@@ -216,7 +216,7 @@ export function EstateHub() {
                 </ol>
               </div>
 
-              <div className="rounded-2xl bg-foreground p-5 text-background">
+              <div className="rounded-lg bg-foreground p-5 text-background">
                 <h3 className="text-xs font-semibold uppercase tracking-widest text-background/70">Where code lives</h3>
                 <div className="mt-3 space-y-2 font-mono text-[11px] leading-relaxed">
                   <div className="flex justify-between"><span className="text-background/70">18 workbenches</span><span>packages/workbenches/src/*</span></div>
@@ -225,7 +225,7 @@ export function EstateHub() {
                   <div className="flex justify-between"><span className="text-background/70">Marketing</span><span>apps/marketing</span></div>
                   <div className="flex justify-between"><span className="text-background/70">Backend</span><span>services/* (Workers)</span></div>
                 </div>
-                <div className="mt-4 rounded-xl bg-background/15 p-3">
+                <div className="mt-4 rounded-lg bg-background/15 p-3">
                   <div className="text-[11px] font-medium">This page is a static list.</div>
                   <div className="mt-1 text-xs leading-relaxed text-background/80">It does not read deploy, analytics, or incident APIs. Verified controls stay on the Control Board.</div>
                 </div>
@@ -236,7 +236,7 @@ export function EstateHub() {
           {/* Right: Catalog */}
           <div className="col-span-12 lg:col-span-9">
             {/* Filters */}
-            <div className="rounded-2xl border bg-card p-4">
+            <div className="rounded-lg border bg-card p-4">
               <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <div className="flex flex-wrap gap-1.5">
                   {CATEGORIES.map((cat) => (
@@ -294,7 +294,7 @@ export function EstateHub() {
                         href={item.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="group relative flex flex-col rounded-2xl border bg-card p-4 transition hover:border-border hover:shadow-sm"
+                        className="group relative flex flex-col rounded-lg border bg-card p-4 transition hover:border-border hover:shadow-sm"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <h3 className="text-sm font-semibold leading-tight text-foreground group-hover:text-foreground">{item.name}</h3>
@@ -317,10 +317,10 @@ export function EstateHub() {
                           </div>
                         </div>
                         {item.id === 19 && (
-                          <div className="mt-3 rounded-xl bg-muted px-3 py-2 text-[11px] font-medium text-foreground ring-1 ring-border">Recorded product app address. Traffic is not measured here.</div>
+                          <div className="mt-3 rounded-lg bg-muted px-3 py-2 text-[11px] font-medium text-foreground ring-1 ring-border">Recorded product app address. Traffic is not measured here.</div>
                         )}
                         {item.id === 20 && (
-                          <div className="mt-3 rounded-xl bg-foreground px-3 py-2 text-[11px] font-medium text-background">★ You are here — build new workbenches in this project</div>
+                          <div className="mt-3 rounded-lg bg-foreground px-3 py-2 text-[11px] font-medium text-background">★ You are here — build new workbenches in this project</div>
                         )}
                         {item.id === 26 && (
                           <div className="mt-3 rounded-lg bg-warning/10 px-3 py-2 text-[11px] leading-relaxed text-warning ring-1 ring-warning/40">
@@ -339,19 +339,19 @@ export function EstateHub() {
               <h3 className="text-xs font-semibold uppercase tracking-widest">Notes recorded on 2026-11-03</h3>
               <p className="mt-2 text-xs leading-relaxed">These notes are not rechecked. They are not the current incident list.</p>
               <div className="mt-3 grid gap-2 md:grid-cols-2">
-                <div className="rounded-xl bg-card p-3 ring-1 ring-warning/40">
+                <div className="rounded-lg bg-card p-3 ring-1 ring-warning/40">
                   <div className="flex items-center gap-2"><span className="text-xs font-semibold text-foreground">Continuity build failed</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-foreground">recorded</span></div>
                   <div className="mt-1 text-xs text-muted-foreground">A 2026-11-02 note recorded a failed build for continuity.spineworkspace.com. This page does not recheck it.</div>
                 </div>
-                <div className="rounded-xl bg-card p-3 ring-1 ring-warning/40">
+                <div className="rounded-lg bg-card p-3 ring-1 ring-warning/40">
                   <div className="flex items-center gap-2"><span className="text-xs font-semibold text-foreground">AI Native Integration — no build</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-foreground">recorded</span></div>
                   <div className="mt-1 text-xs text-muted-foreground">A 2026-11-03 note recorded failed builds. This page does not recheck them, and the address is not in the catalog.</div>
                 </div>
-                <div className="rounded-xl bg-card p-3 ring-1 ring-warning/40">
+                <div className="rounded-lg bg-card p-3 ring-1 ring-warning/40">
                   <div className="flex items-center gap-2"><span className="text-xs font-semibold text-foreground">AI Workspace — DNS missing</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-foreground">recorded</span></div>
                   <div className="mt-1 text-xs text-muted-foreground">A 2026-11-03 note said Cloudflare DNS was missing for ai-workspace.spineworkspace.com. This page does not recheck it.</div>
                 </div>
-                <div className="rounded-xl bg-card p-3 ring-1 ring-warning/40">
+                <div className="rounded-lg bg-card p-3 ring-1 ring-warning/40">
                   <div className="flex items-center gap-2"><span className="text-xs font-semibold text-foreground">TwinSpace — recorded 403 note</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-foreground">recorded</span></div>
                   <div className="mt-1 text-xs text-muted-foreground">A 2026-11-03 note recorded 403 responses at the edge. This page does not recheck them.</div>
                 </div>
@@ -360,17 +360,17 @@ export function EstateHub() {
 
             {/* Bottom CTA */}
             <div className="mt-6 grid gap-4 md:grid-cols-3">
-              <div className="rounded-2xl border bg-card p-5">
+              <div className="rounded-lg border bg-card p-5">
                 <h4 className="text-sm font-semibold text-foreground">For users</h4>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Bookmark this Estate Hub. It&apos;s your launcher — every workbench, one search. No more guessing URLs.</p>
                 <div className="mt-3 text-xs font-medium text-foreground">→ Share: /estate</div>
               </div>
-              <div className="rounded-2xl border bg-card p-5">
+              <div className="rounded-lg border bg-card p-5">
                 <h4 className="text-sm font-semibold text-foreground">For builders</h4>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Don&apos;t create a new Vercel project. Add a workbench in <code className="rounded bg-muted px-1 py-0.5">packages/workbenches</code> and it appears in the unified app.</p>
                 <div className="mt-3 text-xs font-medium text-foreground">→ See packages/workbenches/src/*</div>
               </div>
-              <div className="rounded-2xl bg-foreground p-5 text-background">
+              <div className="rounded-lg bg-foreground p-5 text-background">
                 <h4 className="text-sm font-semibold">Next step</h4>
                 <p className="mt-1 text-xs leading-relaxed text-background/80">Verified tenant, release, and incident controls stay on the Control Board.</p>
                 <Link href="/control" className="mt-3 inline-flex rounded-full bg-card px-3 py-1.5 text-xs font-semibold text-foreground">Open Control Board</Link>

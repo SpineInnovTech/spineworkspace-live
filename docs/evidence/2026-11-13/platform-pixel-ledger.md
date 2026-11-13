@@ -157,6 +157,10 @@ Integrations no longer repeats a second page title under the console heading. Th
 
 The sign-in continuation, the session recovery retry and sign-in actions, the Twin rail entry, and the Integrations return control use the shared console button. The sign-in gate was opened locally without a session, in light and with the dark class applied. The button label is Continue with One Access, and its address is the One Access login URL. Session recovery and the Twin rail were not opened in the browser. A signed-in console was not opened.
 
+## Planning-note status color, 2026-11-13
+
+The commercial, pricing, capability, intelligence, and cumulative-plan notes used fixed light fills with dark text. Those fills now use the theme warning, success, info, danger, and primary colors, and the cards use the console radius. The five owned-memory comparison cells still use the light violet fill with dark text. A changed release review uses the warning color. A confirmed connection fact uses the success color. Planning-note, Estate Hub, and Integration Manager tests passed. The owner pages were not opened in a browser.
+
 ## Session, sign-out, and catalog cards, 2026-11-13
 
 A failed session renewal offers Try again and Sign in on the shared button. Sign-out in the account menu and on Personal One Access uses the same button. Provider cards and the connection review link use the console card radius. The estate planning strip, harvest tier, and recorded-note block use the theme warning color instead of a fixed light amber fill. Session renewal, Integration Manager, and Estate Hub tests passed. These screens were not opened in a signed-in browser.

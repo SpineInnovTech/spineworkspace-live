@@ -850,7 +850,7 @@ export function IntegrationManager({
                         <dd className="mt-1 inline-flex items-center gap-1 font-medium">
                           {row.cells[key] === "yes" ? (
                             <>
-                              <Check className="size-3.5 text-emerald-600" />
+                              <Check className="size-3.5 text-success" />
                               Confirmed
                             </>
                           ) : row.cells[key] === "no" ? (
