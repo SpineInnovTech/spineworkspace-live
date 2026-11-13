@@ -37,13 +37,16 @@ export const EXCLUDED_TRAINING_SOURCES = [
   "unreconciled-action",
 ] as const;
 
-const EXCLUDED_TRAINING_SOURCE_SET: ReadonlySet<string> = new Set(EXCLUDED_TRAINING_SOURCES);
-
+/**
+ * Reconciliation alone is not a training example. The source has to be
+ * the verified outcome. A blank source, an unrecognized source, an
+ * earlier step on the path, and every excluded source stay out.
+ */
 export function trainingExampleAccepted(input: {
   readonly reconciled: boolean;
   readonly source: string;
 }): boolean {
-  return input.reconciled && !EXCLUDED_TRAINING_SOURCE_SET.has(input.source);
+  return input.reconciled && input.source === "verified-outcome";
 }
 
 /**

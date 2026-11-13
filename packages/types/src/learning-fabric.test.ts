@@ -73,6 +73,10 @@ describe("learning fabric contract", () => {
     expect(trainingExampleAccepted({ reconciled: true, source: "unreconciled-action" })).toBe(
       false
     );
+    expect(trainingExampleAccepted({ reconciled: true, source: "" })).toBe(false);
+    expect(trainingExampleAccepted({ reconciled: true, source: "execution" })).toBe(false);
+    expect(trainingExampleAccepted({ reconciled: true, source: "training-signal" })).toBe(false);
+    expect(trainingExampleAccepted({ reconciled: true, source: "unknown-feed" })).toBe(false);
   });
 
   it("ranks eligible authorized routes and leaves the resolver order when evidence is absent", () => {
