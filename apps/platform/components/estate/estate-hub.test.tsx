@@ -46,6 +46,11 @@ it("lists recorded surfaces without presenting analytics or incidents as live", 
   expect(container.innerHTML).not.toContain("bg-[#ff3b30]");
   expect(container.innerHTML).not.toContain("#ffca28");
   expect(container.innerHTML).toContain("shadow-sm");
+  const stats = [...container.querySelectorAll("div")].find(
+    (node) => node.className.includes("rounded-lg") && node.textContent?.includes("Total surfaces"),
+  );
+  expect(stats?.parentElement?.parentElement?.className).toContain("py-4");
+  expect(stats?.parentElement?.parentElement?.className).not.toContain("py-5");
   expect(container.innerHTML).not.toContain("tracking-widest");
   expect(container.innerHTML).not.toContain("max-w-[1440px]");
   expect(container.innerHTML).not.toContain("bg-zinc-900");

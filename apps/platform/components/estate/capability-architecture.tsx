@@ -295,13 +295,13 @@ export function CapabilityArchitecture() {
       />
 
       {/* Hero */}
-      <div className="px-4 lg:px-6 pb-6 pt-8">
+      <div className="px-4 py-4 lg:px-6">
         <div className="max-w-[760px]">
           <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
             <span className="h-1.5 w-1.5 rounded-full bg-primary" />
             You&apos;re right — the shell is common. AI is the product.
           </div>
-          <p className="mt-4 font-display text-balance text-3xl font-semibold tracking-tight text-foreground">
+          <p className="mt-4 font-display text-balance text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             One workbench shell.
             <br />
             <span className="text-muted-foreground">13 role projections. AI is the SKU.</span>
@@ -361,7 +361,7 @@ export function CapabilityArchitecture() {
 
       {/* 13 workbenches grid */}
       {viewMode === "grid" && (
-        <div className="px-4 lg:px-6 pb-8">
+        <div className="px-4 pb-4 lg:px-6">
           <div className="flex items-baseline justify-between gap-4">
             <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">13 role workbenches — click to see AI capabilities</h2>
             <span className="hidden sm:inline text-xs text-muted-foreground">Tool plane = CRUD · Cognitive plane = AI (the SKU)</span>
@@ -507,7 +507,7 @@ export function CapabilityArchitecture() {
 
       {/* Tiers view */}
       {viewMode === "tiers" && (
-        <div className="px-4 lg:px-6 pb-8">
+        <div className="px-4 pb-4 lg:px-6">
           <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
@@ -611,7 +611,7 @@ export function CapabilityArchitecture() {
       )}
 
       {/* Footer */}
-      <div className="px-4 lg:px-6 pb-10">
+      <div className="px-4 pb-4 lg:px-6">
         <div className="rounded-lg border border-border bg-foreground p-6 text-background">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>

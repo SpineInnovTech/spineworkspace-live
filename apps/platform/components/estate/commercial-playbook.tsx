@@ -130,13 +130,13 @@ export function CommercialPlaybook() {
       />
 
       {/* Hero — the answer */}
-      <div className="px-4 lg:px-6 pb-8 pt-10">
+      <div className="px-4 py-4 lg:px-6">
         <div className="max-w-[760px]">
           <div className="inline-flex items-center gap-2 rounded-full border border-warning/40 bg-warning/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--warning-muted-foreground)]">
             <span className="h-1.5 w-1.5 rounded-full bg-warning" />
             You don&apos;t need to merge. You need a gateway.
           </div>
-          <p className="mt-4 font-display text-balance text-3xl font-semibold tracking-tight text-foreground">
+          <p className="mt-4 font-display text-balance text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             Keep 30 apps where they are.
             <br />
             <span className="text-muted-foreground">Sell them as one product.</span>
@@ -189,7 +189,7 @@ export function CommercialPlaybook() {
       </div>
 
       {/* Portfolio — grouped by commercial potential */}
-      <div id="portfolio" className="px-4 lg:px-6 py-8">
+      <div id="portfolio" className="px-4 py-4 lg:px-6">
         <div className="flex items-baseline justify-between gap-4">
           <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Portfolio — grouped by how you sell it</h2>
           <span className="text-xs text-muted-foreground">Recorded prices. Scores are not a current measurement.</span>
@@ -270,7 +270,7 @@ export function CommercialPlaybook() {
       </div>
 
       {/* Three paths */}
-      <div id="paths" className="px-4 lg:px-6 py-8">
+      <div id="paths" className="px-4 py-4 lg:px-6">
         <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Three paths — pick one, don&apos;t merge</h2>
         <p className="mt-2 max-w-[720px] text-sm leading-relaxed text-muted-foreground">
           All three keep codebases separate. Difference is how customers experience them: 4 logins (A), 1 login via gateway (B), or 1 codebase eventually (C). Start with A, graduate to B, harvest to C.
@@ -382,7 +382,7 @@ export function CommercialPlaybook() {
       </div>
 
       {/* Minimal checklist to charge */}
-      <div className="px-4 lg:px-6 py-8">
+      <div className="px-4 py-4 lg:px-6">
         <div className="grid grid-cols-12 gap-4">
           <div className="col-span-12 lg:col-span-7 rounded-lg border border-border bg-card p-6 shadow-sm">
             <h3 className="text-sm font-semibold text-foreground">Illustrative checklist — nothing here is recorded as complete</h3>
@@ -480,7 +480,7 @@ export function CommercialPlaybook() {
       </div>
 
       {/* Footer */}
-      <div className="border-t border-border py-6">
+      <div className="border-t border-border py-4">
         <div className="px-4 lg:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
             <span>SpineWorkspace Commercial Playbook · No merge required · Gateway architecture · Nov 2026</span>

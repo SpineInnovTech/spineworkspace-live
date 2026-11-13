@@ -111,13 +111,13 @@ export function PricingStrategy() {
       />
 
       {/* Hero */}
-      <div className="px-4 lg:px-6 pb-6 pt-8">
+      <div className="px-4 py-4 lg:px-6">
         <div className="max-w-[760px]">
           <div className="inline-flex items-center gap-2 rounded-full border border-success/30 bg-success/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--success-muted-foreground)]">
             <span className="h-1.5 w-1.5 rounded-full bg-success" />
             You&apos;re right — per-connector pricing is wrong
           </div>
-          <p className="mt-4 font-display text-balance text-3xl font-semibold tracking-tight text-foreground">
+          <p className="mt-4 font-display text-balance text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             Connectors are free.
             <br />
             <span className="text-muted-foreground">You pay for data flowing through pipelines.</span>
@@ -268,7 +268,7 @@ export function PricingStrategy() {
       </div>
 
       {/* Pricing tiers */}
-      <div className="px-4 lg:px-6 pb-6">
+      <div className="px-4 pb-4 lg:px-6">
         <div className="flex items-baseline justify-between gap-4">
           <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Tiers — base + flow, not per-connector</h2>
           <span className="hidden sm:inline text-xs text-muted-foreground">All tiers: unlimited connectors · pay for flow</span>
@@ -319,7 +319,7 @@ export function PricingStrategy() {
       </div>
 
       {/* Interactive calculator */}
-      <div className="px-4 lg:px-6 pb-8">
+      <div className="px-4 pb-4 lg:px-6">
         <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>

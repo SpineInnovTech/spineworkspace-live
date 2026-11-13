@@ -118,7 +118,7 @@ export function EstateHub() {
         }
       />
 
-      <div className="px-4 py-5 lg:px-6">
+      <div className="px-4 py-4 lg:px-6">
           <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
             <div className="rounded-lg border border-border bg-card shadow-sm px-4 py-3">
               <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Total surfaces</div>
@@ -148,7 +148,7 @@ export function EstateHub() {
             </div>
           </div>
 
-      <div className="py-6">
+      <div className="py-4">
         <div className="grid grid-cols-12 gap-6">
           {/* Left: Strategy */}
           <div className="col-span-12 lg:col-span-3">

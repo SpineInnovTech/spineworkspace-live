@@ -46,13 +46,13 @@ export function IntelligenceMemory() {
       />
 
       {/* Hero — the principle */}
-      <div className="px-4 lg:px-6 pb-6 pt-8">
+      <div className="px-4 py-4 lg:px-6">
         <div className="max-w-[760px]">
           <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
             <span className="h-1.5 w-1.5 rounded-full bg-primary" />
             Your principle — built
           </div>
-          <p className="mt-4 font-display text-balance text-3xl font-semibold tracking-tight text-foreground">
+          <p className="mt-4 font-display text-balance text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             Intelligence is rented.
             <br />
             <span className="text-primary">Memory is yours.</span>
@@ -231,7 +231,7 @@ export function IntelligenceMemory() {
       </div>
 
       {/* Comparison table */}
-      <div className="px-4 lg:px-6 pb-6">
+      <div className="px-4 pb-4 lg:px-6">
         <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
           <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Rented vs Owned — side by side</div>
           <div className="mt-4 overflow-hidden rounded-lg border border-border">
@@ -262,7 +262,7 @@ export function IntelligenceMemory() {
       </div>
 
       {/* Commercial model */}
-      <div className="px-4 lg:px-6 pb-8">
+      <div className="px-4 pb-4 lg:px-6">
         <div className="grid grid-cols-12 gap-3">
           <div className="col-span-12 lg:col-span-8 rounded-lg border border-border bg-card p-5 shadow-sm">
             <div className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Commercial model — we charge for memory, not intelligence</div>

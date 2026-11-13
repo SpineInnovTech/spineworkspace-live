@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Planning notes use the console body inset
+
+- Estate Hub and the five planning notes use the console body inset under the page heading. The second headline uses the console title sizes. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Planning-note actions use the shared button
 
 - Estate planning notes and Estate Hub send their navigation and view switches through the shared console button. Recorded chips and role cards stay as selection marks. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

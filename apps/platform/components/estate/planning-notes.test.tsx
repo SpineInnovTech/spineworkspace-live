@@ -64,6 +64,12 @@ describe("estate planning notes", () => {
     expect(billing?.className).toContain("bg-primary");
     expect(billing?.className).not.toContain("rounded-full");
     expect(container.querySelector("button")).toBeNull();
+    const poster = [...container.querySelectorAll("p")].find((node) => node.textContent?.includes("Connectors are free."));
+    expect(poster?.className).toContain("text-2xl");
+    expect(poster?.className).toContain("sm:text-3xl");
+    expect(poster?.parentElement?.parentElement?.className).toContain("py-4");
+    expect(container.innerHTML).not.toContain("pt-8");
+    expect(container.innerHTML).not.toContain("pt-10");
     expect(container.firstElementChild?.className).toContain("bg-background");
     expect(container.innerHTML).not.toContain("bg-[#0a0a0b]");
     expect(container.innerHTML).not.toContain("max-w-[1280px]");
