@@ -2,7 +2,7 @@
 
 ## Current — 2026-11-13
 
-- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Twin Home actions and accents use the shared button and console primary color. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
+- Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Session renewal, sign-out, catalog cards, and the estate planning strip use the console button, card, and warning color. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
 
 ## Now
 

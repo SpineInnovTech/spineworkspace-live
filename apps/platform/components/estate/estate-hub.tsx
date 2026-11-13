@@ -177,10 +177,10 @@ export function EstateHub() {
                     <div className="mt-2 text-[11px] font-medium text-foreground">→ Build here. Ship to Cloudflare.</div>
                   </div>
 
-                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5">
-                    <div className="text-[11px] font-semibold uppercase tracking-widest text-amber-700">Tier 3 — Harvest</div>
-                    <div className="mt-1 text-sm font-medium text-amber-950">Lovable / Firebase</div>
-                    <div className="mt-1 text-xs leading-relaxed text-amber-900">4 human workbenches with real UX to steal. Don&apos;t maintain — <span className="font-semibold">extract patterns</span> and rebuild in Tier 2.</div>
+                  <div className="rounded-lg border border-warning/40 bg-warning/10 p-3.5 text-warning">
+                    <div className="text-[11px] font-semibold uppercase tracking-widest">Tier 3 — Harvest</div>
+                    <div className="mt-1 text-sm font-medium">Lovable / Firebase</div>
+                    <div className="mt-1 text-xs leading-relaxed">4 human workbenches with real UX to steal. Don&apos;t maintain — <span className="font-semibold">extract patterns</span> and rebuild in Tier 2.</div>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       <span className="rounded-full bg-card px-2 py-0.5 text-[10px] font-medium border">cs.spineworkspace.com</span>
                       <span className="rounded-full bg-card px-2 py-0.5 text-[10px] font-medium border">TwinSpace</span>
@@ -323,7 +323,7 @@ export function EstateHub() {
                           <div className="mt-3 rounded-xl bg-foreground px-3 py-2 text-[11px] font-medium text-background">★ You are here — build new workbenches in this project</div>
                         )}
                         {item.id === 26 && (
-                          <div className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-900 ring-1 ring-amber-200">
+                          <div className="mt-3 rounded-lg bg-warning/10 px-3 py-2 text-[11px] leading-relaxed text-warning ring-1 ring-warning/40">
                             Harvest candidate — real CS UX to port into <code className="rounded bg-card px-1">packages/workbenches/cs</code>
                           </div>
                         )}
@@ -335,23 +335,23 @@ export function EstateHub() {
             </div>
 
             {/* Issues */}
-            <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5">
-              <h3 className="text-xs font-semibold uppercase tracking-widest text-amber-900">Notes recorded on 2026-11-03</h3>
-              <p className="mt-2 text-xs leading-relaxed text-amber-950">These notes are not rechecked. They are not the current incident list.</p>
+            <div className="mt-6 rounded-lg border border-warning/40 bg-warning/10 p-5 text-warning">
+              <h3 className="text-xs font-semibold uppercase tracking-widest">Notes recorded on 2026-11-03</h3>
+              <p className="mt-2 text-xs leading-relaxed">These notes are not rechecked. They are not the current incident list.</p>
               <div className="mt-3 grid gap-2 md:grid-cols-2">
-                <div className="rounded-xl bg-card p-3 ring-1 ring-amber-200">
+                <div className="rounded-xl bg-card p-3 ring-1 ring-warning/40">
                   <div className="flex items-center gap-2"><span className="text-xs font-semibold text-foreground">Continuity build failed</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-foreground">recorded</span></div>
                   <div className="mt-1 text-xs text-muted-foreground">A 2026-11-02 note recorded a failed build for continuity.spineworkspace.com. This page does not recheck it.</div>
                 </div>
-                <div className="rounded-xl bg-card p-3 ring-1 ring-amber-200">
+                <div className="rounded-xl bg-card p-3 ring-1 ring-warning/40">
                   <div className="flex items-center gap-2"><span className="text-xs font-semibold text-foreground">AI Native Integration — no build</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-foreground">recorded</span></div>
                   <div className="mt-1 text-xs text-muted-foreground">A 2026-11-03 note recorded failed builds. This page does not recheck them, and the address is not in the catalog.</div>
                 </div>
-                <div className="rounded-xl bg-card p-3 ring-1 ring-amber-200">
+                <div className="rounded-xl bg-card p-3 ring-1 ring-warning/40">
                   <div className="flex items-center gap-2"><span className="text-xs font-semibold text-foreground">AI Workspace — DNS missing</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-foreground">recorded</span></div>
                   <div className="mt-1 text-xs text-muted-foreground">A 2026-11-03 note said Cloudflare DNS was missing for ai-workspace.spineworkspace.com. This page does not recheck it.</div>
                 </div>
-                <div className="rounded-xl bg-card p-3 ring-1 ring-amber-200">
+                <div className="rounded-xl bg-card p-3 ring-1 ring-warning/40">
                   <div className="flex items-center gap-2"><span className="text-xs font-semibold text-foreground">TwinSpace — recorded 403 note</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-foreground">recorded</span></div>
                   <div className="mt-1 text-xs text-muted-foreground">A 2026-11-03 note recorded 403 responses at the edge. This page does not recheck them.</div>
                 </div>

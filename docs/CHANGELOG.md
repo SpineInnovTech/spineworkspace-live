@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Session, sign-out, and catalog cards use the console surface
+
+- A session that needs renewal uses the shared button for Try again and Sign in. Sign-out uses the shared button in the account menu and on Personal One Access. Provider cards and connection review links use the console card radius. The estate planning strip and harvest notes use the theme warning color, so the note stays readable when the console is dark. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Twin Home actions use the console button
 
 - Ask Twin no longer forces a navy fill and white label. Starting points use the shared outline button. Twin accents and history links use the console primary color. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

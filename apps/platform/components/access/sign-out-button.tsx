@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@spineworkspace/design-system";
 import { signOut } from "@/lib/api-client";
 
 export function SignOutButton({ compact = false }: { compact?: boolean }) {
@@ -21,9 +22,9 @@ export function SignOutButton({ compact = false }: { compact?: boolean }) {
 
   return (
     <div className={compact ? "space-y-2" : "mt-3 space-y-2"}>
-      <button type="button" onClick={handleSignOut} disabled={pending} className={compact ? "w-full px-3 py-2 text-left text-sm text-destructive hover:bg-accent disabled:opacity-50" : "rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-50"}>
+      <Button type="button" variant={compact ? "ghost" : "outline"} onClick={handleSignOut} disabled={pending} className={compact ? "h-auto w-full justify-start px-3 py-2 text-destructive" : "text-destructive"}>
         {pending ? "Signing out…" : "Sign out of this browser"}
-      </button>
+      </Button>
       {error ? <p role="alert" className={compact ? "px-3 pb-2 text-sm text-destructive" : "text-sm text-destructive"}>Sign-out could not be confirmed. Try again.</p> : null}
     </div>
   );

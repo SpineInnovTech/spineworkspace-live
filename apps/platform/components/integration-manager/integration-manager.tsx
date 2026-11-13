@@ -645,7 +645,7 @@ export function IntegrationManager({
                   <Link
                     key={row.id}
                     href={row.href || `/integrate/connections/${encodeURIComponent(row.id)}`}
-                    className="flex items-center justify-between rounded-xl border border-border p-4 text-sm font-medium"
+                    className="flex items-center justify-between rounded-lg border border-border bg-card p-4 text-sm font-medium"
                   >
                     Review {row.cells.connection || selectedProvider.name} permissions{" "}
                     <ArrowUpRight className="size-4" />
@@ -934,7 +934,7 @@ function ProviderGrid({
           type="button"
           key={provider.id}
           onClick={() => onSelect(provider.id)}
-          className="group flex flex-col rounded-xl border border-border bg-card p-5 text-left transition-colors hover:border-primary/50 hover:bg-muted/30 focus-visible:outline-2 focus-visible:outline-primary"
+          className="group flex flex-col rounded-lg border border-border bg-card p-5 text-left transition-colors hover:border-primary/50 hover:bg-muted/30 focus-visible:outline-2 focus-visible:outline-primary"
           aria-label={`View ${provider.name}`}
         >
           <div className="mb-4 flex w-full items-start justify-between gap-3">

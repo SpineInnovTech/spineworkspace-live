@@ -157,6 +157,10 @@ Integrations no longer repeats a second page title under the console heading. Th
 
 The sign-in continuation, the session recovery retry and sign-in actions, the Twin rail entry, and the Integrations return control use the shared console button. The sign-in gate was opened locally without a session, in light and with the dark class applied. The button label is Continue with One Access, and its address is the One Access login URL. Session recovery and the Twin rail were not opened in the browser. A signed-in console was not opened.
 
+## Session, sign-out, and catalog cards, 2026-11-13
+
+A failed session renewal offers Try again and Sign in on the shared button. Sign-out in the account menu and on Personal One Access uses the same button. Provider cards and the connection review link use the console card radius. The estate planning strip, harvest tier, and recorded-note block use the theme warning color instead of a fixed light amber fill. Session renewal, Integration Manager, and Estate Hub tests passed. These screens were not opened in a signed-in browser.
+
 ## Twin Home actions, 2026-11-13
 
 Ask Twin used a forced navy background and white label. It now uses the shared primary button. Objective starting points use the shared outline button. Selected counts, filters, focus, source notes, and history links use the console primary color instead of a separate blue. Twin Home, workspace Twin, and the Twin page tests passed. Twin Home was not opened in a signed-in browser.
