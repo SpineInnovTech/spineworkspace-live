@@ -25,6 +25,13 @@ test("CI has a supported pinned Turbo and frozen install without changing deploy
   assert.equal(pkg.scripts["ci:release-gate"], "node scripts/vercel-ci/release-gate.mjs");
 });
 
+test("generated deployment URLs route unmatched paths, including /, to web", () => {
+  const last = vercel.rewrites.at(-1);
+  assert.equal(last.source, "/(.*)");
+  assert.deepEqual(last.destination, { service: "web" });
+  assert.equal(vercel.services.marketing, undefined);
+});
+
 test("automatic Git deployments allow dev and main only, including slash-named branch exclusions", () => {
   // A single * does not cover feat/example; keep the catch-all as a globstar.
   // Vercel permits a branch when any matching rule is true, so main stays enabled.

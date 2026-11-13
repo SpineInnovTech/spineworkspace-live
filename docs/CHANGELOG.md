@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Surfaces extraction keeps the preservation gate and preview root
+
+- The component inventory no longer requires `apps/marketing`, `apps/portfolio`, or `packages/workbenches`. Those trees left this repository. The account-success capture writes under `.tmp/account-success-capture`, outside the temporary directory it deletes. Unmatched Vercel paths, including `/` on a generated deployment URL, route to web. Production DNS is unchanged. [Evidence](evidence/2026-11-13/surfaces-extraction.md).
+
 ## 2026-11-13 — Portfolio, marketing, and domain workbenches leave product main
 
 - The public portfolio, the public marketing site, and the domain workbench definitions move out of this repository as one surfaces snapshot. The product Workbench stays in `apps/web`. The projection service keeps titles, subdomains, and public solution URLs. Full view and KPI definitions leave with the workbench package.

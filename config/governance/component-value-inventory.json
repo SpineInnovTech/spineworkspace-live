@@ -10,14 +10,12 @@
       "connector",
       "desktop",
       "docs",
-      "marketing",
       "mcp-servers",
       "mobile",
       "one-access-console",
       "one-access",
       "platform-console",
       "platform",
-      "portfolio",
       "vercel-gateway",
       "web"
     ],
@@ -126,9 +124,14 @@
       "types",
       "ui",
       "webhooks",
-      "workbench-config",
-      "workbenches"
+      "workbench-config"
     ]
+  },
+  "relocated_2026_11_13": {
+    "repository": "spineworkspace-surfaces",
+    "reason": "Founder instruction: portfolio, marketing, and domain workbenches leave product main",
+    "apps": ["marketing", "portfolio"],
+    "packages": ["workbenches"]
   },
   "critical_journeys": [
     "One Auth → tenant binding → Workbench",

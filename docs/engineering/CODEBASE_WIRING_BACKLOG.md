@@ -2,7 +2,7 @@
 
 **Trace:** SPINE-OPS  
 
-**Preserve-first rule (2026-10-11):** Do not equate missing imports with disposable code. Keep every existing app/service/package until its canonical purpose, caller, tenant/host authority, runtime proof and verified outcome have been mapped. Unwired components become explicit integration work, not bulk-deletion candidates. See [Code Value and Wiring Doctrine](../canon/CODE_VALUE_AND_WIRING_DOCTRINE.md) and `config/governance/component-value-inventory.json` (15 apps, 44 services, 60 packages as of 2026-11-01, including the deferred private `apps/vercel-gateway`). Run `pnpm run audit:component-value` for the read-only connection evidence and ownership-review candidates; it does not certify runtime liveness or change deployment ownership.
+**Preserve-first rule (2026-10-11):** Do not equate missing imports with disposable code. Keep every existing app/service/package until its canonical purpose, caller, tenant/host authority, runtime proof and verified outcome have been mapped. Unwired components become explicit integration work, not bulk-deletion candidates. See [Code Value and Wiring Doctrine](../canon/CODE_VALUE_AND_WIRING_DOCTRINE.md) and `config/governance/component-value-inventory.json` (13 apps, 44 services, 59 packages after the 2026-11-13 surfaces move, including the deferred private `apps/vercel-gateway`). Run `pnpm run audit:component-value` for the read-only connection evidence and ownership-review candidates; it does not certify runtime liveness or change deployment ownership.
 **Purpose:** Separate what the **monorepo code** must express from what **infra, agents, and final wiring** prove in live environments.
 
 ## Domain Work + Twin loops (target spec)

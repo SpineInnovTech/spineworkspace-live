@@ -16,7 +16,9 @@ const require = createRequire(path.join(web, "package.json"));
 const { build } = createRequire(require.resolve("wrangler/package.json"))("esbuild");
 const postcss = require("postcss"), tailwind = require("@tailwindcss/postcss");
 const directory = await mkdtemp(path.join(tmpdir(), "spine-account-capture-"));
-const output = process.argv[2] || path.join(directory, "images");
+// The public marketing image path left with the site. Keep the default outside
+// the temporary build directory, which the finally block removes.
+const output = process.argv[2] || path.join(root, ".tmp/account-success-capture");
 await mkdir(output, { recursive: true });
 const css = await postcss([tailwind({ base: web })]).process(await readFile(path.join(web, "app/globals.css"), "utf8"), { from: path.join(web, "app/globals.css") });
 await writeFile(path.join(directory, "style.css"), css.css);
