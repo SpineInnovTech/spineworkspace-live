@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { Button } from "@spineworkspace/design-system";
-import { ConsoleSelect, consoleRecordTitleClass } from "@/components/console/console-fields";
+import { ConsoleSelect, consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 import type {
   TwinContextRecordOption,
   TwinContextRecordRef,
@@ -71,7 +71,7 @@ export function TwinContextPicker({ value, onChange, disabled }: {
   }
 
   return (
-    <details className="rounded-md border border-border bg-muted p-3" onToggle={(event) => {
+    <details className={consoleRecordClass} onToggle={(event) => {
       if (event.currentTarget.open && domains === null && !pending && !error && !disabled) void load("", "");
     }}>
       <summary className={`cursor-pointer ${consoleRecordTitleClass}`}>Choose business context</summary>

@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowUpRight, Check, Link2, Search, ShieldCheck } from "luci
 import useSWR, { mutate } from "swr";
 import type { PersonalHubSpotAuthorization } from "@spineworkspace/contracts";
 import { Banner, Button, consoleFieldLabelClass, Panel, StatusPill } from "@spineworkspace/design-system";
-import { ConsoleInput, ConsoleSelect, consoleRecordTitleClass } from "@/components/console/console-fields";
+import { ConsoleInput, ConsoleSelect, consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 import { RuntimeFacts } from "@/components/console/runtime-facts";
 
 import { PersonalHubSpotCompanyGrants } from "./personal-hubspot-company-grants";
@@ -551,7 +551,7 @@ export function IntegrationManager({
                         ? adoption.data?.available.map((source) => (
                             <div
                               key={source.reference}
-                              className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-muted p-3 text-sm leading-6"
+                              className={`flex flex-wrap items-center justify-between gap-3 text-sm leading-6 ${consoleRecordClass}`}
                             >
                               <span>
                                 {source.label} · HubSpot account {source.portalId}

@@ -260,7 +260,7 @@ export function SchemasPanel({
                   <Tags values={selected.lifecycle_stages} />
                 </div>
               ) : null}
-              <details className="rounded-md border border-border bg-muted p-3">
+              <details className={consoleRecordClass}>
                 <summary className={`cursor-pointer ${consoleRecordTitleClass}`}>
                   Relationships and decision context
                 </summary>
@@ -272,7 +272,7 @@ export function SchemasPanel({
                         {relation.relationship_type.replaceAll("_", " ")}
                         <p className="text-muted-foreground">{relation.description}</p>
                         {relation.fk_field ? (
-                          <code className="text-xs">{relation.fk_field}</code>
+                          <code className="font-mono text-sm leading-6">{relation.fk_field}</code>
                         ) : null}
                       </li>
                     ))}
@@ -351,9 +351,9 @@ export function RoutesPanel({ scope }: { scope: string }) {
         </div>
         <div className="space-y-2">
           {routes.map((route) => (
-            <details key={route.id} className="rounded-md border border-border bg-muted p-4">
+            <details key={route.id} className={consoleRecordClass}>
               <summary className="cursor-pointer">
-                <span className="mr-3 inline-block min-w-14 text-xs font-semibold text-primary">
+                <span className="mr-3 inline-block min-w-14 text-sm font-semibold leading-6 text-primary">
                   {route.method}
                 </span>
                 <code className="break-all text-sm leading-6">{route.path}</code>

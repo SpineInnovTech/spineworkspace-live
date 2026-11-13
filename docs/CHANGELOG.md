@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Schema relationships, API routes, connections, and context use the console card
+
+- Schema relationship disclosures, published API routes, an existing HubSpot connection, the Twin context picker, and the saved Work verification note sit on the console card. A foreign key and an HTTP method use the 14px line. Confirmation dialogs stay on the muted inset. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Evidence, deployment URLs, validation issues, and the empty MCP registry use the console card
 
 - The evidence loading note, resolved deployment URLs, validation issues, the API key form, and the empty MCP registry sit on the console card. A validation path uses the 14px mono line. Confirmation dialogs stay on the muted inset. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

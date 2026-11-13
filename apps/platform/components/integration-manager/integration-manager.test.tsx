@@ -368,6 +368,10 @@ it("ignores a callback after switching away from the provider details", async ()
 it("adopts only the approved selected connection after a separate exact readback", async () => {
   showAdoption = true;
   await render();
+  const connection = button("Use this existing connection")!.parentElement;
+  expect(connection?.className).toContain("rounded-lg");
+  expect(connection?.className).toContain("bg-card");
+  expect(connection?.className).not.toContain("bg-muted");
   adoptedSource = existingSource;
   await act(async () => button("Use this existing connection")!.click());
   expect(container.querySelector('[data-testid="grant-authorization"]')?.textContent).toBe("true");

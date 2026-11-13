@@ -3,7 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { CanonicalObjectRegistration } from "@spineworkspace/spine-schema";
-import { SchemasPanel } from "./configure-panels";
+import { RoutesPanel, SchemasPanel } from "./configure-panels";
 
 const account: CanonicalObjectRegistration = {
   object_type: "Account",
@@ -20,7 +20,14 @@ const account: CanonicalObjectRegistration = {
   ],
   related_kpis: [],
   related_signals: [],
-  relationships: [],
+  relationships: [
+    {
+      target_object: "Organization",
+      relationship_type: "belongs_to",
+      description: "Owning organization",
+      fk_field: "organization_id",
+    },
+  ],
   applicable_field_groups: [],
 };
 
@@ -63,4 +70,66 @@ it("puts the schema catalogue on the console card and the panel title", async ()
   const frame = table?.parentElement;
   expect(frame?.className).toContain("rounded-lg");
   expect(frame?.className).toContain("bg-card");
+  const disclosure = container.querySelector("details");
+  expect(disclosure?.className).toContain("rounded-lg");
+  expect(disclosure?.className).toContain("bg-card");
+  expect(disclosure?.className).not.toContain("bg-muted");
+  const key = container.querySelector("code");
+  expect(key?.textContent).toBe("organization_id");
+  expect(key?.className).toContain("text-sm");
+  expect(key?.className).toContain("leading-6");
+  expect(key?.className).not.toContain("text-xs");
+});
+
+it("puts a published route on the console card", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () =>
+      Response.json({
+        scope: "scope-fixture",
+        data: {
+          contractVersion: "routes.v1",
+          totalOperationCount: 1,
+          operations: [
+            {
+              id: "route-home",
+              service: "gateway",
+              audience: "workspace",
+              method: "GET",
+              path: "/api/v1/home",
+              summary: "Read the workspace home",
+              description: null,
+              stability: "stable",
+              authentication: "session",
+              tenantScoped: true,
+              permissions: [],
+              approval: null,
+              sideEffects: "none",
+              behavior: "read",
+              success: { status: 200, schema: "Home" },
+              errors: [],
+              owner: "gateway",
+              readback: "home",
+              sdk: null,
+            },
+          ],
+        },
+      })
+    )
+  );
+  await act(async () => {
+    root.render(<RoutesPanel scope="scope-fixture" />);
+  });
+  await act(async () => {
+    await Promise.resolve();
+  });
+  const route = container.querySelector("details");
+  expect(route?.className).toContain("rounded-lg");
+  expect(route?.className).toContain("bg-card");
+  expect(route?.className).not.toContain("bg-muted");
+  const method = route?.querySelector("span");
+  expect(method?.textContent).toBe("GET");
+  expect(method?.className).toContain("text-sm");
+  expect(method?.className).toContain("leading-6");
+  expect(method?.className).not.toContain("text-xs");
 });

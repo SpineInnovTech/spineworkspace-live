@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Banner, Button, Panel } from "@spineworkspace/design-system";
 import { parseApprovalWorkResumption, type ApprovalWorkResumption } from "@spineworkspace/contracts";
-import { consoleRecordTitleClass } from "@/components/console/console-fields";
+import { consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 import { BOARD_SCOPE_HEADER, boardScopeKey, type BoardScope } from "@/lib/board-scope";
 
 /** Restores a known Work context by reading both its decision owner and promotion owner. */
@@ -36,7 +36,11 @@ export function ApprovalWorkReadback({ scope, reference }: { scope: BoardScope; 
   return <Panel title="Saved Work context" description="The same owned Work item, verified against its decision, execution receipt and recorded continuity.">
     <div className="space-y-3">
       {error && <Banner variant="warning" title="Work context unavailable">{error}</Banner>}
-      {loading && <p role="status" className="rounded-md border border-border bg-muted px-3 py-2 text-sm leading-6">Verifying saved Work context…</p>}
+      {loading ? (
+        <div role="status" className={consoleRecordClass}>
+          <p className="text-sm leading-6 text-muted-foreground">Verifying saved Work context…</p>
+        </div>
+      ) : null}
       {result && <>
         <h2 className={consoleRecordTitleClass}>{result.work.title}</h2>
         <p className="text-sm leading-6">Work: <code className="break-all">{result.work.id}</code> · {result.work.state}</p>
