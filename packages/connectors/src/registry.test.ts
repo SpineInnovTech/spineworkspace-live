@@ -7,6 +7,7 @@ import {
   getSerializableCatalog,
   MCP_SERVERS,
 } from "./registry";
+import { MANAGED_CONNECTOR_PROVISION } from "./managed-provision";
 
 const MIN_CATALOG_SIZE = 50;
 
@@ -63,6 +64,21 @@ describe("registry", () => {
       expect(s).toHaveProperty("category");
       expect(s).toHaveProperty("authType");
       expect(s).not.toHaveProperty("class");
+    }
+  });
+
+  it("provisions exactly 100 managed oauth connectors", () => {
+    expect(MANAGED_CONNECTOR_PROVISION).toHaveLength(100);
+    const provisioned = new Set(MANAGED_CONNECTOR_PROVISION.map((entry) => entry.id));
+    expect(provisioned.size).toBe(100);
+    const eligible = CONNECTOR_CATALOG.filter(
+      (entry) => entry.authType === "oauth" && !/^hubspot(?:-marketing)?$/.test(entry.id)
+    );
+    expect(eligible.map((entry) => entry.id).sort()).toEqual([...provisioned].sort());
+    for (const entry of MANAGED_CONNECTOR_PROVISION) {
+      const catalog = getConnectorById(entry.id);
+      expect(catalog?.authType).toBe("oauth");
+      expect(catalog?.name).toBe(entry.name);
     }
   });
 

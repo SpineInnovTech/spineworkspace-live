@@ -4,8 +4,8 @@
 
 # Metadata for all connector definitions
 version: "1.0.0"
-last_updated: "2026-07-25"
-total_connectors: 64
+last_updated: "2026-11-13"
+total_connectors: 116
 
 # ─────────────────────────────────────────────────────────────────────────
 # CRM Connectors
@@ -927,6 +927,648 @@ connectors:
     supported_entities: [Server, Channel, Message, Member]
     capabilities: [read_entities, write_entities, webhooks]
 
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Managed-provider OAuth registrations (beta: not production-verified)
+  # Credentials stay with the managed provider. Status is beta until a
+  # provider verification exists. Do not treat these rows as available.
+  # ─────────────────────────────────────────────────────────────────────────
+
+  helpscout:
+    id: helpscout
+    name: "Help Scout"
+    category: support
+    provider: helpscout
+    auth_type: oauth2
+    status: beta
+    description: "Shared inbox conversations and customers."
+    supported_entities: ["Help Scout"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  kustomer:
+    id: kustomer
+    name: "Kustomer"
+    category: support
+    provider: kustomer
+    auth_type: oauth2
+    status: beta
+    description: "Customer conversations and timelines."
+    supported_entities: ["Kustomer"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  google-calendar:
+    id: google-calendar
+    name: "Google Calendar"
+    category: productivity
+    provider: google-calendar
+    auth_type: oauth2
+    status: beta
+    description: "Events and scheduling."
+    supported_entities: ["Google Calendar"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  freshbooks:
+    id: freshbooks
+    name: "Freshbooks"
+    category: finance
+    provider: freshbooks
+    auth_type: oauth2
+    status: beta
+    description: "Invoices, expenses, and clients."
+    supported_entities: ["FreshBooks"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  vyapar:
+    id: vyapar
+    name: "Vyapar"
+    category: finance
+    provider: vyapar
+    auth_type: oauth2
+    status: beta
+    description: "Invoices and small-business books."
+    supported_entities: ["Vyapar"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  tableau:
+    id: tableau
+    name: "Tableau"
+    category: analytics
+    provider: tableau
+    auth_type: oauth2
+    status: beta
+    description: "Dashboards and workbook data."
+    supported_entities: ["Tableau"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  google-drive:
+    id: google-drive
+    name: "Google Drive"
+    category: productivity
+    provider: google-drive
+    auth_type: oauth2
+    status: beta
+    description: "Files, folders, and shared drives."
+    supported_entities: ["Google Drive"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  google-sheets:
+    id: google-sheets
+    name: "Google Sheets"
+    category: productivity
+    provider: google-sheets
+    auth_type: oauth2
+    status: beta
+    description: "Spreadsheets and operational tables."
+    supported_entities: ["Google Sheets"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  onedrive:
+    id: onedrive
+    name: "Microsoft OneDrive"
+    category: productivity
+    provider: onedrive
+    auth_type: oauth2
+    status: beta
+    description: "Files and Microsoft 365 documents."
+    supported_entities: ["OneDrive"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  bigcommerce:
+    id: bigcommerce
+    name: "BigCommerce"
+    category: commerce
+    provider: bigcommerce
+    auth_type: oauth2
+    status: beta
+    description: "Catalog, orders, and customers."
+    supported_entities: ["BigCommerce"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  gusto:
+    id: gusto
+    name: "Gusto"
+    category: hr
+    provider: gusto
+    auth_type: oauth2
+    status: beta
+    description: "Payroll, benefits, and employee records."
+    supported_entities: ["Gusto"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  rippling:
+    id: rippling
+    name: "Rippling"
+    category: hr
+    provider: rippling
+    auth_type: oauth2
+    status: beta
+    description: "Employees, devices, and payroll records."
+    supported_entities: ["Rippling"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  deel:
+    id: deel
+    name: "Deel"
+    category: hr
+    provider: deel
+    auth_type: oauth2
+    status: beta
+    description: "Contracts, invoices, and contractor records."
+    supported_entities: ["Deel"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  lattice:
+    id: lattice
+    name: "Lattice"
+    category: hr
+    provider: lattice
+    auth_type: oauth2
+    status: beta
+    description: "Reviews, goals, and engagement records."
+    supported_entities: ["Lattice"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  outreach:
+    id: outreach
+    name: "Outreach"
+    category: crm
+    provider: outreach
+    auth_type: oauth2
+    status: beta
+    description: "Sequences, prospects, and sales activity."
+    supported_entities: ["Outreach"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  gong:
+    id: gong
+    name: "Gong"
+    category: crm
+    provider: gong
+    auth_type: oauth2
+    status: beta
+    description: "Call recordings and conversation activity."
+    supported_entities: ["Gong"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  apollo:
+    id: apollo
+    name: "Apollo"
+    category: crm
+    provider: apollo
+    auth_type: oauth2
+    status: beta
+    description: "Contacts, accounts, and sequences."
+    supported_entities: ["Apollo"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  dynamics-365:
+    id: dynamics-365
+    name: "Dynamics 365"
+    category: crm
+    provider: dynamics-365
+    auth_type: oauth2
+    status: beta
+    description: "CRM accounts, contacts, and opportunities."
+    supported_entities: ["Dynamics 365"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  confluence:
+    id: confluence
+    name: "Confluence"
+    category: productivity
+    provider: confluence
+    auth_type: oauth2
+    status: beta
+    description: "Spaces, pages, and team documentation."
+    supported_entities: ["Confluence"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  azure-devops:
+    id: azure-devops
+    name: "Azure DevOps"
+    category: engineering
+    provider: azure-devops
+    auth_type: oauth2
+    status: beta
+    description: "Work items, repositories, and pipelines."
+    supported_entities: ["Azure DevOps"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  linkedin:
+    id: linkedin
+    name: "LinkedIn"
+    category: marketing
+    provider: linkedin
+    auth_type: oauth2
+    status: beta
+    description: "Organization pages and published posts."
+    supported_entities: ["LinkedIn"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  canva:
+    id: canva
+    name: "Canva"
+    category: marketing
+    provider: canva
+    auth_type: oauth2
+    status: beta
+    description: "Designs, brand templates, and folders."
+    supported_entities: ["Canva"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  servicenow:
+    id: servicenow
+    name: "ServiceNow"
+    category: support
+    provider: servicenow
+    auth_type: oauth2
+    status: beta
+    description: "Incidents, requests, and service records."
+    supported_entities: ["ServiceNow"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  brex:
+    id: brex
+    name: "Brex"
+    category: finance
+    provider: brex
+    auth_type: oauth2
+    status: beta
+    description: "Cards, expenses, and transactions."
+    supported_entities: ["Brex"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  expensify:
+    id: expensify
+    name: "Expensify"
+    category: finance
+    provider: expensify
+    auth_type: oauth2
+    status: beta
+    description: "Expenses, reports, and reimbursements."
+    supported_entities: ["Expensify"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  bill-com:
+    id: bill-com
+    name: "Bill.com"
+    category: finance
+    provider: bill-com
+    auth_type: oauth2
+    status: beta
+    description: "Bills, vendors, and payments."
+    supported_entities: ["Bill.com"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  sage:
+    id: sage
+    name: "Sage"
+    category: finance
+    provider: sage
+    auth_type: oauth2
+    status: beta
+    description: "Invoices, contacts, and accounting activity."
+    supported_entities: ["Sage"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  ramp:
+    id: ramp
+    name: "Ramp"
+    category: finance
+    provider: ramp
+    auth_type: oauth2
+    status: beta
+    description: "Cards, bills, and spend records."
+    supported_entities: ["Ramp"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  sharepoint:
+    id: sharepoint
+    name: "SharePoint"
+    category: productivity
+    provider: sharepoint
+    auth_type: oauth2
+    status: beta
+    description: "Sites, document libraries, and lists."
+    supported_entities: ["SharePoint"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  miro:
+    id: miro
+    name: "Miro"
+    category: productivity
+    provider: miro
+    auth_type: oauth2
+    status: beta
+    description: "Boards and collaborative workspace items."
+    supported_entities: ["Miro"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  docusign:
+    id: docusign
+    name: "Docusign"
+    category: legal
+    provider: docusign
+    auth_type: oauth2
+    status: beta
+    description: "Envelopes, templates, and agreement status."
+    supported_entities: ["Docusign"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  snowflake:
+    id: snowflake
+    name: "Snowflake"
+    category: data
+    provider: snowflake
+    auth_type: oauth2
+    status: beta
+    description: "Warehouse databases, schemas, and tables."
+    supported_entities: ["Snowflake"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  databricks:
+    id: databricks
+    name: "Databricks"
+    category: data
+    provider: databricks
+    auth_type: oauth2
+    status: beta
+    description: "Lakehouse catalogs, jobs, and notebooks."
+    supported_entities: ["Databricks"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  looker:
+    id: looker
+    name: "Looker"
+    category: analytics
+    provider: looker
+    auth_type: oauth2
+    status: beta
+    description: "Looks, dashboards, and explores."
+    supported_entities: ["Looker"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  power-bi:
+    id: power-bi
+    name: "Power BI"
+    category: analytics
+    provider: power-bi
+    auth_type: oauth2
+    status: beta
+    description: "Reports, datasets, and dashboards."
+    supported_entities: ["Power BI"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  okta:
+    id: okta
+    name: "Okta"
+    category: engineering
+    provider: okta
+    auth_type: oauth2
+    status: beta
+    description: "Users, groups, and identity applications."
+    supported_entities: ["Okta"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  workos:
+    id: workos
+    name: "WorkOS"
+    category: engineering
+    provider: workos
+    auth_type: oauth2
+    status: beta
+    description: "Directories, SSO connections, and events."
+    supported_entities: ["WorkOS"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  datadog:
+    id: datadog
+    name: "Datadog"
+    category: engineering
+    provider: datadog
+    auth_type: oauth2
+    status: beta
+    description: "Monitors, dashboards, and service signals."
+    supported_entities: ["Datadog"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  sentry:
+    id: sentry
+    name: "Sentry"
+    category: engineering
+    provider: sentry
+    auth_type: oauth2
+    status: beta
+    description: "Projects, issues, and release health."
+    supported_entities: ["Sentry"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  pagerduty:
+    id: pagerduty
+    name: "PagerDuty"
+    category: engineering
+    provider: pagerduty
+    auth_type: oauth2
+    status: beta
+    description: "Incidents, services, and on-call schedules."
+    supported_entities: ["PagerDuty"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  circleci:
+    id: circleci
+    name: "CircleCI"
+    category: engineering
+    provider: circleci
+    auth_type: oauth2
+    status: beta
+    description: "Pipelines, workflows, and build status."
+    supported_entities: ["CircleCI"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  cloudflare:
+    id: cloudflare
+    name: "Cloudflare"
+    category: engineering
+    provider: cloudflare
+    auth_type: oauth2
+    status: beta
+    description: "Zones, deployments, and account resources."
+    supported_entities: ["Cloudflare"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  grafana:
+    id: grafana
+    name: "Grafana"
+    category: engineering
+    provider: grafana
+    auth_type: oauth2
+    status: beta
+    description: "Dashboards, alerts, and data sources."
+    supported_entities: ["Grafana"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  new-relic:
+    id: new-relic
+    name: "New Relic"
+    category: engineering
+    provider: new-relic
+    auth_type: oauth2
+    status: beta
+    description: "Applications, alerts, and service signals."
+    supported_entities: ["New Relic"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  postman:
+    id: postman
+    name: "Postman"
+    category: engineering
+    provider: postman
+    auth_type: oauth2
+    status: beta
+    description: "Collections, workspaces, and API definitions."
+    supported_entities: ["Postman"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  todoist:
+    id: todoist
+    name: "Todoist"
+    category: productivity
+    provider: todoist
+    auth_type: oauth2
+    status: beta
+    description: "Tasks, projects, and personal work lists."
+    supported_entities: ["Todoist"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  harvest:
+    id: harvest
+    name: "Harvest"
+    category: finance
+    provider: harvest
+    auth_type: oauth2
+    status: beta
+    description: "Time entries, projects, and invoices."
+    supported_entities: ["Harvest"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  egnyte:
+    id: egnyte
+    name: "Egnyte"
+    category: productivity
+    provider: egnyte
+    auth_type: oauth2
+    status: beta
+    description: "Files, folders, and content governance."
+    supported_entities: ["Egnyte"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  zoominfo:
+    id: zoominfo
+    name: "ZoomInfo"
+    category: crm
+    provider: zoominfo
+    auth_type: oauth2
+    status: beta
+    description: "Companies, contacts, and intent records."
+    supported_entities: ["ZoomInfo"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  salesloft:
+    id: salesloft
+    name: "Salesloft"
+    category: crm
+    provider: salesloft
+    auth_type: oauth2
+    status: beta
+    description: "Cadences, people, and sales activity."
+    supported_entities: ["Salesloft"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  n8n:
+    id: n8n
+    name: "n8n"
+    category: engineering
+    provider: n8n
+    auth_type: oauth2
+    status: beta
+    description: "Workflows and execution records."
+    supported_entities: ["n8n"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  netlify:
+    id: netlify
+    name: "Netlify"
+    category: engineering
+    provider: netlify
+    auth_type: oauth2
+    status: beta
+    description: "Sites, deploys, and form submissions."
+    supported_entities: ["Netlify"]
+    capabilities: [read_entities]
+    connection_plane: managed
+
+  microsoft-365:
+    id: microsoft-365
+    name: "Microsoft 365"
+    category: productivity
+    provider: microsoft-365
+    auth_type: oauth2
+    status: beta
+    description: "Users, mail, and workplace files."
+    supported_entities: ["Microsoft 365"]
+    capabilities: [read_entities]
+    connection_plane: managed
   # ─────────────────────────────────────────────────────────────────────────
   # Private Beta & Coming Soon
   # ─────────────────────────────────────────────────────────────────────────

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-13 — Provision 100 managed connectors
+
+- The platform Connect catalog and the gateway managed-provider set now share one list of 100 OAuth connectors. Existing connector classes stay in place. The 62 providers that had no class register through one managed-provider connector, which does not store a credential or call the provider. HubSpot stays on its own authority path.
+- New seed rows in the transitional connector catalog are `beta`. They are not marked production-available. The YAML catalog is 116 rows because it also keeps API-key and legacy entries. `monday.com` stays on the existing `monday_com` row.
+- No remote seed, D1 write, or production deploy was run. Marketplace cards appear when the gateway returns the catalog; authorization still depends on the managed provider being configured for that account.
+
 ## 2026-11-11 — Reviewed candidate compatibility and verification
 
 - CircleCI 544 on `f455164cf` completed all 11 hard gates, 117 typecheck tasks, 19 lint tasks, 45 builds and 92 active unit tasks. Independent test-upload readback confirms 338 successful results. [Hosted evidence](evidence/2026-11-11/ci-544-verification.md). The source merge remained held for new review findings; this result does not certify subsequent repairs.

@@ -375,7 +375,8 @@ export const connectors: Connector[] = connectorSeed.map(
   })
 );
 
-export const connectorTotal = 64;
+/** Managed connectors provisioned on the platform Connect catalog. */
+export const connectorTotal = 100;
 
 /* ----------------------------------------------------------------------------
  * Extended connector catalog — marketplace-style connector inventory.

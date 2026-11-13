@@ -66,9 +66,11 @@ import { GoogleCalendarConnector } from "./productivity/google-calendar";
 import { CalendlyConnector } from "./productivity/calendly";
 import { SegmentConnector } from "./marketing/segment";
 import { PostgresConnector } from "./database/postgres";
+import { MANAGED_CONNECTOR_PROVISION } from "./managed-provision";
+import { ManagedProviderConnector } from "./managed-provider-connector";
 
-/** Canonical 50+ connector catalog — plan-aligned and safe for incremental growth. */
-export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
+/** Canonical connector catalog. One hundred entries are managed-provider OAuth registrations. */
+const CORE_CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
   // CRM (6)
   {
     id: "salesforce",
@@ -808,6 +810,28 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
   },
   // Database (1)
   PostgresConnector.getMetadata(),
+];
+
+const coreIds = new Set(CORE_CONNECTOR_CATALOG.map((entry) => entry.id));
+
+/** Managed-provider registrations that do not already have a connector class. */
+const provisionedManagedConnectors: ConnectorCatalogEntry[] = MANAGED_CONNECTOR_PROVISION.filter(
+  (entry) => !coreIds.has(entry.id)
+).map((entry) => ({
+  id: entry.id,
+  name: entry.name,
+  category: entry.domain,
+  domain: entry.domain,
+  authType: "oauth",
+  class: ManagedProviderConnector,
+  departments: entry.departments,
+  industries: entry.industries,
+  supportedEntities: [entry.name],
+}));
+
+export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
+  ...CORE_CONNECTOR_CATALOG,
+  ...provisionedManagedConnectors,
 ];
 
 /** Serializable catalog for API responses (no class reference). */
