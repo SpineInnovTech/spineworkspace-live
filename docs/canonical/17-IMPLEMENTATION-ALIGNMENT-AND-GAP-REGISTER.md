@@ -311,12 +311,19 @@ naming convention question, not a refactor.
 
 ---
 
-## G-05 · Spine Agents are not first-class — **HIGH**
+## G-05 · Spine Agents are not first-class — **HIGH — contract enforced, live run still open**
 
-Named, not modelled.
+The Spine Agent contract is now a checked record: `agent_id`, `tenant_id`, `owner_id`,
+`purpose`, `allowed_scopes`, `capability_grants`, `memory_namespace`, `risk_policy`,
+`lifecycle_status`, and `policy_version`. Context release and capability selection refuse an
+agent with no contract or a disabled/retired lifecycle. Hermes refuses an agent actor on the
+same contract before any provider call. Registration stores the contract and will not leave a
+disabled agent assignable.
 
-**Code:** the term appears in two files. `services/agent-registry/src` is a single `index.ts`. No
-agent-owned memory namespace, no per-agent authority record.
+Still open: the agent registry and the context-boundary registry are separate stores, so a
+contract written at registration is not yet the same row the boundary reads. No live provider
+round trip has been recorded across all 16 loop stages. See
+[ADR-2026-11-13-01](adr/ADR-2026-11-13-01-work-loop-and-agent-contract.md).
 
 **Canon:** governed organizational AI actors carrying identity, authority, memory namespace and
 capabilities, cooperating through shared Work and evidence state rather than agent-to-agent

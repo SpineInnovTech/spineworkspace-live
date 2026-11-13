@@ -18,6 +18,7 @@ export * from "./account-context-assembly.js";
 export * from "./entity-link.js";
 export * from "./signal.js";
 export * from "./work.js";
+export * from "./work-loop.js";
 export * from "./object-kind.js";
 export * from "./entity-policy.js";
 export * from "./field-semantics.js";

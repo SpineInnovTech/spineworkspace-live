@@ -10,6 +10,11 @@
  * - Writes are routed via fetch service binding to the consolidated `env.PIPELINE`.
  */
 
+import {
+  parseSpineAgentContract,
+  type SpineAgentContract,
+} from "../../../packages/types/src/agent-contract";
+
 interface Env {
   DB: D1Database;
   PIPELINE: Fetcher;
@@ -29,6 +34,25 @@ interface Agent {
   last_heartbeat: string;
   created_at: string;
   updated_at: string;
+}
+
+function seedContract(agent: {
+  agent_id: string;
+  description: string;
+  capabilities: string[];
+}): SpineAgentContract {
+  return {
+    agent_id: agent.agent_id,
+    tenant_id: "default",
+    owner_id: "platform",
+    purpose: agent.description,
+    allowed_scopes: ["work", "context", "personal", "role", "team", "org"],
+    capability_grants: agent.capabilities,
+    memory_namespace: `agent:${agent.agent_id}`,
+    risk_policy: "governed-execution",
+    lifecycle_status: "active",
+    policy_version: "2026-11-13",
+  };
 }
 
 function mapAgentType(type: string): string {
@@ -234,7 +258,7 @@ async function handleRegisterAgent(
   env: Env,
   headers: Record<string, string>
 ): Promise<Response> {
-  const body = (await request.json()) as Partial<Agent>;
+  const body = (await request.json()) as Partial<Agent> & { contract?: unknown };
 
   if (!body.agent_id || !body.agent_type || !body.name) {
     return new Response(JSON.stringify({ error: "agent_id, agent_type, and name are required" }), {
@@ -243,9 +267,19 @@ async function handleRegisterAgent(
     });
   }
 
+  const contract = parseSpineAgentContract(body.contract);
+  if (!contract || contract.agent_id !== body.agent_id) {
+    return new Response(
+      JSON.stringify({ error: "agent_contract_required", message: "A Spine Agent contract is required" }),
+      { status: 400, headers }
+    );
+  }
+
   const now = new Date().toISOString();
   const id = crypto.randomUUID();
-  const tid = "default";
+  const tid = contract.tenant_id;
+  const status = contract.lifecycle_status === "active" ? body.status || "active" : "inactive";
+  const config = { ...(body.config || {}), spine_agent_contract: contract };
 
   const agentData = {
     id,
@@ -254,9 +288,9 @@ async function handleRegisterAgent(
     agent_type: mapAgentType(body.agent_type),
     name: body.name,
     description: body.description || "",
-    status: body.status || "active",
-    capabilities: body.capabilities || [],
-    config: body.config || {},
+    status,
+    capabilities: body.capabilities?.length ? body.capabilities : contract.capability_grants,
+    config,
     last_heartbeat: now,
     created_at: now,
     updated_at: now,
@@ -300,19 +334,25 @@ async function handleRegisterAgent(
       body.agent_type,
       body.name,
       body.description || "",
-      body.status || "active",
-      JSON.stringify(body.capabilities || []),
-      JSON.stringify(body.config || {}),
+      status,
+      JSON.stringify(body.capabilities?.length ? body.capabilities : contract.capability_grants),
+      JSON.stringify(config),
       now,
       now,
       now
     )
     .run();
 
-  return new Response(JSON.stringify({ id, agent_id: body.agent_id, status: "registered" }), {
-    status: 201,
-    headers,
-  });
+  return new Response(
+    JSON.stringify({
+      id,
+      agent_id: body.agent_id,
+      status: "registered",
+      lifecycle_status: contract.lifecycle_status,
+      assignable: contract.lifecycle_status === "active" && status === "active",
+    }),
+    { status: 201, headers }
+  );
 }
 
 async function handleGetAgent(
@@ -336,8 +376,21 @@ async function handleUpdateAgent(
   env: Env,
   headers: Record<string, string>
 ): Promise<Response> {
-  const body = (await request.json()) as Partial<Agent>;
+  const body = (await request.json()) as Partial<Agent> & { contract?: unknown };
   const now = new Date().toISOString();
+  const nextContract = body.contract === undefined ? null : parseSpineAgentContract(body.contract);
+  if (body.contract !== undefined && (!nextContract || nextContract.agent_id !== agentId)) {
+    return new Response(
+      JSON.stringify({ error: "agent_contract_invalid", message: "Spine Agent contract does not match this agent" }),
+      { status: 400, headers }
+    );
+  }
+  if (nextContract && nextContract.lifecycle_status !== "active") {
+    body.status = "inactive";
+  }
+  if (nextContract) {
+    body.config = { ...(body.config || {}), spine_agent_contract: nextContract };
+  }
 
   // Find existing agent to get target UUID id and tenant_id
   const existing = await env.DB.prepare(
@@ -497,9 +550,12 @@ async function handleInitializeAgents(
   const results: string[] = [];
 
   for (const agent of DEFAULT_AGENTS) {
-    const config = agent.agent_id === "code-refactor-agent"
-      ? { ...agent.config, target_workspace: env.REPO_ROOT || "." }
-      : agent.config;
+    const config = {
+      ...(agent.agent_id === "code-refactor-agent"
+        ? { ...agent.config, target_workspace: env.REPO_ROOT || "." }
+        : agent.config),
+      spine_agent_contract: seedContract(agent),
+    };
     // 1. Check D1 first
     const existing = await env.DB.prepare("SELECT id FROM agent_registry WHERE agent_id = ?")
       .bind(agent.agent_id)

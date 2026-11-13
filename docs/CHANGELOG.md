@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-13 — Work loop ledger and Spine Agent contract
+
+- The sixteen-stage human–AI loop now maps onto the nine ContinuityRun stages. A provider acknowledgement stays in `execution`. The Twin AI home remains `/intelligence/twin`; the human Daily Brief remains `/workspace/home`.
+- A Spine Agent needs a contract before context release, capability selection, registration, or agent dispatch. Disabled and retired agents keep their identity and cannot take new work. An agent namespace cannot be one of the shared memory planes.
+- Trace: SPINE-TWIN, SPINE-GOV, SPINE-EXEC, SPINE-MEM
+- Boundary: no live connector round trip, no production backfill, and the two agent registries are not yet one row. [Evidence](evidence/2026-11-13/work-loop-agent-contract.md).
+
 ## 2026-11-11 — Reviewed candidate compatibility and verification
 
 - CircleCI 544 on `f455164cf` completed all 11 hard gates, 117 typecheck tasks, 19 lint tasks, 45 builds and 92 active unit tasks. Independent test-upload readback confirms 338 successful results. [Hosted evidence](evidence/2026-11-11/ci-544-verification.md). The source merge remained held for new review findings; this result does not certify subsequent repairs.

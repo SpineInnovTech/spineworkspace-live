@@ -38,6 +38,7 @@ import {
   GovernIdempotencyStore,
   GovernUnavailableError,
 } from "./authority";
+import { agentExecutionDecision } from "./agent-execution-gate";
 import { governExecutionPreflight } from "./execution-preflight";
 import { ConnectorCapabilityAdapter } from "./connector-adapter";
 import { MCPPoolCapabilityAdapter } from "./mcp-pool-adapter";
@@ -160,6 +161,8 @@ const AuthorizedExecutionCommandSchema = z
     governance_decision_id: z.string().min(1).max(240),
     approval_token: z.string().min(1).max(8_192).optional(),
     capability_id: z.string().min(1).max(160),
+    actor_type: z.enum(["human", "agent", "system"]).optional(),
+    agent_contract: z.unknown().optional(),
     tool_capability_id: z.string().min(1).max(200),
     connection_id: z.string().min(1).max(240),
     idempotency_key: z.string().min(1).max(240),
@@ -226,6 +229,28 @@ app.post("/execute", async (c) => {
         error: {
           code: "tenant_mismatch",
           message: "Request tenant header does not match the command tenant",
+          retryable: false,
+        },
+        correlation_id: requestId,
+      },
+      403
+    );
+  }
+
+  const agentGate = agentExecutionDecision({
+    actorType: parsed.data.actor_type,
+    actorId: parsed.data.actor_id,
+    tenantId: parsed.data.tenant_id,
+    capabilityId: parsed.data.capability_id,
+    agentContract: parsed.data.agent_contract,
+  });
+  if (!agentGate.ok) {
+    return c.json(
+      {
+        state: "failed",
+        error: {
+          code: agentGate.reason,
+          message: "Spine Agent contract does not allow this dispatch",
           retryable: false,
         },
         correlation_id: requestId,

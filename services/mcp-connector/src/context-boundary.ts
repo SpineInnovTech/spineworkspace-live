@@ -14,6 +14,10 @@ import type {
   ContextProjection,
   ContextRef,
 } from "@spineworkspace/types";
+import {
+  contractFromRegistryMetadata,
+  evaluateAgentContract,
+} from "@spineworkspace/types/agent-contract";
 import type { StoredActiveContext } from "./active-context";
 
 const ActorTypeSchema = z.enum(["human", "tool", "agent", "application"]);
@@ -111,7 +115,8 @@ function sourceFromActiveContext(context: StoredActiveContext): ContextRef {
 async function targetExists(
   db: D1Database,
   tenantId: string,
-  target: { actorId: string; actorType: ContextActorType }
+  target: { actorId: string; actorType: ContextActorType },
+  assignment?: { scopes?: readonly string[] }
 ): Promise<boolean> {
   if (target.actorType === "human") return false;
 
@@ -119,11 +124,18 @@ async function targetExists(
     if (target.actorType === "agent") {
       const row = await db
         .prepare(
-          "SELECT agent_id FROM agent_registry WHERE tenant_id = ? AND agent_id = ? AND status = 'active' LIMIT 1"
+          "SELECT status, metadata FROM agent_registry WHERE tenant_id = ? AND agent_id = ? LIMIT 1"
         )
         .bind(tenantId, target.actorId)
-        .first();
-      return Boolean(row);
+        .first<{ status?: string | null; metadata?: string | null }>();
+      if (!row || row.status !== "active") return false;
+      const decision = evaluateAgentContract({
+        contract: contractFromRegistryMetadata(row.metadata),
+        tenantId,
+        agentId: target.actorId,
+        scopes: assignment?.scopes,
+      });
+      return decision.allowed;
     }
 
     const row = await db
@@ -170,11 +182,19 @@ export async function targetPermitsCapability(
     if (target.actorType === "agent") {
       const row = await db
         .prepare(
-          "SELECT capabilities FROM agent_registry WHERE tenant_id = ? AND agent_id = ? AND status = 'active' LIMIT 1"
+          "SELECT status, capabilities, metadata FROM agent_registry WHERE tenant_id = ? AND agent_id = ? LIMIT 1"
         )
         .bind(tenantId, target.actorId)
-        .first<{ capabilities?: string | null }>();
-      const declared = parseDeclaredCapabilities(row?.capabilities);
+        .first<{ status?: string | null; capabilities?: string | null; metadata?: string | null }>();
+      if (!row || row.status !== "active") return false;
+      const decision = evaluateAgentContract({
+        contract: contractFromRegistryMetadata(row.metadata),
+        tenantId,
+        agentId: target.actorId,
+        capabilityId,
+      });
+      if (!decision.allowed) return false;
+      const declared = parseDeclaredCapabilities(row.capabilities);
       return declared.includes("*") || declared.includes(capabilityId);
     }
     const row = await db
@@ -242,9 +262,15 @@ export async function createContextBoundary(
 
   if (
     parsed.target.actorType !== "human" &&
-    !(await targetExists(db, actor.tenantId, parsed.target))
+    !(await targetExists(db, actor.tenantId, parsed.target, {
+      scopes: parsed.scope.memoryScopes,
+    }))
   ) {
-    throw new Error("Target is not an active, tenant-authorized tool or agent");
+    throw new Error(
+      parsed.target.actorType === "agent"
+        ? "Target agent is not assignable under its Spine Agent contract"
+        : "Target is not an active, tenant-authorized tool or agent"
+    );
   }
 
   const boundary: ContextBoundary = {
