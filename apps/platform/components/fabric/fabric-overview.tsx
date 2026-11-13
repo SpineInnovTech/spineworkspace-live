@@ -20,7 +20,7 @@ function Stat({
   icon: React.ComponentType<{ className?: string }>;
 }) {
   return (
-    <div className="rounded-lg border border-border bg-card p-4">
+    <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</p>
         <Icon className="size-4 text-muted-foreground" aria-hidden />
@@ -98,7 +98,7 @@ export function FabricOverview({ artifact, lane }: { artifact: FabricLaneArtifac
           <li key={screen.id}>
             <Link
               href={fabricHref(screen.path, lane)}
-              className="flex h-full items-start gap-3 rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary/30 hover:bg-accent"
+              className="flex h-full items-start gap-3 rounded-lg border border-border bg-card p-4 shadow-sm transition-colors hover:border-primary/30 hover:bg-accent"
             >
               <span className="min-w-0 flex-1">
                 <span className="text-sm font-medium text-foreground">{screen.label}</span>

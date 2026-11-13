@@ -157,6 +157,10 @@ Integrations no longer repeats a second page title under the console heading. Th
 
 The sign-in continuation, the session recovery retry and sign-in actions, the Twin rail entry, and the Integrations return control use the shared console button. The sign-in gate was opened locally without a session, in light and with the dark class applied. The button label is Continue with One Access, and its address is the One Access login URL. Session recovery and the Twin rail were not opened in the browser. A signed-in console was not opened.
 
+## Fabric and catalog card shadow, 2026-11-13
+
+Configuration Fabric overview stats, screen links, equivalence, capability parity, provenance, and definition inventory use the same small card shadow as console panels. MCP Marketplace entries, the declared-host list, and the Integrations connection-review link use that shadow. Fabric overview and Integration Manager tests passed: 2 files, 18/18. These screens were not opened in a signed-in browser. Verdict remains PARTIALLY COMPLETE.
+
 ## Twin and Integrations center, 2026-11-13
 
 Twin’s objective title uses the display face, and its section label uses the primary tracked style from the published design language. The composer, metric strip, and result card use the same small card shadow as console panels. Integration section titles use the display face. Tool cards and the setup-required group use that card shadow. Home continuity actions use the shared link button. Twin Home, Integration Manager, and continuity console tests passed: 3 files, 29/29. These screens were not opened in a signed-in browser. Verdict remains PARTIALLY COMPLETE.

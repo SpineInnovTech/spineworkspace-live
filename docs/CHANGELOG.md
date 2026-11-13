@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Fabric, marketplace, and host cards use the console shadow
+
+- Configuration Fabric overview, checks, provenance, and definition cards use the design-language card shadow. MCP Marketplace entries, declared hosts, and the connection review link use the same shadow. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Twin and Integrations use the display title and card shadow
 
 - Twin’s objective uses the Fraunces display face, and its label uses the primary tracked style. The composer, metrics, and result use the design-language card shadow. Integration section titles use the same display face, and tool cards use the same shadow. Continuity actions on the home center use the shared link button. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

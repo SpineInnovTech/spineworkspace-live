@@ -645,7 +645,7 @@ export function IntegrationManager({
                   <Link
                     key={row.id}
                     href={row.href || `/integrate/connections/${encodeURIComponent(row.id)}`}
-                    className="flex items-center justify-between rounded-lg border border-border bg-card p-4 text-sm font-medium"
+                    className="flex items-center justify-between rounded-lg border border-border bg-card p-4 text-sm font-medium shadow-sm"
                   >
                     Review {row.cells.connection || selectedProvider.name} permissions{" "}
                     <ArrowUpRight className="size-4" />

@@ -31,7 +31,7 @@ export default async function ConnectedHostsPage() {
           scope={scope}
           description="Clients reported by the host inventory contract. Access and reachability are checked independently."
         />
-        <details className="space-y-3 rounded-lg border border-border bg-card p-4">
+        <details className="space-y-3 rounded-lg border border-border bg-card p-4 shadow-sm">
           <summary className="cursor-pointer text-sm font-medium">Declared hosts</summary>
           <Banner variant="info" title="Registry configuration">
             These are the discovery paths declared in this build. The registry supplies neither observed client access nor health.
