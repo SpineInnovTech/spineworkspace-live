@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Console home center is the operational overview
+
+- The console home and `/overview` open on workspace status, readiness, and continuity. Integrations stay an action on that page. The sidebar is unchanged. The authenticated center was not opened in a browser. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Learning Fabric ranks usefulness from verified outcomes
 
 - Neural adaptation learns around agents. Spine stays what is true, Governance stays what is allowed, and the Capability Fabric stays what can be done. ADR-2026-11-13-03.

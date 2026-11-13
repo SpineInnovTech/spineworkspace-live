@@ -57,27 +57,21 @@ function SummaryCard({ summary }: { summary: BoardSummary }) {
   );
 }
 
-export function OverviewBoard() {
+export function OverviewCenter() {
   const scope = useBoardScope();
   const { data: cached, error, isLoading, mutate } = useBoardOverview(scope);
   const data = scope && !error ? cached : undefined;
   const apiError = error as BoardApiError | undefined;
 
   return (
-    <div className="flex min-h-full flex-col">
-      <PageHeader
-        title="Overview"
-        description="Workspace metadata, connections, capabilities, business context, decisions and usage for this workspace."
-        actions={
-          <Button variant="outline" size="sm" onClick={() => void mutate()} disabled={!scope || isLoading}>
-            <RefreshCw className="mr-1.5 size-3.5" aria-hidden />
-            Refresh
-          </Button>
-        }
-      />
-
-      <div className="flex-1 space-y-4 p-4 lg:p-6">
-        {!scope ? <Banner variant="warning" title="Workspace scope unavailable">Reload this page to verify your workspace before reading its overview.</Banner> : null}
+    <section aria-label="Workspace overview" className="space-y-4">
+      <div className="flex items-center justify-end">
+        <Button variant="outline" size="sm" onClick={() => void mutate()} disabled={!scope || isLoading}>
+          <RefreshCw className="mr-1.5 size-3.5" aria-hidden />
+          Refresh
+        </Button>
+      </div>
+      {!scope ? <Banner variant="warning" title="Workspace scope unavailable">Reload this page to verify your workspace before reading its overview.</Banner> : null}
         {apiError ? (
           <Banner
             variant={apiError.status === 403 ? "destructive" : "warning"}
@@ -130,6 +124,19 @@ export function OverviewBoard() {
             </p>
           </>
         ) : null}
+    </section>
+  );
+}
+
+export function OverviewBoard() {
+  return (
+    <div className="flex min-h-full flex-col">
+      <PageHeader
+        title="Overview"
+        description="Workspace metadata, connections, capabilities, business context, decisions and usage for this workspace."
+      />
+      <div className="flex-1 p-4 lg:p-6">
+        <OverviewCenter />
       </div>
     </div>
   );

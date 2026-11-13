@@ -41,6 +41,10 @@ Opened in Chrome at `http://127.0.0.1:3000` with the workbench QA cookie. This i
 
 Screenshots: `integrations-connection-fabric.png`, `mcp-pool-runtime.png`.
 
+## Home center, 2026-11-13
+
+`/` and `/overview` share one center: workspace summary cards, the Gateway readiness list, and continuity counts. The previous "Connect your tools" panel is an Integrations action on the page header. Component tests cover the center without a session. The authenticated page was not opened.
+
 ## Scope shell, 2026-11-13
 
 Vercel is recorded as the Platform Console quality bar in ADR-2026-11-13-02. The header scope control renders `tenant / workspace` plus the environment and links to `/account`. Component test only. The authenticated shell was not opened, so the control was not seen in the browser.
