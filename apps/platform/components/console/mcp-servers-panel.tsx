@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { Banner, Button, consoleFieldLabelClass, Label, Panel, StatusPill } from "@spineworkspace/design-system";
-import { consoleRecordClass, consoleRecordTitleClass, ConsoleInput } from "./console-fields";
+import { consoleFactMonoClass, consoleFactValueClass, consoleRecordClass, consoleRecordTitleClass, ConsoleInput } from "./console-fields";
 import { RuntimeFacts } from "./runtime-facts";
 import { readMcpRegistration, type McpServer } from "@/lib/console-evidence";
 import { McpInventoryPanel } from "./mcp-inventory-panel";
@@ -169,18 +169,18 @@ export function McpServersPanel({ scope, canManage }: { scope: string; canManage
                       <summary className="cursor-pointer text-primary">
                         Registration details
                       </summary>
-                      <dl className="mt-2 space-y-2">
+                      <dl className="mt-2 space-y-4">
                         <div>
                           <dt className={consoleFieldLabelClass}>Record</dt>
-                          <dd className="break-all">{server.id}</dd>
+                          <dd className={consoleFactMonoClass}>{server.id}</dd>
                         </div>
                         <div>
                           <dt className={consoleFieldLabelClass}>Created</dt>
-                          <dd>{server.createdAt}</dd>
+                          <dd className={consoleFactValueClass}>{server.createdAt}</dd>
                         </div>
                         <div>
                           <dt className={consoleFieldLabelClass}>Updated</dt>
-                          <dd>{server.updatedAt}</dd>
+                          <dd className={consoleFactValueClass}>{server.updatedAt}</dd>
                         </div>
                       </dl>
                     </details>

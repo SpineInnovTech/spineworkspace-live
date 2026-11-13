@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Banner, Button, consoleFieldLabelClass, Panel, StatusPill } from "@spineworkspace/design-system";
-import { consoleRecordClass, consoleRecordTitleClass } from "./console-fields";
+import { consoleFactMonoClass, consoleFactValueClass, consoleRecordClass, consoleRecordTitleClass } from "./console-fields";
 import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
 import {
   evaluateSnapshotTrust,
@@ -108,13 +108,13 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
                         </div>
                         <div>
                           <dt className={consoleFieldLabelClass}>Source reported</dt>
-                          <dd className="mt-1 break-all">
+                          <dd className={consoleFactValueClass}>
                             {domain.freshness.ownerReportedAt ?? "Not reported"}
                           </dd>
                         </div>
                         <div>
                           <dt className={consoleFieldLabelClass}>Valid until</dt>
-                          <dd className="mt-1 break-all">{domain.expiresAt ?? "Not reported"}</dd>
+                          <dd className={consoleFactValueClass}>{domain.expiresAt ?? "Not reported"}</dd>
                         </div>
                       </dl>
                       {domain.reasons.length ? (
@@ -129,11 +129,11 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
                         <dl className="mt-2 space-y-2 break-all">
                           <div>
                             <dt className={consoleFieldLabelClass}>Context hash</dt>
-                            <dd>{domain.contextHash ?? "None"}</dd>
+                            <dd className={domain.contextHash ? consoleFactMonoClass : consoleFactValueClass}>{domain.contextHash ?? "None"}</dd>
                           </div>
                           <div>
                             <dt className={consoleFieldLabelClass}>Owner confidence</dt>
-                            <dd>
+                            <dd className={consoleFactValueClass}>
                               {domain.coverage === "covered"
                                 ? `${Math.round(domain.confidence * 100)}%`
                                 : "No score — coverage not established"}
@@ -141,7 +141,7 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
                           </div>
                           <div>
                             <dt className={consoleFieldLabelClass}>Evaluated</dt>
-                            <dd>{domain.freshness.evaluatedAt}</dd>
+                            <dd className={consoleFactValueClass}>{domain.freshness.evaluatedAt}</dd>
                           </div>
                         </dl>
                       </details>
@@ -163,22 +163,22 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
             title="Snapshot provenance"
             description="A rebuildable view of canonical state. Memory and retrieved content do not become canonical facts here."
           >
-            <dl className="grid gap-3 text-sm leading-6 sm:grid-cols-2">
+            <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
               <div>
                 <dt className={consoleFieldLabelClass}>Snapshot</dt>
-                <dd className="mt-1 break-all">{evidence.snapshot.snapshotId}</dd>
+                <dd className={consoleFactMonoClass}>{evidence.snapshot.snapshotId}</dd>
               </div>
               <div>
                 <dt className={consoleFieldLabelClass}>State version</dt>
-                <dd className="mt-1">{evidence.snapshot.stateVersion}</dd>
+                <dd className={consoleFactValueClass}>{evidence.snapshot.stateVersion}</dd>
               </div>
               <div>
                 <dt className={consoleFieldLabelClass}>Composed</dt>
-                <dd className="mt-1">{evidence.snapshot.generatedAt}</dd>
+                <dd className={consoleFactValueClass}>{evidence.snapshot.generatedAt}</dd>
               </div>
               <div>
                 <dt className={consoleFieldLabelClass}>Context hash</dt>
-                <dd className="mt-1 break-all font-mono">{evidence.snapshot.contextHash}</dd>
+                <dd className={consoleFactMonoClass}>{evidence.snapshot.contextHash}</dd>
               </div>
             </dl>
           </Panel>

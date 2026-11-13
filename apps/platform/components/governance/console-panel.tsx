@@ -8,7 +8,7 @@ import { parseGovernanceConsoleEvidence, type GovernanceConsoleEvidence, type Go
 import { AccessTable, formatAccessTime } from "@/components/access/access-data";
 import { BOARD_SCOPE_HEADER, boardScopeKey } from "@/lib/board-scope";
 import { useBoardScope } from "@/lib/board-scope-context";
-import { ConsoleInput, ConsoleTextarea, consoleRecordTitleClass } from "@/components/console/console-fields";
+import { ConsoleInput, ConsoleTextarea, consoleFactMonoClass, consoleFactValueClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 import type { GovernanceConsoleRead } from "@/lib/governance-console";
 
 function stateLabel(row: GovernanceConsoleRow): string {
@@ -22,13 +22,13 @@ function stateLabel(row: GovernanceConsoleRow): string {
 function PlanDetails({ row }: { row: GovernanceConsoleRow }) {
   return <details className="rounded-md border border-border bg-muted p-3">
     <summary className={`cursor-pointer ${consoleRecordTitleClass}`}>{row.capabilityId} · {stateLabel(row)}</summary>
-    <dl className="mt-3 grid gap-2 text-sm leading-6 sm:grid-cols-2">
-      <div><dt className={consoleFieldLabelClass}>Plan</dt><dd className="break-all">{row.planId}</dd></div>
-      <div><dt className={consoleFieldLabelClass}>Correlation</dt><dd className="break-all">{row.correlationId}</dd></div>
-      <div><dt className={consoleFieldLabelClass}>Policy decision</dt><dd>{row.policyDecision.replaceAll("_", " ")} · {row.outcome.governance_decision_id}</dd></div>
-      <div><dt className={consoleFieldLabelClass}>Policy version record</dt><dd className="break-all">{row.policySnapshotId}</dd></div>
-      <div><dt className={consoleFieldLabelClass}>Work item</dt><dd>{row.outcome.work_id ?? "No Work item attached"}</dd></div>
-      <div><dt className={consoleFieldLabelClass}>Execution</dt><dd>{row.outcome.execution?.id ?? "No dispatch recorded"}</dd></div>
+    <dl className="mt-3 grid gap-x-6 gap-y-4 sm:grid-cols-2">
+      <div><dt className={consoleFieldLabelClass}>Plan</dt><dd className={consoleFactMonoClass}>{row.planId}</dd></div>
+      <div><dt className={consoleFieldLabelClass}>Correlation</dt><dd className={consoleFactMonoClass}>{row.correlationId}</dd></div>
+      <div><dt className={consoleFieldLabelClass}>Policy decision</dt><dd className={consoleFactValueClass}>{row.policyDecision.replaceAll("_", " ")} · {row.outcome.governance_decision_id}</dd></div>
+      <div><dt className={consoleFieldLabelClass}>Policy version record</dt><dd className={consoleFactMonoClass}>{row.policySnapshotId}</dd></div>
+      <div><dt className={consoleFieldLabelClass}>Work item</dt><dd className={row.outcome.work_id ? consoleFactMonoClass : consoleFactValueClass}>{row.outcome.work_id ?? "No Work item attached"}</dd></div>
+      <div><dt className={consoleFieldLabelClass}>Execution</dt><dd className={row.outcome.execution?.id ? consoleFactMonoClass : consoleFactValueClass}>{row.outcome.execution?.id ?? "No dispatch recorded"}</dd></div>
     </dl>
     <ol className="mt-4 space-y-2 border-l border-border pl-4 text-sm leading-6">
       <li>Plan saved · {formatAccessTime(row.requestedAt)}</li>
@@ -116,7 +116,7 @@ export function GovernanceConsolePanel({ view, scope, initial }: {
       <p className="text-sm leading-6 text-muted-foreground">Read at {formatAccessTime(data.asOf)}. {view !== "policies" ? `Counts cover these ${data.counts.sampleSize} loaded plans.` : "Policy changes apply across the tenant."} {data.truncated ? "Showing the newest 50 records; older history is not included." : ""}</p>
       {view === "observability" ? <Panel title="Recorded workflow outcomes" description="Counts of the loaded plans, not service availability or platform health."><div className="grid grid-cols-2 gap-4 md:grid-cols-4">{[["Awaiting review", data.counts.awaitingReview], ["Approved", data.counts.approved], ["Rejected", data.counts.rejected], ["Blocked by policy", data.counts.policyBlocked], ["Dispatches", data.counts.claimed], ["Receipts", data.counts.receipts], ["Receipt pending", data.counts.unreceiptedClaims], ["Independently verified", data.counts.independentlyVerified]].map(([label, count]) => <div key={label}><p className={consoleFieldLabelClass}>{label}</p><p className="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">{count}</p></div>)}</div></Panel> : null}
       {view === "policies" && data.policy ? <>
-        <Panel title="Current policy" description={`${data.policy.source === "default" ? "Platform default" : "Saved tenant policy"} · ${data.policy.version}`}><dl className="grid gap-3 text-sm leading-6 sm:grid-cols-2"><div><dt className={consoleFieldLabelClass}>Review threshold</dt><dd>{data.policy.approvalRiskThreshold} risk</dd></div><div><dt className={consoleFieldLabelClass}>Required evidence</dt><dd>{data.policy.evidenceRequirements.join(", ") || "None configured"}</dd></div><div><dt className={consoleFieldLabelClass}>Always reviewed reversibility</dt><dd>{data.policy.approvalReversibilities.join(", ") || "None configured"}</dd></div><div><dt className={consoleFieldLabelClass}>Blocked risk threshold</dt><dd>{data.policy.blockedRiskThreshold ?? "No additional threshold"}</dd></div></dl><p className="mt-3 break-all font-mono text-sm leading-6 text-muted-foreground">Policy {data.policy.id} · fingerprint {data.policy.hash}</p></Panel>
+        <Panel title="Current policy" description={`${data.policy.source === "default" ? "Platform default" : "Saved tenant policy"} · ${data.policy.version}`}><dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2"><div><dt className={consoleFieldLabelClass}>Review threshold</dt><dd className={consoleFactValueClass}>{data.policy.approvalRiskThreshold} risk</dd></div><div><dt className={consoleFieldLabelClass}>Required evidence</dt><dd className={consoleFactValueClass}>{data.policy.evidenceRequirements.join(", ") || "None configured"}</dd></div><div><dt className={consoleFieldLabelClass}>Always reviewed reversibility</dt><dd className={consoleFactValueClass}>{data.policy.approvalReversibilities.join(", ") || "None configured"}</dd></div><div><dt className={consoleFieldLabelClass}>Blocked risk threshold</dt><dd className={consoleFactValueClass}>{data.policy.blockedRiskThreshold ?? "No additional threshold"}</dd></div></dl><p className="mt-3 break-all font-mono text-sm leading-6 text-muted-foreground">Policy {data.policy.id} · fingerprint {data.policy.hash}</p></Panel>
         <Panel title="Change policy" description="Owner and Admin approval authority is retained. Every change stores the acting administrator and reason."><PolicyEditor key={data.policy.id} policy={data.policy} busy={busy} save={save} /></Panel>
         <Panel title="Policy change history"><AccessTable headers={["Version", "Changed", "Administrator", "Reason"]} empty="No policy changes have been recorded through this console." rows={(data.policyChanges ?? []).map(change => ({ id: change.id, cells: [change.version, formatAccessTime(change.changedAt), change.changedBy, change.reason] }))} /></Panel>
       </> : <>

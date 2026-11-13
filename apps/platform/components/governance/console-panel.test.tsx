@@ -32,6 +32,15 @@ async function fillReason() {
   const field = [...container.querySelectorAll("textarea")].at(-1)!;
   await act(async () => { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(field, "Fixture policy review"); field.dispatchEvent(new Event("input", { bubbles: true })); });
 }
+it("stacks plan identifiers under the console eyebrow", async () => {
+  data = fixture("activity"); await render("activity");
+  const plan = [...container.querySelectorAll("dd")].find((item) => item.textContent === "xpl_fixture");
+  expect(plan?.className).toContain("mt-1");
+  expect(plan?.className).toContain("font-mono");
+  const missing = [...container.querySelectorAll("dd")].find((item) => item.textContent === "No dispatch recorded");
+  expect(missing?.className).toContain("mt-1");
+  expect(missing?.className).not.toContain("font-mono");
+});
 it.each<GovernanceConsoleView>(["activity", "executions", "audit", "traces", "observability", "policies"])("renders inspectable %s main-panel contents", async view => {
   data = fixture(view); await render(view);
   expect(container.textContent).not.toContain("needs contract");

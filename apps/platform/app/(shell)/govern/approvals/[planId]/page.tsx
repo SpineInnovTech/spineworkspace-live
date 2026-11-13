@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Banner, Button, consoleFieldLabelClass, Panel, PlatformBadge } from "@spineworkspace/design-system";
+import { consoleFactMonoClass, consoleFactValueClass } from "@/components/console/console-fields";
 import { ConsolePage } from "@/components/console/module-page";
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import { AccessTable, formatAccessTime } from "@/components/access/access-data";
@@ -37,32 +38,32 @@ export default async function ApprovalReviewPage({
               title={result.review.capabilityId}
               description="Saved by Govern; the complete plan hash is checked before this summary is shown."
             >
-              <dl className="grid gap-3 text-sm leading-6 sm:grid-cols-2">
+              <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
                 <div>
                   <dt className={consoleFieldLabelClass}>Plan</dt>
-                  <dd className="break-all font-mono">{result.review.planId}</dd>
+                  <dd className={consoleFactMonoClass}>{result.review.planId}</dd>
                 </div>
                 <div>
                   <dt className={consoleFieldLabelClass}>Tool capability</dt>
-                  <dd>{result.review.toolCapabilityId}</dd>
+                  <dd className={consoleFactMonoClass}>{result.review.toolCapabilityId}</dd>
                 </div>
                 <div>
                   <dt className={consoleFieldLabelClass}>Risk</dt>
-                  <dd>
+                  <dd className={consoleFactValueClass}>
                     <PlatformBadge variant="neutral">{result.review.risk}</PlatformBadge>
                   </dd>
                 </div>
                 <div>
                   <dt className={consoleFieldLabelClass}>Reversibility</dt>
-                  <dd>{result.review.reversibility}</dd>
+                  <dd className={consoleFactValueClass}>{result.review.reversibility}</dd>
                 </div>
                 <div>
                   <dt className={consoleFieldLabelClass}>Prepared</dt>
-                  <dd>{formatAccessTime(result.review.createdAt)}</dd>
+                  <dd className={consoleFactValueClass}>{formatAccessTime(result.review.createdAt)}</dd>
                 </div>
                 <div>
                   <dt className={consoleFieldLabelClass}>Plan hash</dt>
-                  <dd className="break-all font-mono">{result.review.planHash}</dd>
+                  <dd className={consoleFactMonoClass}>{result.review.planHash}</dd>
                 </div>
               </dl>
             </Panel>

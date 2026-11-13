@@ -15,7 +15,7 @@ import {
   Panel,
   StatusPill,
 } from "@spineworkspace/design-system";
-import { ConsoleInput, ConsoleSelect, ConsoleTextarea, consoleRecordClass } from "@/components/console/console-fields";
+import { ConsoleInput, ConsoleSelect, ConsoleTextarea, consoleFactMonoClass, consoleFactValueClass, consoleRecordClass } from "@/components/console/console-fields";
 import {
   parseControlEvidence,
   type ControlCommand,
@@ -441,32 +441,32 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
               title="Your current operator authority"
               description="Read from Tenants for this request. Product sign-in, tenant membership and the separate operator grant must all remain valid."
             >
-              <dl className="grid gap-3 text-sm leading-6 sm:grid-cols-2">
+              <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
                 <div>
                   <dt className={consoleFieldLabelClass}>Principal</dt>
-                  <dd className="break-all">{data.scope.principalId}</dd>
+                  <dd className={consoleFactMonoClass}>{data.scope.principalId}</dd>
                 </div>
                 <div>
                   <dt className={consoleFieldLabelClass}>Operator tenant / selected workspace</dt>
-                  <dd className="break-all">
+                  <dd className={consoleFactMonoClass}>
                     {data.scope.tenantId} / {data.scope.workspaceId}
                   </dd>
                 </div>
                 <div>
                   <dt className={consoleFieldLabelClass}>Granted role</dt>
-                  <dd>{data.authority.role}</dd>
+                  <dd className={consoleFactValueClass}>{data.authority.role}</dd>
                 </div>
                 <div>
                   <dt className={consoleFieldLabelClass}>Granted by</dt>
-                  <dd>{data.authority.grantedBy}</dd>
+                  <dd className={consoleFactMonoClass}>{data.authority.grantedBy}</dd>
                 </div>
                 <div>
                   <dt className={consoleFieldLabelClass}>Granted at</dt>
-                  <dd>{when(data.authority.grantedAt)}</dd>
+                  <dd className={consoleFactValueClass}>{when(data.authority.grantedAt)}</dd>
                 </div>
                 <div>
                   <dt className={consoleFieldLabelClass}>Expires</dt>
-                  <dd>
+                  <dd className={consoleFactValueClass}>
                     {data.authority.expiresAt
                       ? when(data.authority.expiresAt)
                       : "No expiry recorded"}

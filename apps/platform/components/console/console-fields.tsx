@@ -14,6 +14,14 @@ export const consoleRecordTitleClass =
 const factLabelClass =
   "text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground";
 
+/** Sentence under a console eyebrow. Sits one step below the label. */
+export const consoleFactValueClass =
+  "mt-1 break-words text-sm leading-6 font-medium text-foreground";
+
+/** Identifier under a console eyebrow. */
+export const consoleFactMonoClass =
+  "mt-1 break-all font-mono text-sm leading-6 text-foreground";
+
 /** Stacked fact on a console detail. The label is the console eyebrow. */
 export function ConsoleFact({
   label,
@@ -27,15 +35,7 @@ export function ConsoleFact({
   return (
     <div className="min-w-0">
       <p className={factLabelClass}>{label}</p>
-      <div
-        className={
-          mono
-            ? "mt-1 break-all font-mono text-sm leading-6 text-foreground"
-            : "mt-1 break-words text-sm leading-6 font-medium text-foreground"
-        }
-      >
-        {value}
-      </div>
+      <div className={mono ? consoleFactMonoClass : consoleFactValueClass}>{value}</div>
     </div>
   );
 }

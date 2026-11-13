@@ -3,7 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import useSWR from "swr";
 import { Banner, Button, consoleFieldLabelClass, CoreTable, CoreTableBody, CoreTableCell, CoreTableHead, CoreTableHeader, CoreTableRow, Panel } from "@spineworkspace/design-system";
-import { ConsoleInput } from "@/components/console/console-fields";
+import { ConsoleInput, consoleFactMonoClass, consoleFactValueClass, consoleRecordClass } from "@/components/console/console-fields";
 import { parseContinuityConsoleEvidence, type ContinuityConsoleEvidence } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { useBoardScope } from "@/lib/board-scope-context";
@@ -25,7 +25,7 @@ function ContinuitySession({ scope, mode }: { scope: string; mode: Mode }) {
   const runs = data?.runs.filter(run => `${run.runId} ${run.workId} ${run.workTitle} ${run.status} ${run.verificationState} ${run.reconciliationState}`.toLowerCase().includes(query.toLowerCase())) ?? [];
   return <div className="space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm leading-6 text-muted-foreground">Your Work in this workspace · up to 50 current owned continuity records</p><Button variant="outline" disabled={evidence.isValidating} onClick={() => void evidence.mutate().catch(() => undefined)}>Refresh continuity</Button></div>
-    {evidence.isLoading ? <p role="status">Reading your workspace continuity…</p> : null}
+    {evidence.isLoading ? <p role="status" className="text-sm leading-6 text-muted-foreground">Reading your workspace continuity…</p> : null}
     {evidence.error ? <Banner variant="warning" title="Continuity evidence unavailable">The owner could not confirm your current workspace records. Previous data and counts are hidden.</Banner> : null}
     {data ? <>
       <p className="text-sm leading-6 text-muted-foreground">Pipeline owner · checked {time(data.observedAt)} · {data.runs.length} records shown{data.truncated ? " · more records exist outside this window" : ""}</p>
@@ -39,11 +39,11 @@ function ContinuitySession({ scope, mode }: { scope: string; mode: Mode }) {
           {!runs.length ? <p className="mt-3 text-sm leading-6">No shown records match this filter.</p> : null}
         </>}
       </Panel>
-      {selected ? <Panel title={`${selected.workTitle}: recorded run`} description="Inspect the persisted chain and open its governed review when available."><dl className="grid gap-2 text-sm leading-6 sm:grid-cols-2">
-        <div><dt className={consoleFieldLabelClass}>Work</dt><dd className="mt-1 break-all font-mono text-sm leading-6">{selected.workId}</dd></div><div><dt className={consoleFieldLabelClass}>Run</dt><dd className="mt-1 break-all font-mono text-sm leading-6">{selected.runId}</dd></div>
-        <div><dt className={consoleFieldLabelClass}>Execution</dt><dd className="break-all">{selected.executionId ?? "Not recorded"}</dd></div><div><dt className={consoleFieldLabelClass}>Reconciliation receipt</dt><dd className="break-all">{selected.receiptId ?? "Not recorded"}</dd></div>
-        <div><dt className={consoleFieldLabelClass}>Started</dt><dd>{time(selected.startedAt)}</dd></div><div><dt className={consoleFieldLabelClass}>Completed</dt><dd>{time(selected.completedAt)}</dd></div><div><dt className={consoleFieldLabelClass}>Verified</dt><dd>{time(selected.verifiedAt)}</dd></div><div><dt className={consoleFieldLabelClass}>Reconciled</dt><dd>{time(selected.reconciledAt)}</dd></div><div><dt className={consoleFieldLabelClass}>Canonical refresh</dt><dd>{time(selected.canonicalRefreshAt)}</dd></div>
-      </dl><div className="mt-4 space-y-2">{selected.stages.length ? selected.stages.map((stage, index) => <p className="rounded-lg border border-border bg-card p-2 text-sm leading-6 shadow-sm" key={`${stage.stage}:${stage.enteredAt}:${index}`}>{stage.stage} · {time(stage.enteredAt)}{stage.outcome ? ` · ${stage.outcome}` : ""}</p>) : <p className="text-sm leading-6">No stage history was recorded.</p>}{selected.stagesTruncated ? <p className="text-sm leading-6">The first 48 recorded transitions are shown.</p> : null}</div>
+      {selected ? <Panel title={`${selected.workTitle}: recorded run`} description="Inspect the persisted chain and open its governed review when available."><dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+        <div><dt className={consoleFieldLabelClass}>Work</dt><dd className={consoleFactMonoClass}>{selected.workId}</dd></div><div><dt className={consoleFieldLabelClass}>Run</dt><dd className={consoleFactMonoClass}>{selected.runId}</dd></div>
+        <div><dt className={consoleFieldLabelClass}>Execution</dt><dd className={selected.executionId ? consoleFactMonoClass : consoleFactValueClass}>{selected.executionId ?? "Not recorded"}</dd></div><div><dt className={consoleFieldLabelClass}>Reconciliation receipt</dt><dd className={selected.receiptId ? consoleFactMonoClass : consoleFactValueClass}>{selected.receiptId ?? "Not recorded"}</dd></div>
+        <div><dt className={consoleFieldLabelClass}>Started</dt><dd className={consoleFactValueClass}>{time(selected.startedAt)}</dd></div><div><dt className={consoleFieldLabelClass}>Completed</dt><dd className={consoleFactValueClass}>{time(selected.completedAt)}</dd></div><div><dt className={consoleFieldLabelClass}>Verified</dt><dd className={consoleFactValueClass}>{time(selected.verifiedAt)}</dd></div><div><dt className={consoleFieldLabelClass}>Reconciled</dt><dd className={consoleFactValueClass}>{time(selected.reconciledAt)}</dd></div><div><dt className={consoleFieldLabelClass}>Canonical refresh</dt><dd className={consoleFactValueClass}>{time(selected.canonicalRefreshAt)}</dd></div>
+      </dl><div className="mt-4 space-y-2">{selected.stages.length ? selected.stages.map((stage, index) => <p className={`${consoleRecordClass} text-sm leading-6`} key={`${stage.stage}:${stage.enteredAt}:${index}`}>{stage.stage} · {time(stage.enteredAt)}{stage.outcome ? ` · ${stage.outcome}` : ""}</p>) : <p className="text-sm leading-6">No stage history was recorded.</p>}{selected.stagesTruncated ? <p className="text-sm leading-6">The first 48 recorded transitions are shown.</p> : null}</div>
         {selected.planId ? <Button asChild variant="link" className="mt-4 h-auto px-0"><Link href={`/govern/approvals/${encodeURIComponent(selected.planId)}`}>Open governed plan review</Link></Button> : <p className="mt-4 text-sm leading-6">No governed plan reference was recorded for this run.</p>}
       </Panel> : null}
     </> : null}

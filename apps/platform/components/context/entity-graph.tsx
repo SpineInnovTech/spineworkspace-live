@@ -2,7 +2,7 @@
 import { useState } from "react";
 import useSWR from "swr";
 import { Banner, Button, consoleFieldLabelClass, Panel } from "@spineworkspace/design-system";
-import { ConsoleInput } from "@/components/console/console-fields";
+import { ConsoleInput, consoleFactMonoClass, consoleFactValueClass } from "@/components/console/console-fields";
 import { parseContextGraphEvidence, type ContextGraphEvidence } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { useBoardScope } from "@/lib/board-scope-context";
@@ -39,7 +39,7 @@ function GraphSession({ scope }: { scope: string }) {
         </Panel>
         <Panel title={selected ? `${selected.label}: relationships` : "Inspect an entity"} description="The graph follows recorded directed relationships; it does not infer missing links.">
           {selected ? <div className="space-y-4">
-            <dl className="grid gap-1 text-sm leading-6"><dt className={consoleFieldLabelClass}>Canonical identity</dt><dd className="mt-1 break-all font-mono text-sm leading-6">{selected.id}</dd><dt className={consoleFieldLabelClass}>Source and admission</dt><dd>{selected.source ?? "Source not recorded"} · {new Date(selected.admittedAt).toLocaleString()}</dd><dt className={consoleFieldLabelClass}>Evidence reference</dt><dd className="mt-1 break-all font-mono text-sm leading-6">{selected.evidenceRef}</dd></dl>
+            <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2"><div><dt className={consoleFieldLabelClass}>Canonical identity</dt><dd className={consoleFactMonoClass}>{selected.id}</dd></div><div><dt className={consoleFieldLabelClass}>Source and admission</dt><dd className={consoleFactValueClass}>{selected.source ?? "Source not recorded"} · {new Date(selected.admittedAt).toLocaleString()}</dd></div><div><dt className={consoleFieldLabelClass}>Evidence reference</dt><dd className={consoleFactMonoClass}>{selected.evidenceRef}</dd></div></dl>
             {!edges.length ? <p className="text-sm leading-6 text-muted-foreground">No recorded relationships between this entity and other admitted nodes in the loaded graph.</p> : <>
               <svg viewBox="0 0 520 380" role="img" aria-label={`Recorded neighbors of ${selected.label}`} className="w-full rounded-md border bg-muted/20">
                 {positions.map(({ node, x, y }) => <line key={`line:${node.id}`} x1="260" y1="190" x2={x} y2={y} stroke="currentColor" opacity="0.35" />)}

@@ -23,7 +23,7 @@ import type {
   WorkspaceSchemaEvidence,
 } from "@/lib/configure-evidence";
 import { EvidenceStatus, Metric, RefreshEvidence, useConsoleEvidence } from "./evidence-client";
-import { consoleRecordClass, consoleRecordTitleClass, ConsoleInput, ConsoleSelect } from "./console-fields";
+import { consoleFactMonoClass, consoleFactValueClass, consoleRecordClass, consoleRecordTitleClass, ConsoleInput, ConsoleSelect } from "./console-fields";
 
 function Search({
   id,
@@ -89,14 +89,14 @@ function WorkspaceSchema({ scope }: { scope: string }) {
             <StatusPill tone="neutral">validated</StatusPill>
             <span className="text-sm leading-6 text-muted-foreground">{data.record.createdAt}</span>
           </div>
-          <dl className="grid gap-3 text-sm leading-6 sm:grid-cols-2">
+          <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
             <div>
               <dt className={consoleFieldLabelClass}>Workspace</dt>
-              <dd className="break-all">{data.record.workspaceId}</dd>
+              <dd className={consoleFactMonoClass}>{data.record.workspaceId}</dd>
             </div>
             <div>
               <dt className={consoleFieldLabelClass}>Content hash</dt>
-              <dd className="mt-1 break-all font-mono text-sm leading-6">{data.record.contentHash}</dd>
+              <dd className={consoleFactMonoClass}>{data.record.contentHash}</dd>
             </div>
           </dl>
           <div>
@@ -363,7 +363,7 @@ export function RoutesPanel({ scope }: { scope: string }) {
                 {route.description ? (
                   <p className="text-sm leading-6">{route.description}</p>
                 ) : null}
-                <dl className="grid gap-3 text-sm leading-6 sm:grid-cols-2 lg:grid-cols-3">
+                <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
                   {[
                     ["Owner", route.owner],
                     ["Audience", route.audience],
@@ -377,7 +377,7 @@ export function RoutesPanel({ scope }: { scope: string }) {
                   ].map(([title, value]) => (
                     <div key={title}>
                       <dt className={consoleFieldLabelClass}>{title}</dt>
-                      <dd className="break-all">{value}</dd>
+                      <dd className={consoleFactValueClass}>{value}</dd>
                     </div>
                   ))}
                 </dl>
@@ -581,14 +581,14 @@ export function PoliciesPanel({ model }: { model: CompiledPolicyCatalogue }) {
                   <h3 className={consoleRecordTitleClass}>{policy.id}</h3>
                   <StatusPill tone="neutral">compiled definition</StatusPill>
                 </div>
-                <dl className="grid grid-cols-2 gap-3 text-sm leading-6">
+                <dl className="grid grid-cols-2 gap-x-6 gap-y-4">
                   <div>
                     <dt className={consoleFieldLabelClass}>Version</dt>
-                    <dd>{policy.version ?? "Not declared"}</dd>
+                    <dd className={consoleFactValueClass}>{policy.version ?? "Not declared"}</dd>
                   </div>
                   <div>
                     <dt className={consoleFieldLabelClass}>Owner</dt>
-                    <dd>{policy.owner ?? "Not declared"}</dd>
+                    <dd className={consoleFactValueClass}>{policy.owner ?? "Not declared"}</dd>
                   </div>
                 </dl>
                 <div>
@@ -618,11 +618,11 @@ export function PoliciesPanel({ model }: { model: CompiledPolicyCatalogue }) {
         <dl className="space-y-3 text-sm leading-6">
           <div>
             <dt className={consoleFieldLabelClass}>Effective configuration hash</dt>
-            <dd className="mt-1 break-all font-mono text-sm leading-6">{model.effectiveConfigSha}</dd>
+            <dd className={consoleFactMonoClass}>{model.effectiveConfigSha}</dd>
           </div>
           <div>
             <dt className={consoleFieldLabelClass}>Environment configuration hash</dt>
-            <dd className="mt-1 break-all font-mono text-sm leading-6">{model.envConfigSha}</dd>
+            <dd className={consoleFactMonoClass}>{model.envConfigSha}</dd>
           </div>
         </dl>
         <div className="mt-4 flex flex-wrap gap-4 text-sm leading-6">
