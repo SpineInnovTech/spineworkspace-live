@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Board evidence keeps one heading
+
+- A loaded board surface no longer repeats its page title inside the evidence card. Related views use the shared outline button. Member and approval tables sit on a muted inset. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Fabric lists and Work refresh use the console surface
 
 - Configuration Fabric cards use the console radius, and their comparison lists sit on a muted inset. Saved Work refresh, connection review links, and the domain-access confirmation use the shared button and console card. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

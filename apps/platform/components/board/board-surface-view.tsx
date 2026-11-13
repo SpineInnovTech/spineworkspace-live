@@ -90,7 +90,7 @@ export function BoardSurfaceView({
             {canShowEvidence ? <ProjectionProvenance surface={data} /> : null}
 
             {canShowEvidence && data.rows.length > 0 ? (
-              <Panel title={data.title} description={data.description}>
+              <Panel>
                 <div className="space-y-4">
                   <SurfaceFacts surface={data} />
                   <SurfaceTable surface={data} />
@@ -101,14 +101,12 @@ export function BoardSurfaceView({
             {drilldowns && drilldowns.length > 0 ? (
               <nav aria-label="Related views" className="flex flex-wrap gap-2">
                 {drilldowns.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-sm text-foreground transition-colors hover:bg-accent"
-                  >
-                    {item.label}
-                    <ArrowRight className="size-3.5 text-muted-foreground" aria-hidden />
-                  </Link>
+                  <Button asChild key={item.href} variant="outline" size="sm">
+                    <Link href={item.href}>
+                      {item.label}
+                      <ArrowRight className="size-3.5" aria-hidden />
+                    </Link>
+                  </Button>
                 ))}
               </nav>
             ) : null}

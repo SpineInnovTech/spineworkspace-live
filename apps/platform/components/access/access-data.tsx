@@ -23,7 +23,7 @@ export function AccessTable({
 }) {
   if (rows.length === 0) return <p className="text-sm text-muted-foreground">{empty}</p>;
   return (
-    <div className="overflow-x-auto rounded-md border border-border">
+    <div className="overflow-x-auto rounded-md border border-border bg-muted">
       <CoreTable>
         <CoreTableHeader>
           <CoreTableRow>{headers.map((header) => <CoreTableHead key={header} scope="col">{header}</CoreTableHead>)}</CoreTableRow>

@@ -112,3 +112,11 @@ it("keeps one console heading when a board surface is framed", async () => {
   expect(container.textContent).toContain("Workspace scope unavailable");
   expect(container.textContent).toContain("Console");
 });
+
+it("does not repeat the loaded surface title under the page heading", async () => {
+  await render();
+  const titles = [...container.querySelectorAll("h1,h2,h3")].map((node) => node.textContent);
+  expect(titles.filter((title) => title === "Context sources")).toEqual(["Context sources"]);
+  expect(container.textContent).toContain("Owner evidence");
+  expect(container.textContent).toContain("Previously authorized fixture source");
+});
