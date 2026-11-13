@@ -23,6 +23,9 @@ async function render(nextScope = scope, manage = true, mode: "overview" | "runs
 function button(label: string) { const found = [...container.querySelectorAll("button")].find(item => item.textContent === label); if (!found) throw new Error(`Missing button: ${label}`); return found; }
 it("presents actual stages, recorded evidence and admin workflow controls", async () => {
   await render(scope, true, "overview"); expect(container.textContent).toContain("private-trace-fixture"); expect(container.textContent).toContain("Stage 8"); expect(container.textContent).toContain("sectorize");
+  const pipelineView = container.querySelector('[aria-label="Pipeline views"] [aria-current="page"]');
+  expect(pipelineView?.textContent).toBe("Stage observations");
+  expect(pipelineView?.className).toContain("bg-primary");
   await act(async () => button("Refresh").click()); expect(requests.at(-1)?.init?.cache).toBe("no-store");
   await render(); expect(button("Pause new intake")).toBeTruthy(); expect(container.textContent).toContain("not a general business automation builder");
 });

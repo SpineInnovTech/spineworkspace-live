@@ -20,6 +20,10 @@ async function render(mode: Mode = "routing", nextScope = scope, canManage = tru
 function button(text: string) { const found = [...container.querySelectorAll("button")].find(item => item.textContent?.includes(text)); if (!found) throw new Error(`Missing ${text}`); return found; }
 it.each(["routing", "contributors", "memory", "playground"] as const)("renders usable %s controls backed by owner evidence", async mode => {
   await render(mode); expect(container.textContent).toContain("Intelligence owner"); expect(container.textContent).not.toContain("evidence unavailable");
+  const intelligenceView = container.querySelector('[aria-label="Intelligence controls"] [aria-current="page"]');
+  const labels = { routing: "Model routing", playground: "Playground", contributors: "Contributors", memory: "Memory providers" };
+  expect(intelligenceView?.textContent).toBe(labels[mode]);
+  expect(intelligenceView?.className).toContain("bg-primary");
   expect(container.querySelectorAll(mode === "playground" ? "textarea" : "input, select").length).toBeGreaterThan(0);
 });
 it("requires independent changed-policy GET before confirming save", async () => {

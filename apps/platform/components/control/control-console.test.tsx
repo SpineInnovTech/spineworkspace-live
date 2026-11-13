@@ -91,6 +91,9 @@ async function note(value: string) {
 }
 it("shows actual records, source times and operational controls", async () => {
   await render();
+  const operatorView = container.querySelector('[aria-label="Operator views"] [aria-current="page"]');
+  expect(operatorView?.textContent).toBe("Tenants");
+  expect(operatorView?.className).toContain("bg-primary");
   expect(container.textContent).toContain("Fixture Tenant");
   expect(container.textContent).toContain("2 / 1");
   expect(button("Rename")).toBeTruthy();

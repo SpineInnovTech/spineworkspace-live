@@ -71,7 +71,12 @@ function IntelligenceSession({ scope, mode, canManage }: { scope: string; mode: 
     } catch (error) { await read.mutate().catch(() => undefined); setMessage(error instanceof Error && error.message === "conflict" ? "The settings changed or provider setup is incomplete. Review the current state before trying again." : "The requested change could not be confirmed. Review the refreshed owner evidence before retrying."); }
     finally { sending.current = false; setBusy(false); }
   }
-  return <div className="space-y-4"><nav aria-label="Intelligence controls" className="flex flex-wrap gap-4 text-sm"><Link href="/intelligence/routing">Model routing</Link><Link href="/intelligence/playground">Playground</Link><Link href="/intelligence/twin/agents">Contributors</Link><Link href="/context/memory-providers">Memory providers</Link></nav>
+  return <div className="space-y-4"><nav aria-label="Intelligence controls" className="flex flex-wrap items-center gap-1 border-b border-border pb-3">{([
+    ["routing", "/intelligence/routing", "Model routing"],
+    ["playground", "/intelligence/playground", "Playground"],
+    ["contributors", "/intelligence/twin/agents", "Contributors"],
+    ["memory", "/context/memory-providers", "Memory providers"],
+  ] as const).map(([id, href, label]) => <Button key={id} asChild variant={mode === id ? "default" : "ghost"} size="sm"><Link href={href} aria-current={mode === id ? "page" : undefined}>{label}</Link></Button>)}</nav>
     <div className="flex items-center justify-between gap-3"><p className="text-sm text-muted-foreground">Workspace controls for the governed Twin runtime. Credentials stay with the server owner.</p><Button variant="outline" disabled={read.isValidating || busy} onClick={() => void read.mutate().catch(() => undefined)}>Refresh intelligence</Button></div>
     {read.isLoading ? <p role="status">Reading workspace intelligence…</p> : null}
     {read.error ? <Banner variant="warning" title="Intelligence evidence unavailable">The current workspace could not be verified. Previous settings and results are hidden.</Banner> : null}

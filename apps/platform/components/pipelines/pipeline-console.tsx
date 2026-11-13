@@ -55,8 +55,19 @@ function PipelineSession({ scope, mode, canManage }: { scope: string; mode: Mode
     } finally { submitting.current = false; setBusy(false); }
   };
   return <div className="space-y-4">
-    <nav aria-label="Pipeline views" className="flex flex-wrap gap-4 text-sm">
-      <Link href="/pipelines">Stage observations</Link><Link href="/pipelines/runs">Run history</Link><Link href="/pipelines/workflows">Workflow controls</Link><Link href="/pipelines/reconciliation">Reconciliation</Link>
+    <nav aria-label="Pipeline views" className="flex flex-wrap items-center gap-1 border-b border-border pb-3">
+      {([
+        ["overview", "/pipelines", "Stage observations"],
+        ["runs", "/pipelines/runs", "Run history"],
+        ["workflows", "/pipelines/workflows", "Workflow controls"],
+      ] as const).map(([id, href, label]) => (
+        <Button key={id} asChild variant={mode === id ? "default" : "ghost"} size="sm">
+          <Link href={href} aria-current={mode === id ? "page" : undefined}>{label}</Link>
+        </Button>
+      ))}
+      <Button asChild variant="ghost" size="sm">
+        <Link href="/pipelines/reconciliation">Reconciliation</Link>
+      </Button>
     </nav>
     <div className="flex items-center justify-between gap-3"><p className="text-sm text-muted-foreground">Workspace-scoped evidence from Pipeline. Checkpoints do not prove canonical acceptance or provider readback.</p>
       <Button variant="outline" disabled={read.isValidating || busy} onClick={() => { setMessage(null); void read.mutate().catch(() => undefined); void detail.mutate().catch(() => undefined); }}>Refresh</Button></div>

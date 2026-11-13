@@ -133,11 +133,13 @@ function ControlSession({ scope, view }: { scope: string; view: ControlView }) {
   }
   return (
     <div className="space-y-4">
-      <nav aria-label="Operator views" className="flex flex-wrap gap-4 text-sm">
+      <nav aria-label="Operator views" className="flex flex-wrap items-center gap-1 border-b border-border pb-3">
         {(["tenants", "releases", "incidents", "access"] as const).map((v) => (
-          <Link href={`/control/${v}`} key={v}>
-            {v === "access" ? "Access diagnostics" : v[0].toUpperCase() + v.slice(1)}
-          </Link>
+          <Button key={v} asChild variant={view === v ? "default" : "ghost"} size="sm">
+            <Link href={`/control/${v}`} aria-current={view === v ? "page" : undefined}>
+              {v === "access" ? "Access diagnostics" : v[0].toUpperCase() + v.slice(1)}
+            </Link>
+          </Button>
         ))}
       </nav>
       <div className="flex flex-wrap items-center justify-between gap-3">

@@ -157,6 +157,10 @@ Integrations no longer repeats a second page title under the console heading. Th
 
 The sign-in continuation, the session recovery retry and sign-in actions, the Twin rail entry, and the Integrations return control use the shared console button. The sign-in gate was opened locally without a session, in light and with the dark class applied. The button label is Continue with One Access, and its address is the One Access login URL. Session recovery and the Twin rail were not opened in the browser. A signed-in console was not opened.
 
+## Console view switchers, 2026-11-13
+
+Intelligence, Pipeline, and Control used plain text links for their views, with no current-page mark. Each switcher now uses the shared button. The open view is the filled button, and the other views stay on the same control. Intelligence, Pipeline, Control, and Fabric layout tests passed: 4 files, 38/38. `pnpm exec tsc --noEmit` in `apps/platform` was clean. The signed-in pages were not opened. Verdict remains PARTIALLY COMPLETE.
+
 ## Twin captions and Fabric controls, 2026-11-13
 
 Twin Home still used 10px, 11px, 12px, and 16px text beside the console scale, and its history filters were underline tabs. Captions now use the console label size, the result title uses the panel title size, and the count numbers use the console stat size. The eyebrow stays at the console eyebrow size. History filters and Fabric screens use the shared button. Connected hosts, MCP Pool, and Activation use the shared link button. Twin, workspace Twin, Fabric, and Integration Manager tests passed: 4 files, 28/28. `pnpm exec tsc --noEmit` in `apps/platform` was clean. The signed-in pages were not opened. Verdict remains PARTIALLY COMPLETE.

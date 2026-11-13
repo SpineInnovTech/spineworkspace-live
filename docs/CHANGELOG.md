@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Intelligence, Pipeline, and Control views use the shared button
+
+- The view switchers mark the current page with the shared button. The other views stay available as the same control. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Twin captions and Fabric screens use console controls
 
 - Twin captions, the result title, and the count numbers use the console sizes. History filters and Fabric screens use the shared button. Integration routes use the shared link button. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
