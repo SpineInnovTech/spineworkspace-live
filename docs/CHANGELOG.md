@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-13 — Combined backend to frontend map
+
+- Freeze the working map from Platform destinations to BFF groups, service directories, and twelve canonical domains. Human Workbench, Twin, and Platform Console stay projections of one Spine-centered platform.
+- The count on main `8692d0c67` is 59 navigation destinations, 27 `app/api/v1` groups, and 44 service directories. On `dev` `632b50ac6` the service count stays 44 and the BFF groups are 28, because `personal-continuity` is present. Reconciliation has no service of its own. `core-engine` and `store` stay named gaps, not new domains.
+- This does not move navigation, rename services, or publish a Worker. Symbol-level traceability remains open. [Map](evidence/2026-11-13/combined-backend-frontend-map.md).
+
 ## 2026-11-13 — Work loop ledger and Spine Agent contract
 
 - The sixteen-stage human–AI loop now maps onto the nine ContinuityRun stages. A provider acknowledgement stays in `execution`. The Twin AI home remains `/intelligence/twin`; the human Daily Brief remains `/workspace/home`.
