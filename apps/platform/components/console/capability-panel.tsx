@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Banner, Button, consoleFieldLabelClass, Label, Panel, StatusPill } from "@spineworkspace/design-system";
-import { consoleRecordClass, ConsoleInput } from "./console-fields";
+import { consoleRecordClass, consoleRecordTitleClass, ConsoleInput } from "./console-fields";
 import type { EcosystemEvidence } from "@/lib/console-evidence";
 import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
 import {
@@ -93,10 +93,10 @@ export function CapabilityPanel({
                 {assets.map((item) => (
                   <article key={item.provider} className={consoleRecordClass}>
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-medium">{item.provider}</h3>
+                      <h3 className={consoleRecordTitleClass}>{item.provider}</h3>
                       <StatusPill tone="neutral">connector</StatusPill>
                     </div>
-                    <p className="mt-2 text-xs text-muted-foreground">
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
                       Registry status: {item.health}
                     </p>
                     <ul className="mt-3 space-y-2 text-sm">
@@ -122,7 +122,7 @@ export function CapabilityPanel({
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className={consoleFieldLabelClass}>{route.provider}</p>
-                        <h3 className="mt-1 break-all font-medium">{route.capabilityId}</h3>
+                        <h3 className={`mt-1 break-all ${consoleRecordTitleClass}`}>{route.capabilityId}</h3>
                       </div>
                       <StatusPill tone="neutral">activated</StatusPill>
                     </div>
@@ -141,7 +141,7 @@ export function CapabilityPanel({
                           </li>
                         ))}
                       </ol>
-                      <p className="mt-3 text-xs text-muted-foreground">
+                      <p className="mt-3 text-sm leading-6 text-muted-foreground">
                         Connection registry: {route.health.state}. This is not an execution receipt.
                       </p>
                     </details>

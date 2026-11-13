@@ -8,6 +8,7 @@ import {
   type AccessGrantsEvidence,
   type AccessGrantScope,
 } from "@spineworkspace/contracts";
+import { consoleRecordTitleClass } from "@/components/console/console-fields";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { useBoardScope } from "@/lib/board-scope-context";
 const base = "/api/v1/access-grants";
@@ -205,7 +206,7 @@ function GrantsSession({ scope }: { scope: string }) {
             aria-labelledby="consent-revoke-title"
             className="space-y-3 rounded-lg border border-border bg-card p-4 shadow-sm"
           >
-            <h3 id="consent-revoke-title" className="font-medium">
+            <h3 id="consent-revoke-title" className={consoleRecordTitleClass}>
               Review continuity revocation
             </h3>
             {reviewed ? (
@@ -242,7 +243,7 @@ function GrantsSession({ scope }: { scope: string }) {
         ) : null}
         {data ? (
           <>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm leading-6 text-muted-foreground">
               Tenants consent ledger · checked {time(data.observedAt)}
               {data.truncated ? " · more records exist outside this window" : ""}
             </p>
@@ -250,7 +251,7 @@ function GrantsSession({ scope }: { scope: string }) {
               <ul className="space-y-3">
                 {data.records.map((record) => (
                   <li key={record.id} className="rounded-lg border border-border bg-card p-4 shadow-sm">
-                    <h3 className="font-medium">{record.host ?? record.clientId}</h3>
+                    <h3 className={consoleRecordTitleClass}>{record.host ?? record.clientId}</h3>
                     <p className="text-sm">
                       {record.effective
                         ? "Active continuity access"
@@ -261,7 +262,7 @@ function GrantsSession({ scope }: { scope: string }) {
                     <p className="mt-1 break-all text-sm">
                       Scopes: {record.scopes.join(", ") || "None recorded"}
                     </p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-sm leading-6 text-muted-foreground">
                       Recorded {time(record.createdAt)} · expires {time(record.expiresAt)}
                       {record.revokedAt ? ` · revoked ${time(record.revokedAt)}` : ""}
                     </p>

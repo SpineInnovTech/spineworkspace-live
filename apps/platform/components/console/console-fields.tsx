@@ -6,6 +6,10 @@ import { Input, Textarea } from "@spineworkspace/design-system";
 export const consoleRecordClass =
   "rounded-lg border border-border bg-card p-4 text-card-foreground shadow-sm";
 
+/** Record title on a console card. Same size and weight as a panel title. */
+export const consoleRecordTitleClass =
+  "text-sm font-semibold leading-6 tracking-tight text-foreground";
+
 /** Same 11px eyebrow as `consoleFieldLabelClass`, kept local so partial design-system mocks still load this module. */
 const factLabelClass =
   "text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground";

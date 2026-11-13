@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Console record titles match the panel title
+
+- Capability, context, MCP, knowledge, policy, schema, access, key, and connection records use the panel title size. Metric notes and the lines under those records use the console body size. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Connection and version facts use the console eyebrow
 
 - Connection, version, configuration, and compiled-version facts stack the 11px console eyebrow over a 14px value. Self-framed detail bodies use the console vertical inset. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

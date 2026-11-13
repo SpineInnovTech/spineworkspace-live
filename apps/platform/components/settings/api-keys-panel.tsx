@@ -11,7 +11,7 @@ import {
   type ApiKeyRecord,
 } from "@spineworkspace/contracts";
 import { Button, Panel } from "@spineworkspace/design-system";
-import { ConsoleInput } from "@/components/console/console-fields";
+import { ConsoleInput, consoleRecordTitleClass } from "@/components/console/console-fields";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { useBoardScope } from "@/lib/board-scope-context";
 
@@ -337,7 +337,7 @@ function KeysSession({ scope }: { scope: string }) {
         {!data && !error && <p className="mt-3 text-sm">Loading verified keys…</p>}
         {data && (
           <>
-            <p className="mt-3 text-xs text-muted-foreground">
+            <p className="mt-3 text-sm leading-6 text-muted-foreground">
               Read from Tenants · {time(data.observedAt)}
             </p>
             {data.truncated && <p role="status">Showing the latest 100 keys.</p>}
@@ -441,13 +441,13 @@ function KeysSession({ scope }: { scope: string }) {
                 {data.records.map((record) => (
                   <li key={record.id} className="space-y-2 p-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <h3 className="font-medium">{record.name}</h3>
+                      <h3 className={consoleRecordTitleClass}>{record.name}</h3>
                       <span className="text-sm">{record.status.replaceAll("_", " ")}</span>
                     </div>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-sm leading-6 text-muted-foreground">
                       {record.prefix}… · {record.permissions.join(", ")}
                     </p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-sm leading-6 text-muted-foreground">
                       Expires {time(record.expiresAt)} · Last used {time(record.lastUsedAt)}
                     </p>
                     {!record.revokedAt && (

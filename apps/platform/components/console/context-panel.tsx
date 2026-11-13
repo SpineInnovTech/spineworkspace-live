@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Banner, Button, consoleFieldLabelClass, Panel, StatusPill } from "@spineworkspace/design-system";
-import { consoleRecordClass } from "./console-fields";
+import { consoleRecordClass, consoleRecordTitleClass } from "./console-fields";
 import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
 import {
   evaluateSnapshotTrust,
@@ -94,14 +94,14 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
                   return (
                     <article key={domain.domain} className={consoleRecordClass}>
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-medium capitalize">{label(domain.domain)}</h3>
+                        <h3 className={`${consoleRecordTitleClass} capitalize`}>{label(domain.domain)}</h3>
                         <StatusPill tone={ready ? "success" : "warning"}>
                           {domain.coverage === "covered"
                             ? (trust?.quality ?? "unknown")
                             : domain.coverage}
                         </StatusPill>
                       </div>
-                      <dl className="mt-3 space-y-2 text-xs">
+                      <dl className="mt-3 space-y-2 text-sm">
                         <div className="flex justify-between gap-3">
                           <dt className={consoleFieldLabelClass}>Coverage</dt>
                           <dd>{domain.coverage}</dd>
@@ -118,13 +118,13 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
                         </div>
                       </dl>
                       {domain.reasons.length ? (
-                        <ul className="mt-3 space-y-1 text-xs text-muted-foreground">
+                        <ul className="mt-3 space-y-1 text-sm leading-6 text-muted-foreground">
                           {domain.reasons.map((reason) => (
                             <li key={reason}>{label(reason)}</li>
                           ))}
                         </ul>
                       ) : null}
-                      <details className="mt-3 text-xs">
+                      <details className="mt-3 text-sm">
                         <summary className="cursor-pointer text-primary">Inspect evidence</summary>
                         <dl className="mt-2 space-y-2 break-all">
                           <div>
@@ -163,7 +163,7 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
             title="Snapshot provenance"
             description="A rebuildable view of canonical state. Memory and retrieved content do not become canonical facts here."
           >
-            <dl className="grid gap-3 text-xs sm:grid-cols-2">
+            <dl className="grid gap-3 text-sm sm:grid-cols-2">
               <div>
                 <dt className={consoleFieldLabelClass}>Snapshot</dt>
                 <dd className="mt-1 break-all">{evidence.snapshot.snapshotId}</dd>

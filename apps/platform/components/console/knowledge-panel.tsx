@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import useSWR from "swr";
 import { Banner, Button, Label, Panel } from "@spineworkspace/design-system";
-import { consoleRecordClass, ConsoleInput } from "./console-fields";
+import { consoleRecordClass, consoleRecordTitleClass, ConsoleInput } from "./console-fields";
 import type { KnowledgeSearchEvidence } from "@/lib/knowledge-evidence";
 import { EvidenceStatus, evidenceRequest, RefreshEvidence } from "./evidence-client";
 
@@ -76,10 +76,10 @@ export function KnowledgePanel({ scope }: { scope: string }) {
             <ul className="space-y-4">
               {data.results.map((item) => (
                 <li key={item.id} className={consoleRecordClass}>
-                  <h3 className="break-words font-medium">
+                  <h3 className={`break-words ${consoleRecordTitleClass}`}>
                     {item.sourceName || "Source document"}
                   </h3>
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  <p className="mt-1 text-sm leading-6 text-muted-foreground">
                     {item.sourceType}
                     {item.governanceState ? ` · ${item.governanceState.replaceAll("_", " ")}` : ""}
                   </p>
@@ -87,7 +87,7 @@ export function KnowledgePanel({ scope }: { scope: string }) {
                     {item.content}
                   </p>
                   {item.entityId ? (
-                    <p className="mt-3 break-all text-xs text-muted-foreground">
+                    <p className="mt-3 break-all text-sm leading-6 text-muted-foreground">
                       {item.entityType || "Entity"}: {item.entityId}
                     </p>
                   ) : null}

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { Banner, Button, consoleFieldLabelClass, Label, Panel, StatusPill } from "@spineworkspace/design-system";
-import { consoleRecordClass, ConsoleInput } from "./console-fields";
+import { consoleRecordClass, consoleRecordTitleClass, ConsoleInput } from "./console-fields";
 import { RuntimeFacts } from "./runtime-facts";
 import { readMcpRegistration, type McpServer } from "@/lib/console-evidence";
 import { McpInventoryPanel } from "./mcp-inventory-panel";
@@ -131,7 +131,7 @@ export function McpServersPanel({ scope, canManage }: { scope: string; canManage
                 .map((server) => (
                   <li key={server.id} className={consoleRecordClass}>
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-medium">{server.name}</h3>
+                      <h3 className={consoleRecordTitleClass}>{server.name}</h3>
                       <StatusPill
                         tone={server.status === "pending_discovery" ? "warning" : "neutral"}
                       >
@@ -160,12 +160,12 @@ export function McpServersPanel({ scope, canManage }: { scope: string; canManage
                     <Button asChild variant="link" className="mt-3 h-auto px-0">
                       <Link href="/integrate">Manage the provider connection</Link>
                     </Button>
-                    <p className="mt-3 text-xs text-muted-foreground">
+                    <p className="mt-3 text-sm leading-6 text-muted-foreground">
                       {server.status === "pending_discovery"
                         ? "Endpoint registered. Workspace discovery and review are tracked in the tool inventory above."
                         : "Registry status only. Review activated capability evidence before using this endpoint for work."}
                     </p>
-                    <details className="mt-3 text-xs">
+                    <details className="mt-3 text-sm">
                       <summary className="cursor-pointer text-primary">
                         Registration details
                       </summary>
@@ -189,7 +189,7 @@ export function McpServersPanel({ scope, canManage }: { scope: string; canManage
             </ul>
           ) : servers ? (
             <div className="rounded-md border border-dashed border-border bg-muted p-6">
-              <h3 className="font-medium">No registered MCP servers</h3>
+              <h3 className={consoleRecordTitleClass}>No registered MCP servers</h3>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 Register an existing HTTPS endpoint to record it for this tenant. This does not
                 connect an AI host or authorize any tool.
@@ -237,7 +237,7 @@ export function McpServersPanel({ scope, canManage }: { scope: string; canManage
                       autoComplete="off"
                     />
                   </div>
-                  <p className="text-xs leading-5 text-muted-foreground">
+                  <p className="text-sm leading-6 text-muted-foreground">
                     No passwords, API keys, query parameters, or fragments.
                   </p>
                   <Button type="submit">

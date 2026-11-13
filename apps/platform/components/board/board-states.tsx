@@ -19,6 +19,7 @@ import {
 } from "@spineworkspace/design-system";
 
 import type { BoardColumn, BoardRow, BoardSurface, BoardSurfaceState } from "@/lib/board-client";
+import { consoleRecordTitleClass } from "@/components/console/console-fields";
 
 /**
  * Shared rendering for Board surfaces.
@@ -200,7 +201,7 @@ export function ProjectionProvenance({ surface }: { surface: BoardSurface }) {
   return (
     <section aria-label="Projection provenance" className="space-y-3 rounded-md border border-border bg-muted/40 p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="text-xs font-medium text-foreground">Projection provenance</h3>
+        <h3 className={consoleRecordTitleClass}>Projection provenance</h3>
         <StatusPill tone={snapshot.expired ? "danger" : "neutral"}>
           {snapshot.expired ? "Snapshot expired" : "Rebuildable snapshot"}
         </StatusPill>
@@ -213,7 +214,7 @@ export function ProjectionProvenance({ surface }: { surface: BoardSurface }) {
               <dt className={consoleFieldLabelClass}>{label}</dt>
               <dd
                 className={cn(
-                  "font-mono text-xs",
+                  "font-mono text-sm",
                   input.status === "resolved" ? "text-foreground" : "text-muted-foreground"
                 )}
               >

@@ -89,7 +89,7 @@ export function Metric({
     <Panel>
       <p className={consoleFieldLabelClass}>{label}</p>
       <p className="mt-2 font-mono text-lg font-semibold tabular-nums text-foreground">{value}</p>
-      <p className="mt-1 text-xs leading-5 text-muted-foreground">{detail}</p>
+      <p className="mt-1 text-sm leading-6 text-muted-foreground">{detail}</p>
     </Panel>
   );
 }

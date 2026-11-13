@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import useSWR from "swr";
 import { Banner, Button, Panel, StatusPill } from "@spineworkspace/design-system";
-import { consoleRecordClass } from "./console-fields";
+import { consoleRecordClass, consoleRecordTitleClass } from "./console-fields";
 import { parseMcpInventorySnapshot, type McpInventorySnapshot } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 const message: Record<string, string> = {
@@ -157,12 +157,12 @@ export function McpInventoryPanel({
         {data?.items.map((item) => (
           <article key={item.serverId} className={`${consoleRecordClass} space-y-2`}>
             <div className="flex gap-2">
-              <h3 className="font-medium">{item.name}</h3>
+              <h3 className={consoleRecordTitleClass}>{item.name}</h3>
               <StatusPill tone={item.state === "active" ? "success" : "neutral"}>
                 {item.state === "active" ? "Inventory active" : item.state}
               </StatusPill>
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm leading-6 text-muted-foreground">
               Revision {item.revision} · {item.tools.length} discovered tools · {item.updatedAt}
             </p>
             {item.lastError ? (
@@ -174,7 +174,7 @@ export function McpInventoryPanel({
             {item.snapshotHash ? (
               <details>
                 <summary className="cursor-pointer text-sm">Review tools and snapshot</summary>
-                <p className="break-all font-mono text-xs">{item.snapshotHash}</p>
+                <p className="break-all font-mono text-sm">{item.snapshotHash}</p>
                 <ul>
                   {item.tools.map((tool) => (
                     <li key={tool.name} className="my-2">

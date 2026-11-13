@@ -68,6 +68,10 @@ it("offers a visible asset empty state when only route contribution text matches
   await search("customer changes");
   const metric = [...container.querySelectorAll("p")].find((item) => item.textContent === "Activated routes");
   expect(metric?.className).toContain("tracking-[0.16em]");
+  const detail = metric?.parentElement?.querySelectorAll("p")[2];
+  expect(detail?.textContent).toBe("Routes in the runtime activation manifest");
+  expect(detail?.className).toContain("text-sm");
+  expect(detail?.className).toContain("leading-6");
   expect(container.querySelectorAll("article")).toHaveLength(0);
   expect(container.textContent).toContain("No connector assets match this search.");
 });
@@ -112,6 +116,10 @@ it.each(["capabilities", "network"] as const)(
     if (mode === "capabilities") {
       const provider = [...container.querySelectorAll("p")].find((item) => item.textContent === "hubspot");
       expect(provider?.className).toContain("tracking-[0.16em]");
+      const title = [...container.querySelectorAll("h3")].find((item) => item.textContent === "hubspot.company.update");
+      expect(title?.className).toContain("text-sm");
+      expect(title?.className).toContain("font-semibold");
+      expect(title?.className).toContain("leading-6");
       expect(container.querySelector("article")?.className).toContain("bg-card");
       expect(container.querySelector("article")?.className).toContain("shadow-sm");
     }

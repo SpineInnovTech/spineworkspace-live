@@ -23,7 +23,7 @@ import type {
   WorkspaceSchemaEvidence,
 } from "@/lib/configure-evidence";
 import { EvidenceStatus, Metric, RefreshEvidence, useConsoleEvidence } from "./evidence-client";
-import { consoleRecordClass, ConsoleInput, ConsoleSelect } from "./console-fields";
+import { consoleRecordClass, consoleRecordTitleClass, ConsoleInput, ConsoleSelect } from "./console-fields";
 
 function Search({
   id,
@@ -85,9 +85,9 @@ function WorkspaceSchema({ scope }: { scope: string }) {
       {data?.state === "present" ? (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
-            <h3 className="font-medium">Version {data.record.version}</h3>
+            <h3 className={consoleRecordTitleClass}>Version {data.record.version}</h3>
             <StatusPill tone="neutral">validated</StatusPill>
-            <span className="text-xs text-muted-foreground">{data.record.createdAt}</span>
+            <span className="text-sm leading-6 text-muted-foreground">{data.record.createdAt}</span>
           </div>
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
             <div>
@@ -96,7 +96,7 @@ function WorkspaceSchema({ scope }: { scope: string }) {
             </div>
             <div>
               <dt className={consoleFieldLabelClass}>Content hash</dt>
-              <dd className="break-all font-mono text-xs">{data.record.contentHash}</dd>
+              <dd className="mt-1 break-all font-mono text-sm">{data.record.contentHash}</dd>
             </div>
           </dl>
           <div>
@@ -111,7 +111,7 @@ function WorkspaceSchema({ scope }: { scope: string }) {
             <h4 className="mb-2 text-sm font-medium">Capability references</h4>
             <Tags values={data.record.schema.capabilities} />
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm leading-6 text-muted-foreground">
             Validation records the schema version. Connection activation and runtime readiness are
             verified separately.
           </p>
@@ -214,7 +214,7 @@ export function SchemasPanel({
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <h3 className="text-base font-semibold tracking-tight">{selected.object_type}</h3>
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  <p className="mt-1 text-sm leading-6 text-muted-foreground">
                     {selected.primary_domain} · {selected.kind}
                   </p>
                 </div>
@@ -394,7 +394,7 @@ export function RoutesPanel({ scope }: { scope: string }) {
                   </p>
                   <p className="mt-1 break-all">Readback: {route.readback || "Not declared"}</p>
                   {route.errors.length ? (
-                    <p className="mt-2 text-xs text-muted-foreground">
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
                       Errors:{" "}
                       {route.errors.map((error) => `${error.status} ${error.code}`).join(" · ")}
                     </p>
@@ -539,7 +539,7 @@ export function PoliciesPanel({ model }: { model: CompiledPolicyCatalogue }) {
         <p className="text-sm text-muted-foreground">
           No readable compiled policy catalogue is available for this environment.
         </p>
-        <p className="mt-2 text-xs text-muted-foreground">
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">
           Available compiled lanes: {model.availableLanes.join(", ") || "none"}
         </p>
       </Panel>
@@ -578,7 +578,7 @@ export function PoliciesPanel({ model }: { model: CompiledPolicyCatalogue }) {
             return (
               <article key={policy.id} className={`${consoleRecordClass} space-y-4`}>
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-semibold">{policy.id}</h3>
+                  <h3 className={consoleRecordTitleClass}>{policy.id}</h3>
                   <StatusPill tone="neutral">compiled definition</StatusPill>
                 </div>
                 <dl className="grid grid-cols-2 gap-3 text-sm">
@@ -600,7 +600,7 @@ export function PoliciesPanel({ model }: { model: CompiledPolicyCatalogue }) {
                     empty="No capability references included in this artifact."
                   />
                 </div>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm leading-6 text-muted-foreground">
                   Rule details and effective workspace decisions are not included in this definition
                   summary.
                 </p>
@@ -618,11 +618,11 @@ export function PoliciesPanel({ model }: { model: CompiledPolicyCatalogue }) {
         <dl className="space-y-3 text-sm">
           <div>
             <dt className={consoleFieldLabelClass}>Effective configuration hash</dt>
-            <dd className="break-all font-mono text-xs">{model.effectiveConfigSha}</dd>
+            <dd className="mt-1 break-all font-mono text-sm">{model.effectiveConfigSha}</dd>
           </div>
           <div>
             <dt className={consoleFieldLabelClass}>Environment configuration hash</dt>
-            <dd className="break-all font-mono text-xs">{model.envConfigSha}</dd>
+            <dd className="mt-1 break-all font-mono text-sm">{model.envConfigSha}</dd>
           </div>
         </dl>
         <div className="mt-4 flex flex-wrap gap-4 text-sm">

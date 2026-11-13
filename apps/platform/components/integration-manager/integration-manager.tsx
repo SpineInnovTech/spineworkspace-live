@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowUpRight, Check, Link2, Search, ShieldCheck } from "luci
 import useSWR, { mutate } from "swr";
 import type { PersonalHubSpotAuthorization } from "@spineworkspace/contracts";
 import { Banner, Button, consoleFieldLabelClass, Panel, StatusPill } from "@spineworkspace/design-system";
-import { ConsoleInput, ConsoleSelect } from "@/components/console/console-fields";
+import { ConsoleInput, ConsoleSelect, consoleRecordTitleClass } from "@/components/console/console-fields";
 import { RuntimeFacts } from "@/components/console/runtime-facts";
 
 import { PersonalHubSpotCompanyGrants } from "./personal-hubspot-company-grants";
@@ -461,7 +461,7 @@ export function IntegrationManager({
                 </div>
                 {!hubspotSelected && !providerReady && selectedProvider.status !== "disabled" ? (
                   <div className="mt-4 rounded-lg border border-border bg-muted/30 p-4 text-sm">
-                    <h3 className="font-medium">Set up {selectedProvider.name}</h3>
+                    <h3 className={consoleRecordTitleClass}>Set up {selectedProvider.name}</h3>
                     {selectedProvider.method === "nango" &&
                     selectedProvider.connectionScope !== "workspace" ? (
                       <>
@@ -621,12 +621,12 @@ export function IntegrationManager({
                         ) : null}
                       </div>
                       {feedback?.mode === "personal" && feedback.error ? (
-                        <p role="alert" className="mt-2 text-xs text-destructive">
+                        <p role="alert" className="mt-2 text-sm leading-6 text-destructive">
                           {feedback.error}
                         </p>
                       ) : null}
                       {feedback?.mode === "personal" && feedback.notice ? (
-                        <p role="status" className="mt-2 text-xs text-muted-foreground">
+                        <p role="status" className="mt-2 text-sm leading-6 text-muted-foreground">
                           {feedback.notice}
                         </p>
                       ) : null}
@@ -753,7 +753,7 @@ export function IntegrationManager({
               </div>
               {!catalog.isLoading && !catalogUnavailable && visibleProviders.length === 0 ? (
                 <div className="rounded-lg border border-dashed border-border bg-card p-10 text-center">
-                  <h3 className="font-medium">
+                  <h3 className={consoleRecordTitleClass}>
                     {query || category !== "all"
                       ? "No tools match your filters"
                       : "No tools were reported"}
@@ -948,15 +948,15 @@ function ProviderGrid({
             </span>
             <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-primary" />
           </div>
-          <h3 className="font-semibold">{provider.name}</h3>
-          <p className="mt-1 text-xs text-muted-foreground">{provider.category}</p>
+          <h3 className={consoleRecordTitleClass}>{provider.name}</h3>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">{provider.category}</p>
           <p className="my-4 line-clamp-2 flex-1 text-sm leading-6 text-muted-foreground">
             {provider.description ||
               (provider.entities
                 ? `Connect ${provider.entities} to your work.`
                 : `Review ${provider.name} account access and connection options.`)}
           </p>
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
             <Link2 className="size-3.5" />
             {providerAvailability(provider)}
           </span>
