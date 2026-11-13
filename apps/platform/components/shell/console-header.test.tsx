@@ -13,6 +13,9 @@ const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
 }));
+vi.mock("next-themes", () => ({
+  useTheme: () => ({ resolvedTheme: "light", setTheme: () => undefined }),
+}));
 vi.mock("next/link", () => ({
   default: ({
     href,

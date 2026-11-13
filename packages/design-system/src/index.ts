@@ -158,6 +158,7 @@ export { Sidebar as AppSidebar } from "./components/sidebar";
 export { UserMenu } from "./components/user-menu";
 export { CommandSearch } from "./components/command-search";
 export { ThemeProvider } from "./components/theme-provider";
+export { ThemeToggle } from "./components/theme-toggle";
 export { DemoBanner } from "./components/demo-banner";
 
 // ===== Hooks =====

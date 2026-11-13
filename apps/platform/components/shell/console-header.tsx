@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Bot, Building2, HelpCircle, Menu, Search, UserRound } from "lucide-react";
-import { CommandBar, PlatformBadge, type CommandItem } from "@spineworkspace/design-system";
+import { CommandBar, PlatformBadge, ThemeToggle, type CommandItem } from "@spineworkspace/design-system";
 import { SignOutButton } from "@/components/access/sign-out-button";
 import type { NavGroup } from "@/lib/navigation-catalog";
 import { PLATFORM_SCOPE_TOOLTIP, platformScopeLabel } from "@/lib/platform-ux";
@@ -76,7 +76,7 @@ export function ConsoleHeader({
   }, [groups, controlGroup, router]);
 
   return (
-    <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border bg-background px-3 lg:px-4">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-border bg-background/90 px-4 backdrop-blur-md sm:px-6">
       <button
         id="console-navigation-toggle"
         type="button"
@@ -110,7 +110,7 @@ export function ConsoleHeader({
         type="button"
         onClick={() => setCommandOpen(true)}
         aria-label="Go to a page (⌘K)"
-        className="ml-auto flex h-8 min-w-0 flex-1 max-w-xs items-center gap-2 rounded-md border border-border bg-muted/40 px-2.5 text-xs text-muted-foreground hover:bg-muted md:ml-2"
+        className="ml-auto flex h-9 min-w-0 max-w-xs flex-1 items-center gap-2 rounded-md border border-border bg-card px-3 text-sm text-muted-foreground shadow-xs hover:bg-muted md:ml-2"
       >
         <Search className="h-3.5 w-3.5 shrink-0" />
         <span className="truncate">Go to a page</span>
@@ -153,12 +153,13 @@ export function ConsoleHeader({
             <span className="hidden lg:inline">Twin</span>
           </button>
         ) : null}
+        <ThemeToggle />
         <a
           href="https://docs.spineworkspace.com"
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Help and documentation"
-          className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+          className="flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
         >
           <HelpCircle className="h-4 w-4" />
         </a>
@@ -168,9 +169,10 @@ export function ConsoleHeader({
             onClick={() => setUserMenuOpen((v) => !v)}
             aria-label="Account menu"
             aria-expanded={userMenuOpen}
-            className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+            className="flex size-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground"
           >
-            <UserRound className="h-4 w-4" />
+            <span className="sr-only">{viewer.userId}</span>
+            {viewer.userId.trim().slice(0, 1).toUpperCase() || <UserRound className="h-4 w-4" />}
           </button>
           {userMenuOpen ? (
             <div className="absolute right-0 top-full z-20 mt-1 w-64 rounded-md border border-border bg-popover py-1 text-popover-foreground shadow-lg">

@@ -157,6 +157,10 @@ Integrations no longer repeats a second page title under the console heading. Th
 
 The sign-in continuation, the session recovery retry and sign-in actions, the Twin rail entry, and the Integrations return control use the shared console button. The sign-in gate was opened locally without a session, in light and with the dark class applied. The button label is Continue with One Access, and its address is the One Access login URL. Session recovery and the Twin rail were not opened in the browser. A signed-in console was not opened.
 
+## Design-language header, 2026-11-13
+
+The published design language at the founder’s Figma site uses a Fraunces section title, a primary tracked label, and a 64px blurred header with a theme control and a primary identity mark. Console page titles and the console header now use that treatment. The page jump still opens console pages. Header and module-page tests passed, and `pnpm exec tsc --noEmit` in `apps/platform` was clean. The public architecture page rendered the new title classes. A signed-in console pass is still open.
+
 ## Planning-note status color, 2026-11-13
 
 The commercial, pricing, capability, intelligence, and cumulative-plan notes used fixed light fills with dark text. Those fills now use the theme warning, success, info, danger, and primary colors, and the cards use the console radius. The five owned-memory comparison cells still use the light violet fill with dark text. A changed release review uses the warning color. A confirmed connection fact uses the success color. Planning-note, Estate Hub, and Integration Manager tests passed. The owner pages were not opened in a browser.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Console titles and header follow the published design language
+
+- Page titles use the Fraunces display face at the design-language section size, and the breadcrumb uses the primary tracked label. The console header is the published 64px bar with a blurred surface, a theme control, and a primary identity mark. The page jump stays a page jump. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Planning notes use theme status color and the console radius
 
 - Fixed light amber, emerald, sky, red, and violet fills on the estate planning notes now use the theme status colors, so the text stays readable when the console is dark. Cards use the console radius. A release review that changed after sign-off uses the warning color, and a confirmed connection fact uses the success color. The five owned-memory comparison cells keep their light violet fill and dark text. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
