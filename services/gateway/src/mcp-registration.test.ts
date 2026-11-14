@@ -45,6 +45,11 @@ function sqliteFixture(
   raw.exec(`CREATE TABLE tenant_mcp_servers (
     id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, name TEXT NOT NULL, server_url TEXT NOT NULL,
     status TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+    registry_resource_id TEXT, owner_scope TEXT NOT NULL DEFAULT 'organization',
+    owner_target_id TEXT, transport TEXT NOT NULL DEFAULT 'streamable_http',
+    configuration_ref TEXT, credential_reference TEXT,
+    authorization_state TEXT NOT NULL DEFAULT 'pending',
+    instance_version INTEGER NOT NULL DEFAULT 1, audit_reference TEXT,
     UNIQUE(tenant_id, server_url));
     CREATE TABLE audit_logs (id TEXT, tenant_id TEXT, user_id TEXT, action TEXT, resource TEXT, detail TEXT, created_at TEXT);`);
   let reads = 0;
@@ -55,7 +60,7 @@ function sqliteFixture(
   const statement = (sql: string, params: SQLInputValue[] = []) => ({
     async first() {
       const result = raw.prepare(sql).get(...params) ?? null;
-      if (sql.includes("SELECT id, name, server_url, status FROM tenant_mcp_servers")) {
+      if (sql.includes("SELECT * FROM tenant_mcp_servers")) {
         reads += 1;
         if (reads === 1) options.afterInitialRead?.(raw);
         if (options.concurrentInitialReads && reads <= options.concurrentInitialReads) {
@@ -84,7 +89,11 @@ function sqliteFixture(
 
 function seed(raw: DatabaseSync, status: string) {
   raw
-    .prepare("INSERT INTO tenant_mcp_servers VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+    .prepare(
+      `INSERT INTO tenant_mcp_servers
+      (id,tenant_id,name,server_url,status,created_by,created_at,updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    )
     .run(
       "persisted-id",
       actor.tenantId,
@@ -107,6 +116,9 @@ describe("tenant MCP registration", () => {
     { name: "Tools", url: 7 },
     { name: "Tools", url: "https://user:private@tools.fixture" },
     { name: "Tools", url: "https://tools.fixture?key=private" },
+    { name: "Tools", url: "https://127.0.0.1/mcp" },
+    { name: "Tools", url: "https://localhost/mcp" },
+    { name: "Tools", url: "https://metadata.internal/mcp" },
     { name: "Tools", url: "https://tools.fixture", tenantId: "foreign" },
   ])("rejects malformed input without touching storage", async (body) => {
     const { db } = database();
@@ -130,6 +142,12 @@ describe("tenant MCP registration", () => {
     expect(await response.json()).toMatchObject({
       id: "persisted-id",
       status: "pending_discovery",
+      instance: {
+        version: "mcp-server-instance.v1",
+        authorizationState: "pending",
+        lifecycleState: "configured",
+        instanceVersion: 2,
+      },
     });
     expect(raw.prepare("SELECT id, status FROM tenant_mcp_servers").get()).toEqual({
       id: "persisted-id",
@@ -156,7 +174,16 @@ describe("tenant MCP registration", () => {
     });
     const readback = await routeIntegrationRequest(request(), { DB: db } as Env, actor);
     expect(await readback.json()).toMatchObject({
-      servers: [{ id: receipts[0].id, status: "pending_discovery" }],
+      servers: [
+        {
+          id: receipts[0].id,
+          status: "pending_discovery",
+          instance: {
+            instanceId: receipts[0].id,
+            authorizationState: "pending",
+          },
+        },
+      ],
     });
   });
   it("does not overwrite an active row that appears after the initial read", async () => {
@@ -172,6 +199,10 @@ describe("tenant MCP registration", () => {
       name: "Original tools",
       status: "active",
       reuse: true,
+      instance: {
+        authorizationState: "pending",
+        lifecycleState: "configured",
+      },
     });
     const readback = await routeIntegrationRequest(request(), { DB: db } as Env, actor);
     expect(await readback.json()).toMatchObject({

@@ -25,6 +25,10 @@
       "import": "./src/components/ui/*.tsx",
       "types": "./src/components/ui/*.tsx"
     },
+    "./core/status": {
+      "import": "./src/core/status.tsx",
+      "types": "./src/core/status.tsx"
+    },
     "./hooks/*": {
       "import": "./src/hooks/*.ts",
       "types": "./src/hooks/*.ts"
@@ -36,6 +40,14 @@
     "./foundation/*": {
       "import": "./src/foundation/*.ts",
       "types": "./src/foundation/*.ts"
+    },
+    "./twin/assembly": {
+      "import": "./src/twin/assembly.tsx",
+      "types": "./src/twin/assembly.tsx"
+    },
+    "./twin/invocation": {
+      "import": "./src/twin/invocation.tsx",
+      "types": "./src/twin/invocation.tsx"
     }
   },
   "scripts": {

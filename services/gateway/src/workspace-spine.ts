@@ -20,7 +20,12 @@ import { managedProviderConfigurations, type ManagedProviderRuntime } from "./ma
 import { resolveSpineSchema, type Identity } from "./spine-schema";
 // Import real connector catalog from workspace package (browser-safe scoped exports already defined)
 import { CONNECTOR_CATALOG, getSerializableCatalog } from "@spineworkspace/connectors/catalog";
-import { ACCELERATOR_CATALOG, MCP_SERVERS, MCP_TOOLS } from "@spineworkspace/connectors/registry";
+import {
+  ACCELERATOR_CATALOG,
+  MCP_SERVERS,
+  MCP_TOOLS,
+  PLATFORM_CONNECTOR_PROVISION,
+} from "@spineworkspace/connectors/registry";
 import type {
   ConnectorCatalogEntry,
   Department,
@@ -1436,7 +1441,7 @@ async function fetchNangoProviders(env: WorkspaceEnvNango): Promise<NangoProvide
 
 /**
  * Serve the connector catalog from the real @spineworkspace/connectors catalog.
- * This replaces the Nango-API-based catalog with the canonical 65+ connector list,
+ * This replaces the Nango-API-based catalog with the canonical connector list,
  * accelerators, and MCP servers already implemented in the repo.
  */
 export async function getConnectorCatalog(
@@ -1467,8 +1472,11 @@ export async function getConnectorCatalog(
 
   const activeDomain = domains[0];
 
-  // Use the REAL connector catalog (65+ entries) instead of Nango API
+  // Use the complete canonical connector catalog instead of a provider API.
   const rawCatalog = getSerializableCatalog();
+  const provisioningByConnector = new Map(
+    PLATFORM_CONNECTOR_PROVISION.map(registration => [registration.connectorId, registration])
+  );
 
   // Map to the same shape the UI expects (CatalogConnector)
   let entries = rawCatalog.map((c: any) => ({
@@ -1485,6 +1493,16 @@ export async function getConnectorCatalog(
       webhook: c.webhookSupport ?? false,
       mcp: c.mcpTools?.length ? ["mcp:tools", "mcp:resources"] : [],
     },
+    provisioning: (() => {
+      const registration = provisioningByConnector.get(c.id);
+      if (!registration) throw new Error(`connector_provisioning_missing:${c.id}`);
+      return {
+        resourceId: registration.resourceId,
+        implementationScope: registration.implementationScope,
+        provisioningPlane: registration.provisioningPlane,
+        supportedBindingSubjects: registration.supportedBindingSubjects,
+      };
+    })(),
     // Carry through the rich metadata
     departments: c.departments,
     industries: c.industries,
@@ -1496,7 +1514,13 @@ export async function getConnectorCatalog(
 
   // Domain-relevant filter; popular-first ordering; cap the tray sensibly.
   let relevant = activeDomain ? entries.filter((c) => c.domains.includes(activeDomain)) : entries;
-  relevant.sort((a, b) => Number(b.popular) - Number(a.popular) || a.name.localeCompare(b.name));
+  const alwaysVisible = new Set(["openai", "anthropic", "cohere", "perplexity", "kimi"]);
+  relevant.sort(
+    (a, b) =>
+      Number(alwaysVisible.has(b.id)) - Number(alwaysVisible.has(a.id)) ||
+      Number(b.popular) - Number(a.popular) ||
+      a.name.localeCompare(b.name)
+  );
   const capped = options.marketplace ? relevant : relevant.slice(0, 50);
   let ready: Awaited<ReturnType<typeof managedProviderConfigurations>> = [];
   if (options.marketplace) {
@@ -1521,6 +1545,7 @@ export async function getConnectorCatalog(
     connectedAt: null,
     capabilities: c.capabilities,
     supportedCapabilities: c.capabilities,
+    provisioning: c.provisioning,
     // Rich metadata for UI
     departments: c.departments,
     industries: c.industries,
@@ -1536,6 +1561,13 @@ export async function getConnectorCatalog(
     total: connectors.length,
     catalogSize: entries.length,
     source: "spineworkspace-connectors", // Real catalog, not Nango
+    provisioning: {
+      version: "connector-provisioning.v1",
+      implementationScope: "platform",
+      registered: PLATFORM_CONNECTOR_PROVISION.length,
+      complete: PLATFORM_CONNECTOR_PROVISION.length === entries.length,
+      supportedBindingSubjects: ["user", "organization"],
+    },
     // Include accelerators and MCP servers for Operational Fabric
     accelerators: ACCELERATOR_CATALOG.map((a) => ({
       id: a.id,

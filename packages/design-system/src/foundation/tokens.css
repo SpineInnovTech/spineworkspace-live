@@ -265,6 +265,11 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-info: var(--info);
+  /* AA text on 10% status fills, in light and dark themes. */
+  --color-success-text: var(--iw-success-text);
+  --color-warning-text: var(--iw-warning-text);
+  --color-danger-text: var(--iw-danger-text);
+  --color-info-text: var(--iw-info-text);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

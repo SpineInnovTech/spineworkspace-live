@@ -6,6 +6,8 @@ import {
   CONNECTOR_CATALOG,
   getSerializableCatalog,
   MCP_SERVERS,
+  PLATFORM_CONNECTOR_PROVISION,
+  selectProvisionedConnectorTest,
 } from "./registry";
 import {
   MANAGED_CONNECTOR_PROVISION,
@@ -84,6 +86,55 @@ describe("registry", () => {
       expect(catalog?.authType).toBe("oauth");
       expect(catalog?.name).toBe(entry.name);
     }
+  });
+
+  it("registers every connector implementation at Platform scope before sampling tests", () => {
+    expect(PLATFORM_CONNECTOR_PROVISION).toHaveLength(CONNECTOR_CATALOG.length);
+    expect(new Set(PLATFORM_CONNECTOR_PROVISION.map((entry) => entry.connectorId)).size).toBe(
+      CONNECTOR_CATALOG.length
+    );
+    for (const connector of PLATFORM_CONNECTOR_PROVISION) {
+      expect(connector).toMatchObject({
+        resourceId: `connector:${connector.connectorId}`,
+        implementationScope: "platform",
+        supportedBindingSubjects: ["user", "organization"],
+      });
+      expect(connector).not.toHaveProperty("credential");
+      expect(connector).not.toHaveProperty("authority");
+    }
+    expect(
+      PLATFORM_CONNECTOR_PROVISION.filter(
+        (entry) => entry.provisioningPlane === "hubspot_authority"
+      ).map((entry) => entry.connectorId)
+    ).toEqual(["hubspot", "hubspot-marketing"]);
+    expect(
+      PLATFORM_CONNECTOR_PROVISION.filter((entry) => entry.provisioningPlane === "managed")
+    ).toHaveLength(100);
+    expect(
+      PLATFORM_CONNECTOR_PROVISION.filter(
+        (entry) => entry.provisioningPlane === "host_managed"
+      ).map((entry) => entry.connectorId)
+    ).toEqual(
+      CONNECTOR_CATALOG.filter((entry) => entry.authType === "api_key").map((entry) => entry.id)
+    );
+  });
+
+  it.each(["user", "organization"] as const)(
+    "selects a replayable random %s test from the complete provisioned inventory",
+    (subject) => {
+      const first = selectProvisionedConnectorTest(`phase-03:${subject}:run-17`, subject);
+      const replay = selectProvisionedConnectorTest(`phase-03:${subject}:run-17`, subject);
+      expect(replay).toEqual(first);
+      expect(first.subject).toBe(subject);
+      expect(PLATFORM_CONNECTOR_PROVISION).toContainEqual(first.connector);
+      expect(PLATFORM_CONNECTOR_PROVISION).toHaveLength(CONNECTOR_CATALOG.length);
+    }
+  );
+
+  it("rejects an unrecorded connector test seed", () => {
+    expect(() => selectProvisionedConnectorTest("  ", "user")).toThrow(
+      "connector_test_seed_required"
+    );
   });
 
   it("derives one beta seed row per managed connector the seed does not already list", () => {

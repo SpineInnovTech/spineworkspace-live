@@ -4,7 +4,6 @@ import { headers } from "next/headers";
 import { DomainDoor } from "@/components/domain-door";
 import { LensAuthDoor } from "@/components/lens-auth-door";
 import { ProductFrame } from "@/components/product-frame";
-import { ProductHome } from "@/components/product-home";
 import { marketingFontClassName } from "./fonts";
 import { domainDoorContent } from "@/lib/domain-door-content";
 import { launchSolutionByHost } from "@/lib/launch-solutions";
@@ -74,9 +73,10 @@ export default async function Home() {
     return <LensAuthDoor lens={lens} fontClassName={marketingFontClassName} />;
   }
 
+  const { SpineMarketingHome } = await import("@/components/home/spine-marketing-home");
   return (
     <ProductFrame>
-      <ProductHome />
+      <SpineMarketingHome />
     </ProductFrame>
   );
 }

@@ -25,6 +25,64 @@ export function getConnectorById(id: string): ConnectorCatalogEntry | undefined 
   return CONNECTOR_CATALOG.find((c) => c.id === id);
 }
 
+export type ConnectorBindingSubject = "user" | "organization";
+export type ConnectorProvisioningPlane = "managed" | "host_managed" | "hubspot_authority";
+
+export interface PlatformConnectorProvision {
+  resourceId: string;
+  connectorId: string;
+  name: string;
+  implementationScope: "platform";
+  provisioningPlane: ConnectorProvisioningPlane;
+  supportedBindingSubjects: readonly ConnectorBindingSubject[];
+}
+
+/**
+ * Every reusable connector implementation is registered at Platform scope.
+ * Sampling a connector for a test never changes this complete inventory.
+ */
+export const PLATFORM_CONNECTOR_PROVISION: readonly PlatformConnectorProvision[] =
+  CONNECTOR_CATALOG.map((connector) => ({
+    resourceId: `connector:${connector.id}`,
+    connectorId: connector.id,
+    name: connector.name,
+    implementationScope: "platform",
+    provisioningPlane: /^hubspot(?:-marketing)?$/.test(connector.id)
+      ? "hubspot_authority"
+      : connector.authType === "oauth"
+        ? "managed"
+        : "host_managed",
+    supportedBindingSubjects: ["user", "organization"],
+  }));
+
+function testSeedIndex(seed: string, length: number): number {
+  if (!seed.trim()) throw new Error("connector_test_seed_required");
+  let hash = 2166136261;
+  for (const character of seed) {
+    hash ^= character.codePointAt(0) ?? 0;
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0) % length;
+}
+
+/**
+ * Deterministic random sampling for test runs. The recorded seed makes a
+ * failure replayable; the subject remains an explicit user or organization.
+ */
+export function selectProvisionedConnectorTest(
+  seed: string,
+  subject: ConnectorBindingSubject
+): {
+  seed: string;
+  subject: ConnectorBindingSubject;
+  connector: PlatformConnectorProvision;
+} {
+  const connector =
+    PLATFORM_CONNECTOR_PROVISION[testSeedIndex(seed, PLATFORM_CONNECTOR_PROVISION.length)];
+  if (!connector) throw new Error("connector_provision_inventory_empty");
+  return { seed, subject, connector };
+}
+
 export interface AcceleratorCatalogEntry {
   id: string;
   name: string;
@@ -73,7 +131,8 @@ export const MCP_SERVERS: McpServerEntry[] = [
   {
     id: "iw-spine-network",
     name: "Spine Network MCP",
-    description: "One Spine Workspace MCP connection with 29 governed public semantic tools; cross-host capabilities follow runtime certification.",
+    description:
+      "One Spine Workspace MCP connection with 29 governed public semantic tools; cross-host capabilities follow runtime certification.",
   },
 ];
 

@@ -1,0 +1,74 @@
+{
+  "schema": "spineworkspace/product-release-topology/v1",
+  "repository": "SpineInnovTech/spineworkspace-live",
+  "releaseAuthority": "circleci",
+  "surfaces": [
+    {
+      "id": "product-marketing",
+      "owner": "apps/marketing",
+      "artifactTargets": ["marketing"],
+      "entrypoints": ["https://spineworkspace.com", "https://www.spineworkspace.com"]
+    },
+    {
+      "id": "corporate-marketing",
+      "owner": "apps/marketing",
+      "artifactTargets": ["marketing"],
+      "entrypoints": ["https://spineinnovtech.spineworkspace.com", "https://spineinnovtech.com"],
+      "routeEvidence": "declared_not_verified"
+    },
+    {
+      "id": "platform-console",
+      "owner": "apps/platform",
+      "artifactTargets": ["platform", "gateway"],
+      "entrypoints": ["https://platform.spineworkspace.com"]
+    },
+    {
+      "id": "human-workbench",
+      "owner": "apps/web",
+      "artifactTargets": ["web", "gateway"],
+      "entrypoints": ["https://app.spineworkspace.com"]
+    },
+    {
+      "id": "twin-workbench",
+      "owner": "apps/web",
+      "artifactTargets": ["web", "gateway", "iw-agent-runtime"],
+      "entrypoints": ["https://app.spineworkspace.com/twin"]
+    },
+    {
+      "id": "domain-workbenches",
+      "owner": "apps/web",
+      "artifactTargets": ["web", "gateway"],
+      "entrypoints": ["https://app.spineworkspace.com"]
+    },
+    {
+      "id": "shared-authentication",
+      "owner": "services/gateway",
+      "artifactTargets": ["gateway", "web"],
+      "entrypoints": ["https://auth.spineworkspace.com"]
+    },
+    {
+      "id": "connector-provisioning",
+      "owner": "services/gateway",
+      "artifactTargets": ["platform", "gateway", "connector", "tenants"],
+      "entrypoints": ["https://gateway.spineworkspace.com/api/v1/connectors/catalog"]
+    },
+    {
+      "id": "spine-network-mcp",
+      "owner": "apps/mcp-servers",
+      "artifactTargets": ["mcp-gateway", "gateway"],
+      "entrypoints": ["https://mcp.spineworkspace.com/mcp"]
+    }
+  ],
+  "knownGaps": [
+    {
+      "id": "platform-control-board",
+      "owner": "apps/platform-console",
+      "reason": "No registered production release target or verified hostname."
+    },
+    {
+      "id": "corporate-domain-route",
+      "owner": "apps/marketing",
+      "reason": "Corporate host behavior is implemented and tested, but the production Worker route is not declared in apps/marketing/wrangler.jsonc."
+    }
+  ]
+}

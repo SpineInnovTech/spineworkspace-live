@@ -173,6 +173,7 @@ const GATEWAY_OPERATIONAL_MIGRATIONS = new Set([
   "sql-migrations/d1/031_managed_connection_intents.sql",
   "sql-migrations/d1/033_personal_hubspot_company_grants.sql",
   "sql-migrations/d1/036_connection_authorization_fail_closed.sql",
+  "sql-migrations/d1/042_mcp_server_instances.sql",
 ]);
 
 export function selectTargets(changedPaths) {

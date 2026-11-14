@@ -448,10 +448,19 @@ export function planMcpConnectionMigration(record: Record<string, unknown>): Mcp
     tools: Array.isArray(record.tools) ? record.tools : [],
     capabilities: Array.isArray(record.capabilities) ? record.capabilities : [],
   });
+  if ("reason" in parsed) {
+    return Object.freeze({
+      classifications,
+      runtime: null,
+      rejection: parsed.reason,
+      deleteCandidates,
+      removed: false,
+    });
+  }
   return Object.freeze({
     classifications,
-    runtime: parsed.ok ? parsed.binding : null,
-    rejection: parsed.ok ? null : parsed.reason,
+    runtime: parsed.binding,
+    rejection: null,
     deleteCandidates,
     removed: false,
   });

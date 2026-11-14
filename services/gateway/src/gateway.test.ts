@@ -904,6 +904,25 @@ describe("Gateway", () => {
         expect(fetchSpy).not.toHaveBeenCalled();
         expect(body.source).toBe("spineworkspace-connectors");
         expect(body.connectors.length).toBeGreaterThan(3);
+        expect(body.provisioning).toEqual({
+          version: "connector-provisioning.v1",
+          implementationScope: "platform",
+          registered: body.catalogSize,
+          complete: true,
+          supportedBindingSubjects: ["user", "organization"],
+        });
+        expect(
+          body.connectors.every(
+            (connector: any) =>
+              connector.provisioning?.resourceId === `connector:${connector.id}` &&
+              connector.provisioning?.implementationScope === "platform" &&
+              ["managed", "host_managed", "hubspot_authority"].includes(
+                connector.provisioning?.provisioningPlane
+              ) &&
+              connector.provisioning?.supportedBindingSubjects?.join(",") ===
+                "user,organization"
+          )
+        ).toBe(true);
       } finally {
         fetchSpy.mockRestore();
       }

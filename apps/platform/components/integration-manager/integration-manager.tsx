@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, Check, Link2, Search, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Link2, Search, ShieldCheck } from "lucide-react";
 import useSWR, { mutate } from "swr";
 import type { PersonalHubSpotAuthorization } from "@spineworkspace/contracts";
 import { Banner, Button, consoleFieldLabelClass, Panel, StatusPill } from "@spineworkspace/design-system";
@@ -16,7 +16,9 @@ import {
   usePersonalProviderAccounts,
 } from "./personal-provider-accounts";
 import { SourcePanel } from "./source-panel";
-import { BoardApiError, useBoardSurface } from "@/lib/board-client";
+import { ConnectionRegistryTable, LifecycleKey, ProviderLifecycle, ReadStamp, useNow, type ProviderLifecycleItem } from "./connection-lifecycle";
+import { CATALOG_READ, CONNECTIONS_READ, readNotice } from "./read-state";
+import { useBoardSurface } from "@/lib/board-client";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { openProviderConnect } from "./open-provider-connect";
 import {
@@ -168,14 +170,14 @@ export function IntegrationManager({
   const catalogUnavailable = Boolean(
     catalog.error || (catalog.data && !["ready", "partial", "empty"].includes(catalog.data.state))
   );
-  const catalogDenied =
-    catalog.data?.state === "denied" ||
-    (catalog.error instanceof BoardApiError && [401, 403].includes(catalog.error.status));
+  const catalogNotice = readNotice(CATALOG_READ, catalog.data, catalog.error);
   const connectionsUnavailable = Boolean(
     references.error ||
     (references.data && !["ready", "partial", "empty"].includes(references.data.state))
   );
   const connectionRows = !connectionsUnavailable ? (references.data?.rows ?? []) : [];
+  const connectionsNotice = readNotice(CONNECTIONS_READ, references.data, references.error);
+  const now = useNow();
   const ownHubSpot =
     !adoption.error && adopted
       ? { name: adopted.label, status: "Provider authorization confirmed" }
@@ -185,6 +187,33 @@ export function IntegrationManager({
           personal.data.state !== "unavailable"
         ? { name: "Your HubSpot account", status: PERSONAL_STATUS[personal.data.state] }
         : null;
+  const authorizationEvidence: Pick<ProviderLifecycleItem, "state" | "value"> = !canConnect
+    ? { state: "blocked", value: "Not available to your role" }
+    : hubspotSelected
+      ? adoption.error || personal.error
+        ? { state: "unknown", value: "Could not be checked. Refresh before relying on it." }
+        : adopted
+          ? { state: "confirmed", value: "Authorized through an approved existing connection" }
+          : personal.data
+            ? { state: personal.data.state === "authorized" ? "confirmed" : "pending", value: PERSONAL_STATUS[personal.data.state] }
+            : personal.isLoading ? { state: "unknown", value: "Checking…" } : { state: "unknown", value: "Not checked. Refresh to read it." }
+      : providerAccounts.error
+        ? { state: "unknown", value: "Could not be checked. Refresh before relying on it." }
+        : replacingAuthorization
+          ? { state: "confirmed", value: "Authorized, as reported by your account read" }
+          : providerAccounts.data ? { state: "pending", value: "Not authorized" }
+            : providerAccounts.isLoading ? { state: "unknown", value: "Checking…" }
+              : { state: "unknown", value: "Not checked. Refresh connections to read it." };
+  const providerLifecycle: ProviderLifecycleItem[] = selectedProvider ? [
+    { stage: "Catalog", state: "confirmed", value: "Listed for discovery. Not a connection." },
+    { stage: "Sign-in setup", ...(hubspotSelected
+      ? { state: "unknown" as const, value: "Checked for each account below" }
+      : providerReady ? { state: "confirmed" as const, value: "Verified for this environment" }
+        : selectedProvider.status === "disabled" ? { state: "blocked" as const, value: "Disabled in this environment" }
+          : { state: "pending" as const, value: "Not verified. Setup required." }) },
+    { stage: "Your authorization", ...authorizationEvidence },
+    { stage: "Data import and actions", state: "unknown", value: "Granted separately for each connection" },
+  ] : [];
 
   function chooseProvider(id: string) {
     connectLifetime.current?.abort();
@@ -406,15 +435,8 @@ export function IntegrationManager({
 
       {view === "browse" ? (
         <>
-          {catalogUnavailable ? (
-            <Banner
-              variant="warning"
-              title={catalogDenied ? "Session check failed" : "Connection check unavailable"}
-            >
-              {catalogDenied
-                ? "Your session could not be verified for this view. Refresh the page to try again. If it still fails, sign in again."
-                : "We could not check which tools are ready to connect. Refresh connections to try again."}
-            </Banner>
+          {catalogNotice ? (
+            <Banner variant={catalogNotice.variant} title={catalogNotice.title}>{catalogNotice.body}</Banner>
           ) : null}
           {catalog.isLoading && !catalog.data ? (
             <p role="status" className="py-10 text-center text-sm leading-6 text-muted-foreground">
@@ -436,7 +458,7 @@ export function IntegrationManager({
               >
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="max-w-2xl space-y-2">
-                    <StatusPill tone={providerReady ? "info" : "neutral"}>
+                    <StatusPill tone={providerReady ? "info" : "neutral"} contrast="aa">
                       {providerAvailability(selectedProvider)}
                     </StatusPill>
                     <RuntimeFacts items={connectionFacts(selectedProvider)} />
@@ -459,6 +481,7 @@ export function IntegrationManager({
                     </Button>
                   ) : null}
                 </div>
+                <ProviderLifecycle items={providerLifecycle} />
                 {!hubspotSelected && !providerReady && selectedProvider.status !== "disabled" ? (
                   <div className={`mt-4 text-sm leading-6 ${consoleRecordClass}`}>
                     <h3 className={consoleRecordTitleClass}>Set up {selectedProvider.name}</h3>
@@ -601,6 +624,7 @@ export function IntegrationManager({
                         {personal.data && !personal.error ? (
                           <StatusPill
                             tone={personal.data.state === "authorized" ? "success" : "neutral"}
+                            contrast="aa"
                           >
                             {PERSONAL_STATUS[personal.data.state]}
                           </StatusPill>
@@ -692,11 +716,14 @@ export function IntegrationManager({
                 </label>
               </div>
               {catalog.data && !catalogUnavailable ? (
-                <p role="status" className="text-sm leading-6 text-muted-foreground">
-                  {providerGroups.ready.length} ready to connect ·{" "}
-                  {providerGroups.accountReview.length} to review · {providerGroups.setup.length}{" "}
-                  need setup
-                </p>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                  <p role="status" className="text-sm leading-6 text-muted-foreground">
+                    {providerGroups.ready.length} ready to connect ·{" "}
+                    {providerGroups.accountReview.length} to review · {providerGroups.setup.length}{" "}
+                    need setup
+                  </p>
+                  <ReadStamp asOf={catalog.data.asOf} source={catalog.data.source} now={now} />
+                </div>
               ) : null}
               {providerGroups.ready.length > 0 ? (
                 <section className="space-y-3" aria-label="Ready to connect">
@@ -803,11 +830,11 @@ export function IntegrationManager({
               status.
             </p>
           ) : null}
-          {connectionsUnavailable ? (
-            <Banner variant="warning" title="Connections could not be checked">
-              Refresh to read their current state.
-            </Banner>
-          ) : references.isLoading ? (
+          {connectionsNotice ? (
+            <Banner variant={connectionsNotice.variant} title={connectionsNotice.title}>{connectionsNotice.body}</Banner>
+          ) : null}
+          {references.data && !connectionsUnavailable ? <ReadStamp asOf={references.data.asOf} source={references.data.source} now={now} /> : null}
+          {connectionsUnavailable ? null : references.isLoading ? (
             <p role="status" className="text-sm leading-6 text-muted-foreground">Checking connections…</p>
           ) : connectionRows.length === 0 ? (
             <Panel
@@ -825,50 +852,10 @@ export function IntegrationManager({
               <Button onClick={() => setView("browse")}>Browse tools</Button>
             </Panel>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2">
-              {connectionRows.map((row) => (
-                <Panel
-                  key={row.id}
-                  title={row.cells.connection || row.id}
-                  description={row.cells.provider}
-                >
-                  <StatusPill tone={row.tone ?? "neutral"}>
-                    {row.cells.authorization || "Not checked"}
-                  </StatusPill>
-                  <dl className="my-4 grid grid-cols-2 gap-3 text-sm leading-6">
-                    {(
-                      [
-                        ["connected", "Account access"],
-                        ["ingestible", "Data import"],
-                        ["executable", "Approved actions"],
-                        ["persistent", "Data in Spine"],
-                      ] as const
-                    ).map(([key, label]) => (
-                      <div key={key}>
-                        <dt className={consoleFieldLabelClass}>{label}</dt>
-                        <dd className="mt-1 inline-flex items-center gap-1 font-medium">
-                          {row.cells[key] === "yes" ? (
-                            <>
-                              <Check className="size-3.5 text-success" />
-                              Confirmed
-                            </>
-                          ) : row.cells[key] === "no" ? (
-                            "Not enabled"
-                          ) : (
-                            "Not verified"
-                          )}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                  <Button asChild variant="link" className="h-auto px-0">
-                    <Link href={row.href || `/integrate/connections/${encodeURIComponent(row.id)}`}>
-                      Review connection <ArrowUpRight className="size-4" />
-                    </Link>
-                  </Button>
-                </Panel>
-              ))}
-            </div>
+            <>
+              <ConnectionRegistryTable rows={connectionRows} />
+              <LifecycleKey />
+            </>
           )}
         </section>
       ) : null}

@@ -33,7 +33,13 @@ import {
   Bot,
   Send,
   RefreshCw,
+  X,
 } from "lucide-react";
+import { StatusPill, type StatusTone } from "@spineworkspace/design-system/core/status";
+import { TwinContextAssembly } from "@spineworkspace/design-system/twin/assembly";
+import { TwinInvocation } from "@spineworkspace/design-system/twin/invocation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useDepartment } from "@/components/providers/department-provider";
 import {
@@ -80,16 +86,16 @@ const AdminDashboard = dynamic(() =>
 interface Goal {
   id: string;
   name: string;
-  priority: "critical" | "high" | "medium";
+  priority: "critical" | "high" | "medium" | "unreported";
   kpi: string;
   target: string;
   current: string;
-  trend: "up" | "down" | "flat";
+  trend: "up" | "down" | "flat" | "unreported";
 }
 
 interface Signal {
   id: string;
-  severity: "critical" | "warning" | "info";
+  severity: "critical" | "warning" | "info" | "unreported";
   title: string;
   description: string;
   linkedEntity: string;
@@ -99,7 +105,7 @@ interface Signal {
 interface WorkItem {
   id: string;
   title: string;
-  status: "in_progress" | "attention_required" | "blocked" | "resolved";
+  status: "in_progress" | "attention_required" | "blocked" | "resolved" | "unreported";
   entity: string;
   due: string;
   hasProposal: boolean;
@@ -156,11 +162,11 @@ function mapGoal(item: SpineItem): Goal {
   return {
     id: item.id,
     name: str(item.name) ?? "Goal",
-    priority: pri === "critical" ? "critical" : pri === "medium" ? "medium" : "high",
-    kpi: str(d.kpi) ?? str(d.kpi_name) ?? "KPI",
-    target: num(d.target) ?? num(d.target_value) ?? "—",
-    current: num(d.current) ?? num(d.current_value) ?? num(d.value) ?? "—",
-    trend: trend.startsWith("up") ? "up" : trend.startsWith("down") ? "down" : "flat",
+    priority: pri === "critical" ? "critical" : pri === "high" ? "high" : pri === "medium" ? "medium" : "unreported",
+    kpi: str(d.kpi) ?? str(d.kpi_name) ?? "KPI not reported",
+    target: num(d.target) ?? num(d.target_value) ?? "Not reported",
+    current: num(d.current) ?? num(d.current_value) ?? num(d.value) ?? "Current value not reported",
+    trend: trend.startsWith("up") ? "up" : trend.startsWith("down") ? "down" : /flat|stable|steady/.test(trend) ? "flat" : "unreported",
   };
 }
 
@@ -175,11 +181,11 @@ function mapSignal(item: SpineItem): Signal {
       : str(d.entity) ?? str(d.entity_name) ?? str(d.account) ?? "—";
   return {
     id: item.id,
-    severity: sev === "critical" || sev === "high" ? "critical" : sev === "info" || sev === "low" ? "info" : "warning",
+    severity: sev === "critical" || sev === "high" ? "critical" : sev === "info" || sev === "low" ? "info" : /warning|medium|moderate/.test(sev) ? "warning" : "unreported",
     title: str(item.name) ?? "Signal",
     description: str(d.description) ?? str(d.summary) ?? str(d.finding) ?? "",
-    linkedEntity: entity,
-    since: fmtSince(str(d.last_seen_at) ?? item.updated_at) || "recently",
+    linkedEntity: entity === "—" ? "No linked record reported" : entity,
+    since: fmtSince(str(d.last_seen_at) ?? item.updated_at) || "Time not reported",
   };
 }
 
@@ -262,30 +268,39 @@ function mapWork(item: SpineItem): WorkItem {
   return {
     id: item.id,
     title: str(item.name) ?? "Work",
-    status: /blocked|failed/.test(st)
-      ? "blocked"
+    status: !st
+      ? "unreported"
+      : /blocked|failed/.test(st)
+        ? "blocked"
       : /review|attention|approval|waiting/.test(st)
         ? "attention_required"
         : /done|closed|resolved|complete|verified|cancelled/.test(st)
           ? "resolved"
           : "in_progress",
-    entity: str(d.entity_id) ?? str(d.entity) ?? str(d.account) ?? str(d.entity_name) ?? "—",
-    due: dueIso ? fmtDue(dueIso) : str(d.due) ?? "—",
+    entity: str(d.entity_id) ?? str(d.entity) ?? str(d.account) ?? str(d.entity_name) ?? "No linked record reported",
+    due: dueIso ? fmtDue(dueIso) : str(d.due) ?? "Due date not reported",
     hasProposal: Boolean(d.next_action) || Boolean(d.proposed_action) || Boolean(d.has_proposal),
   };
 }
 
-const SEVERITY_META: Record<string, { color: string; icon: typeof AlertTriangle }> = {
-  critical: { color: "text-red-600 bg-red-500/10 border-red-500/20", icon: AlertTriangle },
-  warning: { color: "text-amber-600 bg-amber-500/10 border-amber-500/20", icon: AlertTriangle },
-  info: { color: "text-blue-600 bg-blue-500/10 border-blue-500/20", icon: Activity },
+const SEVERITY_META: Record<Signal["severity"], { tone: StatusTone; label: string; icon: typeof AlertTriangle }> = {
+  critical: { tone: "danger", label: "Critical", icon: AlertTriangle },
+  warning: { tone: "warning", label: "Warning", icon: AlertTriangle },
+  info: { tone: "info", label: "Info", icon: Activity },
+  unreported: { tone: "neutral", label: "Severity not reported", icon: Activity },
 };
-
-const WORK_STATUS_META: Record<string, { label: string; color: string }> = {
-  in_progress: { label: "In Progress", color: "text-blue-600 bg-blue-500/10" },
-  attention_required: { label: "Attention", color: "text-amber-600 bg-amber-500/10" },
-  blocked: { label: "Blocked", color: "text-red-600 bg-red-500/10" },
-  resolved: { label: "Resolved", color: "text-emerald-600 bg-emerald-500/10" },
+const WORK_STATUS_META: Record<WorkItem["status"], { label: string; tone: StatusTone }> = {
+  in_progress: { label: "In progress", tone: "info" },
+  attention_required: { label: "Attention", tone: "warning" },
+  blocked: { label: "Blocked", tone: "danger" },
+  resolved: { label: "Resolved", tone: "success" },
+  unreported: { label: "Status not reported", tone: "neutral" },
+};
+const PRIORITY_META: Record<Goal["priority"], { label: string; tone: StatusTone }> = {
+  critical: { label: "Critical priority", tone: "danger" },
+  high: { label: "High priority", tone: "warning" },
+  medium: { label: "Medium priority", tone: "info" },
+  unreported: { label: "Priority not reported", tone: "neutral" },
 };
 
 // ── Section component ──────────────────────────────────────────────────────
@@ -441,32 +456,18 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
 
   const [promptInput, setPromptInput] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
+  const [twinOpen, setTwinOpen] = useState(false);
   const [messages, setMessages] = useState<
-    Array<{ role: "user" | "assistant"; content: string; timestamp: string }>
+    Array<{ role: "user" | "assistant" | "notice"; content: string; citations?: string[] }>
   >([]);
   // In-flight /api/twin request — aborted when the projection switches so
   // a prior-domain reply can never land in the new thread.
   const twinAbort = useRef<AbortController | null>(null);
 
-  // Seed the Twin greeting from the real projection once it resolves.
-  useEffect(() => {
-    if (loading || messages.length) return;
-    setMessages([
-      {
-        role: "assistant",
-        content:
-          liveData.source === "spine"
-            ? `Business Context: ${goals.length} goal(s), ${signals.length} signal(s), ${workItems.length} active Work item(s) reported for this workspace. Ask me anything grounded in this context.`
-            : "No business context has been reported for this workspace yet. The workspace is ready. I answer once Spine Fabric projects goals, signals, or work for this account.",
-        timestamp: "Just now",
-      },
-    ]);
-  }, [loading]);
-
   const handleSendPrompt = async () => {
     const userMsg = promptInput.trim();
     if (!userMsg || isProcessing) return;
-    setMessages((prev) => [...prev, { role: "user", content: userMsg, timestamp: "Just now" }]);
+    setMessages((prev) => [...prev, { role: "user", content: userMsg }]);
     setPromptInput("");
     setIsProcessing(true);
     const controller = new AbortController();
@@ -478,7 +479,7 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
         body: JSON.stringify({ action: "ask", prompt: userMsg }),
         signal: controller.signal,
       });
-      const body = (await res.json().catch(() => null)) as { response?: string } | null;
+      const body = (await res.json().catch(() => null)) as { response?: unknown; citations?: unknown } | null;
       // Projection switched mid-flight — the domain effect aborted this
       // request; discard the reply rather than appending it to the new
       // domain's thread.
@@ -486,12 +487,16 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
       setMessages((prev) => [
         ...prev,
         {
-          role: "assistant",
+          role: res.ok && typeof body?.response === "string" && body.response.trim() ? "assistant" : "notice",
           content:
-            res.ok && body?.response
-              ? String(body.response)
-              : "I couldn't reach the Twin reasoning surface — no grounded answer is available right now.",
-          timestamp: "Just now",
+            res.ok && typeof body?.response === "string" && body.response.trim()
+              ? body.response.trim()
+              : res.status === 401 ? "Your session expired. Sign in again to ask your Twin."
+                : res.status === 403 ? "Your access does not include asking Twin in this workspace."
+                  : "Your Twin could not answer right now. No answer is shown.",
+          citations: Array.isArray(body?.citations)
+            ? body.citations.filter((item): item is string => typeof item === "string" && item.trim() !== "")
+            : [],
         },
       ]);
     } catch {
@@ -499,9 +504,8 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
       setMessages((prev) => [
         ...prev,
         {
-          role: "assistant",
-          content: "The Twin reasoning surface is unreachable — no grounded answer is available right now.",
-          timestamp: "Just now",
+          role: "notice",
+          content: "Your Twin could not be reached. No answer is available right now.",
         },
       ]);
     } finally {
@@ -594,7 +598,11 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
       <header className="border-b bg-card px-6 py-4 flex items-center justify-between shrink-0">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-foreground">
-            {department?.name ?? "Executive"} — Business Context
+            {scope.kind === "domain"
+              ? `${department?.name ?? scope.domain} — Business Context`
+              : scope.kind === "tenant"
+                ? `${department?.name ?? "Executive"} — Business Context`
+                : "Business Context"}
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
             {loading
@@ -608,26 +616,34 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
                     : "Spine read unavailable"}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-            <span
-              className={cn(
-                "h-2 w-2 rounded-full",
-                liveData.denied
-                  ? "bg-red-500"
-                  : liveData.connected
-                    ? "bg-emerald-500 animate-pulse"
-                    : "bg-muted-foreground"
-              )}
-            />
-            {liveData.denied ? "Access denied" : liveData.connected ? "Spine connected" : "Spine unavailable"}
-          </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusPill tone={liveData.denied ? "danger" : liveData.connected ? "success" : "warning"} contrast="aa">
+            {loading ? "Checking Spine…" : liveData.denied ? "Access denied" : liveData.connected ? "Spine connected" : "Spine unavailable"}
+          </StatusPill>
+          {!liveData.denied ? <TwinInvocation onAsk={() => setTwinOpen(true)} contextLabel={scope.kind === "domain" ? `${department?.name ?? scope.domain} Business Context` : "this Business Context"} /> : null}
         </div>
       </header>
 
       {/* Main body */}
-      <div className="flex-1 flex overflow-hidden">
-        <div className="flex-1 overflow-y-auto p-6 space-y-8">
+      <div className="flex-1 overflow-y-auto">
+        <div className="mx-auto max-w-6xl p-6 space-y-8">
+          {twinOpen && !liveData.denied ? (
+            <section aria-labelledby="home-twin-title" className="rounded-lg border bg-card shadow-sm">
+              <div className="flex items-start justify-between gap-3 border-b p-4">
+                <div><h2 id="home-twin-title" className="text-sm font-semibold">Ask your Twin</h2><p className="text-xs leading-5 text-muted-foreground">Answers are proposals, not Business Context, and change no records.</p></div>
+                <Button type="button" variant="ghost" size="icon-sm" aria-label="Close Twin" onClick={() => setTwinOpen(false)}><X className="size-4" /></Button>
+              </div>
+              <div className="space-y-3 p-4">
+                {messages.length ? <ol aria-live="polite" className="space-y-3">{messages.map((msg, idx) => <li key={idx} className={cn("rounded-lg p-3 text-sm leading-6", msg.role === "user" ? "ml-auto w-fit max-w-[85%] bg-primary text-primary-foreground" : msg.role === "notice" ? "border border-dashed text-muted-foreground" : "border bg-background")}>
+                  {msg.role === "assistant" ? <p className="mb-1 text-xs font-medium text-muted-foreground">Twin · Proposal, not Business Context</p> : null}<p>{msg.content}</p>
+                  {msg.role === "assistant" && msg.citations?.length ? <TwinContextAssembly className="mt-2" summary={`Cites ${msg.citations.length} source${msg.citations.length === 1 ? "" : "s"}`} sources={msg.citations.map((citation, i) => ({ id: `${idx}-${i}`, label: citation }))} /> : null}
+                  {msg.role === "assistant" && !msg.citations?.length ? <p className="mt-2 text-xs text-muted-foreground">No sources cited. Treat this answer as unverified.</p> : null}
+                </li>)}</ol> : <p className="text-sm text-muted-foreground">Ask a question about your signed-in workspace. Each answer lists the sources your Twin cites.</p>}
+                {isProcessing ? <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><RefreshCw className="size-3.5 motion-safe:animate-spin" />Waiting for your Twin…</p> : null}
+                <form onSubmit={(event) => { event.preventDefault(); void handleSendPrompt(); }} className="flex gap-2"><label className="sr-only" htmlFor="home-twin-prompt">Question for your Twin</label><Input id="home-twin-prompt" value={promptInput} onChange={(event) => setPromptInput(event.target.value)} placeholder="Ask about this Business Context…"/><Button type="submit" size="icon" aria-label="Send question" disabled={!promptInput.trim() || isProcessing}><Send className="size-4" /></Button></form>
+              </div>
+            </section>
+          ) : null}
           {/* Role-specific dashboard (preserved) */}
           {renderRoleDashboard()}
 
@@ -654,16 +670,9 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
                 >
                   <div className="flex items-center justify-between">
                     <p className="text-sm font-medium text-foreground">{goal.name}</p>
-                    <span
-                      className={cn(
-                        "text-[10px] font-medium rounded-full px-2 py-0.5 border",
-                        goal.priority === "critical"
-                          ? "bg-red-500/10 text-red-600 border-red-500/20"
-                          : "bg-amber-500/10 text-amber-600 border-amber-500/20"
-                      )}
-                    >
-                      {goal.priority}
-                    </span>
+                    <StatusPill tone={PRIORITY_META[goal.priority].tone} contrast="aa">
+                      {PRIORITY_META[goal.priority].label}
+                    </StatusPill>
                   </div>
                   <div className="flex items-end justify-between">
                     <div>
@@ -674,16 +683,10 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
                       <p className="text-xs text-muted-foreground">Target</p>
                       <p className="text-sm font-medium text-muted-foreground">{goal.target}</p>
                     </div>
-                    <TrendingUp
-                      className={cn(
-                        "h-4 w-4 ml-2",
-                        goal.trend === "up"
-                          ? "text-emerald-500"
-                          : goal.trend === "down"
-                            ? "text-red-500 rotate-180"
-                            : "text-muted-foreground"
-                      )}
-                    />
+                    <span className="ml-2 inline-flex items-center gap-1 text-xs text-muted-foreground">
+                      {goal.trend !== "unreported" ? <TrendingUp className={cn("size-4", goal.trend === "down" && "rotate-180")} /> : null}
+                      {goal.trend === "up" ? "Trending up" : goal.trend === "down" ? "Trending down" : goal.trend === "flat" ? "Flat" : "Trend not reported"}
+                    </span>
                   </div>
                 </div>
               ))}
@@ -715,9 +718,9 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
                     key={signal.id}
                     className="flex items-start gap-3 rounded-lg border bg-card p-3 hover:border-primary/30 transition-colors cursor-pointer"
                   >
-                    <div className="mt-0.5">
-                      <SignalIcon className={cn("h-4 w-4", meta.color.split(" ")[0])} />
-                    </div>
+                    <StatusPill tone={meta.tone} contrast="aa" className="shrink-0">
+                      <SignalIcon className="size-3.5" />{meta.label}
+                    </StatusPill>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-foreground">{signal.title}</p>
                       <p className="text-xs text-muted-foreground mt-0.5">{signal.description}</p>
@@ -769,14 +772,7 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-foreground">{item.title}</p>
                       <div className="flex items-center gap-2 mt-1.5">
-                        <span
-                          className={cn(
-                            "text-[10px] font-medium rounded-full px-2 py-0.5",
-                            statusMeta.color
-                          )}
-                        >
-                          {statusMeta.label}
-                        </span>
+                        <StatusPill tone={statusMeta.tone} contrast="aa">{statusMeta.label}</StatusPill>
                         <span className="text-[10px] text-muted-foreground">{item.entity}</span>
                         <span className="text-[10px] text-muted-foreground flex items-center gap-1">
                           <Clock className="h-2.5 w-2.5" />
@@ -799,66 +795,6 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
           </Section>
         </div>
 
-        {/* Contextual Twin panel */}
-        <aside className="w-96 border-l bg-card flex flex-col shrink-0">
-          <div className="p-4 border-b flex items-center gap-2 bg-muted/20">
-            <Bot className="h-4 w-4 text-primary" />
-            <span className="font-semibold text-sm">Twin</span>
-            <span className="text-[10px] text-muted-foreground ml-auto">Contextual</span>
-          </div>
-
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 text-xs">
-            {messages.map((msg, idx) => (
-              <div
-                key={idx}
-                className={cn(
-                  "p-3 rounded-lg leading-relaxed",
-                  msg.role === "assistant"
-                    ? "bg-muted/60 text-foreground border"
-                    : "bg-primary text-primary-foreground ml-4"
-                )}
-              >
-                <p>{msg.content}</p>
-                <span
-                  className={cn(
-                    "text-[9px] block mt-1",
-                    msg.role === "assistant"
-                      ? "text-muted-foreground"
-                      : "text-primary-foreground/70"
-                  )}
-                >
-                  {msg.timestamp}
-                </span>
-              </div>
-            ))}
-            {isProcessing && (
-              <div className="p-3 rounded-lg bg-muted/40 border text-muted-foreground flex items-center gap-2">
-                <RefreshCw className="h-3 w-3 animate-spin text-primary" />
-                <span>Assembling context…</span>
-              </div>
-            )}
-          </div>
-
-          <div className="p-3 border-t bg-card">
-            <div className="flex items-center gap-2">
-              <input
-                type="text"
-                value={promptInput}
-                onChange={(e) => setPromptInput(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleSendPrompt()}
-                placeholder="Ask about your Business Context…"
-                className="flex-1 bg-muted/50 border rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
-              />
-              <button
-                type="button"
-                onClick={handleSendPrompt}
-                className="h-8 w-8 shrink-0 inline-flex items-center justify-center rounded-md bg-primary text-primary-foreground hover:bg-primary/90"
-              >
-                <Send className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </div>
-        </aside>
       </div>
     </div>
   );

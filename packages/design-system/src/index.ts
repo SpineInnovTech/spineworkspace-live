@@ -69,7 +69,7 @@ export * from "./components/ui/tooltip";
 
 // Core — SpineWorkspace custom primitives
 export { StatusDot, StatusPill } from "./core/status";
-export type { StatusTone } from "./core/status";
+export type { StatusContrast, StatusTone } from "./core/status";
 export { Table as CoreTable, TableHeader as CoreTableHeader, TableBody as CoreTableBody, TableRow as CoreTableRow, TableHead as CoreTableHead, TableCell as CoreTableCell } from "./core/table";
 export { DataTable } from "./core/data-table";
 export type { DataTableColumn, DataTableDensity } from "./core/data-table";

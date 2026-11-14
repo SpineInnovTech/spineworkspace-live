@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { provisioningBindingProjectionSchema } from "./universal-provisioning";
 const receipt = z.object({
   eventId: z.string().regex(/^[a-f0-9]{64}$/),
   eventHash: z.string().regex(/^[a-f0-9]{64}$/),
@@ -30,6 +31,7 @@ export const personalActivationEvidence = z.object({
     actorId: z.string().min(1),
   }),
   activations: z.array(personalActivation).max(100),
+  provisioningBindings: z.array(provisioningBindingProjectionSchema).max(100).optional(),
 });
 export function parsePersonalActivationEvidence(value: unknown) {
   const result = personalActivationEvidence.safeParse(value);

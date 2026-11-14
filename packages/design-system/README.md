@@ -64,6 +64,7 @@ Work records use the Salesforce Lightning path. Connections use the MuleSoft ord
 1. Never hard-code hex in components — tokens only
 2. Semantic colors carry meaning everywhere (verified receipt = healthy connector = same green)
 3. Light-first, full dark mode via `.dark` class
+4. Text on a tinted status fill uses `text-success-text`, `text-warning-text`, `text-danger-text`, or `text-info-text` (`--iw-*-text`). These meet WCAG AA (4.5:1) in light and dark themes; keep accent colors for dots, icons, and borders.
 
 ### Core — Primitives
 
@@ -117,7 +118,7 @@ Ordinary interactive primitives. No domain semantics.
 | `Sonner` | `components/ui/sonner` | Sonner toast |
 | `AspectRatio` | `components/ui/aspect-ratio` | Radix AspectRatio |
 | `StatusDot` | `core/status` | Dot indicator |
-| `StatusPill` | `core/status` | Pill with dot |
+| `StatusPill` | `core/status` | Pill with dot. `contrast="aa"` opts into AA badge text; the default is unchanged |
 | `CoreTable` | `core/table` | Spine table (48px rows) |
 | `CommandBar` | `core/command-bar` | Command bar |
 

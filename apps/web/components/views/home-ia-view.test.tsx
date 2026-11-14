@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/components/providers/department-provider", () => ({
@@ -129,6 +129,26 @@ describe("HomeIAView", () => {
     );
     expect(await screen.findByText("Server goal")).toBeTruthy();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps Twin bounded and renders citations without canonical authority", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ response: "Review renewal risk.", citations: ["signal:sig-1", "work:work-1"], canonicalAuthority: false }), { status: 200, headers: { "Content-Type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<HomeIAView initial={{ slug: "sales", payload: { source: "spine", degraded: false, domain: "Sales", note: "", counts: { goals: 0, kpis: 0, signals: 0, work: 0, evidence: 0 }, read_planes: { goals: "edge", kpis: "canonical", signals: "canonical", work: "canonical", evidence: "edge" }, businessContext: { goals: [], kpis: [], signals: [], work: [], evidence: [] } } }} />);
+    expect(screen.queryByLabelText("Question for your Twin")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Ask your Twin about Sales Business Context" }));
+    fireEvent.change(screen.getByLabelText("Question for your Twin"), { target: { value: "What needs attention?" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send question" }));
+    expect(await screen.findByText("Review renewal risk.")).toBeTruthy();
+    expect(screen.getByText("Cites 2 sources")).toBeTruthy();
+    expect(screen.getByText(/Proposal, not Business Context/)).toBeTruthy();
+  });
+
+  it("does not invent priority, trend, severity, or work status", async () => {
+    vi.stubGlobal("fetch", vi.fn());
+    render(<HomeIAView initial={{ slug: "sales", payload: { source: "spine", degraded: false, domain: "Sales", note: "", counts: { goals: 1, kpis: 0, signals: 1, work: 1, evidence: 0 }, read_planes: { goals: "edge", kpis: "canonical", signals: "canonical", work: "canonical", evidence: "edge" }, businessContext: { goals: [{ id: "g", name: "Bare goal", data: {} }], kpis: [], signals: [{ id: "s", name: "Bare signal", data: {} }], work: [{ id: "w", name: "Bare work", data: {} }], evidence: [] } } }} />);
+    for (const label of ["Priority not reported", "Trend not reported", "Severity not reported", "Status not reported"]) expect(await screen.findByText(label)).toBeTruthy();
+    expect(screen.queryByText("High priority")).toBeNull();
   });
 
   it("renders honest empty states when no Business Context is reported", async () => {

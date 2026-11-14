@@ -7911,6 +7911,11 @@
               },
               "updatedAt": {
                 "type": "string"
+              },
+              "provisioning": {
+                "type": "object",
+                "description": "Fail-closed MCP instance, workspace grant, discovery evidence and logical Pool admission projection.",
+                "additionalProperties": true
               }
             },
             "required": [
@@ -7927,6 +7932,15 @@
               "updatedAt"
             ],
             "additionalProperties": false
+          },
+          "maxItems": 100
+        },
+        "provisioningBindings": {
+          "type": "array",
+          "description": "Universal provisioning lifecycle projections for the same inventory rows.",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
           },
           "maxItems": 100
         }

@@ -1,0 +1,8 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+vi.mock("@/components/providers/department-provider",()=>({useDepartment:()=>({department:undefined,profile:null,profileState:"ready"})}));
+vi.mock("@/components/workbench/dashboards",()=>({DashboardSnapshotProvider:({children}:{children:React.ReactNode})=><>{children}</>,projectionScopeForSlug:()=>({kind:"unknown"}),DomainDashboard:()=>null,FounderDashboard:()=>null,SalesDashboard:()=>null,CSDashboard:()=>null,MarketingDashboard:()=>null,FinanceDashboard:()=>null,OperationsDashboard:()=>null,ProductDashboard:()=>null,EngineeringDashboard:()=>null,AdminDashboard:()=>null}));
+import { HomeIAView } from "./home-ia-view";
+afterEach(()=>{cleanup();vi.unstubAllGlobals()});
+it("fails an unknown projection closed without hiding authorized personal context",async()=>{vi.stubGlobal("fetch",vi.fn());render(<HomeIAView initial={{slug:"personal",payload:{source:"spine",degraded:false,domain:null,note:"",counts:{goals:1,kpis:0,signals:0,work:0,evidence:0},read_planes:{goals:"edge",kpis:"canonical",signals:"canonical",work:"canonical",evidence:"edge"},businessContext:{goals:[{id:"g",name:"Personal goal",data:{}}],kpis:[],signals:[],work:[],evidence:[]}}}}/>);expect(await screen.findByText("Personal goal")).toBeTruthy();expect(screen.getByRole("heading",{level:1,name:"Business Context"})).toBeTruthy();expect(screen.getByText("This work projection is not available for your access scope.")).toBeTruthy();expect(screen.queryByText(/Executive/)).toBeNull()});

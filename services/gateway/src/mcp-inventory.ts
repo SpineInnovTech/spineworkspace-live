@@ -10,6 +10,11 @@ import {
   type McpDiscoveryEnv,
   type McpDiscoveryScope,
 } from "./mcp-discovery";
+import {
+  projectMcpInventoryProvisioning,
+  projectMcpProvisioningReadModel,
+  type McpInstanceMetadata,
+} from "./mcp-inventory-provisioning";
 export interface McpDiscoveryBinding {
   dispatch(
     scope: McpDiscoveryScope,
@@ -57,10 +62,12 @@ export async function handleMcpInventory(
     if (!permitted) return reply({ error: "mcp_access_denied" }, 403);
     if (url.pathname === base && request.method === "GET") {
       const rows = await deps.DB.prepare(
-        `SELECT i.*,s.name,s.server_url,s.status AS registry_status FROM workspace_mcp_inventory i JOIN tenant_mcp_servers s ON i.server_id=s.id AND i.tenant_id=s.tenant_id WHERE i.tenant_id=?1 AND i.workspace_id=?2 AND ${currentMcpAuthority("?1", "?2", "?3", false)} ORDER BY i.updated_at DESC LIMIT 101`
+        `SELECT i.*,s.name,s.server_url,s.status AS registry_status,s.registry_resource_id,s.owner_scope,s.owner_target_id,s.transport,s.configuration_ref,s.credential_reference,s.authorization_state,s.instance_version,s.audit_reference,s.created_by
+        FROM workspace_mcp_inventory i JOIN tenant_mcp_servers s ON i.server_id=s.id AND i.tenant_id=s.tenant_id
+        WHERE i.tenant_id=?1 AND i.workspace_id=?2 AND ${currentMcpAuthority("?1", "?2", "?3", false)} ORDER BY i.updated_at DESC LIMIT 101`
       )
         .bind(scope.tenantId, scope.workspaceId, scope.actorId)
-        .all<InventoryRow & { registry_status: string }>();
+        .all<InventoryRow & McpInstanceMetadata & { registry_status: string }>();
       if (rows.success !== true || !Array.isArray(rows.results) || rows.results.length > 100)
         throw new Error("mcp_store_unavailable");
       const data = parseMcpInventorySnapshot({
@@ -112,7 +119,40 @@ export async function handleMcpInventory(
         ),
       });
       if (!data) throw new Error("mcp_store_unavailable");
-      return reply(data);
+      const withProvisioning = parseMcpInventorySnapshot({
+        ...data,
+        items: await Promise.all(
+          data.items.map(async (item) => {
+            const metadata = rows.results.find((row) => row.server_id === item.serverId);
+            if (!metadata) throw new Error("mcp_store_unavailable");
+            return {
+              ...item,
+              provisioning: await projectMcpProvisioningReadModel(
+                item,
+                {
+                  tenantId: scope.tenantId!,
+                  workspaceId: scope.workspaceId!,
+                  actorId: scope.actorId!,
+                },
+                metadata
+              ),
+            };
+          })
+        ),
+      });
+      if (!withProvisioning) throw new Error("mcp_store_unavailable");
+      const projected = parseMcpInventorySnapshot({
+        ...withProvisioning,
+        provisioningBindings: withProvisioning.items.map((item) =>
+          projectMcpInventoryProvisioning(item, {
+            tenantId: scope.tenantId!,
+            workspaceId: scope.workspaceId!,
+            actorId: scope.actorId!,
+          })
+        ),
+      });
+      if (!projected) throw new Error("mcp_store_unavailable");
+      return reply(projected);
     }
     if (!["owner", "admin"].includes(scope.membershipRole.toLowerCase()))
       return reply({ error: "mcp_admin_required" }, 403);

@@ -23,6 +23,7 @@ export interface InventoryRow {
   snapshot_hash: string | null;
   tools_json: string | null;
   reviewed_hash: string | null;
+  reviewed_by: string | null;
   last_error: string | null;
   updated_at: string;
   server_url: string;
@@ -89,6 +90,7 @@ function canonical(value: unknown): string {
       .join(",")}}`;
   return JSON.stringify(value);
 }
+export const mcpSchemaHash = (value: Record<string, unknown>) => sha256(canonical(value));
 export const inventorySnapshotHash = (url: string, tools: McpDiscoveredTool[]) =>
   sha256(canonical({ url, protocolVersion: MCP_PROTOCOL_VERSION, tools }));
 async function boundedBody(response: Response): Promise<unknown> {

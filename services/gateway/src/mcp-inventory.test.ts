@@ -26,10 +26,20 @@ beforeEach(() => {
     )
   );
   sql.exec(
+    readFileSync(
+      new NodeURL("../../../sql-migrations/d1/042_mcp_server_instances.sql", import.meta.url),
+      "utf8"
+    )
+  );
+  sql.exec(
     "CREATE TABLE tenants(id TEXT PRIMARY KEY,status TEXT); CREATE TABLE workspaces(id TEXT PRIMARY KEY,tenant_id TEXT); CREATE TABLE tenant_users(id TEXT PRIMARY KEY,tenant_id TEXT,principal_id TEXT,role TEXT,status TEXT); INSERT INTO tenants VALUES('tenant-a','active'); INSERT INTO workspaces VALUES('workspace-a','tenant-a'),('workspace-b','tenant-a'); INSERT INTO tenant_users VALUES('member-row','tenant-a','admin-a','admin','active');"
   );
   sql
-    .prepare("INSERT INTO tenant_mcp_servers VALUES(?,?,?,?,?,?,?,?)")
+    .prepare(
+      `INSERT INTO tenant_mcp_servers
+      (id,tenant_id,name,server_url,status,created_by,created_at,updated_at)
+      VALUES(?,?,?,?,?,?,?,?)`
+    )
     .run(
       "server-a",
       "tenant-a",
@@ -117,6 +127,18 @@ async function read() {
       reviewedHash: string;
       tools: unknown[];
       lastError: string;
+      provisioning: {
+        instance: { authorizationState: string; lifecycleState: string };
+        workspaceGrant: { state: string; allowedTools: string[] };
+        discovery: { state: string; tools: Array<{ name: string; schemaHash: string }> } | null;
+        poolEntry: unknown;
+        executionStatus: string;
+      };
+    }[];
+    provisioningBindings: {
+      bindingId: string;
+      workflowState: string;
+      facts: Array<{ dimension: string; state: string; reason: string | null }>;
     }[];
   }>;
 }
@@ -141,6 +163,36 @@ it("discovers bounded tool metadata and activates only the exact reviewed invent
     state: "active",
     revision: 2,
     reviewedHash: snapshot.items[0].snapshotHash,
+    provisioning: {
+      instance: {
+        authorizationState: "pending",
+        lifecycleState: "testing",
+      },
+      workspaceGrant: {
+        state: "active",
+        allowedTools: ["company_read"],
+      },
+      discovery: {
+        state: "verified",
+        tools: [{ name: "company_read", schemaHash: expect.stringMatching(/^[a-f0-9]{64}$/) }],
+      },
+      poolEntry: null,
+      executionStatus: "blocked_instance_authorization",
+    },
+  });
+  expect((await read()).provisioningBindings[0]).toMatchObject({
+    bindingId: "server-a",
+    workflowState: "active",
+    facts: expect.arrayContaining([
+      expect.objectContaining({ dimension: "authorized", state: "confirmed" }),
+      expect.objectContaining({ dimension: "connected", state: "confirmed" }),
+      expect.objectContaining({
+        dimension: "executable",
+        state: "unavailable",
+        reason: "dynamic_endpoint_adapter_unavailable",
+      }),
+      expect.objectContaining({ dimension: "verified", state: "confirmed" }),
+    ]),
   });
   const requests = send.mock.calls.map((call) => call[0] as Request);
   expect(requests).toHaveLength(3);
@@ -151,6 +203,24 @@ it("discovers bounded tool metadata and activates only the exact reviewed invent
   ).toBe(true);
   expect(requests[1].headers.get("Mcp-Session-Id")).toBe("fixture-session");
   expect(requests[2].headers.get("MCP-Protocol-Version")).toBe(MCP_PROTOCOL_VERSION);
+
+  sql.exec(
+    "UPDATE tenant_mcp_servers SET authorization_state='authorized',instance_version=instance_version+1"
+  );
+  expect((await read()).items[0].provisioning).toMatchObject({
+    instance: {
+      authorizationState: "authorized",
+      lifecycleState: "active",
+      instanceVersion: 2,
+    },
+    poolEntry: {
+      authorizationState: "authorized",
+      grantState: "active",
+      discoveryState: "verified",
+      tools: [{ name: "company_read", schemaHash: expect.stringMatching(/^[a-f0-9]{64}$/) }],
+    },
+    executionStatus: "dynamic_endpoint_adapter_unavailable",
+  });
 });
 it("does not mint execution authority from discovery and preserves workspace isolation", async () => {
   await request("/server-a/discover", { revision: 0 });
@@ -410,10 +480,20 @@ it("shows a changed registered endpoint as stale and requires rediscovery instea
   const initial = row();
   await request("/server-a/activate", { revision: 1, snapshotHash: initial.snapshot_hash });
   sql.exec("UPDATE tenant_mcp_servers SET server_url='https://other.example.com/mcp'");
-  expect((await read()).items[0]).toMatchObject({
+  const result = await read();
+  expect(result.items[0]).toMatchObject({
     state: "stale",
     reviewedHash: null,
     lastError: "mcp_endpoint_changed_rediscovery_required",
+  });
+  expect(result.provisioningBindings[0]).toMatchObject({
+    workflowState: "awaiting_authorization",
+    facts: expect.arrayContaining([
+      expect.objectContaining({ dimension: "authorized", state: "stale" }),
+      expect.objectContaining({ dimension: "connected", state: "stale" }),
+      expect.objectContaining({ dimension: "verified", state: "stale" }),
+      expect.objectContaining({ dimension: "executable", state: "unavailable" }),
+    ]),
   });
 });
 it.each(["tools", "reviewed_hash"])("fails closed on corrupt %s evidence", async (mode) => {

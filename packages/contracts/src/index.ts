@@ -29,6 +29,8 @@ export * from "./capabilities";
 
 // Platform evidence + shell bindings
 export * from "./platform";
+export * from "./universal-provisioning";
+export * from "./mcp-provisioning";
 export * from "./approval-workflow";
 export * from "./governance-console";
 

@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { provisioningBindingProjectionSchema } from "./universal-provisioning";
+import { mcpProvisioningReadModelSchema } from "./mcp-provisioning";
 const tool = z.object({
   name: z.string().regex(/^[a-zA-Z0-9_.-]{1,128}$/),
   description: z.string().max(2000),
@@ -38,9 +40,11 @@ export const mcpInventorySnapshot = z.object({
         tools: z.array(tool).max(100),
         lastError: z.string().nullable(),
         updatedAt: z.string(),
+        provisioning: mcpProvisioningReadModelSchema.optional(),
       })
     )
     .max(100),
+  provisioningBindings: z.array(provisioningBindingProjectionSchema).max(100).optional(),
 });
 export type McpInventorySnapshot = z.infer<typeof mcpInventorySnapshot>;
 export type McpDiscoveredTool = z.infer<typeof tool>;
