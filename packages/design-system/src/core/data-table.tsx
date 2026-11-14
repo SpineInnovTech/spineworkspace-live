@@ -150,7 +150,10 @@ export function DataTable<T>({
                       >
                         {col.header}
                         <Icon
-                          className={cn("h-3 w-3", active ? "text-foreground" : "text-muted-foreground/60")}
+                          className={cn(
+                            "h-3 w-3",
+                            active ? "text-foreground" : "text-muted-foreground",
+                          )}
                           aria-hidden
                         />
                       </button>

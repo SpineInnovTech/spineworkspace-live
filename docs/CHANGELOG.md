@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-14 — Table sort marks use full muted text
+
+- Unsorted columns in the shared console table use the full muted color. Muted text at 60% opacity was 2.57:1 on a white card. Full muted text is 5.97:1 in light and 6.85:1 on the dark card. The active sort mark stays in the foreground. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-14 — Pricing success marks use the badge text
 
 - The pricing check, flow mark, FREE and METERED labels, and the free-connector sentence use the success badge pair. White on the solid success fill was 3.74:1. The badge text is 6.73:1 in light and 8.71:1 on the dark tinted card. The red comparison mark stays on the danger fill, which already passes. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
