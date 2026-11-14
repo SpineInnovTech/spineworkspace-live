@@ -69,3 +69,36 @@ it("registers muted status colors for readable banner and chip text", () => {
   expect(banner).toContain("bg-danger-muted text-danger-muted-foreground");
   expect(banner).toContain("bg-primary/10 text-foreground");
 });
+
+it("uses a link color that stays readable off a white card", () => {
+  const root = css.slice(css.indexOf(":root {"), css.indexOf("\n.dark {"));
+  const dark = css.slice(css.indexOf("\n.dark {"), css.indexOf("@theme inline"));
+  const theme = css.slice(css.indexOf("@theme inline"));
+  expect(root).toContain("--iw-link: #0B5CAB;");
+  expect(root).toContain("--link: var(--iw-link);");
+  expect(root).toContain("--accent-foreground: var(--iw-link);");
+  expect(dark).toContain("--iw-link: #93C5FD;");
+  expect(theme).toContain("--color-link: var(--link);");
+
+  const button = readFileSync(
+    new URL("../../../packages/design-system/src/components/ui/button.tsx", import.meta.url),
+    "utf8",
+  );
+  const header = readFileSync(
+    new URL("../../../packages/design-system/src/platform/shell.tsx", import.meta.url),
+    "utf8",
+  );
+  const twin = readFileSync(
+    new URL("../components/shell/console-header.tsx", import.meta.url),
+    "utf8",
+  );
+  const integrations = readFileSync(
+    new URL("../components/integration-manager/integration-manager.tsx", import.meta.url),
+    "utf8",
+  );
+  expect(button).toContain('link: "text-link underline-offset-4 hover:underline"');
+  expect(header).toContain("tracking-[0.16em] text-link");
+  expect(twin).toContain("bg-primary/10 text-link");
+  expect(integrations).toContain("bg-primary/10 text-xs font-semibold text-link");
+  expect(integrations).toContain("bg-primary/10 text-lg font-semibold text-link");
+});

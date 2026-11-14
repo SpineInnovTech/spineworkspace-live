@@ -149,7 +149,7 @@ export function ConsoleHeader({
             aria-controls="console-twin"
             className={`flex h-8 items-center gap-1.5 rounded-md px-2 text-xs font-medium ${
               twinOpen
-                ? "bg-primary/10 text-primary"
+                ? "bg-primary/10 text-link"
                 : "text-muted-foreground hover:bg-accent hover:text-foreground"
             }`}
           >

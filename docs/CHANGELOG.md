@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-14 — Links use a color that stays readable off a white card
+
+- Breadcrumbs, link buttons, integration step numerals, provider initials, and the open Twin label use the link color. Brand blue as text is 4.27:1 on the canvas and 4.05:1 on a primary wash. The link color is 6.18:1 on the canvas. A link inside an info banner, drawn at 90% opacity, is 4.56:1. In dark mode the tightest pair is 6.13:1. Brand blue on a white card stays. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-14 — Primary-wash sentences use the foreground
 
 - Intelligence and memory sentences on the primary wash now use the foreground. Brand blue on that wash was 4.05:1. Navy on the same wash is 11.85:1 in light and 13.92:1 in dark. The memory-layer and enterprise sentences use the full primary foreground. White at 80% opacity on the solid primary fill was 3.53:1 in light and 4.02:1 in dark. The full pair is 4.63:1 in light and 5.14:1 in dark. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

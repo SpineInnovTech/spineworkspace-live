@@ -358,7 +358,7 @@ export function IntegrationManager({
             "Verify data and actions",
           ].map((label, index) => (
             <li key={label} className="flex items-center gap-2">
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-link">
                 {index + 1}
               </span>
               {label}
@@ -939,7 +939,7 @@ function ProviderGrid({
           <div className="mb-4 flex w-full items-start justify-between gap-3">
             <span
               aria-hidden
-              className="flex size-11 items-center justify-center rounded-lg bg-primary/10 text-lg font-semibold text-primary"
+              className="flex size-11 items-center justify-center rounded-lg bg-primary/10 text-lg font-semibold text-link"
             >
               {provider.name.slice(0, 2).toUpperCase()}
             </span>

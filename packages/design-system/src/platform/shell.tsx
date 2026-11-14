@@ -154,7 +154,7 @@ export function PageHeader({
     <div className="border-b border-border bg-background">
       <div className="px-4 py-5 lg:px-6">
         {breadcrumb ? (
-          <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+          <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-link">
             {breadcrumb}
           </div>
         ) : null}
