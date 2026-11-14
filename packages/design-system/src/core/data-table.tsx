@@ -168,7 +168,7 @@ export function DataTable<T>({
           <TableBody>
             {visible.length === 0 ? (
               <TableRow className="hover:bg-transparent">
-                <TableCell colSpan={columns.length} className="py-8 text-center text-xs text-muted-foreground">
+                <TableCell colSpan={columns.length} className="py-8 text-center text-sm leading-6 text-muted-foreground">
                   {emptyState ?? (query ? "No rows match the filter." : "No rows.")}
                 </TableCell>
               </TableRow>

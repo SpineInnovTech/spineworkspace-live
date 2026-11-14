@@ -36,3 +36,21 @@ it("paints an unsorted column mark in full muted text", async () => {
   expect(tokens).toContain("text-muted-foreground");
   expect(tokens).not.toContain("text-muted-foreground/60");
 });
+
+it("prints an empty table sentence at the console body size", async () => {
+  await act(async () => {
+    root.render(
+      <DataTable
+        columns={[{ key: "name", header: "Name" }]}
+        rows={[] as Array<{ name: string }>}
+        rowKey={(row) => row.name}
+        caption="Published routes"
+      />,
+    );
+  });
+  const cell = container.querySelector("tbody td");
+  expect(cell?.textContent).toBe("No rows.");
+  expect(cell?.className).toContain("text-sm");
+  expect(cell?.className).toContain("leading-6");
+  expect(cell?.className).not.toContain("text-xs");
+});

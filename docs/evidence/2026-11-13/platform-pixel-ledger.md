@@ -153,6 +153,10 @@ The schema, route, and mapping filters, the workspace version comparison and dra
 
 Integrations no longer repeats a second page title under the console heading. The connect steps stay. Capability cards, schema and route details, policy definitions, knowledge results, context domains, MCP server rows, the tool inventory, governance plan details, and the evidence loading line now use a muted inset on the console border. Schema, route, policy, capability, and knowledge search, plus the MCP server name and endpoint, use `ConsoleInput`. The connected-tools note uses the console card. Capability and Integration Manager tests passed, and platform typecheck passed. These screens were not opened in a signed-in browser.
 
+## Empty table sentences, 2026-11-14
+
+The shared console table printed “No rows.” and “No rows match the filter.” at 12px. Discovery findings use the same cell for “The Gateway published no findings for this workspace.” Published contract routes use it for “No routes.” Those sentences now use the 14px console body with a 24px line height. Row cells stay at 12px. A local stylesheet is in `console-empty-table-1440.png`. That render is not an authenticated open of `/configure/discovery` or `/intelligence/models`. Verdict remains PARTIALLY COMPLETE.
+
 ## Planning-note marks, 2026-11-14
 
 Open gaps on the cumulative plan used a warning-orange dot. On the warning fill that is 2.52:1. On the canvas it is 2.58:1. The dot now uses the warning badge text: 6.37:1 on the fill and 6.54:1 on the canvas. Closed, verified, and live marks use the success badge text. The pricing eyebrow and the commercial recommendation use that same success text. The inverse “Unlimited connectors” chip is navy in light and near-white in dark, so the solid success accent falls to 1.52:1 in dark mode. That dot uses the success fill: 12.04:1 on navy and 10.50:1 on the light foreground. A local stylesheet is in `console-plan-marks-1440.png`. That render is not an authenticated open. Verdict remains PARTIALLY COMPLETE.
