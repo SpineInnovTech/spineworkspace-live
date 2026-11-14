@@ -361,3 +361,19 @@ export {
 } from "./vercel-entry";
 
 export * from "./domain-access";
+
+/** Domain product requirements and machine-checkable eight-gate completion evidence. */
+export {
+  DOMAIN_COMPLETION_GATES,
+  ACCOUNT_SUCCESS_PRODUCT_MANIFEST,
+  DOMAIN_PRODUCT_MANIFESTS,
+  evaluateDomainCompletion,
+} from "./domain-product-manifest";
+export type {
+  DomainCompletionGate,
+  DomainEntityRequirement,
+  DomainWorkflowRequirement,
+  DomainProductManifest,
+  DomainGateEvidence,
+  DomainCompletionEvidence,
+} from "./domain-product-manifest";
