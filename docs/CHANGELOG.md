@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-14 — Console status fills resolve in the platform theme
+
+- Warning, success, danger, and info notes on the estate pages and the release-review sentence now resolve to the theme badge pairs. The platform stylesheet defines those fills for light and dark. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-14 — Estate sentence wells use the console inset
 
 - Catalog callouts, price and buyer wells, lane titles, the “Done when” note, and commercial packaging rows use the 16px console inset. Founder sentences keep the 24px console line. Metric count tiles and caption tiles stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
