@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 
 import { Badge, Button, consoleFieldLabelClass } from "@spineworkspace/design-system";
-import { ConsoleInput } from "@/components/console/console-fields";
+import { ConsoleInput, consoleEmptyClass } from "@/components/console/console-fields";
 
 import { groupManifestsByKind, type FabricManifestSummary } from "@/lib/fabric-artifact";
 
@@ -96,7 +96,7 @@ export function FabricManifestInventory({ manifests }: { manifests: FabricManife
 
       <div className="mt-4 flex flex-col gap-4">
         {visible.length === 0 ? (
-          <p className="rounded-md border border-dashed border-border px-3 py-6 text-center text-sm leading-6 text-muted-foreground">
+          <p className={`${consoleEmptyClass} text-center`}>
             {manifests.length === 0
               ? "The compiler loaded no manifests for this lane."
               : `No manifests match “${query}”.`}

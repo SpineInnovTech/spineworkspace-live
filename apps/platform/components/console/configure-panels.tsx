@@ -387,7 +387,7 @@ export function RoutesPanel({ scope }: { scope: string }) {
                     <Tags values={route.permissions} />
                   </div>
                 ) : null}
-                <div className="rounded-md bg-muted/50 p-3 text-sm leading-6">
+                <div className="rounded-md border border-border bg-muted p-3 text-sm leading-6">
                   <p>
                     Documented response: <strong>{route.success.status}</strong> ·{" "}
                     {route.success.schema}

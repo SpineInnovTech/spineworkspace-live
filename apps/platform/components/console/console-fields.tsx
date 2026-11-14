@@ -6,6 +6,10 @@ import { Input, Textarea } from "@spineworkspace/design-system";
 export const consoleRecordClass =
   "rounded-lg border border-border bg-card p-4 text-card-foreground shadow-sm";
 
+/** Vacant result inside a console panel. Same radius as a record, dashed so it reads as empty. */
+export const consoleEmptyClass =
+  "rounded-lg border border-dashed border-border bg-card px-4 py-4 text-sm leading-6 text-muted-foreground";
+
 /** Record title on a console card. Same size and weight as a panel title. */
 export const consoleRecordTitleClass =
   "text-sm font-semibold leading-6 tracking-tight text-foreground";

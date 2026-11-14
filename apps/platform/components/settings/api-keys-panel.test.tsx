@@ -119,6 +119,17 @@ it("displays a new secret only after separate detail and list readback, then cle
   await submit();
   expect(calls).toEqual(["POST /api/v1/keys", `GET /api/v1/keys/${id}`, "GET /api/v1/keys"]);
   expect(container.textContent).toContain(secret);
+  const shown = container.querySelector('[aria-label="New API key"]');
+  expect(shown?.className).toContain("rounded-lg");
+  expect(shown?.className).toContain("bg-card");
+  expect(shown?.className).toContain("border-primary");
+  expect(shown?.className).toContain("p-4");
+  expect(shown?.className).not.toContain("rounded-md");
+  const list = container.querySelector("ul");
+  expect(list?.className).toContain("rounded-lg");
+  expect(list?.className).toContain("bg-card");
+  expect(list?.className).toContain("border-border");
+  expect(list?.className).not.toContain("rounded-md");
   expect(localStorage.length).toBe(0);
   expect(sessionStorage.length).toBe(0);
   await act(async () => button("I saved the key").click());

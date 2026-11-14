@@ -1,5 +1,6 @@
 import { Panel } from "@spineworkspace/design-system";
 
+import { consoleEmptyClass } from "@/components/console/console-fields";
 import type { FabricLaneArtifact } from "@/lib/fabric-artifact";
 
 export function FabricLayers({ artifact }: { artifact: FabricLaneArtifact }) {
@@ -10,7 +11,7 @@ export function FabricLayers({ artifact }: { artifact: FabricLaneArtifact }) {
         description="Resolution order: base, then environment overlay, then deployment overlay. Later layers win."
       >
         {artifact.layers.length === 0 ? (
-          <p className="rounded-md border border-dashed border-border px-3 py-4 text-sm leading-6 text-muted-foreground">
+          <p className={consoleEmptyClass}>
             No layers were recorded for this lane.
           </p>
         ) : (
@@ -18,7 +19,7 @@ export function FabricLayers({ artifact }: { artifact: FabricLaneArtifact }) {
             {artifact.layers.map((layer, index) => (
               <li
                 key={`${layer}-${index}`}
-                className="flex items-center gap-2.5 rounded-md border border-border bg-background px-3 py-2"
+                className="flex items-center gap-2.5 rounded-lg border border-border bg-background px-3 py-2"
               >
                 <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted font-mono text-[11px] text-muted-foreground">
                   {index + 1}
@@ -35,7 +36,7 @@ export function FabricLayers({ artifact }: { artifact: FabricLaneArtifact }) {
         description="The sections present in the compiled effective configuration after every layer is applied."
       >
         {artifact.effectiveSections.length === 0 ? (
-          <p className="rounded-md border border-dashed border-border px-3 py-4 text-sm leading-6 text-muted-foreground">
+          <p className={consoleEmptyClass}>
             This lane compiled no effective sections.
           </p>
         ) : (

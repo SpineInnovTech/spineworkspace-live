@@ -15,8 +15,11 @@ vi.mock("next/link", () => ({
     createElement("a", { href, ...props }, children),
 }));
 
+import { FabricChecks } from "./fabric-checks";
 import { FabricFrame } from "./fabric-frame";
 import { FabricLayers } from "./fabric-layers";
+import { FabricLenses } from "./fabric-lenses";
+import { FabricManifestInventory } from "./fabric-manifest-inventory";
 import { FabricVariables } from "./fabric-variables";
 
 const artifact: FabricLaneArtifact = {
@@ -98,4 +101,43 @@ it("uses the console body for the compiled-lane status sentence", async () => {
   expect(status?.className).toContain("leading-6");
   expect(status?.className).not.toContain("text-[11px]");
   expect(status?.className).not.toContain("text-xs");
+});
+
+it("uses the console card radius for an empty fabric lane", async () => {
+  const empty = { ...artifact, layers: [], effectiveSections: [], deploymentVarNames: [], manifests: [] };
+  await act(async () => {
+    root.render(
+      createElement(
+        "div",
+        null,
+        createElement(FabricLayers, { artifact: empty }),
+        createElement(FabricVariables, { artifact: empty }),
+        createElement(FabricLenses, { artifact: empty }),
+        createElement(FabricChecks, { artifact: empty }),
+        createElement(FabricManifestInventory, { manifests: [] }),
+      ),
+    );
+  });
+
+  const notes = [...container.querySelectorAll("p")].filter((node) =>
+    /No layers|no effective sections|no deployment variables|No lenses|No equivalence|No capability manifests|no manifests/i.test(
+      node.textContent ?? "",
+    ),
+  );
+  expect(notes.map((node) => node.textContent)).toEqual([
+    "No layers were recorded for this lane.",
+    "This lane compiled no effective sections.",
+    "This lane generates no deployment variables.",
+    "No lenses are compiled for this lane.",
+    "No equivalence comparisons were recorded for this lane.",
+    "No capability manifests were compiled for this lane.",
+    "The compiler loaded no manifests for this lane.",
+  ]);
+  for (const note of notes) {
+    expect(note.className).toContain("rounded-lg");
+    expect(note.className).toContain("border-dashed");
+    expect(note.className).toContain("bg-card");
+    expect(note.className).toContain("px-4");
+    expect(note.className).not.toContain("rounded-md");
+  }
 });
