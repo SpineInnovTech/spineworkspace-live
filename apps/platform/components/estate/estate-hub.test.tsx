@@ -81,6 +81,13 @@ it("lists recorded surfaces without presenting analytics or incidents as live", 
   expect(tier?.className).toContain("text-sm");
   expect(tier?.className).toContain("leading-6");
   expect(tier?.className).not.toContain("text-[11px]");
+  expect(tier?.parentElement?.className).toContain("p-4");
+  expect(tier?.parentElement?.className).not.toMatch(/(?:^|\s)p-3(?:\s|$)/);
+  const staticNote = [...container.querySelectorAll("div")].find(
+    (node) => node.textContent === "This page is a static list.",
+  );
+  expect(staticNote?.parentElement?.className).toContain("p-4");
+  expect(staticNote?.parentElement?.className).not.toMatch(/(?:^|\s)p-3(?:\s|$)/);
   const surfaces = [...container.querySelectorAll("div")].find((node) => node.textContent === "Total surfaces");
   expect(surfaces?.className).toContain("text-[11px]");
   expect(surfaces?.className).toContain("uppercase");

@@ -370,7 +370,7 @@ export function CumulativePlan() {
           </div>
           <div className="mt-4 grid grid-cols-1 gap-2 md:grid-cols-2">
             {VERCEL_PROJECTS.map(p => (
-              <div key={p.name} className={`flex gap-3 rounded-lg border p-3 ${p.status === "PRIMARY" ? "bg-foreground text-background border-foreground" : "border-border bg-card"}`}>
+              <div key={p.name} className={`flex gap-3 rounded-lg border p-4 ${p.status === "PRIMARY" ? "bg-foreground text-background border-foreground" : "border-border bg-card"}`}>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className={`truncate text-sm font-semibold leading-6 tracking-tight ${p.status === "PRIMARY" ? "text-background" : "text-foreground"}`}>{p.name}</span>
@@ -392,7 +392,7 @@ export function CumulativePlan() {
               <h2 className="text-sm font-semibold leading-6 tracking-tight text-foreground">What&apos;s published — design system v1.0</h2>
               <p className="mt-1 text-sm leading-6 text-muted-foreground">The workbench visual language is not a Figma file. It&apos;s a shipped package with tokens, components, and governance.</p>
               <div className="mt-4 space-y-3">
-                <div className="rounded-lg border border-border bg-background p-3">
+                <div className="rounded-lg border border-border bg-background p-4">
                   <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">Foundation — --iw-* tokens</div>
                   <div className="mt-1 grid grid-cols-3 gap-2 text-[11px]">
                     <div className="rounded-lg bg-card p-2 ring-1 ring-border"><div className="font-semibold text-foreground">Surfaces</div><div className="text-muted-foreground">bg-primary #F3F6F9, card #FFF, sunken #F3F4F6</div></div>
@@ -400,7 +400,7 @@ export function CumulativePlan() {
                     <div className="rounded-lg bg-card p-2 ring-1 ring-border"><div className="font-semibold text-foreground">Status</div><div className="text-muted-foreground">warning/info/success/danger fills + text</div></div>
                   </div>
                 </div>
-                <div className="rounded-lg border border-border bg-background p-3">
+                <div className="rounded-lg border border-border bg-background p-4">
                   <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">Core primitives (47)</div>
                   <div className="mt-1 flex flex-wrap gap-1">
                     {["Button", "Card", "Dialog", "Tabs", "Select", "Avatar", "Progress", "ScrollArea", "Dropdown", "Switch", "Checkbox", "Separator", "Toast", "Label"].map(c => (
@@ -409,7 +409,7 @@ export function CumulativePlan() {
                     <span className="rounded-full bg-foreground px-2 py-0.5 text-[11px] font-medium text-background">+33 more</span>
                   </div>
                 </div>
-                <div className="rounded-lg border border-border bg-background p-3">
+                <div className="rounded-lg border border-border bg-background p-4">
                   <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">Business-context components</div>
                   <div className="mt-1 flex flex-wrap gap-1">
                     {["EntityCard", "Field", "KPI", "WorkItem", "EvidenceRef", "EventTimeline", "Twin proposal", "Approval", "Verification receipt"].map(c => (
@@ -417,7 +417,7 @@ export function CumulativePlan() {
                     ))}
                   </div>
                 </div>
-                <div className="rounded-lg bg-foreground p-3 text-background">
+                <div className="rounded-lg bg-foreground p-4 text-background">
                   <div className="text-sm font-semibold leading-6 tracking-tight">Twin interaction grammar</div>
                   <div className="mt-1 text-sm leading-6 text-background/80">Invocation → context assembly → proposal → approval → verification receipt. Platform governance badges/banners. One Access / connector / grant surfaces.</div>
                 </div>
@@ -443,7 +443,7 @@ export function CumulativePlan() {
                   const titleTone = tone === "amber" ? "text-[var(--warning-muted-foreground)]" : tone === "emerald" ? "text-[var(--success-muted-foreground)]" : "text-foreground";
                   const noteTone = tone === "amber" ? "text-[var(--warning-muted-foreground)]" : tone === "emerald" ? "text-[var(--success-muted-foreground)]" : "text-muted-foreground";
                   return (
-                  <div key={g.id} className={`flex gap-3 rounded-lg border p-3 ${tone === "amber" ? "bg-[var(--warning-muted)] border-warning/40" : tone === "emerald" ? "bg-[var(--success-muted)] border-success/40" : "bg-background"}`}>
+                  <div key={g.id} className={`flex gap-3 rounded-lg border p-4 ${tone === "amber" ? "bg-[var(--warning-muted)] border-warning/40" : tone === "emerald" ? "bg-[var(--success-muted)] border-success/40" : "bg-background"}`}>
                     <div className="shrink-0">
                       <div className="flex items-center gap-1.5">
                         <StatusDot status={g.status} />
@@ -470,7 +470,7 @@ export function CumulativePlan() {
           <h2 className="text-sm font-semibold leading-6 tracking-tight text-foreground">11 phases — what each month actually built (spineworkspace-live)</h2>
           <div className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
             {PHASES.map(ph => (
-              <div key={ph.name} className="rounded-lg border border-border bg-background p-3">
+              <div key={ph.name} className="rounded-lg border border-border bg-background p-4">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold leading-6 tracking-tight text-foreground">{ph.name}</span>
                   <span className="rounded-full bg-card px-2 py-0.5 text-[11px] font-medium text-muted-foreground ring-1 ring-border">{ph.when} · {ph.commits}</span>

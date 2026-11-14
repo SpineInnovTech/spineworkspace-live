@@ -98,7 +98,7 @@ export function IntelligenceMemory() {
                 </button>
               ))}
             </div>
-            <div className="mt-4 rounded-lg bg-muted p-3 text-sm leading-6">
+            <div className="mt-4 rounded-lg bg-muted p-4 text-sm leading-6">
               <div className="font-semibold text-foreground">Selected: {INTELLIGENCE_PROVIDERS[selectedProvider].name} — {INTELLIGENCE_PROVIDERS[selectedProvider].model}</div>
               <div className="mt-1 text-sm leading-6 text-muted-foreground">You bring your API key. Spine routes Twin, agents, and capabilities through it. Token cost is pass-through — we don&apos;t mark up intelligence.</div>
               <div className="mt-2 font-mono text-sm leading-6 text-muted-foreground">Your OpenAI bill: $0.03/1k tokens → you pay OpenAI directly</div>
@@ -250,11 +250,11 @@ export function IntelligenceMemory() {
             ))}
           </div>
           <div className="mt-4 grid grid-cols-12 gap-3">
-            <div className="col-span-12 sm:col-span-6 rounded-lg bg-muted p-3">
+            <div className="col-span-12 sm:col-span-6 rounded-lg bg-muted p-4">
               <div className={consoleRecordTitleClass}>What this means for pricing</div>
               <div className="mt-1 text-sm leading-6 text-muted-foreground">We don&apos;t charge for intelligence — you already pay OpenAI/Anthropic. We charge for <span className="font-semibold text-foreground">memory & flow</span>: records stored, events processed, continuity preserved. That&apos;s the value we create.</div>
             </div>
-            <div className="col-span-12 sm:col-span-6 rounded-lg bg-primary/10 p-3">
+            <div className="col-span-12 sm:col-span-6 rounded-lg bg-primary/10 p-4">
               <div className="text-sm font-semibold leading-6 tracking-tight text-primary">What this means for trust</div>
               <div className="mt-1 text-sm leading-6 text-primary">Customer can leave any intelligence provider, never lose memory. Can leave Spine, take memory with them. <span className="font-semibold text-primary">No lock-in anywhere</span> — that&apos;s why they trust us with their business context.</div>
             </div>
@@ -315,7 +315,7 @@ export function IntelligenceMemory() {
                 <span><span className="font-semibold text-foreground">Future-proof:</span> New model drops? They adopt it day one, we orchestrate it. We don&apos;t need to rebuild, they don&apos;t need to migrate.</span>
               </div>
             </div>
-            <div className="mt-4 rounded-lg bg-primary/10 p-3 text-sm leading-6">
+            <div className="mt-4 rounded-lg bg-primary/10 p-4 text-sm leading-6">
               <div className="font-semibold text-primary">Your words, built:</div>
               <div className="mt-1 italic text-sm leading-6 text-primary">&quot;Intelligence is rented and memory is yours&quot; — that&apos;s not a tagline, that&apos;s the architecture. Rented intelligence, owned memory, Spine in between.</div>
             </div>

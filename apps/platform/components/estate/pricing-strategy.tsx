@@ -160,7 +160,7 @@ export function PricingStrategy() {
                 <span><span className="font-semibold text-foreground">Kills land-and-expand:</span> Every new connector is a procurement decision. Growth stalls.</span>
               </div>
             </div>
-            <div className="mt-4 rounded-lg bg-card p-3 text-sm leading-6">
+            <div className="mt-4 rounded-lg bg-card p-4 text-sm leading-6">
               <div className="font-mono text-muted-foreground">Competitor: $50/connector × 10 = $500/mo</div>
               <div className="font-mono text-[var(--danger-muted-foreground)]">Customer moves 10k records → $0.05/record (insane)</div>
             </div>
@@ -184,7 +184,7 @@ export function PricingStrategy() {
                 <span><span className="font-semibold text-foreground">Land-and-expand:</span> New connector = zero cost. More data = more value = more revenue. Aligned.</span>
               </div>
             </div>
-            <div className="mt-4 rounded-lg bg-card p-3 text-sm leading-6">
+            <div className="mt-4 rounded-lg bg-card p-4 text-sm leading-6">
               <div className="font-mono text-muted-foreground">Spine: 10 connectors × $0 + 10k records × $0.0005 = $5/mo</div>
               <div className="font-mono text-[var(--success-muted-foreground)]">Customer moves 10k records → $0.0005/record (fair)</div>
             </div>
@@ -385,7 +385,7 @@ export function PricingStrategy() {
                     <span>Flow total</span>
                     <span>${estimate.total.toFixed(2)}/mo</span>
                   </div>
-                  <div className="rounded-lg bg-success/10 p-3 text-sm leading-6">
+                  <div className="rounded-lg bg-success/10 p-4 text-sm leading-6">
                     <div className="font-semibold text-[var(--success-muted-foreground)]">{estimate.tier}</div>
                     <div className="mt-1 text-sm leading-6 text-muted-foreground">
                       {estimate.total < 299 ? "Your flow fits in Starter — $299/mo covers it with headroom." : estimate.total < 999 ? "Growth tier saves 20% on overage — $999/mo base." : estimate.total < 2999 ? "Scale tier saves 35% — $2,999/mo base." : "Enterprise custom pricing with volume discounts."}
@@ -444,7 +444,7 @@ export function PricingStrategy() {
             <div className="mt-3 text-sm leading-6 text-muted-foreground">
               More connectors = more <span className="font-semibold text-foreground">potential flow</span>, not more cost. A customer with 20 connectors but 100k records pays less than one with 3 connectors and 1M records. That&apos;s correct — value is in data, not connections.
             </div>
-            <div className="mt-4 rounded-lg bg-muted p-3 text-sm leading-6">
+            <div className="mt-4 rounded-lg bg-muted p-4 text-sm leading-6">
               <div className="font-semibold text-foreground">Your insight, built:</div>
               <div className="mt-1 text-sm leading-6 text-muted-foreground">Connectors = doors. Pipelines = pipes. Flow = water. You don&apos;t charge for doors, you charge for water.</div>
             </div>

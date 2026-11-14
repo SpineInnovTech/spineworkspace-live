@@ -15,6 +15,17 @@ function expectOneHeading(container: HTMLElement, title: string) {
   expect(headings).toEqual([title]);
 }
 
+function hasClassToken(className: string | null | undefined, token: string) {
+  return new RegExp(`(?:^|\\s)${token}(?:\\s|$)`).test(className ?? "");
+}
+
+function expectCardInset(node: Element | null | undefined) {
+  const card = node?.closest("[class*='rounded-lg']");
+  expect(hasClassToken(card?.className, "p-4")).toBe(true);
+  expect(hasClassToken(card?.className, "p-3")).toBe(false);
+  expect(hasClassToken(card?.className, "p-3.5")).toBe(false);
+}
+
 function expectConsoleTitle(container: HTMLElement, title: string) {
   const node = [...container.querySelectorAll("h2, h3, h4, div")].find((item) => item.textContent === title);
   expect(node?.className).toContain("text-sm");
@@ -107,6 +118,10 @@ describe("estate planning notes", () => {
     expect(counted?.parentElement?.className).toContain("text-sm");
     expect(counted?.parentElement?.className).toContain("leading-6");
     expect(counted?.parentElement?.className).not.toContain("text-xs");
+    const competitor = [...container.querySelectorAll("div")].find((node) =>
+      node.textContent?.startsWith("Competitor: $50"),
+    );
+    expectCardInset(competitor);
   });
 
   it("does not sell a capability tier from the planning note", async () => {
@@ -147,6 +162,7 @@ describe("estate planning notes", () => {
     expect(deploy?.className).toContain("text-sm");
     expect(deploy?.className).toContain("leading-6");
     expect(deploy?.className).not.toContain("text-xs");
+    expectCardInset(deploy);
     const tiers = [...container.querySelectorAll("button")].find((button) =>
       button.textContent?.includes("Commercial Tiers"),
     );
@@ -163,6 +179,7 @@ describe("estate planning notes", () => {
     expect(freeUser?.className).toContain("text-sm");
     expect(freeUser?.className).toContain("leading-6");
     expect(freeUser?.className).not.toContain("text-xs");
+    expectCardInset(freeUser);
     expect(container.querySelectorAll('a[href="/billing"]').length).toBeGreaterThan(0);
     const estateHub = [...container.querySelectorAll('a[href="/estate"]')].find((node) => node.textContent?.trim() === "Estate Hub");
     expect(estateHub?.className).toContain("bg-background");
@@ -197,6 +214,8 @@ describe("estate planning notes", () => {
     );
     expect(primaryName?.className).toContain("text-background");
     expect(primaryName?.className).not.toContain("text-white");
+    expect(hasClassToken(primaryCard?.className, "p-4")).toBe(true);
+    expect(hasClassToken(primaryCard?.className, "p-3")).toBe(false);
     expect(container.firstElementChild?.className).toContain("bg-background");
     expect(container.innerHTML).not.toContain("bg-[#fafaf9]");
     expect(container.innerHTML).not.toContain("bg-zinc-900");
@@ -258,6 +277,7 @@ describe("estate planning notes", () => {
     expect(memoryValue?.className).toContain("text-sm");
     expect(memoryValue?.className).toContain("leading-6");
     expect(memoryValue?.className).not.toContain("text-xs");
+    expectCardInset(memoryValue);
     expect(container.innerHTML).toContain("font-display");
     const owned = [...container.querySelectorAll("div")].filter((node) =>
       node.className.includes("bg-primary/10") && node.className.includes("font-medium"),

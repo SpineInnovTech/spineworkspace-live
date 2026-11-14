@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-14 — Estate records use the console inset
+
+- Nested estate records for pricing, capability motion, intelligence, the cumulative plan, and Estate Hub tiers use the 16px console inset. The rented-versus-owned comparison cells stay on the 12px table inset. Host chips stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-14 — Empty fabric lanes and key records use the console radius
 
 - Empty Configuration Fabric lanes use the dashed console card. A new API key and the key list use the console card. A published route's documented response stays on the muted inset. The entity diagram uses the console radius. Chips, JSON, and the shared button stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

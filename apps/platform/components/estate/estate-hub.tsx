@@ -162,7 +162,7 @@ export function EstateHub() {
                 </p>
 
                 <div className="mt-4 space-y-3">
-                  <div className="rounded-lg bg-foreground p-3.5 text-background">
+                  <div className="rounded-lg bg-foreground p-4 text-background">
                     <div className="text-sm font-semibold leading-6 tracking-tight text-background">Tier 1 — Production</div>
                     <div className="mt-1 text-sm leading-6 font-medium">Cloudflare Workers</div>
                     <div className="mt-1 text-sm leading-6 text-background/80">Recorded marketing and app hosts. This page does not measure whether they are serving traffic.</div>
@@ -172,14 +172,14 @@ export function EstateHub() {
                     </div>
                   </div>
 
-                  <div className="rounded-lg border border-border bg-background p-3.5">
+                  <div className="rounded-lg border border-border bg-background p-4">
                     <div className={consoleRecordTitleClass}>Tier 2 — Unified Dev</div>
                     <div className="mt-1 text-sm leading-6 font-medium text-foreground">Vercel · spineworkspace-live</div>
                     <div className="mt-1 text-sm leading-6 text-muted-foreground">This repo. The <span className="font-semibold">only</span> place to build new workbench UI. All 18 domain workbenches live here as code (packages/workbenches).</div>
                     <div className="mt-2 text-sm font-medium leading-6 text-foreground">→ Build here. Ship to Cloudflare.</div>
                   </div>
 
-                  <div className="rounded-lg border border-warning/40 bg-warning/10 p-3.5 text-warning">
+                  <div className="rounded-lg border border-warning/40 bg-warning/10 p-4 text-warning">
                     <div className="text-sm font-semibold leading-6 tracking-tight">Tier 3 — Harvest</div>
                     <div className="mt-1 text-sm leading-6 font-medium">Lovable / Firebase</div>
                     <div className="mt-1 text-sm leading-6">4 human workbenches with real UX to steal. Don&apos;t maintain — <span className="font-semibold">extract patterns</span> and rebuild in Tier 2.</div>
@@ -227,7 +227,7 @@ export function EstateHub() {
                   <div className="flex justify-between"><span className="text-background/70">Marketing</span><span>apps/marketing</span></div>
                   <div className="flex justify-between"><span className="text-background/70">Backend</span><span>services/* (Workers)</span></div>
                 </div>
-                <div className="mt-4 rounded-lg bg-background/15 p-3">
+                <div className="mt-4 rounded-lg bg-background/15 p-4">
                   <div className="text-sm font-medium leading-6">This page is a static list.</div>
                   <div className="mt-1 text-sm leading-6 text-background/80">It does not read deploy, analytics, or incident APIs. Verified controls stay on the Control Board.</div>
                 </div>

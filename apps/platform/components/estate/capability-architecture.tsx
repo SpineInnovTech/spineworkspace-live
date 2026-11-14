@@ -329,7 +329,7 @@ export function CapabilityArchitecture() {
           </div>
           <div className="mt-4 grid grid-cols-12 gap-3">
             {COMMON_SHELL.map((group) => (
-              <div key={group.id} className="col-span-12 sm:col-span-6 lg:col-span-2 rounded-lg border border-border bg-muted p-3">
+              <div key={group.id} className="col-span-12 sm:col-span-6 lg:col-span-2 rounded-lg border border-border bg-muted p-4">
                 <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">{group.label}</div>
                 <div className="mt-2 flex flex-wrap gap-1">
                   {group.items.map((item) => (
@@ -340,7 +340,7 @@ export function CapabilityArchitecture() {
                 </div>
               </div>
             ))}
-            <div className="col-span-12 sm:col-span-6 lg:col-span-2 rounded-lg border border-primary/30 bg-primary/10 p-3">
+            <div className="col-span-12 sm:col-span-6 lg:col-span-2 rounded-lg border border-primary/30 bg-primary/10 p-4">
               <div className="text-sm font-semibold leading-6 tracking-tight text-primary">Work · role-specific</div>
               <div className="mt-2 text-sm leading-6 text-primary">16 views per role. This is where AI capabilities differentiate. Tool vs Cognitive.</div>
               <div className="mt-2 inline-flex rounded-full bg-primary px-2 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-foreground">The product</div>
@@ -457,15 +457,15 @@ export function CapabilityArchitecture() {
                 <div className="mt-4 rounded-lg border border-border bg-card p-4 shadow-sm">
                   <div className={consoleRecordTitleClass}>How to sell this workbench standalone</div>
                   <div className="mt-2 grid grid-cols-12 gap-3">
-                    <div className="col-span-12 md:col-span-4 rounded-lg bg-muted p-3">
+                    <div className="col-span-12 md:col-span-4 rounded-lg bg-muted p-4">
                       <div className={consoleRecordTitleClass}>Deploy</div>
                       <div className="mt-1 text-sm leading-6 text-muted-foreground">{selected.label.toLowerCase()}.spineworkspace.com — same shell, filtered Work nav, tenant-isolated data</div>
                     </div>
-                    <div className="col-span-12 md:col-span-4 rounded-lg bg-muted p-3">
+                    <div className="col-span-12 md:col-span-4 rounded-lg bg-muted p-4">
                       <div className={consoleRecordTitleClass}>Gate</div>
                       <div className="mt-1 text-sm leading-6 text-muted-foreground">Descope auth + entitlement check: does tenant have {selected.id} + cognitive tier?</div>
                     </div>
-                    <div className="col-span-12 md:col-span-4 rounded-lg bg-primary/10 p-3 ring-1 ring-primary/30">
+                    <div className="col-span-12 md:col-span-4 rounded-lg bg-primary/10 p-4 ring-1 ring-primary/30">
                       <div className="text-sm font-semibold leading-6 tracking-tight text-primary">Charge</div>
                       <div className="mt-1 text-sm leading-6 text-primary">Tool plane free, cognitive per-feature. {selected.price} unlocks {selected.cognitiveCount} AI features.</div>
                     </div>
@@ -564,15 +564,15 @@ export function CapabilityArchitecture() {
                   <span className="rounded-full bg-primary px-3 py-2 font-semibold text-primary-foreground">Shell renders + AI features gated</span>
                 </div>
                 <div className="mt-4 grid grid-cols-3 gap-3">
-                  <div className="rounded-lg bg-card p-3 ring-1 ring-border">
+                  <div className="rounded-lg bg-card p-4 ring-1 ring-border">
                     <div className={consoleRecordTitleClass}>Free user</div>
                     <div className="mt-1 text-sm leading-6 text-muted-foreground">Sees shell + 1 role&apos;s tool plane. No AI. Wedge to upgrade.</div>
                   </div>
-                  <div className="rounded-lg bg-card p-3 ring-1 ring-border">
+                  <div className="rounded-lg bg-card p-4 ring-1 ring-border">
                     <div className={consoleRecordTitleClass}>Pro user</div>
                     <div className="mt-1 text-sm leading-6 text-muted-foreground">3 roles + 3-4 AI features per role. $199/mo. Most will land here.</div>
                   </div>
-                  <div className="rounded-lg bg-primary p-3 text-primary-foreground">
+                  <div className="rounded-lg bg-primary p-4 text-primary-foreground">
                     <div className="text-sm font-semibold leading-6 tracking-tight text-primary-foreground">Enterprise</div>
                     <div className="mt-1 text-sm leading-6 text-primary-foreground/80">All 13 + all AI + custom Twins. $499/mo. Land-and-expand target.</div>
                   </div>
