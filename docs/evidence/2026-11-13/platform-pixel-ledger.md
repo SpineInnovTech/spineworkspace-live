@@ -153,6 +153,10 @@ The schema, route, and mapping filters, the workspace version comparison and dra
 
 Integrations no longer repeats a second page title under the console heading. The connect steps stay. Capability cards, schema and route details, policy definitions, knowledge results, context domains, MCP server rows, the tool inventory, governance plan details, and the evidence loading line now use a muted inset on the console border. Schema, route, policy, capability, and knowledge search, plus the MCP server name and endpoint, use `ConsoleInput`. The connected-tools note uses the console card. Capability and Integration Manager tests passed, and platform typecheck passed. These screens were not opened in a signed-in browser.
 
+## Governed update surfaces, 2026-11-14
+
+The HubSpot company-description disclosure uses the console card. The proposed description, the text being approved, sits on a muted inset. The governance save and refresh result uses the same console card as the pipeline and control status results. `pnpm exec vitest run` in `apps/platform` — 119 files, 802/802. `pnpm exec tsc --noEmit` in `apps/platform` was clean. A local stylesheet of those two surfaces is in `console-live-cards-1440.png`. That render is not an authenticated open. `PlanReview` and `TwinWorkbench` have no route importer, so their 12px copy stays off the live console. Verdict remains PARTIALLY COMPLETE.
+
 ## Estate comparison cells, 2026-11-14
 
 The comparison headings for flow, trust, deploy, gate, charge, and the free, pro, and enterprise cards use the console title. The sentences under those cards use the 14px console line. The comparison table header stays the 11px eyebrow. Metric captions, chips, step marks, chart ticks, slider scales, and the flow rate table stay dense. `pnpm exec vitest run` in `apps/platform` — 118 files, 801/801. `pnpm exec tsc --noEmit` in `apps/platform` was clean. A local stylesheet of those cells is in `console-estate-comparison-1440.png`. That render is not an authenticated open. Verdict remains PARTIALLY COMPLETE.

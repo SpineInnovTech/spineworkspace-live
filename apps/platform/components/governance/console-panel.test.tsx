@@ -78,6 +78,11 @@ it("requires independent policy readback and prevents a double submission", asyn
   expect(container.textContent).not.toContain("Policy saved and independently verified.");
   await act(async () => release());
   expect(requests.at(-1)?.init?.method).not.toBe("PUT"); expect(container.textContent).toContain("Policy saved and independently verified.");
+  const saved = [...container.querySelectorAll('[role="status"]')].find((node) => node.textContent?.includes("Policy saved and independently verified."));
+  expect(saved?.className).toContain("rounded-lg");
+  expect(saved?.className).toContain("bg-card");
+  expect(saved?.className).toContain("p-4");
+  expect(saved?.className).not.toContain("p-3");
   expect(new Headers(requests[0].init?.headers).get(BOARD_SCOPE_HEADER)).toBe(boardScopeKey(board));
 });
 it("does not show saved when independent policy readback fails", async () => {
