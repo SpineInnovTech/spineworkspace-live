@@ -134,6 +134,20 @@ describe("estate planning notes", () => {
       node.textContent?.startsWith("250k records"),
     );
     expectCardInset(billLines);
+    for (const label of ["✓", "FREE", "≋", "METERED"]) {
+      const mark = [...container.querySelectorAll("span")].find((node) => node.textContent === label);
+      expect(mark?.className).toContain("bg-success-muted");
+      expect(mark?.className).toContain("text-success-muted-foreground");
+      expect(mark?.className).not.toContain("text-primary-foreground");
+      expect(mark?.className).not.toMatch(/(?:^|\s)bg-success(?:\s|$)/);
+    }
+    const freeConnectors = [...container.querySelectorAll("span")].find((node) =>
+      node.textContent?.includes("Connectors: unlimited, free"),
+    );
+    expect(freeConnectors?.className).toContain("bg-success-muted");
+    expect(freeConnectors?.className).toContain("text-success-muted-foreground");
+    expect(freeConnectors?.className).not.toContain("text-primary-foreground");
+    expect(freeConnectors?.className).not.toMatch(/(?:^|\s)bg-success(?:\s|$)/);
   });
 
   it("does not sell a capability tier from the planning note", async () => {

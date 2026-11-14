@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-14 — Pricing success marks use the badge text
+
+- The pricing check, flow mark, FREE and METERED labels, and the free-connector sentence use the success badge pair. White on the solid success fill was 3.74:1. The badge text is 6.73:1 in light and 8.71:1 on the dark tinted card. The red comparison mark stays on the danger fill, which already passes. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-14 — Links use a color that stays readable off a white card
 
 - Breadcrumbs, link buttons, integration step numerals, provider initials, and the open Twin label use the link color. Brand blue as text is 4.27:1 on the canvas and 4.05:1 on a primary wash. The link color is 6.18:1 on the canvas. A link inside an info banner, drawn at 90% opacity, is 4.56:1. In dark mode the tightest pair is 6.13:1. Brand blue on a white card stays. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

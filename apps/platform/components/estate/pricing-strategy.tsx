@@ -167,7 +167,7 @@ export function PricingStrategy() {
           </div>
           <div className="col-span-12 lg:col-span-6 rounded-lg border border-success/30 bg-success/10 p-4">
             <div className="flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-success text-[11px] font-bold text-primary-foreground">✓</span>
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-success-muted text-[11px] font-bold text-success-muted-foreground">✓</span>
               <div className="text-sm font-semibold leading-6 tracking-tight text-[var(--success-muted-foreground)]">Flow-based pricing — why it wins</div>
             </div>
             <div className="mt-4 space-y-3 text-sm leading-6 text-muted-foreground">
@@ -202,7 +202,7 @@ export function PricingStrategy() {
               <div className="flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-card text-xs">◈</span>
                 <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">1. Connectors</div>
-                <span className="ml-auto rounded-full bg-success px-2 py-0.5 text-[11px] font-bold text-primary-foreground">FREE</span>
+                <span className="ml-auto rounded-full bg-success-muted px-2 py-0.5 text-[11px] font-bold text-success-muted-foreground">FREE</span>
               </div>
               <div className="mt-3 text-sm leading-6 text-muted-foreground">Connect any source — Salesforce, Jira, Zendesk, etc. Unlimited. No charge to connect.</div>
               <div className="mt-3 flex flex-wrap gap-1">
@@ -227,9 +227,9 @@ export function PricingStrategy() {
             </div>
             <div className="col-span-12 sm:col-span-6 lg:col-span-3 rounded-lg border border-success/30 bg-success/10 p-4">
               <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-success text-xs text-primary-foreground">≋</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-success-muted text-xs text-success-muted-foreground">≋</span>
                 <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">3. Data Flow</div>
-                <span className="ml-auto rounded-full bg-success px-2 py-0.5 text-[11px] font-bold text-primary-foreground">METERED</span>
+                <span className="ml-auto rounded-full bg-success-muted px-2 py-0.5 text-[11px] font-bold text-success-muted-foreground">METERED</span>
               </div>
               <div className="mt-3 text-sm leading-6 text-muted-foreground">This is what you pay for: records synced, events processed, AI invoked, actions executed.</div>
               <div className="mt-3 space-y-1 text-[11px] font-medium">
@@ -255,8 +255,8 @@ export function PricingStrategy() {
             </div>
           </div>
           <div className="mt-4 flex flex-wrap gap-2 text-sm leading-6">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-success px-3 py-1.5 font-semibold text-primary-foreground">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary-foreground" /> Connectors: unlimited, free
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-success-muted px-3 py-1.5 font-semibold text-success-muted-foreground">
+              <span className="h-1.5 w-1.5 rounded-full bg-success-muted-foreground" /> Connectors: unlimited, free
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1.5 font-medium text-muted-foreground">
               Pipelines: config, not cost
