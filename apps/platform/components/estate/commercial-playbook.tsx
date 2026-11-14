@@ -183,7 +183,7 @@ export function CommercialPlaybook() {
           </div>
           <div className="col-span-12 md:col-span-4 rounded-lg border border-warning/40 bg-warning/10 p-4">
             <div className="text-sm font-semibold leading-6 tracking-tight text-[var(--warning-muted-foreground)]">Founder decision</div>
-            <div className="mt-2 text-sm leading-6 font-medium leading-snug text-foreground">Don&apos;t rebuild Lovable UX. Wrap it, bill it, harvest it later.</div>
+            <div className="mt-2 text-sm leading-6 font-medium text-foreground">Don&apos;t rebuild Lovable UX. Wrap it, bill it, harvest it later.</div>
             <div className="mt-2 text-sm leading-6 text-muted-foreground">Lovable gave you validated views for free. Rebuilding them now is waste. Gateway lets you charge while you harvest at leisure.</div>
           </div>
         </div>
@@ -247,11 +247,11 @@ export function CommercialPlaybook() {
                         </span>
                       </div>
                       <div className="mt-3 grid grid-cols-2 gap-2">
-                        <div className="rounded-lg bg-card px-3 py-2">
+                        <div className="rounded-lg bg-card p-4">
                           <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Price</div>
                           <div className="mt-1 text-sm leading-6 font-medium text-foreground">{item.price}</div>
                         </div>
-                        <div className="rounded-lg bg-card px-3 py-2">
+                        <div className="rounded-lg bg-card p-4">
                           <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Buyer</div>
                           <div className="mt-1 text-sm leading-6 font-medium text-foreground">{item.buyer}</div>
                         </div>

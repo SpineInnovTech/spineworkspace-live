@@ -88,6 +88,15 @@ it("lists recorded surfaces without presenting analytics or incidents as live", 
   );
   expect(staticNote?.parentElement?.className).toContain("p-4");
   expect(staticNote?.parentElement?.className).not.toMatch(/(?:^|\s)p-3(?:\s|$)/);
+  const traffic = [...container.querySelectorAll("div")].find(
+    (node) => node.textContent === "Recorded product app address. Traffic is not measured here.",
+  );
+  expect(traffic?.className).toContain("p-4");
+  expect(traffic?.className).not.toMatch(/(?:^|\s)px-3(?:\s|$)/);
+  const here = [...container.querySelectorAll("div")].find((node) =>
+    node.textContent?.startsWith("★ You are here"),
+  );
+  expect(here?.className).toContain("p-4");
   const surfaces = [...container.querySelectorAll("div")].find((node) => node.textContent === "Total surfaces");
   expect(surfaces?.className).toContain("text-[11px]");
   expect(surfaces?.className).toContain("uppercase");

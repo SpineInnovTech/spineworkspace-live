@@ -74,6 +74,13 @@ describe("estate planning notes", () => {
     expectConsoleTitle(container, "Portfolio — grouped by how you sell it");
     expectConsoleTitle(container, "Pros");
     expectConsoleTitle(container, "What you need to build");
+    const decision = [...container.querySelectorAll("div")].find((node) =>
+      node.textContent?.startsWith("Don't rebuild Lovable"),
+    );
+    expect(decision?.className).toContain("leading-6");
+    expect(decision?.className).not.toContain("leading-snug");
+    const price = [...container.querySelectorAll("div")].find((node) => node.textContent === "$49-199/seat");
+    expectCardInset(price);
   });
 
   it("sends recorded prices to billing instead of a checkout button", async () => {
@@ -168,6 +175,13 @@ describe("estate planning notes", () => {
     expect(deploy?.className).toContain("leading-6");
     expect(deploy?.className).not.toContain("text-xs");
     expectCardInset(deploy);
+    const toolOnly = [...container.querySelectorAll("span")].find((node) => node.textContent === "Tool only");
+    expectCardInset(toolOnly);
+    const insight = [...container.querySelectorAll("div")].find((node) =>
+      node.textContent?.startsWith("Don't sell 13 workbenches"),
+    );
+    expect(insight?.className).toContain("leading-6");
+    expect(insight?.className).not.toContain("leading-snug");
     const tiers = [...container.querySelectorAll("button")].find((button) =>
       button.textContent?.includes("Commercial Tiers"),
     );
@@ -241,6 +255,13 @@ describe("estate planning notes", () => {
     expect(peak?.className).not.toContain("text-[11px]");
     expectConsoleTitle(container, "Recorded notes · not rechecked");
     expectConsoleTitle(container, "Commits per month — spineworkspace-live (the monorepo)");
+    const done = [...container.querySelectorAll("div")].find((node) => node.textContent?.startsWith("Done when:"));
+    expect(hasClassToken(done?.className, "p-4")).toBe(true);
+    expect(done?.className).not.toContain("px-2.5");
+    const lane = [...container.querySelectorAll("div")].find(
+      (node) => node.textContent === "A — Close the workbench loop (DO THIS FIRST)",
+    );
+    expectCardInset(lane);
     expectConsoleTitle(container, "The invariant");
     const invariant = [...container.querySelectorAll("div")].find(
       (node) => node.textContent === "Humans govern. AI helps. Spine preserves continuity.",

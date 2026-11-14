@@ -496,8 +496,8 @@ export function CumulativePlan() {
           <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-3">
             {CUMULATIVE_PLAN.map(lane => (
               <div key={lane.lane} className="rounded-lg border border-border bg-background p-4">
-                <div className="rounded-lg bg-foreground px-3 py-2 text-background">
-                  <div className="text-sm font-semibold leading-6 tracking-tight tracking-tight">{lane.lane}</div>
+                <div className="rounded-lg bg-foreground p-4 text-background">
+                  <div className="text-sm font-semibold leading-6 tracking-tight">{lane.lane}</div>
                 </div>
                 <p className="mt-3 text-sm leading-6 text-muted-foreground">{lane.why}</p>
                 <div className="mt-4 space-y-3">
@@ -508,7 +508,7 @@ export function CumulativePlan() {
                         <span className="rounded-full bg-foreground px-2 py-0.5 text-[11px] font-medium text-background">{s.owner}</span>
                         <span className="rounded-full bg-card px-2 py-0.5 text-[11px] font-medium text-muted-foreground ring-1 ring-border">{s.gap}</span>
                       </div>
-                      <div className="mt-2 rounded-lg bg-background px-2.5 py-2 text-sm leading-6 text-muted-foreground">
+                      <div className="mt-2 rounded-lg bg-background p-4 text-sm leading-6 text-muted-foreground">
                         <span className="font-semibold text-foreground">Done when:</span> {s.doneWhen}
                       </div>
                     </div>

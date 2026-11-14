@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-14 — Estate sentence wells use the console inset
+
+- Catalog callouts, price and buyer wells, lane titles, the “Done when” note, and commercial packaging rows use the 16px console inset. Founder sentences keep the 24px console line. Metric count tiles and caption tiles stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-14 — Example wells use the console inset
 
 - Provider rows, orchestration steps, memory layers, and billing arithmetic on the estate notes use the 16px console inset. The pricing success mark uses the foreground token. Caption tiles stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

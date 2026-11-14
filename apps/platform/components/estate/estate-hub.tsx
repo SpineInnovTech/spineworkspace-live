@@ -319,13 +319,13 @@ export function EstateHub() {
                           </div>
                         </div>
                         {item.id === 19 && (
-                          <div className="mt-3 rounded-lg bg-muted px-3 py-2 text-sm font-medium leading-6 text-foreground ring-1 ring-border">Recorded product app address. Traffic is not measured here.</div>
+                          <div className="mt-3 rounded-lg bg-muted p-4 text-sm font-medium leading-6 text-foreground ring-1 ring-border">Recorded product app address. Traffic is not measured here.</div>
                         )}
                         {item.id === 20 && (
-                          <div className="mt-3 rounded-lg bg-foreground px-3 py-2 text-sm font-medium leading-6 text-background">★ You are here — build new workbenches in this project</div>
+                          <div className="mt-3 rounded-lg bg-foreground p-4 text-sm font-medium leading-6 text-background">★ You are here — build new workbenches in this project</div>
                         )}
                         {item.id === 26 && (
-                          <div className="mt-3 rounded-lg bg-warning/10 px-3 py-2 text-sm leading-6 text-warning ring-1 ring-warning/40">
+                          <div className="mt-3 rounded-lg bg-warning/10 p-4 text-sm leading-6 text-warning ring-1 ring-warning/40">
                             Harvest candidate — real CS UX to port into <code className="rounded bg-card px-1">packages/workbenches/cs</code>
                           </div>
                         )}

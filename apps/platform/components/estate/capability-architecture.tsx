@@ -477,11 +477,11 @@ export function CapabilityArchitecture() {
                 <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
                   <div className={consoleRecordTitleClass}>Commercial packaging</div>
                   <div className="mt-3 space-y-2">
-                    <div className="flex items-center justify-between rounded-lg bg-muted px-3 py-2.5">
+                    <div className="flex items-center justify-between rounded-lg bg-muted p-4">
                       <span className="text-sm leading-6 font-medium text-foreground">Tool only</span>
                       <span className="text-sm font-semibold leading-6 tracking-tight text-foreground">Free</span>
                     </div>
-                    <div className="flex items-center justify-between rounded-lg bg-primary px-3 py-2.5">
+                    <div className="flex items-center justify-between rounded-lg bg-primary p-4">
                       <span className="text-sm font-semibold leading-6 tracking-tight text-primary-foreground">+ {selected.cognitiveCount} AI features</span>
                       <span className="text-sm leading-6 font-bold text-primary-foreground">{selected.price}</span>
                     </div>
@@ -491,7 +491,7 @@ export function CapabilityArchitecture() {
 
                 <div className="rounded-lg border border-warning/40 bg-[var(--warning-muted)] p-4">
                   <div className="text-sm font-semibold leading-6 tracking-tight text-[var(--warning-muted-foreground)]">Founder insight</div>
-                  <div className="mt-2 text-sm leading-6 font-medium leading-snug text-[var(--warning-muted-foreground)]">Don&apos;t sell 13 workbenches. Sell AI capabilities.</div>
+                  <div className="mt-2 text-sm leading-6 font-medium text-[var(--warning-muted-foreground)]">Don&apos;t sell 13 workbenches. Sell AI capabilities.</div>
                   <div className="mt-2 text-sm leading-6 text-[var(--warning-muted-foreground)]">Shell is free — it&apos;s the same for everyone. What&apos;s scarce is Deal Risk, Churn Predict, Content Generate. Package those as add-ons, not workbenches.</div>
                 </div>
 
