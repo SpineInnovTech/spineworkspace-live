@@ -4,6 +4,8 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import { Button, PageHeader } from "@spineworkspace/design-system";
 
+import { consoleRecordTitleClass } from "@/components/console/console-fields";
+
 type CatalogItem = {
   id: number;
   name: string;
@@ -154,14 +156,14 @@ export function EstateHub() {
           <div className="col-span-12 lg:col-span-3">
             <div className="sticky top-4 space-y-4">
               <div className="rounded-lg border border-border bg-card shadow-sm p-4">
-                <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground">How to use them</h2>
+                <h2 className={consoleRecordTitleClass}>How to use them</h2>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">
                   You don&apos;t need to rebuild. You need a <span className="font-semibold text-foreground">routing layer</span> that makes the 30 surfaces feel like one product.
                 </p>
 
                 <div className="mt-4 space-y-3">
                   <div className="rounded-lg bg-foreground p-3.5 text-background">
-                    <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-background/70">Tier 1 — Production</div>
+                    <div className="text-sm font-semibold leading-6 tracking-tight text-background">Tier 1 — Production</div>
                     <div className="mt-1 text-sm leading-6 font-medium">Cloudflare Workers</div>
                     <div className="mt-1 text-sm leading-6 text-background/80">Recorded marketing and app hosts. This page does not measure whether they are serving traffic.</div>
                     <div className="mt-2 flex flex-wrap gap-1.5">
@@ -171,14 +173,14 @@ export function EstateHub() {
                   </div>
 
                   <div className="rounded-lg border border-border bg-background p-3.5">
-                    <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Tier 2 — Unified Dev</div>
+                    <div className={consoleRecordTitleClass}>Tier 2 — Unified Dev</div>
                     <div className="mt-1 text-sm leading-6 font-medium text-foreground">Vercel · spineworkspace-live</div>
                     <div className="mt-1 text-sm leading-6 text-muted-foreground">This repo. The <span className="font-semibold">only</span> place to build new workbench UI. All 18 domain workbenches live here as code (packages/workbenches).</div>
                     <div className="mt-2 text-sm font-medium leading-6 text-foreground">→ Build here. Ship to Cloudflare.</div>
                   </div>
 
                   <div className="rounded-lg border border-warning/40 bg-warning/10 p-3.5 text-warning">
-                    <div className="text-[11px] font-semibold uppercase tracking-[0.16em]">Tier 3 — Harvest</div>
+                    <div className="text-sm font-semibold leading-6 tracking-tight">Tier 3 — Harvest</div>
                     <div className="mt-1 text-sm leading-6 font-medium">Lovable / Firebase</div>
                     <div className="mt-1 text-sm leading-6">4 human workbenches with real UX to steal. Don&apos;t maintain — <span className="font-semibold">extract patterns</span> and rebuild in Tier 2.</div>
                     <div className="mt-2 flex flex-wrap gap-1.5">
@@ -190,7 +192,7 @@ export function EstateHub() {
               </div>
 
               <div className="rounded-lg border border-border bg-card shadow-sm p-4">
-                <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground">3-step playbook</h3>
+                <h3 className={consoleRecordTitleClass}>3-step playbook</h3>
                 <ol className="mt-3 space-y-3">
                   <li className="flex gap-3">
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-foreground text-[11px] font-bold text-background">1</span>
@@ -217,7 +219,7 @@ export function EstateHub() {
               </div>
 
               <div className="rounded-lg bg-foreground p-4 text-background">
-                <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-background/70">Where code lives</h3>
+                <h3 className="text-sm font-semibold leading-6 tracking-tight text-background">Where code lives</h3>
                 <div className="mt-3 space-y-2 font-mono text-sm leading-6">
                   <div className="flex justify-between"><span className="text-background/70">18 workbenches</span><span>packages/workbenches/src/*</span></div>
                   <div className="flex justify-between"><span className="text-background/70">Nav config</span><span>workbench-config</span></div>
@@ -283,7 +285,7 @@ export function EstateHub() {
               {Object.entries(grouped).map(([category, items]) => (
                 <div key={category}>
                   <div className="mb-3 flex items-center gap-2">
-                    <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground">{category}</h2>
+                    <h2 className={consoleRecordTitleClass}>{category}</h2>
                     <span className="rounded-full bg-foreground px-2 py-0.5 text-[11px] font-bold text-background">{items.length}</span>
                     <div className="h-px flex-1 bg-muted" />
                   </div>
@@ -336,7 +338,7 @@ export function EstateHub() {
 
             {/* Issues */}
             <div className="mt-6 rounded-lg border border-warning/40 bg-warning/10 p-4 text-warning">
-              <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em]">Notes recorded on 2026-11-03</h3>
+              <h3 className="text-sm font-semibold leading-6 tracking-tight">Notes recorded on 2026-11-03</h3>
               <p className="mt-2 text-sm leading-6">These notes are not rechecked. They are not the current incident list.</p>
               <div className="mt-3 grid gap-2 md:grid-cols-2">
                 <div className="rounded-lg bg-card p-4 ring-1 ring-warning/40">

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-13 — Estate section titles use the console title
+
+- Planning-note region titles use the console title line. Metric captions, chips, step marks, comparison grids, slider scales, and the flow rate table stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Estate planning sentences use the console line
 
 - Recorded planning sentences, code paths, project addresses, and billing examples use the 14px console line. Eyebrows, chips, step marks, metric captions, chart ticks, comparison grids, and the flow rate table stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

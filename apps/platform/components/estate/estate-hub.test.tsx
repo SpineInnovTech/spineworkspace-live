@@ -72,6 +72,18 @@ it("lists recorded surfaces without presenting analytics or incidents as live", 
   expect(footer?.className).toContain("text-sm");
   expect(footer?.className).toContain("leading-6");
   expect(footer?.className).not.toContain("text-[11px]");
+  const playbook = [...container.querySelectorAll("h2, h3")].find((node) => node.textContent === "How to use them");
+  expect(playbook?.className).toContain("text-sm");
+  expect(playbook?.className).toContain("leading-6");
+  expect(playbook?.className).not.toContain("text-[11px]");
+  expect(playbook?.className).not.toContain("uppercase");
+  const tier = [...container.querySelectorAll("div")].find((node) => node.textContent === "Tier 1 — Production");
+  expect(tier?.className).toContain("text-sm");
+  expect(tier?.className).toContain("leading-6");
+  expect(tier?.className).not.toContain("text-[11px]");
+  const surfaces = [...container.querySelectorAll("div")].find((node) => node.textContent === "Total surfaces");
+  expect(surfaces?.className).toContain("text-[11px]");
+  expect(surfaces?.className).toContain("uppercase");
   const codePaths = [...container.querySelectorAll("div")].find((node) =>
     node.textContent?.includes("packages/workbenches/src/*") && node.className.includes("font-mono"),
   );

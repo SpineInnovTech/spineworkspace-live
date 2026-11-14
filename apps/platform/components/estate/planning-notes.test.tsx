@@ -15,6 +15,15 @@ function expectOneHeading(container: HTMLElement, title: string) {
   expect(headings).toEqual([title]);
 }
 
+function expectConsoleTitle(container: HTMLElement, title: string) {
+  const node = [...container.querySelectorAll("h2, h3, h4, div")].find((item) => item.textContent === title);
+  expect(node?.className).toContain("text-sm");
+  expect(node?.className).toContain("leading-6");
+  expect(node?.className).toContain("font-semibold");
+  expect(node?.className).not.toContain("text-[11px]");
+  expect(node?.className).not.toContain("uppercase");
+}
+
 describe("estate planning notes", () => {
   let container: HTMLDivElement;
   let root: Root;
@@ -51,6 +60,9 @@ describe("estate planning notes", () => {
     const target = [...container.querySelectorAll("div")].find((node) => node.textContent === "7 days");
     expect(target?.className).toContain("font-mono");
     expect(target?.className).toContain("text-lg");
+    expectConsoleTitle(container, "Portfolio — grouped by how you sell it");
+    expectConsoleTitle(container, "Pros");
+    expectConsoleTitle(container, "What you need to build");
   });
 
   it("sends recorded prices to billing instead of a checkout button", async () => {
@@ -84,6 +96,9 @@ describe("estate planning notes", () => {
     expect(flow?.className).toContain("text-sm");
     expect(flow?.className).toContain("leading-6");
     expect(flow?.className).not.toContain("text-[11px]");
+    expectConsoleTitle(container, "Tiers — base + flow, not per-connector");
+    expectConsoleTitle(container, "Your monthly estimate");
+    expectConsoleTitle(container, "Per-connector pricing — why it fails");
   });
 
   it("does not sell a capability tier from the planning note", async () => {
@@ -113,6 +128,9 @@ describe("estate planning notes", () => {
     expect(plane?.className).toContain("text-sm");
     expect(plane?.className).toContain("leading-6");
     expect(plane?.className).not.toContain("text-[11px]");
+    expectConsoleTitle(container, "13 role workbenches — click to see AI capabilities");
+    expectConsoleTitle(container, "Tool plane — included");
+    expectConsoleTitle(container, "Cognitive plane — the SKU");
     const tiers = [...container.querySelectorAll("button")].find((button) =>
       button.textContent?.includes("Commercial Tiers"),
     );
@@ -173,6 +191,9 @@ describe("estate planning notes", () => {
     expect(peak?.className).toContain("text-sm");
     expect(peak?.className).toContain("leading-6");
     expect(peak?.className).not.toContain("text-[11px]");
+    expectConsoleTitle(container, "Recorded notes · not rechecked");
+    expectConsoleTitle(container, "Commits per month — spineworkspace-live (the monorepo)");
+    expectConsoleTitle(container, "The invariant");
     const invariant = [...container.querySelectorAll("div")].find(
       (node) => node.textContent === "Humans govern. AI helps. Spine preserves continuity.",
     );
@@ -202,6 +223,9 @@ describe("estate planning notes", () => {
     );
     expect(bill?.className).toContain("text-sm");
     expect(bill?.className).not.toContain("text-[11px]");
+    expectConsoleTitle(container, "Intelligence — rented");
+    expectConsoleTitle(container, "Memory — yours");
+    expectConsoleTitle(container, "Why this wins");
     expect(container.innerHTML).toContain("font-display");
     const owned = [...container.querySelectorAll("div")].filter((node) =>
       node.className.includes("bg-primary/10") && node.className.includes("font-medium"),
