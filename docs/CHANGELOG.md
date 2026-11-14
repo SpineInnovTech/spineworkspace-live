@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-14 — Status dots use the badge text
+
+- Status dots use the badge text color. The warning dot on its badge fill was 2.52:1, and the same orange on a white card was 2.80:1. The badge text is 6.37:1 on the warning fill and 7.31:1 on white. Success, danger, and info dots use the same pair. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-14 — Table sort marks use full muted text
 
 - Unsorted columns in the shared console table use the full muted color. Muted text at 60% opacity was 2.57:1 on a white card. Full muted text is 5.97:1 in light and 6.85:1 on the dark card. The active sort mark stays in the foreground. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

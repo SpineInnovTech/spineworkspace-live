@@ -4,10 +4,10 @@ import { cn } from "../lib/utils";
 export type StatusTone = "success" | "warning" | "danger" | "info" | "neutral";
 
 const dotTone: Record<StatusTone, string> = {
-  success: "bg-success",
-  warning: "bg-warning",
-  danger: "bg-destructive",
-  info: "bg-info",
+  success: "bg-success-muted-foreground",
+  warning: "bg-warning-muted-foreground",
+  danger: "bg-danger-muted-foreground",
+  info: "bg-info-muted-foreground",
   neutral: "bg-muted-foreground",
 };
 

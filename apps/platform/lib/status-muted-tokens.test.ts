@@ -70,6 +70,19 @@ it("registers muted status colors for readable banner and chip text", () => {
   expect(banner).toContain("bg-primary/10 text-foreground");
 });
 
+it("paints status dots with the badge text", () => {
+  const status = readFileSync(
+    new URL("../../../packages/design-system/src/core/status.tsx", import.meta.url),
+    "utf8",
+  );
+  expect(status).toContain('success: "bg-success-muted-foreground"');
+  expect(status).toContain('warning: "bg-warning-muted-foreground"');
+  expect(status).toContain('danger: "bg-danger-muted-foreground"');
+  expect(status).toContain('info: "bg-info-muted-foreground"');
+  expect(status).not.toMatch(/warning: "bg-warning"/);
+  expect(status).not.toMatch(/success: "bg-success"/);
+});
+
 it("uses a link color that stays readable off a white card", () => {
   const root = css.slice(css.indexOf(":root {"), css.indexOf("\n.dark {"));
   const dark = css.slice(css.indexOf("\n.dark {"), css.indexOf("@theme inline"));
