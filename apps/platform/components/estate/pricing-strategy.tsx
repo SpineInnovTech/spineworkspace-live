@@ -246,7 +246,7 @@ export function PricingStrategy() {
                 <span className="ml-auto rounded-full bg-foreground px-2 py-0.5 text-[11px] font-bold text-background">PAY-AS-YOU-GO</span>
               </div>
               <div className="mt-3 text-sm leading-6 text-muted-foreground">Monthly bill = flow × rate. Tiers give volume discounts. No seat tax, no connector tax.</div>
-              <div className="mt-3 rounded-lg bg-card p-2.5 font-mono text-sm leading-6">
+              <div className="mt-3 rounded-lg bg-card p-4 font-mono text-sm leading-6">
                 <div className="font-mono text-muted-foreground">250k records × $0.50/1k = $125</div>
                 <div className="font-mono text-muted-foreground">100k events × $0.30/1k = $30</div>
                 <div className="font-mono font-semibold text-foreground">Total: $155 + tier base</div>
@@ -256,7 +256,7 @@ export function PricingStrategy() {
           </div>
           <div className="mt-4 flex flex-wrap gap-2 text-sm leading-6">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-success px-3 py-1.5 font-semibold text-primary-foreground">
-              <span className="h-1.5 w-1.5 rounded-full bg-white" /> Connectors: unlimited, free
+              <span className="h-1.5 w-1.5 rounded-full bg-primary-foreground" /> Connectors: unlimited, free
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1.5 font-medium text-muted-foreground">
               Pipelines: config, not cost

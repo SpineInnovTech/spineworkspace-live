@@ -162,7 +162,7 @@ export function IntelligenceMemory() {
               <div className="mt-3 text-sm leading-6 text-muted-foreground">Customer&apos;s subscriptions — OpenAI, Anthropic, etc. Spine routes Twin and agents through them. Ephemeral, swappable.</div>
               <div className="mt-3 space-y-1.5">
                 {INTELLIGENCE_PROVIDERS.slice(0, 3).map((p) => (
-                  <div key={p.name} className="flex items-center gap-2 rounded-lg bg-card p-2.5 ring-1 ring-border">
+                  <div key={p.name} className="flex items-center gap-2 rounded-lg bg-card p-4 ring-1 ring-border">
                     <span className={`flex h-6 w-6 items-center justify-center rounded-lg text-xs text-primary-foreground ${p.color}`}>{p.icon}</span>
                     <div>
                       <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">{p.name}</div>
@@ -183,15 +183,15 @@ export function IntelligenceMemory() {
               </div>
               <div className="mt-3 text-sm leading-6 text-primary">Spine assembles context, routes to intelligence, captures memory. The fabric that makes rented intelligence useful.</div>
               <div className="mt-3 space-y-1.5">
-                <div className="rounded-lg bg-card p-2.5 ring-1 ring-primary/30">
+                <div className="rounded-lg bg-card p-4 ring-1 ring-primary/30">
                   <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">Context Assembly</div>
                   <div className="text-sm leading-6 text-muted-foreground">Gather business context → send to rented LLM</div>
                 </div>
-                <div className="rounded-lg bg-card p-2.5 ring-1 ring-primary/30">
+                <div className="rounded-lg bg-card p-4 ring-1 ring-primary/30">
                   <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">Twin & Agents</div>
                   <div className="text-sm leading-6 text-muted-foreground">Invoke intelligence → get proposal → govern</div>
                 </div>
-                <div className="rounded-lg bg-card p-2.5 ring-1 ring-primary/30">
+                <div className="rounded-lg bg-card p-4 ring-1 ring-primary/30">
                   <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">Continuity Capture</div>
                   <div className="text-sm leading-6 text-muted-foreground">Save decision + evidence → your memory</div>
                 </div>
@@ -208,7 +208,7 @@ export function IntelligenceMemory() {
               <div className={`mt-3 text-sm leading-6 ${showMemory ? "text-primary-foreground/80" : "text-muted-foreground"}`}>Your business context, continuity, work — stored in Spine, owned by you. Portable, exportable, forever.</div>
               <div className="mt-3 space-y-1.5">
                 {MEMORY_LAYERS.slice(0, 3).map((m) => (
-                  <div key={m.label} className={`rounded-lg p-2.5 ${showMemory ? "bg-background/15 ring-1 ring-primary-foreground/20" : "bg-card ring-1 ring-border"}`}>
+                  <div key={m.label} className={`rounded-lg p-4 ${showMemory ? "bg-background/15 ring-1 ring-primary-foreground/20" : "bg-card ring-1 ring-border"}`}>
                     <div className={`text-sm font-semibold leading-6 tracking-tight ${showMemory ? "text-primary-foreground" : "text-foreground"}`}>{m.label}</div>
                     <div className={`text-sm leading-6 ${showMemory ? "text-primary-foreground/80" : "text-muted-foreground"}`}>{m.desc}</div>
                   </div>
@@ -272,7 +272,7 @@ export function IntelligenceMemory() {
                 <div className="text-sm font-semibold leading-6 tracking-tight text-muted-foreground">You pay them (intelligence)</div>
                 <div className="mt-2 text-sm font-semibold leading-6 tracking-tight text-foreground">OpenAI / Anthropic / Google</div>
                 <div className="mt-1 text-sm leading-6 text-muted-foreground">Your API keys, your bill, your choice. $0.03/1k tokens, pass-through. Swap anytime.</div>
-                <div className="mt-3 rounded-lg bg-card p-2.5 text-sm leading-6">
+                <div className="mt-3 rounded-lg bg-card p-4 text-sm leading-6">
                   <div className="font-mono text-muted-foreground">Per-token usage, billed by the vendor at their current list price</div>
                   <div className="font-mono text-muted-foreground">Customer holds the vendor account and the invoice</div>
                   <div className="mt-1 font-semibold text-foreground">→ You pay them directly</div>
@@ -282,7 +282,7 @@ export function IntelligenceMemory() {
                 <div className="text-sm font-semibold leading-6 tracking-tight text-primary">You pay us (memory & flow)</div>
                 <div className="mt-2 text-sm font-semibold leading-6 tracking-tight text-primary">Spine — storage, flow, continuity</div>
                 <div className="mt-1 text-sm leading-6 text-primary">Records stored, events processed, continuity preserved. That&apos;s our value.</div>
-                <div className="mt-3 rounded-lg bg-card p-2.5 text-sm leading-6">
+                <div className="mt-3 rounded-lg bg-card p-4 text-sm leading-6">
                   <div className="font-mono text-muted-foreground">Records: $0.50/1k · Events: $0.30/1k</div>
                   <div className="font-mono text-muted-foreground">AI invocations: $2/1k (orchestration)</div>
                   <div className="mt-1 font-semibold text-primary">→ You pay us for memory</div>

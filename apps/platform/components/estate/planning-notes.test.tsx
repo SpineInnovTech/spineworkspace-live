@@ -101,6 +101,7 @@ describe("estate planning notes", () => {
     expect(container.innerHTML).not.toContain("bg-[#0a0a0b]");
     expect(container.innerHTML).not.toContain("max-w-[1280px]");
     expect(container.innerHTML).not.toContain("text-[10px]");
+    expect(container.innerHTML).not.toContain("bg-white");
     const flow = [...container.querySelectorAll("div")].find(
       (node) => node.textContent === "Unlimited connectors · pay for flow",
     );
@@ -122,6 +123,10 @@ describe("estate planning notes", () => {
       node.textContent?.startsWith("Competitor: $50"),
     );
     expectCardInset(competitor);
+    const billLines = [...container.querySelectorAll("div")].find((node) =>
+      node.textContent?.startsWith("250k records"),
+    );
+    expectCardInset(billLines);
   });
 
   it("does not sell a capability tier from the planning note", async () => {
@@ -278,6 +283,8 @@ describe("estate planning notes", () => {
     expect(memoryValue?.className).toContain("leading-6");
     expect(memoryValue?.className).not.toContain("text-xs");
     expectCardInset(memoryValue);
+    const assembly = [...container.querySelectorAll("div")].find((node) => node.textContent === "Context Assembly");
+    expectCardInset(assembly);
     expect(container.innerHTML).toContain("font-display");
     const owned = [...container.querySelectorAll("div")].filter((node) =>
       node.className.includes("bg-primary/10") && node.className.includes("font-medium"),

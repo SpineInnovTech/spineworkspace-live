@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-14 — Example wells use the console inset
+
+- Provider rows, orchestration steps, memory layers, and billing arithmetic on the estate notes use the 16px console inset. The pricing success mark uses the foreground token. Caption tiles stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-14 — Estate records use the console inset
 
 - Nested estate records for pricing, capability motion, intelligence, the cumulative plan, and Estate Hub tiers use the 16px console inset. The rented-versus-owned comparison cells stay on the 12px table inset. Host chips stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
