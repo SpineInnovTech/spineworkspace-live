@@ -49,7 +49,7 @@ export function IntelligenceMemory() {
       {/* Hero — the principle */}
       <div className="px-4 py-4 lg:px-6">
         <div className="max-w-[760px]">
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+          <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground">
             <span className="h-1.5 w-1.5 rounded-full bg-primary" />
             Your principle — built
           </div>
@@ -113,12 +113,12 @@ export function IntelligenceMemory() {
           <div className="col-span-12 lg:col-span-6 rounded-lg border border-primary/30 bg-primary/10 p-4">
             <div className="flex items-center gap-2">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[11px] text-primary-foreground">⬣</span>
-              <div className="text-sm font-semibold leading-6 tracking-tight text-primary">Memory — yours</div>
+              <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">Memory — yours</div>
               <span className="ml-auto rounded-full bg-primary px-2 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-foreground">Permanent</span>
             </div>
             <div className="mt-4">
-              <div className="font-display text-2xl font-semibold tracking-tight text-primary">You own the memory.</div>
-              <div className="mt-1 text-sm leading-6 text-primary">Business context, continuity, work, evidence — everything Spine stores is yours. Export anytime, open format, no matter which intelligence you rented.</div>
+              <div className="font-display text-2xl font-semibold tracking-tight text-foreground">You own the memory.</div>
+              <div className="mt-1 text-sm leading-6 text-foreground">Business context, continuity, work, evidence — everything Spine stores is yours. Export anytime, open format, no matter which intelligence you rented.</div>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2">
               {MEMORY_LAYERS.map((m) => (
@@ -178,10 +178,10 @@ export function IntelligenceMemory() {
             <div className="col-span-12 lg:col-span-4 rounded-lg border border-primary/30 bg-primary/10 p-4">
               <div className="flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-xs text-primary-foreground">⬣</span>
-                <div className="text-sm font-semibold leading-6 tracking-tight text-primary">Spine — Orchestration</div>
+                <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">Spine — Orchestration</div>
                 <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground">YOURS</span>
               </div>
-              <div className="mt-3 text-sm leading-6 text-primary">Spine assembles context, routes to intelligence, captures memory. The fabric that makes rented intelligence useful.</div>
+              <div className="mt-3 text-sm leading-6 text-foreground">Spine assembles context, routes to intelligence, captures memory. The fabric that makes rented intelligence useful.</div>
               <div className="mt-3 space-y-1.5">
                 <div className="rounded-lg bg-card p-4 ring-1 ring-primary/30">
                   <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">Context Assembly</div>
@@ -196,7 +196,7 @@ export function IntelligenceMemory() {
                   <div className="text-sm leading-6 text-muted-foreground">Save decision + evidence → your memory</div>
                 </div>
               </div>
-              <div className="mt-3 text-sm font-medium leading-6 text-primary">→ We orchestrate, you own</div>
+              <div className="mt-3 text-sm font-medium leading-6 text-foreground">→ We orchestrate, you own</div>
             </div>
 
             <div className={`col-span-12 lg:col-span-4 rounded-lg border p-4 transition ${showMemory ? "border-primary/30 bg-primary text-primary-foreground" : "border-border bg-muted text-foreground"}`}>
@@ -205,12 +205,12 @@ export function IntelligenceMemory() {
                 <div className={`text-sm font-semibold leading-6 tracking-tight ${showMemory ? "text-primary-foreground" : "text-foreground"}`}>Memory Layer</div>
                 <span className={`ml-auto rounded-full px-2 py-0.5 text-[11px] font-bold ${showMemory ? "bg-card text-primary" : "bg-foreground text-background"}`}>OWNED</span>
               </div>
-              <div className={`mt-3 text-sm leading-6 ${showMemory ? "text-primary-foreground/80" : "text-muted-foreground"}`}>Your business context, continuity, work — stored in Spine, owned by you. Portable, exportable, forever.</div>
+              <div className={`mt-3 text-sm leading-6 ${showMemory ? "text-primary-foreground" : "text-muted-foreground"}`}>Your business context, continuity, work — stored in Spine, owned by you. Portable, exportable, forever.</div>
               <div className="mt-3 space-y-1.5">
                 {MEMORY_LAYERS.slice(0, 3).map((m) => (
                   <div key={m.label} className={`rounded-lg p-4 ${showMemory ? "bg-background/15 ring-1 ring-primary-foreground/20" : "bg-card ring-1 ring-border"}`}>
                     <div className={`text-sm font-semibold leading-6 tracking-tight ${showMemory ? "text-primary-foreground" : "text-foreground"}`}>{m.label}</div>
-                    <div className={`text-sm leading-6 ${showMemory ? "text-primary-foreground/80" : "text-muted-foreground"}`}>{m.desc}</div>
+                    <div className={`text-sm leading-6 ${showMemory ? "text-primary-foreground" : "text-muted-foreground"}`}>{m.desc}</div>
                   </div>
                 ))}
               </div>
@@ -239,13 +239,13 @@ export function IntelligenceMemory() {
             <div className="grid grid-cols-12 gap-0 bg-muted text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               <div className="col-span-4 p-3">Aspect</div>
               <div className="col-span-4 p-3">Intelligence — rented</div>
-              <div className="col-span-4 p-3 bg-primary/10 text-primary">Memory — yours</div>
+              <div className="col-span-4 p-3 bg-primary/10 text-foreground">Memory — yours</div>
             </div>
             {COMPARISON.map((row, i) => (
               <div key={row.aspect} className={`grid grid-cols-12 gap-0 text-sm leading-6 ${i % 2 === 0 ? "bg-card" : "bg-muted"}`}>
                 <div className="col-span-4 p-3 font-medium text-foreground">{row.aspect}</div>
                 <div className="col-span-4 p-3 text-muted-foreground">{row.rented}</div>
-                <div className="col-span-4 p-3 bg-primary/10 font-medium text-primary">{row.owned}</div>
+                <div className="col-span-4 p-3 bg-primary/10 font-medium text-foreground">{row.owned}</div>
               </div>
             ))}
           </div>
@@ -255,8 +255,8 @@ export function IntelligenceMemory() {
               <div className="mt-1 text-sm leading-6 text-muted-foreground">We don&apos;t charge for intelligence — you already pay OpenAI/Anthropic. We charge for <span className="font-semibold text-foreground">memory & flow</span>: records stored, events processed, continuity preserved. That&apos;s the value we create.</div>
             </div>
             <div className="col-span-12 sm:col-span-6 rounded-lg bg-primary/10 p-4">
-              <div className="text-sm font-semibold leading-6 tracking-tight text-primary">What this means for trust</div>
-              <div className="mt-1 text-sm leading-6 text-primary">Customer can leave any intelligence provider, never lose memory. Can leave Spine, take memory with them. <span className="font-semibold text-primary">No lock-in anywhere</span> — that&apos;s why they trust us with their business context.</div>
+              <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">What this means for trust</div>
+              <div className="mt-1 text-sm leading-6 text-foreground">Customer can leave any intelligence provider, never lose memory. Can leave Spine, take memory with them. <span className="font-semibold text-foreground">No lock-in anywhere</span> — that&apos;s why they trust us with their business context.</div>
             </div>
           </div>
         </div>
@@ -279,9 +279,9 @@ export function IntelligenceMemory() {
                 </div>
               </div>
               <div className="col-span-12 sm:col-span-6 rounded-lg border border-primary/30 bg-primary/10 p-4">
-                <div className="text-sm font-semibold leading-6 tracking-tight text-primary">You pay us (memory & flow)</div>
-                <div className="mt-2 text-sm font-semibold leading-6 tracking-tight text-primary">Spine — storage, flow, continuity</div>
-                <div className="mt-1 text-sm leading-6 text-primary">Records stored, events processed, continuity preserved. That&apos;s our value.</div>
+                <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">You pay us (memory & flow)</div>
+                <div className="mt-2 text-sm font-semibold leading-6 tracking-tight text-foreground">Spine — storage, flow, continuity</div>
+                <div className="mt-1 text-sm leading-6 text-foreground">Records stored, events processed, continuity preserved. That&apos;s our value.</div>
                 <div className="mt-3 rounded-lg bg-card p-4 text-sm leading-6">
                   <div className="font-mono text-muted-foreground">Records: $0.50/1k · Events: $0.30/1k</div>
                   <div className="font-mono text-muted-foreground">AI invocations: $2/1k (orchestration)</div>
@@ -316,8 +316,8 @@ export function IntelligenceMemory() {
               </div>
             </div>
             <div className="mt-4 rounded-lg bg-primary/10 p-4 text-sm leading-6">
-              <div className="font-semibold text-primary">Your words, built:</div>
-              <div className="mt-1 italic text-sm leading-6 text-primary">&quot;Intelligence is rented and memory is yours&quot; — that&apos;s not a tagline, that&apos;s the architecture. Rented intelligence, owned memory, Spine in between.</div>
+              <div className="font-semibold text-foreground">Your words, built:</div>
+              <div className="mt-1 italic text-sm leading-6 text-foreground">&quot;Intelligence is rented and memory is yours&quot; — that&apos;s not a tagline, that&apos;s the architecture. Rented intelligence, owned memory, Spine in between.</div>
             </div>
             <div className="mt-4 flex gap-2">
               <Button asChild variant="outline" size="sm" className="flex-1">

@@ -192,6 +192,11 @@ describe("estate planning notes", () => {
     expect(container.textContent).toContain("Checkout is not on this page.");
     expectConsoleTitle(container, "Free user");
     expectConsoleTitle(container, "Enterprise");
+    const enterprise = [...container.querySelectorAll("div")].find((node) =>
+      node.textContent?.startsWith("All 13 + all AI"),
+    );
+    expect(enterprise?.className).toContain("text-primary-foreground");
+    expect(enterprise?.className).not.toContain("text-primary-foreground/80");
     const freeUser = [...container.querySelectorAll("div")].find((node) =>
       node.textContent?.startsWith("Sees shell + 1 role"),
     );
@@ -312,8 +317,16 @@ describe("estate planning notes", () => {
     );
     expect(owned).toHaveLength(5);
     for (const cell of owned) {
-      expect(cell.className).toContain("text-primary");
-      expect(cell.className).not.toContain("text-foreground");
+      expect(hasClassToken(cell.className, "text-foreground")).toBe(true);
+      expect(hasClassToken(cell.className, "text-primary")).toBe(false);
     }
+    const trust = [...container.querySelectorAll("div")].find((node) => node.textContent === "What this means for trust");
+    expect(hasClassToken(trust?.className, "text-foreground")).toBe(true);
+    expect(hasClassToken(trust?.className, "text-primary")).toBe(false);
+    const memoryLayer = [...container.querySelectorAll("div")].find((node) =>
+      node.textContent?.startsWith("Your business context, continuity, work"),
+    );
+    expect(memoryLayer?.className).toContain("text-primary-foreground");
+    expect(memoryLayer?.className).not.toContain("text-primary-foreground/80");
   });
 });

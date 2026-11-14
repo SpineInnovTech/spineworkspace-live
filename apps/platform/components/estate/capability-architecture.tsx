@@ -574,7 +574,7 @@ export function CapabilityArchitecture() {
                   </div>
                   <div className="rounded-lg bg-primary p-4 text-primary-foreground">
                     <div className="text-sm font-semibold leading-6 tracking-tight text-primary-foreground">Enterprise</div>
-                    <div className="mt-1 text-sm leading-6 text-primary-foreground/80">All 13 + all AI + custom Twins. $499/mo. Land-and-expand target.</div>
+                    <div className="mt-1 text-sm leading-6 text-primary-foreground">All 13 + all AI + custom Twins. $499/mo. Land-and-expand target.</div>
                   </div>
                 </div>
               </div>

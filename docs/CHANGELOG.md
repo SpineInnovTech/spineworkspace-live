@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-14 — Primary-wash sentences use the foreground
+
+- Intelligence and memory sentences on the primary wash now use the foreground. Brand blue on that wash was 4.05:1. Navy on the same wash is 11.85:1 in light and 13.92:1 in dark. The memory-layer and enterprise sentences use the full primary foreground. White at 80% opacity on the solid primary fill was 3.53:1 in light and 4.02:1 in dark. The full pair is 4.63:1 in light and 5.14:1 in dark. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-14 — Status sentences use the readable badge text
 
 - Console banners, status chips, and estate notes now paint their words with the badge text pairs. Warning on its wash was 2.53:1 and success was 3.32:1. The badge pairs are 6.37–7.15 in light and 7.39–8.71 in dark. A policy sentence on the primary wash uses the foreground. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
