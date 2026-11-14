@@ -249,13 +249,13 @@ export function IntelligenceMemory() {
               </div>
             ))}
           </div>
-          <div className="mt-4 grid grid-cols-12 gap-3 text-xs">
+          <div className="mt-4 grid grid-cols-12 gap-3">
             <div className="col-span-12 sm:col-span-6 rounded-lg bg-muted p-3">
-              <div className="font-semibold text-foreground">What this means for pricing</div>
+              <div className={consoleRecordTitleClass}>What this means for pricing</div>
               <div className="mt-1 text-sm leading-6 text-muted-foreground">We don&apos;t charge for intelligence — you already pay OpenAI/Anthropic. We charge for <span className="font-semibold text-foreground">memory & flow</span>: records stored, events processed, continuity preserved. That&apos;s the value we create.</div>
             </div>
             <div className="col-span-12 sm:col-span-6 rounded-lg bg-primary/10 p-3">
-              <div className="font-semibold text-primary">What this means for trust</div>
+              <div className="text-sm font-semibold leading-6 tracking-tight text-primary">What this means for trust</div>
               <div className="mt-1 text-sm leading-6 text-primary">Customer can leave any intelligence provider, never lose memory. Can leave Spine, take memory with them. <span className="font-semibold text-primary">No lock-in anywhere</span> — that&apos;s why they trust us with their business context.</div>
             </div>
           </div>

@@ -456,17 +456,17 @@ export function CapabilityArchitecture() {
 
                 <div className="mt-4 rounded-lg border border-border bg-card p-4 shadow-sm">
                   <div className={consoleRecordTitleClass}>How to sell this workbench standalone</div>
-                  <div className="mt-2 grid grid-cols-12 gap-3 text-xs">
+                  <div className="mt-2 grid grid-cols-12 gap-3">
                     <div className="col-span-12 md:col-span-4 rounded-lg bg-muted p-3">
-                      <div className="font-semibold text-foreground">Deploy</div>
+                      <div className={consoleRecordTitleClass}>Deploy</div>
                       <div className="mt-1 text-sm leading-6 text-muted-foreground">{selected.label.toLowerCase()}.spineworkspace.com — same shell, filtered Work nav, tenant-isolated data</div>
                     </div>
                     <div className="col-span-12 md:col-span-4 rounded-lg bg-muted p-3">
-                      <div className="font-semibold text-foreground">Gate</div>
+                      <div className={consoleRecordTitleClass}>Gate</div>
                       <div className="mt-1 text-sm leading-6 text-muted-foreground">Descope auth + entitlement check: does tenant have {selected.id} + cognitive tier?</div>
                     </div>
                     <div className="col-span-12 md:col-span-4 rounded-lg bg-primary/10 p-3 ring-1 ring-primary/30">
-                      <div className="font-semibold text-primary">Charge</div>
+                      <div className="text-sm font-semibold leading-6 tracking-tight text-primary">Charge</div>
                       <div className="mt-1 text-sm leading-6 text-primary">Tool plane free, cognitive per-feature. {selected.price} unlocks {selected.cognitiveCount} AI features.</div>
                     </div>
                   </div>
@@ -563,18 +563,18 @@ export function CapabilityArchitecture() {
                   <span className="text-muted-foreground">→</span>
                   <span className="rounded-full bg-primary px-3 py-2 font-semibold text-primary-foreground">Shell renders + AI features gated</span>
                 </div>
-                <div className="mt-4 grid grid-cols-3 gap-3 text-xs">
+                <div className="mt-4 grid grid-cols-3 gap-3">
                   <div className="rounded-lg bg-card p-3 ring-1 ring-border">
-                    <div className="font-semibold text-foreground">Free user</div>
-                    <div className="mt-1 text-muted-foreground">Sees shell + 1 role&apos;s tool plane. No AI. Wedge to upgrade.</div>
+                    <div className={consoleRecordTitleClass}>Free user</div>
+                    <div className="mt-1 text-sm leading-6 text-muted-foreground">Sees shell + 1 role&apos;s tool plane. No AI. Wedge to upgrade.</div>
                   </div>
                   <div className="rounded-lg bg-card p-3 ring-1 ring-border">
-                    <div className="font-semibold text-foreground">Pro user</div>
-                    <div className="mt-1 text-muted-foreground">3 roles + 3-4 AI features per role. $199/mo. Most will land here.</div>
+                    <div className={consoleRecordTitleClass}>Pro user</div>
+                    <div className="mt-1 text-sm leading-6 text-muted-foreground">3 roles + 3-4 AI features per role. $199/mo. Most will land here.</div>
                   </div>
                   <div className="rounded-lg bg-primary p-3 text-primary-foreground">
-                    <div className="font-semibold">Enterprise</div>
-                    <div className="mt-1 text-primary-foreground/80">All 13 + all AI + custom Twins. $499/mo. Land-and-expand target.</div>
+                    <div className="text-sm font-semibold leading-6 tracking-tight text-primary-foreground">Enterprise</div>
+                    <div className="mt-1 text-sm leading-6 text-primary-foreground/80">All 13 + all AI + custom Twins. $499/mo. Land-and-expand target.</div>
                   </div>
                 </div>
               </div>

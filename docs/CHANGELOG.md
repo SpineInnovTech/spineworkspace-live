@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-14 — Estate comparison cells use the console line
+
+- Comparison headings and the free, pro, and enterprise sentences use the console title and body. Metric captions, chips, step marks, chart ticks, slider scales, and the flow rate table stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-13 — Estate section titles use the console title
 
 - Planning-note region titles use the console title line. Metric captions, chips, step marks, comparison grids, slider scales, and the flow rate table stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

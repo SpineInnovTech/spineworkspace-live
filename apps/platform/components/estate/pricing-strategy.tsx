@@ -416,9 +416,9 @@ export function PricingStrategy() {
         <div className="mt-6 grid grid-cols-12 gap-3">
           <div className="col-span-12 lg:col-span-8 rounded-lg border border-border bg-card p-4 shadow-sm">
             <div className={consoleRecordTitleClass}>What counts as flow — and what doesn&apos;t</div>
-            <div className="mt-4 grid grid-cols-12 gap-3 text-xs">
+            <div className="mt-4 grid grid-cols-12 gap-3">
               <div className="col-span-12 sm:col-span-6 rounded-lg border border-success/30 bg-success/10 p-4">
-                <div className="font-semibold text-[var(--success-muted-foreground)]">Counts (you pay)</div>
+                <div className="text-sm font-semibold leading-6 tracking-tight text-[var(--success-muted-foreground)]">Counts (you pay)</div>
                 <div className="mt-2 space-y-1.5 text-sm leading-6 text-muted-foreground">
                   <div>• Record synced to Spine (contact, deal, ticket, invoice)</div>
                   <div>• Event processed (webhook, state change, signal)</div>
@@ -428,7 +428,7 @@ export function PricingStrategy() {
                 </div>
               </div>
               <div className="col-span-12 sm:col-span-6 rounded-lg border border-border bg-muted p-4">
-                <div className="font-semibold text-muted-foreground">Doesn&apos;t count (free)</div>
+                <div className={consoleRecordTitleClass}>Doesn&apos;t count (free)</div>
                 <div className="mt-2 space-y-1.5 text-sm leading-6 text-muted-foreground">
                   <div>• Connecting a source (Salesforce, Jira, etc.)</div>
                   <div>• Configuring a pipeline (mapping, filters)</div>
