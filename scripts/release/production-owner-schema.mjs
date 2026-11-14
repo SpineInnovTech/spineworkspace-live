@@ -60,6 +60,7 @@ export const MANIFEST = Object.freeze([
   entry("d1-039-mcp-discovery", "sql-migrations/d1/039_mcp_discovery.sql", "81ce182b864e3ae0020f5a9831c07bd1e0e19e70299f22d825a9c3e5b1c8039d", "spine-cache", ["gateway"]),
   entry("d1-040-personal-hubspot-activations", "sql-migrations/d1/040_personal_hubspot_activations.sql", "e9d6b27dd1c757effe57fdeec35fd11307f7a7a793ecdcfc2e502d8a77749275", "spine-cache", ["gateway"]),
   entry("d1-042-mcp-server-instances", "sql-migrations/d1/042_mcp_server_instances.sql", "dc75c781663b550f4beb7a401c19ce935618c9bc0c8cdc396b7044963108904b", "spine-cache", ["gateway"], { after: ["d1-039-mcp-discovery"] }),
+  entry("d1-043-mcp-resource-prompt-discovery", "sql-migrations/d1/043_mcp_resource_prompt_discovery.sql", "124919b9cfa76f70fed6cc771b9c41b8964ba1ea986afdf51dc306c500b74659", "spine-cache", ["gateway"], { after: ["d1-042-mcp-server-instances"] }),
   entry("d1-intelligence-0005-console", "services/intelligence/migrations/0005_workspace_intelligence_console.sql", "2578047f24ceb581003d224c69f4121a372db283cc41ca5718452e8d8605250e", "spine-cache", ["intelligence"]),
   entry("d1-pipeline-0016-hydration-evidence", "services/pipeline/migrations/0016_workspace_hydration_evidence.sql", "8cf2be16350f3835cd381d8c30332028fcfe0a4e9f1b59628595c27ac3602951", "spine-cache", ["pipeline"]),
   entry("d1-pipeline-0017-console", "services/pipeline/migrations/0017_pipeline_console.sql", "7ceb8dfa6b347ff72e590711e760d36fc34a9ceb2097b5c4c2b1ed0cbc9234ea", "spine-cache", ["pipeline"]),

@@ -11,6 +11,10 @@ const instances = readFileSync(
   new NodeURL("../../../sql-migrations/d1/042_mcp_server_instances.sql", import.meta.url),
   "utf8"
 );
+const discoverySurfaces = readFileSync(
+  new NodeURL("../../../sql-migrations/d1/043_mcp_resource_prompt_discovery.sql", import.meta.url),
+  "utf8"
+);
 
 describe("042 MCP server instances", () => {
   it("preserves registrations and backfills fail-closed instance metadata", () => {
@@ -92,6 +96,29 @@ describe("042 MCP server instances", () => {
         "before"
       );
       expect(() => db.exec(`UPDATE tenant_mcp_servers SET ${mutation}`)).toThrow();
+    } finally {
+      db.close();
+    }
+  });
+});
+
+describe("043 MCP resource and prompt discovery", () => {
+  it("adds nullable evidence columns without changing existing inventory state", () => {
+    const db = new DatabaseSync(":memory:");
+    try {
+      db.exec(discovery);
+      db.exec(instances);
+      db.exec(
+        `INSERT INTO workspace_mcp_inventory
+        (tenant_id,workspace_id,server_id,revision,state,requested_by,next_attempt_at,created_at,updated_at)
+        VALUES('tenant-a','workspace-a','server-a',1,'queued','admin-a','now','now','now')`
+      );
+      db.exec(discoverySurfaces);
+      expect(
+        db
+          .prepare("SELECT state,resources_json,prompts_json FROM workspace_mcp_inventory LIMIT 1")
+          .get()
+      ).toEqual({ state: "queued", resources_json: null, prompts_json: null });
     } finally {
       db.close();
     }

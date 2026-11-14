@@ -27,9 +27,14 @@ for (const migration of [
   });
 }
 
-test("the MCP instance migration selects only its Gateway publication", () => {
-  assert.deepEqual(selectTargets(["sql-migrations/d1/042_mcp_server_instances.sql"]), ["gateway"]);
-});
+for (const migration of [
+  "042_mcp_server_instances.sql",
+  "043_mcp_resource_prompt_discovery.sql",
+]) {
+  test(`the MCP ${migration} migration selects only its Gateway publication`, () => {
+    assert.deepEqual(selectTargets([`sql-migrations/d1/${migration}`]), ["gateway"]);
+  });
+}
 
 for (const migration of ["0012_workspace_activations.sql", "0013_activation_runs.sql"]) {
   test(`the operational ${migration} migration selects its Tenants owner publication`, () => {

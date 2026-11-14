@@ -1,5 +1,9 @@
 import { currentMcpAuthority } from "./mcp-authority";
-import type { McpDiscoveredTool } from "@spineworkspace/contracts";
+import type {
+  McpDiscoveredPrompt,
+  McpDiscoveredResource,
+  McpDiscoveredTool,
+} from "@spineworkspace/contracts";
 import { approvedWebhookUrl, sha256 } from "./developer-delivery";
 
 export interface McpDiscoveryEnv {
@@ -22,6 +26,8 @@ export interface InventoryRow {
   lease_until: string | null;
   snapshot_hash: string | null;
   tools_json: string | null;
+  resources_json: string | null;
+  prompts_json: string | null;
   reviewed_hash: string | null;
   reviewed_by: string | null;
   last_error: string | null;
@@ -81,6 +87,66 @@ export function parseDiscoveredTools(value: unknown): McpDiscoveredTool[] {
     };
   });
 }
+export function parseDiscoveredResources(value: unknown): McpDiscoveredResource[] {
+  if (!Array.isArray(value) || value.length > MAX_TOOLS) invalid("invalid_resource_inventory");
+  return value.map((item) => {
+    if (
+      !object(item) ||
+      typeof item.uri !== "string" ||
+      item.uri.length < 1 ||
+      item.uri.length > 2048 ||
+      /[\u0000-\u001f\u007f]/.test(item.uri) ||
+      (item.name !== undefined && (typeof item.name !== "string" || item.name.length > 240)) ||
+      (item.description !== undefined &&
+        (typeof item.description !== "string" || item.description.length > 2000)) ||
+      (item.mimeType !== undefined &&
+        (typeof item.mimeType !== "string" || item.mimeType.length > 240))
+    )
+      invalid("invalid_resource_schema");
+    return {
+      uri: item.uri,
+      name: typeof item.name === "string" ? item.name : "",
+      description: typeof item.description === "string" ? item.description : "",
+      mimeType: typeof item.mimeType === "string" ? item.mimeType : null,
+    };
+  });
+}
+export function parseDiscoveredPrompts(value: unknown): McpDiscoveredPrompt[] {
+  if (!Array.isArray(value) || value.length > MAX_TOOLS) invalid("invalid_prompt_inventory");
+  return value.map((item) => {
+    if (
+      !object(item) ||
+      typeof item.name !== "string" ||
+      !/^[a-zA-Z0-9_.-]{1,128}$/.test(item.name) ||
+      (item.description !== undefined &&
+        (typeof item.description !== "string" || item.description.length > 2000)) ||
+      (item.arguments !== undefined && !Array.isArray(item.arguments))
+    )
+      invalid("invalid_prompt_schema");
+    const args = item.arguments ?? [];
+    if (args.length > 100) invalid("invalid_prompt_schema");
+    return {
+      name: item.name,
+      description: typeof item.description === "string" ? item.description : "",
+      arguments: args.map((argument) => {
+        if (
+          !object(argument) ||
+          typeof argument.name !== "string" ||
+          !/^[a-zA-Z0-9_.-]{1,128}$/.test(argument.name) ||
+          (argument.description !== undefined &&
+            (typeof argument.description !== "string" || argument.description.length > 2000)) ||
+          (argument.required !== undefined && typeof argument.required !== "boolean")
+        )
+          invalid("invalid_prompt_schema");
+        return {
+          name: argument.name,
+          description: typeof argument.description === "string" ? argument.description : "",
+          required: argument.required === true,
+        };
+      }),
+    };
+  });
+}
 function canonical(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
   if (object(value))
@@ -91,8 +157,25 @@ function canonical(value: unknown): string {
   return JSON.stringify(value);
 }
 export const mcpSchemaHash = (value: Record<string, unknown>) => sha256(canonical(value));
-export const inventorySnapshotHash = (url: string, tools: McpDiscoveredTool[]) =>
-  sha256(canonical({ url, protocolVersion: MCP_PROTOCOL_VERSION, tools }));
+export const inventorySnapshotHash = (
+  url: string,
+  tools: McpDiscoveredTool[],
+  resources?: McpDiscoveredResource[],
+  prompts?: McpDiscoveredPrompt[]
+) =>
+  sha256(
+    canonical(
+      resources === undefined && prompts === undefined
+        ? { url, protocolVersion: MCP_PROTOCOL_VERSION, tools }
+        : {
+            url,
+            protocolVersion: MCP_PROTOCOL_VERSION,
+            tools,
+            resources: resources ?? [],
+            prompts: prompts ?? [],
+          }
+    )
+  );
 async function boundedBody(response: Response): Promise<unknown> {
   if (!response.headers.get("content-type")?.toLowerCase().startsWith("application/json"))
     invalid("unsupported_mcp_transport");
@@ -132,7 +215,12 @@ async function discover(
   let session: string | null = null,
     seq = 0;
   async function rpc(
-    method: "initialize" | "notifications/initialized" | "tools/list",
+    method:
+      | "initialize"
+      | "notifications/initialized"
+      | "tools/list"
+      | "resources/list"
+      | "prompts/list",
     params: Record<string, unknown> = {}
   ) {
     if (!(await assertCurrent())) invalid("discovery_claim_changed");
@@ -190,38 +278,54 @@ async function discover(
   if (!object(initialized.capabilities) || !object(initialized.capabilities.tools))
     invalid("mcp_tools_not_supported");
   await rpc("notifications/initialized");
-  const tools: McpDiscoveredTool[] = [],
-    names = new Set<string>(),
-    cursors = new Set<string>();
-  let cursor: string | undefined;
-  for (let page = 0; page < MAX_PAGES; page++) {
-    const result = await rpc("tools/list", cursor ? { cursor } : {});
-    for (const tool of parseDiscoveredTools(result.tools)) {
-      if (names.has(tool.name) || tools.length === MAX_TOOLS) invalid("duplicate_or_excess_tools");
-      names.add(tool.name);
-      tools.push(tool);
+  async function pages<T>(
+    method: "tools/list" | "resources/list" | "prompts/list",
+    key: "tools" | "resources" | "prompts",
+    parse: (value: unknown) => T[],
+    identity: (value: T) => string
+  ): Promise<T[]> {
+    const values: T[] = [],
+      identities = new Set<string>(),
+      cursors = new Set<string>();
+    let cursor: string | undefined;
+    for (let page = 0; page < MAX_PAGES; page++) {
+      const result = await rpc(method, cursor ? { cursor } : {});
+      for (const value of parse(result[key])) {
+        const id = identity(value);
+        if (identities.has(id) || values.length === MAX_TOOLS)
+          invalid(`duplicate_or_excess_${key}`);
+        identities.add(id);
+        values.push(value);
+      }
+      if (result.nextCursor === undefined)
+        return values.sort((a, b) => identity(a).localeCompare(identity(b)));
+      if (
+        typeof result.nextCursor !== "string" ||
+        !result.nextCursor ||
+        result.nextCursor.length > 1024 ||
+        cursors.has(result.nextCursor)
+      )
+        invalid("invalid_mcp_cursor");
+      cursor = result.nextCursor;
+      cursors.add(cursor);
     }
-    if (result.nextCursor === undefined) {
-      tools.sort((a, b) => a.name.localeCompare(b.name));
-      const serialized = canonical(tools);
-      if (new TextEncoder().encode(serialized).byteLength > MAX_BODY)
-        invalid("mcp_response_too_large");
-      return {
-        tools,
-        hash: await inventorySnapshotHash(url, tools),
-      };
-    }
-    if (
-      typeof result.nextCursor !== "string" ||
-      !result.nextCursor ||
-      result.nextCursor.length > 1024 ||
-      cursors.has(result.nextCursor)
-    )
-      invalid("invalid_mcp_cursor");
-    cursor = result.nextCursor;
-    cursors.add(cursor);
+    invalid("mcp_pagination_limit");
   }
-  invalid("mcp_pagination_limit");
+  const tools = await pages("tools/list", "tools", parseDiscoveredTools, (value) => value.name);
+  const resources = object(initialized.capabilities.resources)
+    ? await pages("resources/list", "resources", parseDiscoveredResources, (value) => value.uri)
+    : [];
+  const prompts = object(initialized.capabilities.prompts)
+    ? await pages("prompts/list", "prompts", parseDiscoveredPrompts, (value) => value.name)
+    : [];
+  const serialized = canonical({ tools, resources, prompts });
+  if (new TextEncoder().encode(serialized).byteLength > MAX_BODY) invalid("mcp_response_too_large");
+  return {
+    tools,
+    resources,
+    prompts,
+    hash: await inventorySnapshotHash(url, tools, resources, prompts),
+  };
 }
 /** Private Worker only: no caller-controlled network binding or credentials. */
 export async function drainMcpDiscovery(
@@ -306,7 +410,7 @@ export async function drainMcpDiscovery(
       const result = await discover(url, send, current);
       const written = await db
         .prepare(
-          `UPDATE workspace_mcp_inventory SET state='discovered',snapshot_hash=?1,tools_json=?2,protocol_version=?3,discovered_url=?10,last_error=NULL,claim_id=NULL,lease_until=NULL,updated_at=?4
+          `UPDATE workspace_mcp_inventory SET state='discovered',snapshot_hash=?1,tools_json=?2,resources_json=?11,prompts_json=?12,protocol_version=?3,discovered_url=?10,last_error=NULL,claim_id=NULL,lease_until=NULL,updated_at=?4
         WHERE tenant_id=?5 AND workspace_id=?6 AND server_id=?7 AND revision=?8 AND claim_id=?9 AND state='discovering' AND lease_until>?4
         AND ${currentMcpAuthority("workspace_mcp_inventory.tenant_id", "workspace_mcp_inventory.workspace_id", "workspace_mcp_inventory.requested_by")}
         AND EXISTS(SELECT 1 FROM tenant_mcp_servers WHERE tenant_id=?5 AND id=?7 AND status<>'revoked' AND server_url=?10)`
@@ -321,7 +425,9 @@ export async function drainMcpDiscovery(
           row.server_id,
           row.revision,
           claim,
-          row.server_url
+          row.server_url,
+          JSON.stringify(result.resources),
+          JSON.stringify(result.prompts)
         )
         .run();
       if (written.success !== true) throw new Error("mcp_store_unavailable");

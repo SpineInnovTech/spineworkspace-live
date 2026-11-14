@@ -151,6 +151,12 @@ const discoveredCapability = z
     schemaHash: z.string().regex(/^[a-f0-9]{64}$/),
   })
   .strict();
+const discoveredResource = z
+  .object({
+    uri: z.string().trim().min(1).max(2048),
+    metadataHash: z.string().regex(/^[a-f0-9]{64}$/),
+  })
+  .strict();
 
 export const mcpDiscoveryEvidenceSchema = z
   .object({
@@ -158,7 +164,7 @@ export const mcpDiscoveryEvidenceSchema = z
     instanceId: text,
     protocolVersion: text,
     tools: z.array(discoveredCapability).max(200),
-    resources: z.array(discoveredCapability).max(200),
+    resources: z.array(discoveredResource).max(200),
     prompts: z.array(discoveredCapability).max(200),
     snapshotHash: z.string().regex(/^[a-f0-9]{64}$/),
     state: z.enum(["pending", "verified", "stale", "failed", "revoked"]),

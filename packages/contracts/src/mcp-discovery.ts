@@ -6,6 +6,22 @@ const tool = z.object({
   description: z.string().max(2000),
   inputSchema: z.record(z.string(), z.unknown()),
 });
+const resource = z.object({
+  uri: z.string().min(1).max(2048),
+  name: z.string().max(240),
+  description: z.string().max(2000),
+  mimeType: z.string().max(240).nullable(),
+});
+const promptArgument = z.object({
+  name: z.string().regex(/^[a-zA-Z0-9_.-]{1,128}$/),
+  description: z.string().max(2000),
+  required: z.boolean(),
+});
+const prompt = z.object({
+  name: z.string().regex(/^[a-zA-Z0-9_.-]{1,128}$/),
+  description: z.string().max(2000),
+  arguments: z.array(promptArgument).max(100),
+});
 export const mcpInventorySnapshot = z.object({
   version: z.literal("mcp-inventory.v1"),
   scope: z.object({ tenantId: z.string().min(1), workspaceId: z.string().min(1) }),
@@ -38,6 +54,8 @@ export const mcpInventorySnapshot = z.object({
           .regex(/^[a-f0-9]{64}$/)
           .nullable(),
         tools: z.array(tool).max(100),
+        resources: z.array(resource).max(100),
+        prompts: z.array(prompt).max(100),
         lastError: z.string().nullable(),
         updatedAt: z.string(),
         provisioning: mcpProvisioningReadModelSchema.optional(),
@@ -48,6 +66,8 @@ export const mcpInventorySnapshot = z.object({
 });
 export type McpInventorySnapshot = z.infer<typeof mcpInventorySnapshot>;
 export type McpDiscoveredTool = z.infer<typeof tool>;
+export type McpDiscoveredResource = z.infer<typeof resource>;
+export type McpDiscoveredPrompt = z.infer<typeof prompt>;
 export function parseMcpInventorySnapshot(value: unknown): McpInventorySnapshot | null {
   const result = mcpInventorySnapshot.safeParse(value);
   return result.success ? result.data : null;

@@ -242,8 +242,18 @@ export async function projectMcpProvisioningReadModel(
               schemaHash: await mcpSchemaHash(tool.inputSchema),
             }))
           ),
-          resources: [],
-          prompts: [],
+          resources: await Promise.all(
+            item.resources.map(async (resource) => ({
+              uri: resource.uri,
+              metadataHash: await mcpSchemaHash(resource),
+            }))
+          ),
+          prompts: await Promise.all(
+            item.prompts.map(async (prompt) => ({
+              name: prompt.name,
+              schemaHash: await mcpSchemaHash(prompt),
+            }))
+          ),
           snapshotHash: item.snapshotHash,
           state:
             item.state === "stale"
