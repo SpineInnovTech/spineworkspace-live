@@ -81,6 +81,12 @@ describe("estate planning notes", () => {
     expect(decision?.className).not.toContain("leading-snug");
     const price = [...container.querySelectorAll("div")].find((node) => node.textContent === "$49-199/seat");
     expectCardInset(price);
+    const recommended = [...container.querySelectorAll("span")].find((node) =>
+      node.textContent?.includes("Recommended: A"),
+    );
+    const recommendedDot = recommended?.querySelector("span");
+    expect(recommendedDot?.className).toContain("bg-success-muted-foreground");
+    expect(recommendedDot?.className).not.toMatch(/(?:^|\s)bg-success(?:\s|$)/);
   });
 
   it("sends recorded prices to billing instead of a checkout button", async () => {
@@ -148,6 +154,18 @@ describe("estate planning notes", () => {
     expect(freeConnectors?.className).toContain("text-success-muted-foreground");
     expect(freeConnectors?.className).not.toContain("text-primary-foreground");
     expect(freeConnectors?.className).not.toMatch(/(?:^|\s)bg-success(?:\s|$)/);
+    const eyebrow = [...container.querySelectorAll("div")].find((node) =>
+      node.textContent?.includes("per-connector pricing is wrong"),
+    );
+    const eyebrowDot = eyebrow?.querySelector("span");
+    expect(eyebrowDot?.className).toContain("bg-success-muted-foreground");
+    expect(eyebrowDot?.className).not.toMatch(/(?:^|\s)bg-success(?:\s|$)/);
+    const unlimited = [...container.querySelectorAll("span")].find((node) =>
+      node.textContent?.includes("Unlimited connectors") && node.className.includes("bg-foreground"),
+    );
+    const unlimitedDot = unlimited?.querySelector("span");
+    expect(unlimitedDot?.className).toContain("bg-success-muted");
+    expect(unlimitedDot?.className).not.toMatch(/(?:^|\s)bg-success(?:\s|$)/);
   });
 
   it("does not sell a capability tier from the planning note", async () => {
@@ -287,6 +305,9 @@ describe("estate planning notes", () => {
     );
     expect(invariant?.className).toContain("text-sm");
     expect(invariant?.className).not.toContain("text-[11px]");
+    const openGap = [...container.querySelectorAll("span")].find((node) => node.textContent === "G-02");
+    expect(openGap?.previousElementSibling?.className).toContain("bg-warning-muted-foreground");
+    expect(openGap?.previousElementSibling?.className).not.toMatch(/(?:^|\s)bg-warning(?:\s|$)/);
   });
 
   it("gives the intelligence note one console heading", async () => {

@@ -180,9 +180,9 @@ const CUMULATIVE_PLAN = [
 
 function StatusDot({ status }: { status: string }) {
   const map: Record<string, string> = {
-    closed: "bg-success", verified: "bg-success",
-    open: "bg-warning", partly: "bg-primary", superseded: "bg-muted-foreground",
-    live: "bg-success", build: "bg-muted-foreground",
+    closed: "bg-success-muted-foreground", verified: "bg-success-muted-foreground",
+    open: "bg-warning-muted-foreground", partly: "bg-primary", superseded: "bg-muted-foreground",
+    live: "bg-success-muted-foreground", build: "bg-muted-foreground",
   };
   return <span className={`inline-block h-2 w-2 rounded-full ${map[status] || "bg-border"}`} />;
 }

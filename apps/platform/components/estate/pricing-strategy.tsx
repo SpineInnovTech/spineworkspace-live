@@ -115,7 +115,7 @@ export function PricingStrategy() {
       <div className="px-4 py-4 lg:px-6">
         <div className="max-w-[760px]">
           <div className="inline-flex items-center gap-2 rounded-full border border-success/30 bg-success/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--success-muted-foreground)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-success" />
+            <span className="h-1.5 w-1.5 rounded-full bg-success-muted-foreground" />
             You&apos;re right — per-connector pricing is wrong
           </div>
           <p className="mt-4 font-display text-balance text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
@@ -128,7 +128,7 @@ export function PricingStrategy() {
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1.5 text-[11px] font-semibold text-background">
-              <span className="h-1.5 w-1.5 rounded-full bg-success" /> Unlimited connectors
+              <span className="h-1.5 w-1.5 rounded-full bg-success-muted" /> Unlimited connectors
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-[11px] font-medium text-muted-foreground">
               Pay-as-you-go · no seat tax

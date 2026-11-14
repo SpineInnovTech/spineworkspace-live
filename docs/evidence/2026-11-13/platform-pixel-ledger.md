@@ -153,6 +153,10 @@ The schema, route, and mapping filters, the workspace version comparison and dra
 
 Integrations no longer repeats a second page title under the console heading. The connect steps stay. Capability cards, schema and route details, policy definitions, knowledge results, context domains, MCP server rows, the tool inventory, governance plan details, and the evidence loading line now use a muted inset on the console border. Schema, route, policy, capability, and knowledge search, plus the MCP server name and endpoint, use `ConsoleInput`. The connected-tools note uses the console card. Capability and Integration Manager tests passed, and platform typecheck passed. These screens were not opened in a signed-in browser.
 
+## Planning-note marks, 2026-11-14
+
+Open gaps on the cumulative plan used a warning-orange dot. On the warning fill that is 2.52:1. On the canvas it is 2.58:1. The dot now uses the warning badge text: 6.37:1 on the fill and 6.54:1 on the canvas. Closed, verified, and live marks use the success badge text. The pricing eyebrow and the commercial recommendation use that same success text. The inverse “Unlimited connectors” chip is navy in light and near-white in dark, so the solid success accent falls to 1.52:1 in dark mode. That dot uses the success fill: 12.04:1 on navy and 10.50:1 on the light foreground. A local stylesheet is in `console-plan-marks-1440.png`. That render is not an authenticated open. Verdict remains PARTIALLY COMPLETE.
+
 ## Status dots, 2026-11-14
 
 Status pills and the overview marks draw a solid status dot. Warning orange `#F97316` on the badge fill `#FEF3C7` is 2.52:1. The same orange on a white card is 2.80:1. Both are under the 3:1 bar for a status graphic. The dot now uses the badge text: `#92400E` on the warning fill is 6.37:1, and on white is 7.31:1. Success, danger, and info dots use their badge text as well. In dark mode the badge text on the tinted card is 7.39:1 to 8.71:1. Neutral dots stay muted. A local stylesheet of the light and dark pills is in `console-status-dots-1440.png`. That render is not an authenticated open. Verdict remains PARTIALLY COMPLETE.

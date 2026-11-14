@@ -376,7 +376,7 @@ export function CommercialPlaybook() {
 
         <div className="mt-4 flex flex-wrap gap-2">
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-[11px] text-muted-foreground">
-            <span className="h-2 w-2 rounded-full bg-success" /> Recommended: A → B → C
+            <span className="h-2 w-2 rounded-full bg-success-muted-foreground" /> Recommended: A → B → C
           </span>
           <span className="inline-flex items-center rounded-full border border-border px-3 py-1.5 text-[11px] text-muted-foreground">Start with A this week, B next sprint, C over quarters</span>
         </div>

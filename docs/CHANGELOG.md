@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-14 — Planning-note marks use the badge pair
+
+- Open gap marks and the pricing and commercial success marks use the badge pair. Warning orange on the gap fill was 2.52:1, and on the canvas was 2.58:1. The inverse connector dot was 1.52:1 in dark mode. The badge text is 6.37:1 on the warning fill. The inverse dot uses the success fill, which is 12.04:1 on navy and 10.50:1 on the light foreground. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-14 — Status dots use the badge text
 
 - Status dots use the badge text color. The warning dot on its badge fill was 2.52:1, and the same orange on a white card was 2.80:1. The badge text is 6.37:1 on the warning fill and 7.31:1 on white. Success, danger, and info dots use the same pair. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
