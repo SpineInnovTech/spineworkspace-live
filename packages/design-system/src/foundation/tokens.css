@@ -166,6 +166,7 @@
   --success: var(--iw-success);
   --warning: var(--iw-warning);
   --info: var(--iw-info);
+  --danger: var(--iw-danger);
   /* Console notes reference these names. They follow the badge pairs, including dark mode. */
   --success-muted: var(--iw-success-fill);
   --success-muted-foreground: var(--iw-success-text);
@@ -252,6 +253,7 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-info: var(--info);
+  --color-danger: var(--danger);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

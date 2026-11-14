@@ -36,3 +36,11 @@ it("points console status fills at the theme badge pairs", () => {
     expect(dark).toContain(`${token}:`);
   }
 });
+
+it("registers the danger ring on the same accent as the badge", () => {
+  const root = css.slice(css.indexOf(":root {"), css.indexOf("\n.dark {"));
+  const theme = css.slice(css.indexOf("@theme inline"));
+  expect(root).toContain("--danger: var(--iw-danger);");
+  expect(theme).toContain("--color-danger: var(--danger);");
+  expect(css.slice(css.indexOf("\n.dark {"))).toContain("--iw-danger:");
+});

@@ -153,6 +153,10 @@ The schema, route, and mapping filters, the workspace version comparison and dra
 
 Integrations no longer repeats a second page title under the console heading. The connect steps stay. Capability cards, schema and route details, policy definitions, knowledge results, context domains, MCP server rows, the tool inventory, governance plan details, and the evidence loading line now use a muted inset on the console border. Schema, route, policy, capability, and knowledge search, plus the MCP server name and endpoint, use `ConsoleInput`. The connected-tools note uses the console card. Capability and Integration Manager tests passed, and platform typecheck passed. These screens were not opened in a signed-in browser.
 
+## Danger ring, 2026-11-14
+
+The cumulative-plan CRITICAL chip uses `ring-danger/40` beside HIGH, which uses `ring-warning/40`. The platform theme registered success, warning, and info, and did not register danger, so the critical ring did not resolve. `--danger` now follows `--iw-danger`, and the theme color is `--color-danger`. Dark mode already redefines `--iw-danger`. A Tailwind compile of `cumulative-plan.tsx` emitted `.ring-danger\/40` as `color-mix(in oklab, var(--danger) 40%, transparent)`. A local stylesheet of the light and dark critical and high chips is in `console-danger-ring-1440.png`. That render is not an authenticated open. Verdict remains PARTIALLY COMPLETE.
+
 ## Status fills, 2026-11-14
 
 The platform stylesheet is `packages/design-system/src/foundation/tokens.css`. Estate notes and the release-review sentence use `--warning-muted`, `--success-muted`, `--danger-muted`, `--info-muted`, and the matching foreground names. Those names were not defined, so the fills and the status text did not resolve. They now alias the existing badge pairs (`--iw-warning-fill` / `--iw-warning-text` and the success, danger, and info pairs). Dark mode redefines those pairs, so the aliases follow. Light contrast is 6.37–7.15. Dark text on the tinted card is 7.39–8.71. A local stylesheet of the light and dark pairs is in `console-status-muted-1440.png`. That render is not an authenticated open. Verdict remains PARTIALLY COMPLETE.
