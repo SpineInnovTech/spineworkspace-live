@@ -44,3 +44,28 @@ it("registers the danger ring on the same accent as the badge", () => {
   expect(theme).toContain("--color-danger: var(--danger);");
   expect(css.slice(css.indexOf("\n.dark {"))).toContain("--iw-danger:");
 });
+
+it("registers muted status colors for readable banner and chip text", () => {
+  const theme = css.slice(css.indexOf("@theme inline"));
+  for (const name of [
+    "--color-success-muted: var(--success-muted);",
+    "--color-success-muted-foreground: var(--success-muted-foreground);",
+    "--color-warning-muted: var(--warning-muted);",
+    "--color-warning-muted-foreground: var(--warning-muted-foreground);",
+    "--color-danger-muted: var(--danger-muted);",
+    "--color-danger-muted-foreground: var(--danger-muted-foreground);",
+    "--color-info-muted: var(--info-muted);",
+    "--color-info-muted-foreground: var(--info-muted-foreground);",
+  ]) {
+    expect(theme).toContain(name);
+  }
+  const banner = readFileSync(
+    new URL("../../../packages/design-system/src/platform/banner.tsx", import.meta.url),
+    "utf8",
+  );
+  expect(banner).toContain("bg-warning-muted text-warning-muted-foreground");
+  expect(banner).toContain("bg-success-muted text-success-muted-foreground");
+  expect(banner).toContain("bg-info-muted text-info-muted-foreground");
+  expect(banner).toContain("bg-danger-muted text-danger-muted-foreground");
+  expect(banner).toContain("bg-primary/10 text-foreground");
+});

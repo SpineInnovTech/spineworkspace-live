@@ -23,7 +23,7 @@ const GITHUB_ESTATE = [
   },
   {
     cat: "Published design system — use it, don't rebuild it",
-    color: "bg-success/15 text-success",
+    color: "bg-success-muted text-success-muted-foreground",
     repos: [
       { name: "design-system", size: "136 KB", lang: "TypeScript", note: "Public. @spineworkspace/design-system v1.0.0 — --iw-* tokens, 47 primitives, Twin grammar. Import it, don't copy it.", action: "PUBLISHED" },
     ],
@@ -196,9 +196,9 @@ function SevBadge({ sev }: { sev: string }) {
 function ActionBadge({ action }: { action: string }) {
   const map: Record<string, string> = {
     "BUILD HERE": "bg-foreground text-background",
-    "PUBLISHED": "bg-success/15 text-success",
-    "HARVEST": "bg-warning/15 text-warning",
-    "HARVEST UX": "bg-primary/15 text-primary",
+    "PUBLISHED": "bg-success-muted text-success-muted-foreground",
+    "HARVEST": "bg-warning-muted text-warning-muted-foreground",
+    "HARVEST UX": "bg-primary/15 text-foreground",
     "MIGRATE": "bg-primary text-primary-foreground",
     "MIGRATED": "bg-[var(--success-muted)] text-[var(--success-muted-foreground)] ring-1 ring-success/40",
     "COMPARE": "bg-[var(--info-muted)] text-[var(--info-muted-foreground)] ring-1 ring-info/40",
@@ -522,10 +522,10 @@ export function CumulativePlan() {
             <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
               <div className={consoleRecordTitleClass}>How we&apos;ll know it&apos;s real</div>
               <ul className="mt-2 space-y-1.5 text-sm leading-6 text-foreground">
-                <li className="flex gap-2"><span className="text-success">✓</span> <span><code className="rounded bg-muted px-1 py-0.5 text-[11px]">verify:gateway-bindings</code> green on every PR</span></li>
-                <li className="flex gap-2"><span className="text-success">✓</span> <span><code className="rounded bg-muted px-1 py-0.5 text-[11px]">verify:spine-schema</code> + <code className="rounded bg-muted px-1 py-0.5 text-[11px]">verify:intelligence-govern</code> green</span></li>
-                <li className="flex gap-2"><span className="text-success">✓</span> <span>Second-tenant denial receipt (not just first-tenant happy path)</span></li>
-                <li className="flex gap-2"><span className="text-success">✓</span> <span>Public-path 200 on domain-scoped reads with real founder grant</span></li>
+                <li className="flex gap-2"><span className="text-success-muted-foreground">✓</span> <span><code className="rounded bg-muted px-1 py-0.5 text-[11px]">verify:gateway-bindings</code> green on every PR</span></li>
+                <li className="flex gap-2"><span className="text-success-muted-foreground">✓</span> <span><code className="rounded bg-muted px-1 py-0.5 text-[11px]">verify:spine-schema</code> + <code className="rounded bg-muted px-1 py-0.5 text-[11px]">verify:intelligence-govern</code> green</span></li>
+                <li className="flex gap-2"><span className="text-success-muted-foreground">✓</span> <span>Second-tenant denial receipt (not just first-tenant happy path)</span></li>
+                <li className="flex gap-2"><span className="text-success-muted-foreground">✓</span> <span>Public-path 200 on domain-scoped reads with real founder grant</span></li>
               </ul>
             </div>
             <div className="rounded-lg border border-border bg-card p-4 shadow-sm">

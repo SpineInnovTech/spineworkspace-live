@@ -51,7 +51,7 @@ function Unavailable({
       role="status"
       className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-card px-6 py-12 text-center"
     >
-      <div className="flex size-10 items-center justify-center rounded-full bg-muted text-warning">
+      <div className="flex size-10 items-center justify-center rounded-full bg-muted text-warning-muted-foreground">
         <AlertTriangle className="size-5" aria-hidden />
       </div>
       <p className={consoleRecordTitleClass}>No compiled configuration to show</p>
@@ -94,8 +94,8 @@ function ChecksBadge({ artifact }: { artifact: FabricLaneArtifact }) {
     status === "not-evaluated"
       ? "border-border text-muted-foreground"
       : status === "passing"
-        ? "border-success/40 text-success"
-        : "border-warning/40 text-warning";
+        ? "border-success/40 text-success-muted-foreground"
+        : "border-warning/40 text-warning-muted-foreground";
   return <p className={`rounded-md border px-2 py-0.5 text-sm leading-6 ${tone}`}>{label}</p>;
 }
 

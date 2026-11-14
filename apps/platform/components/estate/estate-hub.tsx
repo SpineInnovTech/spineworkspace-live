@@ -62,10 +62,10 @@ const CATEGORIES = [
 ];
 
 const HOSTING_COLOR: Record<string, string> = {
-  "Cloudflare Workers": "border-primary/30 bg-primary/10 text-primary",
+  "Cloudflare Workers": "border-primary/30 bg-primary/10 text-foreground",
   Vercel: "border-foreground bg-foreground text-background",
-  Lovable: "border-destructive/30 bg-destructive/10 text-destructive",
-  Firebase: "border-warning/40 bg-warning/15 text-warning",
+  Lovable: "border-destructive/30 bg-danger-muted text-danger-muted-foreground",
+  Firebase: "border-warning/40 bg-warning-muted text-warning-muted-foreground",
   "External (Cloudflare-protected)": "border-border bg-muted text-muted-foreground",
 };
 
@@ -179,7 +179,7 @@ export function EstateHub() {
                     <div className="mt-2 text-sm font-medium leading-6 text-foreground">→ Build here. Ship to Cloudflare.</div>
                   </div>
 
-                  <div className="rounded-lg border border-warning/40 bg-warning/10 p-4 text-warning">
+                  <div className="rounded-lg border border-warning/40 bg-warning-muted p-4 text-warning-muted-foreground">
                     <div className="text-sm font-semibold leading-6 tracking-tight">Tier 3 — Harvest</div>
                     <div className="mt-1 text-sm leading-6 font-medium">Lovable / Firebase</div>
                     <div className="mt-1 text-sm leading-6">4 human workbenches with real UX to steal. Don&apos;t maintain — <span className="font-semibold">extract patterns</span> and rebuild in Tier 2.</div>
@@ -325,7 +325,7 @@ export function EstateHub() {
                           <div className="mt-3 rounded-lg bg-foreground p-4 text-sm font-medium leading-6 text-background">★ You are here — build new workbenches in this project</div>
                         )}
                         {item.id === 26 && (
-                          <div className="mt-3 rounded-lg bg-warning/10 p-4 text-sm leading-6 text-warning ring-1 ring-warning/40">
+                          <div className="mt-3 rounded-lg bg-warning-muted p-4 text-sm leading-6 text-warning-muted-foreground ring-1 ring-warning/40">
                             Harvest candidate — real CS UX to port into <code className="rounded bg-card px-1">packages/workbenches/cs</code>
                           </div>
                         )}
@@ -337,7 +337,7 @@ export function EstateHub() {
             </div>
 
             {/* Issues */}
-            <div className="mt-6 rounded-lg border border-warning/40 bg-warning/10 p-4 text-warning">
+            <div className="mt-6 rounded-lg border border-warning/40 bg-warning-muted p-4 text-warning-muted-foreground">
               <h3 className="text-sm font-semibold leading-6 tracking-tight">Notes recorded on 2026-11-03</h3>
               <p className="mt-2 text-sm leading-6">These notes are not rechecked. They are not the current incident list.</p>
               <div className="mt-3 grid gap-2 md:grid-cols-2">

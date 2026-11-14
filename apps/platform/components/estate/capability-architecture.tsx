@@ -298,7 +298,7 @@ export function CapabilityArchitecture() {
       {/* Hero */}
       <div className="px-4 py-4 lg:px-6">
         <div className="max-w-[760px]">
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+          <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground">
             <span className="h-1.5 w-1.5 rounded-full bg-primary" />
             You&apos;re right — the shell is common. AI is the product.
           </div>
@@ -341,8 +341,8 @@ export function CapabilityArchitecture() {
               </div>
             ))}
             <div className="col-span-12 sm:col-span-6 lg:col-span-2 rounded-lg border border-primary/30 bg-primary/10 p-4">
-              <div className="text-sm font-semibold leading-6 tracking-tight text-primary">Work · role-specific</div>
-              <div className="mt-2 text-sm leading-6 text-primary">16 views per role. This is where AI capabilities differentiate. Tool vs Cognitive.</div>
+              <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">Work · role-specific</div>
+              <div className="mt-2 text-sm leading-6 text-foreground">16 views per role. This is where AI capabilities differentiate. Tool vs Cognitive.</div>
               <div className="mt-2 inline-flex rounded-full bg-primary px-2 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-foreground">The product</div>
             </div>
           </div>
@@ -353,7 +353,7 @@ export function CapabilityArchitecture() {
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 font-medium text-foreground">
               Standalone: each role can deploy separately via subdomain
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 font-medium text-primary">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 font-medium text-foreground">
               Commercial: charge by cognitive capabilities, not by shell
             </span>
           </div>
@@ -390,7 +390,7 @@ export function CapabilityArchitecture() {
                 <div className={`mt-3 text-sm leading-6 ${selectedRole === role.id ? "text-background/75" : "text-muted-foreground"}`}>{role.description}</div>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {role.aiFeatures.slice(0, 3).map((f) => (
-                    <span key={f} className={`rounded-full px-2 py-1 text-[11px] font-medium ${selectedRole === role.id ? "bg-background/15 text-background ring-1 ring-background/30" : "bg-primary/10 text-primary ring-1 ring-primary/20"}`}>
+                    <span key={f} className={`rounded-full px-2 py-1 text-[11px] font-medium ${selectedRole === role.id ? "bg-background/15 text-background ring-1 ring-background/30" : "bg-primary/10 text-foreground ring-1 ring-primary/20"}`}>
                       {f}
                     </span>
                   ))}
@@ -443,14 +443,14 @@ export function CapabilityArchitecture() {
                     <div className="mt-3 text-sm leading-6 text-muted-foreground">{selected.toolCount} capabilities · governance: allowed / approval_required</div>
                   </div>
                   <div className="col-span-12 md:col-span-6 rounded-lg border border-primary/30 bg-primary/10 p-4">
-                    <div className="text-sm font-semibold leading-6 tracking-tight text-primary">Cognitive plane — the SKU</div>
-                    <div className="mt-1 text-sm leading-6 text-primary">AI features you charge for. This is the commercial differentiator.</div>
+                    <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">Cognitive plane — the SKU</div>
+                    <div className="mt-1 text-sm leading-6 text-foreground">AI features you charge for. This is the commercial differentiator.</div>
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       {selected.aiFeatures.map((f) => (
                         <span key={f} className="rounded-full bg-primary px-2.5 py-1 text-[11px] font-semibold text-primary-foreground">{f}</span>
                       ))}
                     </div>
-                    <div className="mt-3 text-sm leading-6 text-primary">{selected.cognitiveCount} AI capabilities · plane: cognitive · this is what you monetize</div>
+                    <div className="mt-3 text-sm leading-6 text-foreground">{selected.cognitiveCount} AI capabilities · plane: cognitive · this is what you monetize</div>
                   </div>
                 </div>
 
@@ -466,8 +466,8 @@ export function CapabilityArchitecture() {
                       <div className="mt-1 text-sm leading-6 text-muted-foreground">Descope auth + entitlement check: does tenant have {selected.id} + cognitive tier?</div>
                     </div>
                     <div className="col-span-12 md:col-span-4 rounded-lg bg-primary/10 p-4 ring-1 ring-primary/30">
-                      <div className="text-sm font-semibold leading-6 tracking-tight text-primary">Charge</div>
-                      <div className="mt-1 text-sm leading-6 text-primary">Tool plane free, cognitive per-feature. {selected.price} unlocks {selected.cognitiveCount} AI features.</div>
+                      <div className="text-sm font-semibold leading-6 tracking-tight text-foreground">Charge</div>
+                      <div className="mt-1 text-sm leading-6 text-foreground">Tool plane free, cognitive per-feature. {selected.price} unlocks {selected.cognitiveCount} AI features.</div>
                     </div>
                   </div>
                 </div>
@@ -522,30 +522,30 @@ export function CapabilityArchitecture() {
               {TIERS.map((tier) => (
                 <div key={tier.id} className={`col-span-12 md:col-span-6 lg:col-span-3 rounded-lg border p-4 ${tier.popular ? "border-primary/40 bg-primary/10 shadow-sm" : "border-border bg-muted"}`}>
                   {tier.popular && <div className="inline-flex rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-foreground">Most popular</div>}
-                  <div className={`text-sm font-semibold leading-6 tracking-tight ${tier.popular ? "text-primary" : "text-foreground"} ${tier.popular ? "mt-2" : ""}`}>{tier.label}</div>
+                  <div className={`text-sm font-semibold leading-6 tracking-tight ${tier.popular ? "text-foreground" : "text-foreground"} ${tier.popular ? "mt-2" : ""}`}>{tier.label}</div>
                   <div className="mt-1 flex items-baseline gap-1">
-                    <span className={`font-display text-2xl font-semibold tracking-tight ${tier.popular ? "text-primary" : "text-foreground"}`}>{tier.price}</span>
-                    <span className={`text-sm leading-6 ${tier.popular ? "text-primary" : "text-muted-foreground"}`}>{tier.priceNote}</span>
+                    <span className={`font-display text-2xl font-semibold tracking-tight ${tier.popular ? "text-foreground" : "text-foreground"}`}>{tier.price}</span>
+                    <span className={`text-sm leading-6 ${tier.popular ? "text-foreground" : "text-muted-foreground"}`}>{tier.priceNote}</span>
                   </div>
                   <div className="mt-4 space-y-2.5 text-sm leading-6">
                     <div className="flex gap-2">
-                      <span className={tier.popular ? "text-primary" : "text-muted-foreground"}>Includes</span>
-                      <span className={`font-medium ${tier.popular ? "text-primary" : "text-foreground"}`}>{tier.includes}</span>
+                      <span className={tier.popular ? "text-foreground" : "text-muted-foreground"}>Includes</span>
+                      <span className={`font-medium ${tier.popular ? "text-foreground" : "text-foreground"}`}>{tier.includes}</span>
                     </div>
                     <div className="flex gap-2">
-                      <span className={tier.popular ? "text-primary" : "text-muted-foreground"}>Capabilities</span>
-                      <span className={`font-medium ${tier.popular ? "text-primary" : "text-foreground"}`}>{tier.capabilities}</span>
+                      <span className={tier.popular ? "text-foreground" : "text-muted-foreground"}>Capabilities</span>
+                      <span className={`font-medium ${tier.popular ? "text-foreground" : "text-foreground"}`}>{tier.capabilities}</span>
                     </div>
                     <div className="flex gap-2">
-                      <span className={tier.popular ? "text-primary" : "text-muted-foreground"}>AI</span>
-                      <span className={`font-semibold ${tier.popular ? "text-primary" : "text-foreground"}`}>{tier.ai}</span>
+                      <span className={tier.popular ? "text-foreground" : "text-muted-foreground"}>AI</span>
+                      <span className={`font-semibold ${tier.popular ? "text-foreground" : "text-foreground"}`}>{tier.ai}</span>
                     </div>
                     <div className="flex gap-2">
-                      <span className={tier.popular ? "text-primary" : "text-muted-foreground"}>Best for</span>
-                      <span className={tier.popular ? "text-primary" : "text-muted-foreground"}>{tier.bestFor}</span>
+                      <span className={tier.popular ? "text-foreground" : "text-muted-foreground"}>Best for</span>
+                      <span className={tier.popular ? "text-foreground" : "text-muted-foreground"}>{tier.bestFor}</span>
                     </div>
                   </div>
-                  <p className={`mt-4 text-sm leading-6 ${tier.popular ? "text-primary" : "text-muted-foreground"}`}>Recorded label: {tier.cta}. Checkout is not on this page.</p>
+                  <p className={`mt-4 text-sm leading-6 ${tier.popular ? "text-foreground" : "text-muted-foreground"}`}>Recorded label: {tier.cta}. Checkout is not on this page.</p>
                   <Button asChild className="mt-3 w-full">
                     <Link href="/billing">Open billing</Link>
                   </Button>

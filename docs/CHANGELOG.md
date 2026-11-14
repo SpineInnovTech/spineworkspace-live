@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-14 — Status sentences use the readable badge text
+
+- Console banners, status chips, and estate notes now paint their words with the badge text pairs. Warning on its wash was 2.53:1 and success was 3.32:1. The badge pairs are 6.37–7.15 in light and 7.39–8.71 in dark. A policy sentence on the primary wash uses the foreground. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
 ## 2026-11-14 — Critical severity rings use the danger accent
 
 - The cumulative-plan CRITICAL chip uses `ring-danger/40`. The platform theme now registers `--danger` on the existing danger accent, so that ring resolves in light and dark. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).

@@ -166,7 +166,7 @@ export function CommercialPlaybook() {
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-3 py-1.5 text-[11px] font-medium text-[var(--success-muted-foreground)] ring-1 ring-success/30">
                     19 listed · Cloudflare · traffic not measured
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-[11px] font-medium text-primary ring-1 ring-primary/30">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-[11px] font-medium text-foreground ring-1 ring-primary/30">
                     4 workbench addresses · Lovable/Firebase · billing is not measured
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-[11px] font-medium text-muted-foreground ring-1 ring-border">
@@ -208,9 +208,9 @@ export function CommercialPlaybook() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.16em] ${
-                      group.color === "emerald" ? "bg-success/15 text-success ring-1 ring-success/30" :
-                      group.color === "violet" ? "bg-primary/15 text-primary ring-1 ring-primary/30" :
-                      "bg-warning/15 text-warning ring-1 ring-warning/40"
+                      group.color === "emerald" ? "bg-success-muted text-success-muted-foreground ring-1 ring-success/30" :
+                      group.color === "violet" ? "bg-primary/15 text-foreground ring-1 ring-primary/30" :
+                      "bg-warning-muted text-warning-muted-foreground ring-1 ring-warning/40"
                     }`}>
                       {group.tag}
                     </div>
@@ -239,7 +239,7 @@ export function CommercialPlaybook() {
                           <div className="truncate text-sm leading-6 text-muted-foreground">{item.url}</div>
                         </div>
                         <span className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-semibold ${
-                          item.readiness >= 80 ? "bg-success/15 text-success" :
+                          item.readiness >= 80 ? "bg-success-muted text-success-muted-foreground" :
                           item.readiness >= 50 ? "bg-warning/15 text-[var(--warning-muted-foreground)]" :
                           "bg-muted text-muted-foreground"
                         }`}>
@@ -328,7 +328,7 @@ export function CommercialPlaybook() {
                 <ul className="mt-3 space-y-2">
                   {path.pros.map((pro) => (
                     <li key={pro} className="flex gap-2 text-sm leading-6 text-muted-foreground">
-                      <span className="text-success">✓</span> {pro}
+                      <span className="text-success-muted-foreground">✓</span> {pro}
                     </li>
                   ))}
                 </ul>
@@ -397,7 +397,7 @@ export function CommercialPlaybook() {
                 { title: "4. Tenant header", desc: "Passing a tenant header from the gateway is a separate contract. This page does not confirm it.", done: false },
               ].map((item) => (
                 <div key={item.title} className="flex gap-3 rounded-lg border border-border bg-card p-4 shadow-sm">
-                  <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ${item.done ? "bg-success/15 text-success" : "bg-muted text-muted-foreground border border-border"}`}>
+                  <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ${item.done ? "bg-success-muted text-success-muted-foreground" : "bg-muted text-muted-foreground border border-border"}`}>
                     {item.done ? "✓" : "○"}
                   </span>
                   <div>
@@ -441,11 +441,11 @@ export function CommercialPlaybook() {
                   </div>
                   <div className="mt-1 text-sm leading-6 text-muted-foreground">All workbenches · 20 seats · for RevOps + CS</div>
                   <div className="mt-2 flex flex-wrap gap-1">
-                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-primary">App</span>
-                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-primary">CS</span>
-                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-primary">Cockpit</span>
-                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-primary">TwinSpace</span>
-                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-primary">Ops</span>
+                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-foreground">App</span>
+                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-foreground">CS</span>
+                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-foreground">Cockpit</span>
+                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-foreground">TwinSpace</span>
+                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-foreground">Ops</span>
                   </div>
                 </div>
                 <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
@@ -462,10 +462,10 @@ export function CommercialPlaybook() {
             <div className="rounded-lg border border-success/30 bg-success/10 p-4">
               <div className="text-sm font-semibold leading-6 tracking-tight text-[var(--success-muted-foreground)]">This week&apos;s action</div>
               <ol className="mt-3 space-y-2 text-sm leading-6 text-muted-foreground">
-                <li className="flex gap-2"><span className="text-success">1.</span> Create 4 Stripe products (30 min, no code)</li>
-                <li className="flex gap-2"><span className="text-success">2.</span> Add Descope gate to cs + business-cockpit (1 day)</li>
-                <li className="flex gap-2"><span className="text-success">3.</span> Put pricing on spineworkspace.com (this repo, 1 page)</li>
-                <li className="flex gap-2"><span className="text-success">4.</span> Sell to 3 design partners at $99 — learn, then build gateway</li>
+                <li className="flex gap-2"><span className="text-success-muted-foreground">1.</span> Create 4 Stripe products (30 min, no code)</li>
+                <li className="flex gap-2"><span className="text-success-muted-foreground">2.</span> Add Descope gate to cs + business-cockpit (1 day)</li>
+                <li className="flex gap-2"><span className="text-success-muted-foreground">3.</span> Put pricing on spineworkspace.com (this repo, 1 page)</li>
+                <li className="flex gap-2"><span className="text-success-muted-foreground">4.</span> Sell to 3 design partners at $99 — learn, then build gateway</li>
               </ol>
               <div className="mt-4 flex gap-2">
                 <Button asChild size="sm">
