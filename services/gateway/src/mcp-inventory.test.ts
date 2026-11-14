@@ -243,6 +243,45 @@ it("does not mint execution authority from discovery and preserves workspace iso
     ).status
   ).toBe(409);
 });
+it("projects an explicitly identified platform instance through only the current workspace grant", async () => {
+  await request("/server-a/discover", { revision: 0 });
+  const snapshot = await read();
+  await request("/server-a/activate", {
+    revision: 1,
+    snapshotHash: snapshot.items[0].snapshotHash,
+  });
+  sql.exec(
+    "UPDATE tenant_mcp_servers SET owner_scope='platform',owner_target_id='spine-platform',authorization_state='authorized'"
+  );
+  expect((await read()).items[0].provisioning).toMatchObject({
+    instance: {
+      owner: {
+        scope: "platform",
+        targetId: "spine-platform",
+        tenantId: null,
+      },
+    },
+    workspaceGrant: {
+      tenantId: "tenant-a",
+      workspaceId: "workspace-a",
+      state: "active",
+    },
+    poolEntry: {
+      instanceId: "server-a",
+      grantState: "active",
+      discoveryState: "verified",
+    },
+    executionStatus: "dynamic_endpoint_adapter_unavailable",
+  });
+  expect(
+    await (await request("", undefined, { ...actor, workspaceId: "workspace-b" })).json()
+  ).toMatchObject({ items: [] });
+});
+it("fails closed on a user-owned instance without an explicit owner target", async () => {
+  await request("/server-a/discover", { revision: 0 });
+  sql.exec("UPDATE tenant_mcp_servers SET owner_scope='user',owner_target_id=NULL");
+  expect((await request()).status).toBe(503);
+});
 it.each(["member", "viewer"])(
   "denies %s mutations while allowing current workspace reads",
   async (role) => {

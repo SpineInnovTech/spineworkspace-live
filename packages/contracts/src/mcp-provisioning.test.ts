@@ -141,6 +141,34 @@ describe("MCP provisioning contracts", () => {
     });
   });
 
+  it("admits a platform-owned instance only through the tenant's explicit workspace grant", () => {
+    const platformInstance = mcpServerInstanceSchema.parse({
+      ...instance,
+      owner: {
+        scope: "platform",
+        targetId: "spine-platform",
+        tenantId: null,
+        principalId: "platform-operator",
+      },
+    });
+    expect(
+      projectAuthorizedMcpPoolEntry(platformInstance, grant, discovery, {
+        tenantId: "tenant-a",
+        workspaceId: "workspace-a",
+      })
+    ).toMatchObject({
+      instanceId: "instance-a",
+      grantId: "grant-a",
+      tools: [{ name: "account.read" }],
+    });
+    expect(
+      projectAuthorizedMcpPoolEntry(platformInstance, grant, discovery, {
+        tenantId: "tenant-b",
+        workspaceId: "workspace-a",
+      })
+    ).toBeNull();
+  });
+
   it.each([
     [{ ...instance, authorizationState: "expired" }, grant, discovery],
     [instance, { ...grant, state: "revoked" }, discovery],

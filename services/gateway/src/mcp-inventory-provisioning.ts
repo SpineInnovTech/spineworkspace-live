@@ -159,19 +159,15 @@ export async function projectMcpProvisioningReadModel(
   scope: WorkspaceScope,
   metadata: McpInstanceMetadata
 ): Promise<McpProvisioningReadModel> {
-  const ownerScope =
-    metadata.owner_scope === "platform" || metadata.owner_scope === "user"
-      ? metadata.owner_scope
-      : "organization";
+  const ownerScope = metadata.owner_scope ?? "organization";
+  const ownerTargetId =
+    metadata.owner_target_id ?? (ownerScope === "organization" ? scope.tenantId : null);
   const authorizationState = ["authorized", "expired", "revoked"].includes(
     metadata.authorization_state ?? ""
   )
     ? (metadata.authorization_state as "authorized" | "expired" | "revoked")
     : "pending";
-  const transport =
-    metadata.transport === "sse" || metadata.transport === "stdio"
-      ? metadata.transport
-      : "streamable_http";
+  const transport = metadata.transport ?? "streamable_http";
   const lifecycleState =
     item.state === "revoked" || authorizationState === "revoked"
       ? "revoked"
@@ -190,7 +186,7 @@ export async function projectMcpProvisioningReadModel(
     registryResourceId: metadata.registry_resource_id ?? null,
     owner: {
       scope: ownerScope,
-      targetId: metadata.owner_target_id ?? scope.tenantId,
+      targetId: ownerTargetId,
       tenantId: ownerScope === "platform" ? null : scope.tenantId,
       principalId: metadata.created_by ?? scope.actorId,
     },

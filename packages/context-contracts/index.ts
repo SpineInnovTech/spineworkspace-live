@@ -7,6 +7,7 @@ export * from "./src/context-assembly-trace";
 export * from "./src/context-snapshot";
 export * from "./src/memory-classification";
 export * from "./src/multi-tenant-tracing";
+export * from "./src/business-context-projection";
 export {
   ACCOUNT_360_COVERAGE_CONTRACT,
   buildContextDomainEvidence,

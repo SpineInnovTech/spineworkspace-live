@@ -17,7 +17,11 @@ describe("042 MCP server instances", () => {
     const db = new DatabaseSync(":memory:");
     try {
       db.exec(discovery);
-      db.prepare("INSERT INTO tenant_mcp_servers VALUES(?,?,?,?,?,?,?,?)").run(
+      db.prepare(
+        `INSERT INTO tenant_mcp_servers
+        (id,tenant_id,name,server_url,status,created_by,created_at,updated_at)
+        VALUES(?,?,?,?,?,?,?,?)`
+      ).run(
         "server-a",
         "tenant-a",
         "Tools",
@@ -60,6 +64,34 @@ describe("042 MCP server instances", () => {
           )
           .run()
       ).toThrow();
+    } finally {
+      db.close();
+    }
+  });
+
+  it.each([
+    ["owner scope", "owner_scope='unknown'"],
+    ["transport", "transport='websocket'"],
+  ])("rejects an invalid %s before it reaches runtime projection", (_label, mutation) => {
+    const db = new DatabaseSync(":memory:");
+    try {
+      db.exec(discovery);
+      db.exec(instances);
+      db.prepare(
+        `INSERT INTO tenant_mcp_servers
+        (id,tenant_id,name,server_url,status,created_by,created_at,updated_at)
+        VALUES(?,?,?,?,?,?,?,?)`
+      ).run(
+        "server-a",
+        "tenant-a",
+        "Tools",
+        "https://tools.example.com/mcp",
+        "active",
+        "admin-a",
+        "before",
+        "before"
+      );
+      expect(() => db.exec(`UPDATE tenant_mcp_servers SET ${mutation}`)).toThrow();
     } finally {
       db.close();
     }

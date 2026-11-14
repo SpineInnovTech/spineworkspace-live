@@ -234,8 +234,12 @@ export function projectAuthorizedMcpPoolEntry(
   const grant = mcpWorkspaceGrantSchema.safeParse(grantInput);
   const discovery = mcpDiscoveryEvidenceSchema.safeParse(discoveryInput);
   if (!instance.success || !grant.success || !discovery.success) return null;
+  const ownerMatchesTenant =
+    instance.data.owner.scope === "platform"
+      ? instance.data.owner.tenantId === null
+      : instance.data.owner.tenantId === expected.tenantId;
   if (
-    instance.data.owner.tenantId !== expected.tenantId ||
+    !ownerMatchesTenant ||
     grant.data.tenantId !== expected.tenantId ||
     grant.data.workspaceId !== expected.workspaceId ||
     grant.data.instanceId !== instance.data.instanceId ||

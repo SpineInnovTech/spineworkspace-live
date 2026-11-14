@@ -63,6 +63,7 @@ import {
   type NormalizedRecord,
 } from "../canonical/canonical-writer";
 import { getCanonicalType } from "../canonical/entity-type-map";
+import { decideIdentityResolution } from "./identity-resolution-policy";
 
 // NEW: Schema Accessor for S3, S5, S6 stages
 import {
@@ -1332,29 +1333,32 @@ async function detectPotentialDuplicates(msg: PipelineMessage, env: Env): Promis
 
     if (!matches.results || matches.results.length === 0) return;
 
-    // Calculate confidence for each match
+    // Evaluate every cross-source match through the canonical policy. This
+    // detector may create a review candidate; it never links or merges truth.
     for (const match of matches.results) {
-      let confidence = 0;
-      const matchedFields: string[] = [];
-
-      if (email && match.email === email) {
-        confidence += 0.4;
-        matchedFields.push("email");
-      }
-      if (domain && match.domain === domain) {
-        confidence += 0.3;
-        matchedFields.push("domain");
-      }
-      if (phone && match.phone === phone) {
-        confidence += 0.2;
-        matchedFields.push("phone");
-      }
-      if (name && match.name === name) {
-        confidence += 0.1;
-        matchedFields.push("name");
-      }
-
-      if (confidence < 0.7) continue; // Below threshold
+      const decision = decideIdentityResolution(
+        {
+          tenantId,
+          entityType,
+          sourceSystem,
+          externalId: externalId || "",
+          email,
+          domain,
+          phone,
+          name,
+        },
+        {
+          tenantId,
+          entityType,
+          sourceSystem: String(match.source_system),
+          externalId: String(match.external_id),
+          email: String(match.email || ""),
+          domain: String(match.domain || ""),
+          phone: String(match.phone || ""),
+          name: String(match.name || ""),
+        }
+      );
+      if (decision.kind !== "review") continue;
 
       // Create merge candidate — queue for HITL review
       try {
@@ -1371,8 +1375,8 @@ async function detectPotentialDuplicates(msg: PipelineMessage, env: Env): Promis
             externalId || "",
             match.source_system as string,
             match.external_id as string,
-            confidence,
-            matchedFields.join(",")
+            decision.confidence,
+            decision.matchedFields.join(",")
           )
           .run();
       } catch {
