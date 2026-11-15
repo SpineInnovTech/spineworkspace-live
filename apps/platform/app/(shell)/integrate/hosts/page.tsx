@@ -15,6 +15,9 @@ import { getHostRegistry } from "@/lib/host-projections";
 import { getViewer } from "@/lib/server/viewer";
 import { SourcePanel } from "@/components/integration-manager/source-panel";
 import { boardScopeKey } from "@/lib/board-scope";
+import { CatalogBrowser } from "@/components/catalog/catalog-browser";
+import { ConnectAHost } from "@/components/catalog/connect-a-host";
+import { hostItems } from "@/lib/catalog/catalog-items";
 
 export default async function ConnectedHostsPage() {
   const viewer = await getViewer();
@@ -25,7 +28,12 @@ export default async function ConnectedHostsPage() {
 
   return (
     <ConsolePage route="/integrate/hosts">
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-5">
+        <ConnectAHost />
+        <section aria-labelledby="supported-hosts" className="flex flex-col gap-3">
+          <h2 id="supported-hosts" className="text-sm font-semibold">Supported AI hosts</h2>
+          <CatalogBrowser items={hostItems()} noun="AI hosts" facetLabel="Kind" placeholder="Search hosts, e.g. Claude, ChatGPT, Cursor" routeFilter={false} />
+        </section>
         <SourcePanel
           surfaceId="hosts"
           title="Tenant host inventory"

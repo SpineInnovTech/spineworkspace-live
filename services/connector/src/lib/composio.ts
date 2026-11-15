@@ -120,19 +120,28 @@ export async function connectionState(
   env: ComposioEnv,
   input: { user: string; toolkit: string; authConfigId: string }
 ): Promise<ConnectionState> {
-  const query = new URLSearchParams({
-    user_ids: input.user,
-    toolkit_slugs: input.toolkit,
-    auth_config_ids: input.authConfigId,
-    limit: "20",
-  });
-  const items = accounts.parse(await composio(env, "GET", `/connected_accounts?${query}`)).items;
-  const mine = items.filter(
-    (item) =>
-      (!item.toolkit || item.toolkit.slug === input.toolkit) &&
-      (!item.auth_config || item.auth_config.id === input.authConfigId)
-  );
-  if (mine.some((item) => item.status === "ACTIVE" && item.is_disabled !== true)) return "authorized";
+  const read = async (statuses?: string) => {
+    const query = new URLSearchParams({
+      user_ids: input.user,
+      toolkit_slugs: input.toolkit,
+      auth_config_ids: input.authConfigId,
+      limit: "20",
+      ...(statuses ? { statuses } : {}),
+    });
+    return accounts
+      .parse(await composio(env, "GET", `/connected_accounts?${query}`))
+      .items.filter(
+        (item) =>
+          (!item.toolkit || item.toolkit.slug === input.toolkit) &&
+          (!item.auth_config || item.auth_config.id === input.authConfigId)
+      );
+  };
+  // Ask for active accounts first: repeated Connect attempts create newer
+  // INITIATED/EXPIRED records that would otherwise push an older active
+  // account off the first newest-first page.
+  if ((await read("ACTIVE")).some((item) => item.status === "ACTIVE" && item.is_disabled !== true))
+    return "authorized";
+  const mine = await read();
   if (mine.length === 0 || mine.every((item) => ["INITIALIZING", "INITIATED"].includes(item.status)))
     return "not_connected";
   return "reauthorization_required";

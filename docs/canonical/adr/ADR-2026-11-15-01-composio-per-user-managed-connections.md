@@ -61,7 +61,7 @@ toolkits. For another 1,354 toolkits, each user supplies their own key in a Comp
 ## Source
 
 - Provisioning: `scripts/composio/provision.mjs` (idempotent, dry run by default). Its record is
-  `infrastructure/config/connectors/composio-provisioning.json`, which lists 1,482 auth configs
+  `config/providers/composio-provisioning.json`, which lists 1,482 auth configs
   read back from Composio.
 - Console catalog: `packages/connectors/src/composio-toolkits.ts` (generated).
 - Connector broker: `services/connector/src/routes/composio-managed.ts`,

@@ -18,6 +18,7 @@ export default async function IntegrationManagerPage({
     typeof query.provider === "string" && /^[a-z0-9_-]{1,64}$/i.test(query.provider)
       ? query.provider
       : "";
+  const app = typeof query.app === "string" && /^[a-z0-9_]{1,64}$/.test(query.app) ? query.app : "";
   const initialView =
     query.view === "connections" || query.view === "activity" || query.view === "apps"
       ? query.view
@@ -37,6 +38,7 @@ export default async function IntegrationManagerPage({
         scope={scope}
         initialProvider={provider}
         initialView={initialView}
+        initialApp={app}
         canInspectSync={viewer.profile === "admin"}
         canConnect={viewer.profile !== "guest"}
       />
