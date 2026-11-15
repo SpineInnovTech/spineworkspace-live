@@ -1,0 +1,3 @@
+- [Assembly and authority boundaries](assembly-boundaries.md) — reuse the existing product; Replit is development and preview, not a competing backend or identity system.
+- [Shared integration proof](shared-integration-proof.md) — connection state must agree across Platform and Workbench; rendering alone is not functional evidence.
+- [Reconciling architecture sources](architecture-reconciliation.md) — the supplied target differs from older frontend decisions; verify the latest canonical repository before migration.
