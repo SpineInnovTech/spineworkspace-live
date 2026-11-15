@@ -1,5 +1,7 @@
 # Dependencies
 node_modules/
+# Also ignore node_modules symlinks (a trailing slash matches directories only).
+node_modules
 .pnpm-store/
 .npm-cache/
 .venv/
