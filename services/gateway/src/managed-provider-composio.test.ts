@@ -9,6 +9,7 @@ import {
   routeManagedProviders,
   type ManagedPlane,
 } from "./managed-provider-connections";
+import { routeManagedConnectionIntents } from "./managed-connection-intents";
 
 const databases: DatabaseSync[] = [];
 afterEach(() => databases.splice(0).forEach((db) => db.close()));
@@ -81,7 +82,7 @@ function fixture() {
       config,
       plane
     );
-  return { raw, actor, calls, call, setRedirect: (url: string) => (redirectUrl = url) };
+  return { raw, db, actor, calls, call, setRedirect: (url: string) => (redirectUrl = url) };
 }
 
 describe("Composio managed plane", () => {
@@ -123,6 +124,24 @@ describe("Composio managed plane", () => {
     expect(composio.accounts.map((a) => [a.providerId, a.broker, a.state])).toEqual([["github", "composio", "authorized"]]);
     expect(nango.accounts.map((a) => [a.providerId, a.broker])).toEqual([["github", "nango"]]);
     expect(f.calls.filter((c) => c.path === "/internal/composio/managed/status")).toHaveLength(1);
+  });
+
+  it("keeps Composio intents off the legacy unversioned mutation route", async () => {
+    const f = fixture();
+    await f.call("composio", "/github/authorize", { method: "POST", body: {} });
+    const row = f.raw.prepare("SELECT id, enabled, version FROM managed_connection_intents").get() as { id: string; enabled: number; version: number };
+    const legacy = await routeManagedConnectionIntents(
+      new Request(`https://gateway.test/api/v1/managed-connection-intents/${row.id}/disable`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}",
+      }),
+      f.db,
+      f.actor
+    );
+    expect(legacy.status).toBe(409);
+    expect(await legacy.json()).toEqual({ error: "personal_provider_route_required" });
+    expect(f.raw.prepare("SELECT enabled, version FROM managed_connection_intents").get()).toEqual({ enabled: row.enabled, version: row.version });
   });
 
   it("refuses a non-HTTPS Connect Link, a malformed slug and a non-member", async () => {
