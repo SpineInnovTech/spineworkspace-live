@@ -3,15 +3,16 @@
 import { act, type AnchorHTMLAttributes, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { PLATFORM_SCOPE_TOOLTIP } from "@/lib/platform-ux";
 import type { NavGroup } from "@/lib/navigation-catalog";
 import { ConsoleHeader } from "./console-header";
 import type { ViewerFacts } from "./console-shell";
+import { OPEN_PAGE_SEARCH_EVENT } from "./console-sidebar";
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
+  usePathname: () => "/",
 }));
 vi.mock("next-themes", () => ({
   useTheme: () => ({ resolvedTheme: "light", setTheme: () => undefined }),
@@ -55,7 +56,7 @@ afterEach(() => {
   host.remove();
 });
 
-it("keeps tenant, workspace, and environment in one scope control", () => {
+it("renders the enterprise shell bar with the Platform identity and no scope control", () => {
   act(() => {
     root.render(
       <ConsoleHeader
@@ -71,15 +72,26 @@ it("keeps tenant, workspace, and environment in one scope control", () => {
     );
   });
 
-  const scope = host.querySelector("a[href='/account']");
-  expect(scope?.textContent).toContain("tenant-a / workspace-a");
-  expect(scope?.textContent).toContain("development");
-  expect(scope?.getAttribute("title")).toBe(PLATFORM_SCOPE_TOOLTIP);
-  expect(scope?.getAttribute("aria-label")).toContain("tenant-a / workspace-a");
-  expect(host.textContent).not.toContain("Current workspace");
-  const environment = [...host.querySelectorAll("span")].find((node) => node.textContent?.trim() === "development");
-  expect(environment?.className).toContain("text-[11px]");
-  expect(host.innerHTML).not.toContain("text-[10px]");
+  const header = host.querySelector("header");
+  expect(header?.className).toContain("bg-shell");
+  expect(header?.className).toContain("h-12");
+  const home = host.querySelector("a[aria-label='Spine Intelligence Platform home']");
+  expect(home?.getAttribute("href")).toBe("/");
+  expect(home?.textContent).toContain("SpineWorkspace");
+  expect(home?.textContent).toContain("Intelligence Platform");
+  // Organization / Workspace lives in the navigation, as in the Figma Make shell.
+  expect(host.querySelector("a[href='/account']")).toBeNull();
+  expect(host.querySelector("a[href='/activity']")?.getAttribute("aria-label")).toBe("Activity");
+  expect(host.innerHTML).not.toMatch(/text-\[(9|10)px\]/);
+});
+
+it("opens page search when the navigation asks for it", () => {
+  renderHeader();
+  expect(document.body.querySelector('[aria-label="Console search"]')).toBeNull();
+  act(() => {
+    window.dispatchEvent(new Event(OPEN_PAGE_SEARCH_EVENT));
+  });
+  expect(document.body.querySelector('[aria-label="Console search"]')).not.toBeNull();
 });
 
 const groups: NavGroup[] = [

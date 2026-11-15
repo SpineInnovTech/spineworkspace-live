@@ -190,6 +190,24 @@ Connector, capability, grant, lifecycle and matrix states; banners; empty states
 
 Surfaces select density and compose from the same layers. A surface may not ship its own token set, its own button, or its own brand color.
 
+### Appearances
+
+One token contract, two appearances. The default is the live appearance. The enterprise appearance is the Figma Make Design Language v2 (`SpineInnovTech/DesignSystem`, `libraries/design-system`). It has a slate shell bar, a neutral canvas, 4 px geometry and IBM Plex Sans. It redefines the same `--iw-*` tokens and adds nothing a component must know about.
+
+```html
+<html data-iw-appearance="enterprise">
+```
+
+| Surface | Appearance |
+|---------|------------|
+| Platform (`apps/platform`) | Enterprise. This is the pilot, starting with Integration Manager. |
+| Everything else | Live default, until a surface's own two-screen comparison is approved. |
+
+- Dark-mode values are the same in both appearances, so only light mode changes colour.
+- Fonts belong to the application. Load IBM Plex Sans from `fonts/ibmplexsans` and set `--iw-font-sans` in the app.
+- `bg-shell` and `text-shell-foreground` resolve in both appearances: navy by default, slate under enterprise.
+- Two v2 values are darkened for WCAG AA text contrast. Link text uses `#0057D2`; muted text uses `#53687E`.
+
 ---
 
 ## Package Topology

@@ -76,6 +76,22 @@
       "license": "ibmplexmono/OFL.txt"
     },
     {
+      "path": "ibmplexsans/IBMPlexSansVariable.ttf",
+      "sourceUrl": "https://raw.githubusercontent.com/google/fonts/5bb28733cec313b63fbd415b574b5ae35c8aa8b8/ofl/ibmplexsans/IBMPlexSans%5Bwdth%2Cwght%5D.ttf",
+      "sourceCommit": "5bb28733cec313b63fbd415b574b5ae35c8aa8b8",
+      "sha256": "3b031aa4216174205bd8471f88a49b91f093169e9e87bd5262242bc5967fe2e3",
+      "bytes": 537244,
+      "license": "ibmplexsans/OFL.txt"
+    },
+    {
+      "path": "ibmplexsans/OFL.txt",
+      "sourceUrl": "https://raw.githubusercontent.com/google/fonts/5bb28733cec313b63fbd415b574b5ae35c8aa8b8/ofl/ibmplexsans/OFL.txt",
+      "sourceCommit": "5bb28733cec313b63fbd415b574b5ae35c8aa8b8",
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "bytes": 4456,
+      "license": "ibmplexsans/OFL.txt"
+    },
+    {
       "path": "inter/InterVariable.woff2",
       "sourceUrl": "https://raw.githubusercontent.com/rsms/inter/e3a3d4c57d5ecc01453a575621882a384c1995a3/docs/font-files/InterVariable.woff2",
       "sourceCommit": "e3a3d4c57d5ecc01453a575621882a384c1995a3",

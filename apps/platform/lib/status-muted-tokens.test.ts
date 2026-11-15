@@ -105,13 +105,20 @@ it("uses a link color that stays readable off a white card", () => {
     new URL("../components/shell/console-header.tsx", import.meta.url),
     "utf8",
   );
+  const navigation = readFileSync(
+    new URL("../components/shell/console-sidebar.tsx", import.meta.url),
+    "utf8",
+  );
   const integrations = readFileSync(
     new URL("../components/integration-manager/integration-manager.tsx", import.meta.url),
     "utf8",
   );
   expect(button).toContain('link: "text-link underline-offset-4 hover:underline"');
   expect(header).toContain("tracking-[0.16em] text-link");
-  expect(twin).toContain("bg-primary/10 text-link");
+  // Selected navigation sits on the light card; the Twin toggle sits on the dark shell bar.
+  expect(navigation).toContain('const selected = "bg-primary/10 font-semibold text-link";');
+  expect(twin).toContain('twinOpen ? "bg-white/15 text-white"');
+  expect(twin).not.toContain("text-primary");
   expect(integrations).toContain("bg-primary/10 text-xs font-semibold text-link");
   expect(integrations).toContain("bg-primary/10 text-lg font-semibold text-link");
 });
