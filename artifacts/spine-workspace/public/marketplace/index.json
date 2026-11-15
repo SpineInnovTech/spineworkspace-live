@@ -1,0 +1,15 @@
+{
+  "format": "spineworkspace.connector-marketplace",
+  "schemaVersion": "1.0",
+  "id": "spineworkspace-connector-marketplace",
+  "name": "SpineWorkspace Connector Marketplace",
+  "publisher": "SpineWorkspace",
+  "description": "Governed operational and cognitive connectors for the SpineWorkspace continuity platform.",
+  "webPath": "/marketplace",
+  "catalogApiPath": "/api/marketplace/catalog",
+  "legacyPaths": ["/marketplace/spine"],
+  "publicationStates": ["available", "preview"],
+  "credentialOwnership": "provider",
+  "operationalTruth": "spine_connector_registry",
+  "implementationCatalog": "@spineworkspace/connectors/catalog"
+}
