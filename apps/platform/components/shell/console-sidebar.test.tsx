@@ -4,7 +4,8 @@ import { act, type AnchorHTMLAttributes, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { NavGroup } from "@/lib/navigation-catalog";
-import { ConsoleSidebar } from "./console-sidebar";
+import { ConsoleSidebar, OPEN_PAGE_SEARCH_EVENT } from "./console-sidebar";
+import { PLATFORM_SCOPE_TOOLTIP } from "@/lib/platform-ux";
 import { operatorConsoleNavigation } from "@/lib/operator-console-link";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/integrate" }));
@@ -57,33 +58,63 @@ afterEach(() => {
   container.remove();
 });
 
-it("identifies customer Platform separately from the internal Platform Console", async () => {
-  await act(async () => {
-    root.render(
-      <ConsoleSidebar
-        viewer={{
-          userId: "fixture-user",
-          tenantId: "fixture-tenant",
-          workspaceId: "fixture-workspace",
-          profile: "admin",
-          platformOwner: false,
-          environment: "development",
-          via: "session",
-        }}
-        groups={groups}
-        controlGroup={null}
-        surface="console"
-        isOpen
-        collapsed={false}
-        onToggleCollapsed={() => undefined}
-        onClose={() => undefined}
-      />
-    );
+const viewer = {
+  userId: "fixture-user",
+  tenantId: "fixture-tenant",
+  workspaceId: "fixture-workspace",
+  profile: "admin",
+  platformOwner: false,
+  environment: "development" as const,
+  via: "session" as const,
+};
+
+function renderSidebar(overrides: Partial<Parameters<typeof ConsoleSidebar>[0]> = {}) {
+  return act(async () => {
+    root.render(<ConsoleSidebar viewer={viewer} groups={groups} controlGroup={null} surface="console" isOpen collapsed={false} onToggleCollapsed={() => undefined} onClose={() => undefined} {...overrides} />);
   });
-  expect(container.textContent).toContain("SpineWorkspace");
+}
+
+it("follows the Figma Make navigation: header, product, scope, search, groups", async () => {
+  await renderSidebar();
+  const aside = container.querySelector("aside#console-navigation");
+  expect(aside?.className).toContain("bg-card");
+  expect(container.textContent).toContain("Navigation");
   expect(container.textContent).toContain("Platform");
+  expect(container.textContent).toContain("Product switcher");
   expect(container.textContent).not.toContain("INTELLIGENCE PLATFORM");
-  expect(container.querySelector("a[aria-label='Spine Intelligence Platform home']")?.getAttribute("href")).toBe("/");
+  expect(container.querySelector("button[aria-label='Search platform']")).not.toBeNull();
+  const current = container.querySelector("a[aria-current='page']");
+  expect(current?.getAttribute("href")).toBe("/integrate");
+  expect(current?.className).toContain("text-link");
+  expect(container.innerHTML).not.toMatch(/text-\[(9|10)px\]/);
+});
+
+it("keeps tenant, workspace, and environment in one scope control", async () => {
+  await renderSidebar();
+  const scope = container.querySelector("a[href='/account']");
+  expect(scope?.textContent).toContain("Organization / Workspace");
+  expect(scope?.textContent).toContain("fixture-tenant / fixture-workspace");
+  expect(scope?.textContent).toContain("development");
+  expect(scope?.getAttribute("title")).toBe(PLATFORM_SCOPE_TOOLTIP);
+  expect(scope?.getAttribute("aria-label")).toContain("fixture-tenant / fixture-workspace");
+  const environment = [...container.querySelectorAll("span")].find((node) => node.textContent?.trim() === "development");
+  expect(environment?.className).toContain("text-[11px]");
+});
+
+it("asks the header to open page search instead of keeping a second command list", async () => {
+  await renderSidebar();
+  const opened = vi.fn();
+  window.addEventListener(OPEN_PAGE_SEARCH_EVENT, opened);
+  await act(async () => container.querySelector<HTMLButtonElement>("button[aria-label='Search platform']")!.click());
+  window.removeEventListener(OPEN_PAGE_SEARCH_EVENT, opened);
+  expect(opened).toHaveBeenCalledTimes(1);
+});
+
+it("shows icon-only groups when collapsed", async () => {
+  await renderSidebar({ isOpen: false, collapsed: true });
+  expect(container.textContent).not.toContain("Organization / Workspace");
+  expect(container.querySelector("a[aria-label='Integrate']")?.getAttribute("href")).toBe("/integrate");
+  expect(container.querySelector("button[aria-label='Expand navigation']")?.getAttribute("aria-pressed")).toBe("true");
 });
 
 it("links to the independently authorized operator Console without forwarding customer scope", async () => {
@@ -96,4 +127,8 @@ it("links to the independently authorized operator Console without forwarding cu
   expect(entry?.getAttribute("referrerpolicy")).toBe("no-referrer");
   expect(entry?.getAttribute("rel")).toBe("noreferrer");
   expect(container.querySelector('a[href="/control"]')).toBeNull();
+  for (const link of container.querySelectorAll('a[href^="https://operations.example.com"]')) {
+    expect(link.getAttribute("referrerpolicy")).toBe("no-referrer");
+    expect(link.getAttribute("rel")).toBe("noreferrer");
+  }
 });

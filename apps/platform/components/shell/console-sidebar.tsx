@@ -2,20 +2,30 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ComponentType } from "react";
-import { Boxes, ChevronDown, ChevronsLeft, ChevronsRight, Code2, Database, GitBranch, Home, PlugZap, Settings2, ShieldCheck, SlidersHorizontal, Sparkles, TerminalSquare, X } from "lucide-react";
-import { LogoMark } from "@spineworkspace/design-system/primitives";
+import { useState } from "react";
+import { AppWindow, Boxes, Check, ChevronDown, ChevronRight, PanelLeftClose, Search, TerminalSquare, Users, X } from "lucide-react";
 import type { NavGroup } from "@/lib/navigation-catalog";
 import { activeConsoleGroup, matchesConsoleRoute } from "@/lib/console-navigation";
+import { destinationIcon, groupIcon } from "@/lib/navigation-icons";
+import { PLATFORM_SCOPE_TOOLTIP, platformScopeLabel } from "@/lib/platform-ux";
+import { SignOutButton } from "@/components/access/sign-out-button";
 import type { ViewerFacts } from "./console-shell";
-import styles from "./console-sidebar.module.css";
 
-const icons: Record<string, ComponentType<{ className?: string }>> = {
-  home: Home, plug: PlugZap, sliders: SlidersHorizontal, sparkles: Sparkles,
-  boxes: Boxes, database: Database, "git-branch": GitBranch, shield: ShieldCheck,
-  code: Code2, settings: Settings2, terminal: TerminalSquare,
-};
+/** Opens the header's page search. The header owns the command list and its keyboard grammar. */
+export const OPEN_PAGE_SEARCH_EVENT = "iw:open-page-search";
 
+const item = "flex h-9 w-full items-center gap-2 rounded-sm px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+const idle = "text-muted-foreground hover:bg-accent hover:text-foreground";
+const selected = "bg-primary/10 font-semibold text-link";
+/** The Figma Make active marker: a 3 px primary bar inside the left edge. */
+const marker = "shadow-[inset_3px_0_0_var(--iw-primary)]";
+
+/**
+ * Platform navigation, following the scratch-built Figma Make shell
+ * (SpineInnovTech/DesignSystem src/App.tsx): a Navigation header, the product and
+ * Organization / Workspace scope, page search, then uppercase destination groups.
+ * Groups arrive already filtered on the server; nothing here grants access.
+ */
 export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, collapsed, onToggleCollapsed, onClose }: {
   viewer: ViewerFacts; groups: NavGroup[]; controlGroup: NavGroup | null;
   surface: "console" | "control"; isOpen: boolean; collapsed: boolean;
@@ -23,54 +33,165 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
 }) {
   const pathname = usePathname() ?? "/";
   const [manual, setManual] = useState<Record<string, boolean>>({});
+  const [productOpen, setProductOpen] = useState(false);
+  // The overlay on small screens always shows labels.
+  const compact = collapsed && !isOpen;
   const activeGroup = surface === "console" ? activeConsoleGroup(pathname, groups) : null;
   const isOpenGroup = (group: NavGroup) => manual[group.id] ?? (activeGroup === group.id || group.defaultOpen);
   const isDestinationActive = (group: NavGroup, route: string) => matchesConsoleRoute(pathname, route) && !group.destinations.some((other) => other.route.length > route.length && matchesConsoleRoute(pathname, other.route));
+  const scope = platformScopeLabel(viewer.tenantId, viewer.workspaceId);
+  const workbenchUrl = process.env.NEXT_PUBLIC_WORKBENCH_URL || null;
+  const operatorConsole = controlGroup?.id === "platform-console" ? controlGroup : null;
+  const legacyControl = controlGroup && !operatorConsole ? controlGroup : null;
+  const initials = viewer.userId.replace(/[^a-z0-9]/gi, "").slice(0, 2).toUpperCase() || "ME";
 
   return (
-    <aside id="console-navigation" aria-label="Primary navigation" className={`${styles.sidebar} ${collapsed ? styles.collapsed : ""} ${isOpen ? styles.open : ""}`}>
-      <div className={styles.brand}>
-        <Link href={surface === "control" ? "/control" : "/"} aria-label={surface === "control" ? "Legacy Platform Control Board home" : "Spine Intelligence Platform home"} className={styles.brandLink}>
-          <LogoMark size="sm" variant="on-dark" />
-          <span className={styles.brandText}><strong>SpineWorkspace</strong><small>Platform</small></span>
-        </Link>
-        <button type="button" className={styles.mobileClose} aria-label="Close navigation" onClick={onClose}><X aria-hidden="true" size={18} /></button>
+    <aside
+      id="console-navigation"
+      aria-label="Primary navigation"
+      className={`${isOpen ? "fixed bottom-0 left-0 top-12 z-50 flex w-72 max-w-[calc(100vw-44px)] shadow-xl" : "hidden"} min-h-0 flex-col border-r border-border bg-card md:static md:z-auto md:flex md:max-w-none md:shrink-0 md:shadow-sm md:transition-[width] ${compact ? "md:w-16" : "md:w-64"}`}
+    >
+      <div className={`flex h-12 shrink-0 items-center border-b border-border bg-muted/30 px-3 ${compact ? "justify-center" : "justify-between"}`}>
+        {compact ? null : <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Navigation</span>}
+        <button type="button" onClick={onToggleCollapsed} aria-label={collapsed ? "Expand navigation" : "Collapse navigation"} aria-pressed={collapsed}
+          className="hidden size-7 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground md:inline-flex">
+          <PanelLeftClose className={`size-4 ${collapsed ? "rotate-180" : ""}`} aria-hidden="true" />
+        </button>
+        <button type="button" onClick={onClose} aria-label="Close navigation"
+          className="inline-flex size-7 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground md:hidden">
+          <X className="size-4" aria-hidden="true" />
+        </button>
       </div>
-      <nav className={styles.navigation} aria-label="Console areas">
+
+      {compact ? null : (
+        <div className="shrink-0 space-y-2 border-b border-border p-3">
+          <button type="button" onClick={() => setProductOpen((value) => !value)} aria-expanded={productOpen} aria-controls="console-products"
+            className="flex w-full items-center gap-2 rounded-sm border border-transparent px-2 py-1.5 text-left hover:border-border hover:bg-muted/50">
+            <AppWindow className="size-4 shrink-0 text-link" aria-hidden="true" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs font-semibold">{surface === "control" ? "Legacy Control Board" : "Platform"}</span>
+              <span className="block text-[11px] text-muted-foreground">Product switcher</span>
+            </span>
+            <ChevronDown className={`size-3.5 shrink-0 text-muted-foreground ${productOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+          </button>
+          {productOpen ? (
+            <ul id="console-products" className="space-y-0.5 rounded-sm border border-border bg-card p-1.5 shadow-sm">
+              <li><Link href="/" onClick={onClose} className={`${item} ${surface === "console" ? selected : idle}`}>
+                <Boxes className="size-3.5" aria-hidden="true" />Platform{surface === "console" ? <Check className="ml-auto size-3.5" aria-hidden="true" /> : null}
+              </Link></li>
+              {workbenchUrl ? <li><a href={workbenchUrl} referrerPolicy="no-referrer" rel="noreferrer" className={`${item} ${idle}`}>
+                <Users className="size-3.5" aria-hidden="true" />Human Workbench
+              </a></li> : null}
+              {operatorConsole ? <li><a href={operatorConsole.route} referrerPolicy="no-referrer" rel="noreferrer" title="Open the separately authorized Platform Console" className={`${item} ${idle}`}>
+                <TerminalSquare className="size-3.5" aria-hidden="true" />{operatorConsole.label}
+              </a></li> : null}
+            </ul>
+          ) : null}
+          {surface === "console" ? (
+            <Link href="/account" onClick={onClose} title={PLATFORM_SCOPE_TOOLTIP} aria-label={`Scope ${scope}, ${viewer.environment}`}
+              className="flex w-full items-center gap-2 rounded-sm border border-border bg-background px-3 py-2 shadow-xs hover:bg-accent">
+              <Users className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs font-medium">Organization / Workspace</span>
+                <span className="mt-0.5 flex min-w-0 items-center gap-1.5">
+                  <span className="min-w-0 truncate text-[11px] text-muted-foreground">{scope}</span>
+                  <span className="shrink-0 rounded-sm border border-border px-1 text-[11px] capitalize leading-4 text-muted-foreground">{viewer.environment}</span>
+                </span>
+              </span>
+              <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            </Link>
+          ) : <p className="px-2 text-xs text-muted-foreground">Platform operations</p>}
+          <p className="flex items-center gap-2 px-2 text-[11px] text-muted-foreground">
+            <span className="size-1.5 shrink-0 rounded-full bg-success" aria-hidden="true" />
+            One Access session · {viewer.profile}
+          </p>
+        </div>
+      )}
+
+      <div className="shrink-0 border-b border-border bg-muted/20 p-3">
+        <button type="button" onClick={() => { onClose(); window.dispatchEvent(new Event(OPEN_PAGE_SEARCH_EVENT)); }}
+          aria-label="Search platform" title="Search platform (⌘K)"
+          className={`flex h-9 w-full items-center gap-2 rounded-sm border border-border bg-background text-sm shadow-xs hover:bg-accent ${compact ? "justify-center" : "px-3"}`}>
+          <Search className="size-4 shrink-0" aria-hidden="true" />
+          {compact ? null : <><span className="flex-1 text-left text-muted-foreground">Search platform</span><kbd className="font-mono text-[11px] text-muted-foreground">⌘K</kbd></>}
+        </button>
+      </div>
+
+      <nav aria-label="Console areas" className="min-h-0 flex-1 overflow-y-auto px-2 py-3">
         {groups.map((group) => {
-          const Icon = icons[group.icon] ?? Home;
+          const Icon = groupIcon(group.icon);
           const active = activeGroup === group.id;
-          const single = group.destinations.length <= 1;
+          if (compact) {
+            return <Link key={group.id} href={group.route} title={group.label} aria-label={group.label} aria-current={active ? "page" : undefined} onClick={onClose}
+              className={`${item} mb-0.5 justify-center px-0 ${active ? `${selected} ${marker}` : idle}`}>
+              <Icon className="size-4" />
+            </Link>;
+          }
           const open = isOpenGroup(group);
-          return <div key={group.id} className={styles.group}>
-            <div className={`${styles.groupRow} ${active ? styles.active : ""}`}>
-              <Link href={group.route} title={group.label} aria-current={active && single ? "page" : undefined} onClick={onClose} className={styles.groupLink}>
-                <Icon className={styles.icon} /><span className={styles.navText}>{group.label}</span>
-                <span className={styles.collapsedLabel}>{group.label}</span>
-              </Link>
-              {!single && !collapsed ? <button type="button" aria-expanded={open} aria-controls={`nav-group-${group.id}`} aria-label={`${open ? "Collapse" : "Expand"} ${group.label}`} onClick={() => setManual((previous) => ({ ...previous, [group.id]: !open }))} className={styles.expand}><ChevronDown size={13} className={open ? styles.rotated : undefined} aria-hidden="true" /></button> : null}
-            </div>
-            {!single && open && !collapsed ? <ul id={`nav-group-${group.id}`} className={styles.children}>{group.destinations.map((destination) => {
-              const selected = surface === "console" && isDestinationActive(group, destination.route);
-              return <li key={destination.id}><Link href={destination.route} title={destination.description} onClick={onClose} aria-current={selected ? "page" : undefined} className={selected ? styles.selected : undefined}>
-                <span>{destination.label}</span>{destination.binding !== "bound" ? <span className={styles.binding} aria-label={destination.binding === "contract" ? "Binding not verified" : "Unsupported"} /> : null}
-              </Link></li>;
-            })}</ul> : null}
-          </div>;
+          return <section key={group.id} className="mb-3">
+            <button type="button" aria-expanded={open} aria-controls={`nav-group-${group.id}`} onClick={() => setManual((previous) => ({ ...previous, [group.id]: !open }))}
+              className="mb-1 flex h-7 w-full items-center gap-1.5 rounded-sm px-2 text-[11px] font-semibold uppercase tracking-[0.13em] text-muted-foreground hover:bg-accent">
+              <Icon className="size-3 shrink-0" />
+              <span className="truncate">{group.label}</span>
+              <ChevronDown className={`size-3 shrink-0 transition-transform ${open ? "" : "-rotate-90"}`} aria-hidden="true" />
+            </button>
+            {open ? <ul id={`nav-group-${group.id}`} className="space-y-0.5">
+              {group.destinations.map((destination) => {
+                const current = surface === "console" && isDestinationActive(group, destination.route);
+                const ItemIcon = destinationIcon(destination.id, group.icon);
+                return <li key={destination.id}>
+                  <Link href={destination.route} title={destination.description} onClick={onClose} aria-current={current ? "page" : undefined} className={`${item} ${current ? `${selected} ${marker}` : idle}`}>
+                    <ItemIcon className="size-4 shrink-0" />
+                    <span className="min-w-0 flex-1 truncate">{destination.label}</span>
+                    {destination.binding !== "bound" ? <span className="size-1.5 shrink-0 rounded-full border border-current opacity-60" aria-label={destination.binding === "contract" ? "Binding not verified" : "Unsupported"} /> : null}
+                    {current ? <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" /> : null}
+                  </Link>
+                </li>;
+              })}
+            </ul> : null}
+          </section>;
         })}
+
+        {operatorConsole ? <section className="mt-4 border-t border-border pt-3">
+          <a href={operatorConsole.route} onClick={onClose} referrerPolicy="no-referrer" rel="noreferrer" title="Open the separately authorized Platform Console" aria-label={compact ? operatorConsole.label : undefined}
+            className={`${item} ${compact ? "justify-center px-0" : ""} ${idle}`}>
+            <TerminalSquare className="size-4 shrink-0" aria-hidden="true" />{compact ? null : <span className="min-w-0 flex-1 truncate">{operatorConsole.label}</span>}
+          </a>
+        </section> : null}
+
+        {legacyControl ? <section className="mt-4 border-t border-border pt-3">
+          <Link href={legacyControl.route} onClick={onClose} title={surface === "control" ? "Legacy operator routes" : "Open the separately authorized Platform Console"} aria-label={compact ? legacyControl.label : undefined}
+            className={`${item} ${compact ? "justify-center px-0" : ""} ${surface === "control" ? selected : idle}`}>
+            <TerminalSquare className="size-4 shrink-0" aria-hidden="true" />{compact ? null : <span className="min-w-0 flex-1 truncate">{legacyControl.label}</span>}
+          </Link>
+          {surface === "control" && !compact ? <ul className="mt-1 space-y-0.5">{legacyControl.destinations.map((destination) => {
+            const current = isDestinationActive(legacyControl, destination.route);
+            return <li key={destination.id}><Link href={destination.route} onClick={onClose} aria-current={current ? "page" : undefined} className={`${item} pl-9 ${current ? `${selected} ${marker}` : idle}`}>{destination.label}</Link></li>;
+          })}</ul> : null}
+        </section> : null}
       </nav>
-      {controlGroup ? <div className={styles.control}>
-        {controlGroup.id === "platform-console" ? <a href={controlGroup.route} onClick={onClose} referrerPolicy="no-referrer" rel="noreferrer" title="Open the separately authorized Platform Console" className={styles.groupLink}>
-          <TerminalSquare className={styles.icon} /><span className={styles.navText}>{controlGroup.label}</span><span className={styles.collapsedLabel}>{controlGroup.label}</span>
-        </a> :
-        <Link href={controlGroup.route} onClick={onClose} title={surface === "control" ? "Legacy operator routes" : "Open the separately authorized Platform Console"} className={`${styles.groupLink} ${surface === "control" ? styles.active : ""}`}>
-          <TerminalSquare className={styles.icon} /><span className={styles.navText}>{controlGroup.label}</span><span className={styles.collapsedLabel}>{controlGroup.label}</span>
-        </Link>}
-        {surface === "control" && !collapsed ? <ul className={styles.children}>{controlGroup.destinations.map((destination) => <li key={destination.id}><Link href={destination.route} onClick={onClose} aria-current={isDestinationActive(controlGroup, destination.route) ? "page" : undefined} className={isDestinationActive(controlGroup, destination.route) ? styles.selected : undefined}>{destination.label}</Link></li>)}</ul> : null}
-      </div> : null}
-      <div className={styles.footer}>
-        <div className={styles.identity}><strong title={viewer.userId}>{viewer.userId}</strong><small title={`${viewer.profile} · ${viewer.tenantId}`}>{viewer.profile} · {viewer.tenantId}</small></div>
-        <button type="button" className={styles.collapseButton} aria-label={collapsed ? "Expand navigation" : "Collapse navigation"} aria-pressed={collapsed} onClick={onToggleCollapsed}>{collapsed ? <ChevronsRight size={16} aria-hidden="true" /> : <ChevronsLeft size={16} aria-hidden="true" />}</button>
+
+      <div className={`shrink-0 border-t border-border ${compact ? "flex justify-center p-2" : "p-3"}`}>
+        {compact ? <span className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-link" title={viewer.userId}>
+          <span aria-hidden="true">{initials}</span><span className="sr-only">{viewer.userId}</span>
+        </span> : <>
+          {surface === "console" ? (
+            <Link href="/account" onClick={onClose} className="flex w-full items-center gap-2 rounded-sm px-2 py-2 hover:bg-accent">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-link" aria-hidden="true">{initials}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs font-medium">My Profile</span>
+                <span className="block truncate text-[11px] text-muted-foreground" title={`${viewer.userId} · ${viewer.profile}`}>{viewer.userId} · {viewer.profile}</span>
+              </span>
+              <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            </Link>
+          ) : (
+            <div className="flex items-center gap-2 px-2 py-2">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-link" aria-hidden="true">{initials}</span>
+              <span className="min-w-0 flex-1 truncate text-xs font-medium" title={viewer.userId}>{viewer.userId}</span>
+            </div>
+          )}
+          <SignOutButton variant="navigation" />
+        </>}
       </div>
     </aside>
   );

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { PageHeader, PlatformBadge, StateSurface, unbound } from "@spineworkspace/design-system/primitives";
 import { CONTROL_NAV_GROUP, findDestination, type Binding } from "@/lib/navigation-catalog";
+import { destinationIcon } from "@/lib/navigation-icons";
 
 /**
  * Page chrome shared by every console module: breadcrumb, title, binding badge,
@@ -24,7 +25,7 @@ export function ConsoleCrumb({
   return (
     <nav aria-label="Breadcrumb" className="flex items-center gap-1.5">
       <Link href={isControl ? "/control" : "/"} className="hover:text-foreground">
-        {isControl ? "Control Board" : "Console"}
+        {isControl ? "Control Board" : "Platform"}
       </Link>
       {group && group.route !== "/" ? (
         <>
@@ -67,12 +68,16 @@ export function ConsolePage({
   linkCurrent?: boolean;
   children: ReactNode;
 }) {
-  const dest = findDestination(route)?.destination;
+  const match = findDestination(route);
+  const dest = match?.destination;
+  const Icon = dest && match?.group ? destinationIcon(dest.id, match.group.icon) : null;
 
   return (
     <div className="flex min-h-full flex-col">
       <PageHeader
-        title={title ?? dest?.label ?? "Console"}
+        variant="enterprise"
+        icon={Icon ? <Icon /> : undefined}
+        title={title ?? dest?.label ?? "Platform"}
         description={description ?? dest?.description}
         breadcrumb={<ConsoleCrumb route={route} linkCurrent={linkCurrent} />}
         actions={
@@ -82,7 +87,7 @@ export function ConsolePage({
           </>
         }
       />
-      <div className="flex-1 px-4 py-4 lg:px-6">{children}</div>
+      <div className="flex-1 p-4 sm:p-6 lg:p-7">{children}</div>
     </div>
   );
 }

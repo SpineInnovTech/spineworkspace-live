@@ -41,6 +41,7 @@ export function PageHeader({ title, description, breadcrumbs, actions, meta }: P
   return (
     <div className="[&_h1]:font-display">
       <DesignSystemPageHeader
+        variant="enterprise"
         title={title}
         description={description}
         breadcrumb={breadcrumb}

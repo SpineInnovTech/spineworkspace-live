@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Bot, Building2, HelpCircle, Menu, Search, UserRound } from "lucide-react";
-import { CommandBar, PlatformBadge, ThemeToggle, type CommandItem } from "@spineworkspace/design-system/primitives";
+import { Activity, Bot, ChevronDown, HelpCircle, Menu, Search, UserRound } from "lucide-react";
+import { CommandBar, LogoMark, PlatformBadge, ThemeToggle, type CommandItem } from "@spineworkspace/design-system/primitives";
 import { SignOutButton } from "@/components/access/sign-out-button";
 import type { NavGroup } from "@/lib/navigation-catalog";
-import { PLATFORM_SCOPE_TOOLTIP, platformScopeLabel } from "@/lib/platform-ux";
 import type { ViewerFacts } from "./console-shell";
+import { OPEN_PAGE_SEARCH_EVENT } from "./console-sidebar";
 
 export function ConsoleHeader({
   viewer,
@@ -56,8 +56,13 @@ export function ConsoleHeader({
         setUserMenuOpen(false);
       }
     };
+    const open = () => setCommandOpen(true);
     document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
+    window.addEventListener(OPEN_PAGE_SEARCH_EVENT, open);
+    return () => {
+      document.removeEventListener("keydown", handler);
+      window.removeEventListener(OPEN_PAGE_SEARCH_EVENT, open);
+    };
   }, []);
 
   const commands = useMemo<CommandItem[]>(() => {
@@ -76,8 +81,12 @@ export function ConsoleHeader({
     );
   }, [groups, controlGroup, router]);
 
+  const onShell = "text-shell-foreground hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+  const initials = viewer.userId.replace(/[^a-z0-9]/gi, "").slice(0, 2).toUpperCase();
+
+  // Shell bar of the scratch-built Figma Make shell (SpineInnovTech/DesignSystem src/App.tsx).
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-border bg-background/90 px-4 backdrop-blur-md sm:px-6">
+    <header className="relative z-40 flex h-12 shrink-0 items-center gap-2 bg-shell px-3 text-shell-foreground shadow-md">
       <button
         id="console-navigation-toggle"
         type="button"
@@ -85,39 +94,39 @@ export function ConsoleHeader({
         aria-label="Toggle navigation"
         aria-controls="console-navigation"
         aria-expanded={navigationOpen}
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent md:hidden"
+        className={`flex size-8 shrink-0 items-center justify-center rounded-sm md:hidden ${onShell}`}
       >
-        <Menu className="h-4 w-4" />
+        <Menu className="size-5" />
       </button>
 
-      {surface === "console" ? <Link
-        href="/account"
-        aria-label={`Scope ${platformScopeLabel(viewer.tenantId, viewer.workspaceId)}, ${viewer.environment}`}
-        title={PLATFORM_SCOPE_TOOLTIP}
-        className="flex h-8 min-w-0 max-w-36 items-center gap-1.5 rounded-md border border-border px-2 text-xs hover:bg-accent sm:max-w-52 lg:max-w-xs"
+      <Link
+        href={surface === "control" ? "/control" : "/"}
+        aria-label={surface === "control" ? "Legacy Platform Control Board home" : "Spine Intelligence Platform home"}
+        className="flex min-w-0 items-center gap-2.5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
-        <Building2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-        <span className="min-w-0 truncate">{platformScopeLabel(viewer.tenantId, viewer.workspaceId)}</span>
-        <span className="hidden shrink-0 rounded border border-border px-1.5 py-0.5 text-[11px] capitalize text-muted-foreground md:inline">
-          {viewer.environment}
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-sm bg-white" aria-hidden="true">
+          <LogoMark size="sm" aria-label="" />
         </span>
-      </Link> : <span className="text-sm font-medium text-muted-foreground">Platform operations</span>}
+        <span className="text-sm font-semibold tracking-tight">SpineWorkspace</span>
+        <span className="hidden h-4 w-px bg-white/20 sm:block" aria-hidden="true" />
+        <span className="hidden truncate text-xs text-white/70 sm:block">
+          {surface === "control" ? "Legacy Control Board" : "Intelligence Platform"}
+        </span>
+      </Link>
 
       {surface === "control" ? (
-        <PlatformBadge variant="primary">Control Board</PlatformBadge>
+        <PlatformBadge variant="primary" className="hidden lg:inline-flex">Control Board</PlatformBadge>
       ) : null}
 
       <button
         type="button"
         onClick={() => setCommandOpen(true)}
         aria-label="Go to a page (⌘K)"
-        className="ml-auto flex h-9 min-w-0 max-w-xs flex-1 items-center gap-2 rounded-md border border-border bg-card px-3 text-sm text-muted-foreground shadow-xs hover:bg-muted md:ml-2"
+        className="ml-auto hidden h-8 w-full max-w-sm items-center gap-2 rounded-sm border border-white/20 bg-white/5 px-3 text-sm text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:flex"
       >
-        <Search className="h-3.5 w-3.5 shrink-0" />
-        <span className="truncate">Go to a page</span>
-        <kbd className="ml-auto hidden rounded border border-border bg-card px-1 font-mono text-[11px] md:inline">
-          ⌘K
-        </kbd>
+        <Search className="size-4 shrink-0" />
+        <span className="truncate">Search workspace</span>
+        <kbd className="ml-auto font-mono text-[11px]">⌘K</kbd>
       </button>
 
       {commandOpen
@@ -139,7 +148,13 @@ export function ConsoleHeader({
           )
         : null}
 
-      <div className="flex shrink-0 items-center gap-0.5 md:ml-1">
+      <div className="ml-auto flex shrink-0 items-center gap-1 md:ml-3">
+        <button type="button" onClick={() => setCommandOpen(true)} aria-label="Search" className={`flex size-8 items-center justify-center rounded-sm md:hidden ${onShell}`}>
+          <Search className="size-4" />
+        </button>
+        <Link href="/activity" aria-label="Activity" title="Activity" className={`hidden size-8 items-center justify-center rounded-sm sm:flex ${onShell}`}>
+          <Activity className="size-4" />
+        </Link>
         {surface === "console" ? (
           <button
             type="button"
@@ -147,25 +162,23 @@ export function ConsoleHeader({
             aria-label="Toggle Twin"
             aria-expanded={twinOpen}
             aria-controls="console-twin"
-            className={`flex h-8 items-center gap-1.5 rounded-md px-2 text-xs font-medium ${
-              twinOpen
-                ? "bg-primary/10 text-link"
-                : "text-muted-foreground hover:bg-accent hover:text-foreground"
-            }`}
+            className={`flex h-8 items-center gap-1.5 rounded-sm px-2 text-xs font-medium ${twinOpen ? "bg-white/15 text-white" : onShell}`}
           >
-            <Bot className="h-4 w-4" />
+            <Bot className="size-4" />
             <span className="hidden lg:inline">Twin</span>
           </button>
         ) : null}
-        <ThemeToggle />
+        <span className="contents [&_button]:size-8 [&_button]:rounded-sm [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-shell-foreground [&_button]:shadow-none [&_button:hover]:bg-white/10">
+          <ThemeToggle />
+        </span>
         <a
           href="https://docs.spineworkspace.com"
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Help and documentation"
-          className="flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+          className={`hidden size-8 items-center justify-center rounded-sm sm:flex ${onShell}`}
         >
-          <HelpCircle className="h-4 w-4" />
+          <HelpCircle className="size-4" />
         </a>
         <div ref={userMenuRef} className="relative">
           <button
@@ -173,13 +186,17 @@ export function ConsoleHeader({
             onClick={() => setUserMenuOpen((v) => !v)}
             aria-label="Account menu"
             aria-expanded={userMenuOpen}
-            className="flex size-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground"
+            className={`flex h-8 items-center gap-2 rounded-sm px-1.5 ${onShell}`}
           >
             <span className="sr-only">{viewer.userId}</span>
-            {viewer.userId.trim().slice(0, 1).toUpperCase() || <UserRound className="h-4 w-4" />}
+            <span className="flex size-7 items-center justify-center rounded-full bg-white/15 text-[11px] font-semibold" aria-hidden="true">
+              {initials || <UserRound className="size-4" />}
+            </span>
+            <span className="hidden text-xs sm:inline">My workspace</span>
+            <ChevronDown className="hidden size-3 sm:block" aria-hidden="true" />
           </button>
           {userMenuOpen ? (
-            <div className="absolute right-0 top-full z-20 mt-1 w-64 rounded-md border border-border bg-popover py-1 text-popover-foreground shadow-lg">
+            <div className="absolute right-0 top-full z-50 mt-1 w-64 rounded-md border border-border bg-popover py-1 text-popover-foreground shadow-lg">
               <div className="border-b border-border px-3 py-2">
                 <p className="truncate text-sm font-medium">{viewer.userId}</p>
                 <p className="truncate font-mono text-[11px] text-muted-foreground">

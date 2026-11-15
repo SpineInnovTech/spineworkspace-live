@@ -144,12 +144,45 @@ export function PageHeader({
   description,
   breadcrumb,
   actions,
+  icon,
+  variant = "default",
 }: {
   title: string;
   description?: string;
   breadcrumb?: ReactNode;
   actions?: ReactNode;
+  /** Shown in a tile beside the title in the enterprise variant. Decorative. */
+  icon?: ReactNode;
+  /**
+   * `enterprise` is the Figma Make page title (SpineInnovTech/DesignSystem `PageTitle`):
+   * a card band with an icon tile, a muted eyebrow and a compact title. Surfaces on the
+   * enterprise appearance use it; everything else keeps `default`.
+   */
+  variant?: "default" | "enterprise";
 }) {
+  if (variant === "enterprise") {
+    return (
+      <div data-slot="page-header" className="flex flex-wrap items-center justify-between gap-5 border-b border-border bg-card px-5 py-4 shadow-sm lg:px-7">
+        <div className="flex min-w-0 items-start gap-4">
+          {icon ? (
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary [&_svg]:size-5" aria-hidden="true">
+              {icon}
+            </div>
+          ) : null}
+          <div className="min-w-0">
+            {breadcrumb ? (
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{breadcrumb}</div>
+            ) : null}
+            <h1 className="mt-1 font-display text-xl font-semibold tracking-tight text-foreground">{title}</h1>
+            {description ? (
+              <p className="mt-1 max-w-2xl text-pretty text-xs leading-5 text-muted-foreground">{description}</p>
+            ) : null}
+          </div>
+        </div>
+        {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+      </div>
+    );
+  }
   return (
     <div className="border-b border-border bg-background">
       <div className="px-4 py-5 lg:px-6">
