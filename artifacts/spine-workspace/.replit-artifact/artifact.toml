@@ -8,20 +8,11 @@ router = "path"
 
 [[services]]
 name = "web"
-paths = [ "/" ]
+paths = [ "/", "/_next/hmr" ]
 localPort = 19796
 
 [services.development]
-run = "pnpm --filter @workspace/spine-workspace run dev"
-
-[services.production]
-build = [ "pnpm", "--filter", "@workspace/spine-workspace", "run", "build" ]
-serve = "static"
-publicDir = "artifacts/spine-workspace/dist/public"
-
-[[services.production.rewrites]]
-from = "/*"
-to = "/index.html"
+run = "pnpm --config.manage-package-manager-versions=false --dir /home/runner/workspace/.migration-backup --filter @spineworkspace/web exec next dev --hostname 0.0.0.0 --port \"$PORT\""
 
 [services.env]
 PORT = "19796"

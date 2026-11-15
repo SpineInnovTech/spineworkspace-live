@@ -1,6 +1,9 @@
 /** @type {import('next').NextConfig} */
 const vercelServices = process.env.SPINE_VERCEL_SERVICES === "1" || process.env.VERCEL === "1";
 const nextConfig = {
+  ...(process.env.REPL_ID
+    ? { allowedDevOrigins: ["127.0.0.1", "localhost"] }
+    : {}),
   ...(vercelServices ? { assetPrefix: "/_web" } : {}),
   env: {
     NEXT_PUBLIC_SPINE_VERCEL_PREVIEW: vercelServices && process.env.VERCEL_ENV !== "production" ? "1" : "0",

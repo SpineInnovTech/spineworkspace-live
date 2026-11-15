@@ -2,3 +2,4 @@
 - [Developer Studio product direction](developer-studio-direction.md) — visual-first creation is proposed as the default; engineering depth is advanced mode, subject to ADR reconciliation.
 - [Shared integration proof](shared-integration-proof.md) — connection state must agree across Platform and Workbench; rendering alone is not functional evidence.
 - [Reconciling architecture sources](architecture-reconciliation.md) — the supplied target differs from older frontend decisions; verify the latest canonical repository before migration.
+- [Nested monorepo installs](pnpm-import-setup.md) — run pnpm from the imported source root to avoid changing the Replit scaffold lockfiles.

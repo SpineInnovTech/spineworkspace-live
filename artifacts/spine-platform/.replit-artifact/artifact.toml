@@ -1,0 +1,20 @@
+kind = "web"
+previewPath = "/platform-console/"
+title = "Spine Platform"
+description = "A development preview of SpineWorkspace’s Platform Console, running from the existing main-branch app and shared services."
+version = "1.0.0"
+id = "artifacts/spine-platform"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/platform-console", "/platform-console/_next/hmr" ]
+localPort = 23769
+
+[services.development]
+run = "pnpm --config.manage-package-manager-versions=false --dir /home/runner/workspace/.migration-backup --filter @spineworkspace/platform exec next dev --hostname 0.0.0.0 --port \"$PORT\""
+
+[services.env]
+PORT = "23769"
+BASE_PATH = "/platform-console/"
+NEXT_BASE_PATH = "/platform-console"
