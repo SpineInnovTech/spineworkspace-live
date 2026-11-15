@@ -6,7 +6,7 @@ import {
   CoreTableHeader,
   CoreTableRow,
   Panel,
-} from "@spineworkspace/design-system";
+} from "@spineworkspace/design-system/primitives";
 
 import { consoleEmptyClass } from "@/components/console/console-fields";
 import type { FabricLaneArtifact } from "@/lib/fabric-artifact";

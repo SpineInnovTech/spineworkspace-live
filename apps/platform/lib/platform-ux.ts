@@ -1,5 +1,5 @@
 /**
- * Platform Console interaction quality bar. ADR-2026-11-13-02.
+ * Platform Console interaction quality bar. ADR-2026-11-13-04.
  * Vercel informs density, scope, and status. It is not the product model.
  */
 

@@ -13,7 +13,7 @@ vi.mock("@nangohq/frontend", () => ({
     openConnectUI = openConnectUI;
   },
 }));
-vi.mock("@spineworkspace/design-system", () => ({
+vi.mock("@spineworkspace/design-system/primitives", () => ({
   consoleFieldLabelClass:
     "text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground",
   Button: ({

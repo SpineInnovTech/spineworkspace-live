@@ -68,7 +68,7 @@ export const MemoryEnvelopeSchema = z.object({
   owner_id: z.string().min(1), // user_id for personal_memory, agent_id for ai_continuity, tenant_id for org_memory
   category: z.string().min(1),
   topic: z.string().min(1).max(200),
-  content: z.union([z.string(), z.record(z.unknown())]),
+  content: z.union([z.string(), z.record(z.string(), z.unknown())]),
   governance_state: MemoryGovernanceStateSchema,
   confidence: z.number().min(0).max(1),
   signals: z.array(PromotionSignalSchema).default([]),

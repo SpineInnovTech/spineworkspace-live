@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { ThemeProvider } from "@spineworkspace/design-system";
+import { ThemeProvider } from "@spineworkspace/design-system/primitives";
 import "./globals.css";
 
 const atkinson = localFont({

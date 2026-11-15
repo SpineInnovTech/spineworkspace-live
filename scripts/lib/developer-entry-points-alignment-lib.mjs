@@ -13,6 +13,7 @@ export const INFRA_CONFIG_REFERENCE_ALLOWLIST = new Set([
   "scripts/seed-connector-catalog-d1.ts",
   "scripts/seed-d1-connector-catalog.ts",
   "scripts/seed-marketplace-apps.ts",
+  "scripts/lib/connector-seed-catalog.ts",
   "scripts/check-infrastructure-config-fabric.mjs",
   "scripts/check-infrastructure-config-fabric.test.mjs",
   "scripts/infrastructure-config-inventory.mjs",

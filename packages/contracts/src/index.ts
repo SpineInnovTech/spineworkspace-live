@@ -29,14 +29,13 @@ export * from "./capabilities";
 
 // Platform evidence + shell bindings
 export * from "./platform";
+export * from "./universal-provisioning";
+export * from "./mcp-provisioning";
 export * from "./approval-workflow";
 export * from "./governance-console";
 
 // Tenant MCP Pool configuration
 export * from "./tenant-mcp-pool";
-
-// Learning Fabric: usefulness ranks, not truth or permission
-export * from "./learning-fabric";
 
 // MCP Project Configuration (tenant-scoped MCP pools)
 export * from "./mcp-project-config";
@@ -172,3 +171,5 @@ export * from "./registry-console";
 export * from "./api-keys";
 export * from "./domain-roles";
 export * from "./twin-domain-context";
+
+export * from "./personal-continuity";

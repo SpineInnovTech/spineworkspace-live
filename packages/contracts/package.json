@@ -1,6 +1,6 @@
 {
   "name": "@spineworkspace/contracts",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Frozen integration contracts for SpineWorkspace platform",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
@@ -71,7 +71,7 @@
   },
   "dependencies": {
     "@spineworkspace/context-contracts": "workspace:*",
-    "zod": "^3.24.0"
+    "zod": "^4.6.7"
   },
   "peerDependencies": {
     "typescript": ">=5.0.0"

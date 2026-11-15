@@ -12,7 +12,7 @@
  * backend capability exists yet).
  *
  * Group names stay SpineWorkspace ownership. Vercel is the console's
- * interaction quality bar (ADR-2026-11-13-02), not a rename to Team or Project.
+ * interaction quality bar (ADR-2026-11-13-04), not a rename to Team or Project.
  */
 
 import type { UserProfile } from "./env";

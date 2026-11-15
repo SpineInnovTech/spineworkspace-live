@@ -1,0 +1,15 @@
+{
+  "fixture": true,
+  "scope": "Actual Platform Twin component/BFF, Gateway Personal/Twin adapters, retained context writer and Pipeline file-SQLite owner/readback. Session and model transport are synthetic. No production/provider proof.",
+  "cases": [
+    "Actual Twin mount selects Personal through retained context writer and independent current-context readback",
+    "Lost committed save response is recovered with same command and exact detail/list readback, without duplicate record",
+    "File-SQLite restart and actual Console reload preserve human note/thread; Twin consumes exact owner note and leaves AI response unsaved",
+    "Export independently rechecks the selected owned note and downloads only its human content and provenance",
+    "Cancel sends no deletion; lost committed DELETE recovers original command and independently verifies erased content/tombstone",
+    "Deleted note remains erased after restart; current membership revocation blocks the owner and removes actionable content"
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "passed": true
+}

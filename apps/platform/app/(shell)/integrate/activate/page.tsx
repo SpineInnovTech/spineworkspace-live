@@ -1,6 +1,6 @@
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import Link from "next/link";
-import { Button } from "@spineworkspace/design-system";
+import { Button } from "@spineworkspace/design-system/primitives";
 import { RuntimeActivation } from "@/components/activation/runtime-activation";
 import { PersonalActivation } from "@/components/activation/personal-activation";
 import { ConsolePage } from "@/components/console/module-page";

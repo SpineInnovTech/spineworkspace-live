@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 
-import { Button } from "@spineworkspace/design-system";
+import { Button } from "@spineworkspace/design-system/primitives";
 import { consoleRecordTitleClass } from "@/components/console/console-fields";
 
 import type { FabricLaneArtifact, FabricReadModel } from "@/lib/fabric-artifact";

@@ -23,7 +23,7 @@ head_sampling_rate = 1
 # secret_name = "DATABASE_URL"
 
 # Direct internal HTTP callers authenticate with the shared service secret.
-# Cloudflare service-binding calls are also accepted via the cf-worker header.
+# Service-binding calls must supply the same secret; cf-worker is not authentication.
 # [[secrets_store_secrets]]
 # binding = "SERVICE_SECRET"
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"

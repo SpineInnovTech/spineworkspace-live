@@ -55,7 +55,6 @@ export interface InteractiveCanvasSurfaceProps {
 const EMPTY_NODES: CanvasNode[] = [];
 
 import { useCanvasStream, type CanvasStreamEvent } from "@/hooks/use-canvas-stream";
-import { routeSpineHubEvent, SPINE_HUB_TOOLTIP } from "@/lib/workbench/spine-hub";
 
 export function InteractiveCanvasSurface({
   initialNodes = EMPTY_NODES,
@@ -122,18 +121,11 @@ export function InteractiveCanvasSurface({
   const [activeInlineAction, setActiveInlineAction] = useState<"ask" | "assign" | null>(null);
   const [inlineInput, setInlineInput] = useState("");
 
-  // projection.updated names the views. The client does not choose them,
-  // and the event does not execute.
+  // Stream notifications invalidate the authorized projection. They never replace its
+  // entity set or turn a transport acknowledgement into business completion.
   const handleStreamEvent = useCallback((event: CanvasStreamEvent) => {
     if (event.type === "invalidation" && event.data?.initial === true) return;
-    const semantic = typeof event.data?.event === "string" ? event.data.event : event.type;
-    const routed = routeSpineHubEvent({
-      type: semantic,
-      source: event.data?.source,
-      demo: event.data?.demo,
-      projections: event.data?.projections,
-    });
-    if (routed.refreshProjection) onInvalidate?.();
+    if (["invalidation", "signal", "proposal", "sync", "node_update", "canvas_hydrate"].includes(event.type)) onInvalidate?.();
   }, [onInvalidate]);
   const { status: streamStatus, isConnected: isStreamConnected } = useCanvasStream(domain, handleStreamEvent);
 
@@ -266,13 +258,7 @@ export function InteractiveCanvasSurface({
                   isStreamConnected ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
                 )}
               />
-              <span role="status" title={SPINE_HUB_TOOLTIP}>
-                {isStreamConnected
-                  ? "Spine hub · projections"
-                  : streamStatus === "connecting"
-                    ? "Connecting Spine hub…"
-                    : "Spine hub unavailable"}
-              </span>
+              <span role="status">{isStreamConnected ? "Event transport connected" : streamStatus === "connecting" ? "Connecting event transport…" : "Event transport unavailable"}</span>
               <span>•</span>
               <span className="font-mono">{nodes.length} Nodes</span>
             </div>

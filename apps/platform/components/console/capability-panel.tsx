@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Banner, Button, consoleFieldLabelClass, Label, Panel, StatusPill } from "@spineworkspace/design-system";
+import { Banner, Button, consoleFieldLabelClass, Label, Panel, StatusPill } from "@spineworkspace/design-system/primitives";
 import { consoleRecordClass, consoleRecordTitleClass, ConsoleInput } from "./console-fields";
 import type { EcosystemEvidence } from "@/lib/console-evidence";
 import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";

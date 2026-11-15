@@ -11,7 +11,7 @@ vi.mock("@/components/console/module-page", () => ({
   ConsolePage: ({ children }: { children: ReactNode }) => createElement("main", null, children),
 }));
 
-vi.mock("@spineworkspace/design-system", () => ({
+vi.mock("@spineworkspace/design-system/primitives", () => ({
   AssetTypeBadge: () => createElement("span", null, "mcp-server"),
   Banner: ({ title, children }: { title: string; children: ReactNode }) =>
     createElement("div", null, title, children),

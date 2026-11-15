@@ -1718,7 +1718,7 @@ async function preparePlan(
     }
     const body = await request.json().catch(() => null);
     const inputEnvelope = z
-      .object({ input: z.record(z.unknown()) })
+      .object({ input: z.record(z.string(), z.unknown()) })
       .strict()
       .safeParse(body);
     if (!inputEnvelope.success) {

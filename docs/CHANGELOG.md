@@ -1,5 +1,69 @@
 # Changelog
 
+## 2026-11-13 — Role and cross-domain projection
+
+- Freeze three projection concepts: domain (the business area), role (the responsibility lens) and cross-domain (bounded context from other domains needed for the current Work). The Workbench projection is thirteen layers; cross-domain sits between role and entity. [Specification](canonical/42-ROLE-AND-CROSS-DOMAIN-PROJECTION.md), [ADR-2026-11-13-05](canonical/adr/ADR-2026-11-13-05-role-and-cross-domain-projection.md).
+- Add the composition contract. A role contract and a manifest are ceilings; the authority boundary decides what is shown and done. Cross-domain sections follow the Work's participating domains. Approval is only ever added. A hostname is an entry point: the same Account and Work ids come back for every role.
+- Trace: SPINE-PROJ, SPINE-UI, SPINE-GOV
+- Boundary: the resolver still maps one host to one domain manifest and does not call the contract. No route or screen changed, and only three example roles are declared, as test fixtures. Gap G-45. [Evidence](evidence/2026-11-13/role-and-cross-domain-projection.md).
+
+## 2026-11-13 — Connection Fabric and Account/Entity Fabric
+
+- Freeze two platform primitives. The Connection Fabric unifies access to tools. The Account/Entity Fabric unifies the customer those tools represent. A provider account, a source record and the canonical Spine account are three identities and are never used for one another. [Specification](canonical/41-CONNECTION-FABRIC-AND-ACCOUNT-ENTITY-FABRIC.md), [ADR-2026-11-13-03](canonical/adr/ADR-2026-11-13-03-connection-fabric-and-account-entity-fabric.md).
+- Add the contracts: a nine-rung evidence ladder, five link states, a decision that never confirms a weak match on its own, links that keep every source record, facts that keep their source, and a workspace view that narrows sources without changing the account. A write resolves from the canonical account to one source record and a usable connection, and fails closed.
+- Trace: SPINE-ECO, SPINE-CTX, SPINE-CAP
+- Boundary: contracts and tests only. The pipeline, the resolution table, the review API and the governed write path are unchanged; nothing was migrated. Gap G-44. [Evidence](evidence/2026-11-13/connection-and-account-entity-fabric.md).
+
+## 2026-11-13 — Platform console candidate is on the dev branch
+
+- The console quality pass is on the integration branch. Vercel stays the interaction quality bar, recorded as ADR-2026-11-13-04 so it does not share a number with the Learning Fabric ADR already on this branch. Hub, sync, learning, and gateway behavior already on dev stays in place.
+- This lands source for the preview lane. It does not publish the platform Worker or `platform.spineworkspace.com`. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Marketing gate renders design-system components with one React
+
+- The all-domain marketing gate failed on `dev`. The design-system pins React 19.2.0 while marketing renders with React 19.2.6, so the catalog `AppLogo` hook ran against a React that react-dom never initialised. The marketing test run now pins React to the app's own copy, as `apps/platform-console` already does.
+- With the component rendering, the Platform features section was found missing the bounded-width class that the marketing layout guardrail checks. Its inner container now carries `mx-auto max-w-[1180px]`, the same 1180px width its stylesheet already set, so the rendered layout is unchanged.
+- Proof: marketing tests 513/513 (2 failed on `dev` at `93c124e5`); design-system and marketing `tsc --noEmit` clean; platform-console tests 89/89. Not proven: the production marketing build was not run for this change. Path: SPINE-UI → SPINE-OPS.
+
+## 2026-11-13 — core-engine refuses ungoverned execution
+
+- `services/core-engine` `POST /v1/execute` reported any valid payload as `completed` without Governance, Hermes or provider readback, and used the tenant `default` when none was sent. The route now answers `410` with `ungoverned_execution_refused`. `/health` is unchanged. No caller of the route exists in the repository.
+- Proof: core-engine tests 4/4 and typecheck clean; `check:architecture` exit 0; release-plan tests 77/77. [Source evidence](evidence/2026-11-13/core-engine-ungoverned-execute-refused.md). Not proven: the deployed Worker `spineworkspace-core-engine` still contains the earlier route and its `workers.dev` address is enabled. `core-engine` is outside the release plan, so closing the deployed route is a separate approved action. Path: SPINE-EXEC → SPINE-GOV.
+
+## 2026-11-13 — Derive managed connector seed rows from the provision list
+
+- The CI gate on `main` failed after the managed connector provision below. 53 managed rows had been copied by hand into the transitional seed YAML, which took its connector ids missing from the capability registry from 47 to 91 against a baseline of 48. The YAML is back to its 63 legacy rows. The baseline is unchanged.
+- The four transitional seeds now read one shared loader. It appends the managed registrations from `MANAGED_CONNECTOR_PROVISION`, the list the Connect catalog and the gateway already use, so the managed list is written once. The four providers with an older seed spelling (`zoho_crm`, `microsoft_teams`, `google_analytics`, `monday_com`) keep their existing rows.
+- Each seed still emits 116 rows. Two `supported_entities` labels now follow the provision names: `Freshbooks` (the copied row said `FreshBooks`) and `Microsoft OneDrive` (the copied row said `OneDrive`). The first comment line of each generated file names both sources. This supersedes the "116 rows" YAML statement in the entry below.
+- Proof: `check:infrastructure-config-fabric` OK; `fabric:check` OK; connectors `registry.test.ts` 11/11; seed output diffed against `main` for all four seeds. Not proven: no seed was applied to Neon or D1, and the 47 remaining legacy ids are still absent from the capability registry. Path: SPINE-ECO → SPINE-OPS.
+
+## 2026-11-13 — Training examples are verified outcomes only
+
+- A reconciled flag is not a training example. The source has to be `verified-outcome`. A blank source, an unrecognized source, and an earlier step on the path stay out.
+- Local proof: learning-fabric contract tests. No model was trained and no Worker was deployed. [Evidence](evidence/2026-11-13/learning-fabric.md).
+
+## 2026-11-13 — Full-sync countdown and event heartbeat
+
+- The first-data countdown includes only providers that still have no full sync. A later delta sync reads as sync in progress. Cancelling the workbench event stream, or a failed write on it, clears the heartbeat timer.
+- Local proof: workspace initial-data 19 tests, and the gateway stream cancel test. No Worker was deployed. [Evidence](evidence/2026-11-13/full-sync-countdown-heartbeat.md).
+
+## 2026-11-13 — Learning Fabric around verified outcomes
+
+- Neural adaptation learns what is likely to be useful. Spine still decides what is true, Governance still decides what is allowed, and the Capability Fabric still decides what can be done. A model ranks eligible, authorized choices. It does not rewrite agents, permissions, or canonical records.
+- Training examples start at a reconciled outcome. Fast adaptation updates session statistics. Neural weights move only after offline training, a shadow test, and governance approval. Tenant adapters stay on their own tenant. The first five uses are context retrieval, capability ranking, recommendation ranking, agent routing, and projection personalization.
+- No model was trained and no Worker was deployed. [Evidence](evidence/2026-11-13/learning-fabric.md).
+
+## 2026-11-13 — Spine is the hub, projections are the spokes
+
+- The hub is the Spine Fabric. Gateway stays the access boundary, and Governance stays the authority for policy and consequences. The Workbench reads a projection from the Projection Service. It does not read raw Spine tables or compose business truth from SaaS APIs.
+- Immediate reads, capability resolution, policy checks, approvals, and command preparation stay request/response. Ingestion, projection rebuild, signals, continuity, audit, reconciliation, and live refresh are events. Consequential work stays a command until readback is reconciled. `projection.updated` names the projections the engine affected, and only those views re-read.
+- A connector sync completion is an observation, not a projection commit. The access stream does not invent a rehydrate. No Worker was deployed. [Evidence](evidence/2026-11-13/workbench-spine-hub-projection-spokes.md).
+
+## 2026-11-13 — Creamy data load, then full sync in 12 hours
+
+- Signup records a creamy load plan and asks connector sync to admit one bounded extract when a unique authorized connection exists. Opening the workspace still succeeds when nothing can be admitted. The full sync waits 12 hours after the creamy extract, and a sweep before that does not start another sync.
+- The schedule is ingestion. It does not write a projection, and provider sync completion is not business truth.
+- Local proof: connector-sync admission and readiness, gateway signup, the journey plan, the initial-data banner, and workspace start. No Worker was deployed. [Evidence](evidence/2026-11-13/signup-creamy-full-sync.md).
 ## 2026-11-14 — Empty table sentences use the console body
 
 - An empty shared table now uses the 14px console sentence. The cell said “No rows.” and “The Gateway published no findings for this workspace.” at 12px. Row cells stay at 12px. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
@@ -424,36 +488,15 @@
 
 - The console home and `/overview` open on workspace status, readiness, and continuity. Integrations stay an action on that page. The sidebar is unchanged. The authenticated center was not opened in a browser. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
 
-## 2026-11-13 — Learning Fabric ranks usefulness from verified outcomes
-
-- Neural adaptation learns around agents. Spine stays what is true, Governance stays what is allowed, and the Capability Fabric stays what can be done. ADR-2026-11-13-03.
-- A learning signal is a reconciled outcome. Scratchpads, provider responses, pending reconciliation, and demo rows are refused. A model may recommend a policy change and cannot apply one. Route ranking does not execute.
-- No network is trained and no weights are stored. Context retrieval, capability ranking, recommendation ranking, agent routing, and projection personalization are the later order of work. [Evidence](evidence/2026-11-13/learning-fabric.md).
-
 ## 2026-11-13 — Platform Console keeps one shell across scope
 
-- Vercel is the interaction quality bar for `apps/platform`. SpineWorkspace stays the operating model: tenant, workspace, Spine context, work, projection, capability, governance, execution, reconciliation, and continuity. ADR-2026-11-13-02.
+- Vercel is the interaction quality bar for `apps/platform`. SpineWorkspace stays the operating model: tenant, workspace, Spine context, work, projection, capability, governance, execution, reconciliation, and continuity. ADR-2026-11-13-04.
 - The console header shows tenant, workspace, and environment in one scope control at every width. The sidebar and page frame do not change with that scope. Navigation groups stay SpineWorkspace names.
 - The sign-in gate wordmark is SpineWorkspace Platform. Integration Manager owns connections. MCP Pool does not. The authenticated console was not opened. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
 
 ## 2026-11-13 — Web platform section shows the connection split while data is still loading
 
 - With the workbench QA cookie, `/platform/integration-manager` shows Host Connections, Direct Connections, ConnectionBindings, and Workspace Connections. `/platform/mcp-pool` says it does not connect providers. Neither page finished loading its rows. This is `apps/web`, not an authenticated `apps/platform` console pass. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
-
-## 2026-11-13 — Freeze the workbench hub, spokes, commands, and events
-
-- Spine Fabric is the business-state hub. Gateway is transport only. Governance stays the policy authority. Domain projections are the spokes. ADR-2026-11-13-01.
-- The Workbench read path is source, loader, pipeline, Spine, canonical outbox, Projection Engine, projection store, projection service, then the Workbench. The browser does not read raw Spine tables or a provider API to compose truth.
-- Immediate reads, capability resolution, policy checks, approvals, and command preparation stay request/response. Ingestion, projection rebuild, signals, continuity, audit, reconciliation, and live UI refresh are events.
-- The client refreshes a view only when `projection.updated` names that projection. Connecting the stream no longer emits a fabricated invalidation. Provider acknowledgement does not refresh a projection and is not completion. [Evidence](evidence/2026-11-13/spine-hub-workbench.md).
-
-## 2026-11-13 — Spine hub, creamy signup, and event-driven workbench
-
-- Execution refuses with `spine_anchor_required` unless the plan names a real Spine work, entity, or account record. Demo ids and provider-API payloads are not anchors. Host prepare writes no handoff without a Spine work record.
-- Signup hydration loads the creamy slice immediately and stamps a full sync 12 hours later. The loader cron dispatches that full phase once, then records `full_sync_dispatched_at`.
-- Workbench projections read Spine (Hyperdrive, Neon, or D1). A Pipeline HTTP payload is not the projection.
-- The workbench event stream is hub-and-spoke: Spine Fabric is the hub, and work, KPI, signal, projection, and capability are spokes. An event asks a spoke to re-read Spine. It does not execute, and a provider API or demo event does not refresh the projection.
-- Signup shows labeled demo rows and tooltips until Spine entities arrive. Demo rows are not executable. This is not a live provider proof. [Evidence](evidence/2026-11-13/spine-hub-workbench.md).
 
 ## 2026-11-13 — Platform console wordmark and connection facts
 
@@ -468,12 +511,57 @@
 - Login through the connected Lovable project can finish on any registered host. The issuer is configured on the gateway. Tenant, role, and host come from `lovable_identity_bindings`. A token claim cannot choose the host. Migration `041` is added and is not applied. No Worker was deployed.
 - Local proof: web journey and UI 49, workspace start route 43, Lovable auth 16, gateway and workbench typechecks clean. A local session saved the TAM responsibility onto Technical Account Success and rejected that responsibility on the Customer Success role. [Evidence](evidence/2026-11-13/account-success-signup-to-continuity.md).
 
+## 2026-11-13 — Combined backend to frontend map
+
+- Freeze the working map from Platform destinations to BFF groups, service directories, and twelve canonical domains. Human Workbench, Twin, and Platform Console stay projections of one Spine-centered platform.
+- The count on main `8692d0c67` is 59 navigation destinations, 27 `app/api/v1` groups, and 44 service directories. On `dev` `632b50ac6` the service count stays 44 and the BFF groups are 28, because `personal-continuity` is present. Reconciliation has no service of its own. `core-engine` and `store` stay named gaps, not new domains.
+- This does not move navigation, rename services, or publish a Worker. Symbol-level traceability remains open. [Map](evidence/2026-11-13/combined-backend-frontend-map.md).
+
+## 2026-11-13 — Work loop ledger and Spine Agent contract
+
+- The sixteen-stage human–AI loop now maps onto the nine ContinuityRun stages. A provider acknowledgement stays in `execution`. The Twin AI home remains `/intelligence/twin`; the human Daily Brief remains `/workspace/home`.
+- A Spine Agent needs a contract before context release, capability selection, registration, or agent dispatch. Disabled and retired agents keep their identity and cannot take new work. An agent namespace cannot be one of the shared memory planes. Updating only the contract keeps the agent's stored runtime settings. Registry reads and writes require `x-tenant-id` and stay inside that tenant.
+- Trace: SPINE-TWIN, SPINE-GOV, SPINE-EXEC, SPINE-MEM
+- Boundary: no live connector round trip, no production backfill, and the two agent registries are not yet one row. [Evidence](evidence/2026-11-13/work-loop-agent-contract.md).
+
+## 2026-11-13 — Salesforce and MuleSoft platform features
+
+- The design system now has two planes: Salesforce Lightning for the work-record path, and MuleSoft API-led connectivity for Experience, Process, and System layers.
+- The home page shows those planes and the connector catalog. App marks load from the Simple Icons 15.22.0 CDN, with the Google favicon CDN for apps that release does not publish. A listed app is a catalog entry, not a live connection.
+- Trace: SPINE-UI, SPINE-ECO
+- Boundary: no connector credentials, no new provider adapters, and no claim that MuleSoft or Salesforce is installed in a workspace.
+
 ## 2026-11-13 — Provision 100 managed connectors
 
 - The platform Connect catalog and the gateway managed-provider set now share one list of 100 OAuth connectors. Existing connector classes stay in place. The 62 providers that had no class register through one managed-provider connector, which does not store a credential or call the provider. HubSpot stays on its own authority path.
 - New seed rows in the transitional connector catalog are `beta`. They are not marked production-available. The YAML catalog is 116 rows because it also keeps API-key and legacy entries. `monday.com` stays on the existing `monday_com` row.
 - No remote seed, D1 write, or production deploy was run. Marketplace cards appear when the gateway returns the catalog; authorization still depends on the managed provider being configured for that account.
 - The catalog id `onedrive` resolves to the configured managed provider `one-drive`, so Connect can use that OAuth app.
+
+## 2026-11-11 — Owner-schema release tooling and migration 113 repair
+
+- Migration 113 now follows `public.spine_entities.id`'s actual key type: `uuid` in production (from 001), `text` where 080 created it. It is never converted. A production-shaped UUID-key regression fails 3/3 before the fix; four local PostgreSQL suites pass 30/30 after it.
+- `production-owner-schema.mjs` adds reviewed, SHA-pinned preflight and protected apply with independent readback for 21 migrations (Gateway 037–040, Govern 001–003, Pipeline 0016–0019 plus root 100/103/109, Intelligence 0005, PostgreSQL 100/110–113). Targets are pinned through the release lanes and the production Hyperdrive origin. Planning is per statement, with drift refusal (full table definitions, so column-level drift is refused) and gated data changes. Apply runs only in a separate `schema-prerequisites` CircleCI workflow: preflight, human approval, then apply under the production release lock with readback. Code releases run `verify` and fail closed while schema is pending. 101/102 are recorded as superseded by D1 026.
+- Rehearsed without touching production: the D1 plan applies cleanly and idempotently on production DDL rebuilt locally, and PostgreSQL applies, re-runs and exercises 113 on a copy of the production branch (UUID receipts verified). Requires `PRODUCTION_SCHEMA_DATABASE_URL` in the `spine-production` context. [Evidence](evidence/2026-11-11/owner-schema-tooling.md).
+
+## 2026-11-11 — Production readiness readback
+
+- Read-only live readback of production against the `dev` candidate `e72f043c`. Schema gaps: Tenants is missing 52 reviewed objects and `tenants.operator_revision`; Gateway 037–040, Govern 001–003, Pipeline 0016–0019, Intelligence 0005 and memory are absent from D1; PostgreSQL 100–103 and 109–113 are absent. Only managed connections (031/033/0012/0013 and 036) are applied.
+- Bindings: Tenants lacks `NEON_AUTH_URL` and `CONTEXT_GATEWAY_ASSERTION_SECRET`; Gateway lacks `TENANTS_GATEWAY_ASSERTION_SECRET` and `TENANT_RATE_LIMITER`; Govern lacks `PIPELINE` and `SPINE`; Pipeline lacks `TENANTS`. Neither assertion secret exists in the vault. Frontends and Connector run `16f2b609`; 17 targets carry no source annotation. Active version IDs are recorded for rollback.
+- Production canonical PostgreSQL resolves to Neon branch `br-empty-dream-aw2o2h90` (named `migration-089-092-…`), not `main`. It is now protected; nothing else was changed. [Evidence](evidence/2026-11-11/production-readiness-readback.md).
+
+## 2026-11-11 — Production-only hosted fleet close-out
+
+- Reaffirm production as the only hosted Worker fleet. The access preflight becomes `check-release-target-access.mjs`, which reads production release lanes through the planner's `releaseEnvironment()` and refuses sets the planner rejects. Live read-only run: 22 targets; Workers 34/34, D1 4/4, KV 7/7, Queues 14/14; vault 5/5; no production binding to a retired non-production Worker.
+- Retire live remote dev Worker publication. `publishDev()` refuses it (dry runs still validate), the `deploy_environment` text no longer claims unsupported dev lanes, and no dev workflow job receives a credential context. No TEST or dev Workers were created and nothing was deployed. [Evidence](evidence/2026-11-11/cloud-agent-infra-access.md).
+
+## 2026-11-11 — Fixture-verified Platform authority closure
+
+- Bind supported Account execution to current Work, canonical entity/domain, intake evidence and actor/reviewer roles; preserve personal HubSpot portal/grant identity and the original Work. Refuse missing or changed attribution.
+- Record immutable pre-dispatch refusals with independent readback, bounded persistence deadlines and consumed-claim retention. Show stopped outcomes without claiming completion or enabling replay.
+- Add Pipeline-owned explicit Personal notes and Twin select/save/reload/resume/export/forget with current membership/context and deletion checks. Constrain the retained registry owner by existing L1 declarations and exact scoped bindings; snapshot reviews grant no execution authority.
+- Resolve all 15 high dependency findings with tested Zod/AI/Desktop/parser compatibility. Audit: zero critical/high, 62 moderate and six low remain. Restore six build exclusions and remove Docs' typecheck bypass.
+- Local proof: 117 typecheck tasks, 19 lint tasks, 51 configured builds, 94 regression tasks, 12 dependency probes, five AI transport fixtures, eight actual PostgreSQL registry tests, and six groups each for Personal and registry browsers. Existing lint warnings and opt-in skipped tests remain. No paid CI, provider writes, hosted migrations or production changes. [Evidence and limits](evidence/2026-11-11/platform-authority-closure.md).
 
 ## 2026-11-11 — Reviewed candidate compatibility and verification
 

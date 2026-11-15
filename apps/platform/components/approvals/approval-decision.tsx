@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Banner, Button, Panel } from "@spineworkspace/design-system";
+import { Banner, Button, Panel } from "@spineworkspace/design-system/primitives";
 import { ConsoleTextarea } from "@/components/console/console-fields";
 import { parseApprovalOutcome, type ApprovalOutcome } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER, boardScopeKey, type BoardScope } from "@/lib/board-scope";
@@ -70,7 +70,7 @@ export function ApprovalDecision({ scope, planId, planHash }: { scope: BoardScop
       const outcome = raw && typeof raw === "object" && "outcome" in raw ?
         parseApprovalOutcome(raw.outcome, { tenantId, workspaceId, planId, planHash }) : null;
       const code = raw && typeof raw === "object" && "error" in raw ? raw.error : null;
-      if (!response.ok && ["plan_domain_context_required", "domain_policy_invalid", "domain_membership_required"].includes(String(code))) {
+      if (!response.ok && ["plan_domain_context_required", "plan_domain_changed", "domain_contributor_required", "domain_policy_invalid", "domain_membership_required"].includes(String(code))) {
         setDecisionBlocked(true); setConfirmed(false);
         // The catch still independently reads the owner. An unavailable read
         // must not turn this definite authorization denial into a retry hint.
@@ -113,7 +113,11 @@ export function ApprovalDecision({ scope, planId, planHash }: { scope: BoardScop
         </div>)}
         {outcome?.execution && <div className="rounded-lg border border-border bg-card p-4 text-sm leading-6 shadow-sm">
           <p>Execution: <span className="font-mono break-all">{outcome.execution.id}</span></p>
-          {outcome.execution.receipt ? <>
+          {outcome.execution.refusal ? <>
+            <p>Stopped before provider dispatch. Resolve the refusal and prepare a new plan.</p>
+            <p>Refusal receipt: <span className="font-mono break-all">{outcome.execution.refusal.id}</span></p>
+            <p>{outcome.execution.refusal.reason.replaceAll("_", " ")} · {formatAccessTime(outcome.execution.refusal.refusedAt)}</p>
+          </> : outcome.execution.receipt ? <>
             <p>Receipt: <span className="font-mono break-all">{outcome.execution.receipt.id}</span></p>
             <p>{outcome.execution.receipt.independent_readback_count} of {outcome.execution.receipt.expected_effect_count} effects independently verified</p>
           </> : <p>A durable execution claim exists, but dispatch and completion are unconfirmed. Do not retry or create a replacement plan until the owner has inspected its execution evidence.</p>}
@@ -138,6 +142,7 @@ export function ApprovalDecision({ scope, planId, planHash }: { scope: BoardScop
 
 function outcomeStatus(outcome: ApprovalOutcome): string {
   if (outcome.decision?.decision === "reject") return "Rejected — execution is blocked.";
+  if (outcome.execution?.refusal) return "Execution refused — no provider dispatch. A new plan is required.";
   if (outcome.complete) return "Execution verified by independent readback.";
   if (outcome.execution?.receipt) return "Execution has a receipt, but its intended effects are not fully verified.";
   if (outcome.execution) return "Execution claimed; dispatch and completion are unconfirmed.";

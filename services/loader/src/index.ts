@@ -14,7 +14,6 @@ import { personalHubSpotRoutes } from "./personal-hubspot";
  *   not an ETL tool.
  */
 
-import { decideScheduledSync, stampFullSyncDue } from "@spineworkspace/capability";
 import { resolveBoundSync, SyncBindingDenied } from "./bound-sync";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -178,7 +177,6 @@ async function writeCreamyStatusMarker(env: LoaderEnv, job: CreamyJob): Promise<
     ...(job.status === "extracted"
       ? { last_creamy_at: existing.last_creamy_at || job.extractedAt }
       : {}),
-    full_sync_due_at: stampFullSyncDue(existing, job.createdAt),
     initial_load: {
       jobId: job.jobId,
       status: job.status,
@@ -1423,11 +1421,12 @@ async function handleScheduled(env: LoaderEnv): Promise<void> {
       const tenantId = row.tenant_id;
       const provider = row.provider;
 
-      // No marker: load the creamy slice now. A marker whose full sync is due
-      // (12 hours after creamy) dispatches the full phase once.
+      // Check if this connector already has a status entry (means it's been synced)
       const existingStatus = await env.CONNECTOR_STATUS.get(`sync:${tenantId}:${provider}`);
-      const phase = decideScheduledSync(existingStatus, new Date());
-      if (phase === "skip") continue;
+      if (existingStatus) {
+        // Already known to connector-sync — skip
+        continue;
+      }
 
       // No status entry — this connector was connected but never synced.
       // Read schema to determine entity types before triggering.
@@ -1449,7 +1448,7 @@ async function handleScheduled(env: LoaderEnv): Promise<void> {
             },
             body: JSON.stringify({
               provider,
-              phase,
+              phase: "creamy",
               ...(schemaEntityTypes.length > 0 ? { entities: schemaEntityTypes } : {}),
             }),
           })
@@ -1457,15 +1456,7 @@ async function handleScheduled(env: LoaderEnv): Promise<void> {
 
         if (response.ok) {
           triggeredCount++;
-          if (phase === "full" && existingStatus) {
-            const record = JSON.parse(existingStatus) as Record<string, unknown>;
-            record.full_sync_dispatched_at = new Date().toISOString();
-            record.phase = "full";
-            await env.CONNECTOR_STATUS.put(`sync:${tenantId}:${provider}`, JSON.stringify(record), {
-              expirationTtl: 30 * 24 * 60 * 60,
-            });
-          }
-          console.log(`[Loader] Triggered ${phase} sync for ${provider} (tenant ${tenantId})`);
+          console.log(`[Loader] Triggered creamy sync for ${provider} (tenant ${tenantId})`);
         } else {
           const errText = await response.text().catch(() => "Unknown");
           console.error(

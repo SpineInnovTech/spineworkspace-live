@@ -10,6 +10,7 @@ import {
   resolveOperationalProjection,
   defaultViewForProjection,
 } from "@spineworkspace/workbench-config";
+import { signupDataLoadPlan } from "@spineworkspace/types";
 import { bearerFromRequestHeaders } from "@/lib/session";
 import { configuredGatewayOrigin, resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 import { readWorkspaceIdentity } from "@/lib/server/workspace-identity";
@@ -183,7 +184,10 @@ export async function POST(request: NextRequest) {
           ? typedBody.organization.trim()
           : "Acme Cloud",
     };
-    const response = json({ tenantId: "tenant-acme", workProfile, next: nextDestination }, 200);
+    const response = json(
+      { tenantId: "tenant-acme", workProfile, next: nextDestination, dataLoad: signupDataLoadPlan(new Date().toISOString()) },
+      200
+    );
     const onboardingCookieValue = await encodeOnboardingState(
       verifiedOnboardingProgress({ userId: "qa-user-001", tenantId: "tenant-acme", workProfile })
     );
@@ -320,10 +324,23 @@ export async function POST(request: NextRequest) {
           : `/workspace/work/${canonical}/${defaultView}`;
     }
 
+    const openedAt = new Date().toISOString();
+    // Admission is a schedule. A missing connection must not block the workspace.
+    const admit = await resolveGatewayFetcher();
+    await Promise.resolve(
+      admit(`${origin}/api/v1/workspace/initial-data`, {
+        method: "POST",
+        headers: { authorization: bearer, "content-type": "application/json" },
+        body: "{}",
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      })
+    ).catch(() => null);
     const response = json({
       tenantId: user.tenantId,
       workProfile: user.workProfile,
       next: nextDestination,
+      dataLoad: signupDataLoadPlan(openedAt),
     });
     const onboardingCookieValue = await encodeOnboardingState(verifiedOnboardingProgress(user));
     response.cookies.set(ONBOARDING_COOKIE, onboardingCookieValue, onboardingCookieOptions());

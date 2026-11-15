@@ -1,0 +1,210 @@
+{
+  "base": "cdb79ca188f8da1ecef94c3c6e6ea0a5a7d0e20a",
+  "fixtureOnly": true,
+  "productionChanged": false,
+  "paidCiTriggered": false,
+  "results": [
+    {
+      "fixture": true,
+      "label": "closure-v2-install-final",
+      "command": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile"
+      ],
+      "exit": 0,
+      "logSha256": "b0a3a7afdd3fcb1ffa64f06c1b933f98765c67b5124b57ad59a2523c1e83a7c6"
+    },
+    {
+      "fixture": true,
+      "label": "closure-v2-commit-types",
+      "command": [
+        "pnpm",
+        "typecheck"
+      ],
+      "exit": 0,
+      "logSha256": "9125fcefc9b638957dde928cdb536fa241a19dec62e7a732876aa0fd2aaf1dc5"
+    },
+    {
+      "fixture": true,
+      "label": "closure-v2-commit-lint",
+      "command": [
+        "pnpm",
+        "lint"
+      ],
+      "exit": 0,
+      "logSha256": "3f0562b5f89ba4237ca40e5121d53d369ee7d34214087aa4586fe75744171e29"
+    },
+    {
+      "fixture": true,
+      "label": "closure-v2-all-builds",
+      "command": [
+        "pnpm",
+        "exec",
+        "turbo",
+        "build",
+        "--force"
+      ],
+      "exit": 0,
+      "logSha256": "e1d07fe32716f05d4aa835a5c80f6e0d9dc92f4064b3238ed50e31792fc664b7"
+    },
+    {
+      "fixture": true,
+      "label": "closure-v2-build-verification",
+      "command": [
+        "pnpm",
+        "exec",
+        "turbo",
+        "build",
+        "--concurrency=1",
+        "--cache=local:r"
+      ],
+      "exit": 0,
+      "logSha256": "dfbcf70ce0b9f14696bba7ee4d3c5a465efa85d43c32ef159c20e3b5cd58e4c7"
+    },
+    {
+      "fixture": true,
+      "label": "closure-v2-tests-final",
+      "command": [
+        "pnpm",
+        "exec",
+        "turbo",
+        "test",
+        "--continue=always",
+        "--concurrency=1"
+      ],
+      "exit": 0,
+      "logSha256": "ab923ebf511b7104dd5ae55a680fc90f0df9e371eb0c768f25fbe732f8000e5f"
+    },
+    {
+      "fixture": true,
+      "label": "closure-v2-dependency-consumers",
+      "command": [
+        "pnpm",
+        "exec",
+        "node",
+        "--test",
+        "scripts/verification/dependency-closure-compatibility.test.mjs",
+        "scripts/verification/mcp-dependency-compatibility.test.mjs"
+      ],
+      "exit": 0,
+      "logSha256": "ca1703b9d0d01392f54377ea1a773d231ea8456f92f96662d2ea5331ecb9bfdd"
+    },
+    {
+      "fixture": true,
+      "label": "closure-v2-ai6-transport",
+      "command": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "services/iw-agent-runtime/src/ai-sdk-adapter.test.ts"
+      ],
+      "exit": 0,
+      "logSha256": "eb16129c19f267442da278080d9998de929682ba55576f24befb6306a1f9579d"
+    },
+    {
+      "fixture": true,
+      "label": "closure-v2-hard-gates",
+      "command": [
+        "pnpm",
+        "exec",
+        "node",
+        "--test",
+        "scripts/release/production-continuity-schema.test.mjs",
+        "scripts/release/production-pipeline-cache-schema.test.mjs",
+        "scripts/release/circleci-release-plan.test.mjs",
+        "scripts/vercel-ci/config.test.mjs",
+        "scripts/check-architecture-boundaries-r13.test.mjs"
+      ],
+      "exit": 0,
+      "logSha256": "676670fb272a80a5943438a5aa1183a331f6b24a523de66b727f1832805bc469"
+    },
+    {
+      "fixture": true,
+      "label": "closure-v2-architecture",
+      "command": [
+        "pnpm",
+        "check:architecture"
+      ],
+      "exit": 0,
+      "logSha256": "1ad9636acbcd388cdc9b2e311953fff63a2ca0d8c6891324eda23964d0bec695"
+    },
+    {
+      "fixture": true,
+      "label": "closure-v2-registry-package",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@spineworkspace/integration-management-mcp",
+        "exec",
+        "wrangler",
+        "deploy",
+        "--dry-run",
+        "--env",
+        "test",
+        "--outdir",
+        "/Users/nirmal/Documents/Codex/2026-11-09/gh-pr-checkout-794/work/platform-closure-v2/registry/dry-run"
+      ],
+      "exit": 0,
+      "logSha256": "9630a981434642c0c2dc014c024ead33f4a14fa4c1cbe72a8cee1576c5d24ac2"
+    },
+    {
+      "fixture": true,
+      "label": "closure-v2-new-source-lint",
+      "command": [
+        "pnpm",
+        "exec",
+        "eslint",
+        "apps/platform/app/api/v1/personal-continuity/[[...segments]]/route.test.ts",
+        "apps/platform/app/api/v1/personal-continuity/[[...segments]]/route.ts",
+        "apps/platform/components/twin/personal-continuity-panel.test.tsx",
+        "apps/platform/components/twin/personal-continuity-panel.tsx",
+        "packages/capability/src/execution-refusal.ts",
+        "packages/capability/src/registry-validation.ts",
+        "packages/contracts/src/personal-continuity.ts",
+        "scripts/verification/platform-workflows/personal-continuity-model-fixture.ts",
+        "scripts/verification/platform-workflows/personal-continuity-owner-fixture.ts",
+        "services/gateway/src/personal-continuity.test.ts",
+        "services/gateway/src/personal-continuity.ts",
+        "services/govern/src/execution-refusals.ts",
+        "services/govern/src/personal-work-domain.ts",
+        "services/govern/src/work-domain-authority.ts",
+        "services/govern/test/execution-refusals.test.ts",
+        "services/govern/test/personal-work-domain.test.ts",
+        "services/govern/test/work-domain-target.test.ts",
+        "services/hermes/test/refusal-persistence.test.ts",
+        "services/integration-management-mcp/src/canonical-registry-authority.test.ts",
+        "services/integration-management-mcp/src/canonical-registry-authority.ts",
+        "services/integration-management-mcp/src/registry-authority-regressions.test.ts",
+        "services/integration-management-mcp/src/registry-authority.postgres.test.ts",
+        "services/integration-management-mcp/src/registry-body.test.ts",
+        "services/integration-management-mcp/src/registry-body.ts",
+        "services/intelligence/src/console/personal-continuity.test.ts",
+        "services/intelligence/src/console/personal-continuity.ts",
+        "services/iw-agent-runtime/src/ai-sdk-adapter.test.ts",
+        "services/pipeline/src/personal-continuity.test.ts",
+        "services/pipeline/src/personal-continuity.ts",
+        "services/pipeline/test/personal-continuity-fixture.ts",
+        "services/spine/src/work-domain-authority.test.ts",
+        "services/spine/src/work-domain-authority.ts"
+      ],
+      "exit": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "fixture": true,
+      "label": "closure-v2-contracts-and-security",
+      "command": [
+        "pnpm",
+        "exec",
+        "node",
+        "--test",
+        "scripts/release/source-credentials.test.mjs",
+        "scripts/check-commit-proof.test.mjs"
+      ],
+      "exit": 0,
+      "logSha256": "d6fc96f30c514d449474073cfe4ac5419241dde75bbb581c355dba3799654e82"
+    }
+  ]
+}

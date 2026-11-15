@@ -1,21 +1,21 @@
-# Learning Fabric contract
+# Learning Fabric
 
-Recorded 2026-11-13. This proves the contract in `packages/contracts/src/learning-fabric.ts`. It does not prove a trained model, a live ranker, or a deployed adapter.
+Date: 2026-11-13. Source only. No model training, no Spine write, and no Worker deploy.
 
-## What the tests check
+Decision: `docs/canonical/adr/ADR-2026-11-13-02-learning-fabric.md`.
 
-- The four authorities stay distinct: Spine, Governance, Capability Fabric, adaptive models.
-- A signal is accepted only when it is a non-demo verified and reconciled outcome.
-- Recommending an approval change is allowed. Applying that change is refused, including when a flag says Governance approved a model.
-- Online weight updates are refused. Deploying a routing model requires Governance approval and is still not execution.
-- A fast session may retune ranking. It may not select a route.
-- For `crm.account.update`, an unauthorized high-scoring route is excluded. The authorized rank is not executable.
-- Projection ranking keeps every authorized section and drops an unauthorized one.
-- A matched or mismatched agent performance record can become a signal. A pending reconciliation cannot. A `demo_` agent cannot.
+## What was checked
 
-## What this does not prove
+- `pnpm exec vitest run packages/types/src/learning-fabric.test.ts` — 1 file, 9 tests passed.
+- `pnpm --filter @spineworkspace/types exec tsc --noEmit` — clean.
+- `pnpm --filter @spineworkspace/types exec eslint src/learning-fabric.ts src/learning-fabric.test.ts` — clean.
 
-- No dataset was built.
-- No model was trained, shadowed, or deployed.
-- OmniRoute, the Capability Resolver, Twin, and the Projection Engine do not call this contract yet.
-- No agent performance rows were written to Spine.
+## What this shows
+
+The contract keeps four authorities: Spine for truth, Governance for permission, the Capability Fabric for what can be done, and adaptive models for what is likely to be useful. A training example requires reconciliation and a `verified-outcome` source. A blank source, an unrecognized source, an earlier path step, a scratchpad, a raw provider response, and an unreconciled action stay out. Learned route order drops ids the caller did not mark eligible and authorized, and it leaves the resolver order when no learned order exists. A recommendation score does not execute. Projection ranking hides unauthorized sections. Neural weights stay blocked on the fast path and until offline training, a shadow test, and governance approval. A tenant adapter does not write another tenant. An agent performance row trains only when it is reconciled and anchored to a tenant and an account.
+
+## Not proven
+
+- A shadow test of a candidate ranker against reconciled outcomes.
+- Runtime isolation of a tenant adapter.
+- A Workbench whose section order follows a learned rank.

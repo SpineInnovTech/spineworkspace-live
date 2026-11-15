@@ -1,3 +1,4 @@
+import { handlePersonalContinuityGateway } from "./personal-continuity";
 import { SQL_ACTIVE_MEMBERSHIP_TENANT } from "./active-tenant";
 /**
  * SpineWorkspace Gateway - Single Entry Point (KT Note §5.2)
@@ -46,10 +47,9 @@ import { ACTIVATION_SOURCES_PATH, handleActivationRunRequest } from "./activatio
 import { activationConnectionPorts } from "./activation-sources";
 import { readActivationHydrationCoverage } from "./activation-hydration";
 import { hopContextInvalidation } from "./context-invalidate";
-import { workbenchHubInitEvent } from "./workbench-hub-events";
 import { routeWorkspaceHttp } from "./workspace-http";
 import { configuredProjectionAudience } from "./projection-audience";
-import { neonAuthBaseUrlFromEnv, SQL_PRINCIPAL_MATCH } from "@spineworkspace/types";
+import { neonAuthBaseUrlFromEnv, SQL_PRINCIPAL_MATCH, workbenchProjectionInitFrame } from "@spineworkspace/types";
 import {
   findTenantPrimaryWorkspaceId,
   ensurePrimaryWorkspace,
@@ -148,7 +148,7 @@ import {
   type AuthorityOk,
 } from "./request-authority";
 import { persistManualWorkCanonical } from "./canonical-registration";
-import { MANAGED_PROVIDER_PATH, routeManagedProviders } from "./managed-provider-connections";
+import { COMPOSIO_PROVIDER_PATH, MANAGED_PROVIDER_PATH, routeManagedProviders } from "./managed-provider-connections";
 import { scheduleCanonicalTenantRegistration } from "./canonical-registration-intent";
 import { handleContinuityStatus } from "./continuity-status";
 import { knowledgeSearchRequest } from "./knowledge-search-request";
@@ -3473,6 +3473,13 @@ const handler = {
           status: 409, headers: { "cache-control": "private, no-store" },
         }), request, allowedOrigins);
       }
+      if (url.pathname === COMPOSIO_PROVIDER_PATH || url.pathname.startsWith(`${COMPOSIO_PROVIDER_PATH}/`)) {
+        // Per-user Composio connections (ADR-2026-11-15-01): same intent table, authority and lease.
+        return withAllowlistedCors(await routeManagedProviders(forwardRequest(), env.DB, {
+          actorType: "human", actorId: user.id, tenantId, workspaceId: managedWorkspaceId,
+        }, { environment: env.MANAGED_CONNECTION_ENVIRONMENT, connector: env.CONNECTOR,
+          secret: await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET).catch(() => "") }, "composio"), request, allowedOrigins);
+      }
       if (url.pathname === MANAGED_PROVIDER_PATH || url.pathname.startsWith(`${MANAGED_PROVIDER_PATH}/`)) {
         return withAllowlistedCors(await routeManagedProviders(forwardRequest(), env.DB, {
           actorType: "human", actorId: user.id, tenantId, workspaceId: managedWorkspaceId,
@@ -3583,6 +3590,20 @@ const handler = {
         delivery: env.DEVELOPER_DELIVERY,
         dispatchRead: next => handler.fetch(next, env, ctx),
         defer: task => ctx.waitUntil(task),
+      });
+      return withAllowlistedCors(result, request, allowedOrigins);
+    }
+
+    if (path === "/api/v1/personal-continuity" || path.startsWith("/api/v1/personal-continuity/")) {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const result = await handlePersonalContinuityGateway(request, {
+        tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
+        productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+      }, {
+        DB: env.DB, pipeline: env.PIPELINE, mcpConnector: env.MCP_CONNECTOR,
+        serviceSecret: await resolveSecretString(env.SERVICE_SECRET).catch(() => ""),
+        gatewayConnectorSecret: await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET).catch(() => ""),
       });
       return withAllowlistedCors(result, request, allowedOrigins);
     }
@@ -4070,29 +4091,45 @@ const handler = {
       }
     }
 
-    // E2E-G08: SSE Invalidation stream for real-time Workbench rehydration
+    // Access boundary for Workbench events. This stream does not read Spine
+    // tables and does not author projection.updated. The Projection Engine
+    // names affected projections after a canonical promotion; only that
+    // notice may ask a view to re-read the Projection Service.
     if (url.pathname === "/api/v1/workbench/events/stream" && request.method === "GET") {
       const encoder = new TextEncoder();
+      let closed = false;
+      let interval: ReturnType<typeof setInterval> | undefined;
+      const stop = () => {
+        if (closed) return;
+        closed = true;
+        if (interval !== undefined) clearInterval(interval);
+      };
       const stream = new ReadableStream({
         start(controller) {
-          const now = new Date();
-          const initPayload = JSON.stringify(workbenchHubInitEvent(tenantId, now));
-          controller.enqueue(encoder.encode(`event: init\ndata: ${initPayload}\n\n`));
-
-          const interval = setInterval(() => {
+          const connectedAt = new Date().toISOString();
+          const enqueue = (frame: string) => {
+            if (closed) return;
             try {
-              controller.enqueue(encoder.encode(`event: ping\ndata: {"ts":${Date.now()}}\n\n`));
+              controller.enqueue(encoder.encode(frame));
             } catch {
-              clearInterval(interval);
+              stop();
             }
+          };
+          enqueue(workbenchProjectionInitFrame(tenantId, connectedAt));
+
+          interval = setInterval(() => {
+            enqueue(`event: ping\ndata: {"ts":${Date.now()}}\n\n`);
           }, 15000);
 
           request.signal?.addEventListener("abort", () => {
-            clearInterval(interval);
+            stop();
             try {
               controller.close();
             } catch {}
           });
+        },
+        cancel() {
+          stop();
         },
       });
 

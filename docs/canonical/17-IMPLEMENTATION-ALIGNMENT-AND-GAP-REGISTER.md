@@ -311,12 +311,19 @@ naming convention question, not a refactor.
 
 ---
 
-## G-05 · Spine Agents are not first-class — **HIGH**
+## G-05 · Spine Agents are not first-class — **HIGH — contract enforced, live run still open**
 
-Named, not modelled.
+The Spine Agent contract is now a checked record: `agent_id`, `tenant_id`, `owner_id`,
+`purpose`, `allowed_scopes`, `capability_grants`, `memory_namespace`, `risk_policy`,
+`lifecycle_status`, and `policy_version`. Context release and capability selection refuse an
+agent with no contract or a disabled/retired lifecycle. Hermes refuses an agent actor on the
+same contract before any provider call. Registration stores the contract and will not leave a
+disabled agent assignable.
 
-**Code:** the term appears in two files. `services/agent-registry/src` is a single `index.ts`. No
-agent-owned memory namespace, no per-agent authority record.
+Still open: the agent registry and the context-boundary registry are separate stores, so a
+contract written at registration is not yet the same row the boundary reads. No live provider
+round trip has been recorded across all 16 loop stages. See
+[ADR-2026-11-13-01](adr/ADR-2026-11-13-01-work-loop-and-agent-contract.md).
 
 **Canon:** governed organizational AI actors carrying identity, authority, memory namespace and
 capabilities, cooperating through shared Work and evidence state rather than agent-to-agent
@@ -1548,3 +1555,85 @@ first governs *discovered capability profiles*, the second governs *authority*. 
    tenant roster; real org/user views are not authored.
 4. `tenant_spine_config` still carries fields that belong in the view lane; the split between
    *what a scope sees* (YAML) and *what a scope may do* (D1/Spine) is documented but not migrated.
+
+---
+
+## G-44 · Account identity is not yet resolved through the Account/Entity Fabric — **OPEN (contract landed 2026-11-13)**
+
+**Describes commit:** `285ead79` (dev). Numbers 31–43 were used by earlier revisions of this
+register and are still cited in code and ADRs, so new entries start at 44.
+
+**Canon:** [`41-CONNECTION-FABRIC-AND-ACCOUNT-ENTITY-FABRIC.md`](41-CONNECTION-FABRIC-AND-ACCOUNT-ENTITY-FABRIC.md),
+[ADR-2026-11-13-03](adr/ADR-2026-11-13-03-connection-fabric-and-account-entity-fabric.md).
+
+**Problem:** tool access and customer identity are now two named primitives with a boundary
+between them. The running code predates the boundary. Each row was checked by reading the file
+it names.
+
+| # | Observed | Where | Target |
+| --- | --- | --- | --- |
+| 1 | A source link stores provider, external id, external type, confidence and a free-text method. It has no state, no evidence, no provider account and no connection reference. | `sql-migrations/080_canonical_spine_entities.sql` (`spine_entity_resolution`), `services/spine/src/canonical-store.ts` (`registerExternalId`) | `AccountSourceLink` |
+| 2 | Nothing prevents one source record from being linked to two canonical ids: the table has indexes but no unique key on `(tenant_id, provider, external_id)`, and `resolveExternalId` reads with `LIMIT 1`. | Same files | One source record is confirmed to at most one account |
+| 3 | Review states are `pending`, `merged`, `rejected`, `deferred`. There is no `ambiguous` or `split_required`. | `services/pipeline/migrations/0002_identity_resolution.sql`, `services/pipeline/src/normalizer/identity-resolution-api.ts` | The five link states |
+| 4 | Approving a merge candidate only updates the candidate row. It records no link between the source record and a canonical account. | `identity-resolution-api.ts` (`POST /v1/identity/candidates/:id/merge`) | `confirmSourceLink` |
+| 5 | Matching scores email 0.4, domain 0.3, phone 0.2, name 0.1 and raises candidates at 0.7. It has no rung for an explicit mapping or a verified external id, and the score does not record which evidence it rests on. It never merges on its own, which already meets the "no silent weak merge" law. | `services/pipeline/src/normalizer/index.ts` (S7.5) | Evidence ladder and `decideResolution` |
+| 6 | `mergeEntities` folds two records' attributes into one and `autoMergeThreshold` is 0.95. Only a test imports them. | `services/pipeline/src/normalizer/identity-mapper.ts` | Facts keep their source; nothing is merged into one row |
+| 7 | `BaseAccount.external_ids` holds one id per connector key, so two records from one provider cannot both be held. `BaseAccount.kpis` holds values with no source per value. No fact store exists. | `packages/spine-schema/src/account-base-schema.ts` | `source_links` and `AccountFact` |
+| 8 | `ConnectorConnection.account_id` ties a connection to an account. | `packages/spine-schema/src/account-anchor.ts` | Deprecated in place on 2026-11-13; no reader found outside the file |
+| 9 | A governed Account write takes its provider record from the single `source_connector` / `source_record_id` on the canonical entity row. It does not choose among several linked sources or check which connection the workspace holds. | `services/spine/src/work-domain-authority.ts` | `resolveAccountSourceTarget` |
+
+**Done (2026-11-13):**
+
+| Piece | Path |
+| --- | --- |
+| Decision record | `docs/canonical/adr/ADR-2026-11-13-03-connection-fabric-and-account-entity-fabric.md` |
+| Specification | `docs/canonical/41-CONNECTION-FABRIC-AND-ACCOUNT-ENTITY-FABRIC.md` |
+| Identities, ladder, states, decision, links, facts, workspace view | `packages/spine-schema/src/account-entity-fabric.ts` |
+| Canonical account to source record to connection | `packages/capability/src/account-source-target.ts` |
+
+**Remaining (open):**
+
+1. No service calls either contract. The pipeline, the resolution table and the review API are
+   unchanged.
+2. Rows 1–4 need a schema change to the resolution and candidate tables. None was made.
+3. Whether Twin context is always addressed by the canonical account id was **not verified**.
+4. The connection-side counterpart, ADR-2026-11-12-02, is not on `dev`.
+
+---
+
+## G-45 · Projection is resolved per domain, not composed across domains by role — **OPEN (contract landed 2026-11-13)**
+
+**Describes commit:** `285ead79` (dev).
+
+**Canon:** [`42-ROLE-AND-CROSS-DOMAIN-PROJECTION.md`](42-ROLE-AND-CROSS-DOMAIN-PROJECTION.md),
+[ADR-2026-11-13-05](adr/ADR-2026-11-13-05-role-and-cross-domain-projection.md).
+
+**Problem:** the Workbench projection is now defined as domain + role + cross-domain. The running
+resolver is one host, one domain manifest.
+
+| # | Observed | Where |
+| --- | --- | --- |
+| 1 | `resolve` maps the hostname to one projection id, loads that one manifest and filters its views by role and department rules. It includes nothing from another domain. | `packages/projection-engine/src/resolvers/projection-profile-resolver.ts` |
+| 2 | `ProjectionDimensions` carries hostname, roles, departments, active entity and active Work. It has no primary domain and no participating domains. | `packages/workbench-config/src/types.ts` |
+| 3 | A role maps to one projection id, a list of modules and a list of MCP capability patterns. No role declares cross-domain visibility, approval rules or denials. | `packages/workbench-config/src/work-profile.ts`, `roles.ts` |
+| 4 | A Work record carries one `department`. It has no participating domains. | `packages/spine-schema/src/work.ts` |
+| 5 | `apps/web` compares a domain, department or projection id against a literal domain name 22 times in 7 non-test files. | `domain-view-presets.ts`, `role-domain-provisioner.ts`, `domain-view-shell.tsx`, `teleport-navigation.ts`, `authorized-navigation.ts`, `lib/ai/catalog.ts`, `personal-owner-scope-boundary.tsx` |
+
+**Done (2026-11-13):**
+
+| Piece | Path |
+| --- | --- |
+| Decision record | `docs/canonical/adr/ADR-2026-11-13-05-role-and-cross-domain-projection.md` |
+| Specification | `docs/canonical/42-ROLE-AND-CROSS-DOMAIN-PROJECTION.md` |
+| Layers, dimensions, role contract, manifest, composition, validation | `packages/workbench-config/src/projection-composition.ts` |
+
+**Remaining (open):**
+
+1. The resolver does not call `composeProjection`. No route, navigation or UI changed.
+2. Role contracts and composed manifests are authored only as test fixtures (CSM, Sales manager
+   and Finance for an account renewal). None exists for the other roles and domains.
+3. Work has no participating-domains field, so Work-driven cross-domain context has no data
+   source yet.
+4. The domain-id comparisons in `apps/web` are still there.
+5. Not decided: where contracts and manifests are authored, and whether the domain count is 13
+   or the 15 named in the direction.

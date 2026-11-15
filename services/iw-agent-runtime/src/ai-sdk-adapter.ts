@@ -10,7 +10,16 @@
  * AI SDK provides generateText/streamText/tool calling/agent primitives.
  */
 
-import { generateText, streamText, type Tool, type LanguageModel } from "ai";
+import {
+  generateText,
+  streamText,
+  stepCountIs,
+  type Tool,
+  type LanguageModel,
+  type StopCondition,
+  type ToolSet,
+  type LanguageModelUsage,
+} from "ai";
 import { createOpenAI } from "@ai-sdk/openai";
 
 // ─── Types ────────────────────────────────────────────────────────────────
@@ -34,7 +43,7 @@ export interface CompletionOptions {
   temperature?: number;
   tools?: Record<string, Tool>;
   maxSteps?: number;
-  stopWhen?: unknown;
+  stopWhen?: StopCondition<ToolSet>;
 }
 
 export interface CompletionResult {
@@ -52,6 +61,20 @@ export interface CompletionResult {
   }>;
   finishReason?: string;
   steps?: number;
+}
+
+function reportedUsage(usage: LanguageModelUsage): CompletionResult["usage"] {
+  if (
+    typeof usage.inputTokens !== "number" ||
+    typeof usage.outputTokens !== "number" ||
+    typeof usage.totalTokens !== "number"
+  )
+    return undefined;
+  return {
+    promptTokens: usage.inputTokens,
+    completionTokens: usage.outputTokens,
+    totalTokens: usage.totalTokens,
+  };
 }
 
 export interface StreamOptions extends CompletionOptions {
@@ -98,9 +121,9 @@ const defaultProvider = createOmniRouteAIProvider();
  */
 export function getModel(modelId: string, config?: AIProviderConfig): LanguageModel {
   if (config) {
-    return createOmniRouteAIProvider(config)(modelId);
+    return createOmniRouteAIProvider(config).chat(modelId);
   }
-  return defaultProvider(modelId);
+  return defaultProvider.chat(modelId);
 }
 
 // ─── Adapter Class ────────────────────────────────────────────────────────
@@ -126,38 +149,34 @@ export class AISDKAdapter {
     const otherMsgs = messages.filter((m) => m.role !== "system");
 
     const result = await generateText({
-      model: this.provider(modelId),
+      model: this.provider.chat(modelId),
       system: systemMsg?.content,
       messages: otherMsgs.map((m) => ({
         role: m.role as "user" | "assistant",
         content: m.content,
       })),
-      maxTokens: options.maxTokens || 2000,
+      maxOutputTokens: options.maxTokens ?? 2000,
       temperature: options.temperature,
       tools: options.tools,
-      maxSteps: options.maxSteps || 10,
+      stopWhen: options.stopWhen
+        ? [stepCountIs(options.maxSteps ?? 10), options.stopWhen]
+        : stepCountIs(options.maxSteps ?? 10),
     });
 
     return {
       text: result.text,
       model: modelId,
-      usage: result.usage
-        ? {
-            promptTokens: result.usage.promptTokens,
-            completionTokens: result.usage.completionTokens,
-            totalTokens: result.usage.totalTokens,
-          }
-        : undefined,
+      usage: reportedUsage(result.totalUsage),
       toolCalls: result.steps?.flatMap((step) =>
         (step.toolCalls || []).map((tc) => {
           const toolResults = (step.toolResults || []) as Array<{
             toolCallId: string;
-            result?: unknown;
+            output?: unknown;
           }>;
           return {
             toolName: tc.toolName,
-            args: tc.args as Record<string, unknown>,
-            result: toolResults.find((tr) => tr.toolCallId === tc.toolCallId)?.result,
+            args: tc.input as Record<string, unknown>,
+            result: toolResults.find((tr) => tr.toolCallId === tc.toolCallId)?.output,
           };
         })
       ),
@@ -178,15 +197,17 @@ export class AISDKAdapter {
     const otherMsgs = messages.filter((m) => m.role !== "system");
 
     const result = streamText({
-      model: this.provider(modelId),
+      model: this.provider.chat(modelId),
       system: systemMsg?.content,
       messages: otherMsgs.map((m) => ({
         role: m.role as "user" | "assistant",
         content: m.content,
       })),
-      maxTokens: options.maxTokens || 2000,
+      maxOutputTokens: options.maxTokens ?? 2000,
       tools: options.tools,
-      maxSteps: options.maxSteps || 10,
+      stopWhen: options.stopWhen
+        ? [stepCountIs(options.maxSteps ?? 10), options.stopWhen]
+        : stepCountIs(options.maxSteps ?? 10),
       onFinish: options.onFinish ? ({ text }) => options.onFinish!(text) : undefined,
     });
 
@@ -207,28 +228,24 @@ export class AISDKAdapter {
     const otherMsgs = messages.filter((m) => m.role !== "system");
 
     const result = await generateText({
-      model: this.provider(modelId),
+      model: this.provider.chat(modelId),
       system: systemMsg?.content,
       messages: otherMsgs.map((m) => ({
         role: m.role as "user" | "assistant",
         content: m.content,
       })),
-      maxTokens: options.maxTokens || 2000,
+      maxOutputTokens: options.maxTokens ?? 2000,
       temperature: options.temperature,
       tools: options.tools,
-      maxSteps: options.maxSteps || 10,
+      stopWhen: options.stopWhen
+        ? [stepCountIs(options.maxSteps ?? 10), options.stopWhen]
+        : stepCountIs(options.maxSteps ?? 10),
     });
 
     return {
       text: result.text,
       model: modelId,
-      usage: result.usage
-        ? {
-            promptTokens: result.usage.promptTokens,
-            completionTokens: result.usage.completionTokens,
-            totalTokens: result.usage.totalTokens,
-          }
-        : undefined,
+      usage: reportedUsage(result.totalUsage),
       finishReason: result.finishReason,
       steps: result.steps?.length,
     };

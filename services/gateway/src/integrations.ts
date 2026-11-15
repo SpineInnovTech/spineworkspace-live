@@ -38,6 +38,11 @@ import {
   type HostReportBody,
   type ValidatedHostEstateReport,
 } from "@spineworkspace/types";
+import {
+  mcpRemoteEndpointSchema,
+  mcpServerInstanceSchema,
+  type McpServerInstance,
+} from "@spineworkspace/contracts";
 import hostAdaptersConfig from "../../../config/hosts/host-adapters.json";
 import {
   allowsFreshConnectorAuthorize,
@@ -73,6 +78,59 @@ function json(data: any, status = 200): Response {
       "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, Authorization, x-tenant-id, x-user-id",
     },
+  });
+}
+
+interface McpInstanceRow {
+  id: string;
+  tenant_id: string;
+  name: string;
+  server_url: string;
+  status: string;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+  registry_resource_id?: string | null;
+  owner_scope?: string | null;
+  owner_target_id?: string | null;
+  transport?: string | null;
+  configuration_ref?: string | null;
+  credential_reference?: string | null;
+  authorization_state?: string | null;
+  instance_version?: number | null;
+  audit_reference?: string | null;
+}
+
+function projectRegisteredMcpInstance(row: McpInstanceRow, auth: AuthContext): McpServerInstance {
+  const ownerScope =
+    row.owner_scope === "platform" || row.owner_scope === "user" ? row.owner_scope : "organization";
+  const authorizationState = ["authorized", "expired", "revoked"].includes(
+    row.authorization_state ?? ""
+  )
+    ? (row.authorization_state as "authorized" | "expired" | "revoked")
+    : "pending";
+  const transport =
+    row.transport === "sse" || row.transport === "stdio" ? row.transport : "streamable_http";
+  return mcpServerInstanceSchema.parse({
+    version: "mcp-server-instance.v1",
+    instanceId: row.id,
+    registryResourceId: row.registry_resource_id ?? null,
+    owner: {
+      scope: ownerScope,
+      targetId: row.owner_target_id ?? auth.tenantId,
+      tenantId: ownerScope === "platform" ? null : auth.tenantId,
+      principalId: row.created_by,
+    },
+    transport,
+    endpoint: transport === "stdio" ? null : row.server_url,
+    configurationRef: row.configuration_ref ?? `gateway:mcp-server:${row.id}:configuration`,
+    credentialReference: row.credential_reference ?? null,
+    authorizationState,
+    lifecycleState:
+      row.status === "revoked" || authorizationState === "revoked" ? "revoked" : "configured",
+    instanceVersion: row.instance_version ?? 1,
+    auditReference: row.audit_reference ?? `gateway:mcp-server:${row.id}:instance-version:1`,
+    updatedAt: row.updated_at,
   });
 }
 
@@ -233,40 +291,50 @@ async function handleRegisterMcpServer(
   request: Request
 ): Promise<Response> {
   const body: unknown = await request.json().catch(() => null);
-  if (!body || typeof body !== "object" || Array.isArray(body) ||
+  if (
+    !body ||
+    typeof body !== "object" ||
+    Array.isArray(body) ||
     Object.keys(body).some((key) => key !== "name" && key !== "url") ||
-    !("name" in body) || typeof body.name !== "string" ||
-    !("url" in body) || typeof body.url !== "string") {
+    !("name" in body) ||
+    typeof body.name !== "string" ||
+    !("url" in body) ||
+    typeof body.url !== "string"
+  ) {
     return json({ error: "name and url are required" }, 400);
   }
   const name = body.name.trim();
   const url = body.url.trim();
-  if (!name || name.length > 120 || !url || url.length > 2048) return json({ error: "Invalid server name or URL" }, 400);
-  let parsed: URL;
-  try {
-    parsed = new URL(url);
-  } catch {
+  if (!name || name.length > 120 || !url || url.length > 2048)
+    return json({ error: "Invalid server name or URL" }, 400);
+  const endpoint = mcpRemoteEndpointSchema.safeParse(url);
+  if (!endpoint.success) {
     return json({ error: "A valid MCP server URL is required" }, 400);
   }
-  if (parsed.protocol !== "https:") return json({ error: "MCP servers must use HTTPS" }, 400);
-  if (parsed.username || parsed.password || parsed.search || parsed.hash) {
-    return json({ error: "MCP endpoint URLs must not contain credentials, query parameters, or fragments" }, 400);
-  }
+  const parsed = new URL(endpoint.data);
   if (!env.DB) return json({ error: "Integration store unavailable" }, 503);
 
   await env.DB.prepare(
     `CREATE TABLE IF NOT EXISTS tenant_mcp_servers (
       id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, name TEXT NOT NULL, server_url TEXT NOT NULL,
       status TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+      registry_resource_id TEXT, owner_scope TEXT NOT NULL DEFAULT 'organization'
+        CHECK(owner_scope IN ('platform','organization','user')),
+      owner_target_id TEXT, transport TEXT NOT NULL DEFAULT 'streamable_http'
+        CHECK(transport IN ('streamable_http','sse','stdio')),
+      configuration_ref TEXT, credential_reference TEXT,
+      authorization_state TEXT NOT NULL DEFAULT 'pending'
+        CHECK(authorization_state IN ('pending','authorized','expired','revoked')),
+      instance_version INTEGER NOT NULL DEFAULT 1 CHECK(instance_version > 0), audit_reference TEXT,
       UNIQUE(tenant_id, server_url)
     )`
   ).run();
   const now = new Date().toISOString();
   const existing = await env.DB.prepare(
-    `SELECT id, name, server_url, status FROM tenant_mcp_servers WHERE tenant_id = ? AND server_url = ? LIMIT 1`
+    `SELECT * FROM tenant_mcp_servers WHERE tenant_id = ? AND server_url = ? LIMIT 1`
   )
     .bind(auth.tenantId, parsed.toString())
-    .first<{ id: string; name: string; server_url: string; status: string }>();
+    .first<McpInstanceRow>();
 
   if (existing && existing.status !== "revoked") {
     return json(
@@ -276,6 +344,7 @@ async function handleRegisterMcpServer(
         name: existing.name,
         url: existing.server_url,
         status: existing.status,
+        instance: projectRegisteredMcpInstance(existing, auth),
         resolution_path: "mcp_pool",
         message:
           "MCP server already registered for this tenant. Use the existing MCP pool binding — do not re-register.",
@@ -286,27 +355,54 @@ async function handleRegisterMcpServer(
 
   const id = existing?.id ?? crypto.randomUUID();
   await env.DB.prepare(
-    `INSERT INTO tenant_mcp_servers (id, tenant_id, name, server_url, status, created_by, created_at, updated_at)
-     VALUES (?, ?, ?, ?, 'pending_discovery', ?, ?, ?)
-     ON CONFLICT(tenant_id, server_url) DO UPDATE SET name = excluded.name, status = 'pending_discovery', updated_at = excluded.updated_at
+    `INSERT INTO tenant_mcp_servers
+      (id,tenant_id,name,server_url,status,created_by,created_at,updated_at,owner_scope,owner_target_id,transport,configuration_ref,authorization_state,instance_version,audit_reference)
+     VALUES (?, ?, ?, ?, 'pending_discovery', ?, ?, ?, 'organization', ?, 'streamable_http', ?, 'pending', 1, ?)
+     ON CONFLICT(tenant_id, server_url) DO UPDATE SET
+       name=excluded.name,status='pending_discovery',updated_at=excluded.updated_at,
+       owner_scope='organization',owner_target_id=excluded.owner_target_id,transport='streamable_http',
+       configuration_ref=excluded.configuration_ref,credential_reference=NULL,
+       authorization_state='pending',instance_version=tenant_mcp_servers.instance_version+1,
+       audit_reference=excluded.audit_reference
      WHERE tenant_mcp_servers.status = 'revoked'`
   )
-    .bind(id, auth.tenantId, name, parsed.toString(), auth.userId, now, now)
+    .bind(
+      id,
+      auth.tenantId,
+      name,
+      parsed.toString(),
+      auth.userId,
+      now,
+      now,
+      auth.tenantId,
+      `gateway:mcp-server:${id}:configuration`,
+      `gateway:mcp-server:${id}:registration`
+    )
     .run();
   // A concurrent registration may have won the unique tenant/URL key. Return
   // its persisted identity and status, never the losing candidate ID.
   const persisted = await env.DB.prepare(
-    `SELECT id, name, server_url, status FROM tenant_mcp_servers WHERE tenant_id = ? AND server_url = ? LIMIT 1`
+    `SELECT * FROM tenant_mcp_servers WHERE tenant_id = ? AND server_url = ? LIMIT 1`
   )
     .bind(auth.tenantId, parsed.toString())
-    .first<{ id: string; name: string; server_url: string; status: string }>();
+    .first<McpInstanceRow>();
   if (!persisted) return json({ error: "MCP registration readback unavailable" }, 503);
   await auditLog(env.DB, auth.tenantId, auth.userId, "mcp.server.register", `mcp:${parsed.host}`, {
     name,
     url: parsed.origin,
   });
   const reuse = persisted.id !== id || persisted.status !== "pending_discovery";
-  return json({ id: persisted.id, name: persisted.name, url: persisted.server_url, status: persisted.status, reuse }, reuse ? 200 : 201);
+  return json(
+    {
+      id: persisted.id,
+      name: persisted.name,
+      url: persisted.server_url,
+      status: persisted.status,
+      reuse,
+      instance: projectRegisteredMcpInstance(persisted, auth),
+    },
+    reuse ? 200 : 201
+  );
 }
 
 async function handleListMcpServers(env: Env, auth: AuthContext): Promise<Response> {
@@ -315,15 +411,33 @@ async function handleListMcpServers(env: Env, auth: AuthContext): Promise<Respon
     `CREATE TABLE IF NOT EXISTS tenant_mcp_servers (
       id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, name TEXT NOT NULL, server_url TEXT NOT NULL,
       status TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+      registry_resource_id TEXT, owner_scope TEXT NOT NULL DEFAULT 'organization'
+        CHECK(owner_scope IN ('platform','organization','user')),
+      owner_target_id TEXT, transport TEXT NOT NULL DEFAULT 'streamable_http'
+        CHECK(transport IN ('streamable_http','sse','stdio')),
+      configuration_ref TEXT, credential_reference TEXT,
+      authorization_state TEXT NOT NULL DEFAULT 'pending'
+        CHECK(authorization_state IN ('pending','authorized','expired','revoked')),
+      instance_version INTEGER NOT NULL DEFAULT 1 CHECK(instance_version > 0), audit_reference TEXT,
       UNIQUE(tenant_id, server_url)
     )`
   ).run();
   const rows = await env.DB.prepare(
-    `SELECT id, name, server_url, status, created_at, updated_at FROM tenant_mcp_servers WHERE tenant_id = ? ORDER BY created_at DESC`
+    `SELECT * FROM tenant_mcp_servers WHERE tenant_id = ? ORDER BY created_at DESC`
   )
     .bind(auth.tenantId)
-    .all();
-  return json({ servers: rows.results || [] });
+    .all<McpInstanceRow>();
+  return json({
+    servers: (rows.results || []).map((row) => ({
+      id: row.id,
+      name: row.name,
+      url: row.server_url,
+      status: row.status,
+      created_at: row.created_at,
+      updated_at: row.updated_at,
+      instance: projectRegisteredMcpInstance(row, auth),
+    })),
+  });
 }
 
 // ── Host connector projection ingest ──
@@ -377,9 +491,7 @@ export async function handleHostReport(
     });
     if (!v.ok) {
       const status =
-        v.reason === "host_identity_mismatch" || v.reason === "unbound_host_credential"
-          ? 403
-          : 400;
+        v.reason === "host_identity_mismatch" || v.reason === "unbound_host_credential" ? 403 : 400;
       return json({ error: v.reason }, status);
     }
     validatedReport = v.report;
@@ -485,12 +597,11 @@ export async function handleHostReport(
   const objectResults = [];
   for (const obj of objects) {
     objectResults.push(
-      await projectHostObject(
-        db,
-        { tenantId: auth.tenantId, userId: auth.userId },
-        obj,
-        { host, origin, ...(validatedReport ? { report: validatedReport } : {}) }
-      )
+      await projectHostObject(db, { tenantId: auth.tenantId, userId: auth.userId }, obj, {
+        host,
+        origin,
+        ...(validatedReport ? { report: validatedReport } : {}),
+      })
     );
   }
 
@@ -527,7 +638,9 @@ export async function handleHostReport(
   await auditLog(db, auth.tenantId, auth.userId, "integration.host_report", `host:${host}`, {
     host,
     origin,
-    ...(validatedReport ? { report_id: validatedReport.reportId, attestation: validatedReport.attestation } : {}),
+    ...(validatedReport
+      ? { report_id: validatedReport.reportId, attestation: validatedReport.attestation }
+      : {}),
     providers: results.map((r) => `${r.provider}:${r.outcome}`),
     mcpServers: mcpResults.map((r) => `${r.name}:${r.outcome}`),
     objects: objectResults.map((r) => `${r.object_key}:${r.outcome}`),
@@ -614,7 +727,9 @@ async function handleGetHostEstate(env: Env, auth: AuthContext): Promise<Respons
       kind,
       models: modelInventory.models[host] || [],
       models_state: modelInventory.state,
-      host_family: (hostAdaptersConfig.adapters as Array<{ id: string; host_family?: string }>).find(adapter => adapter.id === host)?.host_family,
+      host_family: (
+        hostAdaptersConfig.adapters as Array<{ id: string; host_family?: string }>
+      ).find((adapter) => adapter.id === host)?.host_family,
       state: "reported" as const,
       report_id: r.report_id,
       schema_version: r.schema_version,

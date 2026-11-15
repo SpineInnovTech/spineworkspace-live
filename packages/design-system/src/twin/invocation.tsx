@@ -29,7 +29,7 @@ export function TwinInvocation({
           type="button"
           onClick={onAsk}
           aria-label={`Ask your Twin${label}`}
-          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-primary/50 px-3 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-primary/50 px-3 text-xs font-medium text-primary transition-colors hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <Sparkles className="h-3.5 w-3.5" aria-hidden />
           Ask your Twin
@@ -40,7 +40,7 @@ export function TwinInvocation({
           type="button"
           onClick={onAssign}
           aria-label={`Assign your Twin${label}`}
-          className="inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className="inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <UserCheck className="h-3.5 w-3.5" aria-hidden />
           Assign your Twin
@@ -53,6 +53,7 @@ export function TwinInvocation({
 export function TwinMark({ className }: { className?: string }) {
   return (
     <span
+      role="img"
       aria-label="Twin"
       title="Your Twin"
       className={cn(

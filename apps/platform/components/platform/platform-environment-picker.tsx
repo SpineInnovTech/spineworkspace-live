@@ -5,7 +5,7 @@ import {
   CoreTableHead,
   CoreTableHeader,
   CoreTableRow,
-} from "@spineworkspace/design-system";
+} from "@spineworkspace/design-system/primitives";
 import type { EnvironmentPickerEntry } from "@spineworkspace/config/platform-bindings";
 import { ConsoleFact, consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 

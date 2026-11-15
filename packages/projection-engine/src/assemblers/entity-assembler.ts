@@ -5,21 +5,19 @@ import { mapSpineEntitiesToView } from "../types/index";
 import type { CanonicalEntityEnvelope } from "@spineworkspace/types";
 
 /**
- * Entity Assembler — Retrieves canonical entities from the Adaptive Spine.
+ * Entity Assembler — input to the Projection Engine, not a Workbench read.
  *
- * The Spine stores entities across multiple substrates:
- * - D1: Relational entities (accounts, contacts, deals, tasks)
- * - KV: Cached entities, sessions
- * - R2: Large documents, attachments
- * - Vector: Embeddings (not directly assembled here)
+ * The Workbench receives one projection from the Projection Service. It does
+ * not call this assembler and it does not read Spine tables.
  *
- * The Projection Engine reads Spine while it materializes a projection.
- * The Workbench does not read these tables, and a Pipeline or provider HTTP
- * call is not a projection source. projection.updated names the views.
+ * When the engine composes and no materialized snapshot exists, canonical
+ * rows come first. A pipeline cache response is used only when canonical
+ * state has no rows for the request. That cache is not a SaaS API and it
+ * is not a second source of truth.
  */
 export class EntityAssembler {
-  /** Which Spine substrate served the most recent assemble() call. */
-  public lastReadPath: "hyperdrive" | "neon-http" | "d1" | "none" = "none";
+  /** Which substrate served the most recent assemble() call (observability). */
+  public lastReadPath: "pipeline" | "hyperdrive" | "neon-http" | "d1" | "none" = "none";
 
   constructor(private env: any = {}) {}
 
@@ -64,13 +62,107 @@ export class EntityAssembler {
   };
 
   async assemble(request: LegacyProjectionRequest): Promise<any[]> {
+    const stored = await this.assembleFromHub(request);
+    if (stored.length > 0) return stored;
+    return this.assembleFromPipeline(request);
+  }
+
+  /**
+   * Empty-hub fallback. A pipeline response is not used when Spine already
+   * has rows for this tenant.
+   */
+  private async assembleFromPipeline(request: LegacyProjectionRequest): Promise<any[]> {
     const { tenant_id, department, options = {} } = request;
     const entityTypes = this.getEntityTypesForDepartment(department);
     const limit = options.entity_limit || 100;
 
-    // Spine Fabric is the projection. PIPELINE.fetch is intentionally not read.
+    if (this.env?.PIPELINE) {
+      try {
+        const res = await this.env.PIPELINE.fetch(
+          "http://internal/api/v1/pipeline/entities/batch",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-tenant-id": tenant_id,
+              "cf-worker": "projection-engine",
+            },
+            body: JSON.stringify({ types: entityTypes, limit }),
+          }
+        );
+        if (res.ok) {
+          const body: any = await res.json();
+          const list = Array.isArray(body)
+            ? body
+            : body.entities ||
+              body.data ||
+              (body.results ? Object.values(body.results).flat() : []);
+          if (list.length > 0) {
+            this.lastReadPath = "pipeline";
+            // Check if response contains canonical Spine Fabric entities
+            const firstItem = list[0];
+            if (firstItem.canonical_id && firstItem.entity_type && firstItem.payload) {
+              // Canonical Spine Fabric format - use mapping functions
+              return mapSpineEntitiesToView(list as CanonicalEntityEnvelope[]);
+            }
 
-    // Primary read path: Neon Business Context Spine.
+            // Legacy format - map inline (deprecated, will be removed)
+            console.warn(
+              "[EntityAssembler] Legacy entity format detected, use canonical Spine Fabric format"
+            );
+            return list.map((item: any) => {
+              const meta =
+                typeof item.metadata === "string" ? JSON.parse(item.metadata) : item.metadata || {};
+              return {
+                id: item.id,
+                entity_type: item.entity_type || item.type,
+                name: item.name,
+                status: item.status ?? undefined,
+                metadata: meta,
+                source_tool: item.source_tool || item.source || undefined,
+                source_id: item.source_id ?? undefined,
+                tenant_id: item.tenant_id || tenant_id,
+                created_at: item.created_at,
+                updated_at: item.updated_at,
+                provenance: item.provenance || (meta?.provenance ?? null),
+                // Canonical KPI & Business Context dimensions (§11.1a)
+                target_value: item.target_value ?? meta.target_value,
+                current_value: item.current_value ?? meta.current_value,
+                unit: item.unit ?? meta.unit,
+                measured_at: item.measured_at ?? meta.measured_at,
+                value: item.value ?? meta.value,
+                probability: item.probability ?? meta.probability,
+                stage: item.stage ?? meta.stage,
+                target_date: item.target_date ?? meta.target_date,
+                amount: item.amount ?? meta.amount,
+                currency: item.currency ?? meta.currency,
+                financial_status: item.financial_status ?? meta.financial_status,
+                effective_date: item.effective_date ?? meta.effective_date,
+                health_score: item.health_score ?? meta.health_score,
+                annual_value: item.annual_value ?? meta.annual_value,
+                score: item.score ?? meta.score,
+                severity: item.severity ?? meta.severity,
+                sla_due_at: item.sla_due_at ?? meta.sla_due_at,
+                progress_pct: item.progress_pct ?? meta.progress_pct,
+              };
+            });
+          }
+        }
+      } catch (pipelineErr) {
+        console.warn("[EntityAssembler] Pipeline binding fetch failed:", pipelineErr);
+      }
+    }
+
+    return [];
+  }
+
+  /** Hub read: Neon Business Context Spine, then the edge spine_entities table. */
+  private async assembleFromHub(request: LegacyProjectionRequest): Promise<any[]> {
+    const { tenant_id, department, options = {} } = request;
+    const entityTypes = this.getEntityTypesForDepartment(department);
+    const limit = options.entity_limit || 100;
+
+    // Neon Business Context Spine.
     //   (a) SPINE_ENTITY_READER — injected by the host Worker (Gateway wires it
     //       to Hyperdrive → Neon over TCP, pooled). Preferred.
     //   (b) DATABASE_URL — direct Neon HTTP driver, used when no pooled reader
@@ -154,7 +246,7 @@ export class EntityAssembler {
     // Tertiary read path: Direct D1 spine_entities query fallback
     if (!this.env.DB) {
       console.warn(
-        "[EntityAssembler] No Spine reader or D1 binding is available"
+        "[EntityAssembler] Neither Pipeline service binding nor D1 DB binding is available"
       );
       return [];
     }

@@ -1927,6 +1927,11 @@
             "focus"
           ],
           "additionalProperties": false
+        },
+        "personal_memory_id": {
+          "type": "string",
+          "pattern": "^pmr_[a-f0-9]{64}$",
+          "description": "Reference to one currently owned Personal note; no business entity selection or historical messages. Content is resolved and rechecked by its owner."
         }
       },
       "required": [
@@ -3022,6 +3027,79 @@
                       "type": "null"
                     }
                   ]
+                },
+                "refusal": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "tenantId",
+                    "workspaceId",
+                    "executionId",
+                    "executionPlanId",
+                    "governanceDecisionId",
+                    "planHash",
+                    "id",
+                    "reason",
+                    "refusedAt",
+                    "providerDispatched",
+                    "requiresNewPlan"
+                  ],
+                  "properties": {
+                    "tenantId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1000
+                    },
+                    "workspaceId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1000
+                    },
+                    "executionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1000
+                    },
+                    "executionPlanId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1000
+                    },
+                    "governanceDecisionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1000
+                    },
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1000
+                    },
+                    "planHash": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "enum": [
+                        "execution_authority_revoked",
+                        "execution_authority_unavailable",
+                        "decision_expired",
+                        "approval_token_rejected",
+                        "tool_capability_mismatch"
+                      ]
+                    },
+                    "refusedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "providerDispatched": {
+                      "const": false
+                    },
+                    "requiresNewPlan": {
+                      "const": true
+                    }
+                  }
                 }
               }
             },
@@ -7258,6 +7336,11 @@
             "writer",
             "planner"
           ]
+        },
+        "personal_memory_id": {
+          "type": "string",
+          "pattern": "^pmr_[a-f0-9]{64}$",
+          "description": "Reference to one currently owned Personal note; no business entity selection or historical messages. Content is resolved and rechecked by its owner."
         }
       },
       "required": [
@@ -7828,6 +7911,11 @@
               },
               "updatedAt": {
                 "type": "string"
+              },
+              "provisioning": {
+                "type": "object",
+                "description": "Fail-closed MCP instance, workspace grant, discovery evidence and logical Pool admission projection.",
+                "additionalProperties": true
               }
             },
             "required": [
@@ -7844,6 +7932,15 @@
               "updatedAt"
             ],
             "additionalProperties": false
+          },
+          "maxItems": 100
+        },
+        "provisioningBindings": {
+          "type": "array",
+          "description": "Universal provisioning lifecycle projections for the same inventory rows.",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
           },
           "maxItems": 100
         }
@@ -10501,6 +10598,480 @@
         "accepted",
         "reviewId",
         "requestKey"
+      ],
+      "additionalProperties": false
+    },
+    "PersonalMemorySave": {
+      "type": "object",
+      "properties": {
+        "requestKey": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "threadId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "parentRecordId": {
+          "type": "string",
+          "pattern": "^pmr_[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "requestKey",
+        "threadId",
+        "title",
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "PersonalMemoryDelete": {
+      "type": "object",
+      "properties": {
+        "requestKey": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        }
+      },
+      "required": [
+        "requestKey"
+      ],
+      "additionalProperties": false
+    },
+    "PersonalMemoryRecord": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^pmr_[a-f0-9]{64}$"
+        },
+        "threadId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "parentRecordId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^pmr_[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "authorship": {
+          "type": "string",
+          "const": "human"
+        },
+        "source": {
+          "type": "string",
+          "const": "explicit_user_note"
+        },
+        "origin": {
+          "type": "object",
+          "properties": {
+            "contextKey": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "route": {
+              "type": "string",
+              "pattern": "^\\/workspace\\/personal(?:\\/[^?#]*)?$"
+            },
+            "threadProvenance": {
+              "type": "string",
+              "const": "user_supplied_correlation"
+            }
+          },
+          "required": [
+            "contextKey",
+            "route",
+            "threadProvenance"
+          ],
+          "additionalProperties": false
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "active",
+            "deleted"
+          ]
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "content": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+        },
+        "deletedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "threadId",
+        "parentRecordId",
+        "authorship",
+        "source",
+        "origin",
+        "state",
+        "title",
+        "content",
+        "createdAt",
+        "deletedAt"
+      ],
+      "additionalProperties": false
+    },
+    "PersonalContinuityEvidence": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "const": "personal-continuity.v1"
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "tenantId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "workspaceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "principalId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            }
+          },
+          "required": [
+            "tenantId",
+            "workspaceId",
+            "principalId"
+          ],
+          "additionalProperties": false
+        },
+        "observedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+        },
+        "contextKey": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "records": {
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^pmr_[a-f0-9]{64}$"
+              },
+              "threadId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "parentRecordId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^pmr_[a-f0-9]{64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "authorship": {
+                "type": "string",
+                "const": "human"
+              },
+              "source": {
+                "type": "string",
+                "const": "explicit_user_note"
+              },
+              "origin": {
+                "type": "object",
+                "properties": {
+                  "contextKey": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "route": {
+                    "type": "string",
+                    "pattern": "^\\/workspace\\/personal(?:\\/[^?#]*)?$"
+                  },
+                  "threadProvenance": {
+                    "type": "string",
+                    "const": "user_supplied_correlation"
+                  }
+                },
+                "required": [
+                  "contextKey",
+                  "route",
+                  "threadProvenance"
+                ],
+                "additionalProperties": false
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "deleted"
+                ]
+              },
+              "title": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "content": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "deletedAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "threadId",
+              "parentRecordId",
+              "authorship",
+              "source",
+              "origin",
+              "state",
+              "title",
+              "content",
+              "createdAt",
+              "deletedAt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "canonicalAuthority": {
+          "type": "boolean",
+          "const": false
+        }
+      },
+      "required": [
+        "version",
+        "scope",
+        "observedAt",
+        "contextKey",
+        "records",
+        "truncated",
+        "canonicalAuthority"
+      ],
+      "additionalProperties": false
+    },
+    "PersonalContinuityAck": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "const": "personal-continuity-command.v1"
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "tenantId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "workspaceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "principalId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            }
+          },
+          "required": [
+            "tenantId",
+            "workspaceId",
+            "principalId"
+          ],
+          "additionalProperties": false
+        },
+        "commandId": {
+          "type": "string",
+          "pattern": "^pmc_[a-f0-9]{64}$"
+        },
+        "recordId": {
+          "type": "string",
+          "pattern": "^pmr_[a-f0-9]{64}$"
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "save",
+            "delete"
+          ]
+        }
+      },
+      "required": [
+        "version",
+        "scope",
+        "commandId",
+        "recordId",
+        "operation"
+      ],
+      "additionalProperties": false
+    },
+    "PersonalContextSelect": {
+      "type": "object",
+      "properties": {
+        "requestKey": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        }
+      },
+      "required": [
+        "requestKey"
+      ],
+      "additionalProperties": false
+    },
+    "PersonalContextEvidence": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "const": "personal-context.v1"
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "tenantId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "workspaceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "principalId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            }
+          },
+          "required": [
+            "tenantId",
+            "workspaceId",
+            "principalId"
+          ],
+          "additionalProperties": false
+        },
+        "contextKey": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "observedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+        }
+      },
+      "required": [
+        "version",
+        "scope",
+        "contextKey",
+        "observedAt"
       ],
       "additionalProperties": false
     }
@@ -21178,6 +21749,475 @@
         "projection": "Independently read the retained registry review."
       },
       "sdk": null
+    },
+    {
+      "operationId": "personal_context_select",
+      "serviceId": "intelligence",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "POST",
+      "path": "/api/v1/personal-continuity/context",
+      "summary": "Select Personal context",
+      "description": "Select Personal from the current verified product session and expected workspace. Selection replaces the active context for this organization and person across surfaces; success requires an independent current-context read. Machine keys and host principals are refused. Subsequent Personal record reads require that selected context.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true
+      },
+      "request": {
+        "contentType": "application/json",
+        "body": {
+          "$ref": "PersonalContextSelect"
+        },
+        "headers": {
+          "x-expected-workspace-id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "requiredHeaders": [
+          "x-expected-workspace-id"
+        ]
+      },
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "PersonalContextEvidence"
+        },
+        "errors": [
+          {
+            "status": 400,
+            "code": "invalid_personal_command"
+          },
+          {
+            "status": 401,
+            "code": "product_session_required"
+          },
+          {
+            "status": 403,
+            "code": "personal_membership_required"
+          },
+          {
+            "status": 404,
+            "code": "personal_memory_not_found"
+          },
+          {
+            "status": 409,
+            "code": "personal_context_changed"
+          },
+          {
+            "status": 409,
+            "code": "personal_command_conflict"
+          },
+          {
+            "status": 415,
+            "code": "json_required"
+          },
+          {
+            "status": 503,
+            "code": "personal_continuity_unavailable"
+          },
+          {
+            "status": 409,
+            "code": "workspace_scope_changed"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "write",
+        "idempotency": "Use the same requestKey only for an identical command. Independently read the exact owned record after acknowledgement.",
+        "approval": "none"
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive principal-owned continuity contract."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/personal-continuity.ts#handlePersonalContinuityGateway",
+        "owner": "mcp-connector",
+        "stateWriter": "existing active context owner",
+        "readback": "GET /api/v1/personal-continuity; selection also independently reads current context before acknowledgement",
+        "projection": "Personal Twin continuity"
+      }
+    },
+    {
+      "operationId": "personal_memory_list",
+      "serviceId": "intelligence",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/personal-continuity",
+      "summary": "List owned Personal notes",
+      "description": "Verified product session, exact expected workspace and current Personal context are required. Machine keys and host principals are refused. Notes are explicit human input, never canonical business authority or automatically captured AI answers. Forgetting clears content and retains minimal provenance. Command acknowledgement requires independent readback before UI completion.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true
+      },
+      "request": {
+        "headers": {
+          "x-expected-workspace-id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "requiredHeaders": [
+          "x-expected-workspace-id"
+        ]
+      },
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "PersonalContinuityEvidence"
+        },
+        "errors": [
+          {
+            "status": 400,
+            "code": "invalid_personal_command"
+          },
+          {
+            "status": 401,
+            "code": "product_session_required"
+          },
+          {
+            "status": 403,
+            "code": "personal_membership_required"
+          },
+          {
+            "status": 404,
+            "code": "personal_memory_not_found"
+          },
+          {
+            "status": 409,
+            "code": "personal_context_changed"
+          },
+          {
+            "status": 409,
+            "code": "personal_command_conflict"
+          },
+          {
+            "status": 415,
+            "code": "json_required"
+          },
+          {
+            "status": 503,
+            "code": "personal_continuity_unavailable"
+          },
+          {
+            "status": 409,
+            "code": "workspace_scope_changed"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "read",
+        "idempotency": "Read only.",
+        "approval": "none"
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive principal-owned continuity contract."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/personal-continuity.ts#handlePersonalContinuityGateway",
+        "owner": "pipeline",
+        "stateWriter": "none (read)",
+        "readback": "/api/v1/personal-continuity/{recordId}",
+        "projection": "Personal Twin continuity"
+      }
+    },
+    {
+      "operationId": "personal_memory_save",
+      "serviceId": "intelligence",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "POST",
+      "path": "/api/v1/personal-continuity",
+      "summary": "Save an explicit human note",
+      "description": "Verified product session, exact expected workspace and current Personal context are required. Machine keys and host principals are refused. Notes are explicit human input, never canonical business authority or automatically captured AI answers. Forgetting clears content and retains minimal provenance. Command acknowledgement requires independent readback before UI completion.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true
+      },
+      "request": {
+        "contentType": "application/json",
+        "body": {
+          "$ref": "PersonalMemorySave"
+        },
+        "headers": {
+          "x-expected-workspace-id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "requiredHeaders": [
+          "x-expected-workspace-id"
+        ]
+      },
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "PersonalContinuityAck"
+        },
+        "errors": [
+          {
+            "status": 400,
+            "code": "invalid_personal_command"
+          },
+          {
+            "status": 401,
+            "code": "product_session_required"
+          },
+          {
+            "status": 403,
+            "code": "personal_membership_required"
+          },
+          {
+            "status": 404,
+            "code": "personal_memory_not_found"
+          },
+          {
+            "status": 409,
+            "code": "personal_context_changed"
+          },
+          {
+            "status": 409,
+            "code": "personal_command_conflict"
+          },
+          {
+            "status": 415,
+            "code": "json_required"
+          },
+          {
+            "status": 503,
+            "code": "personal_continuity_unavailable"
+          },
+          {
+            "status": 409,
+            "code": "workspace_scope_changed"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "write",
+        "idempotency": "Use the same requestKey only for an identical command. Independently read the exact owned record after acknowledgement.",
+        "approval": "none"
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive principal-owned continuity contract."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/personal-continuity.ts#handlePersonalContinuityGateway",
+        "owner": "pipeline",
+        "stateWriter": "Pipeline Personal records and immutable command receipts",
+        "readback": "/api/v1/personal-continuity/{recordId}",
+        "projection": "Personal Twin continuity"
+      }
+    },
+    {
+      "operationId": "personal_memory_read",
+      "serviceId": "intelligence",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/personal-continuity/{recordId}",
+      "summary": "Read an owned note or deletion receipt",
+      "description": "Verified product session, exact expected workspace and current Personal context are required. Machine keys and host principals are refused. Notes are explicit human input, never canonical business authority or automatically captured AI answers. Forgetting clears content and retains minimal provenance. Command acknowledgement requires independent readback before UI completion.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true
+      },
+      "request": {
+        "headers": {
+          "x-expected-workspace-id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "requiredHeaders": [
+          "x-expected-workspace-id"
+        ],
+        "pathParams": {
+          "recordId": {
+            "type": "string",
+            "pattern": "^pmr_[a-f0-9]{64}$"
+          }
+        }
+      },
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "PersonalContinuityEvidence"
+        },
+        "errors": [
+          {
+            "status": 400,
+            "code": "invalid_personal_command"
+          },
+          {
+            "status": 401,
+            "code": "product_session_required"
+          },
+          {
+            "status": 403,
+            "code": "personal_membership_required"
+          },
+          {
+            "status": 404,
+            "code": "personal_memory_not_found"
+          },
+          {
+            "status": 409,
+            "code": "personal_context_changed"
+          },
+          {
+            "status": 409,
+            "code": "personal_command_conflict"
+          },
+          {
+            "status": 415,
+            "code": "json_required"
+          },
+          {
+            "status": 503,
+            "code": "personal_continuity_unavailable"
+          },
+          {
+            "status": 409,
+            "code": "workspace_scope_changed"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "read",
+        "idempotency": "Read only.",
+        "approval": "none"
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive principal-owned continuity contract."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/personal-continuity.ts#handlePersonalContinuityGateway",
+        "owner": "pipeline",
+        "stateWriter": "none (read)",
+        "readback": "/api/v1/personal-continuity/{recordId}",
+        "projection": "Personal Twin continuity"
+      }
+    },
+    {
+      "operationId": "personal_memory_forget",
+      "serviceId": "intelligence",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "DELETE",
+      "path": "/api/v1/personal-continuity/{recordId}",
+      "summary": "Forget an owned note\u2019s content",
+      "description": "Verified product session, exact expected workspace and current Personal context are required. Machine keys and host principals are refused. Notes are explicit human input, never canonical business authority or automatically captured AI answers. Forgetting clears content and retains minimal provenance. Command acknowledgement requires independent readback before UI completion.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true
+      },
+      "request": {
+        "contentType": "application/json",
+        "body": {
+          "$ref": "PersonalMemoryDelete"
+        },
+        "headers": {
+          "x-expected-workspace-id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "requiredHeaders": [
+          "x-expected-workspace-id"
+        ],
+        "pathParams": {
+          "recordId": {
+            "type": "string",
+            "pattern": "^pmr_[a-f0-9]{64}$"
+          }
+        }
+      },
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "PersonalContinuityAck"
+        },
+        "errors": [
+          {
+            "status": 400,
+            "code": "invalid_personal_command"
+          },
+          {
+            "status": 401,
+            "code": "product_session_required"
+          },
+          {
+            "status": 403,
+            "code": "personal_membership_required"
+          },
+          {
+            "status": 404,
+            "code": "personal_memory_not_found"
+          },
+          {
+            "status": 409,
+            "code": "personal_context_changed"
+          },
+          {
+            "status": 409,
+            "code": "personal_command_conflict"
+          },
+          {
+            "status": 415,
+            "code": "json_required"
+          },
+          {
+            "status": 503,
+            "code": "personal_continuity_unavailable"
+          },
+          {
+            "status": 409,
+            "code": "workspace_scope_changed"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "write",
+        "idempotency": "Use the same requestKey only for an identical command. Independently read the exact owned record after acknowledgement.",
+        "approval": "none"
+      },
+      "compatibility": {
+        "since": "1.2.0",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive principal-owned continuity contract."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/personal-continuity.ts#handlePersonalContinuityGateway",
+        "owner": "pipeline",
+        "stateWriter": "Pipeline Personal records and immutable command receipts",
+        "readback": "/api/v1/personal-continuity/{recordId}",
+        "projection": "Personal Twin continuity"
+      }
     }
   ],
   "events": [
@@ -22220,6 +23260,41 @@
       "deployment": "unverified",
       "runtime": "unverified",
       "evidence": "Local owner and adapter fixtures; hosted acceptance not established."
+    },
+    "personal_context_select": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Local owner fixtures; hosted acceptance is held."
+    },
+    "personal_memory_list": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Local owner fixtures; hosted acceptance is held."
+    },
+    "personal_memory_save": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Local owner fixtures; hosted acceptance is held."
+    },
+    "personal_memory_read": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Local owner fixtures; hosted acceptance is held."
+    },
+    "personal_memory_forget": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Local owner fixtures; hosted acceptance is held."
     }
   }
 }

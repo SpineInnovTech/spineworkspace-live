@@ -49,7 +49,7 @@ const connectionsSchema = z.object({
         connection_id: z.string().min(1),
         provider_config_key: z.string(),
         provider: z.string(),
-        tags: z.record(z.string()),
+        tags: z.record(z.string(), z.string()),
         errors: z.array(z.unknown()),
       })
     )

@@ -10,7 +10,7 @@ import {
   type ApiKeyPermission,
   type ApiKeyRecord,
 } from "@spineworkspace/contracts";
-import { Button, Panel } from "@spineworkspace/design-system";
+import { Button, Panel } from "@spineworkspace/design-system/primitives";
 import { ConsoleInput, consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { useBoardScope } from "@/lib/board-scope-context";

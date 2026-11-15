@@ -8,7 +8,7 @@ import {
   CoreTableHeader,
   CoreTableRow,
   PlatformBadge,
-} from "@spineworkspace/design-system";
+} from "@spineworkspace/design-system/primitives";
 import { consoleRecordTitleClass } from "@/components/console/console-fields";
 import { ConsolePage } from "@/components/console/module-page";
 import { getHostRegistry } from "@/lib/host-projections";

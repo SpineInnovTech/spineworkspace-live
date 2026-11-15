@@ -1,22 +1,52 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible, Fraunces, IBM_Plex_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import "./globals.css";
 
-const atkinson = Atkinson_Hyperlegible({
-  subsets: ["latin"],
-  weight: ["400", "700"],
+const atkinson = localFont({
+  src: [
+    {
+      path: "../../../../packages/design-system/fonts/atkinsonhyperlegible/AtkinsonHyperlegible-Regular.ttf",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../../../../packages/design-system/fonts/atkinsonhyperlegible/AtkinsonHyperlegible-Bold.ttf",
+      weight: "700",
+      style: "normal",
+    },
+  ],
+  display: "swap",
   variable: "--font-atkinson",
 });
 
-const fraunces = Fraunces({
-  subsets: ["latin"],
+const fraunces = localFont({
+  src: "../../../../packages/design-system/fonts/fraunces/FrauncesVariable.ttf",
+  weight: "100 900",
+  adjustFontFallback: "Times New Roman",
+  display: "swap",
   variable: "--font-fraunces",
 });
 
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const plexMono = localFont({
+  src: [
+    {
+      path: "../../../../packages/design-system/fonts/ibmplexmono/IBMPlexMono-Regular.ttf",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../../../../packages/design-system/fonts/ibmplexmono/IBMPlexMono-Medium.ttf",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "../../../../packages/design-system/fonts/ibmplexmono/IBMPlexMono-SemiBold.ttf",
+      weight: "600",
+      style: "normal",
+    },
+  ],
+  display: "swap",
   variable: "--font-plex-mono",
 });
 

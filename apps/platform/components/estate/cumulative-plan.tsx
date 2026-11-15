@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Button } from "@spineworkspace/design-system";
+import { Button } from "@spineworkspace/design-system/primitives";
 
 import { consoleRecordTitleClass } from "@/components/console/console-fields";
 import { EstateNoteHeader } from "./estate-note-header";

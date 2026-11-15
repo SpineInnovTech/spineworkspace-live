@@ -30,8 +30,9 @@ const readinessPath = process.argv
 const integrationReadiness = process.argv.slice(3).includes("--integration-readiness");
 const registryReadiness = process.argv.slice(3).includes("--registry-readiness");
 const domainRoles = process.argv.slice(3).includes("--domain-roles");
+const personalContinuity = process.argv.slice(3).includes("--personal-continuity");
 const twinOwner = process.argv.slice(3).includes("--twin-owner");
-if ([readiness, integrationReadiness, registryReadiness, domainRoles, twinOwner].filter(Boolean).length > 1)
+if ([readiness, integrationReadiness, registryReadiness, domainRoles, twinOwner, personalContinuity].filter(Boolean).length > 1)
   throw new Error("Choose one browser proof mode per run");
 mkdirSync(output, { recursive: true });
 async function freePort() {
@@ -117,16 +118,16 @@ try {
     )
   );
   let gatewayScript = join(directory, "gateway.mjs");
-  if (registryReadiness || domainRoles || twinOwner) {
+  if (registryReadiness || domainRoles || twinOwner || personalContinuity) {
     const require = createRequire(new URL("../../../package.json", import.meta.url));
-    gatewayScript = join(fixture, twinOwner ? "twin-owner.mjs" : domainRoles ? "domain-roles-owner.mjs" : "registry-owner.mjs");
+    gatewayScript = join(fixture, personalContinuity ? "personal-continuity-owner.mjs" : twinOwner ? "twin-owner.mjs" : domainRoles ? "domain-roles-owner.mjs" : "registry-owner.mjs");
     const buildTools = createRequire(
       require.resolve("tsup/package.json", { paths: [join(repo, "packages/contracts")] })
     );
     buildTools("esbuild").buildSync({
-      entryPoints: [join(directory, twinOwner ? "twin-owner-fixture.ts" : domainRoles ? "domain-roles-owner-fixture.ts" : "registry-owner-fixture.ts")],
+      entryPoints: [join(directory, personalContinuity ? "personal-continuity-owner-fixture.ts" : twinOwner ? "twin-owner-fixture.ts" : domainRoles ? "domain-roles-owner-fixture.ts" : "registry-owner-fixture.ts")],
       outfile: gatewayScript,
-      ...(twinOwner ? { alias: { "@spineworkspace/cloudflare-adapters": join(directory, "twin-model-fixture.ts") } } : {}),
+      ...((twinOwner || personalContinuity) ? { alias: { "@spineworkspace/cloudflare-adapters": join(directory, personalContinuity ? "personal-continuity-model-fixture.ts" : "twin-model-fixture.ts") } } : {}),
       bundle: true,
       platform: "node",
       format: "esm",
@@ -160,6 +161,8 @@ try {
         directory,
         readiness
           ? "readiness-browser.mjs"
+          : personalContinuity
+            ? "personal-continuity-browser.mjs"
           : twinOwner
             ? "twin-owner-browser.mjs"
           : domainRoles

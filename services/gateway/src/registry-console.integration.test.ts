@@ -57,7 +57,19 @@ it("mounted worker authenticates product principal, saves via exact assertion an
       const resource = new URL(request.url).pathname.split("/").pop()!;
       expect(request.headers.get("x-service-secret")).toBe("fixture-service");
       expect(request.headers.get("x-workspace-id")).toBe("ws");
-      return Response.json({ [resource === "host-inventory" ? "assets" : resource]: [] });
+      if (resource === "authority")
+        return Response.json({
+          owner: "integration-management",
+          version: "registry-authority.v1",
+          declarationHash: "c".repeat(64),
+          capabilityVersion: "fixture",
+          integrationVersion: "fixture",
+          runtimeAuthorization: "tenant_binding_and_governance",
+          snapshotReviewsAuthorizeExecution: false,
+        });
+      return Response.json({
+        [resource === "host-inventory" ? "assets" : resource]: [],
+      });
     });
   const env = {
     ENVIRONMENT: "test",
@@ -117,7 +129,13 @@ it("mounted worker authenticates product principal, saves via exact assertion an
     throw new Error(`Mounted registry write ${mutation.status}: ${await mutation.text()}`);
   const ack = (await mutation.json()) as { reviewId: string };
   expect(await (await send(`/reviews/${command.requestKey}`)).json()).toMatchObject({
-    records: [{ id: ack.reviewId, actorId: "operator", snapshotHash: data.snapshotHash }],
+    records: [
+      {
+        id: ack.reviewId,
+        actorId: "operator",
+        snapshotHash: data.snapshotHash,
+      },
+    ],
   });
   expect(f.raw.prepare("SELECT count(*) AS n FROM platform_registry_reviews").get()?.n).toBe(1);
   expect((await send("", undefined, "forged")).status).toBe(401);

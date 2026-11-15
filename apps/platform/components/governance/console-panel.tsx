@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Banner, Button, consoleFieldLabelClass, Panel, PlatformBadge } from "@spineworkspace/design-system";
+import { Banner, Button, consoleFieldLabelClass, Panel, PlatformBadge } from "@spineworkspace/design-system/primitives";
 import { parseGovernanceConsoleEvidence, type GovernanceConsoleEvidence, type GovernanceConsolePolicy,
   type GovernanceConsoleRow, type GovernanceConsoleView } from "@spineworkspace/contracts";
 import { AccessTable, formatAccessTime } from "@/components/access/access-data";

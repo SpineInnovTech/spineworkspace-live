@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AssetTypeBadge, Banner, Button, PlatformBadge, SourceStamp } from "@spineworkspace/design-system";
+import { AssetTypeBadge, Banner, Button, PlatformBadge, SourceStamp } from "@spineworkspace/design-system/primitives";
 import { consoleRecordTitleClass } from "@/components/console/console-fields";
 import { ConsolePage } from "@/components/console/module-page";
 import { MCP_SERVERS } from "@/lib/mcp-server-registry";

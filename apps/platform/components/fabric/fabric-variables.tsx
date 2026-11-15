@@ -1,4 +1,4 @@
-import { Badge, Panel } from "@spineworkspace/design-system";
+import { Badge, Panel } from "@spineworkspace/design-system/primitives";
 
 import { consoleEmptyClass } from "@/components/console/console-fields";
 import type { FabricLaneArtifact } from "@/lib/fabric-artifact";

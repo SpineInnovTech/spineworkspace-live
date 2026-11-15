@@ -10,7 +10,6 @@
 
 import type { AuthorizedExecutionCommand, VerifyAuthorityInput } from "./authorization";
 import { AuthorityError, verifyAuthorizedCommand } from "./authorization";
-import { executableSpineAnchor } from "./spine-execution-gate";
 import type { ExecutionPlan } from "./execution-plan";
 import { isDecisionExpired, type GovernanceDecision } from "./governance";
 import type { ObservedEffect, ReconciliationResult } from "./reconciliation";
@@ -19,6 +18,7 @@ import type { PromotionEnvelope } from "./promotion";
 import { buildPromotionEnvelope } from "./promotion";
 import type { StructuredError } from "./runtime-result";
 import { structuredError } from "./runtime-result";
+import type { ExecutionRefusal } from "./execution-refusal";
 
 export interface ProviderDispatch {
   readonly plan: ExecutionPlan;
@@ -77,6 +77,8 @@ export interface GovernedExecutionResult {
 export interface ExecuteGovernedInput extends Omit<VerifyAuthorityInput, "command"> {
   readonly command: AuthorizedExecutionCommand;
   readonly adapters: ProviderAdapterRegistry;
+  /** Runtime persists this at Govern and verifies readback before reporting a stop. */
+  readonly recordRefusal?: (refusal: ExecutionRefusal) => Promise<void>;
   /**
    * Fresh S5 authority proof injected by the trusted runtime.
    * The preflight must read current binding/delegation state from One Access.
@@ -110,6 +112,8 @@ export async function executeGoverned(
   const { plan, decision, approval, executionId } = verified;
   // Token consumption and the durable claim cross awaited owner boundaries.
   // Authority can change there; do not dispatch using only the earlier check.
+  let adapter: ProviderCapabilityAdapter | undefined;
+  try {
   await input.s5Preflight?.({ command: input.command, plan, decision, approvedBy: approval?.approvedBy });
   const dispatchTime = (input.now ?? new Date()).getTime();
   if (isDecisionExpired(decision, new Date(dispatchTime)))
@@ -117,24 +121,26 @@ export async function executeGoverned(
   if (approval && (!Number.isFinite(Date.parse(approval.expiresAt)) || Date.parse(approval.expiresAt) <= dispatchTime))
     throw new AuthorityError("approval_token_rejected", "Approval token expired before provider dispatch", { approvalFailure: "token_expired" });
 
-  const spineAnchor = executableSpineAnchor({
-    workId: plan.workId,
-    entityId: plan.entityId,
-    normalizedInput: plan.normalizedInput,
-  });
-  if (!spineAnchor.ok) {
-    throw new AuthorityError(
-      "spine_anchor_required",
-      "Nothing executes without a Spine Fabric record."
-    );
-  }
-
-  const adapter = input.adapters.get(plan.toolCapabilityId);
+  adapter = input.adapters.get(plan.toolCapabilityId);
   if (!adapter) {
     throw new AuthorityError(
       "tool_capability_mismatch",
       `No registered provider adapter for tool capability ${plan.toolCapabilityId}`
     );
+  }
+  } catch (error) {
+    const codes: readonly string[] = ["execution_authority_revoked", "decision_expired", "approval_token_rejected", "tool_capability_mismatch"];
+    const reason: ExecutionRefusal["reason"] = error instanceof AuthorityError && codes.includes(error.code)
+      ? error.code as ExecutionRefusal["reason"] : "execution_authority_unavailable";
+    const refusal: ExecutionRefusal = { id: `ref_${executionId}`, tenantId: plan.tenantId, workspaceId: plan.workspaceId,
+      executionId, executionPlanId: plan.id, governanceDecisionId: decision.id, planHash: plan.planHash,
+      reason, refusedAt: new Date().toISOString(), providerDispatched: false, requiresNewPlan: true };
+    if (input.recordRefusal) {
+      try { await input.recordRefusal(refusal); }
+      catch { throw new AuthorityError("execution_authority_unavailable", "Dispatch stopped; durable refusal readback is unavailable. Read the outcome before preparing another plan.", { executionId, refusalRecorded: false }); }
+      throw new AuthorityError(reason, "Execution stopped before provider dispatch. Prepare a new plan after resolving the refusal.", { executionId, refusalId: refusal.id, refusalRecorded: true });
+    }
+    throw error;
   }
 
   const request: ProviderDispatch = {

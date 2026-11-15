@@ -1,4 +1,5 @@
 import {
+  PersonalMemoryIdSchema,
   WorkspaceTwinAnswerSchema,
   WorkspaceTwinPlanSchema,
   WorkspaceTwinSignalsSchema,
@@ -6,12 +7,20 @@ import {
   type WorkspaceTwinPlan,
   type WorkspaceTwinSignals,
 } from "@spineworkspace/contracts";
-export type TwinScope = { tenantId: string; workspaceId: string; principalId: string };
+export type TwinScope = {
+  tenantId: string;
+  workspaceId: string;
+  principalId: string;
+};
 export const TWIN_PROPOSAL_ID = /^tpl_[a-f0-9]{64}$/;
 export type TwinOperation = "ask" | "assign" | "signals" | `plans/${string}`;
 export type TwinInput =
-  | { query: string; entity_id?: string }
-  | { objective: string; request_key: string; context?: { focus: { entityId: string } } };
+  | { query: string; entity_id?: string; personal_memory_id?: string }
+  | {
+      objective: string;
+      request_key: string;
+      context?: { focus: { entityId: string } };
+    };
 const text = (value: unknown, max: number) =>
   typeof value === "string" &&
   value.trim().length > 0 &&
@@ -24,13 +33,19 @@ export function parseTwinInput(operation: TwinOperation, value: unknown): TwinIn
   if (!record(value)) return null;
   if (
     operation === "ask" &&
-    Object.keys(value).every((key) => ["query", "entity_id"].includes(key)) &&
+    Object.keys(value).every((key) => ["query", "entity_id", "personal_memory_id"].includes(key)) &&
     text(value.query, 8000) &&
-    (value.entity_id === undefined || text(value.entity_id, 240))
+    (value.entity_id === undefined || text(value.entity_id, 240)) &&
+    (value.personal_memory_id === undefined ||
+      (PersonalMemoryIdSchema.safeParse(value.personal_memory_id).success &&
+        value.entity_id === undefined))
   )
     return {
       query: String(value.query).trim(),
       ...(typeof value.entity_id === "string" ? { entity_id: value.entity_id } : {}),
+      ...(typeof value.personal_memory_id === "string"
+        ? { personal_memory_id: value.personal_memory_id }
+        : {}),
     };
   if (
     operation !== "assign" ||

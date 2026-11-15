@@ -106,6 +106,14 @@ const groups: NavGroup[] = [
   },
 ];
 
+it("keeps customer account navigation out of the legacy operator header", () => {
+  act(() => root.render(<ConsoleHeader viewer={viewer} groups={[]} controlGroup={null} surface="control" navigationOpen={false} twinOpen={false} onMenuClick={() => undefined} onTwinClick={() => undefined} />));
+  expect(host.querySelector("a[href='/account']")).toBeNull();
+  act(() => host.querySelector<HTMLButtonElement>("button[aria-label='Account menu']")!.click());
+  expect(host.querySelector("a[href='/account']")).toBeNull();
+  expect(host.textContent).toContain("Sign out");
+});
+
 function renderHeader() {
   act(() => {
     root.render(

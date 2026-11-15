@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 
-import { Badge, Button, consoleFieldLabelClass } from "@spineworkspace/design-system";
+import { Badge, Button, consoleFieldLabelClass } from "@spineworkspace/design-system/primitives";
 import { ConsoleInput, consoleEmptyClass } from "@/components/console/console-fields";
 
 import { groupManifestsByKind, type FabricManifestSummary } from "@/lib/fabric-artifact";

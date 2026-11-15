@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Banner, Button, PageHeader, Panel } from "@spineworkspace/design-system";
+import { Banner, Button, PageHeader, Panel } from "@spineworkspace/design-system/primitives";
 
 export const metadata: Metadata = {
   title: "Architecture — SpineWorkspace Platform",

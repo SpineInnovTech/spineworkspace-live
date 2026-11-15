@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import useSWR from "swr";
-import { Banner, Button, consoleFieldLabelClass, Panel } from "@spineworkspace/design-system";
+import { Banner, Button, consoleFieldLabelClass, Panel } from "@spineworkspace/design-system/primitives";
 import { ConsoleInput, consoleFactMonoClass, consoleFactValueClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 import { parseContextGraphEvidence, type ContextGraphEvidence } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";

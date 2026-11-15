@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import { Button, PageHeader } from "@spineworkspace/design-system";
+import { Button, PageHeader } from "@spineworkspace/design-system/primitives";
 
 import { consoleRecordTitleClass } from "@/components/console/console-fields";
 

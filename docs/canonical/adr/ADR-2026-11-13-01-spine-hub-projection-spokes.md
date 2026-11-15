@@ -1,26 +1,37 @@
 # ADR-2026-11-13-01 — Spine is the hub, projections are the spokes
 
-**Status:** ACCEPTED
-**Date:** 2026-11-13
-**Decider:** Founder
-**Extends:** ADR-2026-09-04-12 (Projection Engine is the sole composer), ADR-2026-09-04-10 (Capability, Governance, and Hermes stay separated), ADR-2026-10-08-04 (an outbox is delivery, not a second source of truth)
-**Phrase:** Spine is the hub, projections are the spokes, events propagate verified change, and commands govern consequential work.
+**Status:** ACCEPTED — 2026-11-13 (founder Workbench authority freeze)
+
+**Related:**
+
+- [ADR-2026-11-13-02](./ADR-2026-11-13-02-learning-fabric.md) — adaptive models rank usefulness; they do not become the hub
+- [ADR-2026-10-07-02](./ADR-2026-10-07-02-workbench-route-assembly.md) — one assembled projection per route
+- [ADR-2026-10-07-01](./ADR-2026-10-07-01-three-adapter-planes-and-store-contracts.md) — store contracts; projections are not a second source of truth
+- [ADR-2026-10-03-01](./ADR-2026-10-03-01-workbench-cloudflare-workers-edge-bff.md) — Workbench Edge BFF
+- `packages/projection-engine/src/projection-invalidation.ts` — dependency match and `affectedProjectionIds`
+- `services/spine/src/canonical-write-boundary.ts` — canonical promotion and invalidation
+
+---
 
 ## Context
 
-A hub-and-spoke workbench can be drawn in three ways that break the authority model. One drawing puts Gateway inside the hub. One lets the browser choose which views refresh. One turns every interaction, including approval, into a loose event. None of those drawings is the product.
+A Workbench route already receives one assembled projection. That rule does not, by itself, say who is the authority, which interactions are commands, and which are events.
 
-Spine Fabric is shared business state and relationships. It is not a message bus between tools. Gateway is the access and routing boundary. Governance is its own authority for policy and consequences. Hermes executes an approved plan. The Projection Engine is the only composer of a workbench view.
+A model that treats "Spine + Gateway" as the hub, lets the Workbench read raw Spine tables, or turns every sync completion into a projection commit, does not match the SpineWorkspace authority model.
 
 ## Decision
 
-### Hub
+> Spine is the hub, projections are the spokes, events propagate verified change, and commands govern consequential work.
 
-The hub is the Spine Fabric. Gateway is not part of the hub. A stream that passes through Gateway is transport. It does not decide business state, policy, or which projection changed.
+### Authorities
+
+- The hub is the Spine Fabric: canonical business state and relationships.
+- Gateway is only the access and routing boundary.
+- Governance remains its own authority for policy and consequences.
+- A projection is a spoke. Spokes never become authorities over each other.
+- No projection is an independent source of truth.
 
 ### Read path
-
-The Workbench does not read raw Spine tables, and it does not compose business truth by calling a provider API.
 
 ```text
 Sources
@@ -34,73 +45,7 @@ Sources
 → Workbench
 ```
 
-The Projection Engine may read canonical Spine state while it materializes a projection. That read is not a Workbench query, and the materialized projection is not an independent source of truth.
-
-### Hybrid interaction
-
-Direct request/response covers what must be answered now:
-
-```text
-immediate read
-capability resolution
-policy check
-approval
-command preparation
-```
-
-Event-driven propagation covers what follows a verified change:
-
-```text
-ingestion
-projection invalidation and rebuild
-signals
-continuity updates
-audit and evidence
-reconciliation
-live UI refresh
-```
-
-Everything is not an event. Full event sourcing is not required. Canonical state, a durable outbox, and audit/evidence are enough.
-
-### Commands until verified
-
-A consequential action stays a command until readback and reconciliation verify it.
-
-```text
-Human / Twin intent
-→ Spine context
-→ Capability
-→ Governance
-→ Approval
-→ ExecutionPlan
-→ Hermes
-→ Provider
-→ Readback
-→ Reconciliation
-→ Pipeline
-→ Spine
-→ Outbox event
-→ Projection refresh
-```
-
-Approvals are transactional commands. They are not loose queue messages. Provider acknowledgement is not completion.
-
-Events describe that lifecycle. They do not execute it.
-
-```text
-action.proposed
-action.approved
-execution.dispatched
-provider.acknowledged
-execution.reconciling
-execution.reconciled
-spine.promoted
-projection.updated
-```
-
-`projection.updated` is the live UI refresh. The Projection Engine names the affected projections in that event. React applies the named refresh. React does not decide which views are affected. A missing projection id does not become a default fan-out.
-
-### Workbench shape
+The Workbench does not read raw Spine tables. It does not compose business truth by calling SaaS APIs. The Projection Engine, not React, decides which views a canonical change affects. The dependency graph is `projectionAffectedBy` in the Projection Engine. Its outcome is `affectedProjectionIds`.
 
 ```text
                          SPINE FABRIC
@@ -127,31 +72,111 @@ projection.updated
                  Human / Twin Workbench
 ```
 
-Domain projections are the spokes. Work, KPI, signal, and capability are not authorities over one another, and a spoke never becomes the authority for another spoke.
+A materialized snapshot is cache. Canonical state plus a durable outbox plus audit and evidence is enough. This is not full event sourcing.
 
-## Laws
+When a snapshot is absent, the Projection Engine may read canonical state through its store port to compose the next snapshot. That read stays inside the engine. The Workbench still receives the projection from the Projection Service.
 
-1. Spokes never become authorities over each other.
-2. The Workbench never composes business truth by calling SaaS APIs directly.
-3. Provider events are observations until promoted into Spine.
-4. Canonical Spine changes emit semantic events.
-5. The Projection Engine, not React, decides which views are affected.
-6. Approvals are transactional commands, not loose queue messages.
-7. Provider acknowledgement is not completion.
-8. No consequential execution exists without Spine context.
-9. No projection is an independent source of truth.
-10. Normal canonical state, a durable outbox, and audit/evidence are enough. Full event sourcing is not required.
+### Hybrid interaction
+
+Direct request/response:
+
+```text
+reads needed immediately
+→ capability resolution
+→ policy checks
+→ approvals
+→ command preparation
+```
+
+Event-driven:
+
+```text
+ingestion
+→ projection invalidation/rebuild
+→ signals
+→ continuity updates
+→ audit/evidence
+→ reconciliation
+→ live UI refresh
+```
+
+Approvals are transactional commands, not loose queue messages.
+
+### Commands until verified
+
+```text
+Human/Twin intent
+→ Spine context
+→ Capability
+→ Governance
+→ Approval
+→ ExecutionPlan
+→ Hermes
+→ Provider
+→ Readback
+→ Reconciliation
+→ Pipeline
+→ Spine
+```
+
+No consequential execution exists without Spine context. Provider acknowledgement is not completion.
+
+The Workbench write path is:
+
+```text
+Workbench
+→ Spine Context
+→ Capability
+→ Governance
+→ Approval
+→ Hermes
+→ Source
+→ Readback
+→ Reconciliation
+→ Pipeline
+→ Spine
+→ Event
+→ Projection refresh
+```
+
+Events describe that lifecycle. They do not replace the command:
+
+```text
+action.proposed
+action.approved
+execution.dispatched
+provider.acknowledged
+execution.reconciling
+execution.reconciled
+spine.promoted
+projection.updated
+```
+
+Provider events are observations until promoted into Spine. Canonical Spine changes emit semantic events. `projection.updated` carries the projection ids the engine named, and no entity rows. A connector sync completion does not emit it. The access stream may forward the notice. It does not author one, and it does not rehydrate every view on connect.
+
+The frozen Spine timeline (`TimelineEventType` in `packages/types/src/spine-fabric.ts`) stays the record of canonical mutations. The lifecycle names above are the propagation vocabulary around a command and a projection refresh.
+
+### Laws
+
+- Spokes never become authorities over each other.
+- Workbench never composes business truth by calling SaaS APIs directly.
+- Provider events are observations until promoted into Spine.
+- Canonical Spine changes emit semantic events.
+- Projection Engine—not React—decides which views are affected.
+- Approvals are transactional commands, not loose queue messages.
+- Provider acknowledgement is not completion.
+- No consequential execution exists without Spine context.
+- No projection is an independent source of truth.
+- No need for full event sourcing; normal canonical state + durable outbox + audit/evidence is enough.
 
 ## Consequences
 
-- Connecting to the workbench event stream is not a Spine change. The stream must not invent an invalidation or a list of spokes.
-- A provider payload, a demo row, and `provider.acknowledged` do not refresh a projection.
-- The execution gate `spine_anchor_required` remains: no consequential execution without Spine context.
-- Signup still loads the creamy slice immediately and stamps a full sync 12 hours later. That schedule is hydration, not a second hub.
-- This ADR does not claim a live outbox consumer for every domain projection. The goal-remeasurement outbox is one existing durable outbox. A general projection-dependency consumer is not certified here.
+- `packages/types/src/workbench-projection.ts` is the executable form of this decision: paths, event names, and the rule that a view re-reads only when `projection.updated` names it.
+- Signup still schedules a creamy extract immediately and a full sync 12 hours later. That schedule is ingestion. It becomes a projection only after Pipeline promotes it into Spine and the engine names the affected spokes.
+- Gateway SSE on `/api/v1/workbench/events/stream` stays an access transport: a connected frame and a ping. It does not poll Spine tables and it does not invent a rehydrate.
+- This ADR does not deploy a Worker, apply a migration, or add a second product runtime.
 
-## Alternatives considered
+## Not proven
 
-- Spine plus Gateway as a joint hub — rejected. Gateway routes. It does not own business state.
-- React chooses work, KPI, signal, and capability spokes — rejected. Those are not projection spokes, and the client is not the dependency graph.
-- Every step, including approval, is an event — rejected. Commands govern consequential work. Events propagate verified change.
+- A live browser session receiving `projection.updated` after a canonical promotion.
+- A materialized projection store populated from the canonical outbox for every domain spoke.

@@ -1,4 +1,12 @@
-# SpineInnovLabs continuity Kanban — 2026-10-09 (remaining gaps)
+# SpineInnovLabs continuity Kanban
+
+## 2026-11-13 — combined map
+
+- Branch `cursor/backend-frontend-map-1f34`. Map: `docs/evidence/2026-11-13/combined-backend-frontend-map.md`.
+- Baseline `8692d0c67`. 59 destinations, 27 API groups, 44 services, 12 domains. No service rename, no navigation move, no deploy.
+- Open: symbol-level records, reconciliation owner, `core-engine` completed-status claim, four catalog bindings that disagree with live reads.
+
+## 2026-10-09 (remaining gaps)
 
 ## Current — 2026-11-13
 

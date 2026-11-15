@@ -121,7 +121,7 @@ const WorkspaceSchema = z.object({
 
 const ConsentSchema = z.object({
   grantedScopes: z.array(z.string().trim().min(1).max(256)),
-  consentPayload: z.record(z.unknown()).default({}),
+  consentPayload: z.record(z.string(), z.unknown()).default({}),
   redirectUrl: z.string().url().max(2048).optional(),
 });
 

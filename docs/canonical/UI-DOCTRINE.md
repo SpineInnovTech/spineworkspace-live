@@ -117,7 +117,7 @@ ecosystem + one Business Context Spine + one KPI contract + one projection API
 > The Platform Console is the same kind of stable shell. Tenant, workspace,
 > account, and work change the context and the permitted controls. They do
 > not replace the sidebar or the page frame. Vercel is the interaction
-> quality bar for that console, not the architecture. ADR-2026-11-13-02.
+> quality bar for that console, not the architecture. ADR-2026-11-13-04.
 
 Personal belongs to the user's separate personal-context and continuity
 boundary. It must not silently become Business Context.

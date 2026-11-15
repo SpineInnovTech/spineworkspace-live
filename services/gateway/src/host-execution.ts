@@ -252,20 +252,11 @@ async function handlePrepare(
     return json({ error: "capabilities[] + action.kind + action.target are required" }, 400);
   }
 
-  // Spine Fabric is the hub. A handoff without a real work record does not execute.
-  const workRef = String(body?.work?.id || "").trim();
-  if (!workRef || workRef.toLowerCase().startsWith("demo_")) {
-    return json(
-      {
-        error: "spine_anchor_required",
-        detail: "A Spine Fabric work record is required. Demo rows and provider API calls cannot execute.",
-      },
-      409
-    );
-  }
-
-  // Work-context binding: the named Work entity pulls its Spine context into the package.
+  // Work-context binding: a proposal that names a Work entity pulls its real
+  // Spine context into the package — Twin proposes from Work, the governed
+  // seam carries the bound context to the host.
   let workContext: Record<string, unknown> | null = null;
+  const workRef = String(body?.work?.id || "").trim();
   if (workRef) {
     const entity = await db
       .prepare(

@@ -47,7 +47,7 @@ Screenshots: `integrations-connection-fabric.png`, `mcp-pool-runtime.png`.
 
 ## Scope shell, 2026-11-13
 
-Vercel is recorded as the Platform Console quality bar in ADR-2026-11-13-02. The header scope control renders `tenant / workspace` plus the environment and links to `/account`. Component test only. The authenticated shell was not opened, so the control was not seen in the browser.
+Vercel is recorded as the Platform Console quality bar in ADR-2026-11-13-04. The header scope control renders `tenant / workspace` plus the environment and links to `/account`. Component test only. The authenticated shell was not opened, so the control was not seen in the browser.
 
 Sign-in gate at 1440px (`platform-sign-in-1440.png`) and 768px on `/integrate` (`platform-sign-in-768.png`) shows SpineWorkspace Platform, "Sign in required", and the unset `ONE_ACCESS_LOGIN_URL` message. `/capabilities/mcp-pool` on port 3002 returns that same gate without a Gateway session. Chrome was stopped after each screenshot because the debugging port kept the process open.
 

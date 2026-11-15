@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Button } from "@spineworkspace/design-system";
+import { Button } from "@spineworkspace/design-system/primitives";
 import { ConsolePage } from "@/components/console/module-page";
 import { ConsoleCenter } from "@/components/overview/console-center";
 import { ReadinessClient } from "@/components/overview/readiness-client";

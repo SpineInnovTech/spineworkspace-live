@@ -231,62 +231,17 @@ function prepareRequest(body: unknown): Request {
   });
 }
 
-const spineWork = {
-  id: "ent_work_cz_production_health",
-  tenant_id: "tenant-cz",
-  entity_type: "work",
-  name: "Production Deployment Health",
-  status: "in_progress",
-  data: "{}",
-};
-
-function spineDb(options: DbOptions = {}) {
-  return createDb({ ...options, entities: [spineWork, ...(options.entities ?? [])] });
-}
-
 describe("Host execution route", () => {
   beforeEach(() => {
     canonicalWrites.length = 0;
   });
 
-  it("refuses prepare when no Spine work record is named", async () => {
-    const db = spineDb({ integrations: managedIntegrations, connectedConnectors: connectedPermit });
-    const res = await routeHostExecutionRequest(
-      prepareRequest({
-        capabilities: ["repo.read"],
-        action: { kind: "deployment.drift.verify", target: "repo production" },
-      }),
-      { DB: db },
-      actor
-    );
-    expect(res?.status).toBe(409);
-    expect(((await res!.json()) as { error: string }).error).toBe("spine_anchor_required");
-    expect(db._packages).toHaveLength(0);
-  });
-
-  it("refuses a demo work id before any package is written", async () => {
-    const db = spineDb({ integrations: managedIntegrations, connectedConnectors: connectedPermit });
-    const res = await routeHostExecutionRequest(
-      prepareRequest({
-        capabilities: ["repo.read"],
-        action: { kind: "deployment.drift.verify", target: "repo production" },
-        work: { id: "demo_work_followup" },
-      }),
-      { DB: db },
-      actor
-    );
-    expect(res?.status).toBe(409);
-    expect(((await res!.json()) as { error: string }).error).toBe("spine_anchor_required");
-    expect(db._packages).toHaveLength(0);
-  });
-
   it("auto-approves read-class capabilities resolved through a single managed host", async () => {
-    const db = spineDb({ integrations: managedIntegrations, connectedConnectors: connectedPermit });
+    const db = createDb({ integrations: managedIntegrations, connectedConnectors: connectedPermit });
     const res = await routeHostExecutionRequest(
       prepareRequest({
         capabilities: ["repo.read", "infrastructure.inspect"],
         action: { kind: "deployment.drift.verify", target: "repo production" },
-        work: { id: spineWork.id },
       }),
       { DB: db },
       actor
@@ -302,12 +257,11 @@ describe("Host execution route", () => {
   });
 
   it("keeps write-class capabilities PROPOSED pending human approval", async () => {
-    const db = spineDb({ integrations: managedIntegrations, connectedConnectors: connectedPermit });
+    const db = createDb({ integrations: managedIntegrations, connectedConnectors: connectedPermit });
     const res = await routeHostExecutionRequest(
       prepareRequest({
         capabilities: ["action.execute"],
         action: { kind: "repo.write", target: "x" },
-        work: { id: spineWork.id },
       }),
       { DB: db },
       actor
@@ -322,12 +276,11 @@ describe("Host execution route", () => {
     // "repo.delete" is not a deployed capability at all — the canonical fabric
     // answers unavailable, distinctly from deployed-but-unconnected
     // (activation_required → capability_not_activated).
-    const db = spineDb({ integrations: managedIntegrations, connectedConnectors: connectedPermit });
+    const db = createDb({ integrations: managedIntegrations, connectedConnectors: connectedPermit });
     const res = await routeHostExecutionRequest(
       prepareRequest({
         capabilities: ["repo.delete"],
         action: { kind: "repo.write", target: "x" },
-        work: { id: spineWork.id },
       }),
       { DB: db },
       actor
@@ -337,7 +290,7 @@ describe("Host execution route", () => {
   });
 
   it("rejects when no host executor is recorded on the managed row", async () => {
-    const db = spineDb({
+    const db = createDb({
       integrations: [
         {
           provider_config_key: "github",
@@ -352,7 +305,6 @@ describe("Host execution route", () => {
       prepareRequest({
         capabilities: ["repo.read"],
         action: { kind: "k", target: "t" },
-        work: { id: spineWork.id },
       }),
       { DB: db },
       actor
@@ -362,7 +314,7 @@ describe("Host execution route", () => {
   });
 
   it("rejects when the resolved host is not itself a connected managed row", async () => {
-    const db = spineDb({
+    const db = createDb({
       integrations: [
         {
           provider_config_key: "github",
@@ -377,7 +329,6 @@ describe("Host execution route", () => {
       prepareRequest({
         capabilities: ["repo.read"],
         action: { kind: "k", target: "t" },
-        work: { id: spineWork.id },
       }),
       { DB: db },
       actor

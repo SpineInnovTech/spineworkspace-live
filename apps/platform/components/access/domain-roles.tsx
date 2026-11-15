@@ -10,7 +10,7 @@ import {
   CoreTableHeader,
   CoreTableRow,
   Panel,
-} from "@spineworkspace/design-system";
+} from "@spineworkspace/design-system/primitives";
 import { ConsoleSelect } from "@/components/console/console-fields";
 import {
   parseDomainRoleAck,

@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { onboardingStepMeta } from "@/lib/onboarding/steps";
 import { traceHeaders } from "@/lib/trace";
-import { SIGNUP_DEMO_RECORDS, SPINE_HUB_TOOLTIP } from "@/lib/workbench/spine-hub";
 
 /**
  * Hydration — triggers initial hydration and reports RECONCILED progress.
@@ -133,32 +132,17 @@ export function HydrationStep({ onComplete, onError }: HydrationStepProps) {
             ))}
           </div>
         )}
-        <p className="text-xs text-muted-foreground" title={SPINE_HUB_TOOLTIP}>
-          {phase === "triggering" &&
-            "Loading the creamy Spine slice now. The full sync follows within 12 hours. The workbench reads that projection, not a provider API."}
+        <p className="text-xs text-muted-foreground">
+          {phase === "triggering" && "Triggering initial sync for your connected sources…"}
           {phase === "syncing" &&
             !budgetExhausted &&
-            "The creamy slice is loading into Spine. Spokes refresh when that Spine event arrives. The full sync runs within 12 hours."}
-          {phase === "hydrated" &&
-            "The Spine projection is populated. Later changes arrive as hub events, not as a fresh provider call."}
+            "Syncing through the governed pipeline. Entities appear as sources reconcile — this may take a moment."}
+          {phase === "hydrated" && "Hydration complete — your Business Context Spine is populated."}
           {phase === "partial" &&
-            "The creamy slice is in Spine. The full sync continues within 12 hours and publishes another Spine event when it lands."}
+            "First entities are in (partial slice). The rest continue syncing in the background."}
           {((phase === "empty" && entitiesTotal === 0) || budgetExhausted) &&
-            "No Spine entities have arrived yet. The rows below are demo data. They are not executable, and they are replaced when the creamy slice lands."}
+            "No entities have arrived yet. Continuing now means an honest empty Workbench — data appears as syncs complete. You can retry from Integrations later."}
         </p>
-        {entitiesTotal === null || entitiesTotal === 0 ? (
-          <ul className="space-y-2">
-            {SIGNUP_DEMO_RECORDS.map((row) => (
-              <li key={row.id} className="rounded-md border border-dashed border-border px-3 py-2" title={row.tooltip}>
-                <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="font-medium text-foreground">{row.label}</span>
-                  <span className="text-[11px] uppercase tracking-wide text-muted-foreground">Demo</span>
-                </div>
-                <p className="mt-1 text-xs text-muted-foreground">{row.tooltip}</p>
-              </li>
-            ))}
-          </ul>
-        ) : null}
       </div>
 
       <div className="flex justify-end gap-3">

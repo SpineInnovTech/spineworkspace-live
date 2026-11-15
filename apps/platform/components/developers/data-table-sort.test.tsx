@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { DataTable } from "@spineworkspace/design-system";
+import { DataTable } from "@spineworkspace/design-system/primitives";
 
 let root: Root;
 let container: HTMLDivElement;

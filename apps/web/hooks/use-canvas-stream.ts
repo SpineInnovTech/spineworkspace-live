@@ -4,7 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import type {} from "@/components/canvas/interactive-canvas-surface";
 
 export interface CanvasStreamEvent {
-  type: "init" | "ping" | "signal" | "sync" | "proposal" | "node_update" | "canvas_hydrate" | "invalidation" | "projection.updated";
+  type: "init" | "ping" | "signal" | "sync" | "proposal" | "node_update" | "canvas_hydrate" | "invalidation";
   data: any;
   timestamp: string;
 }
@@ -96,9 +96,8 @@ export function useCanvasStream(domain?: string, onEvent?: (event: CanvasStreamE
     });
 
 
-    // Gateway transports the stream. It does not own which projection changed.
-    // Never synthesize data updates from a missing or malformed event.
-    for (const type of ["invalidation", "node_update", "projection.updated"] as const) {
+    // The Gateway owns invalidation and node events; never synthesize data updates.
+    for (const type of ["invalidation", "node_update"] as const) {
       es.addEventListener(type, (e) => {
         try {
           const payload = JSON.parse((e as MessageEvent).data);

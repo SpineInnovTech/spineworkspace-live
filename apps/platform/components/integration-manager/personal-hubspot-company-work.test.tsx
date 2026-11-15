@@ -8,7 +8,7 @@ vi.mock("next/link", () => ({
   default: ({ href, children }: { href: string; children: ReactNode }) =>
     createElement("a", { href }, children),
 }));
-vi.mock("@spineworkspace/design-system", () => ({
+vi.mock("@spineworkspace/design-system/primitives", () => ({
   Button: (props: ButtonHTMLAttributes<HTMLButtonElement>) => createElement("button", props),
   Banner: ({ title, children }: { title: string; children: ReactNode }) =>
     createElement("div", null, title, children),

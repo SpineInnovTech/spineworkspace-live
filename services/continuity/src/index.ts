@@ -210,7 +210,7 @@ const WriteEventSchema = z.object({
   account_id: z.string().optional(),
   content: z.unknown(),
   source: z.string().min(1),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
   parent_event_id: z.string().optional(),
 });
 

@@ -16,7 +16,7 @@ import {
   Label,
   Panel,
   StatusPill,
-} from "@spineworkspace/design-system";
+} from "@spineworkspace/design-system/primitives";
 import type {
   CompiledPolicyCatalogue,
   RouteCatalogue,

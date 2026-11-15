@@ -94,3 +94,13 @@ for (const workflow of ["deploy-vercel-dev", "assign-vercel-dev-domain"]) {
     }
   });
 }
+
+test("retired remote dev publication receives no deployment credentials", () => {
+  for (const workflow of ["deploy-dev-dry", "deploy-dev-live"]) {
+    for (const entry of config.workflows[workflow].jobs) {
+      const job = typeof entry === "object" ? Object.values(entry)[0] : undefined;
+      assert.equal(job?.context, undefined, `${workflow} must not receive Cloudflare or production credentials`);
+    }
+  }
+  assert.match(config.parameters.deploy_environment.description, /live remote dev publication is retired/);
+});

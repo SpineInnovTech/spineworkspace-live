@@ -592,6 +592,19 @@ describe("EXEC-CHAIN-04: tenant scope and origin discipline hold end-to-end", ()
 
   it("requires explicit current delegation before approving a Twin-originated intent", async () => {
     const chain = buildChain();
+    const unregistered = await prepare(
+      chain.governEnv,
+      { origin: "twin" },
+      actorHeaders({ "x-actor-type": "twin", "x-actor-id": "act_twin" })
+    );
+    expect(unregistered.status).toBe(403);
+    expect(chain.db.tables.execution_plans).toHaveLength(0);
+    // Current organization membership is necessary even before review. It does
+    // not give this non-human origin a delegation or approval permission.
+    chain.db.tables.tenant_users.push({
+      id: "membership:twin", principal_id: "act_twin", tenant_id: TENANT,
+      role: "member", status: "active", metadata: null,
+    });
     const prepared = await prepare(
       chain.governEnv,
       { origin: "twin" },

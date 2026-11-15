@@ -87,3 +87,9 @@ pnpm --filter @spineworkspace/platform-console build
 The service map — every surface, handler, binding, writer, permission, failure
 shape and proof status — is at
 `docs/build-prompts/service-maps/platform-console.yaml`.
+
+## Separate entry and shared UI
+
+Customer Platform is `apps/platform`; this application remains the independently authorized internal operator Console. Publish and bind this application separately, then set customer Platform's server-only `PLATFORM_CONSOLE_URL` to its HTTPS base URL. The handoff carries no credential or tenant/workspace context. This Console still requires its own verified operator grant and separately scoped support access.
+
+Presentation imports use `@spineworkspace/design-system/primitives`; fonts come from the shared package's bundled font files. The dark compact operator surface remains distinct from customer Platform and Workbench. See `docs/architecture/2026-11-15-platform-surface-ownership.md`.

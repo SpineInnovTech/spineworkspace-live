@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Bot, Building2, HelpCircle, Menu, Search, UserRound } from "lucide-react";
-import { CommandBar, PlatformBadge, ThemeToggle, type CommandItem } from "@spineworkspace/design-system";
+import { CommandBar, PlatformBadge, ThemeToggle, type CommandItem } from "@spineworkspace/design-system/primitives";
 import { SignOutButton } from "@/components/access/sign-out-button";
 import type { NavGroup } from "@/lib/navigation-catalog";
 import { PLATFORM_SCOPE_TOOLTIP, platformScopeLabel } from "@/lib/platform-ux";
@@ -90,7 +90,7 @@ export function ConsoleHeader({
         <Menu className="h-4 w-4" />
       </button>
 
-      <Link
+      {surface === "console" ? <Link
         href="/account"
         aria-label={`Scope ${platformScopeLabel(viewer.tenantId, viewer.workspaceId)}, ${viewer.environment}`}
         title={PLATFORM_SCOPE_TOOLTIP}
@@ -101,7 +101,7 @@ export function ConsoleHeader({
         <span className="hidden shrink-0 rounded border border-border px-1.5 py-0.5 text-[11px] capitalize text-muted-foreground md:inline">
           {viewer.environment}
         </span>
-      </Link>
+      </Link> : <span className="text-sm font-medium text-muted-foreground">Platform operations</span>}
 
       {surface === "control" ? (
         <PlatformBadge variant="primary">Control Board</PlatformBadge>
@@ -190,13 +190,13 @@ export function ConsoleHeader({
                 </p>
                 <p className="mt-1 text-[11px] text-muted-foreground">via One Access session</p>
               </div>
-              <Link
+              {surface === "console" ? <Link
                 href="/account"
                 onClick={() => setUserMenuOpen(false)}
                 className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-accent"
               >
                 <UserRound className="h-4 w-4" /> One Access
-              </Link>
+              </Link> : null}
               <SignOutButton compact />
             </div>
           ) : null}

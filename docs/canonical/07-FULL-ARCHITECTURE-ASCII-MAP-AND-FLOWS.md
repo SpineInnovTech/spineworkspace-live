@@ -441,9 +441,8 @@ Reconcile → Work update → both workbenches rehydrate → next work
 
 Spine Fabric is the business-state hub. Gateway only routes. Governance stays the policy authority. The Workbench reads a projection, not a raw Spine table and not a provider API. After reconciliation, the canonical outbox emits `projection.updated` and the Projection Engine names the affected views. Approvals stay transactional commands. ADR-2026-11-13-01.
 
-The Platform Console uses Vercel as an interaction quality bar only. Tenant, workspace, account, and work stay one shell. The Vercel team, project, and deployment model is not the SpineWorkspace architecture. ADR-2026-11-13-02.
+The Platform Console uses Vercel as an interaction quality bar only. Tenant, workspace, account, and work stay one shell. The Vercel team, project, and deployment model is not the SpineWorkspace architecture. ADR-2026-11-13-04.
 
-The Learning Fabric ranks usefulness from verified Spine outcomes. It does not decide truth, permission, or execution, and it does not update neural weights on the request path. ADR-2026-11-13-03.
 
 ---
 

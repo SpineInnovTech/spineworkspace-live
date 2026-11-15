@@ -54,8 +54,7 @@ export type AuthorityFailureCode =
   | "approval_token_rejected"
   | "duplicate_execution"
   | "execution_authority_revoked"
-  | "execution_authority_unavailable"
-  | "spine_anchor_required";
+  | "execution_authority_unavailable";
 
 export class AuthorityError extends Error {
   constructor(

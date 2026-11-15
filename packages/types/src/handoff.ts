@@ -62,7 +62,7 @@ export const HandoffPackageSchema = z.object({
   action: z.object({
     kind: z.string().min(1),
     target: z.string().min(1),
-    params: z.record(z.unknown()),
+    params: z.record(z.string(), z.unknown()),
   }),
   evidence: z.array(EvidenceRefSchema),
   success_criteria: z.array(SuccessCriterionSchema),

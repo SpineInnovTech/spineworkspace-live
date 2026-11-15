@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ComponentType } from "react";
 import { Boxes, ChevronDown, ChevronsLeft, ChevronsRight, Code2, Database, GitBranch, Home, PlugZap, Settings2, ShieldCheck, SlidersHorizontal, Sparkles, TerminalSquare, X } from "lucide-react";
-import { LogoMark } from "@spineworkspace/design-system";
+import { LogoMark } from "@spineworkspace/design-system/primitives";
 import type { NavGroup } from "@/lib/navigation-catalog";
 import { activeConsoleGroup, matchesConsoleRoute } from "@/lib/console-navigation";
 import type { ViewerFacts } from "./console-shell";
@@ -30,7 +30,7 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
   return (
     <aside id="console-navigation" aria-label="Primary navigation" className={`${styles.sidebar} ${collapsed ? styles.collapsed : ""} ${isOpen ? styles.open : ""}`}>
       <div className={styles.brand}>
-        <Link href={surface === "control" ? "/control" : "/"} aria-label="Spine Platform Console home" className={styles.brandLink}>
+        <Link href={surface === "control" ? "/control" : "/"} aria-label={surface === "control" ? "Legacy Platform Control Board home" : "Spine Intelligence Platform home"} className={styles.brandLink}>
           <LogoMark size="sm" variant="on-dark" />
           <span className={styles.brandText}><strong>SpineWorkspace</strong><small>Platform</small></span>
         </Link>
@@ -60,9 +60,12 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
         })}
       </nav>
       {controlGroup ? <div className={styles.control}>
-        <Link href={controlGroup.route} onClick={onClose} title="Platform Control Board — separate operator boundary" className={`${styles.groupLink} ${surface === "control" ? styles.active : ""}`}>
-          <TerminalSquare className={styles.icon} /><span className={styles.navText}>Control Board</span><span className={styles.collapsedLabel}>Control Board</span>
-        </Link>
+        {controlGroup.id === "platform-console" ? <a href={controlGroup.route} onClick={onClose} referrerPolicy="no-referrer" rel="noreferrer" title="Open the separately authorized Platform Console" className={styles.groupLink}>
+          <TerminalSquare className={styles.icon} /><span className={styles.navText}>{controlGroup.label}</span><span className={styles.collapsedLabel}>{controlGroup.label}</span>
+        </a> :
+        <Link href={controlGroup.route} onClick={onClose} title={surface === "control" ? "Legacy operator routes" : "Open the separately authorized Platform Console"} className={`${styles.groupLink} ${surface === "control" ? styles.active : ""}`}>
+          <TerminalSquare className={styles.icon} /><span className={styles.navText}>{controlGroup.label}</span><span className={styles.collapsedLabel}>{controlGroup.label}</span>
+        </Link>}
         {surface === "control" && !collapsed ? <ul className={styles.children}>{controlGroup.destinations.map((destination) => <li key={destination.id}><Link href={destination.route} onClick={onClose} aria-current={isDestinationActive(controlGroup, destination.route) ? "page" : undefined} className={isDestinationActive(controlGroup, destination.route) ? styles.selected : undefined}>{destination.label}</Link></li>)}</ul> : null}
       </div> : null}
       <div className={styles.footer}>

@@ -3,7 +3,7 @@
 > **Generated** from [`services/gateway/src/platform-contract.json`](../../services/gateway/src/platform-contract.json)
 > by `node scripts/generate-platform-docs.mjs`. Do not edit by hand; edit the registry and regenerate.
 
-Contract version: `spineworkspace-platform-contract.v2` · operations: 132
+Contract version: `spineworkspace-platform-contract.v2` · operations: 137
 
 This is the internal chain for every published operation. It is retained in the repository and is **not** served by discovery: a handler path and a storage substrate are implementation detail, not contract. The public half of the same record (`owner`, `readback`, `projection`, `handlerVerified`) is served by `GET /api/v1/platform/endpoints`.
 
@@ -168,6 +168,11 @@ Consumer
 | `intelligence_preflight`<br/>POST `/api/v1/intelligence-console/previews` | A domain workbench acting for a signed-in user | — | `services/gateway/src/intelligence-console.ts#handleIntelligenceConsoleGateway` | intelligence | Scoped durable owner ledger | GET /api/v1/intelligence-console | Record a no-inference prompt and routing preflight. |
 | `twin_plan_read`<br/>GET `/api/v1/cognitive/twin/plans/{planId}` | A domain workbench acting for a signed-in user | `twin.getPlan()` | `services/gateway/src/intelligence-console.ts#handleWorkspaceTwinOperation` | intelligence | none (read) | /api/v1/cognitive/twin/plans/{planId} | Read the current actor's durable workspace reasoning proposal. |
 | `twin_workspace_chat`<br/>POST `/api/v1/cognitive/twin/chat` | A domain workbench acting for a signed-in user | — | `services/gateway/src/intelligence-console.ts#handleWorkspaceTwinChat` | intelligence | Scoped owner ledger | /api/v1/cognitive/twin/chat | Stream a workspace-scoped Twin answer from an admitted model route. |
+| `personal_context_select`<br/>POST `/api/v1/personal-continuity/context` | A domain workbench acting for a signed-in user | — | `services/gateway/src/personal-continuity.ts#handlePersonalContinuityGateway` | mcp-connector | existing active context owner | GET /api/v1/personal-continuity; selection also independently reads current context before acknowledgement | Personal Twin continuity |
+| `personal_memory_list`<br/>GET `/api/v1/personal-continuity` | A domain workbench acting for a signed-in user | — | `services/gateway/src/personal-continuity.ts#handlePersonalContinuityGateway` | pipeline | none (read) | /api/v1/personal-continuity/{recordId} | Personal Twin continuity |
+| `personal_memory_save`<br/>POST `/api/v1/personal-continuity` | A domain workbench acting for a signed-in user | — | `services/gateway/src/personal-continuity.ts#handlePersonalContinuityGateway` | pipeline | Pipeline Personal records and immutable command receipts | /api/v1/personal-continuity/{recordId} | Personal Twin continuity |
+| `personal_memory_read`<br/>GET `/api/v1/personal-continuity/{recordId}` | A domain workbench acting for a signed-in user | — | `services/gateway/src/personal-continuity.ts#handlePersonalContinuityGateway` | pipeline | none (read) | /api/v1/personal-continuity/{recordId} | Personal Twin continuity |
+| `personal_memory_forget`<br/>DELETE `/api/v1/personal-continuity/{recordId}` | A domain workbench acting for a signed-in user | — | `services/gateway/src/personal-continuity.ts#handlePersonalContinuityGateway` | pipeline | Pipeline Personal records and immutable command receipts | /api/v1/personal-continuity/{recordId} | Personal Twin continuity |
 
 ## Knowledge and Continuity (`knowledge`)
 
@@ -329,3 +334,8 @@ Implementation, integration, deployment and runtime are tracked separately. A co
 | `control_registries_read` | verified | unverified | unverified | unverified | Local owner and adapter fixtures; hosted acceptance not established. |
 | `control_registries_review` | verified | unverified | unverified | unverified | Local owner and adapter fixtures; hosted acceptance not established. |
 | `control_registries_review_read` | verified | unverified | unverified | unverified | Local owner and adapter fixtures; hosted acceptance not established. |
+| `personal_context_select` | verified | unverified | unverified | unverified | Local owner fixtures; hosted acceptance is held. |
+| `personal_memory_list` | verified | unverified | unverified | unverified | Local owner fixtures; hosted acceptance is held. |
+| `personal_memory_save` | verified | unverified | unverified | unverified | Local owner fixtures; hosted acceptance is held. |
+| `personal_memory_read` | verified | unverified | unverified | unverified | Local owner fixtures; hosted acceptance is held. |
+| `personal_memory_forget` | verified | unverified | unverified | unverified | Local owner fixtures; hosted acceptance is held. |

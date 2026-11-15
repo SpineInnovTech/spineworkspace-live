@@ -1,11 +1,15 @@
+> **Canonical source:** `SpineInnovTech/spineworkspace-live/packages/design-system`.
+> New product surfaces import `@spineworkspace/design-system/primitives`.
+> The package root and existing subpaths remain compatible; application shells are deprecated under `/legacy`.
+> External copies are generated source distributions with provenance, not independent UI implementations.
+> See `docs/architecture/2026-11-15-platform-surface-ownership.md` for ownership and export commands.
+
 # @spineworkspace/design-system — SpineWorkspace Design Language v1
 
 > **Status: FROZEN (v1.0)** — 2026-09-02  
 > **Contract:** `docs/web-legacy/designs/SPINE_DESIGN_LANGUAGE_V1.md`  
 > **Showcase:** `apps/web/app/design-system/page.tsx` — live at `/design-system`  
-> **New home:** [`SpineInnovTech/design-system`](https://github.com/SpineInnovTech/design-system) — now a standalone repo, published to npm as `@spineworkspace/design-system`
-
-> **Migration:** This package is now maintained in its own repo. The local copy in `packages/design-system` is a mirror for development. For production, install from npm: `pnpm add @spineworkspace/design-system`
+> **Source ownership:** This monorepo is the editable implementation. The standalone repository is a generated distribution target. Source export does not establish npm publication.
 
 One visual system. Multiple product surfaces. One interaction grammar.
 
@@ -18,7 +22,7 @@ One visual system. Multiple product surfaces. One interaction grammar.
 @import "@spineworkspace/design-system/styles.css";
 
 // 2. Import components
-import { Button, Card, KPI, TwinProposalCard } from "@spineworkspace/design-system";
+import { Button, Card, KPI, TwinProposalCard } from "@spineworkspace/design-system/primitives";
 
 // 3. Use tokens — never hard-code hex
 <div className="bg-card text-card-foreground border border-border">
@@ -49,7 +53,11 @@ All design decisions are CSS variables in `--iw-*` namespace. shadcn aliases (`-
 | `--iw-bg-card` | `#FFFFFF` | `#161A22` | Cards, panels |
 | `--iw-border` | `#E8E8E9` | `#262B35` | Default border |
 | `--iw-text-primary` | `#032D60` | `#E6E8EC` | Primary text |
-| `--iw-primary` | `#0176D3` | `#3B82F6` | Primary action — Salesforce blue |
+| `--iw-primary` | `#0176D3` | `#3B82F6` | Primary action — Salesforce Lightning blue |
+| `--iw-slds-brand` | `#0176D3` | `#1B96FF` | Salesforce record chrome |
+| `--iw-mule-blue` | `#00A0DF` | `#1AB9E8` | MuleSoft API-path accent |
+
+Work records use the Salesforce Lightning path. Connections use the MuleSoft order: Experience API, Process API, System API. App marks load from the Simple Icons CDN (`simple-icons@15.22.0` on jsDelivr). Apps that release does not publish use the Google favicon CDN.
 | `--iw-success` | `#0D9488` | `#2DD4BF` | Success / healthy |
 | `--iw-warning` | `#F97316` | `#FB923C` | Warning / pending |
 | `--iw-danger` | `#DC2626` | `#F87171` | Danger / denied |
@@ -60,6 +68,7 @@ All design decisions are CSS variables in `--iw-*` namespace. shadcn aliases (`-
 1. Never hard-code hex in components — tokens only
 2. Semantic colors carry meaning everywhere (verified receipt = healthy connector = same green)
 3. Light-first, full dark mode via `.dark` class
+4. Text on a tinted status fill uses `text-success-text`, `text-warning-text`, `text-danger-text`, or `text-info-text` (`--iw-*-text`). These meet WCAG AA (4.5:1) in light and dark themes; keep accent colors for dots, icons, and borders.
 
 ### Core — Primitives
 
@@ -113,7 +122,7 @@ Ordinary interactive primitives. No domain semantics.
 | `Sonner` | `components/ui/sonner` | Sonner toast |
 | `AspectRatio` | `components/ui/aspect-ratio` | Radix AspectRatio |
 | `StatusDot` | `core/status` | Dot indicator |
-| `StatusPill` | `core/status` | Pill with dot |
+| `StatusPill` | `core/status` | Pill with dot. `contrast="aa"` opts into AA badge text; the default is unchanged |
 | `CoreTable` | `core/table` | Spine table (48px rows) |
 | `CommandBar` | `core/command-bar` | Command bar |
 
@@ -235,3 +244,14 @@ pnpm dev # then visit http://localhost:3000/design-system
 
 - 120–180ms ease-out for state changes; no decorative animation
 - Respect `prefers-reduced-motion` globally
+
+## Public brand asset mounts
+
+Generated source distributions include the original assets below. Mount them at the indicated app public paths when using these components:
+
+| Included file | Public path | Component |
+|---|---|---|
+| `src/assets/logo-primary.svg` | `/logo-primary.svg` | `LogoPrimary`, `LogoMark` |
+| `src/assets/spine-logo-mark.png` | `/images/spine-logo-mark.png` | Legacy `SpineWorkspaceLogo` |
+
+`PlatformFeatures` is a legacy product composition with a fixed customer route and remains available through `/legacy` and the compatibility root. It is excluded from `/primitives`.

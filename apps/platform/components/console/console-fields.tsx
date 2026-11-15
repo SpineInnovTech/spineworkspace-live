@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { twMerge } from "tailwind-merge";
-import { Input, Textarea } from "@spineworkspace/design-system";
+import { Input, Textarea } from "@spineworkspace/design-system/primitives";
 
 /** A record on a console center. Same radius, border, and shadow as Panel. */
 export const consoleRecordClass =
