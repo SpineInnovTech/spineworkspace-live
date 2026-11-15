@@ -263,6 +263,8 @@ account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
 [env.prod.vars]
 MANAGED_CONNECTION_ENVIRONMENT = "production"
+# Composio per-user connections (ADR-2026-11-15-01). COMPOSIO_API_KEY is a Worker secret.
+COMPOSIO_CALLBACK_URL = "https://platform.spineworkspace.com/integrate?view=apps"
 NANGO_BASE_URL = "https://api.nango.dev"
 # NANGO_SECRET_KEY and GATEWAY_CONNECTOR_AUTH_SECRET are vault-backed secret_text bindings.
 # Personal HubSpot intake remains disabled until its production data authority is verified.

@@ -32,6 +32,10 @@
     "./mcp-pool": {
       "types": "./src/mcp-pool.ts",
       "default": "./src/mcp-pool.ts"
+    },
+    "./composio-toolkits": {
+      "types": "./src/composio-toolkits.ts",
+      "default": "./src/composio-toolkits.ts"
     }
   },
   "scripts": {

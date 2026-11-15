@@ -148,7 +148,7 @@ import {
   type AuthorityOk,
 } from "./request-authority";
 import { persistManualWorkCanonical } from "./canonical-registration";
-import { MANAGED_PROVIDER_PATH, routeManagedProviders } from "./managed-provider-connections";
+import { COMPOSIO_PROVIDER_PATH, MANAGED_PROVIDER_PATH, routeManagedProviders } from "./managed-provider-connections";
 import { scheduleCanonicalTenantRegistration } from "./canonical-registration-intent";
 import { handleContinuityStatus } from "./continuity-status";
 import { knowledgeSearchRequest } from "./knowledge-search-request";
@@ -3472,6 +3472,13 @@ const handler = {
         return withAllowlistedCors(Response.json({ error: "integration_workspace_changed" }, {
           status: 409, headers: { "cache-control": "private, no-store" },
         }), request, allowedOrigins);
+      }
+      if (url.pathname === COMPOSIO_PROVIDER_PATH || url.pathname.startsWith(`${COMPOSIO_PROVIDER_PATH}/`)) {
+        // Per-user Composio connections (ADR-2026-11-15-01): same intent table, authority and lease.
+        return withAllowlistedCors(await routeManagedProviders(forwardRequest(), env.DB, {
+          actorType: "human", actorId: user.id, tenantId, workspaceId: managedWorkspaceId,
+        }, { environment: env.MANAGED_CONNECTION_ENVIRONMENT, connector: env.CONNECTOR,
+          secret: await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET).catch(() => "") }, "composio"), request, allowedOrigins);
       }
       if (url.pathname === MANAGED_PROVIDER_PATH || url.pathname.startsWith(`${MANAGED_PROVIDER_PATH}/`)) {
         return withAllowlistedCors(await routeManagedProviders(forwardRequest(), env.DB, {

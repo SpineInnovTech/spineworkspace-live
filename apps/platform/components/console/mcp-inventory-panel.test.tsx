@@ -38,6 +38,8 @@ beforeEach(() => {
             inputSchema: { type: "object" },
           },
         ],
+        resources: [],
+        prompts: [],
         lastError: null,
         updatedAt: "2026-11-10T12:00:00Z",
       },
