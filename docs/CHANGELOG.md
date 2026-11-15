@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-13 — Role and cross-domain projection
+
+- Freeze three projection concepts: domain (the business area), role (the responsibility lens) and cross-domain (bounded context from other domains needed for the current Work). The Workbench projection is thirteen layers; cross-domain sits between role and entity. [Specification](canonical/42-ROLE-AND-CROSS-DOMAIN-PROJECTION.md), [ADR-2026-11-13-05](canonical/adr/ADR-2026-11-13-05-role-and-cross-domain-projection.md).
+- Add the composition contract. A role contract and a manifest are ceilings; the authority boundary decides what is shown and done. Cross-domain sections follow the Work's participating domains. Approval is only ever added. A hostname is an entry point: the same Account and Work ids come back for every role.
+- Trace: SPINE-PROJ, SPINE-UI, SPINE-GOV
+- Boundary: the resolver still maps one host to one domain manifest and does not call the contract. No route or screen changed, and only three example roles are declared, as test fixtures. Gap G-45. [Evidence](evidence/2026-11-13/role-and-cross-domain-projection.md).
+
 ## 2026-11-13 — Connection Fabric and Account/Entity Fabric
 
 - Freeze two platform primitives. The Connection Fabric unifies access to tools. The Account/Entity Fabric unifies the customer those tools represent. A provider account, a source record and the canonical Spine account are three identities and are never used for one another. [Specification](canonical/41-CONNECTION-FABRIC-AND-ACCOUNT-ENTITY-FABRIC.md), [ADR-2026-11-13-03](canonical/adr/ADR-2026-11-13-03-connection-fabric-and-account-entity-fabric.md).

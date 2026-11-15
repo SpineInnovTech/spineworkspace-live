@@ -69,9 +69,10 @@ providing governed connectivity, communication, capability and execution.
 | **State planes**                          | The eleven separated state boundaries: Business Context Spine, Personal Contextual Memory, AI Continuity Memory, Spine Cache, Knowledge, Blobs, Session Logs, Audit Logs, Sync State, Config State, Ephemeral Runtime. |
 | **Effective Spine**                       | Mandatory Base Spine ∪ department ∪ industry ∪ role ∪ connector ∪ tenant ∪ contextual expansion — additive only.                                                                                                       |
 
-## Connections and business identity
+## Connections, business identity and projection
 
-Frozen by [ADR-2026-11-13-03](adr/ADR-2026-11-13-03-connection-fabric-and-account-entity-fabric.md).
+Frozen by [ADR-2026-11-13-03](adr/ADR-2026-11-13-03-connection-fabric-and-account-entity-fabric.md)
+and [ADR-2026-11-13-05](adr/ADR-2026-11-13-05-role-and-cross-domain-projection.md).
 
 | Term | Frozen meaning |
 | --- | --- |
@@ -82,6 +83,9 @@ Frozen by [ADR-2026-11-13-03](adr/ADR-2026-11-13-03-connection-fabric-and-accoun
 | **Canonical account** | The Spine account that Workbench, Twin and every projection address by `account_id`. Never addressed by a provider's id. |
 | **Source link** | The recorded link between one source record and one canonical account, with its state (`confirmed`, `suggested`, `ambiguous`, `rejected`, `split_required`), evidence and confidence. Only a confirmed link supplies facts or takes a write. |
 | **Account fact** | One value about an account from one source record, stored with its source and time. Facts are not merged into one account row. |
+| **Domain projection** | The business-area lens: what business area is being worked in. Carried by `ProjectionManifest`. Not the `DomainProjection` coverage type in `projection-contracts`. |
+| **Role projection** | The responsibility and authority lens of a role, in four layers: visibility, responsibility, capability, governance. |
+| **Cross-domain projection** | Bounded context from other domains needed to complete the current Work. Named sections, capped by the role and the authority boundary; never another domain's whole workspace. |
 
 ## Work and coordination
 

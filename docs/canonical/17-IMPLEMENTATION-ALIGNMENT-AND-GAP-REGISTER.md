@@ -1598,3 +1598,42 @@ it names.
 2. Rows 1–4 need a schema change to the resolution and candidate tables. None was made.
 3. Whether Twin context is always addressed by the canonical account id was **not verified**.
 4. The connection-side counterpart, ADR-2026-11-12-02, is not on `dev`.
+
+---
+
+## G-45 · Projection is resolved per domain, not composed across domains by role — **OPEN (contract landed 2026-11-13)**
+
+**Describes commit:** `285ead79` (dev).
+
+**Canon:** [`42-ROLE-AND-CROSS-DOMAIN-PROJECTION.md`](42-ROLE-AND-CROSS-DOMAIN-PROJECTION.md),
+[ADR-2026-11-13-05](adr/ADR-2026-11-13-05-role-and-cross-domain-projection.md).
+
+**Problem:** the Workbench projection is now defined as domain + role + cross-domain. The running
+resolver is one host, one domain manifest.
+
+| # | Observed | Where |
+| --- | --- | --- |
+| 1 | `resolve` maps the hostname to one projection id, loads that one manifest and filters its views by role and department rules. It includes nothing from another domain. | `packages/projection-engine/src/resolvers/projection-profile-resolver.ts` |
+| 2 | `ProjectionDimensions` carries hostname, roles, departments, active entity and active Work. It has no primary domain and no participating domains. | `packages/workbench-config/src/types.ts` |
+| 3 | A role maps to one projection id, a list of modules and a list of MCP capability patterns. No role declares cross-domain visibility, approval rules or denials. | `packages/workbench-config/src/work-profile.ts`, `roles.ts` |
+| 4 | A Work record carries one `department`. It has no participating domains. | `packages/spine-schema/src/work.ts` |
+| 5 | `apps/web` compares a domain, department or projection id against a literal domain name 22 times in 7 non-test files. | `domain-view-presets.ts`, `role-domain-provisioner.ts`, `domain-view-shell.tsx`, `teleport-navigation.ts`, `authorized-navigation.ts`, `lib/ai/catalog.ts`, `personal-owner-scope-boundary.tsx` |
+
+**Done (2026-11-13):**
+
+| Piece | Path |
+| --- | --- |
+| Decision record | `docs/canonical/adr/ADR-2026-11-13-05-role-and-cross-domain-projection.md` |
+| Specification | `docs/canonical/42-ROLE-AND-CROSS-DOMAIN-PROJECTION.md` |
+| Layers, dimensions, role contract, manifest, composition, validation | `packages/workbench-config/src/projection-composition.ts` |
+
+**Remaining (open):**
+
+1. The resolver does not call `composeProjection`. No route, navigation or UI changed.
+2. Role contracts and composed manifests are authored only as test fixtures (CSM, Sales manager
+   and Finance for an account renewal). None exists for the other roles and domains.
+3. Work has no participating-domains field, so Work-driven cross-domain context has no data
+   source yet.
+4. The domain-id comparisons in `apps/web` are still there.
+5. Not decided: where contracts and manifests are authored, and whether the domain count is 13
+   or the 15 named in the direction.

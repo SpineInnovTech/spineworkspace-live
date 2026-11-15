@@ -68,6 +68,27 @@ export {
   createEmptyProjectionProfile,
 } from "./projection-profile";
 
+/** Domain, role and cross-domain projection composition (ADR-2026-11-13-05). */
+export {
+  WORKBENCH_PROJECTION_LAYERS,
+  PROJECTION_ENGINE_DIMENSIONS,
+  composeProjection,
+  validateProjectionComposition,
+} from "./projection-composition";
+export type {
+  WorkbenchProjectionLayer,
+  RoleProjectionContract,
+  ComposedProjectionManifest,
+  ProjectionCompositionRequest,
+  ProjectionCompositionAuthority,
+  ComposedDomainSections,
+  ComposedAction,
+  WithheldReason,
+  WithheldItem,
+  ComposedProjectionStatus,
+  ComposedProjection,
+} from "./projection-composition";
+
 /**
  * Legacy static role builders and platform module constants.
  * Consumers should prefer `roleConfigs` (generated) for runtime composition.
