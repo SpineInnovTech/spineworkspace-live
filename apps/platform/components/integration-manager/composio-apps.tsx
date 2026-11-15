@@ -56,9 +56,9 @@ async function request(scope: string, suffix = "", body?: unknown) {
   return data;
 }
 
-export function ComposioApps({ scope, canConnect }: { scope: string; canConnect: boolean }) {
+export function ComposioApps({ scope, canConnect, initialQuery = "" }: { scope: string; canConnect: boolean; initialQuery?: string }) {
   const [catalog, setCatalog] = useState<readonly ComposioToolkit[] | null>(null);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [tier, setTier] = useState<"all" | ComposioToolkit["tier"]>("all");
   const [limit, setLimit] = useState(PAGE);
   const [pending, setPending] = useState<string | null>(null);

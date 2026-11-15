@@ -1,6 +1,9 @@
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
+import { CATALOG_COUNTS } from "@/lib/catalog/catalog-items";
+
+const { captured } = vi.hoisted(() => ({ captured: { items: 0, noun: "", facetLabel: "" } }));
 
 vi.mock("next/link", () => ({
   default: ({ href, children }: { href: string; children: ReactNode }) =>
@@ -12,20 +15,41 @@ vi.mock("@/components/console/module-page", () => ({
 }));
 
 vi.mock("@spineworkspace/design-system/primitives", () => ({
-  AssetTypeBadge: () => createElement("span", null, "mcp-server"),
   Banner: ({ title, children }: { title: string; children: ReactNode }) =>
     createElement("div", null, title, children),
   Button: ({ children }: { children: ReactNode }) => createElement("span", null, children),
-  PlatformBadge: ({ children }: { children: ReactNode }) => createElement("span", null, children),
   SourceStamp: () => null,
+}));
+
+vi.mock("@/components/catalog/catalog-browser", () => ({
+  CatalogBrowser: ({ items, noun, facetLabel }: { items: unknown[]; noun: string; facetLabel: string }) => {
+    captured.items = items.length;
+    captured.noun = noun;
+    captured.facetLabel = facetLabel;
+    return createElement("div", null, "Catalog read");
+  },
 }));
 
 import McpMarketplacePage from "./page";
 
-it("uses the 14px console line for catalog facts", () => {
+beforeEach(() => {
+  captured.items = 0;
+  captured.noun = "";
+  captured.facetLabel = "";
+});
+
+it("browses every discoverable server in the provisioned MCP registry", () => {
   const html = renderToStaticMarkup(createElement(McpMarketplacePage));
-  expect(html).toContain("text-sm leading-6 text-muted-foreground");
-  expect(html).toContain("tools");
-  expect(html).toContain("resources");
+  expect(html).toContain("Catalog read");
+  expect(captured.items).toBe(CATALOG_COUNTS.mcpServers);
+  expect(captured.items).toBeGreaterThan(0);
+  expect(captured.noun).toBe("MCP servers");
+  expect(captured.facetLabel).toBe("Plane");
+});
+
+it("says the host holds the connection and links to the tenant registry", () => {
+  const html = renderToStaticMarkup(createElement(McpMarketplacePage));
+  expect(html).toContain("The host holds the connection");
+  expect(html).toContain('href="/capabilities/mcp-pool"');
   expect(html).not.toContain("text-[11px]");
 });

@@ -37,7 +37,10 @@ function fixture() {
     }
     if (url.pathname === "/api/v3.1/connected_accounts") {
       expect(url.searchParams.get("user_ids")).toBe(user);
-      return Response.json({ items: accounts });
+      const statuses = url.searchParams.get("statuses");
+      // Newest-first, one page of 20, like the live API.
+      const filtered = (accounts as { status: string }[]).filter((item) => !statuses || item.status === statuses);
+      return Response.json({ items: filtered.slice(0, 20) });
     }
     if (url.pathname === "/api/v3.1/connected_accounts/link") {
       linkBodies.push(JSON.parse(String(init?.body)));
@@ -144,6 +147,12 @@ describe("Composio managed broker", () => {
     expect(await state()).toBe("reauthorization_required");
     f.setAccounts([{ id: "ca_1", status: "ACTIVE", is_disabled: true, toolkit: { slug: "github" }, auth_config: { id: "ac_github1" } }]);
     expect(await state()).toBe("reauthorization_required");
+    // An older active account behind 25 newer abandoned attempts is still authorized.
+    f.setAccounts([
+      ...Array.from({ length: 25 }, (_, index) => ({ id: `ca_new${index}`, status: index % 2 ? "INITIATED" : "EXPIRED", toolkit: { slug: "github" }, auth_config: { id: "ac_github1" } })),
+      { id: "ca_old", status: "ACTIVE", is_disabled: false, toolkit: { slug: "github" }, auth_config: { id: "ac_github1" } },
+    ]);
+    expect(await state()).toBe("authorized");
   });
 
   it("validates inputs and hides broker failures behind one error code", async () => {

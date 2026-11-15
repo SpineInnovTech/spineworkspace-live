@@ -6,7 +6,7 @@
  *   COMPOSIO_API_KEY=… node scripts/composio/provision.mjs --apply    # create
  *
  * Idempotent: toolkits that already have an enabled auth config are kept.
- * Writes infrastructure/config/connectors/composio-provisioning.json — the
+ * Writes config/providers/composio-provisioning.json — the
  * reviewed record of which toolkit is connectable how, and which auth config
  * every user's connection goes through. No credential is read back or stored.
  */
@@ -18,7 +18,7 @@ import path from "node:path";
 import { composioClient, mapCatalog, planProvisioning } from "./lib.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const manifestPath = path.join(root, "infrastructure/config/connectors/composio-provisioning.json");
+const manifestPath = path.join(root, "config/providers/composio-provisioning.json");
 const catalogPath = path.join(root, "packages/connectors/src/composio-toolkits.ts");
 const apply = process.argv.includes("--apply");
 const concurrency = 4;

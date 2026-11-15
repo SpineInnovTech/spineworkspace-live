@@ -89,12 +89,15 @@ export function IntegrationManager({
   canConnect,
   initialProvider = "",
   initialView = "browse",
+  initialApp = "",
 }: {
   scope: string;
   canInspectSync: boolean;
   canConnect: boolean;
   initialProvider?: string;
   initialView?: "browse" | "apps" | "connections" | "activity";
+  /** A provisioned app to open Connect apps on, from a catalog link. */
+  initialApp?: string;
 }) {
   const [view, setView] = useState<"browse" | "apps" | "connections" | "activity">(initialView);
   const [query, setQuery] = useState("");
@@ -796,7 +799,7 @@ export function IntegrationManager({
         </>
       ) : null}
 
-      {view === "apps" ? <ComposioApps key={scope} scope={scope} canConnect={canConnect} /> : null}
+      {view === "apps" ? <ComposioApps key={scope} scope={scope} canConnect={canConnect} initialQuery={initialApp} /> : null}
 
       {view === "connections" ? (
         <section className="space-y-4" aria-label="Your connections">
