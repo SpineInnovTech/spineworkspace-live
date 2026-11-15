@@ -6,7 +6,7 @@ owner: SpineWorkspace
 product: SpineWorkspace
 version: 0.1.0
 effective_date: 2026-09-04
-last_reviewed: 2026-10-26
+last_reviewed: 2026-11-13
 implementation_status: target-vocabulary
 ---
 
@@ -68,6 +68,20 @@ providing governed connectivity, communication, capability and execution.
 | **Continuity primitives**                 | Event · Entity · Relationship · Synthesis — the four root object types from which everything else derives.                                                                                                             |
 | **State planes**                          | The eleven separated state boundaries: Business Context Spine, Personal Contextual Memory, AI Continuity Memory, Spine Cache, Knowledge, Blobs, Session Logs, Audit Logs, Sync State, Config State, Ephemeral Runtime. |
 | **Effective Spine**                       | Mandatory Base Spine ∪ department ∪ industry ∪ role ∪ connector ∪ tenant ∪ contextual expansion — additive only.                                                                                                       |
+
+## Connections and business identity
+
+Frozen by [ADR-2026-11-13-03](adr/ADR-2026-11-13-03-connection-fabric-and-account-entity-fabric.md).
+
+| Term | Frozen meaning |
+| --- | --- |
+| **Connection Fabric** | The platform primitive that unifies authorized access across tools: connection ownership, `ConnectionBinding`, workspace connections and the capabilities they expose. Answers "which systems can this workspace access?". Never carries a customer identity. |
+| **Account/Entity Fabric** | The platform primitive that unifies business identity across tools: source records, entity resolution, the canonical account, its relationships and facts. Answers "which records are the same customer?". Never carries credentials or connection state. |
+| **Provider account** | The account or container that belongs to an external tool (Salesforce org, HubSpot portal, Stripe account). Connectivity state; the `ExternalAccount` of document 28. Never a customer. |
+| **Source business record** | One tool's own record of a customer (Salesforce Account, HubSpot Company, Stripe Customer). Kept and linked; never merged away. |
+| **Canonical account** | The Spine account that Workbench, Twin and every projection address by `account_id`. Never addressed by a provider's id. |
+| **Source link** | The recorded link between one source record and one canonical account, with its state (`confirmed`, `suggested`, `ambiguous`, `rejected`, `split_required`), evidence and confidence. Only a confirmed link supplies facts or takes a write. |
+| **Account fact** | One value about an account from one source record, stored with its source and time. Facts are not merged into one account row. |
 
 ## Work and coordination
 

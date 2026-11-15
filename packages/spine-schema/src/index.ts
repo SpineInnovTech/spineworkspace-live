@@ -16,6 +16,8 @@ export * from "./goals-based-architecture.js";
 export * from "./goal-progress.js";
 export * from "./account-context-assembly.js";
 export * from "./entity-link.js";
+// Account/Entity Fabric: one business identity across tools (ADR-2026-11-13-03)
+export * from "./account-entity-fabric.js";
 export * from "./signal.js";
 export * from "./work.js";
 export * from "./work-loop.js";

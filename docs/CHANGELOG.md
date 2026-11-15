@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-13 — Connection Fabric and Account/Entity Fabric
+
+- Freeze two platform primitives. The Connection Fabric unifies access to tools. The Account/Entity Fabric unifies the customer those tools represent. A provider account, a source record and the canonical Spine account are three identities and are never used for one another. [Specification](canonical/41-CONNECTION-FABRIC-AND-ACCOUNT-ENTITY-FABRIC.md), [ADR-2026-11-13-03](canonical/adr/ADR-2026-11-13-03-connection-fabric-and-account-entity-fabric.md).
+- Add the contracts: a nine-rung evidence ladder, five link states, a decision that never confirms a weak match on its own, links that keep every source record, facts that keep their source, and a workspace view that narrows sources without changing the account. A write resolves from the canonical account to one source record and a usable connection, and fails closed.
+- Trace: SPINE-ECO, SPINE-CTX, SPINE-CAP
+- Boundary: contracts and tests only. The pipeline, the resolution table, the review API and the governed write path are unchanged; nothing was migrated. Gap G-44. [Evidence](evidence/2026-11-13/connection-and-account-entity-fabric.md).
+
 ## 2026-11-13 — Platform console candidate is on the dev branch
 
 - The console quality pass is on the integration branch. Vercel stays the interaction quality bar, recorded as ADR-2026-11-13-04 so it does not share a number with the Learning Fabric ADR already on this branch. Hub, sync, learning, and gateway behavior already on dev stays in place.

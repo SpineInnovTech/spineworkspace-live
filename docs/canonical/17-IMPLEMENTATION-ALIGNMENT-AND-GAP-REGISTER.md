@@ -1555,3 +1555,46 @@ first governs *discovered capability profiles*, the second governs *authority*. 
    tenant roster; real org/user views are not authored.
 4. `tenant_spine_config` still carries fields that belong in the view lane; the split between
    *what a scope sees* (YAML) and *what a scope may do* (D1/Spine) is documented but not migrated.
+
+---
+
+## G-44 · Account identity is not yet resolved through the Account/Entity Fabric — **OPEN (contract landed 2026-11-13)**
+
+**Describes commit:** `285ead79` (dev). Numbers 31–43 were used by earlier revisions of this
+register and are still cited in code and ADRs, so new entries start at 44.
+
+**Canon:** [`41-CONNECTION-FABRIC-AND-ACCOUNT-ENTITY-FABRIC.md`](41-CONNECTION-FABRIC-AND-ACCOUNT-ENTITY-FABRIC.md),
+[ADR-2026-11-13-03](adr/ADR-2026-11-13-03-connection-fabric-and-account-entity-fabric.md).
+
+**Problem:** tool access and customer identity are now two named primitives with a boundary
+between them. The running code predates the boundary. Each row was checked by reading the file
+it names.
+
+| # | Observed | Where | Target |
+| --- | --- | --- | --- |
+| 1 | A source link stores provider, external id, external type, confidence and a free-text method. It has no state, no evidence, no provider account and no connection reference. | `sql-migrations/080_canonical_spine_entities.sql` (`spine_entity_resolution`), `services/spine/src/canonical-store.ts` (`registerExternalId`) | `AccountSourceLink` |
+| 2 | Nothing prevents one source record from being linked to two canonical ids: the table has indexes but no unique key on `(tenant_id, provider, external_id)`, and `resolveExternalId` reads with `LIMIT 1`. | Same files | One source record is confirmed to at most one account |
+| 3 | Review states are `pending`, `merged`, `rejected`, `deferred`. There is no `ambiguous` or `split_required`. | `services/pipeline/migrations/0002_identity_resolution.sql`, `services/pipeline/src/normalizer/identity-resolution-api.ts` | The five link states |
+| 4 | Approving a merge candidate only updates the candidate row. It records no link between the source record and a canonical account. | `identity-resolution-api.ts` (`POST /v1/identity/candidates/:id/merge`) | `confirmSourceLink` |
+| 5 | Matching scores email 0.4, domain 0.3, phone 0.2, name 0.1 and raises candidates at 0.7. It has no rung for an explicit mapping or a verified external id, and the score does not record which evidence it rests on. It never merges on its own, which already meets the "no silent weak merge" law. | `services/pipeline/src/normalizer/index.ts` (S7.5) | Evidence ladder and `decideResolution` |
+| 6 | `mergeEntities` folds two records' attributes into one and `autoMergeThreshold` is 0.95. Only a test imports them. | `services/pipeline/src/normalizer/identity-mapper.ts` | Facts keep their source; nothing is merged into one row |
+| 7 | `BaseAccount.external_ids` holds one id per connector key, so two records from one provider cannot both be held. `BaseAccount.kpis` holds values with no source per value. No fact store exists. | `packages/spine-schema/src/account-base-schema.ts` | `source_links` and `AccountFact` |
+| 8 | `ConnectorConnection.account_id` ties a connection to an account. | `packages/spine-schema/src/account-anchor.ts` | Deprecated in place on 2026-11-13; no reader found outside the file |
+| 9 | A governed Account write takes its provider record from the single `source_connector` / `source_record_id` on the canonical entity row. It does not choose among several linked sources or check which connection the workspace holds. | `services/spine/src/work-domain-authority.ts` | `resolveAccountSourceTarget` |
+
+**Done (2026-11-13):**
+
+| Piece | Path |
+| --- | --- |
+| Decision record | `docs/canonical/adr/ADR-2026-11-13-03-connection-fabric-and-account-entity-fabric.md` |
+| Specification | `docs/canonical/41-CONNECTION-FABRIC-AND-ACCOUNT-ENTITY-FABRIC.md` |
+| Identities, ladder, states, decision, links, facts, workspace view | `packages/spine-schema/src/account-entity-fabric.ts` |
+| Canonical account to source record to connection | `packages/capability/src/account-source-target.ts` |
+
+**Remaining (open):**
+
+1. No service calls either contract. The pipeline, the resolution table and the review API are
+   unchanged.
+2. Rows 1–4 need a schema change to the resolution and candidate tables. None was made.
+3. Whether Twin context is always addressed by the canonical account id was **not verified**.
+4. The connection-side counterpart, ADR-2026-11-12-02, is not on `dev`.
