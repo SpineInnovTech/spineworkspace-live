@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-15 — Deployment ownership: the Platform stays central, Workbenches deploy from any tool
+
+- `config/deployments/deployment-ownership.json` records every deployable unit, its tier and every mechanism that can deploy it: 25 units (19 Platform Workers and 6 frontends), 15 deployers, and 36 Wrangler configs and 9 apps that have no deployer, each with a reason. [Guide](operations/deployment-ownership.md).
+- `check:deployment-ownership` enforces it and runs inside `check:deployment-policy`, so the CircleCI gate, Vercel CI, the GitHub gate and the production executor run it with no CI-config change. A frontend tool cannot deploy a Platform unit. Platform production has exactly one primary release. A frontend has at most one automatic deployer per platform and environment. Every Wrangler config, app and publishing workflow needs an owner.
+- Proposed ADR-2026-11-15-02 records the Platform-central decision and the Spine Beacon Discovery & Pairing Protocol. Nothing in it is implemented.
+- Proof: ownership tests 11/11, and removing any of three rules fails its own test; `test:deployment-policy` 17/17; `check:deployment-policy` passes with 13 open items printed. [Evidence](evidence/2026-11-15/deployment-ownership-gate.md).
+- Boundary: repository declarations only. No deployment, workflow, CI config or dashboard changed. Vercel, Cloudflare, Lovable and Mintlify settings are declared, not verified. Path: SPINE-OPS → SPINE-GOV.
+
 ## 2026-11-13 — Role and cross-domain projection
 
 - Freeze three projection concepts: domain (the business area), role (the responsibility lens) and cross-domain (bounded context from other domains needed for the current Work). The Workbench projection is thirteen layers; cross-domain sits between role and entity. [Specification](canonical/42-ROLE-AND-CROSS-DOMAIN-PROJECTION.md), [ADR-2026-11-13-05](canonical/adr/ADR-2026-11-13-05-role-and-cross-domain-projection.md).
