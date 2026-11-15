@@ -22,7 +22,7 @@ export const SOURCES = Object.freeze({
   mcpRegistry: "config/capabilities/mcp-global.json",
   hosts: "config/hosts/host-adapters.json",
   capabilities: "config/capabilities/capability-registry.json",
-  composio: "infrastructure/config/connectors/composio-provisioning.json",
+  composio: "config/providers/composio-provisioning.json",
 });
 
 /** Composio publishes each toolkit's mark here (the toolkit API's meta.logo). */

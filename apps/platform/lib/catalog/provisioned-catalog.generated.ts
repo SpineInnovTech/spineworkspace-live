@@ -64,7 +64,7 @@ export const PROVISIONED_CATALOG_SOURCES = {
     "sha256": "34849a608fc87b631ea8708270f4c1e9e9a622e23ec216ee9b0b2dc2b9545e89"
   },
   "composio": {
-    "path": "infrastructure/config/connectors/composio-provisioning.json",
+    "path": "config/providers/composio-provisioning.json",
     "sha256": "bed732e78db6ce38173238b4c508c914aaa461fc9c4794190cc717dd1a89ac9b"
   }
 } as const;
