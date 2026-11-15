@@ -9,6 +9,7 @@ import { BoardScopeProvider } from "@/lib/board-scope-context";
 import type { BoardSurface, BoardOverview } from "@/lib/board-client";
 import { BoardSurfaceView } from "./board-surface-view";
 import { OverviewBoard } from "./overview-board";
+import KnowledgePage from "@/app/(shell)/knowledge/page";
 
 const scope: BoardScope = { userId: "fixture-user", tenantId: "fixture-tenant", workspaceId: "fixture-workspace" };
 const surface: BoardSurface = {
@@ -102,4 +103,100 @@ it("withholds previous overview summaries after a denied refresh", async () => {
   await act(async () => container.querySelector("button")!.click());
   expect(container.textContent).toContain("Current access denied");
   expect(container.textContent).not.toContain("Previously authorized fixture summary");
+});
+
+it("keeps one console heading when a board surface is framed", async () => {
+  await act(async () => root.render(<KnowledgePage />));
+  expect(container.querySelectorAll("h1")).toHaveLength(1);
+  expect(container.querySelector("h1")?.textContent).toBe("Knowledge");
+  expect(container.textContent).toContain("Workspace scope unavailable");
+  expect(container.textContent).toContain("Console");
+});
+
+it("renders projection provenance as a console card", async () => {
+  const unresolved = { status: "unresolved" as const };
+  nextResponse = async () =>
+    Response.json({
+      ok: true,
+      data: {
+        ...surface,
+        projection: {
+          projectionId: "proj-fixture",
+          resolution: {
+            role: { status: "resolved", value: "admin" },
+            department: unresolved,
+            industry: unresolved,
+            connectorCategory: unresolved,
+            activeContext: unresolved,
+            policy: unresolved,
+          },
+          snapshot: { contextHash: "abc", freshnessAt: null, expiresAt: null, expired: false },
+          coverage: "partial",
+          quality: "recorded",
+          confidence: null,
+        },
+      },
+    });
+  await render();
+  const provenance = container.querySelector('[aria-label="Projection provenance"]');
+  expect(provenance?.className).toContain("rounded-lg");
+  expect(provenance?.className).toContain("bg-card");
+  expect(provenance?.className).toContain("p-4");
+  expect(provenance?.className).toContain("shadow-sm");
+  expect(provenance?.className).not.toContain("bg-muted/40");
+  expect(container.textContent).toContain("admin");
+  expect(container.textContent).toContain("unresolved");
+});
+
+it("uses the console card inset for workspace scope", async () => {
+  nextResponse = async () => Response.json({ ok: true, data: overview });
+  await render(scope, "overview");
+  const tenant = [...container.querySelectorAll("dd")].find((node) => node.textContent === scope.tenantId);
+  const card = tenant?.closest("dl")?.parentElement;
+  expect(card?.className).toContain("p-4");
+  expect(card?.className).not.toContain("py-3");
+});
+
+it("uses the console mono line for a directory identifier", async () => {
+  nextResponse = async () =>
+    Response.json({
+      ok: true,
+      data: {
+        ...surface,
+        columns: [
+          { key: "source", label: "Source" },
+          { key: "id", label: "Record", format: "mono" },
+          { key: "seen", label: "Seen", format: "timestamp" },
+        ],
+        rows: [
+          {
+            id: "private-row",
+            cells: {
+              source: "Previously authorized fixture source",
+              id: "rec-fixture",
+              seen: "2026-11-10T10:00:00.000Z",
+            },
+          },
+        ],
+      },
+    });
+  await render();
+  const identifier = [...container.querySelectorAll("span")].find((node) => node.textContent === "rec-fixture");
+  const seen = container.querySelector("time");
+  expect(identifier?.className).toContain("font-mono");
+  expect(identifier?.className).toContain("text-sm");
+  expect(identifier?.className).toContain("leading-6");
+  expect(identifier?.className).not.toContain("text-xs");
+  expect(seen?.className).toContain("font-mono");
+  expect(seen?.className).toContain("text-sm");
+  expect(seen?.className).toContain("leading-6");
+  expect(seen?.getAttribute("dateTime")).toBe("2026-11-10T10:00:00.000Z");
+});
+
+it("does not repeat the loaded surface title under the page heading", async () => {
+  await render();
+  const titles = [...container.querySelectorAll("h1,h2,h3")].map((node) => node.textContent);
+  expect(titles.filter((title) => title === "Context sources")).toEqual(["Context sources"]);
+  expect(container.textContent).toContain("Owner evidence");
+  expect(container.textContent).toContain("Previously authorized fixture source");
 });

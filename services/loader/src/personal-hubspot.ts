@@ -32,7 +32,7 @@ const brokerList = z.object({
       connection_id: z.string().min(1),
       provider: z.literal("hubspot"),
       provider_config_key: z.string(),
-      tags: z.record(z.string()),
+      tags: z.record(z.string(), z.string()),
       errors: z.array(z.unknown()),
     })
   ),
@@ -41,7 +41,7 @@ const brokerConnection = z.object({
   connection_id: z.string(),
   provider: z.literal("hubspot"),
   provider_config_key: z.string(),
-  tags: z.record(z.string()),
+  tags: z.record(z.string(), z.string()),
   credentials: z.object({
     access_token: z.string().min(1),
     raw: z.object({
@@ -53,7 +53,7 @@ const brokerConnection = z.object({
 const company = z.object({
   id: identifier,
   archived: z.literal(false),
-  properties: z.record(z.string().nullable()),
+  properties: z.record(z.string(), z.string().nullable()),
 });
 
 async function getCredential(

@@ -1,11 +1,23 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Banner, Panel } from "@spineworkspace/design-system";
+import {
+  Banner,
+  Button,
+  CoreTable,
+  CoreTableBody,
+  CoreTableCell,
+  CoreTableHead,
+  CoreTableHeader,
+  CoreTableRow,
+  consoleFieldLabelClass,
+  Panel,
+} from "@spineworkspace/design-system";
 import {
   parseDeveloperConsoleSnapshot,
   type DeveloperConsoleSnapshot,
   type DeveloperWebhook,
 } from "@spineworkspace/contracts";
+import { ConsoleInput, ConsoleSelect, consoleRecordTitleClass } from "@/components/console/console-fields";
 import { BOARD_SCOPE_HEADER, boardScopeKey, type BoardScope } from "@/lib/board-scope";
 export type DeveloperPanel = "playground" | "webhooks" | "logs" | "usage";
 const labels: Record<string, string> = {
@@ -17,7 +29,6 @@ const labels: Record<string, string> = {
   authentication_required: "Sign in again to continue.",
   request_key_conflict: "This request changed. Refresh before trying again.",
 };
-const button = "rounded-md border border-border px-3 py-2 text-sm disabled:opacity-50";
 export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: DeveloperPanel }) {
   const scopeKey = boardScopeKey(scope),
     scopeRef = useRef(scopeKey);
@@ -166,17 +177,17 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
         </Banner>
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground">
           Activity covers API checks made in this Console. It is not total API traffic or a billing
           meter.
         </p>
-        <button className={button} onClick={() => void refresh()} disabled={busy}>
+        <Button type="button" variant="outline" size="sm" onClick={() => void refresh()} disabled={busy}>
           Refresh saved activity
-        </button>
+        </Button>
       </div>
       {!data ? (
         <Panel title="Developer activity">
-          <p role="status">
+          <p role="status" className="text-sm leading-6">
             {error
               ? "Current evidence is unavailable. Controls are paused."
               : "Loading saved workspace activity…"}
@@ -196,11 +207,10 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                   void mutate("checks", "POST", { operationId: operation }, true);
                 }}
               >
-                <label className="block text-sm">
+                <label className="block text-sm leading-6">
                   Operation
-                  <select
+                  <ConsoleSelect
                     aria-label="API operation"
-                    className="mt-1 block w-full rounded border bg-background p-2"
                     value={operation}
                     onChange={(event) => setOperation(event.target.value)}
                   >
@@ -209,11 +219,11 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                         {item.label} — {item.method} {item.path}
                       </option>
                     ))}
-                  </select>
+                  </ConsoleSelect>
                 </label>
-                <button type="submit" disabled={busy || !data.operations.length} className={button}>
+                <Button type="submit" disabled={busy || !data.operations.length}>
                   {busy ? "Checking…" : "Run read check"}
-                </button>
+                </Button>
               </form>
               {result !== null && (
                 <pre
@@ -243,13 +253,13 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                   ],
                 ].map(([label, value]) => (
                   <div key={label}>
-                    <dt className="text-sm text-muted-foreground">{label}</dt>
-                    <dd className="mt-1 text-2xl font-semibold">{value}</dd>
+                    <dt className={consoleFieldLabelClass}>{label}</dt>
+                    <dd className="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">{value}</dd>
                   </div>
                 ))}
               </dl>
               {data.usage.requests === 0 && (
-                <p className="mt-4 text-sm">No Console API checks were recorded in this period.</p>
+                <p className="mt-4 text-sm leading-6">No Console API checks were recorded in this period.</p>
               )}
             </Panel>
           )}
@@ -259,41 +269,39 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
               description="The most recent 50 workspace checks, read from the durable owner."
             >
               {data.requests.length === 0 ? (
-                <p className="text-sm">
+                <p className="text-sm leading-6">
                   No API checks have been recorded. Run a read check to create the first
                   observation.
                 </p>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-sm">
-                    <thead>
-                      <tr>
-                        {["Operation", "Status", "Time", "Recorded"].map((title) => (
-                          <th className="p-2" key={title}>
-                            {title}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {data.requests.map((item) => (
-                        <tr className="border-t" key={item.id}>
-                          <td className="p-2">
-                            <p>
-                              {item.method} {item.path}
-                            </p>
-                            <p className="font-mono text-xs text-muted-foreground">{item.id}</p>
-                          </td>
-                          <td className="p-2">{item.statusCode ?? item.state}</td>
-                          <td className="p-2">
-                            {item.durationMs === null ? "Pending" : `${item.durationMs} ms`}
-                          </td>
-                          <td className="p-2">{new Date(item.createdAt).toLocaleString()}</td>
-                        </tr>
+                <CoreTable>
+                  <CoreTableHeader>
+                    <CoreTableRow>
+                      {["Operation", "Status", "Time", "Recorded"].map((title) => (
+                        <CoreTableHead scope="col" key={title}>
+                          {title}
+                        </CoreTableHead>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
+                    </CoreTableRow>
+                  </CoreTableHeader>
+                  <CoreTableBody>
+                    {data.requests.map((item) => (
+                      <CoreTableRow key={item.id}>
+                        <CoreTableCell>
+                          <p>
+                            {item.method} {item.path}
+                          </p>
+                          <p className="break-all font-mono text-sm leading-6 text-muted-foreground">{item.id}</p>
+                        </CoreTableCell>
+                        <CoreTableCell>{item.statusCode ?? item.state}</CoreTableCell>
+                        <CoreTableCell>
+                          {item.durationMs === null ? "Pending" : `${item.durationMs} ms`}
+                        </CoreTableCell>
+                        <CoreTableCell>{new Date(item.createdAt).toLocaleString()}</CoreTableCell>
+                      </CoreTableRow>
+                    ))}
+                  </CoreTableBody>
+                </CoreTable>
               )}
             </Panel>
           )}
@@ -316,51 +324,47 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                     void mutate("webhooks", "POST", { name, url, signingSecret: secret }, true);
                   }}
                 >
-                  <label className="text-sm">
+                  <label className="text-sm leading-6">
                     Name
-                    <input
+                    <ConsoleInput
                       required
                       maxLength={120}
-                      className="mt-1 block w-full rounded border bg-background p-2"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                     />
                   </label>
-                  <label className="text-sm">
+                  <label className="text-sm leading-6">
                     HTTPS receiver URL
-                    <input
+                    <ConsoleInput
                       required
                       type="url"
-                      className="mt-1 block w-full rounded border bg-background p-2"
                       value={url}
                       onChange={(e) => setUrl(e.target.value)}
                     />
                   </label>
-                  <label className="text-sm">
+                  <label className="text-sm leading-6">
                     Receiver signing secret
-                    <input
+                    <ConsoleInput
                       required
                       type="password"
                       autoComplete="new-password"
                       minLength={32}
                       maxLength={256}
-                      className="mt-1 block w-full rounded border bg-background p-2"
                       value={secret}
                       onChange={(e) => setSecret(e.target.value)}
                     />
                   </label>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-sm leading-6 text-muted-foreground">
                     Use the same secret on your receiving server. It is encrypted at rest and never
                     returned here. Approved origins:{" "}
                     {data.webhookRuntime.allowedOrigins.join(", ") || "None configured"}.
                   </p>
-                  <button
-                    className={button}
+                  <Button
                     disabled={busy || !data.webhookRuntime.available}
                     type="submit"
                   >
                     Save paused endpoint
-                  </button>
+                  </Button>
                 </form>
               </Panel>
               <Panel
@@ -368,21 +372,23 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                 description="Pause stops new claims. A request already in flight may finish. Revocation is permanent."
               >
                 {data.webhooks.length === 0 ? (
-                  <p className="text-sm">No receivers are registered in this workspace.</p>
+                  <p className="text-sm leading-6">No receivers are registered in this workspace.</p>
                 ) : (
                   <div className="space-y-3">
                     {data.webhooks.map((hook) => (
-                      <article key={hook.id} className="rounded border p-3">
-                        <h3 className="font-medium">{hook.name}</h3>
-                        <p className="break-all text-sm">{hook.url}</p>
-                        <p className="mt-1 text-sm">
+                      <article key={hook.id} className="rounded-lg border border-border bg-card p-4 shadow-sm">
+                        <p className={consoleRecordTitleClass}>{hook.name}</p>
+                        <p className="break-all text-sm leading-6">{hook.url}</p>
+                        <p className="mt-1 text-sm leading-6">
                           {hook.state} · revision {hook.revision} · {hook.eventType}
                         </p>
                         <div className="mt-3 flex gap-2">
                           {hook.state !== "revoked" && (
                             <>
-                              <button
-                                className={button}
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
                                 disabled={
                                   busy ||
                                   (hook.state === "paused" && !data.webhookRuntime.available)
@@ -392,14 +398,16 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                                 }
                               >
                                 {hook.state === "active" ? "Pause" : "Activate"}
-                              </button>
-                              <button
-                                className={button}
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
                                 disabled={busy}
                                 onClick={() => void update(hook, "revoked")}
                               >
                                 Revoke
-                              </button>
+                              </Button>
                             </>
                           )}
                         </div>
@@ -413,29 +421,32 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
                 description="A verified receipt acknowledges the event and payload digest. It does not prove a provider business effect."
               >
                 {data.deliveries.length === 0 ? (
-                  <p className="text-sm">
+                  <p className="text-sm leading-6">
                     No deliveries have been queued. Activate a receiver, then run a read check.
                   </p>
                 ) : (
                   <div className="space-y-3">
                     {data.deliveries.map((item) => (
-                      <article key={item.id} className="rounded border p-3 text-sm">
-                        <p className="font-medium">
+                      <article key={item.id} className="rounded-lg border border-border bg-card p-4 text-sm leading-6 shadow-sm">
+                        <p className={consoleRecordTitleClass}>
                           {item.receiptVerified ? "Receiver acknowledgement verified" : item.state}
                         </p>
-                        <p className="break-all font-mono text-xs">{item.id}</p>
+                        <p className="break-all font-mono text-sm leading-6">{item.id}</p>
                         <p>
                           {item.attempts} delivery attempt{item.attempts === 1 ? "" : "s"}
                         </p>
-                        <p className="break-all text-xs">Payload digest: {item.payloadSha256}</p>
+                        <p className="break-all text-sm leading-6">Payload digest: {item.payloadSha256}</p>
                         {["retry", "queued"].includes(item.state) && (
-                          <button
-                            className={`${button} mt-2`}
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="mt-2"
                             disabled={busy || !data.webhookRuntime.available}
                             onClick={() => void mutate(`deliveries/${item.id}/retry`, "POST", {})}
                           >
                             Retry same delivery
-                          </button>
+                          </Button>
                         )}
                       </article>
                     ))}

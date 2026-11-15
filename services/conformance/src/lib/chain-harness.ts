@@ -68,6 +68,7 @@ interface ChainTables {
   execution_plans: Record<string, unknown>[];
   governance_decisions: Record<string, unknown>[];
   governance_human_decisions: Record<string, unknown>[];
+  execution_refusals: Record<string, unknown>[];
   approval_token_uses: Record<string, unknown>[];
   execution_idempotency: Record<string, unknown>[];
   execution_reconciliations: Record<string, unknown>[];
@@ -84,6 +85,7 @@ export class ChainDb implements D1Like {
     execution_plans: [],
     governance_decisions: [],
     governance_human_decisions: [],
+    execution_refusals: [],
     approval_token_uses: [],
     execution_idempotency: [],
     execution_reconciliations: [],
@@ -237,7 +239,7 @@ class ChainStatement implements D1StatementLike {
   private async select(): Promise<Record<string, unknown>[]> {
     const sql = normalize(this.query);
 
-    if (sql.startsWith("select m.metadata from tenant_users m")) {
+    if (sql.startsWith("select m.metadata, m.role from tenant_users m")) {
       const [workspaceId, tenantId, principalId, legacyId] = this.bindings;
       if (!this.tables.tenants.some(row => row.id === tenantId && row.status === "active") ||
           !this.tables.workspaces.some(row => row.id === workspaceId && row.tenant_id === tenantId)) return [];
@@ -295,6 +297,10 @@ class ChainStatement implements D1StatementLike {
       return this.tables.governance_human_decisions.filter(row => row.tenant_id === tenantId && row[column] === value &&
         (!sql.includes("and decision = ?") || row.decision === this.bindings[2]))
         .sort((a, b) => (a.decision === "reject" ? 1 : 0) - (b.decision === "reject" ? 1 : 0));
+    }
+    if (sql.includes("from execution_refusals")) {
+      const [tenantId, executionId] = this.bindings;
+      return this.tables.execution_refusals.filter(row => row.tenant_id === tenantId && row.execution_id === executionId);
     }
     if (sql.includes("from execution_reconciliations")) {
       const [tenant, value, plan, execution] = this.bindings;

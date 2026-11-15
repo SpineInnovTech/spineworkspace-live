@@ -83,5 +83,9 @@ describe("Integration Manager discovery entry points", () => {
     render(<PlatformDynamicPage />);
     expect(screen.getByRole("link", { name: "Connect apps" }).getAttribute("href")).toBe("/platform/connector-marketplace");
     expect(screen.getByRole("link", { name: "My connections" }).getAttribute("href")).toBe("/platform/connector-marketplace?view=mine");
+    expect(screen.getByRole("navigation", { name: "Connection Fabric" })).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Host Connections" })).toBeDefined();
+    expect(screen.getByRole("heading", { name: "ConnectionBindings" })).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Connect GitHub" })).toBeNull();
   });
 });

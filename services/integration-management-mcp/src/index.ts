@@ -1,3 +1,9 @@
+import { readRegistryBody } from "./registry-body";
+import { isRegistrySemantic, isRegistryTool, isRegistryRoute } from "@spineworkspace/capability";
+import {
+  registryDeclarationEvidence,
+  RegistryAuthorityError,
+} from "./canonical-registry-authority";
 /**
  * Integration Management MCP — control plane for connector/discovery lifecycle.
  *
@@ -121,7 +127,10 @@ async function hydrateIntegrationStateFromD1(
     const rows = await (params.length > 1 ? stmt.bind(params[0], params[1]) : stmt.bind(params[0])).all();
     let count = 0;
     if (rows.results && Array.isArray(rows.results)) {
-      for (const row of rows.results as Array<{ record_key: string; payload_json: string }>) {
+      for (const row of rows.results as Array<{
+        record_key: string;
+        payload_json: string;
+      }>) {
         try {
           const payload = JSON.parse(row.payload_json);
           if (recordType === "webhooks") {
@@ -301,6 +310,14 @@ const toolMap: Record<string, ToolHandler> = {
 // ── Build app ──
 function buildApp(_env: Bindings) {
   const app = new Hono<{ Bindings: Bindings }>();
+  app.onError((error, c) => {
+    if (error instanceof RegistryAuthorityError)
+      return c.json({ error: error.code }, error.status as 400 | 403 | 408 | 409 | 413 | 415 | 503);
+    return c.json({ error: "registry_owner_unavailable" }, 503);
+  });
+  app.get("/api/v1/capability-registry/authority", async (c) =>
+    c.json(await registryDeclarationEvidence())
+  );
 
   app.get("/health", (c) =>
     c.json({
@@ -344,18 +361,22 @@ function buildApp(_env: Bindings) {
     if (!tenantId || !workspaceId) {
       return c.json({ error: "missing x-tenant-id or x-workspace-id" }, 400);
     }
-    const routes = await registry.listRoutes({ tenantId, workspaceId, capabilityId });
+    const routes = await registry.listRoutes({
+      tenantId,
+      workspaceId,
+      capabilityId,
+    });
     return c.json({ routes, total: routes.length });
   });
 
   app.post("/api/v1/capability-registry/semantic", async (c) => {
     const registry = await capabilityRegistry(c.env);
     if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
-    const body = (await c.req.json().catch(() => null)) as {
+    const body = (await readRegistryBody(c.req.raw)) as {
       capability?: SemanticCapability;
       version?: string;
     } | null;
-    if (!body?.capability || !isSemanticCapability(body.capability)) {
+    if (!body?.capability || !isRegistrySemantic(body.capability)) {
       return c.json({ error: "invalid_semantic_capability" }, 400);
     }
     await registry.upsertSemantic(body.capability, body.version);
@@ -365,11 +386,11 @@ function buildApp(_env: Bindings) {
   app.post("/api/v1/capability-registry/tool", async (c) => {
     const registry = await capabilityRegistry(c.env);
     if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
-    const body = (await c.req.json().catch(() => null)) as {
+    const body = (await readRegistryBody(c.req.raw)) as {
       tool?: ToolCapability;
       registration?: CapabilityToolRegistration;
     } | null;
-    if (!body?.tool || !isToolCapability(body.tool) || !body.registration) {
+    if (!body?.tool || !isRegistryTool(body.tool) || !body.registration) {
       return c.json({ error: "invalid_tool_or_registration" }, 400);
     }
     await registry.upsertTool(body.tool, body.registration);
@@ -381,10 +402,10 @@ function buildApp(_env: Bindings) {
     if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
     const tenantId = c.req.header("x-tenant-id");
     const workspaceId = c.req.header("x-workspace-id");
-    const body = (await c.req.json().catch(() => null)) as {
+    const body = (await readRegistryBody(c.req.raw)) as {
       route?: CapabilityRouteDescriptor;
     } | null;
-    if (!tenantId || !workspaceId || !body?.route || !isCapabilityRoute(body.route)) {
+    if (!tenantId || !workspaceId || !body?.route || !isRegistryRoute(body.route)) {
       return c.json({ error: "invalid_capability_route" }, 400);
     }
     await registry.upsertRoute(body.route, tenantId, workspaceId);
@@ -400,7 +421,11 @@ function buildApp(_env: Bindings) {
     if (!tenantId || !workspaceId) {
       return c.json({ error: "missing x-tenant-id or x-workspace-id" }, 400);
     }
-    const bindings = await registry.listBindings({ tenantId, workspaceId, capabilityId });
+    const bindings = await registry.listBindings({
+      tenantId,
+      workspaceId,
+      capabilityId,
+    });
     return c.json({ bindings, total: bindings.length });
   });
 
@@ -416,7 +441,7 @@ function buildApp(_env: Bindings) {
     if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
     const tenantId = c.req.header("x-tenant-id");
     const workspaceId = c.req.header("x-workspace-id");
-    const body = (await c.req.json().catch(() => null)) as {
+    const body = (await readRegistryBody(c.req.raw)) as {
       asset?: HostEnvironmentAsset;
       assets?: HostEnvironmentAsset[];
     } | null;
@@ -550,26 +575,6 @@ function buildApp(_env: Bindings) {
 }
 
 // ── Guards ──
-function isSemanticCapability(value: unknown): value is SemanticCapability {
-  if (!value || typeof value !== "object") return false;
-  const v = value as Record<string, unknown>;
-  return typeof v.id === "string" && typeof v.domain === "string" && typeof v.name === "string";
-}
-
-function isToolCapability(value: unknown): value is ToolCapability {
-  if (!value || typeof value !== "object") return false;
-  const v = value as Record<string, unknown>;
-  return (
-    typeof v.id === "string" && typeof v.capabilityId === "string" && typeof v.provider === "string"
-  );
-}
-
-function isCapabilityRoute(value: unknown): value is CapabilityRouteDescriptor {
-  if (!value || typeof value !== "object") return false;
-  const v = value as Record<string, unknown>;
-  return typeof v.routeId === "string" && typeof v.capabilityId === "string";
-}
-
 const HOST_ASSET_KINDS = new Set([
   "agent", "model", "skill", "workflow", "automation", "schedule", "task",
   "mcp_server", "plugin", "native_tool", "connected_app", "runtime",

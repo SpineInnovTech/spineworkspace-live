@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Banner, Panel, PlatformBadge } from "@spineworkspace/design-system";
+import { Banner, Button, consoleFieldLabelClass, Panel, PlatformBadge } from "@spineworkspace/design-system";
+import { consoleFactMonoClass, consoleFactValueClass } from "@/components/console/console-fields";
 import { ConsolePage } from "@/components/console/module-page";
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import { AccessTable, formatAccessTime } from "@/components/access/access-data";
@@ -23,45 +24,46 @@ export default async function ApprovalReviewPage({
       route="/govern/approvals"
       title="Review and decide"
       description="Review the exact action, record a decision, and follow its verified outcome."
+      linkCurrent
       actions={
-        <Link href="/govern/approvals" className="text-sm font-medium text-primary underline">
-          Back to approval queue
-        </Link>
+        <Button asChild variant="link" className="h-auto px-0">
+          <Link href="/govern/approvals">Back to approval queue</Link>
+        </Button>
       }
     >
-      <div className="max-w-5xl space-y-4">
+      <div className="space-y-4">
         {result.state === "ready" ? (
           <>
             <Panel
               title={result.review.capabilityId}
               description="Saved by Govern; the complete plan hash is checked before this summary is shown."
             >
-              <dl className="grid gap-3 text-sm sm:grid-cols-2">
+              <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
                 <div>
-                  <dt className="text-muted-foreground">Plan</dt>
-                  <dd className="break-all font-mono">{result.review.planId}</dd>
+                  <dt className={consoleFieldLabelClass}>Plan</dt>
+                  <dd className={consoleFactMonoClass}>{result.review.planId}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Tool capability</dt>
-                  <dd>{result.review.toolCapabilityId}</dd>
+                  <dt className={consoleFieldLabelClass}>Tool capability</dt>
+                  <dd className={consoleFactMonoClass}>{result.review.toolCapabilityId}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Risk</dt>
-                  <dd>
+                  <dt className={consoleFieldLabelClass}>Risk</dt>
+                  <dd className={consoleFactValueClass}>
                     <PlatformBadge variant="neutral">{result.review.risk}</PlatformBadge>
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Reversibility</dt>
-                  <dd>{result.review.reversibility}</dd>
+                  <dt className={consoleFieldLabelClass}>Reversibility</dt>
+                  <dd className={consoleFactValueClass}>{result.review.reversibility}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Prepared</dt>
-                  <dd>{formatAccessTime(result.review.createdAt)}</dd>
+                  <dt className={consoleFieldLabelClass}>Prepared</dt>
+                  <dd className={consoleFactValueClass}>{formatAccessTime(result.review.createdAt)}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Plan hash</dt>
-                  <dd className="break-all font-mono text-xs">{result.review.planHash}</dd>
+                  <dt className={consoleFieldLabelClass}>Plan hash</dt>
+                  <dd className={consoleFactMonoClass}>{result.review.planHash}</dd>
                 </div>
               </dl>
             </Panel>

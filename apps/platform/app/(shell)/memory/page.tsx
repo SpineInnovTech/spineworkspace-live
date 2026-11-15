@@ -1,4 +1,5 @@
 import { BoardSurfaceView } from "@/components/board/board-surface-view";
+import { ConsolePage } from "@/components/console/module-page";
 
 export const metadata = {
   title: "Memory — SpineWorkspace Platform",
@@ -6,14 +7,21 @@ export const metadata = {
 
 export default function MemoryPage() {
   return (
-    <BoardSurfaceView
-      surfaceId="memory"
+    <ConsolePage
+      route="/memory"
       title="Memory"
       description="Published memory promotions and continuity state."
-      drilldowns={[
-        { href: "/knowledge", label: "Knowledge" },
-        { href: "/adaptation", label: "Adaptation" },
-      ]}
-    />
+    >
+      <BoardSurfaceView
+        framed
+        surfaceId="memory"
+        title="Memory"
+        description="Published memory promotions and continuity state."
+        drilldowns={[
+          { href: "/knowledge", label: "Knowledge" },
+          { href: "/adaptation", label: "Adaptation" },
+        ]}
+      />
+    </ConsolePage>
   );
 }

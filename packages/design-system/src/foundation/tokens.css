@@ -105,6 +105,20 @@
   --iw-blue: var(--iw-primary);
   --iw-text-tertiary: var(--iw-text-muted);
 
+  /* ===== Salesforce Lightning + MuleSoft Anypoint ===== */
+  --iw-slds-brand: #0176D3;
+  --iw-slds-brand-dark: #0B5CAB;
+  --iw-slds-navy: #032D60;
+  --iw-slds-canvas: #F3F3F3;
+  --iw-slds-border: #E5E5E5;
+  --iw-slds-text: #181818;
+  --iw-slds-weak: #444444;
+  --iw-mule-blue: #00A0DF;
+  --iw-mule-navy: #16325C;
+  --iw-layer-experience: var(--iw-slds-brand);
+  --iw-layer-process: var(--iw-mule-blue);
+  --iw-layer-system: var(--iw-slds-navy);
+
   /* ===== Focus ===== */
   --iw-ring: #1E7CE8;
 
@@ -217,6 +231,14 @@
   --iw-info-soft: rgba(96, 165, 250, 0.12);
 
   --iw-ring: #3B82F6;
+  --iw-slds-canvas: #1C212B;
+  --iw-slds-border: #343B47;
+  --iw-slds-text: #E6E8EC;
+  --iw-slds-weak: #9AA3B2;
+  --iw-slds-brand: #1B96FF;
+  --iw-slds-navy: #E6E8EC;
+  --iw-mule-blue: #1AB9E8;
+  --iw-mule-navy: #9FD6F0;
 
   --iw-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --iw-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.4);
@@ -243,6 +265,11 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-info: var(--info);
+  /* AA text on 10% status fills, in light and dark themes. */
+  --color-success-text: var(--iw-success-text);
+  --color-warning-text: var(--iw-warning-text);
+  --color-danger-text: var(--iw-danger-text);
+  --color-info-text: var(--iw-info-text);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -276,6 +303,174 @@
     outline: 2px solid var(--iw-ring);
     outline-offset: 2px;
   }
+}
+
+/* Platform features: Salesforce record path + MuleSoft API layers. */
+.iw-platform-features {
+  background: var(--iw-slds-canvas);
+  color: var(--iw-slds-text);
+  padding: 3.5rem 1.25rem;
+}
+.iw-platform-features__inner {
+  margin: 0 auto;
+  max-width: 1180px;
+}
+.iw-platform-features__header {
+  display: flex;
+  gap: 0.875rem;
+  align-items: flex-start;
+}
+.iw-platform-features__header h2 {
+  margin: 0;
+  color: var(--iw-slds-navy);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.iw-platform-features__header p,
+.iw-plane p,
+.iw-layer__heading p,
+.iw-platform-features__note {
+  margin: 0.35rem 0 0;
+  color: var(--iw-slds-weak);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  max-width: 42rem;
+}
+.iw-plane-grid {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+.iw-plane,
+.iw-layer {
+  background: var(--iw-bg-card);
+  border: 1px solid var(--iw-slds-border);
+  border-radius: 4px;
+  padding: 1rem;
+}
+.iw-plane__title,
+.iw-layer__heading,
+.iw-app-tile {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.iw-plane h3,
+.iw-layer h3 {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.iw-plane--mulesoft {
+  border-top: 3px solid var(--iw-mule-blue);
+}
+.iw-plane--salesforce {
+  border-top: 3px solid var(--iw-slds-brand);
+}
+.iw-path,
+.iw-api-path,
+.iw-app-grid {
+  list-style: none;
+  margin: 0.875rem 0 0;
+  padding: 0;
+}
+.iw-path {
+  display: flex;
+}
+.iw-path li {
+  position: relative;
+  flex: 1;
+  margin-right: 0.35rem;
+  padding: 0.45rem 0.85rem 0.45rem 1rem;
+  background: var(--iw-slds-canvas);
+  color: var(--iw-slds-navy);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%, 10px 50%);
+}
+.iw-path li:first-child {
+  padding-left: 0.7rem;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
+}
+.iw-path li.is-current {
+  background: var(--iw-slds-brand);
+  color: #fff;
+}
+.iw-api-path {
+  display: grid;
+  gap: 0.4rem;
+}
+.iw-api-path li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  align-items: baseline;
+  padding: 0.45rem 0.7rem;
+  border-left: 3px solid var(--iw-slds-border);
+  background: var(--iw-slds-canvas);
+  font-size: 0.8125rem;
+}
+.iw-api-path__experience { border-left-color: var(--iw-layer-experience); }
+.iw-api-path__process { border-left-color: var(--iw-layer-process); }
+.iw-api-path__system { border-left-color: var(--iw-layer-system); }
+.iw-api-path strong { color: var(--iw-slds-navy); }
+.iw-layer { margin-top: 0.75rem; }
+.iw-layer--experience { border-left: 3px solid var(--iw-layer-experience); }
+.iw-layer--process { border-left: 3px solid var(--iw-layer-process); }
+.iw-layer--system { border-left: 3px solid var(--iw-layer-system); }
+.iw-app-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.iw-app-tile {
+  min-height: 2.75rem;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--iw-slds-border);
+  border-radius: 4px;
+  background: var(--iw-bg-card);
+  color: var(--iw-slds-text);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+.iw-app-logo {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+.iw-app-logo--plane {
+  width: 2rem;
+  height: 2rem;
+}
+.iw-app-logo-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: var(--iw-slds-canvas);
+  color: var(--iw-slds-navy);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.iw-platform-features__note {
+  margin-top: 1rem;
+}
+.iw-platform-features__note a {
+  color: var(--iw-slds-brand);
+  font-weight: 700;
+  text-underline-offset: 0.15em;
+}
+.iw-platform-features__note a:focus-visible {
+  outline: 2px solid var(--iw-slds-brand);
+  outline-offset: 2px;
+}
+@media (min-width: 900px) {
+  .iw-plane-grid { grid-template-columns: 1.1fr 0.9fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {

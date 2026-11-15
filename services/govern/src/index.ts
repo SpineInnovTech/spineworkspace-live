@@ -1,3 +1,7 @@
+import { readPersonalWorkDomainTarget } from "./personal-work-domain";
+import { executableDomainAccess } from "@spineworkspace/workbench-config";
+import { readWorkDomainAuthority, workDomainTarget, domainResolutionIdentity, sameDomainResolution, assertCurrentWorkDomain, type WorkDomainOwner } from "./work-domain-authority";
+import { ExecutionRefusalSchema, recordExecutionRefusal, getExecutionRefusal } from "./execution-refusals";
 /**
  * SpineWorkspace Governance Service — one decision engine.
  *
@@ -74,6 +78,8 @@ export interface Env {
   APPROVAL_SIGNING_SECRET: string | { get(): Promise<string> };
   /** Internal service binding to the durable capability metadata authority. */
   INTEGRATION_MANAGEMENT?: Fetcher;
+  SPINE?: WorkDomainOwner;
+  PIPELINE?: WorkDomainOwner;
 }
 
 const app = new Hono<{ Bindings: Env }>();
@@ -230,7 +236,7 @@ const SPINE_CACHE_POLICY = {
 const ExpectedEffectSchema = z.object({
   targetId: z.string().max(240).optional(),
   description: z.string().min(1).max(2_000),
-  assertions: z.record(z.unknown()).optional(),
+  assertions: z.record(z.string(), z.unknown()).optional(),
 });
 
 const EvidenceSchema = z.object({
@@ -251,7 +257,7 @@ const EvidenceSchema = z.object({
 
 const PrepareSchema = z.object({
   capability_id: z.string().min(1).max(160),
-  input: z.record(z.unknown()).default({}),
+  input: z.record(z.string(), z.unknown()).default({}),
   connection_id: z.string().max(240).optional(),
   preferred_provider: z.string().max(120).optional(),
   expected_effects: z.array(ExpectedEffectSchema).min(1).max(25),
@@ -382,7 +388,7 @@ app.post("/v1/capability/prepare", async (c) => {
   const boundary = await new D1ResolutionBoundaryLookup(
     c.env.CONNECTIONS_DB ?? c.env.DB
   ).boundaryFor({ tenantId: actor.tenantId });
-  const prepared = await fabric.prepareAction({
+  let prepared = await fabric.prepareAction({
     intent: {
       capabilityId: body.capability_id,
       input: body.input,
@@ -404,6 +410,44 @@ app.post("/v1/capability/prepare", async (c) => {
     return c.json({ success: false, result: prepared }, status);
   }
 
+  // Resolve without persisting first: callers cannot choose the provider identity used by the canonical owner.
+  const first = prepared.data;
+  let target = workDomainTarget(first.plan, first.resolved.toolCapability.provider);
+  if (first.resolved.toolCapability.provider === "hubspot") {
+    // Preserve the retained personal lane for actors without explicit domain policy.
+    // An explicit policy requires the canonical Work/record relation; never invent it.
+    try { await assertPlanDomainAuthority(c.env.CONNECTIONS_DB, first.plan, undefined, executableDomainAccess); }
+    catch(error) {
+      if (!(error instanceof PlanDomainAuthorityDenied) || error.code !== "plan_domain_context_required") return reviewError(c,error);
+      try { target = await readPersonalWorkDomainTarget(first.plan,{db:c.env.CONNECTIONS_DB,pipeline:c.env.PIPELINE,secret:await secretString(c.env.SERVICE_SECRET)}); }
+      catch(error) { return reviewError(c,error); }
+    }
+  }
+  if (body.work_id && target && (c.env.SPINE || c.env.ENVIRONMENT !== "test")) {
+    try {
+      const domainAuthority = await readWorkDomainAuthority(c.env.SPINE, await secretString(c.env.SERVICE_SECRET), {
+        tenantId: actor.tenantId, workspaceId: actor.workspaceId, actorId: actor.actorId, workId: body.work_id,
+      }, target);
+      // Each fabric instance memoizes connection reads; the second pass needs fresh owners.
+      const refreshedFabric = fabricFor(c.env.DB, c.env.CONNECTIONS_DB, c.env, await secretString(c.env.SERVICE_SECRET));
+      if (!refreshedFabric) return c.json({ error: "capability_registry_unavailable" }, 503);
+      const refreshedBoundary = await new D1ResolutionBoundaryLookup(c.env.CONNECTIONS_DB ?? c.env.DB).boundaryFor({ tenantId: actor.tenantId });
+      prepared = await refreshedFabric.prepareAction({
+        intent: { capabilityId: body.capability_id, input: body.input, connectionId: body.connection_id, preferredProvider: body.preferred_provider },
+        actor, context: { ...context, domainAuthority },
+        expectedEffects: body.expected_effects as readonly ExpectedEffectDraft[],
+        evidenceContext: body.evidence as readonly EvidenceReference[], idempotencyKey: body.idempotency_key, boundary: refreshedBoundary,
+      });
+      if (!isHealthy(prepared)) return c.json({ error: "execution_binding_changed" }, 409);
+      if (domainResolutionIdentity(prepared.data.plan) !== domainResolutionIdentity(first.plan) ||
+        !sameDomainResolution(prepared.data.resolved, first.resolved) ||
+        prepared.data.decision.decision !== first.decision.decision ||
+        prepared.data.decision.policySnapshotId !== first.decision.policySnapshotId ||
+        prepared.data.decision.policySnapshotHash !== first.decision.policySnapshotHash)
+        return c.json({ error: "execution_binding_changed" }, 409);
+    } catch (error) { return reviewError(c, error); }
+  }
+
   const { plan, decision, resolved, binding, resolution } = prepared.data;
 
   if (plan.toolCapabilityId === PERSONAL_HUBSPOT_UPDATE_TOOL) {
@@ -415,6 +459,12 @@ app.post("/v1/capability/prepare", async (c) => {
         JSON.stringify(plan.expectedEffects[0].assertions) !== JSON.stringify(plan.normalizedInput.fields)) {
       return c.json({ error: "company_grant_required" }, 403);
     }
+  }
+  {
+    try {
+      await assertPlanDomainAuthority(c.env.CONNECTIONS_DB, plan, undefined, executableDomainAccess);
+      await assertCurrentWorkDomain(c.env.SPINE, await secretString(c.env.SERVICE_SECRET), plan, {db:c.env.CONNECTIONS_DB,pipeline:c.env.PIPELINE,secret:await secretString(c.env.SERVICE_SECRET)});
+    } catch (error) { return reviewError(c, error); }
   }
   const store = new D1AuthorityStore(c.env.DB);
   await store.putExecutionPlan(plan);
@@ -482,17 +532,20 @@ async function decide(c: import("hono").Context<{ Bindings: Env }>, input: {
       secret = await secretString(c.env.APPROVAL_SIGNING_SECRET);
       if (!secret) return c.json({ error: "approval_signing_unavailable" }, 503);
     }
-    await assertPlanDomainAuthority(c.env.CONNECTIONS_DB, review.plan, actor.actorId);
+    await assertCurrentWorkDomain(c.env.SPINE, await secretString(c.env.SERVICE_SECRET), review.plan, {db:c.env.CONNECTIONS_DB,pipeline:c.env.PIPELINE,secret:await secretString(c.env.SERVICE_SECRET)});
+    await assertPlanDomainAuthority(c.env.CONNECTIONS_DB, review.plan, actor.actorId, executableDomainAccess);
     await recordHumanDecision({ db: c.env.DB, ...review, action: input.action, reason: input.reason,
       requestId: input.requestId ?? `legacy:${input.decisionId}:${actor.actorId}` });
-    await assertPlanDomainAuthority(c.env.CONNECTIONS_DB, review.plan, actor.actorId);
+    await assertCurrentWorkDomain(c.env.SPINE, await secretString(c.env.SERVICE_SECRET), review.plan, {db:c.env.CONNECTIONS_DB,pipeline:c.env.PIPELINE,secret:await secretString(c.env.SERVICE_SECRET)});
+    await assertPlanDomainAuthority(c.env.CONNECTIONS_DB, review.plan, actor.actorId, executableDomainAccess);
     const outcome = await readDecisionOutcome(c.env.DB, review.plan, review.decision);
     if (outcome.decision?.decision !== "approve" || outcome.execution || !secret)
       return c.json({ success: true, ...outcome });
     // A replay cannot resurrect a rejected/dispatched plan. Only the recorded
     // approver can obtain a token, and Hermes rechecks current authority again.
     if (outcome.decision.decided_by !== actor.actorId) throw new ReviewDenied("approval_owner_changed", 403);
-    await assertPlanDomainAuthority(c.env.CONNECTIONS_DB, review.plan, actor.actorId);
+    await assertCurrentWorkDomain(c.env.SPINE, await secretString(c.env.SERVICE_SECRET), review.plan, {db:c.env.CONNECTIONS_DB,pipeline:c.env.PIPELINE,secret:await secretString(c.env.SERVICE_SECRET)});
+    await assertPlanDomainAuthority(c.env.CONNECTIONS_DB, review.plan, actor.actorId, executableDomainAccess);
     const approval = await issueApprovalToken({ decision: review.decision, approver: review.reviewer,
       policy: review.policy, connectionId: review.plan.connectionId, secret, ttlSeconds: input.ttlSeconds });
     return c.json({ success: true, ...outcome, approval_token: approval.token,
@@ -636,7 +689,8 @@ app.post("/v1/authority/execution-preflight", async (c) => {
     const fabric = fabricFor(c.env.DB, c.env.CONNECTIONS_DB, c.env, await secretString(c.env.SERVICE_SECRET));
     if (!fabric) return c.json({ error: "capability_registry_unavailable" }, 503);
     await assertHumanDecision(c.env.DB, plan, decision, parsed.data.approved_by);
-    await assertFreshExecutionAuthority({ db: c.env.DB, connectionsDb: c.env.CONNECTIONS_DB, fabric, plan, decision, approvedBy: parsed.data.approved_by });
+    await assertFreshExecutionAuthority({ db: c.env.DB, connectionsDb: c.env.CONNECTIONS_DB, fabric, plan, decision, approvedBy: parsed.data.approved_by,
+      assertWorkDomain: async plan => assertCurrentWorkDomain(c.env.SPINE, await secretString(c.env.SERVICE_SECRET), plan, {db:c.env.CONNECTIONS_DB,pipeline:c.env.PIPELINE,secret:await secretString(c.env.SERVICE_SECRET)}) });
     return c.json({ allowed: true, plan_hash: plan.planHash, decision_id: decision.id });
   } catch (error) {
     if (error instanceof ReviewDenied || error instanceof PlanDomainAuthorityDenied) return c.json({ error: error.code }, error.status);
@@ -711,6 +765,29 @@ app.post("/v1/authority/idempotency/claim", async (c) => {
   } catch (error) { return reviewError(c, error); }
 });
 
+app.get("/v1/authority/refusals/:executionId", async c => {
+  c.header("Cache-Control", "private, no-store");
+  if (!(await isTrustedService(c.req.raw.headers, c.env))) return c.json({ error: "forbidden" }, 403);
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "tenant_required" }, 400);
+  if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
+  try {
+    const refusal = await getExecutionRefusal(c.env.DB, tenantId, c.req.param("executionId"));
+    return refusal ? c.json({ refusal }) : c.json({ error: "refusal_not_found" }, 404);
+  } catch (error) { return reviewError(c, error); }
+});
+
+/** Only the trusted runtime records a stop before dispatch; never releases the claim. */
+app.post("/v1/authority/refusals", async (c) => {
+  if (!(await isTrustedService(c.req.raw.headers, c.env))) return c.json({ error: "forbidden" }, 403);
+  if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
+  const parsed = ExecutionRefusalSchema.safeParse(await c.req.json().catch(() => null));
+  if (!parsed.success) return c.json({ error: "invalid_refusal" }, 400);
+  if (c.req.header("x-tenant-id") !== parsed.data.tenantId) return c.json({ error: "tenant_mismatch" }, 403);
+  try { return c.json({ recorded: true, refusal: await recordExecutionRefusal(c.env.DB, parsed.data) }, 201); }
+  catch (error) { return reviewError(c, error); }
+});
+
 /** Reconciliation results, recorded as evidence before promotion. */
 app.post("/v1/authority/reconciliations", async (c) => {
   if (!(await isTrustedService(c.req.raw.headers, c.env))) return c.json({ error: "forbidden" }, 403);
@@ -737,7 +814,7 @@ const CheckActionSchema = z.object({
   action_type: z.string(),
   capability_id: z.string().optional(),
   priority: z.string().optional(),
-  parameters: z.record(z.unknown()).optional(),
+  parameters: z.record(z.string(), z.unknown()).optional(),
   entity_id: z.string().optional(),
   tenant_id: z.string().optional(),
 });

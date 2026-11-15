@@ -8,6 +8,7 @@ import {
   type AccessGrantsEvidence,
   type AccessGrantScope,
 } from "@spineworkspace/contracts";
+import { consoleRecordTitleClass } from "@/components/console/console-fields";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { useBoardScope } from "@/lib/board-scope-context";
 const base = "/api/v1/access-grants";
@@ -160,7 +161,7 @@ function GrantsSession({ scope }: { scope: string }) {
     >
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm leading-6 text-muted-foreground">
             Organization-wide · current decision for each host · up to 100 records
           </p>
           <Button
@@ -174,7 +175,7 @@ function GrantsSession({ scope }: { scope: string }) {
             Refresh consent
           </Button>
         </div>
-        {evidence.isLoading ? <p role="status">Reading your consent records…</p> : null}
+        {evidence.isLoading ? <p role="status" className="text-sm leading-6 text-muted-foreground">Reading your consent records…</p> : null}
         {evidence.error ? (
           <Banner variant="warning" title="Consent records unavailable">
             Your current access could not be confirmed. Previous records are hidden.
@@ -203,9 +204,9 @@ function GrantsSession({ scope }: { scope: string }) {
           <section
             role="dialog"
             aria-labelledby="consent-revoke-title"
-            className="rounded-md border p-4 space-y-3"
+            className="space-y-3 rounded-lg border border-border bg-card p-4 shadow-sm"
           >
-            <h3 id="consent-revoke-title" className="font-medium">
+            <h3 id="consent-revoke-title" className={consoleRecordTitleClass}>
               Review continuity revocation
             </h3>
             {reviewed ? (
@@ -214,7 +215,7 @@ function GrantsSession({ scope }: { scope: string }) {
                   Revoke {reviewed.host ?? reviewed.clientId}&apos;s continuity access across this
                   organization?
                 </p>
-                <p className="text-sm">
+                <p className="text-sm leading-6">
                   Scopes: {reviewed.scopes.join(", ") || "None recorded"}. Provider connections and
                   MCP OAuth tokens remain managed separately.
                 </p>
@@ -242,26 +243,26 @@ function GrantsSession({ scope }: { scope: string }) {
         ) : null}
         {data ? (
           <>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm leading-6 text-muted-foreground">
               Tenants consent ledger · checked {time(data.observedAt)}
               {data.truncated ? " · more records exist outside this window" : ""}
             </p>
             {data.records.length ? (
               <ul className="space-y-3">
                 {data.records.map((record) => (
-                  <li key={record.id} className="rounded-md border p-4">
-                    <h3 className="font-medium">{record.host ?? record.clientId}</h3>
-                    <p className="text-sm">
+                  <li key={record.id} className="rounded-lg border border-border bg-card p-4 shadow-sm">
+                    <h3 className={consoleRecordTitleClass}>{record.host ?? record.clientId}</h3>
+                    <p className="text-sm leading-6">
                       {record.effective
                         ? "Active continuity access"
                         : record.decision === "granted"
                           ? "Inactive or expired continuity access"
                           : `${record.decision} continuity access`}
                     </p>
-                    <p className="mt-1 break-all text-sm">
+                    <p className="mt-1 break-all text-sm leading-6">
                       Scopes: {record.scopes.join(", ") || "None recorded"}
                     </p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-sm leading-6 text-muted-foreground">
                       Recorded {time(record.createdAt)} · expires {time(record.expiresAt)}
                       {record.revokedAt ? ` · revoked ${time(record.revokedAt)}` : ""}
                     </p>

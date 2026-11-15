@@ -79,11 +79,7 @@ const EXPECTED_13_CANONICAL_DOMAINS = [
   "founderops",
 ] as const;
 
-const EXPECTED_3_COMPATIBILITY_ALIASES = [
-  "businessops",
-  "ops",
-  "personal",
-] as const;
+const EXPECTED_3_COMPATIBILITY_ALIASES = ["businessops", "ops", "personal"] as const;
 
 const EXPECTED_5_WEB_ROUTES = [
   "app.spineworkspace.com",
@@ -103,12 +99,16 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
 
     const marketingRoutes = parseRoutesFromWrangler(marketingWranglerPath);
     const webRoutes = parseRoutesFromWrangler(webWranglerPath);
-    const platformRoutes = parseRoutesFromWrangler(resolve(__dirname, "../../platform/wrangler.jsonc"));
+    const platformRoutes = parseRoutesFromWrangler(
+      resolve(__dirname, "../../platform/wrangler.jsonc")
+    );
 
     it("apps/marketing/wrangler.jsonc configures exactly 18 custom domain routes in env.prod", () => {
       expect(marketingRoutes).toHaveLength(18);
       for (const route of marketingRoutes) {
-        expect(route.custom_domain, `Route ${route.pattern} must have custom_domain: true`).toBe(true);
+        expect(route.custom_domain, `Route ${route.pattern} must have custom_domain: true`).toBe(
+          true
+        );
       }
     });
 
@@ -128,7 +128,10 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
       const patterns = new Set(marketingRoutes.map((r) => r.pattern));
       for (const domain of EXPECTED_13_CANONICAL_DOMAINS) {
         const expectedPattern = `${domain}.spineworkspace.com`;
-        expect(patterns.has(expectedPattern), `Missing canonical domain route: ${expectedPattern}`).toBe(true);
+        expect(
+          patterns.has(expectedPattern),
+          `Missing canonical domain route: ${expectedPattern}`
+        ).toBe(true);
       }
     });
 
@@ -136,7 +139,10 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
       const patterns = new Set(marketingRoutes.map((r) => r.pattern));
       for (const alias of EXPECTED_3_COMPATIBILITY_ALIASES) {
         const expectedPattern = `${alias}.spineworkspace.com`;
-        expect(patterns.has(expectedPattern), `Missing compatibility lens alias route: ${expectedPattern}`).toBe(true);
+        expect(
+          patterns.has(expectedPattern),
+          `Missing compatibility lens alias route: ${expectedPattern}`
+        ).toBe(true);
       }
     });
 
@@ -145,7 +151,10 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
       const patterns = webRoutes.map((r) => r.pattern);
       expect(new Set(patterns).size).toBe(5);
       for (const route of webRoutes) {
-        expect(route.custom_domain, `Web route ${route.pattern} must have custom_domain: true`).toBe(true);
+        expect(
+          route.custom_domain,
+          `Web route ${route.pattern} must have custom_domain: true`
+        ).toBe(true);
       }
       for (const expected of EXPECTED_5_WEB_ROUTES) {
         expect(patterns).toContain(expected);
@@ -153,12 +162,18 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
     });
 
     it("preserves all 24 hosts across three workers with exclusive Platform ownership", () => {
-      expect(platformRoutes).toEqual([{ pattern: "platform.spineworkspace.com", custom_domain: true }]);
-      const patterns = [...marketingRoutes, ...webRoutes, ...platformRoutes].map((route) => route.pattern);
+      expect(platformRoutes).toEqual([
+        { pattern: "platform.spineworkspace.com", custom_domain: true },
+      ]);
+      const patterns = [...marketingRoutes, ...webRoutes, ...platformRoutes].map(
+        (route) => route.pattern
+      );
       expect(patterns).toHaveLength(24);
       expect(new Set(patterns).size, "Every frontend host must have exactly one owner").toBe(24);
       expect(webRoutes.map((route) => route.pattern)).not.toContain("platform.spineworkspace.com");
-      expect(marketingRoutes.map((route) => route.pattern)).not.toContain("platform.spineworkspace.com");
+      expect(marketingRoutes.map((route) => route.pattern)).not.toContain(
+        "platform.spineworkspace.com"
+      );
     });
 
     it("verifies that no domain door route from marketing is shadowed anywhere in apps/web/wrangler.jsonc", () => {
@@ -308,11 +323,13 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
 
         expect(res.status, `${urlStr} must 302 redirect`).toBe(302);
         const location = res.headers.get("location");
-        expect(location).toBe(u.searchParams.get("workflow") === "sales"
-          ? lensSignInUrl("sales")
-          : u.searchParams.get("return") === "/workspace"
-            ? "https://app.spineworkspace.com/login?next=%2Fworkspace"
-            : "https://app.spineworkspace.com/login?next=%2Fworkspace%2Fmy-work");
+        expect(location).toBe(
+          u.searchParams.get("workflow") === "sales"
+            ? lensSignInUrl("sales")
+            : u.searchParams.get("return") === "/workspace"
+              ? "https://app.spineworkspace.com/login?next=%2Fworkspace"
+              : "https://app.spineworkspace.com/login?next=%2Fworkspace%2Fmy-work"
+        );
       }
     });
 
@@ -433,19 +450,25 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
       expect(html).toContain("Get started");
       expect(html).toContain('href="/get-started"');
       expect(html).toContain(`href="${SITE_LINKS.app}/login"`);
-      expect(html).toContain("Log in");
+      expect(html).toContain("Sign in");
 
-      // Verify no generic sign in / sign up links
-      // When rendered as default, "Sign in" should not appear in desktop or mobile
+      // The apex navigation uses the requested Sign in label and still omits generic signup.
       const hasGenericSignIn = />\s*Sign in\s*</i.test(html);
       const hasGenericSignUp = />\s*Sign up\s*</i.test(html);
-      expect(hasGenericSignIn, "Apex SiteHeader must not render generic 'Sign in' link").toBe(false);
-      expect(hasGenericSignUp, "Apex SiteHeader must not render generic 'Sign up' link").toBe(false);
+      expect(hasGenericSignIn, "Apex SiteHeader must render the requested 'Sign in' link").toBe(
+        true
+      );
+      expect(hasGenericSignUp, "Apex SiteHeader must not render generic 'Sign up' link").toBe(
+        false
+      );
     });
 
     it("offers a waitlist and existing-user login for a coming-soon solution", () => {
       const html = renderToStaticMarkup(
-        React.createElement<SiteHeaderProps>(SiteHeader, { variant: "lens", lensHostLabel: "sales" })
+        React.createElement<SiteHeaderProps>(SiteHeader, {
+          variant: "lens",
+          lensHostLabel: "sales",
+        })
       );
       expect(html).toContain(`href="${SITE_LINKS.app}/login"`);
       expect(html).toContain('href="#waitlist"');
@@ -455,7 +478,10 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
 
     it("offers design-partner entry and scoped login for Account Success", () => {
       const html = renderToStaticMarkup(
-        React.createElement<SiteHeaderProps>(SiteHeader, { variant: "lens", lensHostLabel: "account-success" })
+        React.createElement<SiteHeaderProps>(SiteHeader, {
+          variant: "lens",
+          lensHostLabel: "account-success",
+        })
       );
       expect(html).toContain(lensSignInUrl("account-success").replace(/&/g, "&amp;"));
       expect(html).toContain('href="#design-partner"');

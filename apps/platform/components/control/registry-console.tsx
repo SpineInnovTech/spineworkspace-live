@@ -1,7 +1,18 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Banner, Button, Panel, StatusPill } from "@spineworkspace/design-system";
+import {
+  Banner,
+  Button,
+  CoreTable,
+  CoreTableBody,
+  CoreTableCell,
+  CoreTableHead,
+  CoreTableHeader,
+  CoreTableRow,
+  Panel,
+  StatusPill,
+} from "@spineworkspace/design-system";
 import {
   parseRegistryConsole,
   parseRegistryReviewRead,
@@ -13,6 +24,7 @@ import {
 } from "@spineworkspace/contracts";
 import { useBoardScope } from "@/lib/board-scope-context";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
+import { ConsoleSelect, ConsoleTextarea } from "@/components/console/console-fields";
 
 class ReadError extends Error {
   constructor(readonly status: number) {
@@ -43,7 +55,6 @@ async function read(scope: string, path = "") {
     throw new ReadError(503);
   return body.data;
 }
-const cell = "border-b border-border p-3 text-left text-sm align-top";
 function Records({
   title,
   rows,
@@ -55,40 +66,38 @@ function Records({
 }) {
   return (
     <Panel title={title} description={description}>
-      <p className="mb-2 text-xs text-muted-foreground">
+      <p className="mb-2 text-sm leading-6 text-muted-foreground">
         {rows.length} records reported by this owner
       </p>
       {rows.length === 0 ? (
         <p>No records reported in this scope.</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr>
-                {["Identity", "Kind / version", "Owner state", "References"].map((v) => (
-                  <th key={v} className={cell}>
-                    {v}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((v) => (
-                <tr key={`${v.kind}:${v.id}`}>
-                  <td className={cell}>{v.id}</td>
-                  <td className={cell}>
-                    {v.kind} · {v.version ?? "version not reported"}
-                  </td>
-                  <td className={cell}>{v.state}</td>
-                  <td className={cell}>
-                    {[v.capabilityId, v.bindingId, v.transport].filter(Boolean).join(" · ") ||
-                      "None reported"}
-                  </td>
-                </tr>
+        <CoreTable>
+          <CoreTableHeader>
+            <CoreTableRow>
+              {["Identity", "Kind / version", "Owner state", "References"].map((v) => (
+                <CoreTableHead scope="col" key={v}>
+                  {v}
+                </CoreTableHead>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </CoreTableRow>
+          </CoreTableHeader>
+          <CoreTableBody>
+            {rows.map((v) => (
+              <CoreTableRow key={`${v.kind}:${v.id}`}>
+                <CoreTableCell>{v.id}</CoreTableCell>
+                <CoreTableCell>
+                  {v.kind} · {v.version ?? "version not reported"}
+                </CoreTableCell>
+                <CoreTableCell>{v.state}</CoreTableCell>
+                <CoreTableCell>
+                  {[v.capabilityId, v.bindingId, v.transport].filter(Boolean).join(" · ") ||
+                    "None reported"}
+                </CoreTableCell>
+              </CoreTableRow>
+            ))}
+          </CoreTableBody>
+        </CoreTable>
       )}
     </Panel>
   );
@@ -278,7 +287,7 @@ function RegistrySession({ scope }: { scope: string }) {
           </Button>
         ) : null}
       </div>
-      {loading ? <p role="status">Reading authoritative registries…</p> : null}
+      {loading ? <p role="status" className="text-sm leading-6 text-muted-foreground">Reading authoritative registries…</p> : null}
       {error ? (
         <Banner
           variant="warning"
@@ -310,32 +319,30 @@ function RegistrySession({ scope }: { scope: string }) {
         <section
           role="dialog"
           aria-label="Review exact registry snapshot"
-          className="rounded border p-4 space-y-3"
+          className="space-y-3 rounded-lg border border-border bg-card p-4 shadow-sm"
         >
           <p>
             Review snapshot <span className="break-all font-mono">{data.snapshotHash}</span> from{" "}
             {data.observedAt}. This records your inspection only.
           </p>
-          <label className="block">
+          <label className="block text-sm leading-6">
             Assessment
-            <select
+            <ConsoleSelect
               aria-label="Assessment"
               value={verdict}
               onChange={(e) => setVerdict(e.target.value as RegistryReviewCommand["verdict"])}
-              className="block border p-2"
             >
               <option value="reviewed">Reviewed</option>
               <option value="needs_attention">Needs attention</option>
-            </select>
+            </ConsoleSelect>
           </label>
-          <label className="block">
+          <label className="block text-sm leading-6">
             Review note
-            <textarea
+            <ConsoleTextarea
               aria-label="Review note"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               maxLength={1000}
-              className="block w-full border p-2"
             />
           </label>
           <Button
@@ -366,31 +373,39 @@ function RegistrySession({ scope }: { scope: string }) {
               Compiler {data.snapshot.compiled.compilerVersion} ·{" "}
               {data.snapshot.compiled.environment} · {data.snapshot.compiled.authority} authority
             </p>
-            <p className="break-all font-mono text-xs">
+            <p className="break-all font-mono text-sm leading-6">
               Effective configuration: {data.snapshot.compiled.effectiveConfigSha}
             </p>
-            <p className="break-all font-mono text-xs">Snapshot: {data.snapshotHash}</p>
+            <p className="break-all font-mono text-sm leading-6">Snapshot: {data.snapshotHash}</p>
             <p className="my-2">
               Definitions remain versioned in Git. Capability metadata remains in Integration
               Management. Review receipts are immutable records owned by Tenants operator audit.
             </p>
-            <div className="flex flex-wrap gap-4 text-sm underline">
-              <a
-                href="https://github.com/SpineInnovTech/spineworkspace-live/tree/main/config"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Review definition sources
-              </a>
-              <a
-                href="https://github.com/SpineInnovTech/spineworkspace-live/blob/main/docs/canon/REPO-LAYOUT-CONFIG-MAP.md"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Registry ownership map
-              </a>
-              <Link href="/capabilities">Inspect capability eligibility</Link>
-              <Link href="/integrate/hosts">Inspect host connections</Link>
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+              <Button asChild variant="link" className="h-auto px-0">
+                <a
+                  href="https://github.com/SpineInnovTech/spineworkspace-live/tree/main/config"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Review definition sources
+                </a>
+              </Button>
+              <Button asChild variant="link" className="h-auto px-0">
+                <a
+                  href="https://github.com/SpineInnovTech/spineworkspace-live/blob/main/docs/canon/REPO-LAYOUT-CONFIG-MAP.md"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Registry ownership map
+                </a>
+              </Button>
+              <Button asChild variant="link" className="h-auto px-0">
+                <Link href="/capabilities">Inspect capability eligibility</Link>
+              </Button>
+              <Button asChild variant="link" className="h-auto px-0">
+                <Link href="/integrate/hosts">Inspect host connections</Link>
+              </Button>
             </div>
           </Panel>
           <Panel
@@ -413,12 +428,12 @@ function RegistrySession({ scope }: { scope: string }) {
             {data.truncated ? <p>Only the latest 100 reviews are shown.</p> : null}
             {data.reviews.length ? (
               data.reviews.map((v) => (
-                <article key={v.id} className="border-b py-3 text-sm">
+                <article key={v.id} className="border-b py-3 text-sm leading-6">
                   <p>
                     {v.verdict} · {v.actorId} · {v.createdAt}
                   </p>
                   <p>{v.reason}</p>
-                  <p className="break-all font-mono text-xs">{v.snapshotHash}</p>
+                  <p className="break-all font-mono text-sm leading-6">{v.snapshotHash}</p>
                 </article>
               ))
             ) : (

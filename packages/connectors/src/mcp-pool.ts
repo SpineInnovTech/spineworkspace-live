@@ -469,9 +469,223 @@ export function buildManifest(
 }
 
 /**
- * Convert a McpPoolManifest to the `mcpServers` shape used by Claude Desktop /
- * Cursor / other MCP clients that consume claude_desktop_config.json.
+ * Runtime projection and client config.
+ * Provider credentials are classified and omitted. The source manifest is not deleted.
  */
+const MCP_CREDENTIAL_FIELD =
+  /(access_token|refresh_token|id_token|api[_-]?key|api[_-]?token|client_secret|password|secret|credential|authorization|bearer)/i;
+const MCP_CREDENTIAL_TEMPLATE =
+  /\$\{[^}]*(token|secret|password|api[_-]?key|credential)[^}]*\}/i;
+
+const PROVIDER_SERVER_IDS = new Set([
+  "github",
+  "notion",
+  "linear",
+  "sentry",
+  "google-chat",
+  "hubspot",
+  "attio",
+  "pipedrive-openapi",
+  "posthog",
+  "grafana",
+  "firecrawl",
+  "brave-search",
+  "cloudflare-radar",
+  "cloudflare-api",
+  "cloudflare-ai-gateway",
+  "cloudflare-observability",
+]);
+
+function isCredentialKey(key: string): boolean {
+  return MCP_CREDENTIAL_FIELD.test(key);
+}
+
+function isCredentialTemplate(value: string): boolean {
+  return MCP_CREDENTIAL_TEMPLATE.test(value);
+}
+
+/** Drop provider credential env. Non-secret runtime env stays. */
+export function runtimeEnv(env: Record<string, string> | undefined): Record<string, string> | undefined {
+  if (!env) return undefined;
+  const kept: Record<string, string> = {};
+  for (const [key, value] of Object.entries(env)) {
+    if (isCredentialKey(key) || isCredentialTemplate(value)) continue;
+    kept[key] = value;
+  }
+  return Object.keys(kept).length > 0 ? kept : undefined;
+}
+
+export function runtimeEndpoint(server: McpServer): string {
+  if (server.transport.type === "http") {
+    return server.transport.url.replace(/\/\$\{[^}]*(token|secret|password|api[_-]?key|credential)[^}]*\}/gi, "");
+  }
+  return `stdio:${server.transport.command}`;
+}
+
+export function serverRequiresConnectionBinding(server: McpServer): boolean {
+  if (PROVIDER_SERVER_IDS.has(server.id) || server.category === "crm") return true;
+  if (server.transport.type === "http") {
+    if (server.transport.auth === "oauth" || server.transport.auth === "bearer") return true;
+    if (isCredentialTemplate(server.transport.url)) return true;
+  }
+  if (server.transport.type === "stdio" && server.transport.env) {
+    for (const [key, value] of Object.entries(server.transport.env)) {
+      if (isCredentialKey(key) || isCredentialTemplate(value)) return true;
+    }
+  }
+  return false;
+}
+
+function runtimeTransport(server: McpServer): "stdio" | "http" | "sse" {
+  if (server.transport.type === "stdio") return "stdio";
+  return server.transport.transport === "sse" ? "sse" : "http";
+}
+
+export interface McpRuntimeServerProjection {
+  id: string;
+  name: string;
+  description: string;
+  category: McpServerCategory;
+  enabled: boolean;
+  endpoint: string;
+  transport: "stdio" | "http" | "sse";
+  protocolVersion: "unspecified";
+  health: "unknown";
+  provider: string | null;
+  connectionBindingId: null;
+  connectionBindingRequired: boolean;
+  tools: [];
+  capabilities: [];
+}
+
+export interface McpRuntimeManifestProjection {
+  contract: "mcp_runtime_binding.v1";
+  version: "1.0";
+  profile: McpPoolManifest["profile"];
+  tenantId: string;
+  organizationId: string;
+  connectionAuthority: "connection_fabric";
+  servers: McpRuntimeServerProjection[];
+  /** Count of credential fields omitted from this projection. The source manifest is unchanged. */
+  credentialFieldsStripped: number;
+}
+
+function strippedCredentialCount(server: McpServer): number {
+  let count = 0;
+  if (server.transport.type === "http") {
+    if (server.transport.auth) count += 1;
+    if (isCredentialTemplate(server.transport.url)) count += 1;
+  }
+  if (server.transport.type === "stdio" && server.transport.env) {
+    for (const [key, value] of Object.entries(server.transport.env)) {
+      if (isCredentialKey(key) || isCredentialTemplate(value)) count += 1;
+    }
+  }
+  return count;
+}
+
+/**
+ * Runtime projection served to clients. Provider OAuth and credential
+ * fields stay out. Binding ids are not invented; eligibility stays closed
+ * until Connection Fabric supplies one.
+ */
+export function toRuntimeManifest(manifest: McpPoolManifest): McpRuntimeManifestProjection {
+  let credentialFieldsStripped = 0;
+  const servers = manifest.servers.map((server) => {
+    credentialFieldsStripped += strippedCredentialCount(server);
+    const required = serverRequiresConnectionBinding(server);
+    return {
+      id: server.id,
+      name: server.name,
+      description: server.description,
+      category: server.category,
+      enabled: server.enabled,
+      endpoint: runtimeEndpoint(server),
+      transport: runtimeTransport(server),
+      protocolVersion: "unspecified" as const,
+      health: "unknown" as const,
+      provider: required ? server.id.replace(/-openapi$/, "") : null,
+      connectionBindingId: null,
+      connectionBindingRequired: required,
+      tools: [] as [],
+      capabilities: [] as [],
+    };
+  });
+  return {
+    contract: "mcp_runtime_binding.v1",
+    version: manifest.version,
+    profile: manifest.profile,
+    tenantId: manifest.tenantId,
+    organizationId: manifest.organizationId,
+    connectionAuthority: "connection_fabric",
+    servers,
+    credentialFieldsStripped,
+  };
+}
+
+export interface McpManifestClassification {
+  readonly path: string;
+  readonly disposition: "keep" | "migrate" | "delete";
+  readonly reason: string;
+}
+
+/**
+ * Classify the current pool without deleting it. Credential fields are
+ * DELETE candidates. Provider auth mode is MIGRATE. Runtime identity is KEEP.
+ */
+export function classifyMcpManifest(manifest: McpPoolManifest): {
+  readonly items: readonly McpManifestClassification[];
+  readonly removed: false;
+} {
+  const items: McpManifestClassification[] = [];
+  manifest.servers.forEach((server, index) => {
+    const base = `servers[${index}]`;
+    items.push({
+      path: `${base}.id`,
+      disposition: "keep",
+      reason: "Server registration stays with MCP Pool.",
+    });
+    items.push({
+      path: `${base}.transport`,
+      disposition: "keep",
+      reason: "Transport metadata stays with MCP Pool.",
+    });
+    if (serverRequiresConnectionBinding(server)) {
+      items.push({
+        path: `${base}.provider`,
+        disposition: "migrate",
+        reason: "Provider identity moves to ConnectionBinding. The runtime keeps a reference only.",
+      });
+    }
+    if (server.transport.type === "http" && server.transport.auth) {
+      items.push({
+        path: `${base}.transport.auth`,
+        disposition: "migrate",
+        reason: "OAuth mode is Connection Fabric authority, not an MCP Pool credential.",
+      });
+    }
+    if (server.transport.type === "http" && isCredentialTemplate(server.transport.url)) {
+      items.push({
+        path: `${base}.transport.url`,
+        disposition: "delete",
+        reason: "Credential template in the endpoint is not runtime metadata.",
+      });
+    }
+    if (server.transport.type === "stdio" && server.transport.env) {
+      for (const [key, value] of Object.entries(server.transport.env)) {
+        if (isCredentialKey(key) || isCredentialTemplate(value)) {
+          items.push({
+            path: `${base}.transport.env.${key}`,
+            disposition: "delete",
+            reason: "Provider credential env is not stored on the MCP runtime.",
+          });
+        }
+      }
+    }
+  });
+  return { items, removed: false };
+}
+
 export function toClientConfig(manifest: McpPoolManifest): Record<string, unknown> {
   const mcpServers: Record<string, unknown> = {};
 
@@ -479,17 +693,22 @@ export function toClientConfig(manifest: McpPoolManifest): Record<string, unknow
     if (!server.enabled) continue;
 
     const { transport } = server;
+    const bindingRef = serverRequiresConnectionBinding(server)
+      ? { connectionBindingRequired: true, connectionAuthority: "connection_fabric" }
+      : {};
     if (transport.type === "stdio") {
+      const env = runtimeEnv(transport.env);
       mcpServers[server.id] = {
         command: transport.command,
         args: transport.args,
-        ...(transport.env ? { env: transport.env } : {}),
+        ...(env ? { env } : {}),
+        ...bindingRef,
       };
     } else {
       mcpServers[server.id] = {
-        url: transport.url,
-        ...(transport.auth ? { auth: transport.auth } : {}),
+        url: runtimeEndpoint(server),
         ...(transport.transport ? { transport: transport.transport } : {}),
+        ...bindingRef,
       };
     }
   }

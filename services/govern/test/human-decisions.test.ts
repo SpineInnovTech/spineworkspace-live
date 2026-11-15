@@ -7,7 +7,7 @@ import govern from "../src/index";
 import { reviewFixture } from "./review-fixture";
 
 const fixtures: Awaited<ReturnType<typeof reviewFixture>>[] = [];
-async function fixture() { const value = await reviewFixture(); fixtures.push(value); return value; }
+async function fixture(domain?: string) { const value = await reviewFixture(domain); fixtures.push(value); return value; }
 afterEach(() => { for (const f of fixtures.splice(0)) f.raw.close(); });
 
 it("allows the current original actor to read their own outcome without acquiring approval authority", async () => {
@@ -149,7 +149,8 @@ async function execute(f: Awaited<ReturnType<typeof fixture>>, options: { respon
     if (request.url.endsWith("/dispatch")) return Response.json({ acknowledged: true, provider_reference: "fixture-message" });
     return Response.json({ observed_effects: options.noObservation ? [] : body.expected_effects?.map((effect) => ({
       kind: effect.kind, operation: effect.operation, targetType: effect.targetType,
-      observedAt: options.staleObservation ? "2000-01-01T00:00:00.000Z" : new Date().toISOString(), source: options.responseOnly ? "provider_response" : "provider_read_back", attributes: { status: "SENT" },
+      ...(f.plan.capabilityId === "crm.account.update" ? {targetId:"sf-123"} : {}),
+      observedAt: options.staleObservation ? "2000-01-01T00:00:00.000Z" : new Date().toISOString(), source: options.responseOnly ? "provider_response" : "provider_read_back", attributes: f.plan.capabilityId === "crm.account.update" ? {name:"Fixture"} : { status: "SENT" },
     })) });
   } };
   const response = await hermes.request("/execute", { method: "POST", headers: { "content-type": "application/json", "x-service-secret": "fixture-service" },
@@ -323,12 +324,17 @@ it.each(["actor", "reviewer"])("blocks a previously issued token after %s domain
   expect(response.status).toBe(403); expect(calls).toEqual([]);
   expect(f.raw.prepare("SELECT * FROM execution_reconciliations").all()).toHaveLength(0);
 });
-it("rechecks domain policy after the awaited dispatch claim, before contacting the provider", async () => {
+it("persists an independently readable refusal after revocation during the awaited dispatch claim", async () => {
   const f = await fixture(); const approval = await (await f.decide()).json() as { approval_token: string };
   f.hooks.beforeRun = async sql => { if (sql.startsWith("INSERT INTO execution_idempotency")) restrictDomain(f, "actor"); };
   const { response, calls } = await execute(f, { approvalToken: approval.approval_token });
   expect(response.status).toBe(403); expect(calls).toEqual([]);
   expect(f.raw.prepare("SELECT * FROM execution_reconciliations").all()).toHaveLength(0);
+  const outcome = await (await f.outcome()).json();
+  expect(outcome).toMatchObject({ complete: false, execution: { receipt: null, refusal: {
+    reason: "execution_authority_revoked", providerDispatched: false, requiresNewPlan: true,
+  } } });
+  expect((await f.claim("unsafe-retry")).status).toBe(409);
 });
 it.each(['{broken', '[]', '17'])("fails closed on malformed current membership metadata %s", async metadata => {
   const f = await fixture();
@@ -352,7 +358,7 @@ it("checks domain policy again after asynchronous binding resolution", async () 
   const f = await fixture(); const approval = await (await f.decide()).json() as { approval_token: string };
   let reads = 0;
   f.hooks.beforeFirst = async sql => {
-    if (sql.startsWith("SELECT m.metadata FROM tenant_users m") && ++reads === 3) restrictDomain(f, "actor");
+    if (sql.startsWith("SELECT m.metadata, m.role FROM tenant_users m") && ++reads === 3) restrictDomain(f, "actor");
   };
   const { response, calls } = await execute(f, { approvalToken: approval.approval_token });
   expect(response.status).toBe(403); expect(calls).toEqual([]);
@@ -366,4 +372,41 @@ it("refuses expired owner authority even through the direct execution-preflight 
     execution_plan_id: f.plan.id, governance_decision_id: f.decision.id, approved_by: "reviewer",
   });
   expect(response.status).toBe(403); expect(await response.json()).toEqual({error: "decision_expired"});
+});
+
+it("prepares owner-domain-bound authority, approves and executes with current contributors and retains the Work", async () => {
+  const f = await fixture("sales");
+  expect(f.plan.domainAuthority).toMatchObject({ version: 1, source: "spine.work_records", workId: "work-same-item", domainId: "sales", revision: 1, writeIntentId: "work-intent-1" });
+  const { response, calls } = await execute(f);
+  expect(response.status).toBe(200); expect(calls).toHaveLength(2);
+  expect(await (await f.outcome()).json()).toMatchObject({ complete: true, work_id: "work-same-item" });
+});
+it.each(["actor", "reviewer"])("denies bound execution when %s loses the specific domain grant", async principal => {
+  const f = await fixture("sales");
+  const approval = await (await f.decide()).json() as { approval_token: string };
+  restrictDomain(f, principal, "viewer");
+  const result = await execute(f, { approvalToken: approval.approval_token });
+  expect(result.response.status).toBe(403); expect(result.calls).toEqual([]);
+});
+it("requires a new plan if the canonical Work revision or domain changes", async () => {
+  const f = await fixture("sales");
+  f.domainState.revision++;
+  expect((await f.decide()).status).toBe(409);
+  expect(f.raw.prepare("SELECT * FROM governance_human_decisions").all()).toHaveLength(0);
+});
+it("records a refusal if canonical Work changes while acquiring the execution claim", async () => {
+  const f = await fixture("sales");
+  const approval = await (await f.decide()).json() as { approval_token: string };
+  f.hooks.beforeRun = async sql => { if (sql.startsWith("INSERT INTO execution_idempotency")) f.domainState.revision++; };
+  const result = await execute(f, { approvalToken: approval.approval_token });
+  expect(result.response.status).toBe(403); expect(result.calls).toEqual([]);
+  expect(await (await f.outcome()).json()).toMatchObject({ complete: false, execution: { refusal: { providerDispatched: false, requiresNewPlan: true } } });
+});
+it("distinguishes an unavailable owner from revoked authority and persists the pre-dispatch stop", async () => {
+  const f = await fixture("sales");
+  const approval = await (await f.decide()).json() as { approval_token: string };
+  f.hooks.beforeRun = async sql => { if (sql.startsWith("INSERT INTO execution_idempotency")) f.domainState.status = 503; };
+  const result = await execute(f, { approvalToken: approval.approval_token });
+  expect(result.response.status).toBe(503); expect(result.calls).toEqual([]);
+  expect(await (await f.outcome()).json()).toMatchObject({ execution: { refusal: { reason: "execution_authority_unavailable", providerDispatched: false } } });
 });

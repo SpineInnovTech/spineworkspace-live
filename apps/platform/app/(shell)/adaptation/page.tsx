@@ -1,4 +1,5 @@
 import { BoardSurfaceView } from "@/components/board/board-surface-view";
+import { ConsolePage } from "@/components/console/module-page";
 
 export const metadata = {
   title: "Adaptation — SpineWorkspace Platform",
@@ -6,14 +7,21 @@ export const metadata = {
 
 export default function AdaptationPage() {
   return (
-    <BoardSurfaceView
-      surfaceId="adaptation"
+    <ConsolePage
+      route="/adaptation"
       title="Adaptation"
       description="Continuity and adaptation state reported by the runtime."
-      drilldowns={[
-        { href: "/memory", label: "Memory" },
-        { href: "/health", label: "Health" },
-      ]}
-    />
+    >
+      <BoardSurfaceView
+        framed
+        surfaceId="adaptation"
+        title="Adaptation"
+        description="Continuity and adaptation state reported by the runtime."
+        drilldowns={[
+          { href: "/memory", label: "Memory" },
+          { href: "/health", label: "Health" },
+        ]}
+      />
+    </ConsolePage>
   );
 }

@@ -1,0 +1,183 @@
+/**
+ * @vitest-environment jsdom
+ */
+import { createRoot, type Root } from "react-dom/client";
+import { act } from "react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { CapabilityArchitecture } from "./capability-architecture";
+import { CommercialPlaybook } from "./commercial-playbook";
+import { CumulativePlan } from "./cumulative-plan";
+import { IntelligenceMemory } from "./intelligence-memory";
+import { PricingStrategy } from "./pricing-strategy";
+
+function expectOneHeading(container: HTMLElement, title: string) {
+  const headings = [...container.querySelectorAll("h1")].map((node) => node.textContent?.trim());
+  expect(headings).toEqual([title]);
+}
+
+describe("estate planning notes", () => {
+  let container: HTMLDivElement;
+  let root: Root;
+
+  beforeEach(() => {
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(async () => {
+    await act(async () => {
+      root.unmount();
+    });
+    container.remove();
+  });
+
+  it("does not present unread traffic as a live commercial measurement", async () => {
+    await act(async () => {
+      root.render(<CommercialPlaybook />);
+    });
+    const text = container.textContent ?? "";
+    expectOneHeading(container, "Commercial Playbook");
+    expect(text).toContain("traffic and revenue are not measured");
+    expect(text).not.toContain("1,030 uniques");
+    expect(text).not.toContain("21k req/day");
+    expect(text).not.toContain("% ready");
+    expect(text).toContain("recorded 85");
+    expect(container.querySelector('a[href="/overview"]')).not.toBeNull();
+    expect(container.firstElementChild?.className).toContain("bg-background");
+    expect(container.innerHTML).not.toContain("bg-[#0a0a0b]");
+    expect(container.innerHTML).not.toContain("max-w-[1280px]");
+    expect(container.innerHTML).not.toContain("text-[10px]");
+    const target = [...container.querySelectorAll("div")].find((node) => node.textContent === "7 days");
+    expect(target?.className).toContain("font-mono");
+    expect(target?.className).toContain("text-lg");
+  });
+
+  it("sends recorded prices to billing instead of a checkout button", async () => {
+    await act(async () => {
+      root.render(<PricingStrategy />);
+    });
+    const text = container.textContent ?? "";
+    expectOneHeading(container, "Pricing Strategy");
+    expect(text).toContain("Checkout is not on this page.");
+    expect(text).toContain("Illustrative arithmetic");
+    expect(text).not.toContain("Live estimate");
+    expect(text).not.toContain("Start free — pay for flow");
+    const billing = container.querySelector('a[href="/billing"]');
+    expect(billing).not.toBeNull();
+    expect(billing?.className).toContain("bg-primary");
+    expect(billing?.className).not.toContain("rounded-full");
+    expect(container.querySelector("button")).toBeNull();
+    const poster = [...container.querySelectorAll("p")].find((node) => node.textContent?.includes("Connectors are free."));
+    expect(poster?.className).toContain("text-2xl");
+    expect(poster?.className).toContain("sm:text-3xl");
+    expect(poster?.parentElement?.parentElement?.className).toContain("py-4");
+    expect(container.innerHTML).not.toContain("pt-8");
+    expect(container.innerHTML).not.toContain("pt-10");
+    expect(container.firstElementChild?.className).toContain("bg-background");
+    expect(container.innerHTML).not.toContain("bg-[#0a0a0b]");
+    expect(container.innerHTML).not.toContain("max-w-[1280px]");
+    expect(container.innerHTML).not.toContain("text-[10px]");
+  });
+
+  it("does not sell a capability tier from the planning note", async () => {
+    await act(async () => {
+      root.render(<CapabilityArchitecture />);
+    });
+    expectOneHeading(container, "Capability Architecture");
+    expect(container.textContent).toContain("recorded score");
+    expect(container.textContent).not.toContain("% ready");
+    const sales = [...container.querySelectorAll("button")].find(
+      (button) => button.className.includes("bg-foreground") && button.textContent?.includes("Sales"),
+    );
+    const salesTitle = [...(sales?.querySelectorAll("div") ?? [])].find((node) => node.textContent === "Sales");
+    expect(salesTitle?.className).toContain("text-background");
+    expect(salesTitle?.className).not.toContain("text-white");
+    const selectedChips = [...(sales?.querySelectorAll("span") ?? [])].filter((node) =>
+      node.className.includes("bg-background/15"),
+    );
+    expect(selectedChips.length).toBeGreaterThan(0);
+    for (const chip of selectedChips) {
+      expect(chip.className).toContain("text-background");
+      expect(chip.className).not.toContain("text-white");
+    }
+    const tiers = [...container.querySelectorAll("button")].find((button) =>
+      button.textContent?.includes("Commercial Tiers"),
+    );
+    expect(tiers).toBeDefined();
+    await act(async () => {
+      tiers?.click();
+    });
+    expect(container.textContent).toContain("Checkout is not on this page.");
+    expect(container.querySelectorAll('a[href="/billing"]').length).toBeGreaterThan(0);
+    const estateHub = [...container.querySelectorAll('a[href="/estate"]')].find((node) => node.textContent?.trim() === "Estate Hub");
+    expect(estateHub?.className).toContain("bg-background");
+    expect(estateHub?.className).toContain("text-foreground");
+    expect(container.firstElementChild?.className).toContain("bg-background");
+    expect(container.innerHTML).not.toContain("bg-[#fafaf9]");
+    expect(container.innerHTML).not.toContain("bg-zinc-900");
+    expect(container.innerHTML).not.toContain("max-w-[1280px]");
+    expect(container.innerHTML).not.toContain("bg-pink-500");
+    expect(container.innerHTML).not.toContain("text-white");
+    expect(container.innerHTML).not.toContain("text-[10px]");
+  });
+
+  it("does not mark recorded Vercel projects as currently live", async () => {
+    await act(async () => {
+      root.render(<CumulativePlan />);
+    });
+    const text = container.textContent ?? "";
+    expectOneHeading(container, "Cumulative plan");
+    expect(text).toContain("NOT A LIVE INVENTORY");
+    expect(text).toContain("RECORDED");
+    expect(text).toContain("~15 recorded addresses");
+    expect(text).not.toContain("health, visitors");
+    const badges = [...container.querySelectorAll("span")].map((node) => node.textContent?.trim());
+    expect(badges).toContain("RECORDED");
+    expect(badges).not.toContain("LIVE");
+    const primaryCard = [...container.querySelectorAll("div")].find(
+      (node) => node.className.includes("bg-foreground") && node.textContent?.includes("PRIMARY"),
+    );
+    const primaryName = [...(primaryCard?.querySelectorAll("span") ?? [])].find(
+      (node) => node.textContent === "spineworkspace-live",
+    );
+    expect(primaryName?.className).toContain("text-background");
+    expect(primaryName?.className).not.toContain("text-white");
+    expect(container.firstElementChild?.className).toContain("bg-background");
+    expect(container.innerHTML).not.toContain("bg-[#fafaf9]");
+    expect(container.innerHTML).not.toContain("bg-zinc-900");
+    expect(container.innerHTML).not.toContain("max-w-[1440px]");
+    expect(container.innerHTML).not.toContain("text-[10px]");
+    const repos = [...container.querySelectorAll("div")].find((node) => node.textContent === "59");
+    expect(repos?.className).toContain("font-mono");
+    expect(repos?.className).toContain("text-lg");
+    const mainRepo = [...container.querySelectorAll("div")].find((node) => node.textContent === "5,390");
+    expect(mainRepo?.className).toContain("font-mono");
+    expect(mainRepo?.className).toContain("text-lg");
+    expect(mainRepo?.className).not.toContain("text-foreground");
+  });
+
+  it("gives the intelligence note one console heading", async () => {
+    await act(async () => {
+      root.render(<IntelligenceMemory />);
+    });
+    expectOneHeading(container, "Intelligence and memory");
+    expect(container.textContent).toContain("does not measure model usage or memory size");
+    expect(container.querySelector('a[href="/overview"]')).not.toBeNull();
+    expect(container.firstElementChild?.className).toContain("bg-background");
+    expect(container.innerHTML).not.toContain("bg-[#fafaf9]");
+    expect(container.innerHTML).not.toContain("bg-zinc-900");
+    expect(container.innerHTML).not.toContain("max-w-[1280px]");
+    expect(container.innerHTML).not.toContain("text-[10px]");
+    expect(container.innerHTML).not.toContain("tracking-widest");
+    expect(container.innerHTML).toContain("font-display");
+    const owned = [...container.querySelectorAll("div")].filter((node) =>
+      node.className.includes("bg-primary/10") && node.className.includes("font-medium"),
+    );
+    expect(owned).toHaveLength(5);
+    for (const cell of owned) {
+      expect(cell.className).toContain("text-primary");
+      expect(cell.className).not.toContain("text-foreground");
+    }
+  });
+});

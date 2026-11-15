@@ -51,7 +51,7 @@ export async function POST(request: Request) {
               content: z.string().describe("Detailed content or description"),
               priority: z.enum(["low", "medium", "high", "urgent"]),
               confidence: z.number().min(0).max(1).describe("AI confidence in this recommendation"),
-              metadata: z.record(z.unknown()).optional(),
+              metadata: z.record(z.string(), z.unknown()).optional(),
             })
           )
           .describe("Specific actions that should be taken based on the brainstorming"),

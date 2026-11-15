@@ -6,6 +6,11 @@
  * Customer Zero tenant uses production pool.
  *
  * Data flow: Neon (canonical) → D1 (cache/binding) → Gateway → Workers
+ *
+ * Connection Fabric owns provider auth. Live connector rows are references to
+ * a ConnectionBinding. `LEGACY_MCP_POOL_CONNECTORS` keeps the previous
+ * auth-bearing rows for classification only; they are not served and they
+ * are not deleted until a binding is validated.
  */
 
 // ─── Tenant MCP Pool Config ───────────────────────────────────────────────
@@ -23,8 +28,8 @@ export interface TenantMCPoolConfig {
     retry_attempts: number;
   };
 
-  // Connector bindings
-  connectors: ConnectorBinding[];
+  // References to Connection Fabric. MCP Pool does not own provider auth.
+  connectors: McpPoolConnectionRef[];
 
   // Tool registry
   tools: ToolRegistration[];
@@ -39,16 +44,78 @@ export interface TenantMCPoolConfig {
   data_flow: DataFlowConfig;
 }
 
-export interface ConnectorBinding {
+export interface McpPoolConnectionRef {
+  connector_id: string;
+  provider: string;
+  /** Connection Fabric binding. No token, secret, or OAuth material. */
+  connection_binding_id: string;
+  status: "active" | "inactive" | "error" | "pending";
+  last_sync_at?: string;
+  health: "healthy" | "degraded" | "down";
+}
+
+/**
+ * Auth-bearing MCP connector rows kept for migration classification.
+ * Do not serve these as the live pool. Do not delete them until the
+ * ConnectionBinding reference is validated.
+ */
+export interface LegacyMcpPoolConnector {
   connector_id: string;
   provider: string;
   status: "active" | "inactive" | "error" | "pending";
   auth_type: "oauth" | "api_key" | "bearer" | "none";
   scopes: string[];
   config: Record<string, unknown>;
-  last_sync_at?: string;
   health: "healthy" | "degraded" | "down";
 }
+
+export const LEGACY_MCP_POOL_CONNECTORS: readonly LegacyMcpPoolConnector[] = [
+  {
+    connector_id: "dev-gmail",
+    provider: "gmail",
+    status: "active",
+    auth_type: "oauth",
+    scopes: ["read", "send"],
+    config: { mode: "sandbox" },
+    health: "healthy",
+  },
+  {
+    connector_id: "dev-slack",
+    provider: "slack",
+    status: "active",
+    auth_type: "oauth",
+    scopes: ["messages", "channels"],
+    config: { mode: "sandbox" },
+    health: "healthy",
+  },
+  {
+    connector_id: "cz-hubspot",
+    provider: "hubspot",
+    status: "active",
+    auth_type: "oauth",
+    scopes: ["crm.read", "crm.write", "contacts", "deals"],
+    config: { mode: "production" },
+    health: "healthy",
+  },
+  {
+    connector_id: "cz-salesforce",
+    provider: "salesforce",
+    status: "active",
+    auth_type: "oauth",
+    scopes: ["api", "refresh_token"],
+    config: { mode: "production" },
+    health: "healthy",
+  },
+  {
+    connector_id: "cz-slack",
+    provider: "slack",
+    status: "active",
+    auth_type: "oauth",
+    scopes: ["messages", "channels", "users"],
+    config: { mode: "production" },
+    health: "healthy",
+  },
+];
 
 export interface ToolRegistration {
   tool_id: string;
@@ -113,20 +180,16 @@ export const DEVELOPMENT_TENANT_CONFIG: TenantMCPoolConfig = {
     {
       connector_id: "dev-gmail",
       provider: "gmail",
-      status: "active",
-      auth_type: "oauth",
-      scopes: ["read", "send"],
-      config: { mode: "sandbox" },
-      health: "healthy",
+      connection_binding_id: "cnb_migrate_dev_gmail",
+      status: "pending",
+      health: "down",
     },
     {
       connector_id: "dev-slack",
       provider: "slack",
-      status: "active",
-      auth_type: "oauth",
-      scopes: ["messages", "channels"],
-      config: { mode: "sandbox" },
-      health: "healthy",
+      connection_binding_id: "cnb_migrate_dev_slack",
+      status: "pending",
+      health: "down",
     },
   ],
   tools: [
@@ -182,29 +245,23 @@ export const CUSTOMER_ZERO_TENANT_CONFIG: TenantMCPoolConfig = {
     {
       connector_id: "cz-hubspot",
       provider: "hubspot",
-      status: "active",
-      auth_type: "oauth",
-      scopes: ["crm.read", "crm.write", "contacts", "deals"],
-      config: { mode: "production" },
-      health: "healthy",
+      connection_binding_id: "cnb_migrate_cz_hubspot",
+      status: "pending",
+      health: "down",
     },
     {
       connector_id: "cz-salesforce",
       provider: "salesforce",
-      status: "active",
-      auth_type: "oauth",
-      scopes: ["api", "refresh_token"],
-      config: { mode: "production" },
-      health: "healthy",
+      connection_binding_id: "cnb_migrate_cz_salesforce",
+      status: "pending",
+      health: "down",
     },
     {
       connector_id: "cz-slack",
       provider: "slack",
-      status: "active",
-      auth_type: "oauth",
-      scopes: ["messages", "channels", "users"],
-      config: { mode: "production" },
-      health: "healthy",
+      connection_binding_id: "cnb_migrate_cz_slack",
+      status: "pending",
+      health: "down",
     },
   ],
   tools: [

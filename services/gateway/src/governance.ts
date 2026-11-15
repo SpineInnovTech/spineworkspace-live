@@ -52,10 +52,10 @@ export const AuditEventSchema = z.object({
     id: z.string(),
     name: z.string().optional(),
   }),
-  details: z.record(z.any()),
+  details: z.record(z.string(), z.any()),
   result: z.enum(["success", "failure", "partial"]),
   errorMessage: z.string().optional(),
-  ipAddress: z.string().ip().optional(),
+  ipAddress: z.union([z.ipv4(), z.ipv6()]).optional(),
   userAgent: z.string().optional(),
 });
 

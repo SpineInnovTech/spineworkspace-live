@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import useSWR from "swr";
-import { Banner, Button, Panel, StatusPill } from "@spineworkspace/design-system";
+import { Banner, Button, consoleFieldLabelClass, CoreTable, CoreTableBody, CoreTableCell, CoreTableHead, CoreTableHeader, CoreTableRow, Panel, StatusPill } from "@spineworkspace/design-system";
+import { ConsoleSelect, consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 import { PIPELINE_STAGES, parsePipelineConsoleEvidence, type PipelineConsoleEvidence } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { useBoardScope } from "@/lib/board-scope-context";
@@ -22,7 +23,6 @@ async function readEvidence([path, scope]: [string, string]): Promise<PipelineCo
   if (!parsed) throw new PipelineReadError(503);
   return parsed;
 }
-const cell = "border-b border-border p-3 text-left align-top text-sm";
 const when = (value: string) => new Date(value).toLocaleString();
 function observation(value: string) { return value.replaceAll("_", " "); }
 function PipelineSession({ scope, mode, canManage }: { scope: string; mode: Mode; canManage: boolean }) {
@@ -55,47 +55,58 @@ function PipelineSession({ scope, mode, canManage }: { scope: string; mode: Mode
     } finally { submitting.current = false; setBusy(false); }
   };
   return <div className="space-y-4">
-    <nav aria-label="Pipeline views" className="flex flex-wrap gap-4 text-sm">
-      <Link href="/pipelines">Stage observations</Link><Link href="/pipelines/runs">Run history</Link><Link href="/pipelines/workflows">Workflow controls</Link><Link href="/pipelines/reconciliation">Reconciliation</Link>
+    <nav aria-label="Pipeline views" className="flex flex-wrap items-center gap-1 border-b border-border pb-3">
+      {([
+        ["overview", "/pipelines", "Stage observations"],
+        ["runs", "/pipelines/runs", "Run history"],
+        ["workflows", "/pipelines/workflows", "Workflow controls"],
+      ] as const).map(([id, href, label]) => (
+        <Button key={id} asChild variant={mode === id ? "default" : "ghost"} size="sm">
+          <Link href={href} aria-current={mode === id ? "page" : undefined}>{label}</Link>
+        </Button>
+      ))}
+      <Button asChild variant="ghost" size="sm">
+        <Link href="/pipelines/reconciliation">Reconciliation</Link>
+      </Button>
     </nav>
-    <div className="flex items-center justify-between gap-3"><p className="text-sm text-muted-foreground">Workspace-scoped evidence from Pipeline. Checkpoints do not prove canonical acceptance or provider readback.</p>
+    <div className="flex items-center justify-between gap-3"><p className="text-sm leading-6 text-muted-foreground">Workspace-scoped evidence from Pipeline. Checkpoints do not prove canonical acceptance or provider readback.</p>
       <Button variant="outline" disabled={read.isValidating || busy} onClick={() => { setMessage(null); void read.mutate().catch(() => undefined); void detail.mutate().catch(() => undefined); }}>Refresh</Button></div>
-    {read.isLoading ? <p role="status">Reading pipeline evidence…</p> : null}
+    {read.isLoading ? <p role="status" className="text-sm leading-6 text-muted-foreground">Reading pipeline evidence…</p> : null}
     {read.error ? <Banner variant="warning" title={read.error instanceof PipelineReadError && [401, 403].includes(read.error.status) ? "Pipeline access unavailable" : "Pipeline evidence unavailable"}>The current workspace could not be verified. Refresh to retry; previous records are hidden.</Banner> : null}
-    {message ? <p role="status" className="rounded-md border p-3 text-sm">{message}</p> : null}
+    {message ? <p role="status" className={`${consoleRecordClass} text-sm leading-6`}>{message}</p> : null}
     {data ? <>
-      <p className="text-xs text-muted-foreground">Source: Pipeline observation ledger · checked {when(data.observedAt)} · {data.truncated ? "latest 100 runs; older records not shown" : `${data.runs.length} recorded runs`}</p>
+      <p className="text-sm leading-6 text-muted-foreground">Source: Pipeline observation ledger · checked {when(data.observedAt)} · {data.truncated ? "latest 100 runs; older records not shown" : `${data.runs.length} recorded runs`}</p>
       {mode === "workflows" ? <Panel title="Event-driven normalization" description="The built-in workflow processes admitted source events through the eight normalization stages. This is not a general business automation builder.">
         <div className="space-y-4">
           <div className="flex flex-wrap gap-4"><StatusPill tone={data.workflow.enabled ? "info" : "warning"}>{data.workflow.enabled ? "Intake enabled" : "Intake paused"}</StatusPill>
-            <span className="text-sm">Revision {data.workflow.revision}</span><span className="text-sm">{data.workflow.pendingIntakeCount} retained intake records awaiting confirmed delivery</span></div>
-          {data.workflow.deliveryUnconfirmedCount > 0 ? <p role="status" className="text-sm">Delivery remains unconfirmed for {data.workflow.deliveryUnconfirmedCount} retained records. Pipeline retries these records after the active delivery lease expires.</p> : null}
-          <p className="text-sm">Trigger: admitted source event. Runs as the source authorization recorded at ingress; user attribution appears only when the event carries it.</p>
-          <p className="text-sm text-muted-foreground">{data.workflow.updatedAt ? `Last changed ${when(data.workflow.updatedAt)} by ${data.workflow.updatedBy}` : "No workspace override. The built-in intake policy is enabled."}</p>
-          <p className="text-sm">Pausing affects only new intake in this workspace. Records stay in private Pipeline custody without an expiry until resumed; in-flight stages continue.</p>
+            <span className="text-sm leading-6">Revision {data.workflow.revision}</span><span className="text-sm leading-6">{data.workflow.pendingIntakeCount} retained intake records awaiting confirmed delivery</span></div>
+          {data.workflow.deliveryUnconfirmedCount > 0 ? <p role="status" className="text-sm leading-6">Delivery remains unconfirmed for {data.workflow.deliveryUnconfirmedCount} retained records. Pipeline retries these records after the active delivery lease expires.</p> : null}
+          <p className="text-sm leading-6">Trigger: admitted source event. Runs as the source authorization recorded at ingress; user attribution appears only when the event carries it.</p>
+          <p className="text-sm leading-6 text-muted-foreground">{data.workflow.updatedAt ? `Last changed ${when(data.workflow.updatedAt)} by ${data.workflow.updatedBy}` : "No workspace override. The built-in intake policy is enabled."}</p>
+          <p className="text-sm leading-6">Pausing affects only new intake in this workspace. Records stay in private Pipeline custody without an expiry until resumed; in-flight stages continue.</p>
           {canManage ? <Button disabled={busy || read.isValidating} onClick={() => void changeWorkflow()}>{busy ? "Verifying change…" : data.workflow.enabled ? "Pause new intake" : "Resume intake"}</Button>
-            : <p className="text-sm text-muted-foreground">A workspace owner or administrator can change intake.</p>}
+            : <p className="text-sm leading-6 text-muted-foreground">A workspace owner or administrator can change intake.</p>}
         </div>
       </Panel> : null}
       {mode === "overview" ? <Panel title="Observed normalization stages" description="Choose a stage to inspect its most recent recorded runs. No observation is shown as healthy by default.">
         <div className="grid gap-2 sm:grid-cols-4 xl:grid-cols-8">{PIPELINE_STAGES.map((id, index) => {
           const observations = data.runs.filter(run => run.latestStage === id);
-          return <button key={id} type="button" aria-pressed={stage === id} onClick={() => setStage(stage === id ? "all" : id)} className="rounded-md border p-3 text-left focus-visible:outline focus-visible:outline-2">
-            <span className="block text-xs text-muted-foreground">Stage {index + 1}</span><strong className="block capitalize">{id}</strong>
-            <span className="text-xs">{observations.length ? `${observations.length} latest run checkpoints` : "No recorded observation"}</span>
+          return <button key={id} type="button" aria-pressed={stage === id} onClick={() => setStage(stage === id ? "all" : id)} className="group rounded-lg border border-border bg-card p-4 text-left shadow-sm focus-visible:outline focus-visible:outline-2 aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">
+            <span className={`${consoleFieldLabelClass} block group-aria-pressed:text-background/75`}>Stage {index + 1}</span><strong className={`mt-1 block capitalize ${consoleRecordTitleClass} group-aria-pressed:text-background`}>{id}</strong>
+            <span className="mt-1 block text-sm leading-6 text-muted-foreground group-aria-pressed:text-background/75">{observations.length ? `${observations.length} latest run checkpoints` : "No recorded observation"}</span>
           </button>;
         })}</div>
       </Panel> : null}
       <Panel title="Recorded runs" description="Each row follows one source record and trace in the current workspace. Input payloads remain private.">
-        <div className="mb-3 flex items-center gap-3"><label htmlFor="pipeline-stage-filter" className="text-sm">Latest stage</label><select id="pipeline-stage-filter" value={stage} onChange={event => setStage(event.target.value)} className="rounded-md border p-2 text-sm"><option value="all">All stages</option>{PIPELINE_STAGES.map(id => <option key={id} value={id}>{id}</option>)}</select></div>
-        {!runs.length ? <p className="py-4 text-sm">{data.runs.length ? "No recorded runs match this stage." : "No workspace-scoped pipeline runs have been recorded yet. Connect a source and admit data to start collecting evidence."}</p> : <div className="overflow-x-auto"><table className="w-full"><thead><tr>{["Trace / source", "Trigger / runs as", "Latest checkpoint", "Processed / errors", "Last observed", "Inspect"].map(label => <th className={cell} key={label}>{label}</th>)}</tr></thead>
-          <tbody>{runs.map(run => <tr key={run.id}><td className={cell}><span className="font-mono text-xs">{run.traceId}</span><div>{run.source}</div></td><td className={cell}>{run.sourceType}<div className="text-xs text-muted-foreground">{run.runsAs ?? "No user attribution recorded"}</div></td><td className={cell}>{run.latestStage}<div>{observation(run.latestObservation)}</div></td><td className={cell}>{run.checkpointCount} / {run.errorCount}</td><td className={cell}>{when(run.lastObservedAt)}</td><td className={cell}><Button variant="outline" onClick={() => setSelected(run.id)}>Inspect run</Button></td></tr>)}</tbody></table></div>}
+        <div className="mb-3 flex items-center gap-3"><label htmlFor="pipeline-stage-filter" className="text-sm leading-6">Latest stage</label><ConsoleSelect id="pipeline-stage-filter" className="mt-0 w-auto min-w-48" value={stage} onChange={event => setStage(event.target.value)}><option value="all">All stages</option>{PIPELINE_STAGES.map(id => <option key={id} value={id}>{id}</option>)}</ConsoleSelect></div>
+        {!runs.length ? <p className="py-4 text-sm leading-6">{data.runs.length ? "No recorded runs match this stage." : "No workspace-scoped pipeline runs have been recorded yet. Connect a source and admit data to start collecting evidence."}</p> : <CoreTable><CoreTableHeader><CoreTableRow>{["Trace / source", "Trigger / runs as", "Latest checkpoint", "Processed / errors", "Last observed", "Inspect"].map(label => <CoreTableHead scope="col" key={label}>{label}</CoreTableHead>)}</CoreTableRow></CoreTableHeader>
+          <CoreTableBody>{runs.map(run => <CoreTableRow key={run.id}><CoreTableCell><span className="font-mono text-sm leading-6">{run.traceId}</span><div>{run.source}</div></CoreTableCell><CoreTableCell>{run.sourceType}<div className="text-sm leading-6 text-muted-foreground">{run.runsAs ?? "No user attribution recorded"}</div></CoreTableCell><CoreTableCell>{run.latestStage}<div>{observation(run.latestObservation)}</div></CoreTableCell><CoreTableCell>{run.checkpointCount} / {run.errorCount}</CoreTableCell><CoreTableCell>{when(run.lastObservedAt)}</CoreTableCell><CoreTableCell><Button variant="outline" onClick={() => setSelected(run.id)}>Inspect run</Button></CoreTableCell></CoreTableRow>)}</CoreTableBody></CoreTable>}
       </Panel>
       {selected ? <Panel title="Run checkpoints" description="Observed attempts and durations from the Pipeline owner.">
         <div className="mb-3"><Button variant="outline" onClick={() => setSelected(null)}>Close run</Button></div>
-        {detail.isLoading ? <p role="status">Reading checkpoints…</p> : null}
-        {detail.error ? <p role="alert">This run could not be read for the current workspace. Previous checkpoints are hidden.</p> : null}
-        {selectedData ? <><p className="mb-3 text-xs text-muted-foreground">{selectedData.runs[0]?.id} · checked {when(selectedData.observedAt)}{selectedData.truncated ? " · first 500 observations only" : ""}</p><div className="overflow-x-auto"><table className="w-full"><thead><tr>{["Stage", "Attempt", "Observation", "Duration", "Observed at"].map(label => <th className={cell} key={label}>{label}</th>)}</tr></thead><tbody>{selectedData.steps.map(step => <tr key={step.id}><td className={cell}>{step.stage}</td><td className={cell}>{step.attempt}</td><td className={cell}>{observation(step.observation)}</td><td className={cell}>{step.durationMs === null ? "Not completed" : `${step.durationMs} ms`}</td><td className={cell}>{when(step.observedAt)}</td></tr>)}</tbody></table></div></> : null}
+        {detail.isLoading ? <p role="status" className="text-sm leading-6 text-muted-foreground">Reading checkpoints…</p> : null}
+        {detail.error ? <p role="alert" className="text-sm leading-6">This run could not be read for the current workspace. Previous checkpoints are hidden.</p> : null}
+        {selectedData ? <><p className="mb-3 text-sm leading-6 text-muted-foreground">{selectedData.runs[0]?.id} · checked {when(selectedData.observedAt)}{selectedData.truncated ? " · first 500 observations only" : ""}</p><CoreTable><CoreTableHeader><CoreTableRow>{["Stage", "Attempt", "Observation", "Duration", "Observed at"].map(label => <CoreTableHead scope="col" key={label}>{label}</CoreTableHead>)}</CoreTableRow></CoreTableHeader><CoreTableBody>{selectedData.steps.map(step => <CoreTableRow key={step.id}><CoreTableCell>{step.stage}</CoreTableCell><CoreTableCell>{step.attempt}</CoreTableCell><CoreTableCell>{observation(step.observation)}</CoreTableCell><CoreTableCell>{step.durationMs === null ? "Not completed" : `${step.durationMs} ms`}</CoreTableCell><CoreTableCell>{when(step.observedAt)}</CoreTableCell></CoreTableRow>)}</CoreTableBody></CoreTable></> : null}
       </Panel> : null}
     </> : null}
   </div>;

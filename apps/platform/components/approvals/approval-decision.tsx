@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Banner, Panel } from "@spineworkspace/design-system";
+import { Banner, Button, Panel } from "@spineworkspace/design-system";
+import { ConsoleTextarea } from "@/components/console/console-fields";
 import { parseApprovalOutcome, type ApprovalOutcome } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER, boardScopeKey, type BoardScope } from "@/lib/board-scope";
 import { parseApprovalWorkflow, type ApprovalWorkflow } from "@/lib/approval-workflow";
@@ -69,7 +70,7 @@ export function ApprovalDecision({ scope, planId, planHash }: { scope: BoardScop
       const outcome = raw && typeof raw === "object" && "outcome" in raw ?
         parseApprovalOutcome(raw.outcome, { tenantId, workspaceId, planId, planHash }) : null;
       const code = raw && typeof raw === "object" && "error" in raw ? raw.error : null;
-      if (!response.ok && ["plan_domain_context_required", "domain_policy_invalid", "domain_membership_required"].includes(String(code))) {
+      if (!response.ok && ["plan_domain_context_required", "plan_domain_changed", "domain_contributor_required", "domain_policy_invalid", "domain_membership_required"].includes(String(code))) {
         setDecisionBlocked(true); setConfirmed(false);
         // The catch still independently reads the owner. An unavailable read
         // must not turn this definite authorization denial into a retry hint.
@@ -98,20 +99,25 @@ export function ApprovalDecision({ scope, planId, planHash }: { scope: BoardScop
   return <Panel title="Decision and execution" description="Decisions are saved against this exact plan. Completion requires independently observed effects.">
     <div className="space-y-4">
       {error && <Banner variant="warning" title="Check current status">{error}</Banner>}
-      <button className="rounded border px-3 py-2 text-sm" disabled={busy} onClick={() => void refresh()}>Refresh decision and receipt</button>
-      {!workflow ? <p role="status">{error ? "Current authority is unavailable. Decision controls are paused." : "Loading current decision authority…"}</p> : <>
-        <p role="status" className="font-medium">{outcomeStatus(workflow.outcome)}</p>
-        {outcome?.work_id && <p className="text-sm">Work item retained: <span className="font-mono break-all">{outcome.work_id}</span></p>}
-        {outcome?.work_id && <Link className="inline-block text-sm text-primary underline" prefetch={false}
-          href={{ pathname: "/intelligence/twin", query: { workId: outcome.work_id, planId } }}>Open saved Work context</Link>}
-        {outcome?.history.map((item) => <div key={item.id} className="rounded border p-3 text-sm">
+      <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void refresh()}>Refresh decision and receipt</Button>
+      {!workflow ? <p role="status" className="text-sm leading-6">{error ? "Current authority is unavailable. Decision controls are paused." : "Loading current decision authority…"}</p> : <>
+        <p role="status" className="text-sm font-medium leading-6">{outcomeStatus(workflow.outcome)}</p>
+        {outcome?.work_id && <p className="text-sm leading-6">Work item retained: <span className="font-mono break-all">{outcome.work_id}</span></p>}
+        {outcome?.work_id && <Button asChild variant="link" className="h-auto px-0">
+          <Link prefetch={false} href={{ pathname: "/intelligence/twin", query: { workId: outcome.work_id, planId } }}>Open saved Work context</Link>
+        </Button>}
+        {outcome?.history.map((item) => <div key={item.id} className="rounded-lg border border-border bg-card p-4 text-sm leading-6 shadow-sm">
           <p>{item.decision === "approve" ? "Approved" : "Rejected"} by {item.decided_by} · {formatAccessTime(item.decided_at)}</p>
           {item.reason && <p className="whitespace-pre-wrap">{item.reason}</p>}
-          <p className="font-mono text-xs break-all">Decision receipt: {item.id}</p>
+          <p className="break-all font-mono text-sm leading-6">Decision receipt: {item.id}</p>
         </div>)}
-        {outcome?.execution && <div className="rounded border p-3 text-sm">
+        {outcome?.execution && <div className="rounded-lg border border-border bg-card p-4 text-sm leading-6 shadow-sm">
           <p>Execution: <span className="font-mono break-all">{outcome.execution.id}</span></p>
-          {outcome.execution.receipt ? <>
+          {outcome.execution.refusal ? <>
+            <p>Stopped before provider dispatch. Resolve the refusal and prepare a new plan.</p>
+            <p>Refusal receipt: <span className="font-mono break-all">{outcome.execution.refusal.id}</span></p>
+            <p>{outcome.execution.refusal.reason.replaceAll("_", " ")} · {formatAccessTime(outcome.execution.refusal.refusedAt)}</p>
+          </> : outcome.execution.receipt ? <>
             <p>Receipt: <span className="font-mono break-all">{outcome.execution.receipt.id}</span></p>
             <p>{outcome.execution.receipt.independent_readback_count} of {outcome.execution.receipt.expected_effect_count} effects independently verified</p>
           </> : <p>A durable execution claim exists, but dispatch and completion are unconfirmed. Do not retry or create a replacement plan until the owner has inspected its execution evidence.</p>}
@@ -121,12 +127,12 @@ export function ApprovalDecision({ scope, planId, planHash }: { scope: BoardScop
           <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-all rounded bg-muted p-3 text-xs">{JSON.stringify(workflow.inputReview.value, null, 2)}</pre>
         </details> : <Banner variant="warning" title="Full action review unavailable">This plan contains private or unsupported input. Approve it in its originating workflow; you can still reject it here.</Banner>}
         {!closed && <div className="space-y-3">
-          <label className="block text-sm">{outcome?.decision?.decision === "approve" ? "Rejection note" : "Decision note"}<textarea className="mt-1 block w-full rounded border p-2" maxLength={4_000} value={reason} disabled={busy} onChange={(event) => setReason(event.target.value)} /></label>
-          {outcome?.decision?.decision === "approve" && <p className="text-sm text-muted-foreground">Resuming keeps the original approval and note; it does not create a second decision.</p>}
-          {workflow.inputReview.available && <label className="flex gap-2 text-sm"><input type="checkbox" checked={confirmed} disabled={busy} onChange={(event) => setConfirmed(event.target.checked)} />I reviewed the full inputs and declared effects, and authorize this exact action.</label>}
+          <label className="block text-sm leading-6">{outcome?.decision?.decision === "approve" ? "Rejection note" : "Decision note"}<ConsoleTextarea maxLength={4_000} value={reason} disabled={busy} onChange={(event) => setReason(event.target.value)} /></label>
+          {outcome?.decision?.decision === "approve" && <p className="text-sm leading-6 text-muted-foreground">Resuming keeps the original approval and note; it does not create a second decision.</p>}
+          {workflow.inputReview.available && <label className="flex gap-2 text-sm leading-6"><input type="checkbox" checked={confirmed} disabled={busy} onChange={(event) => setConfirmed(event.target.checked)} />I reviewed the full inputs and declared effects, and authorize this exact action.</label>}
           <div className="flex gap-3">
-            <button className="rounded bg-primary text-primary-foreground px-4 py-2 disabled:opacity-50" disabled={busy || decisionBlocked || !confirmed || !workflow.inputReview.available} onClick={() => void decide("approve")}>{outcome?.decision ? "Resume approved execution" : "Approve and execute"}</button>
-            <button className="rounded border px-4 py-2 disabled:opacity-50" disabled={busy || decisionBlocked} onClick={() => void decide("reject")}>Reject plan</button>
+            <Button type="button" disabled={busy || decisionBlocked || !confirmed || !workflow.inputReview.available} onClick={() => void decide("approve")}>{outcome?.decision ? "Resume approved execution" : "Approve and execute"}</Button>
+            <Button type="button" variant="outline" disabled={busy || decisionBlocked} onClick={() => void decide("reject")}>Reject plan</Button>
           </div>
         </div>}
       </>}
@@ -136,6 +142,7 @@ export function ApprovalDecision({ scope, planId, planHash }: { scope: BoardScop
 
 function outcomeStatus(outcome: ApprovalOutcome): string {
   if (outcome.decision?.decision === "reject") return "Rejected — execution is blocked.";
+  if (outcome.execution?.refusal) return "Execution refused — no provider dispatch. A new plan is required.";
   if (outcome.complete) return "Execution verified by independent readback.";
   if (outcome.execution?.receipt) return "Execution has a receipt, but its intended effects are not fully verified.";
   if (outcome.execution) return "Execution claimed; dispatch and completion are unconfirmed.";

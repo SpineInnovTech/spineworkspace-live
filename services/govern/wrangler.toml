@@ -37,6 +37,14 @@ database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 # Durable Capability Fabric metadata authority. Service binding avoids public
 # HTTP routing and keeps Neon credentials out of Governance.
 [[services]]
+binding = "PIPELINE"
+service = "spineworkspace-pipeline"
+
+[[services]]
+binding = "SPINE"
+service = "spineworkspace-spine"
+
+[[services]]
 binding = "INTEGRATION_MANAGEMENT"
 service = "spineworkspace-integration-management-mcp"
 
@@ -58,6 +66,14 @@ database_name = "spineworkspace-spine-test"
 database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
 
 [[env.test.services]]
+binding = "PIPELINE"
+service = "pipeline-test"
+
+[[env.test.services]]
+binding = "SPINE"
+service = "spineworkspace-spine-test"
+
+[[env.test.services]]
 binding = "INTEGRATION_MANAGEMENT"
 service = "spineworkspace-integration-management-mcp-test"
 
@@ -74,6 +90,14 @@ database_id = "49434cc3-9378-40e5-85ba-f5d6be5d9352"
 binding = "CONNECTIONS_DB"
 database_name = "spineworkspace-spine-cache"
 database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
+
+[[env.prod.services]]
+binding = "PIPELINE"
+service = "spineworkspace-pipeline"
+
+[[env.prod.services]]
+binding = "SPINE"
+service = "spineworkspace-spine"
 
 [[env.prod.services]]
 binding = "INTEGRATION_MANAGEMENT"

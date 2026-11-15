@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import useSWR from "swr";
 import { Banner, Button, Panel } from "@spineworkspace/design-system";
+import { ConsoleInput, ConsoleSelect } from "@/components/console/console-fields";
 import {
   parsePersonalActivationEvidence,
   type PersonalActivation as Activation,
@@ -129,7 +130,7 @@ export function PersonalActivation({
       description="Import one company using your own grant and retain the same Work. Your connection stays private."
     >
       <div className="space-y-3">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground">
           HubSpot company intake is supported here. Other personal providers remain
           authorization-only until their data owner is implemented. This does not save shared
           workspace activation settings.
@@ -146,14 +147,14 @@ export function PersonalActivation({
         ) : null}
         {!runs.error && !grants.error && grants.data?.length ? (
           <form className="space-y-2" onSubmit={start}>
-            <label className="grid gap-1 text-sm">
+            <label className="grid gap-1 text-sm leading-6">
               Your company grant
-              <select
+              <ConsoleSelect
                 required
                 value={grantId}
                 onChange={(event) => setGrantId(event.target.value)}
                 disabled={busy}
-                className="rounded border p-2"
+                className="mt-0"
               >
                 <option value="">Choose a company</option>
                 {grants.data.map((grant) => (
@@ -161,17 +162,17 @@ export function PersonalActivation({
                     Company {grant.companyId}
                   </option>
                 ))}
-              </select>
+              </ConsoleSelect>
             </label>
-            <label className="grid gap-1 text-sm">
+            <label className="grid gap-1 text-sm leading-6">
               Existing Work reference
-              <input
+              <ConsoleInput
                 required
                 maxLength={240}
                 value={workId}
                 onChange={(event) => setWorkId(event.target.value)}
                 disabled={busy}
-                className="rounded border p-2"
+                className="mt-0"
               />
             </label>
             <Button disabled={busy || !workId.trim() || !grantId}>
@@ -181,9 +182,9 @@ export function PersonalActivation({
         ) : !grants.error && grants.data?.length === 0 ? (
           <p>
             No personal company grants.{" "}
-            <Link className="underline" href="/integrate">
-              Connect a tool and choose a company
-            </Link>
+            <Button asChild variant="link" className="h-auto px-0">
+              <Link href="/integrate">Connect a tool and choose a company</Link>
+            </Button>
           </p>
         ) : null}
         <Button
@@ -199,9 +200,9 @@ export function PersonalActivation({
         {data?.activations.map((item) => (
           <div
             key={item.id}
-            className="flex flex-wrap items-center justify-between gap-2 rounded border p-2"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card p-4 shadow-sm"
           >
-            <span className="text-sm">
+            <span className="text-sm leading-6">
               Company {item.companyId} · Work {item.workId} · {item.state.replaceAll("_", " ")}
             </span>
             <Button variant="outline" disabled={busy} onClick={() => void act(`/${item.id}`)}>
@@ -210,17 +211,17 @@ export function PersonalActivation({
           </div>
         ))}
         {selected && data?.activations.some((item) => item.id === selected.id) && !grants.error ? (
-          <div className="space-y-2 rounded border p-3">
-            <p>
+          <div className="space-y-2 rounded-lg border border-border bg-card p-4 shadow-sm">
+            <p className="text-sm leading-6">
               Work {selected.workId} · Company {selected.companyId}
             </p>
-            <p role="status">
+            <p role="status" className="text-sm leading-6">
               {selected.state === "verified"
                 ? "Canonical receipt verified. The same Work can resume."
                 : `Intake ${selected.state.replaceAll("_", " ")}. Canonical persistence is not yet verified.`}
             </p>
             {selected.receipt ? (
-              <p className="break-all text-xs">
+              <p className="break-all text-sm leading-6">
                 {selected.receipt.canonicalId} · canonical version {selected.receipt.entityVersion}{" "}
                 · projection version {selected.receipt.projectionVersion}
               </p>
@@ -232,12 +233,11 @@ export function PersonalActivation({
                 Import or retry this company
               </Button>
             )}
-            <Link
-              className="block text-sm underline"
-              href={`/intelligence/twin?${new URLSearchParams({ workId: selected.workId, personalActivationId: selected.id })}`}
-            >
-              Resume this Work in Twin
-            </Link>
+            <Button asChild variant="link" className="h-auto px-0">
+              <Link href={`/intelligence/twin?${new URLSearchParams({ workId: selected.workId, personalActivationId: selected.id })}`}>
+                Resume this Work in Twin
+              </Link>
+            </Button>
           </div>
         ) : null}
       </div>

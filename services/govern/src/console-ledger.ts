@@ -79,8 +79,8 @@ export async function handleGovernanceConsole(request: Request, deps: {
       approved: rows.filter(row => row.outcome.decision?.decision === "approve").length,
       rejected: rows.filter(row => row.outcome.decision?.decision === "reject").length,
       claimed: rows.filter(row => row.outcome.execution !== null).length,
-      receipts: rows.filter(row => row.outcome.execution?.receipt).length,
-      unreceiptedClaims: rows.filter(row => row.outcome.execution && !row.outcome.execution.receipt).length,
+      receipts: rows.filter(row => (row.outcome.execution?.receipt || row.outcome.execution?.refusal)).length,
+      unreceiptedClaims: rows.filter(row => row.outcome.execution && !row.outcome.execution.receipt && !row.outcome.execution.refusal).length,
       independentlyVerified: rows.filter(row => row.outcome.complete).length };
     return reply({ version: "governance-console.v1", scope, view, asOf: new Date().toISOString(), rows, truncated,
       ...(policy ? { policy, policyChanges } : {}), counts });

@@ -1,6 +1,7 @@
 /* Establish foundation precedence before its Tailwind imports register layers. */
 @layer ds-base, theme, base, components, utilities;
 
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap");
 @import "@spineworkspace/design-system/styles.css";
 @import "shadcn/tailwind.css";
 
@@ -51,8 +52,8 @@
 }
 
 @theme inline {
-  --font-sans: "Inter", "Inter Fallback", system-ui, sans-serif;
-  --font-mono: "Geist Mono", "Geist Mono Fallback", monospace;
+  --font-sans: "IBM Plex Sans", var(--font-marketing-fallback), system-ui, sans-serif;
+  --font-mono: var(--font-marketing-mono), "IBM Plex Mono", monospace;
   --color-background: rgb(var(--background));
   --color-foreground: rgb(var(--foreground));
   --color-card: rgb(var(--card));

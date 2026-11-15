@@ -1,5 +1,9 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-11-11 Platform authority closure
+
+**Proven locally** for bounded canonical Work/Account domain execution, immutable pre-dispatch refusal receipts, Pipeline Personal note continuity, L1-constrained registry authority, closure of the 15 high dependency findings and all six restored builds. Workspace checks: 117 types, 19 lint, 51 builds and 94 regression tasks. **In progress** for hosted canonical attribution of legacy HubSpot Work, reviewed migrations/bindings/secrets, Integration Management release-cohort inclusion, exact-source CI, live provider/frontend acceptance and publication. Production remains held. [Evidence and explicit boundaries](evidence/2026-11-11/platform-authority-closure.md).
+
 ## 2026-11-11 Consolidated Platform owner workflows
 
 **Proven locally** for durable API-key lifecycle, per-domain role decisions, context-bound retained Twin proposals, Registry snapshot inspection, all-page entry/recovery and public identity/invitation/connection journeys. **Proven in CircleCI run544** on `f455164cf`: all eleven hard gates, 117 typecheck tasks, 19 lint tasks, 45 builds, 92 active unit tasks and accepted report ingestion with 338 successful uploaded results. New review findings held promotion; all six findings and the additional hydration version-ordering race are repaired and locally verified in the [final review batch](evidence/2026-11-11/review-batch-verification.md), which still needs fresh exact-head CI. **In progress** for dev/main promotion, production owner prerequisites, live provider consent and independent frontend acceptance. Current serving production versions and domains remain behind temporary automatic-publication holds. [Consolidated evidence](evidence/2026-11-11/consolidated-candidate.md) · [hosted verification](evidence/2026-11-11/ci-544-verification.md) · [signup compatibility](evidence/2026-11-11/review-compatibility.md).

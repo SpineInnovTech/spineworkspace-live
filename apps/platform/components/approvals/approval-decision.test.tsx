@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
-import { act, type ReactNode } from "react";
+import { act, type ButtonHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ApprovalDecision } from "./approval-decision";
 vi.mock("@spineworkspace/design-system", () => ({
   Panel: ({children}: {children: ReactNode}) => <section>{children}</section>,
   Banner: ({children}: {children: ReactNode}) => <aside>{children}</aside>,
+  Button: ({ children, variant: _variant, size: _size, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: string; size?: string }) => <button {...props}>{children}</button>,
+  Textarea: (props: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea {...props} />,
 }));
 const scope = {tenantId: "tenant", workspaceId: "workspace", userId: "reviewer"};
 const planId = "xpl_fixture", planHash = "a".repeat(64);
@@ -74,4 +76,18 @@ it("reloaded claim-only evidence remains unconfirmed without inventing refusal o
   expect(container.textContent).not.toContain("execution was blocked");
   expect(container.textContent).not.toContain("provider failure");
   expect(container.textContent).not.toContain("Approve and execute");
+});
+it("reloads durable refusal evidence without offering an unsafe execution retry", async () => {
+  const value = workflow(true);
+  const refusal = { id: "ref_exec_fixture", tenantId: scope.tenantId, workspaceId: scope.workspaceId, executionId: "exec_fixture",
+    executionPlanId: planId, governanceDecisionId: "gvd_fixture", planHash, reason: "execution_authority_revoked",
+    refusedAt: "2026-11-11T00:02:00Z", providerDispatched: false, requiresNewPlan: true };
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ workflow: { ...value, outcome: { ...value.outcome,
+    execution: { ...value.outcome.execution, refusal } } } })));
+  await render();
+  expect(container.textContent).toContain("Stopped before provider dispatch");
+  expect(container.textContent).toContain("ref_exec_fixture");
+  expect(container.textContent).not.toContain("completion are unconfirmed");
+  expect(container.textContent).not.toContain("Approve and execute");
+  expect(writes).toBe(0);
 });

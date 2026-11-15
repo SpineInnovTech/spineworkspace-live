@@ -18,8 +18,49 @@ beforeEach(() => {
 afterEach(async () => { await act(async () => root.unmount()); container.remove(); vi.unstubAllGlobals(); });
 async function render(mode: Mode = "routing", nextScope = scope, canManage = true) { await act(async () => root.render(<SWRConfig value={{ provider: () => cache, dedupingInterval: 0 }}><BoardScopeProvider scope={nextScope}><IntelligenceConsole mode={mode} canManage={canManage} /></BoardScopeProvider></SWRConfig>)); }
 function button(text: string) { const found = [...container.querySelectorAll("button")].find(item => item.textContent?.includes(text)); if (!found) throw new Error(`Missing ${text}`); return found; }
+it("uses the console body while intelligence evidence is loading", async () => {
+  respond = () => new Promise(() => {});
+  await render();
+  const status = container.querySelector('[role="status"]');
+  expect(status?.textContent).toContain("Reading workspace intelligence");
+  expect(status?.className).toContain("text-sm");
+  expect(status?.className).toContain("leading-6");
+});
+it("uses the console body when the model catalog is unavailable", async () => {
+  data.catalogState = "unavailable";
+  await render("routing");
+  const alert = container.querySelector('[role="alert"]');
+  expect(alert?.textContent).toContain("model catalog is unavailable");
+  expect(alert?.className).toContain("text-sm");
+  expect(alert?.className).toContain("leading-6");
+  const routeLabel = [...container.querySelectorAll("label")].find((item) => item.textContent?.includes("Allow admitted model routes"));
+  expect(routeLabel?.className).toContain("text-sm");
+  expect(routeLabel?.className).toContain("leading-6");
+});
+it("uses the console body for a model route admission", async () => {
+  await render("routing");
+  const admission = [...container.querySelectorAll("div")].find((node) => node.textContent === "Blocked by current policy");
+  expect(admission?.className).toContain("text-sm");
+  expect(admission?.className).toContain("leading-6");
+  expect(admission?.className).not.toContain("text-xs");
+});
+it("uses the panel title for contributor and memory records", async () => {
+  await render("contributors");
+  const title = [...container.querySelectorAll("strong")].find((item) => item.textContent === "analyst");
+  expect(title?.className).toContain("text-sm");
+  expect(title?.className).toContain("font-semibold");
+  expect(title?.className).toContain("leading-6");
+  await render("memory");
+  const memory = [...container.querySelectorAll("strong")].find((item) => item.textContent === "Supermemory");
+  expect(memory?.className).toContain("font-semibold");
+  expect(memory?.className).toContain("tracking-tight");
+});
 it.each(["routing", "contributors", "memory", "playground"] as const)("renders usable %s controls backed by owner evidence", async mode => {
   await render(mode); expect(container.textContent).toContain("Intelligence owner"); expect(container.textContent).not.toContain("evidence unavailable");
+  const intelligenceView = container.querySelector('[aria-label="Intelligence controls"] [aria-current="page"]');
+  const labels = { routing: "Model routing", playground: "Playground", contributors: "Contributors", memory: "Memory providers" };
+  expect(intelligenceView?.textContent).toBe(labels[mode]);
+  expect(intelligenceView?.className).toContain("bg-primary");
   expect(container.querySelectorAll(mode === "playground" ? "textarea" : "input, select").length).toBeGreaterThan(0);
 });
 it("requires independent changed-policy GET before confirming save", async () => {
@@ -42,5 +83,5 @@ it.each(["tenantId", "workspaceId", "userId"] as const)("clears private data whe
 it("records a preflight only after independent history readback and reports no model usage", async () => {
   await render("playground"); const prompt = container.querySelector("textarea")!; await act(async () => { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(prompt, "Fixture prompt"); prompt.dispatchEvent(new Event("input", { bubbles: true })); });
   const id = `ipr_${"a".repeat(64)}`; const methods: string[] = []; respond = async (_path, init) => { methods.push(init?.method ?? "GET"); if (init?.method === "POST") { data.previews = [{ id, createdAt: "2026-11-10T12:02:00Z", policyRevision: 0, intent: "chat", contributor: null, promptHash: "b".repeat(64), promptCharacters: 14, contextCharacters: 0, disposition: "blocked", reason: "Routing disabled", routeId: null, providerId: null, modelId: null, inferencePerformed: false }]; return Response.json({ accepted: true, id }); } return Response.json({ scope: boardScopeKey(scope), data }); };
-  await act(async () => button("Run preflight").click()); expect(methods).toEqual(["POST", "GET"]); expect(container.textContent).toContain("preflight was independently verified"); expect(container.textContent).toContain("No inference performed");
+  await act(async () => button("Run preflight").click()); expect(methods).toEqual(["POST", "GET"]); expect(container.textContent).toContain("preflight was independently verified"); expect(container.textContent).toContain("No inference performed"); expect(container.querySelector("article")?.className).toContain("rounded-lg"); expect(container.querySelector("article")?.className).toContain("shadow-sm"); expect(container.querySelector("article strong")?.className).toContain("text-sm"); expect(container.querySelector("article strong")?.className).toContain("font-semibold");
 });

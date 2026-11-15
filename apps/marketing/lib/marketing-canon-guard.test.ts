@@ -4,19 +4,12 @@ import { describe, expect, it } from "vitest";
 import { MARKETING_POSITIONING } from "./marketing-positioning";
 import { PRODUCT_ROUTES, isApexProductPath, retiredRouteRedirect } from "./product-paths";
 import { ROUTE_HERO } from "./route-content";
-import {
-  FOOTER_COPYRIGHT,
-  FOOTER_GROUPS,
-  SITE_NAV,
-} from "./site-structure";
+import { FOOTER_COPYRIGHT, FOOTER_GROUPS, SITE_NAV } from "./site-structure";
 
-const homeSource = readFileSync(
-  new URL("../components/product-home.tsx", import.meta.url),
-  "utf8",
-);
+const homeSource = readFileSync(new URL("../components/product-home.tsx", import.meta.url), "utf8");
 const headerSource = readFileSync(
   new URL("../components/site-header.tsx", import.meta.url),
-  "utf8",
+  "utf8"
 );
 
 /**
@@ -42,11 +35,12 @@ describe("Canon Guard: brand and frame", () => {
 
   it("locks the section-00 header nav labels and destinations", () => {
     const byLabel = Object.fromEntries(SITE_NAV.map((g) => [g.label, g.href]));
-    expect(byLabel["Home"]).toBe("/");
-    expect(byLabel["Platform"]).toBe("/platform");
     expect(byLabel["Product"]).toBe("/product");
+    expect(byLabel["Platform"]).toBe("/platform");
     expect(byLabel["Solutions"]).toBe("/solutions");
-    expect(byLabel["Features"]).toBe("/features");
+    expect(byLabel["Integrations"]).toBe("/connections");
+    expect(byLabel["Resources"]).toBe("/insights");
+    expect(byLabel["Pricing"]).toBe("/pricing");
   });
 
   it("locks the footer groups and the exact copyright line", () => {
@@ -80,7 +74,10 @@ describe("Canon Guard: homepage is a scan, not an essay", () => {
   });
 
   it("uses reviewed application captures instead of invented product panels", () => {
-    const previewSource = readFileSync(new URL("../components/home/home-hero-preview.tsx", import.meta.url), "utf8");
+    const previewSource = readFileSync(
+      new URL("../components/home/home-hero-preview.tsx", import.meta.url),
+      "utf8"
+    );
     expect(previewSource).toContain("LAUNCH_WORKBENCH_CAPTURES");
     expect(previewSource).toContain("WorkbenchCaptureGallery");
     expect(previewSource).toContain("Sample data is shown throughout.");
@@ -137,7 +134,9 @@ describe("Canon Guard: the product route map (section 26.H + /product, /features
   it("308s retired workspace-lens host-label solution paths to current domains", () => {
     expect(retiredRouteRedirect("/solutions/businessops")).toBeNull();
     expect(retiredRouteRedirect("/solutions/ops")).toBeNull();
-    expect(retiredRouteRedirect("/solutions/product-engineering")).toBe("/solutions/productengineering");
+    expect(retiredRouteRedirect("/solutions/product-engineering")).toBe(
+      "/solutions/productengineering"
+    );
     expect(retiredRouteRedirect("/solutions/service-support")).toBe("/solutions/service");
     expect(retiredRouteRedirect("/solutions/personal")).toBeNull();
     expect(retiredRouteRedirect("/solutions/business-operations")).toBe("/solutions/operations");

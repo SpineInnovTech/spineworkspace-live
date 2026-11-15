@@ -1,8 +1,26 @@
 import { z } from "zod";
+import { provisioningBindingProjectionSchema } from "./universal-provisioning";
+import { mcpProvisioningReadModelSchema } from "./mcp-provisioning";
 const tool = z.object({
   name: z.string().regex(/^[a-zA-Z0-9_.-]{1,128}$/),
   description: z.string().max(2000),
-  inputSchema: z.record(z.unknown()),
+  inputSchema: z.record(z.string(), z.unknown()),
+});
+const resource = z.object({
+  uri: z.string().min(1).max(2048),
+  name: z.string().max(240),
+  description: z.string().max(2000),
+  mimeType: z.string().max(240).nullable(),
+});
+const promptArgument = z.object({
+  name: z.string().regex(/^[a-zA-Z0-9_.-]{1,128}$/),
+  description: z.string().max(2000),
+  required: z.boolean(),
+});
+const prompt = z.object({
+  name: z.string().regex(/^[a-zA-Z0-9_.-]{1,128}$/),
+  description: z.string().max(2000),
+  arguments: z.array(promptArgument).max(100),
 });
 export const mcpInventorySnapshot = z.object({
   version: z.literal("mcp-inventory.v1"),
@@ -36,14 +54,20 @@ export const mcpInventorySnapshot = z.object({
           .regex(/^[a-f0-9]{64}$/)
           .nullable(),
         tools: z.array(tool).max(100),
+        resources: z.array(resource).max(100),
+        prompts: z.array(prompt).max(100),
         lastError: z.string().nullable(),
         updatedAt: z.string(),
+        provisioning: mcpProvisioningReadModelSchema.optional(),
       })
     )
     .max(100),
+  provisioningBindings: z.array(provisioningBindingProjectionSchema).max(100).optional(),
 });
 export type McpInventorySnapshot = z.infer<typeof mcpInventorySnapshot>;
 export type McpDiscoveredTool = z.infer<typeof tool>;
+export type McpDiscoveredResource = z.infer<typeof resource>;
+export type McpDiscoveredPrompt = z.infer<typeof prompt>;
 export function parseMcpInventorySnapshot(value: unknown): McpInventorySnapshot | null {
   const result = mcpInventorySnapshot.safeParse(value);
   return result.success ? result.data : null;

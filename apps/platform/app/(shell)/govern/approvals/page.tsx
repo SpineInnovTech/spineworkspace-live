@@ -1,7 +1,7 @@
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Banner, Panel, PlatformBadge } from "@spineworkspace/design-system";
+import { Banner, Button, Panel, PlatformBadge } from "@spineworkspace/design-system";
 import { AccessTable, formatAccessTime } from "@/components/access/access-data";
 import { ConsolePage } from "@/components/console/module-page";
 import { readApprovalQueue } from "@/lib/server/console/approvals";
@@ -17,9 +17,9 @@ export default async function ApprovalsPage() {
     <ConsolePage
       route="/govern/approvals"
       description="See the Govern plans in this workspace that require approval and have no recorded dispatch."
-      actions={<Link href="/integrate" className="text-sm font-medium text-primary hover:underline">Open Integration Manager</Link>}
+      actions={<Button asChild variant="link" className="h-auto px-0"><Link href="/integrate">Open Integration Manager</Link></Button>}
     >
-      <div className="max-w-6xl space-y-4">
+      <div className="space-y-4">
         {queue.state === "denied" ? <Banner variant="warning" title="Approval queue access denied">Your current session cannot read this workspace queue.</Banner> : null}
         {queue.state === "unbound" ? <Banner title="Approval queue is unavailable">Gateway ingress is required to reach Govern.</Banner> : null}
         {queue.state === "unavailable" ? <Banner variant="warning" title="Approval queue could not be loaded">Refresh to check Govern again.</Banner> : null}
@@ -36,20 +36,22 @@ export default async function ApprovalsPage() {
                   formatAccessTime(row.issuedAt),
                   formatAccessTime(row.expiresAt),
                   row.kind === "workspace"
-                    ? <Link key="review" href={`/govern/approvals/${encodeURIComponent(row.planId)}`} prefetch={false}
-                        className="font-medium text-primary underline underline-offset-4">Review and decide · {row.risk} risk</Link>
+                    ? <Button asChild key="review" variant="link" className="h-auto px-0">
+                        <Link href={`/govern/approvals/${encodeURIComponent(row.planId)}`} prefetch={false}>
+                          Review and decide · {row.risk} risk
+                        </Link>
+                      </Button>
                     : row.work
-                      ? <Link
-                          key="work"
-                          href={{ pathname: "/intelligence/twin", query: { ...row.work } }}
-                          prefetch={false}
-                          className="font-medium text-primary underline underline-offset-4"
-                        >Open Work in Twin</Link>
+                      ? <Button asChild key="work" variant="link" className="h-auto px-0">
+                          <Link href={{ pathname: "/intelligence/twin", query: { ...row.work } }} prefetch={false}>
+                            Open Work in Twin
+                          </Link>
+                        </Button>
                       : "Review restricted to the grant owner",
                 ],
               }))}
             />
-            {queue.truncated ? <p className="mt-3 text-sm text-muted-foreground">Showing the newest 50 matching plans.</p> : null}
+            {queue.truncated ? <p className="mt-3 text-sm leading-6 text-muted-foreground">Showing the newest 50 matching plans.</p> : null}
           </Panel>
         ) : null}
       </div>

@@ -16,7 +16,7 @@ export interface Env {
 const InferencePayloadSchema = z.object({
   model: z.string().default("meta-llama/Llama-3.3-70B-Instruct"),
   inputs: z.string(),
-  parameters: z.record(z.any()).optional(),
+  parameters: z.record(z.string(), z.any()).optional(),
 });
 
 const app = new Hono<{ Bindings: Env }>();

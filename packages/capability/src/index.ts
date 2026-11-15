@@ -14,6 +14,9 @@
 export * from "./runtime-result";
 export * from "./contracts";
 export * from "./binding-authority";
+export * from "./mcp-runtime-binding";
+// Canonical account → source record → connection (ADR-2026-11-13-03)
+export * from "./account-source-target";
 export * from "./s5-route-authority";
 export * from "./risk-taxonomy";
 export * from "./canonical-json";
@@ -58,3 +61,6 @@ export * from "./approved-hubspot-source";
 export * from "./personal-hubspot-intake";
 
 export * from "./plan-domain-authority";
+export type { ExecutionRefusal } from "./execution-refusal";
+
+export * from "./registry-validation";

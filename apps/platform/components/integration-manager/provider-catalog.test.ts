@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   catalogProviders,
+  connectionFacts,
   filterProviders,
   groupProviders,
   isBusinessProvider,
@@ -93,6 +94,20 @@ describe("provider-neutral discovery and authorization", () => {
       "not supported"
     );
     expect(providerSetupMessage({ ...providers[0], status: "disabled" })).toContain("disabled");
+    expect(connectionFacts(providers[0])).toEqual([
+      { label: "Connection source", value: "SpineWorkspace Direct" },
+      {
+        label: "Credential owner",
+        value: "Connection service. This screen does not store the provider credential.",
+      },
+      { label: "Status", value: "Setup required" },
+      { label: "Workspace scope", value: "Unverified" },
+    ]);
+    expect(connectionFacts(providers[0]).map((fact) => fact.value).join(" ")).not.toMatch(/host connected/i);
+    expect(connectionFacts(providers[1])).toContainEqual({
+      label: "Workspace scope",
+      value: "Personal account",
+    });
     expect(providerSetupMessage({ ...providers[0], connectionScope: "workspace" })).toContain(
       "workspace connection"
     );

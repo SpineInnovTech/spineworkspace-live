@@ -7,6 +7,16 @@
 // ===== Foundation =====
 export { iwTokens } from "./foundation/tokens";
 export type { IwTokens } from "./foundation/tokens";
+export {
+  APP_FAVICON_CDN,
+  APP_LOGO_CDN,
+  API_LAYERS,
+  DESIGN_PLANES,
+  PLATFORM_APPS,
+  appLogoUrl,
+  appsForLayer,
+} from "./foundation/app-logos";
+export type { ApiLayer, CatalogApp } from "./foundation/app-logos";
 
 // ===== Core (primitives) — Complete shadcn/ui + custom =====
 export * from "./components/ui/accordion";
@@ -59,7 +69,7 @@ export * from "./components/ui/tooltip";
 
 // Core — SpineWorkspace custom primitives
 export { StatusDot, StatusPill } from "./core/status";
-export type { StatusTone } from "./core/status";
+export type { StatusContrast, StatusTone } from "./core/status";
 export { Table as CoreTable, TableHeader as CoreTableHeader, TableBody as CoreTableBody, TableRow as CoreTableRow, TableHead as CoreTableHead, TableCell as CoreTableCell } from "./core/table";
 export { DataTable } from "./core/data-table";
 export type { DataTableColumn, DataTableDensity } from "./core/data-table";
@@ -122,7 +132,7 @@ export {
 export type { OperationalState, OperationalStateKind, SourceRef } from "./platform/operational-state";
 export { SourceStamp } from "./platform/source-stamp";
 export { StateSurface } from "./platform/state-surface";
-export { Inspector, InspectorSection, InspectorField, InspectorFields } from "./platform/inspector";
+export { consoleFieldLabelClass, Inspector, InspectorSection, InspectorField, InspectorFields } from "./platform/inspector";
 export type { InspectorSectionKind } from "./platform/inspector";
 export { OrgEnvSwitcher } from "./platform/switcher";
 // Role mapping: one identity, one authority chain.
@@ -133,6 +143,8 @@ export { RoleMatrix } from "./platform/role-matrix";
 export type { RoleDecision, RoleMatrixRow } from "./platform/role-matrix";
 export { StageRail } from "./platform/stage-rail";
 export type { RailStage, StageState } from "./platform/stage-rail";
+export { AppLogo } from "./platform/app-logo";
+export { PlatformFeatures } from "./platform/platform-features";
 export type {
   AccessContext,
   CrossAppUrls,
@@ -158,6 +170,7 @@ export { Sidebar as AppSidebar } from "./components/sidebar";
 export { UserMenu } from "./components/user-menu";
 export { CommandSearch } from "./components/command-search";
 export { ThemeProvider } from "./components/theme-provider";
+export { ThemeToggle } from "./components/theme-toggle";
 export { DemoBanner } from "./components/demo-banner";
 
 // ===== Hooks =====

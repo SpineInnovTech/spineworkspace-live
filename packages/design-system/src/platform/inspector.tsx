@@ -3,6 +3,10 @@ import { X } from "lucide-react";
 import { cn } from "../lib/utils";
 import { IconButton } from "./banner";
 
+/** Field label on console centers. Same size and tracking as the page eyebrow. */
+export const consoleFieldLabelClass =
+  "text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground";
+
 /**
  * Right-rail detail inspector. Every platform object exposes the same seven
  * sections: identity, owner, configuration version, effective permissions,
@@ -88,7 +92,7 @@ export function InspectorSection({
 }) {
   return (
     <section className={cn("border-b border-border px-4 py-3 last:border-b-0", className)}>
-      <h3 className="mb-2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+      <h3 className={cn("mb-2", consoleFieldLabelClass)}>
         {title ?? sectionLabel[kind]}
       </h3>
       {children}
@@ -107,9 +111,17 @@ export function InspectorField({
   mono?: boolean;
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 py-1 text-xs">
-      <dt className="shrink-0 text-muted-foreground">{label}</dt>
-      <dd className={cn("min-w-0 truncate text-right text-foreground", mono && "font-mono")}>{value}</dd>
+    <div className="min-w-0 py-3 first:pt-0 last:pb-0">
+      <dt className={consoleFieldLabelClass}>{label}</dt>
+      <dd
+        className={
+          mono
+            ? "mt-1 break-all font-mono text-sm leading-6 text-foreground"
+            : "mt-1 break-words text-sm leading-6 font-medium text-foreground"
+        }
+      >
+        {value}
+      </dd>
     </div>
   );
 }

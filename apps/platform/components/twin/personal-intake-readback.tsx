@@ -57,14 +57,14 @@ export function PersonalIntakeReadback({
       title="Resume personal company Work"
       description="Your existing Work and independently read company intake receipt."
     >
-      {isLoading ? <p role="status">Reading the current Work and intake receipt…</p> : null}
+      {isLoading ? <p role="status" className="text-sm leading-6 text-muted-foreground">Reading the current Work and intake receipt…</p> : null}
       {error ? (
         <Banner variant="warning" title="Work readback unavailable">
           {error.message}
         </Banner>
       ) : null}
       {data && !error ? (
-        <div className="space-y-2 text-sm">
+        <div className="space-y-2 text-sm leading-6">
           <p>Work {data.workId}</p>
           <p>Company {data.companyId}</p>
           <p role="status">
@@ -73,7 +73,7 @@ export function PersonalIntakeReadback({
               : "Intake is not yet verified. The same Work is retained."}
           </p>
           {data.receipt ? (
-            <p className="break-all text-xs">
+            <p className="break-all text-sm leading-6">
               {data.receipt.canonicalId} · canonical version {data.receipt.entityVersion} ·
               projection version {data.receipt.projectionVersion}
             </p>
@@ -88,12 +88,11 @@ export function PersonalIntakeReadback({
         >
           Refresh intake receipt
         </Button>
-        <Link
-          className="text-sm underline"
-          href={`/integrate/activate?${new URLSearchParams({ workId: reference.workId })}`}
-        >
-          Open Activation
-        </Link>
+        <Button asChild variant="link" className="h-auto px-0">
+          <Link href={`/integrate/activate?${new URLSearchParams({ workId: reference.workId })}`}>
+            Open Activation
+          </Link>
+        </Button>
       </div>
     </Panel>
   );

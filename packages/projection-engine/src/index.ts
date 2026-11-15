@@ -110,6 +110,11 @@ export {
   type ExecutionEligibilityReason,
   type ExecutionEligibilityDecision,
 } from "./projection-invalidation";
+export {
+  composeGovernedContextProjection,
+  ContextProjectionDeniedError,
+  type ComposeGovernedContextProjectionInput,
+} from "./governed-context-projection";
 
 export type {
   // Core contracts

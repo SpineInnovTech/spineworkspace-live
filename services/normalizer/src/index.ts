@@ -20,7 +20,7 @@ export interface Env {
 }
 
 const NormalizePayloadSchema = z.object({
-  raw_data: z.record(z.any()),
+  raw_data: z.record(z.string(), z.any()),
   source: z.string(),
   entity_type: z.string().optional(),
   tenant_id: z.string().optional(),

@@ -142,6 +142,11 @@ it("suppresses duplicate clicks and reads durable evidence before showing a resu
   await act(async () => finish?.());
   expect(calls.at(-1)?.init?.method).not.toBe("POST");
   expect(container.textContent).toContain("dck_saved");
+  const receipt = [...container.querySelectorAll("p")].find((node) => node.textContent === "dck_saved");
+  expect(receipt?.className).toContain("font-mono");
+  expect(receipt?.className).toContain("text-sm");
+  expect(receipt?.className).toContain("leading-6");
+  expect(receipt?.className).not.toContain("text-xs");
   expect(container.textContent).toContain("read-result");
 });
 it("does not show mutation success when independent readback fails", async () => {
@@ -188,6 +193,19 @@ it("shows recorded counts and acknowledged delivery wording without claiming pro
   };
   await render("usage");
   expect(container.textContent).toContain("25 ms");
+  evidence.webhooks = [
+    {
+      id: "dwh_fixture",
+      name: "Fixture receiver",
+      url: "https://example.invalid/hook",
+      eventType: "developer.check.completed",
+      state: "paused",
+      revision: 1,
+      createdAt: evidence.asOf,
+      updatedAt: evidence.asOf,
+      signingConfigured: true,
+    },
+  ];
   evidence.deliveries = [
     {
       id: "ddl_fixture",
@@ -206,4 +224,12 @@ it("shows recorded counts and acknowledged delivery wording without claiming pro
   await act(async () => button("Refresh saved activity").click());
   expect(container.textContent).toContain("Receiver acknowledgement verified");
   expect(container.textContent).toContain("does not prove a provider business effect");
+  const receiver = [...container.querySelectorAll("p")].find((node) => node.textContent === "Fixture receiver");
+  const receipt = [...container.querySelectorAll("p")].find((node) => node.textContent === "Receiver acknowledgement verified");
+  expect(receiver?.className).toContain("text-sm");
+  expect(receiver?.className).toContain("font-semibold");
+  expect(receiver?.className).toContain("leading-6");
+  expect(receipt?.className).toContain("text-sm");
+  expect(receipt?.className).toContain("font-semibold");
+  expect(receipt?.className).toContain("leading-6");
 });

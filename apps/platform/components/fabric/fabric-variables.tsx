@@ -8,13 +8,13 @@ export function FabricVariables({ artifact }: { artifact: FabricLaneArtifact }) 
       title="Generated deployment variables"
       description="Outputs of the compiler, not sources of truth. Values are never rendered here because they include lane secrets and provider endpoints."
       actions={
-        <Badge variant="outline" className="text-[10px]">
+        <Badge variant="outline" className="text-[11px]">
           names only
         </Badge>
       }
     >
       {artifact.deploymentVarNames.length === 0 ? (
-        <p className="rounded-md border border-dashed border-border px-3 py-4 text-xs text-muted-foreground">
+        <p className="rounded-md border border-dashed border-border px-3 py-4 text-sm leading-6 text-muted-foreground">
           This lane generates no deployment variables.
         </p>
       ) : (

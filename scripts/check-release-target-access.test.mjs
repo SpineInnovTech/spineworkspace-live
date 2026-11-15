@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { runTestDeploymentAccess, targetsFromConfigs, ASSERTION_KEYS } from "./check-test-deployment-access.mjs";
+import { runReleaseTargetAccess, targetsFromConfigs, ASSERTION_KEYS } from "./check-release-target-access.mjs";
 
 const account = "0123456789abcdef0123456789abcdef";
 const config = {
@@ -28,9 +28,9 @@ function fixture(overrides = {}) {
 
 test("uses only GET metadata endpoints and configured vault targets", async () => {
   const f = fixture();
-  const report = await runTestDeploymentAccess(f.args);
+  const report = await runReleaseTargetAccess(f.args);
   assert.equal(report.status, "preflight_passed");
-  assert.equal(report.environment, "test");
+  assert.equal(report.environment, "prod");
   assert.equal(report.credential_context, "process_environment");
   assert.equal(report.read_only, true);
   assert.match(report.boundary, /secret equality/);
@@ -43,7 +43,7 @@ test("uses only GET metadata endpoints and configured vault targets", async () =
 
 test("missing bootstrap credentials fail rather than silently passing", async () => {
   const f = fixture({ env: {} });
-  const report = await runTestDeploymentAccess(f.args);
+  const report = await runReleaseTargetAccess(f.args);
   assert.equal(report.status, "preflight_blocked");
   assert.equal(report.cloudflare.status, "missing_authentication");
   assert.ok(Object.values(report.vault.keys).every(value => value === "missing_authentication"));
@@ -52,7 +52,7 @@ test("missing bootstrap credentials fail rather than silently passing", async ()
 
 test("account mismatch makes no Cloudflare request", async () => {
   const f = fixture({ env: { ...env, CLOUDFLARE_ACCOUNT_ID: "different-account" } });
-  const report = await runTestDeploymentAccess(f.args);
+  const report = await runReleaseTargetAccess(f.args);
   assert.equal(report.cloudflare.status, "account_mismatch");
   assert.equal(f.calls.length, 0);
 });
@@ -61,26 +61,26 @@ test("supports user-scoped tokens after account verification rejects", async () 
   const f = fixture(); const original = f.args.fetchImpl;
   f.args.fetchImpl = (url, options) => url.includes(`/accounts/${account}/tokens/verify`)
     ? new Response(null, { status: 403 }) : original(url, options);
-  assert.equal((await runTestDeploymentAccess(f.args)).status, "preflight_passed");
+  assert.equal((await runReleaseTargetAccess(f.args)).status, "preflight_passed");
   assert.ok(f.calls.some(item => item.url.endsWith("/user/tokens/verify")));
 });
 
 test("inactive token and provider errors remain bounded and never expose response text", async () => {
   const f = fixture({ fetchImpl: async () => new Response("sensitive-api-error-token", { status: 401 }),
     probe: async () => "sensitive-server-error-token" });
-  const report = await runTestDeploymentAccess(f.args);
+  const report = await runReleaseTargetAccess(f.args);
   assert.equal(report.status, "preflight_blocked");
   assert.equal(report.cloudflare.status, "http_401");
   assert.ok(Object.values(report.vault.keys).every(value => value === "vault_access_failed"));
   assert.ok(!JSON.stringify(report).includes("sensitive-"));
-  const expired = await runTestDeploymentAccess(fixture({ fetchImpl: async () => Response.json({ success: true, result: { status: "active", expires_on: "2000-01-01T00:00:00Z" } }) }).args);
+  const expired = await runReleaseTargetAccess(fixture({ fetchImpl: async () => Response.json({ success: true, result: { status: "active", expires_on: "2000-01-01T00:00:00Z" } }) }).args);
   assert.equal(expired.cloudflare.status, "credential_not_active");
 });
 
 test("an absent resource or assertion key keeps the result blocked", async () => {
   const f = fixture({ config: { ...config, targets: { ...config.targets, workers: ["missing-test"] } },
     probe: async key => key === "SERVICE_SECRET" ? "resource_not_found" : "vault_access_verified" });
-  const report = await runTestDeploymentAccess(f.args);
+  const report = await runReleaseTargetAccess(f.args);
   assert.equal(report.status, "preflight_blocked");
   assert.deepEqual(report.cloudflare.resources.workers.missing, ["missing-test"]);
   assert.equal(report.vault.keys.SERVICE_SECRET, "resource_not_found");
@@ -94,7 +94,7 @@ test("follows resource pagination before reporting a missing resource", async ()
     const page = Number(parsed.searchParams.get("page")); pages.push(page);
     return Response.json({ success: true, result: page === 1 ? [{ uuid: "other" }] : [{ uuid: "database-test" }], result_info: { total_pages: 2 } });
   };
-  assert.equal((await runTestDeploymentAccess(f.args)).status, "preflight_passed");
+  assert.equal((await runReleaseTargetAccess(f.args)).status, "preflight_passed");
   assert.deepEqual(pages, [1, 2]);
 });
 
@@ -103,39 +103,54 @@ test("malformed or incomplete inventories cannot establish presence or absence",
   f.args.fetchImpl = (url, options) => url.endsWith("workers/scripts")
     ? Response.json({ success: true, result: [{ id: "gateway-test" }], result_info: { total_pages: 2 } })
     : original(url, options);
-  const report = await runTestDeploymentAccess(f.args);
+  const report = await runReleaseTargetAccess(f.args);
   assert.equal(report.status, "preflight_blocked");
   assert.equal(report.cloudflare.resources.workers.status, "incomplete_inventory");
   assert.equal(report.cloudflare.resources.workers.missing, undefined);
 });
 
-test("derives TEST bindings without inheriting root production resources", () => {
-  const derived = targetsFromConfigs({ gateway: { account_id: account, d1_databases: [{ database_id: "production-id" }], env: { test: {
-    name: "gateway-test", services: [{ service: "external-test" }], d1_databases: [{ database_id: "database-test" }],
-    queues: { consumers: [{ queue: "signals-test", dead_letter_queue: "signals-dlq-test" }] },
+test("derives production bindings from the release lane without inheriting root resources", () => {
+  const derived = targetsFromConfigs({ gateway: { account_id: account, d1_databases: [{ database_id: "root-only-id" }], env: { prod: {
+    name: "spineworkspace-gateway", services: [{ service: "spineworkspace-spine" }], d1_databases: [{ database_id: "database-prod" }],
+    queues: { consumers: [{ queue: "signals", dead_letter_queue: "signals-dlq" }] },
   } } } });
-  assert.deepEqual(derived.targets.workers, ["external-test", "gateway-test"]);
-  assert.deepEqual(derived.targets.d1, ["database-test"]);
-  assert.deepEqual(derived.targets.queues, ["signals-dlq-test", "signals-test"]);
-  assert.throws(() => targetsFromConfigs({ gateway: { account_id: account, env: { test: { name: "production" } } } }), /invalid_test_target/);
+  assert.deepEqual(derived.targets.workers, ["spineworkspace-gateway", "spineworkspace-spine"]);
+  assert.deepEqual(derived.targets.d1, ["database-prod"]);
+  assert.deepEqual(derived.targets.queues, ["signals", "signals-dlq"]);
+  assert.deepEqual(derived.configurationIssues, []);
+  for (const name of ["gateway-test", "gateway-dev", "gateway-staging"]) {
+    assert.throws(() => targetsFromConfigs({ gateway: { account_id: account, env: { prod: { name } } } }), /invalid_release_target/);
+  }
+  assert.throws(() => targetsFromConfigs({ gateway: { account_id: account, env: { test: { name: "gateway-test" } } } }), /invalid_release_target/);
 });
 
-test("existing dispatch adds a read-only trusted-ref job without deployment environment overrides", () => {
+test("resolves mcp-gateway production lane as env.production, matching the release planner", () => {
+  const derived = targetsFromConfigs({ "mcp-gateway": { account_id: account, env: {
+    staging: { name: "spine-mcp-gateway-staging", kv_namespaces: [{ id: "kv-staging" }] },
+    production: { name: "spineworkspace-mcp-gateway", services: [{ binding: "SPINE", service: "spineworkspace-spine" }], kv_namespaces: [{ id: "kv-production" }] },
+  } } });
+  assert.deepEqual(derived.targets.workers, ["spineworkspace-mcp-gateway", "spineworkspace-spine"]);
+  assert.deepEqual(derived.targets.kv, ["kv-production"]);
+  assert.deepEqual(derived.configurationIssues, []);
+});
+
+test("existing dispatch keeps the release preflight read-only without deployment environment overrides", () => {
   const workflow = readFileSync(new URL("../.github/workflows/secrets-vault.yml", import.meta.url), "utf8");
-  const job = workflow.slice(workflow.indexOf("  test-preflight:"));
-  assert.match(job, /inputs.operation == 'test-preflight'/);
+  const job = workflow.slice(workflow.indexOf("  release-preflight:"));
+  assert.match(job, /inputs.operation == 'release-preflight'/);
   assert.match(job, /github.ref == 'refs\/heads\/dev'/);
   assert.match(job, /permissions:\n      contents: read/);
   assert.doesNotMatch(job, /^    environment:/m);
   assert.match(job, /INFISICAL_TOKEN: \$\{\{ secrets.INFISICAL_TOKEN \}\}/);
   assert.doesNotMatch(job, /secret_value|INFISICAL_API_TOEKN|wrangler deploy|vault-set/);
+  assert.match(job, /node --test scripts\/check-release-target-access.test.mjs/);
   assert.ok(job.indexOf("Install the existing masked") < job.indexOf("CLOUDFLARE_API_TOKEN:"));
 });
 
 
 test("reuses the managed bootstrap alias without looking it up inside the vault", async () => {
   const f = fixture({ env: { ...env, INFISICAL_TOKEN: "", INFISICAL_API_TOEKN: "sensitive-managed-placeholder" } });
-  const report = await runTestDeploymentAccess(f.args);
+  const report = await runReleaseTargetAccess(f.args);
   assert.equal(report.status, "preflight_passed");
   assert.equal(report.vault.credential_source, "INFISICAL_API_TOEKN");
   assert.ok(!f.probes.some(item => item.key.includes("INFISICAL")));
@@ -143,10 +158,10 @@ test("reuses the managed bootstrap alias without looking it up inside the vault"
 });
 
 
-test("reports cross-environment Worker references instead of certifying existing production targets", async () => {
-  const derived = targetsFromConfigs({ gateway: { account_id: account, env: { test: { name: "gateway-test", services: [{ binding: "STORE", service: "obsolete-store-staging" }] } } } });
-  assert.deepEqual(derived.configurationIssues, [{ worker: "gateway-test", binding: "STORE", service: "obsolete-store-staging", issue: "test_binding_targets_non_test_worker" }]);
-  const report = await runTestDeploymentAccess(fixture({ config: { ...config, configurationIssues: derived.configurationIssues } }).args);
+test("reports production bindings to retired non-production Workers instead of certifying them", async () => {
+  const derived = targetsFromConfigs({ gateway: { account_id: account, env: { prod: { name: "spineworkspace-gateway", services: [{ binding: "STORE", service: "obsolete-store-staging" }] } } } });
+  assert.deepEqual(derived.configurationIssues, [{ worker: "spineworkspace-gateway", binding: "STORE", service: "obsolete-store-staging", issue: "production_binding_targets_non_production_worker" }]);
+  const report = await runReleaseTargetAccess(fixture({ config: { ...config, configurationIssues: derived.configurationIssues } }).args);
   assert.equal(report.status, "preflight_blocked");
   assert.equal(report.configuration_issues[0].service, "obsolete-store-staging");
 });

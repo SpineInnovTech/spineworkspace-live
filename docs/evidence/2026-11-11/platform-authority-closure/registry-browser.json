@@ -1,0 +1,14 @@
+{
+  "fixture": true,
+  "scope": "Actual Console/BFF, Gateway registry adapter and Tenants SQLite audit. Synthetic identity and Integration Management read records. No provider/live proof.",
+  "cases": [
+    "Actual registry owners render separate definition and runtime metadata",
+    "Cancelling review performs no durable write",
+    "Exact snapshot review commits to SQLite, is independently read and survives reload",
+    "Owner metadata change rejects stale review without an audit record",
+    "Lost readback stays unconfirmed and retries original receipt without duplicate review",
+    "Current operator revocation denies reads and hides previous registry state"
+  ],
+  "errors": [],
+  "externalRequests": []
+}

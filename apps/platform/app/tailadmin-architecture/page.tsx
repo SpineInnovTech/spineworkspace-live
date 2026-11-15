@@ -1,10 +1,6 @@
-import MonorepoArchitecture from "@/components/MonorepoArchitecture";
+import { redirect } from "next/navigation";
 
-export const metadata = {
-  title: "TailAdmin Architecture",
-  description: "Complete monorepo structure with integrated services and SaaS platforms",
-};
-
-export default function TailAdminPage() {
-  return <MonorepoArchitecture />;
+/** The TailAdmin title was a second brand on the same unsigned diagram. */
+export default function TailAdminArchitecturePage() {
+  redirect("/architecture");
 }

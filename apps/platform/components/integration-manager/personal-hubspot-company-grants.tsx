@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import useSWR from "swr";
 import { Button, Panel } from "@spineworkspace/design-system";
+import { ConsoleInput, consoleRecordTitleClass } from "@/components/console/console-fields";
 
 import { PersonalHubSpotCompanyWork } from "./personal-hubspot-company-work";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
@@ -103,11 +104,11 @@ export function PersonalHubSpotCompanyGrants({ scope, authorized }: { scope: str
     >
       {authorized && !grants.error ? (
         <form onSubmit={create} className="flex flex-wrap items-end gap-3">
-          <label htmlFor="hubspot-company-id" className="flex flex-col gap-1 text-sm">
+          <label htmlFor="hubspot-company-id" className="flex flex-col gap-1 text-sm leading-6">
             HubSpot company ID
-            <input id="hubspot-company-id" required pattern="[1-9][0-9]{0,19}" inputMode="numeric"
+            <ConsoleInput id="hubspot-company-id" required pattern="[1-9][0-9]{0,19}" inputMode="numeric"
               value={companyId} onChange={(event) => setCompanyId(event.target.value)}
-              className="h-9 rounded-md border border-border bg-background px-2" />
+              className="mt-0 w-48" />
           </label>
           <label className="flex min-h-9 items-center gap-2 text-sm">
             <input type="checkbox" checked={allowUpdate} onChange={(event) => setAllowUpdate(event.target.checked)} />
@@ -116,19 +117,19 @@ export function PersonalHubSpotCompanyGrants({ scope, authorized }: { scope: str
           <Button type="submit" disabled={busy || grants.isLoading || !/^[1-9][0-9]{0,19}$/.test(companyId.trim())}>Grant company access</Button>
         </form>
       ) : null}
-      {!authorized ? <p className="text-sm text-muted-foreground">Authorize HubSpot to add a company grant.</p> : null}
-      {grants.isLoading ? <p role="status" className="mt-2 text-sm">Loading company grants…</p> : null}
-      {grants.error ? <p role="alert" className="mt-2 text-sm">{grants.error.message}</p> : null}
-      {!grants.error && grants.data?.grants.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">You have no company grants.</p> : null}
+      {!authorized ? <p className="text-sm leading-6 text-muted-foreground">Authorize HubSpot to add a company grant.</p> : null}
+      {grants.isLoading ? <p role="status" className="mt-2 text-sm leading-6">Loading company grants…</p> : null}
+      {grants.error ? <p role="alert" className="mt-2 text-sm leading-6">{grants.error.message}</p> : null}
+      {!grants.error && grants.data?.grants.length === 0 ? <p className="mt-2 text-sm leading-6 text-muted-foreground">You have no company grants.</p> : null}
       {!grants.error && grants.data?.grants.length ? (
         <ul className="mt-3 space-y-3">
           {grants.data.grants.map((grant) => {
             const suffix = `/${encodeURIComponent(grant.grantId)}`;
             return (
-              <li key={grant.grantId} className="rounded-md border border-border p-3 text-sm">
+              <li key={grant.grantId} className="rounded-lg border border-border bg-card p-4 text-sm leading-6 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="font-medium">Company {grant.companyId}</p>
+                    <p className={consoleRecordTitleClass}>Company {grant.companyId}</p>
                     <p className="text-muted-foreground">HubSpot account {grant.portalId} · {grant.allowUpdate ? "Import and approved description updates" : "Import only"}</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -139,7 +140,7 @@ export function PersonalHubSpotCompanyGrants({ scope, authorized }: { scope: str
                   </div>
                 </div>
                 {revokingId === grant.grantId ? (
-                  <div className="mt-3 space-y-2 rounded-md border border-border p-3">
+                  <div className="mt-3 space-y-2 rounded-md border border-border bg-muted p-3">
                     <p>Revoke this company grant to stop future imports and description updates through it. Previously imported workspace context remains.</p>
                     <div className="flex flex-wrap gap-2">
                       <Button size="sm" variant="destructive" disabled={busy}
@@ -157,7 +158,7 @@ export function PersonalHubSpotCompanyGrants({ scope, authorized }: { scope: str
           })}
         </ul>
       ) : null}
-      {feedback ? <p role={feedback.error ? "alert" : "status"} className="mt-2 text-sm">{feedback.text}</p> : null}
+      {feedback ? <p role={feedback.error ? "alert" : "status"} className="mt-2 text-sm leading-6">{feedback.text}</p> : null}
     </Panel>
   );
 }

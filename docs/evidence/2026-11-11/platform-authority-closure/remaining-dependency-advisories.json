@@ -1,0 +1,170 @@
+[
+  {
+    "name": "elliptic",
+    "severity": "low",
+    "url": "https://github.com/advisories/GHSA-848j-6mx2-7j84",
+    "range": "<=6.6.1",
+    "patched": "<0.0.0"
+  },
+  {
+    "name": "uuid",
+    "severity": "moderate",
+    "url": "https://github.com/advisories/GHSA-w5hq-g745-h8pq",
+    "range": "<11.1.1",
+    "patched": ">=11.1.1"
+  },
+  {
+    "name": "uuid",
+    "severity": "moderate",
+    "url": "https://github.com/advisories/GHSA-w5hq-g745-h8pq",
+    "range": ">=13.0.0 <13.0.1",
+    "patched": ">=13.0.1"
+  },
+  {
+    "name": "@babel/core",
+    "severity": "low",
+    "url": "https://github.com/advisories/GHSA-4x5r-pxfx-6jf8",
+    "range": "<=7.29.0",
+    "patched": ">=7.29.6"
+  },
+  {
+    "name": "@opentelemetry/core",
+    "severity": "moderate",
+    "url": "https://github.com/advisories/GHSA-8988-4f7v-96qf",
+    "range": "<2.8.0",
+    "patched": ">=2.8.0"
+  },
+  {
+    "name": "@humanfs/node",
+    "severity": "moderate",
+    "url": "https://github.com/advisories/GHSA-p498-v437-472g",
+    "range": "<0.16.8",
+    "patched": ">=0.16.8"
+  },
+  {
+    "name": "fflate",
+    "severity": "moderate",
+    "url": "https://github.com/advisories/GHSA-px8p-9vwx-vf98",
+    "range": ">=0.4.5 <0.4.9",
+    "patched": ">=0.4.9"
+  },
+  {
+    "name": "@ai-sdk/provider-utils",
+    "severity": "low",
+    "url": "https://github.com/advisories/GHSA-866g-f22w-33x8",
+    "range": "<3.0.28",
+    "patched": ">=3.0.28"
+  },
+  {
+    "name": "vitest",
+    "severity": "moderate",
+    "url": "https://github.com/advisories/GHSA-82fw-gwwq-j7x9",
+    "range": ">=2.1.0 <4.1.11",
+    "patched": ">=4.1.11"
+  },
+  {
+    "name": "@vitest/mocker",
+    "severity": "moderate",
+    "url": "https://github.com/advisories/GHSA-82fw-gwwq-j7x9",
+    "range": ">=2.1.0 <4.1.11",
+    "patched": ">=4.1.11"
+  },
+  {
+    "name": "smol-toml",
+    "severity": "moderate",
+    "url": "https://github.com/advisories/GHSA-r4xh-jqrq-34v2",
+    "range": "<=1.8.0",
+    "patched": ">=1.9.0"
+  },
+  {
+    "name": "pbkdf2",
+    "severity": "moderate",
+    "url": "https://github.com/advisories/GHSA-477h-4r7f-fvrx",
+    "range": "<=3.1.6",
+    "patched": ">=3.1.7"
+  },
+  {
+    "name": "@vitest/mocker",
+    "severity": "moderate",
+    "url": "https://github.com/advisories/GHSA-qxg6-89mg-rqv8",
+    "range": ">=2.1.0-beta.7 <4.1.12",
+    "patched": ">=4.1.12"
+  },
+  {
+    "name": "@vitest/mocker",
+    "severity": "moderate",
+    "url": "https://github.com/advisories/GHSA-xp26-3454-mjgp",
+    "range": ">=4.1.11 <4.1.12",
+    "patched": ">=4.1.12"
+  },
+  {
+    "name": "postcss-selector-parser",
+    "severity": "moderate",
+    "url": "https://github.com/advisories/GHSA-rj75-hqrm-r3gf",
+    "range": "<6.1.5",
+    "patched": ">=6.1.5"
+  },
+  {
+    "name": "deepmerge",
+    "severity": "low",
+    "url": "https://github.com/advisories/GHSA-gcqx-w48m-w2h4",
+    "range": ">=4.2.0 <=4.3.1",
+    "patched": "<0.0.0"
+  },
+  {
+    "name": "qs",
+    "severity": "moderate",
+    "url": "https://github.com/advisories/GHSA-6pq8-jhm2-2vcw",
+    "range": ">=6.7.0 <=6.16.0",
+    "patched": ">=6.16.1"
+  },
+  {
+    "name": "glob",
+    "severity": "moderate",
+    "url": "https://github.com/advisories/GHSA-3g3m-2fjr-6pw4",
+    "range": ">=9.0.0 <=14.0.1",
+    "patched": ">=14.0.2"
+  },
+  {
+    "name": "minimatch",
+    "severity": "moderate",
+    "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+    "range": ">=7.0.0 <11.0.1",
+    "patched": ">=11.0.1"
+  },
+  {
+    "name": "fast-xml-parser",
+    "severity": "low",
+    "url": "https://github.com/advisories/GHSA-474x-hrwr-fgx4",
+    "range": "<=5.11.2",
+    "patched": ">=5.12.0"
+  },
+  {
+    "name": "node-forge",
+    "severity": "low",
+    "url": "https://github.com/advisories/GHSA-6889-vf6x-f3g5",
+    "range": "<=1.4.2",
+    "patched": ">=1.4.3"
+  },
+  {
+    "name": "node-forge",
+    "severity": "moderate",
+    "url": "https://github.com/advisories/GHSA-w4xr-hqv8-ch44",
+    "range": "<=1.4.2",
+    "patched": ">=1.4.3"
+  },
+  {
+    "name": "node-forge",
+    "severity": "moderate",
+    "url": "https://github.com/advisories/GHSA-6cv4-p8m7-4r25",
+    "range": ">=0.1.2 <=1.4.2",
+    "patched": ">=1.4.3"
+  },
+  {
+    "name": "node-forge",
+    "severity": "moderate",
+    "url": "https://github.com/advisories/GHSA-j8rw-jp99-435v",
+    "range": "<=1.4.2",
+    "patched": ">=1.4.3"
+  }
+]

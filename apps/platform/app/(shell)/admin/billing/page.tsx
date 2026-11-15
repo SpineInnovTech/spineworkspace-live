@@ -13,11 +13,11 @@ export default async function BillingPage() {
   const entitlements = await readEntitlements(viewer);
   return (
     <ConsolePage route="/admin/billing" title="Billing & Entitlements" description="Review the effective plan and recorded usage returned by Billing.">
-      <Panel title="Effective entitlements" className="max-w-4xl">
+      <Panel title="Effective entitlements">
         <AccessData state={entitlements}>
           {(data) => (
             <div className="space-y-5">
-              <p className="text-sm">Effective plan <PlatformBadge variant="primary">{data.plan}</PlatformBadge></p>
+              <p className="text-sm leading-6">Effective plan <PlatformBadge variant="primary">{data.plan}</PlatformBadge></p>
               <AccessTable
                 headers={["Plan limit", "Value"]}
                 empty="Billing reported no numeric limits."
@@ -28,7 +28,7 @@ export default async function BillingPage() {
                 empty="Billing returned no recorded usage for the last 30 days."
                 rows={data.usage.map(([name, value]) => ({ id: name, cells: [name, formatNumber.format(value)] }))}
               />
-              <p className="text-sm text-muted-foreground">Included features {data.features.join(", ") || "Unreported"}</p>
+              <p className="text-sm leading-6 text-muted-foreground">Included features {data.features.join(", ") || "Unreported"}</p>
             </div>
           )}
         </AccessData>

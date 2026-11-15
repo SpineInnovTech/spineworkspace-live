@@ -20,7 +20,7 @@ const boot: EffectiveConfigBootState = {
     },
     config: {
       effective: {
-        capabilities: [{ id: "crm.read" }],
+        capabilities: [{ id: "repo.read" }],
         agents: [{ id: "declared-agent", credential: "private-compiled-value" }],
       },
       deploymentVars: { PRIVATE: "private-variable-value" },
@@ -38,7 +38,7 @@ beforeEach(() => {
     if (query.includes("FROM platform.semantic_capabilities"))
       return [
         {
-          id: "crm.read",
+          id: "repo.read",
           domain: "crm",
           name: "Read company",
           description: "Fixture",
@@ -51,20 +51,26 @@ beforeEach(() => {
       return [
         {
           id: "fixture-tool",
-          capability_id: "crm.read",
-          provider: "fixture",
+          capability_id: "repo.read",
+          provider: "github",
           version: "1",
           connection_type: "host",
           operation: "read",
-          input_schema: {},
+          input_schema: { type: "object" },
           risk_class: "read",
           reversibility: "reversible",
-          effect_signature: { kind: "crm", operation: "read", targetType: "company" },
+          effect_signature: {
+            kind: "crm",
+            operation: "read",
+            targetType: "company",
+          },
           scopes: [],
           enabled: true,
           route: "mcp_pool",
           transport: "mcp",
           source_kind: "host",
+          registration_origin: "discovered",
+          review_status: "pending",
         },
       ];
     if (query.includes("FROM platform.capability_routes")) {
@@ -72,7 +78,7 @@ beforeEach(() => {
       return [
         {
           route_id: "fixture-route",
-          capability_id: "crm.read",
+          capability_id: "repo.read",
           connection_binding_id: "binding",
           tool_or_action_name: "read",
           transport: "mcp",
@@ -143,6 +149,25 @@ function fixture() {
   return { ...owner, deps, run, integrationFetch };
 }
 describe("Registry Gateway → actual registry read owner → SQLite operator audit", () => {
+  it("binds the review snapshot to runtime L1 evidence, never a registry availability claim", async () => {
+    const f = fixture();
+    const response = await f.run();
+    expect(response.status).toBe(200);
+    const data = (await response.json()) as RegistryConsoleEvidence;
+    expect(data.snapshot.checks).toContainEqual(
+      expect.objectContaining({
+        code: "l1_registry_authority",
+        result: "consistent",
+      })
+    );
+    const original = f.deps.integrationManagement.fetch;
+    f.deps.integrationManagement.fetch = vi.fn(async (req: Request) =>
+      new URL(req.url).pathname.endsWith("/authority")
+        ? Response.json({ version: "registry-authority.v1" })
+        : original(req));
+    expect((await f.run()).status).toBe(503);
+  });
+
   it("bounds oversized and stalled review streams before registry reads or writes", async () => {
     const f = fixture();
     const invoke = (body: BodyInit) =>
@@ -265,7 +290,12 @@ describe("Registry Gateway → actual registry read owner → SQLite operator au
         reason: "Exact review",
       };
     expect(
-      (await f.run({ ...command, evidence: { snapshotHash: data.snapshotHash } })).status
+      (
+        await f.run({
+          ...command,
+          evidence: { snapshotHash: data.snapshotHash },
+        })
+      ).status
     ).toBe(400);
     expect((await f.run(command)).status).toBe(200);
     expect((await f.run({ ...command, reason: "Changed" })).status).toBe(409);

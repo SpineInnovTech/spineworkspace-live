@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, createElement, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { act, createElement, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { SWRConfig } from "swr";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -14,6 +14,8 @@ vi.mock("@nangohq/frontend", () => ({
   },
 }));
 vi.mock("@spineworkspace/design-system", () => ({
+  consoleFieldLabelClass:
+    "text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground",
   Button: ({
     variant: _variant,
     size: _size,
@@ -44,6 +46,7 @@ vi.mock("@spineworkspace/design-system", () => ({
   Banner: ({ title, children }: { title: string; children: ReactNode }) =>
     createElement("aside", null, title, children),
   StatusPill: ({ children }: { children: ReactNode }) => createElement("span", null, children),
+  Input: (props: InputHTMLAttributes<HTMLInputElement>) => createElement("input", props),
 }));
 vi.mock("./personal-hubspot-company-grants", () => ({
   PersonalHubSpotCompanyGrants: ({ authorized }: { authorized: boolean }) =>
@@ -63,6 +66,7 @@ vi.mock("@/lib/board-client", () => ({
         surface === "marketplace"
           ? [
               { id: "github", cells: { connector: "GitHub", category: "source_control", method: "nango", status: "available", authorizationReady: "true", connectionScope: "personal" } },
+              ...extraRows,
               {
                 id: "hubspot",
                 cells: {
@@ -92,6 +96,7 @@ const scope = "fixture-owned-workspace";
 let state: AuthorizationState;
 let providerAuthorized: boolean;
 const existingSource = { reference: "approved-fixture", revision: "r1", portalId: "42", label: "Approved company account" };
+let extraRows: Array<{ id: string; cells: Record<string, string> }> = [];
 let showAdoption: boolean;
 let adoptedSource: typeof existingSource | null;
 let root: Root;
@@ -103,6 +108,7 @@ beforeEach(() => {
   state = "reauthorization_required";
   providerAuthorized = false;
   showAdoption = false;
+  extraRows = [];
   adoptedSource = null;
   requests = [];
   onProviderEvent = undefined;
@@ -145,7 +151,11 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-async function render(canConnect = true, initialProvider = "hubspot") {
+async function render(
+  canConnect = true,
+  initialProvider = "hubspot",
+  initialView: "browse" | "connections" | "activity" = "browse"
+) {
   await act(async () => {
     root.render(
       createElement(
@@ -156,6 +166,7 @@ async function render(canConnect = true, initialProvider = "hubspot") {
           canConnect,
           canInspectSync: false,
           initialProvider,
+          initialView,
         })
       )
     );
@@ -167,6 +178,66 @@ function button(label: string) {
     (item) => item.textContent === label
   );
 }
+
+it("opens the governed connection list when the overview asks for it", async () => {
+  await render(true, "", "connections");
+  const selected = button("My connections");
+  expect(selected?.getAttribute("aria-pressed")).toBe("true");
+  expect(container.textContent).toContain("Connected accounts and tools");
+  const heading = [...container.querySelectorAll("h2")].find((node) => node.textContent === "Connected accounts and tools");
+  expect(heading?.className).toContain("text-sm");
+  expect(heading?.className).toContain("font-semibold");
+  expect(heading?.className).toContain("leading-6");
+  expect(heading?.className).not.toContain("font-display");
+  expect(heading?.className).not.toContain("text-xl");
+  expect(container.querySelector("input")).toBeNull();
+});
+
+it("labels the tool catalog with the console eyebrow and the shared field", async () => {
+  await render(true, "", "browse");
+  const search = container.querySelector("label[for='provider-search'] span");
+  expect(search?.textContent).toBe("Search tools");
+  expect(search?.className).toContain("text-[11px]");
+  expect(search?.className).toContain("tracking-[0.16em]");
+  const input = container.querySelector("#provider-search");
+  expect(input?.className).not.toContain("h-10");
+  expect(input?.className).not.toContain("rounded-lg");
+  const category = container.querySelector("label[for='provider-category'] span");
+  expect(category?.textContent).toBe("Category");
+  expect(category?.className).toContain("uppercase");
+  const related = [...container.querySelectorAll("div")].find(
+    (node) =>
+      node.className.includes("gap-4") &&
+      node.textContent?.includes("Looking for a different kind of connection?")
+  );
+  expect(related?.className).toContain("rounded-lg");
+  expect(related?.className).toContain("bg-card");
+  expect(related?.className).toContain("p-4");
+  expect(related?.className).not.toContain("bg-muted");
+});
+
+it("puts provider setup on the console card", async () => {
+  extraRows = [
+    {
+      id: "slack",
+      cells: {
+        connector: "Slack",
+        category: "chat",
+        method: "nango",
+        status: "available",
+        authorizationReady: "false",
+      },
+    },
+  ];
+  await render(true, "slack", "browse");
+  const setup = [...container.querySelectorAll("h3")].find(
+    (node) => node.textContent === "Set up Slack"
+  )?.parentElement;
+  expect(setup?.className).toContain("rounded-lg");
+  expect(setup?.className).toContain("bg-card");
+  expect(setup?.className).toContain("p-4");
+  expect(setup?.className).not.toContain("bg-muted");
+});
 
 it("reauthorizes expired HubSpot consent and confirms it only after fresh status readback", async () => {
   await render();
@@ -332,6 +403,10 @@ it("ignores a callback after switching away from the provider details", async ()
 it("adopts only the approved selected connection after a separate exact readback", async () => {
   showAdoption = true;
   await render();
+  const connection = button("Use this existing connection")!.parentElement;
+  expect(connection?.className).toContain("rounded-lg");
+  expect(connection?.className).toContain("bg-card");
+  expect(connection?.className).not.toContain("bg-muted");
   adoptedSource = existingSource;
   await act(async () => button("Use this existing connection")!.click());
   expect(container.querySelector('[data-testid="grant-authorization"]')?.textContent).toBe("true");

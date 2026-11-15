@@ -1,3 +1,4 @@
+export * from "./agent-contract";
 export * from "./spine";
 export * from "./spine_contracts";
 export * from "./webhooks";

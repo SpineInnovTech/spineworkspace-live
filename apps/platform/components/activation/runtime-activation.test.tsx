@@ -109,6 +109,14 @@ it("recovers the same interrupted run before permitting an explicit step retry",
   ]);
   expect(button("Retry hydration")).toBeTruthy();
   expect(container.textContent).toContain("Attempt 1");
+  const step = [...container.querySelectorAll("li")].find((item) => item.textContent?.includes("Hydration"));
+  const label = [...(step?.querySelectorAll("span") ?? [])].find((item) => item.textContent === "Hydration");
+  expect(step?.className).toContain("rounded-lg");
+  expect(step?.className).toContain("shadow-sm");
+  expect(step?.className).toContain("bg-card");
+  expect(label?.className).toContain("text-sm");
+  expect(label?.className).toContain("font-semibold");
+  expect(label?.className).toContain("leading-6");
   expect(requests.at(-1)?.init?.method).toBe("GET");
 });
 it("retains a live claim when the owner refuses early recovery", async () => {

@@ -11,7 +11,8 @@ type PlatformSectionCopy = { title: string; description: string };
 const PLATFORM_COPY: Record<string, PlatformSectionCopy> = {
   "integration-manager": {
     title: "Integration Manager",
-    description: "Connections reported by the gateway. This page does not invent connector health.",
+    description:
+      "Host Connections, Direct Connections, ConnectionBindings, and Workspace Connections. Provider auth stays in Connection Fabric.",
   },
   "connector-marketplace": {
     title: "Connector Marketplace",
@@ -27,8 +28,9 @@ const PLATFORM_COPY: Record<string, PlatformSectionCopy> = {
     description: "Authorized semantic capability routes from connected-ecosystem evidence; plans use Govern.",
   },
   "mcp-pool": {
-    title: "Spine Network MCP",
-    description: "Spine Network MCP bridge, 29 ratified semantic tools, and discovered connected environments.",
+    title: "MCP Pool",
+    description:
+      "MCP servers, tools, capability mappings, runtime health, and binding eligibility. This page does not connect providers.",
   },
   "ai-models": {
     title: "AI Models",
@@ -124,6 +126,19 @@ function ConnectAppsCallout() {
           {consoleUrl ? <Button asChild variant="outline"><a href={consoleUrl}>Open Platform console</a></Button> : null}
         </div>
       </div>
+      <nav aria-label="Connection Fabric" className="mt-4 grid gap-3 sm:grid-cols-2">
+        {[
+          ["Host Connections", "Discover a connection the host already has, then consent it."],
+          ["Direct Connections", "SpineWorkspace OAuth only when no host connection exists."],
+          ["ConnectionBindings", "Provider identity, consent, scopes, health, and revocation."],
+          ["Workspace Connections", "The workspace grant that references one ConnectionBinding."],
+        ].map(([title, detail]) => (
+          <div key={title} className="rounded-lg border border-border bg-card px-4 py-3">
+            <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">{detail}</p>
+          </div>
+        ))}
+      </nav>
     </div>
   );
 }

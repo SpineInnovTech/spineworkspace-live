@@ -13,10 +13,7 @@ import {
   CoreTableHeader,
   CoreTableRow,
   EmptyState,
-  Field,
-  FieldGroup,
   Label,
-  PageHeader,
   Panel,
   StatusPill,
 } from "@spineworkspace/design-system";
@@ -29,6 +26,7 @@ import {
 import { compareWorkspaceDocuments, WorkspaceConfigDiff } from "@/components/configuration/workspace-config-diff";
 import { isScopeActor, sameWorkspace, type WorkspaceConfigScope } from "@/components/configuration/workspace-config-scope";
 import { WorkspaceDraftEditor } from "@/components/configuration/workspace-draft-editor";
+import { ConsoleFact, ConsoleSelect } from "@/components/console/console-fields";
 import { AsOfStamp, SurfaceSkeleton, formatStamp } from "./board-states";
 
 const STATUS_TONE: Record<ConfigVersion["status"], "success" | "warning" | "danger" | "info" | "neutral"> = {
@@ -42,13 +40,12 @@ const STATUS_TONE: Record<ConfigVersion["status"], "success" | "warning" | "dang
 
 function VersionLink({ version }: { version: ConfigVersion }) {
   return (
-    <Link
-      href={`/configuration/versions/${version.id}`}
-      className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline"
-    >
-      v{version.version}
-      <ArrowRight className="size-3.5" aria-hidden />
-    </Link>
+    <Button asChild variant="link" className="h-auto px-0">
+      <Link href={`/configuration/versions/${version.id}`}>
+        v{version.version}
+        <ArrowRight className="size-3.5" aria-hidden />
+      </Link>
+    </Button>
   );
 }
 
@@ -68,9 +65,9 @@ function CompareVersions({ versions }: { versions: ConfigVersion[] }) {
           ].map(({ id, label, value, update }) => (
             <div key={id} className="space-y-1">
               <Label htmlFor={id}>{label}</Label>
-              <select
+              <ConsoleSelect
                 id={id}
-                className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="mt-0"
                 value={versions.some((version) => version.id === value) ? value : ""}
                 onChange={(event) => update(event.target.value)}
               >
@@ -78,16 +75,16 @@ function CompareVersions({ versions }: { versions: ConfigVersion[] }) {
                 {versions.map((version) => (
                   <option key={version.id} value={version.id}>v{version.version} · {version.status}</option>
                 ))}
-              </select>
+                </ConsoleSelect>
             </div>
           ))}
         </div>
         {before && after ? (
           <>
-            <FieldGroup columns={2} className="grid-cols-1 [&>div]:min-w-0 [&>div]:flex-col [&>div]:items-start [&>div]:gap-1 [&>div>span:last-child]:max-w-full [&>div>span:last-child]:whitespace-normal">
-              <Field label={`v${before.version} payload hash`} value={<span className="break-all">{before.payloadHash}</span>} mono />
-              <Field label={`v${after.version} payload hash`} value={<span className="break-all">{after.payloadHash}</span>} mono />
-            </FieldGroup>
+            <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+              <ConsoleFact label={`v${before.version} payload hash`} value={before.payloadHash} mono />
+              <ConsoleFact label={`v${after.version} payload hash`} value={after.payloadHash} mono />
+            </div>
             <WorkspaceConfigDiff title={`v${before.version} → v${after.version}`} changes={compareWorkspaceDocuments(before.payload, after.payload)} />
           </>
         ) : null}
@@ -109,20 +106,15 @@ export function ConfigurationBoard({ scope }: { scope: WorkspaceConfigScope }) {
   const active = versions?.find((version) => version.status === "active" || version.status === "observed");
 
   return (
-    <div className="flex min-h-full flex-col">
-      <PageHeader
-        title="Workspace configuration"
-        description="Draft and compare saved workspace documents, review validation and inspect runtime readback."
-        breadcrumb={<Link href="/configure" className="hover:underline">Configuration Manager</Link>}
-        actions={
-          <Button variant="outline" size="sm" onClick={() => void Promise.allSettled([mutate(), refreshActor()])} disabled={isValidating || actorLoading}>
-            <RefreshCw className="mr-1.5 size-3.5" aria-hidden />
-            Refresh
-          </Button>
-        }
-      />
+    <div className="space-y-4">
+      <div className="flex justify-end">
+        <Button variant="outline" size="sm" onClick={() => void Promise.allSettled([mutate(), refreshActor()])} disabled={isValidating || actorLoading}>
+          <RefreshCw className="mr-1.5 size-3.5" aria-hidden />
+          Refresh
+        </Button>
+      </div>
 
-      <div className="flex-1 space-y-4 p-4 lg:p-6">
+      <div className="space-y-4">
         {requestError ? (
           <Banner
             variant={requestError instanceof BoardApiError && [401, 403].includes(requestError.status) ? "destructive" : "warning"}
@@ -145,17 +137,17 @@ export function ConfigurationBoard({ scope }: { scope: WorkspaceConfigScope }) {
               description={`Workspace ${data.workspaceId} · Platform Board records`}
               actions={<AsOfStamp value={data.asOf} />}
             >
-              <FieldGroup columns={3} className="grid-cols-1 [&>div]:min-w-0 [&>div]:flex-col [&>div]:items-start [&>div]:gap-1 [&>div>span:last-child]:max-w-full [&>div>span:last-child]:whitespace-normal">
-                <Field label="Latest draft or validated version" value={latestDesired
+              <div className="grid gap-x-6 gap-y-4 sm:grid-cols-3">
+                <ConsoleFact label="Latest draft or validated version" value={latestDesired
                   ? <><VersionLink version={latestDesired} /> <span className="text-muted-foreground">· {latestDesired.status}</span></>
                   : "No draft or validated version in this history"} />
-                <Field label="Applied version" value={active ? <VersionLink version={active} /> : "No active version in this history"} />
-                <Field label="Latest readback of applied version" value={active?.observation
+                <ConsoleFact label="Applied version" value={active ? <VersionLink version={active} /> : "No active version in this history"} />
+                <ConsoleFact label="Latest readback of applied version" value={active?.observation
                   ? `${active.observation.state} · ${formatStamp(active.observation.observedAt)}`
                   : "No recorded readback"} />
-              </FieldGroup>
-              <p className="mt-3 text-xs text-muted-foreground">
-                The <Link className="text-primary underline" href="/configure/versions">compiled deployment artifact</Link> has its own release identity.
+              </div>
+              <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                The <Button asChild variant="link" className="h-auto px-0"><Link href="/configure/versions">compiled deployment artifact</Link></Button> has its own release identity.
               </p>
             </Panel>
 
@@ -182,8 +174,8 @@ export function ConfigurationBoard({ scope }: { scope: WorkspaceConfigScope }) {
                         <CoreTableCell>
                           <StatusPill tone={STATUS_TONE[version.status]}>{version.status}</StatusPill>
                         </CoreTableCell>
-                        <CoreTableCell className="font-mono text-xs text-muted-foreground">{formatStamp(version.createdAt)}</CoreTableCell>
-                        <CoreTableCell className="font-mono text-xs text-muted-foreground">{formatStamp(version.activatedAt)}</CoreTableCell>
+                        <CoreTableCell className="font-mono text-sm leading-6 text-muted-foreground">{formatStamp(version.createdAt)}</CoreTableCell>
+                        <CoreTableCell className="font-mono text-sm leading-6 text-muted-foreground">{formatStamp(version.activatedAt)}</CoreTableCell>
                       </CoreTableRow>
                     ))}
                   </CoreTableBody>

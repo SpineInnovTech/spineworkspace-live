@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import useSWR from "swr";
-import { Banner, Button, Panel, PlatformBadge } from "@spineworkspace/design-system";
+import { Banner, Button, consoleFieldLabelClass, Panel, PlatformBadge } from "@spineworkspace/design-system";
+import { consoleRecordTitleClass } from "@/components/console/console-fields";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 
 export interface HubSpotWorkReference {
@@ -50,22 +51,22 @@ export function HubSpotWorkReadback({ reference, scope }: { reference: HubSpotWo
 
   return (
     <Panel title="Resume HubSpot Work" description="Read the saved Work, its plan and the latest reconciliation receipt.">
-      {isLoading ? <p role="status" className="text-sm text-muted-foreground">Loading Work readback…</p> : null}
+      {isLoading ? <p role="status" className="text-sm leading-6 text-muted-foreground">Loading Work readback…</p> : null}
       {error ? <Banner variant="warning" title="Work readback unavailable">{error.message}</Banner> : null}
       {data && !error ? (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="min-w-0 break-words text-sm font-semibold">{data.work.title}</h3>
+            <h3 className={`min-w-0 break-words ${consoleRecordTitleClass}`}>{data.work.title}</h3>
             <PlatformBadge variant={data.state === "reconciled" ? "success" : "neutral"}>
               {data.state.replaceAll("_", " ")}
             </PlatformBadge>
           </div>
-          <dl className="grid gap-2 text-xs sm:grid-cols-2">
-            <div><dt className="text-muted-foreground">Work ID</dt><dd className="break-all font-mono">{data.work.id}</dd></div>
-            <div><dt className="text-muted-foreground">HubSpot company</dt><dd className="break-all font-mono">{data.companyId}</dd></div>
-            <div><dt className="text-muted-foreground">Plan</dt><dd className="break-all font-mono">{data.planId}</dd></div>
-            <div><dt className="text-muted-foreground">Receipt</dt><dd className="break-all font-mono">{data.receipt?.id ?? "Awaiting receipt"}</dd></div>
-            <div><dt className="text-muted-foreground">Continuity run</dt><dd className="break-all font-mono">{data.continuityRunId ?? "Awaiting continuity evidence"}</dd></div>
+          <dl className="grid gap-3 text-sm leading-6 sm:grid-cols-2">
+            <div><dt className={consoleFieldLabelClass}>Work ID</dt><dd className="mt-1 break-all font-mono text-sm leading-6">{data.work.id}</dd></div>
+            <div><dt className={consoleFieldLabelClass}>HubSpot company</dt><dd className="mt-1 break-all font-mono text-sm leading-6">{data.companyId}</dd></div>
+            <div><dt className={consoleFieldLabelClass}>Plan</dt><dd className="mt-1 break-all font-mono text-sm leading-6">{data.planId}</dd></div>
+            <div><dt className={consoleFieldLabelClass}>Receipt</dt><dd className="mt-1 break-all font-mono text-sm leading-6">{data.receipt?.id ?? "Awaiting receipt"}</dd></div>
+            <div><dt className={consoleFieldLabelClass}>Continuity run</dt><dd className="mt-1 break-all font-mono text-sm leading-6">{data.continuityRunId ?? "Awaiting continuity evidence"}</dd></div>
           </dl>
         </div>
       ) : null}
@@ -73,7 +74,9 @@ export function HubSpotWorkReadback({ reference, scope }: { reference: HubSpotWo
         <Button type="button" variant="outline" size="sm" disabled={isValidating} onClick={() => void mutate().catch(() => null)}>
           Refresh readback
         </Button>
-        <Link href="/integrate" className="text-xs font-medium text-primary hover:underline">Open Integration Manager</Link>
+        <Button asChild variant="link" className="h-auto px-0">
+          <Link href="/integrate">Open Integration Manager</Link>
+        </Button>
       </div>
     </Panel>
   );

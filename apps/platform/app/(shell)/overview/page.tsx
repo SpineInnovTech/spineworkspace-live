@@ -1,9 +1,11 @@
-import { OverviewBoard } from "@/components/board/overview-board";
+import { ConsoleHome } from "@/components/overview/console-home";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Overview — SpineWorkspace Platform",
 };
 
-export default function OverviewPage() {
-  return <OverviewBoard />;
+export default function OverviewRoute() {
+  return <ConsoleHome />;
 }

@@ -11,6 +11,7 @@ import {
   type ApiKeyRecord,
 } from "@spineworkspace/contracts";
 import { Button, Panel } from "@spineworkspace/design-system";
+import { ConsoleInput, consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { useBoardScope } from "@/lib/board-scope-context";
 
@@ -313,18 +314,18 @@ function KeysSession({ scope }: { scope: string }) {
         title="Workspace API keys"
         description="Server-to-server access to this workspace’s details and activation status. Keys do not sign in users or authorize business actions."
       >
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground">
           An organization owner or administrator can issue a key for up to 90 days. Access also
           requires the issuer’s current membership and original role. Store keys only on your
           server; never in frontend code.
         </p>
         {error && (
-          <p role="alert" className="mt-3 text-sm text-destructive">
+          <p role="alert" className="mt-3 text-sm leading-6 text-destructive">
             {error}
           </p>
         )}
         {notice && (
-          <p role="status" className="mt-3 text-sm">
+          <p role="status" className="mt-3 text-sm leading-6">
             {notice}
           </p>
         )}
@@ -333,24 +334,23 @@ function KeysSession({ scope }: { scope: string }) {
             Refresh key status
           </Button>
         </div>
-        {!data && !error && <p className="mt-3 text-sm">Loading verified keys…</p>}
+        {!data && !error && <p className="mt-3 text-sm leading-6">Loading verified keys…</p>}
         {data && (
           <>
-            <p className="mt-3 text-xs text-muted-foreground">
+            <p className="mt-3 text-sm leading-6 text-muted-foreground">
               Read from Tenants · {time(data.observedAt)}
             </p>
-            {data.truncated && <p role="status">Showing the latest 100 keys.</p>}
+            {data.truncated && <p role="status" className="text-sm leading-6 text-muted-foreground">Showing the latest 100 keys.</p>}
             <form
-              className="mt-4 grid gap-3 rounded-md border border-border p-4"
+              className={`mt-4 grid gap-3 ${consoleRecordClass}`}
               onSubmit={(event) => {
                 event.preventDefault();
                 void issue();
               }}
             >
-              <label className="text-sm">
+              <label className="text-sm leading-6">
                 Key name
-                <input
-                  className="mt-1 block w-full rounded-md border bg-background p-2"
+                <ConsoleInput
                   value={name}
                   maxLength={80}
                   disabled={busy}
@@ -360,10 +360,10 @@ function KeysSession({ scope }: { scope: string }) {
                   }}
                 />
               </label>
-              <label className="text-sm">
+              <label className="text-sm leading-6">
                 Expires in days
-                <input
-                  className="mt-1 block w-28 rounded-md border bg-background p-2"
+                <ConsoleInput
+                  className="w-28"
                   type="number"
                   min={1}
                   max={90}
@@ -376,9 +376,9 @@ function KeysSession({ scope }: { scope: string }) {
                 />
               </label>
               <fieldset disabled={busy}>
-                <legend className="text-sm font-medium">Read permissions</legend>
+                <legend className={consoleRecordTitleClass}>Read permissions</legend>
                 {(["workspace:read", "activation:read"] as const).map((permission) => (
-                  <label key={permission} className="mt-2 flex items-center gap-2 text-sm">
+                  <label key={permission} className="mt-2 flex items-center gap-2 text-sm leading-6">
                     <input
                       type="checkbox"
                       checked={permissions.includes(permission)}
@@ -406,8 +406,8 @@ function KeysSession({ scope }: { scope: string }) {
                 aria-label="New API key"
                 className="mt-4 rounded-md border border-primary p-4"
               >
-                <p className="text-sm font-medium">Shown once</p>
-                <code className="mt-2 block break-all select-all text-xs">{secret}</code>
+                <p className={consoleRecordTitleClass}>Shown once</p>
+                <code className="mt-2 block break-all select-all font-mono text-sm leading-6">{secret}</code>
                 <div className="mt-3 flex gap-2">
                   <Button
                     variant="secondary"
@@ -435,19 +435,19 @@ function KeysSession({ scope }: { scope: string }) {
               </section>
             )}
             {data.records.length === 0 ? (
-              <p className="mt-4 text-sm">No API keys have been issued for this workspace.</p>
+              <p className="mt-4 text-sm leading-6">No API keys have been issued for this workspace.</p>
             ) : (
               <ul className="mt-4 divide-y rounded-md border">
                 {data.records.map((record) => (
                   <li key={record.id} className="space-y-2 p-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <h3 className="font-medium">{record.name}</h3>
-                      <span className="text-sm">{record.status.replaceAll("_", " ")}</span>
+                      <h3 className={consoleRecordTitleClass}>{record.name}</h3>
+                      <span className="text-sm leading-6">{record.status.replaceAll("_", " ")}</span>
                     </div>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-sm leading-6 text-muted-foreground">
                       {record.prefix}… · {record.permissions.join(", ")}
                     </p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-sm leading-6 text-muted-foreground">
                       Expires {time(record.expiresAt)} · Last used {time(record.lastUsedAt)}
                     </p>
                     {!record.revokedAt && (
@@ -460,7 +460,7 @@ function KeysSession({ scope }: { scope: string }) {
               </ul>
             )}
             {revoke && (
-              <section aria-label="Review key revocation" className="mt-4 rounded-md border p-4">
+              <section aria-label="Review key revocation" className="mt-4 rounded-lg border border-border bg-card p-4 shadow-sm">
                 <p>Revoke “{revoke.name}”? Applications using this key will lose access.</p>
                 <div className="mt-3 flex gap-2">
                   <Button disabled={busy} onClick={() => void confirmRevoke()}>
@@ -476,7 +476,7 @@ function KeysSession({ scope }: { scope: string }) {
         )}
       </Panel>
       <Panel title="Use from your server">
-        <p className="text-sm">
+        <p className="text-sm leading-6">
           Send the key in the Authorization bearer header, your organization in x-tenant-id, and
           this workspace in x-expected-workspace-id. Use GET /api/v1/key-access/workspace or GET
           /api/v1/key-access/activation for the permission you selected. Browser sign-in and

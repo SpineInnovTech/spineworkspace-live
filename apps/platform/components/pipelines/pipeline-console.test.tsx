@@ -21,8 +21,40 @@ async function render(nextScope = scope, manage = true, mode: "overview" | "runs
   await act(async () => root.render(<SWRConfig value={{ provider: () => cache, dedupingInterval: 0 }}><BoardScopeProvider scope={nextScope}><PipelineConsole mode={mode} canManage={manage} /></BoardScopeProvider></SWRConfig>));
 }
 function button(label: string) { const found = [...container.querySelectorAll("button")].find(item => item.textContent === label); if (!found) throw new Error(`Missing button: ${label}`); return found; }
+it("uses the console body when a recorded run cannot be read", async () => {
+  await render(scope, true, "overview");
+  respond = async (path) => path.includes("/runs/") ? Response.json({ error: "unavailable" }, { status: 503 }) : Response.json({ scope: boardScopeKey(scope), data: evidence });
+  await act(async () => button("Inspect run").click());
+  const alert = container.querySelector('[role="alert"]');
+  expect(alert?.textContent).toContain("could not be read");
+  expect(alert?.className).toContain("text-sm");
+  expect(alert?.className).toContain("leading-6");
+});
+it("uses the console body while pipeline evidence is loading", async () => {
+  respond = () => new Promise(() => {});
+  await render();
+  const status = container.querySelector('[role="status"]');
+  expect(status?.textContent).toContain("Reading pipeline evidence");
+  expect(status?.className).toContain("text-sm");
+  expect(status?.className).toContain("leading-6");
+});
 it("presents actual stages, recorded evidence and admin workflow controls", async () => {
   await render(scope, true, "overview"); expect(container.textContent).toContain("private-trace-fixture"); expect(container.textContent).toContain("Stage 8"); expect(container.textContent).toContain("sectorize");
+  const trace = [...container.querySelectorAll("span")].find((node) => node.textContent === "private-trace-fixture");
+  expect(trace?.className).toContain("font-mono");
+  expect(trace?.className).toContain("text-sm");
+  expect(trace?.className).toContain("leading-6");
+  expect(trace?.className).not.toContain("text-xs");
+  const pipelineView = container.querySelector('[aria-label="Pipeline views"] [aria-current="page"]');
+  expect(pipelineView?.textContent).toBe("Stage observations");
+  expect(pipelineView?.className).toContain("bg-primary");
+  const stage = [...container.querySelectorAll("button")].find((item) => item.textContent?.includes("Stage 8"));
+  expect(stage?.className).toContain("rounded-lg");
+  expect(stage?.className).toContain("shadow-sm");
+  expect(stage?.querySelector("span")?.className).toContain("tracking-[0.16em]");
+  expect(stage?.querySelector("strong")?.className).toContain("text-sm");
+  expect(stage?.querySelector("strong")?.className).toContain("font-semibold");
+  expect(stage?.querySelector("strong")?.className).toContain("leading-6");
   await act(async () => button("Refresh").click()); expect(requests.at(-1)?.init?.cache).toBe("no-store");
   await render(); expect(button("Pause new intake")).toBeTruthy(); expect(container.textContent).toContain("not a general business automation builder");
 });

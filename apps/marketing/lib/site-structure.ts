@@ -19,33 +19,36 @@ export type NavGroup = { label: string; href?: string; children?: NavChild[] };
 
 /**
  * Primary header nav (section 00 header table).
- * Product · Platform · Solutions · Features · Pricing · Insights · Company.
+ * Product · Platform · Solutions · Integrations · Resources · Pricing.
  * Product / Platform / Solutions carry menus.
  */
 export const SITE_NAV: NavGroup[] = [
-  { label: "Home", href: "/" },
-  {
-    label: "Platform",
-    href: "/platform",
-    children: [
-      { label: "Fabric", href: "/platform/fabric" },
-      { label: "Workbench", href: "/platform/workbench" },
-      { label: "Twin", href: "/platform/twin" },
-      { label: "Runtime", href: "/platform/runtime" },
-      { label: "Spine Network", href: "/platform/spine-network" },
-    ],
-  },
   {
     label: "Product",
     href: "/product",
     children: [
-      { label: "Overview", href: "/product" },
-      { label: "Features", href: "/features" },
-      { label: "How it works", href: "/how-it-works" },
-      { label: "Product tour", href: "/demo" },
-      { label: "Connections", href: "/connections" },
-      { label: "Compare approaches", href: "/compare" },
-      { label: "Frequently asked questions", href: "/faq" },
+      { label: "Human Workbench", href: "/platform/workbench" },
+      { label: "Twin Workbench", href: "/platform/twin" },
+      { label: "Business Context", href: "/features#business-context" },
+      { label: "Application Mode", href: "/platform/workbench#application-mode" },
+      { label: "Canvas Mode", href: "/platform/workbench#canvas-mode" },
+      { label: "Approvals and Governance", href: "/security" },
+    ],
+  },
+  {
+    label: "Platform",
+    href: "/platform",
+    children: [
+      { label: "Spine Intelligence Platform", href: "/platform" },
+      { label: "Spine Fabric", href: "/platform/fabric" },
+      { label: "Integration Manager", href: "/connections" },
+      { label: "Connector Marketplace", href: "/connections#catalog" },
+      { label: "Plugin / App Marketplace", href: "/platform/spine-network#marketplace" },
+      { label: "MCP Marketplace and MCP Pool", href: "/platform/spine-network" },
+      { label: "Capability Manager", href: "/platform/runtime#capabilities" },
+      { label: "Activation Hub", href: "/platform/runtime#activation" },
+      { label: "Agentic Memory", href: "/platform/fabric#memory" },
+      { label: "Governance and Observability", href: "/security" },
     ],
   },
   {
@@ -53,7 +56,18 @@ export const SITE_NAV: NavGroup[] = [
     href: "/solutions",
     children: SOLUTION_NAV_CHILDREN,
   },
-  { label: "Features", href: "/features" },
+  { label: "Integrations", href: "/connections" },
+  {
+    label: "Resources",
+    href: "/insights",
+    children: [
+      { label: "Documentation", href: SITE_LINKS.documentation },
+      { label: "Insights", href: "/insights" },
+      { label: "Security", href: "/security" },
+      { label: "How it works", href: "/how-it-works" },
+    ],
+  },
+  { label: "Pricing", href: "/pricing" },
 ];
 
 /** Supporting text shown inside the Solutions menu (section 00). */
@@ -62,11 +76,12 @@ export const SOLUTIONS_MENU_SUPPORTING =
 
 /** Flat set of top-level nav links for the compact (mobile) bar. */
 export const SITE_NAV_PRIMARY: NavChild[] = [
-  { label: "Home", href: "/" },
-  { label: "Platform", href: "/platform" },
   { label: "Product", href: "/product" },
+  { label: "Platform", href: "/platform" },
   { label: "Solutions", href: "/solutions" },
-  { label: "Features", href: "/features" },
+  { label: "Integrations", href: "/connections" },
+  { label: "Resources", href: "/insights" },
+  { label: "Pricing", href: "/pricing" },
 ];
 
 /** Header CTA + evaluation contact (section 00). Sign-in uses SITE_LINKS on the product site. */
@@ -119,6 +134,8 @@ export const FOOTER_GROUPS: { title: string; links: NavChild[] }[] = [
   {
     title: "Resources",
     links: [
+      { label: "Documentation", href: SITE_LINKS.documentation },
+      { label: "Blog", href: "/insights" },
       { label: "Insights", href: "/insights" },
       { label: "Security & governance", href: "/security" },
       { label: "Contact us", href: "/contact" },

@@ -15,7 +15,7 @@ const WebformSchema = z.object({
   message: z.string().min(1).max(5000),
   source: z.string().optional(), // e.g., "contact", "demo", "pricing"
   referrer: z.string().url().optional(),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 type WebformData = z.infer<typeof WebformSchema>;

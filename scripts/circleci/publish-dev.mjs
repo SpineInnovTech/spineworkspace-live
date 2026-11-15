@@ -32,9 +32,16 @@ export function assertDevTarget(config) {
   return dev.name;
 }
 
+export const DEV_PUBLICATION_RETIRED = "Remote dev Worker publication is retired (2026-11-03): production is the only hosted Worker fleet. " +
+  "Verify with fixtures, CI and Vercel Preview on dev, then use the protected production release (docs/operations/circleci-daily-release-policy.md).";
+
 export async function publishDev(service, dryRun = "true", deps = {}) {
   if (!["gateway", "intelligence", "pipeline"].includes(service) || !["true", "false"].includes(dryRun))
     throw new Error("Expected gateway|intelligence|pipeline and true|false dry-run");
+  // Founder decision 2026-11-03: production is the only hosted Worker fleet.
+  // Dry runs still validate dev configuration; live remote dev publication is
+  // retired rather than allowed to create a partially bound, unisolated Worker.
+  if (dryRun === "false") throw new Error(DEV_PUBLICATION_RETIRED);
   const root = deps.root || resolve(import.meta.dirname, "../..");
   const config = `services/${service}/wrangler.toml`;
   assertDevTarget((deps.readConfig || (() => experimental_readRawConfig({ config: resolve(root, config) }).rawConfig))());

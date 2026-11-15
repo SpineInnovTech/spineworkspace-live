@@ -18,6 +18,7 @@ export interface ApprovalOutcome {
   execution: {
     id: string;
     claimed_at: string;
+    refusal?: { tenantId: string; workspaceId: string; executionId: string; executionPlanId: string; governanceDecisionId: string; planHash: string; id: string; reason: string; refusedAt: string; providerDispatched: false; requiresNewPlan: true };
     receipt: {
       id: string;
       state: string;
@@ -116,7 +117,17 @@ export function parseApprovalOutcome(value: unknown, expected: {
       receipt = { id: r.id, state: r.state, reconciled_at: r.reconciled_at, expected_effect_count: expectedCount,
         matched_effect_count: matched, independent_readback_count: independent, verified: r.verified };
     }
-    execution = { id: row.id, claimed_at: row.claimed_at, receipt };
+    let refusal: NonNullable<ApprovalOutcome["execution"]>["refusal"];
+    if (row.refusal != null) {
+      const r = record(row.refusal);
+      if (!r || receipt || !text(r.id) || r.id !== `ref_${row.id}` || r.executionId !== row.id || r.tenantId !== expected.tenantId ||
+        r.workspaceId !== expected.workspaceId || r.executionPlanId !== expected.planId || r.planHash !== body.plan_hash ||
+        r.governanceDecisionId !== body.governance_decision_id || !date(r.refusedAt) || Date.parse(r.refusedAt) < Date.parse(row.claimed_at) ||
+        !["execution_authority_revoked", "execution_authority_unavailable", "decision_expired", "approval_token_rejected", "tool_capability_mismatch"].includes(String(r.reason)) ||
+        r.providerDispatched !== false || r.requiresNewPlan !== true) return null;
+      refusal = { tenantId: expected.tenantId, workspaceId: expected.workspaceId, executionId: row.id, executionPlanId: expected.planId, governanceDecisionId: body.governance_decision_id, planHash: body.plan_hash, id: r.id, reason: String(r.reason), refusedAt: r.refusedAt, providerDispatched: false, requiresNewPlan: true };
+    }
+    execution = { id: row.id, claimed_at: row.claimed_at, receipt, ...(refusal ? { refusal } : {}) };
   }
   if (body.complete !== (execution?.receipt?.verified === true)) return null;
   return { scope: { tenantId: expected.tenantId, workspaceId: expected.workspaceId }, execution_plan_id: expected.planId,

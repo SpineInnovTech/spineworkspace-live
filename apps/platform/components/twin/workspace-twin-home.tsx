@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
+import { PersonalContinuityPanel } from "./personal-continuity-panel";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Banner, Button, Panel, Textarea } from "@spineworkspace/design-system";
+import { ConsoleSelect, consoleRecordTitleClass } from "@/components/console/console-fields";
 import type {
   WorkspaceTwinAnswer,
   WorkspaceTwinPlan,
@@ -99,13 +101,38 @@ export function WorkspaceTwinHome(props: {
   invalidPlan?: boolean;
 }) {
   const scope = useBoardScope();
+  const [personal, setPersonal] = useState(false);
   if (!scope || !props.canUseRuntime)
     return (
       <Banner variant="warning" title="Twin unavailable">
         A current authorized workspace is required.
       </Banner>
     );
-  return <WorkspaceTwinSession key={scope} scope={scope} {...props} />;
+  return (
+    <>
+      <div className="mb-5 flex flex-wrap gap-2">
+        <Button
+          variant={personal ? "outline" : "default"}
+          onClick={() => setPersonal(false)}
+          aria-pressed={!personal}
+        >
+          Workspace reasoning
+        </Button>
+        <Button
+          variant={personal ? "default" : "outline"}
+          onClick={() => setPersonal(true)}
+          aria-pressed={personal}
+        >
+          Personal continuity
+        </Button>
+      </div>
+      {personal ? (
+        <PersonalContinuityPanel key={scope} scope={scope} />
+      ) : (
+        <WorkspaceTwinSession key={scope} scope={scope} {...props} />
+      )}
+    </>
+  );
 }
 function WorkspaceTwinSession({
   scope,
@@ -307,7 +334,7 @@ function WorkspaceTwinSession({
               if (enabled) void submit("ask");
             }}
           >
-            <label className="grid gap-2 text-sm">
+            <label className="grid gap-2 text-sm leading-6">
               Your objective for Twin
               <Textarea
                 aria-label="Your objective for Twin"
@@ -319,11 +346,10 @@ function WorkspaceTwinSession({
                 placeholder="Describe an objective, evidence to consider or a question…"
               />
             </label>
-            <label className="grid gap-2 text-sm">
+            <label className="grid gap-2 text-sm leading-6">
               Business context
-              <select
+              <ConsoleSelect
                 aria-label="Business context"
-                className="rounded border bg-background p-2"
                 value={entity}
                 onChange={(event) => setEntity(event.target.value)}
                 disabled={busy || denied || !!pending || !records}
@@ -334,9 +360,9 @@ function WorkspaceTwinSession({
                     {row.label} · {row.entityType} · version {row.version}
                   </option>
                 ))}
-              </select>
+              </ConsoleSelect>
             </label>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm leading-6 text-muted-foreground">
               Records come from canonical admissions in this workspace. Access is checked again when
               you submit. Text you supply remains user context.
             </p>
@@ -355,12 +381,12 @@ function WorkspaceTwinSession({
             </div>
           </form>
           {busy ? (
-            <p role="status" className="mt-3 text-sm">
+            <p role="status" className="mt-3 text-sm leading-6">
               Checking the workspace service…
             </p>
           ) : null}
           {notice ? (
-            <p role="status" className="mt-3 text-sm">
+            <p role="status" className="mt-3 text-sm leading-6">
               {notice}
             </p>
           ) : null}
@@ -395,9 +421,9 @@ function WorkspaceTwinSession({
             title="Twin answer"
             description="Current response only; no saved Work or execution claim."
           >
-            <p className="whitespace-pre-wrap text-sm">{answer.response}</p>
+            <p className="whitespace-pre-wrap text-sm leading-6">{answer.response}</p>
             {answer.citations.length ? (
-              <details className="mt-4 text-xs">
+              <details className="mt-4 text-sm leading-6">
                 <summary>Evidence references</summary>
                 <ul>
                   {answer.citations.map((citation, index) => (
@@ -413,19 +439,15 @@ function WorkspaceTwinSession({
             title="Saved proposal"
             description="Read independently from the owning service. A proposal does not approve or execute actions."
           >
-            <p className="whitespace-pre-wrap text-sm">{plan.proposal.text}</p>
-            <p className="mt-3 text-xs text-muted-foreground">
+            <p className="whitespace-pre-wrap text-sm leading-6">{plan.proposal.text}</p>
+            <p className="mt-3 text-sm leading-6 text-muted-foreground">
               Created {plan.createdAt} · policy revision {plan.policyRevision}
             </p>
-            <p className="break-all text-xs">Proposal {plan.planId}</p>
+            <p className="break-all font-mono text-sm leading-6">Proposal {plan.planId}</p>
             {savedLink ? (
-              <Link
-                href={savedLink}
-                prefetch={false}
-                className="mt-3 inline-block text-sm underline"
-              >
-                Reopen saved proposal
-              </Link>
+              <Button asChild variant="link" className="mt-3 h-auto px-0">
+                <Link href={savedLink} prefetch={false}>Reopen saved proposal</Link>
+              </Button>
             ) : null}
           </Panel>
         ) : null}
@@ -438,7 +460,7 @@ function WorkspaceTwinSession({
           }
         >
           {records ? (
-            <p className="text-sm">
+            <p className="text-sm leading-6">
               {records.signals.length
                 ? `${records.signals.length} admitted records in this bounded window.`
                 : "No admitted records were returned in this workspace window."}{" "}
@@ -446,9 +468,9 @@ function WorkspaceTwinSession({
               {records.observedAt}. This read performs no inference.
             </p>
           ) : (
-            <p className="text-sm">Evidence has not been confirmed. No empty result is assumed.</p>
+            <p className="text-sm leading-6">Evidence has not been confirmed. No empty result is assumed.</p>
           )}
-          <p className="mt-3 text-sm">
+          <p className="mt-3 text-sm leading-6">
             Saved proposals reopen by their exact link. Existing governed Work readback remains
             above when you arrive with a Work reference.
           </p>
@@ -456,26 +478,26 @@ function WorkspaceTwinSession({
       </div>
       <aside className="space-y-5" aria-label="Twin access and setup">
         <Panel title="Runtime setup">
-          <p className="text-sm">
+          <p className="text-sm leading-6">
             An admitted model route is required for answers. Saved proposals also require the
             planner contributor. Domain access and current Work context still apply.
           </p>
-          <div className="mt-3 flex flex-col gap-2 text-sm">
-            <Link href="/intelligence/routing" className="underline">
-              Review model routing
-            </Link>
-            <Link href="/intelligence/twin/agents" className="underline">
-              Review contributors
-            </Link>
+          <div className="mt-3 flex flex-col items-start gap-2 text-sm leading-6">
+            <Button asChild variant="link" className="h-auto px-0">
+              <Link href="/intelligence/routing">Review model routing</Link>
+            </Button>
+            <Button asChild variant="link" className="h-auto px-0">
+              <Link href="/intelligence/twin/agents">Review contributors</Link>
+            </Button>
             {links.map((link) => (
-              <Link key={link.href} href={link.href} className="underline">
-                {link.label}
-              </Link>
+              <Button asChild key={link.href} variant="link" className="h-auto px-0">
+                <Link href={link.href}>{link.label}</Link>
+              </Button>
             ))}
           </div>
         </Panel>
         <details>
-          <summary className="cursor-pointer text-sm font-medium">
+          <summary className={`cursor-pointer ${consoleRecordTitleClass}`}>
             Inspect authority and domain access
           </summary>
           {authorityPanel}

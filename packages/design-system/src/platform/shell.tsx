@@ -153,12 +153,18 @@ export function PageHeader({
   return (
     <div className="border-b border-border bg-background">
       <div className="px-4 py-5 lg:px-6">
-        {breadcrumb ? <div className="mb-2 text-xs text-muted-foreground">{breadcrumb}</div> : null}
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-balance text-xl font-semibold tracking-tight">{title}</h1>
+        {breadcrumb ? (
+          <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+            {breadcrumb}
+          </div>
+        ) : null}
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <h1 className="font-display text-balance text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              {title}
+            </h1>
             {description ? (
-              <p className="mt-1 max-w-2xl text-pretty text-sm leading-6 text-muted-foreground">
+              <p className="mt-2 max-w-2xl text-pretty text-sm leading-6 text-muted-foreground">
                 {description}
               </p>
             ) : null}

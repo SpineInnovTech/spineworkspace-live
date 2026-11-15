@@ -144,6 +144,10 @@ describe("McpPoolPanel", () => {
     expect(screen.getByText("ChatGPT (Host 1)")).toBeDefined();
     expect(screen.getByText("Claude Code")).toBeDefined();
     expect(screen.getByText("GitHub")).toBeDefined();
+    expect(screen.getByRole("navigation", { name: "MCP Pool" })).toBeDefined();
+    expect(screen.getByText("Binding eligibility")).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Connect GitHub" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Connect AI Host" })).toBeNull();
 
     // 4. Legacy Sibling Pool Services & Capabilities (Audit Trail)
     expect(

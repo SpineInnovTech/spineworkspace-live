@@ -8,6 +8,7 @@
 
 import type {
   ActorContext,
+  WorkDomainAuthority,
   CapabilityRoute,
   EffectOperation,
   ExecutionContext,
@@ -85,6 +86,7 @@ export interface ExecutionPlan {
   readonly createdAt: string;
 
   /** Continuity anchors carried from the originating context into promotion. */
+  readonly domainAuthority?: WorkDomainAuthority;
   readonly workId?: string;
   readonly entityId?: string;
 
@@ -133,6 +135,7 @@ export async function createExecutionPlan(input: CreateExecutionPlanInput): Prom
       `${resolved.tenantId}:${resolved.toolCapability.id}:${context.correlationId}`,
     correlationId: context.correlationId,
     createdAt: input.createdAt ?? new Date().toISOString(),
+    ...(context.domainAuthority ? { domainAuthority: context.domainAuthority } : {}),
     workId: context.workId,
     entityId: context.entityId,
   } as const;

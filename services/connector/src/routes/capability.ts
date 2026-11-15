@@ -35,7 +35,7 @@ const DispatchSchema = z
     tool_capability_id: z.string().min(1).max(200),
     connection_id: z.string().min(1).max(240),
     idempotency_key: z.string().min(1).max(240),
-    input: z.record(z.unknown()),
+    input: z.record(z.string(), z.unknown()),
     execution_plan_id: z.string().min(1).max(240),
   })
   .strict();
@@ -79,7 +79,7 @@ const ObserveSchema = z
     connection_id: z.string().min(1).max(240),
     provider_reference: z.string().max(240).optional(),
     idempotency_key: z.string().min(1).max(240),
-    expected_effects: z.array(z.record(z.unknown())).max(25).default([]),
+    expected_effects: z.array(z.record(z.string(), z.unknown())).max(25).default([]),
   })
   .strict();
 

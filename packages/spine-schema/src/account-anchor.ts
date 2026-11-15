@@ -217,7 +217,14 @@ export type ConnectorCategory =
 export interface ConnectorConnection {
   /** Unique connector instance ID */
   connection_id: string;
-  /** Account this connector serves */
+  /**
+   * Account this connector serves.
+   *
+   * @deprecated A connection belongs to a tenant and workspace, not to a
+   * customer account (ADR-2026-11-13-03). Which account a record belongs to is
+   * decided by entity resolution: see `account-entity-fabric.ts`. Kept so the
+   * published type does not break; do not add new readers.
+   */
   account_id: string;
   /** Tenant boundary */
   tenant_id: string;

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  Button,
   DataTable,
   PlatformBadge,
   SourceStamp,
@@ -35,7 +36,7 @@ export function ContractRoutesTable({
     <StateSurface
       state={state}
       bindAction={
-        <span className="font-mono text-[11px] text-muted-foreground">env: INTELLIGENCE_URL</span>
+        <span className="font-mono text-sm leading-6 text-muted-foreground">env: INTELLIGENCE_URL</span>
       }
     >
       {(contract, stale) => {
@@ -44,16 +45,18 @@ export function ContractRoutesTable({
           : contract.routes;
         return (
           <div className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-3 text-sm leading-6 text-muted-foreground">
               <span>
                 <span className="font-mono text-foreground">{contract.service}</span> v{contract.version}
               </span>
               <span aria-hidden>·</span>
               <span>{rows.length} routes</span>
               <span aria-hidden>·</span>
-              <Link href={`${contract.baseUrl}/v1/openapi.json`} className="text-primary hover:underline" target="_blank" rel="noreferrer">
-                OpenAPI 3.1
-              </Link>
+              <Button asChild variant="link" className="h-auto px-0">
+                <Link href={`${contract.baseUrl}/v1/openapi.json`} target="_blank" rel="noreferrer">
+                  OpenAPI 3.1
+                </Link>
+              </Button>
             </div>
             <DataTable
               columns={columns}

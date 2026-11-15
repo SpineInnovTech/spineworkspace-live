@@ -4,7 +4,10 @@ import worker, { type Bindings } from "./worker";
 
 describe("capability registry internal auth", () => {
   it("rejects unauthenticated registry reads before touching the database", async () => {
-    const env = { ENVIRONMENT: "production", SERVICE_SECRET: "svc-secret" } satisfies Bindings;
+    const env = {
+      ENVIRONMENT: "production",
+      SERVICE_SECRET: "svc-secret",
+    } satisfies Bindings;
 
     const res = await worker.fetch(
       new Request("https://integration-management/api/v1/capability-registry/tools"),
@@ -16,7 +19,10 @@ describe("capability registry internal auth", () => {
   });
 
   it("allows an authenticated internal caller to reach registry availability checks", async () => {
-    const env = { ENVIRONMENT: "production", SERVICE_SECRET: "svc-secret" } satisfies Bindings;
+    const env = {
+      ENVIRONMENT: "production",
+      SERVICE_SECRET: "svc-secret",
+    } satisfies Bindings;
 
     const res = await worker.fetch(
       new Request("https://integration-management/api/v1/capability-registry/tools", {
@@ -31,7 +37,7 @@ describe("capability registry internal auth", () => {
     });
   });
 
-  it("accepts Cloudflare service-binding requests without duplicating bearer auth", async () => {
+  it("rejects a service-binding header without verified internal credentials", async () => {
     const env = { ENVIRONMENT: "production" } satisfies Bindings;
 
     const res = await worker.fetch(
@@ -41,7 +47,7 @@ describe("capability registry internal auth", () => {
       env
     );
 
-    expect(res.status).toBe(503);
+    expect(res.status).toBe(403);
   });
 });
 
@@ -53,7 +59,10 @@ describe("host environment inventory endpoint", () => {
   } satisfies Bindings;
 
   const auth = { "x-service-secret": "svc-secret" };
-  const scope = { "x-tenant-id": "iw-customer-zero", "x-workspace-id": "iw-customer-zero" };
+  const scope = {
+    "x-tenant-id": "iw-customer-zero",
+    "x-workspace-id": "iw-customer-zero",
+  };
 
   it("rejects unauthenticated inventory reads and writes", async () => {
     const get = await worker.fetch(
@@ -106,7 +115,9 @@ describe("host environment inventory endpoint", () => {
       env
     );
     expect(res.status).toBe(400);
-    await expect(res.json()).resolves.toMatchObject({ error: "invalid_host_environment_asset" });
+    await expect(res.json()).resolves.toMatchObject({
+      error: "invalid_host_environment_asset",
+    });
   });
 
   it("rejects empty asset payloads", async () => {

@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, Check, Link2, Search, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Link2, Search, ShieldCheck } from "lucide-react";
 import useSWR, { mutate } from "swr";
 import type { PersonalHubSpotAuthorization } from "@spineworkspace/contracts";
-import { Banner, Button, Panel, StatusPill } from "@spineworkspace/design-system";
+import { Banner, Button, consoleFieldLabelClass, Panel, StatusPill } from "@spineworkspace/design-system";
+import { ConsoleInput, ConsoleSelect, consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
+import { RuntimeFacts } from "@/components/console/runtime-facts";
 
 import { PersonalHubSpotCompanyGrants } from "./personal-hubspot-company-grants";
 import {
@@ -14,11 +16,14 @@ import {
   usePersonalProviderAccounts,
 } from "./personal-provider-accounts";
 import { SourcePanel } from "./source-panel";
-import { BoardApiError, useBoardSurface } from "@/lib/board-client";
+import { ConnectionRegistryTable, LifecycleKey, ProviderLifecycle, ReadStamp, useNow, type ProviderLifecycleItem } from "./connection-lifecycle";
+import { CATALOG_READ, CONNECTIONS_READ, readNotice } from "./read-state";
+import { useBoardSurface } from "@/lib/board-client";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { openProviderConnect } from "./open-provider-connect";
 import {
   catalogProviders,
+  connectionFacts,
   filterProviders,
   groupProviders,
   isBusinessProvider,
@@ -82,13 +87,15 @@ export function IntegrationManager({
   canInspectSync,
   canConnect,
   initialProvider = "",
+  initialView = "browse",
 }: {
   scope: string;
   canInspectSync: boolean;
   canConnect: boolean;
   initialProvider?: string;
+  initialView?: "browse" | "connections" | "activity";
 }) {
-  const [view, setView] = useState<"browse" | "connections" | "activity">("browse");
+  const [view, setView] = useState<"browse" | "connections" | "activity">(initialView);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [connectorId, setConnectorId] = useState(initialProvider);
@@ -163,14 +170,14 @@ export function IntegrationManager({
   const catalogUnavailable = Boolean(
     catalog.error || (catalog.data && !["ready", "partial", "empty"].includes(catalog.data.state))
   );
-  const catalogDenied =
-    catalog.data?.state === "denied" ||
-    (catalog.error instanceof BoardApiError && [401, 403].includes(catalog.error.status));
+  const catalogNotice = readNotice(CATALOG_READ, catalog.data, catalog.error);
   const connectionsUnavailable = Boolean(
     references.error ||
     (references.data && !["ready", "partial", "empty"].includes(references.data.state))
   );
   const connectionRows = !connectionsUnavailable ? (references.data?.rows ?? []) : [];
+  const connectionsNotice = readNotice(CONNECTIONS_READ, references.data, references.error);
+  const now = useNow();
   const ownHubSpot =
     !adoption.error && adopted
       ? { name: adopted.label, status: "Provider authorization confirmed" }
@@ -180,6 +187,33 @@ export function IntegrationManager({
           personal.data.state !== "unavailable"
         ? { name: "Your HubSpot account", status: PERSONAL_STATUS[personal.data.state] }
         : null;
+  const authorizationEvidence: Pick<ProviderLifecycleItem, "state" | "value"> = !canConnect
+    ? { state: "blocked", value: "Not available to your role" }
+    : hubspotSelected
+      ? adoption.error || personal.error
+        ? { state: "unknown", value: "Could not be checked. Refresh before relying on it." }
+        : adopted
+          ? { state: "confirmed", value: "Authorized through an approved existing connection" }
+          : personal.data
+            ? { state: personal.data.state === "authorized" ? "confirmed" : "pending", value: PERSONAL_STATUS[personal.data.state] }
+            : personal.isLoading ? { state: "unknown", value: "Checking…" } : { state: "unknown", value: "Not checked. Refresh to read it." }
+      : providerAccounts.error
+        ? { state: "unknown", value: "Could not be checked. Refresh before relying on it." }
+        : replacingAuthorization
+          ? { state: "confirmed", value: "Authorized, as reported by your account read" }
+          : providerAccounts.data ? { state: "pending", value: "Not authorized" }
+            : providerAccounts.isLoading ? { state: "unknown", value: "Checking…" }
+              : { state: "unknown", value: "Not checked. Refresh connections to read it." };
+  const providerLifecycle: ProviderLifecycleItem[] = selectedProvider ? [
+    { stage: "Catalog", state: "confirmed", value: "Listed for discovery. Not a connection." },
+    { stage: "Sign-in setup", ...(hubspotSelected
+      ? { state: "unknown" as const, value: "Checked for each account below" }
+      : providerReady ? { state: "confirmed" as const, value: "Verified for this environment" }
+        : selectedProvider.status === "disabled" ? { state: "blocked" as const, value: "Disabled in this environment" }
+          : { state: "pending" as const, value: "Not verified. Setup required." }) },
+    { stage: "Your authorization", ...authorizationEvidence },
+    { stage: "Data import and actions", state: "unknown", value: "Granted separately for each connection" },
+  ] : [];
 
   function chooseProvider(id: string) {
     connectLifetime.current?.abort();
@@ -322,19 +356,13 @@ export function IntegrationManager({
     : connectPhase === "waiting" ? "Complete sign-in…" : "Opening sign-in…";
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
-      <section className="rounded-2xl border border-border bg-card p-5 sm:p-7">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="max-w-2xl space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-              Your connected workspace
-            </p>
-            <h2 className="text-2xl font-semibold tracking-tight">Bring your tools together</h2>
-            <p className="text-sm leading-6 text-muted-foreground">
-              Find the apps your team uses, connect your own account, and decide what Spine can
-              access. Review each connection before enabling data or actions.
-            </p>
-          </div>
+    <div className="flex w-full flex-col gap-6">
+      <section aria-label="How to connect a tool" className="rounded-lg border border-border bg-card p-4 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+            Choose a tool, authorize your account, review what Spine can access, then verify data
+            and actions.
+          </p>
           <Button
             variant="outline"
             onClick={() =>
@@ -351,7 +379,7 @@ export function IntegrationManager({
             Refresh connections
           </Button>
         </div>
-        <ol className="mt-6 grid gap-3 text-sm sm:grid-cols-4">
+        <ol className="mt-4 grid gap-3 text-sm leading-6 sm:grid-cols-4">
           {[
             "Choose a tool",
             "Authorize your account",
@@ -390,30 +418,28 @@ export function IntegrationManager({
             </Button>
           ))}
         </nav>
-        <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-          <Link href="/integrate/hosts" className="hover:text-foreground">
-            Hosts & MCP
-          </Link>
-          <Link href="/integrate/activate" className="hover:text-foreground">
-            Activation <ArrowUpRight className="inline size-3.5" />
-          </Link>
+        <div className="flex flex-wrap items-center gap-4">
+          <Button asChild variant="link" className="h-auto px-0">
+            <Link href="/integrate/hosts">Connected hosts</Link>
+          </Button>
+          <Button asChild variant="link" className="h-auto px-0">
+            <Link href="/capabilities/mcp-pool">MCP Pool</Link>
+          </Button>
+          <Button asChild variant="link" className="h-auto px-0">
+            <Link href="/integrate/activate">
+              Activation <ArrowUpRight className="size-3.5" />
+            </Link>
+          </Button>
         </div>
       </div>
 
       {view === "browse" ? (
         <>
-          {catalogUnavailable ? (
-            <Banner
-              variant="warning"
-              title={catalogDenied ? "Session check failed" : "Connection check unavailable"}
-            >
-              {catalogDenied
-                ? "Your session could not be verified for this view. Refresh the page to try again. If it still fails, sign in again."
-                : "We could not check which tools are ready to connect. Refresh connections to try again."}
-            </Banner>
+          {catalogNotice ? (
+            <Banner variant={catalogNotice.variant} title={catalogNotice.title}>{catalogNotice.body}</Banner>
           ) : null}
           {catalog.isLoading && !catalog.data ? (
-            <p role="status" className="py-10 text-center text-muted-foreground">
+            <p role="status" className="py-10 text-center text-sm leading-6 text-muted-foreground">
               Loading your tool catalog…
             </p>
           ) : null}
@@ -422,24 +448,21 @@ export function IntegrationManager({
               className="space-y-4"
               aria-label={`${selectedProvider.name} connection details`}
             >
-              <button
-                type="button"
-                onClick={() => chooseProvider("")}
-                className="inline-flex items-center gap-2 text-sm font-medium text-primary"
-              >
+              <Button type="button" variant="link" className="h-auto px-0" onClick={() => chooseProvider("")}>
                 <ArrowLeft className="size-4" />
                 Back to all tools
-              </button>
+              </Button>
               <Panel
                 title={selectedProvider.name}
                 description={`${selectedProvider.category} · ${selectedProvider.entities ? `Works with ${selectedProvider.entities}` : "Review account access and setup below."}`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="max-w-2xl space-y-2">
-                    <StatusPill tone={providerReady ? "info" : "neutral"}>
+                    <StatusPill tone={providerReady ? "info" : "neutral"} contrast="aa">
                       {providerAvailability(selectedProvider)}
                     </StatusPill>
-                    <p className="text-sm text-muted-foreground">
+                    <RuntimeFacts items={connectionFacts(selectedProvider)} />
+                    <p className="text-sm leading-6 text-muted-foreground">
                       {hubspotSelected
                         ? "Choose an approved account or authorize your own. Access to company data and approved actions is managed separately below."
                         : providerReady
@@ -458,9 +481,10 @@ export function IntegrationManager({
                     </Button>
                   ) : null}
                 </div>
+                <ProviderLifecycle items={providerLifecycle} />
                 {!hubspotSelected && !providerReady && selectedProvider.status !== "disabled" ? (
-                  <div className="mt-4 rounded-lg border border-border bg-muted/30 p-4 text-sm">
-                    <h3 className="font-medium">Set up {selectedProvider.name}</h3>
+                  <div className={`mt-4 text-sm leading-6 ${consoleRecordClass}`}>
+                    <h3 className={consoleRecordTitleClass}>Set up {selectedProvider.name}</h3>
                     {selectedProvider.method === "nango" &&
                     selectedProvider.connectionScope !== "workspace" ? (
                       <>
@@ -479,14 +503,11 @@ export function IntegrationManager({
                           </li>
                         </ol>
                         {canInspectSync ? (
-                          <a
-                            href="https://app.nango.dev"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-3 inline-flex items-center gap-1 font-medium text-primary"
-                          >
-                            Open connection settings <ArrowUpRight className="size-3.5" />
-                          </a>
+                          <Button asChild variant="link" className="mt-3 h-auto px-0">
+                            <a href="https://app.nango.dev" target="_blank" rel="noopener noreferrer">
+                              Open connection settings <ArrowUpRight className="size-3.5" />
+                            </a>
+                          </Button>
                         ) : null}
                       </>
                     ) : (
@@ -499,23 +520,23 @@ export function IntegrationManager({
                   </div>
                 ) : null}
                 {replacingAuthorization ? (
-                  <p className="mt-3 text-sm text-muted-foreground">
+                  <p className="mt-3 text-sm leading-6 text-muted-foreground">
                     Reconnecting checks your existing provider account. After closing sign-in,
                     refresh connections to confirm its current access before trying again.
                   </p>
                 ) : null}
                 {feedback?.mode === "workspace" && feedback.error ? (
-                  <p role="alert" className="mt-3 text-sm text-destructive">
+                  <p role="alert" className="mt-3 text-sm leading-6 text-destructive">
                     {feedback.error}
                   </p>
                 ) : null}
                 {feedback?.mode === "workspace" && feedback.notice ? (
-                  <p role="status" className="mt-3 text-sm text-muted-foreground">
+                  <p role="status" className="mt-3 text-sm leading-6 text-muted-foreground">
                     {feedback.notice}
                   </p>
                 ) : null}
                 {!canConnect ? (
-                  <p className="mt-3 text-sm text-muted-foreground">
+                  <p className="mt-3 text-sm leading-6 text-muted-foreground">
                     Your role can inspect connections. Ask a workspace administrator for connection
                     access.
                   </p>
@@ -539,12 +560,12 @@ export function IntegrationManager({
                       }
                     >
                       {adoption.error ? (
-                        <p role="alert" className="text-sm">
+                        <p role="alert" className="text-sm leading-6">
                           {adoption.error.message}
                         </p>
                       ) : null}
                       {adopted && !adoption.error ? (
-                        <p className="text-sm">
+                        <p className="text-sm leading-6">
                           {adopted.label} · HubSpot account {adopted.portalId} · Confirmed for your
                           company grants
                         </p>
@@ -553,7 +574,7 @@ export function IntegrationManager({
                         ? adoption.data?.available.map((source) => (
                             <div
                               key={source.reference}
-                              className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border p-3 text-sm"
+                              className={`flex flex-wrap items-center justify-between gap-3 text-sm leading-6 ${consoleRecordClass}`}
                             >
                               <span>
                                 {source.label} · HubSpot account {source.portalId}
@@ -567,7 +588,7 @@ export function IntegrationManager({
                           ))
                         : null}
                       {adoptionNotice ? (
-                        <p role="alert" className="mt-2 text-sm">
+                        <p role="alert" className="mt-2 text-sm leading-6">
                           {adoptionNotice}
                         </p>
                       ) : null}
@@ -591,18 +612,19 @@ export function IntegrationManager({
                     >
                       <div className="flex flex-wrap items-center gap-3">
                         {personal.isLoading ? (
-                          <span role="status" className="text-sm text-muted-foreground">
+                          <span role="status" className="text-sm leading-6 text-muted-foreground">
                             Checking authorization…
                           </span>
                         ) : null}
                         {personal.error ? (
-                          <span role="alert" className="text-sm text-muted-foreground">
+                          <span role="alert" className="text-sm leading-6 text-muted-foreground">
                             {personal.error.message}
                           </span>
                         ) : null}
                         {personal.data && !personal.error ? (
                           <StatusPill
                             tone={personal.data.state === "authorized" ? "success" : "neutral"}
+                            contrast="aa"
                           >
                             {PERSONAL_STATUS[personal.data.state]}
                           </StatusPill>
@@ -623,12 +645,12 @@ export function IntegrationManager({
                         ) : null}
                       </div>
                       {feedback?.mode === "personal" && feedback.error ? (
-                        <p role="alert" className="mt-2 text-xs text-destructive">
+                        <p role="alert" className="mt-2 text-sm leading-6 text-destructive">
                           {feedback.error}
                         </p>
                       ) : null}
                       {feedback?.mode === "personal" && feedback.notice ? (
-                        <p role="status" className="mt-2 text-xs text-muted-foreground">
+                        <p role="status" className="mt-2 text-sm leading-6 text-muted-foreground">
                           {feedback.notice}
                         </p>
                       ) : null}
@@ -649,7 +671,7 @@ export function IntegrationManager({
                   <Link
                     key={row.id}
                     href={row.href || `/integrate/connections/${encodeURIComponent(row.id)}`}
-                    className="flex items-center justify-between rounded-xl border border-border p-4 text-sm font-medium"
+                    className="flex items-center justify-between rounded-lg border border-border bg-card p-4 text-sm leading-6 font-medium shadow-sm"
                   >
                     Review {row.cells.connection || selectedProvider.name} permissions{" "}
                     <ArrowUpRight className="size-4" />
@@ -660,32 +682,29 @@ export function IntegrationManager({
             <>
               <div className="flex flex-wrap items-end gap-3">
                 <label
-                  className="relative flex min-w-60 flex-1 flex-col gap-2 text-sm font-medium"
+                  className="relative flex min-w-60 flex-1 flex-col gap-2"
                   htmlFor="provider-search"
                 >
-                  Search tools
+                  <span className={consoleFieldLabelClass}>Search tools</span>
                   <div className="relative">
-                    <Search className="pointer-events-none absolute left-3 top-3 size-4 text-muted-foreground" />
-                    <input
+                    <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-muted-foreground" />
+                    <ConsoleInput
                       id="provider-search"
                       type="search"
                       value={query}
                       onChange={(event) => setQuery(event.target.value)}
                       placeholder="Search apps, categories or data"
-                      className="h-10 w-full rounded-lg border border-input bg-background pl-9 pr-3 font-normal"
+                      className="mt-0 pl-9 font-normal"
                     />
                   </div>
                 </label>
-                <label
-                  className="flex min-w-48 flex-col gap-2 text-sm font-medium"
-                  htmlFor="provider-category"
-                >
-                  Category
-                  <select
+                <label className="flex min-w-48 flex-col gap-2" htmlFor="provider-category">
+                  <span className={consoleFieldLabelClass}>Category</span>
+                  <ConsoleSelect
                     id="provider-category"
                     value={category}
                     onChange={(event) => setCategory(event.target.value)}
-                    className="h-10 rounded-lg border border-input bg-background px-3 font-normal"
+                    className="mt-0 font-normal"
                   >
                     <option value="all">All categories</option>
                     {categories.map((item) => (
@@ -693,20 +712,23 @@ export function IntegrationManager({
                         {item}
                       </option>
                     ))}
-                  </select>
+                  </ConsoleSelect>
                 </label>
               </div>
               {catalog.data && !catalogUnavailable ? (
-                <p role="status" className="text-sm text-muted-foreground">
-                  {providerGroups.ready.length} ready to connect ·{" "}
-                  {providerGroups.accountReview.length} to review · {providerGroups.setup.length}{" "}
-                  need setup
-                </p>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                  <p role="status" className="text-sm leading-6 text-muted-foreground">
+                    {providerGroups.ready.length} ready to connect ·{" "}
+                    {providerGroups.accountReview.length} to review · {providerGroups.setup.length}{" "}
+                    need setup
+                  </p>
+                  <ReadStamp asOf={catalog.data.asOf} source={catalog.data.source} now={now} />
+                </div>
               ) : null}
               {providerGroups.ready.length > 0 ? (
                 <section className="space-y-3" aria-label="Ready to connect">
-                  <h2 className="text-lg font-semibold">Ready to connect</h2>
-                  <p className="text-sm text-muted-foreground">
+                  <h2 className={consoleRecordTitleClass}>Ready to connect</h2>
+                  <p className="text-sm leading-6 text-muted-foreground">
                     Sign-in setup is verified. Choose a tool to authorize your own account.
                   </p>
                   <ProviderGrid providers={providerGroups.ready} onSelect={chooseProvider} />
@@ -714,8 +736,8 @@ export function IntegrationManager({
               ) : null}
               {providerGroups.accountReview.length > 0 ? (
                 <section className="space-y-3" aria-label="Review account access">
-                  <h2 className="text-lg font-semibold">Review account access</h2>
-                  <p className="text-sm text-muted-foreground">
+                  <h2 className={consoleRecordTitleClass}>Review account access</h2>
+                  <p className="text-sm leading-6 text-muted-foreground">
                     These tools have a separate authorization and permissions check.
                   </p>
                   <ProviderGrid
@@ -726,41 +748,41 @@ export function IntegrationManager({
               ) : null}
               {providerGroups.setup.length > 0 ? (
                 <details
-                  className="space-y-4 rounded-xl border border-border p-5"
+                  className="space-y-4 rounded-lg border border-border bg-card p-4 shadow-sm"
                   open={Boolean(query || category !== "all") || undefined}
                 >
-                  <summary className="cursor-pointer font-semibold">
+                  <summary className={`cursor-pointer ${consoleRecordTitleClass}`}>
                     More tools · setup required ({providerGroups.setup.length})
                   </summary>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm leading-6 text-muted-foreground">
                     These are catalog entries. Open a tool to see what is needed before you can
                     connect.
                   </p>
                   <ProviderGrid providers={providerGroups.setup} onSelect={chooseProvider} />
                 </details>
               ) : null}
-              <div className="flex flex-wrap gap-4 rounded-xl bg-muted/40 p-4 text-sm">
+              <div className={`flex flex-wrap items-center gap-4 text-sm leading-6 ${consoleRecordClass}`}>
                 <span className="text-muted-foreground">
                   Looking for a different kind of connection?
                 </span>
-                <Link href="/intelligence/models" className="font-medium text-primary">
-                  AI models & providers
-                </Link>
-                <Link href="/capabilities/mcp-marketplace" className="font-medium text-primary">
-                  MCP servers
-                </Link>
-                <Link href="/integrate/hosts" className="font-medium text-primary">
-                  Connected hosts
-                </Link>
+                <Button asChild variant="link" className="h-auto px-0">
+                  <Link href="/intelligence/models">AI models & providers</Link>
+                </Button>
+                <Button asChild variant="link" className="h-auto px-0">
+                  <Link href="/capabilities/mcp-marketplace">MCP servers</Link>
+                </Button>
+                <Button asChild variant="link" className="h-auto px-0">
+                  <Link href="/integrate/hosts">Connected hosts</Link>
+                </Button>
               </div>
               {!catalog.isLoading && !catalogUnavailable && visibleProviders.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-border p-10 text-center">
-                  <h3 className="font-medium">
+                <div className="rounded-lg border border-dashed border-border bg-card p-10 text-center">
+                  <h3 className={consoleRecordTitleClass}>
                     {query || category !== "all"
                       ? "No tools match your filters"
                       : "No tools were reported"}
                   </h3>
-                  <p className="mt-2 text-sm text-muted-foreground">
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
                     {query || category !== "all"
                       ? "Try another search or choose all categories."
                       : "Refresh the catalog or ask your administrator to check the connection service."}
@@ -775,8 +797,8 @@ export function IntegrationManager({
       {view === "connections" ? (
         <section className="space-y-4" aria-label="Your connections">
           <div>
-            <h2 className="text-lg font-semibold">Connected accounts and tools</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <h2 className={consoleRecordTitleClass}>Connected accounts and tools</h2>
+            <p className="mt-1 text-sm leading-6 text-muted-foreground">
               Connections you are permitted to inspect in this workspace. Open a connection to
               review its owner, access and consumers.
             </p>
@@ -792,8 +814,8 @@ export function IntegrationManager({
               title={ownHubSpot.name}
               description="Your provider authorization for this workspace"
             >
-              <p className="text-sm font-medium">{ownHubSpot.status}</p>
-              <p className="my-3 text-sm text-muted-foreground">
+              <p className="text-sm leading-6 font-medium">{ownHubSpot.status}</p>
+              <p className="my-3 text-sm leading-6 text-muted-foreground">
                 Account access is recorded separately from data imports and action permissions.
                 Review company grants to continue setup.
               </p>
@@ -803,17 +825,17 @@ export function IntegrationManager({
             </Panel>
           ) : null}
           {personal.error || adoption.error ? (
-            <p role="status" className="text-sm text-muted-foreground">
+            <p role="status" className="text-sm leading-6 text-muted-foreground">
               Personal account authorization could not be checked. Refresh before relying on its
               status.
             </p>
           ) : null}
-          {connectionsUnavailable ? (
-            <Banner variant="warning" title="Connections could not be checked">
-              Refresh to read their current state.
-            </Banner>
-          ) : references.isLoading ? (
-            <p role="status">Checking connections…</p>
+          {connectionsNotice ? (
+            <Banner variant={connectionsNotice.variant} title={connectionsNotice.title}>{connectionsNotice.body}</Banner>
+          ) : null}
+          {references.data && !connectionsUnavailable ? <ReadStamp asOf={references.data.asOf} source={references.data.source} now={now} /> : null}
+          {connectionsUnavailable ? null : references.isLoading ? (
+            <p role="status" className="text-sm leading-6 text-muted-foreground">Checking connections…</p>
           ) : connectionRows.length === 0 ? (
             <Panel
               title={
@@ -830,51 +852,10 @@ export function IntegrationManager({
               <Button onClick={() => setView("browse")}>Browse tools</Button>
             </Panel>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2">
-              {connectionRows.map((row) => (
-                <Panel
-                  key={row.id}
-                  title={row.cells.connection || row.id}
-                  description={row.cells.provider}
-                >
-                  <StatusPill tone={row.tone ?? "neutral"}>
-                    {row.cells.authorization || "Not checked"}
-                  </StatusPill>
-                  <dl className="my-4 grid grid-cols-2 gap-3 text-sm">
-                    {(
-                      [
-                        ["connected", "Account access"],
-                        ["ingestible", "Data import"],
-                        ["executable", "Approved actions"],
-                        ["persistent", "Data in Spine"],
-                      ] as const
-                    ).map(([key, label]) => (
-                      <div key={key}>
-                        <dt className="text-xs text-muted-foreground">{label}</dt>
-                        <dd className="mt-1 inline-flex items-center gap-1 font-medium">
-                          {row.cells[key] === "yes" ? (
-                            <>
-                              <Check className="size-3.5 text-emerald-600" />
-                              Confirmed
-                            </>
-                          ) : row.cells[key] === "no" ? (
-                            "Not enabled"
-                          ) : (
-                            "Not verified"
-                          )}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                  <Link
-                    href={row.href || `/integrate/connections/${encodeURIComponent(row.id)}`}
-                    className="inline-flex items-center gap-2 text-sm font-medium text-primary"
-                  >
-                    Review connection <ArrowUpRight className="size-4" />
-                  </Link>
-                </Panel>
-              ))}
-            </div>
+            <>
+              <ConnectionRegistryTable rows={connectionRows} />
+              <LifecycleKey />
+            </>
           )}
         </section>
       ) : null}
@@ -887,18 +868,17 @@ export function IntegrationManager({
           >
             <div className="flex items-start gap-3">
               <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" />
-              <div className="space-y-2 text-sm text-muted-foreground">
+              <div className="space-y-2 text-sm leading-6 text-muted-foreground">
                 <p>
                   Review each connection's permissions and consumers under My connections. Data
                   import and actions are shown separately so you can see what is ready and what
                   still needs approval.
                 </p>
-                <Link
-                  href="/integrate/activate"
-                  className="inline-flex items-center gap-1 font-medium text-primary"
-                >
-                  Check runtime activation <ArrowUpRight className="size-4" />
-                </Link>
+                <Button asChild variant="link" className="h-auto px-0">
+                  <Link href="/integrate/activate">
+                    Check runtime activation <ArrowUpRight className="size-4" />
+                  </Link>
+                </Button>
               </div>
             </div>
           </Panel>
@@ -910,7 +890,7 @@ export function IntegrationManager({
               description="Latest import status reported for this workspace."
             />
           ) : (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm leading-6 text-muted-foreground">
               Your workspace administrator can inspect data activity.
             </p>
           )}
@@ -940,27 +920,27 @@ function ProviderGrid({
           type="button"
           key={provider.id}
           onClick={() => onSelect(provider.id)}
-          className="group flex flex-col rounded-xl border border-border bg-card p-5 text-left transition-colors hover:border-primary/50 hover:bg-muted/30 focus-visible:outline-2 focus-visible:outline-primary"
+          className="group flex flex-col rounded-lg border border-border bg-card p-4 text-left shadow-sm transition-colors hover:border-primary/50 hover:bg-muted/30 focus-visible:outline-2 focus-visible:outline-primary"
           aria-label={`View ${provider.name}`}
         >
           <div className="mb-4 flex w-full items-start justify-between gap-3">
             <span
               aria-hidden
-              className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-lg font-semibold text-primary"
+              className="flex size-11 items-center justify-center rounded-lg bg-primary/10 text-lg font-semibold text-primary"
             >
               {provider.name.slice(0, 2).toUpperCase()}
             </span>
             <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-primary" />
           </div>
-          <h3 className="font-semibold">{provider.name}</h3>
-          <p className="mt-1 text-xs text-muted-foreground">{provider.category}</p>
+          <h3 className={consoleRecordTitleClass}>{provider.name}</h3>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">{provider.category}</p>
           <p className="my-4 line-clamp-2 flex-1 text-sm leading-6 text-muted-foreground">
             {provider.description ||
               (provider.entities
                 ? `Connect ${provider.entities} to your work.`
                 : `Review ${provider.name} account access and connection options.`)}
           </p>
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 text-sm leading-6 font-medium text-muted-foreground">
             <Link2 className="size-3.5" />
             {providerAvailability(provider)}
           </span>

@@ -84,6 +84,7 @@ export const OWNERSHIP: readonly OwnershipEntry[] = [
       "services/pipeline/src/normalizer/identity-mapper.ts",
       "services/pipeline/src/normalizer/identity-resolution-api.ts",
       "services/pipeline/src/canonical/mapping-resolver.ts",
+      "packages/spine-schema/src/account-entity-fabric.ts",
     ],
     status: "PARTIAL",
     // Resolves design.md's `Code present: UNVERIFIED` on this row (RCC-REPO-01 AC2).
@@ -91,7 +92,8 @@ export const OWNERSHIP: readonly OwnershipEntry[] = [
       "Module boundary CONFIRMED: identity-mapper.ts carries resolution (generateSignature, " +
       "calculateMatchConfidence, mergeEntities) and mapping-resolver.ts carries the Mapping Plane. " +
       "PARTIAL because ER determinism and the one-source-id→one-Account guarantee are not yet " +
-      "runtime-verified (RCC-PIPE-01).",
+      "runtime-verified (RCC-PIPE-01). account-entity-fabric.ts states the guarantee as a tested " +
+      "contract (ADR-2026-11-13-03); the pipeline does not call it yet (gap G-44).",
   },
   {
     component: "Spine Tools",

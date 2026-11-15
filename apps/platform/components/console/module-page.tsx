@@ -8,12 +8,55 @@ import { CONTROL_NAV_GROUP, findDestination, type Binding } from "@/lib/navigati
  * actions. Pages compose their body underneath; modules without a bound source
  * use `ModuleUnbound` so the empty state is truthful and names the contract.
  */
+export function ConsoleCrumb({
+  route,
+  linkCurrent = false,
+}: {
+  route: string;
+  linkCurrent?: boolean;
+}) {
+  const match = findDestination(route);
+  const group = match?.group;
+  const dest = match?.destination;
+  const isControl = group?.id === CONTROL_NAV_GROUP.id;
+  const showDestination = Boolean(dest && dest.route !== group?.route);
+
+  return (
+    <nav aria-label="Breadcrumb" className="flex items-center gap-1.5">
+      <Link href={isControl ? "/control" : "/"} className="hover:text-foreground">
+        {isControl ? "Control Board" : "Console"}
+      </Link>
+      {group && group.route !== "/" ? (
+        <>
+          <span aria-hidden>›</span>
+          <Link href={group.route} className="hover:text-foreground">
+            {group.label}
+          </Link>
+        </>
+      ) : null}
+      {showDestination && dest ? (
+        <>
+          <span aria-hidden>›</span>
+          {linkCurrent ? (
+            <Link href={dest.route} className="hover:text-foreground">
+              {dest.label}
+            </Link>
+          ) : (
+            <span className="text-foreground">{dest.label}</span>
+          )}
+        </>
+      ) : null}
+    </nav>
+  );
+}
+
 export function ConsolePage({
   route,
   title,
   description,
   actions,
   binding,
+  linkCurrent = false,
   children,
 }: {
   route: string;
@@ -21,39 +64,17 @@ export function ConsolePage({
   description?: string;
   actions?: ReactNode;
   binding?: Binding;
+  linkCurrent?: boolean;
   children: ReactNode;
 }) {
-  const match = findDestination(route);
-  const group = match?.group;
-  const dest = match?.destination;
-  const isControl = group?.id === CONTROL_NAV_GROUP.id;
+  const dest = findDestination(route)?.destination;
 
   return (
     <div className="flex min-h-full flex-col">
       <PageHeader
         title={title ?? dest?.label ?? "Console"}
         description={description ?? dest?.description}
-        breadcrumb={
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5">
-            <Link href={isControl ? "/control" : "/"} className="hover:text-foreground">
-              {isControl ? "Control Board" : "Console"}
-            </Link>
-            {group && group.route !== "/" ? (
-              <>
-                <span aria-hidden>›</span>
-                <Link href={group.route} className="hover:text-foreground">
-                  {group.label}
-                </Link>
-              </>
-            ) : null}
-            {dest && dest.route !== group?.route ? (
-              <>
-                <span aria-hidden>›</span>
-                <span className="text-foreground">{dest.label}</span>
-              </>
-            ) : null}
-          </nav>
-        }
+        breadcrumb={<ConsoleCrumb route={route} linkCurrent={linkCurrent} />}
         actions={
           <>
             {dest ? <BindingBadge binding={binding ?? dest.binding} /> : null}
@@ -89,12 +110,12 @@ export function ModuleUnbound({ route, extra }: { route: string; extra?: ReactNo
   );
 
   return (
-    <div className="flex max-w-2xl flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <StateSurface
         state={state}
         bindAction={
           contract ? (
-            <span className="font-mono text-[11px] text-muted-foreground">
+            <span className="font-mono text-sm leading-6 text-muted-foreground">
               contract: {contract}
             </span>
           ) : undefined

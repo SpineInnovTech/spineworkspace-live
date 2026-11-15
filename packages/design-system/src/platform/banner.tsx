@@ -70,14 +70,17 @@ export function Panel({
 }) {
   return (
     <section
-      className={cn("rounded-lg border border-border bg-card text-card-foreground", className)}
+      className={cn(
+        "rounded-lg border border-border bg-card text-card-foreground shadow-sm",
+        className,
+      )}
     >
       {(title || actions) && (
         <header className="flex items-center justify-between gap-4 border-b border-border px-4 py-3">
           <div>
             {title ? <h3 className="text-sm font-semibold leading-6">{title}</h3> : null}
             {description ? (
-              <p className="text-xs leading-5 text-muted-foreground">{description}</p>
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">{description}</p>
             ) : null}
           </div>
           {actions ? <div className="flex items-center gap-2">{actions}</div> : null}

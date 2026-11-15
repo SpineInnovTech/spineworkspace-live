@@ -1101,7 +1101,7 @@ const InvokeRequestSchema = z.object({
   }),
   tool: z.object({
     name: z.string(),
-    arguments: z.record(z.unknown()),
+    arguments: z.record(z.string(), z.unknown()),
   }),
 });
 
@@ -1140,7 +1140,7 @@ const DescopeExecuteSchema = z.object({
   activated_manifest_version: z.string().min(1),
   governance_decision_id: z.string().min(1),
   execution_plan_id: z.string().min(1),
-  validated_input: z.record(z.unknown()),
+  validated_input: z.record(z.string(), z.unknown()),
   operation: z.string().min(1),
 });
 
@@ -1175,7 +1175,7 @@ export const WriteConversationalInputSchema = z.object({
   role: z.enum(["user", "assistant", "system"]),
   content: z.string().min(1),
   model: z.string().optional(),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const ReadConversationalInputSchema = z.object({
@@ -1197,7 +1197,7 @@ export const UpsertOrgInputSchema = z.object({
   governance_state: z
     .enum(["staging", "draft", "pending", "approved", "rejected", "published", "archived"])
     .default("staging"),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const SearchOrgInputSchema = z.object({
@@ -1229,7 +1229,7 @@ export const CreateEpisodeInputSchema = z.object({
   tenant_id: z.string().min(1),
   title: z.string().min(1),
   description: z.string().optional(),
-  entity_refs: z.array(z.record(z.unknown())).optional(),
+  entity_refs: z.array(z.record(z.string(), z.unknown())).optional(),
   created_by: z.string().min(1),
 });
 
@@ -1240,7 +1240,7 @@ export const AddPrimitiveInputSchema = z.object({
   content: z.string().min(1),
   source: z.string().optional(),
   confidence: z.number().min(0).max(1).optional(),
-  entity_refs: z.array(z.record(z.unknown())).optional(),
+  entity_refs: z.array(z.record(z.string(), z.unknown())).optional(),
   created_by: z.string().min(1),
 });
 
@@ -1268,7 +1268,7 @@ export const WritePersonalInputSchema = z.object({
   topic: z.string().min(1),
   category: z.enum(["preference", "behavior", "context", "decision", "note", "bookmark"]),
   content: z.string().min(1),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 type ErrorCode =
@@ -2185,7 +2185,7 @@ export const PushRawInputSchema = z.object({
     .default("manual"),
   entity_type: z.string(),
   source_id: z.string(),
-  payload: z.record(z.any()),
+  payload: z.record(z.string(), z.any()),
   phase: z.enum(["creamy", "delta", "full"]).optional(),
   trace_id: z.string().optional(),
 });

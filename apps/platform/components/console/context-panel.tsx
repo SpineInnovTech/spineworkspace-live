@@ -1,7 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Banner, Button, Panel, StatusPill } from "@spineworkspace/design-system";
+import { Banner, Button, consoleFieldLabelClass, Panel, StatusPill } from "@spineworkspace/design-system";
+import { consoleFactMonoClass, consoleFactValueClass, consoleRecordClass, consoleRecordTitleClass } from "./console-fields";
+import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
 import {
   evaluateSnapshotTrust,
   subscribeContextExpiry,
@@ -89,56 +92,56 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
                   const ready = trust?.coverage === "met" && trust.quality === "current";
                   if (gapsOnly && ready) return null;
                   return (
-                    <article key={domain.domain} className="rounded-lg border border-border p-4">
+                    <article key={domain.domain} className={consoleRecordClass}>
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-medium capitalize">{label(domain.domain)}</h3>
+                        <h3 className={`${consoleRecordTitleClass} capitalize`}>{label(domain.domain)}</h3>
                         <StatusPill tone={ready ? "success" : "warning"}>
                           {domain.coverage === "covered"
                             ? (trust?.quality ?? "unknown")
                             : domain.coverage}
                         </StatusPill>
                       </div>
-                      <dl className="mt-3 space-y-2 text-xs">
+                      <dl className="mt-3 space-y-2 text-sm leading-6">
                         <div className="flex justify-between gap-3">
-                          <dt className="text-muted-foreground">Coverage</dt>
+                          <dt className={consoleFieldLabelClass}>Coverage</dt>
                           <dd>{domain.coverage}</dd>
                         </div>
                         <div>
-                          <dt className="text-muted-foreground">Source reported</dt>
-                          <dd className="mt-1 break-all">
+                          <dt className={consoleFieldLabelClass}>Source reported</dt>
+                          <dd className={consoleFactValueClass}>
                             {domain.freshness.ownerReportedAt ?? "Not reported"}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-muted-foreground">Valid until</dt>
-                          <dd className="mt-1 break-all">{domain.expiresAt ?? "Not reported"}</dd>
+                          <dt className={consoleFieldLabelClass}>Valid until</dt>
+                          <dd className={consoleFactValueClass}>{domain.expiresAt ?? "Not reported"}</dd>
                         </div>
                       </dl>
                       {domain.reasons.length ? (
-                        <ul className="mt-3 space-y-1 text-xs text-muted-foreground">
+                        <ul className="mt-3 space-y-1 text-sm leading-6 text-muted-foreground">
                           {domain.reasons.map((reason) => (
                             <li key={reason}>{label(reason)}</li>
                           ))}
                         </ul>
                       ) : null}
-                      <details className="mt-3 text-xs">
+                      <details className="mt-3 text-sm leading-6">
                         <summary className="cursor-pointer text-primary">Inspect evidence</summary>
                         <dl className="mt-2 space-y-2 break-all">
                           <div>
-                            <dt className="text-muted-foreground">Context hash</dt>
-                            <dd>{domain.contextHash ?? "None"}</dd>
+                            <dt className={consoleFieldLabelClass}>Context hash</dt>
+                            <dd className={domain.contextHash ? consoleFactMonoClass : consoleFactValueClass}>{domain.contextHash ?? "None"}</dd>
                           </div>
                           <div>
-                            <dt className="text-muted-foreground">Owner confidence</dt>
-                            <dd>
+                            <dt className={consoleFieldLabelClass}>Owner confidence</dt>
+                            <dd className={consoleFactValueClass}>
                               {domain.coverage === "covered"
                                 ? `${Math.round(domain.confidence * 100)}%`
                                 : "No score — coverage not established"}
                             </dd>
                           </div>
                           <div>
-                            <dt className="text-muted-foreground">Evaluated</dt>
-                            <dd>{domain.freshness.evaluatedAt}</dd>
+                            <dt className={consoleFieldLabelClass}>Evaluated</dt>
+                            <dd className={consoleFactValueClass}>{domain.freshness.evaluatedAt}</dd>
                           </div>
                         </dl>
                       </details>
@@ -147,35 +150,35 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
                 })}
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm leading-6 text-muted-foreground">
                 The owner has not reported any context domains. Open activation runs to inspect the
                 source and hydration steps.
               </p>
             )}
             {gapsOnly && domains.length > 0 && current === domains.length ? (
-              <p className="text-sm">No coverage or freshness gaps in this snapshot.</p>
+              <p className="text-sm leading-6">No coverage or freshness gaps in this snapshot.</p>
             ) : null}
           </Panel>
           <Panel
             title="Snapshot provenance"
             description="A rebuildable view of canonical state. Memory and retrieved content do not become canonical facts here."
           >
-            <dl className="grid gap-3 text-xs sm:grid-cols-2">
+            <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
               <div>
-                <dt className="text-muted-foreground">Snapshot</dt>
-                <dd className="mt-1 break-all">{evidence.snapshot.snapshotId}</dd>
+                <dt className={consoleFieldLabelClass}>Snapshot</dt>
+                <dd className={consoleFactMonoClass}>{evidence.snapshot.snapshotId}</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">State version</dt>
-                <dd className="mt-1">{evidence.snapshot.stateVersion}</dd>
+                <dt className={consoleFieldLabelClass}>State version</dt>
+                <dd className={consoleFactValueClass}>{evidence.snapshot.stateVersion}</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">Composed</dt>
-                <dd className="mt-1">{evidence.snapshot.generatedAt}</dd>
+                <dt className={consoleFieldLabelClass}>Composed</dt>
+                <dd className={consoleFactValueClass}>{evidence.snapshot.generatedAt}</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">Context hash</dt>
-                <dd className="mt-1 break-all font-mono">{evidence.snapshot.contextHash}</dd>
+                <dt className={consoleFieldLabelClass}>Context hash</dt>
+                <dd className={consoleFactMonoClass}>{evidence.snapshot.contextHash}</dd>
               </div>
             </dl>
           </Panel>
@@ -186,10 +189,25 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
           title="Connect context to this workspace"
           description="Context arrives through authorized connections and verified activation runs."
         >
-          <ol className="list-inside list-decimal space-y-2 text-sm text-muted-foreground">
-            <li>Review your available connections in Integration Manager.</li>
-            <li>Open an activation run to inspect hydration and coverage.</li>
-            <li>Return here to review domain evidence, then continue in Twin.</li>
+          <ol className="list-inside list-decimal space-y-2 text-sm leading-6 text-muted-foreground">
+            <li>
+              <Button asChild variant="link" className="h-auto px-0">
+                <Link href="/integrate">Review your available connections in Integration Manager.</Link>
+              </Button>
+            </li>
+            <li>
+              <Button asChild variant="link" className="h-auto px-0">
+                <Link href="/integrate/activate">Open an activation run</Link>
+              </Button>{" "}
+              to inspect hydration and coverage.
+            </li>
+            <li>
+              Return here to review domain evidence, then continue in{" "}
+              <Button asChild variant="link" className="h-auto px-0">
+                <Link href={TWIN_HOME_ROUTE}>Twin</Link>
+              </Button>
+              .
+            </li>
           </ol>
         </Panel>
       ) : null}

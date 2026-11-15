@@ -18,6 +18,8 @@ export default async function IntegrationManagerPage({
     typeof query.provider === "string" && /^[a-z0-9_-]{1,64}$/i.test(query.provider)
       ? query.provider
       : "";
+  const initialView =
+    query.view === "connections" || query.view === "activity" ? query.view : "browse";
   const viewer = await getViewer();
   if (!viewer) return <SessionRecovery />;
 
@@ -32,6 +34,7 @@ export default async function IntegrationManagerPage({
         key={scope}
         scope={scope}
         initialProvider={provider}
+        initialView={initialView}
         canInspectSync={viewer.profile === "admin"}
         canConnect={viewer.profile !== "guest"}
       />

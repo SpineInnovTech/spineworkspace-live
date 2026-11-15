@@ -5,7 +5,7 @@ export const StripeWebhookSchema = z.object({
   id: z.string(),
   type: z.string(),
   data: z.object({
-    object: z.record(z.unknown()),
+    object: z.record(z.string(), z.unknown()),
   }),
   created: z.number(),
 });
@@ -17,7 +17,7 @@ export const SlackWebhookSchema = z.object({
   type: z.string(),
   token: z.string().optional(),
   team_id: z.string().optional(),
-  event: z.record(z.unknown()).optional(),
+  event: z.record(z.string(), z.unknown()).optional(),
   challenge: z.string().optional(),
 });
 
@@ -29,7 +29,7 @@ export const DiscordInteractionSchema = z.object({
   type: z.number(),
   application_id: z.string(),
   token: z.string(),
-  data: z.record(z.unknown()).optional(),
+  data: z.record(z.string(), z.unknown()).optional(),
 });
 
 export type DiscordInteraction = z.infer<typeof DiscordInteractionSchema>;
@@ -38,7 +38,7 @@ export type DiscordInteraction = z.infer<typeof DiscordInteractionSchema>;
 export const NotionWebhookSchema = z.object({
   type: z.string(),
   workspace_id: z.string(),
-  data: z.record(z.unknown()),
+  data: z.record(z.string(), z.unknown()),
 });
 
 export type NotionWebhook = z.infer<typeof NotionWebhookSchema>;

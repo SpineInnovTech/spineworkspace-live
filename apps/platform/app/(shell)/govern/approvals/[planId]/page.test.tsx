@@ -1,4 +1,4 @@
-import { createElement, type ReactNode } from "react";
+import { createElement, type ButtonHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
 
@@ -16,7 +16,20 @@ vi.mock("next/navigation", () => ({
   },
 }));
 vi.mock("@/components/console/module-page", () => ({
-  ConsolePage: ({ children }: { children: ReactNode }) => createElement("main", null, children),
+  ConsolePage: ({
+    children,
+    title,
+    linkCurrent,
+  }: {
+    children: ReactNode;
+    title?: string;
+    linkCurrent?: boolean;
+  }) =>
+    createElement(
+      "main",
+      { "data-title": title, "data-link-current": linkCurrent ? "yes" : "no" },
+      children
+    ),
 }));
 vi.mock("@/components/shell/session-recovery", () => ({
   SessionRecovery: () => createElement("p", null, "Verify your session to continue"),
@@ -24,7 +37,21 @@ vi.mock("@/components/shell/session-recovery", () => ({
 vi.mock("@spineworkspace/design-system", () => {
   const panel = ({ title, children }: { title?: string; children: ReactNode }) =>
     createElement("section", null, title, children);
-  return { Banner: panel, Panel: panel, PlatformBadge: panel };
+  return {
+    consoleFieldLabelClass:
+      "text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground",
+    Banner: panel,
+    Panel: panel,
+    PlatformBadge: panel,
+    Button: ({
+      variant: _variant,
+      size: _size,
+      ...props
+    }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: string; size?: string }) =>
+      createElement("button", props),
+    Textarea: (props: TextareaHTMLAttributes<HTMLTextAreaElement>) =>
+      createElement("textarea", props),
+  };
 });
 vi.mock("@/components/access/access-data", () => ({
   formatAccessTime: (value: string) => value,
@@ -77,10 +104,13 @@ beforeEach(() => {
 it("renders the saved effects before decision review and waits for fresh decision authority", async () => {
   const html = renderToStaticMarkup(await page());
   expect(readApprovalReview).toHaveBeenCalledWith(viewer, review.planId);
+  expect(html).toContain('data-title="Review and decide"');
+  expect(html).toContain('data-link-current="yes"');
   expect(html).toContain("Create the reviewed ticket");
   expect(html).toContain(review.planHash);
   expect(html).toContain("Decision and execution");
   expect(html).toContain("Loading current decision authority");
+  expect(html).toMatch(/role="status"[^>]*class="text-sm leading-6"|class="text-sm leading-6"[^>]*role="status"/);
   expect(html.indexOf("Declared effects")).toBeLessThan(html.indexOf("Decision and execution"));
   expect(html).not.toContain("Approve and execute");
   expect(html).not.toContain("<form");

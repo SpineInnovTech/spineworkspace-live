@@ -26,7 +26,7 @@
       "path": "infrastructure/config/connectors/catalog.yaml",
       "kind": "connector-catalog",
       "owner": "SPINE-ECO",
-      "runtime_consumer": "scripts/seed-connector-catalog*.ts; scripts/seed-marketplace-apps.ts; scripts/seed-d1-connector-catalog.ts",
+      "runtime_consumer": "scripts/lib/connector-seed-catalog.ts (shared by scripts/seed-connector-catalog*.ts; scripts/seed-marketplace-apps.ts; scripts/seed-d1-connector-catalog.ts)",
       "existing_ssot": "services/connector D1 catalog (runtime); config/capabilities/capability-registry.json (semantic)",
       "contains_urls": true,
       "contains_secrets": true,
@@ -40,7 +40,7 @@
       "parity_extract": "connector-catalog",
       "parity_ssot_path": "config/capabilities/capability-registry.json",
       "max_parity_gaps": 48,
-      "reason": "Transitional seed input; runtime SSOT is connector D1 + capability registry. Connector id overlap gate only—not semantic capability parity."
+      "reason": "Transitional seed input; runtime SSOT is connector D1 + capability registry. Connector id overlap gate only—not semantic capability parity. Managed-provider rows are derived at seed time from packages/connectors/src/managed-provision.ts and are not listed here."
     },
     {
       "path": "infrastructure/config/models.yaml",

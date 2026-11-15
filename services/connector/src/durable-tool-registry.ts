@@ -1,4 +1,8 @@
-import { createCanonicalRegistry, type ToolCapability } from "@spineworkspace/capability";
+import {
+  createCanonicalRegistry,
+  isRegistryTool,
+  type ToolCapability,
+} from "@spineworkspace/capability";
 
 export interface ToolRegistryEnv {
   INTEGRATION_MANAGEMENT?: Fetcher;
@@ -36,6 +40,8 @@ export async function listDurableTools(env: ToolRegistryEnv): Promise<readonly T
   const response = await env.INTEGRATION_MANAGEMENT.fetch(
     new Request("http://integration-management/api/v1/capability-registry/tools", {
       headers,
+      signal: AbortSignal.timeout(10_000),
+      redirect: "error",
     })
   ).catch(() => null);
 
@@ -46,8 +52,10 @@ export async function listDurableTools(env: ToolRegistryEnv): Promise<readonly T
     throw new ToolRegistryUnavailableError(response ? response.status : 503);
   }
 
-  const body = (await response.json().catch(() => null)) as { tools?: ToolCapability[] } | null;
-  if (!body || !Array.isArray(body.tools)) {
+  const body = (await response.json().catch(() => null)) as {
+    tools?: ToolCapability[];
+  } | null;
+  if (!body || !Array.isArray(body.tools) || !body.tools.every(isRegistryTool)) {
     if (!env.ENVIRONMENT || env.ENVIRONMENT === "test") {
       return TEST_REGISTRY.listTools();
     }

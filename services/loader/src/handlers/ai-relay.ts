@@ -9,7 +9,7 @@ const AIRelayWebhookSchema = z.object({
   type: z.string(),
   workspace_id: z.string().optional(),
   model: z.string().optional(),
-  data: z.record(z.unknown()).optional(),
+  data: z.record(z.string(), z.unknown()).optional(),
   created_at: z.string().optional(),
 });
 

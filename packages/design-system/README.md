@@ -49,7 +49,11 @@ All design decisions are CSS variables in `--iw-*` namespace. shadcn aliases (`-
 | `--iw-bg-card` | `#FFFFFF` | `#161A22` | Cards, panels |
 | `--iw-border` | `#E8E8E9` | `#262B35` | Default border |
 | `--iw-text-primary` | `#032D60` | `#E6E8EC` | Primary text |
-| `--iw-primary` | `#0176D3` | `#3B82F6` | Primary action — Salesforce blue |
+| `--iw-primary` | `#0176D3` | `#3B82F6` | Primary action — Salesforce Lightning blue |
+| `--iw-slds-brand` | `#0176D3` | `#1B96FF` | Salesforce record chrome |
+| `--iw-mule-blue` | `#00A0DF` | `#1AB9E8` | MuleSoft API-path accent |
+
+Work records use the Salesforce Lightning path. Connections use the MuleSoft order: Experience API, Process API, System API. App marks load from the Simple Icons CDN (`simple-icons@15.22.0` on jsDelivr). Apps that release does not publish use the Google favicon CDN.
 | `--iw-success` | `#0D9488` | `#2DD4BF` | Success / healthy |
 | `--iw-warning` | `#F97316` | `#FB923C` | Warning / pending |
 | `--iw-danger` | `#DC2626` | `#F87171` | Danger / denied |
@@ -60,6 +64,7 @@ All design decisions are CSS variables in `--iw-*` namespace. shadcn aliases (`-
 1. Never hard-code hex in components — tokens only
 2. Semantic colors carry meaning everywhere (verified receipt = healthy connector = same green)
 3. Light-first, full dark mode via `.dark` class
+4. Text on a tinted status fill uses `text-success-text`, `text-warning-text`, `text-danger-text`, or `text-info-text` (`--iw-*-text`). These meet WCAG AA (4.5:1) in light and dark themes; keep accent colors for dots, icons, and borders.
 
 ### Core — Primitives
 
@@ -113,7 +118,7 @@ Ordinary interactive primitives. No domain semantics.
 | `Sonner` | `components/ui/sonner` | Sonner toast |
 | `AspectRatio` | `components/ui/aspect-ratio` | Radix AspectRatio |
 | `StatusDot` | `core/status` | Dot indicator |
-| `StatusPill` | `core/status` | Pill with dot |
+| `StatusPill` | `core/status` | Pill with dot. `contrast="aa"` opts into AA badge text; the default is unchanged |
 | `CoreTable` | `core/table` | Spine table (48px rows) |
 | `CommandBar` | `core/command-bar` | Command bar |
 

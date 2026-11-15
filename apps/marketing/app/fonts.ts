@@ -1,10 +1,29 @@
 import localFont from "next/font/local";
 
-const marketingSans = localFont({
+const marketingSansFallback = localFont({
   src: "../../../packages/design-system/fonts/inter/InterVariable.woff2",
   weight: "400 700",
   display: "swap",
-  variable: "--font-marketing",
+  variable: "--font-marketing-fallback",
 });
 
-export const marketingFontClassName = marketingSans.variable;
+const marketingMono = localFont({
+  src: [
+    {
+      path: "../../../packages/design-system/fonts/ibmplexmono/IBMPlexMono-Regular.ttf",
+      weight: "400",
+    },
+    {
+      path: "../../../packages/design-system/fonts/ibmplexmono/IBMPlexMono-Medium.ttf",
+      weight: "500",
+    },
+    {
+      path: "../../../packages/design-system/fonts/ibmplexmono/IBMPlexMono-SemiBold.ttf",
+      weight: "600",
+    },
+  ],
+  display: "swap",
+  variable: "--font-marketing-mono",
+});
+
+export const marketingFontClassName = `${marketingSansFallback.variable} ${marketingMono.variable}`;

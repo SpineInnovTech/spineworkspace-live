@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 
-import { Badge } from "@spineworkspace/design-system";
+import { Badge, Button } from "@spineworkspace/design-system";
+import { consoleRecordTitleClass } from "@/components/console/console-fields";
 
 import type { FabricLaneArtifact, FabricReadModel } from "@/lib/fabric-artifact";
 import { fabricHref } from "@/lib/fabric-screens";
@@ -20,20 +21,17 @@ function LaneSwitcher({
 
   return (
     <div className="flex items-center gap-1.5" role="group" aria-label="Compiled lane">
-      <span className="text-xs text-muted-foreground">Lane</span>
+      <span className="text-sm leading-6 text-muted-foreground">Lane</span>
       {availableLanes.map((option) => (
-        <Link
-          key={option}
-          href={fabricHref(path, option)}
-          aria-current={option === lane ? "true" : undefined}
-          className={
-            option === lane
-              ? "rounded-full border border-primary bg-primary px-2.5 py-1 font-mono text-xs text-primary-foreground"
-              : "rounded-full border border-border bg-background px-2.5 py-1 font-mono text-xs text-muted-foreground hover:bg-muted"
-          }
-        >
-          {option}
-        </Link>
+        <Button key={option} asChild variant={option === lane ? "default" : "ghost"} size="sm">
+          <Link
+            href={fabricHref(path, option)}
+            aria-current={option === lane ? "true" : undefined}
+            className="font-mono"
+          >
+            {option}
+          </Link>
+        </Button>
       ))}
     </div>
   );
@@ -51,28 +49,26 @@ function Unavailable({
   return (
     <div
       role="status"
-      className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center"
+      className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-card px-6 py-12 text-center"
     >
       <div className="flex size-10 items-center justify-center rounded-full bg-muted text-warning">
         <AlertTriangle className="size-5" aria-hidden />
       </div>
-      <p className="text-sm font-medium text-foreground">No compiled configuration to show</p>
+      <p className={consoleRecordTitleClass}>No compiled configuration to show</p>
       <p className="max-w-md text-sm leading-6 text-muted-foreground">{notice}</p>
       {availableLanes.length > 0 ? (
         <div className="flex items-center gap-1.5" role="group" aria-label="Compiled lanes">
-          <span className="text-xs text-muted-foreground">View compiled lane</span>
+          <span className="text-sm leading-6 text-muted-foreground">View compiled lane</span>
           {availableLanes.map((option) => (
-            <Link
-              key={option}
-              href={fabricHref(path, option)}
-              className="rounded-full border border-border bg-background px-2.5 py-1 font-mono text-xs text-foreground hover:bg-muted"
-            >
-              {option}
-            </Link>
+            <Button key={option} asChild variant="outline" size="sm">
+              <Link href={fabricHref(path, option)} className="font-mono">
+                {option}
+              </Link>
+            </Button>
           ))}
         </div>
       ) : null}
-      <code className="rounded-md border border-border bg-background px-2.5 py-1.5 font-mono text-xs text-foreground">
+      <code className="rounded-md border border-border bg-background px-2.5 py-1.5 font-mono text-sm leading-6 text-foreground">
         pnpm fabric:compile
       </code>
     </div>
@@ -91,7 +87,7 @@ function ChecksBadge({ artifact }: { artifact: FabricLaneArtifact }) {
   return (
     <Badge
       variant={status === "not-evaluated" ? "outline" : status === "passing" ? "success" : "warning"}
-      className="text-[10px]"
+      className="text-[11px]"
     >
       {status === "not-evaluated"
         ? "Equivalence not evaluated for this lane"

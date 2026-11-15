@@ -4,12 +4,19 @@ import type { DeveloperAuthority } from "./developer-console";
 import { approvedWebhookOrigins } from "./developer-delivery";
 import {
   parseDiscoveredTools,
+  parseDiscoveredResources,
+  parseDiscoveredPrompts,
   inventorySnapshotHash,
   MCP_PROTOCOL_VERSION,
   type InventoryRow,
   type McpDiscoveryEnv,
   type McpDiscoveryScope,
 } from "./mcp-discovery";
+import {
+  projectMcpInventoryProvisioning,
+  projectMcpProvisioningReadModel,
+  type McpInstanceMetadata,
+} from "./mcp-inventory-provisioning";
 export interface McpDiscoveryBinding {
   dispatch(
     scope: McpDiscoveryScope,
@@ -57,10 +64,12 @@ export async function handleMcpInventory(
     if (!permitted) return reply({ error: "mcp_access_denied" }, 403);
     if (url.pathname === base && request.method === "GET") {
       const rows = await deps.DB.prepare(
-        `SELECT i.*,s.name,s.server_url,s.status AS registry_status FROM workspace_mcp_inventory i JOIN tenant_mcp_servers s ON i.server_id=s.id AND i.tenant_id=s.tenant_id WHERE i.tenant_id=?1 AND i.workspace_id=?2 AND ${currentMcpAuthority("?1", "?2", "?3", false)} ORDER BY i.updated_at DESC LIMIT 101`
+        `SELECT i.*,s.name,s.server_url,s.status AS registry_status,s.registry_resource_id,s.owner_scope,s.owner_target_id,s.transport,s.configuration_ref,s.credential_reference,s.authorization_state,s.instance_version,s.audit_reference,s.created_by
+        FROM workspace_mcp_inventory i JOIN tenant_mcp_servers s ON i.server_id=s.id AND i.tenant_id=s.tenant_id
+        WHERE i.tenant_id=?1 AND i.workspace_id=?2 AND ${currentMcpAuthority("?1", "?2", "?3", false)} ORDER BY i.updated_at DESC LIMIT 101`
       )
         .bind(scope.tenantId, scope.workspaceId, scope.actorId)
-        .all<InventoryRow & { registry_status: string }>();
+        .all<InventoryRow & McpInstanceMetadata & { registry_status: string }>();
       if (rows.success !== true || !Array.isArray(rows.results) || rows.results.length > 100)
         throw new Error("mcp_store_unavailable");
       const data = parseMcpInventorySnapshot({
@@ -82,12 +91,23 @@ export async function handleMcpInventory(
             if (row.tools_json && row.tools_json.length > 131072)
               throw new Error("invalid_snapshot_evidence");
             const tools = row.tools_json ? parseDiscoveredTools(JSON.parse(row.tools_json)) : [];
+            const resources = row.resources_json
+              ? parseDiscoveredResources(JSON.parse(row.resources_json))
+              : [];
+            const prompts = row.prompts_json
+              ? parseDiscoveredPrompts(JSON.parse(row.prompts_json))
+              : [];
             if (row.snapshot_hash) {
               if (
                 !row.tools_json ||
                 !row.discovered_url ||
                 row.protocol_version !== MCP_PROTOCOL_VERSION ||
-                (await inventorySnapshotHash(row.discovered_url, tools)) !== row.snapshot_hash
+                (await inventorySnapshotHash(
+                  row.discovered_url,
+                  tools,
+                  row.resources_json === null && row.prompts_json === null ? undefined : resources,
+                  row.resources_json === null && row.prompts_json === null ? undefined : prompts
+                )) !== row.snapshot_hash
               )
                 throw new Error("invalid_snapshot_evidence");
             } else if (row.tools_json || ["discovered", "active"].includes(row.state))
@@ -105,6 +125,8 @@ export async function handleMcpInventory(
               snapshotHash: row.snapshot_hash,
               reviewedHash: stale ? null : row.reviewed_hash,
               tools,
+              resources,
+              prompts,
               lastError: stale ? "mcp_endpoint_changed_rediscovery_required" : row.last_error,
               updatedAt: row.updated_at,
             };
@@ -112,7 +134,40 @@ export async function handleMcpInventory(
         ),
       });
       if (!data) throw new Error("mcp_store_unavailable");
-      return reply(data);
+      const withProvisioning = parseMcpInventorySnapshot({
+        ...data,
+        items: await Promise.all(
+          data.items.map(async (item) => {
+            const metadata = rows.results.find((row) => row.server_id === item.serverId);
+            if (!metadata) throw new Error("mcp_store_unavailable");
+            return {
+              ...item,
+              provisioning: await projectMcpProvisioningReadModel(
+                item,
+                {
+                  tenantId: scope.tenantId!,
+                  workspaceId: scope.workspaceId!,
+                  actorId: scope.actorId!,
+                },
+                metadata
+              ),
+            };
+          })
+        ),
+      });
+      if (!withProvisioning) throw new Error("mcp_store_unavailable");
+      const projected = parseMcpInventorySnapshot({
+        ...withProvisioning,
+        provisioningBindings: withProvisioning.items.map((item) =>
+          projectMcpInventoryProvisioning(item, {
+            tenantId: scope.tenantId!,
+            workspaceId: scope.workspaceId!,
+            actorId: scope.actorId!,
+          })
+        ),
+      });
+      if (!projected) throw new Error("mcp_store_unavailable");
+      return reply(projected);
     }
     if (!["owner", "admin"].includes(scope.membershipRole.toLowerCase()))
       return reply({ error: "mcp_admin_required" }, 403);
@@ -150,7 +205,7 @@ export async function handleMcpInventory(
       if (changed.success !== true) throw new Error("mcp_store_unavailable");
       if (changed.meta.changes === 0 && Number(body.revision) > 0)
         changed = await deps.DB.prepare(
-          `UPDATE workspace_mcp_inventory SET revision=revision+1,state='queued',requested_by=?1,attempt=0,claim_id=NULL,lease_until=NULL,next_attempt_at=?2,snapshot_hash=NULL,tools_json=NULL,discovered_url=NULL,reviewed_hash=NULL,reviewed_by=NULL,reviewed_at=NULL,last_error=NULL,updated_at=?3 WHERE tenant_id=?4 AND workspace_id=?5 AND server_id=?6 AND revision=?7 AND state IN ('discovered','active','paused','failed') AND ${currentMcpAuthority("?4", "?5", "?1")} AND EXISTS(SELECT 1 FROM tenant_mcp_servers WHERE tenant_id=?4 AND id=?6 AND status<>'revoked')`
+          `UPDATE workspace_mcp_inventory SET revision=revision+1,state='queued',requested_by=?1,attempt=0,claim_id=NULL,lease_until=NULL,next_attempt_at=?2,snapshot_hash=NULL,tools_json=NULL,resources_json=NULL,prompts_json=NULL,discovered_url=NULL,reviewed_hash=NULL,reviewed_by=NULL,reviewed_at=NULL,last_error=NULL,updated_at=?3 WHERE tenant_id=?4 AND workspace_id=?5 AND server_id=?6 AND revision=?7 AND state IN ('discovered','active','paused','failed') AND ${currentMcpAuthority("?4", "?5", "?1")} AND EXISTS(SELECT 1 FROM tenant_mcp_servers WHERE tenant_id=?4 AND id=?6 AND status<>'revoked')`
         )
           .bind(scope.actorId, now, now, scope.tenantId, scope.workspaceId, match[1], body.revision)
           .run();
@@ -161,16 +216,23 @@ export async function handleMcpInventory(
       )
         return reply({ error: "mcp_snapshot_required" }, 400);
       let reviewedTools: string | null = null,
+        reviewedResources: string | null = null,
+        reviewedPrompts: string | null = null,
         reviewedUrl: string | null = null;
       if (match[2] === "activate") {
         const candidate = await deps.DB.prepare(
-          "SELECT tools_json,discovered_url,protocol_version,snapshot_hash FROM workspace_mcp_inventory WHERE tenant_id=? AND workspace_id=? AND server_id=? AND revision=?"
+          "SELECT tools_json,resources_json,prompts_json,discovered_url,protocol_version,snapshot_hash FROM workspace_mcp_inventory WHERE tenant_id=? AND workspace_id=? AND server_id=? AND revision=?"
         )
           .bind(scope.tenantId, scope.workspaceId, match[1], body.revision)
           .first<
             Pick<
               InventoryRow,
-              "tools_json" | "discovered_url" | "protocol_version" | "snapshot_hash"
+              | "tools_json"
+              | "resources_json"
+              | "prompts_json"
+              | "discovered_url"
+              | "protocol_version"
+              | "snapshot_hash"
             >
           >();
         if (
@@ -184,11 +246,23 @@ export async function handleMcpInventory(
         if (
           (await inventorySnapshotHash(
             candidate.discovered_url,
-            parseDiscoveredTools(JSON.parse(candidate.tools_json))
+            parseDiscoveredTools(JSON.parse(candidate.tools_json)),
+            candidate.resources_json === null && candidate.prompts_json === null
+              ? undefined
+              : candidate.resources_json
+                ? parseDiscoveredResources(JSON.parse(candidate.resources_json))
+                : [],
+            candidate.resources_json === null && candidate.prompts_json === null
+              ? undefined
+              : candidate.prompts_json
+                ? parseDiscoveredPrompts(JSON.parse(candidate.prompts_json))
+                : []
           )) !== body.snapshotHash
         )
           return reply({ error: "mcp_inventory_changed" }, 409);
         reviewedTools = candidate.tools_json;
+        reviewedResources = candidate.resources_json;
+        reviewedPrompts = candidate.prompts_json;
         reviewedUrl = candidate.discovered_url;
       }
       const state =
@@ -196,7 +270,7 @@ export async function handleMcpInventory(
       changed = await deps.DB.prepare(
         `UPDATE workspace_mcp_inventory SET state=?1,revision=revision+1,claim_id=NULL,lease_until=NULL,reviewed_hash=CASE WHEN ?1='active' THEN snapshot_hash ELSE reviewed_hash END,reviewed_by=CASE WHEN ?1='active' THEN ?2 ELSE reviewed_by END,reviewed_at=CASE WHEN ?1='active' THEN ?3 ELSE reviewed_at END,updated_at=?3
         WHERE tenant_id=?4 AND workspace_id=?5 AND server_id=?6 AND revision=?7 AND state<>'revoked'
-        AND (?1<>'active' OR state IN ('discovered','paused') AND snapshot_hash=?8 AND tools_json=?9 AND discovered_url=?10)
+        AND (?1<>'active' OR state IN ('discovered','paused') AND snapshot_hash=?8 AND tools_json=?9 AND discovered_url=?10 AND COALESCE(resources_json,'[]')=COALESCE(?11,'[]') AND COALESCE(prompts_json,'[]')=COALESCE(?12,'[]'))
         AND ${currentMcpAuthority("?4", "?5", "?2")} AND EXISTS(SELECT 1 FROM tenant_mcp_servers WHERE tenant_id=?4 AND id=?6 AND status<>'revoked' AND (?1<>'active' OR server_url=workspace_mcp_inventory.discovered_url))`
       )
         .bind(
@@ -209,7 +283,9 @@ export async function handleMcpInventory(
           body.revision,
           body.snapshotHash ?? null,
           reviewedTools,
-          reviewedUrl
+          reviewedUrl,
+          reviewedResources,
+          reviewedPrompts
         )
         .run();
     }

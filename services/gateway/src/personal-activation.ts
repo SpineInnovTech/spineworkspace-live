@@ -4,9 +4,14 @@ import {
   readPersonalHubSpotIntake,
   type PersonalHubSpotIntakeRow,
 } from "@spineworkspace/capability";
-import { personalActivation, readMcpCommand } from "@spineworkspace/contracts";
+import {
+  personalActivation,
+  readMcpCommand,
+  type PersonalActivation,
+} from "@spineworkspace/contracts";
 import type { DeveloperAuthority } from "./developer-console";
 import { currentMcpAuthority } from "./mcp-authority";
+import { projectPersonalHubSpotProvisioning } from "./personal-hubspot-provisioning";
 type Port = Pick<Fetcher, "fetch">;
 export interface PersonalActivationDeps {
   DB?: D1Database;
@@ -30,6 +35,16 @@ const view = (row: PersonalHubSpotIntakeRow) => ({
   createdAt: row.created_at,
   updatedAt: row.updated_at,
   receipt: null,
+});
+const evidence = (
+  scope: { tenantId: string; workspaceId: string; actorId: string },
+  entries: Array<{ row: PersonalHubSpotIntakeRow; activation: PersonalActivation }>
+) => ({
+  scope,
+  activations: entries.map(({ activation }) => activation),
+  provisioningBindings: entries.map(({ row, activation }) =>
+    projectPersonalHubSpotProvisioning(row, activation)
+  ),
 });
 export async function handlePersonalActivation(
   request: Request,
@@ -77,10 +92,12 @@ export async function handlePersonalActivation(
         .all<PersonalHubSpotIntakeRow>();
       if (rows.success !== true || !Array.isArray(rows.results))
         throw new Error("store_unavailable");
-      return reply({
-        scope: scopeDto,
-        activations: rows.results.map((row) => personalActivation.parse(view(row))),
-      });
+      return reply(
+        evidence(
+          scopeDto,
+          rows.results.map((row) => ({ row, activation: personalActivation.parse(view(row)) }))
+        )
+      );
     }
     if (url.pathname === base && request.method === "POST") {
       const body = await readMcpCommand(request);
@@ -130,7 +147,7 @@ export async function handlePersonalActivation(
         .first<PersonalHubSpotIntakeRow>();
       if (!row) return reply({ error: "owned_active_work_required" }, 409);
       return reply(
-        { scope: scopeDto, activations: [personalActivation.parse(view(row))] },
+        evidence(scopeDto, [{ row, activation: personalActivation.parse(view(row)) }]),
         created.meta.changes === 1 ? 201 : 200
       );
     }
@@ -158,13 +175,15 @@ export async function handlePersonalActivation(
       const current = await readPersonalHubSpotIntake(deps.DB, scope, row.id);
       if (!current) return reply({ error: "personal_activation_not_found" }, 404);
       return reply(
-        { scope: scopeDto, activations: [personalActivation.parse(view(current))] },
+        evidence(scopeDto, [{ row: current, activation: personalActivation.parse(view(current)) }]),
         202
       );
     }
     if (!match[2] && request.method === "GET") {
       if (!row.envelope_json)
-        return reply({ scope: scopeDto, activations: [personalActivation.parse(view(row))] });
+        return reply(
+          evidence(scopeDto, [{ row, activation: personalActivation.parse(view(row)) }])
+        );
       if (!deps.PIPELINE) return reply({ error: "personal_intake_readback_unavailable" }, 503);
       const read = await deps.PIPELINE.fetch(
         new Request(`https://pipeline/internal/personal-intake/${row.id}`, {
@@ -207,7 +226,7 @@ export async function handlePersonalActivation(
           activation.receipt.eventHash !== row.envelope_hash)
       )
         throw new Error("invalid_receipt_identity");
-      return reply({ scope: scopeDto, activations: [activation] });
+      return reply(evidence(scopeDto, [{ row, activation }]));
     }
     return reply({ error: "method_not_allowed" }, 405);
   } catch (error) {

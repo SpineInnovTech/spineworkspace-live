@@ -4,7 +4,7 @@ import { PricingStrategy } from "@/components/estate/pricing-strategy";
 export const metadata: Metadata = {
   title: "Pricing Strategy — Pay for Flow, Not Connectors | SpineWorkspace",
   description:
-    "Usage-based pricing for SpineWorkspace: connectors are free to connect, you pay for data flowing through pipelines. Pay-as-you-go, scaled by records and events.",
+    "Planning notes for usage-based prices. This page does not sell a plan and does not start checkout.",
 };
 
 export default function PricingPage() {

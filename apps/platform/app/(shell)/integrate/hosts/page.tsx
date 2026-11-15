@@ -9,6 +9,7 @@ import {
   CoreTableRow,
   PlatformBadge,
 } from "@spineworkspace/design-system";
+import { consoleRecordTitleClass } from "@/components/console/console-fields";
 import { ConsolePage } from "@/components/console/module-page";
 import { getHostRegistry } from "@/lib/host-projections";
 import { getViewer } from "@/lib/server/viewer";
@@ -31,8 +32,8 @@ export default async function ConnectedHostsPage() {
           scope={scope}
           description="Clients reported by the host inventory contract. Access and reachability are checked independently."
         />
-        <details className="space-y-3 rounded-lg border border-border bg-card p-4">
-          <summary className="cursor-pointer text-sm font-medium">Declared hosts</summary>
+        <details className="space-y-3 rounded-lg border border-border bg-card p-4 shadow-sm">
+          <summary className={`cursor-pointer ${consoleRecordTitleClass}`}>Declared hosts</summary>
           <Banner variant="info" title="Registry configuration">
             These are the discovery paths declared in this build. The registry supplies neither observed client access nor health.
           </Banner>
@@ -50,13 +51,13 @@ export default async function ConnectedHostsPage() {
             <CoreTableBody>
               {hosts.map((h) => (
                 <CoreTableRow key={h.id}>
-                  <CoreTableCell className="text-xs font-medium">{h.name}</CoreTableCell>
+                  <CoreTableCell className={consoleRecordTitleClass}>{h.name}</CoreTableCell>
                   <CoreTableCell>
                     <PlatformBadge variant="neutral">{h.type}</PlatformBadge>
                   </CoreTableCell>
-                  <CoreTableCell className="font-mono text-[11px] text-muted-foreground">{h.endpoint}</CoreTableCell>
-                  <CoreTableCell className="font-mono text-[11px] text-muted-foreground">{h.apiVersion}</CoreTableCell>
-                  <CoreTableCell className="font-mono text-[11px] text-muted-foreground">{h.discoveryUrl}</CoreTableCell>
+                  <CoreTableCell className="font-mono text-sm leading-6 text-muted-foreground">{h.endpoint}</CoreTableCell>
+                  <CoreTableCell className="font-mono text-sm leading-6 text-muted-foreground">{h.apiVersion}</CoreTableCell>
+                  <CoreTableCell className="font-mono text-sm leading-6 text-muted-foreground">{h.discoveryUrl}</CoreTableCell>
                   <CoreTableCell>
                     <PlatformBadge variant="unbound">{h.status} · unverified</PlatformBadge>
                   </CoreTableCell>

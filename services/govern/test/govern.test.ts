@@ -64,17 +64,28 @@ function seedGmailConnection(status = "healthy"): void {
   });
 }
 
+function jsonObject(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Expected a JSON object");
+  return value as Record<string, unknown>;
+}
+
 async function prepare(headers = memberHeaders) {
   const res = await app.request(
     "/v1/capability/prepare",
     { method: "POST", headers, body: JSON.stringify(prepareBody) },
     env
   );
-  return { res, body: (await res.json()) as Record<string, any> };
+  return { res, body: jsonObject(await res.json()) };
 }
 
 beforeEach(() => {
   db = new FakeD1();
+  db.tables.tenants.push({id:TENANT,status:"active"});
+  db.tables.workspaces.push({id:WORKSPACE,tenant_id:TENANT});
+  db.tables.tenant_users.push(
+    {id:"membership-rep",principal_id:"act_rep",tenant_id:TENANT,status:"active",role:"member",metadata:null},
+    {id:"membership-manager",principal_id:"act_manager",tenant_id:TENANT,status:"active",role:"manager",metadata:null},
+  );
   env = {
     DB: db,
     CONNECTIONS_DB: db,
@@ -142,10 +153,10 @@ describe("govern service", () => {
     const { res, body } = await prepare();
 
     expect(res.status).toBe(201);
-    expect(body.execution_plan.planHash).toMatch(/^[0-9a-f]{64}$/);
-    expect(body.governance_decision.decision).toBe("approval_required");
-    expect(body.governance_decision.executionPlanId).toBe(body.execution_plan.id);
-    expect(body.provenance.tool_capability).toBe("gmail.email.send@2");
+    expect(jsonObject(body.execution_plan).planHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(jsonObject(body.governance_decision).decision).toBe("approval_required");
+    expect(jsonObject(body.governance_decision).executionPlanId).toBe(jsonObject(body.execution_plan).id);
+    expect(jsonObject(body.provenance).tool_capability).toBe("gmail.email.send@2");
     expect(db.tables.execution_plans).toHaveLength(1);
     expect(db.tables.governance_decisions).toHaveLength(1);
   });
@@ -155,8 +166,8 @@ describe("govern service", () => {
 
     expect(res.status).toBe(409);
     expect(body.success).toBe(false);
-    expect(body.result.state).toBe("failed");
-    expect(body.result.error.code).toBe("no_connection");
+    expect(jsonObject(body.result).state).toBe("failed");
+    expect(jsonObject(jsonObject(body.result).error).code).toBe("no_connection");
   });
 
   it("refuses to prepare when the connection is not healthy", async () => {
@@ -164,7 +175,7 @@ describe("govern service", () => {
     const { res, body } = await prepare();
 
     expect(res.status).toBe(409);
-    expect(body.result.error.code).toBe("connection_unhealthy");
+    expect(jsonObject(jsonObject(body.result).error).code).toBe("connection_unhealthy");
   });
 
   it("issues an approval token only to a current approver role", async () => {
@@ -189,8 +200,8 @@ describe("govern service", () => {
         method: "POST",
         headers: approverHeaders,
         body: JSON.stringify({
-          governance_decision_id: prepared.body.governance_decision.id,
-          execution_plan_id: prepared.body.execution_plan.id,
+          governance_decision_id: jsonObject(prepared.body.governance_decision).id,
+          execution_plan_id: jsonObject(prepared.body.execution_plan).id,
         }),
       },
       { DB: db, CONNECTIONS_DB: db, SERVICE_SECRET, APPROVAL_SIGNING_SECRET: "" } satisfies Env
@@ -201,7 +212,7 @@ describe("govern service", () => {
   it("keeps authority records off the public surface", async () => {
     seedGmailConnection();
     const prepared = await prepare();
-    const planId = prepared.body.execution_plan.id as string;
+    const planId = jsonObject(prepared.body.execution_plan).id;
 
     const forbidden = await app.request(
       `/v1/authority/plans/${planId}`,
@@ -223,7 +234,7 @@ describe("govern service", () => {
     const prepared = await prepare();
 
     const res = await app.request(
-      `/v1/authority/plans/${prepared.body.execution_plan.id}`,
+      `/v1/authority/plans/${jsonObject(prepared.body.execution_plan).id}`,
       { headers: { "x-tenant-id": "ten_globex", "x-service-secret": SERVICE_SECRET } },
       env
     );
@@ -260,13 +271,13 @@ describe("govern service", () => {
       },
       env
     );
-    const body = (await res.json()) as Record<string, any>;
+    const body = jsonObject(await res.json());
 
     expect(res.status).toBe(200);
     expect(body.success).toBe(true);
-    expect(body.data.allowed).toBe(true);
-    expect(body.data.authoritative).toBe(false);
-    expect(body.data.requires_execution_plan).toBe(true);
+    expect(jsonObject(body.data).allowed).toBe(true);
+    expect(jsonObject(body.data).authoritative).toBe(false);
+    expect(jsonObject(body.data).requires_execution_plan).toBe(true);
   });
 
   it("refuses root-prohibited actions at pre-flight", async () => {
@@ -299,3 +310,17 @@ describe("govern service", () => {
     expect(refund?.policyState).toBe("unavailable");
   });
 });
+
+it.each(["membership revoked","tenant disabled","foreign workspace","foreign principal","invalid metadata","explicit domain policy"])(
+  "does not prepare through a fixture authority mismatch: %s",async change=>{
+    seedGmailConnection();
+    if(change==="membership revoked")db.tables.tenant_users[0].status="revoked";
+    if(change==="tenant disabled")db.tables.tenants[0].status="disabled";
+    if(change==="foreign workspace")db.tables.workspaces[0].tenant_id="foreign";
+    if(change==="foreign principal")db.tables.tenant_users[0].principal_id="other";
+    if(change==="invalid metadata")db.tables.tenant_users[0].metadata="{broken";
+    if(change==="explicit domain policy")db.tables.tenant_users[0].metadata=JSON.stringify({domain_roles:{version:1,grants:{}}});
+    const response=await prepare();expect(response.res.status).toBe(change==="explicit domain policy"?409:403);
+    expect(db.tables.execution_plans).toHaveLength(0);expect(db.tables.governance_decisions).toHaveLength(0);
+  }
+);

@@ -66,7 +66,7 @@ export type UpdatePolicy = z.infer<typeof UpdatePolicySchema>;
 export const ActionCheckSchema = z.object({
   action_type: z.string().min(1),
   priority: z.enum(["low", "medium", "high", "critical"]),
-  parameters: z.record(z.any()).default({}),
+  parameters: z.record(z.string(), z.any()).default({}),
   evidence_ref_count: z.number().int().min(0).default(0),
 });
 
@@ -108,7 +108,7 @@ export const AuditEntrySchema = z.object({
   decision: z.enum(["allowed", "denied", "approved", "rejected", "auto_approved"]),
   reason: z.string().optional(),
   action_type: z.string().optional(),
-  metadata: z.record(z.any()).optional(),
+  metadata: z.record(z.string(), z.any()).optional(),
   created_at: z.string().datetime().optional(),
   signature: z.string().optional(), // Trust Layer: Digital signature
   correlation_id: z.string().optional(), // Best Practice: End-to-end tracing

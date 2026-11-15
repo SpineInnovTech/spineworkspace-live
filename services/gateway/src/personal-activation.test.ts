@@ -102,6 +102,42 @@ it("creates one durable actor/grant/Work intake and reuses it across clicks", as
   expect(readCompany).not.toHaveBeenCalled();
   expect(row().work_id).toBe("work-a");
 });
+it("projects current HubSpot authority without inferring catalog registration or verification", async () => {
+  const response = await call("", { grantId, workId: "work-a" });
+  const result = (await response.json()) as {
+    provisioningBindings: Array<{
+      resourceId: string;
+      provisioner: string;
+      authority: { tenantId: string; workspaceId: string; principalId: string };
+      workflowState: string;
+      facts: Array<{ dimension: string; state: string }>;
+    }>;
+  };
+  expect(result.provisioningBindings).toHaveLength(1);
+  expect(result.provisioningBindings[0]).toMatchObject({
+    resourceId: "connector:hubspot",
+    provisioner: "gateway_activation",
+    authority: {
+      tenantId: scope.tenantId,
+      workspaceId: scope.workspaceId,
+      principalId: scope.actorId,
+    },
+    workflowState: "authorized",
+  });
+  expect(
+    Object.fromEntries(
+      result.provisioningBindings[0].facts.map(({ dimension, state }) => [dimension, state])
+    )
+  ).toEqual({
+    registered: "not_reported",
+    configured: "confirmed",
+    authorized: "confirmed",
+    connected: "confirmed",
+    healthy: "confirmed",
+    executable: "pending",
+    verified: "pending",
+  });
+});
 it("retains exact provenance and never creates a shared hydration grant", async () => {
   const id = await create();
   expect((await call(`/${id}/intake`, {})).status).toBe(202);
@@ -164,6 +200,16 @@ it("allows only an exact independent canonical receipt to mark the same Work ver
   expect(await (await call(`/${id}`)).json()).toMatchObject({
     activations: [
       { id, state: "verified", workId: "work-a", receipt: { canonicalId: "account:fixture" } },
+    ],
+    provisioningBindings: [
+      {
+        bindingId: id,
+        workflowState: "active",
+        facts: expect.arrayContaining([
+          expect.objectContaining({ dimension: "executable", state: "confirmed" }),
+          expect.objectContaining({ dimension: "verified", state: "confirmed" }),
+        ]),
+      },
     ],
   });
   expect(row().state).toBe("queued");
