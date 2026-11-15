@@ -303,3 +303,52 @@ one domain manifest and does not call it. No role contracts or composed
 manifests are authored beyond the worked examples in the tests. Both are gap
 `G-45` in
 [`17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`](17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md).
+
+## 10. Configuration layering (reconciled 2026-11-15)
+
+**Added by:** [ADR-2026-11-15-02](adr/ADR-2026-11-15-02-canonical-documentation-reconciliation.md)
+(PROPOSED). This section separates the configuration inputs that produce an effective Workbench and states
+how they combine. It adds no authority: §7 still governs, and the authority boundary still decides.
+
+### 10.1 Separate inputs
+
+| Input                   | Owner / store                                                                            | Versioned as                                                | May widen?                     | May narrow?         |
+| ----------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------ | ------------------- |
+| Domain definition       | `DOMAIN_SHELL_WORK_MENUS`, `ProjectionManifest` (domain lens)                            | Code release (`DOMAIN_SHELL_IA_VERSION`)                    | — (base)                       | —                   |
+| Role profile            | `RoleProjectionContract`                                                                 | Configuration Fabric tenant-view lane or code (G-45 item 5) | Requests only                  | Yes                 |
+| Super-role composition  | `SuperRoleComposition` ([`45-`](45-DOMAIN-ROLE-AND-SUPER-ROLE-REGISTRY.md) §5, PROPOSED) | Tenant-view lane, governed                                  | Requests only (union of roles) | Yes                 |
+| Tenant customization    | Tenant view (ADR-2026-11-05-01)                                                          | Compiled + SHA                                              | Requests only                  | Yes                 |
+| User personalization    | User view / tuning profile ([`35-`](35-THREE-ADAPTIVE-INTELLIGENCE-LAYERS.md) §9)        | Tuning record                                               | No                             | Optional views only |
+| Entitlement constraints | Billing entitlements ([`47-`](47-BILLING-AND-ENTITLEMENTS.md))                           | Plan / subscription                                         | No                             | Yes (locked state)  |
+| Effective authorization | One Access (`ProjectionCompositionAuthority`)                                            | Runtime grant                                               | **Decides**                    | Yes                 |
+| Twin capability context | Composed projection → AI sandbox (`44-` §B.5)                                            | Derived per request                                         | No                             | Yes                 |
+
+### 10.2 Resolution order
+
+```text
+Domain definition (base)
+  → role profile(s) / super-role composition   (requests: union, approvals accumulate, deny wins)
+  → tenant customization                        (adds or removes optional sections; cannot remove mandatory)
+  → user personalization                        (order, density, defaults, optional visibility)
+  → ∩ entitlement constraints                   (lock, never remove mandatory)
+  → ∩ effective authorization                   (withhold with reason)
+  → Twin capability context derived from the result
+```
+
+### 10.3 Conflict resolution
+
+1. Authorization beats everything; a withheld item is listed in `withheld[]`, never silently dropped.
+2. `deny` beats `allow` at any layer; approval added by any layer stays.
+3. A mandatory operating view (`44-` §A.6) survives every layer; at most it renders `setup-required`,
+   `unavailable`, `empty` or `locked`.
+4. Tenant customization beats role defaults for optional sections; user personalization beats tenant
+   defaults only for presentation (order, density, defaults) and optional visibility.
+5. Equal-precedence conflicts within one layer are a validation error at compile time, not a runtime choice.
+
+### 10.4 Validation and versioning
+
+- `validateProjectionComposition` runs on every compiled tenant view and on every Developer Studio draft
+  ([`46-`](46-DEVELOPER-STUDIO-AND-AGENTIC-HOME.md)).
+- Each layer carries a version; the composed projection records the versions it was built from so a change
+  can be explained and rolled back.
+- An unavailable data source changes a view's availability state, not the configuration.
