@@ -9,13 +9,13 @@ const base =
   "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium leading-5";
 
 const tone: Record<string, string> = {
-  success: "border-success/40 bg-success/10 text-success",
-  warning: "border-warning/40 bg-warning/10 text-warning",
-  destructive: "border-destructive/40 bg-destructive/10 text-destructive",
-  danger: "border-destructive/40 bg-destructive/10 text-destructive",
-  info: "border-info/40 bg-info/10 text-info",
+  success: "border-success/40 bg-success-muted text-success-muted-foreground",
+  warning: "border-warning/40 bg-warning-muted text-warning-muted-foreground",
+  destructive: "border-destructive/40 bg-danger-muted text-danger-muted-foreground",
+  danger: "border-destructive/40 bg-danger-muted text-danger-muted-foreground",
+  info: "border-info/40 bg-info-muted text-info-muted-foreground",
   neutral: "border-border bg-muted text-muted-foreground",
-  primary: "border-primary/40 bg-primary/10 text-primary",
+  primary: "border-primary/40 bg-primary/10 text-foreground",
   /** No live source bound — dashed, never shows a value. */
   unbound: "border-dashed border-border bg-transparent text-muted-foreground",
   /** Data older than threshold — muted with a warning accent. */

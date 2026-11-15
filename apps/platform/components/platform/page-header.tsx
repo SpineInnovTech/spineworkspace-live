@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
-import { PageHeader as DesignSystemPageHeader } from "@spineworkspace/design-system";
+import { PageHeader as DesignSystemPageHeader } from "@spineworkspace/design-system/primitives";
 
 interface BreadcrumbItem {
   label: string;

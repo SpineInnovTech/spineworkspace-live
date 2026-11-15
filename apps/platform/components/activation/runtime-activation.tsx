@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import useSWR from "swr";
-import { Banner, Button, Input, Label, Panel, StatusPill } from "@spineworkspace/design-system";
+import { Banner, Button, Input, Label, Panel, StatusPill } from "@spineworkspace/design-system/primitives";
 import { ConsoleSelect, consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 

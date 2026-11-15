@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PersonalProviderAccounts, usePersonalProviderAccounts } from "./personal-provider-accounts";
 import { PersonalHubSpotCompanyGrants } from "./personal-hubspot-company-grants";
 
-vi.mock("@spineworkspace/design-system", () => ({
+vi.mock("@spineworkspace/design-system/primitives", () => ({
   Button: ({ variant: _variant, size: _size, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: string; size?: string }) => createElement("button", props),
   Input: (props: InputHTMLAttributes<HTMLInputElement>) => createElement("input", props),
   Panel: ({ title, actions, children }: { title: string; actions?: ReactNode; children: ReactNode }) => createElement("section", null, title, actions, children),

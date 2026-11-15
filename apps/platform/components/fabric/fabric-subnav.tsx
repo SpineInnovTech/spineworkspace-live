@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Button } from "@spineworkspace/design-system";
+import { Button } from "@spineworkspace/design-system/primitives";
 
 import { FABRIC_SCREENS, fabricHref } from "@/lib/fabric-screens";
 

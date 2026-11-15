@@ -2,8 +2,8 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Banner, Button } from "@spineworkspace/design-system";
-import { ConsoleInput, ConsoleTextarea, consoleRecordTitleClass } from "@/components/console/console-fields";
+import { Banner, Button } from "@spineworkspace/design-system/primitives";
+import { ConsoleInput, ConsoleTextarea, consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 
 interface WorkPlan {
@@ -119,7 +119,7 @@ export function PersonalHubSpotCompanyWork({ path, scope, grantId, companyId, po
   }
 
   return (
-    <details className="mt-3 rounded-md border border-border p-3">
+    <details className={`mt-3 ${consoleRecordClass}`}>
       <summary className={`cursor-pointer ${consoleRecordTitleClass}`}>Prepare a governed description update</summary>
       <div className="mt-3 space-y-3">
         {!review && !plan ? (
@@ -151,7 +151,7 @@ export function PersonalHubSpotCompanyWork({ path, scope, grantId, companyId, po
             </Banner>
             <p className="break-words text-sm leading-6">Work {plan.work.title} ({plan.work.id})</p>
             <p className="break-words font-mono text-sm leading-6 text-muted-foreground">{plan.planId}</p>
-            <p className="whitespace-pre-wrap break-words rounded-md border border-border p-3 text-sm leading-6">{plan.description}</p>
+            <p className="whitespace-pre-wrap break-words rounded-md border border-border bg-muted p-3 text-sm leading-6">{plan.description}</p>
             <div className="flex flex-wrap gap-2">
               <Button onClick={() => void approve()} disabled={busy}>Approve and run update</Button>
               <Button variant="outline" onClick={() => { setReview(false); setPlan(null); }} disabled={busy}>Back to draft</Button>

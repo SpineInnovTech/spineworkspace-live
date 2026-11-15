@@ -1,5 +1,5 @@
 import { platformLoginUrl } from "@/lib/platform-login";
-import { Button, LogoMark, Panel } from "@spineworkspace/design-system";
+import { Button, LogoMark, Panel } from "@spineworkspace/design-system/primitives";
 
 /**
  * Rendered when production receives no One Access session. One Auth is the

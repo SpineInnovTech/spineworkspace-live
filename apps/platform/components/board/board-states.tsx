@@ -16,7 +16,7 @@ import {
   StatusPill,
   cn,
   type StatusTone,
-} from "@spineworkspace/design-system";
+} from "@spineworkspace/design-system/primitives";
 
 import type { BoardColumn, BoardRow, BoardSurface, BoardSurfaceState } from "@/lib/board-client";
 import { consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";

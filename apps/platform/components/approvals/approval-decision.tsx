@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Banner, Button, Panel } from "@spineworkspace/design-system";
+import { Banner, Button, Panel } from "@spineworkspace/design-system/primitives";
 import { ConsoleTextarea } from "@/components/console/console-fields";
 import { parseApprovalOutcome, type ApprovalOutcome } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER, boardScopeKey, type BoardScope } from "@/lib/board-scope";

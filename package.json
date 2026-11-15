@@ -112,7 +112,11 @@
     "sandbox:down": "bash scripts/local-dev-mesh.sh down",
     "local:verify": "node scripts/local-verify/local-verify.mjs",
     "local:verify:fast": "node scripts/local-verify/local-verify.mjs --fast",
-    "local:inventory": "node scripts/local-verify/inventory.mjs > docs/local-verification/component-inventory.json"
+    "local:inventory": "node scripts/local-verify/inventory.mjs > docs/local-verification/component-inventory.json",
+    "check:product-surfaces": "node scripts/product-surfaces/ownership.mjs",
+    "test:product-surfaces": "node --experimental-strip-types --test scripts/product-surfaces/*.test.mjs scripts/design-system/*.test.mjs",
+    "design-system:export": "node scripts/design-system/export.mjs export",
+    "design-system:verify": "node scripts/design-system/export.mjs verify"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",

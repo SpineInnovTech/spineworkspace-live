@@ -10,7 +10,7 @@ import {
   Panel,
   PlatformBadge,
   StatusDot,
-} from "@spineworkspace/design-system";
+} from "@spineworkspace/design-system/primitives";
 import type {
   SurfacePayload,
   SurfaceState,

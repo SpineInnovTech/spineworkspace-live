@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Banner, Button, SourceStamp } from "@spineworkspace/design-system";
+import { Banner, Button, SourceStamp } from "@spineworkspace/design-system/primitives";
 import { ConsolePage } from "@/components/console/module-page";
 import { CatalogBrowser } from "@/components/catalog/catalog-browser";
 import { CATALOG_COUNTS, mcpItems } from "@/lib/catalog/catalog-items";

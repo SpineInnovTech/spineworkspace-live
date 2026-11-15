@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@spineworkspace/design-system";
+import { Button } from "@spineworkspace/design-system/primitives";
 import { signOut } from "@/lib/api-client";
 
 export function SignOutButton({ compact = false }: { compact?: boolean }) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { Banner, DataTable, PlatformBadge, SourceStamp, type DataTableColumn } from "@spineworkspace/design-system";
+import { Banner, DataTable, PlatformBadge, SourceStamp, type DataTableColumn } from "@spineworkspace/design-system/primitives";
 import { useDiscovery, type DiscoveryScope } from "@/lib/hooks/use-discovery";
 
 interface Finding {

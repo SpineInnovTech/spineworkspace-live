@@ -53,6 +53,8 @@
   --iw-primary-hover: #0B5CAB;      /* Darker primary blue for hover — rgb(11 92 171) */
   --iw-primary-soft: #EAF4FF;       /* Light blue tint — active pill, highlight boxes */
   --iw-primary-foreground: #FFFFFF; /* Text on primary backgrounds */
+  /* Link text. Brand blue fails AA as text on the canvas, muted surfaces, and banner washes. */
+  --iw-link: #0B5CAB;
 
   /* ===== Status badges (exact from design image) ===== */
   /* "Needs review" — amber fill + dark amber text */
@@ -174,12 +176,23 @@
   --muted: var(--iw-bg-sunken);
   --muted-foreground: var(--iw-text-muted);
   --accent: var(--iw-primary-soft);
-  --accent-foreground: var(--iw-primary);
+  --accent-foreground: var(--iw-link);
+  --link: var(--iw-link);
   --destructive: var(--iw-danger);
   --destructive-foreground: var(--iw-danger-text);
   --success: var(--iw-success);
   --warning: var(--iw-warning);
   --info: var(--iw-info);
+  --danger: var(--iw-danger);
+  /* Console notes reference these names. They follow the badge pairs, including dark mode. */
+  --success-muted: var(--iw-success-fill);
+  --success-muted-foreground: var(--iw-success-text);
+  --warning-muted: var(--iw-warning-fill);
+  --warning-muted-foreground: var(--iw-warning-text);
+  --danger-muted: var(--iw-danger-fill);
+  --danger-muted-foreground: var(--iw-danger-text);
+  --info-muted: var(--iw-info-fill);
+  --info-muted-foreground: var(--iw-info-text);
   --border: var(--iw-border);
   --input: var(--iw-border);
   --ring: var(--iw-ring);
@@ -209,6 +222,8 @@
   --iw-primary-hover: #60A5FA;
   --iw-primary-soft: rgba(59, 130, 246, 0.12);
   --iw-primary-foreground: #0F1115;
+  /* Light enough for text on the dark canvas and on the tinted banner washes. */
+  --iw-link: #93C5FD;
 
   --iw-warning: #FB923C;
   --iw-warning-fill: rgba(251, 146, 60, 0.15);
@@ -260,6 +275,7 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-link: var(--link);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
@@ -270,6 +286,15 @@
   --color-warning-text: var(--iw-warning-text);
   --color-danger-text: var(--iw-danger-text);
   --color-info-text: var(--iw-info-text);
+  --color-danger: var(--danger);
+  --color-success-muted: var(--success-muted);
+  --color-success-muted-foreground: var(--success-muted-foreground);
+  --color-warning-muted: var(--warning-muted);
+  --color-warning-muted-foreground: var(--warning-muted-foreground);
+  --color-danger-muted: var(--danger-muted);
+  --color-danger-muted-foreground: var(--danger-muted-foreground);
+  --color-info-muted: var(--info-muted);
+  --color-info-muted-foreground: var(--info-muted-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

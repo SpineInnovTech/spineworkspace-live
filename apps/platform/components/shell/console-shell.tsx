@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Banner } from "@spineworkspace/design-system";
+import { Banner } from "@spineworkspace/design-system/primitives";
 import type { NavGroup } from "@/lib/navigation-catalog";
 import { withTwinHomeShortcut } from "@/lib/console-navigation";
 import { BoardScopeProvider } from "@/lib/board-scope-context";
@@ -68,6 +68,6 @@ export function ConsoleShell({ viewer, groups, controlGroup, surface, session, c
   );
 }
 
-export function ControlBoundaryNotice() {
-  return <Banner variant="policy" title="Platform Control Board" className="mx-4 mt-4 lg:mx-6">Operator boundary. This surface is authorized server-side for a platform-owner principal and grants no access to customer business data.</Banner>;
+export function ControlBoundaryNotice({ consoleUrl }: { consoleUrl?: string | null }) {
+  return <Banner variant="policy" title="Legacy Platform Control Board" className="mx-4 mt-4 lg:mx-6">This compatibility surface retains existing operator functions and grants no access to customer business data.{consoleUrl ? <> <a href={consoleUrl} referrerPolicy="no-referrer" rel="noreferrer" className="underline">Open Platform Console</a> for the dedicated operations application.</> : null}</Banner>;
 }

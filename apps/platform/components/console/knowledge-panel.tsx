@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import useSWR from "swr";
-import { Banner, Button, Label, Panel } from "@spineworkspace/design-system";
+import { Banner, Button, Label, Panel } from "@spineworkspace/design-system/primitives";
 import { consoleRecordClass, consoleRecordTitleClass, ConsoleInput } from "./console-fields";
 import type { KnowledgeSearchEvidence } from "@/lib/knowledge-evidence";
 import { EvidenceStatus, evidenceRequest, RefreshEvidence } from "./evidence-client";

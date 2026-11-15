@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Banner, Button, Panel } from "@spineworkspace/design-system";
+import { Banner, Button, Panel } from "@spineworkspace/design-system/primitives";
 import { ConsolePage } from "@/components/console/module-page";
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import { getViewer } from "@/lib/server/viewer";

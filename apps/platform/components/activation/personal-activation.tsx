@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import useSWR from "swr";
-import { Banner, Button, Panel } from "@spineworkspace/design-system";
+import { Banner, Button, Panel } from "@spineworkspace/design-system/primitives";
 import { ConsoleInput, ConsoleSelect } from "@/components/console/console-fields";
 import {
   parsePersonalActivationEvidence,

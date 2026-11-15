@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ActingAs, Button, Inspector, InspectorSection } from "@spineworkspace/design-system";
+import { ActingAs, Button, Inspector, InspectorSection } from "@spineworkspace/design-system/primitives";
 import type { ViewerFacts } from "./console-shell";
 
 /** A contextual entry into the same Twin Home, not a second session store. */

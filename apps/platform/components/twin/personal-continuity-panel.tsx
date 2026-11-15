@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Banner, Button, Input, Panel, Textarea } from "@spineworkspace/design-system";
+import { Banner, Button, Input, Panel, Textarea } from "@spineworkspace/design-system/primitives";
 import {
   PersonalContextEvidenceSchema,
   PersonalContinuityAckSchema,

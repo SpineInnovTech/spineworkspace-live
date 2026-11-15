@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { FormEvent, ReactNode } from "react";
 import { ArrowRight, ArrowUp, Check, Clock3, FileText, History, Info, LoaderCircle, RefreshCw, ShieldCheck, Sparkles, X } from "lucide-react";
-import { Button, CoreTable, CoreTableBody, CoreTableCell, CoreTableHead, CoreTableHeader, CoreTableRow, Panel, StatusPill, Textarea, type StatusTone } from "@spineworkspace/design-system";
+import { Button, CoreTable, CoreTableBody, CoreTableCell, CoreTableHead, CoreTableHeader, CoreTableRow, Panel, StatusPill, Textarea, type StatusTone } from "@spineworkspace/design-system/primitives";
 import type { IntelligenceRunRecord } from "@spineworkspace/cloudflare-adapters";
 import { describeTwinRun, summarizeTwinRuns, TWIN_EVIDENCE_LIMIT, TWIN_QUESTION_LIMIT } from "@/lib/twin-home-model";
 import type { ViewerFacts } from "@/components/shell/console-shell";

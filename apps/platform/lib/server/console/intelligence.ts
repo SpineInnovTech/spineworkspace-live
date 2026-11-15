@@ -6,7 +6,7 @@ import {
   unbound,
   type OperationalState,
   type SourceRef,
-} from "@spineworkspace/design-system";
+} from "@spineworkspace/design-system/primitives";
 
 /**
  * Published contract of the intelligence worker. `/v1/contract` is a public

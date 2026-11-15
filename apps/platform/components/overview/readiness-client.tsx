@@ -12,7 +12,7 @@ import {
   StatusDot,
   unbound,
   type OperationalState,
-} from "@spineworkspace/design-system";
+} from "@spineworkspace/design-system/primitives";
 import { useDiscovery, type DiscoveryScope } from "@/lib/hooks/use-discovery";
 import type { WorkspaceDiscoveryProjection } from "@spineworkspace/projection-contracts";
 

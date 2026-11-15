@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CoreTable, CoreTableBody, CoreTableCell, CoreTableHead, CoreTableHeader, CoreTableRow, hasData, SourceStamp, StateSurface, type OperationalState } from "@spineworkspace/design-system";
+import { CoreTable, CoreTableBody, CoreTableCell, CoreTableHead, CoreTableHeader, CoreTableRow, hasData, SourceStamp, StateSurface, type OperationalState } from "@spineworkspace/design-system/primitives";
 
 export function AccessData<T>({ state, children }: { state: OperationalState<T>; children: (value: T) => ReactNode }) {
   return (

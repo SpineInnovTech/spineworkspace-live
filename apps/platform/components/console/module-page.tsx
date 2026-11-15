@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { PageHeader, PlatformBadge, StateSurface, unbound } from "@spineworkspace/design-system";
+import { PageHeader, PlatformBadge, StateSurface, unbound } from "@spineworkspace/design-system/primitives";
 import { CONTROL_NAV_GROUP, findDestination, type Binding } from "@/lib/navigation-catalog";
 
 /**

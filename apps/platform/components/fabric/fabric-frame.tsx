@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 
-import { Badge, Button } from "@spineworkspace/design-system";
+import { Button } from "@spineworkspace/design-system/primitives";
 import { consoleRecordTitleClass } from "@/components/console/console-fields";
 
 import type { FabricLaneArtifact, FabricReadModel } from "@/lib/fabric-artifact";
@@ -51,7 +51,7 @@ function Unavailable({
       role="status"
       className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-card px-6 py-12 text-center"
     >
-      <div className="flex size-10 items-center justify-center rounded-full bg-muted text-warning">
+      <div className="flex size-10 items-center justify-center rounded-full bg-muted text-warning-muted-foreground">
         <AlertTriangle className="size-5" aria-hidden />
       </div>
       <p className={consoleRecordTitleClass}>No compiled configuration to show</p>
@@ -84,18 +84,19 @@ export function checksStatus(artifact: FabricLaneArtifact): "not-evaluated" | "p
 
 function ChecksBadge({ artifact }: { artifact: FabricLaneArtifact }) {
   const status = checksStatus(artifact);
-  return (
-    <Badge
-      variant={status === "not-evaluated" ? "outline" : status === "passing" ? "success" : "warning"}
-      className="text-[11px]"
-    >
-      {status === "not-evaluated"
-        ? "Equivalence not evaluated for this lane"
-        : status === "passing"
-          ? "Checks passing"
-          : "Checks need attention"}
-    </Badge>
-  );
+  const label =
+    status === "not-evaluated"
+      ? "Equivalence not evaluated for this lane"
+      : status === "passing"
+        ? "Checks passing"
+        : "Checks need attention";
+  const tone =
+    status === "not-evaluated"
+      ? "border-border text-muted-foreground"
+      : status === "passing"
+        ? "border-success/40 text-success-muted-foreground"
+        : "border-warning/40 text-warning-muted-foreground";
+  return <p className={`rounded-md border px-2 py-0.5 text-sm leading-6 ${tone}`}>{label}</p>;
 }
 
 export function FabricFrame({

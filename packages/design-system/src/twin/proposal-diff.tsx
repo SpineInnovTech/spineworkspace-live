@@ -61,7 +61,7 @@ export function ProposalDiff({
         <div className="min-w-0">
           {title ? <h3 className="text-sm font-semibold leading-6">{title}</h3> : null}
           <p className="text-[11px] text-muted-foreground">
-            <span className="text-success">+{counts.added}</span>
+            <span className="text-success-muted-foreground">+{counts.added}</span>
             <span className="mx-1.5 text-border">·</span>
             <span className="text-destructive">−{counts.removed}</span>
             <span className="mx-1.5 text-border">·</span>
@@ -98,10 +98,10 @@ export function ProposalDiff({
                 return (
                   <tr key={f.path} className={cn("border-b border-border/60 last:border-0", rowCls[k])}>
                     <td className="px-4 py-1.5 text-foreground">{f.path}</td>
-                    <td className={cn("px-4 py-1.5", k === "removed" || k === "changed" ? "text-destructive line-through" : "text-muted-foreground")}>
+                    <td className={cn("px-4 py-1.5", k === "removed" || k === "changed" ? "text-danger-muted-foreground line-through" : "text-muted-foreground")}>
                       {fmt(f.before)}
                     </td>
-                    <td className={cn("px-4 py-1.5", k === "added" || k === "changed" ? "text-success" : "text-muted-foreground")}>
+                    <td className={cn("px-4 py-1.5", k === "added" || k === "changed" ? "text-success-muted-foreground" : "text-muted-foreground")}>
                       {fmt(f.after)}
                     </td>
                   </tr>

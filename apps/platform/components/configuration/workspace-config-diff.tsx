@@ -1,4 +1,4 @@
-import { ProposalDiff } from "@spineworkspace/design-system";
+import { ProposalDiff } from "@spineworkspace/design-system/primitives";
 
 export type WorkspaceConfigChange = {
   path: string;

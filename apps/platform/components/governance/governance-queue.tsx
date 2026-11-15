@@ -7,7 +7,7 @@ import {
   Panel,
   PlatformBadge,
   TwinApprovalCard,
-} from "@spineworkspace/design-system";
+} from "@spineworkspace/design-system/primitives";
 import { proposals as initialProposals, type Proposal } from "@/lib/data";
 
 export function GovernanceQueue() {

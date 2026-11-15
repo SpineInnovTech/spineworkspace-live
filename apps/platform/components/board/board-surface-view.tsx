@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight, RefreshCw } from "lucide-react";
-import { Banner, Button, PageHeader, Panel, StatusPill } from "@spineworkspace/design-system";
+import { Banner, Button, PageHeader, Panel, StatusPill } from "@spineworkspace/design-system/primitives";
 
 import { useBoardSurface, type BoardApiError } from "@/lib/board-client";
 import { useBoardScope } from "@/lib/board-scope-context";

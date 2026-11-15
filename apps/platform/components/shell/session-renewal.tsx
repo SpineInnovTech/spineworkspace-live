@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { mutate } from "swr";
 import { createBrowserSessionBridge, createSessionRenewal, type BrowserSessionScope, type RenewalStatus } from "@spineworkspace/sdk/browser-session";
 import { registerConsoleSessionBridge } from "@/lib/session-renewal";
-import { Button } from "@spineworkspace/design-system";
+import { Button } from "@spineworkspace/design-system/primitives";
 import { platformLoginUrl } from "@/lib/platform-login";
 
 /** Keeps the mounted Work/page intact while the auth owner renews its credential. */

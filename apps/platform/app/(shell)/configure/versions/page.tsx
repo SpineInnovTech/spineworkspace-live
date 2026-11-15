@@ -1,6 +1,6 @@
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import Link from "next/link";
-import { Banner, Button, Panel } from "@spineworkspace/design-system";
+import { Banner, Button, Panel } from "@spineworkspace/design-system/primitives";
 import { ConsoleFact } from "@/components/console/console-fields";
 import { ConsolePage } from "@/components/console/module-page";
 import { loadFabricReadModel } from "@/lib/server/fabric";

@@ -16,7 +16,7 @@ import {
   PageHeader,
   Panel,
   StatusPill,
-} from "@spineworkspace/design-system";
+} from "@spineworkspace/design-system/primitives";
 
 import {
   BoardApiError,

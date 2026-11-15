@@ -1,5 +1,5 @@
 import { SessionRecovery } from "@/components/shell/session-recovery";
-import { Banner, Panel, PlatformBadge } from "@spineworkspace/design-system";
+import { Banner, Panel, PlatformBadge } from "@spineworkspace/design-system/primitives";
 import { AccessData, AccessTable, formatAccessTime } from "@/components/access/access-data";
 import { getAdministrationViewer, readMembers } from "@/components/access/owner-api";
 import { ConsolePage } from "@/components/console/module-page";

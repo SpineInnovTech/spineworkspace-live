@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Banner, Button } from "@spineworkspace/design-system";
+import { Banner, Button } from "@spineworkspace/design-system/primitives";
 import { requirePlatformOwner } from "@/lib/server/viewer";
 
 export default async function EstateReferenceLayout({ children }: { children: ReactNode }) {

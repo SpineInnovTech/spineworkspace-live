@@ -1,4 +1,4 @@
-import { Banner, PageHeader, Panel } from "@spineworkspace/design-system";
+import { Banner, PageHeader, Panel } from "@spineworkspace/design-system/primitives";
 
 /**
  * Operator surfaces are not part of the customer Platform Board.

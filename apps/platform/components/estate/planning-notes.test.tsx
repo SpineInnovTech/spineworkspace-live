@@ -15,6 +15,26 @@ function expectOneHeading(container: HTMLElement, title: string) {
   expect(headings).toEqual([title]);
 }
 
+function hasClassToken(className: string | null | undefined, token: string) {
+  return new RegExp(`(?:^|\\s)${token}(?:\\s|$)`).test(className ?? "");
+}
+
+function expectCardInset(node: Element | null | undefined) {
+  const card = node?.closest("[class*='rounded-lg']");
+  expect(hasClassToken(card?.className, "p-4")).toBe(true);
+  expect(hasClassToken(card?.className, "p-3")).toBe(false);
+  expect(hasClassToken(card?.className, "p-3.5")).toBe(false);
+}
+
+function expectConsoleTitle(container: HTMLElement, title: string) {
+  const node = [...container.querySelectorAll("h2, h3, h4, div")].find((item) => item.textContent === title);
+  expect(node?.className).toContain("text-sm");
+  expect(node?.className).toContain("leading-6");
+  expect(node?.className).toContain("font-semibold");
+  expect(node?.className).not.toContain("text-[11px]");
+  expect(node?.className).not.toContain("uppercase");
+}
+
 describe("estate planning notes", () => {
   let container: HTMLDivElement;
   let root: Root;
@@ -51,6 +71,22 @@ describe("estate planning notes", () => {
     const target = [...container.querySelectorAll("div")].find((node) => node.textContent === "7 days");
     expect(target?.className).toContain("font-mono");
     expect(target?.className).toContain("text-lg");
+    expectConsoleTitle(container, "Portfolio — grouped by how you sell it");
+    expectConsoleTitle(container, "Pros");
+    expectConsoleTitle(container, "What you need to build");
+    const decision = [...container.querySelectorAll("div")].find((node) =>
+      node.textContent?.startsWith("Don't rebuild Lovable"),
+    );
+    expect(decision?.className).toContain("leading-6");
+    expect(decision?.className).not.toContain("leading-snug");
+    const price = [...container.querySelectorAll("div")].find((node) => node.textContent === "$49-199/seat");
+    expectCardInset(price);
+    const recommended = [...container.querySelectorAll("span")].find((node) =>
+      node.textContent?.includes("Recommended: A"),
+    );
+    const recommendedDot = recommended?.querySelector("span");
+    expect(recommendedDot?.className).toContain("bg-success-muted-foreground");
+    expect(recommendedDot?.className).not.toMatch(/(?:^|\s)bg-success(?:\s|$)/);
   });
 
   it("sends recorded prices to billing instead of a checkout button", async () => {
@@ -78,6 +114,58 @@ describe("estate planning notes", () => {
     expect(container.innerHTML).not.toContain("bg-[#0a0a0b]");
     expect(container.innerHTML).not.toContain("max-w-[1280px]");
     expect(container.innerHTML).not.toContain("text-[10px]");
+    expect(container.innerHTML).not.toContain("bg-white");
+    const flow = [...container.querySelectorAll("div")].find(
+      (node) => node.textContent === "Unlimited connectors · pay for flow",
+    );
+    expect(flow?.className).toContain("text-sm");
+    expect(flow?.className).toContain("leading-6");
+    expect(flow?.className).not.toContain("text-[11px]");
+    expectConsoleTitle(container, "Tiers — base + flow, not per-connector");
+    expectConsoleTitle(container, "Your monthly estimate");
+    expectConsoleTitle(container, "Per-connector pricing — why it fails");
+    expectConsoleTitle(container, "Counts (you pay)");
+    expectConsoleTitle(container, "Doesn't count (free)");
+    const counted = [...container.querySelectorAll("div")].find(
+      (node) => node.textContent === "• Record synced to Spine (contact, deal, ticket, invoice)",
+    );
+    expect(counted?.parentElement?.className).toContain("text-sm");
+    expect(counted?.parentElement?.className).toContain("leading-6");
+    expect(counted?.parentElement?.className).not.toContain("text-xs");
+    const competitor = [...container.querySelectorAll("div")].find((node) =>
+      node.textContent?.startsWith("Competitor: $50"),
+    );
+    expectCardInset(competitor);
+    const billLines = [...container.querySelectorAll("div")].find((node) =>
+      node.textContent?.startsWith("250k records"),
+    );
+    expectCardInset(billLines);
+    for (const label of ["✓", "FREE", "≋", "METERED"]) {
+      const mark = [...container.querySelectorAll("span")].find((node) => node.textContent === label);
+      expect(mark?.className).toContain("bg-success-muted");
+      expect(mark?.className).toContain("text-success-muted-foreground");
+      expect(mark?.className).not.toContain("text-primary-foreground");
+      expect(mark?.className).not.toMatch(/(?:^|\s)bg-success(?:\s|$)/);
+    }
+    const freeConnectors = [...container.querySelectorAll("span")].find((node) =>
+      node.textContent?.includes("Connectors: unlimited, free"),
+    );
+    expect(freeConnectors?.className).toContain("bg-success-muted");
+    expect(freeConnectors?.className).toContain("text-success-muted-foreground");
+    expect(freeConnectors?.className).not.toContain("text-primary-foreground");
+    expect(freeConnectors?.className).not.toMatch(/(?:^|\s)bg-success(?:\s|$)/);
+    const eyebrow = [...container.querySelectorAll("div")].find((node) =>
+      node.textContent?.includes("per-connector pricing is wrong"),
+    );
+    const eyebrowDot = eyebrow?.querySelector("span");
+    expect(eyebrowDot?.className).toContain("bg-success-muted-foreground");
+    expect(eyebrowDot?.className).not.toMatch(/(?:^|\s)bg-success(?:\s|$)/);
+    const unlimited = [...container.querySelectorAll("span")].find((node) =>
+      node.textContent?.includes("Unlimited connectors") && node.className.includes("bg-foreground"),
+    );
+    const unlimitedDot = unlimited?.querySelector("span");
+    expect(unlimitedDot?.className).toContain("bg-success-muted");
+    expect(unlimitedDot?.className).not.toMatch(/(?:^|\s)bg-success(?:\s|$)/);
   });
 
   it("does not sell a capability tier from the planning note", async () => {
@@ -101,6 +189,31 @@ describe("estate planning notes", () => {
       expect(chip.className).toContain("text-background");
       expect(chip.className).not.toContain("text-white");
     }
+    const plane = [...container.querySelectorAll("div")].find(
+      (node) => node.children.length === 0 && node.textContent?.includes("this is what you monetize"),
+    );
+    expect(plane?.className).toContain("text-sm");
+    expect(plane?.className).toContain("leading-6");
+    expect(plane?.className).not.toContain("text-[11px]");
+    expectConsoleTitle(container, "13 role workbenches — click to see AI capabilities");
+    expectConsoleTitle(container, "Tool plane — included");
+    expectConsoleTitle(container, "Cognitive plane — the SKU");
+    expectConsoleTitle(container, "Deploy");
+    expectConsoleTitle(container, "Charge");
+    const deploy = [...container.querySelectorAll("div")].find(
+      (node) => node.childElementCount === 0 && node.textContent?.includes("same shell, filtered Work nav"),
+    );
+    expect(deploy?.className).toContain("text-sm");
+    expect(deploy?.className).toContain("leading-6");
+    expect(deploy?.className).not.toContain("text-xs");
+    expectCardInset(deploy);
+    const toolOnly = [...container.querySelectorAll("span")].find((node) => node.textContent === "Tool only");
+    expectCardInset(toolOnly);
+    const insight = [...container.querySelectorAll("div")].find((node) =>
+      node.textContent?.startsWith("Don't sell 13 workbenches"),
+    );
+    expect(insight?.className).toContain("leading-6");
+    expect(insight?.className).not.toContain("leading-snug");
     const tiers = [...container.querySelectorAll("button")].find((button) =>
       button.textContent?.includes("Commercial Tiers"),
     );
@@ -109,6 +222,20 @@ describe("estate planning notes", () => {
       tiers?.click();
     });
     expect(container.textContent).toContain("Checkout is not on this page.");
+    expectConsoleTitle(container, "Free user");
+    expectConsoleTitle(container, "Enterprise");
+    const enterprise = [...container.querySelectorAll("div")].find((node) =>
+      node.textContent?.startsWith("All 13 + all AI"),
+    );
+    expect(enterprise?.className).toContain("text-primary-foreground");
+    expect(enterprise?.className).not.toContain("text-primary-foreground/80");
+    const freeUser = [...container.querySelectorAll("div")].find((node) =>
+      node.textContent?.startsWith("Sees shell + 1 role"),
+    );
+    expect(freeUser?.className).toContain("text-sm");
+    expect(freeUser?.className).toContain("leading-6");
+    expect(freeUser?.className).not.toContain("text-xs");
+    expectCardInset(freeUser);
     expect(container.querySelectorAll('a[href="/billing"]').length).toBeGreaterThan(0);
     const estateHub = [...container.querySelectorAll('a[href="/estate"]')].find((node) => node.textContent?.trim() === "Estate Hub");
     expect(estateHub?.className).toContain("bg-background");
@@ -143,6 +270,8 @@ describe("estate planning notes", () => {
     );
     expect(primaryName?.className).toContain("text-background");
     expect(primaryName?.className).not.toContain("text-white");
+    expect(hasClassToken(primaryCard?.className, "p-4")).toBe(true);
+    expect(hasClassToken(primaryCard?.className, "p-3")).toBe(false);
     expect(container.firstElementChild?.className).toContain("bg-background");
     expect(container.innerHTML).not.toContain("bg-[#fafaf9]");
     expect(container.innerHTML).not.toContain("bg-zinc-900");
@@ -155,6 +284,30 @@ describe("estate planning notes", () => {
     expect(mainRepo?.className).toContain("font-mono");
     expect(mainRepo?.className).toContain("text-lg");
     expect(mainRepo?.className).not.toContain("text-foreground");
+    const peak = [...container.querySelectorAll("div")].find((node) =>
+      node.textContent?.startsWith("Peak day 2026-10-03"),
+    );
+    expect(peak?.className).toContain("text-sm");
+    expect(peak?.className).toContain("leading-6");
+    expect(peak?.className).not.toContain("text-[11px]");
+    expectConsoleTitle(container, "Recorded notes · not rechecked");
+    expectConsoleTitle(container, "Commits per month — spineworkspace-live (the monorepo)");
+    const done = [...container.querySelectorAll("div")].find((node) => node.textContent?.startsWith("Done when:"));
+    expect(hasClassToken(done?.className, "p-4")).toBe(true);
+    expect(done?.className).not.toContain("px-2.5");
+    const lane = [...container.querySelectorAll("div")].find(
+      (node) => node.textContent === "A — Close the workbench loop (DO THIS FIRST)",
+    );
+    expectCardInset(lane);
+    expectConsoleTitle(container, "The invariant");
+    const invariant = [...container.querySelectorAll("div")].find(
+      (node) => node.textContent === "Humans govern. AI helps. Spine preserves continuity.",
+    );
+    expect(invariant?.className).toContain("text-sm");
+    expect(invariant?.className).not.toContain("text-[11px]");
+    const openGap = [...container.querySelectorAll("span")].find((node) => node.textContent === "G-02");
+    expect(openGap?.previousElementSibling?.className).toContain("bg-warning-muted-foreground");
+    expect(openGap?.previousElementSibling?.className).not.toMatch(/(?:^|\s)bg-warning(?:\s|$)/);
   });
 
   it("gives the intelligence note one console heading", async () => {
@@ -170,14 +323,45 @@ describe("estate planning notes", () => {
     expect(container.innerHTML).not.toContain("max-w-[1280px]");
     expect(container.innerHTML).not.toContain("text-[10px]");
     expect(container.innerHTML).not.toContain("tracking-widest");
+    const pay = [...container.querySelectorAll("div")].find((node) => node.textContent === "→ You pay them directly");
+    expect(pay?.className).toContain("text-sm");
+    expect(pay?.className).toContain("leading-6");
+    expect(pay?.className).not.toContain("text-[11px]");
+    const bill = [...container.querySelectorAll("div")].find((node) =>
+      node.textContent?.startsWith("Your OpenAI bill:"),
+    );
+    expect(bill?.className).toContain("text-sm");
+    expect(bill?.className).not.toContain("text-[11px]");
+    expectConsoleTitle(container, "Intelligence — rented");
+    expectConsoleTitle(container, "Memory — yours");
+    expectConsoleTitle(container, "Why this wins");
+    expectConsoleTitle(container, "What this means for pricing");
+    expectConsoleTitle(container, "What this means for trust");
+    const memoryValue = [...container.querySelectorAll("div")].find((node) =>
+      node.textContent?.startsWith("We don't charge for intelligence"),
+    );
+    expect(memoryValue?.className).toContain("text-sm");
+    expect(memoryValue?.className).toContain("leading-6");
+    expect(memoryValue?.className).not.toContain("text-xs");
+    expectCardInset(memoryValue);
+    const assembly = [...container.querySelectorAll("div")].find((node) => node.textContent === "Context Assembly");
+    expectCardInset(assembly);
     expect(container.innerHTML).toContain("font-display");
     const owned = [...container.querySelectorAll("div")].filter((node) =>
       node.className.includes("bg-primary/10") && node.className.includes("font-medium"),
     );
     expect(owned).toHaveLength(5);
     for (const cell of owned) {
-      expect(cell.className).toContain("text-primary");
-      expect(cell.className).not.toContain("text-foreground");
+      expect(hasClassToken(cell.className, "text-foreground")).toBe(true);
+      expect(hasClassToken(cell.className, "text-primary")).toBe(false);
     }
+    const trust = [...container.querySelectorAll("div")].find((node) => node.textContent === "What this means for trust");
+    expect(hasClassToken(trust?.className, "text-foreground")).toBe(true);
+    expect(hasClassToken(trust?.className, "text-primary")).toBe(false);
+    const memoryLayer = [...container.querySelectorAll("div")].find((node) =>
+      node.textContent?.startsWith("Your business context, continuity, work"),
+    );
+    expect(memoryLayer?.className).toContain("text-primary-foreground");
+    expect(memoryLayer?.className).not.toContain("text-primary-foreground/80");
   });
 });

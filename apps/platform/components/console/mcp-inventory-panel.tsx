@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import useSWR from "swr";
-import { Banner, Button, Panel, StatusPill } from "@spineworkspace/design-system";
+import { Banner, Button, Panel, StatusPill } from "@spineworkspace/design-system/primitives";
 import { consoleRecordClass, consoleRecordTitleClass } from "./console-fields";
 import { parseMcpInventorySnapshot, type McpInventorySnapshot } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
