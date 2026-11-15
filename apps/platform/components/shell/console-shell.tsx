@@ -92,7 +92,7 @@ export function ConsoleContextBar({ groups, controlGroup, surface, environment }
   const area = surface === "control" ? "Legacy Control Board" : "Platform";
   const production = environment === "production";
   return (
-    <div className="flex min-h-11 shrink-0 items-center gap-2 border-b border-border bg-card/95 px-4 py-2 lg:px-6">
+    <div className="relative z-10 flex min-h-12 shrink-0 items-center gap-2 border-b border-border bg-card/95 px-4 py-2 shadow-sm backdrop-blur-md">
       <nav aria-label="Current location" className="min-w-0">
         <ol className="flex min-w-0 items-center gap-2 text-xs">
           <li className="truncate text-muted-foreground">{group && surface === "console" ? group.label : area}</li>

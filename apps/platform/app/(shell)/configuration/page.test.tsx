@@ -58,7 +58,7 @@ it("uses one console heading for workspace drafts", async () => {
     "Workspace Drafts",
   ]);
   const breadcrumb = container.querySelector('nav[aria-label="Breadcrumb"]')?.textContent ?? "";
-  expect(breadcrumb).toContain("Console");
+  expect(breadcrumb).toContain("Platform");
   expect(breadcrumb).toContain("Configure");
   expect(breadcrumb).toContain("Workspace Drafts");
   expect(container.textContent).toContain("Workspace drafts");
