@@ -9,14 +9,25 @@ import { SQL_PRINCIPAL_MATCH } from "@spineworkspace/types";
 import type { ManagedConnectionAuthority } from "./managed-connection-intents";
 
 export const MANAGED_PROVIDER_PATH = "/api/v1/managed-connection-intents/providers";
+/** Per-user Composio connections (ADR-2026-11-15-01); same intent table and authority. */
+export const COMPOSIO_PROVIDER_PATH = "/api/v1/managed-connection-intents/composio";
+/** The broker plane behind a managed intent. The provider_key prefix records it. */
+export type ManagedPlane = "nango" | "composio";
 const providerId = z.string().regex(/^[a-z0-9_-]{1,64}$/);
-const revision = z.string().regex(/^nango-personal-v1:[a-f0-9]{64}$/);
+const revisions = {
+  nango: z.string().regex(/^nango-personal-v1:[a-f0-9]{64}$/),
+  composio: z.string().regex(/^composio-personal-v1:[a-f0-9]{64}$/),
+} as const;
+const planePath = (plane: ManagedPlane) =>
+  plane === "composio" ? COMPOSIO_PROVIDER_PATH : MANAGED_PROVIDER_PATH;
+const keyId = (key: string) => key.slice(key.indexOf(":") + 1);
 const states = z.enum(["authorized", "not_connected", "reauthorization_required", "unavailable"]);
-const registryReply = z.object({
-  providers: z
-    .array(z.object({ id: providerId, configurationVersion: revision.optional() }))
-    .max(200),
-});
+const registryReply = (plane: ManagedPlane) =>
+  z.object({
+    providers: z
+      .array(z.object({ id: providerId, configurationVersion: revisions[plane].optional() }))
+      .max(200),
+  });
 interface Configuration {
   id: string;
   configurationVersion?: string;
@@ -56,14 +67,38 @@ const eligibleProviders = () =>
     (item) => item.authType === "oauth" && !/^hubspot(?:-marketing)?$/.test(item.id)
   );
 
+/**
+ * Composio toolkits are discovered and provisioned at the broker, so the Gateway
+ * only bounds the slug; the Connector answers whether a configuration exists.
+ */
+const eligible = (plane: ManagedPlane, id: string) =>
+  plane === "composio"
+    ? /^[a-z0-9_]{1,64}$/.test(id)
+    : eligibleProviders().some((item) => item.id === id);
+
+/** Pseudonymous Composio user: stable per environment + tenant + workspace + person. */
+export async function composioUserId(
+  environment: string,
+  actor: Pick<ManagedConnectionAuthority, "tenantId" | "workspaceId" | "actorId">
+): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(
+      JSON.stringify(["sw1", environment, actor.tenantId, actor.workspaceId, actor.actorId])
+    )
+  );
+  return `sw1_${Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("").slice(0, 40)}`;
+}
+
 async function broker(
   config: ManagedProviderRuntime,
   action: string,
-  body: unknown
+  body: unknown,
+  plane: ManagedPlane = "nango"
 ): Promise<Response> {
   if (!validRuntime(config)) throw new Error("personal_provider_unconfigured");
   return config.connector!.fetch(
-    new Request(`https://connector.internal/internal/nango/managed/${action}`, {
+    new Request(`https://connector.internal/internal/${plane}/managed/${action}`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-iw-gateway-auth": config.secret!.trim() },
       body: JSON.stringify(body),
@@ -74,15 +109,20 @@ async function broker(
 
 /** Only sanitised readiness leaves the private Connector boundary. */
 export async function managedProviderConfigurations(
-  config: ManagedProviderRuntime
+  config: ManagedProviderRuntime,
+  plane: ManagedPlane = "nango",
+  only: readonly string[] = []
 ): Promise<Configuration[]> {
-  const ids = eligibleProviders().map((item) => item.id);
-  const response = await broker(config, "catalog", {
-    providers: ids,
-    environment: config.environment,
-  });
+  const ids = plane === "nango" ? eligibleProviders().map((item) => item.id) : [...new Set(only)];
+  if (ids.length === 0) return [];
+  const response = await broker(
+    config,
+    "catalog",
+    { providers: ids, environment: config.environment },
+    plane
+  );
   if (!response.ok) throw new Error("personal_provider_unavailable");
-  const result = registryReply.parse(await response.json()).providers;
+  const result = registryReply(plane).parse(await response.json()).providers;
   if (
     new Set(result.map((item) => item.id)).size !== result.length ||
     result.some((item) => !ids.includes(item.id))
@@ -123,11 +163,14 @@ async function authorized(db: D1Database, actor: ManagedConnectionAuthority): Pr
 }
 
 function account(row: Intent, state: string) {
-  const id = row.provider_key.slice("nango:".length);
+  const plane: ManagedPlane = row.provider_key.startsWith("composio:") ? "composio" : "nango";
+  const id = keyId(row.provider_key);
   return {
     id: row.id,
     providerId: id,
-    name: eligibleProviders().find((item) => item.id === id)?.name || id,
+    broker: plane,
+    name:
+      (plane === "nango" ? eligibleProviders().find((item) => item.id === id)?.name : null) || id,
     version: row.version,
     enabled: row.enabled === 1,
     state,
@@ -141,9 +184,12 @@ export async function routeManagedProviders(
   request: Request,
   db: D1Database,
   actor: ManagedConnectionAuthority,
-  config: ManagedProviderRuntime
+  config: ManagedProviderRuntime,
+  plane: ManagedPlane = "nango"
 ): Promise<Response> {
   const url = new URL(request.url);
+  const basePath = planePath(plane);
+  const revision = revisions[plane];
   if (url.search || !["GET", "POST"].includes(request.method))
     return failure("invalid_request", 400);
   if (actor.actorType !== "human" || !actor.actorId || !actor.tenantId || !actor.workspaceId)
@@ -151,30 +197,43 @@ export async function routeManagedProviders(
   if (!validRuntime(config)) return failure("personal_provider_unconfigured", 503);
   const owner = [actor.tenantId, actor.workspaceId, actor.actorId];
   const environment = config.environment!;
+  // Nango keys its broker record by intent id; Composio by one pseudonymous person.
+  const composioUser = plane === "composio" ? await composioUserId(environment, actor) : null;
+  const ownerBody = (row: Intent) => ({
+    providerId: keyId(row.provider_key),
+    environment,
+    ...(composioUser ? { user: composioUser } : { subject: row.id }),
+    version: row.version,
+    configurationVersion: row.configuration_version,
+  });
   const read = (id: string) =>
     db
       .prepare(
         `SELECT * FROM managed_connection_intents WHERE ${OWNER} AND environment = ? AND provider_key = ?`
       )
-      .bind(...owner, environment, `nango:${id}`)
+      .bind(...owner, environment, `${plane}:${id}`)
       .first<Intent>();
   try {
     if (!(await authorized(db, actor))) return failure("membership_required", 403);
-    if (url.pathname === MANAGED_PROVIDER_PATH && request.method === "GET") {
+    if (url.pathname === basePath && request.method === "GET") {
       const rows = await db
         .prepare(
           `SELECT * FROM managed_connection_intents WHERE ${OWNER} AND environment = ?
-        AND provider_key LIKE 'nango:%' ORDER BY created_at, id LIMIT 201`
+        AND provider_key LIKE ? ORDER BY created_at, id LIMIT 201`
         )
-        .bind(...owner, environment)
+        .bind(...owner, environment, `${plane}:%`)
         .all<Intent>();
       if (rows.success !== true || !Array.isArray(rows.results))
         return failure("managed_connection_store_unavailable", 503);
       if (rows.results.length > 200) return failure("connection_list_too_large", 503);
       if (rows.results.length === 0) return json({ accounts: [] });
-      const configurations = await managedProviderConfigurations(config);
+      const configurations = await managedProviderConfigurations(
+        config,
+        plane,
+        rows.results.map((row) => keyId(row.provider_key))
+      );
       const readAccount = async (row: Intent) => {
-        const id = row.provider_key.slice(6);
+        const id = keyId(row.provider_key);
         if (!row.enabled) return account(row, "disabled");
         const current = configurations.find((item) => item.id === id);
         if (
@@ -183,13 +242,7 @@ export async function routeManagedProviders(
         )
           return account(row, "configuration_required");
         try {
-          const response = await broker(config, "status", {
-            providerId: id,
-            environment,
-            subject: row.id,
-            version: row.version,
-            configurationVersion: row.configuration_version,
-          });
+          const response = await broker(config, "status", ownerBody(row), plane);
           const data = z
             .object({ state: states, configurationVersion: revision })
             .safeParse(await response.json());
@@ -232,12 +285,11 @@ export async function routeManagedProviders(
     }
 
     const match = new RegExp(
-      `^${MANAGED_PROVIDER_PATH}/([a-z0-9_-]{1,64})/(authorize|status|disable)$`
+      `^${basePath}/([a-z0-9_-]{1,64})/(authorize|status|disable)$`
     ).exec(url.pathname);
     if (!match) return failure("not_found", 404);
     const [, id, action] = match;
-    if (!eligibleProviders().some((item) => item.id === id))
-      return failure("provider_not_supported", 409);
+    if (!eligible(plane, id)) return failure("provider_not_supported", 409);
     if (request.method !== (action === "status" ? "GET" : "POST"))
       return failure("method_not_allowed", 405);
     if (action === "disable") {
@@ -251,7 +303,7 @@ export async function routeManagedProviders(
           `UPDATE managed_connection_intents SET enabled = 0, version = version + 1, updated_at = ?
         WHERE ${OWNER} AND environment = ? AND provider_key = ? AND version = ? AND ${CURRENT_AUTHORITY} RETURNING *`
         )
-        .bind(new Date().toISOString(), ...owner, environment, `nango:${id}`, body.version)
+        .bind(new Date().toISOString(), ...owner, environment, `${plane}:${id}`, body.version)
         .first<Intent>();
       if (!updated) return failure("connection_intent_changed", 409);
       if (!(await authorized(db, actor))) return failure("membership_required", 403);
@@ -259,7 +311,9 @@ export async function routeManagedProviders(
     }
     if (action === "authorize" && !(await input(request, z.object({}).strict())))
       return failure("invalid_request", 400);
-    const current = (await managedProviderConfigurations(config)).find((item) => item.id === id);
+    const current = (await managedProviderConfigurations(config, plane, [id])).find(
+      (item) => item.id === id
+    );
     if (!current?.configurationVersion) return failure("provider_configuration_required", 409);
     if (!(await authorized(db, actor))) return failure("membership_required", 403);
     let row = await read(id);
@@ -283,7 +337,7 @@ export async function routeManagedProviders(
         .bind(
           crypto.randomUUID(),
           ...owner,
-          `nango:${id}`,
+          `${plane}:${id}`,
           current.configurationVersion,
           environment,
           now,
@@ -311,14 +365,8 @@ export async function routeManagedProviders(
     const lease =
       action === "authorize" ? await claimConnectionAuthorization(db, authorizationOwner) : null;
     if (action === "authorize" && !lease) return authorizationInProgress(db, authorizationOwner);
-    const response = await broker(config, action, {
-      providerId: id,
-      environment,
-      subject: row.id,
-      version: row.version,
-      configurationVersion: row.configuration_version,
-    });
-    const afterConfiguration = (await managedProviderConfigurations(config)).find(
+    const response = await broker(config, action, ownerBody(row), plane);
+    const afterConfiguration = (await managedProviderConfigurations(config, plane, [id])).find(
       (item) => item.id === id
     );
     const after = await read(id);
@@ -341,7 +389,13 @@ export async function routeManagedProviders(
     const data: unknown = await response.json();
     if (action === "authorize") {
       const result = z
-        .object({ token: z.string().min(1), expiresAt: z.string(), configurationVersion: revision })
+        .object({
+          ...(plane === "composio"
+            ? { redirectUrl: z.string().url().startsWith("https://") }
+            : { token: z.string().min(1) }),
+          expiresAt: z.string(),
+          configurationVersion: revision,
+        })
         .safeParse(data);
       if (
         !result.success ||
@@ -360,7 +414,13 @@ export async function routeManagedProviders(
         ))
       )
         return failure("connection_intent_changed", 409);
-      return json({ token: result.data.token, expiresAt: result.data.expiresAt });
+      // Nango opens its widget with a short token; Composio redirects to a Connect Link.
+      const handoff = result.data as { token?: string; redirectUrl?: string; expiresAt: string };
+      return json(
+        plane === "composio"
+          ? { redirectUrl: handoff.redirectUrl, expiresAt: handoff.expiresAt }
+          : { token: handoff.token, expiresAt: handoff.expiresAt }
+      );
     }
     const result = z.object({ state: states, configurationVersion: revision }).safeParse(data);
     if (!result.success || result.data.configurationVersion !== row.configuration_version)

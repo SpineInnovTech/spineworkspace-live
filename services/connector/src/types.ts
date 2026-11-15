@@ -16,6 +16,12 @@ export interface Env {
   MANAGED_CONNECTION_ENVIRONMENT?: string;
   NANGO_WEBHOOK_SECRET?: string;
   NANGO_BASE_URL?: string; // for nango dev local server
+  /** Composio project key (secret). Per-user managed connections, ADR-2026-11-15-01. */
+  COMPOSIO_API_KEY?: string;
+  /** Override for tests only; defaults to https://backend.composio.dev/api/v3.1. */
+  COMPOSIO_BASE_URL?: string;
+  /** HTTPS page a user returns to after a Composio Connect Link (Platform Integration Manager). */
+  COMPOSIO_CALLBACK_URL?: string;
   PIPELINE_QUEUE: Queue;
   KNOWLEDGE_QUEUE?: Queue;
   MCP_IDEMPOTENCY?: KVNamespace;

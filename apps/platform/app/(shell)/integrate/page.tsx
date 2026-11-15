@@ -19,7 +19,9 @@ export default async function IntegrationManagerPage({
       ? query.provider
       : "";
   const initialView =
-    query.view === "connections" || query.view === "activity" ? query.view : "browse";
+    query.view === "connections" || query.view === "activity" || query.view === "apps"
+      ? query.view
+      : "browse";
   const viewer = await getViewer();
   if (!viewer) return <SessionRecovery />;
 

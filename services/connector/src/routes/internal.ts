@@ -12,10 +12,12 @@ import type { Env } from "../types";
 import { createConnectSession, deleteNangoConnection, toNangoIntegrationId } from "../lib/nango";
 import personalHubSpot from "./personal-hubspot";
 import managedProvider from "./managed-provider";
+import composioManaged from "./composio-managed";
 
 const app = new Hono<{ Bindings: Env }>();
 app.route("/", personalHubSpot);
 app.route("/", managedProvider);
+app.route("/", composioManaged);
 
 /**
  * Whether an error is a D1/SQLite "no such column" failure — the only case for

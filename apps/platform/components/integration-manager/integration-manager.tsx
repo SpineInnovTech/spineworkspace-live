@@ -15,6 +15,7 @@ import {
   readPersonalProviderAccounts,
   usePersonalProviderAccounts,
 } from "./personal-provider-accounts";
+import { ComposioApps } from "./composio-apps";
 import { SourcePanel } from "./source-panel";
 import { ConnectionRegistryTable, LifecycleKey, ProviderLifecycle, ReadStamp, useNow, type ProviderLifecycleItem } from "./connection-lifecycle";
 import { CATALOG_READ, CONNECTIONS_READ, readNotice } from "./read-state";
@@ -93,9 +94,9 @@ export function IntegrationManager({
   canInspectSync: boolean;
   canConnect: boolean;
   initialProvider?: string;
-  initialView?: "browse" | "connections" | "activity";
+  initialView?: "browse" | "apps" | "connections" | "activity";
 }) {
-  const [view, setView] = useState<"browse" | "connections" | "activity">(initialView);
+  const [view, setView] = useState<"browse" | "apps" | "connections" | "activity">(initialView);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [connectorId, setConnectorId] = useState(initialProvider);
@@ -401,6 +402,7 @@ export function IntegrationManager({
           {(
             [
               ["browse", "Browse tools"],
+              ["apps", "Connect apps"],
               ["connections", "My connections"],
               ["activity", "Activity & permissions"],
             ] as const
@@ -793,6 +795,8 @@ export function IntegrationManager({
           )}
         </>
       ) : null}
+
+      {view === "apps" ? <ComposioApps key={scope} scope={scope} canConnect={canConnect} /> : null}
 
       {view === "connections" ? (
         <section className="space-y-4" aria-label="Your connections">
