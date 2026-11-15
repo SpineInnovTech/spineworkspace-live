@@ -24,10 +24,18 @@ export interface CatalogRoute {
   tone: CatalogTone;
 }
 
+/** Who a connection belongs to once made. */
+export type CatalogScope = "org-or-user" | "user";
+
+export const SCOPE_LABEL: Record<CatalogScope, string> = { "org-or-user": "Org-wide or per user", user: "Per user" };
+
 export interface CatalogItem {
   id: string;
   title: string;
   subtitle: string;
+  /** Public CDN mark. The browser falls back to the initial when it does not load. */
+  logo?: string;
+  scope?: CatalogScope;
   facet: string;
   badges: { label: string; tone: CatalogTone }[];
   routes: CatalogRoute[];
@@ -40,6 +48,28 @@ export interface CanonicalConnector {
   name: string;
   category: string;
   authType?: string;
+  /** PLATFORM_CONNECTOR_PROVISION: managed, host_managed or hubspot_authority. */
+  plane?: string;
+  /** Binding subjects the connector supports: organization and/or user. */
+  subjects?: readonly string[];
+}
+
+/** Composio publishes each toolkit's mark at this CDN (the toolkit API's meta.logo). */
+export const COMPOSIO_LOGO_CDN = "https://logos.composio.dev/api";
+const composioLogo = (slug: string) => `${COMPOSIO_LOGO_CDN}/${encodeURIComponent(slug)}`;
+/** Simple Icons, pinned as in the design system's app-logo foundation. */
+export const SIMPLE_ICONS_CDN = "https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons";
+const SIMPLE_ICON_ALIASES: Record<string, string> = {
+  postgres: "postgresql", "zoho-crm": "zoho", "whatsapp-business": "whatsapp", "hubspot-marketing": "hubspot",
+  "azure-devops": "azuredevops", "bill-com": "billdotcom",
+};
+
+/** A connector's published mark: its Composio toolkit logo where one exists, else Simple Icons. */
+export function logoFor(id: string, toolkits: ReadonlySet<string> = new Set()): string {
+  const personal = PROVISIONED_APP_ROUTES[id];
+  if (personal) return composioLogo(personal.composio);
+  for (const slug of [id, id.replace(/-/g, "_"), id.replace(/-/g, "")]) if (toolkits.has(slug)) return composioLogo(slug);
+  return `${SIMPLE_ICONS_CDN}/${SIMPLE_ICON_ALIASES[id] ?? id.replace(/[^a-z0-9]/g, "")}.svg`;
 }
 
 export interface ComposioEntry {
@@ -78,13 +108,12 @@ export function hostsForApp(id: string): string[] {
   return [...new Set((serversByBinding.get(id) ?? []).flatMap((server) => server.connectedHosts))].sort();
 }
 
-function hostRoute(id: string): CatalogRoute | null {
-  const servers = serversByBinding.get(id);
-  if (!servers?.length) return null;
+function hostRoute(id: string, hostManaged = false): CatalogRoute | null {
   const hosts = hostsForApp(id);
-  return hosts.length
-    ? { key: "host", label: "Through your AI host", detail: hostList(hosts), tone: "success" }
-    : { key: "mcp", label: "MCP server", detail: "Add it to your host", tone: "info" };
+  if (hosts.length) return { key: "host", label: "Through your AI host", detail: hostList(hosts), tone: "success" };
+  // Provisioned as host-managed: the person's host holds the connection by design.
+  if (hostManaged) return { key: "host", label: "Through your AI host", detail: "Your host signs in", tone: "success" };
+  return serversByBinding.get(id)?.length ? { key: "mcp", label: "MCP server", detail: "Add it to your host", tone: "info" } : null;
 }
 
 function personalRoute(tier: ComposioEntry["tier"]): CatalogRoute {
@@ -97,11 +126,12 @@ const connectHref = (slug: string) => `/integrate?view=apps&app=${encodeURICompo
 
 export function appItems(connectors: readonly CanonicalConnector[], composio: readonly ComposioEntry[]): CatalogItem[] {
   const claimed = new Set<string>();
+  const toolkits = new Set(composio.map((toolkit) => toolkit.slug));
   const items: CatalogItem[] = connectors.map((connector) => {
     const personal = PROVISIONED_APP_ROUTES[connector.id];
     if (personal) claimed.add(personal.composio);
     const routes = [
-      hostRoute(connector.id),
+      hostRoute(connector.id, connector.plane === "host_managed"),
       personal ? personalRoute(personal.tier) : null,
       { key: "spine", label: "Spine connector", tone: "primary" } as CatalogRoute,
     ].filter((route): route is CatalogRoute => route !== null);
@@ -109,6 +139,8 @@ export function appItems(connectors: readonly CanonicalConnector[], composio: re
       id: connector.id,
       title: connector.name,
       subtitle: label(connector.category),
+      logo: logoFor(connector.id, toolkits),
+      scope: connector.subjects?.includes("organization") ? "org-or-user" : "user",
       facet: label(connector.category),
       badges: [],
       routes,
@@ -129,6 +161,8 @@ export function appItems(connectors: readonly CanonicalConnector[], composio: re
       id: toolkit.slug,
       title: toolkit.name,
       subtitle: `${label(category)}${toolkit.tools ? ` · ${toolkit.tools} tools` : ""}`,
+      logo: composioLogo(toolkit.slug),
+      scope: "user",
       facet: label(category),
       badges: [],
       routes,
@@ -157,6 +191,7 @@ export function mcpItems(servers: readonly ProvisionedMcpServer[] = PROVISIONED_
         id: server.id,
         title: server.name,
         subtitle: `${label(server.ownerPlane)} · ${server.transport === "http" ? "Remote" : "Local"}`,
+        logo: server.logo,
         facet: label(server.ownerPlane),
         badges: [
           { label: server.state, tone: stateTone[server.state] ?? "neutral" },
@@ -179,6 +214,7 @@ export function hostItems(hosts: readonly ProvisionedHost[] = PROVISIONED_HOSTS)
       id: host.id,
       title: host.name,
       subtitle: hostKinds[host.kind] ?? label(host.kind),
+      logo: host.logo,
       facet: hostKinds[host.kind] ?? label(host.kind),
       badges: host.speaksMcp ? [{ label: "MCP", tone: "info" }] : [],
       routes: [

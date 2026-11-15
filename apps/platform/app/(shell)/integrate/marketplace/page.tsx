@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getSerializableCatalog } from "@spineworkspace/connectors/catalog";
+import { PLATFORM_CONNECTOR_PROVISION } from "@spineworkspace/connectors/registry";
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import { ConsolePage } from "@/components/console/module-page";
 import { AppCatalog } from "@/components/catalog/app-catalog";
@@ -29,7 +30,12 @@ export default async function MarketplacePage({
   if (!viewer) return <SessionRecovery />;
   const query = await searchParams;
   const tab = TABS.find((entry) => entry.id === query.tab)?.id ?? "apps";
-  const connectors = getSerializableCatalog().map(({ id, name, category, authType }) => ({ id, name, category, authType }));
+  const provision = new Map(PLATFORM_CONNECTOR_PROVISION.map((entry) => [entry.connectorId, entry]));
+  const connectors = getSerializableCatalog().map(({ id, name, category, authType }) => ({
+    id, name, category, authType,
+    plane: provision.get(id)?.provisioningPlane,
+    subjects: [...(provision.get(id)?.supportedBindingSubjects ?? [])],
+  }));
 
   return (
     <ConsolePage

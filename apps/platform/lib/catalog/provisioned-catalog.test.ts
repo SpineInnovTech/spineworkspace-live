@@ -12,7 +12,10 @@ describe("provisioned catalog", () => {
   });
 
   it("ships no endpoints, secret references, local paths or commands", () => {
-    expect(generated).not.toMatch(/https?:\/\//);
+    // The only URLs are public logo CDNs.
+    const urls = generated.match(/https?:\/\/[^"\s]+/g) ?? [];
+    expect(urls.length).toBeGreaterThan(0);
+    for (const url of urls) expect(url).toMatch(/^https:\/\/(logos\.composio\.dev\/api\/|cdn\.jsdelivr\.net\/npm\/simple-icons@15\.22\.0\/icons\/)/);
     expect(generated).not.toMatch(/secret_ref|requiredSecretRefs|DESCOPE_|Bearer|\$\{/);
     expect(generated).not.toMatch(/~\/|\/Users\/|Application Support|"command"|"args"|"env"|"headers"/);
   });
@@ -29,8 +32,9 @@ describe("provisioned catalog", () => {
 
 describe("connection routes", () => {
   const connectors = [
-    { id: "github", name: "GitHub", category: "source_control" },
-    { id: "salesforce", name: "Salesforce", category: "crm" },
+    { id: "github", name: "GitHub", category: "source_control", plane: "managed", subjects: ["organization", "user"] },
+    { id: "salesforce", name: "Salesforce", category: "crm", plane: "managed", subjects: ["organization", "user"] },
+    { id: "intercom", name: "Intercom", category: "support", plane: "host_managed", subjects: ["user"] },
   ];
   const composio = [
     { slug: "salesforce", name: "Salesforce", tier: "managed" as const, categories: ["crm"], tools: 120 },
@@ -52,6 +56,14 @@ describe("connection routes", () => {
     expect(salesforce.action?.href).toBe("/integrate?view=apps&app=salesforce");
     const acme = items.find((item) => item.id === "acme_widgets")!;
     expect(acme.routes.map((route) => route.key)).toEqual(["personal-key"]);
+    expect(salesforce.logo).toBe("https://logos.composio.dev/api/salesforce");
+    expect(salesforce.scope).toBe("org-or-user");
+    expect(acme.logo).toBe("https://logos.composio.dev/api/acme_widgets");
+    expect(acme.scope).toBe("user");
+    // A host-managed connector routes through the person's host even without a registry record.
+    const intercom = items.find((item) => item.id === "intercom")!;
+    expect(intercom.routes[0]).toMatchObject({ key: "host", label: "Through your AI host" });
+    expect(intercom.scope).toBe("user");
     // Spine connectors lead the list.
     expect(items.at(-1)?.id).toBe("acme_widgets");
   });

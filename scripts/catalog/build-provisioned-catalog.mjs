@@ -25,6 +25,22 @@ export const SOURCES = Object.freeze({
   composio: "infrastructure/config/connectors/composio-provisioning.json",
 });
 
+/** Composio publishes each toolkit's mark here (the toolkit API's meta.logo). */
+export const COMPOSIO_LOGO_CDN = "https://logos.composio.dev/api";
+/** Simple Icons, pinned as in the design system's app-logo foundation. */
+export const SIMPLE_ICONS_CDN = "https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons";
+
+/** Each AI host's mark: a Composio toolkit where one exists, else its Simple Icons slug. */
+const HOST_MARKS = {
+  cursor: ["composio", "cursor"], codex: ["composio", "openai"], "openai-chatgpt": ["composio", "openai"],
+  perplexity: ["composio", "perplexityai"], gemini: ["composio", "gemini"], "google-gemini": ["composio", "gemini"],
+  antigravity: ["composio", "gemini"], jules: ["composio", "gemini"], grok: ["composio", "grok"], "gh-cli": ["composio", "github"],
+  "claude-code": ["simple", "claude"], "claude-desktop": ["simple", "claude"], windsurf: ["simple", "windsurf"],
+  zed: ["simple", "zedindustries"], kiro: ["simple", "kiro"], devin: ["simple", "devin"], opencode: ["simple", "opencode"],
+  lovable: ["simple", "lovable"],
+};
+const mark = ([cdn, slug]) => (cdn === "composio" ? `${COMPOSIO_LOGO_CDN}/${slug}` : `${SIMPLE_ICONS_CDN}/${slug}.svg`);
+
 /** Configuration roots in host-adapters.json that are not hosts a person uses. */
 const NON_HOST_KINDS = new Set(["shared-root", "repo"]);
 
@@ -56,11 +72,19 @@ export function buildProvisionedCatalog(read = (path) => readFileSync(resolve(RO
   const capabilityFile = JSON.parse(raw.capabilities);
   const composio = JSON.parse(raw.composio);
 
+  const toolkitSlugs = new Set((composio.toolkits ?? []).map((toolkit) => toolkit.slug));
+  const markFor = (key) => {
+    const slug = key.replace(/-/g, "_");
+    if (toolkitSlugs.has(key)) return `${COMPOSIO_LOGO_CDN}/${key}`;
+    if (toolkitSlugs.has(slug)) return `${COMPOSIO_LOGO_CDN}/${slug}`;
+    return `${SIMPLE_ICONS_CDN}/${key.split(/[-_]/)[0].toLowerCase()}.svg`;
+  };
   const servers = registry.servers
     .map((server) => ({
       id: server.id,
       name: displayName(server.id),
       bindingKey: typeof server.binding_key === "string" ? server.binding_key : server.id,
+      logo: markFor(typeof server.binding_key === "string" ? server.binding_key : server.id),
       transport: server.transport === "stdio" ? "stdio" : "http",
       ownerPlane: String(server.owner_plane ?? "unassigned"),
       state: String(server.state ?? "registered"),
@@ -80,6 +104,7 @@ export function buildProvisionedCatalog(read = (path) => readFileSync(resolve(RO
       name: typeof adapter.name === "string" ? adapter.name : displayName(adapter.id),
       kind: String(adapter.kind),
       family: typeof adapter.host_family === "string" ? adapter.host_family : adapter.id,
+      logo: mark(HOST_MARKS[adapter.id] ?? ["simple", adapter.id.replace(/[^a-z0-9]/g, "")]),
       speaksMcp: Boolean(adapter.mcp),
       skills: Boolean(adapter.skills),
       plugins: Boolean(adapter.plugins),
@@ -130,6 +155,8 @@ export interface ProvisionedMcpServer {
   name: string;
   /** The app or connector this server serves, when it matches a catalog id. */
   bindingKey: string;
+  /** Public CDN mark: Composio's toolkit logo, else Simple Icons. */
+  logo: string;
   transport: "http" | "stdio";
   ownerPlane: string;
   state: string;
@@ -146,6 +173,7 @@ export interface ProvisionedHost {
   name: string;
   kind: string;
   family: string;
+  logo: string;
   speaksMcp: boolean;
   skills: boolean;
   plugins: boolean;

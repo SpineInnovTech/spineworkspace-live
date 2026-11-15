@@ -1,12 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Search } from "lucide-react";
 import { Input, PlatformBadge } from "@spineworkspace/design-system";
-import type { CatalogItem, CatalogRoute } from "@/lib/catalog/catalog-items";
+import { SCOPE_LABEL, type CatalogItem, type CatalogRoute, type CatalogScope } from "@/lib/catalog/catalog-items";
 
 const PAGE = 24;
+
+/** The app's published mark from a public CDN; its initial when the image does not load. */
+function Mark({ item }: { item: CatalogItem }) {
+  const [failed, setFailed] = useState(false);
+  const image = useRef<HTMLImageElement>(null);
+  // A server-rendered image can fail before hydration attaches onError.
+  useEffect(() => {
+    const element = image.current;
+    if (element?.complete && element.naturalWidth === 0) setFailed(true);
+  }, [item.logo]);
+  return (
+    <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-background text-sm font-semibold text-link" aria-hidden="true">
+      {item.logo && !failed ? (
+        // eslint-disable-next-line @next/next/no-img-element -- third-party CDN marks, sized and lazy
+        <img ref={image} src={item.logo} alt="" width={24} height={24} loading="lazy" decoding="async" referrerPolicy="no-referrer" className={`size-6 object-contain ${item.logo.includes("simple-icons") ? "dark:invert" : ""}`} onError={() => setFailed(true)} />
+      ) : (
+        item.title.slice(0, 1).toUpperCase()
+      )}
+    </span>
+  );
+}
 
 const routeFilters: { key: "all" | CatalogRoute["key"]; label: string }[] = [
   { key: "all", label: "All" },
@@ -36,6 +57,8 @@ export function CatalogBrowser({
   const [query, setQuery] = useState("");
   const [facet, setFacet] = useState("all");
   const [route, setRoute] = useState<(typeof routeFilters)[number]["key"]>("all");
+  const [scope, setScope] = useState<"all" | CatalogScope>("all");
+  const scopes = useMemo(() => [...new Set(items.map((item) => item.scope).filter((value): value is CatalogScope => Boolean(value)))], [items]);
   const [limit, setLimit] = useState(PAGE);
   const facets = useMemo(() => [...new Set(items.map((item) => item.facet))].sort(), [items]);
   const available = useMemo(() => new Set(items.flatMap((item) => item.routes.map((entry) => entry.key))), [items]);
@@ -45,9 +68,10 @@ export function CatalogBrowser({
       (item) =>
         (!needle || item.search.includes(needle)) &&
         (facet === "all" || item.facet === facet) &&
-        (route === "all" || item.routes.some((entry) => entry.key === route))
+        (route === "all" || item.routes.some((entry) => entry.key === route)) &&
+        (scope === "all" || item.scope === scope)
     );
-  }, [items, query, facet, route]);
+  }, [items, query, facet, route, scope]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -64,6 +88,15 @@ export function CatalogBrowser({
             {facets.map((value) => <option key={value} value={value}>{value}</option>)}
           </select>
         </label>
+        {scopes.length > 1 ? (
+          <label className="flex min-w-44 flex-col gap-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Who it belongs to
+            <select value={scope} onChange={(event) => { setScope(event.target.value as "all" | CatalogScope); setLimit(PAGE); }} className="h-9 rounded-md border border-border bg-card px-2 text-sm font-normal normal-case tracking-normal text-foreground">
+              <option value="all">Anyone</option>
+              {scopes.map((value) => <option key={value} value={value}>{SCOPE_LABEL[value]}</option>)}
+            </select>
+          </label>
+        ) : null}
       </div>
       {routeFilter ? (
         <div role="group" aria-label="How it connects" className="flex flex-wrap gap-1.5">
@@ -85,12 +118,11 @@ export function CatalogBrowser({
           {visible.slice(0, limit).map((item) => (
             <li key={item.id} className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
               <div className="flex items-start gap-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-sm font-semibold text-link" aria-hidden="true">
-                  {item.title.slice(0, 1).toUpperCase()}
-                </span>
+                <Mark item={item} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-foreground">{item.title}</p>
                   <p className="truncate text-xs text-muted-foreground">{item.subtitle}</p>
+                  {item.scope ? <p className="mt-1 text-[11px] font-medium text-muted-foreground">{SCOPE_LABEL[item.scope]}</p> : null}
                 </div>
                 {item.badges.length ? <div className="flex shrink-0 flex-col items-end gap-1">{item.badges.map((badge) => <PlatformBadge key={badge.label} variant={badge.tone}>{badge.label}</PlatformBadge>)}</div> : null}
               </div>
