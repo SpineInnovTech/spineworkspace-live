@@ -132,6 +132,10 @@ customization changes authorization, creates competing business truth or bypasse
 customer's existing applications through the ecosystem and carries them through consent, binding
 and activation to verified use, comes first
 ([ADR-2026-11-16-04](docs/canonical/adr/ADR-2026-11-16-04-discovery-agent-first-for-existing-applications.md)).
+Every Workbench, wherever it is hosted, uses the one Spine AI Model Control Plane: Models.dev
+supplies metadata, and BYOK credentials, model selection, routing, metering and governed execution
+stay in the Platform. No frontend holds provider keys or model policy
+([ADR-2026-11-16-05](docs/canonical/adr/ADR-2026-11-16-05-one-spine-ai-model-control-plane.md)).
 
 Read and follow [`docs/canon/E2E-FIRST-DELIVERY-DOCTRINE.md`](docs/canon/E2E-FIRST-DELIVERY-DOCTRINE.md) before delivery, testing, deployment or credentials work. One complete, demonstrably working user journey has priority over **routine secret rotation, API-key churn and optional vault/infrastructure cleanup**. Only a verified compromised credential, a credential directly blocking that journey, or an immediate material security requirement justifies a minimal repair. Do not turn these exceptions into broad key-rotation projects. Preserve authorization and secret-safety boundaries.
 

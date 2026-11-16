@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-16 — One Spine AI Model Control Plane: Models.dev and BYOK for every Workbench
+
+- ADR-2026-11-16-05 (founder direction, accepted): every Workbench, wherever it is hosted, consumes one Spine AI Model Control Plane built on `@spineworkspace/model-gateway`. Models.dev supplies metadata only; BYOK credentials live in a tenant-scoped encrypted vault and never reach a browser, a frontend's configuration or GitHub; routing is capability-aware; execution stays governed in the Twin runtime; model settings follow the user across hosts. Two commercial modes: Spine-managed AI with plan allowances, and BYOK with the provider paid directly (ADR-2026-11-16-03 decision 9).
+- Audit (step 1): `model-gateway` already covers catalogue loading, host-first routing and an execution ledger, but there is no BYOK (credential intake was retired with HTTP 410), no Gateway operation for models, two Models.dev loaders, and 22 source files calling providers (17) or Workers AI (6) outside the gateway, one of them both. The Figma Make reference app holds provider keys in its own environment. [Evidence](evidence/2026-11-16/ai-model-control-plane-audit.md)
+- Acceptance test: the same user moves from a Figma-hosted Workbench to a Replit- or Lovable-hosted one and keeps model choices and BYOK configuration without re-entering keys.
+- Trace: SPINE-TWIN, SPINE-AUTH, SPINE-GOV, SPINE-OPS
+- Boundary: decision record and read-only audit. No model route, credential store, Gateway operation, frontend or deployment changed.
+
 ## 2026-11-16 — Discovery Agent first; frontend liberty
 
 - ADR-2026-11-16-04 (founder direction): the Discovery Agent is the delivery priority and the primary path for existing applications. It finds a customer's existing applications through the ecosystem and carries each one along a governed path — found, proposed, consented, bound, activated, verified — never automatically; discovery is not eligibility (canon 38, Rule 7). The runtime agent in `services/iw-agent-runtime` and the D1 orchestrator in `packages/discovery-fabric` become one capability with one inventory. The Replit pairing proof and plans and subscriptions follow, in that order.

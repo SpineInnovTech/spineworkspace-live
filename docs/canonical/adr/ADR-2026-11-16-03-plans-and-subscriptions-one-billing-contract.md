@@ -55,6 +55,10 @@ pairing proof)
 8. **Sequencing.** Implementation follows the Discovery Agent path (ADR-2026-11-16-04) and the
    Replit pairing proof (ADR-2026-11-16-02). Validation runs through the local hard gates while
    CircleCI and GitHub Actions are waiting on credits.
+9. **AI usage has two commercial modes** (ADR-2026-11-16-05). Spine-managed AI is part of a plan,
+   with defined usage allowances. With BYOK the customer pays the model provider directly, and the
+   subscription covers the Platform, Workbench, governance and orchestration. Models.dev pricing is
+   reference metadata, never billing data.
 
 ## Not decided here
 
