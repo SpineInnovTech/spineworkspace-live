@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-16 — Headless Platform and frontend pairing
+
+- Record ADR-2026-11-16-01: the Platform stays central, headless and authoritative in this repository; Lovable, Figma, Replit and comparable tools may develop and host Workbenches; One Auth and One Access remain the only identity and authorization authorities.
+- Add the Frontend Beacon pairing contract v1 (`contracts/frontend-pairing/`): discovery → public ACK → One Auth → One Access → authorized connection manifest. It is a profile over operations the platform contract already publishes. `pnpm run check:frontend-pairing` verifies it, and `-- --live` checks the production catalogue.
+- Contract 1.1.0 resolves two review findings on PR #828. The manifest schema accepts the lock exactly as `--print-lock` prints it, and the validator fails if they disagree. A server-verified organization choice is forwarded as `x-tenant-id` with the bearer credential only, so a user with several memberships can pair; the Gateway still rechecks membership on every request. Proof: reference checks 21/21 and 5/5 live; validator clean offline and against production (57 operations); five mutations each caught.
+- ADR-2026-11-15-02 (proposed on `dev` on 2026-11-15) is superseded by ADR-2026-11-16-01. Both carry cross-references, the earlier text is kept unchanged as history, and the deployment-ownership declaration it introduced stays in force. `docs/operations/deployment-ownership.md` now points at the accepted record.
+- ADR-2026-11-16-01 decision 9, founder principle: Workbenches are portable, extensible and customer-customizable. The Platform publishes the Workbench definition and frontends render and extend it at personal, workspace and developer level; no customization changes authorization, creates competing business truth or bypasses governance. Navigation stays inside the fixed sidebar grammar, and sync back into Figma is never assumed.
+- Proposed ADR-2026-11-16-02: Workbench delivery — deploy, pair, customize and publish through one Spine Deployment Bridge, with Replit as the first adapter proof, then Lovable and v0, and validation that does not depend on CircleCI or GitHub Actions. Nothing in it is implemented.
+- Integrated with `dev` and retargeted to `dev`. CircleCI and GitHub Actions have no credits, so the twelve hard gates ran locally: all pass once three sandbox-only conditions are corrected (the TLS proxy's CA, rootless Docker port publishing and an exported `NODE_ENV`). No failure belongs to the PR or to `dev`'s code. [Evidence](evidence/2026-11-16/frontend-pairing-dev-integration.md)
+- Trace: SPINE-ECO, SPINE-GOV, SPINE-UI
+- Boundary: contract, documents and a validator only. No Gateway route, schema, deployment, DNS record or database changed. Three Gateway operations are proposed and not served. A paired run with a real One Auth session is not yet demonstrated. [Evidence](evidence/2026-11-16/frontend-pairing-foundation.md)
+
 ## 2026-11-15 — Deployment ownership: the Platform stays central, Workbenches deploy from any tool
 
 - `config/deployments/deployment-ownership.json` records every deployable unit, its tier and every mechanism that can deploy it: 25 units (19 Platform Workers and 6 frontends), 15 deployers, and 36 Wrangler configs and 9 apps that have no deployer, each with a reason. [Guide](operations/deployment-ownership.md).

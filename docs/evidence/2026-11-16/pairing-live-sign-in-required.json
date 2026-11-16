@@ -1,0 +1,578 @@
+{
+  "manifestVersion": "spineworkspace-frontend-connection-manifest.v1",
+  "pairing": {
+    "profile": "spineworkspace-frontend-pairing.v1",
+    "state": "sign_in_required",
+    "correlationId": "c88d3139-fbc8-43a3-bf8b-78f4d964cffe",
+    "at": "2026-11-16T06:15:58.560Z",
+    "composedBy": "frontend-server",
+    "steps": [
+      {
+        "id": "beacon",
+        "status": "ok",
+        "httpStatus": 200
+      },
+      {
+        "id": "ack",
+        "status": "ok",
+        "httpStatus": 200
+      },
+      {
+        "id": "one-auth",
+        "status": "blocked",
+        "httpStatus": null,
+        "detail": "No One Auth session on this host."
+      },
+      {
+        "id": "one-access",
+        "status": "skipped",
+        "httpStatus": null
+      },
+      {
+        "id": "connection-manifest",
+        "status": "skipped",
+        "httpStatus": null
+      }
+    ]
+  },
+  "frontend": {
+    "id": "local-test",
+    "version": "0.0.0",
+    "host": "localhost",
+    "tool": "node",
+    "contractLock": {
+      "profile": "spineworkspace-frontend-pairing.v1",
+      "profileSha256": "b840b83d80b178215e8d1c4601d66aed1d477c8e8f78b25ac8997ec2c11f3992",
+      "contractVersion": "spineworkspace-platform-contract.v2"
+    }
+  },
+  "platform": {
+    "gatewayOrigin": "https://gateway.spineworkspace.com",
+    "catalogVersion": "spineworkspace-platform-catalog.v1",
+    "contractVersion": "spineworkspace-platform-contract.v2",
+    "apiVersion": "v1",
+    "operationCount": 57,
+    "audiences": ["public", "workbench", "host", "external-assistant", "provider", "ops"],
+    "events": [
+      "execution.package.state_changed",
+      "execution.outcome.verified",
+      "capability.plan.state_changed",
+      "workbench.stream"
+    ],
+    "mcpTools": ["spine_network", "workbench_mcp_pool"],
+    "directServiceAccess": "disabled",
+    "missingRequiredOperations": []
+  },
+  "identity": null,
+  "access": null,
+  "sections": {
+    "gateway": {
+      "status": "available",
+      "operations": [
+        {
+          "operationId": "session_entry",
+          "method": "GET",
+          "path": "/api/v1/entry",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "workspace_discovery",
+          "method": "GET",
+          "path": "/api/v1/workspace/discovery",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "projection_profile",
+          "method": "GET",
+          "path": "/api/v1/projections/profile",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "projection_compose",
+          "method": "GET",
+          "path": "/api/v1/projections/compose/{department}",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "projection_entity360",
+          "method": "GET",
+          "path": "/api/v1/projections/entity360/{entityId}",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "workspace_canvas",
+          "method": "POST",
+          "path": "/api/v1/workspace/canvas",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "context_fetch",
+          "method": "POST",
+          "path": "/api/v1/context:fetch",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "platform_catalogue",
+          "method": "GET",
+          "path": "/api/v1/platform",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "platform_packages",
+          "method": "GET",
+          "path": "/api/v1/platform/packages",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "platform_services",
+          "method": "GET",
+          "path": "/api/v1/platform/services",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "platform_endpoints",
+          "method": "GET",
+          "path": "/api/v1/platform/endpoints",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "platform_openapi",
+          "method": "GET",
+          "path": "/api/v1/platform/openapi.json",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "session_me",
+          "method": "GET",
+          "path": "/api/v1/auth/me",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "session_actor",
+          "method": "GET",
+          "path": "/api/v1/workbench/actor",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "work_list",
+          "method": "GET",
+          "path": "/api/v1/work",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "work_create",
+          "method": "POST",
+          "path": "/api/v1/work",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "twin_ask",
+          "method": "POST",
+          "path": "/api/v1/cognitive/twin/ask",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "twin_plan",
+          "method": "POST",
+          "path": "/api/v1/cognitive/twin/assign",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "twin_signals",
+          "method": "POST",
+          "path": "/api/v1/cognitive/twin/signals",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "twin_propose",
+          "method": "POST",
+          "path": "/api/v1/twin/propose",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "twin_handoff",
+          "method": "POST",
+          "path": "/api/v1/twin/handoff",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "execution_prepare",
+          "method": "POST",
+          "path": "/api/v1/handoff/prepare",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "execution_decide",
+          "method": "POST",
+          "path": "/api/v1/handoff/{packageId}/approve",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "execution_state",
+          "method": "GET",
+          "path": "/api/v1/handoff/{packageId}/state",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "capability_resolve",
+          "method": "POST",
+          "path": "/api/v1/workbench/capabilities/resolve",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "capability_prepare",
+          "method": "POST",
+          "path": "/api/v1/workbench/capabilities/{capabilityId}/invoke",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "capability_approve",
+          "method": "POST",
+          "path": "/api/v1/workbench/capability-plans/{planId}/approve",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "capability_cancel",
+          "method": "POST",
+          "path": "/api/v1/workbench/capability-plans/{planId}/cancel",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "capability_plans_pending",
+          "method": "GET",
+          "path": "/api/v1/workbench/capability-plans",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "workbench_connected_ecosystem",
+          "method": "GET",
+          "path": "/api/v1/workbench/connected-ecosystem",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "workbench_mcp_pool",
+          "method": "GET",
+          "path": "/api/v1/workbench/mcp-pool",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "connector_catalog",
+          "method": "GET",
+          "path": "/api/v1/connectors/catalog",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "connector_list",
+          "method": "GET",
+          "path": "/api/v1/connectors/list",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "connector_sync_status",
+          "method": "GET",
+          "path": "/api/v1/connectors/sync-status",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "connector_sync_status_provider",
+          "method": "GET",
+          "path": "/api/v1/connectors/{provider}/sync-status",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "integration_list",
+          "method": "GET",
+          "path": "/api/v1/integrations",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "integration_status",
+          "method": "GET",
+          "path": "/api/v1/integrations/{provider}",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "integration_authorize",
+          "method": "POST",
+          "path": "/api/v1/integrations/{provider}/authorize",
+          "stability": "retired",
+          "served": true
+        },
+        {
+          "operationId": "integration_disconnect",
+          "method": "DELETE",
+          "path": "/api/v1/integrations/{provider}",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "integration_host_estate",
+          "method": "GET",
+          "path": "/api/v1/integrations/host-estate",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "integration_mcp_servers_list",
+          "method": "GET",
+          "path": "/api/v1/integrations/mcp/servers",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "integration_mcp_servers_register",
+          "method": "POST",
+          "path": "/api/v1/integrations/mcp/servers",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "workspace_projection",
+          "method": "GET",
+          "path": "/api/v1/workspace/projection/{department}",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "workspace_entities",
+          "method": "GET",
+          "path": "/api/v1/workspace/entities",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "workspace_connectors",
+          "method": "GET",
+          "path": "/api/v1/workspace/connectors",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "workspace_register_connector",
+          "method": "POST",
+          "path": "/api/v1/workspace/register-connector",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "knowledge_search",
+          "method": "GET",
+          "path": "/api/v1/knowledge/search",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "continuity_status",
+          "method": "GET",
+          "path": "/api/v1/continuity",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "spine_network_operation",
+          "method": "POST",
+          "path": "/api/v1/spine-network/{operation}",
+          "stability": "additive",
+          "served": true
+        }
+      ]
+    },
+    "capabilities": {
+      "status": "blocked",
+      "operations": [
+        {
+          "operationId": "workspace_discovery",
+          "method": "GET",
+          "path": "/api/v1/workspace/discovery",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "workbench_connected_ecosystem",
+          "method": "GET",
+          "path": "/api/v1/workbench/connected-ecosystem",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "workbench_mcp_pool",
+          "method": "GET",
+          "path": "/api/v1/workbench/mcp-pool",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "capability_resolve",
+          "method": "POST",
+          "path": "/api/v1/workbench/capabilities/resolve",
+          "stability": "stable",
+          "served": true
+        }
+      ]
+    },
+    "projections": {
+      "status": "blocked",
+      "operations": [
+        {
+          "operationId": "projection_profile",
+          "method": "GET",
+          "path": "/api/v1/projections/profile",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "projection_compose",
+          "method": "GET",
+          "path": "/api/v1/projections/compose/{department}",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "workspace_projection",
+          "method": "GET",
+          "path": "/api/v1/workspace/projection/{department}",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "projection_entity360",
+          "method": "GET",
+          "path": "/api/v1/projections/entity360/{entityId}",
+          "stability": "additive",
+          "served": true
+        }
+      ]
+    },
+    "twin": {
+      "status": "blocked",
+      "operations": [
+        {
+          "operationId": "twin_ask",
+          "method": "POST",
+          "path": "/api/v1/cognitive/twin/ask",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "twin_plan",
+          "method": "POST",
+          "path": "/api/v1/cognitive/twin/assign",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "twin_signals",
+          "method": "POST",
+          "path": "/api/v1/cognitive/twin/signals",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "twin_propose",
+          "method": "POST",
+          "path": "/api/v1/twin/propose",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "twin_handoff",
+          "method": "POST",
+          "path": "/api/v1/twin/handoff",
+          "stability": "additive",
+          "served": true
+        }
+      ]
+    },
+    "governance": {
+      "status": "blocked",
+      "operations": [
+        {
+          "operationId": "capability_prepare",
+          "method": "POST",
+          "path": "/api/v1/workbench/capabilities/{capabilityId}/invoke",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "capability_plans_pending",
+          "method": "GET",
+          "path": "/api/v1/workbench/capability-plans",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "capability_approve",
+          "method": "POST",
+          "path": "/api/v1/workbench/capability-plans/{planId}/approve",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "capability_cancel",
+          "method": "POST",
+          "path": "/api/v1/workbench/capability-plans/{planId}/cancel",
+          "stability": "additive",
+          "served": true
+        },
+        {
+          "operationId": "execution_prepare",
+          "method": "POST",
+          "path": "/api/v1/handoff/prepare",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "execution_decide",
+          "method": "POST",
+          "path": "/api/v1/handoff/{packageId}/approve",
+          "stability": "stable",
+          "served": true
+        },
+        {
+          "operationId": "execution_state",
+          "method": "GET",
+          "path": "/api/v1/handoff/{packageId}/state",
+          "stability": "stable",
+          "served": true
+        }
+      ]
+    }
+  }
+}

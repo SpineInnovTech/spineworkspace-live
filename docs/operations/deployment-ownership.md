@@ -14,8 +14,10 @@ is the source. This page explains it.
 - **Frontends deploy from any compatible tool.** Workbenches, control apps and sites use their
   tool's own pipeline: Vercel Git for the root project, Lovable Cloud for the commercial
   workbenches, Mintlify for docs, and Figma Make, Replit or a custom pipeline when a workbench is
-  added. They reach the Platform only through its published contract: the Gateway today, with
-  pairing proposed in [ADR-2026-11-15-02](../canonical/adr/ADR-2026-11-15-02-platform-central-workbench-pairing.md).
+  added. They reach the Platform only through its published contract: the Gateway today, paired
+  through [`contracts/frontend-pairing/`](../../contracts/frontend-pairing/README.md) under
+  [ADR-2026-11-16-01](../canonical/adr/ADR-2026-11-16-01-headless-platform-externally-hosted-workbenches.md),
+  which supersedes ADR-2026-11-15-02.
 - **One shared gate.** The CircleCI `gate` job is the authority for hard gates. Vercel CI
   (`scripts/vercel-ci/gates.json`) and the GitHub port (`.github/workflows/gate.yml`) mirror it.
   The tool a team picks changes who deploys, never which checks run.

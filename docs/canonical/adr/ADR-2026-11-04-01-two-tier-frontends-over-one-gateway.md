@@ -1,6 +1,8 @@
 # ADR-2026-11-04-01: Two frontend tiers over one gateway contract
 
 **Status:** Accepted
+**Superseded in part (2026-11-16):** ADR-2026-11-16-01 lifts the split of frontend tiers by tool. The Gateway
+contract table and the "gateway is the only coupling" rule below still hold.
 **Date:** 2026-11-04
 **Decider:** Founder (direction given in the v0 consolidation chat, 2026-11-04)
 **Relates to:** ADR-2026-11-03-01 (Neon Auth is product login), AUTH-01 hardening (PR #785),

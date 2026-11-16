@@ -1,11 +1,27 @@
 # ADR-2026-11-15-02: The Platform stays central; Workbenches pair from any compatible tool
 
-**Status:** Proposed
+**Status:** Superseded by [ADR-2026-11-16-01](ADR-2026-11-16-01-headless-platform-externally-hosted-workbenches.md) on 2026-11-16 (was Proposed)
 **Date:** 2026-11-15
 **Decider:** Founder (direction given 2026-11-15)
 **Relates to:** ADR-2026-11-04-01 (two frontend tiers over one gateway contract),
 `docs/canonical/38-HOST-CONNECTED-WORKBENCH-AND-MEMORY-CANON.md`,
 `config/deployments/deployment-ownership.json`, `config/hosts/host-adapters.json`
+
+## Superseded
+
+[ADR-2026-11-16-01](ADR-2026-11-16-01-headless-platform-externally-hosted-workbenches.md) is the
+accepted record of this decision. This proposal is kept unchanged below as decision history; do not
+extend it. Where each part now lives:
+
+| This proposal                                                      | Now                                                                                                                                                                 |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Decision 1: the Platform stays central and authoritative           | ADR-2026-11-16-01 decision 1                                                                                                                                        |
+| Decision 2: portable Workbenches, one governed Platform release    | ADR-2026-11-16-01 decisions 2 and 8. `config/deployments/deployment-ownership.json` and `check:deployment-ownership` stay in force unchanged                        |
+| Decision 3: Spine Beacon Discovery & Pairing Protocol              | ADR-2026-11-16-01 decision 7 and the contract [`contracts/frontend-pairing/`](../../../contracts/frontend-pairing/README.md) (`spineworkspace-frontend-pairing.v1`) |
+| Discovery document at `/.well-known/spine-platform`                | Not adopted. The served `GET /api/v1/platform` and `GET /api/v1/platform/endpoints` are the beacon and the ACK                                                      |
+| Persistent, versioned frontend registration; registration-fed CORS | Proposed in the contract as `POST /api/v1/frontends/pairings` and `GET /api/v1/frontends/registry`. Not served                                                      |
+| Amendment of canon 38 §1.2                                         | ADR-2026-11-16-01 decision 1 and its Consequences: `apps/web` stays a serving implementation and rollback target                                                    |
+| Open questions                                                     | ADR-2026-11-16-01 § Relationship to ADR-2026-11-15-02                                                                                                               |
 
 ## Context
 
