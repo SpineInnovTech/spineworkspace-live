@@ -76,6 +76,12 @@ Open items are printed as notes and do not fail the gate.
 - **A Workbench from a new tool:** add the tool to `frontendTools` if it is new, add an external
   unit (tier `workbench`, with its source) and a deployer naming the `tool`. A frontend tool can
   never target a Platform unit.
+- **A site another repository deploys:** add an external unit (tier `site`, with its source) and
+  its deployers, and record its hosts under `externalSurfaces` in
+  `config/deployments/product-release-topology.json` so no release surface here can claim them.
+  The company site `spineinnovtech.com` is the example: `SpineInnovTech/spinemarketing` deploys it
+  as the Cloudflare Worker `spineinnovtech-marketing`, and `apps/marketing` is the product site for
+  `spineworkspace.com` only (ADR-2026-11-16-06).
 - **A Worker that is not released yet:** add an `unmanaged` entry with the reason.
 
 Boundary: repository declarations only. The check does not read Vercel, Cloudflare, Lovable or

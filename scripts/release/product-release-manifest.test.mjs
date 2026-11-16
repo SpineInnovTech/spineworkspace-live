@@ -21,13 +21,58 @@ const previousManifest = {
 describe("product release manifest", () => {
   test("maps the verified logical product topology to registered release targets", () => {
     assert.deepEqual(validateProductReleaseTopology(topology), []);
-    const corporate = topology.surfaces.find((surface) => surface.id === "corporate-marketing");
     const product = topology.surfaces.find((surface) => surface.id === "product-marketing");
-    assert.deepEqual(corporate.artifactTargets, ["marketing"]);
     assert.deepEqual(product.artifactTargets, ["marketing"]);
     assert.equal(
       topology.knownGaps.some((gap) => gap.id === "platform-control-board"),
       true
+    );
+  });
+
+  test("records the company site as external: spinemarketing deploys it, this repository does not", () => {
+    assert.equal(
+      topology.surfaces.some((surface) => surface.id === "corporate-marketing"),
+      false
+    );
+    const corporate = topology.externalSurfaces.find(
+      (surface) => surface.id === "corporate-marketing"
+    );
+    assert.equal(corporate.repository, "SpineInnovTech/spinemarketing");
+    assert.match(corporate.deployment, /spineinnovtech-marketing/);
+    assert.ok(corporate.entrypoints.includes("https://spineinnovtech.com"));
+    for (const surface of topology.surfaces)
+      for (const entrypoint of surface.entrypoints)
+        assert.doesNotMatch(new URL(entrypoint).host, /spineinnovtech/);
+  });
+
+  test("rejects a release surface that claims an externally owned entrypoint", () => {
+    const errors = validateProductReleaseTopology({
+      ...topology,
+      surfaces: [
+        ...topology.surfaces,
+        {
+          id: "corporate-from-here",
+          owner: "apps/marketing",
+          artifactTargets: ["marketing"],
+          entrypoints: ["https://spineinnovtech.com"],
+        },
+      ],
+    }).join("\n");
+    assert.match(errors, /belongs to external surface corporate-marketing/);
+    assert.match(
+      validateProductReleaseTopology({
+        ...topology,
+        externalSurfaces: [
+          {
+            id: "self",
+            repository: topology.repository,
+            deployment: "here",
+            artifactTargets: ["marketing"],
+            entrypoints: ["https://example.test"],
+          },
+        ],
+      }).join("\n"),
+      /must name another repository/
     );
   });
 
@@ -62,7 +107,6 @@ describe("product release manifest", () => {
     );
     for (const surfaceId of [
       "product-marketing",
-      "corporate-marketing",
       "human-workbench",
       "twin-workbench",
       "domain-workbenches",
@@ -70,6 +114,10 @@ describe("product release manifest", () => {
     ]) {
       assert.ok(manifest.surfaces.some((surface) => surface.id === surfaceId));
     }
+    assert.deepEqual(
+      manifest.externalSurfaces.map((surface) => [surface.id, surface.repository]),
+      [["corporate-marketing", "SpineInnovTech/spinemarketing"]]
+    );
   });
 
   test("fails closed when a partial release has no prior immutable artifact", () => {

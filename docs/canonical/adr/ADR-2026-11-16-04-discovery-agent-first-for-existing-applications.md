@@ -9,6 +9,11 @@ Agent; Rule 7, discovery is not eligibility), [`docs/canon/DISCOVERY-FABRIC-D1.m
 1, 7 and 9, [ADR-2026-11-16-02](ADR-2026-11-16-02-workbench-delivery-through-one-deployment-bridge.md),
 [ADR-2026-11-16-03](ADR-2026-11-16-03-plans-and-subscriptions-one-billing-contract.md)
 
+**Amended (2026-11-16) by [ADR-2026-11-16-06](ADR-2026-11-16-06-one-company-one-product-ecosystem-one-platform.md):**
+decision 1's single delivery priority is superseded: work runs in parallel tracks ordered by real
+dependencies (ADR-2026-11-16-06 decision 8). Decisions 2 to 6 and the first slice stand; the slice
+is exercised by the Integration Manager track and the first Customer Success end-to-end proof.
+
 ## Context
 
 - The product promise is to bring business context and approval controls into the applications a

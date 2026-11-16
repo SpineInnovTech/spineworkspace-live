@@ -9,6 +9,11 @@ decisions 2 and 7 to 9, [`contracts/frontend-pairing/`](../../../contracts/front
 **Relates to:** ADR-2026-11-15-06 and ADR-2026-11-15-07 (Developer Studio), proposed in the
 2026-11-15 canonical update pack and not yet in this repository
 
+**Amended (2026-11-16) by [ADR-2026-11-16-06](ADR-2026-11-16-06-one-company-one-product-ecosystem-one-platform.md):**
+Replit is no longer the prerequisite first adapter. Figma Make, Lovable, Replit, v0 and Vercel, and
+custom frontends proceed in parallel against the same pairing contract, and each is ready only when
+its deployed runtime passes the contract and acceptance tests (ADR-2026-11-16-06 decision 5).
+
 ## Context
 
 - ADR-2026-11-16-01 lets any compatible tool develop and host a Workbench (decision 2), requires

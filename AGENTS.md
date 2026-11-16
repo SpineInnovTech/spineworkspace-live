@@ -132,10 +132,25 @@ customization changes authorization, creates competing business truth or bypasse
 customer's existing applications through the ecosystem and carries them through consent, binding
 and activation to verified use, comes first
 ([ADR-2026-11-16-04](docs/canonical/adr/ADR-2026-11-16-04-discovery-agent-first-for-existing-applications.md)).
+That single first priority is superseded by the parallel tracks of ADR-2026-11-16-06; the Discovery
+Agent lifecycle itself is unchanged.
 Every Workbench, wherever it is hosted, uses the one Spine AI Model Control Plane: Models.dev
 supplies metadata, and BYOK credentials, model selection, routing, metering and governed execution
 stay in the Platform. No frontend holds provider keys or model policy
 ([ADR-2026-11-16-05](docs/canonical/adr/ADR-2026-11-16-05-one-spine-ai-model-control-plane.md)).
+
+**Founder production-launch direction — 2026-11-16:** one company, one product ecosystem, one
+Platform. Spine InnovTech's `spineinnovtech.com` is deployed from `SpineInnovTech/spinemarketing`
+as the Worker `spineinnovtech-marketing`; SpineWorkspace's `spineworkspace.com` is `apps/marketing`,
+which must never claim the company hosts. The Spine Intelligence Platform stays the only authority
+and can be consumed without the first-party Workbench. Seven customer-facing solution compositions
+sit on the Solution Entry Contract and the 13-domain ontology
+(`packages/workbench-config/src/solution-compositions.ts`) and add no backend, identity system or
+Twin. No frontend environment is the master: Figma Make, Lovable, Replit, v0/Vercel and custom
+frontends proceed in parallel against one pairing contract, and an environment is ready only when
+its deployed runtime passes the acceptance tests. Razorpay is the initial billing provider behind a
+provider-neutral adapter
+([ADR-2026-11-16-06](docs/canonical/adr/ADR-2026-11-16-06-one-company-one-product-ecosystem-one-platform.md)).
 
 Read and follow [`docs/canon/E2E-FIRST-DELIVERY-DOCTRINE.md`](docs/canon/E2E-FIRST-DELIVERY-DOCTRINE.md) before delivery, testing, deployment or credentials work. One complete, demonstrably working user journey has priority over **routine secret rotation, API-key churn and optional vault/infrastructure cleanup**. Only a verified compromised credential, a credential directly blocking that journey, or an immediate material security requirement justifies a minimal repair. Do not turn these exceptions into broad key-rotation projects. Preserve authorization and secret-safety boundaries.
 

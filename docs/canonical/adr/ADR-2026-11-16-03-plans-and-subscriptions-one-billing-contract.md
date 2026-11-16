@@ -1,6 +1,6 @@
 # ADR-2026-11-16-03: SpineWorkspace plans and subscriptions — Stripe and Razorpay behind one billing contract
 
-**Status:** Proposed
+**Status:** Proposed; decisions 2 (as amended), 4 and 5 accepted by the founder on 2026-11-16
 **Date:** 2026-11-16
 **Decider:** Founder (direction given 2026-11-16: integrate payment services; first slice SpineWorkspace
 plans and subscriptions; Stripe and Razorpay behind one billing contract; build after the Replit
@@ -8,6 +8,14 @@ pairing proof)
 **Relates to:** [ADR-2026-11-16-01](ADR-2026-11-16-01-headless-platform-externally-hosted-workbenches.md)
 (decision 9), [ADR-2026-11-16-02](ADR-2026-11-16-02-workbench-delivery-through-one-deployment-bridge.md),
 [`services/billing/src/SPINE_FABRIC_BOUNDARY.md`](../../../services/billing/src/SPINE_FABRIC_BOUNDARY.md)
+
+**Amended (2026-11-16) by [ADR-2026-11-16-06](ADR-2026-11-16-06-one-company-one-product-ecosystem-one-platform.md):**
+Razorpay is the initial payment provider. The provider-neutral contract of decision 2 stays: Stripe
+and other providers become later adapters behind it, and no caller branches on the provider.
+Decision 3 starts with Razorpay Checkout. Decision 8's sequencing is replaced by ADR-2026-11-16-06
+decision 8 (parallel tracks). Before real payment collection, the merchant account, legal entity,
+live credentials, supported subscription features and settlement configuration are verified. The
+title and text below are kept as the original record.
 
 ## Context
 
