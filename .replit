@@ -18,3 +18,9 @@ expertMode = true
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 20000
+
+[userenv]
+
+[userenv.development]
+NEXT_PUBLIC_NEON_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth"
+ONE_ACCESS_LOGIN_URL = "https://app.test.spineworkspace.com/login"

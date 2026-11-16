@@ -2,7 +2,20 @@
 const vercelServices = process.env.SPINE_VERCEL_SERVICES === "1" || process.env.VERCEL === "1";
 const nextConfig = {
   ...(process.env.REPL_ID
-    ? { allowedDevOrigins: ["127.0.0.1", "localhost"] }
+    ? {
+        allowedDevOrigins: [
+          "127.0.0.1",
+          "localhost",
+          ...(process.env.REPLIT_DEV_DOMAIN
+            ? [process.env.REPLIT_DEV_DOMAIN]
+            : []),
+          ...(process.env.REPLIT_DOMAINS
+            ? process.env.REPLIT_DOMAINS.split(",")
+                .map((domain) => domain.trim())
+                .filter(Boolean)
+            : []),
+        ],
+      }
     : {}),
   ...(vercelServices ? { assetPrefix: "/_web" } : {}),
   env: {
