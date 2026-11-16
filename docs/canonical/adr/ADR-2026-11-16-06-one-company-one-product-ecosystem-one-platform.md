@@ -134,9 +134,10 @@ amended here), [ADR-2026-11-16-05](ADR-2026-11-16-05-one-spine-ai-model-control-
 - The frontend destination for `twin.spineworkspace.com`.
 - When `platform.spineinnovtech.com` (Lovable Platform Spine, with its own Supabase authorization)
   moves to `platform.spineworkspace.com`.
-- Edge routes for `executive.`, `success.`, `product.` and `operations.spineworkspace.com`, which
-  answer 530 today.
-- Whether a composition host shows a composition landing page or opens its primary entry directly.
+- Whether a composition host gets its own composition landing page. Today `success.`,
+  `executive.`, `product.` and `operations.spineworkspace.com` serve the door their solution card
+  links to, keep their own label for the sign-in hand-off and are custom domains of the marketing
+  Worker; they had no DNS record before (evidence, Corrections).
 
 Boundary: decision record, repository records and the composition manifest. No DNS, Worker route,
 deployment, identity, billing or database change.

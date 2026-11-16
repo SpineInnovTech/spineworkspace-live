@@ -1,5 +1,11 @@
-import { estateProjectionIdForLabel, resolveSolutionEntry, safeWorkspacePath } from "@spineworkspace/workbench-config";
+import {
+  estateProjectionIdForLabel,
+  resolveSolutionEntry,
+  safeWorkspacePath,
+  SOLUTION_COMPOSITIONS,
+} from "@spineworkspace/workbench-config";
 import { appAuthUrl, SITE_LINKS } from "./site-links";
+import { SOLUTION_COMPOSITION_PATHS } from "./solution-composition-paths";
 export { appAuthUrl, oneAccessAuthUrl } from "./site-links";
 
 import {
@@ -179,19 +185,46 @@ const byHostLabel = new Map(WORKSPACE_LENS_DOORS.map((l) => [l.hostLabel, l]));
 
 export const LENS_HOST_LABELS = new Set(WORKSPACE_LENS_DOORS.map((l) => l.hostLabel));
 
+/**
+ * Solution composition hosts (ADR-2026-11-16-06) that are not doors themselves,
+ * mapped to the door their solution card already links to. A composition host keeps
+ * its own label for the authentication hand-off, which the Solution Entry Contract
+ * resolves, so sign-in carries the composition entry; only the page content is shared.
+ */
+const COMPOSITION_DOOR_BY_LABEL: ReadonlyMap<string, string> = new Map(
+  SOLUTION_COMPOSITIONS.filter((composition) => !LENS_HOST_LABELS.has(composition.hostLabel)).flatMap(
+    (composition) => {
+      const slug = SOLUTION_COMPOSITION_PATHS[composition.id].replace(/^\/solutions\//, "");
+      const target = resolveSolutionEntry(slug)?.publicSolutionSlug;
+      const door = WORKSPACE_LENS_DOORS.find(
+        (lens) => resolveSolutionEntry(lens.hostLabel)?.publicSolutionSlug === target
+      );
+      return door ? [[composition.hostLabel, door.hostLabel] as const] : [];
+    }
+  )
+);
+
+/** Composition hosts this app serves in addition to the lens doors. */
+export const COMPOSITION_HOST_LABELS: ReadonlySet<string> = new Set(COMPOSITION_DOOR_BY_LABEL.keys());
+
+/** True for every public door label: the lens doors and the solution composition hosts. */
+export function isDoorHostLabel(label: string): boolean {
+  return LENS_HOST_LABELS.has(label) || COMPOSITION_DOOR_BY_LABEL.has(label);
+}
+
 export function lensDoorHost(hostname: string): string | null {
   const bare = hostname.split(":")[0]?.toLowerCase() ?? "";
   const parts = bare.split(".");
   if (parts.length < 3) return null;
   const label = parts[0];
   if (!label || label === "www") return null;
-  return LENS_HOST_LABELS.has(label) ? label : null;
+  return isDoorHostLabel(label) ? label : null;
 }
 
 export function getLensFromHost(hostname: string): WorkspaceLens | null {
   const label = lensDoorHost(hostname);
   if (!label) return null;
-  return byHostLabel.get(label) ?? null;
+  return byHostLabel.get(label) ?? byHostLabel.get(COMPOSITION_DOOR_BY_LABEL.get(label) ?? "") ?? null;
 }
 
 export function lensOrigin(hostLabel: string): string {
@@ -207,9 +240,12 @@ const LENS_DEDICATED_WORK_ENTRY: Readonly<Partial<Record<string, string>>> = {
 };
 
 export function lensPostAuthNextPath(hostLabel: string): string {
-  const dedicated = LENS_DEDICATED_WORK_ENTRY[hostLabel];
-  if (dedicated) return dedicated;
   const entry = resolveSolutionEntry(hostLabel);
+  // A composition host such as `executive` uses the dedicated entry of the solution it resolves to.
+  const dedicated =
+    LENS_DEDICATED_WORK_ENTRY[hostLabel] ??
+    (entry ? LENS_DEDICATED_WORK_ENTRY[entry.publicSolutionSlug] : undefined);
+  if (dedicated) return dedicated;
   if (!entry) return "/workspace/my-work";
   return `/workspace/work/${entry.operationalProjection}/${entry.defaultView}`;
 }
@@ -222,14 +258,13 @@ export function lensAuthReturnUrl(hostLabel: string): string {
 export function lensSignInUrl(hostLabel: string, requestedNext?: string | null): string {
   return appAuthUrl("login", {
     next: safeWorkspacePath(requestedNext) ?? lensPostAuthNextPath(hostLabel),
-    entryDomain: LENS_HOST_LABELS.has(hostLabel) ? hostLabel : null,
+    entryDomain: isDoorHostLabel(hostLabel) ? hostLabel : null,
   });
 }
 
 export function lensSignUpUrl(hostLabel: string, requestedNext?: string | null): string {
   return appAuthUrl("signup", {
     next: safeWorkspacePath(requestedNext) ?? lensPostAuthNextPath(hostLabel),
-    entryDomain: LENS_HOST_LABELS.has(hostLabel) ? hostLabel : null,
+    entryDomain: isDoorHostLabel(hostLabel) ? hostLabel : null,
   });
 }
-

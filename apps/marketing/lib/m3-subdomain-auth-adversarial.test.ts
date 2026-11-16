@@ -383,8 +383,13 @@ describe("Milestone 3 Empirical Adversarial Probes — Subdomain Routing & Subdo
 
       const platformRoutes: string[] = platformConfig.env.prod.routes.map((r: { pattern: string }) => r.pattern);
 
-      // Verify all three owners without dropping the dedicated Console host.
-      expect(marketingRoutes.length).toBe(18);
+      // Verify all three owners without dropping the dedicated Console host. Marketing
+      // carries 18 doors plus the four solution composition hosts (ADR-2026-11-16-06).
+      expect(marketingRoutes.length).toBe(22);
+      for (const host of ["executive", "success", "product", "operations"]) {
+        expect(marketingRoutes).toContain(`${host}.spineworkspace.com`);
+        expect(webRoutes).not.toContain(`${host}.spineworkspace.com`);
+      }
       expect(webRoutes.length).toBe(5);
       expect(platformRoutes).toEqual(["platform.spineworkspace.com"]);
 
@@ -411,8 +416,8 @@ describe("Milestone 3 Empirical Adversarial Probes — Subdomain Routing & Subdo
       expect(webRoutes.sort()).toEqual(expectedWebHosts.sort());
 
       const allRoutes = [...marketingRoutes, ...webRoutes, ...platformRoutes];
-      expect(allRoutes).toHaveLength(24);
-      expect(new Set(allRoutes).size, "Every frontend host must have exactly one owner").toBe(24);
+      expect(allRoutes).toHaveLength(28);
+      expect(new Set(allRoutes).size, "Every frontend host must have exactly one owner").toBe(28);
     });
   });
 });

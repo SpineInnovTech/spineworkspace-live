@@ -291,4 +291,19 @@ describe("marketing middleware — refined content-master route estate", () => {
       expect(response.headers.get("location")).toBeNull();
     }
   });
+
+  it("serves the solution composition hosts as doors and keeps their own sign-in entry (ADR-2026-11-16-06)", async () => {
+    for (const label of ["executive", "success", "product", "operations"]) {
+      const host = `${label}.spineworkspace.com`;
+      const page = await middleware(requestFor(host, "/"));
+      expect(page.status, host).toBe(200);
+      expect(page.headers.get("location")).toBeNull();
+      const login = await middleware(requestFor(host, "/login"));
+      expect(login.status, host).toBe(302);
+      expect(login.headers.get("location")).toBe(lensSignInUrl(label));
+      expect(new URL(login.headers.get("location") ?? "").searchParams.get("entry_domain")).toBe(label);
+    }
+    const unmounted = await middleware(requestFor("business-intelligence.spineworkspace.com", "/"));
+    expect(unmounted.status).toBe(404);
+  });
 });

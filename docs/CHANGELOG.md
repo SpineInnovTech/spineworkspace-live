@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-16 — Solution composition hosts served and attached; 530 diagnosis corrected
+
+- `executive.`, `success.`, `product.` and `operations.spineworkspace.com` had no DNS record and no application routing; the `530` seen earlier came from this session's egress for unresolvable names. `apps/marketing` now serves each host with the door its solution card links to (derived from `SOLUTION_COMPOSITIONS`), keeps the host's own label for the sign-in hand-off, and attaches the four hosts as custom domains of the production marketing Worker, so the release creates DNS, certificate and route together. The release smoke covers them, and its Founder Ops rule keys on the resolved entry so `executive` keeps `company-overview`.
+- Evidence corrected: the four hosts plus `developers.` and `govern.` have no DNS record; `org-memory.`, `spineos.` and `zerocustomer.spineinnovtech.com` are NXDOMAIN (already retired); `twinchat.` is a Vercel CNAME; `platform.spineinnovtech.com` points at Lovable hosting. Adds PR #827's CI state, the supported `release-production.yml` path and the company-site release diff. [Evidence](evidence/2026-11-16/production-launch-discovery.md)
+- Proof: `apps/marketing` vitest 527/527; `pnpm typecheck` 0 errors (with `@spineworkspace/contracts` built); `node --test scripts/circleci/frontend-smoke-contract.test.mjs` 5/5; `NODE_ENV=production pnpm build` success; production server with real `Host` headers: four composition hosts 200 with their doors and `/login` 302 with their own `entry_domain`, `sales.` unchanged, `business-intelligence.` 404.
+- Unproven: nothing is published. DNS, certificates, Access policy and the release smoke for the four hosts are verified only after the marketing release.
+- Trace: SPINE-UI, SPINE-OPS, SPINE-AUTH
+- Boundary: no DNS, Worker, certificate or Access change made from here.
+
 ## 2026-11-16 — One company, one product, one Platform: site ownership corrected, seven solution compositions, account history on the product site
 
 - ADR-2026-11-16-06 (founder direction, accepted): Spine InnovTech is the company (`spineinnovtech.com`, deployed from `SpineInnovTech/spinemarketing` as the Worker `spineinnovtech-marketing`), SpineWorkspace is the product (`spineworkspace.com`, `apps/marketing`) and the Spine Intelligence Platform is the one authority, also consumable without the first-party Workbench. Seven customer-facing solution compositions sit on the existing Solution Entry Contract and the 13-domain ontology. Frontend environments proceed in parallel with no master. Amends ADR-2026-11-16-02 (Replit no longer the first adapter), ADR-2026-11-16-03 (Razorpay first behind the provider-neutral adapter) and ADR-2026-11-16-04 (parallel tracks replace "Discovery Agent first"; the lifecycle stands).

@@ -1,4 +1,5 @@
 import { SITE_LINKS } from "./site-links";
+import { SOLUTION_COMPOSITIONS } from "@spineworkspace/workbench-config";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import React from "react";
@@ -103,8 +104,8 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
       resolve(__dirname, "../../platform/wrangler.jsonc")
     );
 
-    it("apps/marketing/wrangler.jsonc configures exactly 18 custom domain routes in env.prod", () => {
-      expect(marketingRoutes).toHaveLength(18);
+    it("apps/marketing/wrangler.jsonc configures exactly 22 custom domain routes in env.prod", () => {
+      expect(marketingRoutes).toHaveLength(22);
       for (const route of marketingRoutes) {
         expect(route.custom_domain, `Route ${route.pattern} must have custom_domain: true`).toBe(
           true
@@ -115,7 +116,17 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
     it("apps/marketing/wrangler.jsonc has zero duplicate routes", () => {
       const patterns = marketingRoutes.map((r) => r.pattern);
       const uniquePatterns = new Set(patterns);
-      expect(uniquePatterns.size).toBe(18);
+      expect(uniquePatterns.size).toBe(22);
+    });
+
+    it("apps/marketing/wrangler.jsonc routes all seven solution composition hosts (ADR-2026-11-16-06)", () => {
+      const patterns = new Set(marketingRoutes.map((r) => r.pattern));
+      for (const { hostLabel } of SOLUTION_COMPOSITIONS) {
+        expect(
+          patterns.has(`${hostLabel}.spineworkspace.com`),
+          `Missing solution composition route: ${hostLabel}.spineworkspace.com`
+        ).toBe(true);
+      }
     });
 
     it("apps/marketing/wrangler.jsonc includes apex and www.spineworkspace.com", () => {
@@ -161,15 +172,16 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
       }
     });
 
-    it("preserves all 24 hosts across three workers with exclusive Platform ownership", () => {
+    it("preserves all 28 hosts across three workers with exclusive Platform ownership", () => {
       expect(platformRoutes).toEqual([
         { pattern: "platform.spineworkspace.com", custom_domain: true },
       ]);
       const patterns = [...marketingRoutes, ...webRoutes, ...platformRoutes].map(
         (route) => route.pattern
       );
-      expect(patterns).toHaveLength(24);
-      expect(new Set(patterns).size, "Every frontend host must have exactly one owner").toBe(24);
+      // 22 marketing hosts (18 doors + 4 solution composition hosts), 5 web hosts, 1 platform host.
+      expect(patterns).toHaveLength(28);
+      expect(new Set(patterns).size, "Every frontend host must have exactly one owner").toBe(28);
       expect(webRoutes.map((route) => route.pattern)).not.toContain("platform.spineworkspace.com");
       expect(marketingRoutes.map((route) => route.pattern)).not.toContain(
         "platform.spineworkspace.com"

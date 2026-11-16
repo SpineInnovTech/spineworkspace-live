@@ -18,6 +18,28 @@ Decision record:
 HTTP reachability is not ownership or routing proof: a host that answers 200 may be served by an
 application other than the intended one. Ownership below comes from deployment configuration.
 
+DNS facts come from public DNS over HTTPS (`dns.google/resolve`). This session's own resolver
+answers every name with the same egress address, and its Cloudflare-fronted egress returns
+`530` with `error code: 1016` for any name that does not resolve, including
+`no-such-host-zz9.invalid`. A `530` seen from this session therefore means "no DNS record", not
+"origin unreachable".
+
+## Corrections (later on 2026-11-16)
+
+The first version of this record read the session's `530` responses as "DNS record without a
+reachable origin". Public DNS shows otherwise:
+
+- `executive.`, `success.`, `product.`, `operations.`, `developers.` and `govern.spineworkspace.com`
+  have no DNS record at all; they answer like a name that was never created.
+- `org-memory.`, `spineos.` and `zerocustomer.spineinnovtech.com` return NXDOMAIN. They are already
+  retired; there is nothing left to remove.
+- `twinchat.spineinnovtech.com` is a CNAME to a Vercel project, and `platform.spineinnovtech.com` is
+  an A record to Lovable's hosting address, not a Cloudflare-proxied record.
+- The four composition hosts were also not served by any application: `apps/marketing` answered 404
+  for `product.` and `operations.` (Work-projection labels) and would have shown the generic product
+  homepage for `success.` and `executive.`. An edge route alone would not have fixed them. See
+  [Solution composition hosts](#solution-composition-hosts).
+
 ## Access available to this session
 
 | Capability                                                     | Available                                 | Consequence                                                         |
@@ -61,28 +83,49 @@ main` lanes carries those commits to production with it.
 | `marketplace.spineworkspace.com`, `onboarding.spineworkspace.com`                                                                                                                                    | 307 to `/marketplace`, `/onboarding` |                                                                  |
 | `auth.spineworkspace.com`                                                                                                                                                                            | 404                                  | Resolves; no page at `/`                                         |
 | `twin.spineworkspace.com`                                                                                                                                                                            | 404                                  | Twin orchestrator API host; its routes are preserved             |
-| `developers.spineworkspace.com`, `govern.spineworkspace.com`                                                                                                                                         | 530                                  | DNS record without a reachable origin                            |
+| `developers.spineworkspace.com`, `govern.spineworkspace.com`                                                                                                                                         | No DNS record                        | Not created yet                                                  |
 | `sales.`, `finance.`, `marketing.spineworkspace.com`                                                                                                                                                 | 200                                  | Existing solution doors                                          |
-| `executive.`, `success.`, `product.`, `operations.spineworkspace.com`                                                                                                                                | 530                                  | DNS record without a reachable origin                            |
+| `executive.`, `success.`, `product.`, `operations.spineworkspace.com`                                                                                                                                | No DNS record                        | Solution composition hosts; see below                            |
 | `account-success.`, `technical-account-success.`, `revops.`, `content.`, `service.`, `support.`, `productengineering.`, `humanresources.`, `legal.`, `founderops.`, `businessops.spineworkspace.com` | 200                                  | Existing solution doors (`apps/marketing`)                       |
 
-The four solution hosts that answer 530 already resolve in code: each is an approved alias in
-`packages/workbench-config/src/solution-entry-contract.ts` (`success` to Account Success,
-`executive` to Founder Ops, `product` to Product, `operations` to Business Operations). Serving
-them needs an edge route or custom domain for the marketing Worker, a Cloudflare change outside
-this session.
+## Solution composition hosts
+
+Every existing solution door is a Workers Custom Domain of the production marketing Worker
+(`apps/marketing/wrangler.jsonc`, `env.prod`). A custom domain makes `wrangler deploy` create the
+proxied DNS record, issue the edge certificate and bind the route; `ops.` and `personal.`, both
+custom domains, resolve to Cloudflare proxy addresses. The four composition hosts were missing on
+both layers: no custom domain (so no DNS record, certificate or route) and no application routing.
+
+Fixed in source on `dev`:
+
+| Layer               | Change                                                                                                                                                                                                                                                                                                   |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Application routing | `apps/marketing` serves each composition host with the door its solution card links to (`success` → Account Success, `executive` → Founder Ops, `product` → Product & Engineering, `operations` → Business Operations), derived from `SOLUTION_COMPOSITIONS`. Canonical URLs stay on the existing doors. |
+| Sign-in hand-off    | The host keeps its own label: `/login` and `/signup` hand off with `entry_domain=<host>` and the Workbench entry the Solution Entry Contract resolves (`executive` keeps Founder Ops' `company-overview`). Web's `ENTRY_DOMAINS` accepts all four.                                                       |
+| Edge                | Four custom domains added to the production marketing Worker; the release creates DNS, certificate and route together.                                                                                                                                                                                   |
+| Release smoke       | `scripts/circleci/frontend-smoke-contract.mjs` reads the custom-domain list, so the post-release smoke covers the four hosts; its Founder Ops rule now keys on the resolved entry.                                                                                                                       |
+
+Verified locally on a production build with real `Host` headers: each composition host returns 200
+with its door (`Account Success`, `Founder & Operations`, `Product & Engineering`, `Business
+Operations`), `/login` returns 302 with its own `entry_domain`, `sales.` is unchanged and
+`business-intelligence.` still returns 404.
+
+Still required at publication: run the marketing release, then confirm that each hostname resolves
+publicly, presents a valid certificate, is not behind a Cloudflare Access application, and passes the
+release smoke. If a conflicting DNS record exists by then, the custom-domain attach fails and the
+release reports it.
 
 ## Company-domain surfaces
 
-| Host                              | `GET /`                   | What it is                                                                                       | Class                                      | Migration note                                                                                                                                                           |
-| --------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `platform.spineinnovtech.com`     | 200                       | Lovable Platform Spine; serves `/mcp` with its own Supabase authorization (2026-11-15 inventory) | Platform Console (legacy) and API endpoint | A second identity authority beside One Auth. Keep until its MCP clients and data move through an approved, readback-verified migration to `platform.spineworkspace.com`. |
-| `dev.spineinnovtech.com`          | 200                       | Company site dev lane (`spinemarketing`)                                                         | Development environment                    | Not a product surface; do not migrate. The 2026-11-15 inventory row that calls it a Vercel project is outdated.                                                          |
-| `test.spineinnovtech.com`         | 200                       | Company site test lane                                                                           | Development environment                    | Not a product surface.                                                                                                                                                   |
-| `twinchat.spineinnovtech.com`     | 200 ("eve Chat Template") | A chat template deployment                                                                       | Legacy application                         | Candidate for retirement; Twin lives at `app.spineworkspace.com/twin`. Confirm there are no users first.                                                                 |
-| `org-memory.spineinnovtech.com`   | 530                       | DNS record without an origin                                                                     | Legacy                                     | Candidate for DNS retirement.                                                                                                                                            |
-| `spineos.spineinnovtech.com`      | 530                       | DNS record without an origin                                                                     | Legacy                                     | Candidate for DNS retirement.                                                                                                                                            |
-| `zerocustomer.spineinnovtech.com` | 530                       | DNS record without an origin                                                                     | Legacy                                     | Candidate for DNS retirement; Customer Zero is a tenant profile, not a fleet.                                                                                            |
+| Host                              | `GET /`                   | What it is                                                                                                                     | Class                                      | Migration note                                                                                                                                                           |
+| --------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `platform.spineinnovtech.com`     | 200                       | Lovable Platform Spine (A record to Lovable hosting); serves `/mcp` with its own Supabase authorization (2026-11-15 inventory) | Platform Console (legacy) and API endpoint | A second identity authority beside One Auth. Keep until its MCP clients and data move through an approved, readback-verified migration to `platform.spineworkspace.com`. |
+| `dev.spineinnovtech.com`          | 200                       | Company site dev lane (`spinemarketing`)                                                                                       | Development environment                    | Not a product surface; do not migrate. The 2026-11-15 inventory row that calls it a Vercel project is outdated.                                                          |
+| `test.spineinnovtech.com`         | 200                       | Company site test lane                                                                                                         | Development environment                    | Not a product surface.                                                                                                                                                   |
+| `twinchat.spineinnovtech.com`     | 200 ("eve Chat Template") | A chat template on a Vercel project (CNAME to Vercel)                                                                          | Legacy application                         | Candidate for retirement; Twin lives at `app.spineworkspace.com/twin`. Confirm there are no users, then remove the CNAME and the Vercel project.                         |
+| `org-memory.spineinnovtech.com`   | NXDOMAIN                  | No DNS record                                                                                                                  | Retired                                    | Nothing left to remove.                                                                                                                                                  |
+| `spineos.spineinnovtech.com`      | NXDOMAIN                  | No DNS record                                                                                                                  | Retired                                    | Nothing left to remove.                                                                                                                                                  |
+| `zerocustomer.spineinnovtech.com` | NXDOMAIN                  | No DNS record                                                                                                                  | Retired                                    | Nothing left to remove; Customer Zero is a tenant profile, not a fleet.                                                                                                  |
 
 ## Platform discovery and pairing (live, unauthenticated)
 
@@ -115,6 +158,31 @@ commits ahead and the branch none. Its pairing contract, evidence and Gateway ch
   through PR #827.
 - No Cloudflare credential is available to this session, so neither website's production Worker
   can be published from here.
+- PR #827 (`dev` → `main`, head `5fe66a02`): `ci/circleci: gate` has stayed `pending` since
+  10:36 UTC; Vercel (`spinewokspaceplatform`) and GitBook report success. No review decision yet.
+- Supported release path when CircleCI cannot publish
+  (`docs/operations/circleci-daily-release-policy.md`): after #827 is reviewed and merged, dispatch
+  `release-production.yml` on `main` with the exact `main` SHA, the candidate evidence, an explicit
+  target list (`marketing` for the product site) and the production confirmation; it defaults to a
+  dry run and runs through the protected `production` environment. It needs GitHub Actions
+  capacity on this private repository. Never run it while a CircleCI publisher is active.
+
+## Company site release
+
+- PR [#81](https://github.com/SpineInnovTech/spinemarketing/pull/81) (feature → `dev`) carries the
+  homepage revision: one commit, four files, no commits behind `dev`.
+- Production is `main`: the live homepage matches `main` (title "Spine InnovTech — Connecting
+  Business Context for Humans and AI", the Acme example).
+- `dev` is 15 commits ahead of `main` and 7 behind. The 7 are promotion merge commits with no
+  content (`git rev-list --no-merges origin/dev..origin/main` is empty), so `dev` contains `main`.
+  The 15 are 5 merges and 10 commits from one rollout on 2026-10-28 and 29: the plain-language
+  rewrite, the Magic UI section library and T1 homepage, and the new locked homepage canon
+  (116 files, +1617/−743), live on `dev.spineinnovtech.com` since 2026-10-29.
+- The homepage revision builds on that T1 template, which `main` does not have; cherry-picking it
+  onto `main` conflicts in all three code files. A release branch with only the homepage change
+  would mean re-implementing it on the old homepage. The realistic release is that rollout plus
+  PR #81 through `dev → test → main`, after the founder reviews `dev.spineinnovtech.com`, followed by
+  the guarded `npm run deploy:cloudflare` from `main`.
 
 ## Acceptance tests (mandate section 20)
 
