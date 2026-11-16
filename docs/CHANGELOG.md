@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-16 — Plans and subscriptions: Stripe and Razorpay behind one billing contract (proposed)
+
+- Proposed ADR-2026-11-16-03 records the founder's payment direction: the first slice is SpineWorkspace's own plans and subscriptions in Administration › Plan & Usage, with Stripe and Razorpay behind one provider-neutral billing contract, hosted payment pages only, verified provider events, and entitlements derived and enforced by the Platform. It is built after the Replit pairing proof.
+- It records the existing state: `services/billing` already verifies both providers' webhooks, has two route generations and writes billing state to a Supabase database outside the two-database doctrine. Storage, provider assignment, prices, tax and metering are open.
+- Trace: SPINE-OPS, SPINE-GOV, SPINE-AUTH
+- Boundary: decision record only. No billing route, schema, provider account, webhook, price or credential changed.
+
 ## 2026-11-16 — Headless Platform and frontend pairing
 
 - Record ADR-2026-11-16-01: the Platform stays central, headless and authoritative in this repository; Lovable, Figma, Replit and comparable tools may develop and host Workbenches; One Auth and One Access remain the only identity and authorization authorities.
