@@ -1,0 +1,333 @@
+{
+  "id": "spineworkspace-frontend-pairing.v1",
+  "version": "1.0.0",
+  "title": "Frontend Beacon pairing profile",
+  "description": "Ordered steps a frontend follows to pair with the Spine Intelligence Platform. Every served step is an operation already published in the Gateway platform contract. Discovery grants no access.",
+  "platformContract": {
+    "contractVersion": "spineworkspace-platform-contract.v2",
+    "apiVersion": "v1",
+    "source": "services/gateway/src/platform-contract.json",
+    "liveDiscovery": "GET https://gateway.spineworkspace.com/api/v1/platform"
+  },
+  "manifestSchema": "connection-manifest.schema.json",
+  "steps": [
+    {
+      "order": 1,
+      "id": "beacon",
+      "name": "Frontend discovery",
+      "credential": "none",
+      "grantsAccess": false,
+      "operations": [
+        {
+          "operationId": "platform_catalogue",
+          "method": "GET",
+          "path": "/api/v1/platform",
+          "audience": "public",
+          "required": true
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "id": "ack",
+      "name": "Public Platform ACK",
+      "credential": "none",
+      "grantsAccess": false,
+      "operations": [
+        {
+          "operationId": "platform_endpoints",
+          "method": "GET",
+          "path": "/api/v1/platform/endpoints",
+          "audience": "public",
+          "required": true
+        }
+      ],
+      "checks": [
+        "contractVersion equals platformContract.contractVersion",
+        "the audience list contains workbench",
+        "every required operation of steps 4 and 5 is present in the workbench catalogue"
+      ]
+    },
+    {
+      "order": 3,
+      "id": "one-auth",
+      "name": "One Auth sign-in",
+      "credential": "obtained here",
+      "grantsAccess": false,
+      "handoffModes": [
+        {
+          "id": "one-auth-session",
+          "status": "served",
+          "description": "One Auth issues the HttpOnly iw_session cookie for the product domain. The frontend's server reads it from the request and presents it to the Gateway as a bearer credential. The browser never reads it.",
+          "scope": "hosts under spineworkspace.com"
+        },
+        {
+          "id": "gateway-validated-identity-handoff",
+          "status": "implemented-unconfigured",
+          "description": "The frontend's server presents the hosting tool's sign-in token. The Gateway verifies issuer, audience, algorithm and signature, and maps the subject through an operator-managed binding. Token claims never select tenant, role or host.",
+          "scope": "one configured issuer; no production issuer or binding exists"
+        },
+        {
+          "id": "one-auth-oauth-pkce",
+          "status": "proposed",
+          "description": "Authorization code with PKCE at the One Auth authorization server for the workbench audience, for hosts outside the product domain.",
+          "scope": "not served for the workbench audience"
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "id": "one-access",
+      "name": "One Access resolution",
+      "credential": "bearer",
+      "grantsAccess": true,
+      "operations": [
+        {
+          "operationId": "session_actor",
+          "method": "GET",
+          "path": "/api/v1/workbench/actor",
+          "audience": "workbench",
+          "required": true
+        },
+        {
+          "operationId": "session_entry",
+          "method": "GET",
+          "path": "/api/v1/entry",
+          "audience": "workbench",
+          "required": false
+        },
+        {
+          "operationId": "session_me",
+          "method": "GET",
+          "path": "/api/v1/auth/me",
+          "audience": "workbench",
+          "required": false
+        }
+      ]
+    },
+    {
+      "order": 5,
+      "id": "connection-manifest",
+      "name": "Authorized connection manifest",
+      "credential": "bearer",
+      "grantsAccess": false,
+      "composition": "frontend-server",
+      "sections": {
+        "gateway": [
+          {
+            "operationId": "platform_endpoints",
+            "method": "GET",
+            "path": "/api/v1/platform/endpoints",
+            "audience": "public",
+            "required": true
+          }
+        ],
+        "capabilities": [
+          {
+            "operationId": "workspace_discovery",
+            "method": "GET",
+            "path": "/api/v1/workspace/discovery",
+            "audience": "workbench",
+            "required": true
+          },
+          {
+            "operationId": "workbench_connected_ecosystem",
+            "method": "GET",
+            "path": "/api/v1/workbench/connected-ecosystem",
+            "audience": "workbench",
+            "required": false
+          },
+          {
+            "operationId": "workbench_mcp_pool",
+            "method": "GET",
+            "path": "/api/v1/workbench/mcp-pool",
+            "audience": "workbench",
+            "required": false
+          },
+          {
+            "operationId": "capability_resolve",
+            "method": "POST",
+            "path": "/api/v1/workbench/capabilities/resolve",
+            "audience": "workbench",
+            "required": false
+          }
+        ],
+        "projections": [
+          {
+            "operationId": "projection_profile",
+            "method": "GET",
+            "path": "/api/v1/projections/profile",
+            "audience": "workbench",
+            "required": true
+          },
+          {
+            "operationId": "projection_compose",
+            "method": "GET",
+            "path": "/api/v1/projections/compose/{department}",
+            "audience": "workbench",
+            "required": false
+          },
+          {
+            "operationId": "workspace_projection",
+            "method": "GET",
+            "path": "/api/v1/workspace/projection/{department}",
+            "audience": "workbench",
+            "required": false
+          },
+          {
+            "operationId": "projection_entity360",
+            "method": "GET",
+            "path": "/api/v1/projections/entity360/{entityId}",
+            "audience": "workbench",
+            "required": false
+          }
+        ],
+        "twin": [
+          {
+            "operationId": "twin_ask",
+            "method": "POST",
+            "path": "/api/v1/cognitive/twin/ask",
+            "audience": "workbench",
+            "required": false
+          },
+          {
+            "operationId": "twin_plan",
+            "method": "POST",
+            "path": "/api/v1/cognitive/twin/assign",
+            "audience": "workbench",
+            "required": false
+          },
+          {
+            "operationId": "twin_signals",
+            "method": "POST",
+            "path": "/api/v1/cognitive/twin/signals",
+            "audience": "workbench",
+            "required": false
+          },
+          {
+            "operationId": "twin_propose",
+            "method": "POST",
+            "path": "/api/v1/twin/propose",
+            "audience": "workbench",
+            "required": false
+          },
+          {
+            "operationId": "twin_handoff",
+            "method": "POST",
+            "path": "/api/v1/twin/handoff",
+            "audience": "workbench",
+            "required": false
+          }
+        ],
+        "governance": [
+          {
+            "operationId": "capability_prepare",
+            "method": "POST",
+            "path": "/api/v1/workbench/capabilities/{capabilityId}/invoke",
+            "audience": "workbench",
+            "required": false
+          },
+          {
+            "operationId": "capability_plans_pending",
+            "method": "GET",
+            "path": "/api/v1/workbench/capability-plans",
+            "audience": "workbench",
+            "required": false
+          },
+          {
+            "operationId": "capability_approve",
+            "method": "POST",
+            "path": "/api/v1/workbench/capability-plans/{planId}/approve",
+            "audience": "workbench",
+            "required": false
+          },
+          {
+            "operationId": "capability_cancel",
+            "method": "POST",
+            "path": "/api/v1/workbench/capability-plans/{planId}/cancel",
+            "audience": "workbench",
+            "required": false
+          },
+          {
+            "operationId": "execution_prepare",
+            "method": "POST",
+            "path": "/api/v1/handoff/prepare",
+            "audience": "workbench",
+            "required": false
+          },
+          {
+            "operationId": "execution_decide",
+            "method": "POST",
+            "path": "/api/v1/handoff/{packageId}/approve",
+            "audience": "workbench",
+            "required": false
+          },
+          {
+            "operationId": "execution_state",
+            "method": "GET",
+            "path": "/api/v1/handoff/{packageId}/state",
+            "audience": "workbench",
+            "required": false
+          }
+        ],
+        "work": [
+          {
+            "operationId": "work_list",
+            "method": "GET",
+            "path": "/api/v1/work",
+            "audience": "workbench",
+            "required": false
+          }
+        ],
+        "continuity": [
+          {
+            "operationId": "continuity_status",
+            "method": "GET",
+            "path": "/api/v1/continuity",
+            "audience": "workbench",
+            "required": false
+          }
+        ]
+      },
+      "manifestReads": [
+        "workspace_discovery",
+        "projection_profile",
+        "workbench_connected_ecosystem",
+        "workbench_mcp_pool",
+        "work_list",
+        "continuity_status"
+      ]
+    }
+  ],
+  "headers": {
+    "sent": ["authorization", "accept", "content-type", "x-correlation-id", "x-idempotency-key"],
+    "neverTrustedFromBrowser": ["x-tenant-id", "x-user-id", "x-user-role", "x-workspace-id"]
+  },
+  "failureStates": [
+    "platform_unavailable",
+    "incompatible",
+    "sign_in_required",
+    "identity_not_accepted",
+    "access_denied"
+  ],
+  "proposedOperations": [
+    {
+      "status": "proposed",
+      "method": "POST",
+      "path": "/api/v1/frontends/pairings",
+      "purpose": "Record a frontend registration: frontend id, version, host, contract lock. Lets the Platform hold connection status, versions and operational evidence."
+    },
+    {
+      "status": "proposed",
+      "method": "GET",
+      "path": "/api/v1/frontends/pairing/manifest",
+      "purpose": "Serve the authorized connection manifest from the Gateway in one versioned response, replacing frontend-server composition."
+    },
+    {
+      "status": "proposed",
+      "method": "GET",
+      "path": "/api/v1/frontends/registry",
+      "purpose": "Operator-managed registry of frontend hosts, used for CORS admission and the post-sign-in return allowlist."
+    }
+  ]
+}

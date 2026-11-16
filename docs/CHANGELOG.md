@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-16 — Headless Platform and frontend pairing
+
+- Record ADR-2026-11-16-01: the Platform stays central, headless and authoritative in this repository; Lovable, Figma, Replit and comparable tools may develop and host Workbenches; One Auth and One Access remain the only identity and authorization authorities.
+- Add the Frontend Beacon pairing contract v1 (`contracts/frontend-pairing/`): discovery → public ACK → One Auth → One Access → authorized connection manifest. It is a profile over operations the platform contract already publishes. `pnpm run check:frontend-pairing` verifies it, and `-- --live` checks the production catalogue.
+- Trace: SPINE-ECO, SPINE-GOV, SPINE-UI
+- Boundary: contract, documents and a validator only. No Gateway route, schema, deployment, DNS record or database changed. Three Gateway operations are proposed and not served. [Evidence](evidence/2026-11-16/frontend-pairing-foundation.md)
+
 ## 2026-11-13 — Role and cross-domain projection
 
 - Freeze three projection concepts: domain (the business area), role (the responsibility lens) and cross-domain (bounded context from other domains needed for the current Work). The Workbench projection is thirteen layers; cross-domain sits between role and entity. [Specification](canonical/42-ROLE-AND-CROSS-DOMAIN-PROJECTION.md), [ADR-2026-11-13-05](canonical/adr/ADR-2026-11-13-05-role-and-cross-domain-projection.md).

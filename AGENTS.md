@@ -113,6 +113,18 @@ This supersedes the earlier V1 main-first exception and staging-required lane
 rules for new work. Preserve staging/history; do not force-push or delete it.
 See `docs/operations/dev-main-branch-policy.md`.
 
+**Founder frontend-hosting direction — 2026-11-16:** The Spine Intelligence Platform stays
+central, headless and authoritative in this repository. Lovable, Figma, Replit and comparable
+tools may develop and host Workbenches; hosting confers no Platform authority. One Auth and One
+Access remain the only identity and authorization authorities, and a tool's own sign-in is at most
+an identity handoff the Gateway validates. Every frontend pairs through
+[`contracts/frontend-pairing/`](contracts/frontend-pairing/README.md) (discovery → public ACK →
+One Auth → One Access → connection manifest; discovery grants nothing) and keeps no user, tenant,
+connector-binding or business-record authority of its own. Existing Lovable databases are
+preserved until an approved, readback-verified migration. No production DNS change, publication,
+service shutdown or database migration without separate approval. See
+[ADR-2026-11-16-01](docs/canonical/adr/ADR-2026-11-16-01-headless-platform-externally-hosted-workbenches.md).
+
 Read and follow [`docs/canon/E2E-FIRST-DELIVERY-DOCTRINE.md`](docs/canon/E2E-FIRST-DELIVERY-DOCTRINE.md) before delivery, testing, deployment or credentials work. One complete, demonstrably working user journey has priority over **routine secret rotation, API-key churn and optional vault/infrastructure cleanup**. Only a verified compromised credential, a credential directly blocking that journey, or an immediate material security requirement justifies a minimal repair. Do not turn these exceptions into broad key-rotation projects. Preserve authorization and secret-safety boundaries.
 
 ---

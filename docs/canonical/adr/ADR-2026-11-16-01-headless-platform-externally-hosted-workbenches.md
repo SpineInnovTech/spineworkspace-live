@@ -1,0 +1,107 @@
+# ADR-2026-11-16-01: Headless Platform; externally hosted Workbenches pair through the Gateway
+
+**Status:** Accepted
+**Date:** 2026-11-16
+**Decider:** Founder (direction given in the Lovable frontend consolidation session, 2026-11-16)
+**Supersedes in part:** ADR-2026-11-04-01 (which tool may host which frontend tier); the statement
+"Figma and Lovable … are not production deployment authorities" in
+`docs/evidence/2026-11-14/unified-monorepo-release-audit.md`
+**Keeps:** ADR-2026-11-03-01 (Neon Auth is product login), ADR-2026-10-08-02 (Dynamic Tenant
+Binding Fabric), Canon §5 standing separations
+**Contract:** [`contracts/frontend-pairing/`](../../../contracts/frontend-pairing/README.md)
+**Evidence:** [`2026-11-15 inventory`](../../evidence/2026-11-15/lovable-frontend-consolidation-inventory.md),
+[`2026-11-16 batch`](../../evidence/2026-11-16/frontend-pairing-foundation.md)
+
+## Context
+
+The 2026-11-15 inventory found the frontend estate split across this monorepo (Cloudflare Workers),
+Lovable (four custom domains already live), Vercel and Figma Make. Twelve Lovable projects run their
+own database and several hold organizations, roles, access decisions, connector connections,
+approvals and business records. Five expose their own MCP server. Two sibling projects disagree on
+how a user signs in. Earlier decisions answered "which tool may host which frontend"; none said
+what a frontend must prove before the Platform treats it as connected.
+
+## Decision
+
+1. **The Platform is central, headless and authoritative, in this repository.** The Spine
+   Intelligence Platform owns identity, authorization, organizations, tenants, workspaces, users and
+   roles, connector identity and bindings, Integration Manager, Marketplace, Activation,
+   Capabilities, Spine Network MCP, Spine Fabric, Entity360 and Business Context, knowledge, memory
+   and continuity, the Twin runtime, governance, execution with readback and reconciliation, audit,
+   and the contracts and registries that describe them. It depends on no frontend and no tool.
+
+2. **Any compatible tool may develop and host a Workbench.** Lovable, Figma, Replit and comparable
+   tools may build and host frontends, including production frontends. This lifts the earlier
+   restriction on Lovable hosting. Hosting a frontend confers no Platform authority and no
+   governance role.
+
+3. **One Auth and One Access are the only identity and authorization authorities.** A hosting
+   tool's own sign-in may be used only as an identity handoff that the Gateway validates: pinned
+   issuer, audience and algorithm, verified signature, operator-managed binding. A token claim never
+   selects tenant, role or host. A sign-in the Gateway has not accepted is not a Spine session.
+
+4. **`twin.spineworkspace.com` stays the Twin orchestrator API.** The Twin frontend experience is
+   hosted separately and connects to the same Twin runtime through the published Gateway
+   operations. It is not a second Twin.
+
+5. **Project bases.** Lovable project Business Intelligence (`fff269a2`) is the base for the Human
+   and AI Workbench. Lovable project Platform Spine (`d407f1ea`) is the base for the Platform
+   Console. Both are subject to compatibility verification; existing code is reused, not rebuilt.
+   The first verification results are in the 2026-11-16 evidence.
+
+6. **Existing Lovable databases are preserved during migration.** Their records and dependencies
+   are inventoried first. A competing store is migrated or retired only after readback verification
+   against the Platform, under a separate approval. No frontend creates new platform-owned data.
+   Frontend-only state (UI preferences, unsent drafts) may stay local when its ownership is
+   documented in the frontend's environment manifest.
+
+7. **Frontends pair through the Beacon sequence.** Frontend discovery → public Platform ACK →
+   One Auth → One Access → authorized connection manifest carrying Gateway paths, capabilities,
+   projections, Twin and governance contracts. Discovery and ACK are public and grant nothing. The
+   contract is `spineworkspace-frontend-pairing.v1`. It is a profile over operations the platform
+   contract already publishes; additions to the Gateway are listed there as proposals.
+
+8. **Contracts synchronize from GitHub.** This repository is canonical for contracts, versioned and
+   hashed. Each frontend carries a lock on the contract version it was built against, and drift
+   fails a check. Each deployment target keeps its native pipeline; every pipeline runs the shared
+   contract check, the lock check and a secret scan before promotion. On conflict in a
+   contract-derived file, the GitHub contract wins.
+
+## What does not change
+
+- No production DNS change, publication, disabling of an existing service or database migration
+  happens without a separate, explicit approval. This ADR authorizes none of them.
+- `config/runtime-ownership.json` and `config/deployments/product-release-topology.json` keep
+  describing what serves each host today. They change at an approved cutover, one frontend at a time.
+- CircleCI remains the release authority for every artifact built from this repository, including
+  the Gateway and all Platform services.
+- Canon §5: Capability Fabric → Governance → Hermes stay separate. MCP is a capability transport;
+  the Projection API is the Workbench data plane.
+- The Gateway stays the only entry. A frontend never receives database, R2, Durable Object or
+  internal service access.
+
+## Consequences
+
+- ADR-2026-11-04-01 keeps its Gateway contract table and its "gateway is the only coupling" rule.
+  Its split of tiers by tool (workbenches in Lovable, control apps in v0 and Vercel) no longer
+  binds: the Platform Console may also be developed and hosted externally.
+- `apps/web`, `apps/platform` and `apps/marketing` remain the serving implementations and the
+  rollback targets until each cutover is approved and verified.
+- A frontend that keeps its own user, tenant, connector-binding or business-record authority does
+  not conform, whatever it renders.
+- The session cookie `iw_session` is scoped to `spineworkspace.com`. Every host under that domain
+  receives the session credential, including hosts served by third parties. A host under the
+  product domain must therefore be a registered, conforming frontend, and dangling records under
+  the domain are a security defect, not housekeeping. See the 2026-11-16 evidence.
+
+## Not decided here
+
+- **Vocabulary.** Canon §3 retired "Twin Workbench" in favour of "AI Workbench", with Twin as an
+  actor inside it (ADR-2026-08-31-01). The founder's brief says "Twin Workbench". This ADR changes
+  no canonical term; the frontend surface is the AI Workbench, with a first-class Twin Home.
+- The identity handoff for hosts outside `spineworkspace.com`: workbench-audience OAuth at One Auth,
+  or a multi-issuer form of the Gateway-validated handoff.
+- Production hosts for each externally hosted frontend, and their Gateway CORS admission.
+- The disposition of each legacy Lovable data store, record class by record class.
+- Whether `apps/web` keeps a full Workbench after cutover or shrinks to One Auth entry and
+  onboarding (deferred since ADR-2026-11-04-01).
