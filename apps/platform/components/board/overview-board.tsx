@@ -10,7 +10,7 @@ import {
   Panel,
   StatusPill,
   cn,
-} from "@spineworkspace/design-system";
+} from "@spineworkspace/design-system/primitives";
 
 import { useBoardOverview, type BoardApiError, type BoardSummary } from "@/lib/board-client";
 import { useBoardScope } from "@/lib/board-scope-context";

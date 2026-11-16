@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, GitBranch, Layers, ShieldCheck, Terminal } from "lucide-react";
 
-import { consoleFieldLabelClass, Panel } from "@spineworkspace/design-system";
+import { consoleFieldLabelClass, Panel } from "@spineworkspace/design-system/primitives";
 import { consoleRecordTitleClass } from "@/components/console/console-fields";
 
 import { shortSha, type FabricLaneArtifact } from "@/lib/fabric-artifact";

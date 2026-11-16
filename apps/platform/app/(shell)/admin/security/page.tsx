@@ -1,6 +1,6 @@
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import Link from "next/link";
-import { Button, InspectorField, InspectorFields, Panel } from "@spineworkspace/design-system";
+import { Button, InspectorField, InspectorFields, Panel } from "@spineworkspace/design-system/primitives";
 import { AccessData } from "@/components/access/access-data";
 import { getAdministrationViewer, readFederation } from "@/components/access/owner-api";
 import { ConsolePage } from "@/components/console/module-page";

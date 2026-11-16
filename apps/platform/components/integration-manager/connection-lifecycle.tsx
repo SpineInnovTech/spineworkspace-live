@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Check, CircleDashed, CircleHelp, LockKeyhole, Minus } from "lucide-react";
-import { Button, consoleFieldLabelClass, StatusPill } from "@spineworkspace/design-system";
+import { Button, consoleFieldLabelClass, StatusPill } from "@spineworkspace/design-system/primitives";
 import { formatStamp } from "@/components/board/board-states";
 import type { BoardRow } from "@/lib/board-client";
 import { readAgeMs, STALE_AFTER_MS } from "./read-state";

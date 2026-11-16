@@ -7,6 +7,14 @@
 - Trace: SPINE-ECO, SPINE-GOV, SPINE-UI
 - Boundary: contract, documents and a validator only. No Gateway route, schema, deployment, DNS record or database changed. Three Gateway operations are proposed and not served. [Evidence](evidence/2026-11-16/frontend-pairing-foundation.md)
 
+## 2026-11-15 — Deployment ownership: the Platform stays central, Workbenches deploy from any tool
+
+- `config/deployments/deployment-ownership.json` records every deployable unit, its tier and every mechanism that can deploy it: 25 units (19 Platform Workers and 6 frontends), 15 deployers, and 36 Wrangler configs and 9 apps that have no deployer, each with a reason. [Guide](operations/deployment-ownership.md).
+- `check:deployment-ownership` enforces it and runs inside `check:deployment-policy`, so the CircleCI gate, Vercel CI, the GitHub gate and the production executor run it with no CI-config change. A frontend tool cannot deploy a Platform unit. Platform production has exactly one primary release. A frontend has at most one automatic deployer per platform and environment. Every Wrangler config, app and publishing workflow needs an owner.
+- Proposed ADR-2026-11-15-02 records the Platform-central decision and the Spine Beacon Discovery & Pairing Protocol. Nothing in it is implemented.
+- Proof: ownership tests 11/11, and removing any of three rules fails its own test; `test:deployment-policy` 17/17; `check:deployment-policy` passes with 13 open items printed. [Evidence](evidence/2026-11-15/deployment-ownership-gate.md).
+- Boundary: repository declarations only. No deployment, workflow, CI config or dashboard changed. Vercel, Cloudflare, Lovable and Mintlify settings are declared, not verified. Path: SPINE-OPS → SPINE-GOV.
+
 ## 2026-11-13 — Role and cross-domain projection
 
 - Freeze three projection concepts: domain (the business area), role (the responsibility lens) and cross-domain (bounded context from other domains needed for the current Work). The Workbench projection is thirteen layers; cross-domain sits between role and entity. [Specification](canonical/42-ROLE-AND-CROSS-DOMAIN-PROJECTION.md), [ADR-2026-11-13-05](canonical/adr/ADR-2026-11-13-05-role-and-cross-domain-projection.md).
@@ -71,6 +79,81 @@
 - Signup records a creamy load plan and asks connector sync to admit one bounded extract when a unique authorized connection exists. Opening the workspace still succeeds when nothing can be admitted. The full sync waits 12 hours after the creamy extract, and a sweep before that does not start another sync.
 - The schedule is ingestion. It does not write a projection, and provider sync completion is not business truth.
 - Local proof: connector-sync admission and readiness, gateway signup, the journey plan, the initial-data banner, and workspace start. No Worker was deployed. [Evidence](evidence/2026-11-13/signup-creamy-full-sync.md).
+## 2026-11-14 — Empty table sentences use the console body
+
+- An empty shared table now uses the 14px console sentence. The cell said “No rows.” and “The Gateway published no findings for this workspace.” at 12px. Row cells stay at 12px. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Planning-note marks use the badge pair
+
+- Open gap marks and the pricing and commercial success marks use the badge pair. Warning orange on the gap fill was 2.52:1, and on the canvas was 2.58:1. The inverse connector dot was 1.52:1 in dark mode. The badge text is 6.37:1 on the warning fill. The inverse dot uses the success fill, which is 12.04:1 on navy and 10.50:1 on the light foreground. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Status dots use the badge text
+
+- Status dots use the badge text color. The warning dot on its badge fill was 2.52:1, and the same orange on a white card was 2.80:1. The badge text is 6.37:1 on the warning fill and 7.31:1 on white. Success, danger, and info dots use the same pair. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Table sort marks use full muted text
+
+- Unsorted columns in the shared console table use the full muted color. Muted text at 60% opacity was 2.57:1 on a white card. Full muted text is 5.97:1 in light and 6.85:1 on the dark card. The active sort mark stays in the foreground. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Pricing success marks use the badge text
+
+- The pricing check, flow mark, FREE and METERED labels, and the free-connector sentence use the success badge pair. White on the solid success fill was 3.74:1. The badge text is 6.73:1 in light and 8.71:1 on the dark tinted card. The red comparison mark stays on the danger fill, which already passes. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Links use a color that stays readable off a white card
+
+- Breadcrumbs, link buttons, integration step numerals, provider initials, and the open Twin label use the link color. Brand blue as text is 4.27:1 on the canvas and 4.05:1 on a primary wash. The link color is 6.18:1 on the canvas. A link inside an info banner, drawn at 90% opacity, is 4.56:1. In dark mode the tightest pair is 6.13:1. Brand blue on a white card stays. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Primary-wash sentences use the foreground
+
+- Intelligence and memory sentences on the primary wash now use the foreground. Brand blue on that wash was 4.05:1. Navy on the same wash is 11.85:1 in light and 13.92:1 in dark. The memory-layer and enterprise sentences use the full primary foreground. White at 80% opacity on the solid primary fill was 3.53:1 in light and 4.02:1 in dark. The full pair is 4.63:1 in light and 5.14:1 in dark. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Status sentences use the readable badge text
+
+- Console banners, status chips, and estate notes now paint their words with the badge text pairs. Warning on its wash was 2.53:1 and success was 3.32:1. The badge pairs are 6.37–7.15 in light and 7.39–8.71 in dark. A policy sentence on the primary wash uses the foreground. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Critical severity rings use the danger accent
+
+- The cumulative-plan CRITICAL chip uses `ring-danger/40`. The platform theme now registers `--danger` on the existing danger accent, so that ring resolves in light and dark. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Console status fills resolve in the platform theme
+
+- Warning, success, danger, and info notes on the estate pages and the release-review sentence now resolve to the theme badge pairs. The platform stylesheet defines those fills for light and dark. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Estate sentence wells use the console inset
+
+- Catalog callouts, price and buyer wells, lane titles, the “Done when” note, and commercial packaging rows use the 16px console inset. Founder sentences keep the 24px console line. Metric count tiles and caption tiles stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Example wells use the console inset
+
+- Provider rows, orchestration steps, memory layers, and billing arithmetic on the estate notes use the 16px console inset. The pricing success mark uses the foreground token. Caption tiles stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Estate records use the console inset
+
+- Nested estate records for pricing, capability motion, intelligence, the cumulative plan, and Estate Hub tiers use the 16px console inset. The rented-versus-owned comparison cells stay on the 12px table inset. Host chips stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Empty fabric lanes and key records use the console radius
+
+- Empty Configuration Fabric lanes use the dashed console card. A new API key and the key list use the console card. A published route's documented response stays on the muted inset. The entity diagram uses the console radius. Chips, JSON, and the shared button stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Governed update surfaces use the console card
+
+- The company-description disclosure and the governance save result use the console card. The proposed description sits on a muted inset. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Estate comparison cells use the console line
+
+- Comparison headings and the free, pro, and enterprise sentences use the console title and body. Metric captions, chips, step marks, chart ticks, slider scales, and the flow rate table stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Estate section titles use the console title
+
+- Planning-note region titles use the console title line. Metric captions, chips, step marks, comparison grids, slider scales, and the flow rate table stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Estate planning sentences use the console line
+
+- Recorded planning sentences, code paths, project addresses, and billing examples use the 14px console line. Eyebrows, chips, step marks, metric captions, chart ticks, comparison grids, and the flow rate table stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Fabric identifiers and catalog facts use the console line
+
+- Compiled section names, deployment variable names, and MCP catalog facts use the 14px console line. The compiled-lane status is a sentence at that size. Step marks, short badges, JSON documents, and the draft editor stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
 
 ## 2026-11-13 — Live directory rows use the console line
 

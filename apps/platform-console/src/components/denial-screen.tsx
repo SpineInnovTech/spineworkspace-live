@@ -1,4 +1,4 @@
-import { Banner, Panel } from "@spineworkspace/design-system";
+import { Banner, Panel } from "@spineworkspace/design-system/primitives";
 import type { OperatorDenial } from "@/lib/operator/authority";
 
 const HEADINGS: Record<string, string> = {

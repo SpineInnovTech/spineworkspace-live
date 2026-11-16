@@ -1,31 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { ThemeProvider } from "@spineworkspace/design-system";
+import { ThemeProvider } from "@spineworkspace/design-system/primitives";
 import "./globals.css";
 
-const atkinson = localFont({
-  src: [
-    {
-      path: "../../../packages/design-system/fonts/atkinsonhyperlegible/AtkinsonHyperlegible-Regular.ttf",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "../../../packages/design-system/fonts/atkinsonhyperlegible/AtkinsonHyperlegible-Bold.ttf",
-      weight: "700",
-      style: "normal",
-    },
-  ],
+/* Enterprise appearance (Figma Make Design Language v2): IBM Plex Sans for interface and display. */
+const plexSans = localFont({
+  src: "../../../packages/design-system/fonts/ibmplexsans/IBMPlexSansVariable.ttf",
+  weight: "100 700",
   display: "swap",
-  variable: "--font-atkinson",
-});
-
-const fraunces = localFont({
-  src: "../../../packages/design-system/fonts/fraunces/FrauncesVariable.ttf",
-  weight: "100 900",
-  adjustFontFallback: "Times New Roman",
-  display: "swap",
-  variable: "--font-fraunces",
+  variable: "--font-plex-sans",
 });
 
 const plexMono = localFont({
@@ -65,7 +48,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${atkinson.variable} ${fraunces.variable} ${plexMono.variable}`}
+      data-iw-appearance="enterprise"
+      className={`${plexSans.variable} ${plexMono.variable}`}
     >
       <body className="bg-background font-sans text-foreground antialiased">
         <ThemeProvider

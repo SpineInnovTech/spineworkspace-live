@@ -7,7 +7,7 @@ import {
   EvidenceList,
   EvidenceRef,
   TwinVerificationReceipt,
-} from "@spineworkspace/design-system";
+} from "@spineworkspace/design-system/primitives";
 
 export interface EvidenceItem {
   id: string;

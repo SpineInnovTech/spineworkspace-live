@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { InspectorField, InspectorFields, Panel, StateSurface, unbound } from "@spineworkspace/design-system";
+import { InspectorField, InspectorFields, Panel, StateSurface, unbound } from "@spineworkspace/design-system/primitives";
 import { ConsoleFact, ConsoleInput, ConsoleSelect, ConsoleTextarea } from "./console-fields";
 
 let root: Root;

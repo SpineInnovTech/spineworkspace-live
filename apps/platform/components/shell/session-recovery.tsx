@@ -1,4 +1,4 @@
-import { Button, Panel } from "@spineworkspace/design-system";
+import { Button, Panel } from "@spineworkspace/design-system/primitives";
 import { platformLoginUrl } from "@/lib/platform-login";
 
 /** A persisted sidebar must never leave a failed page session looking empty. */

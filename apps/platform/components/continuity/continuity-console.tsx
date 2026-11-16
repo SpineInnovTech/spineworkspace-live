@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import useSWR from "swr";
-import { Banner, Button, consoleFieldLabelClass, CoreTable, CoreTableBody, CoreTableCell, CoreTableHead, CoreTableHeader, CoreTableRow, Panel } from "@spineworkspace/design-system";
+import { Banner, Button, consoleFieldLabelClass, CoreTable, CoreTableBody, CoreTableCell, CoreTableHead, CoreTableHeader, CoreTableRow, Panel } from "@spineworkspace/design-system/primitives";
 import { ConsoleInput, consoleFactMonoClass, consoleFactValueClass, consoleRecordClass } from "@/components/console/console-fields";
 import { parseContinuityConsoleEvidence, type ContinuityConsoleEvidence } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";

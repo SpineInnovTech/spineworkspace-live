@@ -31,7 +31,7 @@ export function SourceStamp({
         ·
       </span>
       <Clock3 className="h-3 w-3 shrink-0" aria-hidden />
-      <span className={cn("shrink-0", stale && "text-warning")}>
+      <span className={cn("shrink-0", stale && "text-warning-muted-foreground")}>
         {verifiedTime ? (
           <>
             {stale ? "stale · " : "verified "}

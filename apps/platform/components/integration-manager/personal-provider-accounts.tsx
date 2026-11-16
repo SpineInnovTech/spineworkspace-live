@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
-import { Button, Panel, StatusPill } from "@spineworkspace/design-system";
+import { Button, Panel, StatusPill } from "@spineworkspace/design-system/primitives";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 
 const PATH = "/api/v1/integration-manager/providers";

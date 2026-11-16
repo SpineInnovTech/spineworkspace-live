@@ -132,4 +132,15 @@ it("puts a published route on the console card", async () => {
   expect(method?.className).toContain("text-sm");
   expect(method?.className).toContain("leading-6");
   expect(method?.className).not.toContain("text-xs");
+  const response = [...container.querySelectorAll("div")].find((node) =>
+    [...node.children].some(
+      (child) => child.tagName === "P" && child.textContent?.startsWith("Documented response:"),
+    ),
+  );
+  expect(response?.className).toContain("rounded-md");
+  expect(response?.className).toContain("border-border");
+  expect(response?.className).toContain("bg-muted");
+  expect(response?.className).toContain("p-3");
+  expect(response?.className).not.toContain("bg-muted/50");
+  expect(response?.className).not.toContain("bg-card");
 });

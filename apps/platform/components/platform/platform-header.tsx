@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Bell, HelpCircle, LogOut, Menu, Search, Settings, User } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Button, Input } from "@spineworkspace/design-system";
+import { Button, Input } from "@spineworkspace/design-system/primitives";
 import type { WorkspaceDiscoveryProjection } from "@spineworkspace/projection-contracts";
 import { OrgWorkspaceSwitcher } from "./org-workspace-switcher";
 

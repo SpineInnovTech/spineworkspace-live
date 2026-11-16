@@ -2,7 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Banner, Button, Panel, PlatformBadge } from "@spineworkspace/design-system";
+import { Banner, Button, Panel, PlatformBadge } from "@spineworkspace/design-system/primitives";
 import type { RunResult } from "@spineworkspace/cloudflare-adapters";
 import type { TwinContextRecordRef, TwinContextSummary } from "@/lib/twin/context-record";
 import { TwinContextPicker } from "./twin-context-picker";

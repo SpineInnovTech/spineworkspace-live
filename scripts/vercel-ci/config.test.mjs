@@ -32,7 +32,11 @@ test("automatic Git deployments allow dev and main only, including slash-named b
 });
 
 test("root gate preserves every CircleCI hard gate and rejects drift", () => {
-  assert.equal(validateGates(gates, circle).length, 11);
+  assert.equal(validateGates(gates, circle).length, 12);
+  const ownership = gates.find(gate => gate.name === "Product surface ownership and shared design system (hard gate)");
+  assert.ok(ownership);
+  assert.match(ownership.command, /node scripts\/product-surfaces\/ownership\.mjs/);
+  assert.match(ownership.command, /--experimental-strip-types --test scripts\/product-surfaces\/\*\.test\.mjs scripts\/design-system\/\*\.test\.mjs/);
   assert.throws(() => validateGates(gates.slice(1), circle), /drifted/);
   const changed = structuredClone(gates);
   changed[0].command += "\ntrue";
@@ -79,3 +83,4 @@ test("database startup and readiness errors cannot yield a green gate", () => {
   }), 1);
   assert.deepEqual(calls.at(-1).args.slice(0, 2), ["rm", "--force"]);
 });
+

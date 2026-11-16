@@ -66,4 +66,43 @@ it("lists recorded surfaces without presenting analytics or incidents as live", 
   expect(recordedCount?.className).toContain("text-lg");
   expect(recordedCount?.className).not.toContain("text-2xl");
   expect(container.innerHTML).not.toContain("text-[10px]");
+  const footer = [...container.querySelectorAll("div")].find((node) =>
+    node.textContent?.startsWith("Static planning notes dated"),
+  );
+  expect(footer?.className).toContain("text-sm");
+  expect(footer?.className).toContain("leading-6");
+  expect(footer?.className).not.toContain("text-[11px]");
+  const playbook = [...container.querySelectorAll("h2, h3")].find((node) => node.textContent === "How to use them");
+  expect(playbook?.className).toContain("text-sm");
+  expect(playbook?.className).toContain("leading-6");
+  expect(playbook?.className).not.toContain("text-[11px]");
+  expect(playbook?.className).not.toContain("uppercase");
+  const tier = [...container.querySelectorAll("div")].find((node) => node.textContent === "Tier 1 — Production");
+  expect(tier?.className).toContain("text-sm");
+  expect(tier?.className).toContain("leading-6");
+  expect(tier?.className).not.toContain("text-[11px]");
+  expect(tier?.parentElement?.className).toContain("p-4");
+  expect(tier?.parentElement?.className).not.toMatch(/(?:^|\s)p-3(?:\s|$)/);
+  const staticNote = [...container.querySelectorAll("div")].find(
+    (node) => node.textContent === "This page is a static list.",
+  );
+  expect(staticNote?.parentElement?.className).toContain("p-4");
+  expect(staticNote?.parentElement?.className).not.toMatch(/(?:^|\s)p-3(?:\s|$)/);
+  const traffic = [...container.querySelectorAll("div")].find(
+    (node) => node.textContent === "Recorded product app address. Traffic is not measured here.",
+  );
+  expect(traffic?.className).toContain("p-4");
+  expect(traffic?.className).not.toMatch(/(?:^|\s)px-3(?:\s|$)/);
+  const here = [...container.querySelectorAll("div")].find((node) =>
+    node.textContent?.startsWith("★ You are here"),
+  );
+  expect(here?.className).toContain("p-4");
+  const surfaces = [...container.querySelectorAll("div")].find((node) => node.textContent === "Total surfaces");
+  expect(surfaces?.className).toContain("text-[11px]");
+  expect(surfaces?.className).toContain("uppercase");
+  const codePaths = [...container.querySelectorAll("div")].find((node) =>
+    node.textContent?.includes("packages/workbenches/src/*") && node.className.includes("font-mono"),
+  );
+  expect(codePaths?.className).toContain("text-sm");
+  expect(codePaths?.className).not.toContain("text-[11px]");
 });

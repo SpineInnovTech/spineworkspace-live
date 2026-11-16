@@ -21,7 +21,7 @@ vi.mock("@/components/console/configure-panels", () => ({
     return createElement("div", null, "Gateway route catalogue");
   },
 }));
-vi.mock("@spineworkspace/design-system", () => {
+vi.mock("@spineworkspace/design-system/primitives", () => {
   const panel = ({ title, children }: { title: string; children: ReactNode }) =>
     createElement("section", null, createElement("h2", null, title), children);
   return { Banner: panel, Panel: panel };

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { PersonalContinuityPanel } from "./personal-continuity-panel";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Banner, Button, Panel, Textarea } from "@spineworkspace/design-system";
+import { Banner, Button, Panel, Textarea } from "@spineworkspace/design-system/primitives";
 import { ConsoleSelect, consoleRecordTitleClass } from "@/components/console/console-fields";
 import type {
   WorkspaceTwinAnswer,

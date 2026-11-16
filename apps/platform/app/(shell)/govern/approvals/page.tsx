@@ -1,7 +1,7 @@
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Banner, Button, Panel, PlatformBadge } from "@spineworkspace/design-system";
+import { Banner, Button, Panel, PlatformBadge } from "@spineworkspace/design-system/primitives";
 import { AccessTable, formatAccessTime } from "@/components/access/access-data";
 import { ConsolePage } from "@/components/console/module-page";
 import { readApprovalQueue } from "@/lib/server/console/approvals";

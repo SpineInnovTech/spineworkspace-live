@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Link2, Search, ShieldCheck } from "lucide-react";
 import useSWR, { mutate } from "swr";
 import type { PersonalHubSpotAuthorization } from "@spineworkspace/contracts";
-import { Banner, Button, consoleFieldLabelClass, Panel, StatusPill } from "@spineworkspace/design-system";
+import { Banner, Button, consoleFieldLabelClass, Panel, StatusPill } from "@spineworkspace/design-system/primitives";
 import { ConsoleInput, ConsoleSelect, consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 import { RuntimeFacts } from "@/components/console/runtime-facts";
 
@@ -15,6 +15,7 @@ import {
   readPersonalProviderAccounts,
   usePersonalProviderAccounts,
 } from "./personal-provider-accounts";
+import { ComposioApps } from "./composio-apps";
 import { SourcePanel } from "./source-panel";
 import { ConnectionRegistryTable, LifecycleKey, ProviderLifecycle, ReadStamp, useNow, type ProviderLifecycleItem } from "./connection-lifecycle";
 import { CATALOG_READ, CONNECTIONS_READ, readNotice } from "./read-state";
@@ -88,14 +89,17 @@ export function IntegrationManager({
   canConnect,
   initialProvider = "",
   initialView = "browse",
+  initialApp = "",
 }: {
   scope: string;
   canInspectSync: boolean;
   canConnect: boolean;
   initialProvider?: string;
-  initialView?: "browse" | "connections" | "activity";
+  initialView?: "browse" | "apps" | "connections" | "activity";
+  /** A provisioned app to open Connect apps on, from a catalog link. */
+  initialApp?: string;
 }) {
-  const [view, setView] = useState<"browse" | "connections" | "activity">(initialView);
+  const [view, setView] = useState<"browse" | "apps" | "connections" | "activity">(initialView);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [connectorId, setConnectorId] = useState(initialProvider);
@@ -387,7 +391,7 @@ export function IntegrationManager({
             "Verify data and actions",
           ].map((label, index) => (
             <li key={label} className="flex items-center gap-2">
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-link">
                 {index + 1}
               </span>
               {label}
@@ -401,6 +405,7 @@ export function IntegrationManager({
           {(
             [
               ["browse", "Browse tools"],
+              ["apps", "Connect apps"],
               ["connections", "My connections"],
               ["activity", "Activity & permissions"],
             ] as const
@@ -794,6 +799,8 @@ export function IntegrationManager({
         </>
       ) : null}
 
+      {view === "apps" ? <ComposioApps key={scope} scope={scope} canConnect={canConnect} initialQuery={initialApp} /> : null}
+
       {view === "connections" ? (
         <section className="space-y-4" aria-label="Your connections">
           <div>
@@ -926,7 +933,7 @@ function ProviderGrid({
           <div className="mb-4 flex w-full items-start justify-between gap-3">
             <span
               aria-hidden
-              className="flex size-11 items-center justify-center rounded-lg bg-primary/10 text-lg font-semibold text-primary"
+              className="flex size-11 items-center justify-center rounded-lg bg-primary/10 text-lg font-semibold text-link"
             >
               {provider.name.slice(0, 2).toUpperCase()}
             </span>

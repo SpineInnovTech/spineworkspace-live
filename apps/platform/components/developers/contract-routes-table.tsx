@@ -9,7 +9,7 @@ import {
   StateSurface,
   type DataTableColumn,
   type OperationalState,
-} from "@spineworkspace/design-system";
+} from "@spineworkspace/design-system/primitives";
 import type { PublishedContract, PublishedRoute } from "@/lib/server/console/intelligence";
 
 const authTone = { public: "neutral", tenant: "success", service: "machine" } as const;

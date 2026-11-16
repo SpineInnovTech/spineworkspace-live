@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Button, PageHeader } from "@spineworkspace/design-system";
+import { Button, PageHeader } from "@spineworkspace/design-system/primitives";
 
 /**
  * Planning-note heading. These pages sit outside the console shell because

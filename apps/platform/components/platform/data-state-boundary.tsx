@@ -1,6 +1,6 @@
 "use client";
 import { AlertTriangle, Ban, Clock, FileQuestion, Loader2, Lock, PlugZap, SearchX, WifiOff } from "lucide-react";
-import { Button } from "@spineworkspace/design-system";
+import { Button } from "@spineworkspace/design-system/primitives";
 export type DataState = "loading" | "checking-session" | "unauthenticated" | "no-membership" | "denied" | "empty" | "auth-required" | "not-found" | "unavailable" | "partial" | "stale" | "ready" | "catalog" | "unbound";
 interface DataStateBoundaryProps { state: DataState; notice?: string; onRetry?: () => void; onSignIn?: () => void; children?: React.ReactNode; emptyAction?: React.ReactNode; timestamp?: string; diagnosticRef?: string; }
 const stateConfig: Record<DataState, { icon: React.ComponentType<{ className?: string }>; title: string; tone: string }> = {

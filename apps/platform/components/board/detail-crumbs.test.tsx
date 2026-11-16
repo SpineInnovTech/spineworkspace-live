@@ -49,7 +49,7 @@ it("places a connection under the Integrate breadcrumb", async () => {
     "Connection",
   ]);
   const breadcrumb = container.querySelector('nav[aria-label="Breadcrumb"]')?.textContent ?? "";
-  expect(breadcrumb).toContain("Console");
+  expect(breadcrumb).toContain("Platform");
   expect(breadcrumb).toContain("Integrate");
 });
 

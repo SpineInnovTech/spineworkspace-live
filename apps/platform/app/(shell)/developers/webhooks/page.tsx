@@ -1,4 +1,4 @@
-import { Banner } from "@spineworkspace/design-system";
+import { Banner } from "@spineworkspace/design-system/primitives";
 import { ConsolePage } from "@/components/console/module-page";
 import { DeveloperConsole } from "@/components/developers/developer-console";
 import { SessionRecovery } from "@/components/shell/session-recovery";
