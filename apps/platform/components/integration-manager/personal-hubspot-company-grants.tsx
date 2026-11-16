@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import useSWR from "swr";
-import { Button, Panel } from "@spineworkspace/design-system";
+import { Button, Panel } from "@spineworkspace/design-system/primitives";
 import { ConsoleInput, consoleRecordTitleClass } from "@/components/console/console-fields";
 
 import { PersonalHubSpotCompanyWork } from "./personal-hubspot-company-work";

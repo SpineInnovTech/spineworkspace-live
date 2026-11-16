@@ -14,7 +14,7 @@ import {
   consoleFieldLabelClass,
   Panel,
   StatusPill,
-} from "@spineworkspace/design-system";
+} from "@spineworkspace/design-system/primitives";
 import { ConsoleInput, ConsoleSelect, ConsoleTextarea, consoleFactMonoClass, consoleFactValueClass, consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 import {
   parseControlEvidence,

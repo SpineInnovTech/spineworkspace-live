@@ -26,7 +26,11 @@ import { lensSignInUrl, lensSignUpUrl } from "@/lib/workspace-lenses";
 import { apexMarketingUrl } from "@/lib/marketing-apex-url";
 import { isSolutionActive } from "@/lib/solution-availability";
 
-type DomainDoorProps = { id: LaunchSolutionId };
+type DomainDoorProps = {
+  id: LaunchSolutionId;
+  /** Requesting host label when it is not the door's own, e.g. a solution composition host. */
+  entryHostLabel?: string;
+};
 
 const DOOR_COPY: Record<LaunchSolutionId, { heading: string; intro: string }> = {
   "account-success": {
@@ -100,16 +104,22 @@ const DOOR_COPY: Record<LaunchSolutionId, { heading: string; intro: string }> = 
 const WORKFLOW_ICONS = [Network, Sparkles, ShieldCheck, History] as const;
 
 /** Domain-specific entry links and catalog views share one concise visual shell. */
-export function DomainDoor({ id }: DomainDoorProps) {
+export function DomainDoor({ id, entryHostLabel }: DomainDoorProps) {
   const content = domainDoorContent(id);
   const meta = launchSolutionById(id);
   const copy = DOOR_COPY[id];
   const evaluateHref = apexMarketingUrl(`/contact?topic=evaluation&workflow=${meta.workflowParam}`);
-  const signInHref = lensSignInUrl(meta.hostLabel);
-  const signUpHref = lensSignUpUrl(meta.hostLabel);
+  // A composition host shares this door's content; sign-in keeps the host's own label.
+  const authHostLabel = entryHostLabel ?? meta.hostLabel;
+  const signInHref = lensSignInUrl(authHostLabel);
+  const signUpHref = lensSignUpUrl(authHostLabel);
 
   if (!isSolutionActive(id)) return (
-    <ProductFrame headerVariant="lens" lensHostLabel={meta.hostLabel}>
+    <ProductFrame
+      headerVariant="lens"
+      lensHostLabel={meta.hostLabel}
+      lensAuthHostLabel={authHostLabel}
+    >
       <PageHero badge={`${meta.navLabel} · Coming soon`} headline={copy.heading}
         subhead={`We’re preparing ${meta.navLabel} for SpineWorkspace. Join the waitlist for availability updates.`}
         primaryCta={{ label: "Join the waitlist", href: "#waitlist" }} />
@@ -130,7 +140,11 @@ export function DomainDoor({ id }: DomainDoorProps) {
   );
 
   return (
-    <ProductFrame headerVariant="lens" lensHostLabel={meta.hostLabel}>
+    <ProductFrame
+      headerVariant="lens"
+      lensHostLabel={meta.hostLabel}
+      lensAuthHostLabel={authHostLabel}
+    >
       <PageHero
         hero={{
           ...content.hero,

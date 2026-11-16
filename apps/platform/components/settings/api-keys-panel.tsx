@@ -10,7 +10,7 @@ import {
   type ApiKeyPermission,
   type ApiKeyRecord,
 } from "@spineworkspace/contracts";
-import { Button, Panel } from "@spineworkspace/design-system";
+import { Button, Panel } from "@spineworkspace/design-system/primitives";
 import { ConsoleInput, consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { useBoardScope } from "@/lib/board-scope-context";
@@ -404,7 +404,7 @@ function KeysSession({ scope }: { scope: string }) {
             {secret && (
               <section
                 aria-label="New API key"
-                className="mt-4 rounded-md border border-primary p-4"
+                className="mt-4 rounded-lg border border-primary bg-card p-4 text-card-foreground shadow-sm"
               >
                 <p className={consoleRecordTitleClass}>Shown once</p>
                 <code className="mt-2 block break-all select-all font-mono text-sm leading-6">{secret}</code>
@@ -437,7 +437,7 @@ function KeysSession({ scope }: { scope: string }) {
             {data.records.length === 0 ? (
               <p className="mt-4 text-sm leading-6">No API keys have been issued for this workspace.</p>
             ) : (
-              <ul className="mt-4 divide-y rounded-md border">
+              <ul className="mt-4 divide-y divide-border rounded-lg border border-border bg-card">
                 {data.records.map((record) => (
                   <li key={record.id} className="space-y-2 p-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">

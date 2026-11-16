@@ -7,7 +7,7 @@ import {
   Panel,
   PlatformBadge,
   SourceStamp,
-} from "@spineworkspace/design-system";
+} from "@spineworkspace/design-system/primitives";
 import { AccessData, AccessTable, formatAccessTime } from "@/components/access/access-data";
 import { readIdentity, readMemberships } from "@/components/access/owner-api";
 import { AccessGrants } from "@/components/access/access-grants";

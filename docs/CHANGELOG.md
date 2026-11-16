@@ -1,5 +1,76 @@
 # Changelog
 
+## 2026-11-16 — Composition host sign-in links keep the host’s own label
+
+- On a solution composition host the page’s own sign-in links now carry the host’s label, as its `/login` redirect already did. `success.spineworkspace.com` renders the Account Success door, whose Sign in, Log in and sign-up links carried `entry_domain=account-success`; they now carry `entry_domain=success` with the same Account Success destination. Door hosts are unchanged, and coming-soon doors keep the generic sign-in of the founder launch scope. Resolves the Codex P1 review finding on PR #827.
+- Proof: `apps/marketing` vitest 531/531 (27 files), including the new page and header cases, three of which fail without the change; `pnpm typecheck` 0 errors (with `@spineworkspace/contracts` built).
+- Unproven: nothing is published; the rendered links on the live hosts are verified only after the marketing release.
+- Trace: SPINE-UI, SPINE-AUTH
+- Boundary: page content, the `/login` and `/signup` redirects, DNS and Worker routes are unchanged.
+
+## 2026-11-16 — Solution composition hosts served and attached; 530 diagnosis corrected
+
+- `executive.`, `success.`, `product.` and `operations.spineworkspace.com` had no DNS record and no application routing; the `530` seen earlier came from this session's egress for unresolvable names. `apps/marketing` now serves each host with the door its solution card links to (derived from `SOLUTION_COMPOSITIONS`), keeps the host's own label for the sign-in hand-off, and attaches the four hosts as custom domains of the production marketing Worker, so the release creates DNS, certificate and route together. The release smoke covers them, and its Founder Ops rule keys on the resolved entry so `executive` keeps `company-overview`.
+- Evidence corrected: the four hosts plus `developers.` and `govern.` have no DNS record; `org-memory.`, `spineos.` and `zerocustomer.spineinnovtech.com` are NXDOMAIN (already retired); `twinchat.` is a Vercel CNAME; `platform.spineinnovtech.com` points at Lovable hosting. Adds PR #827's CI state, the supported `release-production.yml` path and the company-site release diff. [Evidence](evidence/2026-11-16/production-launch-discovery.md)
+- Proof: `apps/marketing` vitest 527/527; `pnpm typecheck` 0 errors (with `@spineworkspace/contracts` built); `node --test scripts/circleci/frontend-smoke-contract.test.mjs` 5/5; `NODE_ENV=production pnpm build` success; production server with real `Host` headers: four composition hosts 200 with their doors and `/login` 302 with their own `entry_domain`, `sales.` unchanged, `business-intelligence.` 404.
+- Unproven: nothing is published. DNS, certificates, Access policy and the release smoke for the four hosts are verified only after the marketing release.
+- Trace: SPINE-UI, SPINE-OPS, SPINE-AUTH
+- Boundary: no DNS, Worker, certificate or Access change made from here.
+
+## 2026-11-16 — One company, one product, one Platform: site ownership corrected, seven solution compositions, account history on the product site
+
+- ADR-2026-11-16-06 (founder direction, accepted): Spine InnovTech is the company (`spineinnovtech.com`, deployed from `SpineInnovTech/spinemarketing` as the Worker `spineinnovtech-marketing`), SpineWorkspace is the product (`spineworkspace.com`, `apps/marketing`) and the Spine Intelligence Platform is the one authority, also consumable without the first-party Workbench. Seven customer-facing solution compositions sit on the existing Solution Entry Contract and the 13-domain ontology. Frontend environments proceed in parallel with no master. Amends ADR-2026-11-16-02 (Replit no longer the first adapter), ADR-2026-11-16-03 (Razorpay first behind the provider-neutral adapter) and ADR-2026-11-16-04 (parallel tracks replace "Discovery Agent first"; the lifecycle stands).
+- Repository records: the release topology no longer lists the company site as an `apps/marketing` surface. It is an external surface of `spinemarketing`, the validator rejects any release surface that claims its hosts, and release manifests carry it as external. The deployment-ownership manifest declares the external `corporate-site` unit with its GitHub Actions (dev, test) and guarded manual production deployers.
+- Manifest: `SOLUTION_COMPOSITIONS` in `@spineworkspace/workbench-config`. Every host label resolves through `resolveSolutionEntry()` to its primary entry, every solution entry and ontology domain is placed once, and Legal, Personal and Platform stay cross-cutting.
+- Product site (`apps/marketing`): the account-history section from the approved Figma Make design follows the hero and the hero's scroll cue leads to it; the trust section answers "What can Twin do on its own?"; the solutions section shows the seven compositions, linking to existing solution doors, and keeps the link to all 13 domain solutions; a new FAQ states that the Platform can be used without SpineWorkspace.
+- Discovery: access available to this session, website ownership, live hosts, company-domain surface classes, live Beacon and ACK, PR #828 contained in `dev`, and acceptance-test status. [Evidence](evidence/2026-11-16/production-launch-discovery.md)
+- Proof: `@spineworkspace/workbench-config` vitest, solution compositions and entry contract, 16/16; `scripts/release/product-release-manifest.test.mjs` 6/6; `pnpm check:deployment-policy` clean apart from the expected declared-deployer warnings; `pnpm test:deployment-policy` 17/17; `apps/marketing` vitest 523/523; `check-evidence` and the frontend-pairing contract checks clean.
+- Unproven: nothing is published to production. The four solution hosts that answer 530 need Cloudflare routes. Pairing from Lovable and Replit, One Auth signup, Twin, governed execution, BYOK and Razorpay acceptance tests are blocked or pending (see evidence).
+- Trace: SPINE-UI, SPINE-OPS, SPINE-DOC, SPINE-AUTH
+- Boundary: no DNS, Worker route, production publication, identity, billing or database change.
+
+## 2026-11-16 — One Spine AI Model Control Plane: Models.dev and BYOK for every Workbench
+
+- ADR-2026-11-16-05 (founder direction, accepted): every Workbench, wherever it is hosted, consumes one Spine AI Model Control Plane built on `@spineworkspace/model-gateway`. Models.dev supplies metadata only; BYOK credentials live in a tenant-scoped encrypted vault and never reach a browser, a frontend's configuration or GitHub; routing is capability-aware; execution stays governed in the Twin runtime; model settings follow the user across hosts. Two commercial modes: Spine-managed AI with plan allowances, and BYOK with the provider paid directly (ADR-2026-11-16-03 decision 9).
+- Audit (step 1): `model-gateway` already covers catalogue loading, host-first routing and an execution ledger, but there is no BYOK (credential intake was retired with HTTP 410), no Gateway operation for models, two Models.dev loaders, and 22 source files calling providers (17) or Workers AI (6) outside the gateway, one of them both. The Figma Make reference app holds provider keys in its own environment. [Evidence](evidence/2026-11-16/ai-model-control-plane-audit.md)
+- Acceptance test: the same user moves from a Figma-hosted Workbench to a Replit- or Lovable-hosted one and keeps model choices and BYOK configuration without re-entering keys.
+- Trace: SPINE-TWIN, SPINE-AUTH, SPINE-GOV, SPINE-OPS
+- Boundary: decision record and read-only audit. No model route, credential store, Gateway operation, frontend or deployment changed.
+
+## 2026-11-16 — Discovery Agent first; frontend liberty
+
+- ADR-2026-11-16-04 (founder direction): the Discovery Agent is the delivery priority and the primary path for existing applications. It finds a customer's existing applications through the ecosystem and carries each one along a governed path — found, proposed, consented, bound, activated, verified — never automatically; discovery is not eligibility (canon 38, Rule 7). The runtime agent in `services/iw-agent-runtime` and the D1 orchestrator in `packages/discovery-fabric` become one capability with one inventory. The Replit pairing proof and plans and subscriptions follow, in that order.
+- ADR-2026-11-16-01 decision 9 gains frontend liberty: teams use, modify or replace frontends as they are comfortable — the default Workbench, a customized or forked copy, their own frontend or the applications they already use. The fixed sidebar governs the default Workbench; a customer-built frontend chooses its own navigation. Authority stays with the Platform.
+- Trace: SPINE-ECO, SPINE-CAP, SPINE-GOV, SPINE-UI
+- Boundary: decision records only. No discovery code, route, schema, consent flow or deployment changed.
+
+## 2026-11-16 — Plans and subscriptions: Stripe and Razorpay behind one billing contract (proposed)
+
+- Proposed ADR-2026-11-16-03 records the founder's payment direction: the first slice is SpineWorkspace's own plans and subscriptions in Administration › Plan & Usage, with Stripe and Razorpay behind one provider-neutral billing contract, hosted payment pages only, verified provider events, and entitlements derived and enforced by the Platform. It is built after the Replit pairing proof.
+- It records the existing state: `services/billing` already verifies both providers' webhooks, has two route generations and writes billing state to a Supabase database outside the two-database doctrine. Storage, provider assignment, prices, tax and metering are open.
+- Trace: SPINE-OPS, SPINE-GOV, SPINE-AUTH
+- Boundary: decision record only. No billing route, schema, provider account, webhook, price or credential changed.
+
+## 2026-11-16 — Headless Platform and frontend pairing
+
+- Record ADR-2026-11-16-01: the Platform stays central, headless and authoritative in this repository; Lovable, Figma, Replit and comparable tools may develop and host Workbenches; One Auth and One Access remain the only identity and authorization authorities.
+- Add the Frontend Beacon pairing contract v1 (`contracts/frontend-pairing/`): discovery → public ACK → One Auth → One Access → authorized connection manifest. It is a profile over operations the platform contract already publishes. `pnpm run check:frontend-pairing` verifies it, and `-- --live` checks the production catalogue.
+- Contract 1.1.0 resolves two review findings on PR #828. The manifest schema accepts the lock exactly as `--print-lock` prints it, and the validator fails if they disagree. A server-verified organization choice is forwarded as `x-tenant-id` with the bearer credential only, so a user with several memberships can pair; the Gateway still rechecks membership on every request. Proof: reference checks 21/21 and 5/5 live; validator clean offline and against production (57 operations); five mutations each caught.
+- ADR-2026-11-15-02 (proposed on `dev` on 2026-11-15) is superseded by ADR-2026-11-16-01. Both carry cross-references, the earlier text is kept unchanged as history, and the deployment-ownership declaration it introduced stays in force. `docs/operations/deployment-ownership.md` now points at the accepted record.
+- ADR-2026-11-16-01 decision 9, founder principle: Workbenches are portable, extensible and customer-customizable. The Platform publishes the Workbench definition and frontends render and extend it at personal, workspace and developer level; no customization changes authorization, creates competing business truth or bypasses governance. Navigation stays inside the fixed sidebar grammar, and sync back into Figma is never assumed.
+- Proposed ADR-2026-11-16-02: Workbench delivery — deploy, pair, customize and publish through one Spine Deployment Bridge, with Replit as the first adapter proof, then Lovable and v0, and validation that does not depend on CircleCI or GitHub Actions. Nothing in it is implemented.
+- Integrated with `dev` and retargeted to `dev`. CircleCI and GitHub Actions have no credits, so the twelve hard gates ran locally: all pass once three sandbox-only conditions are corrected (the TLS proxy's CA, rootless Docker port publishing and an exported `NODE_ENV`). No failure belongs to the PR or to `dev`'s code. [Evidence](evidence/2026-11-16/frontend-pairing-dev-integration.md)
+- Trace: SPINE-ECO, SPINE-GOV, SPINE-UI
+- Boundary: contract, documents and a validator only. No Gateway route, schema, deployment, DNS record or database changed. Three Gateway operations are proposed and not served. A paired run with a real One Auth session is not yet demonstrated. [Evidence](evidence/2026-11-16/frontend-pairing-foundation.md)
+
+## 2026-11-15 — Deployment ownership: the Platform stays central, Workbenches deploy from any tool
+
+- `config/deployments/deployment-ownership.json` records every deployable unit, its tier and every mechanism that can deploy it: 25 units (19 Platform Workers and 6 frontends), 15 deployers, and 36 Wrangler configs and 9 apps that have no deployer, each with a reason. [Guide](operations/deployment-ownership.md).
+- `check:deployment-ownership` enforces it and runs inside `check:deployment-policy`, so the CircleCI gate, Vercel CI, the GitHub gate and the production executor run it with no CI-config change. A frontend tool cannot deploy a Platform unit. Platform production has exactly one primary release. A frontend has at most one automatic deployer per platform and environment. Every Wrangler config, app and publishing workflow needs an owner.
+- Proposed ADR-2026-11-15-02 records the Platform-central decision and the Spine Beacon Discovery & Pairing Protocol. Nothing in it is implemented.
+- Proof: ownership tests 11/11, and removing any of three rules fails its own test; `test:deployment-policy` 17/17; `check:deployment-policy` passes with 13 open items printed. [Evidence](evidence/2026-11-15/deployment-ownership-gate.md).
+- Boundary: repository declarations only. No deployment, workflow, CI config or dashboard changed. Vercel, Cloudflare, Lovable and Mintlify settings are declared, not verified. Path: SPINE-OPS → SPINE-GOV.
+
 ## 2026-11-13 — Role and cross-domain projection
 
 - Freeze three projection concepts: domain (the business area), role (the responsibility lens) and cross-domain (bounded context from other domains needed for the current Work). The Workbench projection is thirteen layers; cross-domain sits between role and entity. [Specification](canonical/42-ROLE-AND-CROSS-DOMAIN-PROJECTION.md), [ADR-2026-11-13-05](canonical/adr/ADR-2026-11-13-05-role-and-cross-domain-projection.md).
@@ -64,6 +135,81 @@
 - Signup records a creamy load plan and asks connector sync to admit one bounded extract when a unique authorized connection exists. Opening the workspace still succeeds when nothing can be admitted. The full sync waits 12 hours after the creamy extract, and a sweep before that does not start another sync.
 - The schedule is ingestion. It does not write a projection, and provider sync completion is not business truth.
 - Local proof: connector-sync admission and readiness, gateway signup, the journey plan, the initial-data banner, and workspace start. No Worker was deployed. [Evidence](evidence/2026-11-13/signup-creamy-full-sync.md).
+## 2026-11-14 — Empty table sentences use the console body
+
+- An empty shared table now uses the 14px console sentence. The cell said “No rows.” and “The Gateway published no findings for this workspace.” at 12px. Row cells stay at 12px. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Planning-note marks use the badge pair
+
+- Open gap marks and the pricing and commercial success marks use the badge pair. Warning orange on the gap fill was 2.52:1, and on the canvas was 2.58:1. The inverse connector dot was 1.52:1 in dark mode. The badge text is 6.37:1 on the warning fill. The inverse dot uses the success fill, which is 12.04:1 on navy and 10.50:1 on the light foreground. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Status dots use the badge text
+
+- Status dots use the badge text color. The warning dot on its badge fill was 2.52:1, and the same orange on a white card was 2.80:1. The badge text is 6.37:1 on the warning fill and 7.31:1 on white. Success, danger, and info dots use the same pair. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Table sort marks use full muted text
+
+- Unsorted columns in the shared console table use the full muted color. Muted text at 60% opacity was 2.57:1 on a white card. Full muted text is 5.97:1 in light and 6.85:1 on the dark card. The active sort mark stays in the foreground. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Pricing success marks use the badge text
+
+- The pricing check, flow mark, FREE and METERED labels, and the free-connector sentence use the success badge pair. White on the solid success fill was 3.74:1. The badge text is 6.73:1 in light and 8.71:1 on the dark tinted card. The red comparison mark stays on the danger fill, which already passes. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Links use a color that stays readable off a white card
+
+- Breadcrumbs, link buttons, integration step numerals, provider initials, and the open Twin label use the link color. Brand blue as text is 4.27:1 on the canvas and 4.05:1 on a primary wash. The link color is 6.18:1 on the canvas. A link inside an info banner, drawn at 90% opacity, is 4.56:1. In dark mode the tightest pair is 6.13:1. Brand blue on a white card stays. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Primary-wash sentences use the foreground
+
+- Intelligence and memory sentences on the primary wash now use the foreground. Brand blue on that wash was 4.05:1. Navy on the same wash is 11.85:1 in light and 13.92:1 in dark. The memory-layer and enterprise sentences use the full primary foreground. White at 80% opacity on the solid primary fill was 3.53:1 in light and 4.02:1 in dark. The full pair is 4.63:1 in light and 5.14:1 in dark. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Status sentences use the readable badge text
+
+- Console banners, status chips, and estate notes now paint their words with the badge text pairs. Warning on its wash was 2.53:1 and success was 3.32:1. The badge pairs are 6.37–7.15 in light and 7.39–8.71 in dark. A policy sentence on the primary wash uses the foreground. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Critical severity rings use the danger accent
+
+- The cumulative-plan CRITICAL chip uses `ring-danger/40`. The platform theme now registers `--danger` on the existing danger accent, so that ring resolves in light and dark. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Console status fills resolve in the platform theme
+
+- Warning, success, danger, and info notes on the estate pages and the release-review sentence now resolve to the theme badge pairs. The platform stylesheet defines those fills for light and dark. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Estate sentence wells use the console inset
+
+- Catalog callouts, price and buyer wells, lane titles, the “Done when” note, and commercial packaging rows use the 16px console inset. Founder sentences keep the 24px console line. Metric count tiles and caption tiles stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Example wells use the console inset
+
+- Provider rows, orchestration steps, memory layers, and billing arithmetic on the estate notes use the 16px console inset. The pricing success mark uses the foreground token. Caption tiles stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Estate records use the console inset
+
+- Nested estate records for pricing, capability motion, intelligence, the cumulative plan, and Estate Hub tiers use the 16px console inset. The rented-versus-owned comparison cells stay on the 12px table inset. Host chips stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Empty fabric lanes and key records use the console radius
+
+- Empty Configuration Fabric lanes use the dashed console card. A new API key and the key list use the console card. A published route's documented response stays on the muted inset. The entity diagram uses the console radius. Chips, JSON, and the shared button stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Governed update surfaces use the console card
+
+- The company-description disclosure and the governance save result use the console card. The proposed description sits on a muted inset. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Estate comparison cells use the console line
+
+- Comparison headings and the free, pro, and enterprise sentences use the console title and body. Metric captions, chips, step marks, chart ticks, slider scales, and the flow rate table stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Estate section titles use the console title
+
+- Planning-note region titles use the console title line. Metric captions, chips, step marks, comparison grids, slider scales, and the flow rate table stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Estate planning sentences use the console line
+
+- Recorded planning sentences, code paths, project addresses, and billing examples use the 14px console line. Eyebrows, chips, step marks, metric captions, chart ticks, comparison grids, and the flow rate table stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Fabric identifiers and catalog facts use the console line
+
+- Compiled section names, deployment variable names, and MCP catalog facts use the 14px console line. The compiled-lane status is a sentence at that size. Step marks, short badges, JSON documents, and the draft editor stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
 
 ## 2026-11-13 — Live directory rows use the console line
 

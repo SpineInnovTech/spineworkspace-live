@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { cn } from "@spineworkspace/design-system";
+import { cn } from "@spineworkspace/design-system/primitives";
 
 export interface NavItem {
   id: string;

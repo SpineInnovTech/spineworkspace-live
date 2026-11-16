@@ -10,7 +10,7 @@ vi.mock("@/components/console/module-page", () => ({
   ConsolePage: ({ title, children }: { title: string; children: ReactNode }) =>
     createElement("main", null, createElement("h1", null, title), children),
 }));
-vi.mock("@spineworkspace/design-system", () => {
+vi.mock("@spineworkspace/design-system/primitives", () => {
   const section = ({
     title,
     description,

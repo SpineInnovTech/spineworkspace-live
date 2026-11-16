@@ -110,7 +110,7 @@ it("keeps one console heading when a board surface is framed", async () => {
   expect(container.querySelectorAll("h1")).toHaveLength(1);
   expect(container.querySelector("h1")?.textContent).toBe("Knowledge");
   expect(container.textContent).toContain("Workspace scope unavailable");
-  expect(container.textContent).toContain("Console");
+  expect(container.textContent).toContain("Platform");
 });
 
 it("renders projection provenance as a console card", async () => {

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { denied, errorState, ok, unbound, type OperationalState } from "@spineworkspace/design-system";
+import { denied, errorState, ok, unbound, type OperationalState } from "@spineworkspace/design-system/primitives";
 import { notFound } from "next/navigation";
 import { asRecord, gatewayBase } from "@/lib/server/board/upstream";
 import { getGatewaySessionCredential } from "@/lib/server/session";

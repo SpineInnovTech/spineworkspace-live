@@ -28,7 +28,14 @@ it("lets the viewer select a node, inspect real directed links and follow its ne
   expect(title?.className).toContain("font-semibold");
   expect(title?.className).toContain("leading-6");
   expect(title?.className).toContain("group-aria-pressed:text-background");
-  await act(async () => entity.click()); expect(container.querySelector('svg[role="img"]')).toBeTruthy(); expect(container.textContent).toContain("a → depends_on → Private fixture b"); expect(container.textContent).toContain("Evidence reference");
+  await act(async () => entity.click());
+  const diagram = container.querySelector('svg[role="img"]');
+  const diagramClass = diagram?.getAttribute("class") ?? "";
+  expect(diagram).toBeTruthy();
+  expect(diagramClass).toContain("rounded-lg");
+  expect(diagramClass).toContain("border-border");
+  expect(diagramClass).not.toContain("rounded-md");
+  expect(container.textContent).toContain("a → depends_on → Private fixture b"); expect(container.textContent).toContain("Evidence reference");
   await act(async () => button("Inspect Private fixture b").click()); expect(container.textContent).toContain("Private fixture b: relationships");
 });
 it.each([401, 403, 409, 503])("hides the previous graph after HTTP %s refresh failure", async status => {

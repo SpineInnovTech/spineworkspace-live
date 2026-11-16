@@ -8,7 +8,7 @@ import { marketingFontClassName } from "./fonts";
 import { domainDoorContent } from "@/lib/domain-door-content";
 import { launchSolutionByHost } from "@/lib/launch-solutions";
 import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
-import { getLensFromHost } from "@/lib/workspace-lenses";
+import { getLensFromHost, lensDoorHost } from "@/lib/workspace-lenses";
 import { marketingRequestHost } from "@/lib/public-request-origin";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -66,7 +66,8 @@ export default async function Home() {
   const launch = lens ? launchSolutionByHost(lens.hostLabel) : null;
 
   if (launch) {
-    return <DomainDoor id={launch.id} />;
+    // A solution composition host shares its door's page but keeps its own sign-in label.
+    return <DomainDoor id={launch.id} entryHostLabel={lensDoorHost(host) ?? undefined} />;
   }
 
   if (lens) {

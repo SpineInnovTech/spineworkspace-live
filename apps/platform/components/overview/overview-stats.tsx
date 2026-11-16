@@ -1,6 +1,6 @@
 "use client";
 
-import { KPI, KPIGrid } from "@spineworkspace/design-system";
+import { KPI, KPIGrid } from "@spineworkspace/design-system/primitives";
 import type { DiscoveryState } from "@/lib/hooks/use-discovery";
 import type { SharedConnection, WorkspaceDiscoveryProjection } from "@/lib/api-client";
 

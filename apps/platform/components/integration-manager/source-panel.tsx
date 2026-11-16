@@ -1,6 +1,6 @@
 "use client";
 
-import { Banner, Button, Panel } from "@spineworkspace/design-system";
+import { Banner, Button, Panel } from "@spineworkspace/design-system/primitives";
 
 import { AsOfStamp, SurfaceSkeleton, SurfaceStateNotice, SurfaceTable } from "@/components/board/board-states";
 import { useBoardSurface, type BoardApiError } from "@/lib/board-client";

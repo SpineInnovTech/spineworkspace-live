@@ -1,11 +1,15 @@
+> **Canonical source:** `SpineInnovTech/spineworkspace-live/packages/design-system`.
+> New product surfaces import `@spineworkspace/design-system/primitives`.
+> The package root and existing subpaths remain compatible; application shells are deprecated under `/legacy`.
+> External copies are generated source distributions with provenance, not independent UI implementations.
+> See `docs/architecture/2026-11-15-platform-surface-ownership.md` for ownership and export commands.
+
 # @spineworkspace/design-system — SpineWorkspace Design Language v1
 
 > **Status: FROZEN (v1.0)** — 2026-09-02  
 > **Contract:** `docs/web-legacy/designs/SPINE_DESIGN_LANGUAGE_V1.md`  
 > **Showcase:** `apps/web/app/design-system/page.tsx` — live at `/design-system`  
-> **New home:** [`SpineInnovTech/design-system`](https://github.com/SpineInnovTech/design-system) — now a standalone repo, published to npm as `@spineworkspace/design-system`
-
-> **Migration:** This package is now maintained in its own repo. The local copy in `packages/design-system` is a mirror for development. For production, install from npm: `pnpm add @spineworkspace/design-system`
+> **Source ownership:** This monorepo is the editable implementation. The standalone repository is a generated distribution target. Source export does not establish npm publication.
 
 One visual system. Multiple product surfaces. One interaction grammar.
 
@@ -18,7 +22,7 @@ One visual system. Multiple product surfaces. One interaction grammar.
 @import "@spineworkspace/design-system/styles.css";
 
 // 2. Import components
-import { Button, Card, KPI, TwinProposalCard } from "@spineworkspace/design-system";
+import { Button, Card, KPI, TwinProposalCard } from "@spineworkspace/design-system/primitives";
 
 // 3. Use tokens — never hard-code hex
 <div className="bg-card text-card-foreground border border-border">
@@ -186,6 +190,24 @@ Connector, capability, grant, lifecycle and matrix states; banners; empty states
 
 Surfaces select density and compose from the same layers. A surface may not ship its own token set, its own button, or its own brand color.
 
+### Appearances
+
+One token contract, two appearances. The default is the live appearance. The enterprise appearance is the Figma Make Design Language v2 (`SpineInnovTech/DesignSystem`, `libraries/design-system`). It has a slate shell bar, a neutral canvas, 4 px geometry and IBM Plex Sans. It redefines the same `--iw-*` tokens and adds nothing a component must know about.
+
+```html
+<html data-iw-appearance="enterprise">
+```
+
+| Surface | Appearance |
+|---------|------------|
+| Platform (`apps/platform`) | Enterprise. This is the pilot, starting with Integration Manager. |
+| Everything else | Live default, until a surface's own two-screen comparison is approved. |
+
+- Dark-mode values are the same in both appearances, so only light mode changes colour.
+- Fonts belong to the application. Load IBM Plex Sans from `fonts/ibmplexsans` and set `--iw-font-sans` in the app.
+- `bg-shell` and `text-shell-foreground` resolve in both appearances: navy by default, slate under enterprise.
+- Two v2 values are darkened for WCAG AA text contrast. Link text uses `#0057D2`; muted text uses `#53687E`.
+
 ---
 
 ## Package Topology
@@ -240,3 +262,14 @@ pnpm dev # then visit http://localhost:3000/design-system
 
 - 120–180ms ease-out for state changes; no decorative animation
 - Respect `prefers-reduced-motion` globally
+
+## Public brand asset mounts
+
+Generated source distributions include the original assets below. Mount them at the indicated app public paths when using these components:
+
+| Included file | Public path | Component |
+|---|---|---|
+| `src/assets/logo-primary.svg` | `/logo-primary.svg` | `LogoPrimary`, `LogoMark` |
+| `src/assets/spine-logo-mark.png` | `/images/spine-logo-mark.png` | Legacy `SpineWorkspaceLogo` |
+
+`PlatformFeatures` is a legacy product composition with a fixed customer route and remains available through `/legacy` and the compatibility root. It is excluded from `/primitives`.

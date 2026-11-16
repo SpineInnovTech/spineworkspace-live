@@ -1,0 +1,107 @@
+{
+  "manifestVersion": "spineworkspace-frontend-environment.v1",
+  "recorded": "2026-11-16",
+  "experience": "Platform Console",
+  "tool": "lovable",
+  "project": {
+    "id": "d407f1ea-703d-4efc-b2c2-0994d27cb1c6",
+    "name": "Platform Spine",
+    "workspaceId": "Mf4ZDHnsDeSxhqOEWm6y",
+    "editorUrl": "https://lovable.dev/projects/d407f1ea-703d-4efc-b2c2-0994d27cb1c6",
+    "stack": "TanStack Start, TypeScript, Tailwind, shadcn/ui, Drizzle"
+  },
+  "repository": {
+    "github": "SpineInnovTech/platform-spine-4b48d588",
+    "mirror": "NirmalPrinceJ/platform-spine",
+    "branch": "main",
+    "commit": "3fc31113988f6e19e3fb54ecd274139f94ccbfe0",
+    "note": "Two repositories hold this commit. Keep one before production."
+  },
+  "environments": {
+    "development": {
+      "host": "id-preview--d407f1ea-703d-4efc-b2c2-0994d27cb1c6.lovable.app",
+      "use": "Lovable preview and drafts",
+      "oneAuthSessionReachable": false
+    },
+    "staging": {
+      "host": "not designated",
+      "use": "A restricted-audience published host under spineworkspace.com. Requires approval."
+    },
+    "production": {
+      "currentHost": "platform.spineinnovtech.com",
+      "targetHost": "platform.spineworkspace.com",
+      "targetStatus": "Not approved. platform.spineworkspace.com is served by Worker spineworkspace-platform.",
+      "note": "The current host is outside spineworkspace.com, so the One Auth session cookie does not reach it."
+    }
+  },
+  "platform": {
+    "gatewayOrigin": "https://gateway.spineworkspace.com",
+    "platformContract": "spineworkspace-platform-contract.v2",
+    "pairingProfile": "spineworkspace-frontend-pairing.v1",
+    "identityHandoff": "Currently the Lovable sign-in token, verified through /api/v1/workbench/actor. The Gateway has no issuer or binding configured for this project, so no actor resolves.",
+    "browserCallsGateway": false
+  },
+  "variables": [
+    {
+      "name": "SPINE_GATEWAY_URL",
+      "scope": "server",
+      "secret": false,
+      "required": true,
+      "presence": "unverified",
+      "purpose": "Gateway origin for the /platform/* area."
+    },
+    {
+      "name": "ONE_AUTH_SESSION_COOKIES",
+      "scope": "server",
+      "secret": false,
+      "required": false,
+      "default": "iw_session,DS",
+      "presence": "used by the predecessor project; unverified here",
+      "purpose": "Names of the One Auth session cookies the server may read."
+    },
+    {
+      "name": "LOVABLE_DB_MIGRATION_URL",
+      "scope": "build",
+      "secret": true,
+      "required": false,
+      "managedBy": "Lovable Cloud",
+      "presence": "unverified",
+      "purpose": "Legacy local database migrations."
+    },
+    {
+      "name": "SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SERVICE_ROLE_KEY",
+      "scope": "server",
+      "secret": true,
+      "required": true,
+      "managedBy": "Lovable Cloud",
+      "presence": "managed",
+      "purpose": "Legacy local store and sign-in."
+    },
+    {
+      "name": "HUBSPOT_CLIENT_ID and nine other provider client ids",
+      "scope": "server",
+      "secret": false,
+      "required": false,
+      "presence": "unverified; source falls back to placeholder strings",
+      "purpose": "Legacy onboarding OAuth handler. Provider authorization belongs to the Platform."
+    }
+  ],
+  "variablesNote": "Names found by source inspection. The list is not exhaustive, and Lovable secret presence cannot be read through the Lovable MCP.",
+  "localDataStores": {
+    "lovableCloudDatabase": "enabled",
+    "disposition": "Preserved. Inventory, then migrate or retire after readback verification. No new platform-owned data may be added.",
+    "knownLocalAuthority": [
+      "Organizations, memberships, invitations, audit and billing tables.",
+      "Per-user connection ids (app_user_connections, Nango).",
+      "Spine record tables with ingestion history.",
+      "Owner-scoped key-value store for workspace items and pages.",
+      "An in-project MCP server at /mcp with write tools, authorized by Lovable Cloud sign-in.",
+      "Sixteen Drizzle migrations."
+    ]
+  },
+  "monitoring": "Not configured.",
+  "rollback": {
+    "frontend": "No change was made to this project in this batch.",
+    "data": "None required."
+  }
+}

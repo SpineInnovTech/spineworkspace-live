@@ -1,7 +1,8 @@
 import { CheckCircle2, XCircle } from "lucide-react";
 
-import { Badge, consoleFieldLabelClass } from "@spineworkspace/design-system";
+import { Badge, consoleFieldLabelClass } from "@spineworkspace/design-system/primitives";
 
+import { consoleEmptyClass } from "@/components/console/console-fields";
 import type { FabricLaneArtifact } from "@/lib/fabric-artifact";
 
 function ResultBadge({ result }: { result: "PASS" | "FAIL" | "NOT_EVALUATED" }) {
@@ -51,7 +52,7 @@ export function FabricChecks({ artifact }: { artifact: FabricLaneArtifact }) {
         </p>
 
         {equivalence.comparisons.length === 0 ? (
-          <p className="mt-3 rounded-md border border-dashed border-border px-3 py-4 text-sm leading-6 text-muted-foreground">
+          <p className={`mt-3 ${consoleEmptyClass}`}>
             {equivalence.note ?? "No equivalence comparisons were recorded for this lane."}
           </p>
         ) : (
@@ -105,7 +106,7 @@ export function FabricChecks({ artifact }: { artifact: FabricLaneArtifact }) {
         </p>
 
         {capabilityParity.rows.length === 0 ? (
-          <p className="mt-3 rounded-md border border-dashed border-border px-3 py-4 text-sm leading-6 text-muted-foreground">
+          <p className={`mt-3 ${consoleEmptyClass}`}>
             No capability manifests were compiled for this lane.
           </p>
         ) : (

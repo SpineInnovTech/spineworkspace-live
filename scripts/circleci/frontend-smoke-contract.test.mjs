@@ -4,7 +4,8 @@ import { experimental_readRawConfig } from "wrangler";
 import { solutionDoors, assertDomainAuth, assertDomainRedirect, assertNeonAuthSurface } from "./frontend-smoke-contract.mjs";
 const config = experimental_readRawConfig({ config: "apps/marketing/wrangler.jsonc" }).rawConfig.env.prod;
 test("smoke covers all configured canonical and additional doors", () => {
-  assert.equal(solutionDoors(config).length, 16);
+  // 13 canonical doors, ops, personal and businessops, plus the four composition hosts (ADR-2026-11-16-06).
+  assert.equal(solutionDoors(config).length, 20);
   const missing = { ...config, routes: config.routes.filter(route => route.pattern !== "legal.spineworkspace.com") };
   assert.throws(() => solutionDoors(missing), /all 13/);
 });
@@ -12,7 +13,7 @@ for (const environment of ["test", "prod"]) {
   test(`${environment} preserves exact domain and authorized projection hint on all doors`, () => {
     const app = `https://app.${environment === "test" ? "test." : ""}spineworkspace.com`;
     for (const { host, entry } of solutionDoors(config)) {
-      const next = host === "founderops" ? "/workspace/work/founderops/company-overview"
+      const next = entry.publicSolutionSlug === "founderops" ? "/workspace/work/founderops/company-overview"
         : host === "personal" ? "/workspace/personal/notes"
         : `/workspace/work/${entry.operationalProjection}/${entry.defaultView}`;
       for (const action of ["login", "signup"]) {

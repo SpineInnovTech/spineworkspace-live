@@ -1,6 +1,6 @@
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import Link from "next/link";
-import { AuthorityChain, Banner, Button, Panel } from "@spineworkspace/design-system";
+import { AuthorityChain, Banner, Button, Panel } from "@spineworkspace/design-system/primitives";
 import { ConsolePage } from "@/components/console/module-page";
 import { HubSpotWorkReadback } from "@/components/twin/hubspot-work-readback";
 import { ApprovalWorkReadback } from "@/components/twin/approval-work-readback";

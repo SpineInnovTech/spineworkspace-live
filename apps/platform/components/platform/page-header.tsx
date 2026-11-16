@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
-import { PageHeader as DesignSystemPageHeader } from "@spineworkspace/design-system";
+import { PageHeader as DesignSystemPageHeader } from "@spineworkspace/design-system/primitives";
 
 interface BreadcrumbItem {
   label: string;
@@ -41,6 +41,7 @@ export function PageHeader({ title, description, breadcrumbs, actions, meta }: P
   return (
     <div className="[&_h1]:font-display">
       <DesignSystemPageHeader
+        variant="enterprise"
         title={title}
         description={description}
         breadcrumb={breadcrumb}

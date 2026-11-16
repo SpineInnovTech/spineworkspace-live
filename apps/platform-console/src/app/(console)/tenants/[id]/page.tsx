@@ -8,7 +8,7 @@ import {
   PageHeader,
   Panel,
   PlatformBadge,
-} from "@spineworkspace/design-system";
+} from "@spineworkspace/design-system/primitives";
 import { DenialScreen } from "@/components/denial-screen";
 import { requireScope } from "@/lib/operator/authority";
 import { resolveOperatorForPage } from "@/lib/operator/server-session";

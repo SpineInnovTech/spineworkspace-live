@@ -24,6 +24,39 @@ export function validateProductReleaseTopology(topology) {
     errors.push("surfaces required");
 
   const ids = new Set();
+  const externalEntrypoints = new Map();
+  // A surface another repository deploys is recorded, never released from here:
+  // it names that repository and owns its entrypoints (ADR-2026-11-16-06).
+  const externalSurfaces = topology?.externalSurfaces ?? [];
+  if (!Array.isArray(externalSurfaces)) errors.push("externalSurfaces must be a list");
+  for (const surface of Array.isArray(externalSurfaces) ? externalSurfaces : []) {
+    if (
+      typeof surface?.id !== "string" ||
+      typeof surface?.repository !== "string" ||
+      typeof surface?.deployment !== "string" ||
+      !Array.isArray(surface?.entrypoints) ||
+      !surface.entrypoints.length
+    ) {
+      errors.push("invalid external surface");
+      continue;
+    }
+    if (ids.has(surface.id)) errors.push(`duplicate surface: ${surface.id}`);
+    ids.add(surface.id);
+    if (surface.repository === topology?.repository)
+      errors.push(`${surface.id}: an external surface must name another repository`);
+    if (surface.artifactTargets !== undefined || surface.owner !== undefined)
+      errors.push(`${surface.id}: an external surface has no owner or artifact targets here`);
+    for (const entrypoint of surface.entrypoints) {
+      try {
+        const url = new URL(entrypoint);
+        if (url.protocol !== "https:") errors.push(`${surface.id}: entrypoint must use https`);
+        externalEntrypoints.set(url.host, surface.id);
+      } catch {
+        errors.push(`${surface.id}: invalid entrypoint`);
+      }
+    }
+  }
+
   for (const surface of topology?.surfaces ?? []) {
     if (
       typeof surface?.id !== "string" ||
@@ -44,8 +77,12 @@ export function validateProductReleaseTopology(topology) {
     }
     for (const entrypoint of surface.entrypoints) {
       try {
-        if (new URL(entrypoint).protocol !== "https:")
-          errors.push(`${surface.id}: entrypoint must use https`);
+        const url = new URL(entrypoint);
+        if (url.protocol !== "https:") errors.push(`${surface.id}: entrypoint must use https`);
+        if (externalEntrypoints.has(url.host))
+          errors.push(
+            `${surface.id}: entrypoint ${url.host} belongs to external surface ${externalEntrypoints.get(url.host)}`
+          );
       } catch {
         errors.push(`${surface.id}: invalid entrypoint`);
       }
@@ -143,6 +180,12 @@ export function composeProductReleaseManifest({
     selectedTargets,
     artifacts,
     surfaces,
+    externalSurfaces: (topology.externalSurfaces ?? []).map((surface) => ({
+      id: surface.id,
+      repository: surface.repository,
+      deployment: surface.deployment,
+      entrypoints: surface.entrypoints,
+    })),
     knownGaps: topology.knownGaps ?? [],
   };
 }

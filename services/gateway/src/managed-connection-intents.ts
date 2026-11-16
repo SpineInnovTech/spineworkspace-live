@@ -255,9 +255,10 @@ export async function routeManagedConnectionIntents(
         ? json({ intent: toIntent(row) })
         : error("method_not_allowed", 405);
     }
-    // Generic personal providers have their own deployment-bound, version-CAS
-    // lifecycle. Legacy empty-body commands cannot mutate their newer rows.
-    if (row.provider_key.startsWith("nango:"))
+    // Generic personal providers (Nango and Composio planes) have their own
+    // deployment-bound, version-CAS lifecycle. Legacy empty-body commands cannot
+    // mutate their newer rows.
+    if (row.provider_key.startsWith("nango:") || row.provider_key.startsWith("composio:"))
       return error("personal_provider_route_required", 409);
     if (request.method !== "POST") return error("method_not_allowed", 405);
     // Always allow disabling an owned historical configuration. Re-enabling or

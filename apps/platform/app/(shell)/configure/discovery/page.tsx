@@ -1,5 +1,5 @@
 import { SessionRecovery } from "@/components/shell/session-recovery";
-import { Banner } from "@spineworkspace/design-system";
+import { Banner } from "@spineworkspace/design-system/primitives";
 import { DiscoveryFindings } from "@/components/configure/discovery-findings";
 import { ConsolePage } from "@/components/console/module-page";
 import { getViewer } from "@/lib/server/viewer";

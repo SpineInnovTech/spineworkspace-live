@@ -1,4 +1,4 @@
-import { errorState, ok, Panel, PlatformBadge, unbound, type OperationalState } from "@spineworkspace/design-system";
+import { errorState, ok, Panel, PlatformBadge, unbound, type OperationalState } from "@spineworkspace/design-system/primitives";
 import { AccessData, AccessTable } from "@/components/access/access-data";
 import { ConsolePage } from "@/components/console/module-page";
 import { asRecord, gatewayBase } from "@/lib/server/board/upstream";
