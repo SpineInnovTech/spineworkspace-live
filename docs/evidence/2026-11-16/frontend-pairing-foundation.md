@@ -105,9 +105,30 @@ Requested, additive only: `src/lib/spine-pairing/pairing.ts` (the module tested 
 attachment), `spine-contract.lock.json`, a server function `getPlatformPairing`, a public `/pairing`
 page and a doctrine note. No database, sign-in, SDK, navigation or publication change.
 
-Status at the time of this commit: the Lovable agent prepared its plan and paused for a human
-approval, which this agent may not give on the founder's behalf. See the follow-up entry below once
-the draft is built.
+**Result.** The founder approved the Lovable agent's plan on 2026-11-16; the agent then built the
+draft at commit `104a3dc3` (base `4e3545d5`). Not published. Cost reported by Lovable: 1.9 credits.
+
+| File in the draft                                                 | Review                                                                                                                                                                                                                                  |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/spine-pairing/pairing.ts`                                | Identical to `contracts/frontend-pairing/reference/pairing.ts` apart from formatting (compared token by token).                                                                                                                         |
+| `spine-contract.lock.json`                                        | `profileSha256` `b840b83d…3992`, contract v2. Matches `--print-lock`.                                                                                                                                                                   |
+| `src/lib/spine-pairing/pairing.functions.ts`                      | One `POST` server function. Reads `cookie` and `host` on the server, prefers the One Auth cookie, then the optional handoff token. Sets `Cache-Control: no-store`. Returns, logs and stores no credential. No database or admin client. |
+| `src/routes/pairing.tsx`                                          | Public `/pairing`. No local or session storage, no direct `fetch`, no sample data. The Lovable token is read only when the visitor presses the handoff button.                                                                          |
+| `mem/doctrine/beacon-pairing.md`, `mem/index.md`                  | Doctrine note as requested.                                                                                                                                                                                                             |
+| `src/routeTree.gen.ts`                                            | Generated route table.                                                                                                                                                                                                                  |
+| `package.json`, `src/integrations/supabase/previewAuthStorage.ts` | Not requested. Lovable-managed changes carried by the draft: a tooling version bump (`@lovable.dev/vite-tanstack-config` 2.26.5 → 2.27.1) and a generated preview-host pattern.                                                         |
+
+| Proof check                                | Result                                                                                                                                  | Status                                   |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Signed-out `/pairing` in the draft preview | Lovable agent reports: "Sign-in required", Discovery and Platform ACK ok, contract v2, protected sections blocked.                      | Implemented but unverified by this agent |
+| Independent render of the preview          | The preview host answers 401 to an unauthenticated visitor. It needs a Lovable login.                                                   | Blocked                                  |
+| New-file type check and lint               | Lovable agent reports pass. Project-wide lint has earlier errors, left untouched.                                                       | Implemented but unverified by this agent |
+| Paired run with a real One Auth session    | Not possible on a `lovable.app` host: the One Auth cookie is scoped to `spineworkspace.com`, and the Gateway has no handoff issuer set. | Blocked                                  |
+
+**Success criterion.** Met for discovery, public ACK, fail-closed sign-in and the absence of any
+local identity or business-data authority on the proof surface. Not yet demonstrated for
+"authenticates through Spine and renders real Platform context": that needs one of the two
+approvals in the first row below.
 
 ## Approvals this batch leads to
 
