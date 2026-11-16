@@ -163,9 +163,11 @@ commits ahead and the branch none. Its pairing contract, evidence and Gateway ch
 - Supported release path when CircleCI cannot publish
   (`docs/operations/circleci-daily-release-policy.md`): after #827 is reviewed and merged, dispatch
   `release-production.yml` on `main` with the exact `main` SHA, the candidate evidence, an explicit
-  target list (`marketing` for the product site) and the production confirmation; it defaults to a
-  dry run and runs through the protected `production` environment. It needs GitHub Actions
-  capacity on this private repository. Never run it while a CircleCI publisher is active.
+  target list and the production confirmation; it defaults to a dry run and runs through the
+  protected `production` environment. The product site needs `web,marketing`: the release planner
+  rejects `marketing` alone ("Web and Marketing require a coordinated release") and deploys Web
+  first, so the same `main` SHA also releases `apps/web`. It needs GitHub Actions capacity on this
+  private repository. Never run it while a CircleCI publisher is active.
 
 ## Company site release
 
