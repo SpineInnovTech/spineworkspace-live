@@ -52,8 +52,9 @@ pairing proof)
 7. **Authority and secrets.** Only an authorized tenant administrator starts or changes a paid
    plan. Credits, refunds and plan overrides are audited operator actions. Provider keys live in the
    vault, never in a frontend, a content record or a public environment variable.
-8. **Sequencing.** Implementation follows the Replit pairing proof (ADR-2026-11-16-02). Validation
-   runs through the local hard gates while CircleCI and GitHub Actions are waiting on credits.
+8. **Sequencing.** Implementation follows the Discovery Agent path (ADR-2026-11-16-04) and the
+   Replit pairing proof (ADR-2026-11-16-02). Validation runs through the local hard gates while
+   CircleCI and GitHub Actions are waiting on credits.
 
 ## Not decided here
 

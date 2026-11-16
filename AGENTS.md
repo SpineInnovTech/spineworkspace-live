@@ -125,9 +125,13 @@ preserved until an approved, readback-verified migration. No production DNS chan
 service shutdown or database migration without separate approval. See
 [ADR-2026-11-16-01](docs/canonical/adr/ADR-2026-11-16-01-headless-platform-externally-hosted-workbenches.md).
 Workbenches are portable, extensible and customer-customizable at personal, workspace and
-developer level: the Platform publishes the Workbench definition and frontends render and extend
-it, and no customization changes authorization, creates competing business truth or bypasses
-governance (decision 9).
+developer level, and teams may use, modify or replace frontends as they are comfortable: the
+Platform publishes the Workbench definition and frontends render and extend it, and no
+customization changes authorization, creates competing business truth or bypasses governance
+(decision 9). **Founder priority — 2026-11-16:** the Discovery Agent path, which finds a
+customer's existing applications through the ecosystem and carries them through consent, binding
+and activation to verified use, comes first
+([ADR-2026-11-16-04](docs/canonical/adr/ADR-2026-11-16-04-discovery-agent-first-for-existing-applications.md)).
 
 Read and follow [`docs/canon/E2E-FIRST-DELIVERY-DOCTRINE.md`](docs/canon/E2E-FIRST-DELIVERY-DOCTRINE.md) before delivery, testing, deployment or credentials work. One complete, demonstrably working user journey has priority over **routine secret rotation, API-key churn and optional vault/infrastructure cleanup**. Only a verified compromised credential, a credential directly blocking that journey, or an immediate material security requirement justifies a minimal repair. Do not turn these exceptions into broad key-rotation projects. Preserve authorization and secret-safety boundaries.
 

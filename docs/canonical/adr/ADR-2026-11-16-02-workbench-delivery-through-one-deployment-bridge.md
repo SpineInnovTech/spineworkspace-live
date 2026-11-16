@@ -71,6 +71,10 @@ decisions 2 and 7 to 9, [`contracts/frontend-pairing/`](../../../contracts/front
 
 ## First end-to-end proof
 
+Delivery order (founder direction, 2026-11-16): the Discovery Agent path for existing applications
+comes first ([ADR-2026-11-16-04](ADR-2026-11-16-04-discovery-agent-first-for-existing-applications.md));
+this proof follows it.
+
 `Figma Workbench → GitHub → Replit preview → Beacon → One Auth → One Access → Platform ACK → Authorized Workbench`
 
 | Step                 | Served or present today                                                    | Gap before the proof                                                                                                                                                                                                                           |

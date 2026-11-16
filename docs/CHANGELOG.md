@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-16 — Discovery Agent first; frontend liberty
+
+- ADR-2026-11-16-04 (founder direction): the Discovery Agent is the delivery priority and the primary path for existing applications. It finds a customer's existing applications through the ecosystem and carries each one along a governed path — found, proposed, consented, bound, activated, verified — never automatically; discovery is not eligibility (canon 38, Rule 7). The runtime agent in `services/iw-agent-runtime` and the D1 orchestrator in `packages/discovery-fabric` become one capability with one inventory. The Replit pairing proof and plans and subscriptions follow, in that order.
+- ADR-2026-11-16-01 decision 9 gains frontend liberty: teams use, modify or replace frontends as they are comfortable — the default Workbench, a customized or forked copy, their own frontend or the applications they already use. The fixed sidebar governs the default Workbench; a customer-built frontend chooses its own navigation. Authority stays with the Platform.
+- Trace: SPINE-ECO, SPINE-CAP, SPINE-GOV, SPINE-UI
+- Boundary: decision records only. No discovery code, route, schema, consent flow or deployment changed.
+
 ## 2026-11-16 — Plans and subscriptions: Stripe and Razorpay behind one billing contract (proposed)
 
 - Proposed ADR-2026-11-16-03 records the founder's payment direction: the first slice is SpineWorkspace's own plans and subscriptions in Administration › Plan & Usage, with Stripe and Razorpay behind one provider-neutral billing contract, hosted payment pages only, verified provider events, and entitlements derived and enforced by the Platform. It is built after the Replit pairing proof.
