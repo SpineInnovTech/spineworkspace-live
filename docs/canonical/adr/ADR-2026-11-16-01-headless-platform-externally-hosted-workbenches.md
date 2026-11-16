@@ -2,6 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-11-16
+**Amended:** 2026-11-16, decision 9 (portable, customer-customizable Workbenches), founder direction
 **Decider:** Founder (direction given in the Lovable frontend consolidation session, 2026-11-16)
 **Supersedes in part:** ADR-2026-11-04-01 (which tool may host which frontend tier); the statement
 "Figma and Lovable … are not production deployment authorities" in
@@ -69,6 +70,46 @@ what a frontend must prove before the Platform treats it as connected.
    contract check, the lock check and a secret scan before promotion. On conflict in a
    contract-derived file, the GitHub contract wins.
 
+9. **Workbenches are portable, extensible and customer-customizable.** Founder principle,
+   verbatim:
+
+   > SpineWorkspace Workbenches are portable, extensible and customer-customizable. Figma Make
+   > provides the initial experience, while Workbench Developer Studio and compatible external
+   > development tools enable independent frontend customization and deployment. The Spine
+   > Intelligence Platform remains the sole authority for identity, permissions, business context,
+   > capabilities and governed execution.
+   - **The Workbench definition is separate from its implementation.** The Platform publishes a
+     versioned definition of the authorized capabilities, context contracts, views and permissions.
+     Today its nearest form is the connection manifest
+     (`spineworkspace-frontend-connection-manifest.v1`) with the projection profile it carries; the
+     proposed `GET /api/v1/frontends/pairing/manifest` would serve it as one versioned Gateway
+     response. A frontend renders and extends the definition in any framework or tool. A customer
+     may keep the default Figma-built Workbench, customize it in Developer Studio, or build their
+     own frontend.
+   - **Three levels of customization**, all over the same Platform, One Auth, One Access, Twin and
+     governed business context:
+
+     | Level     | What can change                                                                            | Who                         |
+     | --------- | ------------------------------------------------------------------------------------------ | --------------------------- |
+     | Personal  | Themes, layout, widgets, favourites, dashboard arrangement                                 | The individual user         |
+     | Workspace | Navigation, domain views, shared templates, Canvas layouts                                 | Authorized workspace admins |
+     | Developer | Custom components, frontend code, new experiences, integrations through Platform contracts | Authorized developers       |
+
+   - **Customization never changes authority.** It cannot change authorization rules, create
+     competing business truth or bypass governance. Personal settings stay inside the user's
+     personal-context boundary and never become Business Context. Workspace changes are governed
+     Platform records, not frontend state.
+   - **Navigation keeps the fixed grammar.** Workspace-level navigation changes the Work
+     projection, domain views, templates and visibility inside the fixed sidebar
+     (`docs/canonical/UI-DOCTRINE.md`). Changing the primary sidebar structure needs an explicit
+     amendment of that locked statement.
+   - **Source sync is never assumed.** Changes made in Lovable, Replit or v0 do not flow back into
+     Figma Make unless a verified source-sync path exists for that pair of tools.
+   - Developer Studio is specified by the proposed ADR-2026-11-15-06 (domain-embedded Developer
+     Studio) and ADR-2026-11-15-07 (visual-first Developer Studio), in the 2026-11-15 canonical
+     update pack that has not yet landed in this repository. The delivery path is proposed in
+     [ADR-2026-11-16-02](ADR-2026-11-16-02-workbench-delivery-through-one-deployment-bridge.md).
+
 ## What does not change
 
 - No production DNS change, publication, disabling of an existing service or database migration
@@ -128,3 +169,9 @@ superseded and kept as history.
 - The disposition of each legacy Lovable data store, record class by record class.
 - Whether `apps/web` keeps a full Workbench after cutover or shrinks to One Auth entry and
   onboarding (deferred since ADR-2026-11-04-01).
+- Whether the fixed navigation grammar binds customer-built frontends, or only the default
+  Workbench (decision 9).
+- Where Personal-level settings persist and how they travel between frontends without leaving the
+  personal-context boundary.
+- How Developer-level code is reviewed and published: Developer Studio's advanced mode, a reviewed
+  repository change, or the hosting tool's pipeline under the shared checks of decision 8.
