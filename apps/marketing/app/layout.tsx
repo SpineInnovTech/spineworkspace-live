@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 
+import { GlassAmbientBackdrop } from "@/components/glass/liquid-glass";
+import { RoutePageTransition } from "@/components/glass/page-transition";
 import { marketingFontClassName } from "./fonts";
 import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 import { SITE_LINKS } from "@/lib/site-links";
@@ -31,7 +33,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: "light",
-  themeColor: "#F3F6F9",
+  themeColor: "#F6FAFF",
 };
 
 export default function RootLayout({
@@ -41,7 +43,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" data-scroll-behavior="smooth" className={marketingFontClassName}>
-      <body className={`${marketingFontClassName} antialiased`}>{children}</body>
+      <body className={`${marketingFontClassName} relative antialiased`}>
+        <GlassAmbientBackdrop />
+        <div className="relative z-10">
+          <RoutePageTransition>{children}</RoutePageTransition>
+        </div>
+      </body>
     </html>
   );
 }
