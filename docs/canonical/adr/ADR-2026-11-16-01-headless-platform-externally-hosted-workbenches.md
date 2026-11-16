@@ -6,6 +6,8 @@
 **Supersedes in part:** ADR-2026-11-04-01 (which tool may host which frontend tier); the statement
 "Figma and Lovable … are not production deployment authorities" in
 `docs/evidence/2026-11-14/unified-monorepo-release-audit.md`
+**Supersedes:** [ADR-2026-11-15-02](ADR-2026-11-15-02-platform-central-workbench-pairing.md)
+(proposed 2026-11-15, the same decision; consolidated here, see § Relationship to ADR-2026-11-15-02)
 **Keeps:** ADR-2026-11-03-01 (Neon Auth is product login), ADR-2026-10-08-02 (Dynamic Tenant
 Binding Fabric), Canon §5 standing separations
 **Contract:** [`contracts/frontend-pairing/`](../../../contracts/frontend-pairing/README.md)
@@ -93,6 +95,27 @@ what a frontend must prove before the Platform treats it as connected.
   receives the session credential, including hosts served by third parties. A host under the
   product domain must therefore be a registered, conforming frontend, and dangling records under
   the domain are a security defect, not housekeeping. See the 2026-11-16 evidence.
+
+## Relationship to ADR-2026-11-15-02
+
+ADR-2026-11-15-02 proposed the same Platform-central decision a day earlier, on `dev`, while this
+record was drafted from `main`. This record is the accepted decision. The earlier one is marked
+superseded and kept as history.
+
+- **Carried forward unchanged.** `config/deployments/deployment-ownership.json` and
+  `check:deployment-ownership` (run inside `check:deployment-policy`) implement decisions 2 and 8: a
+  frontend tool never deploys a Platform unit, and the Platform keeps one governed release path.
+- **Replaced by the contract.** Its Beacon sequence is decision 7. Its discovery document at
+  `/.well-known/spine-platform` is not adopted: the served `GET /api/v1/platform` and
+  `GET /api/v1/platform/endpoints` are the beacon and the ACK.
+- **Still proposed.** Persistent, versioned frontend registration and registration-fed CORS are the
+  contract's proposed `POST /api/v1/frontends/pairings` and `GET /api/v1/frontends/registry`. None
+  is served.
+- **Open questions carried here:** who approves a pairing (tenant admin, platform operator or
+  both); how a frontend proves control of an origin; how the beacon and registration endpoints
+  resist enumeration and abuse; how the existing Lovable binding migrates. Contract version
+  negotiation is reduced to a lock check: a frontend reports `incompatible` when the live contract
+  differs from its lock.
 
 ## Not decided here
 
