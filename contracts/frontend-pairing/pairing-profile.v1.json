@@ -1,6 +1,6 @@
 {
   "id": "spineworkspace-frontend-pairing.v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "title": "Frontend Beacon pairing profile",
   "description": "Ordered steps a frontend follows to pair with the Spine Intelligence Platform. Every served step is an operation already published in the Gateway platform contract. Discovery grants no access.",
   "platformContract": {
@@ -301,6 +301,12 @@
   ],
   "headers": {
     "sent": ["authorization", "accept", "content-type", "x-correlation-id", "x-idempotency-key"],
+    "tenantPreference": {
+      "header": "x-tenant-id",
+      "steps": ["one-access", "connection-manifest"],
+      "source": "An organization the user chose at sign-in, verified by the frontend's server and bound to the presented credential, for example Web's signed iw_tenant_selection cookie. Never a browser header, URL value, local storage entry or token claim.",
+      "authority": "A hint. The Gateway rechecks active membership on every request and answers 403 when the actor does not hold the tenant. Without it, an actor with several memberships and no selection receives 403 TENANT_SELECTION_REQUIRED."
+    },
     "neverTrustedFromBrowser": ["x-tenant-id", "x-user-id", "x-user-role", "x-workspace-id"]
   },
   "failureStates": [

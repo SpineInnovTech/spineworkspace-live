@@ -81,11 +81,23 @@ Rules for every mode:
 
 1. The Gateway validates the credential. A frontend never decides that a user is signed in to Spine.
 2. Tenant, workspace and role come from step 4. A token claim, a header or a browser value never
-   selects them.
+   selects them. The only input is a verified organization preference that the Gateway rechecks
+   (see Organization choice below).
 3. A sign-in to the hosting tool is not a Spine session. If the Gateway does not accept the handoff,
    the state is `identity_not_accepted` and the frontend shows no business context.
 4. The credential stays on the frontend's server. It is not returned to the browser, logged, stored
    in the tool's database, or placed in the manifest.
+
+### Organization choice
+
+A user with several memberships and no organization in the session receives 403
+`TENANT_SELECTION_REQUIRED` at step 4. A frontend's server that holds an organization choice it has
+verified and bound to the presented credential — for example Web's signed `iw_tenant_selection`
+cookie — passes it as `tenantPreference`. The reference module sends it as `x-tenant-id` with the
+bearer credential only, on step 4 and on the manifest reads, never on discovery or ACK. It is a hint:
+the Gateway rechecks active membership on every request and answers 403 for a tenant the actor does
+not hold. A frontend that cannot verify a choice sends none and reports `access_denied` with the
+Gateway's code. The profile records this under `headers.tenantPreference`.
 
 ## States
 
@@ -108,7 +120,8 @@ GitHub is canonical for contracts; the tool is canonical for nothing the Platfor
 - This directory is the source. A frontend repository carries `spine-contract.lock.json` with the
   profile id, version, `profileSha256` and the platform contract version.
   `node scripts/validate-frontend-pairing-contract.mjs --print-lock` prints the current lock;
-  `--lock <file>` fails when a frontend has drifted.
+  `--lock <file>` fails when a frontend has drifted. The manifest schema accepts the lock exactly as
+  printed (`frontend.contractLock`), and the validator fails if the two disagree.
 - Contract changes flow GitHub → tool. Frontend code flows tool ↔ its own GitHub repository through
   the tool's sync. When both sides changed the same contract-derived file, the GitHub contract
   wins and the frontend regenerates.
@@ -145,4 +158,6 @@ server module until it is published.
       for data the Platform owns.
 - [ ] Shows `denied` and `unavailable` honestly; ships no sample-data fallback on paired surfaces.
 - [ ] Sends `x-correlation-id` on every call and `x-idempotency-key` on every write.
+- [ ] Sends `x-tenant-id` only from a server-verified organization choice bound to the credential,
+      and only with the bearer credential.
 - [ ] Carries a current `spine-contract.lock.json`.

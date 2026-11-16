@@ -64,13 +64,16 @@
           "description": "Hosting or development tool, for example lovable, figma, replit, vercel."
         },
         "contractLock": {
+          "description": "The frontend's spine-contract.lock.json, exactly as `node scripts/validate-frontend-pairing-contract.mjs --print-lock` prints it.",
           "type": "object",
           "additionalProperties": false,
           "required": ["profile", "profileSha256", "contractVersion"],
           "properties": {
             "profile": { "type": "string" },
+            "profileVersion": { "type": "string" },
             "profileSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
             "contractVersion": { "type": "string" },
+            "source": { "type": "string" },
             "sourceCommit": { "type": "string" }
           }
         }

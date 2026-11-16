@@ -61,10 +61,13 @@ export interface ManifestSection {
   reads?: ManifestRead[];
 }
 
+/** The frontend's spine-contract.lock.json, as `validate-frontend-pairing-contract.mjs --print-lock` prints it. */
 export interface ContractLock {
   profile: string;
+  profileVersion?: string;
   profileSha256: string;
   contractVersion: string;
+  source?: string;
   sourceCommit?: string;
 }
 
@@ -108,6 +111,13 @@ export interface PairingInput {
   frontend: { id: string; version?: string; host: string; tool: string; contractLock: ContractLock };
   /** Server-held credential. Null when the user has not signed in with One Auth on this host. */
   credential: { value: string; handoff: HandoffMode } | null;
+  /**
+   * Organization the user chose at sign-in, already verified on this server and bound to
+   * `credential` (for example Web's signed iw_tenant_selection cookie). Sent as x-tenant-id on
+   * bearer calls only. A hint: the Gateway rechecks active membership on every request. Never pass
+   * a browser header, URL value, local storage entry or token claim.
+   */
+  tenantPreference?: string | null;
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
 }
@@ -243,6 +253,8 @@ export async function runPairing(input: PairingInput): Promise<ConnectionManifes
   const origin = input.gatewayOrigin.replace(/\/+$/, "");
   const correlationId = crypto.randomUUID();
   const steps: ConnectionManifest["pairing"]["steps"] = [];
+  const preference = input.tenantPreference?.trim();
+  const tenantPreference = preference && preference.length <= 200 ? preference : null;
 
   const call = async (path: string, bearer?: string): Promise<{ status: number; body: unknown } | null> => {
     try {
@@ -252,6 +264,8 @@ export async function runPairing(input: PairingInput): Promise<ConnectionManifes
           accept: "application/json",
           "x-correlation-id": correlationId,
           ...(bearer ? { authorization: `Bearer ${bearer}` } : {}),
+          // The organization preference travels only with the credential; discovery and ACK stay anonymous.
+          ...(bearer && tenantPreference ? { "x-tenant-id": tenantPreference } : {}),
         },
         redirect: "error",
         signal: AbortSignal.timeout(timeoutMs),
@@ -403,11 +417,14 @@ export async function runPairing(input: PairingInput): Promise<ConnectionManifes
   const tenantId = typeof body.tenant_id === "string" ? body.tenant_id : "";
   const workspaceId = typeof body.workspace_id === "string" ? body.workspace_id : "";
   if (actor.status !== 200 || !actorId || !tenantId || !workspaceId) {
+    const code = typeof body.code === "string" ? body.code : "";
+    const reason = typeof body.error === "string" ? body.error : "Access was not granted.";
     steps.push({
       id: "one-access",
       status: "failed",
       httpStatus: actor.status,
-      detail: typeof body.error === "string" ? body.error : "Access was not granted.",
+      // Keep the Gateway's code (for example TENANT_SELECTION_REQUIRED) so the frontend can act on it.
+      detail: code ? `${code}: ${reason}` : reason,
     });
     return finish("access_denied", platform, blockedSections(operations));
   }

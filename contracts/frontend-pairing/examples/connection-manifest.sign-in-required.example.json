@@ -42,8 +42,10 @@
     "tool": "lovable",
     "contractLock": {
       "profile": "spineworkspace-frontend-pairing.v1",
+      "profileVersion": "1.1.0",
       "profileSha256": "0000000000000000000000000000000000000000000000000000000000000000",
-      "contractVersion": "spineworkspace-platform-contract.v2"
+      "contractVersion": "spineworkspace-platform-contract.v2",
+      "source": "SpineInnovTech/spineworkspace-live:contracts/frontend-pairing/pairing-profile.v1.json"
     }
   },
   "platform": {

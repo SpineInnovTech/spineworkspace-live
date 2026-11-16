@@ -9,25 +9,30 @@
  * without a valid credential; they prove discovery, ACK and fail-closed
  * behaviour, never a paired state.
  */
-import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { readOneAuthSession, runPairing, type ConnectionManifest } from "./pairing.ts";
+import { readOneAuthSession, runPairing, type ConnectionManifest, type ContractLock } from "./pairing.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..", "..");
-const profileRaw = readFileSync(join(here, "..", "pairing-profile.v1.json"), "utf8");
 const contract = JSON.parse(readFileSync(join(root, "services", "gateway", "src", "platform-contract.json"), "utf8"));
+const schema = JSON.parse(readFileSync(join(here, "..", "connection-manifest.schema.json"), "utf8"));
 
 const origin = "https://gateway.spineworkspace.com";
-const lock = {
-  profile: "spineworkspace-frontend-pairing.v1",
-  profileSha256: createHash("sha256").update(profileRaw).digest("hex"),
-  contractVersion: contract.contractVersion as string,
-};
+// The lock exactly as a frontend obtains it with the documented command.
+const printed = spawnSync(process.execPath, [join(root, "scripts", "validate-frontend-pairing-contract.mjs"), "--print-lock"], {
+  encoding: "utf8",
+});
+if (printed.status !== 0) throw new Error(`--print-lock failed: ${printed.stderr}`);
+const lock = JSON.parse(printed.stdout) as ContractLock;
 const frontend = { id: "reference-checks", version: "0.0.0", host: "localhost", tool: "node", contractLock: lock };
+
+const lockSchema = schema.properties.frontend.properties.contractLock as { required: string[]; properties: Record<string, unknown> };
+const fitsLockSchema = (value: object): boolean =>
+  Object.keys(value).every((key) => key in lockSchema.properties) && lockSchema.required.every((key) => key in value);
 
 let failed = 0;
 const check = (name: string, ok: boolean, extra = ""): void => {
@@ -50,27 +55,25 @@ const catalogue = {
 };
 const endpoints = { operations: contract.operations };
 
-type Route = (authorization: string | null) => { status: number; body: unknown };
+type Route = (authorization: string | null, headers: Headers) => { status: number; body: unknown };
+const PUBLIC_PATHS = new Set(["/api/v1/platform", "/api/v1/platform/endpoints"]);
 const publicCallsWithCredential: string[] = [];
 const mock = (routes: Record<string, Route>): typeof fetch =>
   (async (url: string | URL | Request, init?: RequestInit) => {
     const path = new URL(String(url)).pathname;
-    const authorization = new Headers(init?.headers).get("authorization");
+    const headers = new Headers(init?.headers);
+    if (PUBLIC_PATHS.has(path) && (headers.has("authorization") || headers.has("x-tenant-id"))) {
+      publicCallsWithCredential.push(path);
+    }
     const route = routes[path];
     if (!route) return new Response(JSON.stringify({ error: "not_found" }), { status: 404 });
-    const { status, body } = route(authorization);
+    const { status, body } = route(headers.get("authorization"), headers);
     return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
   }) as typeof fetch;
 
 const base: Record<string, Route> = {
-  "/api/v1/platform": (authorization) => {
-    if (authorization) publicCallsWithCredential.push("platform");
-    return { status: 200, body: catalogue };
-  },
-  "/api/v1/platform/endpoints": (authorization) => {
-    if (authorization) publicCallsWithCredential.push("endpoints");
-    return { status: 200, body: endpoints };
-  },
+  "/api/v1/platform": () => ({ status: 200, body: catalogue }),
+  "/api/v1/platform/endpoints": () => ({ status: 200, body: endpoints }),
   "/api/v1/workbench/actor": (authorization) =>
     authorization === "Bearer fixture-session"
       ? {
@@ -95,6 +98,8 @@ const credential = { value: "fixture-session", handoff: "one-auth-session" as co
 const run = (routes: Record<string, Route>, withCredential = true): Promise<ConnectionManifest> =>
   runPairing({ gatewayOrigin: origin, frontend, credential: withCredential ? credential : null, fetchImpl: mock(routes) });
 
+check("lock: the documented --print-lock output fits the manifest schema", fitsLockSchema(lock), Object.keys(lock).join(", "));
+
 const anonymous = await run(base, false);
 check("fixture: no credential → sign_in_required", anonymous.pairing.state === "sign_in_required", stepsOf(anonymous));
 check(
@@ -108,7 +113,7 @@ check(
   "fixture: access comes from the Gateway actor",
   paired.access?.tenantId === "ten_fixture" && paired.access?.workspaceId === "ws_fixture" && paired.identity?.authority === "one-auth",
 );
-check("fixture: no credential sent on discovery or ACK", publicCallsWithCredential.length === 0);
+check("fixture: the manifest carries the lock in a shape the schema accepts", fitsLockSchema(paired.frontend.contractLock));
 check(
   "fixture: unconfigured projection profile is reported, not replaced",
   paired.sections.projections.status === "unavailable" && paired.sections.projections.reads?.[0]?.httpStatus === 404,
@@ -151,6 +156,45 @@ check(
 
 const down = await run({ ...base, "/api/v1/platform": () => ({ status: 503, body: {} }) });
 check("fixture: discovery failure → platform_unavailable", down.pairing.state === "platform_unavailable" && down.platform === null);
+
+// An actor with two memberships and no organization selected in the session.
+const memberships = new Set(["ten_a", "ten_b"]);
+const preferenceOnReads: string[] = [];
+const multi: Record<string, Route> = {
+  ...base,
+  "/api/v1/workbench/actor": (authorization, headers) => {
+    if (authorization !== "Bearer fixture-session") return { status: 401, body: { error: "unauthorized" } };
+    const preference = headers.get("x-tenant-id");
+    if (!preference) return { status: 403, body: { error: "Tenant selection required", code: "TENANT_SELECTION_REQUIRED" } };
+    if (!memberships.has(preference)) return { status: 403, body: { error: "membership_required" } };
+    return {
+      status: 200,
+      body: { actor_id: "usr_fixture", actor_type: "human", tenant_id: preference, workspace_id: `ws_${preference}`, roles: ["member"] },
+    };
+  },
+  "/api/v1/workspace/discovery": (_authorization, headers) => {
+    preferenceOnReads.push(headers.get("x-tenant-id") ?? "");
+    return { status: 200, body: { state: "partial", fixture: true } };
+  },
+};
+const withPreference = (tenantPreference: string | null, withCredential = true): Promise<ConnectionManifest> =>
+  runPairing({ gatewayOrigin: origin, frontend, credential: withCredential ? credential : null, tenantPreference, fetchImpl: mock(multi) });
+
+const unselected = await withPreference(null);
+check(
+  "fixture: several memberships, no preference → access_denied with the Gateway's code",
+  unselected.pairing.state === "access_denied" &&
+    unselected.access === null &&
+    (unselected.pairing.steps.find((step) => step.id === "one-access")?.detail ?? "").startsWith("TENANT_SELECTION_REQUIRED"),
+);
+const selected = await withPreference("ten_b");
+check("fixture: verified preference → paired in the chosen tenant", selected.pairing.state === "paired" && selected.access?.tenantId === "ten_b", stepsOf(selected));
+check("fixture: the preference rides on manifest reads too", preferenceOnReads.length > 0 && preferenceOnReads.every((value) => value === "ten_b"));
+const foreign = await withPreference("ten_other");
+check("fixture: preference for a tenant the actor does not hold → access_denied", foreign.pairing.state === "access_denied" && foreign.access === null);
+const signedOut = await withPreference("ten_b", false);
+check("fixture: a preference without a credential → sign_in_required", signedOut.pairing.state === "sign_in_required" && signedOut.access === null);
+check("fixture: no credential or tenant preference sent on discovery or ACK", publicCallsWithCredential.length === 0, publicCallsWithCredential.join(", "));
 
 check(
   "cookie reader: reads only the named cookies, in order",

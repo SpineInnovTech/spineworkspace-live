@@ -33,22 +33,16 @@ const contract = JSON.parse(
   readFileSync(join(ROOT, "services", "gateway", "src", "platform-contract.json"), "utf8")
 );
 const profileSha256 = createHash("sha256").update(profileRaw).digest("hex");
+const lockDocument = {
+  profile: profile.id,
+  profileVersion: profile.version,
+  profileSha256,
+  contractVersion: profile.platformContract.contractVersion,
+  source: "SpineInnovTech/spineworkspace-live:contracts/frontend-pairing/pairing-profile.v1.json",
+};
 
 if (flag("--print-lock")) {
-  console.log(
-    JSON.stringify(
-      {
-        profile: profile.id,
-        profileVersion: profile.version,
-        profileSha256,
-        contractVersion: profile.platformContract.contractVersion,
-        source:
-          "SpineInnovTech/spineworkspace-live:contracts/frontend-pairing/pairing-profile.v1.json",
-      },
-      null,
-      2
-    )
-  );
+  console.log(JSON.stringify(lockDocument, null, 2));
   process.exit(0);
 }
 
@@ -75,6 +69,21 @@ if (profile.platformContract.contractVersion !== contract.contractVersion) {
 for (const step of profile.steps) {
   const mayGrant = step.id === "one-access";
   if (step.grantsAccess !== mayGrant) fail(`step ${step.id}: grantsAccess must be ${mayGrant}`);
+}
+
+// A tenant preference travels only with a bearer credential and is never taken from the browser.
+const preference = profile.headers?.tenantPreference;
+if (preference) {
+  if (!(profile.headers.neverTrustedFromBrowser ?? []).includes(preference.header)) {
+    fail(
+      `headers.tenantPreference: ${preference.header} must be listed in neverTrustedFromBrowser`
+    );
+  }
+  for (const id of preference.steps ?? []) {
+    if (profile.steps.find((step) => step.id === id)?.credential !== "bearer") {
+      fail(`headers.tenantPreference: step ${id} does not send a bearer credential`);
+    }
+  }
 }
 
 // 3. Every referenced operation is published with the same method, path and audience.
@@ -145,6 +154,15 @@ const credentialKey =
   /"(authorization|access_?token|refresh_?token|session_?token|credential|cookie|secret|password)"\s*:/i;
 if (credentialKey.test(JSON.stringify(schema.properties)))
   fail("manifest schema must not define a credential field");
+// The lock a frontend prints must be accepted where the manifest carries it.
+const lockSchema = schema.properties.frontend.properties.contractLock;
+for (const field of Object.keys(lockDocument)) {
+  if (!(field in lockSchema.properties))
+    fail(`manifest schema contractLock rejects --print-lock field ${field}`);
+}
+for (const field of lockSchema.required) {
+  if (!(field in lockDocument)) fail(`--print-lock omits required contractLock field ${field}`);
+}
 
 // 7. Optional: a frontend's lock file matches this profile.
 const lockPath = valueOf("--lock");

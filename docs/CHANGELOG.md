@@ -4,8 +4,9 @@
 
 - Record ADR-2026-11-16-01: the Platform stays central, headless and authoritative in this repository; Lovable, Figma, Replit and comparable tools may develop and host Workbenches; One Auth and One Access remain the only identity and authorization authorities.
 - Add the Frontend Beacon pairing contract v1 (`contracts/frontend-pairing/`): discovery → public ACK → One Auth → One Access → authorized connection manifest. It is a profile over operations the platform contract already publishes. `pnpm run check:frontend-pairing` verifies it, and `-- --live` checks the production catalogue.
+- Contract 1.1.0 resolves two review findings on PR #828. The manifest schema accepts the lock exactly as `--print-lock` prints it, and the validator fails if they disagree. A server-verified organization choice is forwarded as `x-tenant-id` with the bearer credential only, so a user with several memberships can pair; the Gateway still rechecks membership on every request. Proof: reference checks 21/21 and 5/5 live; validator clean offline and against production (57 operations); five mutations each caught.
 - Trace: SPINE-ECO, SPINE-GOV, SPINE-UI
-- Boundary: contract, documents and a validator only. No Gateway route, schema, deployment, DNS record or database changed. Three Gateway operations are proposed and not served. [Evidence](evidence/2026-11-16/frontend-pairing-foundation.md)
+- Boundary: contract, documents and a validator only. No Gateway route, schema, deployment, DNS record or database changed. Three Gateway operations are proposed and not served. A paired run with a real One Auth session is not yet demonstrated. [Evidence](evidence/2026-11-16/frontend-pairing-foundation.md)
 
 ## 2026-11-15 — Deployment ownership: the Platform stays central, Workbenches deploy from any tool
 
