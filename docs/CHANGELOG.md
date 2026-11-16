@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-16 — Composition host sign-in links keep the host’s own label
+
+- On a solution composition host the page’s own sign-in links now carry the host’s label, as its `/login` redirect already did. `success.spineworkspace.com` renders the Account Success door, whose Sign in, Log in and sign-up links carried `entry_domain=account-success`; they now carry `entry_domain=success` with the same Account Success destination. Door hosts are unchanged, and coming-soon doors keep the generic sign-in of the founder launch scope. Resolves the Codex P1 review finding on PR #827.
+- Proof: `apps/marketing` vitest 531/531 (27 files), including the new page and header cases, three of which fail without the change; `pnpm typecheck` 0 errors (with `@spineworkspace/contracts` built).
+- Unproven: nothing is published; the rendered links on the live hosts are verified only after the marketing release.
+- Trace: SPINE-UI, SPINE-AUTH
+- Boundary: page content, the `/login` and `/signup` redirects, DNS and Worker routes are unchanged.
+
 ## 2026-11-16 — Solution composition hosts served and attached; 530 diagnosis corrected
 
 - `executive.`, `success.`, `product.` and `operations.spineworkspace.com` had no DNS record and no application routing; the `530` seen earlier came from this session's egress for unresolvable names. `apps/marketing` now serves each host with the door its solution card links to (derived from `SOLUTION_COMPOSITIONS`), keeps the host's own label for the sign-in hand-off, and attaches the four hosts as custom domains of the production marketing Worker, so the release creates DNS, certificate and route together. The release smoke covers them, and its Founder Ops rule keys on the resolved entry so `executive` keeps `company-overview`.

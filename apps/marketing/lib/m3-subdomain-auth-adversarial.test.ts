@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
+import { renderToStaticMarkup } from "react-dom/server";
 
 import { middleware } from "../proxy";
 import {
@@ -336,6 +337,35 @@ describe("Milestone 3 Empirical Adversarial Probes — Subdomain Routing & Subdo
         expect(expectedTitle).toContain("SpineWorkspace");
       });
     }
+
+    it.each([
+      { host: "success.spineworkspace.com", door: "account-success", label: "success" },
+      { host: "account-success.spineworkspace.com", door: "account-success", label: "account-success" },
+    ] as const)("renders $door on $host with sign-in links for $label", async ({ host, door, label }) => {
+      vi.stubEnv("VERCEL", "");
+      vi.stubEnv("SPINE_VERCEL_SERVICES", "");
+      vi.stubEnv("NEXT_PUBLIC_SPINE_VERCEL_PREVIEW", "0");
+      requestHeaders.value = new Headers({
+        host,
+        "x-forwarded-host": "untrusted.example",
+        "x-forwarded-proto": "https",
+      });
+
+      const { default: Home } = await import("../app/page");
+      const { DomainDoor } = await import("../components/domain-door");
+      const page = await Home();
+      expect(page.type).toBe(DomainDoor);
+      expect(page.props).toMatchObject({ id: door, entryHostLabel: label });
+
+      const html = renderToStaticMarkup(page);
+      const escaped = (url: string) => url.replace(/&/g, "&amp;");
+      expect(html).toContain(escaped(lensSignInUrl(label)));
+      expect(html).toContain(escaped(lensSignUpUrl(label)));
+      if (label !== door) {
+        expect(html).not.toContain(escaped(lensSignInUrl(door)));
+        expect(html).not.toContain(escaped(lensSignUpUrl(door)));
+      }
+    });
 
     it("resolves default brand metadata when host is apex or unmapped", () => {
       const apexLens = getLensFromHost("spineworkspace.com");

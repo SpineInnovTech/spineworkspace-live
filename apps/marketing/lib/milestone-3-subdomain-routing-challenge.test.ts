@@ -500,6 +500,32 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
       expect(html).toContain("Apply as a design partner");
     });
 
+    it("keeps a composition host's own label in the lens sign-in link", () => {
+      const html = renderToStaticMarkup(
+        React.createElement<SiteHeaderProps>(SiteHeader, {
+          variant: "lens",
+          lensHostLabel: "account-success",
+          lensAuthHostLabel: "success",
+        })
+      );
+      expect(html).toContain(lensSignInUrl("success").replace(/&/g, "&amp;"));
+      expect(html).not.toContain(lensSignInUrl("account-success").replace(/&/g, "&amp;"));
+      expect(html).toContain("Apply as a design partner");
+    });
+
+    it("keeps the generic sign-in for a coming-soon door on a composition host", () => {
+      const html = renderToStaticMarkup(
+        React.createElement<SiteHeaderProps>(SiteHeader, {
+          variant: "lens",
+          lensHostLabel: "sales",
+          lensAuthHostLabel: "product",
+        })
+      );
+      expect(html).toContain(`href="${SITE_LINKS.app}/login"`);
+      expect(html).toContain('href="#waitlist"');
+      expect(html).not.toContain(lensSignInUrl("product").replace(/&/g, "&amp;"));
+    });
+
     it("renders product solution discovery, signup entry and returning-user login", () => {
       const html = renderToStaticMarkup(React.createElement(ProductOverviewPage));
 
