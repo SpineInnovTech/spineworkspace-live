@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-17 — Spine Network MCP: schema-valid continuity and business context (production hotfix)
+
+- `get_my_continuity` returns `{}` instead of `null` for `active_context` and `continuity` when the user has no active context or memory assembly. Its declared output schema requires objects, and hosts rejected the response. `get_business_context` no longer fails as a whole when live signals cannot be read: it logs a warning and returns `live_signals: []` with the other seven sections.
+- Published ahead of this merge to `spineworkspace-mcp-connector` version `89465b19-487e-4726-9c26-a75ab83ec9e6`, from `main` `32111e13` plus this change. The release wrapper's confirmed production run needs `CLOUDFLARE_API_TOKEN`, so the operator's authenticated Wrangler session published it with `--keep-vars`. Rollback version: `ebd97b6a-82c1-45f1-b0d8-e3e15c420104`. [Evidence](evidence/2026-11-17/mcp-connector-continuity-schema-hotfix.md)
+- Root cause of the signal failure (diagnosed, not repaired): no production store has the signal tables its readers query. `spineworkspace-spine-cache` has neither `signals` nor `cross_data`, and `spineworkspace-signals` has no tables. Intelligence's `/v1/signals` returns 500 for the same reason. The pipeline signal writer also hard-codes the tenant. [Root cause](evidence/2026-11-17/intelligence-live-signals-rca.md)
+- Proof: `continuity-bridge.test.ts` 35/35 (the new `active_context` assertion failed before the change); mcp-connector vitest 492/492 (33 files); typecheck clean; `git diff --check` clean; release dry-run validation passed. Live readback over OAuth: both tools accepted by the host's schema validation.
+- Unproven: an empty `live_signals` currently cannot be told apart from an unavailable signal source. `get_history` has the same latent `null` defect. No Workbench or Twin surface was exercised.
+- Trace: SPINE-MEM, SPINE-CTX, SPINE-SIG, SPINE-OPS
+- Boundary: no schema, migration, binding, DNS or other Worker changed. `spineworkspace-continuity` was redeployed from unchanged `main` (`321b825a`).
+
 ## 2026-11-16 — Composition host sign-in links keep the host’s own label
 
 - On a solution composition host the page’s own sign-in links now carry the host’s label, as its `/login` redirect already did. `success.spineworkspace.com` renders the Account Success door, whose Sign in, Log in and sign-up links carried `entry_domain=account-success`; they now carry `entry_domain=success` with the same Account Success destination. Door hosts are unchanged, and coming-soon doors keep the generic sign-in of the founder launch scope. Resolves the Codex P1 review finding on PR #827.
