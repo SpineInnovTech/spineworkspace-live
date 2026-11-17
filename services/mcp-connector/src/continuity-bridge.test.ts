@@ -22,6 +22,63 @@ const log = {
 };
 
 describe("Continuity Bridge business context", () => {
+  it("returns schema-valid empty continuity when the memory assembly is unavailable", async () => {
+    const continuityFetch = vi.fn(async () =>
+      Response.json({ error: "continuity_unavailable" }, { status: 503 })
+    );
+
+    const result = (await dispatchBridgeTool(
+      "get_my_continuity",
+      {},
+      { CONTINUITY_MEMORY: { fetch: continuityFetch } } as any,
+      {
+        tenant_id: "tenant-123",
+        user_id: "user-456",
+        roles: ["member"],
+        scope: "continuity:read",
+      },
+      log as any
+    )) as any;
+
+    expect(result.active_context).toEqual({});
+    expect(result.continuity).toEqual({});
+    expect(result.business_context).toEqual({ current_work: null });
+  });
+
+  it("returns partial business context when live signals are unavailable", async () => {
+    const continuityFetch = vi.fn(async () => Response.json({ rows: [] }));
+    const intelligenceFetch = vi.fn(async () =>
+      Response.json({ error: "intelligence_unavailable" }, { status: 500 })
+    );
+
+    const result = (await dispatchBridgeTool(
+      "get_business_context",
+      { limit_per_class: 5 },
+      {
+        CONTINUITY: { fetch: continuityFetch },
+        INTELLIGENCE: { fetch: intelligenceFetch },
+      } as any,
+      {
+        tenant_id: "tenant-123",
+        user_id: "user-456",
+        roles: ["member"],
+        scope: "continuity:read",
+      },
+      log as any
+    )) as any;
+
+    expect(result).toMatchObject({
+      profile: {},
+      goals: [],
+      kpis: [],
+      priorities: [],
+      departments: [],
+      products: [],
+      active_work: [],
+      live_signals: [],
+    });
+  });
+
   it("includes the authenticated user's governed business context in continuity", async () => {
     const continuityFetch = vi.fn(async () =>
       Response.json({

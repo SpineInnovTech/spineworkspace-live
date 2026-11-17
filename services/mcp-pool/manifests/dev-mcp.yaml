@@ -1,0 +1,43 @@
+# Spine Dev MCP — Pool Manifest
+#
+# Free-Model Development Connector for SpineWorkspace (OpenRouter & OpenCode)
+# Exposes controlled development primitives and free-tier coding model routing.
+
+id: dev-mcp
+name: Spine Dev MCP
+version: 1.0.0
+description: Free-model development connector and repository lifecycle tools
+visibility: internal
+healthEndpoint: /health
+
+capabilities:
+  - name: dev.repo.discover
+    version: 1.0.0
+    description: Discover repositories, branches, directory trees, and search files
+  - name: dev.code.read
+    version: 1.0.0
+    description: Read authorized source files with path safety checks
+  - name: dev.code.edit
+    version: 1.0.0
+    description: Propose and stage code modifications into isolated development branches
+  - name: dev.git.action
+    version: 1.0.0
+    description: Create isolated branches, commits, and pull requests for human review
+  - name: dev.checks.run
+    version: 1.0.0
+    description: Run sandboxed lint, typecheck, tests, and build validation
+  - name: dev.model.free_infer
+    version: 1.0.0
+    description: Route inference strictly to free models (OpenRouter :free or OpenCode local)
+  - name: dev.lovable.inspect
+    version: 1.0.0
+    description: Inspect Lovable project state, components, and supported operations
+  - name: dev.deploy.inspect
+    version: 1.0.0
+    description: Inspect deployment status, build logs, and environment state
+  - name: dev.design.inspect
+    version: 1.0.0
+    description: Read Spine Design System tokens, typography, and shadcn component standards
+  - name: dev.manifest.prepare
+    version: 1.0.0
+    description: Prepare deployment manifests, verification gates, and rollback plans

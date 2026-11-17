@@ -2093,9 +2093,9 @@ export async function dispatchBridgeTool(
         : null;
       const assembly = await loadMemoryAssembly(env, actor);
       return {
-        active_context: active,
+        active_context: active ?? {},
         business_context: resolveBusinessContext(assembly, active),
-        continuity: assembly,
+        continuity: assembly ?? {},
         authority: { tenant_id: actor.tenant_id, user_id: actor.user_id, role: primaryRole(actor) },
       };
     }
@@ -2531,6 +2531,19 @@ export async function dispatchBridgeTool(
           }));
         } catch { return []; }
       };
+      const fetchSignals = async () => {
+        try {
+          const result = await signalList(
+            { tenant_id: actor.tenant_id, status: "all", limit },
+            env,
+            log
+          );
+          return (result as { signals?: unknown[] }).signals ?? [];
+        } catch (error) {
+          log.warn("get_business_context live signals unavailable", { error: String(error) });
+          return [];
+        }
+      };
       const [profile, goals, kpis, priorities, departments, products, activeWork, liveSignals] = await Promise.all([
         fetchType("account").then((r) => r[0] ?? {}),
         fetchType("goal"),
@@ -2539,7 +2552,7 @@ export async function dispatchBridgeTool(
         fetchType("department"),
         fetchType("product"),
         fetchType("work", "active,in_progress,blocked,attention_required,open"),
-        signalList({ tenant_id: actor.tenant_id, status: "all", limit }, env, log).then((r: any) => r.signals ?? []),
+        fetchSignals(),
       ]);
       return { profile, goals, kpis, priorities, departments, products, active_work: activeWork, live_signals: liveSignals };
     }
