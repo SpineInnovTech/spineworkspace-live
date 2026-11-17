@@ -75,6 +75,48 @@ describe("IntegrationManagementRegistryClient", () => {
   });
 });
 
+describe("request-scoped semantic lookups", () => {
+  it("issues one service-binding call per capability id, however many providers ask", async () => {
+    const fetcher = new FakeFetcher();
+    const client = new IntegrationManagementRegistryClient({ fetcher });
+
+    // Five source providers resolve the same capability, concurrently and again afterwards.
+    const concurrent = await Promise.all(
+      Array.from({ length: 5 }, () => client.getSemantic("email.send"))
+    );
+    const sequential = await client.getSemantic("email.send");
+    await client.getSemantic("missing.capability");
+    await client.getSemantic("missing.capability");
+
+    expect(concurrent.every((capability) => capability?.id === "email.send")).toBe(true);
+    expect(sequential?.id).toBe("email.send");
+    expect(fetcher.requests.map((request) => new URL(request.url).pathname)).toEqual([
+      "/api/v1/capability-registry/semantic/email.send",
+      "/api/v1/capability-registry/semantic/missing.capability",
+    ]);
+  });
+
+  it("never reuses a registry failure as an answer within the request", async () => {
+    const fetcher = new FakeFetcher();
+    const client = new IntegrationManagementRegistryClient({ fetcher });
+
+    await expect(client.getSemantic("outage.capability")).rejects.toBeInstanceOf(
+      CapabilityRegistryUnavailableError
+    );
+    await expect(client.getSemantic("outage.capability")).rejects.toBeInstanceOf(
+      CapabilityRegistryUnavailableError
+    );
+    expect(fetcher.requests).toHaveLength(2);
+  });
+
+  it("does not share lookups between client instances (one client per request)", async () => {
+    const fetcher = new FakeFetcher();
+    await new IntegrationManagementRegistryClient({ fetcher }).getSemantic("email.send");
+    await new IntegrationManagementRegistryClient({ fetcher }).getSemantic("email.send");
+    expect(fetcher.requests).toHaveLength(2);
+  });
+});
+
 describe("malformed registry evidence is never empty availability", () => {
   it.each(["tools", "semantics", "routes", "bindings"])(
     "rejects missing %s arrays",

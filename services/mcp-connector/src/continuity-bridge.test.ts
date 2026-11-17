@@ -45,6 +45,28 @@ describe("Continuity Bridge business context", () => {
     expect(result.business_context).toEqual({ current_work: null });
   });
 
+  it("returns schema-valid empty history continuity when the memory assembly is unavailable", async () => {
+    const continuityFetch = vi.fn(async () =>
+      Response.json({ error: "continuity_unavailable" }, { status: 503 })
+    );
+
+    const result = (await dispatchBridgeTool(
+      "get_history",
+      {},
+      { CONTINUITY_MEMORY: { fetch: continuityFetch } } as any,
+      {
+        tenant_id: "tenant-123",
+        user_id: "user-456",
+        roles: ["member"],
+        scope: "continuity:read",
+      },
+      log as any
+    )) as any;
+
+    expect(result.continuity).toEqual({});
+    expect(result.active_context).toEqual(expect.objectContaining({ tenantId: "tenant-123" }));
+  });
+
   it("returns partial business context when live signals are unavailable", async () => {
     const continuityFetch = vi.fn(async () => Response.json({ rows: [] }));
     const intelligenceFetch = vi.fn(async () =>
