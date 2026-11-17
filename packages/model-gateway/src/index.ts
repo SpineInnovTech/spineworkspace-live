@@ -153,3 +153,18 @@ export type {
 
 export * from "./catalog";
 
+
+// Free-model routing (ADR-2026-11-16-05): free models only, never a paid fallback.
+export {
+  FreeModelRouter,
+  FreeModelError,
+  estimateTokens,
+  type FreeEndpoint,
+  type FreeEndpointKind,
+  type FreeModel,
+  type FreeChatRequest,
+  type FreeChatResult,
+  type FreeChatAttempt,
+  type FreeModelErrorCode,
+  type DeclaredModel,
+} from "./free-models";
