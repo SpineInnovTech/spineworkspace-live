@@ -22,6 +22,8 @@ export interface Env {
   COMPOSIO_BASE_URL?: string;
   /** HTTPS page a user returns to after a Composio Connect Link (Platform Integration Manager). */
   COMPOSIO_CALLBACK_URL?: string;
+  /** Shared by connector-sync, connector and loader for internal sync calls. */
+  SERVICE_SECRET?: string;
   PIPELINE_QUEUE: Queue;
   KNOWLEDGE_QUEUE?: Queue;
   MCP_IDEMPOTENCY?: KVNamespace;

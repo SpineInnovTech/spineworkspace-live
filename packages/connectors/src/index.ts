@@ -115,3 +115,4 @@ export * from "./registry";
 
 // Runtime provider instantiation (connection binding → adapter class)
 export * from "./provider-factory";
+export * from "./provider-transport";
