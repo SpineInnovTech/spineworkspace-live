@@ -25,7 +25,7 @@
       "id": "twin-workbench",
       "owner": "apps/web",
       "artifactTargets": ["web", "gateway", "iw-agent-runtime"],
-      "entrypoints": ["https://app.spineworkspace.com/twin"]
+      "entrypoints": ["https://app.spineworkspace.com/workspace/twin"]
     },
     {
       "id": "domain-workbenches",
