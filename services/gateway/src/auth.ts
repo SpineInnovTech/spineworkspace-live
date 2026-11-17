@@ -199,7 +199,8 @@ async function handleSignup(request: Request, env: Env): Promise<Response> {
       exp: Math.floor(Date.now() / 1000) + 86400, // 24h
     },
     env.OAUTH_PRIVATE_KEY,
-    env.OAUTH_HS256_SECRET
+    env.OAUTH_HS256_SECRET,
+    { tokenClass: "session" }
   );
 
   await auditLog(tenantsDb, {
@@ -343,7 +344,8 @@ async function handleLogin(request: Request, env: Env): Promise<Response> {
       exp: Math.floor(Date.now() / 1000) + 86400, // 24h
     },
     env.OAUTH_PRIVATE_KEY,
-    env.OAUTH_HS256_SECRET
+    env.OAUTH_HS256_SECRET,
+    { tokenClass: "session" }
   );
 
   return json({
@@ -914,7 +916,8 @@ async function handleOAuthStart(
         exp: Math.floor(Date.now() / 1000) + 600,
       },
       env.OAUTH_PRIVATE_KEY,
-      env.OAUTH_HS256_SECRET
+      env.OAUTH_HS256_SECRET,
+      { tokenClass: "oauth-state" }
     );
 
     const authUrl = new URL(cfg.authorize);
@@ -1138,7 +1141,8 @@ async function upsertOAuthUserAndIssueJwt(
       exp: Math.floor(Date.now() / 1000) + 86400,
     },
     env.OAUTH_PRIVATE_KEY,
-    env.OAUTH_HS256_SECRET
+    env.OAUTH_HS256_SECRET,
+    { tokenClass: "session" }
   );
 }
 
