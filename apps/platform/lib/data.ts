@@ -4,6 +4,9 @@
 // projection — never canonical truth. In production these are hydrated from
 // GET /api/v1/workspace/discovery and /api/v1/projections/*.
 
+import type { ManagedConnectMethod } from "@spineworkspace/connectors/managed-connect";
+import type { ManagedConnectorDomain } from "@spineworkspace/connectors/managed-provision";
+
 /* ----------------------------------------------------------------------------
  * Discovery manifest — the frontend's first read
  * ------------------------------------------------------------------------- */
@@ -417,6 +420,12 @@ export interface ExtendedConnector {
   spineNative?: boolean;
   /** Pinned to the featured row in the marketplace catalog */
   featured?: boolean;
+  /** Business domain a managed connector is grouped under */
+  domain?: ManagedConnectorDomain;
+  /** How a person connects it: one-click sign-in, their own key, or not yet */
+  connectMethod?: ManagedConnectMethod;
+  /** Integration Manager link that starts the real connection; null while unavailable */
+  connectHref?: string | null;
 }
 
 export const extendedCatalog: ExtendedConnector[] = [
