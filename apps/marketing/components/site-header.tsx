@@ -49,9 +49,15 @@ function isGroupCurrent(pathname: string, group: NavGroup): boolean {
 export type SiteHeaderProps = {
   variant?: "default" | "lens" | "apex";
   lensHostLabel?: string;
+  /** Label the lens sign-in carries when it is not the door's own, e.g. a composition host. */
+  lensAuthHostLabel?: string;
 };
 
-export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderProps = {}) {
+export function SiteHeader({
+  variant = "default",
+  lensHostLabel,
+  lensAuthHostLabel,
+}: SiteHeaderProps = {}) {
   const pathname = marketingPathname(usePathname() ?? "/");
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -75,7 +81,7 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
   const lensSignIn = comingSoon
     ? `${SITE_LINKS.app}/login`
     : lensHostLabel
-      ? lensSignInUrl(lensHostLabel)
+      ? lensSignInUrl(lensAuthHostLabel ?? lensHostLabel)
       : "/solutions";
   const lensSignUp = comingSoon ? "#waitlist" : "#design-partner";
 

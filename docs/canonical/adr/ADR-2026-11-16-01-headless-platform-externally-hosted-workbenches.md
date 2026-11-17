@@ -2,7 +2,8 @@
 
 **Status:** Accepted
 **Date:** 2026-11-16
-**Amended:** 2026-11-16, decision 9 (portable, customer-customizable Workbenches), founder direction
+**Amended:** 2026-11-16, decision 9 (portable, customer-customizable Workbenches; frontend liberty),
+founder direction
 **Decider:** Founder (direction given in the Lovable frontend consolidation session, 2026-11-16)
 **Supersedes in part:** ADR-2026-11-04-01 (which tool may host which frontend tier); the statement
 "Figma and Lovable … are not production deployment authorities" in
@@ -99,10 +100,19 @@ what a frontend must prove before the Platform treats it as connected.
      competing business truth or bypass governance. Personal settings stay inside the user's
      personal-context boundary and never become Business Context. Workspace changes are governed
      Platform records, not frontend state.
-   - **Navigation keeps the fixed grammar.** Workspace-level navigation changes the Work
-     projection, domain views, templates and visibility inside the fixed sidebar
-     (`docs/canonical/UI-DOCTRINE.md`). Changing the primary sidebar structure needs an explicit
-     amendment of that locked statement.
+   - **Frontend liberty.** Teams use, modify or replace frontends as they are comfortable: the
+     default Workbench as delivered, a customized or forked copy, an independently built frontend,
+     or the applications they already use, through the Gateway or Spine Network MCP. Existing
+     applications join through the Discovery Agent
+     ([ADR-2026-11-16-04](ADR-2026-11-16-04-discovery-agent-first-for-existing-applications.md)).
+     The liberty covers presentation, navigation, layout, framework and tool. It never moves
+     identity, permissions, business context, capabilities or governed execution out of the
+     Platform.
+   - **The fixed grammar governs the default Workbench.** Workspace-level navigation in the default
+     SpineWorkspace Workbench changes the Work projection, domain views, templates and visibility
+     inside the fixed sidebar (`docs/canonical/UI-DOCTRINE.md`); changing that sidebar's primary
+     structure needs an explicit amendment of the locked statement. A customer-built or forked
+     frontend chooses its own navigation.
    - **Source sync is never assumed.** Changes made in Lovable, Replit or v0 do not flow back into
      Figma Make unless a verified source-sync path exists for that pair of tools.
    - Developer Studio is specified by the proposed ADR-2026-11-15-06 (domain-embedded Developer
@@ -169,8 +179,6 @@ superseded and kept as history.
 - The disposition of each legacy Lovable data store, record class by record class.
 - Whether `apps/web` keeps a full Workbench after cutover or shrinks to One Auth entry and
   onboarding (deferred since ADR-2026-11-04-01).
-- Whether the fixed navigation grammar binds customer-built frontends, or only the default
-  Workbench (decision 9).
 - Where Personal-level settings persist and how they travel between frontends without leaving the
   personal-context boundary.
 - How Developer-level code is reviewed and published: Developer Studio's advanced mode, a reviewed

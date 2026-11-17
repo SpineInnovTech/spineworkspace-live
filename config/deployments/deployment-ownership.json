@@ -225,6 +225,13 @@
       "external": true,
       "source": "Lovable project bound in services/gateway/src/lovable-cloud-auth.ts",
       "note": "Commercial workbenches; this repository holds their Platform contract, not their source."
+    },
+    {
+      "id": "corporate-site",
+      "tier": "site",
+      "external": true,
+      "source": "GitHub SpineInnovTech/spinemarketing; Cloudflare Worker spineinnovtech-marketing (wrangler.jsonc in that repository)",
+      "note": "Company website for spineinnovtech.com and www.spineinnovtech.com (ADR-2026-11-16-06). apps/marketing is the product site for spineworkspace.com and answers 404 for the company hosts (apps/marketing/proxy.ts)."
     }
   ],
   "deployers": [
@@ -438,6 +445,28 @@
         "docs/canonical/adr/ADR-2026-11-04-01-two-tier-frontends-over-one-gateway.md",
         "services/gateway/src/lovable-cloud-auth.ts"
       ]
+    },
+    {
+      "id": "spinemarketing-environments",
+      "platform": "cloudflare",
+      "trigger": "push",
+      "status": "active",
+      "configured": "external-repository",
+      "environments": ["development", "test"],
+      "targets": ["corporate-site"],
+      "note": "GitHub Actions deploy-environments.yml in spinemarketing: dev deploys spineinnovtech-marketing-dev to dev.spineinnovtech.com, test deploys spineinnovtech-marketing-test to test.spineinnovtech.com.",
+      "evidence": ["docs/evidence/2026-11-16/production-launch-discovery.md"]
+    },
+    {
+      "id": "spinemarketing-guarded-production",
+      "platform": "cloudflare",
+      "trigger": "manual",
+      "status": "declared",
+      "configured": "external-repository",
+      "environments": ["production"],
+      "targets": ["corporate-site"],
+      "note": "npm run deploy:cloudflare from main through scripts/prod-deploy-guard.mjs in spinemarketing, on an explicit human OK; that repository deliberately has no automatic production job.",
+      "evidence": ["docs/evidence/2026-11-16/production-launch-discovery.md"]
     }
   ],
   "unmanaged": {

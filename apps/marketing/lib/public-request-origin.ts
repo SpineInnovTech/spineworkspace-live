@@ -1,5 +1,5 @@
 import { forwardedProtocol, isSandboxPreviewHostname, isVercelDeploymentHostname, isVercelServicesEnabled } from "@spineworkspace/workbench-config";
-import { LENS_HOST_LABELS } from "./workspace-lenses";
+import { isDoorHostLabel } from "./workspace-lenses";
 
 /** Vercel-hosted dev environment; serves the apex experience like a deployment preview. */
 export const DEV_PREVIEW_HOST = "dev.spineworkspace.com";
@@ -27,7 +27,8 @@ export function marketingPublicRequestOrigin(
   if (origin.host.toLowerCase() !== host.toLowerCase() || origin.username || origin.password
     || origin.pathname !== "/" || origin.search || origin.hash) return null;
   const canonical = origin.hostname === "spineworkspace.com" || origin.hostname === "www.spineworkspace.com"
-    || [...LENS_HOST_LABELS].some(label => origin.hostname === `${label}.spineworkspace.com`);
+    || (origin.hostname.endsWith(".spineworkspace.com")
+      && isDoorHostLabel(origin.hostname.slice(0, -".spineworkspace.com".length)));
   const preview = isVercelDeploymentHostname(origin.hostname, env) || origin.hostname === DEV_PREVIEW_HOST;
   const local = ["development", "test"].includes(env.NODE_ENV ?? "")
     && ["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname);

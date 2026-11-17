@@ -13,6 +13,11 @@ const modes = readFileSync(
 );
 
 describe("SpineWorkspace product marketing homepage", () => {
+  const accountHistory = readFileSync(
+    new URL("../components/home/account-history.tsx", import.meta.url),
+    "utf8"
+  );
+
   it("contains the complete product narrative and governed journey", () => {
     for (const copy of [
       "One shared workspace for humans and AI.",
@@ -30,6 +35,31 @@ describe("SpineWorkspace product marketing homepage", () => {
     ]) {
       expect(home).toContain(copy);
     }
+  });
+
+  it("opens with the account history and answers what Twin does on its own", () => {
+    expect(accountHistory).toContain('id="account-history"');
+    expect(accountHistory).toContain("Keep the account history when work moves between tools.");
+    expect(accountHistory).toContain(
+      "Your team can work in its existing applications or in SpineWorkspace. You decide what AI can access, which actions need approval, and who can authorize them."
+    );
+    expect(accountHistory).toContain("Illustrative example · not customer data");
+    const hero = home.indexOf("<MarketingHero />");
+    const history = home.indexOf("<AccountHistorySection />");
+    expect(hero).toBeGreaterThan(-1);
+    expect(history).toBeGreaterThan(hero);
+    expect(history).toBeLessThan(home.indexOf("<HomeMarquee />"));
+    expect(home).toContain('href="#account-history"');
+    expect(home).toContain("What can Twin do on its own?");
+    expect(home).toContain(
+      "Twin can gather permitted information, summarize what changed, and draft a follow-up."
+    );
+  });
+
+  it("presents the seven solution compositions and independent Platform use", () => {
+    expect(home).toContain("SOLUTION_COMPOSITIONS.map");
+    expect(home).toContain("Explore all 13 domain solutions");
+    expect(home).toContain("Do we need SpineWorkspace to use the Spine Intelligence Platform?");
   });
 
   it("uses the design system and authentic sample-labelled product captures", () => {

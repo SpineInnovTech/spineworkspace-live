@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   CloudCog,
   Code2,
+  Compass,
   Database,
   FileText,
   Fingerprint,
@@ -54,9 +55,14 @@ import {
   TwinProposalCard,
   TwinVerificationReceipt,
 } from "@spineworkspace/design-system";
+import {
+  SOLUTION_COMPOSITIONS,
+  type SolutionCompositionId,
+} from "@spineworkspace/workbench-config";
 
 import { BentoCard, BentoGrid } from "@/components/glass/bento-grid";
 import { GlassPanel, GlassReadableWell } from "@/components/glass/liquid-glass";
+import { AccountHistorySection } from "@/components/home/account-history";
 import { ContextDiagram } from "@/components/home/context-diagram";
 import { GovernedWalkthrough } from "@/components/home/governed-walkthrough";
 import { HomeHeroPreview } from "@/components/home/home-hero-preview";
@@ -64,45 +70,18 @@ import { HomeMarquee } from "@/components/home/home-marquee";
 import { InteractiveWorkbenchConcept } from "@/components/home/interactive-workbench-concept";
 import Link from "@/components/marketing-link";
 import { SectionHeader } from "@/components/marketing/section";
+import { SOLUTION_COMPOSITION_PATHS } from "@/lib/solution-composition-paths";
 
-const solutions = [
-  {
-    icon: Handshake,
-    title: "Account Success",
-    body: "Bring health, renewal signals, commitments and follow-up work into one account-aware experience.",
-    href: "/solutions/account-success",
-  },
-  {
-    icon: BriefcaseBusiness,
-    title: "Sales",
-    body: "Connect opportunity context, customer communication and next-step preparation without replacing the CRM.",
-    href: "/solutions/sales",
-  },
-  {
-    icon: Megaphone,
-    title: "Marketing",
-    body: "Coordinate campaigns, content, audiences and performance signals around shared business context.",
-    href: "/solutions/marketing",
-  },
-  {
-    icon: Code2,
-    title: "Product Development",
-    body: "Connect customer evidence, product decisions, delivery work and technical context across teams.",
-    href: "/solutions/productengineering",
-  },
-  {
-    icon: Headphones,
-    title: "Customer Support",
-    body: "See customer history, service signals and escalation context before preparing the next response.",
-    href: "/solutions/support",
-  },
-  {
-    icon: Workflow,
-    title: "Business Operations",
-    body: "Coordinate cross-functional work, approvals and operational evidence through one governed foundation.",
-    href: "/solutions/operations",
-  },
-] as const;
+// The seven customer-facing compositions come from the shared manifest (ADR-2026-11-16-06).
+const compositionIcons: Record<SolutionCompositionId, LucideIcon> = {
+  executive: Compass,
+  sales: BriefcaseBusiness,
+  success: Handshake,
+  product: Code2,
+  finance: ReceiptText,
+  operations: Workflow,
+  marketing: Megaphone,
+};
 
 const trust = [
   ["Tenant and workspace isolation", Fingerprint],
@@ -114,6 +93,10 @@ const trust = [
   ["Revocable access", RefreshCw],
   ["Data ownership", Database],
 ] as const;
+
+// Founder-approved answer, implemented from the approved Figma Make design (ADR-2026-11-16-06).
+const twinOnItsOwn =
+  "Twin can gather permitted information, summarize what changed, and draft a follow-up. When a proposed action requires approval, the designated person reviews it before execution. Where the connected tool supports verification, Spine checks the result so your team can distinguish a proposed change from a completed one.";
 
 const integrationCategories = [
   ["CRM", BriefcaseBusiness, "Available"],
@@ -182,6 +165,11 @@ const faqs = [
     question: "How are the Human Workbench and Spine Intelligence Platform separated?",
     answer:
       "The Human Workbench is the everyday operational environment for domain views, Application Mode, Canvas Mode, and Twin collaboration. Identity, canonical context, connector lifecycle, and execution governance live in the shared headless Platform.",
+  },
+  {
+    question: "Do we need SpineWorkspace to use the Spine Intelligence Platform?",
+    answer:
+      "No. Organizations can consume the Spine Intelligence Platform on its own through APIs, supported MCP interfaces and their own authorized applications. SpineWorkspace is the first-party product built on the same Platform.",
   },
   {
     question: "Can AI execute actions in connected providers without human approval?",
@@ -310,7 +298,7 @@ function MarketingHero() {
           Context you own · AI you rent · Approval in between
         </p>
         <Link
-          href="#problem"
+          href="#account-history"
           className="inline-flex items-center gap-2 text-xs font-semibold text-link hover:underline"
         >
           <span>Scroll to explore</span>
@@ -417,6 +405,7 @@ export function SpineMarketingHome() {
   return (
     <>
       <MarketingHero />
+      <AccountHistorySection />
       <HomeMarquee />
 
       <div className="border-b border-border bg-white/75 py-14 sm:py-18">
@@ -723,33 +712,43 @@ export function SpineMarketingHome() {
         body="Each solution is an entry point into the shared Workbench and Platform—not a separate application, identity system or AI runtime."
         tone="white"
       >
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {solutions.map(({ icon, title, body, href }) => (
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+          {SOLUTION_COMPOSITIONS.map(({ id, title, summary }) => (
             <Card
-              key={title}
+              key={id}
               className="glass-surface-1 bg-readable transition hover:-translate-y-0.5"
             >
               <CardHeader>
-                <IconTile icon={icon} />
+                <IconTile icon={compositionIcons[id]} />
                 <CardTitle className="pt-3 text-lg">{title}</CardTitle>
-                <CardDescription className="font-medium leading-6">{body}</CardDescription>
+                <CardDescription className="font-medium leading-6">{summary}</CardDescription>
               </CardHeader>
               <CardContent>
                 <Button asChild variant="link" className="h-auto justify-start px-0 text-link">
-                  <Link href={href}>
+                  <Link href={SOLUTION_COMPOSITION_PATHS[id]}>
                     Explore solution <ArrowRight aria-hidden="true" />
                   </Link>
                 </Button>
               </CardContent>
             </Card>
           ))}
-        </div>
-        <div className="mt-8 text-center">
-          <Button asChild variant="outline" size="lg" className="rounded-xl bg-readable">
-            <Link href="/solutions">
-              Explore all 13 domain solutions <ArrowRight aria-hidden="true" />
-            </Link>
-          </Button>
+          <Card className="glass-surface-1 border-dashed bg-readable">
+            <CardHeader>
+              <IconTile icon={Layers3} />
+              <CardTitle className="pt-3 text-lg">Across every solution</CardTitle>
+              <CardDescription className="font-medium leading-6">
+                Legal & Compliance and Platform administration stay part of the shared domain model
+                and appear in each solution according to a person’s role.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild variant="link" className="h-auto justify-start px-0 text-link">
+                <Link href="/solutions">
+                  Explore all 13 domain solutions <ArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
         </div>
       </SectionShell>
 
@@ -777,6 +776,12 @@ export function SpineMarketingHome() {
             </div>
           ))}
         </div>
+        <GlassPanel className="mx-auto mt-8 max-w-3xl p-6 sm:p-7">
+          <h3 className="text-lg font-semibold text-foreground">What can Twin do on its own?</h3>
+          <GlassReadableWell className="mt-3 p-4 text-sm font-medium leading-relaxed text-muted-foreground">
+            {twinOnItsOwn}
+          </GlassReadableWell>
+        </GlassPanel>
       </SectionShell>
 
       <SectionShell

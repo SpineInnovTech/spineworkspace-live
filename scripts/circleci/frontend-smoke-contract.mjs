@@ -18,7 +18,8 @@ export function solutionDoors(config) {
 }
 export function assertDomainAuth(href, app, action, host, entry) {
   const destination = new URL(href);
-  const expectedNext = host === "founderops" ? "/workspace/work/founderops/company-overview"
+  // Keyed on the resolved entry so a composition host (`executive`) keeps Founder Ops' entry.
+  const expectedNext = entry.publicSolutionSlug === "founderops" ? "/workspace/work/founderops/company-overview"
     : entry.publicSolutionSlug === "personal" ? `/workspace/personal/${entry.defaultView}`
     : `/workspace/work/${entry.operationalProjection}/${entry.defaultView}`;
   if (destination.origin !== app || destination.pathname !== `/${action}`

@@ -369,6 +369,9 @@ export {
 // Solution entry contract (Detail A)
 export * from "./solution-entry-contract";
 
+// Seven customer-facing solution compositions (ADR-2026-11-16-06)
+export * from "./solution-compositions";
+
 // Domain pricing contract (Detail C)
 export * from "./domain-pricing-contract";
 export {
