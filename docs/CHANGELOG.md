@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-17 — Host results persist in production; solution sites public again
+
+- Host results submitted through Spine Network MCP were queued and then lost: production D1 `spineworkspace-spine-cache` had no `org_memory`, `memory_promotion_audit` or `personal_memory`. The reviewed, hash-pinned memory schema (10 additive `CREATE … IF NOT EXISTS` statements) was applied manually with founder approval because the protected CircleCI path could not run, after a Time Travel bookmark. [Evidence](evidence/2026-11-17/host-first-result-persistence.md)
+- First persisted host result: Hermes read GitHub PR #838 with its own connection and reported it; Pipeline staged it for review with the receipt's trace ID, and `get_permitted_memory` correctly withholds it until approval.
+- Removed the Cloudflare Access application created from the dashboard at 02:24 UTC that limited `www` and every solution host to Cloudflare account members; 18/18 public hosts return their pages.
+- Proof: replica dry run (idempotent, deployed INSERTs staged and replayed); `production-memory-schema.test.mjs` 10/10; live readback through `reviewMemoryInventory` shows no missing table, index or column drift; live `org_memory` and audit rows; external HTTP check of 18 hosts; Access application list readback.
+- Unproven: approval and read-back of the result. G-41 forbids self-review, and in this one-member tenant the only possible reviewer is the requester. Hosts other than Grok carry no verified identity (`host: null`), receipts have no status lookup, and no governed host write exists.
+- Trace: SPINE-MEM, SPINE-ECO, SPINE-GOV, SPINE-OPS, SPINE-SEC
+- Boundary: no code, Worker, binding or secret changed. The schema change only added empty tables; the other Access applications and the reusable policy are unchanged.
+
 ## 2026-11-17 — Spine Network MCP: governed capability listing fan-out and `get_history` schema
 
 - `get_available_actions` returned 500 for every caller. Govern's five capability source providers each re-read every capability's semantic record from Integration Management, so a listing of about 30 capabilities made 150 sequential service-binding calls and the request failed right after the 150th. Integration Management itself answered every call in under 1.7 s. Semantic reads are now memoized per capability on the request-scoped registry client; the per-id route stays authoritative and a failed read is never reused. [Evidence](evidence/2026-11-17/spine-network-govern-listing-and-history.md)
