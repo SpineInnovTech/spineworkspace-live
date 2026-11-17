@@ -246,3 +246,12 @@ describe("patch validation", () => {
     expect(() => patchPaths("--- a/.env\n+++ b/.env\n@@ -1 +1 @@\n-a\n+b\n")).toThrow();
   });
 });
+
+describe("model-generated diffs", () => {
+  it("accepts a diff whose hunk line counts are wrong when the context matches", async () => {
+    const miscounted = PATCH.replace("@@ -1 +1 @@", "@@ -1,7 +1,9 @@");
+    expect(
+      (await call("patch_check", { repo: REPO, ref: "main", patch: miscounted })).json.applies
+    ).toBe(true);
+  });
+});

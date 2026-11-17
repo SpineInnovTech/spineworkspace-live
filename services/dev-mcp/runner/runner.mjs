@@ -357,11 +357,15 @@ export function createRunner(config) {
       const env = childEnv({ GIT_INDEX_FILE: join(scratch, "index") });
       try {
         await gitOk(source, ["read-tree", at], { env });
-        const result = await run(git, ["apply", "--cached", "--check", "--verbose", "-"], {
-          cwd: source,
-          env,
-          input: patch,
-        });
+        const result = await run(
+          git,
+          ["apply", "--cached", "--check", "--recount", "--verbose", "-"],
+          {
+            cwd: source,
+            env,
+            input: patch,
+          }
+        );
         return {
           applies: result.code === 0,
           paths,
@@ -395,13 +399,13 @@ export function createRunner(config) {
       const paths = patchPaths(patch);
       const path = await existingWorktree(repo, name);
       return locked(path, async () => {
-        const check = await run(git, ["apply", "--check", "--verbose", "-"], {
+        const check = await run(git, ["apply", "--check", "--recount", "--verbose", "-"], {
           cwd: path,
           input: patch,
         });
         if (check.code !== 0)
           fail(409, "patch_does_not_apply", scrubText(tail(check.stderr)).trim());
-        await gitOk(path, ["apply", "--whitespace=nowarn", "-"], { input: patch });
+        await gitOk(path, ["apply", "--recount", "--whitespace=nowarn", "-"], { input: patch });
         const files = patched.get(path) || new Set();
         for (const file of paths) files.add(file);
         patched.set(path, files);
