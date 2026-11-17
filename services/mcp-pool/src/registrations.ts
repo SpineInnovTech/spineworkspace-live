@@ -546,6 +546,33 @@ const PRE_WIRED: PreWiredRegistration[] = [
     allowedTenants: ["iw-platform-operator"],
     allowedUsers: [],
   },
+  // ── Spine Dev MCP (free-model development connector) ──
+  // Internal Worker; the binding is added when it is first deployed (with approval).
+  // Dev MCP enforces its own tenant allowlist, permissions and repository policy.
+  {
+    bindingName: "DEV_MCP",
+    manifest: {
+      id: "dev-mcp",
+      name: "Spine Dev MCP",
+      version: "1.0.0",
+      description: "Free-model development connector and repository lifecycle tools",
+      visibility: "internal",
+      healthEndpoint: "/health",
+      capabilities: [
+        { name: "dev.repo.discover", version: "1.0.0", description: "Discover repositories, branches, files and code" },
+        { name: "dev.code.read", version: "1.0.0", description: "Read allowlisted source files" },
+        { name: "dev.code.edit", version: "1.0.0", description: "Propose and apply patches to isolated dev branches" },
+        { name: "dev.git.action", version: "1.0.0", description: "Create dev branches, commit and open pull requests for review" },
+        { name: "dev.checks.run", version: "1.0.0", description: "Run lint, typecheck, tests and builds in the sandboxed runner" },
+        { name: "dev.model.free_infer", version: "1.0.0", description: "Free-model inference only; never a paid fallback" },
+        { name: "dev.lovable.inspect", version: "1.0.0", description: "Read Spine's paired Lovable project records" },
+        { name: "dev.deploy.inspect", version: "1.0.0", description: "Read Cloudflare and Vercel deployment state" },
+        { name: "dev.design.inspect", version: "1.0.0", description: "Read design-system sources and Figma file summaries" },
+        { name: "dev.manifest.prepare", version: "1.0.0", description: "Prepare deployment manifests and rollback plans (no deploy)" },
+      ],
+    },
+    plane: "operational",
+  },
 ];
 
 /**

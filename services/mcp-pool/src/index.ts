@@ -31,6 +31,8 @@ export interface Bindings {
   SPINE?: Fetcher;
   /** Continuity Bridge worker (canonical 20-tool surface, D-2026-06-06-008). */
   CONTINUITY?: Fetcher;
+  /** Spine Dev MCP (services/dev-mcp); bound once it is deployed. */
+  DEV_MCP?: Fetcher;
   /** Env vars. */
   ENVIRONMENT?: string;
   /**

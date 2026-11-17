@@ -1,6 +1,6 @@
 # Spine Dev MCP — Pool Manifest
 #
-# Free-Model Development Connector for SpineWorkspace (OpenRouter & OpenCode)
+# Free-model development connector for SpineWorkspace (services/dev-mcp)
 # Exposes controlled development primitives and free-tier coding model routing.
 
 id: dev-mcp
@@ -28,7 +28,7 @@ capabilities:
     description: Run sandboxed lint, typecheck, tests, and build validation
   - name: dev.model.free_infer
     version: 1.0.0
-    description: Route inference strictly to free models (OpenRouter :free or OpenCode local)
+    description: Route inference strictly to free models (OpenRouter :free, Ollama or declared-free endpoints)
   - name: dev.lovable.inspect
     version: 1.0.0
     description: Inspect Lovable project state, components, and supported operations

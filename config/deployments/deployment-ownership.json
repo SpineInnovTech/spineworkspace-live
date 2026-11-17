@@ -520,6 +520,10 @@
         "reason": "Not a registered release target; no deployer in this repository."
       },
       {
+        "config": "services/dev-mcp/wrangler.toml",
+        "reason": "Spine Dev MCP: internal Worker behind the MCP Pool (no route). Not yet provisioned; its first deploy, secrets and the Pool's DEV_MCP binding need approval, after which it becomes a release unit."
+      },
+      {
         "config": "services/folder-watcher/wrangler.toml",
         "reason": "Not a registered release target; no deployer in this repository."
       },
