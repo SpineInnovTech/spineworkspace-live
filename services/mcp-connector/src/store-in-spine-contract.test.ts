@@ -62,7 +62,9 @@ afterEach(async () => {
 describe("store_in_spine discovered MCP response contract", () => {
   for (const host_adapter of [undefined, "chatgpt"]) {
     it(`accepts the full observation-only queued receipt with ${host_adapter ?? "no verified host"}`, async () => {
-      const { client, tools, actor, send, prepare } = await discover({ host_adapter });
+      // A bound host arrives with its OAuth client; an unbound caller has neither.
+      const oauth_client_id = host_adapter ? "dyn_fixtureclient" : undefined;
+      const { client, tools, actor, send, prepare } = await discover({ host_adapter, oauth_client_id });
       expect(tools.some(tool => tool.name === "store_in_spine")).toBe(true);
       expect(tools.some(tool => tool.name === "approve_action")).toBe(false);
       const response = await client.callTool({ name: "store_in_spine", arguments: observation });
@@ -70,6 +72,7 @@ describe("store_in_spine discovered MCP response contract", () => {
       expect(response.structuredContent).toEqual({
         status: "observation_queued", trace_id: expect.any(String),
         provider: "github", host: host_adapter ?? null,
+        submitted_by_client_id: oauth_client_id ?? null,
         governance_state: "pending_review", canonical: false,
         message: "Observation queued for review. This receipt does not confirm canonical data or authorize a connection.",
       });

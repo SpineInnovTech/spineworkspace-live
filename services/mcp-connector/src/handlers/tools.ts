@@ -1311,8 +1311,9 @@ export async function verifyAuth(
   roleHeader?: string | null,
   scopeHeader?: string | null,
   internalGatewayAssertion?: string | null,
-  hostAdapterHeader?: string | null
-): Promise<{ tenant_id: string; user_id: string; roles: string[]; scope?: string; host_adapter?: string } | null> {
+  hostAdapterHeader?: string | null,
+  oauthClientIdHeader?: string | null
+): Promise<{ tenant_id: string; user_id: string; roles: string[]; scope?: string; host_adapter?: string; oauth_client_id?: string } | null> {
   // A public caller can forge a `cf-worker` header. Identity headers become
   // trustworthy only when Gateway includes the private shared assertion.
   // The binding is a Secrets Store object ({get()}), not a raw string.
@@ -1355,6 +1356,9 @@ export async function verifyAuth(
         // Immutable adapter identity minted into the access key, forwarded
         // only inside the private-assertion channel (G-16).
         host_adapter: (hostAdapterHeader || "").trim() || undefined,
+        // The submitting OAuth client, stamped by Gateway from the verified
+        // token's client_id claim; trusted only inside this channel.
+        oauth_client_id: (oauthClientIdHeader || "").trim() || undefined,
       };
     }
     log.warn("Authenticated Gateway request missing resolved actor context");
@@ -1465,6 +1469,10 @@ export async function verifyAuth(
               : typeof (result.payload as any).hostAdapter === "string"
                 ? (result.payload as any).hostAdapter.trim()
                 : "") || undefined,
+          oauth_client_id: (() => {
+            const claims = result.payload as unknown as Record<string, unknown>;
+            return typeof claims.client_id === "string" ? claims.client_id.trim() || undefined : undefined;
+          })(),
         };
       } else {
         log.warn("SpineWorkspace OAuth token verification failed", { error: result.error });
@@ -3073,7 +3081,8 @@ export async function invokeHandler(c: Context) {
     c.req.header("x-user-role") || null,
     c.req.header("x-oauth-scope") ?? null,
     c.req.header("x-iw-gateway-auth") || null,
-    c.req.header("x-host-adapter") || null
+    c.req.header("x-host-adapter") || null,
+    c.req.header("x-oauth-client-id") || null
   );
 
   if (!auth) {

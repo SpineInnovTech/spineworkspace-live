@@ -538,5 +538,81 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
       expect(forwardedReq.headers.get("x-user-id")).toBe("chatgpt-client-2");
       expect(forwardedReq.headers.get("x-host-adapter")).toBe("chatgpt");
     });
+
+    const oauthRoutes: Array<[string, () => Request, string]> = [
+      ["/tools", () => new Request("https://mcp.spineworkspace.com/tools"), "GET"],
+      [
+        "/mcp proxy",
+        () =>
+          new Request("https://gateway.spineworkspace.com/mcp", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", method: "tools/list", id: 1 }),
+          }),
+        "POST",
+      ],
+    ];
+
+    it.each(oauthRoutes)(
+      "forwards only the verified client_id claim as x-oauth-client-id on %s",
+      async (_route, build) => {
+        const env = createMockEnv();
+        const token = await signJWT(
+          {
+            iss: "https://auth.spineworkspace.com",
+            aud: "https://mcp.spineworkspace.com",
+            sub: "person-fixture",
+            tenant_id: "tenant-test-106",
+            role: "Member",
+            scope: "mcp:tools",
+            client_id: "dyn_fixtureclient",
+            host_adapter: "hermes",
+            exp: Math.floor(Date.now() / 1000) + 3600,
+          },
+          process.env.OAUTH_PRIVATE_KEY
+        );
+        const base = build();
+        const headers = new Headers(base.headers);
+        headers.set("Authorization", `Bearer ${token}`);
+        headers.set("x-oauth-client-id", "dyn_forgedclient");
+        const req = new Request(base, { headers });
+
+        const res = await gateway.fetch(req, env, createMockCtx());
+        expect(res.status).toBe(200);
+        const forwardedReq = env.MCP_CONNECTOR.fetch.mock.calls[0][0] as Request;
+        expect(forwardedReq.headers.get("x-user-id")).toBe("person-fixture");
+        expect(forwardedReq.headers.get("x-host-adapter")).toBe("hermes");
+        expect(forwardedReq.headers.get("x-oauth-client-id")).toBe("dyn_fixtureclient");
+      }
+    );
+
+    it.each(oauthRoutes)(
+      "drops a caller-supplied x-oauth-client-id when the token names no client on %s",
+      async (_route, build) => {
+        const env = createMockEnv();
+        const token = await signJWT(
+          {
+            iss: "https://auth.spineworkspace.com",
+            aud: "https://mcp.spineworkspace.com",
+            sub: "person-fixture",
+            tenant_id: "tenant-test-107",
+            role: "Member",
+            scope: "mcp:tools",
+            exp: Math.floor(Date.now() / 1000) + 3600,
+          },
+          process.env.OAUTH_PRIVATE_KEY
+        );
+        const base = build();
+        const headers = new Headers(base.headers);
+        headers.set("Authorization", `Bearer ${token}`);
+        headers.set("x-oauth-client-id", "dyn_forgedclient");
+        const req = new Request(base, { headers });
+
+        const res = await gateway.fetch(req, env, createMockCtx());
+        expect(res.status).toBe(200);
+        const forwardedReq = env.MCP_CONNECTOR.fetch.mock.calls[0][0] as Request;
+        expect(forwardedReq.headers.get("x-oauth-client-id")).toBeNull();
+      }
+    );
   });
 });

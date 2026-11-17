@@ -94,6 +94,9 @@ export function hostObservationEnvelope(input: HostObservationInput, actor: Cont
       provider: input.provider,
       source_plane: "host",
       actor_id: actor.user_id,
+      // The OAuth client that submitted this record; the person stays the
+      // initiator (actor_id) and the verified host stays `host`.
+      oauth_client_id: actor.oauth_client_id || null,
       workspace_id: actor.workspace_id,
     },
   };

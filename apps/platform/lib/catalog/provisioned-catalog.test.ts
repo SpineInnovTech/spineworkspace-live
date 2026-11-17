@@ -21,7 +21,8 @@ describe("provisioned catalog", () => {
   });
 
   it("provisions every registry server, host and capability", () => {
-    expect(PROVISIONED_MCP_SERVERS).toHaveLength(91);
+    // 92 since the Spine Dev MCP registration (c5ce5e3d6b).
+    expect(PROVISIONED_MCP_SERVERS).toHaveLength(92);
     expect(mcpItems().length).toBe(PROVISIONED_MCP_SERVERS.filter((server) => server.discoverable).length);
     expect(PROVISIONED_HOSTS.map((host) => host.id)).toEqual(expect.arrayContaining(["claude-desktop", "claude-code", "openai-chatgpt", "cursor"]));
     expect(PROVISIONED_HOSTS.map((host) => host.kind)).not.toContain("repo");

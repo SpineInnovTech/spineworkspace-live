@@ -7,11 +7,17 @@ vi.mock("../../services/gateway/src/lib/jwt", () => ({
   verifyJWT: async () => ({
     valid: true,
     payload: {
+      // Bound to this resource like a real One Auth access key (iss/aud/exp
+      // have been required since the MCP audience check).
+      iss: "https://auth.test",
+      aud: "https://mcp.test",
+      exp: Math.floor(Date.now() / 1000) + 3600,
       tenant_id: "tenant-a",
       sub: "actor-a",
       role: "member",
       scope: identity.scope,
       host_adapter: identity.host,
+      client_id: "dyn_hostclient",
     },
   }),
 }));
@@ -195,14 +201,27 @@ it.each(["continuity:read continuity:write", "continuity:read continuity:observe
   expect(JSON.parse(submitted.result.content[0].text)).toMatchObject({
     status: "observation_queued",
     canonical: false,
+    host: "chatgpt",
+    submitted_by_client_id: "dyn_hostclient",
   });
   expect(f.envelopes[0]).toMatchObject({
     tenant_id: "tenant-a",
-    metadata: { actor_id: "actor-a", workspace_id: "workspace-a", host: "chatgpt" },
+    metadata: {
+      actor_id: "actor-a",
+      workspace_id: "workspace-a",
+      host: "chatgpt",
+      oauth_client_id: "dyn_hostclient",
+    },
   });
   expect((await f.deliver()).ack).toHaveBeenCalledOnce();
   const pending = (await (await f.read()).json()) as Pending;
   expect(pending.data).toHaveLength(1);
+  // The person, the verified host and the submitting client stay distinct.
+  expect(JSON.parse(pending.data[0].metadata)).toMatchObject({
+    initiated_by_user_id: "actor-a",
+    executing_host_id: "chatgpt",
+    submitted_by_client_id: "dyn_hostclient",
+  });
   expect(JSON.parse(pending.data[0].content).observation).toMatchObject({
     arr: 48000,
     renewal_date: "2027-01-01",
@@ -211,6 +230,15 @@ it.each(["continuity:read continuity:write", "continuity:read continuity:observe
   expect(((await (await f.read("foreign-tenant")).json()) as Pending).data).toEqual([]);
   expect((await f.approve(pending.data[0], "actor-a")).status).toBe(403);
   expect((await f.approve(pending.data[0], "reviewer-b")).status).toBe(200);
+  // The approval record names all four: initiator, host, client, approver.
+  const decided = f.sql
+    .prepare("SELECT requested_by, approved_by, metadata FROM org_memory WHERE id = ?")
+    .get(pending.data[0].id) as { requested_by: string; approved_by: string; metadata: string };
+  expect(decided).toMatchObject({ requested_by: "actor-a", approved_by: "reviewer-b" });
+  expect(JSON.parse(decided.metadata)).toMatchObject({
+    executing_host_id: "chatgpt",
+    submitted_by_client_id: "dyn_hostclient",
+  });
   expect(await f.approved()).toHaveLength(1);
   expect(await f.approved("tenant-a", "account-a")).toHaveLength(1);
   expect(await f.approved("tenant-a", "another-account")).toEqual([]);
@@ -270,11 +298,19 @@ it("records an unbound client host label as a claim without granting host author
   const response = (await (await f.call("tools/call", f.input)).json()) as RpcResponse;
   expect(response.result.isError).not.toBe(true);
   expect(f.envelopes[0]).toMatchObject({
-    metadata: { host: null },
+    metadata: { host: null, oauth_client_id: "dyn_hostclient" },
     payload: { _host: null, reported_host: "chatgpt" },
   });
   await f.deliver();
-  expect(((await (await f.read()).json()) as Pending).data).toHaveLength(1);
+  const pending = ((await (await f.read()).json()) as Pending).data;
+  expect(pending).toHaveLength(1);
+  // The submitting client is known; the reported label never becomes the host.
+  expect(JSON.parse(pending[0].metadata)).toMatchObject({
+    initiated_by_user_id: "actor-a",
+    executing_host_id: null,
+    submitted_by_client_id: "dyn_hostclient",
+    reported_host: "chatgpt",
+  });
 });
 it("stages AI-origin messages at later stages and retries missing provenance", async () => {
   const f = fixture();

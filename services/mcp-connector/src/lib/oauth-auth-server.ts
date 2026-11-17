@@ -12,6 +12,7 @@
 import { neonAuthBaseUrlFromEnv, normalizeNeonAuthBaseUrl, verifyNeonAuthJwt } from "@spineworkspace/types";
 import { signJWT, PUBLIC_JWK } from "../../../gateway/src/lib/jwt";
 import { MCP_OAUTH_SCOPES, oauthClientHostId, resolveRequestedMcpResource } from "./oauth-constants";
+import { resolveHostClientBinding } from "./host-client-binding";
 import {
   getClient,
   hashClientSecret,
@@ -1055,13 +1056,26 @@ export async function handleTokenExchange(
 
   const expires_in = 3600;
   const hostId = oauthClientHostId(clientId || "");
+  // Host identity for a person-delegated grant comes only from a tenant-owned
+  // binding of this exact OAuth client to a registered host adapter. Machine
+  // grants (no person) never receive a bound host: separation of duties keys
+  // on the human initiator. The legacy Grok client-id rule is unchanged.
+  const hostBinding = userSub ? await resolveHostClientBinding(env.DB, tenant_id, clientId) : null;
+  const hostClaims = hostBinding
+    ? { host_adapter: hostBinding.hostAdapter, host_binding_id: hostBinding.bindingId }
+    : hostId === "grok"
+      ? { host_adapter: "grok" }
+      : {};
   const access_token = await signJWT(
     {
       iss: issuer,
       aud: audience,
       sub: userSub || clientId || "mcp-client",
       tenant_id,
-      ...(hostId === "grok" ? { host_adapter: "grok" } : {}),
+      // RFC 9068: the submitting OAuth client, distinct from the person (sub)
+      // and from the verified host (host_adapter).
+      ...(clientId ? { client_id: clientId } : {}),
+      ...hostClaims,
       // Machine grants carry member-level authority — never Admin. Admin is a
       // human identity state and must not be mintable by a service credential.
       role: "Member",

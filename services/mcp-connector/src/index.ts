@@ -150,7 +150,8 @@ async function authenticateContinuityActor(c: any): Promise<ContinuityBridgeActo
     c.req.header("x-user-role") || null,
     c.req.header("x-oauth-scope") ?? null,
     c.req.header("x-iw-gateway-auth") || null,
-    c.req.header("x-host-adapter") || null
+    c.req.header("x-host-adapter") || null,
+    c.req.header("x-oauth-client-id") || null
   );
 
   if (!auth) return null;
@@ -183,6 +184,7 @@ async function authenticateContinuityActor(c: any): Promise<ContinuityBridgeActo
     client_id: trusted ? c.req.header("x-client-id") || undefined : undefined,
     account_id: trusted ? c.req.header("x-account-id") || undefined : undefined,
     workspace_id: workspaceId, scope: auth.scope, host_adapter: auth.host_adapter,
+    oauth_client_id: auth.oauth_client_id,
   };
 }
 

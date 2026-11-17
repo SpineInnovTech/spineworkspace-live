@@ -72,6 +72,10 @@ export interface ContinuityBridgeActor {
   /** Immutable adapter identity minted into the host's access key and
    *  forwarded over the trusted gateway channel (G-16). Never request input. */
   host_adapter?: string;
+  /** The OAuth client that submitted the call (token `client_id` claim).
+   *  Distinct from the person (`user_id`) and the verified host
+   *  (`host_adapter`); `client_id` above is a business client scope. */
+  oauth_client_id?: string;
 }
 
 type ContinuityBridgeEnv = Bindings;
@@ -451,6 +455,7 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
             trace_id: { type: "string" },
             provider: { type: "string" },
             host: { type: ["string", "null"] },
+            submitted_by_client_id: { type: ["string", "null"] },
             governance_state: { const: "pending_review" },
             canonical: { const: false },
             message: { type: "string" },
@@ -2717,7 +2722,10 @@ export async function dispatchBridgeTool(
           status: "observation_queued",
           trace_id: envelope.metadata.trace_id,
           provider: input.provider,
+          // Verified host (token binding) and the submitting OAuth client —
+          // never the host label reported in the request body.
           host: actor.host_adapter || null,
+          submitted_by_client_id: actor.oauth_client_id || null,
           governance_state: "pending_review",
           canonical: false,
           message: "Observation queued for review. This receipt does not confirm canonical data or authorize a connection.",

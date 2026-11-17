@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-17 — Verified host-client identity through One Auth
+
+- A host acting for a person is now identified only through a tenant-owned binding of its exact OAuth client to a registered host adapter: the `tenant_integrations` row with `metadata.kind = host_client_binding`. One Auth mints `host_adapter` and `host_binding_id` only for such a binding, and puts `client_id` on every token. A self-declared client name or a host label in the request never establishes the host. `hermes` is now registered in `config/hosts/host-adapters.json`. [Evidence](evidence/2026-11-17/verified-host-client-identity.md)
+- Gateway forwards the verified `client_id` claim as `x-oauth-client-id` on both OAuth MCP routes and strips any value a caller supplies. The `store_in_spine` receipt gains `submitted_by_client_id`. Review candidates record `initiated_by_user_id`, `executing_host_id` and `submitted_by_client_id` separately, and separation of duties still keys on the initiating person.
+- Repaired the host-observation journey test. Its mock token lacked `iss`, `aud` and `exp`, so it passed 0/7 cases; it now passes 7/7. Regenerated the provisioned Platform catalog, which had been stale since the Spine Dev MCP registration.
+- Proof: MCP Connector 504/504 tests and `tsc` clean; Pipeline staging 4/4 and `tsc` clean; Gateway OAuth and trust headers 22/22, with 0 type errors in Gateway's own sources; journey 7/7; catalog 6/6, and `--check` reports it current; architecture boundaries pass. Each new test fails against the original source.
+- Unproven: not deployed. Production `tenant_integrations` has 0 rows, so no binding exists yet, and Hermes must sign in again once one is created. Governed write, trace status and a second reviewer remain open.
+- Trace: SPINE-AUTH, SPINE-ECO, SPINE-MEM, SPINE-GOV, SPINE-SEC
+- Boundary: no deployment, binding, secret or production data change. Product-session routes (Neon Auth and Descope host keys) are unchanged.
+
 ## 2026-11-17 — Host results persist in production; solution sites public again
 
 - Host results submitted through Spine Network MCP were queued and then lost: production D1 `spineworkspace-spine-cache` had no `org_memory`, `memory_promotion_audit` or `personal_memory`. The reviewed, hash-pinned memory schema (10 additive `CREATE … IF NOT EXISTS` statements) was applied manually with founder approval because the protected CircleCI path could not run, after a Time Travel bookmark. [Evidence](evidence/2026-11-17/host-first-result-persistence.md)

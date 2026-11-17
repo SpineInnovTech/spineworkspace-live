@@ -697,3 +697,136 @@ describe("MCP client authorization-code binding through real HTTP handlers", () 
     }
   );
 });
+
+describe("verified host-client binding through real One Auth handlers", () => {
+  // Production shape of the tenant host-executor registry (D1 spine-cache).
+  const TENANT_INTEGRATIONS = `CREATE TABLE tenant_integrations (
+    id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, provider_config_key TEXT NOT NULL,
+    nango_connection_id TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active', created_by TEXT,
+    workspace_id TEXT, metadata TEXT DEFAULT '{}',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`;
+  type Fixture = ReturnType<typeof fixture>;
+  type Binding = { id: string; client: string; tenant?: string; host?: string; status?: string };
+  const claimsOf = (token: string) =>
+    JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString()) as Record<string, unknown>;
+  const bind = (f: Fixture, row: Binding) =>
+    f.sql
+      .prepare(
+        `INSERT INTO tenant_integrations
+           (id, tenant_id, provider_config_key, nango_connection_id, status, created_by, workspace_id, metadata)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .run(
+        row.id,
+        row.tenant ?? "fixture-tenant",
+        row.host ?? "hermes",
+        `host-binding:${row.client}`,
+        row.status ?? "active",
+        "fixture-owner",
+        "fixture-workspace",
+        JSON.stringify({ kind: "host_client_binding", oauth_client_id: row.client, allowed_capabilities: ["repo.pr.read"] })
+      );
+  const issue = async (f: Fixture, clientId: string) => {
+    const code = await f.completeConsent(clientId);
+    const response = await f.exchange(clientId, code);
+    expect(response.status, await response.clone().text()).toBe(200);
+    return (await response.json()) as { access_token: string; refresh_token: string };
+  };
+  const refresh = async (f: Fixture, clientId: string, refreshToken: string) => {
+    const response = await f.request("/oauth/token", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ grant_type: "refresh_token", client_id: clientId, refresh_token: refreshToken }),
+    });
+    expect(response.status, await response.clone().text()).toBe(200);
+    return (await response.json()) as { access_token: string; refresh_token?: string };
+  };
+  const verify = (f: Fixture, token: string) =>
+    verifyAuth(
+      `Bearer ${token}`, null, false, { info: vi.fn(), warn: vi.fn(), error: vi.fn() } as never,
+      { ...f.env, OAUTH_PUBLIC_JWK: JSON.stringify(publicJwk) }, null, null
+    );
+
+  it("names the submitting client but no host for an unbound dynamic client", async () => {
+    const f = fixture();
+    f.sql.exec(TENANT_INTEGRATIONS);
+    const client = await f.register();
+    const issued = await issue(f, client.client_id);
+    const claims = claimsOf(issued.access_token);
+    expect(claims).toMatchObject({ sub: "fixture-person", tenant_id: "fixture-tenant", client_id: client.client_id });
+    expect(claims.host_adapter).toBeUndefined();
+    const auth = await verify(f, issued.access_token);
+    expect(auth).toMatchObject({ user_id: "fixture-person", tenant_id: "fixture-tenant", oauth_client_id: client.client_id });
+    expect(auth?.host_adapter).toBeUndefined();
+  });
+
+  it("mints the bound host for this exact client, keeps it on refresh and drops it after revocation", async () => {
+    const f = fixture();
+    f.sql.exec(TENANT_INTEGRATIONS);
+    const client = await f.register();
+    bind(f, { id: "binding-hermes", client: client.client_id });
+    const issued = await issue(f, client.client_id);
+    expect(claimsOf(issued.access_token)).toMatchObject({
+      sub: "fixture-person",
+      client_id: client.client_id,
+      host_adapter: "hermes",
+      host_binding_id: "binding-hermes",
+    });
+    const auth = await verify(f, issued.access_token);
+    expect(auth).toMatchObject({ user_id: "fixture-person", host_adapter: "hermes", oauth_client_id: client.client_id });
+
+    const renewed = await refresh(f, client.client_id, issued.refresh_token);
+    expect(claimsOf(renewed.access_token)).toMatchObject({ host_adapter: "hermes", client_id: client.client_id });
+
+    f.sql.prepare("UPDATE tenant_integrations SET status = 'revoked' WHERE id = ?").run("binding-hermes");
+    const afterRevocation = await refresh(f, client.client_id, renewed.refresh_token ?? issued.refresh_token);
+    const revokedClaims = claimsOf(afterRevocation.access_token);
+    expect(revokedClaims.host_adapter).toBeUndefined();
+    expect(revokedClaims.client_id).toBe(client.client_id);
+  });
+
+  it.each<[string, Partial<Binding>]>([
+    ["an unregistered adapter", { host: "not-a-registered-host" }],
+    ["a binding in another tenant", { tenant: "other-tenant" }],
+    ["a binding of another client", { client: "dyn_0000000000000000" }],
+    ["an inactive binding", { status: "revoked" }],
+  ])("fails closed for %s", async (_label, override) => {
+    const f = fixture();
+    f.sql.exec(TENANT_INTEGRATIONS);
+    const client = await f.register();
+    bind(f, { id: "binding-under-test", client: client.client_id, ...override });
+    const issued = await issue(f, client.client_id);
+    expect(claimsOf(issued.access_token).host_adapter).toBeUndefined();
+  });
+
+  it("fails closed when one client holds two active host bindings", async () => {
+    const f = fixture();
+    f.sql.exec(TENANT_INTEGRATIONS);
+    const client = await f.register();
+    bind(f, { id: "binding-a", client: client.client_id, host: "hermes" });
+    bind(f, { id: "binding-b", client: client.client_id, host: "opencode" });
+    const issued = await issue(f, client.client_id);
+    expect(claimsOf(issued.access_token).host_adapter).toBeUndefined();
+  });
+
+  it("never derives a host from a self-declared client name", async () => {
+    const f = fixture();
+    f.sql.exec(TENANT_INTEGRATIONS);
+    const registered = await f.request("/oauth/register", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        client_name: "Grok Hermes Agent",
+        redirect_uris: [REDIRECT],
+        token_endpoint_auth_method: "none",
+        scope: "continuity:read",
+      }),
+    });
+    expect(registered.status).toBe(201);
+    const client = (await registered.json()) as { client_id: string };
+    expect(client.client_id.startsWith("dyn_")).toBe(true);
+    const issued = await issue(f, client.client_id);
+    expect(claimsOf(issued.access_token).host_adapter).toBeUndefined();
+  });
+});

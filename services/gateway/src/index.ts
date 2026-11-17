@@ -1891,6 +1891,10 @@ const handler = {
         if (hostAdapter) {
           enrichedHeaders.set("x-host-adapter", hostAdapter);
         }
+        const oauthClientId = (payload as unknown as Record<string, unknown>).client_id;
+        if (typeof oauthClientId === "string" && oauthClientId.trim()) {
+          enrichedHeaders.set("x-oauth-client-id", oauthClientId.trim());
+        }
         enrichedHeaders.set("cf-worker", "spineworkspace-gateway"); // internal trust assertion
 
         const enrichedRequest = createForwardRequest(request.url, request, enrichedHeaders);
@@ -2494,6 +2498,10 @@ const handler = {
         typeof rawHostAdapter === "string" ? rawHostAdapter.trim() : "";
       if (hostAdapter) {
         enrichedHeaders.set("x-host-adapter", hostAdapter);
+      }
+      const oauthClientId = (result.payload as unknown as Record<string, unknown>).client_id;
+      if (typeof oauthClientId === "string" && oauthClientId.trim()) {
+        enrichedHeaders.set("x-oauth-client-id", oauthClientId.trim());
       }
 
       const verifiedRequest = createForwardRequest(request.url, request, enrichedHeaders);

@@ -624,6 +624,17 @@
       "requiredSecretRefs": [
         "DESCOPE_HOST_KEY_LOVABLE"
       ]
+    },
+    {
+      "id": "hermes",
+      "kind": "ai-agent",
+      "host_family": "hermes",
+      "skills": [
+        "~/.hermes/skills"
+      ],
+      "auth": "one-auth-oauth:host-client-binding",
+      "notes": "Hermes Agent connects to Spine Network MCP through One Auth OAuth on behalf of its user. The token carries host_adapter=hermes only when a tenant owner or admin has bound the Hermes OAuth client to this adapter (tenant_integrations, metadata.kind=host_client_binding). A self-declared client name never establishes the host.",
+      "requiredSecretRefs": []
     }
   ]
 }

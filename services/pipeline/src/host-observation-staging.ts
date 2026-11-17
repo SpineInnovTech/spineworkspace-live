@@ -69,6 +69,15 @@ export async function stageHostObservation(
     target_entity_type: msg.payload.target_entity_type,
     target_entity_id: msg.payload.target_entity_id,
     reported_host: msg.payload.reported_host,
+    // Three identities stay distinct for review and separation of duties:
+    // the person who initiated, the verified host that acted, and the OAuth
+    // client that submitted. None is inferred from the request body.
+    initiated_by_user_id: actor,
+    executing_host_id: typeof msg.metadata.host === "string" && msg.metadata.host ? msg.metadata.host : null,
+    submitted_by_client_id:
+      typeof msg.metadata.oauth_client_id === "string" && msg.metadata.oauth_client_id
+        ? msg.metadata.oauth_client_id
+        : null,
     supersedes_candidate_id: prior?.id || null,
   });
   const results = await db.batch([
