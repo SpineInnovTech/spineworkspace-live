@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-18 — Branch consolidation into staging and main
+
+- Consolidated 24 work branches into `staging` and then `main`: the full dev integration line plus every branch carrying unique work — Vercel Connect organization installations, Spine Dev MCP registration, free-model routing, the published Spine Network marketplace entry, managed-catalog domain grouping, deployable catalog, browser-host redirects, MCP govern/listing fixes, JWT signing policy, release build ordering, Lovable pairing proofs, and the canonical-reconciliation and docs workstreams. Two identical session branches collapsed into one merge; the 11/12-era changelog, KANBAN and evidence records from every branch are preserved.
+- Conflict resolutions keep the newer architecture where a branch predates a dev rework (Twin Home, marketing rebuild, Lovable auth, prod-wrangler configs) while keeping the branch's unique additions (organization-installations panel, published-entry pinning, marketplace published counts, local MCP transport docs).
+- Deliberately not merged: `continuity/sessions` (data branch), `archive/*`/`backup/*` (snapshots), `revert/marketing-canon-rollback` (never-applied rollback), `cursor/extract-surfaces-df70` (superseded surface deletion; its parity fix already landed in dev as fcf627cf0), `cursor/surfaces-snapshot-df70` (orphan snapshot of extracted surfaces), `preserve/*` (already contained in dev).
+- The Spine Network MCP entry is now a first-class Platform-scope provisioning registration (managed plane, user+organization subjects), so the marketplace catalog reports complete.
+- Proof: `pnpm run typecheck` 118/118; gateway vitest 1731/1731; connectors vitest 107/107; model-gateway vitest 181/181; platform vitest 896/898 with the same 2 failures as dev (generated-catalog drift, api-keys-panel readback); `git diff --check` clean.
+- Unproven: runtime behavior of the combined tree in a live environment; no Worker or deployment was changed.
+- Trace: SPINE-CONSOLIDATION → SPINE-UI, SPINE-CAP, SPINE-OPS, SPINE-DOC
+- Boundary: branch merge only; production publication remains a separate approved action.
+
 ## 2026-11-17 — Host results persist in production; solution sites public again
 
 - Host results submitted through Spine Network MCP were queued and then lost: production D1 `spineworkspace-spine-cache` had no `org_memory`, `memory_promotion_audit` or `personal_memory`. The reviewed, hash-pinned memory schema (10 additive `CREATE … IF NOT EXISTS` statements) was applied manually with founder approval because the protected CircleCI path could not run, after a Time Travel bookmark. [Evidence](evidence/2026-11-17/host-first-result-persistence.md)
