@@ -1,0 +1,260 @@
+.ledger {
+  background: #f3f8fd;
+  color: #082b5e;
+  overflow-x: clip;
+}
+
+.ledger ::selection {
+  background: #c5ddfb;
+  color: #082b5e;
+}
+
+.sheet {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 1.75rem 1.5rem;
+  align-items: stretch;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 3.5rem 1.5rem 3.25rem;
+}
+
+.binding {
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, #082b5e 0%, #006fe8 46%, #b9d7f8 100%);
+}
+
+.copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.5rem 0 0.25rem;
+}
+
+.copy h1 {
+  margin: 0;
+  max-width: 11ch;
+  font-size: clamp(2.15rem, 4.5vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  color: #082b5e;
+}
+
+.accent {
+  color: #0055b8;
+}
+
+.lead {
+  margin: 1.5rem 0 0;
+  max-width: 38rem;
+  font-family: var(--font-marketing, "Inter"), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: 0;
+  color: #1c3d66;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem 1.25rem;
+  margin-top: 1.75rem;
+}
+
+.primary,
+.secondary {
+  font-family: var(--font-marketing, "Inter"), system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.primary {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.15rem;
+  border-radius: 6px;
+  background: #082b5e;
+  color: #f3f8fd;
+  box-shadow: 0 10px 24px -16px rgba(8, 43, 94, 0.9);
+}
+
+.primary:hover {
+  background: #061f45;
+}
+
+.secondary {
+  color: #0055b8;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+  text-decoration-line: underline;
+}
+
+.secondary:hover {
+  color: #082b5e;
+}
+
+.primary:focus-visible,
+.secondary:focus-visible {
+  outline: 2px solid #006fe8;
+  outline-offset: 3px;
+}
+
+.tagline {
+  margin: 1.35rem 0 0;
+  max-width: 36rem;
+  font-family: var(--font-marketing, "Inter"), system-ui, sans-serif;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: #1c3d66;
+}
+
+.plate {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 18px 18px 6px 18px;
+  background: #fff;
+  box-shadow: 0 28px 60px -32px rgba(8, 43, 94, 0.55);
+  animation: open-plate 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.register {
+  background: #f3f8fd;
+  border-top: 1px solid #d3e3f4;
+}
+
+.registerInner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 4.25rem 1.5rem 3.5rem;
+}
+
+.registerInner h2 {
+  margin: 0;
+  max-width: 18ch;
+  font-size: clamp(1.75rem, 3vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  color: #082b5e;
+}
+
+.dek {
+  margin: 0.9rem 0 0;
+  max-width: 40rem;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: #1c3d66;
+}
+
+.loop {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loop li {
+  display: flex;
+  align-items: center;
+  color: #082b5e;
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+
+.loop li:not(:last-child)::after {
+  content: "";
+  width: 1.1rem;
+  height: 1px;
+  margin: 0 0.65rem;
+  background: #7aa7d6;
+}
+
+.rows {
+  margin: 2rem 0 0;
+  border-top: 1px solid #c5d8ec;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(8.5rem, 13rem) minmax(0, 1fr);
+  gap: 0.4rem 1.5rem;
+  padding: 1.15rem 0;
+  border-bottom: 1px solid #c5d8ec;
+}
+
+.term {
+  margin: 0;
+  color: #0055b8;
+  font-weight: 700;
+}
+
+.body {
+  margin: 0;
+  color: #1c3d66;
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+.closeLine {
+  margin: 1.6rem 0 0;
+  font-weight: 700;
+  color: #082b5e;
+}
+
+@media (max-width: 900px) {
+  .sheet {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1.75rem 1.15rem 2rem;
+  }
+
+  .binding {
+    width: 100%;
+    height: 8px;
+    border-radius: 2px;
+  }
+
+  .copy h1 {
+    max-width: 14ch;
+  }
+
+  .plate {
+    border-radius: 14px;
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate {
+    animation: none;
+  }
+}
+
+@keyframes open-plate {
+  from {
+    clip-path: inset(0 0 0 8%);
+    opacity: 0.72;
+  }
+
+  to {
+    clip-path: inset(0);
+    opacity: 1;
+  }
+}

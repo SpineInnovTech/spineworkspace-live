@@ -654,6 +654,11 @@
 - The platform marketplace shows it under Published. The Connect button and the Nango setup steps stay off that card.
 - Production catalog address remains `https://mcp.spineworkspace.com/mcp`. A local gateway can set `SPINE_NETWORK_MCP_URL` to an `http` or `https` address, which is how local Lovable dev points at its own `/mcp` server.
 - No production deploy, seed, or installation was run. [Local proof](evidence/2026-11-13/spine-network-marketplace.md).
+## 2026-11-13 — Homepage account-file layout
+
+- The apex homepage now leads with the canonical lines “Humans govern the business.” and “AI helps the work.” beside the existing workbench preview. The full lead and tagline are on the page. Shared heroes on other routes are unchanged.
+- Get started still opens the workspace chooser. Account Success still points at the app signup for that domain. How it works, the five platform parts, and the product tour stay on their existing routes.
+- No new claims, prices, or customers. Sample workbench images remain labeled as sample data. [Local proof](evidence/2026-11-13/marketing-home-ledger.md).
 
 ## 2026-11-13 — Provision 100 managed connectors
 
