@@ -2165,24 +2165,18 @@
       "id": "dev-mcp",
       "type": "mcp",
       "transport": "http",
-      "endpoint": "https://dev-mcp.spineworkspace.com/mcp",
-      "headers": {
-        "Authorization": "Bearer ${SPINE_DEV_MCP_TOKEN}",
-        "X-Tenant-ID": "${SPINE_TENANT_ID:-dev}",
-        "X-Organization-ID": "${SPINE_ORGANIZATION_ID:-spineworkspace}"
-      },
       "auth": {
-        "scheme": "bearer-token",
-        "secret_ref_template": "SPINE_DEV_MCP_TOKEN",
-        "resolved_by": "engineering profile adapter",
-        "canon": "SpineInnovTech/spine-dev-mcp"
+        "scheme": "spine-ingress",
+        "resolved_by": "Gateway ingress: One Auth session and One Access dev:read / dev:write, reached through the MCP Pool binding DEV_MCP",
+        "canon": "SpineInnovTech/spineworkspace-live:services/dev-mcp"
       },
-      "state": "available",
-      "activation": "always",
+      "state": "registered",
+      "state_reason": "Implemented in services/dev-mcp with its sandboxed runner; not deployed. The first deploy, its secrets, the Pool's DEV_MCP binding and a public ingress need approval. No client is connected yet.",
+      "activation": "on_demand",
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "engineering",
-      "notes": "Spine Dev MCP \u2014 Free-Model Development Connector (OpenRouter :free & OpenCode local inference) for controlled repo, code, check, and git actions across Lovable and dev clients.",
+      "notes": "Spine Dev MCP \u2014 free-model development connector: repository discovery and reads, patches on isolated dev branches, sandboxed checks, pull requests for human review, deployment inspection and deployment-manifest preparation. Inference uses free models only through the AI Model Control Plane (OpenRouter :free, Ollama, declared-free endpoints) and never falls back to a paid model. Proposed ingress gateway.spineworkspace.com/api/v1/dev-mcp/mcp is not provisioned.",
       "capabilities": [
         "dev.repo.discover",
         "dev.code.read",
@@ -2199,14 +2193,7 @@
       "known_aliases": [
         "spine-dev-mcp"
       ],
-      "connected_hosts": [
-        "lovable",
-        "opencode",
-        "cursor",
-        "claude-code",
-        "windsurf",
-        "devin"
-      ]
+      "connected_hosts": []
     }
   ]
 }

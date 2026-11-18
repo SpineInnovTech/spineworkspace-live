@@ -14,7 +14,7 @@ import { personalHubSpotRoutes } from "./personal-hubspot";
  *   not an ETL tool.
  */
 
-import { resolveBoundSync, SyncBindingDenied } from "./bound-sync";
+import { resolveSyncBinding, SyncBindingDenied } from "./sync-binding";
 import { Hono } from "hono";
 import { z } from "zod";
 import type { Env as LoaderEnv, TenantSpineConfig } from "./types";
@@ -26,6 +26,7 @@ import {
   createProviderConnector,
   hasProviderAdapter,
   ConnectorBindingError,
+  type ProviderTransport,
   type SyncOptions,
 } from "@spineworkspace/connectors";
 
@@ -932,18 +933,24 @@ app.post("/api/v1/connector/sync/:provider/:entityType", async (c) => {
 
     let accessToken: string | null = null;
     let metadata: Record<string, unknown> = {};
+    let transport: ProviderTransport | undefined;
     let workspaceHydration: PipelineQueueMessage["metadata"]["workspace_hydration"];
     if (body.connection_id) {
       try {
-        const bound = await resolveBoundSync(c.env, { tenantId, provider,
+        const bound = await resolveSyncBinding(c.env, { tenantId, provider,
           connectionId: body.connection_id, workspaceId: body.workspace_id || "" });
         accessToken = bound.accessToken;
         metadata = bound.metadata;
+        transport = bound.transport;
         if (entityType === "account" && c.env.SERVICE_SECRET &&
             c.req.header("x-service-secret") === c.env.SERVICE_SECRET) {
           workspaceHydration = bound.workspaceHydration;
         }
-      } catch (error) { return c.json({ error: "sync_binding_unavailable" }, error instanceof SyncBindingDenied ? 403 : 503); }
+      } catch (error) {
+        return error instanceof SyncBindingDenied
+          ? c.json({ error: "sync_binding_denied", reason: error.message }, 403)
+          : c.json({ error: "sync_binding_unavailable" }, 503);
+      }
     } else {
     // Resolve connection: token (Nango → legacy) + metadata row.
 
@@ -979,7 +986,7 @@ app.post("/api/v1/connector/sync/:provider/:entityType", async (c) => {
     }
     let connectorInstance: Record<string, any>;
     try {
-      connectorInstance = buildConnectorInstance(provider, accessToken, metadata);
+      connectorInstance = buildConnectorInstance(provider, accessToken, metadata, transport);
     } catch (err) {
       const reason =
         err instanceof ConnectorBindingError ? err.message : `connector init failed: ${err}`;
@@ -1519,8 +1526,20 @@ async function getConnectionMetadata(
 function buildConnectorInstance(
   provider: string,
   accessToken: string | null,
-  metadata: Record<string, unknown> = {}
+  metadata: Record<string, unknown> = {},
+  transport?: ProviderTransport
 ): Record<string, any> {
+  // A broker transport works only through a registered adapter's HTTP client.
+  // Never fall back to the method surfaces below, which would call the provider
+  // without a credential.
+  if (transport) {
+    const adapter = hasProviderAdapter(provider)
+      ? createProviderConnector(provider, { metadata, transport })
+      : null;
+    if (!adapter) throw new ConnectorBindingError(provider, ["transport-capable adapter"]);
+    return adapter as unknown as Record<string, any>;
+  }
+
   // Registered catalog adapters: construct the concrete provider class from
   // the connection binding. Throws ConnectorBindingError on missing material —
   // callers mark the job failed rather than sync against a credential-less stub.

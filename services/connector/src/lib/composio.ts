@@ -59,7 +59,13 @@ export interface ToolkitConfig {
 
 export type ConnectionState = "authorized" | "not_connected" | "reauthorization_required";
 
-async function composio(env: ComposioEnv, method: "GET" | "POST", path: string, body?: unknown) {
+export async function composio(
+  env: ComposioEnv,
+  method: "GET" | "POST",
+  path: string,
+  body?: unknown,
+  timeoutMs = 8_000
+) {
   const base = (env.COMPOSIO_BASE_URL || COMPOSIO_API_BASE).replace(/\/+$/, "");
   const response = await fetch(`${base}${path}`, {
     method,
@@ -70,7 +76,7 @@ async function composio(env: ComposioEnv, method: "GET" | "POST", path: string, 
     },
     body: body === undefined ? undefined : JSON.stringify(body),
     redirect: "manual",
-    signal: AbortSignal.timeout(8_000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (!response.ok) throw new Error(`metadata_http_${response.status}`);
   return response.json();

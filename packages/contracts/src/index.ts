@@ -36,6 +36,7 @@ export * from "./governance-console";
 
 // Tenant MCP Pool configuration
 export * from "./tenant-mcp-pool";
+export * from "./mcp-effective-tools";
 
 // MCP Project Configuration (tenant-scoped MCP pools)
 export * from "./mcp-project-config";

@@ -1,0 +1,414 @@
+{
+  "startedAt": "2026-11-17T03:22:28.578Z",
+  "repo": "SpineInnovTech/spineworkspace-live",
+  "base": "main",
+  "branch": "claude/dev-mcp-acceptance-ribbon-steps",
+  "task": "In apps/web/components/workbench/workbench-scoped-context-ribbon.tsx, the three setup steps are an array literal written inline inside the JSX, so it is rebuilt on every render. Move that array to a module-level constant named SETUP_STEPS declared above the component, typed as a readonly array of { title: string; body: string; href: string; action: string }, and map over SETUP_STEPS in the JSX. Keep every title, body, href, action, class name and the rendered output exactly the same. Change nothing else.",
+  "server": {
+    "name": "spine-dev-mcp",
+    "title": "Spine Dev MCP",
+    "version": "1.0.0"
+  },
+  "tools": [
+    "repo_list",
+    "repo_branches",
+    "repo_tree",
+    "code_search",
+    "file_read",
+    "model_free_list",
+    "model_free_chat",
+    "patch_propose",
+    "branch_create",
+    "patch_apply",
+    "checks_run",
+    "commit_push",
+    "pull_request_create",
+    "deploy_status",
+    "lovable_projects",
+    "design_read",
+    "deploy_manifest_prepare"
+  ],
+  "patch": "--- a/apps/web/components/workbench/workbench-scoped-context-ribbon.tsx\n+++ b/apps/web/components/workbench/workbench-scoped-context-ribbon.tsx\n@@ -17,6 +17,16 @@ import { useGoalsContext } from \"@/lib/hooks/use-goals-context\";\n \n export interface WorkbenchScopedContextRibbonProps {\n   /** When DomainViewShell already assembled context:fetch, pass slice through \u2014 no second fetch. */\n   goalsContext?: GoalsCanvasSlice | null;\n   accountId?: string;\n   domainLabel?: string;\n   className?: string;\n }\n \n+const SETUP_STEPS = [\n+  { title: \"Set your business profile\", body: \"An owner chooses the business model and goals for your team.\", href: \"/workspace/setup\", action: \"Review setup\" },\n+  { title: \"Connect your sources\", body: \"Bring in the account records and measures your team needs.\", href: \"/workspace/setup#setup-connection\", action: \"Set up connections\" },\n+  { title: \"Confirm owners and access\", body: \"Check who can review the work and approve the next step.\", href: \"/workspace/settings\", action: \"Review workspace settings\" },\n+] as const satisfies readonly { title: string; body: string; href: string; action: string }[];\n+\n function primaryEvaluation(slice: GoalsCanvasSlice) {\n   return slice.evaluations[0];\n }\n@@ -47,13 +57,13 @@ export function WorkbenchScopedContextRibbon({\n   if (!profile) return <section aria-label=\"Set up your workspace\" data-testid=\"workbench-scoped-context-ribbon\" className={cn(\"space-y-3\", className)}>\n     <h2 className=\"text-base font-semibold\">Get your workspace ready</h2>\n     <ol className=\"grid gap-3 sm:grid-cols-3\">\n-      {[\n-        { title: \"Set your business profile\", body: \"An owner chooses the business model and goals for your team.\", href: \"/workspace/setup\", action: \"Review setup\" },\n-        { title: \"Connect your sources\", body: \"Bring in the account records and measures your team needs.\", href: \"/workspace/setup#setup-connection\", action: \"Set up connections\" },\n-        { title: \"Confirm owners and access\", body: \"Check who can review the work and approve the next step.\", href: \"/workspace/settings\", action: \"Review workspace settings\" },\n-      ].map((step, index) => <li key={step.title} className=\"rounded-xl border border-border bg-card p-4\">\n+      {SETUP_STEPS.map((step, index) => <li key={step.title} className=\"rounded-xl border border-border bg-card p-4\">\n         <p className=\"text-xs font-medium text-muted-foreground\">Step {index + 1}</p>\n         <h3 className=\"mt-2 text-sm font-semibold\">{step.title}</h3>\n         <p className=\"mt-2 text-xs leading-relaxed text-muted-foreground\">{step.body}</p>\n         <Link href={step.href} className=\"mt-3 inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline\">{step.action}</Link>\n       </li>)}\n     </ol>\n   </section>;\n",
+  "model": {
+    "endpointId": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "usage": {
+      "promptTokens": 1637,
+      "completionTokens": 1154,
+      "totalTokens": 2791
+    },
+    "costUsd": 0,
+    "attempts": [
+      {
+        "endpointId": "openrouter",
+        "model": "google/gemma-4-31b-it:free",
+        "outcome": "rate_limited",
+        "status": 429,
+        "durationMs": 316
+      },
+      {
+        "endpointId": "openrouter",
+        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "outcome": "answered",
+        "status": 200,
+        "durationMs": 9854
+      }
+    ]
+  },
+  "checksPassed": true,
+  "finishedAt": "2026-11-17T03:23:37.709Z",
+  "steps": [
+    {
+      "step": "1. read the Workbench component",
+      "tool": "file_read",
+      "ok": true,
+      "auditId": "4681bde3-6dcd-4e74-a061-f7e7902881bc",
+      "durationMs": 49,
+      "summary": {
+        "path": "apps/web/components/workbench/workbench-scoped-context-ribbon.tsx",
+        "size": 5476,
+        "lines": 149
+      }
+    },
+    {
+      "step": "free models available",
+      "tool": "model_free_list",
+      "ok": true,
+      "auditId": "1b58cbd8-ae55-471d-8122-9383775ff397",
+      "durationMs": 594,
+      "summary": {
+        "count": 14,
+        "models": [
+          "inclusionai/ling-3.2-flash:free (1048576, tools)",
+          "baidu/ernie-5.5-flash-preview:free (1024000, tools)",
+          "thinkingmachines/inkling-2-small:free (1048576, tools)",
+          "liquid/lfm-3-1.7b:free (262144, tools)",
+          "particle-ai/particle-1:free (1048576, tools)",
+          "recursive/flint-v1.0:free (262144, tools)",
+          "nvidia/nemotron-3.5-super-vl:free (1000000, tools)",
+          "dots-studio/dots-3-note-preview:free (512000, tools)",
+          "nvidia/nemotron-3.5-lightning:free (1000000, tools)",
+          "cohere/north-mini-code:free (256000, tools)",
+          "nvidia/nemotron-3-ultra-550b-a55b:free (1000000, tools)",
+          "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (256000, tools)",
+          "google/gemma-4-26b-a4b-it:free (262144, tools)",
+          "google/gemma-4-31b-it:free (262144, tools)"
+        ]
+      }
+    },
+    {
+      "step": "2. free model proposes a patch (attempt 1)",
+      "tool": "patch_propose",
+      "ok": true,
+      "auditId": "48a4774c-9c19-4cd7-a9fd-5c97b010301d",
+      "durationMs": 10353,
+      "summary": {
+        "proposed": true,
+        "paths": [
+          "apps/web/components/workbench/workbench-scoped-context-ribbon.tsx"
+        ],
+        "check": {
+          "applies": true,
+          "paths": [
+            "apps/web/components/workbench/workbench-scoped-context-ribbon.tsx"
+          ],
+          "detail": "Checking patch apps/web/components/workbench/workbench-scoped-context-ribbon.tsx...\nHunk #1 succeeded at 13 (offset -4 lines).\nHunk #2 succeeded at 46 (offset -11 lines)."
+        },
+        "model": {
+          "endpointId": "openrouter",
+          "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "usage": {
+            "promptTokens": 1637,
+            "completionTokens": 1154,
+            "totalTokens": 2791
+          },
+          "costUsd": 0,
+          "attempts": [
+            {
+              "endpointId": "openrouter",
+              "model": "google/gemma-4-31b-it:free",
+              "outcome": "rate_limited",
+              "status": 429,
+              "durationMs": 316
+            },
+            {
+              "endpointId": "openrouter",
+              "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+              "outcome": "answered",
+              "status": 200,
+              "durationMs": 9854
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": "3. create the isolated dev branch",
+      "tool": "branch_create",
+      "ok": true,
+      "auditId": "f7a29dd7-2e36-4621-a056-56e95c5d1edd",
+      "durationMs": 6561,
+      "summary": {
+        "branch": "claude/dev-mcp-acceptance-ribbon-steps",
+        "base": "main",
+        "head": "32111e13b6de4b3412b1aa65bb2fbcfc250c052d"
+      }
+    },
+    {
+      "step": "4a. baseline checks before the patch",
+      "tool": "checks_run",
+      "ok": true,
+      "auditId": "86ea7487-9e05-47d5-b1a6-c6bb67428906",
+      "durationMs": 28002,
+      "summary": {
+        "passed": true,
+        "head": "32111e13b6de4b3412b1aa65bb2fbcfc250c052d",
+        "results": [
+          {
+            "step": "install",
+            "status": "passed",
+            "durationMs": 9648,
+            "outputTail": ".                                        |    +1225 ++++++++++++++++++++++++++++\nProgress: resolved 1225, reused 0, downloaded 78, added 73\nProgress: resolved 1225, reused 0, downloaded 131, added 128\nProgress: resolved 1225, reused 0, downloaded 348, added 359\nProgress: resolved 1225, reused 0, downloaded 563, added 563\nProgress: resolved 1225, reused 0, downloaded 774, added 774\nProgress: resolved 1225, reused 0, downloaded 934, added 951\nProgress: resolved 1225, reused 0, downloaded 1116, added 1124\nProgress: resolved 1225, reused 0, downloaded 1205, added 1224\nProgress: resolved 1225, reused 0, downloaded 1206, added 1225, done\nDone in 9.3s using pnpm v10.4.1\n"
+          },
+          {
+            "step": "test",
+            "command": "pnpm --filter @spineworkspace/web exec vitest run apps/web/components/workbench/workbench-scoped-context-ribbon.test.tsx",
+            "status": "passed",
+            "durationMs": 1951,
+            "outputTail": "\n\u001b[1m\u001b[46m RUN \u001b[49m\u001b[22m \u001b[36mv3.2.7 \u001b[39m\u001b[90m<sandbox-workspace>/SpineInnovTech__spineworkspace-live/claude__dev-mcp-acceptance-ribbon-steps/apps/web\u001b[39m\n\n \u001b[32m\u2713\u001b[39m components/workbench/workbench-scoped-context-ribbon.test.tsx \u001b[2m(\u001b[22m\u001b[2m2 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 91\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m2 passed\u001b[39m\u001b[22m\u001b[90m (2)\u001b[39m\n\u001b[2m   Start at \u001b[22m 03:22:56\n\u001b[2m   Duration \u001b[22m 912ms\u001b[2m (transform 109ms, setup 27ms, collect 215ms, tests 91ms, environment 327ms, prepare 97ms)\u001b[22m\n\n"
+          },
+          {
+            "step": "lint",
+            "command": "pnpm --filter @spineworkspace/web run lint",
+            "status": "passed",
+            "durationMs": 16285,
+            "outputTail": "<sandbox-workspace>/SpineInnovTech__spineworkspace-live/claude__dev-mcp-acceptance-ribbon-steps/apps/web/lib/workspace/workspace-config.ts\n  20:17  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  24:16  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  24:24  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  25:20  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n<sandbox-workspace>/SpineInnovTech__spineworkspace-live/claude__dev-mcp-acceptance-ribbon-steps/apps/web/tests/m4-challenger-twin-facets.test.tsx\n  392:73  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n\u2716 1609 problems (0 errors, 1609 warnings)\n\n"
+          }
+        ]
+      }
+    },
+    {
+      "step": "3b. apply the patch on the dev branch",
+      "tool": "patch_apply",
+      "ok": true,
+      "auditId": "00a69e0f-e9ad-411e-9161-07b7b045244f",
+      "durationMs": 25,
+      "summary": {
+        "paths": [
+          "apps/web/components/workbench/workbench-scoped-context-ribbon.tsx"
+        ],
+        "diffStat": ".../components/workbench/workbench-scoped-context-ribbon.tsx | 12 +++++++-----\n 1 file changed, 7 insertions(+), 5 deletions(-)"
+      }
+    },
+    {
+      "step": "4b. checks after the patch",
+      "tool": "checks_run",
+      "ok": true,
+      "auditId": "141b68e7-9d9d-4e95-9a4f-ff8b94fdcdce",
+      "durationMs": 20272,
+      "summary": {
+        "passed": true,
+        "head": "32111e13b6de4b3412b1aa65bb2fbcfc250c052d",
+        "results": [
+          {
+            "step": "install",
+            "status": "passed",
+            "durationMs": 1994,
+            "outputTail": "Scope: 21 of 121 workspace projects\nLockfile is up to date, resolution step is skipped\nDone in 1.7s using pnpm v10.4.1\n"
+          },
+          {
+            "step": "test",
+            "command": "pnpm --filter @spineworkspace/web exec vitest run apps/web/components/workbench/workbench-scoped-context-ribbon.test.tsx",
+            "status": "passed",
+            "durationMs": 1884,
+            "outputTail": "\n\u001b[1m\u001b[46m RUN \u001b[49m\u001b[22m \u001b[36mv3.2.7 \u001b[39m\u001b[90m<sandbox-workspace>/SpineInnovTech__spineworkspace-live/claude__dev-mcp-acceptance-ribbon-steps/apps/web\u001b[39m\n\n \u001b[32m\u2713\u001b[39m components/workbench/workbench-scoped-context-ribbon.test.tsx \u001b[2m(\u001b[22m\u001b[2m2 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 91\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m2 passed\u001b[39m\u001b[22m\u001b[90m (2)\u001b[39m\n\u001b[2m   Start at \u001b[22m 03:23:17\n\u001b[2m   Duration \u001b[22m 879ms\u001b[2m (transform 77ms, setup 28ms, collect 233ms, tests 91ms, environment 297ms, prepare 62ms)\u001b[22m\n\n"
+          },
+          {
+            "step": "lint",
+            "command": "pnpm --filter @spineworkspace/web run lint",
+            "status": "passed",
+            "durationMs": 16355,
+            "outputTail": "<sandbox-workspace>/SpineInnovTech__spineworkspace-live/claude__dev-mcp-acceptance-ribbon-steps/apps/web/lib/workspace/workspace-config.ts\n  20:17  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  24:16  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  24:24  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  25:20  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n<sandbox-workspace>/SpineInnovTech__spineworkspace-live/claude__dev-mcp-acceptance-ribbon-steps/apps/web/tests/m4-challenger-twin-facets.test.tsx\n  392:73  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n\u2716 1609 problems (0 errors, 1609 warnings)\n\n"
+          }
+        ]
+      }
+    },
+    {
+      "step": "5a. commit and push the dev branch",
+      "tool": "commit_push",
+      "ok": true,
+      "auditId": "8600ab7c-5d3f-44c7-95c6-36ee3a2263d6",
+      "durationMs": 2594,
+      "summary": {
+        "commit": "cfec646eb2929c7357cc901f9311dd26b4149ef4",
+        "committedFiles": [
+          "apps/web/components/workbench/workbench-scoped-context-ribbon.tsx"
+        ],
+        "pushed": true
+      }
+    },
+    {
+      "step": "5b. open a pull request for review",
+      "tool": "pull_request_create",
+      "ok": true,
+      "auditId": "c63cbf51-d002-43e8-a12c-d86d4a85feb0",
+      "durationMs": 4,
+      "summary": {
+        "created": false,
+        "reason": "pr_backend_unavailable",
+        "compareUrl": "https://github.com/SpineInnovTech/spineworkspace-live/compare/main...claude%2Fdev-mcp-acceptance-ribbon-steps?expand=1"
+      }
+    },
+    {
+      "step": "deployment state (read-only)",
+      "tool": "deploy_status",
+      "ok": true,
+      "auditId": "4a68d3db-23bc-4a87-a3c1-47b681d24fec",
+      "durationMs": 668,
+      "summary": {
+        "supported": true,
+        "latest": {
+          "createdOn": "2026-11-10T08:05:27.092892Z",
+          "versions": [
+            {
+              "versionId": "4df95a69-fed5-4509-9d63-57504cbfd20b",
+              "percentage": 100
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "audit": [
+    {
+      "event": "dev_mcp.tool",
+      "id": "4681bde3-6dcd-4e74-a061-f7e7902881bc",
+      "at": "2026-11-17T03:22:28.634Z",
+      "correlationId": "25922f66-5bd4-4e69-9fba-9dbb0c296be3",
+      "tenantId": "acceptance-tenant",
+      "userId": "acceptance-operator",
+      "tool": "file_read",
+      "tier": "read",
+      "outcome": "allowed",
+      "durationMs": 46,
+      "argsSha256": "ce3bb73f4e0bfe55a64ce4e15b20cb48e471508837316b712de206700a1ad11e"
+    },
+    {
+      "event": "dev_mcp.tool",
+      "id": "1b58cbd8-ae55-471d-8122-9383775ff397",
+      "at": "2026-11-17T03:22:29.229Z",
+      "correlationId": "2d805239-693e-41d2-954c-248af09f3b8d",
+      "tenantId": "acceptance-tenant",
+      "userId": "acceptance-operator",
+      "tool": "model_free_list",
+      "tier": "read",
+      "outcome": "allowed",
+      "durationMs": 592,
+      "argsSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "event": "dev_mcp.tool",
+      "id": "48a4774c-9c19-4cd7-a9fd-5c97b010301d",
+      "at": "2026-11-17T03:22:39.582Z",
+      "correlationId": "3264ea1f-07ca-4500-b393-d8fd813c647a",
+      "tenantId": "acceptance-tenant",
+      "userId": "acceptance-operator",
+      "tool": "patch_propose",
+      "tier": "read",
+      "outcome": "allowed",
+      "durationMs": 10352,
+      "argsSha256": "83ecf6acf8725aad7b5c1b7cc6dd98ce7d84d2e5836bfada1314050adf7c619f"
+    },
+    {
+      "event": "dev_mcp.tool",
+      "id": "f7a29dd7-2e36-4621-a056-56e95c5d1edd",
+      "at": "2026-11-17T03:22:46.144Z",
+      "correlationId": "45a2a0df-0e0e-4713-b6bd-d345ccee90bb",
+      "tenantId": "acceptance-tenant",
+      "userId": "acceptance-operator",
+      "tool": "branch_create",
+      "tier": "write",
+      "outcome": "allowed",
+      "durationMs": 6561,
+      "argsSha256": "1a49b708ee78c11215b453cf779736c84ec72c25d7a894d9c52d8880bfb2cf54"
+    },
+    {
+      "event": "dev_mcp.tool",
+      "id": "86ea7487-9e05-47d5-b1a6-c6bb67428906",
+      "at": "2026-11-17T03:23:14.145Z",
+      "correlationId": "fb1274f4-ee6e-45af-961e-48cda5591c9f",
+      "tenantId": "acceptance-tenant",
+      "userId": "acceptance-operator",
+      "tool": "checks_run",
+      "tier": "write",
+      "outcome": "allowed",
+      "durationMs": 27999,
+      "argsSha256": "4d8e1cabac1a5734162d45c65a17ad222651e8608ce59022486cdfb4b24db971"
+    },
+    {
+      "event": "dev_mcp.tool",
+      "id": "00a69e0f-e9ad-411e-9161-07b7b045244f",
+      "at": "2026-11-17T03:23:14.170Z",
+      "correlationId": "d691d94c-4c46-4ccb-94a8-0e13e05cab03",
+      "tenantId": "acceptance-tenant",
+      "userId": "acceptance-operator",
+      "tool": "patch_apply",
+      "tier": "write",
+      "outcome": "allowed",
+      "durationMs": 24,
+      "argsSha256": "1bf0c57d25d242e031e9a529d367df95c418c4e16755dabf8c72aaf4dbcc040c"
+    },
+    {
+      "event": "dev_mcp.tool",
+      "id": "141b68e7-9d9d-4e95-9a4f-ff8b94fdcdce",
+      "at": "2026-11-17T03:23:34.442Z",
+      "correlationId": "68ba598d-911c-4f35-b92f-9e0427531e10",
+      "tenantId": "acceptance-tenant",
+      "userId": "acceptance-operator",
+      "tool": "checks_run",
+      "tier": "write",
+      "outcome": "allowed",
+      "durationMs": 20271,
+      "argsSha256": "4d8e1cabac1a5734162d45c65a17ad222651e8608ce59022486cdfb4b24db971"
+    },
+    {
+      "event": "dev_mcp.tool",
+      "id": "8600ab7c-5d3f-44c7-95c6-36ee3a2263d6",
+      "at": "2026-11-17T03:23:37.036Z",
+      "correlationId": "fdbbbf29-5022-4d2b-8214-f2abc0959648",
+      "tenantId": "acceptance-tenant",
+      "userId": "acceptance-operator",
+      "tool": "commit_push",
+      "tier": "write",
+      "outcome": "allowed",
+      "durationMs": 2592,
+      "argsSha256": "502cbcec8bc1ad4e259f375551aa7c0577fdd17d08f399e896e80eb5142b7861"
+    },
+    {
+      "event": "dev_mcp.tool",
+      "id": "c63cbf51-d002-43e8-a12c-d86d4a85feb0",
+      "at": "2026-11-17T03:23:37.041Z",
+      "correlationId": "53fa5b45-d07d-46fd-965b-9c2e4212a53e",
+      "tenantId": "acceptance-tenant",
+      "userId": "acceptance-operator",
+      "tool": "pull_request_create",
+      "tier": "review",
+      "outcome": "allowed",
+      "durationMs": 4,
+      "argsSha256": "6fb767570822917ba85093bc37ddc79bec1d0a79932579fce0d37d7e117d9f2a"
+    },
+    {
+      "event": "dev_mcp.tool",
+      "id": "4a68d3db-23bc-4a87-a3c1-47b681d24fec",
+      "at": "2026-11-17T03:23:37.708Z",
+      "correlationId": "3034fb76-b6bf-4a6c-b702-520e33b89757",
+      "tenantId": "acceptance-tenant",
+      "userId": "acceptance-operator",
+      "tool": "deploy_status",
+      "tier": "read",
+      "outcome": "allowed",
+      "durationMs": 667,
+      "argsSha256": "fc2f91cb37e80fda5f61dc4fc479ff57ff8366c44b5dabbb4dc46f86787e9adb"
+    }
+  ]
+}
