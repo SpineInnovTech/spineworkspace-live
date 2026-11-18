@@ -41,8 +41,8 @@ export interface PlatformConnectorProvision {
  * Every reusable connector implementation is registered at Platform scope.
  * Sampling a connector for a test never changes this complete inventory.
  */
-export const PLATFORM_CONNECTOR_PROVISION: readonly PlatformConnectorProvision[] =
-  CONNECTOR_CATALOG.map((connector) => ({
+export const PLATFORM_CONNECTOR_PROVISION: readonly PlatformConnectorProvision[] = [
+  ...CONNECTOR_CATALOG.map((connector): PlatformConnectorProvision => ({
     resourceId: `connector:${connector.id}`,
     connectorId: connector.id,
     name: connector.name,
@@ -53,7 +53,16 @@ export const PLATFORM_CONNECTOR_PROVISION: readonly PlatformConnectorProvision[]
         ? "managed"
         : "host_managed",
     supportedBindingSubjects: ["user", "organization"],
-  }));
+  })),
+  {
+    resourceId: "connector:iw-spine-network",
+    connectorId: "iw-spine-network",
+    name: "Spine Network MCP",
+    implementationScope: "platform",
+    provisioningPlane: "managed",
+    supportedBindingSubjects: ["user", "organization"],
+  },
+];
 
 function testSeedIndex(seed: string, length: number): number {
   if (!seed.trim()) throw new Error("connector_test_seed_required");

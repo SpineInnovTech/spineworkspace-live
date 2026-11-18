@@ -1553,12 +1553,16 @@ export async function getConnectorCatalog(
       webhookSupport: false,
       supportedEntities: [],
       authType: "mcp",
-      provisioning: {
-        resourceId: publishedNetwork.id,
-        implementationScope: "platform",
-        provisioningPlane: "managed",
-        supportedBindingSubjects: ["organization", "user"],
-      },
+      provisioning: (() => {
+        const registration = provisioningByConnector.get(publishedNetwork.id);
+        if (!registration) throw new Error(`connector_provisioning_missing:${publishedNetwork.id}`);
+        return {
+          resourceId: registration.resourceId,
+          implementationScope: registration.implementationScope,
+          provisioningPlane: registration.provisioningPlane,
+          supportedBindingSubjects: registration.supportedBindingSubjects,
+        };
+      })(),
     });
   }
 
