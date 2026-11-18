@@ -4,6 +4,8 @@
  * cloud MCP server at https://mcp.spineworkspace.com via native MCP protocol.
  *
  * Canonical spinenetworkMCP Contract:
+ *   SPINE_GATEWAY_URL               Local-host alias. Bare gateway origin uses /api/v1/mcp.
+ *   SPINE_AUTH_TOKEN                One Auth session bearer. Alias of SPINEWORKSPACE_MCP_TOKEN.
  *   SPINEWORKSPACE_MCP_URL          Base URL (default: https://mcp.spineworkspace.com)
  *   SPINEWORKSPACE_TENANT_ID        Tenant ID (required in standard mode)
  *   SPINEWORKSPACE_ORGANIZATION_ID  Organization ID (required in standard mode)
@@ -13,11 +15,29 @@
  *   SPINEWORKSPACE_SCOPE            OAuth scope (default: mcp:tools mcp:resources memory:read memory:write tenant:read)
  */
 
+export function staticBridgeToken(env = process.env) {
+  return (env.SPINE_AUTH_TOKEN || env.SPINEWORKSPACE_MCP_TOKEN || "").trim();
+}
+
+export function resolveBridgeUrl(env = process.env) {
+  return (env.SPINE_GATEWAY_URL || env.SPINEWORKSPACE_MCP_URL || "https://mcp.spineworkspace.com").trim();
+}
+
+export function resolveBridgeEndpoints(env = process.env) {
+  return normalizeEndpoints(resolveBridgeUrl(env));
+}
+
+function usesGatewayMcpApi(hostname) {
+  return hostname === "gateway.spineworkspace.com"
+    || hostname.startsWith("gateway.test.spineworkspace.")
+    || hostname.startsWith("gateway.spineworkspace.");
+}
+
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
 // ─── URL Normalization ────────────────────────────────────────────────────────
-export function normalizeEndpoints(rawUrl = process.env.SPINEWORKSPACE_MCP_URL || "https://mcp.spineworkspace.com") {
+export function normalizeEndpoints(rawUrl = "https://mcp.spineworkspace.com") {
   const defaultBase = "https://mcp.spineworkspace.com";
   let origin = defaultBase;
   let mcpEndpoint = `${defaultBase}/mcp`;
@@ -26,7 +46,10 @@ export function normalizeEndpoints(rawUrl = process.env.SPINEWORKSPACE_MCP_URL |
     const parsed = new URL(rawUrl);
     origin = parsed.origin;
     const pathname = parsed.pathname.replace(/\/$/, "");
-    mcpEndpoint = !pathname || pathname === "" ? `${origin}/mcp` : `${origin}${pathname}`;
+    const bare = !pathname || pathname === "";
+    if (!bare) mcpEndpoint = `${origin}${pathname}`;
+    else if (usesGatewayMcpApi(parsed.hostname)) mcpEndpoint = `${origin}/api/v1/mcp`;
+    else mcpEndpoint = `${origin}/mcp`;
   } catch {
     origin = String(rawUrl).replace(/\/$/, "");
     mcpEndpoint = `${origin}/mcp`;
@@ -41,7 +64,7 @@ export function normalizeEndpoints(rawUrl = process.env.SPINEWORKSPACE_MCP_URL |
 
 // ─── Configuration Validation ────────────────────────────────────────────────
 export function validateConfig(env = process.env) {
-  const staticToken = (env.SPINEWORKSPACE_MCP_TOKEN || "").trim();
+  const staticToken = staticBridgeToken(env);
   if (staticToken) {
     return { valid: true, missing: [] };
   }
@@ -99,7 +122,7 @@ export function buildTokenExchangeBody(env = process.env) {
   return params.toString();
 }
 
-let cachedToken = (process.env.SPINEWORKSPACE_MCP_TOKEN || "").trim();
+let cachedToken = staticBridgeToken();
 let tokenExpiresAt = cachedToken ? Infinity : 0;
 
 function log(...args) {
@@ -116,7 +139,7 @@ function send(obj) {
  */
 async function getToken(endpoints) {
   const now = Math.floor(Date.now() / 1000);
-  const staticToken = (process.env.SPINEWORKSPACE_MCP_TOKEN || "").trim();
+  const staticToken = staticBridgeToken();
 
   if (staticToken) {
     cachedToken = staticToken;
@@ -231,8 +254,51 @@ async function handleMessage(msg, endpoints) {
   }
 }
 
+export function localHostManifests(gatewayUrl = "https://gateway.spineworkspace.com") {
+  const origin = String(gatewayUrl).replace(/\/$/, "");
+  return {
+    claudeDesktop: {
+      mcpServers: {
+        "spine-network": {
+          command: "npx",
+          args: ["-y", "@spineworkspace/mcp-bridge"],
+          env: {
+            SPINE_GATEWAY_URL: origin,
+          },
+        },
+      },
+    },
+    cursor: {
+      mcpServers: {
+        "spine-network": {
+          url: `${origin}/api/v1/mcp/sse`,
+          headers: {
+            Authorization: "Bearer ${env:SPINE_AUTH_TOKEN}",
+          },
+        },
+      },
+    },
+    zed: {
+      context_servers: {
+        "spine-network": {
+          command: {
+            path: "npx",
+            args: ["-y", "@spineworkspace/mcp-bridge"],
+          },
+          settings: {
+            gateway_url: origin,
+          },
+          env: {
+            SPINE_GATEWAY_URL: origin,
+          },
+        },
+      },
+    },
+  };
+}
+
 export function main() {
-  const endpoints = normalizeEndpoints();
+  const endpoints = normalizeEndpoints(resolveBridgeUrl());
   const tenantId = (process.env.SPINEWORKSPACE_TENANT_ID || "").trim();
   const orgId = (process.env.SPINEWORKSPACE_ORGANIZATION_ID || "").trim();
   const clientId = (process.env.SPINEWORKSPACE_CLIENT_ID || "").trim();
@@ -254,19 +320,20 @@ export function main() {
   });
 }
 
-// Run main if called directly from CLI
-const isDirectRun = Boolean(
-  process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]
-);
-
-if (isDirectRun) {
+export function startBridge() {
   const check = validateConfig();
   if (!check.valid) {
     process.stderr.write(
       `[spinenetworkMCP] Error: Missing required environment variable(s): ${check.missing.join(", ")}\n` +
-      `[spinenetworkMCP] Provide these in your MCP configuration env block or supply SPINEWORKSPACE_MCP_TOKEN.\n`
+      `[spinenetworkMCP] Provide these in your MCP configuration env block, or supply SPINE_AUTH_TOKEN or SPINEWORKSPACE_MCP_TOKEN.\n`
     );
     process.exit(1);
   }
   main();
 }
+
+const isDirectRun = Boolean(
+  process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]
+);
+
+if (isDirectRun) startBridge();

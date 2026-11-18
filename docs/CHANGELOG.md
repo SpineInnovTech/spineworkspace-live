@@ -743,6 +743,36 @@
 - The retained Platform Twin Home at `/intelligence/twin` now opens as AI Home: a chat list, conversation, and evidence rail over the existing Twin run API. Saved proposals still go through the workspace Twin service and are labeled as suggestions, not approvals. Work-link readbacks stay on the page when a saved Work reference is present.
 - What this does not prove: a signed-in browser send, a live model route, or governed execution. This environment has no One Access login URL, so the route shows the existing sign-in gate. Next.js client hydration also does not attach in this browser because the dev websocket handshake fails; chat selection and search are proven in the view test. Platform tests: 733 vitest cases and 43 Twin runtime cases passed.
 - Product path: Platform Twin Home → current Twin run history → model result and evidence → separate saved proposal. Trace: SPINE-UI → SPINE-TWIN.
+## 2026-11-13 — Local MCP development through the gateway
+
+- Desktop hosts can call the 29 ratified semantic tools through
+  `https://gateway.spineworkspace.com/api/v1/mcp` and the SSE pair
+  `/api/v1/mcp/sse` and `/api/v1/mcp/sse/message`. The gateway verifies the
+  signed app session, stamps tenant and user from that token, and forwards
+  to the existing connector. The public `/mcp` resource path still requires
+  an MCP-audience token. `/api/v1/mcp-inventory` and `/api/v1/mcp-pool` stay
+  separate routes.
+- The stdio bridge accepts `SPINE_GATEWAY_URL` and `SPINE_AUTH_TOKEN`. A bare
+  gateway origin posts JSON-RPC to `/api/v1/mcp`. With neither URL set, the
+  bridge still uses `https://mcp.spineworkspace.com/mcp`.
+- Local host manifests and the Lovable in-project server pattern are recorded
+  in `docs/operations/local-mcp-development.md`. The Lovable server stays in
+  the workbench project. `@spineworkspace/mcp-bridge` is a private workspace
+  bin over the existing script. It is not published.
+- Proof: `node --test scripts/spineworkspace-mcp-bridge.test.mjs` — 20/20 pass.
+  `pnpm --filter @spineworkspace/gateway exec vitest run src/mcp-endpoint-metadata.test.ts`
+  — 25/25 pass. `node scripts/check-architecture-boundaries.mjs --strict` —
+  all rules pass, including R9 and R27.
+  [Evidence](evidence/2026-11-13/local-mcp-development.md).
+- Cursor manifests reference the session as `${env:SPINE_AUTH_TOKEN}`. Cursor
+  expands that form. A bare `${SPINE_AUTH_TOKEN}` is sent as text and the
+  gateway rejects it. Claude Desktop and Zed receive the session as a real
+  env value written on that machine.
+- Boundary: no deploy, no live membership read, no npm publish. A session
+  without a scope still fails closed at the connector. GitHub Actions on
+  this branch did not start because the account billing limit blocked the
+  jobs. That billing block is outside this change.
+- Trace: SPINE-CAP → SPINE-AUTH.
 
 ## 2026-11-11 — Reviewed candidate compatibility and verification
 
