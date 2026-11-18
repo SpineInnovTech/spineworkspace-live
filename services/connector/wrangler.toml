@@ -332,10 +332,12 @@ service = "spineworkspace-store"
 [[env.prod.services]]
 binding = "INTEGRATION_MANAGEMENT"
 service = "spineworkspace-integration-management-mcp"
+[[env.prod.services]]
+binding = "CONNECTOR_SYNC"
+service = "spineworkspace-connector-sync"
 
-# [[env.prod.services]] — connector-sync commented until it migrates
-# binding = "CONNECTOR_SYNC"
-# service = "integratewise-connector-sync"
+[env.prod.vars]
+ENVIRONMENT = "production"
 
 
 # [[env.prod.secrets_store_secrets]]

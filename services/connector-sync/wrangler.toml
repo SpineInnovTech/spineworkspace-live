@@ -92,6 +92,10 @@ queue = "connector-sync"
 max_batch_size = 10
 max_batch_timeout = 30
 
+[[env.prod.queues.producers]]
+queue = "connector-sync"
+binding = "SYNC_QUEUE"
+
 [[env.prod.d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-cache"
@@ -101,13 +105,15 @@ database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 binding = "CONNECTOR_STATUS"
 id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 
-[[env.prod.durable_objects.bindings]]
-name = "SYNC_SCHEDULER"
-class_name = "SyncSchedulerDO"
+[env.prod.durable_objects]
+bindings = [
+  { name = "SYNC_SCHEDULER", class_name = "SyncSchedulerDO" }
+]
 
-[[env.prod.migrations]]
-tag = "v1"
-new_sqlite_classes = ["SyncSchedulerDO"]
+# SyncSchedulerDO already exists on spineworkspace-connector-sync.
+# [[env.prod.migrations]]
+# tag = "v1"
+# new_sqlite_classes = ["SyncSchedulerDO"]
 
 [dev]
 inspector_port = 9244

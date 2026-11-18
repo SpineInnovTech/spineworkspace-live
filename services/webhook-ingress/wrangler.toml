@@ -89,9 +89,21 @@ name = "spineworkspace-webhook-ingress"
 [env.prod.vars]
 ENVIRONMENT = "production"
 
+[[env.prod.services]]
+binding = "MCP"
+service = "spineworkspace-mcp-connector"
+
+[[env.prod.services]]
+binding = "BFF"
+service = "spineworkspace-workflow"
+
+[[env.prod.services]]
+binding = "CONNECTOR"
+service = "spineworkspace-connector"
+
 [[env.prod.kv_namespaces]]
 binding = "CONNECTOR_STATUS"
-id = "f7a3d773ff2841f7954d3cfeae82594f"
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 
 [[env.prod.d1_databases]]
 binding = "INGRESS_DB"

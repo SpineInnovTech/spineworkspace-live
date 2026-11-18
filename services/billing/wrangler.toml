@@ -29,6 +29,14 @@ account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 name = "spineworkspace-billing"
 account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
+[[env.production.kv_namespaces]]
+binding = "WEBHOOK_REPLAY"
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
+
+[env.production.vars]
+ENVIRONMENT = "production"
+WEBHOOK_REPLAY_TTL_SECONDS = "86400"
+
 [dev]
 inspector_port = 9243
 port = 8783

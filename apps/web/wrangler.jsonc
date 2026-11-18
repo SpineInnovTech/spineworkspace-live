@@ -86,6 +86,7 @@
     },
     "prod": {
       "name": "spineworkspace-web",
+      "account_id": "3b815e3cd31a7ce892c2c65ea8873387",
       "workers_dev": false,
       "preview_urls": false,
       // Web-served common application hosts (app, onboarding, activation, marketplace, connector).
