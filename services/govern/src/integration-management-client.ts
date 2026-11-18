@@ -72,7 +72,15 @@ export class IntegrationManagementRegistryClient
    * request, so these collapse the per-capability fan-out — each source
    * provider used to issue its own filtered call per semantic, exceeding the
    * Workers subrequest limit on `/v1/capabilities`.
+   *
+   * Semantic reads keep the authoritative per-id route (404 means "no
+   * capability"), but are memoized per capability id: the five source
+   * providers each ask for the same semantic, and without this a listing of
+   * ~30 capabilities issued ~150 sequential service-binding calls and the
+   * invocation failed. A failed read is evicted so it is never mistaken for an
+   * authoritative answer.
    */
+  private readonly semanticCache = new Map<string, Promise<SemanticCapability | undefined>>();
   private allSemanticsPromise?: Promise<readonly SemanticCapability[]>;
   private allToolsPromise?: Promise<readonly ToolCapability[]>;
   private readonly allRoutesCache = new Map<
@@ -89,6 +97,19 @@ export class IntegrationManagementRegistryClient
   }
 
   async getSemantic(capabilityId: string): Promise<SemanticCapability | undefined> {
+    let cached = this.semanticCache.get(capabilityId);
+    if (!cached) {
+      const pending = this.fetchSemantic(capabilityId);
+      cached = pending;
+      this.semanticCache.set(capabilityId, pending);
+      void pending.catch(() => {
+        if (this.semanticCache.get(capabilityId) === pending) this.semanticCache.delete(capabilityId);
+      });
+    }
+    return cached;
+  }
+
+  private async fetchSemantic(capabilityId: string): Promise<SemanticCapability | undefined> {
     const res = await this.fetch(
       `/api/v1/capability-registry/semantic/${encodeURIComponent(capabilityId)}`
     );

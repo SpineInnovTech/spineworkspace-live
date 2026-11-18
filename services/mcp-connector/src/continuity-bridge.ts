@@ -2155,7 +2155,8 @@ export async function dispatchBridgeTool(
     }
     case "get_history": {
       const active = await activeContextOrThrow(env, actor);
-      return { active_context: active, continuity: await loadMemoryAssembly(env, actor) };
+      // Declared output schema requires an object; an absent assembly is empty continuity.
+      return { active_context: active, continuity: (await loadMemoryAssembly(env, actor)) ?? {} };
     }
     case "get_commitments":
     case "get_decisions": {
