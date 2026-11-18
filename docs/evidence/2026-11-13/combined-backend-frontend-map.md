@@ -2,6 +2,7 @@
 
 **Status:** In progress. Destination, API-group, and service-directory grain is checked against source. Symbol-by-symbol records are not filled.
 **Baseline:** `8692d0c67` on `origin/main`, inspected 2026-11-13. Landed on `dev` at `632b50ac6`, which adds one BFF group.
+**Baseline:** `8692d0c67` on `origin/main`, inspected 2026-11-13.
 **Product:** SpineWorkspace. Parent org: Spine InnovTech. This map does not rename the product, and it does not amend `docs/canonical/00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md` or `docs/canonical/UI-DOCTRINE.md`.
 
 The Platform inventory and the backend audit are the same system seen at two grains. Canonical authority stays in the shared platform. Services implement that authority. The Human Workbench, Twin, and Platform Console project it. A frontend does not become a second writer.
