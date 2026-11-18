@@ -242,6 +242,9 @@ for service in "${BUILD_TARGETS[@]}"; do
   case "$service" in
     web|marketing|platform)
       if [[ "$service" == marketing ]]; then pnpm --filter @spineworkspace/marketing test; fi
+      # Shared packages such as contracts, sdk and spine-schema publish an uncommitted dist/,
+      # so build the app's workspace dependencies before the Cloudflare build imports them.
+      pnpm exec turbo run build --filter="@spineworkspace/$service^..."
       pnpm --filter "@spineworkspace/$service" build:cf:prod
       pnpm exec wrangler deploy -c "apps/$service/wrangler.jsonc" --env prod --dry-run
       ;;
