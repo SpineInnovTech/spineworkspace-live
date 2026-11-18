@@ -1637,3 +1637,66 @@ resolver is one host, one domain manifest.
 4. The domain-id comparisons in `apps/web` are still there.
 5. Not decided: where contracts and manifests are authored, and whether the domain count is 13
    or the 15 named in the direction.
+
+---
+
+## G-46 · Role keys do not resolve to canonical domain shells — **OPEN (2026-11-15)**
+
+**Describes commit:** `106d59ad` (dev). **Source:** [`45-` §3.2](45-DOMAIN-ROLE-AND-SUPER-ROLE-REGISTRY.md).
+
+Seven of twelve roles in `packages/workbench-config/src/roles.ts` carry a `spineProjection` that is not a
+canonical shell id (`founder`, `cs`, `bizops`, `pm`, `tech`, `hr`; `personal` is a non-domain projection).
+They resolve only through `DOMAIN_ID_ALIASES` / `PROJECTION_TO_DOMAIN` in `apps/web/components/l1/domain-view-runtime-index.ts`.
+No role maps to `revops`, `content` or `technical-account-success` as primary. **Close by:** canonical ids in
+role definitions; aliases kept only for inbound hostnames.
+
+## G-47 · Business-domain taxonomy is not modelled — **OPEN (2026-11-15; decision D-01)**
+
+The approved 13 business domains are not the 13 shell ids. Operations & Process has no shell; Product &
+Adoption and Engineering & Delivery share `productengineering`; Platform & Administration is the Console.
+ADR-2026-11-13-05 also records an unresolved 13-vs-15 count. **Close by:** D-01, then a taxonomy constant
+read by the catalog and the registry generator (currently a constant in `scripts/docs/generate-workbench-master-registry.ts`).
+
+## G-48 · Domain coordinators are named as Twins — **OPEN (2026-11-15)**
+
+`DOMAIN_SHELL_WORK_MENUS[*].twin.coordinator` ("Account Twin", "Technical Twin", "Strategy Twin & Ops Twin",
+…) and `ProjectionManifest.agents` (20 distinct "… Twin" labels across all 27 manifests) contradict the
+one-Twin rule. They are Spine Agent coordinators. **Close by:** rename to "`<Domain>` Coordinator"; keep
+agent ids stable; UI copy refers to "Twin" only for the user's single Twin.
+
+## G-49 · AI Workbench operating areas are incomplete — **OPEN (2026-11-15)**
+
+The 17 Twin facets cover configuration and capability. Reasoning/OODA and Exceptions & Recovery have no
+inspectable surface; Current Work has no Escalations state. See [`44-` §B.3](44-HUMAN-AND-AI-WORKBENCH-SPECIFICATION.md).
+
+## G-50 · Shared Human Workbench areas missing — **OPEN (2026-11-15)**
+
+Not in `SHARED_SHELL_NAV`: **Today** (exists only as the Home Daily Brief), an **Organizational Memory** group
+(Knowledge, Decisions, Policies, Processes, Meeting Memory, Work History, Continuity — the `orgmemory`
+manifest exists but is reachable only as an internal host), and a **Work state lens**. `WorkStatus` has no
+`needs_decision` or `escalated` state (schema change → ADR). `ViewKind` has no `timeline` or `workflow`.
+See [`44-` §A.3](44-HUMAN-AND-AI-WORKBENCH-SPECIFICATION.md).
+
+## G-51 · Developer Studio not composed — **OPEN (2026-11-15; decision D-05)**
+
+Routes exist in `apps/platform` (`intelligence/twin`, `roles`, `configure/*`, `developers/*`,
+`intelligence/*`) but there is no registry inspection, composition authoring, or preview-as-role. See
+[`46-`](46-DEVELOPER-STUDIO-AND-AGENTIC-HOME.md).
+
+## G-52 · Role levels and super-roles absent — **OPEN (2026-11-15; decision D-04)**
+
+No role level dimension and no super-role concept in code or canon before `45-`. The `founder` role
+describes "Full platform access"; under the Base/Platform Owner rule this must not imply unrestricted
+business-record access. See [`45-` §3, §5](45-DOMAIN-ROLE-AND-SUPER-ROLE-REGISTRY.md).
+
+## G-53 · Entitlement coverage incomplete — **OPEN (2026-11-15; decision D-07)**
+
+`UsageMetric` lacks Twin usage and active streams. Views lacking an entitlement are removed by the resolver
+rather than rendered locked. Enforcement for MCP, API and external AI hosts was not assessed. See
+[`47-`](47-BILLING-AND-ENTITLEMENTS.md).
+
+## G-54 · Auto-Tuning runtime missing — **OPEN (2026-11-15; decision D-06)**
+
+Learning Fabric contracts exist (`packages/types/src/learning-fabric.ts`). There is no `TuningChange` store,
+evaluator, policy gate, rollout manager or "What changed"/rollback UI. See
+[`35-` §9](35-THREE-ADAPTIVE-INTELLIGENCE-LAYERS.md).

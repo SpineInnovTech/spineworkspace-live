@@ -49,6 +49,34 @@ When two sources conflict, the higher entry wins:
 - Alignment documents carry a commit SHA and a date in their header. An alignment document
   without one is void.
 
+## Reconciliation deliverables → canonical owner (2026-11-15)
+
+Recorded by [ADR-2026-11-15-02](adr/ADR-2026-11-15-02-canonical-documentation-reconciliation.md)
+(PROPOSED). Existing owners were updated first; new documents exist only where no owner existed. The
+2026-07-27 archive is historical reference below every row here (record S-01 in the
+[Decision and Supersession Register](DECISION-AND-SUPERSESSION-REGISTER.md)); imported copies are under
+[`archive/2026-07-27-canonical-update-pack/`](archive/2026-07-27-canonical-update-pack/).
+
+| Deliverable | Canonical owner | Class |
+| --- | --- | --- |
+| Canonical Product Architecture | [`00`](00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md), [`07`](07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md); boundary restatement in ADR-2026-11-15-02 §2 | Canon |
+| Platform Architecture | [`07`](07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md), [`08`](08-SPINEWORKSPACE-FULL-UNIFIED-ASCII-ARCHITECTURE-MAP.md), `../canon/SERVICE_AND_CAPABILITY_CATALOG.md`, ADR-2026-11-13-01 | Canon / operating pack |
+| Human Workbench Specification | [`44` Part A](44-HUMAN-AND-AI-WORKBENCH-SPECIFICATION.md), [`UI-DOCTRINE.md`](UI-DOCTRINE.md) | Downstream spec |
+| Twin (AI) Workbench Specification | [`44` Part B](44-HUMAN-AND-AI-WORKBENCH-SPECIFICATION.md), ADR-2026-08-31-01 | Downstream spec |
+| Domain Registry | [`45` §2](45-DOMAIN-ROLE-AND-SUPER-ROLE-REGISTRY.md), [`DOMAIN-SHELL-IA-FULL-PARITY-V2.md`](DOMAIN-SHELL-IA-FULL-PARITY-V2.md) | Downstream spec |
+| Role and Super-Role Registry | [`45` §3–§5](45-DOMAIN-ROLE-AND-SUPER-ROLE-REGISTRY.md) | Downstream spec (super-roles proposed) |
+| Workbench Master Registry | [`43`](43-WORKBENCH-MASTER-REGISTRY.md) + [`registry/`](registry/) (generated) | Downstream spec + alignment |
+| Projection and Configuration Specification | [`42`](42-ROLE-AND-CROSS-DOMAIN-PROJECTION.md) (§10 layering), ADR-2026-11-05-01, [`PROJECTION-COVERAGE-CANON.md`](PROJECTION-COVERAGE-CANON.md) | Downstream spec |
+| Developer Studio Specification | [`46`](46-DEVELOPER-STUDIO-AND-AGENTIC-HOME.md) | Downstream spec (proposed) |
+| Adaptive Workbench Specification | [`35`](35-THREE-ADAPTIVE-INTELLIGENCE-LAYERS.md) (§9 Auto-Tuning), ADR-2026-11-13-02 | Canonical target + proposed §9 |
+| Integration and MCP Specification | [`41`](41-CONNECTION-FABRIC-AND-ACCOUNT-ENTITY-FABRIC.md), [`33`](33-SPINE-NETWORK-MCP-CATALOG-MODEL.md), [`06`](06-CONNECTOR-SCHEMA-CAPABILITY-CONTINUITY-6.1.md), [`09`](09-CAPABILITY-FABRIC-AND-ADK.md), ADR-2026-11-15-01 | Downstream specs |
+| Identity and Governance Specification | [`29`](29-UNIFIED-AUTHENTICATION-GRAPH.md), [`26`](26-HOST-IDENTITY-FEDERATION.md), `../canon/ACCESS_AND_PROFILES.md`, ADR-2026-11-03-01, ADR-2026-09-04-10/-11 | Downstream specs |
+| Memory and Continuity Specification | [`38`](38-HOST-CONNECTED-WORKBENCH-AND-MEMORY-CANON.md), [`24`](24-CONTINUITY-RESOURCE-GRAPH.md), [`36`](36-SPINE-CONTINUITY-AND-MCP-FORENSIC-RECOVERY.md), ADR-2026-09-16-01 | Downstream specs |
+| Billing and Entitlements Specification | [`47`](47-BILLING-AND-ENTITLEMENTS.md) | Downstream spec |
+| Implementation Status Matrix | [`IMPLEMENTATION-STATUS-MATRIX-2026-11-15.md`](IMPLEMENTATION-STATUS-MATRIX-2026-11-15.md), [`17`](17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md) | Alignment |
+| Documentation Update Register | [`DOCUMENTATION-UPDATE-REGISTER.md`](DOCUMENTATION-UPDATE-REGISTER.md) | Evidence register |
+| Decision and Supersession Register | [`DECISION-AND-SUPERSESSION-REGISTER.md`](DECISION-AND-SUPERSESSION-REGISTER.md) | Evidence register |
+
 ## Original target structure (historical scaffold, not a live inventory)
 
 The Founder Canon (Appendix B) prescribed the following initial slots. This is a **historical

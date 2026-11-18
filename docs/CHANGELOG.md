@@ -109,6 +109,14 @@
 - Proposed ADR-2026-11-15-02 records the Platform-central decision and the Spine Beacon Discovery & Pairing Protocol. Nothing in it is implemented.
 - Proof: ownership tests 11/11, and removing any of three rules fails its own test; `test:deployment-policy` 17/17; `check:deployment-policy` passes with 13 open items printed. [Evidence](evidence/2026-11-15/deployment-ownership-gate.md).
 - Boundary: repository declarations only. No deployment, workflow, CI config or dashboard changed. Vercel, Cloudflare, Lovable and Mintlify settings are declared, not verified. Path: SPINE-OPS → SPINE-GOV.
+## 2026-11-15 — Canonical documentation reconciled with the archive; Workbench Master Registry
+
+- Reconcile the 2026-07-27 canonical update pack (38 files) with current canon and code. The archive's own authority order (pack above ADRs) is superseded by a dated record, not rewritten; 18 archive specifications are imported byte-identical with banners under `docs/canonical/archive/2026-07-27-canonical-update-pack/`. [Decision and Supersession Register](canonical/DECISION-AND-SUPERSESSION-REGISTER.md), [Documentation Update Register](canonical/DOCUMENTATION-UPDATE-REGISTER.md), [ADR-2026-11-15-02 (proposed)](canonical/adr/ADR-2026-11-15-02-canonical-documentation-reconciliation.md).
+- Add the Workbench Master Registry: every domain shell view (416), domain canvas (65), shared shell item (68), Twin facet (17) and archive-documented Human/Twin area, traced to component, projection, data contract, action, capability, role and Twin context, with a status. The rows are generated from code by `scripts/docs/generate-workbench-master-registry.ts`. [43](canonical/43-WORKBENCH-MASTER-REGISTRY.md).
+- Add specifications where no owner existed: Human and AI Workbench ([44](canonical/44-HUMAN-AND-AI-WORKBENCH-SPECIFICATION.md)), domains, roles and super-roles ([45](canonical/45-DOMAIN-ROLE-AND-SUPER-ROLE-REGISTRY.md)), Developer Studio ([46](canonical/46-DEVELOPER-STUDIO-AND-AGENTIC-HOME.md)), billing and entitlements ([47](canonical/47-BILLING-AND-ENTITLEMENTS.md)), and a commit-stamped [implementation status matrix](canonical/IMPLEMENTATION-STATUS-MATRIX-2026-11-15.md). Extend 35 (Auto-Tuning control contract), 42 (configuration layering), 17 (G-46 to G-54) and 18 (reconciliation terms).
+- Trace: SPINE-DOC, SPINE-PROJ, SPINE-UI, SPINE-TWIN
+- Proof: docs-only change; no runtime behavior affected. Registry generator run at `106d59ad`; Markdown link check over changed files (see [evidence](evidence/2026-11-15/canonical-documentation-reconciliation.md)).
+- Boundary: no route, navigation, schema, migration or deployment changed. Super-roles, Developer Studio, Auto-Tuning thresholds, the business-domain taxonomy, "Twin Workbench" naming, domain Workbench location and billing metrics await founder decisions D-01 to D-07. Runtime data binding of every view is Not Assessed.
 
 ## 2026-11-13 — Role and cross-domain projection
 

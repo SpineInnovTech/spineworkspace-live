@@ -3,6 +3,12 @@
 **Status:** Active
 **Last updated:** 2026-10-03
 
+> **Partial supersession (2026-11-15, record S-08):** the business-projection lists in §1 predate the
+> founder-locked domain shell IA of 2026-10-26. For the 13 canonical domain shells, use
+> [`DOMAIN-SHELL-IA-FULL-PARITY-V2.md`](DOMAIN-SHELL-IA-FULL-PARITY-V2.md); for business domains, roles and
+> the full view inventory, use [`45-`](45-DOMAIN-ROLE-AND-SUPER-ROLE-REGISTRY.md) and
+> [`43-`](43-WORKBENCH-MASTER-REGISTRY.md). Hostname topology and middleware sections remain active.
+
 This document captures the subdomain topology, Common Sidebar structure,
 Work region composition, and the middleware that connects entry hostnames
 to non-authoritative projection hints.
