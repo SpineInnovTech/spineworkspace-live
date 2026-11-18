@@ -733,6 +733,16 @@
 
 - Record the founder decision to move the 13 domain solutions, including their domain configuration, to a new SpineInnovTech repository, leaving this repository as one Spine Intelligence Platform with seven entry hosts. The [split plan](plans/2026-11-12-solutions-repo-split-plan.md) classifies 1,188 paths ([inventory](evidence/2026-11-12/solutions-split-inventory.csv)): about 793 files and 111.5k lines to move, with the authority couplings that must be cut first. It also reconciles the seven hosts against current Worker, Vercel and DNS declarations; `platform` has three conflicting owners and `admin` has no deployment. It proposes building the Workbench as one Lovable app over `@spineworkspace/sdk` instead of porting `apps/web`, starting from the existing Account Success & TAM project, with every app on the common Gateway and One Auth session (founder decision). The blockers it records are: the SDK is not on npm, there is no One Auth return handoff for a Workbench host, and the Lovable apps must be served on a `spineworkspace.com` host to receive the shared session. SDK 1.2.0 already covers projections and entities; memory documents are the remaining gap. Proposed only: no code moved, no route or DNS changed, nothing published.
 - Add Lovable workbench briefs ([index](plans/lovable/README.md), [Sales template](plans/lovable/sales.md)). Founder decisions: Account Success & TAM stays untouched; build the other 11 solution workbenches in Lovable, Sales first as the template, each on the common One Auth session and Gateway. On 2026-11-12 Lovable rejected creation of the Sales project because the workspace is out of credits; no project was created.
+## 2026-11-13 — AI Home uses the supported workspace Twin service
+
+- The chat composer and admitted-record list call `/api/v1/workspace-twin/ask` and `/api/v1/workspace-twin/signals`. The retired `/api/v1/twin` route stays a 410. Session answers are not described as durable run history.
+- Proof: `pnpm --filter ./apps/platform test` — vitest 733 passed and Twin scripts 43 passed, including adapter checks that the retired `/api/v1/twin` route is not requested.
+
+## 2026-11-13 — Platform AI Home chat shell
+
+- The retained Platform Twin Home at `/intelligence/twin` now opens as AI Home: a chat list, conversation, and evidence rail over the existing Twin run API. Saved proposals still go through the workspace Twin service and are labeled as suggestions, not approvals. Work-link readbacks stay on the page when a saved Work reference is present.
+- What this does not prove: a signed-in browser send, a live model route, or governed execution. This environment has no One Access login URL, so the route shows the existing sign-in gate. Next.js client hydration also does not attach in this browser because the dev websocket handshake fails; chat selection and search are proven in the view test. Platform tests: 733 vitest cases and 43 Twin runtime cases passed.
+- Product path: Platform Twin Home → current Twin run history → model result and evidence → separate saved proposal. Trace: SPINE-UI → SPINE-TWIN.
 
 ## 2026-11-11 — Reviewed candidate compatibility and verification
 
