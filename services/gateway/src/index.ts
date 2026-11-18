@@ -211,6 +211,11 @@ export interface Env {
   CONNECTOR: Fetcher;
   /** Public 19-tool Spine MCP / semantic continuity boundary. */
   MCP_CONNECTOR: Fetcher;
+  /**
+   * Optional catalog address for Spine Network MCP. Production omits this and
+   * uses the published endpoint. Local dev sets it to the local MCP server.
+   */
+  SPINE_NETWORK_MCP_URL?: string;
   CONNECTOR_SYNC?: Fetcher;
   PIPELINE: Fetcher;
   /** Only the three private, authenticated memory-review operations. */

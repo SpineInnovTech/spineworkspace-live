@@ -60,7 +60,12 @@ export function isHubSpot(providerId: string): boolean {
   return /^hubspot(?:-marketing)?$/i.test(providerId);
 }
 
+export function isPublishedSpineNetwork(provider: { id: string }): boolean {
+  return provider.id === "iw-spine-network";
+}
+
 export function isBusinessProvider(provider: CatalogProvider): boolean {
+  if (isPublishedSpineNetwork(provider)) return true;
   return (
     !["llm", "ai", "ai_model"].includes(provider.category.toLowerCase()) &&
     !["ai_provider", "mcp"].includes(provider.method)
@@ -71,14 +76,16 @@ export function isBusinessProvider(provider: CatalogProvider): boolean {
 export function groupProviders(providers: readonly CatalogProvider[]) {
   const ready: CatalogProvider[] = [];
   const accountReview: CatalogProvider[] = [];
+  const published: CatalogProvider[] = [];
   const setup: CatalogProvider[] = [];
   for (const provider of providers) {
     if (!isBusinessProvider(provider)) continue;
-    if (personalProviderRequest(provider, true)) ready.push(provider);
+    if (isPublishedSpineNetwork(provider)) published.push(provider);
+    else if (personalProviderRequest(provider, true)) ready.push(provider);
     else if (isHubSpot(provider.id) && provider.status !== "disabled") accountReview.push(provider);
     else setup.push(provider);
   }
-  return { ready, accountReview, setup };
+  return { ready, accountReview, published, setup };
 }
 
 /** The legacy workspace-shared session must never masquerade as a personal grant. */
@@ -136,6 +143,7 @@ export function connectionFacts(
 
 export function providerAvailability(provider: CatalogProvider): string {
   if (provider.status === "disabled") return "Disabled";
+  if (isPublishedSpineNetwork(provider)) return "Available";
   if (isHubSpot(provider.id)) return "Check your account";
   if (personalProviderRequest(provider, true)) return "Ready to connect";
   return provider.connectionScope === "workspace" ? "Workspace setup only" : "Setup required";
@@ -143,6 +151,8 @@ export function providerAvailability(provider: CatalogProvider): string {
 
 export function providerSetupMessage(provider: CatalogProvider): string {
   if (provider.status === "disabled") return "This tool is disabled for this environment.";
+  if (isPublishedSpineNetwork(provider))
+    return "Spine Network MCP is published. A catalog listing does not install the server or authorize a tool call.";
   if (provider.connectionScope === "workspace")
     return "This tool supports a workspace connection. Personal sign-in is not available here.";
   if (provider.method !== "nango")

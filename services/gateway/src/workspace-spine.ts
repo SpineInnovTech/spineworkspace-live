@@ -25,6 +25,7 @@ import {
   MCP_SERVERS,
   MCP_TOOLS,
   PLATFORM_CONNECTOR_PROVISION,
+  SPINE_NETWORK_MCP_ENDPOINT,
 } from "@spineworkspace/connectors/registry";
 import type {
   ConnectorCatalogEntry,
@@ -1439,6 +1440,15 @@ async function fetchNangoProviders(env: WorkspaceEnvNango): Promise<NangoProvide
   }
 }
 
+const PUBLISHED_SPINE_NETWORK_ID = "iw-spine-network";
+
+/** Production uses the published endpoint. A local http(s) override stays on this process. */
+export function spineNetworkMcpEndpoint(env: { SPINE_NETWORK_MCP_URL?: string }): string {
+  const configured = env.SPINE_NETWORK_MCP_URL?.trim();
+  if (configured && /^https?:\/\/\S+$/.test(configured)) return configured.replace(/\/$/, "");
+  return SPINE_NETWORK_MCP_ENDPOINT;
+}
+
 /**
  * Serve the connector catalog from the real @spineworkspace/connectors catalog.
  * This replaces the Nango-API-based catalog with the canonical connector list,
@@ -1485,7 +1495,13 @@ export async function getConnectorCatalog(
     category: c.category,
     flowType: c.category === "llm" ? "C" : "A",
     connectionMethod:
-      c.authType === "oauth" ? "nango" : c.authType === "api_key" ? "api_wrapper" : "ai_provider",
+      c.id === PUBLISHED_SPINE_NETWORK_ID
+        ? "mcp"
+        : c.authType === "oauth"
+          ? "nango"
+          : c.authType === "api_key"
+            ? "api_wrapper"
+            : "ai_provider",
     domains: c.departments || [],
     popular: true,
     capabilities: {
@@ -1510,18 +1526,54 @@ export async function getConnectorCatalog(
     webhookSupport: c.webhookSupport,
     supportedEntities: c.supportedEntities,
     authType: c.authType,
+    description: c.description,
+    endpoint: c.endpoint,
+    key: c.key,
+    providerKey: c.providerKey,
   }));
 
+  const publishedNetwork = MCP_SERVERS.find((server) => server.id === PUBLISHED_SPINE_NETWORK_ID);
+  if (publishedNetwork && !entries.some((entry) => entry.id === publishedNetwork.id)) {
+    entries.push({
+      id: publishedNetwork.id,
+      key: publishedNetwork.id,
+      providerKey: publishedNetwork.id,
+      name: publishedNetwork.name,
+      description: publishedNetwork.description,
+      endpoint: spineNetworkMcpEndpoint(env),
+      category: "mcp",
+      flowType: "mcp",
+      connectionMethod: "mcp",
+      domains: [],
+      popular: true,
+      capabilities: { auth: false, webhook: false, mcp: ["mcp:tools"] },
+      departments: [],
+      industries: [],
+      mcpTools: [],
+      webhookSupport: false,
+      supportedEntities: [],
+      authType: "mcp",
+    });
+  }
+
   // Domain-relevant filter; popular-first ordering; cap the tray sensibly.
+  // The published network connector stays in every marketplace view.
   let relevant = activeDomain ? entries.filter((c) => c.domains.includes(activeDomain)) : entries;
   const alwaysVisible = new Set(["openai", "anthropic", "cohere", "perplexity", "kimi"]);
+  const publishedEntry = entries.find((entry) => entry.id === PUBLISHED_SPINE_NETWORK_ID);
+  if (publishedEntry && !relevant.some((entry) => entry.id === publishedEntry.id)) {
+    relevant = [...relevant, publishedEntry];
+  }
   relevant.sort(
     (a, b) =>
       Number(alwaysVisible.has(b.id)) - Number(alwaysVisible.has(a.id)) ||
       Number(b.popular) - Number(a.popular) ||
       a.name.localeCompare(b.name)
   );
-  const capped = options.marketplace ? relevant : relevant.slice(0, 50);
+  let capped = options.marketplace ? relevant : relevant.slice(0, 50);
+  if (publishedEntry && !capped.some((entry) => entry.id === publishedEntry.id)) {
+    capped = [...capped, publishedEntry];
+  }
   let ready: Awaited<ReturnType<typeof managedProviderConfigurations>> = [];
   if (options.marketplace) {
     try {
@@ -1533,27 +1585,35 @@ export async function getConnectorCatalog(
     }
   }
 
-  const connectors = capped.map((c) => ({
-    id: c.id,
-    name: c.name,
-    category: c.category,
-    flowType: c.flowType,
-    connectionMethod: c.connectionMethod,
-    status: connected.includes(c.id) ? "connected" : "available",
-    authorizationReady: ready.some(item => item.id === c.id && Boolean(item.configurationVersion)),
-    connectionScope: "personal",
-    connectedAt: null,
-    capabilities: c.capabilities,
-    supportedCapabilities: c.capabilities,
-    provisioning: c.provisioning,
-    // Rich metadata for UI
-    departments: c.departments,
-    industries: c.industries,
-    mcpTools: c.mcpTools,
-    webhookSupport: c.webhookSupport,
-    supportedEntities: c.supportedEntities,
-    authType: c.authType,
-  }));
+  const connectors = capped.map((c) => {
+    const published = c.id === PUBLISHED_SPINE_NETWORK_ID;
+    return {
+      id: c.id,
+      key: c.key,
+      providerKey: c.providerKey,
+      name: c.name,
+      description: c.description,
+      endpoint: published ? spineNetworkMcpEndpoint(env) : c.endpoint,
+      category: c.category,
+      flowType: c.flowType,
+      connectionMethod: c.connectionMethod,
+      status: connected.includes(c.id) ? "connected" : "available",
+      authorizationReady: published
+        ? false
+        : ready.some((item) => item.id === c.id && Boolean(item.configurationVersion)),
+      connectionScope: published ? "published" : "personal",
+      connectedAt: null,
+      capabilities: c.capabilities,
+      supportedCapabilities: c.capabilities,
+      provisioning: c.provisioning,
+      departments: c.departments,
+      industries: c.industries,
+      mcpTools: c.mcpTools,
+      webhookSupport: c.webhookSupport,
+      supportedEntities: c.supportedEntities,
+      authType: c.authType,
+    };
+  });
 
   return json({
     connectors,

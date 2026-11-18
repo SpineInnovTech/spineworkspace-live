@@ -178,6 +178,7 @@ describe("registry", () => {
       expect.objectContaining({
         id: "iw-spine-network",
         name: "Spine Network MCP",
+        endpoint: "https://mcp.spineworkspace.com/mcp",
       }),
     ]);
   });
