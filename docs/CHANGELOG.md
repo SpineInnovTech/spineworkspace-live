@@ -28,6 +28,16 @@
 - Unproven: an empty `live_signals` currently cannot be told apart from an unavailable signal source. `get_history` has the same latent `null` defect. No Workbench or Twin surface was exercised.
 - Trace: SPINE-MEM, SPINE-CTX, SPINE-SIG, SPINE-OPS
 - Boundary: no schema, migration, binding, DNS or other Worker changed. `spineworkspace-continuity` was redeployed from unchanged `main` (`321b825a`).
+## 2026-11-17 — Browser hosts land on their applications
+
+- A live read-only audit of every declared host found three availability gaps. `spineinnovtech.com/login` redirects to `auth.spineworkspace.com/login`, which returned 404 because the OAuth issuer had no browser page. `admin.spineworkspace.com` served only the Admin Service JSON. The live Platform build predates the operator Console, so `/control` returns 404. The `console.`, `api.` and `admin-api.` hosts have no DNS records. [Evidence](evidence/2026-11-17/browser-host-availability.md)
+- Gateway: on the auth host, browser `GET`/`HEAD` to `/`, `/login`, `/sign-in`, `/signup` and their variants now redirect to the Workbench sign-in or sign-up of the same deployment. Only a same-origin relative `next` is forwarded. OAuth discovery, JWKS and `/oauth/*` are unchanged, and other auth-host paths still return 404.
+- Admin Service: browser navigation to `admin.spineworkspace.com` redirects to the operator Console at `platform.spineworkspace.com/control`. API clients still get the JSON status, and every `/v1/*` route is unchanged.
+- Release topology: the Twin Workbench entrypoint is `app.spineworkspace.com/workspace/twin`; `/twin` returned 404.
+- Proof: `services/admin` vitest `src/admin.test.ts` 24/24, including 4 new cases. The auth-host redirect unit cases ran 16/16 in an isolated vitest run.
+- Unproven: the gateway integration cases in `auth-host-browser-entry.test.ts` and the gateway typecheck were not run locally because the disk was full; CI must run them. Nothing is published. The Admin Service redirect must be released only after a Platform release that makes `/control` serve.
+- Trace: SPINE-AUTH, SPINE-UI, SPINE-OPS
+- Boundary: no DNS, Worker route, deployment, OAuth endpoint, credential or API behavior changed.
 
 ## 2026-11-16 — Composition host sign-in links keep the host’s own label
 
