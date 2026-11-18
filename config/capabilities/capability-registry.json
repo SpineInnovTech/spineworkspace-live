@@ -7372,6 +7372,402 @@
         "strategy",
         "architecture"
       ]
+    },
+    {
+      "id": "dev.repo.discover",
+      "domain": "dev",
+      "name": "dev \u00b7 repo \u00b7 discover",
+      "description": "Provider-neutral semantic capability for dev \u00b7 repo \u00b7 discover.",
+      "semantic_intent": "Satisfy dev.repo.discover without requiring the caller to choose a provider or transport.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "dynamic_tool_discovery",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "on_demand",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "dev-mcp",
+          "tool_binding": "dynamic_discovery",
+          "activation": "on_demand"
+        }
+      ],
+      "discovery_keywords": [
+        "repository",
+        "discover",
+        "workspace"
+      ]
+    },
+    {
+      "id": "dev.code.read",
+      "domain": "dev",
+      "name": "dev \u00b7 code \u00b7 read",
+      "description": "Provider-neutral semantic capability for dev \u00b7 code \u00b7 read.",
+      "semantic_intent": "Satisfy dev.code.read without requiring the caller to choose a provider or transport.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "dynamic_tool_discovery",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "on_demand",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "dev-mcp",
+          "tool_binding": "dynamic_discovery",
+          "activation": "on_demand"
+        }
+      ],
+      "discovery_keywords": [
+        "code",
+        "read",
+        "file"
+      ]
+    },
+    {
+      "id": "dev.code.edit",
+      "domain": "dev",
+      "name": "dev \u00b7 code \u00b7 edit",
+      "description": "Provider-neutral semantic capability for dev \u00b7 code \u00b7 edit.",
+      "semantic_intent": "Satisfy dev.code.edit without requiring the caller to choose a provider or transport.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "dynamic_tool_discovery",
+      "default_policy": {
+        "effect_class": "write",
+        "risk_class": "medium",
+        "reversibility": "compensatable",
+        "requires_approval": true
+      },
+      "evidence_requirements": [
+        "governance_decision",
+        "execution_receipt",
+        "observed_effect",
+        "reconciliation_record"
+      ],
+      "policy_refs": [
+        "capability.write.default"
+      ],
+      "activation_policy": "on_demand",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "dev-mcp",
+          "tool_binding": "dynamic_discovery",
+          "activation": "on_demand"
+        }
+      ],
+      "discovery_keywords": [
+        "code",
+        "edit",
+        "write"
+      ]
+    },
+    {
+      "id": "dev.git.action",
+      "domain": "dev",
+      "name": "dev \u00b7 git \u00b7 action",
+      "description": "Provider-neutral semantic capability for dev \u00b7 git \u00b7 action.",
+      "semantic_intent": "Satisfy dev.git.action without requiring the caller to choose a provider or transport.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "dynamic_tool_discovery",
+      "default_policy": {
+        "effect_class": "write",
+        "risk_class": "medium",
+        "reversibility": "compensatable",
+        "requires_approval": true
+      },
+      "evidence_requirements": [
+        "governance_decision",
+        "execution_receipt",
+        "observed_effect",
+        "reconciliation_record"
+      ],
+      "policy_refs": [
+        "capability.write.default"
+      ],
+      "activation_policy": "on_demand",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "dev-mcp",
+          "tool_binding": "dynamic_discovery",
+          "activation": "on_demand"
+        }
+      ],
+      "discovery_keywords": [
+        "git",
+        "commit",
+        "branch"
+      ]
+    },
+    {
+      "id": "dev.checks.run",
+      "domain": "dev",
+      "name": "dev \u00b7 checks \u00b7 run",
+      "description": "Provider-neutral semantic capability for dev \u00b7 checks \u00b7 run.",
+      "semantic_intent": "Satisfy dev.checks.run without requiring the caller to choose a provider or transport.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "dynamic_tool_discovery",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "on_demand",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "dev-mcp",
+          "tool_binding": "dynamic_discovery",
+          "activation": "on_demand"
+        }
+      ],
+      "discovery_keywords": [
+        "checks",
+        "test",
+        "lint"
+      ]
+    },
+    {
+      "id": "dev.model.free_infer",
+      "domain": "dev",
+      "name": "dev \u00b7 model \u00b7 free_infer",
+      "description": "Provider-neutral semantic capability for dev \u00b7 model \u00b7 free_infer.",
+      "semantic_intent": "Satisfy dev.model.free_infer without requiring the caller to choose a provider or transport.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "dynamic_tool_discovery",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "on_demand",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "dev-mcp",
+          "tool_binding": "dynamic_discovery",
+          "activation": "on_demand"
+        }
+      ],
+      "discovery_keywords": [
+        "model",
+        "free",
+        "inference"
+      ]
+    },
+    {
+      "id": "dev.lovable.inspect",
+      "domain": "dev",
+      "name": "dev \u00b7 lovable \u00b7 inspect",
+      "description": "Provider-neutral semantic capability for dev \u00b7 lovable \u00b7 inspect.",
+      "semantic_intent": "Satisfy dev.lovable.inspect without requiring the caller to choose a provider or transport.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "dynamic_tool_discovery",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "on_demand",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "dev-mcp",
+          "tool_binding": "dynamic_discovery",
+          "activation": "on_demand"
+        }
+      ],
+      "discovery_keywords": [
+        "lovable",
+        "inspect",
+        "workbench"
+      ]
+    },
+    {
+      "id": "dev.deploy.inspect",
+      "domain": "dev",
+      "name": "dev \u00b7 deploy \u00b7 inspect",
+      "description": "Provider-neutral semantic capability for dev \u00b7 deploy \u00b7 inspect.",
+      "semantic_intent": "Satisfy dev.deploy.inspect without requiring the caller to choose a provider or transport.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "dynamic_tool_discovery",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "on_demand",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "dev-mcp",
+          "tool_binding": "dynamic_discovery",
+          "activation": "on_demand"
+        }
+      ],
+      "discovery_keywords": [
+        "deploy",
+        "inspect",
+        "release"
+      ]
+    },
+    {
+      "id": "dev.design.inspect",
+      "domain": "dev",
+      "name": "dev \u00b7 design \u00b7 inspect",
+      "description": "Provider-neutral semantic capability for dev \u00b7 design \u00b7 inspect.",
+      "semantic_intent": "Satisfy dev.design.inspect without requiring the caller to choose a provider or transport.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "dynamic_tool_discovery",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "on_demand",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "dev-mcp",
+          "tool_binding": "dynamic_discovery",
+          "activation": "on_demand"
+        }
+      ],
+      "discovery_keywords": [
+        "design",
+        "inspect",
+        "ui"
+      ]
+    },
+    {
+      "id": "dev.manifest.prepare",
+      "domain": "dev",
+      "name": "dev \u00b7 manifest \u00b7 prepare",
+      "description": "Provider-neutral semantic capability for dev \u00b7 manifest \u00b7 prepare.",
+      "semantic_intent": "Satisfy dev.manifest.prepare without requiring the caller to choose a provider or transport.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "dynamic_tool_discovery",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "on_demand",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "dev-mcp",
+          "tool_binding": "dynamic_discovery",
+          "activation": "on_demand"
+        }
+      ],
+      "discovery_keywords": [
+        "manifest",
+        "prepare",
+        "config"
+      ]
     }
   ]
 }
