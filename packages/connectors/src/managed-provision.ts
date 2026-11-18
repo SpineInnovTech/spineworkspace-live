@@ -17,12 +17,43 @@ export type ManagedConnectorCategory =
   | "Productivity"
   | "Other";
 
+/** Business domain a managed connector belongs to; the grouping people browse by. */
+export type ManagedConnectorDomain =
+  | "crm"
+  | "support"
+  | "communication"
+  | "productivity"
+  | "marketing"
+  | "finance"
+  | "analytics"
+  | "engineering"
+  | "commerce"
+  | "hr"
+  | "legal"
+  | "data";
+
+/** Display order and labels for the managed catalog's business domains. */
+export const MANAGED_CONNECTOR_DOMAINS: readonly { id: ManagedConnectorDomain; label: string }[] = [
+  { id: "crm", label: "CRM & Sales" },
+  { id: "support", label: "Support" },
+  { id: "communication", label: "Communication" },
+  { id: "productivity", label: "Productivity" },
+  { id: "marketing", label: "Marketing" },
+  { id: "finance", label: "Finance" },
+  { id: "analytics", label: "Analytics" },
+  { id: "engineering", label: "Engineering" },
+  { id: "commerce", label: "Commerce" },
+  { id: "hr", label: "HR & People" },
+  { id: "legal", label: "Legal" },
+  { id: "data", label: "Data Platforms" },
+];
+
 export interface ManagedConnectorProvision {
   id: string;
   name: string;
   description: string;
   category: ManagedConnectorCategory;
-  domain: string;
+  domain: ManagedConnectorDomain;
   departments: Department[];
   industries: Industry[];
 }

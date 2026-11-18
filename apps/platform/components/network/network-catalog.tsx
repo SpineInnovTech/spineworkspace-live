@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { getConnectorLogo } from "@/lib/connector-logos";
+import type { ManagedConnectMethod } from "@spineworkspace/connectors/managed-connect";
 import {
   connectors,
   originLabel,
@@ -36,10 +37,12 @@ import {
   type ConnectorCategory,
   type ConnectorOrigin,
   type ConnectorType,
-  type ExtendedCategory,
   type ExtendedConnector,
 } from "@/lib/data";
-import { managedConnectorCatalog as extendedCatalog, managedConnectorCategories as extendedCatalogCategories } from "@/lib/managed-connectors";
+import {
+  managedConnectorCatalog as extendedCatalog,
+  managedConnectorDomains,
+} from "@/lib/managed-connectors";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -95,6 +98,13 @@ const typeColors: Record<ConnectorType, string> = {
   oauth: "text-[#38bdf8] border-[#38bdf8]/30 bg-[#38bdf8]/8",
   api_key: "text-[#fb923c] border-[#fb923c]/30 bg-[#fb923c]/8",
   custom: "text-muted-foreground border-border bg-secondary",
+};
+
+/** How a managed connector connects, as shown on its catalog card. */
+const connectMethodLabel: Record<ManagedConnectMethod, string> = {
+  managed: "One-click sign-in",
+  "user-credential": "Uses your own API key",
+  unavailable: "Not available yet",
 };
 
 // ─── Build surface stubs ──────────────────────────────────────────────────────
@@ -233,25 +243,62 @@ function ConnectorStateCard({ connector }: { connector: Connector }) {
 
 // ─── Extended catalog card (Connect tab) ──────────────────────────────────────
 
+/**
+ * Starts the real connection in the Integration Manager, which reads the
+ * resulting state back from the Gateway. The catalog never marks a connector
+ * as connected.
+ */
+function ConnectAction({
+  connector,
+  block = false,
+}: {
+  connector: ExtendedConnector;
+  block?: boolean;
+}) {
+  const size = block ? "w-full py-2" : "shrink-0 px-3 py-1.5";
+  if (!connector.connectHref) {
+    return (
+      <button
+        type="button"
+        disabled
+        title={connectMethodLabel.unavailable}
+        className={`flex items-center justify-center rounded-md border border-border bg-muted text-xs font-medium text-muted-foreground disabled:cursor-not-allowed ${size}`}
+      >
+        Connect
+      </button>
+    );
+  }
+  return (
+    <Link
+      href={connector.connectHref}
+      aria-label={`Connect ${connector.name}`}
+      className={`flex items-center justify-center rounded-md border border-transparent bg-primary text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 ${size}`}
+    >
+      Connect
+    </Link>
+  );
+}
+
+function ConnectMethodNote({ connector }: { connector: ExtendedConnector }) {
+  if (!connector.connectMethod) return null;
+  return (
+    <p className="text-[11px] text-muted-foreground">
+      {connectMethodLabel[connector.connectMethod]}
+    </p>
+  );
+}
+
 function ExtendedCard({
   connector,
   view,
-  connected,
-  onToggle,
 }: {
   connector: ExtendedConnector;
   view: "grid" | "list";
-  connected: boolean;
-  onToggle: () => void;
 }) {
   if (view === "list") {
     const logoUrl = getConnectorLogo(connector.name);
     return (
-      <div
-        className={`flex items-center gap-3 rounded-lg border px-4 py-3 transition-colors hover:bg-muted/20 ${
-          connected ? "border-primary/20 bg-primary/[0.02]" : "border-border/50"
-        }`}
-      >
+      <div className="flex items-center gap-3 rounded-lg border border-border/50 px-4 py-3 transition-colors hover:bg-muted/20">
         {/* CDN Logo with fallback */}
         {logoUrl ? (
           <img
@@ -290,6 +337,7 @@ function ExtendedCard({
             )}
           </div>
           <p className="mt-0.5 truncate text-xs text-muted-foreground">{connector.description}</p>
+          <ConnectMethodNote connector={connector} />
         </div>
         <div className="hidden shrink-0 items-center gap-1 sm:flex">
           {connector.authTags?.slice(0, 2).map((t) => (
@@ -301,24 +349,7 @@ function ExtendedCard({
             </span>
           ))}
         </div>
-        <button
-          type="button"
-          onClick={onToggle}
-          className={`shrink-0 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
-            connected
-              ? "border-success/40 bg-success/10 text-success"
-              : "border-transparent bg-primary text-primary-foreground hover:opacity-90"
-          }`}
-        >
-          {connected ? (
-            <span className="flex items-center gap-1">
-              <Check className="size-3" />
-              Connected
-            </span>
-          ) : (
-            "Connect"
-          )}
-        </button>
+        <ConnectAction connector={connector} />
       </div>
     );
   }
@@ -326,13 +357,7 @@ function ExtendedCard({
   const logoUrl = getConnectorLogo(connector.name);
 
   return (
-    <div
-      className={`group flex flex-col rounded-xl border p-4 transition hover:shadow-sm ${
-        connected
-          ? "border-primary/30 bg-primary/[0.02]"
-          : "border-border/50 hover:border-border hover:bg-muted/20"
-      }`}
-    >
+    <div className="group flex flex-col rounded-xl border border-border/50 p-4 transition hover:border-border hover:bg-muted/20 hover:shadow-sm">
       {/* Header */}
       <div className="mb-3 flex items-start justify-between">
         {logoUrl ? (
@@ -356,13 +381,7 @@ function ExtendedCard({
           {connector.name.slice(0, 2).toUpperCase()}
         </div>
         <div className="flex flex-col items-end gap-1">
-          {connected && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-success/30 bg-success/10 px-2 py-0.5 text-[10px] font-semibold text-success">
-              <span className="size-1.5 rounded-full bg-success" />
-              Connected
-            </span>
-          )}
-          {connector.featured && !connected && (
+          {connector.featured && (
             <span className="text-[10px] text-muted-foreground">Featured</span>
           )}
         </div>
@@ -390,7 +409,7 @@ function ExtendedCard({
       </p>
 
       {/* Auth tags */}
-      <div className="mb-4 flex flex-wrap gap-1">
+      <div className="mb-2 flex flex-wrap gap-1">
         <span
           className={`rounded border px-1.5 py-0.5 text-[10px] uppercase ${
             connector.authType === "oauth2"
@@ -422,19 +441,12 @@ function ExtendedCard({
         ))}
       </div>
 
+      <div className="mb-3 min-h-4">
+        <ConnectMethodNote connector={connector} />
+      </div>
+
       {/* Action */}
-      <button
-        type="button"
-        onClick={onToggle}
-        className={`flex w-full items-center justify-center gap-1.5 rounded-md border py-2 text-xs font-medium transition-colors ${
-          connected
-            ? "border-success/40 bg-success/10 text-success"
-            : "border-transparent bg-primary text-primary-foreground hover:opacity-90"
-        }`}
-      >
-        {connected && <Check className="size-3.5" />}
-        {connected ? "Connected" : "Connect"}
-      </button>
+      <ConnectAction connector={connector} block />
     </div>
   );
 }
@@ -444,7 +456,6 @@ function ExtendedCard({
 function PublishPanel({ onClose }: { onClose: () => void }) {
   const [copied, setCopied] = useState(false);
   const mcpUrl = mcpPoolUrl();
-  const managedCount = extendedCatalog.filter((c) => c.managed).length;
   const mcpCount = extendedCatalog.filter((c) => c.spineNative).length;
 
   return (
@@ -513,10 +524,7 @@ function PublishPanel({ onClose }: { onClose: () => void }) {
                 { icon: Shield, label: "Spine entities & memory (scoped, governed)" },
                 { icon: Zap, label: "Connected tool capabilities (tenant-authorized)" },
                 { icon: Activity, label: "19 Spine verbs (spine.query, memory.read, …)" },
-                {
-                  icon: Shield,
-                  label: `${managedCount} managed OAuth connectors (auto token refresh)`,
-                },
+                { icon: Shield, label: "Managed connectors you have connected" },
                 { icon: Cpu, label: `${mcpCount} MCP-native connectors (tool schemas exposed)` },
               ].map(({ icon: Icon, label }) => (
                 <div key={label} className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -543,41 +551,52 @@ function PublishPanel({ onClose }: { onClose: () => void }) {
 
 // ─── Connect tab (extended catalog) ──────────────────────────────────────────
 
+const countConnectors = (match: (c: ExtendedConnector) => boolean) =>
+  extendedCatalog.filter(match).length;
+
+const domainOptions: Array<{ value: string; label: string }> = [
+  { value: "all", label: `All (${extendedCatalog.length})` },
+  ...managedConnectorDomains.map(({ id, label }) => ({
+    value: id,
+    label: `${label} (${countConnectors((c) => c.domain === id)})`,
+  })),
+];
+
+const connectMethodOptions: Array<{ value: "all" | ManagedConnectMethod; label: string }> = [
+  { value: "all", label: "All" },
+  {
+    value: "managed",
+    label: `One-click (${countConnectors((c) => c.connectMethod === "managed")})`,
+  },
+  {
+    value: "user-credential",
+    label: `Your API key (${countConnectors((c) => c.connectMethod === "user-credential")})`,
+  },
+  {
+    value: "unavailable",
+    label: `Not available yet (${countConnectors((c) => c.connectMethod === "unavailable")})`,
+  },
+];
+
 function ConnectTab() {
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<"All" | ExtendedCategory>("All");
-  const [statusFilter, setStatus] = useState<"all" | "network" | "spine">("all");
+  const [domain, setDomain] = useState("all");
+  const [connectMethod, setConnectMethod] = useState<"all" | ManagedConnectMethod>("all");
   const [view, setView] = useState<"grid" | "list">("grid");
   const [showPublish, setShowPublish] = useState(false);
-  const [localConnected, setLocalConnected] = useState<Set<string>>(() => new Set());
-
-  const allCategories: Array<{ value: "All" | ExtendedCategory; label: string }> = [
-    { value: "All", label: `All (${extendedCatalog.length})` },
-    ...extendedCatalogCategories.map((cat) => ({
-      value: cat,
-      label: `${cat} (${extendedCatalog.filter((c) => c.category === cat).length})`,
-    })),
-  ];
-
-  const statusOptions: Array<{ value: typeof statusFilter; label: string }> = [
-    { value: "all", label: "All" },
-    { value: "network", label: `Managed (${extendedCatalog.filter((c) => c.managed).length})` },
-    { value: "spine", label: `MCP (${extendedCatalog.filter((c) => c.spineNative).length})` },
-  ];
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return extendedCatalog.filter((c) => {
-      if (category !== "All" && c.category !== category) return false;
-      if (statusFilter === "network" && !c.managed) return false;
-      if (statusFilter === "spine" && !c.spineNative) return false;
+      if (domain !== "all" && c.domain !== domain) return false;
+      if (connectMethod !== "all" && c.connectMethod !== connectMethod) return false;
       if (q && !c.name.toLowerCase().includes(q) && !c.description.toLowerCase().includes(q))
         return false;
       return true;
     });
-  }, [query, category, statusFilter]);
+  }, [query, domain, connectMethod]);
 
-  const managedCount = extendedCatalog.filter((c) => c.managed).length;
+  const managedCount = countConnectors((c) => c.managed === true);
 
   return (
     <div className="flex flex-col gap-3">
@@ -607,21 +626,21 @@ function ConnectTab() {
 
       <SearchBar query={query} onChange={setQuery} />
 
-      {/* Category filter */}
+      {/* Business domain filter */}
       <FilterRow
-        options={allCategories}
-        active={category}
-        onChange={setCategory}
-        label="Filter by category"
+        options={domainOptions}
+        active={domain}
+        onChange={setDomain}
+        label="Filter by domain"
       />
 
-      {/* Status + view toggle row */}
+      {/* Connect method + view toggle row */}
       <div className="flex items-center gap-2">
         <FilterRow
-          options={statusOptions}
-          active={statusFilter}
-          onChange={setStatus}
-          label="Filter by status"
+          options={connectMethodOptions}
+          active={connectMethod}
+          onChange={setConnectMethod}
+          label="Filter by how it connects"
         />
         <div className="ml-auto flex shrink-0 items-center gap-0.5 rounded-lg border border-border bg-card p-0.5">
           <button
@@ -652,37 +671,13 @@ function ConnectTab() {
       ) : view === "list" ? (
         <div className="flex flex-col gap-2">
           {filtered.map((c) => (
-            <ExtendedCard
-              key={c.id}
-              connector={c}
-              view="list"
-              connected={localConnected.has(c.id)}
-              onToggle={() =>
-                setLocalConnected((prev) => {
-                  const next = new Set(prev);
-                  next.has(c.id) ? next.delete(c.id) : next.add(c.id);
-                  return next;
-                })
-              }
-            />
+            <ExtendedCard key={c.id} connector={c} view="list" />
           ))}
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((c) => (
-            <ExtendedCard
-              key={c.id}
-              connector={c}
-              view="grid"
-              connected={localConnected.has(c.id)}
-              onToggle={() =>
-                setLocalConnected((prev) => {
-                  const next = new Set(prev);
-                  next.has(c.id) ? next.delete(c.id) : next.add(c.id);
-                  return next;
-                })
-              }
-            />
+            <ExtendedCard key={c.id} connector={c} view="grid" />
           ))}
         </div>
       )}

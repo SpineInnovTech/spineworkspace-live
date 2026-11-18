@@ -25,6 +25,10 @@
       "types": "./src/managed-provision.ts",
       "default": "./src/managed-provision.ts"
     },
+    "./managed-connect": {
+      "types": "./src/managed-connect.ts",
+      "default": "./src/managed-connect.ts"
+    },
     "./provider-object-class": {
       "types": "./src/provider-object-class.ts",
       "default": "./src/provider-object-class.ts"
