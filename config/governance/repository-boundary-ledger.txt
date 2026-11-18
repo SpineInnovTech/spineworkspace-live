@@ -261,3 +261,13 @@ inbound	tests/mcp-bridge-and-proxy.challenge.test.ts	apps/web/app/api/mcp/route
 inbound	tools/workbench-integration/coverage-reconcile.ts	apps/web/components/l1/domain-view-runtime-index
 surface	packages/contracts/package.json	@spineworkspace/context-contracts
 surface	packages/design-system/package.json	private
+imports	apps/marketing/components/home/spine-marketing-home.tsx	@spineworkspace/workbench-config
+imports	apps/marketing/lib/milestone-3-subdomain-routing-challenge.test.ts	@spineworkspace/workbench-config
+imports	apps/marketing/lib/solution-composition-paths.test.ts	@spineworkspace/workbench-config
+imports	apps/marketing/lib/solution-composition-paths.ts	@spineworkspace/workbench-config
+imports	apps/web/app/api/onboarding/start-workspace/route.ts	@spineworkspace/types
+imports	apps/web/components/onboarding/workspace-initial-data.tsx	@spineworkspace/types
+imports	apps/web/components/projections/workbench-hub-events.tsx	@spineworkspace/types
+escapes	apps/web/lib/account-success/signup-to-continuity.test.ts	config/hosts/host-adapters.json
+imports	apps/web/lib/account-success/signup-to-continuity.ts	@spineworkspace/types
+imports	apps/web/lib/account-success/signup-to-continuity.ts	@spineworkspace/workbench-config

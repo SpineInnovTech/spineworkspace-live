@@ -215,6 +215,13 @@
       "note": "Private Vercel transport to the Cloudflare Gateway; holds no identity or policy."
     },
     {
+      "id": "vercel-connect",
+      "tier": "transport",
+      "path": "apps/vercel-connect",
+      "releaseTarget": false,
+      "note": "Isolated Vercel Connect installation runner (ADR-2026-11-12-01); deployed from Vercel, no Cloudflare config."
+    },
+    {
       "id": "docs",
       "tier": "site",
       "path": "apps/docs"
@@ -372,7 +379,7 @@
         "main": "production"
       },
       "environments": ["preview", "production"],
-      "targets": ["web", "marketing", "vercel-gateway"],
+      "targets": ["web", "marketing", "vercel-gateway", "vercel-connect"],
       "evidence": [
         "vercel.json",
         "docs/operations/vercel-services.md",
