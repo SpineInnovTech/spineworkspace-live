@@ -2,123 +2,139 @@
 
 > **Status: FROZEN & CONSTITUTIONALLY PROTECTED**  
 > **Authority: Founder Directive (2026-10-22)**  
+> **Source: SpineWorkspace Product Website Content Master — Refined, 22 October 2026**
 > **Applies to: All automated agents, subagents, language models, tools, and contributors**
 
----
+The 22 October 2026 Content Master supersedes the earlier “One workbench for people and AI” homepage, the spaced “Spine Workspace” visitor-facing brand, `/product/*` page architecture, and `/story` product route.
 
-## 1. Strict Agent Non-Negotiable Policy
+## 1. Strict agent policy
 
-**NO AUTOMATED AGENT, SUBAGENT, AI TOOL, OR REFACTORING PIPELINE MAY ALTER, REPHRASE, SHORTEN, "IMPROVE", OR REMOVE ANY PART OF THE CANONICAL MARKETING POSITIONING, HERO BANNERS, OR FOUNDER NARRATIVE WITHOUT EXPLICIT, WRITTEN INSTRUCTION FROM THE USER/FOUNDER.**
+No automated agent, subagent, AI tool, or refactoring pipeline may alter, rephrase, shorten, “improve,” or remove canonical marketing positioning, page copy, founder narrative, availability qualifications, or governance boundaries without explicit written instruction from the user/founder.
 
-If an agent task prompts for visual enhancements, layout fixes, styling updates, or feature additions, the agent **MUST PRESERVE** all canonical marketing text verbatim.
+Visual enhancements, layout fixes, animation, component changes, accessibility work, and performance improvements must preserve the approved meaning and claims. Never add invented pricing, customer logos, testimonials, certifications, provider support, measured outcomes, or product availability.
 
-Any change to these assets is considered a catastrophic regression that breaks deployment pipelines.
+## 2. Frozen identity and positioning
 
----
+| Field | Canonical value |
+| --- | --- |
+| Product | `SpineWorkspace` |
+| Company | `Spine InnovTech` |
+| Legal entity | `Spine InnovTech Private Limited` |
+| Eyebrow | `SPINEWORKSPACE` |
+| Headline | `Humans govern the business. AI helps the work.` |
+| Canonical one-liner | `SpineWorkspace is the governed workspace where humans and AI share one view of the business, while your existing tools remain the systems of record.` |
+| Compact descriptor | `Governed shared context for humans & AI` |
+| Core principle | `Source systems stay authoritative. Authority stays with people. Context stays with the work.` |
+| Footer statement | `Humans govern the business. AI helps the work.` |
 
-## 2. Frozen Canonical Copy Reference
+Use **SpineWorkspace** as one word in all visitor-facing product prose, titles, labels, and metadata. Use **Spine InnovTech** for the company.
 
-### 2.1 Core Identity & Apex Positioning
-| Field | Canonical Value |
-| :--- | :--- |
-| **Category** | `"The Governed Business-Context Workspace"` |
-| **Headline** | `"Humans govern the business."` |
-| **Accent** | `"AI helps the work."` |
-| **Lead Paragraph** | `"SpineWorkspace is where humans and AI share one governed view of the business. Your existing tools keep the record. Your Twin prepares the next step. You decide. The story continues."` |
-| **Tagline** | `"Source systems stay authoritative. Authority stays with people. Context stays with the work."` |
-| **Company Legal Entity**| `"Spine InnovTech Private Limited"` |
-| **Product Brand** | `"Spine Workspace"` |
+Explain the shared workspace first, then how people and AI work together within it. Introduce Fabric, Workbench, Twin, Runtime, and Spine Network after that idea is clear.
 
-### 2.2 Canonical Founder Story (`/why` & `/story`)
-The founder origin narrative explains the genesis of Spine Workspace and must remain intact across both `/why` and `/story`:
+## 3. Product definition
 
-1. **Enterprise Reality**:
-   > *"When I was a MuleSoft Customer Success Manager at Salesforce, I managed four enterprise accounts. Keeping an account healthy meant tracking goals, deployments, usage, support, and a success plan across disconnected systems. We maintained this in Excel and rebuilt the story every week for leadership."*
+SpineWorkspace is the workspace where humans and AI share one governed view of the business. Existing CRM, support, finance, contract, and document tools stay the systems of record. Fabric assembles authorized records, evidence, goals, decisions, and outcomes into shared context. People work in role-aware surfaces; the Twin prepares the next step; humans decide and approve; Runtime governs execution. Context and decisions carry forward so the story does not have to be rebuilt on every handoff or tool switch.
 
-2. **The $8M Rescue via Connected Context**:
-   > *"One $8 million renewal was already red when it was handed to me. There was no reliable history of what had happened since the product was bought. I connected Slack, email, the MuleSoft connector, and multiple Salesforce connectors (including Org 62 and Accounts) through Gemini and NotebookLM. That connected context showed the real problem: the customer had never started meaningful usage. With that clarity I took the appropriate measures, and the $8 million account was saved."*
+The following boundaries are load-bearing:
 
-3. **The Persistent Gap**:
-   > *"The lasting gap was clear. Data could be pulled, but there was still no continuous, shared record of decisions, blockers, and outcomes that stayed with the work. Existing tools remained the systems of record, yet the story of the account did not."*
+- **Main working place:** The Workbench is where humans primarily work.
+- **Shared context:** Consistent business context does not imply identical visibility.
+- **Source authority:** Existing tools retain their authoritative records and permissions.
+- **Human authority:** Twin preparation, human decision, authorization, execution, and verification remain distinct stages.
+- **Delegation:** AI cannot exceed applicable user, organizational, or source authority.
+- **Discovery:** A host exposes only the interfaces and capabilities it authorizes.
+- **Continuity:** Compatible external environments participate without bypassing either environment’s controls.
+- **Memory:** Personal context, AI working context, and organizational knowledge remain separate scopes.
+- **Outcomes:** Requested, approved, attempted, accepted, and verified are different states.
 
-4. **The Thesis of Spine Workspace**:
-   > *"That is why SpineWorkspace exists: so humans and AI can share one governed view of the business, while source systems stay authoritative and people retain the decision. Context and decisions carry forward so the story does not have to be rebuilt."*
+Do not position SpineWorkspace as a single source of truth, universal integration service, unrestricted autonomous agent, or ambient gateway into every host conversation, file, model, or tool.
 
-5. **Canonical Pull-Quotes**:
-   - `/why`: *"An $8 million renewal was red with no history. Connecting the authorized systems showed the real blocker. The account was saved. The gap that remained — no continuous shared record of the work — is what Spine is built to close."*
-   - `/why`: *"Humans govern. AI helps. Spine preserves continuity."*
+## 4. Canonical route contract
 
-### 2.3 Subpage Hero Cascade (10 Core Routes)
-The 10 core routes follow a strict 3-tier cascade (`Eyebrow` → `H1 Title` → `Lead Paragraph` → `CTA Row` → `Hero Visual`):
+The product site has exactly 28 visitor routes:
 
-1. **`/product`**
-   - Eyebrow: `Architecture for connected work`
-   - Title: `One architecture for connected business work.`
-   - Lead: `Fabric holds the context. Workbench shows the work. Twin prepares. Runtime governs the outcome. Your tools keep the record.`
-2. **`/product/how-it-works`**
-   - Eyebrow: `Product flow`
-   - Title: `From scattered records to a reviewed next step.`
-   - Lead: `Connect what you are authorized to see. Prepare with your Twin. Review, decide, and keep the outcome.`
-3. **`/product/workbench`**
-   - Eyebrow: `The human workspace`
-   - Title: `The workspace where business context becomes daily work.`
-   - Lead: `Role-aware dashboards, Canvas, and live views across accounts, tasks, commitments, and approvals. Move between personal and team perspectives with clear boundaries.`
-4. **`/product/fabric`**
-   - Eyebrow: `The context that stays with the work`
-   - Title: `The context that stays with the work.`
-   - Lead: `Relate authorized records, evidence, goals, and decisions without moving the source of truth. Humans and AI retrieve the same story.`
-5. **`/product/twin`**
-   - Eyebrow: `The AI counterpart`
-   - Title: `An AI counterpart grounded in the context of your work.`
-   - Lead: `Your Twin investigates, reasons over permitted context, and drafts next steps for human review. It collaborates with you; it never assumes your authority.`
-6. **`/product/network-mcp`**
-   - Eyebrow: `Governed context for AI hosts`
-   - Title: `Bring external AI hosts into governed business context.`
-   - Lead: `Connect Claude, ChatGPT, Cursor, and custom agents via Model Context Protocol (MCP) to authorized context and capabilities with strict policy gates.`
-7. **`/product/runtime`**
-   - Eyebrow: `Governed execution`
-   - Title: `Separate proposals, approval, execution, and verification.`
-   - Lead: `Every proposed action resolves deterministically to allowed, approval-required, or blocked. Outcomes are observed and reconciled back to your systems of record.`
-8. **`/product/platform`**
-   - Eyebrow: `The operating control plane`
-   - Title: `Give connected work a place to be governed.`
-   - Lead: `Fabric holds the context. Workbench shows the work. Twin prepares. Runtime governs the outcome. Your tools keep the record.`
-9. **`/solutions`**
-   - Eyebrow: `Solutions`
-   - Title: `Different roles. Same shared context.`
-   - Lead: `Views adapt to the responsibility. Authority and the business story stay governed. Spine Workspace helps each role see the part they own without losing the larger story.`
-10. **`/why`**
-   - Eyebrow: `The product difference`
-   - Title: `Technology should understand the business it serves.`
-   - Lead: `SpineWorkspace is the workspace where that understanding is shared — by people and AI — and governed.`
+```text
+/
+/how-it-works
+/platform
+/platform/fabric
+/platform/workbench
+/platform/twin
+/platform/runtime
+/platform/spine-network
+/connections
+/solutions
+/solutions/account-success
+/solutions/technical-account-success
+/solutions/sales
+/solutions/finance
+/solutions/operations
+/compare
+/demo
+/pricing
+/security
+/faq
+/why
+/insights
+/insights/account-review
+/insights/technical-escalation
+/insights/continuity-handoff
+/get-started
+/contact
+/thank-you
+```
 
-*(Companion narrative route `/story`: Eyebrow: `Origin & Purpose` · Title: `Why Spine Workspace exists.` · Lead: `An $8 million renewal was red with no history. Connecting the authorized systems showed the real blocker. The account was saved. The gap that remained is what Spine is built to close.`)*
+`lib/product-paths.ts` owns the route and redirect registry. `lib/route-content.ts` owns route hero and metadata copy. Page bodies under `components/pages/`, plus `components/product-home.tsx`, `app/get-started/page.tsx`, `app/contact/page.tsx`, and `app/thank-you/page.tsx`, implement the approved Content Master.
 
----
+`/thank-you` stays out of search and the sitemap. Opening its URL alone must not be treated as proof of successful submission. Missing routes must return a real 404.
 
-## 3. Multi-Layer Guardrail Architecture
+## 5. Founder story boundary
 
-To ensure these rules cannot be bypassed accidentally or by prompt drifts:
+The short founder experience belongs on `/why`; company depth belongs on `https://spineinnovtech.com/company`.
 
-1. **Layer 1: Unit & Integration Guardrail (`lib/marketing-canon-guard.test.ts`)**
-   - Executed via Vitest in milliseconds.
-   - Asserts exact string matches on constants, rendered home components, orbital banners, founder narratives, pull-quotes, and all 10 core route heroes.
-   - Any character alteration causes test failure.
+> In our founder's earlier account work, an $8 million renewal was already red, with no reliable history. Connecting authorized surfaces revealed the real problem. The account was saved. The lasting gap was continuous, governed shared context.
 
-2. **Layer 2: Pre-Deployment Gating (`package.json`)**
-   - Both `deploy:cf:prod` and `deploy:cf:test` strictly chain:
-     `pnpm test && pnpm typecheck && pnpm build:cf:... && opennextjs-cloudflare deploy ...`
-   - Any test regression or type error immediately halts execution with a non-zero exit code, aborting deployment before Cloudflare can be contacted.
+> That experience shaped a simple product direction: keep the business story, the human decision and the outcome together while existing tools retain their records.
 
-3. **Layer 3: Repository Policy (`MARKETING_CANON.md`)**
-   - Serves as the constitutional reference document for code reviews, pull requests, and agent instructions.
+The $8 million story is founder experience supplied by the founder. It is not evidence of a SpineWorkspace customer result.
 
----
+## 6. Commercial and availability boundaries
 
-## 4. Exception Protocol
+The default **Get started** action goes to `/get-started` and requests a focused evaluation. Do not silently send it to a signup route, unrelated form, or corporate inquiry page.
 
-If the human user/founder explicitly instructs a change to the marketing canon:
-1. The human user must provide the exact replacement text in their prompt.
-2. The agent must update the source files (`lib/marketing-positioning.ts`, `lib/page-content.ts`, `app/why/page.tsx`, etc.).
-3. The agent must simultaneously update `lib/marketing-canon-guard.test.ts` and `MARKETING_CANON.md` so the new copy becomes the new protected standard.
-4. The agent must verify with `pnpm test` and `pnpm typecheck` before committing.
+The pricing page scopes an evaluation and commercial discussion. It does not establish plans, prices, billing metrics, free access, credit-card requirements, trial duration, cancellation terms, or discounts.
+
+Account Success and Technical Account Success are the initial workflow focus. Sales, Finance, and Operations are evaluation conversations; general availability is not implied.
+
+Provider compatibility, source access, model availability, write operations, approval conditions, outcome verification, hosting, residency, retention, certification, and service-level claims require current release evidence before publication.
+
+## 7. Demonstration and imagery
+
+- Keep `Illustrative example · Fictional account scenario` visible before the `/demo` workflow.
+- Label illustrative interfaces and conceptual diagrams visibly.
+- Use authentic release screenshots only when they accurately represent shipped behavior and contain no sensitive customer information.
+- Use the approved logo and the Ice Blue, Blue, and White design system.
+- “Spine” imagery means connected business context and work, never anatomy or a biological spine.
+- Do not publish fabricated metrics, default connected states, logo walls, customer outcomes, or performance percentages.
+
+## 8. Forms and confirmation
+
+Query-string preselection remains editable and unsupported values fall back to the ordinary form. Both forms require a monitored destination and durable acceptance result before displaying success. A network or CORS failure must show the honest fallback, not fake success.
+
+Security reports remain distinct from ordinary evaluation handling where the actual process requires it. Initial forms must tell visitors not to send credentials, confidential customer records, or exploit payloads.
+
+## 9. Guardrail architecture
+
+1. `lib/marketing-canon-guard.test.ts` protects the one-word brand, canonical positioning, route count, navigation, footer, redirects, metadata, and `/thank-you` indexing boundary.
+2. `package.json` chains tests and typecheck into Cloudflare deployment commands.
+3. This file records the governing editorial and claim policy.
+4. `docs/marketing/MARKETING-CLAIM-VALIDATION-GATE.md` determines which product behaviors may be stated as currently available.
+
+## 10. Exception protocol
+
+If the user/founder explicitly changes the marketing canon:
+
+1. Use the exact replacement text supplied.
+2. Update the relevant source (`lib/marketing-positioning.ts`, `lib/route-content.ts`, page body, navigation, or metadata).
+3. Update `lib/marketing-canon-guard.test.ts` and this document in the same change.
+4. Run marketing unit tests, typecheck, production build, and applicable browser checks before delivery.
