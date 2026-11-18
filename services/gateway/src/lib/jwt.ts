@@ -1,5 +1,6 @@
 /**
- * Secure JWT Helper using Web Crypto APIs (RS256 & HS256 fallback)
+ * Secure JWT Helper using Web Crypto APIs: RS256, plus HS256 for token classes whose
+ * verifiers share OAUTH_HS256_SECRET.
  */
 
 export interface JWTPayload {
@@ -69,14 +70,45 @@ function base64UrlToArrayBuffer(base64url: string): ArrayBuffer {
 // HS256 signing/verification keys MUST come from env bindings — a literal in
 // source is a forgeable-signing-material leak (security: removed 2026-09-28).
 
+/** Why a token could not be signed. Messages never include key material. */
+export class JwtSigningError extends Error {
+  readonly code: "signing_key_missing" | "signing_key_unusable" | "hs256_secret_missing";
+
+  constructor(code: JwtSigningError["code"], message: string) {
+    super(message);
+    this.name = "JwtSigningError";
+    this.code = code;
+  }
+}
+
+export interface SignJWTOptions {
+  /**
+   * The token's verifiers hold only the published RS256 key (service tokens, for example), so
+   * it is never signed with HS256. Other classes keep HS256 for verifiers that share
+   * OAUTH_HS256_SECRET.
+   */
+  requireRs256?: boolean;
+  /** Names the token class in errors and logs. */
+  tokenClass?: string;
+}
+
+let signingKeyPublicationChecked = false;
+
 /**
- * Sign a JWT payload using RS256 with private key, or HS256 with secret key
+ * Sign a JWT with RS256 using the configured private key. A configured key that cannot sign is
+ * never replaced silently: RS256-only classes fail, and other classes log the failure before
+ * using HS256. Without a private key, only HS256-compatible classes can be signed.
  */
 export async function signJWT(
   payload: Omit<JWTPayload, "iat">,
   privateJwkInput?: string | any,
-  hs256SecretInput?: string | any
+  hs256SecretInput?: string | any,
+  options: SignJWTOptions = {}
 ): Promise<string> {
+  const tokenClass = options.tokenClass ?? "unspecified";
+  const keyConfigured =
+    (typeof privateJwkInput === "string" && privateJwkInput.length > 0) ||
+    (Boolean(privateJwkInput) && typeof privateJwkInput.get === "function");
   let privateJwkJson = "";
   if (privateJwkInput) {
     if (typeof privateJwkInput === "string") {
@@ -95,36 +127,25 @@ export async function signJWT(
     iat: Math.floor(Date.now() / 1000),
   } as JWTPayload;
 
-  if (privateJwkJson) {
-    // RS256 with JWK
-    try {
-      const privateJwk = JSON.parse(privateJwkJson);
-      const header = {
-        alg: "RS256",
-        typ: "JWT",
-        kid: privateJwk.kid || "iw-oauth-key-1",
-      };
-
-      const headerB64 = base64UrlEncode(JSON.stringify(header));
-      const payloadB64 = base64UrlEncode(JSON.stringify(fullPayload));
-      const signingData = `${headerB64}.${payloadB64}`;
-      const dataBytes = new TextEncoder().encode(signingData);
-
-      const cryptoKey = await crypto.subtle.importKey(
-        "jwk",
-        privateJwk,
-        { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
-        false,
-        ["sign"]
+  if (keyConfigured) {
+    const signed = privateJwkJson
+      ? await signRs256(fullPayload, privateJwkJson).catch(() => null)
+      : null;
+    if (signed) return signed;
+    if (options.requireRs256) {
+      throw new JwtSigningError(
+        "signing_key_unusable",
+        `OAUTH_PRIVATE_KEY is set but cannot sign ${tokenClass} tokens`
       );
-
-      const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", cryptoKey, dataBytes);
-
-      const signatureB64 = arrayBufferToBase64Url(signature);
-      return `${signingData}.${signatureB64}`;
-    } catch {
-      // Fallback to HS256 if JWK parse fails
     }
+    console.error(
+      JSON.stringify({ event: "jwt_signing_key_unusable", tokenClass, fallback: "HS256" })
+    );
+  } else if (options.requireRs256) {
+    throw new JwtSigningError(
+      "signing_key_missing",
+      `${tokenClass} tokens require OAUTH_PRIVATE_KEY`
+    );
   }
 
   // HS256 edge signing — only against an env-bound secret, never a literal.
@@ -139,7 +160,10 @@ export async function signJWT(
     }
   }
   if (!hs256Secret) {
-    throw new Error("JWT signing requires OAUTH_PRIVATE_KEY or OAUTH_HS256_SECRET");
+    throw new JwtSigningError(
+      "hs256_secret_missing",
+      "JWT signing requires OAUTH_PRIVATE_KEY or OAUTH_HS256_SECRET"
+    );
   }
 
   const header = {
@@ -165,6 +189,46 @@ export async function signJWT(
   const signature = await crypto.subtle.sign("HMAC", cryptoKey, dataBytes);
   const signatureB64 = arrayBufferToBase64Url(signature);
   return `${signingData}.${signatureB64}`;
+}
+
+async function signRs256(payload: JWTPayload, privateJwkJson: string): Promise<string> {
+  const privateJwk = JSON.parse(privateJwkJson);
+  const header = {
+    alg: "RS256",
+    typ: "JWT",
+    kid: privateJwk.kid || PUBLIC_JWK.kid,
+  };
+
+  const headerB64 = base64UrlEncode(JSON.stringify(header));
+  const payloadB64 = base64UrlEncode(JSON.stringify(payload));
+  const signingData = `${headerB64}.${payloadB64}`;
+  const dataBytes = new TextEncoder().encode(signingData);
+
+  const cryptoKey = await crypto.subtle.importKey(
+    "jwk",
+    privateJwk,
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+
+  const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", cryptoKey, dataBytes);
+  noteUnpublishedSigningKey(privateJwk);
+  return `${signingData}.${arrayBufferToBase64Url(signature)}`;
+}
+
+/**
+ * Logs once per isolate when the signing key is not the key served at /.well-known/jwks.json,
+ * because verifiers that use the published key reject its tokens. Logs the kid only.
+ */
+function noteUnpublishedSigningKey(privateJwk: { n?: unknown; e?: unknown; kid?: unknown }) {
+  if (signingKeyPublicationChecked) return;
+  signingKeyPublicationChecked = true;
+  if (privateJwk.n !== PUBLIC_JWK.n || privateJwk.e !== PUBLIC_JWK.e) {
+    console.error(
+      JSON.stringify({ event: "jwt_signing_key_not_published", kid: privateJwk.kid ?? null })
+    );
+  }
 }
 
 export interface VerifyJWTOptions {
