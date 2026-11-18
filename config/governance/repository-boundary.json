@@ -1,0 +1,25 @@
+{
+  "schema": "spineworkspace/repository-boundary/v1",
+  "decision": "docs/canonical/adr/ADR-2026-11-12-03-platform-repository-and-product-separation.md",
+  "platform": "Spine Intelligence Platform",
+  "statement": "This repository is the platform. Product frontends are its customers: they reach it only through the published package surface, HTTPS APIs and MCP, and the platform never depends on them.",
+  "productApps": {
+    "apps/web": {
+      "product": "SpineWorkspace Workbench",
+      "destination": "product repository",
+      "status": "extracting"
+    },
+    "apps/marketing": {
+      "product": "SpineWorkspace public site",
+      "destination": "product repository",
+      "status": "pending"
+    }
+  },
+  "publishedSurface": [
+    "@spineworkspace/sdk",
+    "@spineworkspace/contracts",
+    "@spineworkspace/design-system"
+  ],
+  "platformScanRoots": ["apps", "services", "packages", "scripts", "tests", "tools"],
+  "ledger": "config/governance/repository-boundary-ledger.txt"
+}

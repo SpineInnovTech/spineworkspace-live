@@ -64,6 +64,7 @@ it.each(cases)("forwards $label only with the verified displayed workspace", asy
       headers: {
         authorization: "Bearer verified-session", "content-type": "application/json",
         "x-tenant-id": "tenant-a", "x-expected-workspace-id": "workspace-a",
+        "x-correlation-id": response.headers.get("x-correlation-id"),
       },
     }),
   );

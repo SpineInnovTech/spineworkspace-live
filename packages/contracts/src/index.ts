@@ -142,6 +142,12 @@ export * from "./marketplace/installation";
 // Owner-scoped intent only; provider authorization is verified at runtime.
 export * from "./managed-connections";
 
+// Workspace-owned provider installations brokered by Vercel Connect.
+export * from "./organization-installations";
+
+// One connection identity across ownership modes (platform- and host-managed).
+export * from "./connection-registry";
+
 // Spine compounding loop (context → propose → HITL → execute → reconcile)
 export * from "./spine/compounding-loop";
 export * from "./spine/truth-shape";

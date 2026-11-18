@@ -1,15 +1,16 @@
 import { PERSONAL_HUBSPOT_COMPANY_GRANTS_PATH } from "@spineworkspace/contracts";
-import { BOARD_SCOPE_HEADER, boardScopeKey } from "@/lib/board-scope";
-
-import { isSameOriginMutation } from "@/lib/server/request-origin";
-import { gatewayBase } from "@/lib/server/board/upstream";
-import { getGatewaySessionCredential, resolveActor } from "@/lib/server/session";
+import {
+  callPlatform,
+  openPlatformConnection,
+  platformFailure,
+  platformReply,
+  rejectCrossOrigin,
+  requirePlatformScope,
+} from "@/lib/server/platform-api";
 
 export const dynamic = "force-dynamic";
 
 type Route = { params: Promise<{ segments?: string[] }> };
-const headers = { "cache-control": "private, no-store", vary: "Cookie, Authorization" };
-const reply = (body: unknown, status: number) => Response.json(body, { status, headers });
 
 async function forward(request: Request, route: Route) {
   const { segments = [] } = await route.params;
@@ -18,37 +19,38 @@ async function forward(request: Request, route: Route) {
   const starting = request.method === "POST";
   const action = starting ? "intake|revoke|prepare|approve" : "resume|status";
   if (suffix && !new RegExp(`^[a-f0-9-]{36}/(${action})$`).test(suffix)) {
-    return reply({ error: "Company grant route not found." }, 404);
+    return platformFailure(request, { status: 404, error: "Company grant route not found.", code: "not_found" });
   }
-  if (starting && !isSameOriginMutation(request)) {
-    return reply({ error: "Request origin was rejected." }, 403);
-  }
+  const crossOrigin = starting ? rejectCrossOrigin(request) : null;
+  if (crossOrigin) return platformFailure(request, crossOrigin);
 
-  const actor = await resolveActor(request);
-  if (!actor) return reply({ error: "Sign in to manage your HubSpot company grants." }, 401);
-  if (actor.via !== "session" || !actor.workspaceId || actor.profile === "guest") {
-    return reply({ error: "A verified workspace session is required." }, 403);
-  }
-  if (request.headers.get(BOARD_SCOPE_HEADER) !== boardScopeKey({ ...actor, workspaceId: actor.workspaceId })) {
-    return reply({ error: "Your workspace or session changed. Refresh before continuing." }, 409);
-  }
-  const base = gatewayBase();
-  if (!base) return reply({ error: "HubSpot company grants are unavailable." }, 503);
-  const session = await getGatewaySessionCredential(request);
-  const authorization = session ? `Bearer ${session}` : null;
-  if (!authorization?.startsWith("Bearer ")) return reply({ error: "Sign in again to continue." }, 401);
+  const scope = await requirePlatformScope(request, { signIn: "Sign in to manage your HubSpot company grants." });
+  if (!scope.ok) return platformFailure(request, scope.failure);
+  const connection = await openPlatformConnection(request, {
+    error: "HubSpot company grants are unavailable.",
+    code: "hubspot_company_grants_unavailable",
+  });
+  if (!connection.ok) return platformFailure(request, connection.failure);
 
   try {
     const body = starting ? await request.text() : undefined;
-    if (body && body.length > 4096) return reply({ error: "Company grant request is too large." }, 400);
-    const response = await fetch(`${base}${PERSONAL_HUBSPOT_COMPANY_GRANTS_PATH}${suffix ? "/" + suffix : ""}${url.search}`, {
-      method: request.method,
-      headers: { authorization, "x-tenant-id": actor.tenantId, "x-expected-workspace-id": actor.workspaceId, "content-type": "application/json" },
-      body, redirect: "error", cache: "no-store", signal: AbortSignal.timeout(28_000),
+    if (body && body.length > 4096) {
+      return platformFailure(request, { status: 400, error: "Company grant request is too large.", code: "request_too_large" });
+    }
+    const response = await callPlatform(request, scope.value, connection.value, {
+      method: starting ? "POST" : "GET",
+      path: `${PERSONAL_HUBSPOT_COMPANY_GRANTS_PATH}${suffix ? "/" + suffix : ""}${url.search}`,
+      timeoutMs: 28_000,
+      ...(body !== undefined ? { body } : {}),
     });
-    return reply(await response.json(), response.status);
+    // The Gateway owns this contract's shape, including its error codes.
+    return platformReply(request, await response.json(), response.status);
   } catch {
-    return reply({ error: "The HubSpot company service could not be reached." }, 502);
+    return platformFailure(request, {
+      status: 502,
+      error: "The HubSpot company service could not be reached.",
+      code: "hubspot_company_grants_unreachable",
+    });
   }
 }
 

@@ -605,6 +605,10 @@ binding = "DB"
 database_name = "spineworkspace-spine-test"
 database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
 
+[[env.test.queues.producers]]
+queue = "pipeline-process-test"
+binding = "PIPELINE_QUEUE"
+
 # ─── Hyperdrive — pooled TCP to the Neon TEST branch ───
 # Config: spineworkspace-neon-test → cz-test branch of iw-evolutional-memory.
 # Isolated from the prod canonical pool (env.prod binds spineworkspace-neon)
@@ -662,6 +666,21 @@ DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
 EFFECTIVE_CONFIG_AUTHORITY = "compiled"
 EFFECTIVE_CONFIG_USE_EMBEDDED = "true"
 TWIN_SERVICE_PRINCIPAL_ID = "svc:twin-orchestrator"
+
+# Organization installations brokered by Vercel Connect. The Vercel `connect`
+# runtime authenticates with its project OIDC token; issuer, audience, subject,
+# project and team must all match. Connector and installation values are
+# identifiers, not credentials: tokens are minted only inside that Vercel
+# project. CONNECT_OPERATOR_TENANT_ID stays unset until the operator tenant is
+# confirmed, so binding fails closed (installation_unconfigured) until then.
+VERCEL_OIDC_ISSUER = "https://oidc.vercel.com/spineinnovtech-4270"
+CONNECT_SERVICE_AUDIENCE = "https://gateway.spineworkspace.com/internal/connect"
+CONNECT_SERVICE_SUBJECTS = "owner:spineinnovtech-4270:project:spineworkspace-live:environment:production"
+VERCEL_CONNECT_PROJECT_ID = "prj_aphJ2tBFllAtmWD2TRH4wNbW3ozz"
+VERCEL_CONNECT_OWNER_ID = "team_tO80yAzA2FhGVFvXl0k3lSZL"
+CONNECT_GITHUB_CONNECTOR_UID = "github/spineworkspace-live"
+CONNECT_GITHUB_OPERATOR_INSTALLATION_ID = "177736886"
+CONNECT_SYNC_INTERVAL_MINUTES = "360"
 
 # AI binding
 [env.prod.ai]
@@ -911,6 +930,12 @@ id = "8498704bf5ce4fcb869dfaf14336e338"
 binding = "DB"
 database_name = "spineworkspace-spine-cache"
 database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
+
+# Producer only: organization installation records enter Pipeline through its
+# scoped admission path (workspace, binding and deterministic envelope).
+[[env.prod.queues.producers]]
+queue = "pipeline-process"
+binding = "PIPELINE_QUEUE"
 
 # env.prod FILES removed — R2 not enabled on this account (10136) and no code
 # references env.FILES. Restore when R2 is activated.

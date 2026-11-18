@@ -1,6 +1,7 @@
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import { ConsolePage } from "@/components/console/module-page";
 import { IntegrationManager } from "@/components/integration-manager/integration-manager";
+import { OrganizationInstallations } from "@/components/integration-manager/organization-installations";
 import { boardScopeKey } from "@/lib/board-scope";
 import { getViewer } from "@/lib/server/viewer";
 
@@ -33,15 +34,20 @@ export default async function IntegrationManagerPage({
       title="Integrations"
       description="Connect your tools, review access, and follow your data into Spine."
     >
-      <IntegrationManager
-        key={scope}
-        scope={scope}
-        initialProvider={provider}
-        initialView={initialView}
-        initialApp={app}
-        canInspectSync={viewer.profile === "admin"}
-        canConnect={viewer.profile !== "guest"}
-      />
+      <div className="flex flex-col gap-4">
+        <IntegrationManager
+          key={scope}
+          scope={scope}
+          initialProvider={provider}
+          initialView={initialView}
+          initialApp={app}
+          canInspectSync={viewer.profile === "admin"}
+          canConnect={viewer.profile !== "guest"}
+        />
+        {viewer.profile !== "guest" ? (
+          <OrganizationInstallations key={`organization:${scope}`} scope={scope} canAdminister={viewer.profile === "admin"} />
+        ) : null}
+      </div>
     </ConsolePage>
   );
 }

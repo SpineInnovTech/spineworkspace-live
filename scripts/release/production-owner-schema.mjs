@@ -59,6 +59,7 @@ export const MANIFEST = Object.freeze([
   entry("d1-038-managed-connection-authorizations", "sql-migrations/d1/038_managed_connection_authorizations.sql", "a51821b9ce98921b2ff704e4216d9a9f82158f5f0b9682cb7fd886b8a10d65c4", "spine-cache", ["gateway"]),
   entry("d1-039-mcp-discovery", "sql-migrations/d1/039_mcp_discovery.sql", "81ce182b864e3ae0020f5a9831c07bd1e0e19e70299f22d825a9c3e5b1c8039d", "spine-cache", ["gateway"]),
   entry("d1-040-personal-hubspot-activations", "sql-migrations/d1/040_personal_hubspot_activations.sql", "e9d6b27dd1c757effe57fdeec35fd11307f7a7a793ecdcfc2e502d8a77749275", "spine-cache", ["gateway"]),
+  entry("d1-041-organization-installations", "sql-migrations/d1/041_organization_installations.sql", "69a9cf37a3eb968aea748d786a09702836918c7de19a87d09b8f7877001b3d98", "spine-cache", ["gateway"]),
   entry("d1-042-mcp-server-instances", "sql-migrations/d1/042_mcp_server_instances.sql", "dc75c781663b550f4beb7a401c19ce935618c9bc0c8cdc396b7044963108904b", "spine-cache", ["gateway"], { after: ["d1-039-mcp-discovery"] }),
   entry("d1-043-mcp-resource-prompt-discovery", "sql-migrations/d1/043_mcp_resource_prompt_discovery.sql", "124919b9cfa76f70fed6cc771b9c41b8964ba1ea986afdf51dc306c500b74659", "spine-cache", ["gateway"], { after: ["d1-042-mcp-server-instances"] }),
   entry("d1-intelligence-0005-console", "services/intelligence/migrations/0005_workspace_intelligence_console.sql", "2578047f24ceb581003d224c69f4121a372db283cc41ca5718452e8d8605250e", "spine-cache", ["intelligence"]),

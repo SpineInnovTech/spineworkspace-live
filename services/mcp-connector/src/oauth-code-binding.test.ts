@@ -406,6 +406,27 @@ describe("MCP client authorization-code binding through real HTTP handlers", () 
     expect(denied.headers.get("Set-Cookie")).toBeNull();
     expect([...f.store.keys()].filter(key => key.startsWith("oauth_code:"))).toEqual([]);
   });
+  it("stops an already-issued person token as soon as membership is removed or suspended (HC-02)", async () => {
+    const f = fixture();
+    const client = await f.register();
+    const issued = await f.exchange(client.client_id, await f.completeConsent(client.client_id));
+    expect(issued.status).toBe(200);
+    const { access_token } = (await issued.json()) as { access_token: string };
+    const claims = JSON.parse(Buffer.from(access_token.split(".")[1], "base64url").toString());
+    expect(claims).toMatchObject({ sub: "fixture-person", sub_type: "user", client_id: client.client_id });
+    const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
+    const verify = () => verifyAuth(`Bearer ${access_token}`, null, false, log as never,
+      { ...f.env, OAUTH_PUBLIC_JWK: JSON.stringify(publicJwk) }, null, null);
+    expect(await verify()).toMatchObject({ user_id: "fixture-person", tenant_id: "fixture-tenant" });
+    f.sql.prepare("UPDATE tenant_users SET status='inactive' WHERE id=?").run("fixture-person");
+    expect(await verify()).toBeNull();
+    f.sql.prepare("UPDATE tenant_users SET status='active' WHERE id=?").run("fixture-person");
+    expect(await verify()).not.toBeNull();
+    // A removed member's row is deleted; the token must not survive that either.
+    f.sql.prepare("DELETE FROM tenant_users WHERE id=?").run("fixture-person");
+    expect(await verify()).toBeNull();
+  });
+
   it("refuses code redemption and refresh after active membership is revoked", async () => {
     const f = fixture();
     const client = await f.register();

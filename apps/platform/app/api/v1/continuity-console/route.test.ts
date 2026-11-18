@@ -11,7 +11,7 @@ afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.clearAllMocks();
 it("forwards the session's workspace and independently validates exact owner scope", async () => {
   const fetch = vi.fn().mockResolvedValue(Response.json(evidence)); vi.stubGlobal("fetch", fetch);
   const response = await GET(request()); expect(response.status).toBe(200); expect(response.headers.get("cache-control")).toContain("no-store"); expect(await response.json()).toMatchObject({ scope: boardScopeKey(actor), data: evidence });
-  expect(fetch.mock.calls[0][1].headers).toEqual({ authorization: "Bearer fixture-session", "x-tenant-id": actor.tenantId, "x-expected-workspace-id": actor.workspaceId });
+  expect(fetch.mock.calls[0][1].headers).toEqual({ authorization: "Bearer fixture-session", "x-tenant-id": actor.tenantId, "x-expected-workspace-id": actor.workspaceId, "x-correlation-id": response.headers.get("x-correlation-id") });
 });
 it("refuses stale scope and non-session callers before owner access", async () => {
   const fetch = vi.fn(); vi.stubGlobal("fetch", fetch); expect((await GET(request("stale"))).status).toBe(409);

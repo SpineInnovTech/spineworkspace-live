@@ -30,6 +30,8 @@
  *      canonical identity "SpineWorkspace"; "Spine Workspace" is informal
  *      prose only outside the founder-directed public marketing surface;
  *      Coworker absorbed into Twin)
+ * 25. Product apps and the platform are coupled only as the boundary ledger
+ *     records (ADR-2026-11-12-03; config/governance/repository-boundary.json)
  */
 
 import { existsSync, readFileSync, readdirSync, statSync } from "fs";
@@ -37,6 +39,7 @@ import { join, relative } from "path";
 
 import { collectR13ViolationsForFile } from "./lib/architecture-r13-scan.mjs";
 import { collectSpacedBrandViolationsForFile } from "./lib/architecture-r18-brand.mjs";
+import { boundaryViolations } from "./lib/repository-boundary.mjs";
 
 const ROOT = join(import.meta.dirname, "..");
 const FAILURES = [];
@@ -1221,6 +1224,16 @@ check(
     }
     return violations;
   }
+);
+
+// Rule 25: platform/product repository boundary (ADR-2026-11-12-03).
+// This repository is the Spine Intelligence Platform. Product apps reach it
+// only through the published package surface, and platform-side code never
+// imports a product app. Remaining exceptions are listed one per line in the
+// boundary ledger; the scan must match the ledger exactly, so coupling cannot
+// grow unnoticed and a removed coupling must be struck from the ledger.
+check("R25", "Product apps and the platform are coupled only as the boundary ledger records", () =>
+  boundaryViolations(ROOT)
 );
 
 // Summary

@@ -618,7 +618,64 @@
 - New seed rows in the transitional connector catalog are `beta`. They are not marked production-available. The YAML catalog is 116 rows because it also keeps API-key and legacy entries. `monday.com` stays on the existing `monday_com` row.
 - No remote seed, D1 write, or production deploy was run. Marketplace cards appear when the gateway returns the catalog; authorization still depends on the managed provider being configured for that account.
 - The catalog id `onedrive` resolves to the configured managed provider `one-drive`, so Connect can use that OAuth app.
+## 2026-11-12 — Console: one platform access client for Integration Manager
 
+- New `apps/platform/lib/server/platform-api.ts` is the Console's one path to the platform (ADR-2026-11-12-04, decision 4). It provides the origin check, verified One Auth scope, the Gateway connection, the Gateway call, and no-store replies.
+- The seven Integration Manager routes moved onto it: connection registry, organization installations, provider accounts, Connect session, HubSpot authorization, adoption and company grants.
+  - None calls the Gateway directly any more. Each keeps its own order, messages and validation of what the Gateway returns.
+- What changes on the wire:
+  - One `x-correlation-id` per request is sent to the Gateway and returned on the response.
+  - Every error body now carries a stable `code` beside its message.
+  - A Gateway path outside `/api/v1/` is refused before any call.
+- **Proof (local):** client tests 20/20; Console 94 files, 777 tests; typecheck and ESLint clean; `check:architecture` passes.
+- **Not done:** the other forwarding routes and the Board reader still use their own forwarding. No UI change. Nothing published.
+
+## 2026-11-12 — Platform surfaces, seven hosts and the Console wiring matrix
+
+- **Decision:** [ADR-2026-11-12-04](canonical/adr/ADR-2026-11-12-04-platform-surfaces-hosts-and-console-wiring.md) records the founder's four 12 Nov directives.
+  - Mission: the Spine Intelligence Platform is independently consumable, and SpineWorkspace is its first-party application.
+  - Two boards: the customer Platform Board is `apps/platform` on `platform.*`; the operator-only Control Board's authority is checked on the server.
+  - Seven host responsibilities, recorded as the target rather than as deployed.
+  - One Console access contract: authenticated platform APIs only, no privileged database access.
+  - What counts as wired, the order of work, the completion journey, and the delivery rules.
+- **Evidence:** the [Console wiring matrix](operations/platform-console-wiring-matrix.md) traces every Console route handler (41) and Board surface to its Gateway owner. Paths were probed in-process against the Gateway with a signed token.
+  - Integration Manager: 7 of 14 capabilities connected locally, 3 partial, 1 blocked (per-user authorization on frozen Nango), 2 disconnected (mapping writes; capability invocation, which lives in `apps/web`), 1 static (schemas and mappings come from bundled catalogues). None is live.
+  - Two Console reads have no runtime handler: `GET /api/v1/connectors/hosts` (falls through to Connector, which does not define it) and `GET /api/v1/activation/readiness` (answers exactly like an invented path).
+  - Operator APIs enforce the separate Tenants `platform_operators` grant. `apps/platform-console` instead reads the canonical and identity databases directly and uses a different operator authority. It gets no host until its reads move behind operator APIs.
+- **Baseline:**
+  - `apps/platform`: typecheck clean, 757 tests.
+  - `apps/platform-console`: typecheck clean, 89 tests.
+  - `check:architecture` passes, including R25; the dependency ledger has 259 entries.
+- **Scope:** docs and analysis only. No route, host, binding or deployment changed.
+
+## 2026-11-12 — This repository is the Spine Intelligence Platform; boundary enforced
+
+- Decision [ADR-2026-11-12-03](canonical/adr/ADR-2026-11-12-03-platform-repository-and-product-separation.md): this repository is the platform; `apps/web` and `apps/marketing` are product apps that move to a product repository. Product apps reach the platform only through `@spineworkspace/sdk`, `@spineworkspace/contracts`, `@spineworkspace/design-system`, HTTPS and MCP; platform code never imports a product app; no platform logic or credential lives in a product app. Extraction comes first and URLs stay stable.
+- Architecture rule R25 scans imports in both directions and requires them to equal `config/governance/repository-boundary-ledger.txt` exactly: new coupling fails, and removed coupling must be struck. 262 entries today (`apps/web` 197, `apps/marketing` 16, platform-side imports of a product app 47, published-surface defects 2). `pnpm run report:repository-boundary` prints the burn-down.
+- Findings recorded as move criteria: the Console signs in through the product app, and MCP sends sign-up and onboarding there; `apps/web` carries the capability routes and an authority store with an in-process governance fallback; `contracts` and `design-system` cannot yet be installed outside this workspace.
+- First burn-down: `apps/web` no longer declares three platform packages it never imported (`context`, `intelligence-contracts`, `workbenches`). Ledger 262 → 259; web typecheck, 1,425 tests and production build pass.
+- Read-only production check: the live web Worker holds no database connection string and no Govern service secret, so the in-process governance fallback answers 503 there.
+- Nothing was moved, renamed, published or deployed.
+
+## 2026-11-12 — Console: organization installations and one connections view
+
+- Platform Console `/integrate` gains an organization-installation panel: status, last run, account, and bind, pause, resume and sync controls for workspace admins. Members see the state without controls.
+- Platform Console `/connections` now leads with the unified registry: both ownership modes, whose grant each connection is, and how each status is known. A source that cannot be read is reported as such, never shown as empty.
+- Two Console routes forward the verified session and workspace to the Gateway and return a reduced, validated view. Connector and installation references, credential and delegation references, and other people's identities stay server-side.
+- Gateway: the connection registry now refuses a stale `x-expected-workspace-id` with `integration_workspace_changed`, as the installation and managed-connection routes already do.
+- Local proof only (Console 757 tests, Gateway integration test). Not published.
+
+## 2026-11-12 — Unified connection registry (read model)
+
+- Decision [ADR-2026-11-12-02](canonical/adr/ADR-2026-11-12-02-connection-ownership-modes-and-registry.md): connections have an explicit ownership mode (platform-managed or host-managed), a subject (user or organization) and a broker. Credential references (never tokens) and host delegation references are kept apart. No role is stored on a connection.
+- Gateway `GET /api/v1/connections` presents organization installations, per-user intents, legacy tenant connections and customer MCP servers under one identity. Per-user grants show `pending` with runtime verification, because Spine stores no proof of them. A personal HubSpot company grant counts as verification evidence for its owner's intent. Other users' personal connections, other tenants, server URLs and credentials are never returned. Unreadable sources are reported, not shown as empty.
+
+## 2026-11-12 — Integrations on Vercel Connect: GitHub organization installations
+
+- Decision [ADR-2026-11-12-01](canonical/adr/ADR-2026-11-12-01-vercel-connect-organization-installations.md): Vercel Connect is the credential system of record (Nango frozen, retired after the first live provider). Organization installations are a second connection class: only an owner/admin binds, installation references never come from the browser, one installation feeds one workspace, and every authority change is versioned.
+- Gateway: D1 041 bindings and resumable cursors; admin routes at `/api/v1/organization-installations`; service routes at `/internal/connect/jobs/*`, accepted only with a Vercel OIDC workload token (exact issuer, audience, subject, project, team). Records enter Pipeline's scoped admission as deterministic `connector_sync` envelopes, so unchanged content replays instead of versioning. 041 is pinned in the owner-schema manifest.
+- New isolated Vercel `connect` service and installation-scoped GitHub extractor (`/installation/repositories`; the old adapter's `/user/repos` cannot work with installation tokens).
+- Proven locally end to end, across the runner, Gateway surface and Pipeline stages, to canonical acceptance. The production readback found no working customer integration; the approved vault-only assertion pair was created. [Evidence](evidence/2026-11-12/integration-chain-readiness.md).
 ## 2026-11-11 — Owner-schema release tooling and migration 113 repair
 
 - Migration 113 now follows `public.spine_entities.id`'s actual key type: `uuid` in production (from 001), `text` where 080 created it. It is never converted. A production-shaped UUID-key regression fails 3/3 before the fix; four local PostgreSQL suites pass 30/30 after it.

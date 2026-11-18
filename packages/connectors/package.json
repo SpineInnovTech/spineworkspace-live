@@ -36,6 +36,10 @@
     "./composio-toolkits": {
       "types": "./src/composio-toolkits.ts",
       "default": "./src/composio-toolkits.ts"
+    },
+    "./github-installation": {
+      "types": "./src/project-management/github-installation-sync.ts",
+      "default": "./src/project-management/github-installation-sync.ts"
     }
   },
   "scripts": {

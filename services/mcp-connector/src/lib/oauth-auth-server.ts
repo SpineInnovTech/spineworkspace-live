@@ -1061,6 +1061,11 @@ export async function handleTokenExchange(
       aud: audience,
       sub: userSub || clientId || "mcp-client",
       tenant_id,
+      // Lets the resource server tell a person's delegated grant from a
+      // machine grant, so a person's grant can be re-checked against current
+      // membership on every call (a removed member's row is deleted).
+      sub_type: userSub ? "user" : "client",
+      ...(clientId ? { client_id: clientId } : {}),
       ...(hostId === "grok" ? { host_adapter: "grok" } : {}),
       // Machine grants carry member-level authority — never Admin. Admin is a
       // human identity state and must not be mintable by a service credential.

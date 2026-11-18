@@ -1,11 +1,14 @@
-import { NextResponse } from "next/server";
-import { BOARD_SCOPE_HEADER, boardScopeKey } from "@/lib/board-scope";
-import { gatewayBase } from "@/lib/server/board/upstream";
-import { isSameOriginMutation } from "@/lib/server/request-origin";
-import { getGatewaySessionCredential, resolveActor } from "@/lib/server/session";
+import {
+  callPlatform,
+  openPlatformConnection,
+  platformFailure,
+  platformReply,
+  rejectCrossOrigin,
+  requirePlatformScope,
+  type PlatformFailure,
+} from "@/lib/server/platform-api";
 
 export const dynamic = "force-dynamic";
-const headers = { "Cache-Control": "private, no-store", Vary: "Cookie, Authorization" };
 const accountStates = new Set([
   "authorized",
   "not_connected",
@@ -54,21 +57,16 @@ function account(value: unknown) {
   };
 }
 type Context = { params: Promise<{ segments?: string[] }> };
-const reply = (body: unknown, status = 200) => NextResponse.json(body, { status, headers });
 
 async function dispatch(request: Request, context: Context) {
   const mutation = request.method === "POST";
-  if (mutation && !isSameOriginMutation(request))
-    return reply({ error: "Request origin was rejected." }, 403);
-  const actor = await resolveActor(request);
-  if (!actor) return reply({ error: "Sign in to manage your connections." }, 401);
-  if (actor.via !== "session" || actor.profile === "guest" || !actor.workspaceId)
-    return reply({ error: "Personal connection access is unavailable." }, 403);
-  if (
-    request.headers.get(BOARD_SCOPE_HEADER) !==
-    boardScopeKey({ ...actor, workspaceId: actor.workspaceId })
-  )
-    return reply({ error: "Your workspace or session changed. Refresh before continuing." }, 409);
+  const crossOrigin = mutation ? rejectCrossOrigin(request) : null;
+  if (crossOrigin) return platformFailure(request, crossOrigin);
+  const scope = await requirePlatformScope(request, {
+    signIn: "Sign in to manage your connections.",
+    forbidden: "Personal connection access is unavailable.",
+  });
+  if (!scope.ok) return platformFailure(request, scope.failure);
   const segments = (await context.params).segments ?? [];
   if (
     new URL(request.url).search ||
@@ -77,8 +75,11 @@ async function dispatch(request: Request, context: Context) {
         !/^[a-z0-9_-]{1,64}$/.test(segments[0]) ||
         !["status", "disable"].includes(segments[1])))
   )
-    return reply({ error: "Not found." }, 404);
-  if (mutation !== (segments[1] === "disable")) return reply({ error: "Method not allowed." }, 405);
+    return platformFailure(request, { status: 404, error: "Not found.", code: "not_found" });
+  if (mutation !== (segments[1] === "disable")) {
+    return platformFailure(request, { status: 405, error: "Method not allowed.", code: "method_not_allowed" });
+  }
+  const invalidRequest: PlatformFailure = { status: 400, error: "Invalid request.", code: "invalid_request" };
   let body: { version: number } | undefined;
   if (mutation) {
     const text = await request.text();
@@ -86,7 +87,7 @@ async function dispatch(request: Request, context: Context) {
     try {
       value = text.length <= 4096 ? JSON.parse(text) : null;
     } catch {
-      return reply({ error: "Invalid request." }, 400);
+      return platformFailure(request, invalidRequest);
     }
     const parsed = record(value);
     if (
@@ -96,52 +97,44 @@ async function dispatch(request: Request, context: Context) {
       !Number.isSafeInteger(parsed.version) ||
       parsed.version < 1
     )
-      return reply({ error: "Invalid request." }, 400);
+      return platformFailure(request, invalidRequest);
     body = { version: parsed.version };
   }
-  const base = gatewayBase();
-  if (!base) return reply({ error: "Connection service unavailable." }, 503);
-  const credential = await getGatewaySessionCredential(request);
-  const authorization = credential ? `Bearer ${credential}` : null;
-  if (!authorization?.startsWith("Bearer "))
-    return reply({ error: "Sign in again to continue." }, 401);
-  const response = await fetch(
-    `${base}/api/v1/managed-connection-intents/providers${segments.length ? `/${segments.join("/")}` : ""}`,
-    {
-      method: request.method,
-      headers: {
-        authorization,
-        "content-type": "application/json",
-        "x-tenant-id": actor.tenantId,
-        "x-expected-workspace-id": actor.workspaceId,
-      },
-      ...(body ? { body: JSON.stringify(body) } : {}),
-      cache: "no-store",
-      redirect: "error",
-      signal: AbortSignal.timeout(30_000),
-    }
-  );
-  if (!response.ok)
-    return reply(
-      {
-        error:
-          response.status === 409
-            ? "Connection settings changed. Refresh before continuing."
-            : "Your connection could not be confirmed.",
-      },
-      [401, 403, 409].includes(response.status) ? response.status : 502
-    );
+  const connection = await openPlatformConnection(request, {
+    error: "Connection service unavailable.",
+    code: "provider_connections_unavailable",
+  });
+  if (!connection.ok) return platformFailure(request, connection.failure);
+  const response = await callPlatform(request, scope.value, connection.value, {
+    method: mutation ? "POST" : "GET",
+    path: `/api/v1/managed-connection-intents/providers${segments.length ? `/${segments.join("/")}` : ""}`,
+    timeoutMs: 30_000,
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  if (!response.ok) {
+    const changed = response.status === 409;
+    return platformFailure(request, {
+      status: [401, 403, 409].includes(response.status) ? response.status : 502,
+      error: changed ? "Connection settings changed. Refresh before continuing." : "Your connection could not be confirmed.",
+      code: changed ? "connection_settings_changed" : "provider_connection_refused",
+    });
+  }
   const data = record(await response.json());
-  const invalid = () => reply({ error: "Connection service returned an invalid response." }, 502);
+  const invalid = () =>
+    platformFailure(request, {
+      status: 502,
+      error: "Connection service returned an invalid response.",
+      code: "provider_connection_invalid_response",
+    });
   if (!data) return invalid();
   // Rebuild the public shape: no broker identifiers, scopes, tokens or errors.
   if (segments.length === 0) {
     if (!Array.isArray(data.accounts) || data.accounts.length > 200) return invalid();
     const accounts = data.accounts.map(account);
-    return accounts.some((item) => item === null) ? invalid() : reply({ accounts });
+    return accounts.some((item) => item === null) ? invalid() : platformReply(request, { accounts });
   }
   const selected = account(data.account);
-  if (segments[1] === "disable") return selected ? reply({ account: selected }) : invalid();
+  if (segments[1] === "disable") return selected ? platformReply(request, { account: selected }) : invalid();
   if (
     typeof data.state !== "string" ||
     !accountStates.has(data.state) ||
@@ -149,20 +142,27 @@ async function dispatch(request: Request, context: Context) {
     (data.account !== undefined && !selected)
   )
     return invalid();
-  return reply({ state: data.state, ...(selected ? { account: selected } : {}) });
+  return platformReply(request, { state: data.state, ...(selected ? { account: selected } : {}) });
 }
+
+const unreachable = (request: Request) =>
+  platformFailure(request, {
+    status: 502,
+    error: "Connection service could not be reached.",
+    code: "provider_connections_unreachable",
+  });
 
 export async function GET(request: Request, context: Context) {
   try {
     return await dispatch(request, context);
   } catch {
-    return reply({ error: "Connection service could not be reached." }, 502);
+    return unreachable(request);
   }
 }
 export async function POST(request: Request, context: Context) {
   try {
     return await dispatch(request, context);
   } catch {
-    return reply({ error: "Connection service could not be reached." }, 502);
+    return unreachable(request);
   }
 }
