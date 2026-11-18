@@ -309,7 +309,7 @@ describe("Canonical MCP discovery and deployment isolation", () => {
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" }),
     }), env, context);
     expect(message.status).toBe(200);
-    const paths = env.MCP_CONNECTOR.fetch.mock.calls.map((call) => new URL((call[0] as Request).url).pathname);
+    const paths = env.MCP_CONNECTOR.fetch.mock.calls.map((call: unknown[]) => new URL((call[0] as Request).url).pathname);
     expect(paths).toEqual(["/sse", "/sse", "/sse/message"]);
   });
 
@@ -317,8 +317,8 @@ describe("Canonical MCP discovery and deployment isolation", () => {
     const env = { ...deployment(true), OAUTH_PUBLIC_JWK: publicKey };
     env.MCP_CONNECTOR.fetch = vi.fn(async () => Response.json({ unexpected: true }));
     const response = await gateway.fetch(new Request("https://gateway.test.spineworkspace.com/api/v1/mcp-inventory"), env, context);
-    const forwardedPaths = env.MCP_CONNECTOR.fetch.mock.calls.map((call) => new URL((call[0] as Request).url).pathname);
-    expect(forwardedPaths.some((path) => path === "/mcp" || path === "/sse" || path === "/sse/message")).toBe(false);
+    const forwardedPaths = env.MCP_CONNECTOR.fetch.mock.calls.map((call: unknown[]) => new URL((call[0] as Request).url).pathname);
+    expect(forwardedPaths.some((path: string) => path === "/mcp" || path === "/sse" || path === "/sse/message")).toBe(false);
     expect([401, 403, 409, 503]).toContain(response.status);
   });
 

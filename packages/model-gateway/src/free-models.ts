@@ -202,7 +202,7 @@ export class FreeModelRouter {
 
   constructor(
     private readonly endpoints: FreeEndpoint[],
-    private readonly fetchImpl: Fetch = (...args) => fetch(...args)
+    private readonly fetchImpl: Fetch = (input, init) => fetch(input, init)
   ) {}
 
   /** Every routable free model across configured endpoints. Endpoints that fail discovery are skipped. */

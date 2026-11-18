@@ -1553,6 +1553,12 @@ export async function getConnectorCatalog(
       webhookSupport: false,
       supportedEntities: [],
       authType: "mcp",
+      provisioning: {
+        resourceId: publishedNetwork.id,
+        implementationScope: "platform",
+        provisioningPlane: "managed",
+        supportedBindingSubjects: ["organization", "user"],
+      },
     });
   }
 
