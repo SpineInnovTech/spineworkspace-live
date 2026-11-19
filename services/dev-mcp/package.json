@@ -7,8 +7,10 @@
   "scripts": {
     "dev": "wrangler dev --config wrangler.toml --inspector-port=0",
     "runner": "node runner/runner.mjs",
+    "diagnose:routes": "tsx scripts/free-route-diagnostic.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:routes": "vitest run scripts/free-route-diagnostic.test.ts"
   },
   "dependencies": {
     "@spineworkspace/model-gateway": "workspace:*",
