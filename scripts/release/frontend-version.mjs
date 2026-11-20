@@ -22,6 +22,7 @@ export function assertFrontendVersionBindings(target, version) {
   if (!["web", "marketing", "platform"].includes(target)) throw new Error("Unknown frontend");
   const required = target === "platform" ? [
     ["IW_ONBOARDING_SECRET", "secret_text"],
+    ["NEON_AUTH_URL", "plain_text"],
     ["IW_GATEWAY_URL", "plain_text"],
     ["ONE_ACCESS_LOGIN_URL", "plain_text"],
     ["AUTH_COOKIE_DOMAIN", "plain_text"],
@@ -48,6 +49,8 @@ export function assertFrontendVersionBindings(target, version) {
     ENVIRONMENT: "production", IW_GATEWAY_URL: "https://gateway.spineworkspace.com",
     ONE_ACCESS_LOGIN_URL: "https://app.spineworkspace.com/login", AUTH_COOKIE_DOMAIN: "spineworkspace.com",
     PLATFORM_BOARD_PERSISTENCE: "disabled",
+    // The Console's administrator sign-in uses the production One Auth endpoint (ADR-2026-11-20-01).
+    NEON_AUTH_URL: "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth",
   } : target === "web" ? {
     AUTH_COOKIE_DOMAIN: "spineworkspace.com", PLATFORM_CONSOLE_URL: "https://platform.spineworkspace.com",
   } : {};

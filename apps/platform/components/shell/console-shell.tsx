@@ -28,7 +28,7 @@ export function ConsoleShell({ viewer, groups, controlGroup, surface, session, c
   groups: NavGroup[];
   controlGroup: NavGroup | null;
   surface: "console" | "control";
-  session?: { ownerOrigin: string | null; loginUrl: string | null };
+  session?: { authUrl: string | null };
   children: ReactNode;
 }) {
   const [twinOpen, setTwinOpen] = useState(false);
@@ -62,8 +62,7 @@ export function ConsoleShell({ viewer, groups, controlGroup, surface, session, c
           isOpen={sidebarOpen} collapsed={collapsed} onToggleCollapsed={() => setCollapsed((value) => !value)} onClose={closeSidebar} />
         <div className="flex min-w-0 flex-1 flex-col">
           <ConsoleContextBar groups={navigation} controlGroup={controlGroup} surface={surface} environment={viewer.environment} />
-          {session && <PlatformSessionRenewal scope={{ userId: viewer.userId, tenantId: viewer.tenantId, workspaceId: viewer.workspaceId }}
-            ownerOrigin={session.ownerOrigin} loginUrl={session.loginUrl} />}
+          {session && <PlatformSessionRenewal authUrl={session.authUrl} />}
           <div className="flex min-h-0 flex-1">
             <main id="console-main" tabIndex={-1} className="min-w-0 flex-1 overflow-y-auto">{children}</main>
             {surface === "console" && twinOpen ? <TwinRail viewer={viewer} onClose={() => setTwinOpen(false)} /> : null}

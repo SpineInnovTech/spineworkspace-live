@@ -1,21 +1,26 @@
 import { ConsoleShell, ControlBoundaryNotice, type ViewerFacts } from "@/components/shell/console-shell";
 import { CONTROL_NAV_GROUP } from "@/lib/navigation-catalog";
+import { notFound } from "next/navigation";
+import { SignInGate } from "@/components/shell/sign-in-gate";
 import { operatorConsoleUrl } from "@/lib/operator-console-link";
-import { requirePlatformOwner } from "@/lib/server/viewer";
-import { sessionOwnerOrigin } from "@/lib/session-renewal";
-import { platformLoginUrl } from "@/lib/platform-login";
+import { consoleAuthUrl } from "@/lib/server/auth-config";
+import { getViewer } from "@/lib/server/viewer";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Platform Control Board — operator boundary.
  *
- * Separate route group with its own server check. A viewer without the
- * platform-owner claim receives 404: the surface does not exist for them.
+ * Separate route group with its own server check. Without a Console session
+ * the operator is sent to the administrator sign-in; a signed-in viewer
+ * without the platform-owner claim receives 404: the surface does not exist
+ * for them.
  * Same shell, same design language, no customer business-data access.
  */
 export default async function ControlLayout({ children }: { children: React.ReactNode }) {
-  const viewer = await requirePlatformOwner();
+  const viewer = await getViewer();
+  if (!viewer) return <SignInGate />;
+  if (!viewer.platformOwner) notFound();
 
   const facts: ViewerFacts = {
     userId: viewer.userId,
@@ -34,7 +39,7 @@ export default async function ControlLayout({ children }: { children: React.Reac
       groups={[]}
       controlGroup={CONTROL_NAV_GROUP}
       surface="control"
-      session={{ ownerOrigin: sessionOwnerOrigin(process.env.ONE_ACCESS_LOGIN_URL ?? null), loginUrl: platformLoginUrl(process.env.ONE_ACCESS_LOGIN_URL ?? null) }}
+      session={{ authUrl: consoleAuthUrl() }}
     >
       <ControlBoundaryNotice consoleUrl={operatorConsoleUrl(process.env.PLATFORM_CONSOLE_URL)} />
       {children}

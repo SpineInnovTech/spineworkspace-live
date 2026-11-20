@@ -3,62 +3,134 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { mutate } from "swr";
-import { createBrowserSessionBridge, createSessionRenewal, type BrowserSessionScope, type RenewalStatus } from "@spineworkspace/sdk/browser-session";
-import { registerConsoleSessionBridge } from "@/lib/session-renewal";
+import { createSessionRenewal, SessionRenewalError, type RenewalStatus } from "@spineworkspace/sdk/browser-session";
 import { Button } from "@spineworkspace/design-system/primitives";
-import { platformLoginUrl } from "@/lib/platform-login";
+import { consoleLoginPath } from "@/lib/console-login";
 
-/** Keeps the mounted Work/page intact while the auth owner renews its credential. */
-export function PlatformSessionRenewal({ scope, ownerOrigin, loginUrl }: {
-  scope: BrowserSessionScope; ownerOrigin: string | null; loginUrl: string | null;
-}) {
+/**
+ * Renew the Console's own session (ADR-2026-11-20-01): fetch a fresh One Auth
+ * credential and exchange it with the Console. The sign-in time and the
+ * 8-hour end never move; past that, the administrator signs in again.
+ */
+export async function renewConsoleSession(authUrl: string, signal: AbortSignal): Promise<number> {
+  let token: unknown;
+  try {
+    const response = await fetch(`${authUrl}/token`, { credentials: "include", cache: "no-store", signal });
+    if (response.status === 401 || response.status === 403) throw new SessionRenewalError("sign-in-required");
+    if (!response.ok) throw new SessionRenewalError("unavailable");
+    token = ((await response.json().catch(() => null)) as { token?: unknown } | null)?.token;
+  } catch (error) {
+    throw error instanceof SessionRenewalError ? error : new SessionRenewalError("unavailable");
+  }
+  if (typeof token !== "string" || token.split(".").length !== 3) throw new SessionRenewalError("sign-in-required");
+  let response: Response;
+  try {
+    response = await fetch("/api/v1/auth/session", {
+      method: "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ credential: token, intent: "renewal" }),
+      signal,
+    });
+  } catch {
+    throw new SessionRenewalError("unavailable");
+  }
+  if (response.status === 401 || response.status === 403) throw new SessionRenewalError("sign-in-required");
+  if (!response.ok) throw new SessionRenewalError("unavailable");
+  const body = (await response.json().catch(() => null)) as { credentialExpiresAt?: unknown } | null;
+  if (typeof body?.credentialExpiresAt !== "number") throw new SessionRenewalError("unavailable");
+  return body.credentialExpiresAt;
+}
+
+async function currentExpiry(): Promise<number> {
+  const response = await fetch("/api/v1/auth/session", { credentials: "same-origin", cache: "no-store" });
+  const body = (await response.json().catch(() => null)) as { credentialExpiresAt?: unknown } | null;
+  // Unknown or ended: schedule an immediate renewal attempt, which reports the outcome.
+  return response.ok && typeof body?.credentialExpiresAt === "number"
+    ? body.credentialExpiresAt
+    : Math.floor(Date.now() / 1000) - 1;
+}
+
+/** Keeps the open page intact while the Console renews its credential. */
+export function PlatformSessionRenewal({ authUrl }: { authUrl: string | null }) {
   const [status, setStatus] = useState<RenewalStatus>("ready");
   const [attempt, setAttempt] = useState(0);
   const retry = useRef<() => Promise<void>>(async () => {});
   const router = useRouter();
   useEffect(() => {
-    retry.current = async () => setAttempt(value => value + 1);
-    if (!ownerOrigin) { setStatus("unavailable"); return; }
+    retry.current = async () => setAttempt((value) => value + 1);
+    if (!authUrl) {
+      setStatus("unavailable");
+      return;
+    }
     let disposed = false;
     let controller: ReturnType<typeof createSessionRenewal> | undefined;
     setStatus("ready");
-    let bridge: ReturnType<typeof createBrowserSessionBridge>;
-    try {
-      bridge = createBrowserSessionBridge({ ownerOrigin,
-        scope: { userId: scope.userId, tenantId: scope.tenantId, workspaceId: scope.workspaceId },
-        onSessionEnded: () => { void controller?.stop(); if (!disposed) setStatus("sign-in-required"); },
-      });
-    } catch { setStatus("unavailable"); return; }
-    const unregister = registerConsoleSessionBridge(bridge);
-    const wake = () => { void controller?.wake(); };
-    const start = async () => {
+    const wake = () => {
+      void controller?.wake();
+    };
+    void (async () => {
       try {
-        const current = await bridge.status();
+        const expiresAt = await currentExpiry();
         if (disposed) return;
         controller = createSessionRenewal({
-          expiresAt: current.status === "current" ? current.expiresAt! : Math.floor(Date.now() / 1000) - 1,
-          visible: () => document.visibilityState !== "hidden", onStatus: setStatus,
-          renew: signal => bridge.renew(signal),
-          onRenewed: wasExpired => { if (wasExpired) { void mutate(() => true); router.refresh(); } },
+          expiresAt,
+          visible: () => document.visibilityState !== "hidden",
+          onStatus: setStatus,
+          renew: (signal) => renewConsoleSession(authUrl, signal),
+          onRenewed: (wasExpired) => {
+            if (wasExpired) {
+              void mutate(() => true);
+              router.refresh();
+            }
+          },
         });
-        retry.current = controller.retry; controller.start();
-      } catch { if (!disposed) setStatus("unavailable"); }
-    };
-    void start();
-    window.addEventListener("focus", wake); document.addEventListener("visibilitychange", wake);
+        retry.current = controller.retry;
+        controller.start();
+      } catch {
+        if (!disposed) setStatus("unavailable");
+      }
+    })();
+    window.addEventListener("focus", wake);
+    document.addEventListener("visibilitychange", wake);
     return () => {
-      disposed = true; unregister(); retry.current = async () => {};
-      window.removeEventListener("focus", wake); document.removeEventListener("visibilitychange", wake);
-      void controller?.stop(); bridge.close();
+      disposed = true;
+      retry.current = async () => {};
+      window.removeEventListener("focus", wake);
+      document.removeEventListener("visibilitychange", wake);
+      void controller?.stop();
     };
-  }, [ownerOrigin, scope.userId, scope.tenantId, scope.workspaceId, router, attempt]);
+  }, [authUrl, router, attempt]);
   if (status === "ready" || status === "renewing") return null;
-  return <section role="alert" aria-label="Platform session" className="m-4 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-background px-4 py-3 text-sm leading-6">
-    <p className="flex-1">{status === "sign-in-required" ? "Your session needs a new sign-in. Your current work remains open." : "We couldn't renew your session. Check your connection and try again."}</p>
-    {status === "unavailable" ? <Button type="button" variant="outline" onClick={() => void retry.current()}>Try again</Button> : null}
-    {loginUrl ? <Button asChild><a href={loginUrl} onClick={event => {
-      const destination = platformLoginUrl(loginUrl, window.location.pathname + window.location.search + window.location.hash);
-      if (destination) event.currentTarget.href = destination;
-    }}>Sign in</a></Button> : null}
-  </section>;
+  return (
+    <section
+      role="alert"
+      aria-label="Console session"
+      className="m-4 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-background px-4 py-3 text-sm leading-6"
+    >
+      <p className="flex-1">
+        {status === "sign-in-required"
+          ? "Your Console session has ended. Sign in again; this page stays open."
+          : "We couldn't renew your Console session. Check your connection and try again."}
+      </p>
+      {status === "unavailable" ? (
+        <Button type="button" variant="outline" onClick={() => void retry.current()}>
+          Try again
+        </Button>
+      ) : null}
+      <Button asChild>
+        <a
+          href={consoleLoginPath()}
+          onClick={(event) => {
+            event.currentTarget.href = consoleLoginPath(
+              window.location.pathname + window.location.search + window.location.hash
+            );
+          }}
+        >
+          Sign in
+        </a>
+      </Button>
+    </section>
+  );
 }
