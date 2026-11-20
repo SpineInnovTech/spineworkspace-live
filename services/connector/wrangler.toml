@@ -262,6 +262,7 @@ name = "spineworkspace-connector"
 account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
 [env.prod.vars]
+ENVIRONMENT = "production"
 MANAGED_CONNECTION_ENVIRONMENT = "production"
 # Composio per-user connections (ADR-2026-11-15-01). COMPOSIO_API_KEY is a Worker secret.
 COMPOSIO_CALLBACK_URL = "https://platform.spineworkspace.com/integrate?view=apps"
@@ -335,9 +336,6 @@ service = "spineworkspace-integration-management-mcp"
 [[env.prod.services]]
 binding = "CONNECTOR_SYNC"
 service = "spineworkspace-connector-sync"
-
-[env.prod.vars]
-ENVIRONMENT = "production"
 
 
 # [[env.prod.secrets_store_secrets]]
