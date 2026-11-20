@@ -149,7 +149,3 @@ max_batch_timeout = 30
 name = "SYNC_SCHEDULER"
 class_name = "SyncSchedulerDO"
 # The existing top-level v1 SQLite migration is inherited by TEST.
-
-[[env.prod.queues.producers]]
-queue = "connector-sync"
-binding = "SYNC_QUEUE"
