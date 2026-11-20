@@ -708,6 +708,9 @@ importers:
       '@spineworkspace/spine-schema':
         specifier: workspace:*
         version: link:../../packages/spine-schema
+      '@spineworkspace/types':
+        specifier: workspace:*
+        version: link:../../packages/types
       clsx:
         specifier: ^2.1.1
         version: 2.1.1

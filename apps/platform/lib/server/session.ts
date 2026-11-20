@@ -4,26 +4,30 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 
 import type { UserProfile } from "../env";
+import {
+  CONSOLE_CREDENTIAL_COOKIE,
+  CONSOLE_STATE_COOKIE,
+  consoleCookieOptions,
+  isChangeRequest,
+  isRecentSignIn,
+  readConsoleSession,
+  type ConsoleSessionState,
+} from "./console-session";
 import { verifyCredential } from "./credential";
-import { sessionCookieDomain } from "./session-cookie-domain";
 import { tenantSelectionHint, TENANT_SELECTION_COOKIE } from "./tenant-selection";
 
 export { verifyCredential };
 
 /**
- * Platform session reader.
+ * Platform session reader (ADR-2026-11-20-01).
  *
- * Platform does not authenticate anyone and does not issue sessions. One Auth
- * (the workspace app's /login and /api/auth/session) signs the user in and sets
- * the `iw_session` cookie, which carries the Neon Auth session JWT. Platform
- * reads that credential and asks the Gateway who it belongs to. Identity,
- * tenant and profile come from the Gateway, never from the browser or from a
- * Platform-signed token.
- *
- * `DS` is a legacy cookie name that One Auth still accepts on read.
+ * The Console has its own administrator sign-in (`/login`) and its own
+ * host-only session; a Workbench session never opens it. The session holds a
+ * One Auth credential that the Gateway verifies on every request, so
+ * identity, tenant and profile still come from the Gateway, never from the
+ * browser. The Console is for administrators: a verified identity that is no
+ * longer an organization owner or admin has no Console session.
  */
-
-export const SESSION_COOKIE_CANDIDATES = ["iw_session", "DS"] as const;
 
 export interface SessionPayload {
   userId: string;
@@ -32,7 +36,8 @@ export interface SessionPayload {
   profile: UserProfile;
 }
 
-const resolveSessionCredential = cache(
+/** Bearer API callers (not browsers) may still name a Web-signed organization. */
+const resolveBearerCredential = cache(
   async (credential: string, selectionCookie?: string): Promise<SessionPayload | null> => {
     const selection = await tenantSelectionHint(selectionCookie, credential);
     const verified = await verifyCredential(credential, selection);
@@ -46,26 +51,37 @@ const resolveSessionCredential = cache(
   }
 );
 
-async function getVerifiedCookieSession(): Promise<{
+interface VerifiedConsoleSession {
   session: SessionPayload;
   credential: string;
-} | null> {
-  const jar = await cookies();
-  for (const name of SESSION_COOKIE_CANDIDATES) {
-    const credential = jar.get(name)?.value;
-    if (credential) {
-      const session = await resolveSessionCredential(
-        credential,
-        jar.get(TENANT_SELECTION_COOKIE)?.value
-      );
-      if (session) return { session, credential };
-    }
-  }
-  return null;
+  state: ConsoleSessionState;
 }
+
+const getVerifiedCookieSession = cache(async (): Promise<VerifiedConsoleSession | null> => {
+  const consoleSession = await readConsoleSession();
+  if (!consoleSession) return null;
+  const { credential, state } = consoleSession;
+  const verified = await verifyCredential(credential, { principalId: state.principalId, tenantId: state.tenantId });
+  if (!verified.ok || verified.profile !== "admin") return null;
+  return {
+    session: {
+      userId: verified.userId,
+      tenantId: verified.tenantId,
+      workspaceId: verified.workspaceId,
+      profile: verified.profile,
+    },
+    credential,
+    state,
+  };
+});
 
 export async function getSession(): Promise<SessionPayload | null> {
   return (await getVerifiedCookieSession())?.session ?? null;
+}
+
+/** The verified Console session with its sign-in times, for the session API. */
+export async function getConsoleSession(): Promise<VerifiedConsoleSession | null> {
+  return getVerifiedCookieSession();
 }
 
 /** Forward only a credential that Gateway itself has verified. */
@@ -74,19 +90,11 @@ export async function getGatewaySessionCredential(request?: Request): Promise<st
   return (await getVerifiedCookieSession())?.credential ?? null;
 }
 
-/** Clear the shared browser credential when the customer signs out here. */
+/** End the Console session. The Workbench session, if any, is not touched. */
 export async function destroySession(): Promise<void> {
   const jar = await cookies();
-  const domain = sessionCookieDomain();
-  for (const name of [...SESSION_COOKIE_CANDIDATES, TENANT_SELECTION_COOKIE]) {
-    jar.set(name, "", {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      ...(domain ? { domain } : {}),
-      maxAge: 0,
-    });
+  for (const name of [CONSOLE_CREDENTIAL_COOKIE, CONSOLE_STATE_COOKIE]) {
+    jar.set(name, "", consoleCookieOptions(0));
   }
 }
 
@@ -121,9 +129,22 @@ export async function resolveActor(request: Request): Promise<RequestActor | nul
   return (await resolvedRequest(request))?.actor ?? null;
 }
 
+/**
+ * True when a verified Console session exists but its sign-in is too old to
+ * make this change. Routes answer 401 either way; the client uses this to ask
+ * for a fresh sign-in instead of reporting a lost session.
+ */
+export async function reauthenticationRequired(request: Request): Promise<boolean> {
+  if (!isChangeRequest(request)) return false;
+  const verified = await getVerifiedCookieSession();
+  return Boolean(verified && !isRecentSignIn(verified.state));
+}
+
 async function verifyRequest(request: Request): Promise<VerifiedRequest | null> {
   const verified = await getVerifiedCookieSession();
   if (verified) {
+    // Reading stays open for the whole session; a change needs a recent sign-in.
+    if (isChangeRequest(request) && !isRecentSignIn(verified.state)) return null;
     return { actor: { ...verified.session, via: "session" }, credential: verified.credential };
   }
 
@@ -146,7 +167,7 @@ async function verifyRequest(request: Request): Promise<VerifiedRequest | null> 
         };
       }
     } else if (token) {
-      const bearer = await resolveSessionCredential(
+      const bearer = await resolveBearerCredential(
         token,
         (await cookies()).get(TENANT_SELECTION_COOKIE)?.value
       );

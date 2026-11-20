@@ -14,7 +14,7 @@ export function SignOutButton({ compact = false, variant }: { compact?: boolean;
     setError(false);
     try {
       await signOut();
-      window.location.assign("/");
+      window.location.assign("/login");
     } catch {
       setPending(false);
       setError(true);
@@ -37,7 +37,7 @@ export function SignOutButton({ compact = false, variant }: { compact?: boolean;
   return (
     <div className={compact ? "space-y-2" : "mt-3 space-y-2"}>
       <Button type="button" variant={compact ? "ghost" : "outline"} onClick={handleSignOut} disabled={pending} className={compact ? "h-auto w-full justify-start px-3 py-2 text-destructive" : "text-destructive"}>
-        {pending ? "Signing out…" : "Sign out of this browser"}
+        {pending ? "Signing out…" : "Sign out of the Console"}
       </Button>
       {error ? <p role="alert" className={compact ? "px-3 pb-2 text-sm leading-6 text-destructive" : "text-sm leading-6 text-destructive"}>Sign-out could not be confirmed. Try again.</p> : null}
     </div>
